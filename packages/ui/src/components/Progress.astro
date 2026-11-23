@@ -1,0 +1,18 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'progress'> & {
+  value?: number;
+  max?: number;
+  label?: string;
+};
+const { value, max = 100, label = 'Progress', class: className, ...attributes } = Astro.props;
+---
+
+<progress
+  {...attributes}
+  value={value}
+  max={max}
+  aria-label={label}
+  class:list={['tui-progress', className]}
+></progress>
