@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Tone = 'info' | 'success' | 'warning' | 'danger';
+type Props = HTMLAttributes<'div'> & { tone?: Tone };
+const { tone = 'info', class: className, ...attributes } = Astro.props;
+
+const tones: Record<Tone, string> = {
+  info: 'border-terminal-line bg-terminal-panel text-terminal-fg',
+  success: 'border-terminal-success/60 bg-terminal-panel text-terminal-success',
+  warning: 'border-terminal-warning/60 bg-terminal-panel text-terminal-warning',
+  danger: 'border-terminal-danger/60 bg-terminal-panel text-terminal-danger',
+};
+---
+
+<div
+  {...attributes}
+  role={tone === 'danger' ? 'alert' : 'status'}
+  class:list={['border-l-2 px-4 py-3 text-sm', tones[tone], className]}
+>
+  <slot />
+</div>

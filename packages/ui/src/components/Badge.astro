@@ -1,0 +1,26 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
+type Props = HTMLAttributes<'span'> & { tone?: Tone };
+const { tone = 'neutral', class: className, ...attributes } = Astro.props;
+
+const tones: Record<Tone, string> = {
+  neutral: 'border-terminal-line bg-terminal-raised text-terminal-fg',
+  accent: 'border-terminal-accent text-terminal-accent',
+  success: 'border-terminal-success text-terminal-success',
+  warning: 'border-terminal-warning text-terminal-warning',
+  danger: 'border-terminal-danger text-terminal-danger',
+};
+---
+
+<span
+  {...attributes}
+  class:list={[
+    'inline-flex min-h-6 items-center border px-2 text-[0.7rem] font-medium uppercase tracking-wider',
+    tones[tone],
+    className,
+  ]}
+>
+  <slot />
+</span>

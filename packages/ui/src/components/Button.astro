@@ -1,0 +1,61 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'primary' | 'outline' | 'quiet' | 'danger';
+type Size = 'sm' | 'md';
+type Props = HTMLAttributes<'button'> & {
+  variant?: Variant;
+  size?: Size;
+  href?: string;
+  target?: string;
+  rel?: string;
+};
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  target,
+  rel,
+  class: className,
+  type = 'button',
+  ...attributes
+} = Astro.props;
+
+const variants: Record<Variant, string> = {
+  primary: 'border-terminal-accent bg-terminal-accent text-terminal-bg hover:brightness-110',
+  outline: 'border-terminal-line bg-transparent text-terminal-fg hover:bg-terminal-raised',
+  quiet: 'border-transparent bg-transparent text-terminal-fg hover:bg-terminal-raised',
+  danger: 'border-terminal-danger bg-terminal-danger text-terminal-bg hover:brightness-110',
+};
+const sizes: Record<Size, string> = {
+  sm: 'min-h-8 px-2.5 text-xs',
+  md: 'min-h-10 px-3 text-sm',
+};
+---
+
+{href ? (
+  <a
+    {...attributes}
+    href={href}
+    target={target}
+    rel={rel}
+    class:list={[
+      'inline-flex items-center justify-center gap-2 border font-semibold tracking-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terminal-accent',
+      variants[variant],
+      sizes[size],
+      className,
+    ]}
+  ><slot /></a>
+) : (
+  <button
+    {...attributes}
+    type={type}
+    class:list={[
+      'inline-flex items-center justify-center gap-2 border font-semibold tracking-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terminal-accent disabled:pointer-events-none disabled:opacity-50',
+      variants[variant],
+      sizes[size],
+      className,
+    ]}
+  ><slot /></button>
+)}
