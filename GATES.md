@@ -58,11 +58,11 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [x] G12: Each default preview and screenshot is visually reviewed in a controlled browser.
   EVIDENCE: Reviewed a labelled contact sheet of all 45 component PNGs and the full rendered catalog in controlled agent-browser. All 45 catalog images decoded successfully and the browser reported no page errors.
 
-- [ ] G13: The roadmap defines one complete, distinctly old-school TUI example that demonstrates the library as a coherent system.
-  EVIDENCE: pending
+- [x] G13: The roadmap defines one complete, distinctly old-school TUI example that demonstrates the library as a coherent system.
+  EVIDENCE: Manually reviewed proposal, terminal-reference-application spec, and design: the Night Shift Operations Console has a mapped multi-region composition, deterministic data, documented interactions, all-nine-theme behavior, and responsive expectations; the design explicitly avoids forcing every component into one screen.
 
-- [ ] G14: Every roadmap phase has its own ordered, actionable checklist with dependencies and completion criteria spanning capability and maintainability.
-  EVIDENCE: pending
+- [x] G14: Every roadmap phase has its own ordered, actionable checklist with dependencies and completion criteria spanning capability and maintainability.
+  EVIDENCE: Manually reviewed tasks.md: seven ordered phases contain 32 individually tracked tasks with phase dependencies, exit criteria, and verification expectations, spanning baseline, authoring/theme foundations, evidence-backed primitives, interactions/accessibility, reference application, consumer/contributor workflow, and release readiness.
 
-- [ ] G15: The OpenSpec proposal, requirements, design, and tasks agree on the focused WebTUI/Tuimorphic-inspired scope and provide a clear handoff for phased implementation.
-  EVIDENCE: pending
+- [x] G15: The OpenSpec proposal, requirements, design, and tasks agree on the focused WebTUI/Tuimorphic-inspired scope and provide a clear handoff for phased implementation.
+  EVIDENCE: Cross-reviewed the four OpenSpec artifacts; all preserve the focused Astro TUI identity, defer unsupported API expansion until a gap audit, and define checklist-based implementation phases. `openspec status` reports all planning artifacts done and `openspec validate production-ready-tui-component-library --strict` passes.
