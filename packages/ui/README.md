@@ -44,4 +44,16 @@ import 'tui-components/styles.css';
 </main>
 ```
 
-Available themes are `dark`, `light`, and `amber`. Apply one with `data-tui-theme` on a wrapper to scope the theme.
+## Components
+
+The package exports these Astro components:
+
+- **Actions and status:** `ActionBar`, `ActionButton`, `Alert`, `Badge`, `Button`, `Loader`, `Message`, `Progress`, `Spinner`
+- **Forms:** `Checkbox`, `ComboBox`, `DatePicker`, `Input`, `Radio`, `Range`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`
+- **Layout and navigation:** `Accordion`, `BreadCrumbs`, `Card`, `CardDouble`, `Divider`, `Grid`, `Menu`, `Navigation`, `Separator`, `SidebarLayout`, `Tabs`, `View`
+- **Overlays and data display:** `Dialog`, `Drawer`, `Popover`, `Table`, `Tooltip`, `TreeView`
+- **Typography and content:** `Code`, `CodeBlock`, `Heading`, `Label`, `Mark`, `Pre`, `Text`
+
+## Themes
+
+The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Apply one with `data-tui-theme` on a wrapper to scope the theme.
