@@ -1,0 +1,59 @@
+# Gates: TUI component reference and library
+
+OWNS: openspec/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, GATES.md
+
+Scope: Maintain the source-backed TUI component library, registry, README, and one default visual preview and screenshot for each exported component.
+
+- [x] G1: The OpenSpec change validates against the repository schema.
+  CHECK: openspec validate expand-astro-tui-component-library --strict
+  EXPECT: Change 'expand-astro-tui-component-library' is valid
+  EVIDENCE: automatic-evidence=v1; definition-sha256=858692cdbf9c5004315561b3b1b9adfd41d6a3a23473e8ce92fa50dac81ccc1b; exit=0; EXPECT=matched; output-sha256=02bafd561617ba1fed875c9064f25708c5e17f5b273fb899941e65b43ea2e1f4; output-bytes=53; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+
+- [x] G2: The docs app check succeeds after the component and registry changes.
+  CHECK: pnpm check
+  EXPECT: 0 warnings
+  EVIDENCE: automatic-evidence=v1; definition-sha256=0f3cdc23ab674d0f5662e1e8d47ddf17c6673b640d4763e95d0c04395e0237b4; exit=0; EXPECT=matched; output-sha256=8a81d2ce1072ea5742ed912dcf2ec0e99c3f6c27e1d3b7e489afbb73cfb8c818; output-bytes=280; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+
+- [x] G3: The package and docs production build succeeds.
+  CHECK: pnpm build
+  EXPECT: Complete!
+  EVIDENCE: automatic-evidence=v1; definition-sha256=3f50223bd80020cfeb22cefdeb8f478ef02516c457492bc981f1ecf104e31430; exit=0; EXPECT=matched; output-sha256=71a9c211483df81ae67355982e9683ce387af8f2e2c8acbdd3c68c282185c900; output-bytes=2891; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+
+- [x] G4: Every supplied reference has an evidence entry and requested screenshot/source link.
+  EVIDENCE: 102 unique URL records each resolve to a captured-page note and screenshot; all 45 component rows link to local Astro source and inspected upstream page/source. The reference validator found no missing files or empty page notes.
+
+- [x] G5: The rendered component examples and interaction states were reviewed against reference evidence.
+  EVIDENCE: Chrome screenshot `docs/references/assets/local-component-gallery.png` reviewed. Dialog, drawer, calendar, tabs, slider, tree and combobox states were opened or changed in Chrome; behavior checks are recorded in the registry. Local Chrome page-error output was empty.
+
+- [x] G6: Built registry index and item routes cover every package export.
+  CHECK: pnpm build && node scripts/verify-component-registry.mjs registry
+  EXPECT: registry verification passed: 45
+  EVIDENCE: automatic-evidence=v1; definition-sha256=d66e5ede0eb27afcd7a691696d793e27ff74dd929e4f0917636128c6ad489902; exit=0; EXPECT=matched; output-sha256=badc469642914ca43df7015982209ad172f9cf86e4fa387003eef4e242044e76; output-bytes=2945; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+
+- [x] G7: Package README inventories every exported component and theme.
+  CHECK: node scripts/verify-component-registry.mjs readme
+  EXPECT: README inventory verification passed: 45 components, 9 themes
+  EVIDENCE: automatic-evidence=v1; definition-sha256=c77309ad070a2b2f52dbb21e861b84aa4fbe5fec78dfee02e363dc9e20daae06; exit=0; EXPECT=matched; output-sha256=42e282fadf4a0cd103c010f359c6c6ec771582a696e1353a1370765b197be3f4; output-bytes=62; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+
+- [x] G8: The component registry specification validates and the docs app checks and builds.
+  CHECK: openspec validate component-registry --strict && pnpm check && pnpm build
+  EXPECT: Complete!
+  EVIDENCE: automatic-evidence=v1; definition-sha256=becd4b0074548290b19fce2e5168fe89c63d9bb17bab5bdd59551ede9d7aa939; exit=0; EXPECT=matched; output-sha256=55383821153ce6bc5aedfd462438c0ae1f4e0b098450303a34fa3ac8047b6134; output-bytes=3214; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+
+- [x] G9: The catalog has exactly one isolated preview for every exported component.
+  CHECK: pnpm build && node scripts/verify-component-visual-catalog.mjs previews
+  EXPECT: preview verification passed: 45 components
+  EVIDENCE: automatic-evidence=v1; definition-sha256=bc5362513ac61271c75f81e4e53a6fe32f5f8ee532afc4e263bcdd9d13b379fc; exit=0; EXPECT=matched; output-sha256=8505d2df6cc7de85efc5e65d5e82d258e06128b0d792b1faaeca2d12c53474bf; output-bytes=2934; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+
+- [x] G10: Every component has a linked screenshot with accessible text.
+  CHECK: node scripts/verify-component-visual-catalog.mjs screenshots
+  EXPECT: screenshot verification passed: 45 components
+  EVIDENCE: automatic-evidence=v1; definition-sha256=21f620a2ec98648a0863df9031802c3a654d952bdf54e96ef744570e53626e20; exit=0; EXPECT=matched; output-sha256=2e57637ec3d9b38947b56301a523a3357ae5b52da88d5da1ad11293bc464cbd6; output-bytes=56; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+
+- [x] G11: The visual-catalog change and docs app pass strict validation and build checks.
+  CHECK: openspec validate component-visual-catalog --strict && pnpm check && pnpm build
+  EXPECT: Complete!
+  EVIDENCE: automatic-evidence=v1; definition-sha256=120adbab1489b20f80ad9ae788634eae6c9ef9a60cf5661e1c12729f414d7963; exit=0; EXPECT=matched; output-sha256=5489d033ac91281fdc274af60c9fbe6714d29f922340d179799fec61d56df1d9; output-bytes=3213; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+
+- [x] G12: Each default preview and screenshot is visually reviewed in a controlled browser.
+  EVIDENCE: Reviewed a labelled contact sheet of all 45 component PNGs and the full rendered catalog in controlled agent-browser. All 45 catalog images decoded successfully and the browser reported no page errors.

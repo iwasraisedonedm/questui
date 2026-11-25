@@ -1,0 +1,6 @@
+---
+type Item = { label: string; href: string; disabled?: boolean };
+type Props = { label?: string; items: Item[]; class?: string };
+const { label = 'Open menu', items, class: className } = Astro.props;
+---
+<details class:list={['tui-menu', className]}><summary>{label}</summary><ul>{items.map((item) => <li><a href={item.href} aria-disabled={item.disabled || undefined} tabindex={item.disabled ? -1 : undefined}>{item.label}</a></li>)}</ul><slot /></details>

@@ -1,7 +1,4 @@
-const components = [
-  'alert', 'badge', 'button', 'card', 'checkbox',
-  'input', 'progress', 'separator', 'spinner', 'textarea',
-];
+import { registryComponents } from '../../lib/registry-components';
 
 export const prerender = true;
 
@@ -14,14 +11,14 @@ export function GET() {
       description: 'Tailwind CSS v4 theme tokens for TUI Components.',
       files: [{ path: 'packages/ui/src/theme.css', type: 'registry:file', target: 'src/styles/tui-theme.css' }],
     },
-    ...components.map((name) => ({
+    ...registryComponents.map(({ name, exportName }) => ({
       name,
       type: 'registry:item',
-      title: name.charAt(0).toUpperCase() + name.slice(1),
+      title: exportName,
       description: `Astro ${name} component from TUI Components.`,
       registryDependencies: ['@tui-components/theme'],
       files: [{
-        path: `packages/ui/src/components/${name.charAt(0).toUpperCase() + name.slice(1)}.astro`,
+        path: `packages/ui/src/components/${exportName}.astro`,
         type: 'registry:file',
         target: `src/components/tui/${name}.astro`,
       }],

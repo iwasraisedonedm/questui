@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { columns?: number; rows?: number };
+const { columns, rows, class: className, style, ...attributes } = Astro.props;
+---
+<div {...attributes} style={`--tui-view-columns:${columns ? `${columns}ch` : 'auto'};--tui-view-rows:${rows ? `${rows}lh` : 'auto'};${style ?? ''}`} class:list={['tui-view', className]}><slot /></div>

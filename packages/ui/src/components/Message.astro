@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'article'> & { author?: string; time?: string; tone?: 'default' | 'system' | 'accent' };
+const { author, time, tone = 'default', class: className, ...attributes } = Astro.props;
+---
+<article {...attributes} class:list={['tui-message', `tui-message--${tone}`, className]}>
+  {(author || time) && <header class="tui-message__meta">{author && <strong>{author}</strong>}{time && <time>{time}</time>}</header>}
+  <div class="tui-message__body"><slot /></div>
+</article>

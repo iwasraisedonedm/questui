@@ -1,0 +1,39 @@
+---
+type Tab = { id: string; label: string; content: string; disabled?: boolean };
+type Props = { tabs: Tab[]; label?: string; class?: string };
+const { tabs, label = 'Tabs', class: className } = Astro.props;
+const tabId = `tui-tabs-${crypto.randomUUID()}`;
+---
+<div class:list={['tui-tabs', className]} data-tui-tabs id={tabId}>
+  <div role="tablist" aria-label={label} class="tui-tabs__list">{tabs.map((tab, index) => <button type="button" role="tab" id={`${tabId}-${tab.id}`} aria-controls={`${tabId}-panel-${tab.id}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1} disabled={tab.disabled} data-tui-tab={tab.id}>{tab.label}</button>)}</div>
+  {tabs.map((tab, index) => <section role="tabpanel" id={`${tabId}-panel-${tab.id}`} aria-labelledby={`${tabId}-${tab.id}`} tabindex="0" hidden={index !== 0} data-tui-panel={tab.id}><slot name={tab.id}>{tab.content}</slot></section>)}
+</div>
+<script>
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const tab = target.closest<HTMLButtonElement>('[data-tui-tab]');
+    const root = tab?.closest<HTMLElement>('[data-tui-tabs]');
+    if (!tab || !root) return;
+    root.querySelectorAll<HTMLButtonElement>('[data-tui-tab]').forEach((item) => {
+      const selected = item === tab;
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+    });
+    root.querySelectorAll<HTMLElement>('[data-tui-panel]').forEach((panel) => { panel.hidden = panel.dataset.tuiPanel !== tab.dataset.tuiTab; });
+  });
+  document.addEventListener('keydown', (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLButtonElement) || !target.matches('[data-tui-tab]')) return;
+    const root = target.closest<HTMLElement>('[data-tui-tabs]');
+    const tabs = [...(root?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])].filter((item) => !item.disabled);
+    const index = tabs.indexOf(target);
+    let next = index;
+    if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+    else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = tabs.length - 1;
+    else return;
+    event.preventDefault(); tabs[next]?.focus(); tabs[next]?.click();
+  });
+</script>

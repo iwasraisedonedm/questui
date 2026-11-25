@@ -1,0 +1,6 @@
+---
+type Item = { href: string; label: string; current?: boolean };
+type Props = { items: Item[]; label?: string; orientation?: 'horizontal' | 'vertical'; class?: string };
+const { items, label = 'Primary navigation', orientation = 'horizontal', class: className } = Astro.props;
+---
+<nav aria-label={label} class:list={['tui-navigation', `tui-navigation--${orientation}`, className]}><ul>{items.map((item) => <li><a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a></li>)}</ul></nav>

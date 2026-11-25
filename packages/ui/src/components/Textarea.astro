@@ -1,15 +1,17 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'textarea'>;
-const { class: className, rows = 4, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'textarea'> & { size?: 'sm' | 'md' | 'lg' };
+const { class: className, rows = 4, size = 'md', ...attributes } = Astro.props;
+const sizes = { sm: 'min-h-16 px-2 py-1 text-xs', md: 'min-h-24 px-3 py-2 text-sm', lg: 'min-h-32 px-4 py-3 text-base' };
 ---
 
 <textarea
   {...attributes}
   rows={rows}
   class:list={[
-    'min-h-24 w-full resize-y border border-terminal-line bg-terminal-bg px-3 py-2 text-sm text-terminal-fg placeholder:text-terminal-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terminal-accent disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-terminal-danger',
+    'w-full resize-y border border-terminal-line bg-terminal-bg text-terminal-fg placeholder:text-terminal-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terminal-accent disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-terminal-danger',
+    sizes[size],
     className,
   ]}
 ></textarea>

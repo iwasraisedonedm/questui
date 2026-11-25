@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { label?: string; variant?: 'bar' | 'blocks'; value?: number };
+const { label = 'Loading', variant = 'bar', value, class: className, ...attributes } = Astro.props;
+---
+<div {...attributes} role="status" aria-label={label} class:list={['tui-loader', `tui-loader--${variant}`, className]}>
+  {variant === 'bar' ? <progress max="100" value={value} aria-label={label}></progress> : <span aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i style={`--i:${i}`} />)}</span>}
+  <span class="sr-only">{label}</span>
+</div>

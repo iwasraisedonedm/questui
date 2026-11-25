@@ -1,0 +1,99 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = Omit<HTMLAttributes<'input'>, 'type' | 'class'> & { label?: string; class?: string };
+const { label = 'Date', min, max, value, required, disabled, id, class: className, ...attributes } = Astro.props;
+const inputId = id ?? `tui-date-${crypto.randomUUID()}`;
+const calendarId = `${inputId}-calendar`;
+const titleId = `${calendarId}-title`;
+---
+<div class:list={['tui-date-picker', className]} data-tui-date-picker>
+  <label for={inputId} class="tui-label">{label}</label>
+  <div class="tui-date-picker__field">
+    <input {...attributes} id={inputId} class="tui-control tui-date" type="date" name={attributes.name} min={min} max={max} value={value} required={required} disabled={disabled} data-tui-date-input />
+    <button type="button" class="tui-date-picker__trigger" aria-label={`Choose ${label.toLowerCase()}`} aria-haspopup="dialog" aria-expanded="false" aria-controls={calendarId} data-tui-date-open disabled={disabled}>▦</button>
+  </div>
+  <section id={calendarId} role="dialog" aria-labelledby={titleId} class="tui-date-calendar" data-tui-date-calendar hidden>
+    <header><button type="button" aria-label="Previous month" data-tui-date-nav="-1">‹</button><h2 id={titleId} data-tui-date-title></h2><button type="button" aria-label="Next month" data-tui-date-nav="1">›</button></header>
+    <div class="tui-date-calendar__week" aria-hidden="true">{['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => <span>{day}</span>)}</div>
+    <div class="tui-date-calendar__days" role="grid" aria-label="Choose a day" data-tui-date-days></div>
+  </section>
+</div>
+<script>
+  const isoDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const renderDateCalendar = (root: HTMLElement, month: Date) => {
+    const title = root.querySelector<HTMLElement>('[data-tui-date-title]');
+    const days = root.querySelector<HTMLElement>('[data-tui-date-days]');
+    const input = root.querySelector<HTMLInputElement>('[data-tui-date-input]');
+    if (!title || !days || !input) return;
+    const year = month.getFullYear();
+    const monthIndex = month.getMonth();
+    root.dataset.month = `${year}-${monthIndex}`;
+    title.textContent = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(month);
+    days.replaceChildren();
+    const first = new Date(year, monthIndex, 1);
+    const start = new Date(year, monthIndex, 1 - first.getDay());
+    const selected = input.value;
+    for (let index = 0; index < 42; index += 1) {
+      const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
+      const iso = isoDate(date);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('role', 'gridcell');
+      button.textContent = String(date.getDate());
+      button.dataset.tuiDateValue = iso;
+      button.setAttribute('aria-label', new Intl.DateTimeFormat(undefined, { dateStyle: 'full' }).format(date));
+      button.setAttribute('aria-pressed', String(iso === selected));
+      button.tabIndex = iso === selected ? 0 : -1;
+      if (date.getMonth() !== monthIndex) button.dataset.outside = 'true';
+      button.disabled = Boolean((input.min && iso < input.min) || (input.max && iso > input.max));
+      days.append(button);
+    }
+  };
+  document.querySelectorAll<HTMLElement>('[data-tui-date-picker]').forEach((root) => {
+    const input = root.querySelector<HTMLInputElement>('[data-tui-date-input]');
+    const trigger = root.querySelector<HTMLButtonElement>('[data-tui-date-open]');
+    const calendar = root.querySelector<HTMLElement>('[data-tui-date-calendar]');
+    if (!input || !trigger || !calendar) return;
+    const initial = input.value ? new Date(`${input.value}T12:00:00`) : new Date();
+    renderDateCalendar(root, initial);
+    const close = () => { calendar.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+    trigger.addEventListener('click', () => {
+      const month = input.value ? new Date(`${input.value}T12:00:00`) : new Date();
+      renderDateCalendar(root, month);
+      calendar.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      calendar.querySelector<HTMLButtonElement>('[aria-pressed="true"]:not(:disabled), [data-tui-date-value]:not(:disabled)')?.focus();
+    });
+    calendar.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLButtonElement)) return;
+      if (target.matches('[data-tui-date-nav]')) {
+        const [year, monthIndex] = (root.dataset.month ?? '').split('-').map(Number);
+        const month = Number.isFinite(year) && Number.isFinite(monthIndex) ? new Date(year, monthIndex, 1) : new Date();
+        month.setMonth(month.getMonth() + Number(target.dataset.tuiDateNav));
+        renderDateCalendar(root, month);
+        calendar.querySelector<HTMLButtonElement>('[data-tui-date-value]:not(:disabled)')?.focus();
+      } else if (target.dataset.tuiDateValue) {
+        input.value = target.dataset.tuiDateValue;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        close();
+        trigger.focus();
+      }
+    });
+    calendar.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { event.preventDefault(); close(); trigger.focus(); return; }
+      const target = event.target;
+      if (!(target instanceof HTMLButtonElement) || !target.hasAttribute('data-tui-date-value')) return;
+      const buttons = [...calendar.querySelectorAll<HTMLButtonElement>('[data-tui-date-value]:not(:disabled)')];
+      const index = buttons.indexOf(target);
+      const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key as 'ArrowLeft'];
+      if (delta === undefined && event.key !== 'Home' && event.key !== 'End') return;
+      event.preventDefault();
+      const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (index + delta! + buttons.length) % buttons.length;
+      buttons[nextIndex]?.focus();
+    });
+    input.addEventListener('change', () => renderDateCalendar(root, input.value ? new Date(`${input.value}T12:00:00`) : new Date()));
+    document.addEventListener('click', (event) => { if (event.target instanceof Node && !root.contains(event.target)) close(); });
+  });
+</script>

@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'details'> & { title: string; name?: string; open?: boolean };
+const { title, name, open = false, class: className, ...attributes } = Astro.props;
+---
+<details {...attributes} name={name} open={open} class:list={['tui-accordion', className]}><summary>{title}<span aria-hidden="true">[+]</span></summary><div class="tui-accordion__content"><slot /></div></details>
