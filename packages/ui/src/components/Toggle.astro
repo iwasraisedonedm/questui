@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = Omit<HTMLAttributes<'input'>, 'type'> & { label: string; onLabel?: string; offLabel?: string };
+const { label, onLabel = 'ON', offLabel = 'OFF', class: className, ...attributes } = Astro.props;
+---
+<label class:list={['tui-toggle', className]}><input {...attributes} type="checkbox" role="switch" /><span class="tui-toggle__track" aria-hidden="true"><span data-on={onLabel} data-off={offLabel}></span></span><span>{label}</span></label>

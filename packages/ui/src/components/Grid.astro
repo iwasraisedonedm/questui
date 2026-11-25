@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { columns?: number; gap?: number };
+const { columns = 2, gap = 1, class: className, style, ...attributes } = Astro.props;
+---
+<div {...attributes} style={`--tui-grid-columns:${columns};--tui-grid-gap:${gap}ch;${style ?? ''}`} class:list={['tui-grid', className]}><slot /></div>

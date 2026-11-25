@@ -16,6 +16,15 @@ pnpm dev
 
 The development command builds the framework stylesheet and starts the showcase. To check the production output, run `pnpm build`.
 
-## Status
+## Components
 
-Early foundation release. Current components: Button, Input, Textarea, Checkbox, Badge, Card, Alert, Separator, Spinner, and Progress.
+The package exports 45 Astro components across typography, actions and status, forms, layout and navigation, overlays, and data display. Nine scoped theme presets are included: dark, light, amber, Catppuccin, Everforest, Gruvbox, Nord, Osmium, and Vitesse. Browse the rendered examples at `/components/`, review the props in [`docs/components/API.md`](docs/components/API.md), and see the source-backed reference inventory in [`docs/references/TUI-COMPONENT-REGISTRY.md`](docs/references/TUI-COMPONENT-REGISTRY.md).
+
+Import the shared styles once in the site's global stylesheet:
+
+```css
+@import 'tailwindcss';
+@import 'tui-components/styles.css';
+```
+
+Components render semantic HTML. Native browser controls provide form, disclosure, date, and dialog behavior; tabs and slider value readouts receive small progressive-enhancement scripts.

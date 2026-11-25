@@ -1,0 +1,26 @@
+---
+type Props = { title: string; trigger?: string; id?: string; class?: string; closeLabel?: string };
+const { title, trigger = 'Open dialog', id, class: className, closeLabel = 'Close dialog' } = Astro.props;
+const dialogId = id ?? `tui-dialog-${crypto.randomUUID()}`;
+---
+<button type="button" class="tui-dialog-trigger" data-tui-dialog-open={dialogId}>{trigger}</button>
+<dialog id={dialogId} aria-labelledby={`${dialogId}-title`} class:list={['tui-dialog', className]}>
+  <header class="tui-dialog__header"><h2 id={`${dialogId}-title`}>{title}</h2><form method="dialog"><button type="submit" aria-label={closeLabel}>×</button></form></header>
+  <div class="tui-dialog__body"><slot /></div>
+</dialog>
+<script>
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const openButton = target.closest<HTMLButtonElement>('[data-tui-dialog-open]');
+    if (openButton) {
+      const dialog = document.getElementById(openButton.dataset.tuiDialogOpen ?? '');
+      if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+      return;
+    }
+    if (target instanceof HTMLDialogElement && target.classList.contains('tui-dialog') && target.open) {
+      const rect = target.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) target.close();
+    }
+  });
+</script>

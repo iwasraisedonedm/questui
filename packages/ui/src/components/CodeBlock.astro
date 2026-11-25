@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'pre'> & { language?: string; filename?: string; code?: string; lines?: boolean; copy?: boolean };
+const { language, filename, code, lines = false, copy = false, class: className, ...attributes } = Astro.props;
+---
+<figure class="tui-codeblock">
+  {filename && <figcaption class="tui-codeblock__caption">{filename}{language && <span>{language}</span>}</figcaption>}
+  <pre {...attributes} class:list={['tui-pre', 'tui-codeblock__pre', className]} data-lines={lines || undefined}><code>{code !== undefined ? code.split('\n').map((line, index) => <span data-line={index + 1}>{line || ' '}</span>) : <slot />}</code></pre>
+  {copy && <button class="tui-codeblock__copy" type="button" aria-label="Copy code">Copy</button>}
+</figure>
+{copy && <script>
+  document.addEventListener('click', async (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLButtonElement) || !target.matches('.tui-codeblock__copy')) return;
+    const code = target.closest('figure')?.querySelector('code')?.textContent;
+    if (code === undefined) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      target.textContent = 'Copied';
+      window.setTimeout(() => { target.textContent = 'Copy'; }, 1200);
+    } catch { target.textContent = 'Copy unavailable'; }
+  });
+</script>}

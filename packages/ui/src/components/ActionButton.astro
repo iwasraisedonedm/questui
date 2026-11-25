@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'button'> & { variant?: 'primary' | 'secondary'; hotkey?: string };
+const { variant = 'primary', hotkey, class: className, type = 'button', ...attributes } = Astro.props;
+---
+<button {...attributes} type={type} class:list={['tui-action-button', `tui-action-button--${variant}`, className]}><slot name="icon" />{hotkey && <kbd class="tui-action-button__hotkey">{hotkey}</kbd>}<span><slot /></span></button>

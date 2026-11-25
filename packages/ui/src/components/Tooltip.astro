@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'span'> & { content: string; placement?: 'top' | 'bottom' };
+const { content, placement = 'top', class: className, ...attributes } = Astro.props;
+const tooltipId = `tui-tooltip-${crypto.randomUUID()}`;
+---
+<span {...attributes} tabindex="0" class:list={['tui-tooltip', `tui-tooltip--${placement}`, className]} aria-describedby={tooltipId}><slot /><span role="tooltip" id={tooltipId} class="tui-tooltip__content">{content}</span></span>

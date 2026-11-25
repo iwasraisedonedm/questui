@@ -1,12 +1,14 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'span'> & { label?: string; size?: 'sm' | 'md' | 'lg' };
-const { label = 'Loading', size = 'md', class: className, ...attributes } = Astro.props;
+type Variant = 'circle' | 'dots' | 'arrows' | 'cross' | 'square' | 'pie' | 'half' | 'vertical-bars';
+type Props = HTMLAttributes<'span'> & { label?: string; size?: 'sm' | 'md' | 'lg'; variant?: Variant };
+const { label = 'Loading', size = 'md', variant = 'circle', class: className, ...attributes } = Astro.props;
 const sizes = { sm: 'size-3', md: 'size-5', lg: 'size-7' };
+const glyphs: Record<Exclude<Variant, 'circle'>, string> = { dots: '·', arrows: '↗', cross: '+', square: '■', pie: '◔', half: ')', 'vertical-bars': '▂' };
 ---
 
 <span {...attributes} role="status" class:list={['inline-flex items-center gap-2 text-sm text-terminal-muted', className]}>
-  <span aria-hidden="true" class:list={['tui-spinner rounded-full border-2 border-terminal-line border-t-terminal-accent motion-safe:animate-[tui-spin_900ms_linear_infinite]', sizes[size]]}></span>
+  {variant === 'circle' ? <span aria-hidden="true" class:list={['tui-spinner rounded-full border-2 border-terminal-line border-t-terminal-accent motion-safe:animate-[tui-spin_900ms_linear_infinite]', sizes[size]]}></span> : <span aria-hidden="true" class:list={['tui-spinner__glyph', `tui-spinner__glyph--${variant}`, sizes[size]]}>{glyphs[variant]}</span>}
   <span class="sr-only">{label}</span>
 </span>

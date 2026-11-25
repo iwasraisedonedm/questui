@@ -1,0 +1,9 @@
+---
+type Option = { value: string; label: string; disabled?: boolean };
+type Props = { name: string; options: Option[]; value?: string; legend?: string; required?: boolean; disabled?: boolean; orientation?: 'vertical' | 'horizontal'; class?: string };
+const { name, options, value, legend, required = false, disabled = false, orientation = 'vertical', class: className } = Astro.props;
+---
+<fieldset class:list={['tui-radio-group', `tui-radio-group--${orientation}`, className]} disabled={disabled}>
+  {legend && <legend class="tui-label">{legend}</legend>}
+  {options.map((option) => <label class="tui-choice"><input type="radio" name={name} value={option.value} checked={value === option.value} disabled={option.disabled} required={required} /><span>{option.label}</span></label>)}
+</fieldset>
