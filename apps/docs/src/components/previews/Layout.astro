@@ -1,0 +1,46 @@
+---
+import { Accordion, BreadCrumbs, Card, CardDouble, Divider, Grid, Menu, Navigation, Separator, SidebarLayout, Tabs, View } from 'tui-components';
+import ComponentPreview from '../ComponentPreview.astro';
+---
+
+<section id="layout-navigation" class="mb-14" aria-labelledby="layout-title">
+  <h2 id="layout-title" class="mb-5 border-b border-terminal-line pb-3 text-2xl">Layout &amp; navigation</h2>
+  <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <ComponentPreview name="Card" slug="card" description="Single-line framed container with a concise title." api="title is optional. Content is supplied in the default slot." usage={'<Card title="System">All systems nominal.</Card>'}>
+      <Card title="System">All systems nominal.</Card>
+    </ComponentPreview>
+    <ComponentPreview name="CardDouble" slug="card-double" description="Double-line ASCII frame with title and eyebrow." api="title and eyebrow are optional. Content is supplied in the default slot." usage={'<CardDouble title="SYSTEM" eyebrow="node 01">Online</CardDouble>'}>
+      <CardDouble title="SYSTEM" eyebrow="node 01">Online</CardDouble>
+    </ComponentPreview>
+    <ComponentPreview name="Grid" slug="grid" description="Two-column character grid using default column and gap values." api="columns defaults to 2; gap is measured in character units and defaults to 1." usage={'<Grid><span>North</span><span>South</span></Grid>'}>
+      <Grid><span class="border border-terminal-line p-2">North</span><span class="border border-terminal-line p-2">South</span></Grid>
+    </ComponentPreview>
+    <ComponentPreview name="Divider" slug="divider" description="Horizontal divider with a short label." api="vertical defaults to false and character defaults to ─. label is optional." usage={'<Divider label="system event" />'}>
+      <Divider label="system event" />
+    </ComponentPreview>
+    <ComponentPreview name="Separator" slug="separator" description="Semantic horizontal separator with a label." api="label is optional; without a label this is a native horizontal rule." usage={'<Separator label="log boundary" />'}>
+      <Separator label="log boundary" />
+    </ComponentPreview>
+    <ComponentPreview name="Accordion" slug="accordion" description="Closed native disclosure with a deterministic summary." api="title is required. open controls the initial state and defaults to false; name groups exclusive disclosures." usage={'<Accordion title="Connection details">Latency: 18 ms</Accordion>'}>
+      <Accordion title="Connection details">Latency: 18 ms.</Accordion>
+    </ComponentPreview>
+    <ComponentPreview name="Tabs" slug="tabs" description="Two-tab interface with the first tab active by default." api="tabs is required and contains id, label, content, and optional disabled. label defaults to Tabs." usage={'<Tabs label="Status" tabs={tabs} />'}>
+      <Tabs label="Status views" tabs={[{ id: 'summary', label: 'Summary', content: 'All systems nominal.' }, { id: 'events', label: 'Events', content: 'No recent events.' }]} />
+    </ComponentPreview>
+    <ComponentPreview name="SidebarLayout" slug="sidebar-layout" description="Sidebar and main content with the default sidebar width." api="sidebarWidth defaults to 16rem. Provide sidebar and main content through named and default slots." usage={'<SidebarLayout><span slot="sidebar">Projects</span><main>Workspace</main></SidebarLayout>'}>
+      <SidebarLayout><span slot="sidebar">Projects<br />Settings</span><main>Workspace</main></SidebarLayout>
+    </ComponentPreview>
+    <ComponentPreview name="Navigation" slug="navigation" description="Horizontal navigation with a current page indication." api="items is required. label and horizontal orientation are the defaults; each item has href and label, and may be current." usage={'<Navigation items={[{ href: "/", label: "Home" }]} />'}>
+      <Navigation items={[{ href: '#home', label: 'Home' }, { href: '#projects', label: 'Projects', current: true }]} />
+    </ComponentPreview>
+    <ComponentPreview name="Menu" slug="menu" description="Closed native disclosure menu with deterministic links." api="items is required; label defaults to Open menu. Links may be disabled and custom content can follow in the default slot." usage={'<Menu items={[{ href: "/settings", label: "Settings" }]} />'}>
+      <Menu items={[{ href: '#overview', label: 'Overview' }, { href: '#settings', label: 'Settings' }]} />
+    </ComponentPreview>
+    <ComponentPreview name="BreadCrumbs" slug="bread-crumbs" description="Two-level breadcrumb trail ending at the current page." api="items is required. label defaults to Breadcrumbs and separator defaults to /. Items may have href and current." usage={'<BreadCrumbs items={[{ href: "/", label: "Home" }, { label: "Projects", current: true }]} />'}>
+      <BreadCrumbs items={[{ href: '#home', label: 'Home' }, { label: 'Projects', current: true }]} />
+    </ComponentPreview>
+    <ComponentPreview name="View" slug="view" description="Fixed character-cell viewport with explicit reproducible dimensions." api="columns is measured in ch and rows in lh. Content is supplied in the default slot." usage={'<View columns={32} rows={5}>Fixed-width terminal view</View>'}>
+      <View columns={32} rows={5} class="border border-terminal-line p-2">Fixed-width terminal view</View>
+    </ComponentPreview>
+  </div>
+</section>

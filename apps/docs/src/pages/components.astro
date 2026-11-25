@@ -1,76 +1,32 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import {
-  Accordion, ActionBar, ActionButton, Alert, Badge, BreadCrumbs, Button, Card, CardDouble,
-  Checkbox, Code, CodeBlock, ComboBox, DatePicker, Dialog, Divider, Drawer, Grid, Heading,
-  Input, Label, Loader, Mark, Menu, Message, Navigation, Popover, Pre, Progress, Radio,
-  Range, Select, Separator, SidebarLayout, Slider, Spinner, Switch, Table, Tabs, Text, Textarea, Toggle,
-  Tooltip, TreeView, View,
-} from 'tui-components';
+import Typography from '../components/previews/Typography.astro';
+import Actions from '../components/previews/Actions.astro';
+import Forms from '../components/previews/Forms.astro';
+import Layout from '../components/previews/Layout.astro';
+import Overlays from '../components/previews/Overlays.astro';
+
 const categories = [
-  ['Typography & content', ['Heading', 'Text', 'Label', 'Code', 'CodeBlock', 'Pre', 'Mark']],
-  ['Actions & status', ['Button', 'ActionButton', 'ActionBar', 'Badge', 'Alert', 'Message', 'Progress', 'Loader', 'Spinner']],
-  ['Forms', ['Input', 'Textarea', 'Select', 'Checkbox', 'Radio', 'Toggle', 'Switch', 'Slider', 'Range', 'ComboBox', 'DatePicker']],
-  ['Layout & navigation', ['Card', 'CardDouble', 'Grid', 'Divider', 'Separator', 'Accordion', 'Tabs', 'SidebarLayout', 'Navigation', 'Menu', 'BreadCrumbs', 'View']],
-  ['Overlays & data', ['Dialog', 'Drawer', 'Popover', 'Tooltip', 'Table', 'TreeView']],
+  ['Typography & content', 'typography-content'],
+  ['Actions & status', 'actions-status'],
+  ['Forms', 'forms'],
+  ['Layout & navigation', 'layout-navigation'],
+  ['Overlays & data', 'overlays-data'],
 ];
 ---
 
-<SiteLayout title="Component gallery">
+<SiteLayout title="Component catalog" description="Default dark-theme previews, screenshots, usage examples, and API notes for all 45 TUI components.">
   <div class="min-h-screen bg-terminal-bg">
     <header class="border-b border-terminal-line"><div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8"><a href="/" class="font-bold">TUI<span class="text-terminal-accent">/</span>COMPONENTS</a><nav aria-label="Main navigation" class="flex gap-5 text-xs text-terminal-muted"><a href="/">Home</a><a href="/components/" aria-current="page">Components</a><a href="/#install">Install</a></nav></div></header>
     <main class="mx-auto max-w-7xl px-5 py-12 sm:px-8">
-      <header class="mb-10 border-b border-terminal-line pb-8"><p class="mb-2 text-xs uppercase tracking-[.18em] text-terminal-accent">Reference gallery / 45 components</p><h1 class="text-4xl font-bold">Component catalog</h1><p class="mt-4 max-w-3xl text-sm leading-7 text-terminal-muted">Semantic Astro components built for terminal-style interfaces. Interactive examples use browser-native controls and small progressive enhancement scripts.</p></header>
-
-      <nav aria-label="Component categories" class="mb-12 flex flex-wrap gap-3 text-xs">{categories.map(([category]) => <a class="border border-terminal-line px-3 py-2 text-terminal-muted hover:text-terminal-accent" href={`#${String(category).toLowerCase().replaceAll(' & ', '-')}`}>{category}</a>)}</nav>
-
-      <section id="typography-content" class="mb-14" aria-labelledby="typography-title"><h2 id="typography-title" class="mb-5 border-b border-terminal-line pb-3 text-2xl">Typography &amp; content</h2><div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Card title="Heading"><Heading level={3}>A terminal heading</Heading><Text tone="muted">Heading levels remain semantic.</Text></Card>
-        <Card title="Text / Label"><Label for="gallery-name">Operator name</Label><Input id="gallery-name" name="gallery-name" placeholder="operator" /><Text>Readable interface copy, with <Mark>highlighted status</Mark> and <Code>inline code</Code>.</Text></Card>
-        <Card title="CodeBlock"><CodeBlock filename="deploy.sh" language="shell" code={`pnpm build\npnpm deploy`} lines copy /></Card>
-        <Card title="Pre"><Pre size="sm">{`$ status\n✓ all systems nominal\n$ _`}</Pre></Card>
-      </div></section>
-
-      <section id="actions-status" class="mb-14" aria-labelledby="actions-title"><h2 id="actions-title" class="mb-5 border-b border-terminal-line pb-3 text-2xl">Actions &amp; status</h2><div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Card title="Button"><div class="flex flex-wrap gap-2"><Button>Run</Button><Button variant="outline">Cancel</Button><Button variant="danger">Delete</Button></div></Card>
-        <Card title="ActionButton / ActionBar"><ActionBar><ActionButton hotkey="F1">Help</ActionButton><ActionButton variant="secondary" hotkey="^S">Save</ActionButton></ActionBar></Card>
-        <Card title="Badge"><div class="flex flex-wrap gap-2"><Badge>queued</Badge><Badge tone="success">ready</Badge><Badge tone="warning">waiting</Badge><Badge tone="danger">failed</Badge></div></Card>
-        <Card title="Alert"><Alert tone="success">Connection established.</Alert></Card>
-        <Card title="Message"><Message author="operator" time="now">Build finished; output is ready to review.</Message></Card>
-        <Card title="Progress / Loader"><Progress value={68} label="Build progress" /><div class="mt-4"><Loader variant="blocks" label="Loading job" /></div></Card>
-        <Card title="Spinner"><div class="flex flex-wrap items-center gap-4"><Spinner label="Refreshing" /><Spinner variant="dots" label="Refreshing dots" /><Spinner variant="arrows" label="Refreshing arrows" /><Spinner variant="cross" label="Refreshing cross" /><Spinner variant="square" label="Refreshing square" /><Spinner variant="pie" label="Refreshing pie" /><Spinner variant="half" label="Refreshing half" /><Spinner variant="vertical-bars" label="Refreshing bars" /><Spinner size="lg" label="Syncing data" /></div></Card>
-      </div></section>
-
-      <section id="forms" class="mb-14" aria-labelledby="forms-title"><h2 id="forms-title" class="mb-5 border-b border-terminal-line pb-3 text-2xl">Forms</h2><div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Card title="Input / Textarea"><div class="grid gap-3"><Input aria-label="Search" placeholder="Search commands…" /><Textarea aria-label="Notes" rows={3} placeholder="Add a note…" /></div></Card>
-        <Card title="Select"><Select label="Environment" name="environment"><option>Development</option><option>Staging</option><option>Production</option></Select></Card>
-        <Card title="Checkbox / Radio"><div class="grid gap-3"><Checkbox name="remember" label="Remember this choice" /><Radio name="region" legend="Region" options={[{ value: 'west', label: 'West' }, { value: 'east', label: 'East' }]} /></div></Card>
-        <Card title="Toggle / Switch / Slider / Range"><div class="grid gap-4"><Toggle name="notifications" label="Notifications" /><Switch name="sync" label="Background sync" checked /><Slider label="Verbosity" value={3} min={1} max={5} /><Range label="Output width" value={72} min={40} max={120} /></div></Card>
-        <Card title="ComboBox"><ComboBox label="Framework" options={[{ value: 'astro', label: 'Astro', description: 'Meta-framework' }, { value: 'tailwind', label: 'Tailwind CSS', description: 'Utility CSS' }, { value: 'typescript', label: 'TypeScript', description: 'Typed JavaScript' }]} /></Card>
-        <Card title="DatePicker"><DatePicker label="Run date" name="run-date" /></Card>
-      </div></section>
-
-      <section id="layout-navigation" class="mb-14" aria-labelledby="layout-title"><h2 id="layout-title" class="mb-5 border-b border-terminal-line pb-3 text-2xl">Layout &amp; navigation</h2><div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Card title="Card"><p>Single-line frame for grouped content.</p></Card>
-        <Card title="CardDouble"><CardDouble title="SYSTEM" eyebrow="node 01">Double-line ASCII frame.</CardDouble></Card>
-        <Card title="Grid"><Grid columns={2}><span class="border border-terminal-line p-2">A</span><span class="border border-terminal-line p-2">B</span></Grid></Card>
-        <Card title="Divider / Separator"><Divider label="system event" /><Separator label="log boundary" /></Card>
-        <Card title="Accordion"><Accordion title="Connection details">TLS session active. Latency 18 ms.</Accordion></Card>
-        <Card title="Tabs"><Tabs label="Status views" tabs={[{ id: 'summary', label: 'Summary', content: 'All services available.' }, { id: 'events', label: 'Events', content: 'No recent events.' }]} /></Card>
-        <Card title="SidebarLayout"><SidebarLayout><span slot="sidebar">Navigation<br />Projects<br />Settings</span><p>Main workspace</p></SidebarLayout></Card>
-        <Card title="Navigation / BreadCrumbs"><Navigation items={[{ href: '/', label: 'Home' }, { href: '/components/', label: 'Components', current: true }]} /><div class="mt-4"><BreadCrumbs items={[{ href: '/', label: 'Home' }, { label: 'Components', current: true }]} /></div></Card>
-        <Card title="Menu"><Menu items={[{ label: 'Overview', href: '#typography-content' }, { label: 'Forms', href: '#forms' }, { label: 'Install', href: '/#install' }]} /></Card>
-        <Card title="View"><View columns={32} rows={5} class="border border-terminal-line p-2">Fixed character-cell view</View></Card>
-      </div></section>
-
-      <section id="overlays-data" class="mb-14" aria-labelledby="overlays-title"><h2 id="overlays-title" class="mb-5 border-b border-terminal-line pb-3 text-2xl">Overlays &amp; data</h2><div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Card title="Dialog"><Dialog title="Confirm command" trigger="Review command"><p>Run the selected command?</p><form method="dialog" class="mt-4"><Button type="submit">Continue</Button></form></Dialog></Card>
-        <Card title="Drawer"><Drawer title="Session details" trigger="Open details"><p>Current session: local.</p></Drawer></Card>
-        <Card title="Popover / Tooltip"><div class="flex items-center gap-5"><Popover label="Options"><p>Additional settings.</p></Popover><Tooltip content="More information">Help</Tooltip></div></Card>
-        <Card title="Table"><Table caption="Recent jobs"><thead><tr><th scope="col">Job</th><th scope="col">State</th></tr></thead><tbody><tr><th scope="row">Build #42</th><td>Ready</td></tr><tr><th scope="row">Build #41</th><td>Passed</td></tr></tbody></Table></Card>
-        <Card title="TreeView"><TreeView label="Project files"><details open><summary>src</summary><ul><li>index.astro</li><li>styles.css</li></ul></details><details><summary>docs</summary><p>Reference registry</p></details></TreeView></Card>
-      </div></section>
-      <section class="border-t border-terminal-line pt-6"><p class="text-xs text-terminal-muted">45 exports · <a class="text-terminal-accent underline" href="https://github.com/iwasraisedonedm/tui-components/blob/orchestration/integration/docs/references/TUI-COMPONENT-REGISTRY.md">Open the source and screenshot registry</a></p></section>
+      <header class="mb-10 border-b border-terminal-line pb-8"><p class="mb-2 text-xs uppercase tracking-[.18em] text-terminal-accent">Reference gallery / 45 components</p><h1 class="text-4xl font-bold">Component catalog</h1><p class="mt-4 max-w-3xl text-sm leading-7 text-terminal-muted">Each component is shown alone in its documented default state, with a matching dark-theme screenshot, API notes, and a copyable usage pattern. Interactive examples remain available in the preview frames.</p></header>
+      <nav aria-label="Component categories" class="mb-12 flex flex-wrap gap-3 text-xs">{categories.map(([category, id]) => <a class="border border-terminal-line px-3 py-2 text-terminal-muted hover:text-terminal-accent" href={`#${id}`}>{category}</a>)}</nav>
+      <Typography />
+      <Actions />
+      <Forms />
+      <Layout />
+      <Overlays />
+      <section class="border-t border-terminal-line pt-6"><p class="text-xs text-terminal-muted">45 exports · <a class="text-terminal-accent underline" href="https://github.com/iwasraisedonedm/tui-components/blob/orchestration/integration/docs/references/TUI-COMPONENT-REGISTRY.md">Open the complete source and reference registry</a></p></section>
     </main>
   </div>
 </SiteLayout>
