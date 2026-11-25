@@ -2,7 +2,7 @@
 
 OWNS: openspec/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, GATES.md
 
-Scope: Maintain the source-backed TUI component library, registry, README, and one default visual preview and screenshot for each exported component.
+Scope: Maintain the source-backed old-school TUI component library and capture its production-ready end state as a comprehensive example plus a phased, implementation-ready OpenSpec roadmap.
 
 - [x] G1: The OpenSpec change validates against the repository schema.
   CHECK: openspec validate expand-astro-tui-component-library --strict
@@ -57,3 +57,12 @@ Scope: Maintain the source-backed TUI component library, registry, README, and o
 
 - [x] G12: Each default preview and screenshot is visually reviewed in a controlled browser.
   EVIDENCE: Reviewed a labelled contact sheet of all 45 component PNGs and the full rendered catalog in controlled agent-browser. All 45 catalog images decoded successfully and the browser reported no page errors.
+
+- [ ] G13: The roadmap defines one complete, distinctly old-school TUI example that demonstrates the library as a coherent system.
+  EVIDENCE: pending
+
+- [ ] G14: Every roadmap phase has its own ordered, actionable checklist with dependencies and completion criteria spanning capability and maintainability.
+  EVIDENCE: pending
+
+- [ ] G15: The OpenSpec proposal, requirements, design, and tasks agree on the focused WebTUI/Tuimorphic-inspired scope and provide a clear handoff for phased implementation.
+  EVIDENCE: pending
