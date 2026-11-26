@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { size?: number; axis?: 'inline' | 'block' };
+const { size, axis = 'inline', class: className, style, ...attributes } = Astro.props;
+const safe = typeof size === 'number' && Number.isFinite(size) ? Math.max(0, size) : undefined;
+---
+<div {...attributes} aria-hidden="true" style={`--tui-spacer-size:${safe ?? 0}${axis === 'inline' ? 'ch' : 'lh'};${style ?? ""}`} class:list={['tui-spacer', `tui-spacer--${axis}`, safe !== undefined && 'tui-spacer--fixed', className]}></div>

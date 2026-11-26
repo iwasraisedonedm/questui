@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { density?: 'compact' | 'standard'; framed?: boolean };
+const { density = 'standard', framed = true, class: className, style, ...attributes } = Astro.props;
+
+---
+<div {...attributes} style={style} class:list={['tui-inset', density === 'compact' && 'tui-inset--compact', framed && 'tui-inset--framed', className]}><slot /></div>

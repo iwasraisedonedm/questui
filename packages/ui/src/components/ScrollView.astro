@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { label: string; rows?: number; axis?: 'both' | 'vertical' | 'horizontal' };
+const { label, rows = 6, axis = 'both', tabindex = 0, class: className, style, ...attributes } = Astro.props;
+const safe = Number.isFinite(rows) ? Math.max(1, rows) : 6;
+---
+<div {...attributes} role="region" aria-label={label} tabindex={tabindex} style={`--tui-scroll-rows:${safe}lh;${style ?? ""}`} class:list={['tui-scroll-view', `tui-scroll-view--${axis}`, className]}><slot /></div>

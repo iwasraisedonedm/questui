@@ -143,3 +143,5 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [ ] Termcn batch 04: run build, registry and browser checks; capture 12 new PNGs; remove capturePending after actual capture. Strict screenshot verification remains required. Revalidate release artifacts if this batch enters the release branch.
 
 - [ ] Integrated expansion: 67 exports; 18 pending captures, type/build checks, browser checks and packed consumer verification. Existing release evidence applies only to its original commit.
+
+- [ ] Batch 05: verify all 74 exports, browser/layout checks and screenshot captures. Release evidence pending.
