@@ -73,4 +73,11 @@ export const registryComponents = [
   { name: 'crosshair-divider', exportName: 'CrosshairDivider' },
   { name: 'character-grid', exportName: 'CharacterGrid' },
   { name: 'resizable-pane', exportName: 'ResizablePane' },
+  { name: 'aspect-ratio', exportName: 'AspectRatio' },
+  { name: 'center', exportName: 'Center' },
+  { name: 'columns', exportName: 'Columns' },
+  { name: 'stack', exportName: 'Stack' },
+  { name: 'spacer', exportName: 'Spacer' },
+  { name: 'scroll-view', exportName: 'ScrollView' },
+  { name: 'inset', exportName: 'Inset' },
 ] as const satisfies readonly RegistryComponent[];

@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { direction?: 'vertical' | 'horizontal'; gap?: number; wrap?: boolean };
+const { direction = 'vertical', gap = 1, wrap = false, class: className, style, ...attributes } = Astro.props;
+const safe = Number.isFinite(gap) ? Math.max(0, gap) : 1;
+---
+<div {...attributes} style={`--tui-stack-gap:${safe}${direction === 'vertical' ? 'lh' : 'ch'};${style ?? ""}`} class:list={['tui-stack', `tui-stack--${direction}`, wrap && 'tui-stack--wrap', className]}><slot /></div>

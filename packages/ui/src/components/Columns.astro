@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { minChars?: number; gap?: number };
+const { minChars = 16, gap = 1, class: className, style, ...attributes } = Astro.props;
+const safe = Number.isFinite(minChars) ? Math.max(1, minChars) : 16;
+const spacing = Number.isFinite(gap) ? Math.max(0, gap) : 1;
+---
+<div {...attributes} style={`--tui-column-min:${safe}ch;--tui-layout-gap:${spacing}ch;${style ?? ""}`} class:list={['tui-columns', className]}><slot /></div>

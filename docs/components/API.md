@@ -133,3 +133,15 @@ Set `data-tui-theme` on a wrapper. Available names are `dark`, `light`, `amber`,
 | `CrosshairDivider` | mark defaults to +; unlabeled decoration is hidden from assistive technology. |
 | `CharacterGrid` | cellWidth defaults to 12ch; gap defaults to 1ch. Cells wrap without stretching and preserve DOM order. |
 | `ResizablePane` | label is required. initial, min and max are percentage values. Native range keyboard and pointer controls resize the primary slot; panes stack in narrow containers. |
+
+## Layout primitives — batch 05
+
+| Export | API |
+|---|---|
+| `AspectRatio` | Positive width-to-height ratio; default 1. Content can scroll within the proportional frame. |
+| `Center` | Centers children on both axes; inline enables inline-grid. |
+| `Columns` | Auto-fit equal-width tracks with minimum character width; narrow containers reflow. |
+| `Stack` | Flex layout with line-height or character-based gaps, optional wrapping. |
+| `Spacer` | Decorative flex spacer; optional fixed size measured in ch or lh. |
+| `ScrollView` | Named focusable scroll region with bounded height and selectable overflow axes. |
+| `Inset` | Recessed terminal surface with optional border and compact spacing. |

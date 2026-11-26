@@ -229,3 +229,7 @@ Local extensions to Box, Divider, Separator and SidebarLayout use the existing W
 - **ResizablePane** — [Astro implementation](../../packages/ui/src/components/ResizablePane.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
 
 Live preview screenshots and browser verification pending.
+
+### Batch 05 — layout primitives
+
+Original browser-native adaptations of character spacing and composition principles from WebTUI, TUIMorphic and termcn. [AspectRatio](../../packages/ui/src/components/AspectRatio.astro), [Center](../../packages/ui/src/components/Center.astro), [Columns](../../packages/ui/src/components/Columns.astro), [Stack](../../packages/ui/src/components/Stack.astro), [Spacer](../../packages/ui/src/components/Spacer.astro), [ScrollView](../../packages/ui/src/components/ScrollView.astro), [Inset](../../packages/ui/src/components/Inset.astro).

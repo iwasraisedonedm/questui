@@ -133,3 +133,7 @@ Reference: [termcn documentation index](https://www.termcn.dev/llms.txt). Batch 
 ## Modern structural expansion — batch 03
 
 Six independent source exports and live previews added: `FieldsetFrame`, `SectionFrame`, `PanelGroup`, `CrosshairDivider`, `CharacterGrid`, `ResizablePane`. Runtime, theme review and screenshot capture pending. ResizablePane uses a native range rather than a draggable separator to preserve built-in keyboard behavior.
+
+## Batch 05 — layout primitives
+
+Seven source exports added: `AspectRatio`, `Center`, `Columns`, `Stack`, `Spacer`, `ScrollView`, `Inset`. Adjustable split layouts reuse ResizablePane. Runtime and capture verification pending.

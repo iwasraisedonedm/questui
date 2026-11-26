@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { ratio?: number };
+const { ratio = 1, class: className, style, ...attributes } = Astro.props;
+const safe = Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
+---
+<div {...attributes} style={`--tui-ratio:${safe};${style ?? ""}`} class:list={['tui-aspect-ratio', className]}><slot /></div>

@@ -91,3 +91,7 @@ Static data components preserve document order; Log is keyboard-scrollable. Json
 | `PanelGroup`, `CharacterGrid` | Static layout with source-order reading and focus. |
 | `CrosshairDivider` | Decorative glyph hidden from assistive technology; optional text is readable. |
 | `ResizablePane` | Native range input with keyboard and pointer sizing; output reflects percentage; control hidden when panels stack. |
+
+## Batch 05 layout primitives
+
+Static layouts preserve DOM order; Spacer is decorative, ScrollView is a named native focusable scroll region. No new client script.
