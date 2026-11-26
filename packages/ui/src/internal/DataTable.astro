@@ -1,0 +1,30 @@
+---
+type Cell=string|number|boolean|null;
+type Column={key:string;label:string;type?:'text'|'number';sortable?:boolean};
+type Row={id:string;cells:Record<string,Cell>};
+type Props={label:string;columns:Column[];rows:Row[];sortable?:boolean;filterable?:boolean;selectable?:boolean;name?:string;class?:string};
+const {label,columns,rows,sortable=false,filterable=false,selectable=false,name='selected',class:className}=Astro.props;
+const unique=rows.filter((row,i)=>rows.findIndex(other=>other.id===row.id)===i);
+const display=(cell:Cell|undefined)=>cell===null||cell===undefined?'—':String(cell);
+---
+<tui-data-table class:list={['block min-w-0 border border-terminal-line bg-terminal-panel p-2 text-xs',className]}>
+{filterable&&<label class="tui-field mb-2"><span class="tui-label">Filter rows</span><input type="search" data-table-filter class="tui-control"/></label>}
+<div class="overflow-x-auto"><table class="tui-dev-table"><caption class="mb-2 text-start font-semibold">{label}</caption><thead><tr>{selectable&&<th scope="col">Select</th>}{columns.map((column,i)=><th scope="col" aria-sort={sortable&&column.sortable!==false?'none':undefined}>{sortable&&column.sortable!==false?<button type="button" data-sort-index={i} data-sort-type={column.type??'text'} class="tui-dev-button">{column.label}<span aria-hidden="true" data-sort-arrow> ↕</span></button>:column.label}</th>)}</tr></thead><tbody>{unique.map(row=><tr data-table-row>{selectable&&<td><input type="checkbox" name={name} value={row.id} aria-label={`Select row ${row.id}`} /></td>}{columns.map(column=><td data-cell data-sort-value={display(row.cells[column.key])}>{display(row.cells[column.key])}</td>)}</tr>)}</tbody></table></div>
+<p data-table-status role="status" class="mt-2 text-terminal-muted">{unique.length} rows</p>
+</tui-data-table>
+<script>
+class TuiDataTable extends HTMLElement {
+ private controller?:AbortController;
+ connectedCallback(){
+ if(this.controller)return;this.controller=new AbortController();const signal=this.controller.signal;
+ const body=this.querySelector('tbody');const rows=Array.from(this.querySelectorAll<HTMLTableRowElement>('[data-table-row]'));const filter=this.querySelector<HTMLInputElement>('[data-table-filter]');const status=this.querySelector<HTMLElement>('[data-table-status]');
+ const update=()=>{const q=(filter?.value??'').trim().toLocaleLowerCase();rows.forEach(row=>row.hidden=!Array.from(row.querySelectorAll('[data-cell]')).some(cell=>cell.textContent?.toLocaleLowerCase().includes(q))&&q!=='');if(status)status.textContent=rows.filter(row=>!row.hidden).length+' of '+rows.length+' rows';};
+ filter?.addEventListener('input',update,{signal});
+ this.addEventListener('click',event=>{const button=(event.target as Element)?.closest<HTMLButtonElement>('button[data-sort-index]');if(!button||!body)return;const index=Number(button.dataset.sortIndex),head=button.closest('th');if(!head)return;const direction=head.getAttribute('aria-sort')==='ascending'?'descending':'ascending';this.querySelectorAll('th[aria-sort]').forEach(th=>{th.setAttribute('aria-sort','none');const arrow=th.querySelector('[data-sort-arrow]');if(arrow)arrow.textContent=' ↕';});head.setAttribute('aria-sort',direction);const arrow=head.querySelector('[data-sort-arrow]');if(arrow)arrow.textContent=direction==='ascending'?' ↑':' ↓';
+ const cell=(row:HTMLTableRowElement)=>row.querySelectorAll<HTMLElement>('[data-cell]')[index]?.dataset.sortValue??'';
+ const sorted=[...rows].sort((a,b)=>{const av=cell(a),bv=cell(b);if(button.dataset.sortType==='number'){const x=Number(av),y=Number(bv);if(!Number.isFinite(x)||!Number.isFinite(y))return Number(Number.isFinite(y))-Number(Number.isFinite(x));return (x-y)*(direction==='ascending'?1:-1);}return av.localeCompare(bv,undefined,{numeric:true})*(direction==='ascending'?1:-1);});body.append(...sorted);if(status)status.textContent=rows.filter(row=>!row.hidden).length+' of '+rows.length+' rows; '+direction;},{signal});
+ }
+ disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+}
+if(!customElements.get('tui-data-table'))customElements.define('tui-data-table',TuiDataTable);
+</script>

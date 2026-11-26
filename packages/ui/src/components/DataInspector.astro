@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props=HTMLAttributes<'section'> & {label?:string; data:unknown; depth?:number};
+const {label='Data inspector',data,depth=4,class:className,...attributes}=Astro.props;
+import InspectorNode from '../internal/InspectorNode.astro';
+const limit=Number.isFinite(depth)?Math.max(0,Math.min(12,Math.trunc(depth))):4;
+---
+<section {...attributes} class:list={['tui-dev-panel','min-w-0 border border-terminal-line bg-terminal-panel text-xs',className]}><header class="border-b border-terminal-line px-2 py-2 font-semibold">{label}</header><div class="p-2"><ul class="tui-inspector-list"><InspectorNode value={data} name="root" depth={limit} ancestors={[]} /></ul></div></section>
+

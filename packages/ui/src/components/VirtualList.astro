@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props=HTMLAttributes<'div'> & {label:string; items:{id:string;label:string;detail?:string}[]; rowHeight?:number; height?:number; overscan?:number};
+const {label,items,rowHeight=40,height=240,overscan=4,class:className,...attributes}=Astro.props;
+const rh=Number.isFinite(rowHeight)?Math.max(28,Math.min(160,Math.trunc(rowHeight))):40;const vh=Number.isFinite(height)?Math.max(rh,Math.min(1000,Math.trunc(height))):240;const buffer=Number.isFinite(overscan)?Math.max(1,Math.min(30,Math.trunc(overscan))):4;
+---
+<tui-virtual-list data-row-height={rh} data-overscan={buffer} class:list={['block min-w-0 border border-terminal-line bg-terminal-panel p-2 text-xs',className]}><h3 class="mb-2 font-semibold">{label}</h3><div tabindex="0" role="region" aria-label={label+' scroll area'} data-virtual-viewport style={`height:${vh}px`} class="overflow-auto"><ol data-virtual-items class="m-0 list-none p-0">{items.map((item,i)=><li data-index={i} aria-posinset={i+1} aria-setsize={items.length} style={`height:${rh}px`} class="tui-virtual-row"><span class="truncate" title={item.label}>{item.label}</span>{item.detail&&<span class="truncate text-terminal-muted" title={item.detail}>{item.detail}</span>}</li>)}</ol></div><p class="mt-2 text-terminal-muted">{items.length} items</p></tui-virtual-list>
+<script>
+class TuiVirtualList extends HTMLElement {
+ private controller?:AbortController;private observer?:ResizeObserver;private restore?:()=>void;
+ connectedCallback(){
+ if(this.controller)return;const view=this.querySelector<HTMLElement>('[data-virtual-viewport]');const list=this.querySelector<HTMLOListElement>('[data-virtual-items]');if(!view||!list)return;
+ this.controller=new AbortController();const signal=this.controller.signal;const rows=Array.from(list.children) as HTMLElement[];const h=Number(this.dataset.rowHeight)||40,overscan=Number(this.dataset.overscan)||4;
+ let lastStart=-1,lastEnd=-1;
+ const update=()=>{const start=Math.max(0,Math.floor(view.scrollTop/h)-overscan);const end=Math.min(rows.length,Math.ceil((view.scrollTop+view.clientHeight)/h)+overscan);if(start===lastStart&&end===lastEnd)return;lastStart=start;lastEnd=end;list.style.paddingTop=start*h+'px';list.style.paddingBottom=(rows.length-end)*h+'px';list.replaceChildren(...rows.slice(start,end));};
+ this.restore=()=>{list.style.paddingTop='';list.style.paddingBottom='';list.replaceChildren(...rows);};
+ view.addEventListener('scroll',update,{signal,passive:true});if(typeof ResizeObserver!=='undefined'){this.observer=new ResizeObserver(update);this.observer.observe(view);}else window.addEventListener('resize',update,{signal});update();
+ }
+ disconnectedCallback(){this.controller?.abort();this.controller=undefined;this.observer?.disconnect();this.observer=undefined;this.restore?.();this.restore=undefined;}
+}
+if(!customElements.get('tui-virtual-list'))customElements.define('tui-virtual-list',TuiVirtualList);
+</script>

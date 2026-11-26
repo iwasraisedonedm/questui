@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props=HTMLAttributes<'section'> & {label?:string; resources:{label:string;used:number;capacity:number;unit?:string}[]};
+const {label='Resources',resources,class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['tui-dev-panel','min-w-0 border border-terminal-line bg-terminal-panel text-xs',className]}><header class="border-b border-terminal-line px-2 py-2 font-semibold">{label}</header><div class="p-2"><div class="grid gap-3">{resources.map(resource=>{const valid=Number.isFinite(resource.used)&&resource.used>=0&&Number.isFinite(resource.capacity)&&resource.capacity>0;return <div><div class="flex flex-wrap justify-between gap-1"><span>{resource.label}</span><span class="tabular-nums">{valid?resource.used+' / '+resource.capacity+' '+(resource.unit??''):'Unavailable'}</span></div>{valid&&<meter class="tui-native-meter" min={0} max={resource.capacity} value={Math.min(resource.used,resource.capacity)} aria-label={resource.label} high={resource.capacity*.8} optimum={0}></meter>}{valid&&resource.used>resource.capacity&&<span class="text-terminal-danger">Capacity exceeded</span>}</div>})}</div></div></section>
+
