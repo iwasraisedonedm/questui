@@ -1,6 +1,6 @@
 # Gates: TUI component reference and library
 
-OWNS: openspec/**, docs/design/**, docs/components/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, GATES.md
+OWNS: openspec/**, docs/design/**, docs/components/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, scripts/verify-packed-consumer.mjs, tests/**, playwright.config.mjs, package.json, pnpm-lock.yaml, .github/workflows/**, spec/**, CONTRIBUTING.md, GATES.md
 
 Scope: Maintain the source-backed old-school TUI component library and capture its production-ready end state as a comprehensive example plus a phased, implementation-ready OpenSpec roadmap.
 
@@ -62,7 +62,7 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   EVIDENCE: The Night Shift Operations Console is implemented at `/operations/`, with a component map and extension guide at `/operations-guide/`; it composes deterministic data, documented interactions, all nine themes, and responsive layouts without forcing every export into one screen.
 
 - [x] G14: Every roadmap phase has its own ordered, actionable checklist with dependencies and completion criteria spanning capability and maintainability.
-  EVIDENCE: Manually reviewed tasks.md: seven ordered phases contain 32 individually tracked tasks with phase dependencies, exit criteria, and verification expectations, spanning baseline, authoring/theme foundations, evidence-backed primitives, interactions/accessibility, reference application, consumer/contributor workflow, and release readiness.
+  EVIDENCE: Manually reviewed tasks.md: seven ordered phases contain 36 individually tracked tasks with phase dependencies, exit criteria, and verification expectations, spanning baseline, authoring/theme foundations, evidence-backed primitives, interactions/accessibility, reference application, consumer/contributor workflow, and release readiness.
 
 - [x] G15: The OpenSpec proposal, requirements, design, and tasks agree on the focused WebTUI/Tuimorphic-inspired scope and provide a clear handoff for phased implementation.
   EVIDENCE: Cross-reviewed the four OpenSpec artifacts; all preserve the focused Astro TUI identity, defer unsupported API expansion until a gap audit, and define checklist-based implementation phases. `openspec status` reports all planning artifacts done and `openspec validate production-ready-tui-component-library --strict` passes.
@@ -83,9 +83,48 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   EVIDENCE: Browser-rendered console review checked the surface, foreground, accent, control-boundary token, masthead border, keyboard focus ring, and degraded-state badge in dark, light, amber, catppuccin, everforest, gruvbox, nord, osmium, and vitesse; dark and light pages were visually reviewed. Component-specific alternate states remain open under Phase 2.8 and Phase 3.
 
 - [x] G21: Every public export is represented in a source-derived interaction matrix with keyboard and state behavior or an explicit non-interactive classification.
-  EVIDENCE: `docs/components/INTERACTION-MATRIX.md` maps all 49 exports, groups the Toggle/Switch and Slider/Range aliases, records native/custom behavior and flags outstanding focus, disabled, dismissal, form-reset, and reduced-motion review.
+  EVIDENCE: `docs/components/INTERACTION-MATRIX.md` maps all 49 exports, groups the Toggle/Switch and Slider/Range aliases, records native/custom behavior, and links to automated behavior/accessibility evidence plus explicit coverage limits.
 
 - [x] G22: The complete terminal reference application builds and its primary user flows are verified.
   CHECK: pnpm check && pnpm build && openspec validate production-ready-tui-component-library --strict
   EXPECT: Complete!
   EVIDENCE: automatic-evidence=v1; definition-sha256=74d99d7dfe4bbe055ddd57d5d6a38d0954ae0c4772bd219422e9d5f9fa5f067c; exit=0; EXPECT=matched; output-sha256=8c488e553b8210e0d4dcda7df47871bd0c68c773b962745f01ca847f956ce711; output-bytes=3505; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
+
+- [x] G23: Production component interaction tests cover the documented keyboard, focus, selection, form, dismissal, and failure/boundary contracts.
+  CHECK: pnpm test:interactions
+  EXPECT: 21 passed
+  EVIDENCE: All 21 Chromium tests passed: 15 component behavior scenarios, three reference-console workflows for search/selection, event/theme/action behavior and responsive widths, and three accessibility/reduced-motion checks.
+
+- [x] G24: The documented component accessibility audit is backed by automated checks across every supported theme and identifies its limitations.
+  CHECK: pnpm test:interactions
+  EXPECT: axe, focus/target, and reduced-motion checks pass
+  EVIDENCE: `docs/design/ACCESSIBILITY-AUDIT.md` records nine-theme axe and focus/24px target checks, reduced-motion results, separate theme contrast evidence, related WCAG criteria, Chromium-only/AT limitations, and avoids claiming full-product conformance.
+
+- [x] G25: Updated component contracts, preview states, and screenshot assets agree after the interaction audit.
+  CHECK: pnpm check && pnpm build && node scripts/verify-component-visual-catalog.mjs previews && node scripts/verify-component-visual-catalog.mjs screenshots
+  EXPECT: check/build succeed; 49 previews and 49 screenshots verify
+  EVIDENCE: Check reported 0 errors/warnings/hints; package/docs build completed; preview parity passed for 49 components; screenshot parity passed for 49 components (201 KiB). Eleven affected captures were refreshed at the documented viewport and media preferences.
+
+- [x] G26: Supported runtime and framework claims match current official requirements and reproducible packed-consumer results.
+  CHECK: pnpm test:consumer
+  EXPECT: Astro static consumer build passes
+  EVIDENCE: [`docs/design/SUPPORTED-ENVIRONMENTS.md`](docs/design/SUPPORTED-ENVIRONMENTS.md) cites official Node/Astro/Tailwind requirements, records Astro 7.4.13/Tailwind 4.3.5/static output, declares the tested Astro peer range, and lists known browser/rendering limits. The packed fixture passed locally on Node 22.23.4, 24.22.3, and 26.13.1.
+
+- [x] G27: A clean external consumer can install the actual package archive and compile its components, CSS, and themes.
+  CHECK: pnpm test:consumer
+  EXPECT: packed consumer verification passed
+  EVIDENCE: `scripts/verify-packed-consumer.mjs` builds and packs the package, installs the tarball outside the workspace, imports named components and CSS/theme exports, builds the static app, and validates output. All three local Node LTS runs passed.
+
+- [x] G28: The CI workflow validates docs, component behavior/accessibility, catalog parity, and packed consumers without privilege or untrusted agent execution.
+  CHECK: actionlint .github/workflows/ci.yml
+  EXPECT: no diagnostics
+  EVIDENCE: `actionlint` 1.7.7 and PyYAML syntax checks passed. Static review found read-only permissions, SHA-pinned actions, standard pull-request/push triggers, no secrets, no agent actions, and no publishing steps. Hosted PR event/run confirmation is recorded separately under OpenSpec task 5.4.
+
+- [x] G29: Contributor setup, change conventions, verification commands, and release ownership are documented and each command works from a clean checkout.
+  EVIDENCE: `CONTRIBUTING.md` documents setup, repository map, component and interaction conventions, verification commands, PR evidence, and release ownership. A fresh detached checkout at `3462fc2` passed frozen install, check, build, all 21 interaction tests, packed consumer, registry/preview/screenshot verification, strict OpenSpec validation, and whitespace checks.
+
+- [x] G30: The production-readiness matrix has current local evidence for public API parity, docs/build, interaction/accessibility, themes, responsive reference workflows, package consumption, compatibility, and size budgets.
+  EVIDENCE: `docs/design/PRODUCTION-READINESS-CLOSEOUT.md` records each acceptance area, current outcomes, commands, 21 Chromium checks, Node 22/24/26 consumer results, 35,019-byte / 7,851-byte-gzip CSS, and a 3,791-byte maximum per-route inline script. Hosted CI remains explicitly open under OpenSpec task 5.4.
+
+- [x] G31: Remaining blockers and known limits are visible and are not misrepresented as passed.
+  EVIDENCE: The closeout report leaves hosted CI and maintainer sign-off pending, limits automated browser evidence to Chromium, and does not claim SSR, alternate framework versions, assistive-technology, or physical-device coverage.

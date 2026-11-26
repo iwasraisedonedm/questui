@@ -20,7 +20,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Label` | `required` (default `false`) | Default slot; associate with a control using native `for`. |
 | `Code` | `kbd` (default `false`) | Default slot; inline `<code>` or semantic `<kbd>` when `kbd` is true. |
 | `TypographyBlock` | None | Default slot; styles semantic long-form HTML while preserving native headings, paragraphs, lists, links, and blockquotes. |
-| `CodeBlock` | `language`, `filename`, `code`, `lines`, `copy` | Default slot or `code` string. `lines` renders line numbers for the `code` prop; `copy` adds a keyboard-accessible clipboard button with live success/failure feedback. |
+| `CodeBlock` | `language`, `filename`, `code`, `lines`, `copy` | Default slot or `code` string. `lines` renders line numbers for the `code` prop; `copy` adds a keyboard-accessible clipboard button with live success/failure feedback. Clicking the button label or nested content invokes the same action. |
 | `Pre` | `size`: `sm`, `md`, `lg` (default `md`) | Default slot. |
 | `Mark` | `tone`: `accent`, `warning`, `success` (default `accent`) | Default slot; native `<mark>`. |
 
@@ -32,7 +32,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `ActionButton` | `variant`: `primary`, `secondary`; `hotkey` (printed hint only) | Default slot; optional named `icon` slot. The hint does not register a keyboard shortcut. |
 | `ActionBar` | `label` (default `Actions`), `align`: `start`, `center`, `end`, `between` | Default slot. |
 | `Badge` | `tone`: `neutral`, `accent`, `success`, `warning`, `danger` | Default slot. |
-| `Avatar` | `initials`, optional `src`, `alt`, `size`: `sm`, `md`, `lg`, `href` | Initials fallback when no image is provided or the image fails. Provide a meaningful `alt` with `src`; otherwise initials label the image. A link is optional. |
+| `Avatar` | `initials`, optional `src`, `alt`, `size`: `sm`, `md`, `lg`, `href` | Initials fallback when no image is provided or the image fails. A linked fallback is named by its visible initials; a linked image uses its `alt` text. Provide a meaningful `alt` with `src`. |
 | `Alert` | `tone`: `info`, `success`, `warning`, `danger` | Default slot; exposes status/alert semantics. |
 | `Message` | `author`, `time`, `tone`: `default`, `system`, `accent` | Default slot. |
 | `Progress` | `value`, `max` (default `100`), `label` (default `Progress`) | Native `<progress>`. Omit `value` for indeterminate progress. |
@@ -50,10 +50,10 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Radio` | `name`, `options` (`{ value, label, disabled? }[]`), `value`, `legend`, `required`, `disabled`, `orientation`: `vertical`, `horizontal` | Options render as one native radio group. |
 | `Toggle` | `label`, `onLabel` (default `ON`), `offLabel` (default `OFF`) | Native checkbox with switch semantics and native form value. |
 | `Switch` | Same props as `Toggle` | Equivalent exported name for switch-style controls. |
-| `Slider` | `label`, `value` (default `50`), `min` (default `0`), `max` (default `100`), `step` (default `1`), `showValue` (default `true`) | Native range input; the displayed output follows input changes. |
+| `Slider` | `label`, `value` (default `50`), `min` (default `0`), `max` (default `100`), `step` (default `1`), `showValue` (default `true`) | Native range input; the displayed output follows input changes and form reset, including controls associated with a form by the `form` attribute. |
 | `Range` | Same props as `Slider` | Equivalent exported name matching WebTUI's range control. |
-| `ComboBox` | `options` (`{ value, label, description? }[]`), `id`, `name`, `label`, `placeholder`, `value`, `disabled`, `required` | Filterable listbox searches labels and descriptions. Arrow keys/Home/End move the active option, Enter selects, and Escape closes. The selected option value is submitted with `name`. |
-| `DatePicker` | `label`, `min`, `max`, `value`, `required`, `disabled`, `id`, `name`, plus native input attributes | Native date input plus an optional DOS-style calendar. Calendar supports previous/next month, date bounds, arrow keys, Home/End, Escape, and form change events. |
+| `ComboBox` | `options` (`{ value, label, description?, disabled? }[]`), `id`, `name`, `label`, `placeholder`, `value`, `disabled`, `required` | Filterable listbox searches labels and descriptions. Disabled options remain visible but cannot become active or be selected. Arrow keys/Home/End move between enabled options, Enter commits, Escape restores the last committed value, Tab and outside click close, and a live status reports empty results. The selected option value is submitted with `name`; form reset restores the initial selection. |
+| `DatePicker` | `label`, `min`, `max`, `value`, `required`, `disabled`, `id`, `name`, plus native input attributes | Native date input plus an optional DOS-style calendar. Calendar supports previous/next month within bounds, date selection, arrow keys, week-bounded Home/End, Escape with focus return, and input/change events. An impossible `min`/`max` range is announced and disables all dates. Form reset refreshes and closes the calendar. |
 
 ## Layout and navigation
 
@@ -67,23 +67,23 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Divider` | `label`, `vertical` (default `false`), `character` (default `─`) | Decorative separator with an optional label. |
 | `Separator` | `label` | Native horizontal rule or labelled separator. |
 | `Accordion` | `title`, `name` (to group exclusive disclosures), `open` | Default slot; native `<details>` disclosure. |
-| `Tabs` | `tabs` (`{ id, label, content, disabled? }[]`), `label` (default `Tabs`) | First enabled tab is selected initially; if all tabs are disabled, the first panel remains visible. Optional named slots match each tab `id`; otherwise uses its text `content`. Arrow Left/Right and Home/End move and activate enabled tabs. |
+| `Tabs` | `tabs` (`{ id, label, content, disabled? }[]`), `label` (default `Tabs`) | First enabled tab is selected initially; when all are disabled, no tab is falsely marked selected and the first panel remains visible. Optional named slots match each tab `id`; otherwise uses its text `content`. Arrow Left/Right and Home/End move and activate enabled tabs. |
 | `SidebarLayout` | `sidebarWidth` (default `16rem`) | `sidebar` named slot plus default main content slot. |
 | `Navigation` | `items` (`{ href, label, current? }[]`), `label`, `orientation`: `horizontal`, `vertical` | Renders a labelled navigation landmark. |
 | `Menu` | `label` (default `Open menu`), `items` (`{ href, label, disabled? }[]`) | Native disclosure containing links; Escape closes the menu and returns focus to the summary. Disabled items render as non-interactive text. Default slot follows the item list for custom content. |
 | `BreadCrumbs` | `items` (`{ href?, label, current? }[]`), `label`, `separator` (default `/`) | Renders an ordered breadcrumb navigation landmark. |
-| `View` | `columns` in `ch`, `rows` in `lh`, `tabindex` (defaults to `0`) | Default slot; sets character-cell dimensions and can receive keyboard focus for scrolling. Set `tabindex={-1}` to remove it from sequential focus. |
+| `View` | `columns` in `ch`, `rows` in `lh`, `tabindex` (defaults to `0`) | Default slot; sets character-cell dimensions and can receive keyboard focus for native overflow scrolling. Set `tabindex={-1}` to remove it from sequential focus. |
 
 ## Overlays and data display
 
 | Component | Component props | Content and interaction |
 |---|---|---|
-| `Dialog` | `title`, `trigger` (default `Open dialog`), `id`, `class`, `closeLabel` | Default slot; native modal dialog with focus handling, Escape dismissal, backdrop dismissal, and a close button. |
-| `Drawer` | `title`, `trigger` (default `Open panel`), `id`, `side`: `left`, `right`, `bottom`, `class` | Default slot; native modal dialog styled as a drawer. |
-| `Popover` | `label`, `placement`: `start`, `end` | Default slot; native `<details>` disclosure. Escape closes and returns focus to the summary. |
-| `Tooltip` | `content`, `placement`: `top`, `bottom` | Default slot should be a short, non-interactive label; shows on hover and keyboard focus. Avoid placing focusable controls inside the trigger. |
+| `Dialog` | `title`, `trigger` (default `Open dialog`), `id`, `class`, `closeLabel` | Default slot; native modal dialog with focus handling, Escape dismissal, backdrop dismissal, and a close button. The title remains visible while the body scrolls. |
+| `Drawer` | `title`, `trigger` (default `Open panel`), `id`, `side`: `left`, `right`, `bottom`, `class` | Default slot; native modal dialog styled as a drawer. Each placement keeps its title fixed while its body scrolls; native close and backdrop dismissal return focus to the trigger. |
+| `Popover` | `label`, `placement`: `start`, `end` | Default slot; native `<details>` disclosure. Escape closes and returns focus to the summary; outside pointer input closes without stealing the newly selected focus. |
+| `Tooltip` | `content`, `placement`: `top`, `bottom` | Default slot holds a short label or control; the tooltip appears on hover or focus. A plain-text trigger receives one keyboard focus stop; when the slot contains focusable controls, the wrapper stop is removed and the tooltip description is associated with those controls. |
 | `Table` | `caption`, `compact` | Default slot contains semantic table sections/rows; optional named `caption` slot. |
-| `TreeView` | `label` (default `Tree`) | Default slot supports nested `<details><summary>` and lists. Up/Down moves through visible nodes, Home/End moves to the first/last, Right expands or enters, and Left collapses or returns to the parent. |
+| `TreeView` | `label` (default `Tree`) | Default slot supports nested `<details><summary>` and lists. Up/Down moves through visible nodes, Home/End moves to the first/last, Right expands or enters, and Left collapses or returns to the parent. Disclosure changes preserve the focused visible item as the roving tab stop. |
 
 ## Themes
 

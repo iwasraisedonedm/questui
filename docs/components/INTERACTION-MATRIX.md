@@ -1,6 +1,6 @@
 # Component Interaction Matrix
 
-This matrix records the interaction contract currently implemented by each public export. It distinguishes browser-native behavior from behavior supplied by the package. Aliases share one implementation and are listed together. The matrix is a review plan as well as a reference: an item marked for review still needs rendered keyboard, pointer, disabled, or assistive-technology evidence before the interaction phase is complete.
+This matrix records the interaction contract currently implemented by each public export. It distinguishes browser-native behavior from behavior supplied by the package. Aliases share one implementation and are listed together. Its review notes distinguish automated/browser evidence from behavior that still needs assistive-technology or broader browser coverage.
 
 ## Actions and Status
 
@@ -27,8 +27,8 @@ This matrix records the interaction contract currently implemented by each publi
 | `Radio` | Native radio group rendered from option data. | Native arrow-key selection within a named group. | Native required/disabled/value behavior; verify fieldset legend and horizontal layout do not change the keyboard model. |
 | `Toggle`, `Switch` | One native checkbox implementation with switch semantics. | Native Space toggle and visible focus treatment on the track. | Native checked/disabled/form-value behavior; labels are required. |
 | `Slider`, `Range` | One native range input implementation with a synchronized `<output>`. | Native range keys and focus behavior. | Native min/max/step/value behavior; the output follows input and refreshes after reset of its owning form, including external form association. Review pointer, keyboard, and reset states. |
-| `ComboBox` | Custom editable combobox with listbox options and a hidden submitted value. | Arrow Up/Down moves the active option; Home/End selects an endpoint; Enter commits; Escape closes; focus stays in the input. | Filters labels and descriptions; outside click closes; invalid uncommitted text sets native custom validity; reset behavior and empty-result handling need focused review. |
-| `DatePicker` | Native date input plus an optional calendar dialog whose grid uses row and cell semantics. | Trigger opens and focuses the selected/current-month date; arrow keys move by day/week; Home/End move to the first/last enabled date in the current week row; Escape closes and returns focus; month buttons change month. | Native date value/min/max/required/disabled; choosing a day dispatches input/change and returns focus. Form reset refreshes and closes the calendar. Review month-edge navigation, empty bounds, and dialog announcements. |
+| `ComboBox` | Custom editable combobox with listbox options and a hidden submitted value. | Arrow Up/Down moves between enabled options; Home/End selects an enabled endpoint; Enter commits; Escape restores the last committed value and closes; Tab and outside click close; focus stays in the input. | Filters labels and descriptions; disabled options remain visible but are excluded from active/selection; empty results are visible and announced; invalid uncommitted text sets native custom validity; form reset restores the initial value. Browser tests cover empty, disabled, selection, Escape, Tab, and reset cases. |
+| `DatePicker` | Native date input plus an optional calendar dialog whose grid uses row and cell semantics. | Trigger opens and focuses the selected/current-month date; arrow keys move by day/week while respecting bounds; Home/End move to the first/last enabled date in the current week row; Escape closes and returns focus; month buttons are disabled at bounds. | Native date value/min/max/required/disabled; selecting a day dispatches input/change and returns focus. An impossible min/max range is announced with no selectable dates. Form reset refreshes and closes the calendar. Browser tests cover inclusive bounds, keyboard edges, impossible ranges, and reset. |
 
 ## Layout, Navigation, and Content
 
@@ -41,39 +41,39 @@ This matrix records the interaction contract currently implemented by each publi
 | `Divider` | Decorative glyph divider with optional label; exposes separator semantics. | Not focusable. | Verify vertical orientation and decorative glyph are hidden from assistive technology. |
 | `Separator` | Native horizontal rule or labeled separator. | Not focusable. | Verify horizontal semantic orientation and label behavior. |
 | `Accordion` | Native `<details>` disclosure, optionally grouped by native `name`. | Native summary Enter/Space toggling and visible focus ring. | Native `open` state; verify grouped exclusivity and accessible summary names. |
-| `Tabs` | Tablist, tab buttons, and associated tab panels with single selection. | Arrow Left/Right and Home/End move and activate enabled tabs; roving tab stop. | First enabled tab is selected initially. When all tabs are disabled, the first panel remains visible. Review one-tab groups, focus after activation, and panels containing interactive content. |
+| `Tabs` | Tablist, tab buttons, and associated tab panels with single selection. | Arrow Left/Right and Home/End move and activate enabled tabs; roving tab stop. | First enabled tab is selected initially. When all tabs are disabled, no tab is marked selected and the first panel remains visible. Browser tests cover both states and keyboard activation. |
 | `SidebarLayout` | Aside and main-content layout slots. | Consumer controls use their native keyboard behavior. | Verify landmark labels and visual reflow preserve DOM order. |
 | `Navigation` | Labeled navigation landmark with links and optional current-page state. | Native link keyboard behavior and visible focus. | `aria-current="page"` marks the current link. |
 | `Menu` | Native `<details>` disclosure containing links and non-interactive disabled item text. | Native summary Enter/Space and visible focus ring; enabled links use native Enter behavior; Escape closes and returns focus to the summary. | Disabled entries no longer contain a link; verify with pointer and keyboard review. |
 | `BreadCrumbs` | Labeled breadcrumb navigation with ordered list and current-page item. | Native link keyboard behavior and visible focus. | Current page is text with `aria-current="page"`; verify empty/single-item data and accessible separator treatment. |
-| `View` | Fixed character-cell viewport with overflow scrolling. | Focusable by default with a visible focus ring; native scrolling keys apply. Consumers can override `tabindex`. | Verify keyboard access to overflowing content on supported browsers. |
+| `View` | Fixed character-cell viewport with overflow scrolling. | Focusable by default with a visible focus ring; native scrolling keys apply. Consumers can override `tabindex`. | Browser test confirms an overflowing view accepts keyboard focus and scrolls horizontally. |
 | `TypographyBlock` | Semantic long-form content wrapper. | Links and embedded controls retain native keyboard behavior. | Headings, paragraphs, lists, code, and blockquotes remain consumer-provided native elements. |
 | `Code` | Inline `<code>`, or semantic `<kbd>` when `kbd` is enabled. | Not focusable by default. | Representation only; does not bind keyboard shortcuts. |
-| `CodeBlock` | Preformatted code; optional copy button. | Copy button is a native button with visible keyboard focus. | Clipboard success/failure updates an adjacent polite status region; the visible button label changes temporarily. Review clipboard-denied behavior. |
+| `CodeBlock` | Preformatted code; optional copy button. | Copy button is a native button with visible keyboard focus; clicks on its visible label or child content invoke the action. | Clipboard success/failure updates an adjacent polite status region; the visible button label changes temporarily. Browser checks cover granted and denied clipboard access. |
 | `Heading`, `Text`, `Label`, `Mark`, `Pre` | Semantic content elements and styling primitives. | No focus behavior unless consumer content includes interactive elements. | Preserve heading level, label association, marked text, and preformatted whitespace semantics. |
-| `Avatar` | Static initials/image identity marker; optional link. | Native link behavior and visible focus when `href` is supplied. | Image failure reveals initials; a supplied `alt` names the image and initials provide the fallback name. Review linked-avatar and fallback announcements. |
+| `Avatar` | Static initials/image identity marker; optional link. | Native link behavior and visible focus when `href` is supplied. | Image `alt` names a linked image; a linked initials fallback is named by the visible initials. An axe label-in-name finding was corrected and is covered across all themes. |
 
 ## Overlays and Data Display
 
 | Export | Role and behavior | Keyboard and focus | State and review notes |
 |---|---|---|---|
-| `Dialog` | Native modal `<dialog>` opened by a native trigger button. | Trigger/close button have visible focus rings; browser provides modal focus containment and Escape behavior; close form uses native dialog submission. | Backdrop click closes when the pointer lands outside the dialog box; verify focus return, nested dialogs, and click-through edge cases. |
-| `Drawer` | Native modal `<dialog>` styled as a left/right/bottom panel. | Trigger/close button have visible focus rings; same native modal keyboard and focus behavior as `Dialog`. | Backdrop click closes; verify all placements, focus return, and scroll behavior. |
-| `Popover` | Native `<details>` disclosure with a positioned content region. | Native summary Enter/Space with visible focus ring; content controls remain in document tab order; Escape closes and returns focus to the summary. | Review outside-click and focus return expectations. |
-| `Tooltip` | Focusable trigger wrapper with an associated tooltip description. | Trigger can receive keyboard focus with a visible focus ring; description is associated through `aria-describedby`. | CSS reveals on hover/focus. Keep trigger content non-interactive; review touch behavior and long descriptions. |
+| `Dialog` | Native modal `<dialog>` opened by a native trigger button. | Trigger/close button have visible focus rings; browser provides modal focus containment and Escape behavior; close form uses native dialog submission. | Backdrop click closes when the pointer lands outside the dialog box and returns focus. Browser checks confirm Escape, backdrop dismissal, and a fixed title while the body scrolls. |
+| `Drawer` | Native modal `<dialog>` styled as a left/right/bottom panel. | Trigger/close button have visible focus rings; same native modal keyboard and focus behavior as `Dialog`. | Browser checks cover all placements, title/body scroll separation, native close, and focus return. Backdrop dismissal shares the dialog implementation. |
+| `Popover` | Native `<details>` disclosure with a positioned content region. | Native summary Enter/Space with visible focus ring; content controls remain in document tab order; Escape closes and returns focus to the summary. | Outside pointer input closes without moving focus away from the clicked destination. Both dismissal paths are browser-checked. |
+| `Tooltip` | Focusable trigger wrapper with an associated tooltip description. | Plain text trigger can receive keyboard focus; for interactive descendants the wrapper is removed from sequential focus and the description is associated to those controls. | CSS reveals on hover/focus-within; reduced motion removes transition. Touch activation and interactive child focus were checked in Chromium. |
 | `Table` | Semantic table with optional caption and compact styling. | Native reading/navigation behavior from browser and assistive technology. | No custom grid keyboard model; verify caption, headers, and narrow-screen access. |
-| `TreeView` | Tree/treeitem roles over nested details and lists. | Arrow Up/Down, Home/End, Right expand/enter, Left collapse/parent; roving focus with visible focus ring. | Verify leaf nodes, nested list shapes, collapsed descendants, and native summary toggling remain coherent. |
+| `TreeView` | Tree/treeitem roles over nested details and lists. | Arrow Up/Down, Home/End, Right expand/enter, Left collapse/parent; roving focus with visible focus ring. | Disclosure updates preserve the focused visible item as the roving tab stop. Browser checks cover expand, child entry, parent return, collapse, and focus retention. |
 
-## Audit Priorities
+## Audit Priorities and Evidence
 
-The matrix is source-derived and does not claim a complete accessibility audit. These items require the next review pass:
+The matrix is source-derived; completed browser checks below supplement it. The accessibility audit is recorded in [`../design/ACCESSIBILITY-AUDIT.md`](../design/ACCESSIBILITY-AUDIT.md). Remaining limitations include Chromium-only automated checks and the absence of assistive-technology testing; no component contract is silently waived.
 
-1. Verify disabled `Menu` entries cannot navigate by pointer or keyboard.
-2. Review the corrected initial selection for `Tabs` when the first tab is disabled and when all tabs are disabled.
-3. Confirm tooltip behavior for touch and ensure interactive slot content does not create nested focus stops.
-4. Review focus entry/return, Escape, backdrop dismissal, and scroll handling for `Dialog`, `Drawer`, `Popover`, and `DatePicker`.
-5. Exercise `ComboBox`, `DatePicker`, `Slider`/`Range`, and `TreeView` at boundary states, including empty lists, disabled options, min/max bounds, and form reset.
-6. Verify live-region behavior for loader, alert, progress, and clipboard feedback.
-7. Check the remaining keyboard focus indicators and disabled/invalid states in all nine themes using rendered examples; the operations console's service-selection ring and degraded-state badge have been reviewed across all themes.
+1. Disabled `Menu` entries were confirmed non-links; Escape closes and returns focus.
+2. `Tabs` was checked with first-disabled, first-enabled, and all-disabled states.
+3. Tooltip touch focus and interactive descendants were checked; redundant wrapper focus was removed.
+4. `Dialog`, all `Drawer` placements, `Popover`, and `DatePicker` dismissal/focus behavior were checked; modal title rows remain visible during body scrolling.
+5. `ComboBox`, `DatePicker`, `Slider`/`Range`, `TreeView`, and `View` have success and boundary coverage for selection, bounds, disabled states, empty results, reset, focus, and overflow.
+6. `Alert`, `Loader`, `Progress`, and clipboard feedback expose named status/progress semantics; clipboard success and rejection states were checked.
+7. Axe WCAG 2.2 AA checks, focus-ring checks, token availability, and 24 CSS pixel target checks pass in all nine themes. Reduced-motion checks cover spinner, block loader, tooltip transition, and drawer motion.
 
 This matrix is the Phase 3 inventory for the production-readiness OpenSpec change. Update it when public keyboard or state behavior changes, and keep API guidance synchronized with the implemented contract.

@@ -1,5 +1,5 @@
 ---
-import { Checkbox, ComboBox, DatePicker, Input, Radio, Range, Select, Slider, Switch, Textarea, Toggle } from 'tui-components';
+import { Button, Checkbox, ComboBox, DatePicker, Input, Radio, Range, Select, Slider, Switch, Textarea, Toggle } from 'tui-components';
 import ComponentPreview from '../ComponentPreview.astro';
 ---
 
@@ -27,17 +27,17 @@ import ComponentPreview from '../ComponentPreview.astro';
     <ComponentPreview name="Switch" slug="switch" description="Switch-style control in its default off state." api="Same props and behavior as Toggle; label is required and the default state is unchecked." usage={'<Switch name="sync" label="Background sync" />'}>
       <Switch name="sync-preview" label="Background sync" />
     </ComponentPreview>
-    <ComponentPreview name="Slider" slug="slider" description="Range control at the documented value of 50, with its value display enabled." api="value defaults to 50, min to 0, max to 100, step to 1, and showValue to true." usage={'<Slider label="Verbosity" />'}>
-      <Slider label="Verbosity" />
+    <ComponentPreview name="Slider" slug="slider" description="Keyboard-adjustable native range control initialized to 25, with a synchronized value display and form reset." api="value defaults to 50, min to 0, max to 100, step to 1, and showValue to true; the output also refreshes when its owning form resets." usage={'<Slider label="Verbosity" />'}>
+      <form class="grid gap-3"><Slider name="verbosity-preview" label="Verbosity" value={25} /><Button type="reset" variant="outline" size="sm">Reset slider</Button></form>
     </ComponentPreview>
     <ComponentPreview name="Range" slug="range" description="Range control at the documented value of 50." api="Same props as Slider: value defaults to 50, bounds to 0–100, step to 1, and showValue to true." usage={'<Range label="Output width" />'}>
       <Range label="Output width" />
     </ComponentPreview>
-    <ComponentPreview name="ComboBox" slug="combo-box" description="Closed searchable list with a stable, small set of options." api="options is required. Supports id, name, label, placeholder, value, disabled, and required; keyboard behavior is available when opened." usage={'<ComboBox label="Framework" options={frameworks} />'}>
-      <ComboBox label="Framework" options={[{ value: 'astro', label: 'Astro', description: 'Web framework' }, { value: 'tailwind', label: 'Tailwind CSS', description: 'Utility CSS' }]} />
+    <ComponentPreview name="ComboBox" slug="combo-box" description="Searchable option list with a committed selection, a disabled option, and a form reset action." api="Disabled options cannot be activated; empty results are announced. Arrow keys and Home/End move among enabled options, Enter commits, Escape restores the committed selection, Tab closes, and form reset restores the initial value." usage={'<ComboBox label="Framework" options={frameworks} />'}>
+      <form class="grid gap-3"><ComboBox label="Framework" name="framework" value="astro" options={[{ value: 'astro', label: 'Astro', description: 'Web framework' }, { value: 'legacy', label: 'Legacy framework', description: 'Unavailable', disabled: true }, { value: 'tailwind', label: 'Tailwind CSS', description: 'Utility CSS' }]} /><Button type="reset" variant="outline" size="sm">Reset selection</Button></form>
     </ComponentPreview>
-    <ComponentPreview name="DatePicker" slug="date-picker" description="Native date input with the calendar closed and an empty default value." api="label and native date input attributes are supported. Calendar is optional and closed initially." usage={'<DatePicker label="Release date" name="release-date" />'}>
-      <DatePicker label="Release date" name="release-date-preview" />
+    <ComponentPreview name="DatePicker" slug="date-picker" description="Native date input with an inclusive bounded calendar, reset action, and impossible-range state." api="Calendar navigation respects inclusive min/max dates; Home/End stay in the current week. Impossible bounds are announced and disable date/month choices. Escape and form reset close the calendar." usage={'<DatePicker label="Release date" name="release-date" min="2026-06-10" max="2026-06-20" />'}>
+      <div class="grid gap-4"><form class="grid gap-3"><DatePicker label="Release date" name="release-date-preview" value="2026-06-15" min="2026-06-10" max="2026-06-20" /><Button type="reset" variant="outline" size="sm">Reset date</Button></form><DatePicker label="Unavailable date" min="2026-06-20" max="2026-06-10" /></div>
     </ComponentPreview>
   </div>
 </section>

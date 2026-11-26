@@ -11,18 +11,20 @@ const { language, filename, code, lines = false, copy = false, class: className,
 {copy && <script>
   document.addEventListener('click', async (event) => {
     const target = event.target;
-    if (!(target instanceof HTMLButtonElement) || !target.matches('.tui-codeblock__copy')) return;
-    const code = target.closest('figure')?.querySelector('code')?.textContent;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLButtonElement>('button.tui-codeblock__copy');
+    if (!button) return;
+    const code = button.closest('figure')?.querySelector('code')?.textContent;
     if (code === undefined) return;
     try {
       await navigator.clipboard.writeText(code);
-      target.querySelector('[data-tui-copy-label]')!.textContent = 'Copied';
-      const status = target.parentElement?.querySelector<HTMLElement>('[data-tui-copy-status]');
+      button.querySelector('[data-tui-copy-label]')!.textContent = 'Copied';
+      const status = button.parentElement?.querySelector<HTMLElement>('[data-tui-copy-status]');
       if (status) status.textContent = 'Code copied to clipboard.';
-      window.setTimeout(() => { target.querySelector('[data-tui-copy-label]')!.textContent = 'Copy'; }, 1200);
+      window.setTimeout(() => { button.querySelector('[data-tui-copy-label]')!.textContent = 'Copy'; }, 1200);
     } catch {
-      target.querySelector('[data-tui-copy-label]')!.textContent = 'Copy unavailable';
-      const status = target.parentElement?.querySelector<HTMLElement>('[data-tui-copy-status]');
+      button.querySelector('[data-tui-copy-label]')!.textContent = 'Copy unavailable';
+      const status = button.parentElement?.querySelector<HTMLElement>('[data-tui-copy-status]');
       if (status) status.textContent = 'Clipboard access unavailable.';
     }
   });

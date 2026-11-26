@@ -12,8 +12,9 @@ const titleId = `${calendarId}-title`;
     <input {...attributes} id={inputId} class="tui-control tui-date" type="date" name={attributes.name} min={min} max={max} value={value} required={required} disabled={disabled} data-tui-date-input />
     <button type="button" class="tui-date-picker__trigger" aria-label={`Choose ${label.toLowerCase()}`} aria-haspopup="dialog" aria-expanded="false" aria-controls={calendarId} data-tui-date-open disabled={disabled}>▦</button>
   </div>
-  <section id={calendarId} role="dialog" aria-labelledby={titleId} class="tui-date-calendar" data-tui-date-calendar hidden>
+  <section id={calendarId} role="dialog" aria-labelledby={titleId} aria-describedby={`${calendarId}-status`} tabindex="-1" class="tui-date-calendar" data-tui-date-calendar hidden>
     <header><button type="button" aria-label="Previous month" data-tui-date-nav="-1">‹</button><h2 id={titleId} data-tui-date-title></h2><button type="button" aria-label="Next month" data-tui-date-nav="1">›</button></header>
+    <p id={`${calendarId}-status`} class="tui-date-calendar__status" role="status" aria-live="polite" data-tui-date-status></p>
     <div class="tui-date-calendar__week" aria-hidden="true">{['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => <span>{day}</span>)}</div>
     <div class="tui-date-calendar__days" role="grid" aria-label="Choose a day" data-tui-date-days></div>
   </section>
@@ -24,11 +25,20 @@ const titleId = `${calendarId}-title`;
     const title = root.querySelector<HTMLElement>('[data-tui-date-title]');
     const days = root.querySelector<HTMLElement>('[data-tui-date-days]');
     const input = root.querySelector<HTMLInputElement>('[data-tui-date-input]');
-    if (!title || !days || !input) return;
+    const status = root.querySelector<HTMLElement>('[data-tui-date-status]');
+    const previous = root.querySelector<HTMLButtonElement>('[data-tui-date-nav="-1"]');
+    const next = root.querySelector<HTMLButtonElement>('[data-tui-date-nav="1"]');
+    if (!title || !days || !input || !previous || !next) return;
     const year = month.getFullYear();
     const monthIndex = month.getMonth();
     root.dataset.month = `${year}-${monthIndex}`;
     title.textContent = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(month);
+    const monthStart = isoDate(new Date(year, monthIndex, 1));
+    const invalidBounds = Boolean(input.min && input.max && input.min > input.max);
+    const monthKey = monthStart.slice(0, 7);
+    previous.disabled = invalidBounds || Boolean(input.min && monthKey <= input.min.slice(0, 7));
+    next.disabled = invalidBounds || Boolean(input.max && monthKey >= input.max.slice(0, 7));
+    if (status) status.textContent = invalidBounds ? 'No dates are available because the minimum date is after the maximum date.' : '';
     days.replaceChildren();
     const first = new Date(year, monthIndex, 1);
     const start = new Date(year, monthIndex, 1 - first.getDay());
@@ -70,7 +80,7 @@ const titleId = `${calendarId}-title`;
       renderDateCalendar(root, month);
       calendar.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
-      (calendar.querySelector<HTMLButtonElement>('[aria-pressed="true"]:not(:disabled), [data-tui-date-value]:not(:disabled):not([data-outside="true"])') ?? calendar.querySelector<HTMLButtonElement>('[data-tui-date-nav]'))?.focus();
+      (calendar.querySelector<HTMLButtonElement>('[aria-pressed="true"]:not(:disabled), [data-tui-date-value]:not(:disabled):not([data-outside="true"])') ?? calendar.querySelector<HTMLButtonElement>('[data-tui-date-nav]:not(:disabled)') ?? calendar)?.focus();
     });
     calendar.addEventListener('click', (event) => {
       const target = event.target;
@@ -80,7 +90,7 @@ const titleId = `${calendarId}-title`;
         const month = Number.isFinite(year) && Number.isFinite(monthIndex) ? new Date(year, monthIndex, 1) : new Date();
         month.setMonth(month.getMonth() + Number(target.dataset.tuiDateNav));
         renderDateCalendar(root, month);
-        (calendar.querySelector<HTMLButtonElement>('[data-tui-date-value]:not(:disabled):not([data-outside="true"])') ?? calendar.querySelector<HTMLButtonElement>('[data-tui-date-nav]'))?.focus();
+        (calendar.querySelector<HTMLButtonElement>('[data-tui-date-value]:not(:disabled):not([data-outside="true"])') ?? calendar.querySelector<HTMLButtonElement>('[data-tui-date-nav]:not(:disabled)') ?? calendar)?.focus();
       } else if (target.dataset.tuiDateValue) {
         input.value = target.dataset.tuiDateValue;
         input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -100,7 +110,7 @@ const titleId = `${calendarId}-title`;
       if (!buttons.length || index < 0) return;
       event.preventDefault();
       let nextIndex = event.key === 'Home' ? index - (index % 7) : event.key === 'End' ? index + (6 - (index % 7)) : Math.max(0, Math.min(buttons.length - 1, index + delta!));
-      const direction = event.key === 'Home' || event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? 1 : -1;
+      const direction = event.key === 'Home' ? 1 : event.key === 'End' ? -1 : Math.sign(delta!);
       while (nextIndex >= 0 && nextIndex < buttons.length && buttons[nextIndex].disabled) nextIndex += direction;
       if (nextIndex >= 0 && nextIndex < buttons.length) buttons[nextIndex].focus();
     });

@@ -6,7 +6,7 @@ const { label = 'Tree', class: className, ...attributes } = Astro.props;
 <div {...attributes} role="tree" aria-label={label} class:list={['tui-tree-view', className]} data-tui-tree><slot /></div>
 <script>
   const visibleTreeItems = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[role="treeitem"]')].filter((item) => item.getClientRects().length > 0);
-  const updateTree = (root: HTMLElement) => {
+  const updateTree = (root: HTMLElement, preferred: HTMLElement | null = document.activeElement instanceof HTMLElement ? document.activeElement : null) => {
     root.querySelectorAll<HTMLElement>('details > summary').forEach((summary) => {
       const details = summary.parentElement;
       summary.setAttribute('role', 'treeitem');
@@ -18,7 +18,9 @@ const { label = 'Tree', class: className, ...attributes } = Astro.props;
       if (!item.querySelector(':scope > details > summary')) item.setAttribute('role', 'treeitem');
     });
     root.querySelectorAll<HTMLElement>('ul').forEach((group) => group.setAttribute('role', 'group'));
-    visibleTreeItems(root).forEach((item, index) => { item.tabIndex = index === 0 ? 0 : -1; });
+    const visibleItems = visibleTreeItems(root);
+    const active = preferred && visibleItems.includes(preferred) ? preferred : visibleItems[0];
+    visibleItems.forEach((item) => { item.tabIndex = item === active ? 0 : -1; });
   };
   document.querySelectorAll<HTMLElement>('[data-tui-tree]').forEach((root) => {
     updateTree(root);
@@ -35,12 +37,12 @@ const { label = 'Tree', class: className, ...attributes } = Astro.props;
       else if (event.key === 'End') next = items.at(-1);
       else if (event.key === 'ArrowRight') {
         const details = target.parentElement;
-        if (details instanceof HTMLDetailsElement && !details.open) { details.open = true; updateTree(root); event.preventDefault(); return; }
+        if (details instanceof HTMLDetailsElement && !details.open) { details.open = true; updateTree(root, target); event.preventDefault(); return; }
         const group = details?.querySelector<HTMLElement>(':scope > [role="group"]');
         next = group?.querySelector<HTMLElement>(':scope > li[role="treeitem"], :scope > li > details > summary[role="treeitem"]');
       } else if (event.key === 'ArrowLeft') {
         const details = target.closest('details');
-        if (target.tagName === 'SUMMARY' && details instanceof HTMLDetailsElement && details.open) { details.open = false; updateTree(root); event.preventDefault(); return; }
+        if (target.tagName === 'SUMMARY' && details instanceof HTMLDetailsElement && details.open) { details.open = false; updateTree(root, target); event.preventDefault(); return; }
         const parent = target.tagName === 'SUMMARY' ? details?.parentElement?.closest('details') : details;
         next = parent?.querySelector<HTMLElement>(':scope > summary[role="treeitem"]');
       } else return;

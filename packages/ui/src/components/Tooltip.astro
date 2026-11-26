@@ -4,4 +4,19 @@ type Props = HTMLAttributes<'span'> & { content: string; placement?: 'top' | 'bo
 const { content, placement = 'top', class: className, ...attributes } = Astro.props;
 const tooltipId = `tui-tooltip-${crypto.randomUUID()}`;
 ---
-<span {...attributes} tabindex="0" class:list={['tui-tooltip', `tui-tooltip--${placement}`, className]} aria-describedby={tooltipId}><slot /><span role="tooltip" id={tooltipId} class="tui-tooltip__content">{content}</span></span>
+<span {...attributes} tabindex={attributes.tabindex ?? 0} class:list={['tui-tooltip', `tui-tooltip--${placement}`, className]} aria-describedby={tooltipId} data-tui-tooltip><slot /><span role="tooltip" id={tooltipId} class="tui-tooltip__content">{content}</span></span>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tui-tooltip]').forEach((tooltip) => {
+    const controls = [...tooltip.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+      .filter((control) => !control.closest('[role="tooltip"]'));
+    if (!controls.length) return;
+    tooltip.removeAttribute('tabindex');
+    tooltip.removeAttribute('aria-describedby');
+    controls.forEach((control) => {
+      const ids = new Set(control.getAttribute('aria-describedby')?.split(/\s+/).filter(Boolean) ?? []);
+      ids.add(tooltip.querySelector<HTMLElement>('[role="tooltip"]')?.id ?? '');
+      ids.delete('');
+      control.setAttribute('aria-describedby', [...ids].join(' '));
+    });
+  });
+</script>

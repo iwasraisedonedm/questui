@@ -41,8 +41,8 @@ import ComponentPreview from '../ComponentPreview.astro';
     <ComponentPreview name="Accordion" slug="accordion" description="Closed native disclosure with a deterministic summary." api="title is required. open controls the initial state and defaults to false; name groups exclusive disclosures." usage={'<Accordion title="Connection details">Latency: 18 ms</Accordion>'}>
       <Accordion title="Connection details">Latency: 18 ms.</Accordion>
     </ComponentPreview>
-    <ComponentPreview name="Tabs" slug="tabs" description="Two-tab interface with the first tab active by default." api="tabs is required and contains id, label, content, and optional disabled. label defaults to Tabs." usage={'<Tabs label="Status" tabs={tabs} />'}>
-      <Tabs label="Status views" tabs={[{ id: 'summary', label: 'Summary', content: 'All systems nominal.' }, { id: 'events', label: 'Events', content: 'No recent events.' }]} />
+    <ComponentPreview name="Tabs" slug="tabs" description="Disabled-first tabs select the first enabled tab; an all-disabled set keeps its first panel visible without a false selection." api="tabs contains id, label, content, and optional disabled. The first enabled tab is initially selected; when all are disabled, no tab is selected and the first panel stays visible." usage={'<Tabs label="Status" tabs={tabs} />'}>
+      <div class="grid gap-4"><Tabs label="Status views" tabs={[{ id: 'summary', label: 'Summary', content: 'All systems nominal.', disabled: true }, { id: 'events', label: 'Events', content: 'No recent events.' }]} /><Tabs label="Unavailable views" tabs={[{ id: 'offline-summary', label: 'Summary', content: 'Read-only summary remains available.', disabled: true }, { id: 'offline-events', label: 'Events', content: 'Event feed unavailable.', disabled: true }]} /></div>
     </ComponentPreview>
     <ComponentPreview name="SidebarLayout" slug="sidebar-layout" description="Sidebar and main content with the default sidebar width." api="sidebarWidth defaults to 16rem. Provide sidebar and main content through named and default slots." usage={'<SidebarLayout><span slot="sidebar">Projects</span><main>Workspace</main></SidebarLayout>'}>
       <SidebarLayout><span slot="sidebar">Projects<br />Settings</span><main>Workspace</main></SidebarLayout>
@@ -56,8 +56,8 @@ import ComponentPreview from '../ComponentPreview.astro';
     <ComponentPreview name="BreadCrumbs" slug="bread-crumbs" description="Two-level breadcrumb trail ending at the current page." api="items is required. label defaults to Breadcrumbs and separator defaults to /. Items may have href and current." usage={'<BreadCrumbs items={[{ href: "/", label: "Home" }, { label: "Projects", current: true }]} />'}>
       <BreadCrumbs items={[{ href: '#home', label: 'Home' }, { label: 'Projects', current: true }]} />
     </ComponentPreview>
-    <ComponentPreview name="View" slug="view" description="Fixed character-cell viewport with explicit reproducible dimensions." api="columns is measured in ch and rows in lh. Content is supplied in the default slot." usage={'<View columns={32} rows={5}>Fixed-width terminal view</View>'}>
-      <View columns={32} rows={5} class="border border-terminal-line p-2">Fixed-width terminal view</View>
+    <ComponentPreview name="View" slug="view" description="Fixed character-cell viewport with keyboard-focusable horizontal log overflow." api="columns is measured in ch and rows in lh. Overflow is natively scrollable and the viewport is focusable by default; consumers can override tabindex." usage={'<View columns={32} rows={5}>Fixed-width terminal view</View>'}>
+      <View columns={32} rows={5} class="border border-terminal-line p-2"><pre class="whitespace-pre">{`$ tail -f /var/log/night-shift/operations.log`}<br />{`[23:51:04] queue worker ready`}</pre></View>
     </ComponentPreview>
   </div>
 </section>
