@@ -292,3 +292,18 @@ test('structural modes render decorative corners and semantic separators', async
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(pane.locator('.tui-sidebar-layout__sidebar')).toHaveCSS('grid-column-start', '1');
 });
+
+
+test('structural primitives preserve native disabled behavior and accessible sizing', async ({ page }) => {
+  const group = entry(page, 'fieldset-frame');
+  await expect(group.getByRole('group', { name: 'Locked' })).toBeDisabled();
+  await expect(group.getByRole('textbox', { name: 'Locked host' })).toBeDisabled();
+  await expect(entry(page, 'section-frame').getByRole('heading', { name: 'Queue' })).toBeVisible();
+  const pane = entry(page, 'resizable-pane');
+  await pane.locator('.tui-resizable-pane').evaluate(el => { el.parentElement.style.width = '400px'; });
+  const range = pane.getByRole('slider', { name: 'Primary width' });
+  await range.focus();
+  await range.press('ArrowRight');
+  await expect(pane.locator('[data-pane-output]')).toHaveText('41%');
+  await expect.poll(() => pane.locator('.tui-resizable-pane').evaluate(el => el.style.getPropertyValue('--tui-pane-size'))).toBe('41%');
+});

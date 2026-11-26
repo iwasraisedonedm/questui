@@ -105,3 +105,14 @@ Set `data-tui-theme` on a wrapper. Available names are `dark`, `light`, `amber`,
 | `Divider` | `full` (default false) | Stretchable single-pixel rule with optional label; preserves character mode by default. |
 | `Separator` | `vertical`, `line` (quiet, strong, dashed), `align` (start, center, end) | Native horizontal rule when unlabelled; otherwise semantic separator with orientation. Alignment applies to horizontal labels. |
 | `SidebarLayout` | `side` (start, end), `density` (standard, compact), `mainTag` (main, div) | Static split-pane composition; use mainTag=div inside existing main landmarks. Sidebar precedes content in DOM and stacks first on narrow screens. |
+
+## Modern structural primitives (batch 03)
+
+| Component | Contract |
+|---|---|
+| `FieldsetFrame` | legend is required; density controls spacing. Native disabled and form attributes apply. |
+| `SectionFrame` | heading is required; headingLevel defaults to 3. Named actions and footer slots are optional. |
+| `PanelGroup` | orientation selects horizontal or vertical grouping; horizontal panels wrap at narrow container sizes. Each direct child is a panel. |
+| `CrosshairDivider` | mark defaults to +; unlabeled decoration is hidden from assistive technology. |
+| `CharacterGrid` | cellWidth defaults to 12ch; gap defaults to 1ch. Cells wrap without stretching and preserve DOM order. |
+| `ResizablePane` | label is required. initial, min and max are percentage values. Native range keyboard and pointer controls resize the primary slot; panes stack in narrow containers. |

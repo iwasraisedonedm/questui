@@ -201,3 +201,14 @@ The 102 unique destinations were opened in controlled Chrome and captured with `
 ### Structural batch 02
 
 Local extensions to Box, Divider, Separator and SidebarLayout use the existing WebTUI and Tuimorphic references above; corner ticks and shared rules follow the continuous linework direction. No new exports. Preview recapture and browser verification pending.
+
+### Structural batch 03 — local extensions
+
+- **FieldsetFrame** — [Astro implementation](../../packages/ui/src/components/FieldsetFrame.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
+- **SectionFrame** — [Astro implementation](../../packages/ui/src/components/SectionFrame.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
+- **PanelGroup** — [Astro implementation](../../packages/ui/src/components/PanelGroup.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
+- **CrosshairDivider** — [Astro implementation](../../packages/ui/src/components/CrosshairDivider.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
+- **CharacterGrid** — [Astro implementation](../../packages/ui/src/components/CharacterGrid.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
+- **ResizablePane** — [Astro implementation](../../packages/ui/src/components/ResizablePane.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
+
+Live preview screenshots and browser verification pending.

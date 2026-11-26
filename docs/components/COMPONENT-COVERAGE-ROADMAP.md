@@ -125,3 +125,7 @@ Source implementation started; capture and verification pending. Extend existing
 ## Modern structural expansion — batch 02
 
 Source and live examples extend Box with corner ticks, Divider with full rules, Separator with vertical/line/alignment modes, and SidebarLayout with static split-pane position, density and nested landmark control. Native fieldset and interactive resizing remain separate candidates. Build, browser and screenshot evidence pending.
+
+## Modern structural expansion — batch 03
+
+Six independent source exports and live previews added: `FieldsetFrame`, `SectionFrame`, `PanelGroup`, `CrosshairDivider`, `CharacterGrid`, `ResizablePane`. Runtime, theme review and screenshot capture pending. ResizablePane uses a native range rather than a draggable separator to preserve built-in keyboard behavior.

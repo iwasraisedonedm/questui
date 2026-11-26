@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { orientation?: 'horizontal' | 'vertical'; density?: 'standard' | 'compact' };
+const { orientation = 'horizontal', density = 'standard', class: className, ...attributes } = Astro.props;
+---
+<div {...attributes} class:list={['tui-panel-group', `tui-panel-group--${orientation}`, density === 'compact' && 'tui-panel-group--compact', className]}><slot /></div>

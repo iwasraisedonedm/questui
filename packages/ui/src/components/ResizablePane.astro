@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { label: string; initial?: number; min?: number; max?: number };
+const { label, initial = 40, min = 20, max = 80, class: className, style, ...attributes } = Astro.props;
+const clamp = (value: number, fallback: number) => Number.isFinite(value) ? Math.min(95, Math.max(5, Math.round(value))) : fallback;
+const lower = Math.min(clamp(min, 20), clamp(max, 80));
+const upper = Math.max(clamp(min, 20), clamp(max, 80));
+const start = Math.max(lower, Math.min(upper, clamp(initial, 40)));
+---
+<tui-resizable-pane>
+  <div {...attributes} style={`--tui-pane-size:${start}%;${style ?? ''}`} class:list={['tui-resizable-pane', className]}>
+    <div class="tui-resizable-pane__controls"><label>{label}<input data-pane-range type="range" min={lower} max={upper} value={start} step="1" /></label><output data-pane-output>{start}%</output></div>
+    <div class="tui-resizable-pane__layout">
+      <div class="tui-resizable-pane__primary"><slot name="primary" /></div>
+      <div class="tui-resizable-pane__secondary"><slot /></div>
+    </div>
+  </div>
+</tui-resizable-pane>
+<script>
+  class TuiResizablePane extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector<HTMLInputElement>('[data-pane-range]');
+      const panel = this.querySelector<HTMLElement>('.tui-resizable-pane');
+      const output = this.querySelector<HTMLOutputElement>('[data-pane-output]');
+      if (!input || !panel || !output || input.dataset.paneBound) return;
+      input.dataset.paneBound = 'true';
+      const sync = () => {
+        panel.style.setProperty('--tui-pane-size', input.value + '%');
+        output.value = input.value + '%';
+      };
+      input.addEventListener('input', sync);
+      sync();
+    }
+  }
+  if (!customElements.get('tui-resizable-pane')) customElements.define('tui-resizable-pane', TuiResizablePane);
+</script>

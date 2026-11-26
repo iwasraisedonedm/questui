@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { cellWidth?: number; gap?: number };
+const { cellWidth = 12, gap = 1, class: className, style, ...attributes } = Astro.props;
+const width = Number.isFinite(cellWidth) ? Math.max(1, Math.floor(cellWidth)) : 12;
+const space = Number.isFinite(gap) ? Math.max(0, gap) : 1;
+---
+<div {...attributes} style={`--tui-character-cell:${width}ch;--tui-character-gap:${space}ch;${style ?? ''}`} class:list={['tui-character-grid', className]}><slot /></div>

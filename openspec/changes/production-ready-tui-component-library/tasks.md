@@ -110,3 +110,5 @@ Phase exit: every Phase 0 acceptance measure has current evidence or a documente
 - [ ] Recapture box, grid and view screenshots; inspect preview geometry and shared borders. No completion claim until visual and automated checks pass.
 
 - [ ] Batch 02: verify Box corner ticks, Divider full rules, Separator orientation/alignment, SidebarLayout end/compact and nested landmark mode; recapture four previews.
+
+- [ ] Batch 03: build and exercise six new structural primitives; capture screenshots for all six exports, verify registry and package consumer, review all themes and narrow layouts.

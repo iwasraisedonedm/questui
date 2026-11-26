@@ -1,5 +1,5 @@
 ---
-import { Accordion, Box, BreadCrumbs, Card, CardDouble, Divider, Grid, GridItem, Menu, Navigation, Separator, SidebarLayout, Tabs, View } from 'tui-components';
+import { FieldsetFrame, SectionFrame, PanelGroup, CrosshairDivider, CharacterGrid, ResizablePane, Accordion, Box, BreadCrumbs, Card, CardDouble, Divider, Grid, GridItem, Menu, Navigation, Separator, SidebarLayout, Tabs, View } from 'tui-components';
 import ComponentPreview from '../ComponentPreview.astro';
 ---
 
@@ -60,6 +60,24 @@ import ComponentPreview from '../ComponentPreview.astro';
     </ComponentPreview>
     <ComponentPreview name="View" slug="view" description="Fixed character-cell viewport with keyboard-focusable horizontal log overflow." api="columns is measured in ch and rows in lh. Overflow is natively scrollable and the viewport is focusable by default; consumers can override tabindex. framed adds a compact border; width is bounded by the parent." usage={'<View columns={32} rows={5}>Fixed-width terminal view</View>'}>
       <View columns={32} rows={5} framed><pre class="whitespace-pre">{`$ tail -f /var/log/night-shift/operations.log`}<br />{`[23:51:04] queue worker ready`}</pre></View>
+    </ComponentPreview>
+    <ComponentPreview capturePending name="FieldsetFrame" slug="fieldset-frame" description="Native form group with a terminal legend." api="legend is required; density controls spacing. Native disabled and form attributes apply." usage={"<FieldsetFrame legend=\"Connection\"><label>Host <input name=\"host\" /></label></FieldsetFrame>"}>
+      <FieldsetFrame legend="Connection" density="compact"><label class="grid gap-1">Host<input class="min-w-0 border border-terminal-line bg-terminal-bg p-1" name="host" value="localhost" /></label></FieldsetFrame><FieldsetFrame legend="Locked" disabled><input aria-label="Locked host" value="offline" /></FieldsetFrame>
+    </ComponentPreview>
+    <ComponentPreview capturePending name="SectionFrame" slug="section-frame" description="Structured terminal panel with a heading and optional actions/footer." api="heading is required; headingLevel defaults to 3. Named actions and footer slots are optional." usage={"<SectionFrame heading=\"Queue\">3 jobs<span slot=\"footer\">Updated now</span></SectionFrame>"}>
+      <SectionFrame heading="Queue" density="compact"><span slot="actions">[03]</span>3 jobs waiting<span slot="footer">Worker online</span></SectionFrame>
+    </ComponentPreview>
+    <ComponentPreview capturePending name="PanelGroup" slug="panel-group" description="Connected equal-width or stacked panels." api="orientation selects horizontal or vertical grouping; horizontal panels wrap at narrow container sizes. Each direct child is a panel." usage={"<PanelGroup><div>RX</div><div>TX</div></PanelGroup>"}>
+      <PanelGroup density="compact"><div>RX<br />24 KB/s</div><div>TX<br />12 KB/s</div><div>ERR<br />00</div></PanelGroup>
+    </ComponentPreview>
+    <ComponentPreview capturePending name="CrosshairDivider" slug="crosshair-divider" description="Decorative junction rule with optional visible text." api="mark defaults to +; unlabeled decoration is hidden from assistive technology." usage={"<CrosshairDivider label=\"NODE 01\" />"}>
+      <CrosshairDivider label="NODE 01" /><CrosshairDivider />
+    </ComponentPreview>
+    <ComponentPreview capturePending name="CharacterGrid" slug="character-grid" description="Character-measured responsive cell layout." api="cellWidth defaults to 12ch; gap defaults to 1ch. Cells wrap without stretching and preserve DOM order." usage={"<CharacterGrid cellWidth={8}><span>CPU 24%</span><span>MEM 48%</span></CharacterGrid>"}>
+      <CharacterGrid cellWidth={9}><span>CPU 24%</span><span>MEM 48%</span><span>NET 12%</span><span>IO 04%</span></CharacterGrid>
+    </ComponentPreview>
+    <ComponentPreview capturePending name="ResizablePane" slug="resizable-pane" description="Accessible split-pane sizing with a native range control." api="label is required. initial, min and max are percentage values. Native range keyboard and pointer controls resize the primary slot; panes stack in narrow containers." usage={"<ResizablePane label=\"Primary width\"><div slot=\"primary\">Logs</div><div>Details</div></ResizablePane>"}>
+      <ResizablePane label="Primary width"><div slot="primary">Logs</div><div>Details</div></ResizablePane>
     </ComponentPreview>
   </div>
 </section>

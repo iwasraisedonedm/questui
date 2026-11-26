@@ -130,3 +130,5 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   EVIDENCE: The closeout report leaves hosted CI and maintainer sign-off pending, limits automated browser evidence to Chromium, and does not claim SSR, alternate framework versions, assistive-technology, or physical-device coverage.
 
 - [ ] Structural batch 02: run local validation and browser regression tests; recapture Box, Divider, Separator and SidebarLayout screenshots. Source changes alone do not satisfy this gate.
+
+- [ ] Structural batch 03: 55 public exports require actual build, registry, browser and screenshot parity evidence. Six new screenshot PNGs are not yet captured; strict screenshot validation remains intentionally unsatisfied.

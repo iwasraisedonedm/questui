@@ -77,3 +77,13 @@ The matrix is source-derived; completed browser checks below supplement it. The 
 7. Axe WCAG 2.2 AA checks, focus-ring checks, token availability, and 24 CSS pixel target checks pass in all nine themes. Reduced-motion checks cover spinner, block loader, tooltip transition, and drawer motion.
 
 This matrix is the Phase 3 inventory for the production-readiness OpenSpec change. Update it when public keyboard or state behavior changes, and keep API guidance synchronized with the implemented contract.
+
+## Structural batch 03 (source-derived, browser evidence pending)
+
+| Export | Semantics and interaction |
+|---|---|
+| `FieldsetFrame` | Native fieldset/legend; disabled descendants use native form behavior. |
+| `SectionFrame` | Native section with configurable heading level; child actions remain native. |
+| `PanelGroup`, `CharacterGrid` | Static layout with source-order reading and focus. |
+| `CrosshairDivider` | Decorative glyph hidden from assistive technology; optional text is readable. |
+| `ResizablePane` | Native range input with keyboard and pointer sizing; output reflects percentage; control hidden when panels stack. |

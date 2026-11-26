@@ -55,4 +55,10 @@ export const registryComponents = [
   { name: 'tooltip', exportName: 'Tooltip' },
   { name: 'tree-view', exportName: 'TreeView' },
   { name: 'view', exportName: 'View' },
+  { name: 'fieldset-frame', exportName: 'FieldsetFrame' },
+  { name: 'section-frame', exportName: 'SectionFrame' },
+  { name: 'panel-group', exportName: 'PanelGroup' },
+  { name: 'crosshair-divider', exportName: 'CrosshairDivider' },
+  { name: 'character-grid', exportName: 'CharacterGrid' },
+  { name: 'resizable-pane', exportName: 'ResizablePane' },
 ] as const satisfies readonly RegistryComponent[];
