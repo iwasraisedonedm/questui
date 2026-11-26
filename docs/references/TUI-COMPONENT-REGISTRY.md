@@ -257,3 +257,7 @@ Independent browser-native adaptations informed by termcn, WebTUI and TUIMorphic
 ### Batch 11 — data visualization
 
 Original browser adaptations informed by termcn, WebTUI and TUIMorphic: [BarChart](../../packages/ui/src/components/BarChart.astro), [LineChart](../../packages/ui/src/components/LineChart.astro), [Sparkline](../../packages/ui/src/components/Sparkline.astro), [Histogram](../../packages/ui/src/components/Histogram.astro), [Heatmap](../../packages/ui/src/components/Heatmap.astro), [Gauge](../../packages/ui/src/components/Gauge.astro), [DonutChart](../../packages/ui/src/components/DonutChart.astro), [ScatterPlot](../../packages/ui/src/components/ScatterPlot.astro), [TimeSeries](../../packages/ui/src/components/TimeSeries.astro), [Meter](../../packages/ui/src/components/Meter.astro). No upstream feature parity claimed.
+
+### Batch 12A — developer tooling
+
+[DirectoryTree](../../packages/ui/src/components/DirectoryTree.astro), [FileExplorer](../../packages/ui/src/components/FileExplorer.astro), [TerminalOutput](../../packages/ui/src/components/TerminalOutput.astro), [CommandHistory](../../packages/ui/src/components/CommandHistory.astro), [ProcessList](../../packages/ui/src/components/ProcessList.astro), [NetworkStatus](../../packages/ui/src/components/NetworkStatus.astro), [EnvironmentVariables](../../packages/ui/src/components/EnvironmentVariables.astro), [FileChange](../../packages/ui/src/components/FileChange.astro). Independent browser-native adaptations of WebTUI, TUIMorphic, termcn and textfox patterns.

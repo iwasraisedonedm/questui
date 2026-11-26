@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'section'> & {label?: string; path?: string; files: {name:string; href:string; kind?:'file'|'directory'; size?:string; current?:boolean}[]};
+const {label='Files', path='/', files,class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['tui-dev-panel','min-w-0 border border-terminal-line bg-terminal-panel text-xs',className]}><header class="border-b border-terminal-line px-2 py-2 font-semibold">{label}</header><div class="p-2"><p class="mb-2 break-all text-terminal-muted">{path}</p><ul class="m-0 list-none p-0">{files.map(file=><li class="border-t border-terminal-line"><a class="flex min-h-8 items-center gap-2 py-1" href={file.href} aria-current={file.current?'page':undefined}><span aria-hidden="true">{file.kind==='directory'?'[D]':'[F]'}</span><span class="min-w-0 flex-1 break-all">{file.name}</span>{file.size&&<span class="text-terminal-muted">{file.size}</span>}</a></li>)}</ul>{!files.length&&<p>No files.</p>}</div></section>
+

@@ -438,3 +438,14 @@ test('data visualizations expose exact data and native bounded meters', async ({
  await time.locator('summary').click();
  await expect(time.getByRole('table')).toContainText('2026-11-26T08:00:00.000Z');
 });
+
+
+test('developer tooling filters commands and omits secret values', async ({page})=>{
+ const history=entry(page,'command-history');
+ await history.getByRole('searchbox',{name:'Filter commands'}).fill('build');
+ await expect(history.locator('[data-history-row]').filter({hasText:'pnpm test'})).toBeHidden();
+ await expect(entry(page,'environment-variables').locator('dd')).toContainText(['production','[REDACTED]']);
+ const tree=entry(page,'directory-tree');
+ await tree.locator('summary').click();
+ await expect(tree.getByText('index.ts',{exact:true})).toBeVisible();
+});

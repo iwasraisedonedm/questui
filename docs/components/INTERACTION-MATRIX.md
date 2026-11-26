@@ -119,3 +119,7 @@ Banner, MultiProgress, ProgressCircle, Skeleton, StatusMessage and ActivityIndic
 ## Batch 11 data visualization
 
 Static server-rendered charts, native meter and accessible exact data tables/legends. Native disclosure exposes tabular data without custom keyboard handling. No live fetching, animation or chart runtime.
+
+## Batch 12A
+
+DirectoryTree uses native disclosure, FileExplorer uses links, CommandHistory uses a scoped filter and clipboard action, TerminalOutput has keyboard-scrollable text. All other components render supplied data without privileged access.

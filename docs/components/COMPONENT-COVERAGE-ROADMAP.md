@@ -161,3 +161,16 @@ Eight source exports: `Banner`, `MultiProgress`, `ProgressCircle`, `Skeleton`, `
 ## Batch 11 — data visualization
 
 Ten source exports added: `BarChart`, `LineChart`, `Sparkline`, `Histogram`, `Heatmap`, `Gauge`, `DonutChart`, `ScatterPlot`, `TimeSeries`, `Meter`. Browser-native responsive charts with exact data alternatives and no chart runtime. Runtime, contrast and actual screenshot evidence pending.
+
+## Batch 12A — developer tooling
+
+| `DirectoryTree` | Recursive native disclosure directory tree; caller supplies file names and optional links. |
+| `FileExplorer` | Link-based directory listing with path, file kind, size and current state; no filesystem access. |
+| `TerminalOutput` | Escaped, selectable output lines with textual severity and keyboard-scrollable region; does not run commands. |
+| `CommandHistory` | Local text filtering and user-initiated clipboard copying with status feedback; no execution. |
+| `ProcessList` | Semantic responsive process table using supplied snapshots; no process control. |
+| `NetworkStatus` | Endpoint state and latency snapshots; no probing or background monitoring. |
+| `EnvironmentVariables` | Configuration display with explicitly marked secrets omitted from rendered HTML; callers must never pass sensitive values to untrusted client props. |
+| `FileChange` | File change summary with explicit state, optional prior path and diff counts. |
+
+Batch 12B AI interfaces and 12C advanced data remain next. Astro web UI, Tailwind v4, no terminal runtime. Expanded subsequent coverage includes calendars, cards, containers, grids, advanced charts, graphics, diagrams, media, forms, website sections, commerce and motion.
