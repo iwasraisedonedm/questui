@@ -51,7 +51,7 @@ If a preview changes visually, recapture its image with the process in [Componen
 
 ## CI and deployment policy
 
-PR validation runs one Node 24 job with distinct runtime, type-check, build, and registry/catalog steps. Release validation is manual and retains browser/accessibility and packed-consumer checks. Run `pnpm validate` locally before merging and record actual evidence. Earlier GitHub-hosted jobs failed before reporting any steps; runner logs were unavailable, so the infrastructure cause remains unconfirmed. The PR workflow has been restored for diagnosis. No deployment or publication job is introduced. Recapture changed screenshots separately; parity does not establish visual freshness.
+PR validation runs one Node 24 job with distinct runtime, type-check, build, and registry/catalog steps. Release validation runs manually or on version tags and retains browser/accessibility and packed-consumer checks. Both workflows pin Ubuntu 24.04, separate runtime setup from frozen dependency installation, and use the repository package-manager version. Release runs are not canceled by a newer run. Run `pnpm validate` locally before merging and record actual evidence. Earlier GitHub-hosted jobs failed before reporting any steps; runner logs were unavailable, so the infrastructure cause remains unconfirmed. The PR workflow has been restored for diagnosis. No deployment or publication job is introduced. Recapture changed screenshots separately; parity does not establish visual freshness.
 
 ## Pull request evidence
 
