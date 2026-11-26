@@ -1,0 +1,19 @@
+name: Runner isolation diagnostic
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  runner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Verify runner shell
+        run: |
+          set -euo pipefail
+          uname -s
+          printf 'Runner initialization succeeded\n'
