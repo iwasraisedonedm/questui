@@ -5,10 +5,12 @@ interface Props {
   api: string;
   usage: string;
   description: string;
-  capturePending?: boolean;
 }
 
-const { name, slug, api, usage, description, capturePending = false } = Astro.props;
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+const { name, slug, api, usage, description } = Astro.props;
+const capturePending = !existsSync(resolve(process.cwd(), 'public/screenshots/components', `${slug}.png`));
 ---
 
 <article id={`component-${slug}`} class="flex min-w-0 flex-col border border-terminal-line bg-terminal-bg" data-component-entry={slug}>

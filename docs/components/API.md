@@ -122,3 +122,14 @@ Set `data-tui-theme` on a wrapper. Available names are `dark`, `light`, `amber`,
 | `ChatMessage` | Slot renders message content; streaming flag is informational, no network behavior. |
 | `ChatThread` | Named static conversation group; message order is consumer-owned. |
 | `ThinkingBlock` | Native disclosure for supplied summary text; no access to hidden model reasoning. |
+
+## Modern structural primitives (batch 03)
+
+| Component | Contract |
+|---|---|
+| `FieldsetFrame` | legend is required; density controls spacing. Native disabled and form attributes apply. |
+| `SectionFrame` | heading is required; headingLevel defaults to 3. Named actions and footer slots are optional. |
+| `PanelGroup` | orientation selects horizontal or vertical grouping; horizontal panels wrap at narrow container sizes. Each direct child is a panel. |
+| `CrosshairDivider` | mark defaults to +; unlabeled decoration is hidden from assistive technology. |
+| `CharacterGrid` | cellWidth defaults to 12ch; gap defaults to 1ch. Cells wrap without stretching and preserve DOM order. |
+| `ResizablePane` | label is required. initial, min and max are percentage values. Native range keyboard and pointer controls resize the primary slot; panes stack in narrow containers. |

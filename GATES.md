@@ -141,3 +141,5 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   EVIDENCE: Source commit `074434dd50cdf57ad11692c9959fc045b0ae8a9b` is merged. The 57-entry archive rebuilt from that source matches SHA-256 `7eba1ad253601818c2b5ab2de84a31bde8b4394d56d2fe561ad14a5bdcf5948e` and passed the Node 22/24/26 consumer matrix. Registry publication and the matching `v0.2.0` source tag remain pending npm authentication; see `docs/release/0.2.0-preparation.md`.
 
 - [ ] Termcn batch 04: run build, registry and browser checks; capture 12 new PNGs; remove capturePending after actual capture. Strict screenshot verification remains required. Revalidate release artifacts if this batch enters the release branch.
+
+- [ ] Integrated expansion: 67 exports; 18 pending captures, type/build checks, browser checks and packed consumer verification. Existing release evidence applies only to its original commit.

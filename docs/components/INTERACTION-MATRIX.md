@@ -81,3 +81,13 @@ This matrix is the Phase 3 inventory for the production-readiness OpenSpec chang
 ## Developer and AI batch (runtime evidence pending)
 
 Static data components preserve document order; Log is keyboard-scrollable. JsonView, ToolCall and ThinkingBlock use native details/summary. KeyboardShortcuts displays hints only. ChatMessage/ChatThread and TokenUsage render caller-owned state without network or model access.
+
+## Structural batch 03 (source-derived, browser evidence pending)
+
+| Export | Semantics and interaction |
+|---|---|
+| `FieldsetFrame` | Native fieldset/legend; disabled descendants use native form behavior. |
+| `SectionFrame` | Native section with configurable heading level; child actions remain native. |
+| `PanelGroup`, `CharacterGrid` | Static layout with source-order reading and focus. |
+| `CrosshairDivider` | Decorative glyph hidden from assistive technology; optional text is readable. |
+| `ResizablePane` | Native range input with keyboard and pointer sizing; output reflects percentage; control hidden when panels stack. |

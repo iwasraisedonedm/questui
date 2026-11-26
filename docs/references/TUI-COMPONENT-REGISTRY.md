@@ -218,3 +218,14 @@ Local extensions to Box, Divider, Separator and SidebarLayout use the existing W
 - **ChatMessage** — [local source](../../packages/ui/src/components/ChatMessage.astro). Slot renders message content; streaming flag is informational, no network behavior.
 - **ChatThread** — [local source](../../packages/ui/src/components/ChatThread.astro). Named static conversation group; message order is consumer-owned.
 - **ThinkingBlock** — [local source](../../packages/ui/src/components/ThinkingBlock.astro). Native disclosure for supplied summary text; no access to hidden model reasoning.
+
+### Structural batch 03 — local extensions
+
+- **FieldsetFrame** — [Astro implementation](../../packages/ui/src/components/FieldsetFrame.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
+- **SectionFrame** — [Astro implementation](../../packages/ui/src/components/SectionFrame.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
+- **PanelGroup** — [Astro implementation](../../packages/ui/src/components/PanelGroup.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
+- **CrosshairDivider** — [Astro implementation](../../packages/ui/src/components/CrosshairDivider.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
+- **CharacterGrid** — [Astro implementation](../../packages/ui/src/components/CharacterGrid.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
+- **ResizablePane** — [Astro implementation](../../packages/ui/src/components/ResizablePane.astro). Local composition grounded in the existing WebTUI/Tuimorphic linework references; no claim of an upstream equivalent.
+
+Live preview screenshots and browser verification pending.

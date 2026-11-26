@@ -2,5 +2,7 @@
 import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'div'> & { value: unknown; label?: string };
 const { value, label = 'JSON', class: className, ...attributes } = Astro.props;
+let formatted: string;
+try { formatted = JSON.stringify(value, null, 2) ?? 'undefined'; } catch { formatted = '[Value is not JSON-serializable]'; }
 ---
-<div {...attributes} class:list={['tui-dev-frame', className]}><details open><summary>{label}</summary><pre class="tui-json-content">{JSON.stringify(value, null, 2) ?? 'undefined'}</pre></details></div>
+<div {...attributes} class:list={['tui-dev-frame', className]}><details open><summary>{label}</summary><pre class="tui-json-content">{formatted}</pre></details></div>
