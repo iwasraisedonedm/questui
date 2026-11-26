@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Item = { label: string; href?: string; time?: string; dateTime?: string; current?: boolean };
+type Props = HTMLAttributes<'nav'> & { items: Item[]; label?: string };
+const { items, label = 'Navigation history', class: className, ...attributes } = Astro.props;
+---
+<nav {...attributes} aria-label={label} class:list={['tui-history',className]}><ol>{items.map(item => <li>{item.time && <time datetime={item.dateTime}>{item.time}</time>}{item.href ? <a href={item.href} aria-current={item.current?'page':undefined}>{item.label}</a> : <span aria-current={item.current?'page':undefined}>{item.label}</span>}</li>)}</ol></nav>

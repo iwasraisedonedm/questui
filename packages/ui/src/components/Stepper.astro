@@ -1,0 +1,12 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Step = { label: string; href?: string; state?: 'pending' | 'current' | 'complete' | 'error' };
+type Props = HTMLAttributes<'nav'> & { steps: Step[]; label?: string; orientation?: 'horizontal' | 'vertical' };
+const { steps, label = 'Workflow steps', orientation = 'horizontal', class: className, ...attributes } = Astro.props;
+---
+<nav {...attributes} aria-label={label} class:list={['tui-stepper',`tui-stepper--${orientation}`,className]}><ol>
+  {steps.map((step,index) => <li class:list={[`tui-stepper--${step.state ?? 'pending'}`]} aria-current={step.state==='current'?'step':undefined}>
+    {step.href ? <a href={step.href}><span aria-hidden="true">{String(index+1).padStart(2,'0')}</span>{step.label}</a> : <span class="tui-stepper__label"><span aria-hidden="true">{String(index+1).padStart(2,'0')}</span>{step.label}</span>}
+    <small>{step.state ?? 'pending'}</small>
+  </li>)}
+</ol></nav>

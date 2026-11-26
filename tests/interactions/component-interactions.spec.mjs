@@ -382,3 +382,27 @@ test('selection controls submit repeated values and restore initial state', asyn
   await entry(page, 'segmented-control').getByRole('radio', { name: 'METRICS' }).check();
   await expect(entry(page, 'segmented-control').getByRole('radio', { name: 'METRICS' })).toBeChecked();
 });
+
+
+test('navigation primitives expose current state and scoped keyboard controls', async ({ page }) => {
+  const palette = entry(page, 'command-palette');
+  const trigger = palette.getByRole('button', { name: 'Open commands' });
+  await trigger.click();
+  const search = palette.getByRole('searchbox', { name: 'Search commands' });
+  await expect(search).toBeFocused();
+  await search.fill('console');
+  await expect(palette.getByRole('link', { name: /Open operations/ })).toBeVisible();
+  await expect(palette.getByRole('link', { name: 'Component catalog' })).toHaveCount(0);
+  await search.press('ArrowDown');
+  await expect(palette.getByRole('link', { name: /Open operations/ })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(entry(page,'pagination').locator('[aria-current=page]')).toHaveText('4');
+  await expect(entry(page,'stepper').locator('[aria-current=step]')).toContainText('Review');
+  const menu = entry(page,'shortcut-menu');
+  await menu.locator('summary').click();
+  await menu.getByRole('link', {name:/Operations/}).focus();
+  await page.keyboard.press('Escape');
+  await expect(menu.locator('summary')).toBeFocused();
+  await expect(menu.locator('details')).not.toHaveAttribute('open','');
+});

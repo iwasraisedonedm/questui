@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Item = { label: string; href: string; shortcut?: string; disabled?: boolean };
+type Props = HTMLAttributes<'details'> & { label?: string; items: Item[] };
+const { label = 'Shortcuts', items, class: className, ...attributes } = Astro.props;
+---
+<tui-shortcut-menu><details {...attributes} class:list={['tui-shortcut-menu',className]}><summary>{label}</summary><ul>{items.map(item => <li>{item.disabled ? <span aria-disabled="true">{item.label}{item.shortcut && <kbd>{item.shortcut}</kbd>}</span> : <a href={item.href}>{item.label}{item.shortcut && <kbd>{item.shortcut}</kbd>}</a>}</li>)}</ul></details></tui-shortcut-menu>
+<script>
+  class TuiShortcutMenu extends HTMLElement {
+    private cleanup?: AbortController;
+    connectedCallback() {
+      if (this.cleanup) return;
+      const details = this.querySelector('details');
+      const summary = details?.querySelector('summary');
+      if (!details || !summary) return;
+      const controller = new AbortController(); this.cleanup = controller;
+      this.addEventListener('keydown', event => { if (event.key === 'Escape' && details.open) { event.preventDefault(); details.open = false; summary.focus(); } }, { signal: controller.signal });
+    }
+    disconnectedCallback() { this.cleanup?.abort(); this.cleanup = undefined; }
+  }
+  if (!customElements.get('tui-shortcut-menu')) customElements.define('tui-shortcut-menu', TuiShortcutMenu);
+</script>
