@@ -1,0 +1,51 @@
+# Spec Delta
+
+## Purpose
+
+Define the consumer-facing reliability and release expectations that make the Astro TUI component package dependable to install, compose, and upgrade.
+
+## ADDED Requirements
+
+### Requirement: Verifiable package entry points
+
+The package SHALL expose documented component and stylesheet entry points that resolve from an installed package artifact.
+
+#### Scenario: Consumer imports the package
+- **WHEN** a consumer installs a package build and uses a documented component or stylesheet entry point
+- **THEN** the module and stylesheet resolve at their documented paths
+- **AND** the consumer can build the Astro application without relying on workspace-only aliases
+
+### Requirement: Supported consumer environment
+
+The project SHALL document and verify the supported Astro, Tailwind CSS, Node.js, and rendering environments for the package.
+
+#### Scenario: Consumer checks compatibility
+- **WHEN** a consumer reviews installation guidance
+- **THEN** supported versions and known constraints are stated clearly
+- **AND** the published support claims have corresponding consumer-fixture verification
+
+### Requirement: Accessible interactive behavior
+
+Interactive components SHALL provide documented names, states, keyboard operation, visible focus, and dismissal or selection behavior appropriate to their role.
+
+#### Scenario: Keyboard user operates a composite control
+- **WHEN** a user operates a documented composite control without a pointer
+- **THEN** its supported key behavior produces the documented state change
+- **AND** the resulting focus and state are perceivable to assistive technology
+
+### Requirement: Theme and state consistency
+
+Supported themes SHALL provide coherent contrast and recognizable component states across the reference application and component catalog.
+
+#### Scenario: Consumer applies a theme to an application
+- **WHEN** a consumer applies any supported theme to a composed interface
+- **THEN** component surfaces, text, borders, focus indicators, and status states remain legible and consistent
+
+### Requirement: Release readiness evidence
+
+Each package release SHALL be backed by recorded evidence that the package artifact, consumer installation path, documentation examples, and required quality checks match the documented contract.
+
+#### Scenario: Maintainer prepares a release
+- **WHEN** a maintainer prepares a package release
+- **THEN** the release checklist identifies the artifact and consumer checks required for the supported environments
+- **AND** unmet required checks are visible before release publication

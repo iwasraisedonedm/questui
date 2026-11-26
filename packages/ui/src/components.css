@@ -5,6 +5,33 @@
   .tui-label { display: block; color: var(--tui-muted); font-size: .75rem; font-weight: 600; letter-spacing: .04em; }
   .tui-required { margin-inline-start: .25rem; color: var(--tui-danger); }
   .tui-code { padding: .08em .3em; border: 1px solid var(--tui-line); background: var(--tui-raised); color: var(--tui-accent); }
+  .tui-code--kbd { display: inline-block; min-width: 1.6em; padding-inline: .35em; border-bottom-width: 2px; color: var(--tui-fg); text-align: center; }
+  .tui-box { position: relative; min-width: 0; padding: 1ch .75lh; border: 1px solid var(--tui-line); background: var(--tui-panel); }
+  .tui-box--rounded { border-radius: .3rem; }
+  .tui-box--double { border: 3px double var(--tui-line); }
+  .tui-box--shear-top { border-top: 0; }
+  .tui-box--shear-top::before { position: absolute; inset: 0 0 auto; height: .55rem; border-top: 1px solid var(--tui-line); content: ''; clip-path: polygon(0 100%, 1ch 0, calc(100% - 1ch) 0, 100% 100%); pointer-events: none; }
+  .tui-box--shear-bottom { border-bottom: 0; }
+  .tui-box--shear-bottom::after { position: absolute; inset: auto 0 0; height: .55rem; border-bottom: 1px solid var(--tui-line); content: ''; clip-path: polygon(0 0, 1ch 100%, calc(100% - 1ch) 100%, 100% 0); pointer-events: none; }
+  .tui-box--shear-both::before { position: absolute; inset: 0 0 auto; height: .55rem; border-top: 1px solid var(--tui-line); content: ''; clip-path: polygon(0 100%, 1ch 0, calc(100% - 1ch) 0, 100% 100%); pointer-events: none; }
+  .tui-box--shear-both::after { position: absolute; inset: auto 0 0; height: .55rem; border-bottom: 1px solid var(--tui-line); content: ''; clip-path: polygon(0 0, 1ch 100%, calc(100% - 1ch) 100%, 100% 0); pointer-events: none; }
+  .tui-box--shear-both { border-block: 0; }
+  .tui-box--double.tui-box--shear-top::before, .tui-box--double.tui-box--shear-both::before { border-top: 3px double var(--tui-line); }
+  .tui-box--double.tui-box--shear-bottom::after, .tui-box--double.tui-box--shear-both::after { border-bottom: 3px double var(--tui-line); }
+  .tui-typography-block { color: var(--tui-fg); line-height: 1.65; }
+  .tui-typography-block > :first-child { margin-block-start: 0; }
+  .tui-typography-block > :last-child { margin-block-end: 0; }
+  .tui-typography-block h1, .tui-typography-block h2, .tui-typography-block h3, .tui-typography-block h4, .tui-typography-block h5, .tui-typography-block h6 { margin-block: 1.25em .5em; color: var(--tui-fg); font-weight: 700; line-height: 1.25; }
+  .tui-typography-block p, .tui-typography-block ul, .tui-typography-block ol, .tui-typography-block blockquote, .tui-typography-block pre { margin-block: .75em; }
+  .tui-typography-block a { color: var(--tui-accent); text-decoration: underline; text-underline-offset: .2em; }
+  .tui-typography-block blockquote { margin-inline: 0; padding-inline-start: 1ch; border-inline-start: 2px solid var(--tui-line); color: var(--tui-muted); }
+  .tui-avatar { display: inline-grid; flex: none; overflow: hidden; place-items: center; border: 1px solid var(--tui-line); background: var(--tui-raised); color: var(--tui-fg); font-weight: 700; text-decoration: none; }
+  .tui-avatar--sm { width: 2rem; height: 2rem; font-size: .7rem; }
+  .tui-avatar--md { width: 2.5rem; height: 2.5rem; font-size: .8rem; }
+  .tui-avatar--lg { width: 3rem; height: 3rem; font-size: .9rem; }
+  .tui-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .tui-avatar__fallback--hidden { display: none; }
+  .tui-avatar[href]:focus-visible { outline: 2px solid var(--tui-accent); outline-offset: 2px; }
   .tui-pre { max-width: 100%; overflow: auto; padding: 1rem; border: 1px solid var(--tui-line); background: var(--tui-bg); color: var(--tui-fg); line-height: 1.5; }
   .tui-pre--sm { font-size: .75rem; } .tui-pre--md { font-size: .875rem; } .tui-pre--lg { font-size: 1rem; }
   .tui-mark { padding-inline: .15em; background: var(--tui-accent-strong); color: var(--tui-accent); }
@@ -14,11 +41,12 @@
   .tui-codeblock__caption { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .75rem; border-bottom: 1px solid var(--tui-line); color: var(--tui-muted); font-size: .75rem; }
   .tui-codeblock__pre { margin: 0; border: 0; } .tui-codeblock__pre code > span { display: block; }
   .tui-codeblock__pre[data-lines="true"] code > span::before { display: inline-block; width: 2.5em; margin-inline-end: 1em; color: var(--tui-muted); content: attr(data-line); text-align: end; }
-  .tui-codeblock__copy { display: block; margin: .5rem .75rem .75rem auto; padding: .25rem .5rem; border: 1px solid var(--tui-line); background: var(--tui-panel); color: var(--tui-muted); font: inherit; font-size: .7rem; cursor: pointer; }
+  .tui-codeblock__copy { display: block; margin: .5rem .75rem .75rem auto; padding: .25rem .5rem; border: 1px solid var(--tui-control-line, var(--tui-line)); background: var(--tui-panel); color: var(--tui-muted); font: inherit; font-size: .7rem; cursor: pointer; }
+  .tui-codeblock__copy:focus-visible { outline: 2px solid var(--tui-accent); outline-offset: 2px; }
   .tui-action-button { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .65rem; padding: .4rem .75rem; border: 1px solid var(--tui-accent); background: var(--tui-accent); color: var(--tui-bg); font: inherit; font-size: .875rem; cursor: pointer; }
-  .tui-action-button--secondary { border-color: var(--tui-line); background: var(--tui-panel); color: var(--tui-fg); }
+  .tui-action-button--secondary { border-color: var(--tui-control-line, var(--tui-line)); background: var(--tui-panel); color: var(--tui-fg); }
   .tui-action-button:disabled { opacity: .5; cursor: not-allowed; }
-  .tui-action-button:focus-visible, .tui-menu :focus-visible, .tui-tabs :focus-visible, .tui-navigation a:focus-visible, .tui-breadcrumbs a:focus-visible { outline: 2px solid var(--tui-accent); outline-offset: 2px; }
+  .tui-action-button:focus-visible, .tui-menu :focus-visible, .tui-tabs :focus-visible, .tui-navigation a:focus-visible, .tui-breadcrumbs a:focus-visible, .tui-accordion summary:focus-visible, .tui-popover summary:focus-visible, .tui-tooltip:focus-visible, .tui-dialog-trigger:focus-visible, .tui-dialog__header button:focus-visible, .tui-tree-view [role="treeitem"]:focus-visible { outline: 2px solid var(--tui-accent); outline-offset: 2px; }
   .tui-action-button__hotkey { padding: .05rem .25rem; border: 1px solid currentColor; font-size: .75rem; }
   .tui-action-bar { display: flex; flex-wrap: wrap; gap: .5rem; padding: .5rem; border: 1px solid var(--tui-line); background: var(--tui-panel); }
   .tui-action-bar--center { justify-content: center; } .tui-action-bar--end { justify-content: flex-end; } .tui-action-bar--between { justify-content: space-between; }
@@ -28,7 +56,7 @@
   .tui-loader progress { display: block; width: min(100%, 24rem); height: .6rem; accent-color: var(--tui-accent); }
   .tui-loader--blocks > span { display: flex; gap: .2rem; } .tui-loader--blocks i { width: .55rem; height: .9rem; background: var(--tui-accent); animation: tui-block-pulse 900ms steps(2, end) infinite; animation-delay: calc(var(--i) * 90ms); }
   .tui-field { display: grid; gap: .45rem; }
-  .tui-control { width: 100%; min-height: 2.5rem; padding: .55rem .7rem; border: 1px solid var(--tui-line); border-radius: 0; background: var(--tui-bg); color: var(--tui-fg); font: inherit; }
+  .tui-control { width: 100%; min-height: 2.5rem; padding: .55rem .7rem; border: 1px solid var(--tui-control-line, var(--tui-line)); border-radius: 0; background: var(--tui-bg); color: var(--tui-fg); font: inherit; }
   .tui-control:focus-visible, .tui-choice input:focus-visible, .tui-toggle input:focus-visible, .tui-slider input:focus-visible { outline: 2px solid var(--tui-accent); outline-offset: 2px; }
   .tui-control:disabled { cursor: not-allowed; opacity: .55; } .tui-select { appearance: auto; }
   .tui-combobox { position: relative; display: grid; gap: .45rem; }
@@ -41,9 +69,9 @@
   .tui-radio-group { display: grid; gap: .45rem; margin: 0; padding: 0; border: 0; } .tui-radio-group--horizontal { display: flex; flex-wrap: wrap; gap: 1rem; }
   .tui-choice { display: inline-flex; min-height: 1.75rem; align-items: center; gap: .5rem; cursor: pointer; } .tui-choice input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--tui-accent); }
   .tui-toggle { display: inline-flex; align-items: center; gap: .6rem; cursor: pointer; } .tui-toggle input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .tui-toggle__track { display: inline-flex; width: 3.7rem; min-height: 1.55rem; align-items: center; padding: .15rem; border: 1px solid var(--tui-line); background: var(--tui-bg); }
+  .tui-toggle__track { display: inline-flex; width: 3.7rem; min-height: 1.55rem; align-items: center; padding: .15rem; border: 1px solid var(--tui-control-line, var(--tui-line)); background: var(--tui-bg); }
   .tui-toggle__track span { display: flex; width: 100%; justify-content: space-between; color: var(--tui-muted); font-size: .6rem; }
-  .tui-toggle__track span::before { content: attr(data-off); } .tui-toggle__track span::after { content: ' '; width: .55rem; height: .7rem; background: var(--tui-line); }
+  .tui-toggle__track span::before { content: attr(data-off); } .tui-toggle__track span::after { content: ' '; width: .55rem; height: .7rem; background: var(--tui-control-line, var(--tui-line)); }
   .tui-toggle input:checked + .tui-toggle__track { border-color: var(--tui-accent); color: var(--tui-accent); }
   .tui-toggle input:checked + .tui-toggle__track span::before { content: attr(data-on); color: var(--tui-accent); } .tui-toggle input:checked + .tui-toggle__track span::after { background: var(--tui-accent); }
   .tui-toggle input:focus-visible + .tui-toggle__track { outline: 2px solid var(--tui-accent); outline-offset: 2px; }
@@ -51,15 +79,16 @@
   .tui-date { color-scheme: inherit; }
   .tui-date-picker { position: relative; display: grid; gap: .45rem; }
   .tui-date-picker__field { display: flex; gap: .35rem; }
-  .tui-date-picker__trigger { min-width: 2.5rem; border: 1px solid var(--tui-line); background: var(--tui-panel); color: var(--tui-accent); font: inherit; cursor: pointer; }
+  .tui-date-picker__trigger { min-width: 2.5rem; border: 1px solid var(--tui-control-line, var(--tui-line)); background: var(--tui-panel); color: var(--tui-accent); font: inherit; cursor: pointer; }
   .tui-date-picker__trigger:focus-visible, .tui-date-calendar button:focus-visible { outline: 2px solid var(--tui-accent); outline-offset: 2px; }
   .tui-date-calendar { position: absolute; z-index: 8; top: calc(100% + .3rem); width: min(20rem, 100vw - 2rem); padding: .6rem; border: 1px solid var(--tui-accent); background: var(--tui-panel); box-shadow: 0 .5rem 1.2rem #0008; }
   .tui-date-calendar[hidden] { display: none; }
   .tui-date-calendar > header { display: grid; grid-template-columns: 2rem 1fr 2rem; align-items: center; gap: .4rem; margin-bottom: .5rem; }
   .tui-date-calendar > header h2 { margin: 0; color: var(--tui-fg); font-size: .85rem; text-align: center; }
   .tui-date-calendar button { min-height: 2rem; border: 1px solid transparent; background: transparent; color: var(--tui-fg); font: inherit; cursor: pointer; }
-  .tui-date-calendar > header button { border-color: var(--tui-line); }
-  .tui-date-calendar__week, .tui-date-calendar__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .15rem; text-align: center; }
+  .tui-date-calendar > header button { border-color: var(--tui-control-line, var(--tui-line)); }
+  .tui-date-calendar__week, .tui-date-calendar__days [role="row"] { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .15rem; text-align: center; }
+  .tui-date-calendar__days { display: grid; gap: .15rem; text-align: center; }
   .tui-date-calendar__week { padding-block: .35rem; color: var(--tui-muted); font-size: .7rem; }
   .tui-date-calendar__days button { min-width: 0; padding: .25rem; }
   .tui-date-calendar__days button[data-outside="true"] { color: var(--tui-muted); opacity: .6; }
@@ -71,7 +100,8 @@
   .tui-card-double { position: relative; margin: .5rem; padding: 1.25rem; border: 3px double var(--tui-line); background: var(--tui-panel); }
   .tui-card-double__eyebrow { position: absolute; inset-block-start: -.75rem; inset-inline-start: .75rem; padding-inline: .35rem; background: var(--tui-panel); color: var(--tui-accent); font-size: .65rem; text-transform: uppercase; }
   .tui-card-double__title { margin: 0 0 .8rem; font-size: .85rem; text-transform: uppercase; }
-  .tui-grid { display: grid; grid-template-columns: repeat(var(--tui-grid-columns), minmax(0, 1fr)); gap: var(--tui-grid-gap); }
+  .tui-grid { display: grid; grid-template-columns: var(--tui-grid-columns, repeat(2, minmax(0, 1fr))); column-gap: var(--tui-grid-column-gap, var(--tui-grid-gap)); row-gap: var(--tui-grid-row-gap, var(--tui-grid-gap)); }
+  .tui-grid-item { min-width: 0; grid-column: span var(--tui-grid-item-span, 1); }
   .tui-divider { display: flex; min-height: 1.5rem; align-items: center; gap: .65rem; color: var(--tui-line); } .tui-divider__label { color: var(--tui-muted); font-size: .7rem; text-transform: uppercase; }
   .tui-divider--vertical { min-height: 3rem; flex-direction: column; }
   .tui-tabs__list { display: flex; overflow-x: auto; border-bottom: 1px solid var(--tui-line); }
@@ -80,14 +110,16 @@
   .tui-sidebar-layout { display: grid; grid-template-columns: minmax(12rem, var(--tui-sidebar-width)) minmax(0, 1fr); min-height: 12rem; border: 1px solid var(--tui-line); }
   .tui-sidebar-layout__sidebar { padding: 1rem; border-inline-end: 1px solid var(--tui-line); background: var(--tui-panel); } .tui-sidebar-layout__main { min-width: 0; padding: 1rem; }
   .tui-navigation ul, .tui-menu ul { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; } .tui-navigation--vertical ul { flex-direction: column; }
-  .tui-navigation a, .tui-menu summary, .tui-menu button, .tui-menu li > a { display: block; padding: .4rem .55rem; color: var(--tui-muted); text-decoration: none; cursor: pointer; }
+  .tui-navigation a, .tui-menu summary, .tui-menu button, .tui-menu li > a, .tui-menu li > span { display: block; padding: .4rem .55rem; color: var(--tui-muted); text-decoration: none; cursor: pointer; }
+  .tui-menu li > [aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
   .tui-navigation a[aria-current="page"] { color: var(--tui-accent); background: var(--tui-accent-strong); }
-  .tui-menu { position: relative; display: inline-block; } .tui-menu summary { border: 1px solid var(--tui-line); list-style: none; } .tui-menu summary::-webkit-details-marker { display: none; }
+  .tui-menu { position: relative; display: inline-block; } .tui-menu summary { border: 1px solid var(--tui-control-line, var(--tui-line)); list-style: none; } .tui-menu summary::-webkit-details-marker { display: none; }
   .tui-menu[open] ul { position: absolute; z-index: 5; top: 100%; left: 0; min-width: 12rem; padding: .3rem; border: 1px solid var(--tui-line); background: var(--tui-panel); }
   .tui-menu button { width: 100%; border: 0; background: transparent; color: var(--tui-fg); text-align: start; font: inherit; } .tui-menu button:disabled, .tui-menu a[aria-disabled="true"] { opacity: .5; pointer-events: none; }
   .tui-breadcrumbs ol { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; list-style: none; } .tui-breadcrumbs li { display: inline-flex; gap: .45rem; color: var(--tui-muted); }
   .tui-breadcrumbs [aria-current="page"] { color: var(--tui-fg); } .tui-view { width: var(--tui-view-columns); min-height: var(--tui-view-rows); overflow: auto; }
-  .tui-popover { position: relative; display: inline-block; } .tui-popover summary { padding: .4rem .65rem; border: 1px solid var(--tui-line); cursor: pointer; }
+  .tui-view:focus-visible { outline: 2px solid var(--tui-accent); outline-offset: 2px; }
+  .tui-popover { position: relative; display: inline-block; } .tui-popover summary { padding: .4rem .65rem; border: 1px solid var(--tui-control-line, var(--tui-line)); cursor: pointer; }
   .tui-popover__content { position: absolute; z-index: 6; top: calc(100% + .3rem); min-width: 14rem; padding: .75rem; border: 1px solid var(--tui-line); background: var(--tui-panel); box-shadow: 0 .4rem 1rem #0005; }
   .tui-popover--end .tui-popover__content { right: 0; }
   .tui-tooltip { position: relative; display: inline-flex; } .tui-tooltip__content { position: absolute; z-index: 7; left: 50%; width: max-content; max-width: 18rem; padding: .35rem .5rem; border: 1px solid var(--tui-line); background: var(--tui-panel); color: var(--tui-fg); font-size: .75rem; opacity: 0; pointer-events: none; transform: translate(-50%, .2rem); transition: opacity 120ms ease; }

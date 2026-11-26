@@ -1,0 +1,105 @@
+# Component Coverage Roadmap
+
+## Purpose
+
+This roadmap records what the library already exports, which reusable patterns are still missing from its WebTUI and Tuimorphic reference set, and which broader terminal-interface ideas need their own evidence review. It gives component work a finite, traceable scope while leaving room to grow the library from real use.
+
+The design direction for all entries is defined in [TUI Design Language](../design/TUI-DESIGN-LANGUAGE.md). The current API and reference evidence live in [Component API](API.md) and the [Terminal UI component reference registry](../references/TUI-COMPONENT-REGISTRY.md).
+
+## Scope and Status Definitions
+
+The core coverage target is the union of reusable components and component-level primitives documented by WebTUI and Tuimorphic, as recorded in the repository's source-backed reference registry. This includes visual utilities when they are important foundations for composing terminal surfaces.
+
+| Status | Meaning |
+|---|---|
+| Present | A package export exists and has an API entry and component-catalog preview. This says nothing by itself about production readiness or behavioral completeness. |
+| Planned | The reference set demonstrates a distinct reusable component or capability that the package does not yet expose. |
+| Implemented; review pending | The API, export, documentation, preview, and capture exist; the relevant reference, state, theme, and responsive review is not complete. |
+| Evaluate | A pattern may be useful, but the current reference set does not establish a stable, reusable package contract. |
+| Compose | The behavior can be built from existing components and should remain a composition unless repeated use proves a separate export is valuable. |
+
+## Current Public Components
+
+The package now exports 49 Astro components. Each has a documented API and an isolated catalog preview.
+
+| Category | Present exports |
+|---|---|
+| Typography and content | `Heading`, `Text`, `Label`, `Code`, `CodeBlock`, `Pre`, `Mark`, `TypographyBlock` |
+| Actions and status | `Button`, `ActionButton`, `ActionBar`, `Badge`, `Alert`, `Message`, `Progress`, `Loader`, `Spinner`, `Avatar` |
+| Forms | `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Toggle`, `Switch`, `Slider`, `Range`, `ComboBox`, `DatePicker` |
+| Layout and navigation | `Card`, `CardDouble`, `Box`, `Grid`, `GridItem`, `Divider`, `Separator`, `Accordion`, `Tabs`, `SidebarLayout`, `Navigation`, `Menu`, `BreadCrumbs`, `View` |
+| Overlays and data display | `Dialog`, `Drawer`, `Popover`, `Tooltip`, `Table`, `TreeView` |
+
+`Toggle` and `Switch` are compatible names for the same switch-style control. `Slider` and `Range` are compatible names for the same native range control. They remain aliases for consumer convenience; future changes should not create independent implementations for each alias.
+
+## Core Reference-Backed Additions
+
+These are accepted gaps because the target references explicitly show a separate composable component, utility, or API capability.
+
+| Component or capability | Status | Reference evidence | Intended contract |
+|---|---|---|---|
+| `Box` | Present | [WebTUI ASCII Boxes](https://webtui.ironclad.sh/start/ascii-boxes/) and the [Box utility source](https://github.com/webtui/webtui/blob/master/packages/css/src/utils/box.css) | A composable frame primitive with square, rounded, and double borders; optional top or bottom shearing; theme-token border color; native attributes and slots. All variants and themes have preview evidence. |
+| `TypographyBlock` | Present | [WebTUI Typography](https://webtui.ironclad.sh/components/typography/) documents a block styling pattern for headings, prose, lists, links, code, and blockquotes. | A semantic wrapper for long-form or mixed HTML content that applies the shared terminal type rhythm without replacing the underlying HTML elements. Native content examples and all-theme token resolution are reviewed. |
+| `Avatar` | Present | [Tuimorphic Avatar](https://tuimorphic.com/docs/components/misc/avatar) documents image, initials, size, link, and image-failure fallback states. | A small identity display with accessible image text, initials fallback, three shared size roles, and an optional link. Image, fallback, sizes, link name, focus ring, and themes are reviewed. Grouping remains native composition. |
+| `GridItem` | Present | [Tuimorphic Grid](https://tuimorphic.com/docs/components/layout/grid) documents a companion item with a column-span prop. | A grid child with an optional positive column span and forwarded native attributes. The spanning and peer-cell composition is previewed and reviewed. |
+| `Code` keyboard-key mode | Present | [Tuimorphic Code](https://tuimorphic.com/docs/components/typography/code) documents a `kbd` mode for keyboard shortcuts. | The `kbd` boolean mode renders semantic `<kbd>` content with the same inline terminal treatment. Default `<code>`, opt-in `<kbd>`, and theme colors are reviewed. |
+| `Grid` sizing and gaps | Present | [Tuimorphic Grid](https://tuimorphic.com/docs/components/layout/grid) documents auto-fit columns, independent row and column gaps, and `GridItem` spans. | Auto-fit, `rowGap`, and `columnGap` are exercised in the reference app and span composition while existing numeric columns and single-gap behavior remain compatible. |
+
+### Addition Order
+
+1. Define the public and visual contracts for the frame and typography primitives in the design-language guide.
+2. Implement `Box` and `TypographyBlock` because they establish reusable visual foundations.
+3. Implement `GridItem` and the `Grid` enhancements as one layout change.
+4. Implement `Avatar` and the `Code` keyboard-key mode as focused content components.
+5. Add all accepted components to exports, API documentation, the isolated catalog, screenshot capture, and registry verification.
+6. Review each default screenshot and the relevant non-default states against the source evidence. Completed for the accepted additions; component-wide interaction coverage continues in Phase 3.
+
+Each addition stays Astro-native, keeps the existing public API compatible, consumes shared theme tokens, and receives a usage example before it is called complete.
+
+## Broader Terminal-Interface Candidates
+
+These ideas are useful to explore after the core reference-backed set. They are not rejected; they need clear reuse boundaries and source or workflow evidence before they become package exports.
+
+| Candidate | Current disposition | Why it needs an evidence pass |
+|---|---|---|
+| `EmptyState` | Compose; no export yet | The console uses concise native messages for both empty service and event filters. Neither needs an icon, action slot, or behavior that the current content primitives do not provide. |
+| `Field` or `FormField` | Compose; no export yet | The service search and theme/severity selectors show that native labels and existing controls already provide the needed names and relationships; error/help composition needs broader form evidence. |
+| `KeyValueList` or `DescriptionList` | Evaluate after more use | The selected-service panel proves a semantic `<dl>` works, but its four values are one application-specific layout. Keep the native list until another composition establishes shared density and responsive options. |
+| `LogViewer` or `EventFeed` | Compose; no export yet | The example uses `Message` for timestamped events and `View` plus `Pre` for read-only logs. These have different semantics and do not yet share a stable filtering or virtualization contract. |
+| `Toast` or transient notification | Evaluate | `Alert` covers persistent feedback. A transient message needs a separate timing, announcement, dismissal, and reduced-motion contract. |
+| `CommandPalette` | Evaluate | A global keyboard command surface is valuable in some applications but needs application-level command registration and shortcut ownership beyond a visual component. |
+| `TerminalStatusBar` or shell header | Compose; no export yet | The console's system line is product-specific metadata whose labels and regions vary; the composition guide records the pattern without freezing a public API. |
+| ASCII-font renderer | Separate research | The [captured OpenTUI reference](https://opentui.com/docs/components/ascii-font) is outside the core WebTUI/Tuimorphic pair. A text-to-ASCII renderer has different data, font, fallback, and output-size concerns from a visual component. |
+
+The operations-console example should compose these patterns where useful and record which ones recur. A repeated, stable composition can move from Evaluate to Planned through an OpenSpec change with an explicit API, accessibility behavior, and maintenance cost.
+
+## Existing Components to Audit
+
+The presence of an export does not mean every state or extension point is finished. The production-readiness roadmap audits the complete current set in these families:
+
+- **Surface and layout:** nesting, framing, responsive reflow, consumer content, and custom-class behavior.
+- **Typography and content:** semantic heading order, long text wrapping, links, lists, keyboard hints, and preformatted output.
+- **Actions and status:** native semantics, disabled behavior, focus visibility, state announcements, and target sizing.
+- **Forms:** label association, validation, help text, form submission, disabled options, and native-value behavior.
+- **Navigation and composites:** keyboard model, current item, focus movement, expanded state, and dismissal.
+- **Overlays:** focus entry and return, Escape, backdrop behavior, scroll handling, and reduced motion.
+- **Data display:** captions, empty data, long values, row hierarchy, and narrow-screen access.
+- **Themes:** foreground, background, line, focus, and semantic status behavior across all nine themes.
+
+These audits refine existing contracts. They do not require an export-count increase when the current component already serves the use case well.
+
+## Completion Criteria for a Component
+
+A component or accepted component-level capability is complete only when all of the following apply:
+
+1. Its purpose and category are clear, and the source or workflow evidence is recorded.
+2. Its Astro API, semantic element, forwarded attributes, slots, states, and styling hooks are documented.
+3. It uses the shared TUI design language and semantic theme tokens.
+4. It has an individual default preview and screenshot; meaningful interaction states have separate evidence.
+5. Keyboard, pointer, assistive-technology, disabled, and responsive behavior are covered where relevant.
+6. Package exports, README inventory, registry routes, catalog, screenshots, and verification checks agree.
+7. It composes with existing components without duplicating an alias or imposing application-specific data ownership.
+
+## OpenSpec Relationship
+
+This map is the component inventory for the production-readiness roadmap. Changes to Planned or Evaluate entries should update the roadmap's relevant OpenSpec requirements, design decisions, and phase checklist before implementation. Archive or remove a candidate only with a recorded rationale; do not silently drop a component or leave an implementation without its coverage evidence.

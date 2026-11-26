@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { variant?: 'square' | 'rounded' | 'double'; shear?: 'none' | 'top' | 'bottom' | 'both' };
+const { variant = 'square', shear = 'none', class: className, ...attributes } = Astro.props;
+---
+<div {...attributes} class:list={['tui-box', `tui-box--${variant}`, shear !== 'none' && `tui-box--shear-${shear}`, className]}><slot /></div>

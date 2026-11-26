@@ -1,8 +1,8 @@
 # Gates: TUI component reference and library
 
-OWNS: openspec/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, GATES.md
+OWNS: openspec/**, docs/design/**, docs/components/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, GATES.md
 
-Scope: Maintain the source-backed TUI component library, registry, README, and one default visual preview and screenshot for each exported component.
+Scope: Maintain the source-backed old-school TUI component library and capture its production-ready end state as a comprehensive example plus a phased, implementation-ready OpenSpec roadmap.
 
 - [x] G1: The OpenSpec change validates against the repository schema.
   CHECK: openspec validate expand-astro-tui-component-library --strict
@@ -20,20 +20,20 @@ Scope: Maintain the source-backed TUI component library, registry, README, and o
   EVIDENCE: automatic-evidence=v1; definition-sha256=3f50223bd80020cfeb22cefdeb8f478ef02516c457492bc981f1ecf104e31430; exit=0; EXPECT=matched; output-sha256=71a9c211483df81ae67355982e9683ce387af8f2e2c8acbdd3c68c282185c900; output-bytes=2891; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
 
 - [x] G4: Every supplied reference has an evidence entry and requested screenshot/source link.
-  EVIDENCE: 102 unique URL records each resolve to a captured-page note and screenshot; all 45 component rows link to local Astro source and inspected upstream page/source. The reference validator found no missing files or empty page notes.
+  EVIDENCE: 102 unique URL records each resolve to a captured-page note and screenshot; all 49 component rows link to local Astro source and inspected upstream page/source. The reference validator found no missing files or empty page notes.
 
 - [x] G5: The rendered component examples and interaction states were reviewed against reference evidence.
-  EVIDENCE: Chrome screenshot `docs/references/assets/local-component-gallery.png` reviewed. Dialog, drawer, calendar, tabs, slider, tree and combobox states were opened or changed in Chrome; behavior checks are recorded in the registry. Local Chrome page-error output was empty.
+  EVIDENCE: The 49-item catalog and the Night Shift Operations Console were reviewed in a controlled browser. Existing dialog, drawer, calendar, tabs, slider, tree, and combobox states plus console search, selection, event filter, theme, and local action states were exercised; browser page errors were empty.
 
 - [x] G6: Built registry index and item routes cover every package export.
   CHECK: pnpm build && node scripts/verify-component-registry.mjs registry
-  EXPECT: registry verification passed: 45
-  EVIDENCE: automatic-evidence=v1; definition-sha256=d66e5ede0eb27afcd7a691696d793e27ff74dd929e4f0917636128c6ad489902; exit=0; EXPECT=matched; output-sha256=badc469642914ca43df7015982209ad172f9cf86e4fa387003eef4e242044e76; output-bytes=2945; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+  EXPECT: registry verification passed: 49 components and theme
+  EVIDENCE: automatic-evidence=v1; definition-sha256=02e0b606541eef101fc0bd4f4a7edbe33c063ba32a8f607fe763c0c87eb3658d; exit=0; EXPECT=matched; output-sha256=fc84ee618301eabb410294bb23bd4264c2fee2667cc22f127c55f359c708ad8a; output-bytes=3223; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G7: Package README inventories every exported component and theme.
   CHECK: node scripts/verify-component-registry.mjs readme
-  EXPECT: README inventory verification passed: 45 components, 9 themes
-  EVIDENCE: automatic-evidence=v1; definition-sha256=c77309ad070a2b2f52dbb21e861b84aa4fbe5fec78dfee02e363dc9e20daae06; exit=0; EXPECT=matched; output-sha256=42e282fadf4a0cd103c010f359c6c6ec771582a696e1353a1370765b197be3f4; output-bytes=62; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+  EXPECT: README inventory verification passed: 49 components, 9 themes
+  EVIDENCE: automatic-evidence=v1; definition-sha256=7bfe249a98e324931e019cc55a337b137921d4b45c1c76c6726149b13f48656c; exit=0; EXPECT=matched; output-sha256=90f0cc157bc00475199344e7023b2d3f3109fe344ea0fc63d96accb0d99d0ecd; output-bytes=62; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G8: The component registry specification validates and the docs app checks and builds.
   CHECK: openspec validate component-registry --strict && pnpm check && pnpm build
@@ -42,13 +42,13 @@ Scope: Maintain the source-backed TUI component library, registry, README, and o
 
 - [x] G9: The catalog has exactly one isolated preview for every exported component.
   CHECK: pnpm build && node scripts/verify-component-visual-catalog.mjs previews
-  EXPECT: preview verification passed: 45 components
-  EVIDENCE: automatic-evidence=v1; definition-sha256=bc5362513ac61271c75f81e4e53a6fe32f5f8ee532afc4e263bcdd9d13b379fc; exit=0; EXPECT=matched; output-sha256=8505d2df6cc7de85efc5e65d5e82d258e06128b0d792b1faaeca2d12c53474bf; output-bytes=2934; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+  EXPECT: preview verification passed: 49 components
+  EVIDENCE: automatic-evidence=v1; definition-sha256=2174656afea81b7edb4ea4761f16410157356d5f2eaf50dcd8cab97ca2b39144; exit=0; EXPECT=matched; output-sha256=2775ad08e18ee36702dc25743340c13983986ca47ec980a54fc3a0c4600d4fb9; output-bytes=3212; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G10: Every component has a linked screenshot with accessible text.
   CHECK: node scripts/verify-component-visual-catalog.mjs screenshots
-  EXPECT: screenshot verification passed: 45 components
-  EVIDENCE: automatic-evidence=v1; definition-sha256=21f620a2ec98648a0863df9031802c3a654d952bdf54e96ef744570e53626e20; exit=0; EXPECT=matched; output-sha256=2e57637ec3d9b38947b56301a523a3357ae5b52da88d5da1ad11293bc464cbd6; output-bytes=56; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+  EXPECT: screenshot verification passed: 49 components
+  EVIDENCE: automatic-evidence=v1; definition-sha256=878b2384377c8800770856968afeacb2b88ab7ce18aad6801f70bc462cdabc59; exit=0; EXPECT=matched; output-sha256=551ba5ef804200e8e79df31d7c6623f7079a3eed4a9113a6655afbb2ac4e2840; output-bytes=56; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G11: The visual-catalog change and docs app pass strict validation and build checks.
   CHECK: openspec validate component-visual-catalog --strict && pnpm check && pnpm build
@@ -56,4 +56,36 @@ Scope: Maintain the source-backed TUI component library, registry, README, and o
   EVIDENCE: automatic-evidence=v1; definition-sha256=120adbab1489b20f80ad9ae788634eae6c9ef9a60cf5661e1c12729f414d7963; exit=0; EXPECT=matched; output-sha256=5489d033ac91281fdc274af60c9fbe6714d29f922340d179799fec61d56df1d9; output-bytes=3213; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
 
 - [x] G12: Each default preview and screenshot is visually reviewed in a controlled browser.
-  EVIDENCE: Reviewed a labelled contact sheet of all 45 component PNGs and the full rendered catalog in controlled agent-browser. All 45 catalog images decoded successfully and the browser reported no page errors.
+  EVIDENCE: Reviewed a labelled contact sheet of all 49 component PNGs, the full rendered catalog, and the Night Shift Operations Console at desktop, tablet, and mobile widths in controlled agent-browser. All 49 catalog images decoded successfully and the browser reported no page errors.
+
+- [x] G13: The roadmap defines one complete, distinctly old-school TUI example that demonstrates the library as a coherent system.
+  EVIDENCE: The Night Shift Operations Console is implemented at `/operations/`, with a component map and extension guide at `/operations-guide/`; it composes deterministic data, documented interactions, all nine themes, and responsive layouts without forcing every export into one screen.
+
+- [x] G14: Every roadmap phase has its own ordered, actionable checklist with dependencies and completion criteria spanning capability and maintainability.
+  EVIDENCE: Manually reviewed tasks.md: seven ordered phases contain 32 individually tracked tasks with phase dependencies, exit criteria, and verification expectations, spanning baseline, authoring/theme foundations, evidence-backed primitives, interactions/accessibility, reference application, consumer/contributor workflow, and release readiness.
+
+- [x] G15: The OpenSpec proposal, requirements, design, and tasks agree on the focused WebTUI/Tuimorphic-inspired scope and provide a clear handoff for phased implementation.
+  EVIDENCE: Cross-reviewed the four OpenSpec artifacts; all preserve the focused Astro TUI identity, defer unsupported API expansion until a gap audit, and define checklist-based implementation phases. `openspec status` reports all planning artifacts done and `openspec validate production-ready-tui-component-library --strict` passes.
+
+- [x] G16: The comprehensive design-language document is in `docs/` and governs component implementation through the production-readiness OpenSpec design.
+  EVIDENCE: `docs/design/TUI-DESIGN-LANGUAGE.md` describes the TUI/ASCII identity, WebTUI and Tuimorphic influence, hierarchy, surfaces, borders, colors, typography, geometry, states, responsive behavior, and component families. The production-readiness design links the document. Strict OpenSpec validation and local Markdown link checks passed.
+
+- [x] G17: The component coverage roadmap identifies all current exports, accepted source-backed gaps, and broader candidates requiring evidence before export.
+  EVIDENCE: `docs/components/COMPONENT-COVERAGE-ROADMAP.md` enumerates all 49 current exports; records `Box`, `TypographyBlock`, `Avatar`, `GridItem`, `Code[kbd]`, and Grid sizing as implemented with remaining review evidence; and lists broader candidates with evidence needs and scope rationale.
+
+- [x] G18: Every accepted component addition has a documented API, package export, reference entry, isolated preview and screenshot, and relevant behavior/theme evidence.
+  EVIDENCE: All six accepted additions/capabilities have package/API/README/reference/preview/screenshot parity. The rendered review covers Box variants, semantic TypographyBlock content, GridItem spans, Avatar image/fallback/link/size/focus behavior, Code and kbd, Grid auto-fit/gaps, and theme token resolution across all nine themes; responsive examples were checked at narrow widths. Phase 3 interaction review remains separate.
+
+- [x] G19: Every shipped theme has documented text, status, control-boundary, and focus token pairings at the design contrast thresholds.
+  EVIDENCE: `docs/design/THEME-CONTRAST-REVIEW.md` records all nine themes; primary, muted, accent, status, and control-boundary pairs meet the numeric thresholds after token correction. The focus accent has at least 4.52:1 contrast against each measured surface.
+
+- [x] G20: Rendered examples confirm control boundaries, focus appearance, and status states remain clear across all supported themes.
+  EVIDENCE: Browser-rendered console review checked the surface, foreground, accent, control-boundary token, masthead border, keyboard focus ring, and degraded-state badge in dark, light, amber, catppuccin, everforest, gruvbox, nord, osmium, and vitesse; dark and light pages were visually reviewed. Component-specific alternate states remain open under Phase 2.8 and Phase 3.
+
+- [x] G21: Every public export is represented in a source-derived interaction matrix with keyboard and state behavior or an explicit non-interactive classification.
+  EVIDENCE: `docs/components/INTERACTION-MATRIX.md` maps all 49 exports, groups the Toggle/Switch and Slider/Range aliases, records native/custom behavior and flags outstanding focus, disabled, dismissal, form-reset, and reduced-motion review.
+
+- [x] G22: The complete terminal reference application builds and its primary user flows are verified.
+  CHECK: pnpm check && pnpm build && openspec validate production-ready-tui-component-library --strict
+  EXPECT: Complete!
+  EVIDENCE: automatic-evidence=v1; definition-sha256=74d99d7dfe4bbe055ddd57d5d6a38d0954ae0c4772bd219422e9d5f9fa5f067c; exit=0; EXPECT=matched; output-sha256=8c488e553b8210e0d4dcda7df47871bd0c68c773b962745f01ca847f956ce711; output-bytes=3505; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries

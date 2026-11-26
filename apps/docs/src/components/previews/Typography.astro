@@ -1,5 +1,5 @@
 ---
-import { Code, CodeBlock, Heading, Label, Mark, Pre, Text } from 'tui-components';
+import { Code, CodeBlock, Heading, Label, Mark, Pre, Text, TypographyBlock } from 'tui-components';
 import ComponentPreview from '../ComponentPreview.astro';
 ---
 
@@ -15,8 +15,16 @@ import ComponentPreview from '../ComponentPreview.astro';
     <ComponentPreview name="Label" slug="label" description="Native form label with required state off by default." api="required defaults to false. Use the native for attribute to associate a control." usage={'<Label for="operator">Operator</Label>'}>
       <Label for="preview-operator">Operator</Label>
     </ComponentPreview>
-    <ComponentPreview name="Code" slug="code" description="Inline code presented in the library's terminal style." api="No component-specific props. Native code attributes are forwarded." usage={'<Code>pnpm build</Code>'}>
-      <Text>Run <Code>pnpm build</Code> to compile.</Text>
+    <ComponentPreview name="Code" slug="code" description="Inline code and semantic keyboard-key rendering." api="kbd defaults to false and renders inline code. Set kbd to true to render native kbd markup. Native attributes are forwarded." usage={'<Code kbd>Ctrl</Code>'}>
+      <Text>Run <Code>pnpm build</Code> or press <Code kbd>Ctrl</Code> + <Code kbd>K</Code>.</Text>
+    </ComponentPreview>
+    <ComponentPreview name="TypographyBlock" slug="typography-block" description="Semantic long-form content with a shared terminal reading rhythm." api="Forwards div attributes and consumer classes. Semantic headings, paragraphs, lists, links, code, and blockquotes remain native HTML." usage={'<TypographyBlock><h2>System status</h2><p>All systems nominal.</p></TypographyBlock>'}>
+      <TypographyBlock class="w-full text-xs">
+        <h3 class="text-base">System status</h3>
+        <p>All primary services responded within the expected overnight window.</p>
+        <blockquote>Queue depth is elevated, but workers continue to drain jobs.</blockquote>
+        <ul><li>Inspect <a href="/operations/">the service map</a>.</li><li>Use <Code>pnpm build</Code> for a local package check.</li></ul>
+      </TypographyBlock>
     </ComponentPreview>
     <ComponentPreview name="CodeBlock" slug="code-block" description="Filename and language caption with deterministic code lines; optional line numbers and copy control remain off." api="Accepts language, filename, code, lines, and copy. Line numbers and copy are opt-in." usage={'<CodeBlock filename="status.txt" language="text" code="ready" />'}>
       <CodeBlock filename="status.txt" language="text" code={`service: ready\nlatency: 18 ms`} />

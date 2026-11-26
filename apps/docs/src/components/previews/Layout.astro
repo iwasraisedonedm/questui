@@ -1,5 +1,5 @@
 ---
-import { Accordion, BreadCrumbs, Card, CardDouble, Divider, Grid, Menu, Navigation, Separator, SidebarLayout, Tabs, View } from 'tui-components';
+import { Accordion, Box, BreadCrumbs, Card, CardDouble, Divider, Grid, GridItem, Menu, Navigation, Separator, SidebarLayout, Tabs, View } from 'tui-components';
 import ComponentPreview from '../ComponentPreview.astro';
 ---
 
@@ -12,8 +12,25 @@ import ComponentPreview from '../ComponentPreview.astro';
     <ComponentPreview name="CardDouble" slug="card-double" description="Double-line ASCII frame with title and eyebrow." api="title and eyebrow are optional. Content is supplied in the default slot." usage={'<CardDouble title="SYSTEM" eyebrow="node 01">Online</CardDouble>'}>
       <CardDouble title="SYSTEM" eyebrow="node 01">Online</CardDouble>
     </ComponentPreview>
+    <ComponentPreview name="Box" slug="box" description="Composable frame primitive with square corners and theme-aware borders." api="variant accepts square, rounded, or double; shear accepts none, top, bottom, or both. Native div attributes and the default slot are forwarded." usage={'<Box variant="double" shear="top">Active workspace</Box>'}>
+      <div class="grid w-full grid-cols-2 gap-2 text-xs">
+        <Box>square / default</Box>
+        <Box variant="rounded">rounded</Box>
+        <Box variant="double">double</Box>
+        <Box shear="top">shear top</Box>
+        <Box variant="double" shear="bottom">shear bottom</Box>
+        <Box variant="double" shear="both">shear both</Box>
+      </div>
+    </ComponentPreview>
     <ComponentPreview name="Grid" slug="grid" description="Two-column character grid using default column and gap values." api="columns defaults to 2; gap is measured in character units and defaults to 1." usage={'<Grid><span>North</span><span>South</span></Grid>'}>
       <Grid><span class="border border-terminal-line p-2">North</span><span class="border border-terminal-line p-2">South</span></Grid>
+    </ComponentPreview>
+    <ComponentPreview name="GridItem" slug="grid-item" description="A grid child that can span an explicit number of columns." api="span is optional and expresses a positive CSS grid column span. Native div attributes are forwarded." usage={'<Grid><GridItem span={2}>Full row</GridItem></Grid>'}>
+      <Grid columns={2} rowGap={1} columnGap={2}>
+        <GridItem span={2} class="border border-terminal-line bg-terminal-panel p-2">service / edge-router</GridItem>
+        <GridItem class="border border-terminal-line p-2">CPU 44%</GridItem>
+        <GridItem class="border border-terminal-line p-2">MEM 61%</GridItem>
+      </Grid>
     </ComponentPreview>
     <ComponentPreview name="Divider" slug="divider" description="Horizontal divider with a short label." api="vertical defaults to false and character defaults to ─. label is optional." usage={'<Divider label="system event" />'}>
       <Divider label="system event" />
@@ -33,8 +50,8 @@ import ComponentPreview from '../ComponentPreview.astro';
     <ComponentPreview name="Navigation" slug="navigation" description="Horizontal navigation with a current page indication." api="items is required. label and horizontal orientation are the defaults; each item has href and label, and may be current." usage={'<Navigation items={[{ href: "/", label: "Home" }]} />'}>
       <Navigation items={[{ href: '#home', label: 'Home' }, { href: '#projects', label: 'Projects', current: true }]} />
     </ComponentPreview>
-    <ComponentPreview name="Menu" slug="menu" description="Closed native disclosure menu with deterministic links." api="items is required; label defaults to Open menu. Links may be disabled and custom content can follow in the default slot." usage={'<Menu items={[{ href: "/settings", label: "Settings" }]} />'}>
-      <Menu items={[{ href: '#overview', label: 'Overview' }, { href: '#settings', label: 'Settings' }]} />
+    <ComponentPreview name="Menu" slug="menu" description="Closed native disclosure with an unavailable entry shown as non-interactive text." api="items is required; label defaults to Open menu. Disabled items are not links and cannot navigate. Custom content can follow the item list in the default slot." usage={'<Menu items={[{ href: "/settings", label: "Settings" }, { href: "#", label: "Unavailable", disabled: true }]} />'}>
+      <Menu items={[{ href: '#overview', label: 'Overview' }, { href: '#settings', label: 'Settings' }, { href: '#archive', label: 'Archive', disabled: true }]} />
     </ComponentPreview>
     <ComponentPreview name="BreadCrumbs" slug="bread-crumbs" description="Two-level breadcrumb trail ending at the current page." api="items is required. label defaults to Breadcrumbs and separator defaults to /. Items may have href and current." usage={'<BreadCrumbs items={[{ href: "/", label: "Home" }, { label: "Projects", current: true }]} />'}>
       <BreadCrumbs items={[{ href: '#home', label: 'Home' }, { label: 'Projects', current: true }]} />
