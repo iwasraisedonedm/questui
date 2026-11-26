@@ -124,7 +124,10 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   EVIDENCE: `CONTRIBUTING.md` documents setup, repository map, component and interaction conventions, verification commands, PR evidence, and release ownership. A fresh detached checkout at `3462fc2` passed frozen install, check, build, all 21 interaction tests, packed consumer, registry/preview/screenshot verification, strict OpenSpec validation, and whitespace checks.
 
 - [x] G30: The production-readiness matrix has current local evidence for public API parity, docs/build, interaction/accessibility, themes, responsive reference workflows, package consumption, compatibility, and size budgets.
-  EVIDENCE: `docs/design/PRODUCTION-READINESS-CLOSEOUT.md` records each acceptance area, current outcomes, commands, 21 Chromium checks, Node 22/24/26 consumer results, 35,019-byte / 7,851-byte-gzip CSS, and a 3,791-byte maximum per-route inline script. Hosted CI remains explicitly open under OpenSpec task 5.4.
+  EVIDENCE: `docs/design/PRODUCTION-READINESS-CLOSEOUT.md` records each acceptance area, current outcomes, commands, 21 Chromium checks, Node 22/24/26 consumer results, 35,019-byte / 7,851-byte-gzip CSS, and a 3,791-byte maximum per-route inline script. Hosted PR/main CI and maintainer approval are recorded; OpenSpec is 36/36.
 
 - [x] G31: Remaining blockers and known limits are visible and are not misrepresented as passed.
-  EVIDENCE: The closeout report leaves hosted CI and maintainer sign-off pending, limits automated browser evidence to Chromium, and does not claim SSR, alternate framework versions, assistive-technology, or physical-device coverage.
+  EVIDENCE: The closeout report records successful hosted CI and maintainer approval while retaining Chromium-only automation and unverified SSR, alternate framework versions, assistive-technology, and physical-device coverage as limitations.
+
+- [x] G32: A project maintainer reviewed the evidence, approved the production-readiness roadmap, and identified the next release action without authorizing publication.
+  EVIDENCE: The project owner approved roadmap readiness on 2026-11-26 and authorized preparation of a versioned release record. The closeout and maintainer checklist retain final release-specific version, archive, notes, and publication gates.
