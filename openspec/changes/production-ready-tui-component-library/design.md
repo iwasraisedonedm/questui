@@ -2,7 +2,7 @@
 
 ## Context
 
-See `proposal.md` for the motivation and `specs/` for the observable contracts. The package currently contains 45 Astro components, nine scoped themes, a Tailwind CSS v4 stylesheet, a docs showcase, and a shadcn-compatible registry. Component previews and source-backed reference records already exist. The package exports its Astro entry point and generated stylesheet through `packages/ui/package.json`; the docs app exposes check and build commands. There is no `.github/workflows/` directory in the current checkout.
+See `proposal.md` for the motivation and `specs/` for the observable contracts. At roadmap kickoff, the package contained 45 Astro components and nine scoped themes, a Tailwind CSS v4 stylesheet, a docs showcase, and a shadcn-compatible registry. The Phase 2 slice now brings it to 49 exports. The package exports its Astro entry point and generated stylesheet through `packages/ui/package.json`; the docs app exposes check and build commands. There is no `.github/workflows/` directory in the current checkout.
 
 The detailed visual direction for new and revised component work is documented in [`docs/design/TUI-DESIGN-LANGUAGE.md`](../../../docs/design/TUI-DESIGN-LANGUAGE.md). Use it as the shared description of terminal typography, character-cell rhythm, surface hierarchy, borders, semantic states, density, and component families. This design file keeps the roadmap decisions and trade-offs; the design-language document gives contributors the fuller visual picture to apply within those decisions.
 
@@ -30,11 +30,11 @@ The current architecture favors server-rendered Astro components, native HTML co
 
 ### Use a reference-backed component coverage map
 
-The current 45 exports are a substantial starting library, not proof that the target reference set is complete. Use [`docs/components/COMPONENT-COVERAGE-ROADMAP.md`](../../../docs/components/COMPONENT-COVERAGE-ROADMAP.md) as the inventory of existing components, accepted additions, and candidates that need further evidence. The first accepted gaps are the WebTUI `Box` and typography-block primitives, Tuimorphic `Avatar` and `GridItem`, the `Code` keyboard-key mode, and the expanded `Grid` sizing contract.
+The kickoff inventory of 45 exports was a substantial starting library, not proof that the target reference set was complete. Use [`docs/components/COMPONENT-COVERAGE-ROADMAP.md`](../../../docs/components/COMPONENT-COVERAGE-ROADMAP.md) as the inventory of existing components, accepted additions, and candidates that need further evidence. The first accepted gaps are the WebTUI `Box` and typography-block primitives, Tuimorphic `Avatar` and `GridItem`, the `Code` keyboard-key mode, and the expanded `Grid` sizing contract; all are implemented with review evidence still open.
 
 The coverage target is the union of WebTUI and Tuimorphic patterns selected in the existing reference registry. Broader patterns such as command palettes, log viewers, empty states, and transient notifications remain visible in the roadmap until their reusable boundaries are demonstrated. This keeps the project ambitious while preventing product-specific compositions from becoming premature public APIs.
 
-**Alternative considered:** add only the original 45 screenshot previews and treat that count as complete. The source pages also document companion primitives, variants, and utilities; excluding them would leave gaps in the design system the library intends to represent.
+**Alternative considered:** add only the kickoff set of 45 screenshot previews and treat that count as complete. The source pages also document companion primitives, variants, and utilities; excluding them would leave gaps in the design system the library intends to represent.
 
 ### Use a fictional operations console as the complete example
 

@@ -1,6 +1,6 @@
 # Component API
 
-The package exports 45 Astro components from `tui-components`. Components render semantic HTML on the server; import the shared stylesheet once from the application's global CSS:
+The package exports Astro components from `tui-components`. Components render semantic HTML on the server; import the shared stylesheet once from the application's global CSS:
 
 ```css
 @import 'tailwindcss';
@@ -16,7 +16,8 @@ Most components accept the attributes for their rendered HTML element. Unless li
 | `Heading` | `level` (`1`–`6`, default `2`) | Default slot; renders the matching heading element. |
 | `Text` | `tone`: `default`, `muted`, `accent` | Default slot; paragraph element. |
 | `Label` | `required` (default `false`) | Default slot; associate with a control using native `for`. |
-| `Code` | None | Default slot; inline `<code>`. |
+| `Code` | `kbd` (default `false`) | Default slot; inline `<code>` or semantic `<kbd>` when `kbd` is true. |
+| `TypographyBlock` | None | Default slot; styles semantic long-form HTML while preserving native headings, paragraphs, lists, links, and blockquotes. |
 | `CodeBlock` | `language`, `filename`, `code`, `lines`, `copy` | Default slot or `code` string. `lines` renders line numbers for the `code` prop; `copy` adds a clipboard button. |
 | `Pre` | `size`: `sm`, `md`, `lg` (default `md`) | Default slot. |
 | `Mark` | `tone`: `accent`, `warning`, `success` (default `accent`) | Default slot; native `<mark>`. |
@@ -29,6 +30,7 @@ Most components accept the attributes for their rendered HTML element. Unless li
 | `ActionButton` | `variant`: `primary`, `secondary`; `hotkey` | Default slot; optional named `icon` slot. |
 | `ActionBar` | `label` (default `Actions`), `align`: `start`, `center`, `end`, `between` | Default slot. |
 | `Badge` | `tone`: `neutral`, `accent`, `success`, `warning`, `danger` | Default slot. |
+| `Avatar` | `initials`, optional `src`, `alt`, `size`: `sm`, `md`, `lg`, `href` | Initials fallback when no image is provided or the image fails. A link is optional. |
 | `Alert` | `tone`: `info`, `success`, `warning`, `danger` | Default slot; exposes status/alert semantics. |
 | `Message` | `author`, `time`, `tone`: `default`, `system`, `accent` | Default slot. |
 | `Progress` | `value`, `max` (default `100`), `label` (default `Progress`) | Native `<progress>`. Omit `value` for indeterminate progress. |
@@ -57,7 +59,9 @@ Most components accept the attributes for their rendered HTML element. Unless li
 |---|---|---|
 | `Card` | `title` | Default slot. |
 | `CardDouble` | `title`, `eyebrow` | Default slot. |
-| `Grid` | `columns` (default `2`), `gap` in character units (default `1`) | Default slot. |
+| `Grid` | `columns` (positive integer or `auto`, default `2`), `gap` (default `1`), optional `rowGap`, `columnGap` | Default slot. Gaps use character units and clamp to zero; separate gap props override `gap`. |
+| `GridItem` | `span` (optional positive integer column count) | Default slot; child for `Grid`. |
+| `Box` | `variant`: `square`, `rounded`, `double`; `shear`: `none`, `top`, `bottom`, `both` | Default slot; theme-aware composable frame. |
 | `Divider` | `label`, `vertical` (default `false`), `character` (default `─`) | Decorative separator with an optional label. |
 | `Separator` | `label` | Native horizontal rule or labelled separator. |
 | `Accordion` | `title`, `name` (to group exclusive disclosures), `open` | Default slot; native `<details>` disclosure. |

@@ -1,0 +1,21 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'span'> & { src?: string; alt?: string; initials: string; size?: 'sm' | 'md' | 'lg'; href?: string };
+const { src, alt = '', initials, size = 'md', href, class: className, ...attributes } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+<Tag {...attributes} href={href} class:list={['tui-avatar', `tui-avatar--${size}`, className]} aria-label={href ? (alt || initials) : undefined}>
+  {src && <img src={src} alt={alt} data-avatar-image />}
+  <span data-avatar-fallback aria-hidden={src ? 'true' : undefined} class:list={[src && 'tui-avatar__fallback--hidden']}>{initials}</span>
+</Tag>
+{src && <script>
+  document.querySelectorAll('[data-avatar-image]').forEach((image) => {
+    image.addEventListener('error', () => {
+      const avatar = image.closest('.tui-avatar');
+      image.remove();
+      const fallback = avatar?.querySelector('[data-avatar-fallback]');
+      fallback?.classList.remove('tui-avatar__fallback--hidden');
+      fallback?.removeAttribute('aria-hidden');
+    }, { once: true });
+  });
+</script>}

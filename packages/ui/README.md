@@ -48,12 +48,16 @@ import 'tui-components/styles.css';
 
 The package exports these Astro components:
 
-- **Actions and status:** `ActionBar`, `ActionButton`, `Alert`, `Badge`, `Button`, `Loader`, `Message`, `Progress`, `Spinner`
+- **Actions and status:** `ActionBar`, `ActionButton`, `Alert`, `Avatar`, `Badge`, `Button`, `Loader`, `Message`, `Progress`, `Spinner`
 - **Forms:** `Checkbox`, `ComboBox`, `DatePicker`, `Input`, `Radio`, `Range`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`
-- **Layout and navigation:** `Accordion`, `BreadCrumbs`, `Card`, `CardDouble`, `Divider`, `Grid`, `Menu`, `Navigation`, `Separator`, `SidebarLayout`, `Tabs`, `View`
+- **Layout and navigation:** `Accordion`, `BreadCrumbs`, `Box`, `Card`, `CardDouble`, `Divider`, `Grid`, `GridItem`, `Menu`, `Navigation`, `Separator`, `SidebarLayout`, `Tabs`, `View`
 - **Overlays and data display:** `Dialog`, `Drawer`, `Popover`, `Table`, `Tooltip`, `TreeView`
-- **Typography and content:** `Code`, `CodeBlock`, `Heading`, `Label`, `Mark`, `Pre`, `Text`
+- **Typography and content:** `Code`, `CodeBlock`, `Heading`, `Label`, `Mark`, `Pre`, `Text`, `TypographyBlock`
 
 ## Themes
 
 The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Apply one with `data-tui-theme` on a wrapper to scope the theme.
+
+## Contributor guidance
+
+See the [component authoring guide](../../docs/components/AUTHORING-GUIDE.md) for the source, API, preview, registry, screenshot, and verification workflow. The [TUI design language](../../docs/design/TUI-DESIGN-LANGUAGE.md) describes the shared visual system.

@@ -2,9 +2,9 @@
 
 ## Why
 
-The library now has a broad set of 45 Astro components and nine themes, but the project needs a clear end-state example and a staged path from component collection to a cohesive, production-ready old-school TUI system. This change maps that end state and the work required to reach it, keeping the library grounded in WebTUI and Tuimorphic while improving how its primitives, interactions, APIs, and contributor practices fit together.
+At roadmap kickoff, the library had a broad set of 45 Astro components and nine themes, but the project needed a clear end-state example and a staged path from component collection to a cohesive, production-ready old-school TUI system. This change maps that end state and the work required to reach it, keeping the library grounded in WebTUI and Tuimorphic while improving how its primitives, interactions, APIs, and contributor practices fit together.
 
-The source-backed coverage review also needs to distinguish the 45 existing exports from missing reusable patterns in the target references. The intended component set is complete against the selected WebTUI and Tuimorphic references, while broader terminal-interface ideas stay visible in an evidence-review backlog.
+The source-backed coverage review also needed to distinguish the 45 kickoff exports from missing reusable patterns in the target references. The intended component set is complete against the selected WebTUI and Tuimorphic references, while broader terminal-interface ideas stay visible in an evidence-review backlog.
 
 ## What Changes
 

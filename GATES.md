@@ -71,7 +71,10 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   EVIDENCE: `docs/design/TUI-DESIGN-LANGUAGE.md` describes the TUI/ASCII identity, WebTUI and Tuimorphic influence, hierarchy, surfaces, borders, colors, typography, geometry, states, responsive behavior, and component families. The production-readiness design links the document. Strict OpenSpec validation and local Markdown link checks passed.
 
 - [x] G17: The component coverage roadmap identifies all current exports, accepted source-backed gaps, and broader candidates requiring evidence before export.
-  EVIDENCE: `docs/components/COMPONENT-COVERAGE-ROADMAP.md` enumerates the existing 45 exports; tracks `Box`, `TypographyBlock`, `Avatar`, `GridItem`, `Code[kbd]`, and Grid sizing; and lists broader candidates with evidence needs and scope rationale.
+  EVIDENCE: `docs/components/COMPONENT-COVERAGE-ROADMAP.md` enumerates all 49 current exports; records `Box`, `TypographyBlock`, `Avatar`, `GridItem`, `Code[kbd]`, and Grid sizing as implemented with remaining review evidence; and lists broader candidates with evidence needs and scope rationale.
 
 - [ ] G18: Every accepted component addition has a documented API, package export, reference entry, isolated preview and screenshot, and relevant behavior/theme evidence.
-  EVIDENCE: Pending implementation and verification against the component coverage roadmap and OpenSpec Phase 2 checklist.
+  EVIDENCE: Package/API/README/reference/preview/screenshot parity is present for the five accepted additions and Grid/Code capabilities. Default captures were reviewed; alternate themes and meaningful states remain open under OpenSpec Phase 2.8.
+
+- [ ] G19: Every shipped theme has a documented contrast review with text, status, control, and focus pairs meeting the design acceptance criteria.
+  EVIDENCE: `docs/design/THEME-CONTRAST-REVIEW.md` measures token pairs in all nine themes. Primary, muted, accent, status, and focus-accent pairings meet the recorded numeric thresholds after token corrections; rendered control boundaries and focus appearance review is outstanding.

@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'code'>;
-const { class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'code'> & { kbd?: boolean };
+const { kbd = false, class: className, ...attributes } = Astro.props;
 ---
-<code {...attributes} class:list={['tui-code', className]}><slot /></code>
+{kbd ? <kbd {...attributes} class:list={['tui-code tui-code--kbd', className]}><slot /></kbd> : <code {...attributes} class:list={['tui-code', className]}><slot /></code>}

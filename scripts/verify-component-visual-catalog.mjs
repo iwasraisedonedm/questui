@@ -18,7 +18,7 @@ function fail(message) {
 }
 
 if (!['previews', 'screenshots'].includes(mode)) fail('use mode "previews" or "screenshots".');
-if (exports.length !== 45 || registry.length !== exports.length) fail(`expected 45 exports and registry entries; got ${exports.length} and ${registry.length}.`);
+if (exports.length === 0 || registry.length !== exports.length) fail(`expected matching package exports and registry entries; got ${exports.length} and ${registry.length}.`);
 if (new Set(exports).size !== exports.length) fail('package exports contain duplicates.');
 if (new Set(registry.map(({ slug }) => slug)).size !== registry.length) fail('registry slugs contain duplicates.');
 if (new Set(registry.map(({ exportName }) => exportName)).size !== registry.length) fail('registry export names contain duplicates.');
@@ -31,7 +31,7 @@ for (const item of registry) {
 if (registryNames.size !== registry.length || registryNames.size !== exportsByName.size) {
   fail('package exports and registry entries do not have one-to-one parity.');
 }
-if (previews.length !== exports.length || new Set(previews).size !== previews.length) fail(`expected 45 unique previews; got ${previews.length}.`);
+if (previews.length !== exports.length || new Set(previews).size !== previews.length) fail(`expected ${exports.length} unique previews; got ${previews.length}.`);
 
 for (const { slug, exportName } of registry) {
   const escapedSlug = slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -68,7 +68,7 @@ if (mode === 'screenshots') {
     }
   }
   const screenshotFiles = readdirSync(screenshotDir).filter((name) => name.endsWith('.png'));
-  if (screenshotFiles.length !== registry.length) fail(`expected 45 PNGs; found ${screenshotFiles.length}.`);
+  if (screenshotFiles.length !== registry.length) fail(`expected ${registry.length} PNGs; found ${screenshotFiles.length}.`);
   console.log(`screenshot verification passed: ${registry.length} components (${Math.round(totalBytes / 1024)} KiB)`);
 } else {
   console.log(`preview verification passed: ${previews.length} components`);

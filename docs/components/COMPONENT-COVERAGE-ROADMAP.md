@@ -14,19 +14,20 @@ The core coverage target is the union of reusable components and component-level
 |---|---|
 | Present | A package export exists and has an API entry and component-catalog preview. This says nothing by itself about production readiness or behavioral completeness. |
 | Planned | The reference set demonstrates a distinct reusable component or capability that the package does not yet expose. |
+| Implemented; review pending | The API, export, documentation, preview, and capture exist; the relevant reference, state, theme, and responsive review is not complete. |
 | Evaluate | A pattern may be useful, but the current reference set does not establish a stable, reusable package contract. |
 | Compose | The behavior can be built from existing components and should remain a composition unless repeated use proves a separate export is valuable. |
 
 ## Current Public Components
 
-The package currently exports 45 Astro components. Each has a documented API and an isolated catalog preview.
+The package now exports 49 Astro components. Each has a documented API and an isolated catalog preview.
 
 | Category | Present exports |
 |---|---|
-| Typography and content | `Heading`, `Text`, `Label`, `Code`, `CodeBlock`, `Pre`, `Mark` |
-| Actions and status | `Button`, `ActionButton`, `ActionBar`, `Badge`, `Alert`, `Message`, `Progress`, `Loader`, `Spinner` |
+| Typography and content | `Heading`, `Text`, `Label`, `Code`, `CodeBlock`, `Pre`, `Mark`, `TypographyBlock` |
+| Actions and status | `Button`, `ActionButton`, `ActionBar`, `Badge`, `Alert`, `Message`, `Progress`, `Loader`, `Spinner`, `Avatar` |
 | Forms | `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Toggle`, `Switch`, `Slider`, `Range`, `ComboBox`, `DatePicker` |
-| Layout and navigation | `Card`, `CardDouble`, `Grid`, `Divider`, `Separator`, `Accordion`, `Tabs`, `SidebarLayout`, `Navigation`, `Menu`, `BreadCrumbs`, `View` |
+| Layout and navigation | `Card`, `CardDouble`, `Box`, `Grid`, `GridItem`, `Divider`, `Separator`, `Accordion`, `Tabs`, `SidebarLayout`, `Navigation`, `Menu`, `BreadCrumbs`, `View` |
 | Overlays and data display | `Dialog`, `Drawer`, `Popover`, `Tooltip`, `Table`, `TreeView` |
 
 `Toggle` and `Switch` are compatible names for the same switch-style control. `Slider` and `Range` are compatible names for the same native range control. They remain aliases for consumer convenience; future changes should not create independent implementations for each alias.
@@ -37,12 +38,12 @@ These are accepted gaps because the target references explicitly show a separate
 
 | Component or capability | Status | Reference evidence | Intended contract |
 |---|---|---|---|
-| `Box` | Planned | [WebTUI ASCII Boxes](https://webtui.ironclad.sh/start/ascii-boxes/) and the [Box utility source](https://github.com/webtui/webtui/blob/master/packages/css/src/utils/box.css) | A composable frame primitive with square, rounded, and double borders; optional top or bottom shearing; theme-token border color; native attributes and slots. Keep it less opinionated than `Card`. |
-| `TypographyBlock` | Planned | [WebTUI Typography](https://webtui.ironclad.sh/components/typography/) documents a block styling pattern for headings, prose, lists, links, code, and blockquotes. | A semantic wrapper for long-form or mixed HTML content that applies the shared terminal type rhythm without replacing the underlying HTML elements. |
-| `Avatar` | Planned | [Tuimorphic Avatar](https://tuimorphic.com/docs/components/misc/avatar) documents image, initials, size, link, and image-failure fallback states. | A small identity display with accessible image text, initials fallback, three shared size roles, and an optional link. Grouping remains native composition. |
-| `GridItem` | Planned | [Tuimorphic Grid](https://tuimorphic.com/docs/components/layout/grid) documents a companion item with a column-span prop. | A grid child with an optional positive column span and forwarded native attributes. |
-| `Code` keyboard-key mode | Planned | [Tuimorphic Code](https://tuimorphic.com/docs/components/typography/code) documents a `kbd` mode for keyboard shortcuts. | Add a `kbd` boolean mode to `Code` that renders semantic `<kbd>` content with the same inline terminal treatment. Keep this as a mode rather than creating a competing keyboard-key export. |
-| `Grid` sizing and gaps | Planned | [Tuimorphic Grid](https://tuimorphic.com/docs/components/layout/grid) documents auto-fit columns, independent row and column gaps, and `GridItem` spans. | Extend `Grid` with auto-fit columns, `rowGap`, and `columnGap`; retain the existing numeric columns and single-gap behavior. |
+| `Box` | Implemented; review pending | [WebTUI ASCII Boxes](https://webtui.ironclad.sh/start/ascii-boxes/) and the [Box utility source](https://github.com/webtui/webtui/blob/master/packages/css/src/utils/box.css) | A composable frame primitive with square, rounded, and double borders; optional top or bottom shearing; theme-token border color; native attributes and slots. Keep it less opinionated than `Card`. |
+| `TypographyBlock` | Implemented; review pending | [WebTUI Typography](https://webtui.ironclad.sh/components/typography/) documents a block styling pattern for headings, prose, lists, links, code, and blockquotes. | A semantic wrapper for long-form or mixed HTML content that applies the shared terminal type rhythm without replacing the underlying HTML elements. |
+| `Avatar` | Implemented; review pending | [Tuimorphic Avatar](https://tuimorphic.com/docs/components/misc/avatar) documents image, initials, size, link, and image-failure fallback states. | A small identity display with accessible image text, initials fallback, three shared size roles, and an optional link. Grouping remains native composition. |
+| `GridItem` | Implemented; review pending | [Tuimorphic Grid](https://tuimorphic.com/docs/components/layout/grid) documents a companion item with a column-span prop. | A grid child with an optional positive column span and forwarded native attributes. |
+| `Code` keyboard-key mode | Implemented; review pending | [Tuimorphic Code](https://tuimorphic.com/docs/components/typography/code) documents a `kbd` mode for keyboard shortcuts. | Add a `kbd` boolean mode to `Code` that renders semantic `<kbd>` content with the same inline terminal treatment. Keep this as a mode rather than creating a competing keyboard-key export. |
+| `Grid` sizing and gaps | Implemented; review pending | [Tuimorphic Grid](https://tuimorphic.com/docs/components/layout/grid) documents auto-fit columns, independent row and column gaps, and `GridItem` spans. | Extend `Grid` with auto-fit columns, `rowGap`, and `columnGap`; retain the existing numeric columns and single-gap behavior. |
 
 ### Addition Order
 

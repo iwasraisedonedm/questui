@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { span?: number };
+const { span, class: className, style, ...attributes } = Astro.props;
+const columnSpan = Number.isFinite(span) && span && span > 0 ? Math.floor(span) : undefined;
+---
+<div {...attributes} style={`${columnSpan ? `--tui-grid-item-span:${columnSpan};` : ''}${style ?? ''}`} class:list={['tui-grid-item', className]}><slot /></div>
