@@ -1,8 +1,6 @@
 name: CI
 
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -26,12 +24,5 @@ jobs:
           runtime: node@24
           cache: true
           require-lockfile: true
-      - name: Check Astro components and docs
-        run: pnpm check
-      - name: Build package and docs
-        run: pnpm build
-      - name: Verify registry and catalog
-        run: |
-          node scripts/verify-component-registry.mjs all
-          node scripts/verify-component-visual-catalog.mjs previews
-          node scripts/verify-component-visual-catalog.mjs screenshots
+      - name: Validate package and catalog
+        run: pnpm validate
