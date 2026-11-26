@@ -103,3 +103,8 @@ Phase exit: every Phase 0 acceptance measure has current evidence or a documente
 
 - Archive this OpenSpec change only after all phase tasks are complete and their verification evidence has been reviewed.
 - Treat package publication as a separate owner-approved action after the production-readiness evidence and release checklist are complete.
+
+## Modern TUI structural expansion — batch 01
+
+- [ ] Extend Box, Grid and View with modern structural modes; verify compatibility, all themes, narrow and wide layouts, registry and packed consumer.
+- [ ] Recapture box, grid and view screenshots; inspect preview geometry and shared borders. No completion claim until visual and automated checks pass.

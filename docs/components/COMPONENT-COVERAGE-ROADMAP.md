@@ -117,3 +117,7 @@ A component or accepted component-level capability is complete only when all of 
 ## OpenSpec Relationship
 
 This map is the component inventory for the production-readiness roadmap. Changes to Planned or Evaluate entries should update the roadmap's relevant OpenSpec requirements, design decisions, and phase checklist before implementation. Archive or remove a candidate only with a recorded rationale; do not silently drop a component or leave an implementation without its coverage evidence.
+
+## Modern structural expansion — batch 01
+
+Source implementation started; capture and verification pending. Extend existing `Box` (line, density, surface, title), `Grid` (connected panel junctions), and `View` (framed, bounded viewport) instead of duplicating exports. References: WebTUI frame/character spacing, TUIMorphic compositional grid, and textfox continuous linework. Next candidates: native fieldset frame, responsive split pane, labeled rules and keyboard-accessible resizable pane; evaluate independent contracts before exporting.
