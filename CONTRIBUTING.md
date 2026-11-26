@@ -45,9 +45,13 @@ node scripts/verify-component-visual-catalog.mjs screenshots
 openspec validate production-ready-tui-component-library --strict
 ```
 
-`pnpm test:interactions` uses Chromium and checks built production output. Install its browser once with `pnpm exec playwright install chromium --only-shell`; GitHub Actions installs the required browser dependencies for CI. `pnpm test:consumer` packs the actual library, installs it into a temporary project outside the workspace, and verifies an Astro static build. See the [accessibility audit](docs/design/ACCESSIBILITY-AUDIT.md) for the automated coverage and its limits.
+`pnpm test:interactions` uses Chromium and checks built production output. Install its browser once with `pnpm exec playwright install chromium --only-shell`; the Release validation workflow installs the required browser dependencies. `pnpm test:consumer` packs the actual library, installs it into a temporary project outside the workspace, and verifies an Astro static build. See the [accessibility audit](docs/design/ACCESSIBILITY-AUDIT.md) for the automated coverage and its limits.
 
 If a preview changes visually, recapture its image with the process in [Component Visual Catalog](docs/references/COMPONENT-VISUAL-CATALOG.md). Keep screenshots deterministic: default viewport, dark theme, and reduced motion.
+
+## CI and deployment policy
+
+PRs run one fast Node 24 job: Astro check, build, registry and catalog parity. Superseded runs cancel. Main pushes do not duplicate PR validation or deploy from Actions; any configured hosting Git integration remains independent. Full Chromium interaction/accessibility and Node 22/24/26 packed-consumer tests run in Release validation on manual dispatch or version tags, and should be run before publishing and for relevant interaction changes. Screenshot parity checks file existence, not visual freshness; recapture changed previews separately. CI failures must be investigated rather than ignored. No publication or deployment credentials are needed.
 
 ## Pull request evidence
 
