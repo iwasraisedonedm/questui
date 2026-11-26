@@ -6,6 +6,8 @@ const themes = ['dark', 'light', 'amber', 'catppuccin', 'everforest', 'gruvbox',
 test('component catalog passes WCAG 2.2 AA automated checks in every supported theme', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/components/');
+  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
+  await page.mouse.move(0, 0);
 
   for (const theme of themes) {
     await page.locator('html').evaluate((html, value) => { html.dataset.tuiTheme = value; }, theme);

@@ -17,12 +17,11 @@
 | Compatibility scope | Pass with a deliberately narrow contract | Astro `>=7.4.13 <8`, Tailwind/plugin 4.3.5, Node 22/24/26, and static output are recorded in [Supported Environments](SUPPORTED-ENVIRONMENTS.md). Unverified combinations are listed there. |
 | Runtime and size | Pass | Built package CSS: 35,019 bytes raw / 7,851 gzip. Largest docs-route inline behavior: 3,791 gzip bytes on `/components/`; other routes: 942 bytes or less. These are within the 40 KiB / 9 KiB CSS and 4 KiB per-route limits. |
 | Contributor workflow | Pass in a fresh checkout | At commit `3462fc2`, `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm build`, `pnpm test:interactions`, `pnpm test:consumer`, registry/preview/screenshot verifiers, strict OpenSpec validation, and `git diff --check` all passed. |
-| CI usefulness and safety | Local review passes; hosted evidence pending | Workflow is SHA-pinned, read-only, uses ordinary PR/push triggers, and contains no secrets, agent execution, or publishing. A successful GitHub pull-request run is still required for OpenSpec task 5.4. |
+| CI usefulness and safety | Pass | The SHA-pinned, read-only workflow passed on both the pull-request event ([run 45859707480](https://github.com/iwasraisedonedm/tui-components/actions/runs/45859707480)) and push to `main` ([run 45860063332](https://github.com/iwasraisedonedm/tui-components/actions/runs/45860063332)). Each run passed the docs/browser job and Node 22/24/26 consumer matrix. Static review confirms no secrets, agent execution, or publishing steps. Matrix cache-save collisions produced non-blocking annotations; all jobs completed successfully. |
 | Release readiness | Checklist prepared; owner decision pending | The [maintainer release checklist](../release/MAINTAINER-RELEASE-CHECKLIST.md) records versioning, compatibility, tarball, change-note, size, rollback, ownership, and sign-off requirements. No package is published by this change. |
 
 ## Open limitations and required actions
 
-- GitHub-hosted pull-request CI must complete successfully on this branch before task 5.4 can be checked off. Local workflow validation is not a substitute for hosted-run evidence.
 - Automated browser and axe coverage is Chromium-only. Firefox, WebKit, assistive-technology combinations, and physical touch devices are not independently verified.
 - The packed fixture covers Astro static output and the pinned Tailwind/plugin versions. SSR/adapters, Astro 5/6/8, and alternate Tailwind versions remain unverified and are not claimed as supported.
 - Tailwind's documented browser floor is recorded as framework guidance; every component has not been independently tested on every browser in that floor.
