@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'> & { columns?: number; rows?: number };
-const { columns, rows, tabindex, class: className, style, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'div'> & { columns?: number; rows?: number; framed?: boolean };
+const { columns, rows, framed = false, tabindex, class: className, style, ...attributes } = Astro.props;
 ---
-<div {...attributes} tabindex={tabindex ?? 0} style={`--tui-view-columns:${columns ? `${columns}ch` : 'auto'};--tui-view-rows:${rows ? `${rows}lh` : 'auto'};${style ?? ''}`} class:list={['tui-view', className]}><slot /></div>
+<div {...attributes} tabindex={tabindex ?? 0} style={`--tui-view-columns:${columns ? `${columns}ch` : 'auto'};--tui-view-rows:${rows ? `${rows}lh` : 'auto'};${style ?? ''}`} class:list={['tui-view', framed && 'tui-view--framed', className]}><slot /></div>

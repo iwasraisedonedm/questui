@@ -1,11 +1,11 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'> & { columns?: number | 'auto'; gap?: number; rowGap?: number; columnGap?: number };
-const { columns = 2, gap = 1, rowGap, columnGap, class: className, style, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'div'> & { columns?: number | 'auto'; gap?: number; rowGap?: number; columnGap?: number; connected?: boolean };
+const { columns = 2, gap = 1, rowGap, columnGap, connected = false, class: className, style, ...attributes } = Astro.props;
 const columnCount = typeof columns === 'number' && Number.isFinite(columns) ? Math.max(1, Math.floor(columns)) : 2;
 const columnTemplate = columns === 'auto' ? 'repeat(auto-fit,minmax(min(100%,12rem),1fr))' : `repeat(${columnCount},minmax(0,1fr))`;
 const baseGap = Number.isFinite(gap) ? Math.max(0, gap) : 1;
-const rows = Math.max(0, Number.isFinite(rowGap) ? rowGap : baseGap);
-const columnsGap = Math.max(0, Number.isFinite(columnGap) ? columnGap : baseGap);
+const rows = typeof rowGap === 'number' && Number.isFinite(rowGap) ? Math.max(0, rowGap) : baseGap;
+const columnsGap = typeof columnGap === 'number' && Number.isFinite(columnGap) ? Math.max(0, columnGap) : baseGap;
 ---
-<div {...attributes} style={`--tui-grid-columns:${columnTemplate};--tui-grid-gap:${baseGap}ch;--tui-grid-row-gap:${rows}ch;--tui-grid-column-gap:${columnsGap}ch;${style ?? ''}`} class:list={['tui-grid', className]}><slot /></div>
+<div {...attributes} style={`--tui-grid-columns:${columnTemplate};--tui-grid-narrow-columns:${columns === 'auto' ? columnTemplate : `repeat(${Math.min(columnCount, 2)},minmax(0,1fr))`};--tui-grid-gap:${baseGap}ch;--tui-grid-row-gap:${rows}ch;--tui-grid-column-gap:${columnsGap}ch;${style ?? ''}`} class:list={['tui-grid', connected && 'tui-grid--connected', className]}><slot /></div>

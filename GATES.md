@@ -115,19 +115,28 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   EXPECT: packed consumer verification passed
   EVIDENCE: `scripts/verify-packed-consumer.mjs` builds and packs the package, installs the tarball outside the workspace, imports named components and CSS/theme exports, builds the static app, and validates output. All three local Node LTS runs passed.
 
-- [x] G28: The CI workflow validates docs, component behavior/accessibility, catalog parity, and packed consumers without privilege or untrusted agent execution.
-  CHECK: actionlint .github/workflows/ci.yml
-  EXPECT: no diagnostics
-  EVIDENCE: `actionlint` 1.7.7 and PyYAML syntax checks passed. Static review found read-only permissions, SHA-pinned actions, standard pull-request/push triggers, no secrets, no agent actions, and no publishing steps. Successful hosted pull-request and main-push runs, including all Node 22/24/26 matrix entries, are recorded under OpenSpec task 5.4.
+- [x] G28: Pull-request automation was evaluated and its validation contract was established without privileged or untrusted agent execution.
+  CHECK: Historical workflow validation before owner-directed removal
+  EXPECT: actionlint and syntax validation passed before both hosted workflows were removed.
+  EVIDENCE: `actionlint` 1.7.7, syntax checks, and successful hosted pull-request and main-push runs (including Node 22/24/26) are historical evidence recorded in task 5.4. The owner later directed removal of both hosted workflows; `pnpm validate`, `pnpm test:interactions`, and `pnpm test:consumer` remain the local quality path. No hosted workflow is currently active.
 
 - [x] G29: Contributor setup, change conventions, verification commands, and release ownership are documented and each command works from a clean checkout.
   EVIDENCE: `CONTRIBUTING.md` documents setup, repository map, component and interaction conventions, verification commands, PR evidence, and release ownership. A fresh detached checkout at `3462fc2` passed frozen install, check, build, all 21 interaction tests, packed consumer, registry/preview/screenshot verification, strict OpenSpec validation, and whitespace checks.
 
 - [x] G30: The production-readiness matrix has current local evidence for public API parity, docs/build, interaction/accessibility, themes, responsive reference workflows, package consumption, compatibility, and size budgets.
-  EVIDENCE: `docs/design/PRODUCTION-READINESS-CLOSEOUT.md` records each acceptance area, current outcomes, commands, 21 Chromium checks, Node 22/24/26 consumer results, 35,019-byte / 7,851-byte-gzip CSS, and a 3,791-byte maximum per-route inline script. Hosted PR/main CI and maintainer approval are recorded; OpenSpec is 36/36.
+  EVIDENCE: `docs/design/PRODUCTION-READINESS-CLOSEOUT.md` records each acceptance area, current outcomes, commands, 23 Chromium checks, Node 24/26 consumer results for the structural expansion, the existing CSS/client-script budgets, and remaining limits. The original 36-task roadmap was approved; the expanded scope awaits updated owner sign-off. Hosted workflow runs are historical, and OpenSpec is 39/39.
 
 - [x] G31: Remaining blockers and known limits are visible and are not misrepresented as passed.
-  EVIDENCE: The closeout report records successful hosted CI and maintainer approval while retaining Chromium-only automation and unverified SSR, alternate framework versions, assistive-technology, and physical-device coverage as limitations.
+  EVIDENCE: The closeout report distinguishes historical hosted workflow evidence from current local validation and retains Chromium-only automation and unverified SSR, alternate framework versions, assistive-technology, and physical-device coverage as limitations.
 
-- [x] G32: A project maintainer reviewed the evidence, approved the production-readiness roadmap, and identified the next release action without authorizing publication.
-  EVIDENCE: The project owner approved roadmap readiness on 2026-11-26 and authorized preparation of a versioned release record. The closeout and maintainer checklist retain final release-specific version, archive, notes, and publication gates.
+- [ ] G32: Reconfirm production-readiness sign-off after the newly accepted structural expansion is verified.
+  EVIDENCE: The project owner approved the original 36-task roadmap on 2026-11-26. Main subsequently added structural expansion batches, so updated interaction, visual-catalog, and current-state evidence must be reviewed before treating release preparation as current.
+
+- [x] G33: Structural batch 01 adds modern Box, Grid, and View modes with compatibility, theme, responsive, registry, and packed-consumer evidence.
+  EVIDENCE: `pnpm test:interactions` passed 23 Chromium checks across wide and narrow layouts and all-theme accessibility coverage; registry/preview verification passed; packed consumers passed on Node 24.22.3 and 26.13.1. Node 22 results are historical and predate these structural additions.
+
+- [x] G34: Structural batch 01 screenshot updates and preview geometry are verified for Box, Grid, and View.
+  EVIDENCE: Box, Grid, and View captures were refreshed at the documented viewport. The Box preview was adjusted to show all six examples within its frame; captures were visually reviewed and all 49 screenshot assets verify.
+
+- [x] G35: Structural batch 02 verifies Box corner ticks, Divider rules, Separator modes, and SidebarLayout modes, including refreshed previews.
+  EVIDENCE: The 23 Chromium checks cover decorative corner semantics, full Divider rules, vertical/dashed Separator modes, and SidebarLayout landmark and narrow stacking. Box, Divider, Separator, and SidebarLayout captures were refreshed and visually reviewed; all 49 previews and screenshots verify.

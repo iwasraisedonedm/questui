@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'> & { sidebarWidth?: string };
-const { sidebarWidth = '16rem', class: className, style, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'div'> & { sidebarWidth?: string; side?: 'start' | 'end'; density?: 'standard' | 'compact'; mainTag?: 'main' | 'div' };
+const { sidebarWidth = '16rem', side = 'start', density = 'standard', mainTag: Main = 'main', class: className, style, ...attributes } = Astro.props;
 ---
-<div {...attributes} style={`--tui-sidebar-width:${sidebarWidth};${style ?? ''}`} class:list={['tui-sidebar-layout', className]}><aside class="tui-sidebar-layout__sidebar"><slot name="sidebar" /></aside><main class="tui-sidebar-layout__main"><slot /></main></div>
+<div {...attributes} style={`--tui-sidebar-width:${sidebarWidth};${style ?? ''}`} class:list={['tui-sidebar-layout', `tui-sidebar-layout--${side}`, `tui-sidebar-layout--${density}`, className]}><aside class="tui-sidebar-layout__sidebar"><slot name="sidebar" /></aside><Main class="tui-sidebar-layout__main"><slot /></Main></div>

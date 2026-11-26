@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'> & { variant?: 'square' | 'rounded' | 'double'; shear?: 'none' | 'top' | 'bottom' | 'both' };
-const { variant = 'square', shear = 'none', class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'div'> & { variant?: 'square' | 'rounded' | 'double'; shear?: 'none' | 'top' | 'bottom' | 'both'; line?: 'quiet' | 'strong' | 'dashed'; density?: 'compact' | 'standard'; surface?: 'panel' | 'transparent'; frameTitle?: string; corners?: boolean };
+const { variant = 'square', shear = 'none', line = 'quiet', density = 'standard', surface = 'panel', frameTitle, corners = false, class: className, ...attributes } = Astro.props;
 ---
-<div {...attributes} class:list={['tui-box', `tui-box--${variant}`, shear !== 'none' && `tui-box--shear-${shear}`, className]}><slot /></div>
+<div {...attributes} class:list={['tui-box', `tui-box--${variant}`, shear !== 'none' && `tui-box--shear-${shear}`, `tui-box--line-${line}`, `tui-box--density-${density}`, `tui-box--surface-${surface}`, corners && 'tui-box--corners', className]}>{corners && <span class="tui-box__corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>}{frameTitle && <div class="tui-box__title">{frameTitle}</div>}<slot /></div>

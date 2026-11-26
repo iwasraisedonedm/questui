@@ -1,16 +1,16 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'hr'> & { label?: string };
-const { label, class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'hr'> & { label?: string; vertical?: boolean; line?: 'quiet' | 'strong' | 'dashed'; align?: 'start' | 'center' | 'end' };
+const { label, vertical = false, line = 'quiet', align = 'center', class: className, ...attributes } = Astro.props;
+const classes = ['tui-separator', vertical && 'tui-separator--vertical', `tui-separator--${line}`, `tui-separator--align-${align}`, className];
 ---
-
-{label ? (
-  <div {...attributes} role="separator" aria-orientation="horizontal" class:list={['flex items-center gap-3 text-[0.65rem] uppercase tracking-[0.14em] text-terminal-muted', className]}>
-    <span aria-hidden="true" class="h-px flex-1 bg-terminal-line"></span>
-    <span>{label}</span>
-    <span aria-hidden="true" class="h-px flex-1 bg-terminal-line"></span>
+{label || vertical ? (
+  <div {...attributes} role="separator" aria-orientation={vertical ? 'vertical' : 'horizontal'} class:list={[...classes, 'tui-separator--composed']}>
+    <span class="tui-separator__rule" aria-hidden="true"></span>
+    {label && <span class="tui-separator__label">{label}</span>}
+    <span class="tui-separator__rule" aria-hidden="true"></span>
   </div>
 ) : (
-  <hr {...attributes} class:list={['border-0 border-t border-terminal-line', className]} />
+  <hr {...attributes} class:list={classes} />
 )}
