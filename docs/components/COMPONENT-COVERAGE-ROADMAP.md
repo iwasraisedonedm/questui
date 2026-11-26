@@ -196,3 +196,7 @@ Batch 12B AI interfaces and 12C advanced data remain next. Astro web UI, Tailwin
 | Motion, commerce, editorial | Reveal, Marquee, Typewriter, TextScramble, AnimatedCounter, TransitionPanel, StaggerGroup, ProductGrid, CartItem, OrderSummary, CheckoutForm, PriceDisplay, InventoryIndicator, Article, Blockquote, Callout, TableOfContents, Footnote, AuthorCard, ArticleMetadata, ContentNavigation |
 
 Goal: comprehensive reusable Astro frontend coverage, not a fixed count. Prefer distinct functionality over aliases. Tailwind v4 theme tokens and modern WebTUI/TUIMorphic/termcn/textfox-inspired visual grammar remain mandatory. Deliver complete source batches, merge to main, and defer screenshots until the later capture pass.
+
+## Batch 13 — source scope complete
+
+26 exports added across scheduling, cards and layouts; inventory 173. Next: advanced visualization, graphics, diagrams and design primitives. Screenshot matching deferred; runtime gates remain open.

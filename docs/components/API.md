@@ -262,3 +262,36 @@ All render on the server with Tailwind v4 theme roles, responsive SVG or HTML an
 | `MetricCard` | Metric card with unit, directional change, independent semantic tone and custom content slot. |
 | `ResourceMonitor` | Multiple native bounded resource meters with exact usage, units and over-capacity state; consumer supplies snapshots. |
 | `EmptyState` | Reusable empty state with decorative glyph, explanatory text and optional action slot. |
+
+## Batch 13 — scheduling, cards and layouts
+
+| Export | API |
+|---|---|
+| `Calendar` | Composable month, week or day calendar with caller-owned navigation. Uses explicit ISO civil dates and UTC arithmetic; no implicit timezone or persistence. |
+| `MonthView` | Six-week month table with adjacent month days, event counts and date links. Uses explicit ISO civil dates and UTC arithmetic; no implicit timezone or persistence. |
+| `WeekView` | Seven-day responsive schedule with per-day event lists. Uses explicit ISO civil dates and UTC arithmetic; no implicit timezone or persistence. |
+| `DayView` | Single-day ordered agenda with timed and all-day entries. Uses explicit ISO civil dates and UTC arithmetic; no implicit timezone or persistence. |
+| `Agenda` | Grouped chronological event list with optional inclusive date filtering. |
+| `DateRangePicker` | Native date inputs, names, bounds, form association and chronological validation. Inclusive civil-date range. |
+| `TimeRangePicker` | Native time inputs, names, bounds, form association and chronological validation. Overnight ranges are not supported. |
+| `EventCard` | Standalone event summary with date, time, location and optional action slot. |
+| `FeatureCard` | Feature presentation with decorative glyph, description, optional link and actions. |
+| `StatCard` | Compact statistical display with value, unit, previous comparison and context. |
+| `MediaCard` | Media-led card using lazy image or media slot with alt and optional dimensions. |
+| `ProfileCard` | Identity card with decorative avatar fallback, role, profile link and actions. |
+| `PricingCard` | Pricing plan with feature inclusion, featured state and caller-provided action. |
+| `ArticleCard` | Editorial article card with linked heading, metadata, optional image and summary. |
+| `ProductCard` | Product display with formatted price, stock state, SKU, optional image and action slot; no purchase logic. |
+| `CardGroup` | Auto-fit equal-width card collection with minimum width, gap and connected option. |
+| `Masonry` | Responsive CSS multi-column masonry with variable-height children; flow is column-major. |
+| `BentoGrid` | Responsive tile grid with opt-in tui-bento-wide, tui-bento-tall and tui-bento-full child classes; source order preserved. |
+| `DashboardGrid` | Auto-fit dashboard panel grid with optional full-row panels. |
+| `Container` | Centered width-constrained page container with five sizes and optional responsive padding. |
+| `Section` | Semantic section with configurable heading rank, description, border and header actions. |
+| `Shell` | Application shell with optional header, sidebar and footer; caller owns landmark semantics. |
+| `SplitLayout` | Two-pane responsive split with bounded ratio, orientation, gap and connected borders; not draggable. |
+| `StickyPanel` | CSS sticky region with top/bottom edge and bounded offset; requires a suitable scrolling ancestor. |
+| `Toolbar` | Wrapping action group with start/end slots and native tab order; no ARIA toolbar arrow-key contract. |
+| `StatusBar` | Compact application status strip with optional live announcements and trailing content. |
+
+Calendar event dates must be YYYY-MM-DD civil dates; optional times use local HH:mm strings. Consumers supply URLs, time zone conversion, state and data. Range validation is client-side enhancement and must be repeated on the server. Card images and URLs must come from trusted application sources. Layouts use slots and CSS, not a framework runtime.

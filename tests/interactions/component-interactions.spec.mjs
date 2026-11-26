@@ -472,3 +472,20 @@ test('AI approval emits one scoped decision and data tables sort and filter', as
  await inspector.locator('summary').first().click();
  await expect(inspector.getByText('status: "ready"',{exact:true})).toBeVisible();
 });
+
+
+test('calendar and range components render supplied dates and reject reversed ranges',async({page})=>{
+ const month=entry(page,'month-view');
+ await expect(month.locator('tbody td')).toHaveCount(42);
+ await expect(month.getByText('Review',{exact:true})).toBeVisible();
+ const range=entry(page,'date-range-picker');
+ const end=range.locator('[data-range-end]');
+ await end.fill('2026-11-25');
+ await expect(range.getByRole('status')).toContainText('End must not precede start');
+ expect(await end.evaluate(el=>el.validity.customError)).toBe(true);
+ await end.fill('2026-11-28');
+ expect(await end.evaluate(el=>el.validity.valid)).toBe(true);
+ const time=entry(page,'time-range-picker');
+ await time.locator('[data-range-end]').fill('08:00');
+ await expect(time.getByRole('status')).toContainText('End must not precede start');
+});

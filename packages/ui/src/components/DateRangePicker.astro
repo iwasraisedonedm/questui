@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own = {label?:string;startName?:string;endName?:string;start?:string;end?:string;min?:string;max?:string;required?:boolean;disabled?:boolean;form?:string};
+type Props = Omit<HTMLAttributes<'fieldset'>,keyof Own> & Own;
+const {label='Date range',startName='start',endName='end',start,end,min,max,required=false,disabled=false,form,class:className,...attributes}=Astro.props;
+
+---
+<tui-range-pair><fieldset {...attributes} class:list={['min-w-0 border border-terminal-line p-2',className]} disabled={disabled}><legend class="px-1 text-xs font-semibold">{label}</legend><div class="tui-range-pair"><label class="tui-field"><span class="tui-label">Start date</span><input class="tui-control" data-range-start type="date" name={startName} value={start} min={min} max={max} required={required} form={form}/></label><label class="tui-field"><span class="tui-label">End date</span><input class="tui-control" data-range-end type="date" name={endName} value={end} min={min} max={max} required={required} form={form}/></label></div><p data-range-status role="status" class="mt-1 text-xs text-terminal-danger"></p></fieldset></tui-range-pair>
+<script>import '../internal/range-pair';</script>

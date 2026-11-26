@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own = {label:string;compact?:boolean;justify?:'start'|'between'|'end'};
+type Props = Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const {label,compact=false,justify='between',class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} role="group" aria-label={label} class:list={['tui-toolbar border border-terminal-line bg-terminal-panel',compact&&'tui-toolbar-compact','tui-toolbar-'+justify,className]}><div class="flex min-w-0 flex-wrap items-center gap-2"><slot/></div>{Astro.slots.has('end')&&<div class="flex flex-wrap items-center gap-2"><slot name="end"/></div>}</div>
+
