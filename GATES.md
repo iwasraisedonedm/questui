@@ -1,6 +1,6 @@
 # Gates: TUI component reference and library
 
-OWNS: openspec/**, docs/design/**, docs/components/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, GATES.md
+OWNS: openspec/**, docs/design/**, docs/components/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, tests/**, playwright.config.mjs, package.json, pnpm-lock.yaml, .github/workflows/**, GATES.md
 
 Scope: Maintain the source-backed old-school TUI component library and capture its production-ready end state as a comprehensive example plus a phased, implementation-ready OpenSpec roadmap.
 
@@ -62,7 +62,7 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   EVIDENCE: The Night Shift Operations Console is implemented at `/operations/`, with a component map and extension guide at `/operations-guide/`; it composes deterministic data, documented interactions, all nine themes, and responsive layouts without forcing every export into one screen.
 
 - [x] G14: Every roadmap phase has its own ordered, actionable checklist with dependencies and completion criteria spanning capability and maintainability.
-  EVIDENCE: Manually reviewed tasks.md: seven ordered phases contain 32 individually tracked tasks with phase dependencies, exit criteria, and verification expectations, spanning baseline, authoring/theme foundations, evidence-backed primitives, interactions/accessibility, reference application, consumer/contributor workflow, and release readiness.
+  EVIDENCE: Manually reviewed tasks.md: seven ordered phases contain 36 individually tracked tasks with phase dependencies, exit criteria, and verification expectations, spanning baseline, authoring/theme foundations, evidence-backed primitives, interactions/accessibility, reference application, consumer/contributor workflow, and release readiness.
 
 - [x] G15: The OpenSpec proposal, requirements, design, and tasks agree on the focused WebTUI/Tuimorphic-inspired scope and provide a clear handoff for phased implementation.
   EVIDENCE: Cross-reviewed the four OpenSpec artifacts; all preserve the focused Astro TUI identity, defer unsupported API expansion until a gap audit, and define checklist-based implementation phases. `openspec status` reports all planning artifacts done and `openspec validate production-ready-tui-component-library --strict` passes.
@@ -83,9 +83,24 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   EVIDENCE: Browser-rendered console review checked the surface, foreground, accent, control-boundary token, masthead border, keyboard focus ring, and degraded-state badge in dark, light, amber, catppuccin, everforest, gruvbox, nord, osmium, and vitesse; dark and light pages were visually reviewed. Component-specific alternate states remain open under Phase 2.8 and Phase 3.
 
 - [x] G21: Every public export is represented in a source-derived interaction matrix with keyboard and state behavior or an explicit non-interactive classification.
-  EVIDENCE: `docs/components/INTERACTION-MATRIX.md` maps all 49 exports, groups the Toggle/Switch and Slider/Range aliases, records native/custom behavior and flags outstanding focus, disabled, dismissal, form-reset, and reduced-motion review.
+  EVIDENCE: `docs/components/INTERACTION-MATRIX.md` maps all 49 exports, groups the Toggle/Switch and Slider/Range aliases, records native/custom behavior, and links to automated behavior/accessibility evidence plus explicit coverage limits.
 
 - [x] G22: The complete terminal reference application builds and its primary user flows are verified.
   CHECK: pnpm check && pnpm build && openspec validate production-ready-tui-component-library --strict
   EXPECT: Complete!
   EVIDENCE: automatic-evidence=v1; definition-sha256=74d99d7dfe4bbe055ddd57d5d6a38d0954ae0c4772bd219422e9d5f9fa5f067c; exit=0; EXPECT=matched; output-sha256=8c488e553b8210e0d4dcda7df47871bd0c68c773b962745f01ca847f956ce711; output-bytes=3505; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
+
+- [x] G23: Production component interaction tests cover the documented keyboard, focus, selection, form, dismissal, and failure/boundary contracts.
+  CHECK: pnpm test:interactions
+  EXPECT: 18 passed
+  EVIDENCE: All 18 Chromium tests passed: 15 behavior scenarios exercised successful and boundary outcomes for ComboBox, DatePicker, Tabs, TreeView, Menu, Accordion, Navigation, View, status, Popover, Dialog, Drawer, Slider, CodeBlock, and Tooltip; three checks cover accessibility and motion.
+
+- [x] G24: The documented component accessibility audit is backed by automated checks across every supported theme and identifies its limitations.
+  CHECK: pnpm test:interactions
+  EXPECT: axe, focus/target, and reduced-motion checks pass
+  EVIDENCE: `docs/design/ACCESSIBILITY-AUDIT.md` records nine-theme axe and focus/24px target checks, reduced-motion results, separate theme contrast evidence, related WCAG criteria, Chromium-only/AT limitations, and avoids claiming full-product conformance.
+
+- [x] G25: Updated component contracts, preview states, and screenshot assets agree after the interaction audit.
+  CHECK: pnpm check && pnpm build && node scripts/verify-component-visual-catalog.mjs previews && node scripts/verify-component-visual-catalog.mjs screenshots
+  EXPECT: check/build succeed; 49 previews and 49 screenshots verify
+  EVIDENCE: Check reported 0 errors/warnings/hints; package/docs build completed; preview parity passed for 49 components; screenshot parity passed for 49 components (201 KiB). Eleven affected captures were refreshed at the documented viewport and media preferences.

@@ -1,0 +1,265 @@
+import { expect, test } from '@playwright/test';
+
+const entry = (page, slug) => page.locator(`article[data-component-entry="${slug}"]`);
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/components/');
+});
+
+test('combobox skips disabled options, announces empty results, closes on Tab, and restores or submits values', async ({ page }) => {
+  const preview = entry(page, 'combo-box');
+  const input = preview.getByRole('combobox', { name: 'Framework' });
+  const value = preview.locator('[data-tui-combobox-value]');
+  const list = preview.getByRole('listbox');
+  const disabled = preview.locator('[data-tui-combobox-option][data-value="legacy"]');
+
+  await expect(input).toHaveValue('Astro');
+  await expect(value).toHaveValue('astro');
+  await input.click();
+  await input.fill('');
+  await expect(disabled).toHaveAttribute('aria-disabled', 'true');
+  await expect(input).not.toHaveAttribute('aria-activedescendant', await disabled.getAttribute('id'));
+  const tailwind = preview.locator('[data-tui-combobox-option][data-value="tailwind"]');
+  await input.press('ArrowDown');
+  await expect(input).toHaveAttribute('aria-activedescendant', await tailwind.getAttribute('id'));
+  await disabled.dispatchEvent('click');
+  await expect(value).toHaveValue('');
+
+  await input.fill('no-such-framework');
+  await expect(preview.getByRole('status')).toHaveText('No matching options.');
+  await expect(list).toBeHidden();
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
+  await input.press('Enter');
+  await input.press('Escape');
+  await expect(input).toHaveValue('Astro');
+  await expect(value).toHaveValue('astro');
+
+  await input.fill('Tailwind');
+  await input.press('Enter');
+  await expect(input).toHaveValue('Tailwind CSS');
+  await expect(value).toHaveValue('tailwind');
+  await input.click();
+  await expect(list).toBeVisible();
+  await input.press('Tab');
+  await expect(list).toBeHidden();
+});
+
+test('date picker honors inclusive bounds, keyboard edges, impossible ranges, and form reset', async ({ page }) => {
+  const preview = entry(page, 'date-picker');
+  const input = preview.getByRole('textbox', { name: 'Release date' });
+  const trigger = preview.getByRole('button', { name: 'Choose release date' });
+  await expect(input).toHaveValue('2026-06-15');
+  await input.evaluate((element) => element.addEventListener('change', () => { window.datePickerChange = element.value; }));
+  await trigger.click();
+  const calendar = preview.getByRole('dialog', { name: /June 2026/ });
+  await expect(calendar).toBeVisible();
+  await expect(calendar.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+  await expect(calendar.getByRole('button', { name: 'Next month' })).toBeDisabled();
+  await calendar.getByRole('button', { name: /Wednesday, June 10, 2026/ }).click();
+  await expect(input).toHaveValue('2026-06-10');
+  await expect.poll(() => page.evaluate(() => window.datePickerChange)).toBe('2026-06-10');
+
+  await trigger.click();
+  const minimum = calendar.getByRole('button', { name: /Wednesday, June 10, 2026/ });
+  await minimum.focus();
+  await minimum.press('ArrowLeft');
+  await expect(minimum).toBeFocused();
+  await minimum.press('ArrowRight');
+  await expect(calendar.getByRole('button', { name: /Thursday, June 11, 2026/ })).toBeFocused();
+  await calendar.press('Escape');
+  await expect(calendar).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  const unavailable = preview.locator('.tui-date-calendar').nth(1);
+  await preview.getByRole('button', { name: 'Choose unavailable date' }).click();
+  await expect(unavailable).toBeVisible();
+  await expect(unavailable.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+  await expect(unavailable.getByRole('button', { name: 'Next month' })).toBeDisabled();
+  await expect(unavailable.getByRole('status')).toContainText('minimum date is after the maximum date');
+  await expect(unavailable.locator('[data-tui-date-value]:not(:disabled)')).toHaveCount(0);
+
+  await preview.getByRole('button', { name: 'Reset date' }).click();
+  await expect(input).toHaveValue('2026-06-15');
+  await expect(calendar).toBeHidden();
+});
+
+test('tabs select the first enabled tab and leave all-disabled content visible without a false selection', async ({ page }) => {
+  const preview = entry(page, 'tabs');
+  const enabledTabs = preview.getByRole('tablist', { name: 'Status views' });
+  await expect(enabledTabs.getByRole('tab', { name: 'Summary' })).toBeDisabled();
+  await expect(enabledTabs.getByRole('tab', { name: 'Events' })).toHaveAttribute('aria-selected', 'true');
+  await expect(preview.getByRole('tabpanel', { name: 'Events' })).toBeVisible();
+  await enabledTabs.getByRole('tab', { name: 'Events' }).press('Home');
+  await expect(enabledTabs.getByRole('tab', { name: 'Events' })).toBeFocused();
+
+  const disabledTabs = preview.getByRole('tablist', { name: 'Unavailable views' });
+  await expect(disabledTabs.locator('[aria-selected="true"]')).toHaveCount(0);
+  await expect(preview.getByRole('tabpanel').filter({ hasText: 'Read-only summary remains available.' })).toBeVisible();
+});
+
+test('tree disclosure preserves roving focus and arrow navigation follows visible items', async ({ page }) => {
+  const tree = entry(page, 'tree-view').getByRole('tree', { name: 'Project files' });
+  const source = tree.getByRole('treeitem', { name: 'src' });
+  await source.focus();
+  await source.press('ArrowRight');
+  await expect(source).toHaveAttribute('aria-expanded', 'true');
+  await expect(source).toBeFocused();
+  await source.press('ArrowDown');
+  const firstChild = tree.getByRole('treeitem', { name: 'index.astro' });
+  await expect(firstChild).toBeFocused();
+  await firstChild.press('ArrowLeft');
+  await expect(source).toBeFocused();
+  await source.press('ArrowLeft');
+  await expect(source).toHaveAttribute('aria-expanded', 'false');
+  await expect(source).toBeFocused();
+});
+
+test('menu keeps disabled entries non-navigable and Escape returns focus to its summary', async ({ page }) => {
+  const preview = entry(page, 'menu');
+  const menu = preview.locator('details.tui-menu');
+  const summary = menu.getByText('Open menu', { exact: true });
+  await summary.focus();
+  await summary.press('Enter');
+  await expect(menu).toHaveAttribute('open', '');
+  await expect(menu.getByText('Archive', { exact: true })).toHaveAttribute('aria-disabled', 'true');
+  await expect(menu.getByRole('link', { name: 'Archive' })).toHaveCount(0);
+  await summary.press('Escape');
+  await expect(menu).not.toHaveAttribute('open', '');
+  await expect(summary).toBeFocused();
+});
+
+test('native accordion toggles its disclosure state with keyboard activation', async ({ page }) => {
+  const preview = entry(page, 'accordion');
+  const disclosure = preview.locator('details.tui-accordion');
+  const summary = disclosure.locator(':scope > summary');
+  await summary.focus();
+  await summary.press('Enter');
+  await expect(disclosure).toHaveAttribute('open', '');
+  await summary.press('Space');
+  await expect(disclosure).not.toHaveAttribute('open', '');
+});
+
+test('navigation exposes a named landmark and current-page link', async ({ page }) => {
+  const navigation = entry(page, 'navigation').getByRole('navigation', { name: 'Primary navigation' });
+  await expect(navigation.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
+  await expect(navigation.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
+});
+
+test('view is a keyboard-focusable native scroll region when its content overflows', async ({ page }) => {
+  const view = entry(page, 'view').locator('.tui-view');
+  await expect(view).toHaveAttribute('tabindex', '0');
+  await expect.poll(() => view.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  await view.focus();
+  await view.press('ArrowRight');
+  await expect.poll(() => view.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+});
+
+test('status components expose named status and progress semantics', async ({ page }) => {
+  const actions = entry(page, 'alert');
+  await expect(actions.getByRole('status')).toContainText('Connection is stable.');
+  await expect(entry(page, 'progress').getByRole('progressbar', { name: 'Progress' })).toBeVisible();
+  await expect(entry(page, 'loader').getByRole('status', { name: 'Loading' })).toBeVisible();
+});
+
+test('popover dismisses on Escape with focus return and on outside pointer input', async ({ page }) => {
+  const preview = entry(page, 'popover');
+  const summary = preview.getByText('Options', { exact: true });
+  const popover = preview.locator('details.tui-popover');
+  await summary.focus();
+  await summary.press('Enter');
+  await expect(popover).toHaveAttribute('open', '');
+  await summary.press('Escape');
+  await expect(popover).not.toHaveAttribute('open', '');
+  await expect(summary).toBeFocused();
+  await summary.click();
+  await expect(popover).toHaveAttribute('open', '');
+  await page.getByRole('heading', { level: 1, name: 'Component catalog' }).click();
+  await expect(popover).not.toHaveAttribute('open', '');
+});
+
+test('modal dialog keeps its title visible while the body scrolls and restores focus on dismissal', async ({ page }) => {
+  const preview = entry(page, 'dialog');
+  const trigger = preview.getByRole('button', { name: 'Review action' });
+  const dialog = preview.getByRole('dialog', { name: 'Confirm action' });
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  const body = dialog.locator('.tui-dialog__body');
+  await expect.poll(() => body.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  const headerTop = await dialog.locator('.tui-dialog__header').evaluate((element) => element.getBoundingClientRect().top);
+  await body.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await expect.poll(() => dialog.locator('.tui-dialog__header').evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(Math.round(headerTop));
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  const bounds = await dialog.boundingBox();
+  const backdropX = bounds.x > 8 ? bounds.x - 4 : bounds.x + bounds.width + 4;
+  await page.mouse.click(backdropX, bounds.y + Math.min(24, bounds.height / 2));
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test('all drawer placements retain their header and dismiss through their native close action', async ({ page }) => {
+  const preview = entry(page, 'drawer');
+  for (const side of ['right', 'left', 'bottom']) {
+    const trigger = preview.getByRole('button', { name: `Open ${side} details` });
+    const dialog = preview.getByRole('dialog', { name: `${side} session details` });
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    const body = dialog.locator('.tui-dialog__body');
+    const header = dialog.locator('.tui-dialog__header');
+    await expect.poll(() => body.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+    const headerTop = Math.round(await header.evaluate((element) => element.getBoundingClientRect().top));
+    await body.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+    await expect.poll(async () => Math.round(await header.evaluate((element) => element.getBoundingClientRect().top))).toBe(headerTop);
+    await dialog.getByRole('button', { name: 'Close panel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+});
+
+test('slider output follows keyboard changes and its form reset value', async ({ page }) => {
+  const preview = entry(page, 'slider');
+  const slider = preview.getByRole('slider', { name: 'Verbosity' });
+  const output = preview.locator('output');
+  await expect(slider).toHaveValue('25');
+  await slider.focus();
+  await slider.press('ArrowRight');
+  await expect(output).toHaveText('26');
+  await preview.getByRole('button', { name: 'Reset slider' }).click();
+  await expect(slider).toHaveValue('25');
+  await expect(output).toHaveText('25');
+});
+
+test('code copy announces both clipboard success and denial', async ({ page, context }) => {
+  const preview = entry(page, 'code-block');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const copy = preview.locator('button.tui-codeblock__copy');
+  const status = preview.getByRole('status');
+  await copy.click();
+  await expect(status).toHaveText('Code copied to clipboard.');
+  await expect(preview.getByRole('button', { name: 'Copied' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('service: ready');
+
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('permission denied'); } } }));
+  await copy.click();
+  await expect(status).toHaveText('Clipboard access unavailable.');
+  await expect(preview.getByRole('button', { name: 'Copy unavailable' })).toBeVisible();
+});
+
+test('tooltip supports touch focus and does not add a wrapper focus stop around a button', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto('http://127.0.0.1:4323/components/');
+  const preview = entry(page, 'tooltip');
+  const wrapper = preview.locator('[data-tui-tooltip]');
+  const button = preview.getByRole('button', { name: 'Help' });
+  const tooltip = preview.getByRole('tooltip');
+  await expect(wrapper).not.toHaveAttribute('tabindex');
+  await expect(button).toHaveAttribute('aria-describedby', await tooltip.getAttribute('id'));
+  await button.tap();
+  await expect.poll(() => tooltip.evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
+  await context.close();
+});

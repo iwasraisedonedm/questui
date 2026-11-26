@@ -7,16 +7,16 @@ import ComponentPreview from '../ComponentPreview.astro';
   <h2 id="overlays-title" class="mb-5 border-b border-terminal-line pb-3 text-2xl">Overlays &amp; data</h2>
   <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
     <ComponentPreview name="Dialog" slug="dialog" description="Modal dialog trigger in its closed default state." api="title is required; trigger defaults to Open dialog. Supports id, class, and closeLabel. Uses the native dialog element." usage={'<Dialog title="Confirm action" trigger="Review"><p>Continue?</p></Dialog>'}>
-      <Dialog title="Confirm action" trigger="Review action"><p>Continue with this operation?</p></Dialog>
+      <Dialog title="Confirm action" trigger="Review action"><p>Continue with this operation?</p><ol>{Array.from({ length: 48 }, (_, index) => <li>Validation record {index + 1}: ready for review.</li>)}</ol></Dialog>
     </ComponentPreview>
-    <ComponentPreview name="Drawer" slug="drawer" description="Right-side drawer trigger in its closed default state." api="title is required; trigger defaults to Open panel. side accepts left, right, or bottom and defaults to right." usage={'<Drawer title="Session details" trigger="Open details">Current session: local.</Drawer>'}>
-      <Drawer title="Session details" trigger="Open details"><p>Current session: local.</p></Drawer>
+    <ComponentPreview name="Drawer" slug="drawer" description="Closed native modal drawers for left, right, and bottom placements; each keeps its title visible while long content scrolls." api="title is required; side accepts left, right, or bottom and defaults to right. The title row stays visible, the body scrolls independently, and native dismissal returns focus to the trigger." usage={'<Drawer title="Session details" trigger="Open details" side="right">Current session: local.</Drawer>'}>
+      <div class="flex flex-wrap gap-2">{(['right', 'left', 'bottom'] as const).map((side) => <Drawer title={`${side} session details`} trigger={`Open ${side} details`} side={side}><p>Current session: local.</p><ol>{Array.from({ length: 40 }, (_, index) => <li>Session detail {index + 1}: available.</li>)}</ol></Drawer>)}</div>
     </ComponentPreview>
     <ComponentPreview name="Popover" slug="popover" description="Closed disclosure popover using the default placement." api="label is required. placement accepts start or end; the native details disclosure is closed initially." usage={'<Popover label="Options"><p>Additional settings.</p></Popover>'}>
       <Popover label="Options"><p>Additional settings.</p></Popover>
     </ComponentPreview>
-    <ComponentPreview name="Tooltip" slug="tooltip" description="Unfocused help label; the tooltip content appears on hover or keyboard focus." api="content is required. placement accepts top or bottom; default slot holds a short label or control." usage={'<Tooltip content="More information">Help</Tooltip>'}>
-      <Tooltip content="More information">Help</Tooltip>
+    <ComponentPreview name="Tooltip" slug="tooltip" description="Help text appears when the contained button receives focus; the control remains the only tab stop." api="content is required. placement accepts top or bottom; the default slot may contain a short label or an interactive control. Interactive children receive the description without a redundant wrapper focus stop." usage={'<Tooltip content="More information"><button type="button">Help</button></Tooltip>'}>
+      <Tooltip content="Explains the current operation"> <button type="button">Help</button> </Tooltip>
     </ComponentPreview>
     <ComponentPreview name="Table" slug="table" description="Semantic two-column table with stable sample rows." api="caption is optional and compact defaults to false. Supply semantic table sections through the default slot." usage={'<Table caption="Recent jobs">…</Table>'}>
       <Table caption="Recent jobs"><thead><tr><th scope="col">Job</th><th scope="col">State</th></tr></thead><tbody><tr><th scope="row">Build #42</th><td>Ready</td></tr><tr><th scope="row">Build #41</th><td>Passed</td></tr></tbody></Table>
