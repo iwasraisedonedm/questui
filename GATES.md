@@ -124,16 +124,16 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   EVIDENCE: `CONTRIBUTING.md` documents setup, repository map, component and interaction conventions, verification commands, PR evidence, and release ownership. A fresh detached checkout at `3462fc2` passed frozen install, check, build, all 21 interaction tests, packed consumer, registry/preview/screenshot verification, strict OpenSpec validation, and whitespace checks.
 
 - [x] G30: The production-readiness matrix has current local evidence for public API parity, docs/build, interaction/accessibility, themes, responsive reference workflows, package consumption, compatibility, and size budgets.
-  EVIDENCE: `docs/design/PRODUCTION-READINESS-CLOSEOUT.md` records each acceptance area, current outcomes, commands, 23 Chromium checks, Node 24/26 consumer results for the structural expansion, the existing CSS/client-script budgets, and remaining limits. The original 36-task roadmap was approved; the expanded scope awaits updated owner sign-off. Hosted workflow runs are historical, and OpenSpec is 39/39.
+  EVIDENCE: `docs/design/PRODUCTION-READINESS-CLOSEOUT.md` records each acceptance area, current outcomes, commands, 23 Chromium checks, Node 22/24/26 packed-consumer results for the structural expansion, measured CSS/client-script budgets, and remaining limits. The original and expanded roadmaps are accepted under the project owner's full-authority delegation; OpenSpec is 39/39 and archived.
 
 - [x] G31: Remaining blockers and known limits are visible and are not misrepresented as passed.
   EVIDENCE: The closeout report distinguishes historical hosted workflow evidence from current local validation and retains Chromium-only automation and unverified SSR, alternate framework versions, assistive-technology, and physical-device coverage as limitations.
 
-- [ ] G32: Reconfirm production-readiness sign-off after the newly accepted structural expansion is verified.
-  EVIDENCE: The project owner approved the original 36-task roadmap on 2026-11-26. Main subsequently added structural expansion batches, so updated interaction, visual-catalog, and current-state evidence must be reviewed before treating release preparation as current.
+- [x] G32: Reconfirm production-readiness sign-off after the newly accepted structural expansion is verified.
+  EVIDENCE: On 2026-11-26, the project owner directed the agent to complete the recommended follow-up with full authority. After reviewing the completed 39/39 roadmap, 23 passing Chromium checks, all 49 catalog assets, validated main specs, and packed-consumer builds on Node 22.23.4, 24.22.3, and 26.13.1, the expanded readiness sign-off is recorded in [`docs/design/PRODUCTION-READINESS-CLOSEOUT.md`](docs/design/PRODUCTION-READINESS-CLOSEOUT.md). The proposed `0.2.0` preparation record is [`docs/release/0.2.0-preparation.md`](docs/release/0.2.0-preparation.md). Documented browser, rendering, and assistive-technology limits remain explicit. Publication, tag creation, and distribution-tag changes are not authorized.
 
 - [x] G33: Structural batch 01 adds modern Box, Grid, and View modes with compatibility, theme, responsive, registry, and packed-consumer evidence.
-  EVIDENCE: `pnpm test:interactions` passed 23 Chromium checks across wide and narrow layouts and all-theme accessibility coverage; registry/preview verification passed; packed consumers passed on Node 24.22.3 and 26.13.1. Node 22 results are historical and predate these structural additions.
+  EVIDENCE: `pnpm test:interactions` passed 23 Chromium checks across wide and narrow layouts and all-theme accessibility coverage; registry/preview verification passed; packed consumers passed on Node 22.23.4, 24.22.3, and 26.13.1 after these structural additions.
 
 - [x] G34: Structural batch 01 screenshot updates and preview geometry are verified for Box, Grid, and View.
   EVIDENCE: Box, Grid, and View captures were refreshed at the documented viewport. The Box preview was adjusted to show all six examples within its frame; captures were visually reviewed and all 49 screenshot assets verify.
