@@ -51,7 +51,7 @@ If a preview changes visually, recapture its image with the process in [Componen
 
 ## CI and deployment policy
 
-PRs run one fast Node 24 job: Astro check, build, registry and catalog parity. Superseded runs cancel. Main pushes do not duplicate PR validation or deploy from Actions; any configured hosting Git integration remains independent. Full Chromium interaction/accessibility and Node 22/24/26 packed-consumer tests run in Release validation on manual dispatch or version tags, and should be run before publishing and for relevant interaction changes. Screenshot parity checks file existence, not visual freshness; recapture changed previews separately. CI failures must be investigated rather than ignored. No publication or deployment credentials are needed.
+GitHub-hosted jobs repeatedly failed before executing any steps on 2026-11-26; runner logs were unavailable. Automatic PR, push and tag triggers are suspended. Run `pnpm validate` locally before merging; it checks Astro, builds the package and docs, and verifies registry/catalog parity. Both GitHub workflows remain manually dispatchable when runner access is restored. Run browser and packed-consumer tests for relevant changes and before publishing. Hosting Git integration remains independent; no deployment or publication job is introduced. Screenshot parity checks file existence, not visual freshness; recapture changed previews separately. Record actual validation evidence in the PR. Re-enable automatic PR validation only after a successful manual run and review of runner/billing availability. No tests are deleted or treated as passing.
 
 ## Pull request evidence
 
