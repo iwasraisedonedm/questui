@@ -51,7 +51,7 @@ If a preview changes visually, recapture its image with the process in [Componen
 
 ## CI and deployment policy
 
-GitHub-hosted jobs repeatedly failed before executing any steps on 2026-11-26; runner logs were unavailable. Automatic PR, push and tag triggers are suspended. Run `pnpm validate` locally before merging; it checks Astro, builds the package and docs, and verifies registry/catalog parity. Both GitHub workflows remain manually dispatchable when runner access is restored. Run browser and packed-consumer tests for relevant changes and before publishing. Hosting Git integration remains independent; no deployment or publication job is introduced. Screenshot parity checks file existence, not visual freshness; recapture changed previews separately. Record actual validation evidence in the PR. Re-enable automatic PR validation only after a successful manual run and review of runner/billing availability. No tests are deleted or treated as passing.
+PR validation runs one Node 24 job with distinct runtime, type-check, build, and registry/catalog steps. Release validation is manual and retains browser/accessibility and packed-consumer checks. Run `pnpm validate` locally before merging and record actual evidence. Earlier GitHub-hosted jobs failed before reporting any steps; runner logs were unavailable, so the infrastructure cause remains unconfirmed. The PR workflow has been restored for diagnosis. No deployment or publication job is introduced. Recapture changed screenshots separately; parity does not establish visual freshness.
 
 ## Pull request evidence
 

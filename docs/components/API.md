@@ -93,6 +93,6 @@ Set `data-tui-theme` on a wrapper. Available names are `dark`, `light`, `amber`,
 
 | Component | Additional props | Contract |
 |---|---|---|
-| `Box` | `line`: `quiet` (default), `strong`, `dashed`; `density`: `standard` (default), `compact`; `surface`: `panel` (default), `transparent`; `title` | Optional visible title and compact theme-aware frame. Use explicit heading or label semantics in the content when needed. Existing variants remain compatible. |
+| `Box` | `line`: `quiet` (default), `strong`, `dashed`; `density`: `standard` (default), `compact`; `surface`: `panel` (default), `transparent`; `frameTitle` | Optional visible title and compact theme-aware frame. Native HTML `title` is forwarded independently. Dashed line overrides double frame style; strong line preserves double framing. Use explicit heading or label semantics in the content when needed. Existing variants remain compatible. |
 | `Grid` | `connected` (default `false`) | One-pixel shared rules and panel-colored direct children; overrides visual gaps when enabled. Combine with `GridItem` spans or auto-fit columns. |
 | `View` | `framed` (default `false`) | Opt-in square border and compact inset; retains native scrolling and keyboard focus; width is constrained to its parent. |
