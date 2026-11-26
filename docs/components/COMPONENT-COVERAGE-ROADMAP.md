@@ -38,12 +38,12 @@ These are accepted gaps because the target references explicitly show a separate
 
 | Component or capability | Status | Reference evidence | Intended contract |
 |---|---|---|---|
-| `Box` | Implemented; review pending | [WebTUI ASCII Boxes](https://webtui.ironclad.sh/start/ascii-boxes/) and the [Box utility source](https://github.com/webtui/webtui/blob/master/packages/css/src/utils/box.css) | A composable frame primitive with square, rounded, and double borders; optional top or bottom shearing; theme-token border color; native attributes and slots. Keep it less opinionated than `Card`. |
-| `TypographyBlock` | Implemented; review pending | [WebTUI Typography](https://webtui.ironclad.sh/components/typography/) documents a block styling pattern for headings, prose, lists, links, code, and blockquotes. | A semantic wrapper for long-form or mixed HTML content that applies the shared terminal type rhythm without replacing the underlying HTML elements. |
-| `Avatar` | Implemented; review pending | [Tuimorphic Avatar](https://tuimorphic.com/docs/components/misc/avatar) documents image, initials, size, link, and image-failure fallback states. | A small identity display with accessible image text, initials fallback, three shared size roles, and an optional link. Grouping remains native composition. |
-| `GridItem` | Implemented; review pending | [Tuimorphic Grid](https://tuimorphic.com/docs/components/layout/grid) documents a companion item with a column-span prop. | A grid child with an optional positive column span and forwarded native attributes. |
-| `Code` keyboard-key mode | Implemented; review pending | [Tuimorphic Code](https://tuimorphic.com/docs/components/typography/code) documents a `kbd` mode for keyboard shortcuts. | Add a `kbd` boolean mode to `Code` that renders semantic `<kbd>` content with the same inline terminal treatment. Keep this as a mode rather than creating a competing keyboard-key export. |
-| `Grid` sizing and gaps | Implemented; review pending | [Tuimorphic Grid](https://tuimorphic.com/docs/components/layout/grid) documents auto-fit columns, independent row and column gaps, and `GridItem` spans. | Extend `Grid` with auto-fit columns, `rowGap`, and `columnGap`; retain the existing numeric columns and single-gap behavior. |
+| `Box` | Present | [WebTUI ASCII Boxes](https://webtui.ironclad.sh/start/ascii-boxes/) and the [Box utility source](https://github.com/webtui/webtui/blob/master/packages/css/src/utils/box.css) | A composable frame primitive with square, rounded, and double borders; optional top or bottom shearing; theme-token border color; native attributes and slots. All variants and themes have preview evidence. |
+| `TypographyBlock` | Present | [WebTUI Typography](https://webtui.ironclad.sh/components/typography/) documents a block styling pattern for headings, prose, lists, links, code, and blockquotes. | A semantic wrapper for long-form or mixed HTML content that applies the shared terminal type rhythm without replacing the underlying HTML elements. Native content examples and all-theme token resolution are reviewed. |
+| `Avatar` | Present | [Tuimorphic Avatar](https://tuimorphic.com/docs/components/misc/avatar) documents image, initials, size, link, and image-failure fallback states. | A small identity display with accessible image text, initials fallback, three shared size roles, and an optional link. Image, fallback, sizes, link name, focus ring, and themes are reviewed. Grouping remains native composition. |
+| `GridItem` | Present | [Tuimorphic Grid](https://tuimorphic.com/docs/components/layout/grid) documents a companion item with a column-span prop. | A grid child with an optional positive column span and forwarded native attributes. The spanning and peer-cell composition is previewed and reviewed. |
+| `Code` keyboard-key mode | Present | [Tuimorphic Code](https://tuimorphic.com/docs/components/typography/code) documents a `kbd` mode for keyboard shortcuts. | The `kbd` boolean mode renders semantic `<kbd>` content with the same inline terminal treatment. Default `<code>`, opt-in `<kbd>`, and theme colors are reviewed. |
+| `Grid` sizing and gaps | Present | [Tuimorphic Grid](https://tuimorphic.com/docs/components/layout/grid) documents auto-fit columns, independent row and column gaps, and `GridItem` spans. | Auto-fit, `rowGap`, and `columnGap` are exercised in the reference app and span composition while existing numeric columns and single-gap behavior remain compatible. |
 
 ### Addition Order
 
@@ -52,7 +52,7 @@ These are accepted gaps because the target references explicitly show a separate
 3. Implement `GridItem` and the `Grid` enhancements as one layout change.
 4. Implement `Avatar` and the `Code` keyboard-key mode as focused content components.
 5. Add all accepted components to exports, API documentation, the isolated catalog, screenshot capture, and registry verification.
-6. Review each default screenshot and the relevant non-default states against the source evidence.
+6. Review each default screenshot and the relevant non-default states against the source evidence. Completed for the accepted additions; component-wide interaction coverage continues in Phase 3.
 
 Each addition stays Astro-native, keeps the existing public API compatible, consumes shared theme tokens, and receives a usage example before it is called complete.
 

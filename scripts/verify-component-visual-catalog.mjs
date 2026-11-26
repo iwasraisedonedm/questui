@@ -44,7 +44,7 @@ for (const { slug, exportName } of registry) {
   if ((html.match(new RegExp(`href="#usage-${escapedSlug}"`, 'g')) ?? []).length !== 1 || (html.match(new RegExp(`id="usage-${escapedSlug}"`, 'g')) ?? []).length !== 1) {
     fail(`${slug} does not have exactly one working usage link and target.`);
   }
-  if (!html.includes(`src="/screenshots/components/${slug}.png"`) || !html.includes(`alt="${exportName} component in its default dark-theme appearance"`)) {
+  if (!html.includes(`src="/screenshots/components/${slug}.png"`) || !html.includes(`alt="${exportName} component in its documented dark-theme preview state"`)) {
     fail(`${slug} is missing its default screenshot link or accessible alternative text.`);
   }
 }

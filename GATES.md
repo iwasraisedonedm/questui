@@ -73,8 +73,8 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [x] G17: The component coverage roadmap identifies all current exports, accepted source-backed gaps, and broader candidates requiring evidence before export.
   EVIDENCE: `docs/components/COMPONENT-COVERAGE-ROADMAP.md` enumerates all 49 current exports; records `Box`, `TypographyBlock`, `Avatar`, `GridItem`, `Code[kbd]`, and Grid sizing as implemented with remaining review evidence; and lists broader candidates with evidence needs and scope rationale.
 
-- [ ] G18: Every accepted component addition has a documented API, package export, reference entry, isolated preview and screenshot, and relevant behavior/theme evidence.
-  EVIDENCE: Package/API/README/reference/preview/screenshot parity is present for the five accepted additions and Grid/Code capabilities. Default captures were reviewed; alternate themes and meaningful states remain open under OpenSpec Phase 2.8.
+- [x] G18: Every accepted component addition has a documented API, package export, reference entry, isolated preview and screenshot, and relevant behavior/theme evidence.
+  EVIDENCE: All six accepted additions/capabilities have package/API/README/reference/preview/screenshot parity. The rendered review covers Box variants, semantic TypographyBlock content, GridItem spans, Avatar image/fallback/link/size/focus behavior, Code and kbd, Grid auto-fit/gaps, and theme token resolution across all nine themes; responsive examples were checked at narrow widths. Phase 3 interaction review remains separate.
 
 - [x] G19: Every shipped theme has documented text, status, control-boundary, and focus token pairings at the design contrast thresholds.
   EVIDENCE: `docs/design/THEME-CONTRAST-REVIEW.md` records all nine themes; primary, muted, accent, status, and control-boundary pairs meet the numeric thresholds after token correction. The focus accent has at least 4.52:1 contrast against each measured surface.
