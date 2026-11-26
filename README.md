@@ -24,7 +24,7 @@ Import the shared styles once in the site's global stylesheet:
 
 ```css
 @import 'tailwindcss';
-@import 'tui-components/styles.css';
+@import 'astro-tui-components/styles.css';
 ```
 
 Components render semantic HTML. Native browser controls provide form, disclosure, date, and dialog behavior; tabs and slider value readouts receive small progressive-enhancement scripts.

@@ -1,11 +1,11 @@
-# tui-components
+# astro-tui-components
 
 Astro components for terminal-inspired interfaces. Components are server-rendered Astro files and do not require a client UI framework.
 
 ## Install
 
 ```sh
-pnpm add tui-components astro@7.4.13 tailwindcss@4.3.5 @tailwindcss/vite@4.3.5
+pnpm add astro-tui-components astro@7.4.13 tailwindcss@4.3.5 @tailwindcss/vite@4.3.5
 ```
 
 The package currently declares Astro `>=7.4.13 <8`; the packed-consumer build is verified with Astro 7.4.13, Tailwind CSS 4.3.5, and `@tailwindcss/vite` 4.3.5. See the dated [supported environments matrix](../../docs/design/SUPPORTED-ENVIRONMENTS.md) for Node, browser, and rendering-mode limits.
@@ -25,7 +25,7 @@ Import the prebuilt component styles once from your global stylesheet:
 
 ```css
 @import 'tailwindcss';
-@import 'tui-components/styles.css';
+@import 'astro-tui-components/styles.css';
 ```
 
 The package stylesheet includes the Tailwind utilities used by the components and the terminal theme tokens. Import it after Tailwind in the consuming app.
@@ -34,8 +34,8 @@ The package stylesheet includes the Tailwind utilities used by the components an
 
 ```astro
 ---
-import { Button, Card } from 'tui-components';
-import 'tui-components/styles.css';
+import { Button, Card } from 'astro-tui-components';
+import 'astro-tui-components/styles.css';
 ---
 
 <main data-tui-theme="dark">

@@ -6,13 +6,13 @@ Use this checklist for each package version. The production-readiness roadmap do
 
 | Field | Release value |
 |---|---|
-| Package | `tui-components` |
-| Proposed version | To be assigned by the release maintainer |
+| Package | `astro-tui-components` |
+| Proposed version | `0.2.0` |
 | Release owner | Named maintainer assigned by the project owner |
 | Target publication date | To be assigned |
 | Source commit and tag | Record immutable commit and matching version tag |
 | Distribution tag | Record `latest` or an explicitly chosen prerelease tag |
-| Sign-off state | Expanded 39-task production-readiness scope accepted 2026-11-26 under the owner's full-authority delegation; versioned release preparation authorized |
+| Sign-off state | Expanded 39-task production-readiness scope accepted 2026-11-26; owner authorized release preparation and publishing on 2026-11-26 |
 
 ## Pre-release checklist
 
@@ -49,6 +49,6 @@ Use this checklist for each package version. The production-readiness roadmap do
 |---|---|---|
 | Production-readiness roadmap accepted for its documented scope. | Project maintainer | On 2026-11-26, the project owner explicitly approved readiness after reviewing the [production-readiness closeout](../design/PRODUCTION-READINESS-CLOSEOUT.md), including CI results and known limitations. The consumer tarball was built, installed, and verified by the packed-consumer fixture; release-specific versioning, tarball inspection, and release notes remain part of the next action. |
 | Expanded 39-task roadmap accepted. | Project maintainer under owner-delegated authority | On 2026-11-26, the project owner instructed the agent to complete the recommended follow-up with full authority. After reviewing the complete OpenSpec contract, 23 passing Chromium checks, all 49 previews and screenshots, validated main specs, current size measurements, and packed-consumer results on Node 22.23.4, 24.22.3, and 26.13.1, the expanded readiness sign-off was recorded. Chromium-only, static-output, and assistive-technology limits remain documented. |
-| Next release action authorized. | Project maintainer | [`0.2.0-preparation.md`](0.2.0-preparation.md) proposes version `0.2.0` and records remaining artifact, notes, rollback, and approval steps. No package publication, Git tag, or distribution-tag change is authorized by this roadmap sign-off. |
+| Release preparation and publication authorized. | Project owner | On 2026-11-26, the project owner authorized preparation and publishing with full authority. Publish only the verified `astro-tui-components@0.2.0` artifact after merge, then verify the registry version and matching source tag. |
 
-This roadmap sign-off accepts the expanded readiness evidence and authorizes preparation of a versioned release record. The release-specific checklist still requires final version/artifact matching, change notes, rollback readiness, and a separate explicit publication action.
+The roadmap sign-off accepts the expanded readiness evidence. The project owner separately authorized release preparation and publishing; the release record must still show the exact artifact, final checks, registry result, source commit, and tag.
