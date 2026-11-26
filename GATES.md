@@ -118,7 +118,7 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [x] G28: The CI workflow validates docs, component behavior/accessibility, catalog parity, and packed consumers without privilege or untrusted agent execution.
   CHECK: actionlint .github/workflows/ci.yml
   EXPECT: no diagnostics
-  EVIDENCE: `actionlint` 1.7.7 and PyYAML syntax checks passed. Static review found read-only permissions, SHA-pinned actions, standard pull-request/push triggers, no secrets, no agent actions, and no publishing steps. Hosted PR event/run confirmation is recorded separately under OpenSpec task 5.4.
+  EVIDENCE: `actionlint` 1.7.7 and PyYAML syntax checks passed. Static review found read-only permissions, SHA-pinned actions, standard pull-request/push triggers, no secrets, no agent actions, and no publishing steps. Successful hosted pull-request and main-push runs, including all Node 22/24/26 matrix entries, are recorded under OpenSpec task 5.4.
 
 - [x] G29: Contributor setup, change conventions, verification commands, and release ownership are documented and each command works from a clean checkout.
   EVIDENCE: `CONTRIBUTING.md` documents setup, repository map, component and interaction conventions, verification commands, PR evidence, and release ownership. A fresh detached checkout at `3462fc2` passed frozen install, check, build, all 21 interaction tests, packed consumer, registry/preview/screenshot verification, strict OpenSpec validation, and whitespace checks.
