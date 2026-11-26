@@ -120,5 +120,11 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   EXPECT: no diagnostics
   EVIDENCE: `actionlint` 1.7.7 and PyYAML syntax checks passed. Static review found read-only permissions, SHA-pinned actions, standard pull-request/push triggers, no secrets, no agent actions, and no publishing steps. Hosted PR event/run confirmation is recorded separately under OpenSpec task 5.4.
 
-- [ ] G29: Contributor setup, change conventions, verification commands, and release ownership are documented and each command works from a clean checkout.
-  EVIDENCE: [`CONTRIBUTING.md`](CONTRIBUTING.md) documents repository map, Node/pnpm setup, commands, component and PR evidence, and maintainer-owned release actions. Clean-checkout execution is pending under OpenSpec task 5.5.
+- [x] G29: Contributor setup, change conventions, verification commands, and release ownership are documented and each command works from a clean checkout.
+  EVIDENCE: `CONTRIBUTING.md` documents setup, repository map, component and interaction conventions, verification commands, PR evidence, and release ownership. A fresh detached checkout at `3462fc2` passed frozen install, check, build, all 21 interaction tests, packed consumer, registry/preview/screenshot verification, strict OpenSpec validation, and whitespace checks.
+
+- [x] G30: The production-readiness matrix has current local evidence for public API parity, docs/build, interaction/accessibility, themes, responsive reference workflows, package consumption, compatibility, and size budgets.
+  EVIDENCE: `docs/design/PRODUCTION-READINESS-CLOSEOUT.md` records each acceptance area, current outcomes, commands, 21 Chromium checks, Node 22/24/26 consumer results, 35,019-byte / 7,851-byte-gzip CSS, and a 3,791-byte maximum per-route inline script. Hosted CI remains explicitly open under OpenSpec task 5.4.
+
+- [x] G31: Remaining blockers and known limits are visible and are not misrepresented as passed.
+  EVIDENCE: The closeout report leaves hosted CI and maintainer sign-off pending, limits automated browser evidence to Chromium, and does not claim SSR, alternate framework versions, assistive-technology, or physical-device coverage.
