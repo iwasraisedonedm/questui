@@ -79,7 +79,7 @@ The values are a design scale, not a mandate to force every component to the sam
 
 ### Color and Theme Roles
 
-Color communicates role, not decoration. Components consume semantic tokens instead of embedding palette values. The current theme contract provides roles for the canvas, panel, raised surface, line, primary text, muted text, accent, strong accent surface, danger, warning, and success.
+Color communicates role, not decoration. Components consume semantic tokens instead of embedding palette values. The current theme contract provides roles for the canvas, panel, raised surface, quiet line, control boundary, primary text, muted text, accent, strong accent surface, danger, warning, and success.
 
 | Token role | Purpose |
 |---|---|
@@ -87,6 +87,7 @@ Color communicates role, not decoration. Components consume semantic tokens inst
 | `panel` | A contained region that groups a related task or information set |
 | `raised` | A stronger surface used for headers, selected rows, or controls that sit above a panel |
 | `line` | Dividers, table rules, outlines, and quiet framing |
+| `control-line` | Higher-contrast boundary for idle inputs, secondary controls, and disclosure triggers |
 | `fg` | Primary content and values |
 | `muted` | Secondary content, metadata, hints, and less prominent labels |
 | `accent` | Active navigation, focus, primary actions, and meaningful emphasis |
@@ -102,7 +103,8 @@ The default dark theme currently grounds those roles in these values. The other 
 | Canvas (`bg`) | `#0d1110` |
 | Panel | `#121a17` |
 | Raised surface | `#19231f` |
-| Line | `#31433a` |
+| Quiet line | `#31433a` |
+| Control boundary | `#5f6f66` |
 | Primary text (`fg`) | `#e4eee8` |
 | Muted text | `#91a69a` |
 | Accent | `#5cdb9c` |
@@ -145,7 +147,7 @@ The visual vocabulary may include single-line corners and edges (`┌ ┐ └ �
 
 Framing should follow meaningful grouping. A page shell may have a strong outer boundary, while its content sections use lighter rules. A table may use row dividers and a clear header surface without boxing every cell individually. A control can have its own outline because the outline signals its interactive boundary.
 
-Line color is usually the quiet `line` token. Use the accent for focus or a selected boundary, not every border. Double-line or heavy frames are reserved for emphasis; if everything is prominent, nothing is.
+Decorative dividers and structural framing use the quiet `line` token. Idle controls and disclosure triggers use the higher-contrast `control-line` token, then the accent for focus or selected states. Double-line or heavy frames are reserved for emphasis; if everything is prominent, nothing is.
 
 ### Spacing and Separation
 

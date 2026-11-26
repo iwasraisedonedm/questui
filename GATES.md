@@ -76,5 +76,8 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [ ] G18: Every accepted component addition has a documented API, package export, reference entry, isolated preview and screenshot, and relevant behavior/theme evidence.
   EVIDENCE: Package/API/README/reference/preview/screenshot parity is present for the five accepted additions and Grid/Code capabilities. Default captures were reviewed; alternate themes and meaningful states remain open under OpenSpec Phase 2.8.
 
-- [ ] G19: Every shipped theme has a documented contrast review with text, status, control, and focus pairs meeting the design acceptance criteria.
-  EVIDENCE: `docs/design/THEME-CONTRAST-REVIEW.md` measures token pairs in all nine themes. Primary, muted, accent, status, and focus-accent pairings meet the recorded numeric thresholds after token corrections; rendered control boundaries and focus appearance review is outstanding.
+- [x] G19: Every shipped theme has documented text, status, control-boundary, and focus token pairings at the design contrast thresholds.
+  EVIDENCE: `docs/design/THEME-CONTRAST-REVIEW.md` records all nine themes; primary, muted, accent, status, and control-boundary pairs meet the numeric thresholds after token correction. The focus accent has at least 4.52:1 contrast against each measured surface.
+
+- [ ] G20: Rendered examples confirm control boundaries, focus appearance, and status states remain clear across all supported themes.
+  EVIDENCE: Token pairs are measured, and default dark captures were reviewed. All-theme rendered state review remains open in OpenSpec Phase 2.8 and Phase 3.
