@@ -72,7 +72,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Navigation` | `items` (`{ href, label, current? }[]`), `label`, `orientation`: `horizontal`, `vertical` | Renders a labelled navigation landmark. |
 | `Menu` | `label` (default `Open menu`), `items` (`{ href, label, disabled? }[]`) | Native disclosure containing links; Escape closes the menu and returns focus to the summary. Disabled items render as non-interactive text. Default slot follows the item list for custom content. |
 | `BreadCrumbs` | `items` (`{ href?, label, current? }[]`), `label`, `separator` (default `/`) | Renders an ordered breadcrumb navigation landmark. |
-| `View` | `columns` in `ch`, `rows` in `lh` | Default slot; sets character-cell dimensions. |
+| `View` | `columns` in `ch`, `rows` in `lh`, `tabindex` (defaults to `0`) | Default slot; sets character-cell dimensions and can receive keyboard focus for scrolling. Set `tabindex={-1}` to remove it from sequential focus. |
 
 ## Overlays and data display
 
@@ -81,7 +81,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Dialog` | `title`, `trigger` (default `Open dialog`), `id`, `class`, `closeLabel` | Default slot; native modal dialog with focus handling, Escape dismissal, backdrop dismissal, and a close button. |
 | `Drawer` | `title`, `trigger` (default `Open panel`), `id`, `side`: `left`, `right`, `bottom`, `class` | Default slot; native modal dialog styled as a drawer. |
 | `Popover` | `label`, `placement`: `start`, `end` | Default slot; native `<details>` disclosure. Escape closes and returns focus to the summary. |
-| `Tooltip` | `content`, `placement`: `top`, `bottom` | Default slot should be a short label/control; shows on hover and keyboard focus. |
+| `Tooltip` | `content`, `placement`: `top`, `bottom` | Default slot should be a short, non-interactive label; shows on hover and keyboard focus. Avoid placing focusable controls inside the trigger. |
 | `Table` | `caption`, `compact` | Default slot contains semantic table sections/rows; optional named `caption` slot. |
 | `TreeView` | `label` (default `Tree`) | Default slot supports nested `<details><summary>` and lists. Up/Down moves through visible nodes, Home/End moves to the first/last, Right expands or enters, and Left collapses or returns to the parent. |
 
