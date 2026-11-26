@@ -74,6 +74,6 @@ The matrix is source-derived and does not claim a complete accessibility audit. 
 4. Review focus entry/return, Escape, backdrop dismissal, and scroll handling for `Dialog`, `Drawer`, `Popover`, and `DatePicker`.
 5. Exercise `ComboBox`, `DatePicker`, `Slider`/`Range`, and `TreeView` at boundary states, including empty lists, disabled options, min/max bounds, and form reset.
 6. Verify live-region behavior for loader, alert, progress, and clipboard feedback.
-7. Check all keyboard focus indicators and disabled/invalid states in all nine themes using rendered examples.
+7. Check the remaining keyboard focus indicators and disabled/invalid states in all nine themes using rendered examples; the operations console's service-selection ring and degraded-state badge have been reviewed across all themes.
 
 This matrix is the Phase 3 inventory for the production-readiness OpenSpec change. Update it when public keyboard or state behavior changes, and keep API guidance synchronized with the implemented contract.

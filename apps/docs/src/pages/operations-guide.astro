@@ -1,0 +1,71 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+---
+
+<SiteLayout title="Operations Console composition guide" description="Component map, interaction model, and extension notes for the Night Shift Operations Console example.">
+  <main class="mx-auto min-h-screen max-w-5xl bg-terminal-bg px-5 py-10 text-terminal-fg sm:px-8">
+    <nav class="mb-8 flex flex-wrap justify-between gap-3 border-b border-terminal-line pb-4 text-xs" aria-label="Guide navigation"><a href="/operations/">← Return to Operations Console</a><a href="/components/">Browse all components</a></nav>
+    <header class="mb-10 border-b border-terminal-line pb-7">
+      <p class="text-xs uppercase tracking-[.16em] text-terminal-accent">Reference application / maintainer notes</p>
+      <h1 class="mt-2 text-3xl font-bold">How the console is composed</h1>
+      <p class="mt-4 max-w-3xl text-sm leading-7 text-terminal-muted">The console is a deterministic, browser-only example. It shows how the package's Astro components form a useful operations workspace and how a contributor can extend the example without adding product-specific behavior to the public library.</p>
+    </header>
+
+    <section class="mb-10" aria-labelledby="regions-title">
+      <h2 id="regions-title" class="mb-4 border-b border-terminal-line pb-2 text-xl">Region-to-component map</h2>
+      <div class="overflow-x-auto border border-terminal-line">
+        <table class="w-full min-w-[42rem] border-collapse text-left text-sm">
+          <thead class="bg-terminal-panel text-xs uppercase tracking-wide text-terminal-muted"><tr><th class="p-3">Region</th><th class="p-3">Components and HTML</th><th class="p-3">Why it is composed this way</th></tr></thead>
+          <tbody class="divide-y divide-terminal-line">
+            <tr><th class="p-3">Masthead and theme</th><td class="p-3"><a href="/components/#component-badge">Badge</a>, <a href="/components/#component-select">Select</a>, semantic header</td><td class="p-3">The status line and theme selector are application shell content, not a fixed library API.</td></tr>
+            <tr><th class="p-3">Workspace navigation</th><td class="p-3"><a href="/components/#component-card">Card</a>, <a href="/components/#component-navigation">Navigation</a>, <a href="/components/#component-tree-view">TreeView</a>, <a href="/components/#component-box">Box</a></td><td class="p-3">Native landmarks and tree semantics stay visible inside compact terminal frames.</td></tr>
+            <tr><th class="p-3">Summary and service map</th><td class="p-3"><a href="/components/#component-grid">Grid</a>, <a href="/components/#component-table">Table</a>, <a href="/components/#component-badge">Badge</a>, <a href="/components/#component-input">Input</a>, <a href="/components/#component-progress">Progress</a>, <a href="/components/#component-card-double">CardDouble</a>, <a href="/components/#component-button">Button</a></td><td class="p-3">The table keeps service comparison semantic; a detail surface follows the selected row.</td></tr>
+            <tr><th class="p-3">Events and output</th><td class="p-3"><a href="/components/#component-message">Message</a>, <a href="/components/#component-pre">Pre</a>, <a href="/components/#component-view">View</a>, <a href="/components/#component-select">Select</a>, <a href="/components/#component-action-bar">ActionBar</a></td><td class="p-3">Events are readable messages; fixed-width output remains scrollable and keyboard reachable.</td></tr>
+            <tr><th class="p-3">Contextual action</th><td class="p-3"><a href="/components/#component-popover">Popover</a>, <a href="/components/#component-dialog">Dialog</a>, <a href="/components/#component-button">Button</a>, live status message</td><td class="p-3">The simulated action has a confirmation step and announces its outcome without implying a backend call.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mb-10" aria-labelledby="flows-title">
+      <h2 id="flows-title" class="mb-4 border-b border-terminal-line pb-2 text-xl">What readers can do</h2>
+      <ol class="list-decimal space-y-3 pl-6 text-sm leading-7 text-terminal-muted">
+        <li>Filter the service table by name, region, or state. A no-results message appears when nothing matches.</li>
+        <li>Select a service with the table button or the resource tree. The details, load indicator, and log output follow that selection.</li>
+        <li>Filter the event stream by severity. Events that do not match are removed from the visible list.</li>
+        <li>Open the selected node's action menu, review the local-only restart confirmation, and receive an announced simulation result.</li>
+        <li>Change the theme to restyle the whole page while keeping the selected service and filters in place.</li>
+      </ol>
+    </section>
+
+    <section class="mb-10" aria-labelledby="extend-title">
+      <h2 id="extend-title" class="mb-4 border-b border-terminal-line pb-2 text-xl">Add a service to the example</h2>
+      <p class="mb-4 text-sm leading-7 text-terminal-muted">Add one typed record in <code>apps/docs/src/lib/operations-data.ts</code>. The table, resource tree, selected-service panel, summary, and logs are rendered from this data instead of maintaining separate copies.</p>
+      <pre class="overflow-x-auto border border-terminal-line bg-terminal-panel p-4 text-xs leading-6"><code>{`{
+  id: 'search-index',
+  name: 'search-index-02',
+  region: 'us-east',
+  state: 'healthy',
+  latency: '31 ms',
+  load: 42,
+  version: '4.0.1',
+  updated: '02:14 UTC',
+  summary: 'Index replicas are synchronized.',
+  log: ['02:13:59Z replica check: ready'],
+}`}</code></pre>
+      <p class="mt-4 text-sm leading-7 text-terminal-muted">Keep identifiers stable because event records refer to services by ID. Add a matching event only when it demonstrates a useful severity or filter case. Keep simulated actions explicit and local.</p>
+    </section>
+
+    <section class="mb-10" aria-labelledby="candidate-title">
+      <h2 id="candidate-title" class="mb-4 border-b border-terminal-line pb-2 text-xl">When a composition becomes a component</h2>
+      <p class="text-sm leading-7 text-terminal-muted">The example intentionally composes a status line, empty-filter message, key/value details, and event stream from existing primitives and semantic HTML. A dedicated `LogViewer`, `EmptyState`, `KeyValueList`, or `TerminalStatusBar` should be proposed only if repeated examples establish a stable contract, clear extension points, and a behavior or accessibility benefit over composition.</p>
+      <p class="mt-3 text-sm leading-7 text-terminal-muted">Use the <a class="text-terminal-accent underline" href="/components/">component catalog</a> for isolated API previews and the <a class="text-terminal-accent underline" href="https://github.com/iwasraisedonedm/tui-components/blob/orchestration/integration/docs/components/COMPONENT-COVERAGE-ROADMAP.md">coverage roadmap</a> to record new evidence before widening the package surface.</p>
+    </section>
+
+    <section class="mb-10" aria-labelledby="source-title">
+      <h2 id="source-title" class="mb-4 border-b border-terminal-line pb-2 text-xl">Implementation files</h2>
+      <ul class="space-y-2 text-sm"><li><a class="text-terminal-accent underline" href="https://github.com/iwasraisedonedm/tui-components/blob/orchestration/integration/apps/docs/src/components/operations/OperationsConsole.astro">OperationsConsole.astro — composition, responsive layout, and interactions</a></li><li><a class="text-terminal-accent underline" href="https://github.com/iwasraisedonedm/tui-components/blob/orchestration/integration/apps/docs/src/lib/operations-data.ts">operations-data.ts — typed deterministic services and events</a></li></ul>
+    </section>
+    <footer class="border-t border-terminal-line pt-5 text-xs text-terminal-muted"><a class="text-terminal-accent underline" href="https://github.com/iwasraisedonedm/tui-components/blob/orchestration/integration/docs/design/TUI-DESIGN-LANGUAGE.md">Read the TUI design language</a> · <a class="text-terminal-accent underline" href="https://github.com/iwasraisedonedm/tui-components/blob/orchestration/integration/docs/components/AUTHORING-GUIDE.md">Read the component authoring guide</a></footer>
+  </main>
+</SiteLayout>

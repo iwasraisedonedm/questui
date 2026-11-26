@@ -62,13 +62,13 @@ These ideas are useful to explore after the core reference-backed set. They are 
 
 | Candidate | Current disposition | Why it needs an evidence pass |
 |---|---|---|
-| `EmptyState` | Evaluate | A helpful pattern for data views, but it may be a simple composition of heading, text, and action components rather than a unique primitive. |
-| `Field` or `FormField` | Evaluate | Could standardize label, hint, control, and error relationships across forms; first compare existing native labels and control APIs to avoid a wrapper that adds no behavior. |
-| `KeyValueList` or `DescriptionList` | Evaluate | Useful for dense terminal detail panels; first test whether semantic `<dl>` markup and current layout primitives cover the common cases. |
-| `LogViewer` or `EventFeed` | Evaluate | A natural operations-console example, but filtering, timestamps, scrolling, and virtualization can make it a specialized data component. Establish common needs before designing its contract. |
+| `EmptyState` | Compose; no export yet | The console uses concise native messages for both empty service and event filters. Neither needs an icon, action slot, or behavior that the current content primitives do not provide. |
+| `Field` or `FormField` | Compose; no export yet | The service search and theme/severity selectors show that native labels and existing controls already provide the needed names and relationships; error/help composition needs broader form evidence. |
+| `KeyValueList` or `DescriptionList` | Evaluate after more use | The selected-service panel proves a semantic `<dl>` works, but its four values are one application-specific layout. Keep the native list until another composition establishes shared density and responsive options. |
+| `LogViewer` or `EventFeed` | Compose; no export yet | The example uses `Message` for timestamped events and `View` plus `Pre` for read-only logs. These have different semantics and do not yet share a stable filtering or virtualization contract. |
 | `Toast` or transient notification | Evaluate | `Alert` covers persistent feedback. A transient message needs a separate timing, announcement, dismissal, and reduced-motion contract. |
 | `CommandPalette` | Evaluate | A global keyboard command surface is valuable in some applications but needs application-level command registration and shortcut ownership beyond a visual component. |
-| `TerminalStatusBar` or shell header | Compose first | It is central to a composed terminal application, but its content and regions vary by product. Prove the pattern in the reference application before exporting it. |
+| `TerminalStatusBar` or shell header | Compose; no export yet | The console's system line is product-specific metadata whose labels and regions vary; the composition guide records the pattern without freezing a public API. |
 | ASCII-font renderer | Separate research | The [captured OpenTUI reference](https://opentui.com/docs/components/ascii-font) is outside the core WebTUI/Tuimorphic pair. A text-to-ASCII renderer has different data, font, fallback, and output-size concerns from a visual component. |
 
 The operations-console example should compose these patterns where useful and record which ones recur. A repeated, stable composition can move from Evaluate to Planned through an OpenSpec change with an explicit API, accessibility behavior, and maintenance cost.

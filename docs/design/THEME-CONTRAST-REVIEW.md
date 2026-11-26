@@ -34,9 +34,9 @@ This is a token-pair screening pass, not a complete WCAG conformance audit. It d
 
 ## Required Follow-up
 
-1. Review control boundaries, focus rings, selected rows, alerts, badges, and status fills in rendered examples across all themes. The token-pair calculation does not replace inspection of each component's full composition.
-2. Confirm focus indicator area, offset, and visible state geometry in rendered controls. A numerical ratio alone cannot establish adequate focus appearance.
+1. Continue component-specific review of selected rows, alerts, badges, disabled and invalid states across all themes. The operations console exercises its shared border, focus, and degraded-status tokens in a composed interface; this does not replace inspection of each component's full composition.
+2. Confirm focus indicator area, offset, and visible state geometry for the remaining controls. A numerical ratio alone cannot establish adequate focus appearance.
 3. Retain redundant labels, shapes, or glyph cues; color alone must not carry status meaning.
 4. Re-run the calculation if theme tokens or semantic pairings change.
 
-The corrected text, status, focus-accent, and control-boundary token pairs meet the measured thresholds in all nine themes. Full rendered control and focus appearance review remains open and feeds the interaction work in the production-readiness roadmap.
+The corrected text, status, focus-accent, and control-boundary token pairs meet the measured thresholds in all nine themes. The rendered operations-console pass also confirms that the selected service's keyboard ring and degraded-status label use the active theme tokens in all nine themes; dark and light versions were visually reviewed. Component-specific state review remains open in Phases 2.8 and 3.
