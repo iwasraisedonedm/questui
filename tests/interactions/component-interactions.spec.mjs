@@ -279,3 +279,16 @@ test('modern structural modes preserve native attributes and responsive grid rul
   await expect(view).toHaveCSS('border-top-width', '1px');
   await expect.poll(() => view.evaluate(el => el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width)).toBe(true);
 });
+
+
+test('structural modes render decorative corners and semantic separators', async ({ page }) => {
+  await expect(entry(page, 'box').locator('.tui-box__corners')).toHaveAttribute('aria-hidden', 'true');
+  await expect(entry(page, 'divider').locator('.tui-divider--full .tui-divider__rule')).toHaveCount(2);
+  const vertical = entry(page, 'separator').locator('.tui-separator--vertical');
+  await expect(vertical).toHaveAttribute('aria-orientation', 'vertical');
+  await expect(entry(page, 'separator').locator('.tui-separator--dashed .tui-separator__rule').first()).toHaveCSS('border-top-style', 'dashed');
+  const pane = entry(page, 'sidebar-layout').locator('.tui-sidebar-layout');
+  await expect(pane.locator('.tui-sidebar-layout__main')).toHaveJSProperty('tagName', 'DIV');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(pane.locator('.tui-sidebar-layout__sidebar')).toHaveCSS('grid-column-start', '1');
+});

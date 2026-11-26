@@ -12,7 +12,7 @@ import ComponentPreview from '../ComponentPreview.astro';
     <ComponentPreview name="CardDouble" slug="card-double" description="Double-line ASCII frame with title and eyebrow." api="title and eyebrow are optional. Content is supplied in the default slot." usage={'<CardDouble title="SYSTEM" eyebrow="node 01">Online</CardDouble>'}>
       <CardDouble title="SYSTEM" eyebrow="node 01">Online</CardDouble>
     </ComponentPreview>
-    <ComponentPreview name="Box" slug="box" description="Composable frame primitive with square corners and theme-aware borders." api="variant accepts square, rounded, or double; shear accepts none, top, bottom, or both. line, density, surface and frameTitle provide modern frame modes. Native div attributes and the default slot are forwarded." usage={'<Box variant="double" shear="top">Active workspace</Box>'}>
+    <ComponentPreview name="Box" slug="box" description="Composable frame primitive with square corners and theme-aware borders." api="variant accepts square, rounded, or double; shear accepts none, top, bottom, or both. line, density, surface, corners and frameTitle provide modern frame modes. Native div attributes and the default slot are forwarded." usage={'<Box variant="double" shear="top">Active workspace</Box>'}>
       <div class="grid w-full grid-cols-2 gap-2 text-xs">
         <Box>square / default</Box>
         <Box variant="rounded">rounded</Box>
@@ -21,7 +21,7 @@ import ComponentPreview from '../ComponentPreview.astro';
         <Box variant="double" shear="bottom">shear bottom</Box>
         <Box variant="double" shear="both">shear both</Box>
         <Box line="strong" density="compact" frameTitle="SYSTEM" title="System details">Ready</Box>
-        <Box line="dashed" surface="transparent" density="compact">Pending</Box>
+        <Box line="dashed" surface="transparent" density="compact" corners>Pending</Box>
       </div>
     </ComponentPreview>
     <ComponentPreview name="Grid" slug="grid" description="Two-column character grid using default column and gap values." api="columns defaults to 2; gap is measured in character units and defaults to 1. connected replaces visual gaps with shared one-pixel rules." usage={'<Grid><span>North</span><span>South</span></Grid>'}>
@@ -34,11 +34,11 @@ import ComponentPreview from '../ComponentPreview.astro';
         <GridItem class="border border-terminal-line p-2">MEM 61%</GridItem>
       </Grid>
     </ComponentPreview>
-    <ComponentPreview name="Divider" slug="divider" description="Horizontal divider with a short label." api="vertical defaults to false and character defaults to ─. label is optional." usage={'<Divider label="system event" />'}>
-      <Divider label="system event" />
+    <ComponentPreview name="Divider" slug="divider" description="Horizontal divider with a short label." api="vertical defaults to false and character defaults to ─. label is optional; full stretches the line." usage={'<Divider label="system event" />'}>
+      <div class="grid w-full gap-2"><Divider label="system event" /><Divider label="connection" full /></div>
     </ComponentPreview>
-    <ComponentPreview name="Separator" slug="separator" description="Semantic horizontal separator with a label." api="label is optional; without a label this is a native horizontal rule." usage={'<Separator label="log boundary" />'}>
-      <Separator label="log boundary" />
+    <ComponentPreview name="Separator" slug="separator" description="Semantic horizontal separator with a label." api="label is optional; vertical, line and align customize the semantic rule." usage={'<Separator label="log boundary" />'}>
+      <div class="grid w-full gap-3"><Separator label="log boundary" /><Separator label="queued" line="dashed" align="start" /><div class="flex items-stretch gap-3"><span>RX</span><Separator vertical line="strong" /><span>TX</span></div></div>
     </ComponentPreview>
     <ComponentPreview name="Accordion" slug="accordion" description="Closed native disclosure with a deterministic summary." api="title is required. open controls the initial state and defaults to false; name groups exclusive disclosures." usage={'<Accordion title="Connection details">Latency: 18 ms</Accordion>'}>
       <Accordion title="Connection details">Latency: 18 ms.</Accordion>
@@ -46,8 +46,8 @@ import ComponentPreview from '../ComponentPreview.astro';
     <ComponentPreview name="Tabs" slug="tabs" description="Disabled-first tabs select the first enabled tab; an all-disabled set keeps its first panel visible without a false selection." api="tabs contains id, label, content, and optional disabled. The first enabled tab is initially selected; when all are disabled, no tab is selected and the first panel stays visible." usage={'<Tabs label="Status" tabs={tabs} />'}>
       <div class="grid gap-4"><Tabs label="Status views" tabs={[{ id: 'summary', label: 'Summary', content: 'All systems nominal.', disabled: true }, { id: 'events', label: 'Events', content: 'No recent events.' }]} /><Tabs label="Unavailable views" tabs={[{ id: 'offline-summary', label: 'Summary', content: 'Read-only summary remains available.', disabled: true }, { id: 'offline-events', label: 'Events', content: 'Event feed unavailable.', disabled: true }]} /></div>
     </ComponentPreview>
-    <ComponentPreview name="SidebarLayout" slug="sidebar-layout" description="Sidebar and main content with the default sidebar width." api="sidebarWidth defaults to 16rem. Provide sidebar and main content through named and default slots." usage={'<SidebarLayout><span slot="sidebar">Projects</span><main>Workspace</main></SidebarLayout>'}>
-      <SidebarLayout><span slot="sidebar">Projects<br />Settings</span><main>Workspace</main></SidebarLayout>
+    <ComponentPreview name="SidebarLayout" slug="sidebar-layout" description="Sidebar and main content with the default sidebar width." api="sidebarWidth defaults to 16rem. Use side, density and mainTag to compose nested split panes." usage={'<SidebarLayout><span slot="sidebar">Projects</span><main>Workspace</main></SidebarLayout>'}>
+      <SidebarLayout side="end" density="compact" sidebarWidth="12rem" mainTag="div"><span slot="sidebar">Projects<br />Settings</span><span>Workspace</span></SidebarLayout>
     </ComponentPreview>
     <ComponentPreview name="Navigation" slug="navigation" description="Horizontal navigation with a current page indication." api="items is required. label and horizontal orientation are the defaults; each item has href and label, and may be current." usage={'<Navigation items={[{ href: "/", label: "Home" }]} />'}>
       <Navigation items={[{ href: '#home', label: 'Home' }, { href: '#projects', label: 'Projects', current: true }]} />

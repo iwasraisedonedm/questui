@@ -197,3 +197,7 @@ The repository links below point to implementation files or the closest inspecte
 ## Evidence scope
 
 The 102 unique destinations were opened in controlled Chrome and captured with `agent-browser`. Page notes were saved for 102 destinations; screenshots cover each destination at least once. `--full` captures the whole document where the page scrolls normally (Tuimorphic pages); WebTUI uses an internal scroll panel and its screenshots therefore show the current viewport. Its full rendered page text, including example labels and exposed source snippets, is included in the notes. Review WebTUI viewport screenshots together with the notes for examples below the initial panel viewport.
+
+### Structural batch 02
+
+Local extensions to Box, Divider, Separator and SidebarLayout use the existing WebTUI and Tuimorphic references above; corner ticks and shared rules follow the continuous linework direction. No new exports. Preview recapture and browser verification pending.

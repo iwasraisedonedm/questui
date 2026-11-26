@@ -108,3 +108,5 @@ Phase exit: every Phase 0 acceptance measure has current evidence or a documente
 
 - [ ] Extend Box, Grid and View with modern structural modes; verify compatibility, all themes, narrow and wide layouts, registry and packed consumer.
 - [ ] Recapture box, grid and view screenshots; inspect preview geometry and shared borders. No completion claim until visual and automated checks pass.
+
+- [ ] Batch 02: verify Box corner ticks, Divider full rules, Separator orientation/alignment, SidebarLayout end/compact and nested landmark mode; recapture four previews.
