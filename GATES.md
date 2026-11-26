@@ -145,3 +145,5 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [ ] Integrated expansion: 67 exports; 18 pending captures, type/build checks, browser checks and packed consumer verification. Existing release evidence applies only to its original commit.
 
 - [ ] Batch 05: verify all 74 exports, browser/layout checks and screenshot captures. Release evidence pending.
+
+- [ ] Batch 06: verify 82 exports, runtime builds, typography/contrast across nine themes, keyboard semantics and actual screenshot captures.

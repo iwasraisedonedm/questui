@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'span'> & { keys: string[]; separator?: string };
+const { keys, separator = '+', class: className, ...attributes } = Astro.props;
+
+---
+<span {...attributes} class:list={['tui-key-chord', className]}>{keys.map((key,index) => <>{index > 0 && <span class="tui-key-chord__join">{separator}</span>}<kbd>{key}</kbd></>)}</span>

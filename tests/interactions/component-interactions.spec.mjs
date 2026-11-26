@@ -318,3 +318,14 @@ test('structural primitives preserve native disabled behavior and accessible siz
   await expect(pane.locator('[data-pane-output]')).toHaveText('41%');
   await expect.poll(() => pane.locator('.tui-resizable-pane').evaluate(el => el.style.getPropertyValue('--tui-pane-size'))).toBe('41%');
 });
+
+
+test('typography primitives preserve text, keyboard semantics and ASCII descriptions', async ({ page }) => {
+  await expect(entry(page, 'digits').locator('.tui-digits__value')).toHaveText('0042');
+  await expect(entry(page, 'key-chord').locator('kbd')).toHaveCount(3);
+  await expect(entry(page, 'ascii-art').getByRole('img', { name: 'Three connected nodes' })).toBeVisible();
+  await expect(entry(page, 'prompt-line').locator('code')).toHaveText('pnpm validate');
+  const truncated = entry(page, 'truncated-text').locator('.tui-truncated-text');
+  await expect(truncated).toHaveText('worker-operations-production-00042');
+  await expect(truncated).toHaveCSS('text-overflow', 'ellipsis');
+});

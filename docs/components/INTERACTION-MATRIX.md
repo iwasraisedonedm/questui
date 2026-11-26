@@ -95,3 +95,7 @@ Static data components preserve document order; Log is keyboard-scrollable. Json
 ## Batch 05 layout primitives
 
 Static layouts preserve DOM order; Spacer is decorative, ScrollView is a named native focusable scroll region. No new client script.
+
+## Batch 06 typography
+
+All eight exports are static. KeyChord uses native kbd; AsciiArt has an accessible image description; PromptLine never executes commands; TruncatedText retains complete text in the DOM. No shortcut handlers or extra tab stops.

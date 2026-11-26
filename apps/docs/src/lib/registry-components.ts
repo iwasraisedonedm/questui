@@ -80,4 +80,12 @@ export const registryComponents = [
   { name: 'spacer', exportName: 'Spacer' },
   { name: 'scroll-view', exportName: 'ScrollView' },
   { name: 'inset', exportName: 'Inset' },
+  { name: 'big-text', exportName: 'BigText' },
+  { name: 'digits', exportName: 'Digits' },
+  { name: 'gradient-text', exportName: 'GradientText' },
+  { name: 'key-chord', exportName: 'KeyChord' },
+  { name: 'tag', exportName: 'Tag' },
+  { name: 'ascii-art', exportName: 'AsciiArt' },
+  { name: 'prompt-line', exportName: 'PromptLine' },
+  { name: 'truncated-text', exportName: 'TruncatedText' },
 ] as const satisfies readonly RegistryComponent[];

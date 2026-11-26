@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'span'> & { prefix?: string; tone?: 'neutral' | 'accent' | 'success' | 'warning' | 'danger' };
+const { prefix = '#', tone = 'neutral', class: className, ...attributes } = Astro.props;
+
+---
+<span {...attributes} class:list={['tui-tag', `tui-tag--${tone}`, className]}><span class="tui-tag__prefix" aria-hidden="true">{prefix}</span><slot /></span>

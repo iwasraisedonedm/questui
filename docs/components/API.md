@@ -145,3 +145,16 @@ Set `data-tui-theme` on a wrapper. Available names are `dark`, `light`, `amber`,
 | `Spacer` | Decorative flex spacer; optional fixed size measured in ch or lh. |
 | `ScrollView` | Named focusable scroll region with bounded height and selectable overflow axes. |
 | `Inset` | Recessed terminal surface with optional border and compact spacing. |
+
+## Typography and content — batch 06
+
+| Export | API |
+|---|---|
+| `BigText` | Large monospaced display text; size sm, md or lg; plain text remains readable and wraps. |
+| `Digits` | Tabular numeric display; pads integer magnitude with zeroes, preserves other strings; optional visible label. |
+| `GradientText` | Opt-in text gradient using semantic theme roles; solid text fallback and forced-colors support. |
+| `KeyChord` | Inline semantic keyboard chord; displays keys only and never registers keyboard shortcuts. |
+| `Tag` | Inline metadata label with decorative prefix, distinct from framed Badge; not a button. |
+| `AsciiArt` | Whitespace-preserving ASCII diagram with required accessible description and optional visible caption. |
+| `PromptLine` | Static command display with prompt and optional directory; never executes commands. |
+| `TruncatedText` | Single-line CSS ellipsis; complete original text remains in DOM and title; maxChars is a width measure, not a string slice. |

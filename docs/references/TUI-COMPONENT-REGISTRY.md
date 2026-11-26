@@ -233,3 +233,7 @@ Live preview screenshots and browser verification pending.
 ### Batch 05 — layout primitives
 
 Original browser-native adaptations of character spacing and composition principles from WebTUI, TUIMorphic and termcn. [AspectRatio](../../packages/ui/src/components/AspectRatio.astro), [Center](../../packages/ui/src/components/Center.astro), [Columns](../../packages/ui/src/components/Columns.astro), [Stack](../../packages/ui/src/components/Stack.astro), [Spacer](../../packages/ui/src/components/Spacer.astro), [ScrollView](../../packages/ui/src/components/ScrollView.astro), [Inset](../../packages/ui/src/components/Inset.astro).
+
+### Batch 06 — typography and content
+
+Original browser adaptations of terminal typography, glyph and metadata patterns from termcn, WebTUI and TUIMorphic: [BigText](../../packages/ui/src/components/BigText.astro), [Digits](../../packages/ui/src/components/Digits.astro), [GradientText](../../packages/ui/src/components/GradientText.astro), [KeyChord](../../packages/ui/src/components/KeyChord.astro), [Tag](../../packages/ui/src/components/Tag.astro), [AsciiArt](../../packages/ui/src/components/AsciiArt.astro), [PromptLine](../../packages/ui/src/components/PromptLine.astro), [TruncatedText](../../packages/ui/src/components/TruncatedText.astro). Individual upstream implementation parity is not claimed.

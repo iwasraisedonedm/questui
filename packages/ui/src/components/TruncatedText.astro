@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'span'> & { text: string; maxChars?: number };
+const { text, maxChars = 24, title, style, class: className, ...attributes } = Astro.props;
+const width = Number.isFinite(maxChars) ? Math.max(1, Math.min(256, Math.trunc(maxChars))) : 24;
+---
+<span {...attributes} title={title ?? text} class:list={['tui-truncated-text', className]} style={`max-inline-size:${width}ch;${style ?? ''}`}>{text}</span>
