@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'fieldset'> & { legend: string; density?: 'standard' | 'compact' };
+const { legend, density = 'standard', class: className, ...attributes } = Astro.props;
+---
+<fieldset {...attributes} class:list={['tui-fieldset-frame', density === 'compact' && 'tui-fieldset-frame--compact', className]}>
+  <legend>{legend}</legend>
+  <slot />
+</fieldset>

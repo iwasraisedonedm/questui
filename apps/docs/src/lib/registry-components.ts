@@ -67,4 +67,10 @@ export const registryComponents = [
   { name: 'chat-message', exportName: 'ChatMessage' },
   { name: 'chat-thread', exportName: 'ChatThread' },
   { name: 'thinking-block', exportName: 'ThinkingBlock' },
+  { name: 'fieldset-frame', exportName: 'FieldsetFrame' },
+  { name: 'section-frame', exportName: 'SectionFrame' },
+  { name: 'panel-group', exportName: 'PanelGroup' },
+  { name: 'crosshair-divider', exportName: 'CrosshairDivider' },
+  { name: 'character-grid', exportName: 'CharacterGrid' },
+  { name: 'resizable-pane', exportName: 'ResizablePane' },
 ] as const satisfies readonly RegistryComponent[];
