@@ -1,0 +1,27 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { heading?: string; tone?: 'info' | 'success' | 'warning' | 'danger'; dismissible?: boolean; announce?: boolean };
+const { heading, tone = 'info', dismissible = true, announce = false, class: className, ...attributes } = Astro.props;
+---
+<tui-toast class="block"><div {...attributes} data-toast-panel class:list={['tui-toast-panel', `tui-feedback--${tone}`, 'flex min-w-0 items-start gap-2 border border-terminal-line bg-terminal-panel p-3 text-sm',className]}>
+  <div role={announce ? (tone === 'danger' ? 'alert' : 'status') : undefined} class="min-w-0 flex-1 break-words">{heading && <strong class="block">{heading}</strong>}<slot /></div>
+  {dismissible && <button type="button" data-toast-dismiss class="tui-feedback-button" aria-label="Dismiss notification">×</button>}
+</div></tui-toast>
+<script>
+  class TuiToast extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      if (this.controller) return;
+      const panel = this.querySelector<HTMLElement>('[data-toast-panel]');
+      const button = this.querySelector<HTMLButtonElement>('[data-toast-dismiss]');
+      if (!panel || !button) return;
+      this.controller = new AbortController();
+      button.addEventListener('click', () => {
+        const event = new CustomEvent('tui-dismiss', { bubbles: true, cancelable: true });
+        if (this.dispatchEvent(event)) { panel.hidden = true; this.hidden = true; }
+      }, { signal: this.controller.signal });
+    }
+    disconnectedCallback() { this.controller?.abort(); this.controller = undefined; }
+  }
+  if (!customElements.get('tui-toast')) customElements.define('tui-toast',TuiToast);
+</script>

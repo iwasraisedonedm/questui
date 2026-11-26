@@ -50,7 +50,7 @@ import 'astro-tui-components/styles.css';
 
 The package exports these Astro components:
 
-- **Actions and status:** `ActionBar`, `ActionButton`, `Alert`, `Avatar`, `Badge`, `Button`, `Loader`, `Message`, `Progress`, `Spinner`
+- **Actions and status:** `ActionBar`, `ActionButton`, `Alert`, `Avatar`, `Badge`, `Button`, `Loader`, `Message`, `Progress`, `Spinner`, `Banner`, `MultiProgress`, `ProgressCircle`, `Skeleton`, `StatusMessage`, `Toast`, `NotificationCenter`, `ActivityIndicator`
 - **Forms:** `Checkbox`, `ComboBox`, `DatePicker`, `Input`, `Radio`, `Range`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`, `EmailInput`, `NumberInput`, `PasswordInput`, `MaskedInput`, `SearchInput`, `PathInput`, `OTPInput`, `TimePicker`, `CheckboxGroup`, `MultiSelect`, `TreeSelect`, `TagInput`, `ColorPicker`, `SegmentedControl`, `TransferList`
 - **Layout and navigation:** `Accordion`, `BreadCrumbs`, `Box`, `Card`, `CardDouble`, `Divider`, `Grid`, `GridItem`, `AspectRatio`, `Center`, `Columns`, `Stack`, `Spacer`, `ScrollView`, `Inset`, `FieldsetFrame`, `SectionFrame`, `PanelGroup`, `CrosshairDivider`, `CharacterGrid`, `ResizablePane`, `Menu`, `Navigation`, `Separator`, `SidebarLayout`, `Tabs`, `View`, `CommandPalette`, `Pagination`, `Stepper`, `Sidebar`, `NavigationRail`, `History`, `ShortcutMenu`
 - **Overlays and data display:** `Dialog`, `Drawer`, `Popover`, `Table`, `Tooltip`, `TreeView`

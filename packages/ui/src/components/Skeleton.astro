@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { lines?: number; label?: string; animated?: boolean };
+const { lines = 3, label = 'Loading content', animated = false, class: className, ...attributes } = Astro.props;
+const count = Number.isFinite(lines) ? Math.min(12,Math.max(1,Math.trunc(lines))) : 3;
+---
+<div {...attributes} role="status" class:list={['grid gap-2', animated && 'tui-skeleton--animated', className]}>
+  <span class="sr-only">{label}</span>
+  {Array.from({length:count},(_,i)=><span aria-hidden="true" class:list={['tui-skeleton__line block h-3 border border-terminal-line bg-terminal-raised',i===count-1 && count>1?'w-2/3':'w-full']}></span>)}
+</div>

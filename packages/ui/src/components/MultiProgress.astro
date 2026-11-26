@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Task = { label: string; value?: number; max?: number };
+type Props = HTMLAttributes<'div'> & { tasks: Task[]; label?: string };
+const { tasks, label = 'Task progress', class: className, ...attributes } = Astro.props;
+const normalize = (task: Task) => {
+  const max = typeof task.max === 'number' && Number.isFinite(task.max) && task.max > 0 ? task.max : 100;
+  const value = typeof task.value === 'number' && Number.isFinite(task.value) ? Math.max(0, Math.min(max, task.value)) : undefined;
+  return { ...task, max, value };
+};
+---
+<div {...attributes} role="group" aria-label={label} class:list={['grid min-w-0 gap-2 text-xs', className]}>
+  {tasks.map(normalize).map(task => <div class="grid gap-1"><div class="flex flex-wrap items-baseline justify-between gap-1"><span class="break-words">{task.label}</span><span class="tabular-nums text-terminal-muted">{task.value === undefined ? 'Working...' : Math.round(task.value / task.max * 100) + '%'}</span></div><progress class="tui-progress" aria-label={task.label} max={task.max} value={task.value}></progress></div>)}
+</div>

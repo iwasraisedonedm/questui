@@ -249,3 +249,7 @@ Browser-native adaptations informed by termcn, WebTUI and TUIMorphic: [CheckboxG
 ### Batch 09 — navigation
 
 Original browser adaptations informed by termcn, WebTUI, TUIMorphic and textfox: [CommandPalette](../../packages/ui/src/components/CommandPalette.astro), [Pagination](../../packages/ui/src/components/Pagination.astro), [Stepper](../../packages/ui/src/components/Stepper.astro), [Sidebar](../../packages/ui/src/components/Sidebar.astro), [NavigationRail](../../packages/ui/src/components/NavigationRail.astro), [History](../../packages/ui/src/components/History.astro), [ShortcutMenu](../../packages/ui/src/components/ShortcutMenu.astro). No upstream feature parity claimed.
+
+### Batch 10 — feedback and status
+
+Independent browser-native adaptations informed by termcn, WebTUI and TUIMorphic: [Banner](../../packages/ui/src/components/Banner.astro), [MultiProgress](../../packages/ui/src/components/MultiProgress.astro), [ProgressCircle](../../packages/ui/src/components/ProgressCircle.astro), [Skeleton](../../packages/ui/src/components/Skeleton.astro), [StatusMessage](../../packages/ui/src/components/StatusMessage.astro), [Toast](../../packages/ui/src/components/Toast.astro), [NotificationCenter](../../packages/ui/src/components/NotificationCenter.astro), [ActivityIndicator](../../packages/ui/src/components/ActivityIndicator.astro). Tailwind CSS v4 theme utilities and semantic CSS variables govern appearance. No upstream feature parity claimed.

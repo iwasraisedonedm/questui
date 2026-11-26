@@ -408,3 +408,29 @@
   .tui-nav-trigger:focus-visible, .tui-command-palette__dialog :focus-visible, .tui-pagination a:focus-visible, .tui-stepper a:focus-visible, .tui-sidebar a:focus-visible, .tui-navigation-rail a:focus-visible, .tui-history a:focus-visible, .tui-shortcut-menu :focus-visible { outline: 2px solid var(--tui-accent); outline-offset: -2px; }
   .tui-command-palette__results a:hover, .tui-shortcut-menu a:hover, .tui-navigation-rail a:hover { background: var(--tui-raised); }
 }
+
+@layer components {
+  .tui-feedback--info { --tui-feedback-tone: var(--tui-accent); }
+  .tui-feedback--success { --tui-feedback-tone: var(--tui-success); }
+  .tui-feedback--warning { --tui-feedback-tone: var(--tui-warning); }
+  .tui-feedback--danger { --tui-feedback-tone: var(--tui-danger); }
+  .tui-feedback-banner, .tui-toast-panel { border-inline-start: 2px solid var(--tui-feedback-tone); border-radius: 0; }
+  .tui-feedback-banner strong, .tui-toast-panel strong, .tui-feedback-label { color: var(--tui-feedback-tone); }
+  .tui-feedback-banner a { text-decoration: underline; }
+  .tui-feedback-button { border: 1px solid var(--tui-control-line); min-height: 24px; min-width: 24px; padding: .2lh .75ch; color: var(--tui-fg); background: var(--tui-bg); font-size: .75rem; cursor: pointer; }
+  .tui-feedback-button:disabled { opacity: .55; cursor: not-allowed; }
+  .tui-feedback-button:hover:not(:disabled) { background: var(--tui-raised); }
+  .tui-feedback-button:focus-visible, .tui-notification-summary:focus-visible, .tui-feedback-banner a:focus-visible, .tui-notification-row a:focus-visible { outline: 2px solid var(--tui-accent); outline-offset: 2px; }
+  tui-toast[hidden], .tui-toast-panel[hidden] { display: none !important; }
+  .tui-notification-summary { cursor: pointer; padding: .5lh 1ch; min-height: 24px; }
+  .tui-notification-summary > span:last-child { float: inline-end; color: var(--tui-muted); margin-inline-start: 1ch; }
+  .tui-notification-row[data-unread=true] { border-inline-start: 2px solid var(--tui-accent); }
+  .tui-notification-row [data-state] { color: var(--tui-muted); }
+  .tui-activity-indicator__glyph { width: .65em; height: .65em; border: 1px solid currentColor; color: var(--tui-muted); }
+  .tui-activity-indicator--active .tui-activity-indicator__glyph { color: var(--tui-success); background: currentColor; animation: tui-feedback-pulse 1.6s ease-in-out infinite; }
+  .tui-activity-indicator--paused .tui-activity-indicator__glyph { color: var(--tui-warning); background: currentColor; }
+  .tui-activity-indicator--offline .tui-activity-indicator__glyph { color: var(--tui-danger); }
+  .tui-skeleton--animated .tui-skeleton__line { animation: tui-feedback-pulse 1.8s ease-in-out infinite; }
+  @keyframes tui-feedback-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+  @media (prefers-reduced-motion: reduce) { .tui-skeleton--animated .tui-skeleton__line, .tui-activity-indicator--active .tui-activity-indicator__glyph { animation: none; } }
+}

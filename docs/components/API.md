@@ -197,3 +197,16 @@ All require a visible label, forward native input attributes and consumer classe
 | `NavigationRail` | Compact vertical navigation with optional glyph-only mode, accessible link names and current-page state. |
 | `History` | Chronological history from caller-supplied entries; optional time and link; does not inspect browser history. |
 | `ShortcutMenu` | Native disclosure action links with keyboard hints, noninteractive disabled entries and Escape focus return. Hints do not register shortcuts. |
+
+## Feedback and status — batch 10
+
+| Export | API |
+|---|---|
+| `Banner` | Persistent web announcement with optional heading and actions slot, semantic tone and forwarded aside attributes. No automatic live announcement. |
+| `MultiProgress` | Concurrent native progress bars with task labels, clamped determinate values and indeterminate tasks. Caller supplies updates. |
+| `ProgressCircle` | Determinate SVG progress ring with textual percentage, accessible progressbar values, bounded numeric input and three sizes. No animation required. |
+| `Skeleton` | Decorative line placeholders with accessible loading label, bounded line count and optional reduced-motion-aware animation. |
+| `StatusMessage` | Compact inline feedback with explicit visible status label. Optional live announcement; danger uses alert only when requested. |
+| `Toast` | Dismissible inline notification with optional live announcement and cancelable tui-dismiss event. Host application owns positioning, queueing and focus restoration; no auto-expiry. |
+| `NotificationCenter` | Native notification disclosure with local read/unread management, count, mark-all and per-item controls, and read events. Persistence and server synchronization are consumer-owned. |
+| `ActivityIndicator` | Compact process-state indicator with explicit text, square glyph and optional live status. Active animation respects reduced motion. |

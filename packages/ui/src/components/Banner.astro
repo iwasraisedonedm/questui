@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'aside'> & { heading?: string; tone?: 'info' | 'success' | 'warning' | 'danger' };
+const { heading, tone = 'info', class: className, ...attributes } = Astro.props;
+---
+<aside {...attributes} class:list={['tui-feedback-banner', `tui-feedback--${tone}`, 'flex flex-wrap items-center gap-x-3 gap-y-2 border border-terminal-line bg-terminal-panel p-3 text-sm', className]}>
+  <div class="min-w-0 flex-1 break-words">{heading && <strong class="block">{heading}</strong>}<slot /></div>
+  {Astro.slots.has('actions') && <div class="flex flex-wrap gap-2"><slot name="actions" /></div>}
+</aside>

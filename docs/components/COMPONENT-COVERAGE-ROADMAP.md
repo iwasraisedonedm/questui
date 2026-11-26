@@ -153,3 +153,7 @@ Seven exports added: `CheckboxGroup`, `MultiSelect`, `TreeSelect`, `TagInput`, `
 ## Batch 09 — navigation
 
 Seven exports: `CommandPalette`, `Pagination`, `Stepper`, `Sidebar`, `NavigationRail`, `History`, `ShortcutMenu`. CommandPalette is link-driven and does not execute shell commands; shortcut hints do not install global handlers. Sidebar complements SidebarLayout. Runtime and capture evidence pending.
+
+## Batch 10 — web feedback and status
+
+Eight source exports: `Banner`, `MultiProgress`, `ProgressCircle`, `Skeleton`, `StatusMessage`, `Toast`, `NotificationCenter`, `ActivityIndicator`. Astro frontend components using Tailwind CSS v4 semantic utilities and shared component CSS. Browser-native progress and disclosure; scoped client scripts only for dismiss/read interactions. Runtime and actual capture evidence pending.
