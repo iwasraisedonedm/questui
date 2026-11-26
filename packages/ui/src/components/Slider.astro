@@ -6,10 +6,22 @@ const inputId = id ?? `tui-slider-${crypto.randomUUID()}`;
 ---
 <div class:list={['tui-slider', className]}><label for={inputId} class="tui-label"><span>{label}</span>{showValue && <output for={inputId} data-tui-slider-output={inputId}>{value}</output>}</label><input {...attributes} id={inputId} data-tui-slider={inputId} type="range" min={min} max={max} step={step} value={value} /></div>
 <script>
+  const updateSliderOutput = (input: HTMLInputElement) => {
+    const output = document.querySelector<HTMLOutputElement>(`[data-tui-slider-output="${CSS.escape(input.dataset.tuiSlider ?? '')}"]`);
+    if (output) output.value = input.value;
+  };
   document.addEventListener('input', (event) => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement) || !input.matches('[data-tui-slider]')) return;
-    const output = document.querySelector<HTMLOutputElement>(`[data-tui-slider-output="${CSS.escape(input.dataset.tuiSlider ?? '')}"]`);
-    if (output) output.value = input.value;
+    updateSliderOutput(input);
+  });
+  document.addEventListener('reset', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    window.setTimeout(() => {
+      [...form.elements].forEach((control) => {
+        if (control instanceof HTMLInputElement && control.matches('[data-tui-slider]')) updateSliderOutput(control);
+      });
+    }, 0);
   });
 </script>

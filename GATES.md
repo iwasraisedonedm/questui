@@ -81,3 +81,6 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 
 - [ ] G20: Rendered examples confirm control boundaries, focus appearance, and status states remain clear across all supported themes.
   EVIDENCE: Token pairs are measured, and default dark captures were reviewed. All-theme rendered state review remains open in OpenSpec Phase 2.8 and Phase 3.
+
+- [x] G21: Every public export is represented in a source-derived interaction matrix with keyboard and state behavior or an explicit non-interactive classification.
+  EVIDENCE: `docs/components/INTERACTION-MATRIX.md` maps all 49 exports, groups the Toggle/Switch and Slider/Range aliases, records native/custom behavior and flags outstanding focus, disabled, dismissal, form-reset, and reduced-motion review.

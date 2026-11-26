@@ -3,4 +3,14 @@ type Item = { label: string; href: string; disabled?: boolean };
 type Props = { label?: string; items: Item[]; class?: string };
 const { label = 'Open menu', items, class: className } = Astro.props;
 ---
-<details class:list={['tui-menu', className]}><summary>{label}</summary><ul>{items.map((item) => <li><a href={item.href} aria-disabled={item.disabled || undefined} tabindex={item.disabled ? -1 : undefined}>{item.label}</a></li>)}</ul><slot /></details>
+<details class:list={['tui-menu', className]}><summary>{label}</summary><ul>{items.map((item) => <li>{item.disabled ? <span aria-disabled="true">{item.label}</span> : <a href={item.href}>{item.label}</a>}</li>)}</ul><slot /></details>
+<script>
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
+    const menu = event.target.closest<HTMLDetailsElement>('details.tui-menu[open]');
+    if (!menu) return;
+    event.preventDefault();
+    menu.open = false;
+    menu.querySelector<HTMLElement>(':scope > summary')?.focus();
+  });
+</script>

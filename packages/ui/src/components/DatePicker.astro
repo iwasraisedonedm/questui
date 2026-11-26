@@ -33,12 +33,17 @@ const titleId = `${calendarId}-title`;
     const first = new Date(year, monthIndex, 1);
     const start = new Date(year, monthIndex, 1 - first.getDay());
     const selected = input.value;
+    let row: HTMLDivElement | undefined;
     for (let index = 0; index < 42; index += 1) {
+      if (index % 7 === 0) {
+        row = document.createElement('div');
+        row.setAttribute('role', 'row');
+        days.append(row);
+      }
       const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
       const iso = isoDate(date);
       const button = document.createElement('button');
       button.type = 'button';
-      button.setAttribute('role', 'gridcell');
       button.textContent = String(date.getDate());
       button.dataset.tuiDateValue = iso;
       button.setAttribute('aria-label', new Intl.DateTimeFormat(undefined, { dateStyle: 'full' }).format(date));
@@ -46,7 +51,10 @@ const titleId = `${calendarId}-title`;
       button.tabIndex = iso === selected ? 0 : -1;
       if (date.getMonth() !== monthIndex) button.dataset.outside = 'true';
       button.disabled = Boolean((input.min && iso < input.min) || (input.max && iso > input.max));
-      days.append(button);
+      const cell = document.createElement('div');
+      cell.setAttribute('role', 'gridcell');
+      cell.append(button);
+      row?.append(cell);
     }
   };
   document.querySelectorAll<HTMLElement>('[data-tui-date-picker]').forEach((root) => {
@@ -62,7 +70,7 @@ const titleId = `${calendarId}-title`;
       renderDateCalendar(root, month);
       calendar.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
-      calendar.querySelector<HTMLButtonElement>('[aria-pressed="true"]:not(:disabled), [data-tui-date-value]:not(:disabled)')?.focus();
+      (calendar.querySelector<HTMLButtonElement>('[aria-pressed="true"]:not(:disabled), [data-tui-date-value]:not(:disabled):not([data-outside="true"])') ?? calendar.querySelector<HTMLButtonElement>('[data-tui-date-nav]'))?.focus();
     });
     calendar.addEventListener('click', (event) => {
       const target = event.target;
@@ -72,7 +80,7 @@ const titleId = `${calendarId}-title`;
         const month = Number.isFinite(year) && Number.isFinite(monthIndex) ? new Date(year, monthIndex, 1) : new Date();
         month.setMonth(month.getMonth() + Number(target.dataset.tuiDateNav));
         renderDateCalendar(root, month);
-        calendar.querySelector<HTMLButtonElement>('[data-tui-date-value]:not(:disabled)')?.focus();
+        (calendar.querySelector<HTMLButtonElement>('[data-tui-date-value]:not(:disabled):not([data-outside="true"])') ?? calendar.querySelector<HTMLButtonElement>('[data-tui-date-nav]'))?.focus();
       } else if (target.dataset.tuiDateValue) {
         input.value = target.dataset.tuiDateValue;
         input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -85,15 +93,25 @@ const titleId = `${calendarId}-title`;
       if (event.key === 'Escape') { event.preventDefault(); close(); trigger.focus(); return; }
       const target = event.target;
       if (!(target instanceof HTMLButtonElement) || !target.hasAttribute('data-tui-date-value')) return;
-      const buttons = [...calendar.querySelectorAll<HTMLButtonElement>('[data-tui-date-value]:not(:disabled)')];
+      const buttons = [...calendar.querySelectorAll<HTMLButtonElement>('[data-tui-date-value]')];
       const index = buttons.indexOf(target);
       const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key as 'ArrowLeft'];
       if (delta === undefined && event.key !== 'Home' && event.key !== 'End') return;
+      if (!buttons.length || index < 0) return;
       event.preventDefault();
-      const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (index + delta! + buttons.length) % buttons.length;
-      buttons[nextIndex]?.focus();
+      let nextIndex = event.key === 'Home' ? index - (index % 7) : event.key === 'End' ? index + (6 - (index % 7)) : Math.max(0, Math.min(buttons.length - 1, index + delta!));
+      const direction = event.key === 'Home' || event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? 1 : -1;
+      while (nextIndex >= 0 && nextIndex < buttons.length && buttons[nextIndex].disabled) nextIndex += direction;
+      if (nextIndex >= 0 && nextIndex < buttons.length) buttons[nextIndex].focus();
     });
     input.addEventListener('change', () => renderDateCalendar(root, input.value ? new Date(`${input.value}T12:00:00`) : new Date()));
+    document.addEventListener('reset', (event) => {
+      if (!(event.target instanceof HTMLFormElement) || input.form !== event.target) return;
+      window.setTimeout(() => {
+        renderDateCalendar(root, input.value ? new Date(`${input.value}T12:00:00`) : new Date());
+        close();
+      }, 0);
+    });
     document.addEventListener('click', (event) => { if (event.target instanceof Node && !root.contains(event.target)) close(); });
   });
 </script>

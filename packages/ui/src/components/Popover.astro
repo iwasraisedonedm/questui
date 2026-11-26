@@ -4,3 +4,13 @@ type Props = HTMLAttributes<'details'> & { label: string; placement?: 'start' | 
 const { label, placement = 'start', class: className, ...attributes } = Astro.props;
 ---
 <details {...attributes} class:list={['tui-popover', `tui-popover--${placement}`, className]}><summary>{label}</summary><div class="tui-popover__content"><slot /></div></details>
+<script>
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
+    const popover = event.target.closest<HTMLDetailsElement>('details.tui-popover[open]');
+    if (!popover) return;
+    event.preventDefault();
+    popover.open = false;
+    popover.querySelector<HTMLElement>(':scope > summary')?.focus();
+  });
+</script>

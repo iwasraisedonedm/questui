@@ -9,6 +9,8 @@ The package exports Astro components from `tui-components`. Components render se
 
 Most components accept the attributes for their rendered HTML element. Unless listed below, use `class` and native attributes such as `id`, `name`, `value`, `required`, `disabled`, `aria-*`, and `data-*` as appropriate.
 
+Keyboard, focus, state, and follow-up review notes for all exports are tracked in the [component interaction matrix](INTERACTION-MATRIX.md).
+
 ## Typography and content
 
 | Component | Component props | Content |
@@ -18,7 +20,7 @@ Most components accept the attributes for their rendered HTML element. Unless li
 | `Label` | `required` (default `false`) | Default slot; associate with a control using native `for`. |
 | `Code` | `kbd` (default `false`) | Default slot; inline `<code>` or semantic `<kbd>` when `kbd` is true. |
 | `TypographyBlock` | None | Default slot; styles semantic long-form HTML while preserving native headings, paragraphs, lists, links, and blockquotes. |
-| `CodeBlock` | `language`, `filename`, `code`, `lines`, `copy` | Default slot or `code` string. `lines` renders line numbers for the `code` prop; `copy` adds a clipboard button. |
+| `CodeBlock` | `language`, `filename`, `code`, `lines`, `copy` | Default slot or `code` string. `lines` renders line numbers for the `code` prop; `copy` adds a keyboard-accessible clipboard button with live success/failure feedback. |
 | `Pre` | `size`: `sm`, `md`, `lg` (default `md`) | Default slot. |
 | `Mark` | `tone`: `accent`, `warning`, `success` (default `accent`) | Default slot; native `<mark>`. |
 
@@ -27,10 +29,10 @@ Most components accept the attributes for their rendered HTML element. Unless li
 | Component | Component props | Content |
 |---|---|---|
 | `Button` | `variant`: `primary`, `secondary`, `outline`, `quiet`, `danger`; `size`: `sm`, `md`, `lg`; `href`, `target`, `rel` | Default slot; renders a button or link according to `href`. |
-| `ActionButton` | `variant`: `primary`, `secondary`; `hotkey` | Default slot; optional named `icon` slot. |
+| `ActionButton` | `variant`: `primary`, `secondary`; `hotkey` (printed hint only) | Default slot; optional named `icon` slot. The hint does not register a keyboard shortcut. |
 | `ActionBar` | `label` (default `Actions`), `align`: `start`, `center`, `end`, `between` | Default slot. |
 | `Badge` | `tone`: `neutral`, `accent`, `success`, `warning`, `danger` | Default slot. |
-| `Avatar` | `initials`, optional `src`, `alt`, `size`: `sm`, `md`, `lg`, `href` | Initials fallback when no image is provided or the image fails. A link is optional. |
+| `Avatar` | `initials`, optional `src`, `alt`, `size`: `sm`, `md`, `lg`, `href` | Initials fallback when no image is provided or the image fails. Provide a meaningful `alt` with `src`; otherwise initials label the image. A link is optional. |
 | `Alert` | `tone`: `info`, `success`, `warning`, `danger` | Default slot; exposes status/alert semantics. |
 | `Message` | `author`, `time`, `tone`: `default`, `system`, `accent` | Default slot. |
 | `Progress` | `value`, `max` (default `100`), `label` (default `Progress`) | Native `<progress>`. Omit `value` for indeterminate progress. |
@@ -65,10 +67,10 @@ Most components accept the attributes for their rendered HTML element. Unless li
 | `Divider` | `label`, `vertical` (default `false`), `character` (default `─`) | Decorative separator with an optional label. |
 | `Separator` | `label` | Native horizontal rule or labelled separator. |
 | `Accordion` | `title`, `name` (to group exclusive disclosures), `open` | Default slot; native `<details>` disclosure. |
-| `Tabs` | `tabs` (`{ id, label, content, disabled? }[]`), `label` (default `Tabs`) | Optional named slots matching each tab `id`; otherwise uses its text `content`. Arrow Left/Right and Home/End move and activate tabs. |
+| `Tabs` | `tabs` (`{ id, label, content, disabled? }[]`), `label` (default `Tabs`) | First enabled tab is selected initially; if all tabs are disabled, the first panel remains visible. Optional named slots match each tab `id`; otherwise uses its text `content`. Arrow Left/Right and Home/End move and activate enabled tabs. |
 | `SidebarLayout` | `sidebarWidth` (default `16rem`) | `sidebar` named slot plus default main content slot. |
 | `Navigation` | `items` (`{ href, label, current? }[]`), `label`, `orientation`: `horizontal`, `vertical` | Renders a labelled navigation landmark. |
-| `Menu` | `label` (default `Open menu`), `items` (`{ href, label, disabled? }[]`) | Native disclosure containing links; default slot follows the link list for custom content. |
+| `Menu` | `label` (default `Open menu`), `items` (`{ href, label, disabled? }[]`) | Native disclosure containing links; Escape closes the menu and returns focus to the summary. Disabled items render as non-interactive text. Default slot follows the item list for custom content. |
 | `BreadCrumbs` | `items` (`{ href?, label, current? }[]`), `label`, `separator` (default `/`) | Renders an ordered breadcrumb navigation landmark. |
 | `View` | `columns` in `ch`, `rows` in `lh` | Default slot; sets character-cell dimensions. |
 
@@ -78,7 +80,7 @@ Most components accept the attributes for their rendered HTML element. Unless li
 |---|---|---|
 | `Dialog` | `title`, `trigger` (default `Open dialog`), `id`, `class`, `closeLabel` | Default slot; native modal dialog with focus handling, Escape dismissal, backdrop dismissal, and a close button. |
 | `Drawer` | `title`, `trigger` (default `Open panel`), `id`, `side`: `left`, `right`, `bottom`, `class` | Default slot; native modal dialog styled as a drawer. |
-| `Popover` | `label`, `placement`: `start`, `end` | Default slot; native `<details>` disclosure. |
+| `Popover` | `label`, `placement`: `start`, `end` | Default slot; native `<details>` disclosure. Escape closes and returns focus to the summary. |
 | `Tooltip` | `content`, `placement`: `top`, `bottom` | Default slot should be a short label/control; shows on hover and keyboard focus. |
 | `Table` | `caption`, `compact` | Default slot contains semantic table sections/rows; optional named `caption` slot. |
 | `TreeView` | `label` (default `Tree`) | Default slot supports nested `<details><summary>` and lists. Up/Down moves through visible nodes, Home/End moves to the first/last, Right expands or enters, and Left collapses or returns to the parent. |
