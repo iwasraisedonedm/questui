@@ -1,0 +1,20 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'section'> & {label?:string; entries:{command:string; time?:string; exitCode?:number}[]};
+const {label='Command history',entries,class:className,...attributes}=Astro.props;
+
+---
+<tui-command-history><section {...attributes} class:list={['tui-dev-panel','min-w-0 border border-terminal-line bg-terminal-panel text-xs',className]}><header class="border-b border-terminal-line px-2 py-2 font-semibold">{label}</header><div class="p-2"><label class="tui-field"><span class="tui-label">Filter commands</span><input type="search" data-filter class="tui-control" /></label><ul class="m-0 list-none p-0">{entries.map(item=><li data-history-row class="border-t border-terminal-line py-2"><div class="flex flex-wrap justify-between gap-1 text-terminal-muted"><span>{item.time}</span>{item.exitCode!==undefined&&<span>Exit {item.exitCode}</span>}</div><code class="block break-all" data-command>{item.command}</code><button type="button" data-copy class="tui-dev-button">Copy</button></li>)}</ul><p role="status" data-status></p></div></section></tui-command-history>
+<script>
+class TuiCommandHistory extends HTMLElement {
+ private controller?:AbortController;
+ connectedCallback(){
+ if(this.controller)return;this.controller=new AbortController();const signal=this.controller.signal;
+ const rows=Array.from(this.querySelectorAll<HTMLElement>('[data-history-row]'));const field=this.querySelector<HTMLInputElement>('[data-filter]');const status=this.querySelector<HTMLElement>('[data-status]');
+ field?.addEventListener('input',()=>{const q=field.value.toLowerCase();rows.forEach(row=>row.hidden=!(row.querySelector('[data-command]')?.textContent??'').toLowerCase().includes(q));if(status)status.textContent=rows.filter(row=>!row.hidden).length+' results';},{signal});
+ this.addEventListener('click',async event=>{const button=(event.target as Element)?.closest('button[data-copy]');if(!button)return;const value=button.closest('[data-history-row]')?.querySelector('[data-command]')?.textContent??'';try{await navigator.clipboard.writeText(value);if(status)status.textContent='Copied';}catch{if(status)status.textContent='Copy unavailable; select the command manually.';}},{signal});
+ }
+ disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+}
+if(!customElements.get('tui-command-history'))customElements.define('tui-command-history',TuiCommandHistory);
+</script>

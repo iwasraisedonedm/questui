@@ -227,3 +227,16 @@ All render on the server with Tailwind v4 theme roles, responsive SVG or HTML an
 | `ScatterPlot` | Finite XY points with independent scales, constant-axis handling, visible domain summary and exact data table. |
 | `TimeSeries` | Chronologically sorted timestamp-proportional trend; numeric times are epoch milliseconds; invalid records omitted, UTC data table. |
 | `Meter` | Native meter for bounded measurements with optional low/high/optimum thresholds and explicit displayed value. |
+
+## Batch 12A — developer tooling
+
+| Export | API |
+|---|---|
+| `DirectoryTree` | Recursive native disclosure directory tree; caller supplies file names and optional links. |
+| `FileExplorer` | Link-based directory listing with path, file kind, size and current state; no filesystem access. |
+| `TerminalOutput` | Escaped, selectable output lines with textual severity and keyboard-scrollable region; does not run commands. |
+| `CommandHistory` | Local text filtering and user-initiated clipboard copying with status feedback; no execution. |
+| `ProcessList` | Semantic responsive process table using supplied snapshots; no process control. |
+| `NetworkStatus` | Endpoint state and latency snapshots; no probing or background monitoring. |
+| `EnvironmentVariables` | Configuration display with explicitly marked secrets omitted from rendered HTML; callers must never pass sensitive values to untrusted client props. |
+| `FileChange` | File change summary with explicit state, optional prior path and diff counts. |

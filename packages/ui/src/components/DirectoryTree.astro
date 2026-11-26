@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Node = {name:string; href?:string; children?:Node[]; open?:boolean};
+type Props = HTMLAttributes<'section'> & {label?:string; nodes?:Node[]; node?:Node};
+const {label='Directory',nodes=[],node,class:className,...attributes}=Astro.props;
+---
+{node ? <li>{node.children ? <details open={node.open}><summary>{node.name}/</summary><ul class="tui-directory-list">{node.children.map(child=><Astro.self node={child}/>)}</ul></details> : node.href ? <a href={node.href}>{node.name}</a> : <span>{node.name}</span>}</li> : <section {...attributes} class:list={['tui-dev-panel','min-w-0 border border-terminal-line bg-terminal-panel text-xs',className]}><header class="border-b border-terminal-line px-2 py-2 font-semibold">{label}</header><ul class="tui-directory-list p-2">{nodes.map(child=><Astro.self node={child}/>)}</ul></section>}

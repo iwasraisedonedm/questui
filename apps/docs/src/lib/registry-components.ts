@@ -128,4 +128,12 @@ export const registryComponents = [
   { name: 'scatter-plot', exportName: 'ScatterPlot' },
   { name: 'time-series', exportName: 'TimeSeries' },
   { name: 'meter', exportName: 'Meter' },
+  { name: 'directory-tree', exportName: 'DirectoryTree' },
+  { name: 'file-explorer', exportName: 'FileExplorer' },
+  { name: 'terminal-output', exportName: 'TerminalOutput' },
+  { name: 'command-history', exportName: 'CommandHistory' },
+  { name: 'process-list', exportName: 'ProcessList' },
+  { name: 'network-status', exportName: 'NetworkStatus' },
+  { name: 'environment-variables', exportName: 'EnvironmentVariables' },
+  { name: 'file-change', exportName: 'FileChange' },
 ] as const satisfies readonly RegistryComponent[];
