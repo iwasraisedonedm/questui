@@ -263,3 +263,19 @@ test('tooltip supports touch focus and does not add a wrapper focus stop around 
   await expect.poll(() => tooltip.evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
   await context.close();
 });
+
+
+test('modern structural modes preserve native attributes and responsive grid rules', async ({ page }) => {
+  const box = entry(page, 'box').locator('.tui-box--line-strong');
+  await expect(box).toHaveAttribute('title', 'System details');
+  await expect(box.locator('.tui-box__title')).toHaveText('SYSTEM');
+  const dashed = entry(page, 'box').locator('.tui-box--line-dashed');
+  await expect(dashed).toHaveCSS('border-top-style', 'dashed');
+  const grid = entry(page, 'grid').locator('.tui-grid--connected');
+  await expect(grid).toHaveCSS('column-gap', '1px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
+  const view = entry(page, 'view').locator('.tui-view');
+  await expect(view).toHaveCSS('border-top-width', '1px');
+  await expect.poll(() => view.evaluate(el => el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width)).toBe(true);
+});

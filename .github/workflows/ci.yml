@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,10 +21,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      - name: Set up pinned Node and pnpm with frozen lockfile
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           runtime: node@24
           cache: true
           require-lockfile: true
-      - name: Validate package and catalog
-        run: pnpm validate
+      - name: Report runtime versions
+        run: |
+          node --version
+          pnpm --version
+      - name: Astro type check
+        run: pnpm check
+      - name: Build package and docs
+        run: pnpm build
+      - name: Registry and catalog validation
+        run: |
+          node scripts/verify-component-registry.mjs all
+          node scripts/verify-component-visual-catalog.mjs previews
+          node scripts/verify-component-visual-catalog.mjs screenshots
