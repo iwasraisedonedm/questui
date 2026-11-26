@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'article'> & { speaker: string; timestamp?: string; streaming?: boolean };
+const { speaker, timestamp, streaming = false, class: className, ...attributes } = Astro.props;
+---
+<article {...attributes} class:list={['tui-dev-frame', className]}><header class="tui-dev-title"><strong>{speaker}</strong>{timestamp && <span class="tui-dev-muted">{timestamp}</span>}{streaming && <span class="tui-dev-muted">Streaming</span>}</header><div class="tui-dev-body"><slot /></div></article>

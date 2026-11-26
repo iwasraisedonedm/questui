@@ -77,3 +77,7 @@ The matrix is source-derived; completed browser checks below supplement it. The 
 7. Axe WCAG 2.2 AA checks, focus-ring checks, token availability, and 24 CSS pixel target checks pass in all nine themes. Reduced-motion checks cover spinner, block loader, tooltip transition, and drawer motion.
 
 This matrix is the Phase 3 inventory for the production-readiness OpenSpec change. Update it when public keyboard or state behavior changes, and keep API guidance synchronized with the implemented contract.
+
+## Developer and AI batch (runtime evidence pending)
+
+Static data components preserve document order; Log is keyboard-scrollable. JsonView, ToolCall and ThinkingBlock use native details/summary. KeyboardShortcuts displays hints only. ChatMessage/ChatThread and TokenUsage render caller-owned state without network or model access.

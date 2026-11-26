@@ -201,3 +201,20 @@ The 102 unique destinations were opened in controlled Chrome and captured with `
 ### Structural batch 02
 
 Local extensions to Box, Divider, Separator and SidebarLayout use the existing WebTUI and Tuimorphic references above; corner ticks and shared rules follow the continuous linework direction. No new exports. Preview recapture and browser verification pending.
+
+### Termcn reference intake — batch 04
+
+[Documentation index](https://www.termcn.dev/llms.txt) reviewed; individual Markdown routes were unavailable during intake. The following are independent browser adaptations, not ports or claims of full feature parity.
+
+- **KeyValue** — [local source](../../packages/ui/src/components/KeyValue.astro). items supplies key/value records; native definition-list semantics.
+- **Definition** — [local source](../../packages/ui/src/components/Definition.astro). items supplies terms and descriptions; descriptions wrap.
+- **KeyboardShortcuts** — [local source](../../packages/ui/src/components/KeyboardShortcuts.astro). Displays shortcut hints only; does not bind keys.
+- **GitStatus** — [local source](../../packages/ui/src/components/GitStatus.astro). Consumer supplies repository state; no Git execution.
+- **Log** — [local source](../../packages/ui/src/components/Log.astro). Static entries, labelled keyboard-scrollable region; streaming is consumer-owned.
+- **JsonView** — [local source](../../packages/ui/src/components/JsonView.astro). Accepts JSON-serializable data; native disclosure for the whole document, not per-node collapse.
+- **DiffView** — [local source](../../packages/ui/src/components/DiffView.astro). Receives precomputed diff lines; no diff algorithm or editing.
+- **ToolCall** — [local source](../../packages/ui/src/components/ToolCall.astro). Displays supplied tool state, arguments and result; never invokes tools.
+- **TokenUsage** — [local source](../../packages/ui/src/components/TokenUsage.astro). Caller supplies counts and optional cost label; context meter uses provided limit.
+- **ChatMessage** — [local source](../../packages/ui/src/components/ChatMessage.astro). Slot renders message content; streaming flag is informational, no network behavior.
+- **ChatThread** — [local source](../../packages/ui/src/components/ChatThread.astro). Named static conversation group; message order is consumer-owned.
+- **ThinkingBlock** — [local source](../../packages/ui/src/components/ThinkingBlock.astro). Native disclosure for supplied summary text; no access to hidden model reasoning.

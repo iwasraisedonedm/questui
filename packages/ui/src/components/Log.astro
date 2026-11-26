@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { entries: { time?: string; level: 'info' | 'warn' | 'error' | 'debug'; message: string }[]; label?: string };
+const { entries, label = 'Log', class: className, ...attributes } = Astro.props;
+---
+<div {...attributes} class:list={['tui-log', className]} tabindex="0" role="region" aria-label={label}><ol>{entries.map(entry => <li><span class="tui-dev-muted">{entry.time}</span><span class:list={['tui-log__level', `tui-log__level--${entry.level}`]}>{entry.level.toUpperCase()}</span><span>{entry.message}</span></li>)}</ol></div>

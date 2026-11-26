@@ -292,3 +292,15 @@ test('structural modes render decorative corners and semantic separators', async
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(pane.locator('.tui-sidebar-layout__sidebar')).toHaveCSS('grid-column-start', '1');
 });
+
+
+test('developer data and AI displays expose supplied content without actions', async ({ page }) => {
+  await expect(entry(page,'key-value').locator('dd').first()).toHaveText('edge-01');
+  await expect(entry(page,'log').getByRole('region',{name:'Log'})).toHaveAttribute('tabindex','0');
+  const tool = entry(page,'tool-call').locator('details');
+  await expect(tool).toHaveAttribute('open','');
+  await tool.locator('summary').click();
+  await expect(tool).not.toHaveAttribute('open','');
+  await expect(entry(page,'token-usage').locator('meter')).toHaveJSProperty('value',3200);
+  await expect(entry(page,'chat-thread').getByRole('region',{name:'Conversation'})).toContainText('Ready.');
+});

@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { lines: { kind: 'add' | 'remove' | 'context'; text: string; number?: number }[]; label?: string };
+const { lines, label = 'Diff', class: className, ...attributes } = Astro.props;
+---
+<div {...attributes} class:list={['tui-dev-frame', className]}><p class="tui-dev-title">{label}</p><ol class="tui-diff">{lines.map(line => <li class:list={[`tui-diff--${line.kind}`]}><span aria-hidden="true">{line.number ?? ''}</span><span aria-label={line.kind}>{line.kind === 'add' ? '+' : line.kind === 'remove' ? '-' : ' '}</span><code>{line.text}</code></li>)}</ol></div>

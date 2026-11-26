@@ -10,6 +10,8 @@ Modernized terminal design is the direction: precise single-pixel rules, compact
 
 The design takes visual and compositional cues from [WebTUI](https://webtui.ironclad.sh/) and [Tuimorphic](https://tuimorphic.com/docs). Those projects are references for terminal typography, character-cell spacing, box framing, themes, and component states. They are not templates to copy. This library keeps its Astro-native implementation, its public API, and its own token system.
 
+[termcn](https://www.termcn.dev/llms.txt) is an additional reference for developer-facing data, AI workflows, navigation and terminal visualization breadth. Translate useful contracts into native browser semantics and existing tokens; do not import Ink/OpenTUI runtime or copy their implementation.
+
 ## Design Intent
 
 The interface should communicate its hierarchy through a small number of dependable signals: position, type scale, spacing, color role, surface depth, and line work. A user should be able to scan a screen and tell what area they are in, which items belong together, what can be operated, what is selected, and what needs attention.
