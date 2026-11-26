@@ -12,7 +12,7 @@ Use this checklist for each package version. The production-readiness roadmap do
 | Target publication date | To be assigned |
 | Source commit and tag | Record immutable commit and matching version tag |
 | Distribution tag | Record `latest` or an explicitly chosen prerelease tag |
-| Sign-off state | Pending maintainer review |
+| Sign-off state | Production-readiness roadmap approved 2026-11-26; versioned release preparation is the next action |
 
 ## Pre-release checklist
 
@@ -47,7 +47,7 @@ Use this checklist for each package version. The production-readiness roadmap do
 
 | Decision | Owner | Evidence |
 |---|---|---|
-| Production-readiness review accepted for the proposed version. | Project maintainer | Signed/date-stamped decision, CI results, package inspection, known limitations, and release note |
-| Next release action authorized. | Project maintainer | Explicit action and version/tag; package publication remains a separate authorization |
+| Production-readiness roadmap accepted for its documented scope. | Project maintainer | On 2026-11-26, the project owner explicitly approved readiness after reviewing the [production-readiness closeout](../design/PRODUCTION-READINESS-CLOSEOUT.md), including CI results and known limitations. The consumer tarball was built, installed, and verified by the packed-consumer fixture; release-specific versioning, tarball inspection, and release notes remain part of the next action. |
+| Next release action authorized. | Project maintainer | Prepare a versioned release record and complete its release-specific checklist. No package publication, Git tag, or distribution-tag change is authorized by this roadmap sign-off. |
 
-This checklist supports a maintainer's release decision; it does not substitute for that decision or authorize publication.
+This roadmap sign-off accepts the readiness evidence and authorizes preparation of a versioned release record. The release-specific checklist still requires a proposed version, final artifact inspection, change notes, and a separate explicit publication action.

@@ -266,7 +266,7 @@ test('tooltip supports touch focus and does not add a wrapper focus stop around 
 
 
 test('modern structural modes preserve native attributes and responsive grid rules', async ({ page }) => {
-  const box = entry(page, 'box').locator('.tui-box--line-strong');
+  const box = entry(page, 'box').locator('.tui-box--line-strong[title="System details"]');
   await expect(box).toHaveAttribute('title', 'System details');
   await expect(box.locator('.tui-box__title')).toHaveText('SYSTEM');
   const dashed = entry(page, 'box').locator('.tui-box--line-dashed');
