@@ -185,3 +185,15 @@ All require a visible label, forward native input attributes and consumer classe
 | `ColorPicker` | Native color picker with six-digit hexadecimal initial value and native form semantics. Platform-specific chooser UI. |
 | `SegmentedControl` | Connected radio choices with native arrow navigation, focus, form submission and disabled states. |
 | `TransferList` | Two native multiple-selection lists with explicit Add/Remove buttons, disabled-option filtering, assigned values submitted as repeated hidden fields, status and reset. |
+
+## Navigation — batch 09
+
+| Export | API |
+|---|---|
+| `CommandPalette` | Native modal search launcher for supplied links; filter by label and keywords, arrow navigation, Enter, Escape and focus return. Shortcut hints are not registered globally. |
+| `Pagination` | Compact link-based page navigation with current page, bounded neighboring links, ellipses and disabled endpoints. Application provides URL generation and data. |
+| `Stepper` | Ordered workflow indicator with visible state text, current-step semantics and optional links. Horizontal or vertical composition; application owns state transitions. |
+| `Sidebar` | Standalone aside with optional framed heading and footer slots; composes inside SidebarLayout. No drawer, collapse or routing behavior. |
+| `NavigationRail` | Compact vertical navigation with optional glyph-only mode, accessible link names and current-page state. |
+| `History` | Chronological history from caller-supplied entries; optional time and link; does not inspect browser history. |
+| `ShortcutMenu` | Native disclosure action links with keyboard hints, noninteractive disabled entries and Escape focus return. Hints do not register shortcuts. |

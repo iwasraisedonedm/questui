@@ -103,4 +103,11 @@ export const registryComponents = [
   { name: 'color-picker', exportName: 'ColorPicker' },
   { name: 'segmented-control', exportName: 'SegmentedControl' },
   { name: 'transfer-list', exportName: 'TransferList' },
+  { name: 'command-palette', exportName: 'CommandPalette' },
+  { name: 'pagination', exportName: 'Pagination' },
+  { name: 'stepper', exportName: 'Stepper' },
+  { name: 'sidebar', exportName: 'Sidebar' },
+  { name: 'navigation-rail', exportName: 'NavigationRail' },
+  { name: 'history', exportName: 'History' },
+  { name: 'shortcut-menu', exportName: 'ShortcutMenu' },
 ] as const satisfies readonly RegistryComponent[];

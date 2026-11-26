@@ -245,3 +245,7 @@ Browser-native adaptations of form patterns informed by termcn, WebTUI and TUIMo
 ### Batch 08 — selection controls
 
 Browser-native adaptations informed by termcn, WebTUI and TUIMorphic: [CheckboxGroup](../../packages/ui/src/components/CheckboxGroup.astro), [MultiSelect](../../packages/ui/src/components/MultiSelect.astro), [TreeSelect](../../packages/ui/src/components/TreeSelect.astro), [TagInput](../../packages/ui/src/components/TagInput.astro), [ColorPicker](../../packages/ui/src/components/ColorPicker.astro), [SegmentedControl](../../packages/ui/src/components/SegmentedControl.astro), [TransferList](../../packages/ui/src/components/TransferList.astro). No direct upstream implementation parity claimed.
+
+### Batch 09 — navigation
+
+Original browser adaptations informed by termcn, WebTUI, TUIMorphic and textfox: [CommandPalette](../../packages/ui/src/components/CommandPalette.astro), [Pagination](../../packages/ui/src/components/Pagination.astro), [Stepper](../../packages/ui/src/components/Stepper.astro), [Sidebar](../../packages/ui/src/components/Sidebar.astro), [NavigationRail](../../packages/ui/src/components/NavigationRail.astro), [History](../../packages/ui/src/components/History.astro), [ShortcutMenu](../../packages/ui/src/components/ShortcutMenu.astro). No upstream feature parity claimed.

@@ -149,3 +149,7 @@ Eight source exports added: `EmailInput`, `NumberInput`, `PasswordInput`, `Maske
 ## Batch 08 — selection controls
 
 Seven exports added: `CheckboxGroup`, `MultiSelect`, `TreeSelect`, `TagInput`, `ColorPicker`, `SegmentedControl`, `TransferList`. TreeSelect uses a flat indented native radio hierarchy rather than a custom interactive tree. TagInput and TransferList enhance native form controls. Runtime and capture verification pending.
+
+## Batch 09 — navigation
+
+Seven exports: `CommandPalette`, `Pagination`, `Stepper`, `Sidebar`, `NavigationRail`, `History`, `ShortcutMenu`. CommandPalette is link-driven and does not execute shell commands; shortcut hints do not install global handlers. Sidebar complements SidebarLayout. Runtime and capture evidence pending.

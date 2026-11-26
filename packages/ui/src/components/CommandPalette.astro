@@ -1,0 +1,60 @@
+---
+type Command = { label: string; href: string; keywords?: string; shortcut?: string; disabled?: boolean };
+type Props = { commands: Command[]; label?: string; trigger?: string; id?: string; class?: string };
+const { commands, label = 'Command palette', trigger = 'Open commands', id, class: className } = Astro.props;
+const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
+---
+<tui-command-palette class:list={['tui-command-palette', className]}>
+  <button type="button" class="tui-nav-trigger" data-open aria-haspopup="dialog" aria-controls={dialogId}>{trigger}</button>
+  <dialog id={dialogId} aria-labelledby={dialogId + '-title'} class="tui-command-palette__dialog">
+    <header><h2 id={dialogId + '-title'}>{label}</h2><button type="button" data-close aria-label="Close command palette">×</button></header>
+    <input type="search" data-query class="tui-control" aria-label="Search commands" placeholder="Search commands..." autocomplete="off" />
+    <ul class="tui-command-palette__results" data-results>
+      {commands.map(command => <li data-command data-search={command.label + ' ' + (command.keywords ?? '')}>{command.disabled ? <span aria-disabled="true">{command.label}</span> : <a href={command.href}>{command.label}{command.shortcut && <kbd>{command.shortcut}</kbd>}</a>}</li>)}
+    </ul>
+    <p role="status" data-status class="tui-nav-muted"></p>
+  </dialog>
+</tui-command-palette>
+<script>
+  class TuiCommandPalette extends HTMLElement {
+    private cleanup?: AbortController;
+    connectedCallback() {
+      if (this.cleanup) return;
+      const dialog = this.querySelector('dialog');
+      const trigger = this.querySelector<HTMLButtonElement>('[data-open]');
+      const query = this.querySelector<HTMLInputElement>('[data-query]');
+      const status = this.querySelector<HTMLElement>('[data-status]');
+      if (!dialog || !trigger || !query || !status) return;
+      const controller = new AbortController(); this.cleanup = controller; const signal = controller.signal;
+      const rows = Array.from(this.querySelectorAll<HTMLElement>('[data-command]'));
+      const links = () => rows.filter(row => !row.hidden).flatMap(row => Array.from(row.querySelectorAll<HTMLAnchorElement>('a[href]')));
+      const filter = () => {
+        const term = query.value.trim().toLocaleLowerCase();
+        rows.forEach(row => { row.hidden = !(row.dataset.search ?? '').toLocaleLowerCase().includes(term); });
+        const count = links().length;
+        status.textContent = count ? count + ' commands available' : 'No matching commands';
+      };
+      trigger.addEventListener('click', () => { if (dialog.open) return; query.value = ''; filter(); dialog.showModal(); query.focus(); }, { signal });
+      this.querySelector('[data-close]')?.addEventListener('click', () => dialog.close(), { signal });
+      dialog.addEventListener('close', () => trigger.focus(), { signal });
+      query.addEventListener('input', filter, { signal });
+      dialog.addEventListener('click', event => {
+        if ((event.target as Element | null)?.closest('[data-command] a')) dialog.close();
+      }, { signal });
+      dialog.addEventListener('keydown', event => {
+        if (event.isComposing || !['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
+        const active = document.activeElement;
+        const options = links();
+        if (!options.length || (active !== query && !options.includes(active as HTMLAnchorElement))) return;
+        if (active === query && ['Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const index = options.indexOf(active as HTMLAnchorElement);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : event.key === 'ArrowDown' ? (index + 1) % options.length : (index < 0 ? options.length - 1 : (index - 1 + options.length) % options.length);
+        options[next]?.focus();
+      }, { signal });
+      query.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); links()[0]?.click(); } }, { signal });
+    }
+    disconnectedCallback() { this.cleanup?.abort(); this.cleanup = undefined; }
+  }
+  if (!customElements.get('tui-command-palette')) customElements.define('tui-command-palette', TuiCommandPalette);
+</script>

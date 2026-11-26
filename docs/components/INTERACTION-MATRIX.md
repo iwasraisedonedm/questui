@@ -107,3 +107,7 @@ All fields use native editing, focus, form submission and constraint validation.
 ## Batch 08 selection controls
 
 CheckboxGroup and SegmentedControl use native grouped inputs; MultiSelect uses native multiple select; TreeSelect uses native radio navigation with path names; ColorPicker uses the platform chooser. TagInput supports Enter/Add, removal and reset; TransferList uses native multi-select navigation, explicit transfer buttons and form reset. No custom global shortcuts.
+
+## Batch 09 navigation
+
+CommandPalette uses native dialog focus containment, scoped filtering, arrow movement, Enter from search, Escape and trigger focus return. ShortcutMenu uses native disclosure and scoped Escape. Pagination, Stepper, Sidebar, NavigationRail and History preserve ordinary link behavior and DOM order. Application owns routing and state.
