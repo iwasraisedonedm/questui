@@ -155,3 +155,5 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [ ] Batch 09: verify 104 exports, runtime and modal navigation, keyboard behavior, responsive layouts, theme accessibility and actual screenshots.
 
 - [ ] Batch 10: verify 112 exports, actual build, notification events, progress semantics, theme accessibility, reduced-motion behavior and screenshot captures.
+
+- [ ] Batch 11: verify 122 exports, chart boundary inputs, data alternatives, theme contrast, responsive rendering, actual screenshots and packed consumers.

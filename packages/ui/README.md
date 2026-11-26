@@ -59,6 +59,8 @@ The package exports these Astro components:
 - **Data and developer utilities:** `KeyValue`, `Definition`, `KeyboardShortcuts`, `GitStatus`, `Log`, `JsonView`, `DiffView`
 - **AI and agent interfaces:** `ToolCall`, `TokenUsage`, `ChatMessage`, `ChatThread`, `ThinkingBlock`
 
+- **Data visualization:** `BarChart`, `LineChart`, `Sparkline`, `Histogram`, `Heatmap`, `Gauge`, `DonutChart`, `ScatterPlot`, `TimeSeries`, `Meter`
+
 ## Themes
 
 The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Apply one with `data-tui-theme` on a wrapper to scope the theme.

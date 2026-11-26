@@ -1,0 +1,12 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'figure'> & { label: string; values: number[]; bins?: number };
+const { label, values, bins = 8, class: className, ...attributes } = Astro.props;
+const clean = values.filter(Number.isFinite);
+const count = Number.isFinite(bins)?Math.max(1,Math.min(40,Math.trunc(bins))):8;
+const low = Math.min(...clean), high = Math.max(...clean);
+const span = high-low;
+const rows = clean.length ? Array.from({length:span===0?1:count},(_,i)=>{const start=low+i*span/count,end=low+(i+1)*span/count; return {label:start.toPrecision(4)+' – '+end.toPrecision(4),value:clean.filter(v=>span===0|| (v>=start&&(i===count-1?v<=high:v<end))).length};}) : [];
+const max = Math.max(1,...rows.map(row=>row.value));
+---
+<figure {...attributes} class:list={['tui-chart', 'min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{rows.length ? <div class="tui-histogram" aria-hidden="true">{rows.map(row=><div><i style={`--bar-length:${row.value/max*100}%`}></i><span>{row.value}</span></div>)}</div> : <p class="text-xs text-terminal-muted">No data available.</p>}<details class="tui-chart__data"><summary>Data table</summary><table><thead><tr><th scope="col">Bin</th><th scope="col">Count</th></tr></thead><tbody>{rows.map(row=><tr><th scope="row">{row.label}</th><td>{row.value}</td></tr>)}</tbody></table></details></figure>

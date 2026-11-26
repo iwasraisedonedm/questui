@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'figure'> & { label: string; columns: string[]; rows: { label: string; values: (number | null)[] }[] };
+const { label, columns, rows, class: className, ...attributes } = Astro.props;
+const clean = rows.flatMap(row=>row.values.slice(0,columns.length)).filter((v):v is number=>typeof v==='number'&&Number.isFinite(v));
+const low = Math.min(...clean),high=Math.max(...clean),span=high-low||1;
+---
+<figure {...attributes} class:list={['tui-chart', 'min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{columns.length&&rows.length ? <div class="tui-heatmap"><table><thead><tr><th scope="col">Row</th>{columns.map(col=><th scope="col">{col}</th>)}</tr></thead><tbody>{rows.map(row=><tr><th scope="row">{row.label}</th>{columns.map((_,i)=>{const value=row.values[i];const valid=typeof value==='number'&&Number.isFinite(value);return <td style={valid?`--heat:${high===low?30:Math.round((value-low)/span*55)}%`:undefined} class:list={[valid&&'tui-heatmap__cell']}>{valid?value:'—'}</td>})}</tr>)}</tbody></table></div> : <p class="text-xs text-terminal-muted">No data available.</p>}</figure>
