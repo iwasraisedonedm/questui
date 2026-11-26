@@ -1,0 +1,64 @@
+---
+type Props = { name: string; label: string; values?: string[]; maxTags?: number; disabled?: boolean; id?: string; form?: string; class?: string };
+const { name, label, values = [], maxTags = 20, disabled = false, id, form, class: className } = Astro.props;
+const limit = Number.isFinite(maxTags) ? Math.max(1, Math.min(100, Math.trunc(maxTags))) : 20;
+const initial = [...new Set(values.map(value => value.trim()).filter(Boolean))].slice(0, limit);
+const inputId = id ?? `tui-tags-${crypto.randomUUID()}`;
+---
+<tui-tag-input class:list={['tui-selection-field', className]} data-name={name} data-limit={limit} data-form={form}>
+  <label class="tui-label" for={inputId}>{label}</label>
+  <div class="tui-tag-input__tokens" data-tags>
+    {initial.map(value => <span class="tui-tag-input__token"><span>{value}</span><input type="hidden" name={name} value={value} form={form} disabled={disabled} /><button type="button" data-remove aria-label={`Remove ${value}`} disabled={disabled}>×</button></span>)}
+  </div>
+  <div class="tui-advanced-input__row"><input id={inputId} type="text" class="tui-advanced-input__control" data-entry autocomplete="off" disabled={disabled} /><button class="tui-advanced-input__button" type="button" data-add disabled={disabled}>ADD</button></div>
+  <p class="tui-advanced-input__hint" data-status role="status">Enter a tag, then press Enter or Add.</p>
+</tui-tag-input>
+<script>
+  class TuiTagInput extends HTMLElement {
+    private cleanup?: AbortController;
+    connectedCallback() {
+      if (this.cleanup) return;
+      const entry = this.querySelector<HTMLInputElement>('[data-entry]');
+      const tokens = this.querySelector<HTMLElement>('[data-tags]');
+      const status = this.querySelector<HTMLElement>('[data-status]');
+      if (!entry || !tokens || !status) return;
+      const controller = new AbortController();
+      this.cleanup = controller;
+      const signal = controller.signal;
+      const initial = Array.from(tokens.querySelectorAll<HTMLInputElement>('input[type="hidden"]'), el => el.value);
+      const values = () => Array.from(tokens.querySelectorAll<HTMLInputElement>('input[type="hidden"]'), el => el.value);
+      const create = (value: string) => {
+        const token = document.createElement('span');
+        token.className = 'tui-tag-input__token';
+        const text = document.createElement('span'); text.textContent = value;
+        const hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.name = this.dataset.name ?? ''; hidden.value = value; hidden.disabled = entry.disabled;
+        if (this.dataset.form) hidden.setAttribute('form', this.dataset.form);
+        const button = document.createElement('button'); button.type = 'button'; button.dataset.remove = ''; button.textContent = '×'; button.setAttribute('aria-label', 'Remove ' + value); button.disabled = entry.disabled;
+        token.append(text, hidden, button); tokens.append(token);
+      };
+      const add = () => {
+        if (entry.matches(':disabled')) return;
+        const value = entry.value.trim();
+        if (!value) return;
+        if (values().includes(value)) { status.textContent = 'Tag already exists.'; return; }
+        if (values().length >= Number(this.dataset.limit)) { status.textContent = 'Tag limit reached.'; return; }
+        create(value); entry.value = ''; status.textContent = 'Added ' + value; entry.focus();
+        this.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      this.querySelector('[data-add]')?.addEventListener('click', add, { signal });
+      entry.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); add(); } }, { signal });
+      tokens.addEventListener('click', event => {
+        const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-remove]');
+        if (!button || button.matches(':disabled') || entry.matches(':disabled')) return;
+        const token = button.closest('.tui-tag-input__token');
+        const value = token?.querySelector<HTMLInputElement>('input')?.value;
+        token?.remove(); status.textContent = 'Removed ' + (value ?? 'tag'); entry.focus();
+        this.dispatchEvent(new Event('change', { bubbles: true }));
+      }, { signal });
+      const form = this.dataset.form ? document.getElementById(this.dataset.form) : this.closest('form');
+      form?.addEventListener('reset', event => { queueMicrotask(() => { if (event.defaultPrevented || signal.aborted) return; tokens.replaceChildren(); initial.forEach(create); entry.value = ''; status.textContent = 'Tags reset.'; }); }, { signal });
+    }
+    disconnectedCallback() { this.cleanup?.abort(); this.cleanup = undefined; }
+  }
+  if (!customElements.get('tui-tag-input')) customElements.define('tui-tag-input', TuiTagInput);
+</script>

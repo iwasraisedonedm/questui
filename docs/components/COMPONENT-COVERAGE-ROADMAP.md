@@ -145,3 +145,7 @@ Eight source exports: `BigText`, `Digits`, `GradientText`, `KeyChord`, `Tag`, `A
 ## Batch 07 — advanced inputs
 
 Eight source exports added: `EmailInput`, `NumberInput`, `PasswordInput`, `MaskedInput`, `SearchInput`, `PathInput`, `OTPInput`, `TimePicker`. Use native input types and validation; only PasswordInput adds a reveal handler. MaskedInput is a format-guided validator, not a live mask engine. Runtime and capture verification pending.
+
+## Batch 08 — selection controls
+
+Seven exports added: `CheckboxGroup`, `MultiSelect`, `TreeSelect`, `TagInput`, `ColorPicker`, `SegmentedControl`, `TransferList`. TreeSelect uses a flat indented native radio hierarchy rather than a custom interactive tree. TagInput and TransferList enhance native form controls. Runtime and capture verification pending.

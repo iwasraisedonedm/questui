@@ -149,3 +149,5 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [ ] Batch 06: verify 82 exports, runtime builds, typography/contrast across nine themes, keyboard semantics and actual screenshot captures.
 
 - [ ] Batch 07: verify 90 exports, actual builds, form behavior, keyboard focus, accessibility across themes and screenshot captures.
+
+- [ ] Batch 08: verify all 97 exports, type/build checks, selection behavior, form submission/reset, disabled states, theme accessibility and actual screenshot captures.

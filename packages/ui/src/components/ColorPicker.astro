@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = Omit<HTMLAttributes<'input'>, 'type' | 'value'> & { label: string; value?: string };
+const { label, value = '#5cdb9c', id, class: className, ...attributes } = Astro.props;
+const inputId = id ?? `tui-color-${crypto.randomUUID()}`;
+const color = /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : '#5cdb9c';
+---
+<div class="tui-selection-field"><label class="tui-label" for={inputId}>{label}</label><input {...attributes} id={inputId} type="color" value={color} class:list={['tui-color-picker', className]} /></div>

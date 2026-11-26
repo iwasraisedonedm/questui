@@ -96,4 +96,11 @@ export const registryComponents = [
   { name: 'path-input', exportName: 'PathInput' },
   { name: 'otp-input', exportName: 'OTPInput' },
   { name: 'time-picker', exportName: 'TimePicker' },
+  { name: 'checkbox-group', exportName: 'CheckboxGroup' },
+  { name: 'multi-select', exportName: 'MultiSelect' },
+  { name: 'tree-select', exportName: 'TreeSelect' },
+  { name: 'tag-input', exportName: 'TagInput' },
+  { name: 'color-picker', exportName: 'ColorPicker' },
+  { name: 'segmented-control', exportName: 'SegmentedControl' },
+  { name: 'transfer-list', exportName: 'TransferList' },
 ] as const satisfies readonly RegistryComponent[];

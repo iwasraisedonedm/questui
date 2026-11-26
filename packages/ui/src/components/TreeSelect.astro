@@ -1,0 +1,21 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Node = { label: string; value?: string; disabled?: boolean; children?: Node[] };
+type Row = { label: string; value?: string; disabled: boolean; depth: number; path: string };
+type Props = HTMLAttributes<'fieldset'> & { name: string; legend: string; nodes: Node[]; value?: string; form?: string };
+const { name, legend, nodes, value, form, class: className, ...attributes } = Astro.props;
+function flatten(items: Node[], depth = 0, parent = '', inheritedDisabled = false): Row[] {
+  return items.flatMap(node => {
+    const path = parent ? `${parent} / ${node.label}` : node.label;
+    const disabled = inheritedDisabled || Boolean(node.disabled);
+    return [{ label: node.label, value: node.value, disabled, depth, path }, ...flatten(node.children ?? [], depth + 1, path, disabled)];
+  });
+}
+const rows = flatten(nodes);
+---
+<fieldset {...attributes} form={form} class:list={['tui-selection-group', 'tui-tree-select', className]}>
+  <legend class="tui-label">{legend}</legend>
+  {rows.map(row => <div class="tui-tree-select__row" style={`--tui-tree-depth:${row.depth}`}>
+    {row.value !== undefined ? <label class="tui-selection-choice"><input type="radio" name={name} form={form} value={row.value} checked={value === row.value} disabled={row.disabled} aria-label={row.path} /><span>{row.label}</span></label> : <span class="tui-tree-select__branch">{row.label}</span>}
+  </div>)}
+</fieldset>

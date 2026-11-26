@@ -103,3 +103,7 @@ All eight exports are static. KeyChord uses native kbd; AsciiArt has an accessib
 ## Batch 07 advanced inputs
 
 All fields use native editing, focus, form submission and constraint validation. PasswordInput has a native toggle button with explicit pressed state; PathInput uses native datalist; OTPInput remains a single text field to support paste and autofill. MaskedInput does not intercept or transform typing.
+
+## Batch 08 selection controls
+
+CheckboxGroup and SegmentedControl use native grouped inputs; MultiSelect uses native multiple select; TreeSelect uses native radio navigation with path names; ColorPicker uses the platform chooser. TagInput supports Enter/Add, removal and reset; TransferList uses native multi-select navigation, explicit transfer buttons and form reset. No custom global shortcuts.
