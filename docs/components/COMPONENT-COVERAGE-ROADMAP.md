@@ -121,3 +121,7 @@ This map is the component inventory for the production-readiness roadmap. Change
 ## Modern structural expansion — batch 01
 
 Source implementation started; capture and verification pending. Extend existing `Box` (line, density, surface, title), `Grid` (connected panel junctions), and `View` (framed, bounded viewport) instead of duplicating exports. References: WebTUI frame/character spacing, TUIMorphic compositional grid, and textfox continuous linework. Next candidates: native fieldset frame, responsive split pane, labeled rules and keyboard-accessible resizable pane; evaluate independent contracts before exporting.
+
+## Modern structural expansion — batch 02
+
+Source and live examples extend Box with corner ticks, Divider with full rules, Separator with vertical/line/alignment modes, and SidebarLayout with static split-pane position, density and nested landmark control. Native fieldset and interactive resizing remain separate candidates. Build, browser and screenshot evidence pending.

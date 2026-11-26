@@ -128,3 +128,5 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 
 - [x] G31: Remaining blockers and known limits are visible and are not misrepresented as passed.
   EVIDENCE: The closeout report leaves hosted CI and maintainer sign-off pending, limits automated browser evidence to Chromium, and does not claim SSR, alternate framework versions, assistive-technology, or physical-device coverage.
+
+- [ ] Structural batch 02: run local validation and browser regression tests; recapture Box, Divider, Separator and SidebarLayout screenshots. Source changes alone do not satisfy this gate.
