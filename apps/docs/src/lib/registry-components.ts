@@ -88,4 +88,12 @@ export const registryComponents = [
   { name: 'ascii-art', exportName: 'AsciiArt' },
   { name: 'prompt-line', exportName: 'PromptLine' },
   { name: 'truncated-text', exportName: 'TruncatedText' },
+  { name: 'email-input', exportName: 'EmailInput' },
+  { name: 'number-input', exportName: 'NumberInput' },
+  { name: 'password-input', exportName: 'PasswordInput' },
+  { name: 'masked-input', exportName: 'MaskedInput' },
+  { name: 'search-input', exportName: 'SearchInput' },
+  { name: 'path-input', exportName: 'PathInput' },
+  { name: 'otp-input', exportName: 'OTPInput' },
+  { name: 'time-picker', exportName: 'TimePicker' },
 ] as const satisfies readonly RegistryComponent[];

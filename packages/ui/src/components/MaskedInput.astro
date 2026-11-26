@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = Omit<HTMLAttributes<'input'>, 'type' | 'size'> & { label: string; format: string; size?: 'sm' | 'md' | 'lg' };
+const { label, id, size = 'md', class: className, format, pattern, inputmode = 'text', ...attributes } = Astro.props;
+const inputId = id ?? `tui-masked-input-${crypto.randomUUID()}`;
+const hintId = `${inputId}-format`;
+const descriptionIds = [attributes['aria-describedby'], hintId].filter(Boolean).join(' ');
+---
+<div class="tui-advanced-input">
+  <label class="tui-label" for={inputId}>{label}</label>
+  <div class="tui-advanced-input__row">
+    <input {...attributes} type="text" id={inputId} pattern={pattern} inputmode={inputmode} aria-describedby={descriptionIds} class:list={['tui-advanced-input__control', `tui-advanced-input__control--${size}`, className]} />
+    
+  </div>
+  <p id={hintId} class="tui-advanced-input__hint">Format: {format}</p>
+</div>

@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = Omit<HTMLAttributes<'input'>, 'type' | 'size'> & { label: string; suggestions?: string[]; size?: 'sm' | 'md' | 'lg' };
+const { label, id, size = 'md', class: className, suggestions = [], autocomplete = 'off', list, ...attributes } = Astro.props;
+const inputId = id ?? `tui-path-input-${crypto.randomUUID()}`;
+
+---
+<div class="tui-advanced-input">
+  <label class="tui-label" for={inputId}>{label}</label>
+  <div class="tui-advanced-input__row">
+    <input {...attributes} type="text" id={inputId} autocomplete={autocomplete} spellcheck={false} autocapitalize="off" list={suggestions.length ? `${inputId}-paths` : list} class:list={['tui-advanced-input__control', `tui-advanced-input__control--${size}`, className]} />
+    
+  </div>
+  {suggestions.length > 0 && <datalist id={`${inputId}-paths`}>{suggestions.map(path => <option value={path} />)}</datalist>}
+</div>

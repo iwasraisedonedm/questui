@@ -237,3 +237,7 @@ Original browser-native adaptations of character spacing and composition princip
 ### Batch 06 — typography and content
 
 Original browser adaptations of terminal typography, glyph and metadata patterns from termcn, WebTUI and TUIMorphic: [BigText](../../packages/ui/src/components/BigText.astro), [Digits](../../packages/ui/src/components/Digits.astro), [GradientText](../../packages/ui/src/components/GradientText.astro), [KeyChord](../../packages/ui/src/components/KeyChord.astro), [Tag](../../packages/ui/src/components/Tag.astro), [AsciiArt](../../packages/ui/src/components/AsciiArt.astro), [PromptLine](../../packages/ui/src/components/PromptLine.astro), [TruncatedText](../../packages/ui/src/components/TruncatedText.astro). Individual upstream implementation parity is not claimed.
+
+### Batch 07 — advanced inputs
+
+Browser-native adaptations of form patterns informed by termcn, WebTUI and TUIMorphic: [EmailInput](../../packages/ui/src/components/EmailInput.astro), [NumberInput](../../packages/ui/src/components/NumberInput.astro), [PasswordInput](../../packages/ui/src/components/PasswordInput.astro), [MaskedInput](../../packages/ui/src/components/MaskedInput.astro), [SearchInput](../../packages/ui/src/components/SearchInput.astro), [PathInput](../../packages/ui/src/components/PathInput.astro), [OTPInput](../../packages/ui/src/components/OTPInput.astro), [TimePicker](../../packages/ui/src/components/TimePicker.astro). No direct upstream implementation parity claimed.
