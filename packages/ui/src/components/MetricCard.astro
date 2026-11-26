@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props=HTMLAttributes<'section'> & {label:string; value:string|number; unit?:string; change?:string; trend?:'up'|'down'|'flat'; tone?:'neutral'|'success'|'warning'|'danger'};
+const {label,value,unit,change,trend='flat',tone='neutral',class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['tui-dev-panel','min-w-0 border border-terminal-line bg-terminal-panel text-xs',className]}><header class="border-b border-terminal-line px-2 py-2 font-semibold">{label}</header><div class="p-2"><div class="flex flex-wrap items-baseline gap-1"><strong class="text-2xl font-semibold tabular-nums break-all">{value}</strong>{unit&&<span class="text-terminal-muted">{unit}</span>}</div>{change&&<p class:list={['mt-1',tone==='success'?'text-terminal-success':tone==='danger'?'text-terminal-danger':tone==='warning'?'text-terminal-warning':'text-terminal-muted']}><span aria-hidden="true">{trend==='up'?'↑':trend==='down'?'↓':'→'} </span><span class="sr-only">{trend}: </span>{change}</p>}<slot /></div></section>
+

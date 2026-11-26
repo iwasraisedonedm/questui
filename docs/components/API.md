@@ -240,3 +240,25 @@ All render on the server with Tailwind v4 theme roles, responsive SVG or HTML an
 | `NetworkStatus` | Endpoint state and latency snapshots; no probing or background monitoring. |
 | `EnvironmentVariables` | Configuration display with explicitly marked secrets omitted from rendered HTML; callers must never pass sensitive values to untrusted client props. |
 | `FileChange` | File change summary with explicit state, optional prior path and diff counts. |
+
+## Batch 12B/C — AI interfaces and advanced data
+
+| Export | API |
+|---|---|
+| `ToolApproval` | Explicit approve/reject intent with request ID and cancelable tui-tool-decision event. No tool is executed and no backend authorization is granted by the component. |
+| `ModelSelector` | Native model selection with caller-supplied catalog, provider labels, disabled options and normal form submission. |
+| `ContextMeter` | Token usage against a context limit, warning threshold and explicit over-limit state. |
+| `StreamingText` | Escaped text and slot content with externally managed streaming state; caller appends text and updates aria-busy/state. No network transport or artificial typing. |
+| `AgentStatus` | Agent identity, explicit lifecycle state and task detail; application owns orchestration. |
+| `AgentTrace` | Ordered trace of caller-provided execution events, timestamps and states; does not expose private reasoning. |
+| `ToolResult` | Tool outcome with escaped collapsible output, status and duration; no execution or HTML injection. |
+| `PromptInput` | Native textarea and submit control for an owning form, with action slot and native validation; no implicit API call. |
+| `DataGrid` | Native table-based data grid with sorting, filtering and repeated-name row selection. Not a spreadsheet editor. |
+| `SortableTable` | Semantic table with stable client-side text/numeric sorting and aria-sort. |
+| `FilterableTable` | Semantic table with scoped case-insensitive text filtering, empty result count and no data fetching. |
+| `VirtualList` | Fixed-height DOM windowing of display-only rows with overscan, scroll/resize handling, full no-JS list and accessible item positions. Initial HTML contains all rows; not data fetching or interactive focus virtualization. |
+| `DataInspector` | Nested object/array inspection using native disclosures, depth cap and circular-reference handling. Only pass data authorized for the frontend. |
+| `DataList` | Responsive definition list with optional details and linked values. |
+| `MetricCard` | Metric card with unit, directional change, independent semantic tone and custom content slot. |
+| `ResourceMonitor` | Multiple native bounded resource meters with exact usage, units and over-capacity state; consumer supplies snapshots. |
+| `EmptyState` | Reusable empty state with decorative glyph, explanatory text and optional action slot. |

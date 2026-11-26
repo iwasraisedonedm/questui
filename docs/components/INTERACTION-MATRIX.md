@@ -123,3 +123,7 @@ Static server-rendered charts, native meter and accessible exact data tables/leg
 ## Batch 12A
 
 DirectoryTree uses native disclosure, FileExplorer uses links, CommandHistory uses a scoped filter and clipboard action, TerminalOutput has keyboard-scrollable text. All other components render supplied data without privileged access.
+
+## Batch 12B/C
+
+ToolApproval dispatches a cancelable intent event and disables repeat decisions; model and prompt controls use native form semantics. StreamingText reflects application state, not a transport. DataGrid/SortableTable/FilterableTable use native table semantics, explicit sort buttons and scoped search. VirtualList windows fixed-height noninteractive rows; full HTML remains initial fallback. DataInspector uses disclosure and bounded recursion. Remaining components render supplied snapshots.

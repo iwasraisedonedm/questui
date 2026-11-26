@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props=HTMLAttributes<'section'> & {label:string; description?:string; glyph?:string};
+const {label,description,glyph='[ ∅ ]',class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['min-w-0 border border-dashed border-terminal-line bg-terminal-panel p-4 text-center',className]}><span aria-hidden="true" class="block text-lg text-terminal-muted">{glyph}</span><h3 class="my-2 text-sm font-semibold">{label}</h3>{description&&<p class="text-xs text-terminal-muted break-words">{description}</p>}{Astro.slots.has('actions')&&<div class="mt-3 flex flex-wrap justify-center gap-2"><slot name="actions"/></div>}</section>
+

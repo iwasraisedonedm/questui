@@ -174,3 +174,25 @@ Ten source exports added: `BarChart`, `LineChart`, `Sparkline`, `Histogram`, `He
 | `FileChange` | File change summary with explicit state, optional prior path and diff counts. |
 
 Batch 12B AI interfaces and 12C advanced data remain next. Astro web UI, Tailwind v4, no terminal runtime. Expanded subsequent coverage includes calendars, cards, containers, grids, advanced charts, graphics, diagrams, media, forms, website sections, commerce and motion.
+
+## Batch 12B/C — source scope complete
+
+17 exports added; Batch 12 totals 25 components and library inventory reaches 147. Screenshot matching and capture are deferred by owner request; runtime checks remain required before production certification.
+
+## Comprehensive frontend coverage — next batches
+
+| Area | Planned component families |
+|---|---|
+| Calendar and scheduling | Calendar, MonthView, WeekView, DayView, Agenda, DateRangePicker, TimeRangePicker, EventCard |
+| Cards and containers | FeatureCard, StatCard, MediaCard, ProfileCard, PricingCard, ArticleCard, ProductCard, CardGroup |
+| Advanced layout | Masonry, BentoGrid, DashboardGrid, Container, Section, Shell, SplitLayout, StickyPanel, Toolbar, StatusBar |
+| Advanced visualization | AreaChart, StackedBarChart, PieChart, RadarChart, BubbleChart, WaterfallChart, FunnelChart, CandlestickChart, Treemap |
+| Graphics and diagrams | Flowchart, OrgChart, NetworkGraph, Timeline, GanttChart, DependencyGraph, NodeDiagram, ArchitectureDiagram |
+| Design primitives | DotPattern, GridPattern, Scanlines, CornerFrame, BorderBeam, TerminalWindow, AsciiLogo, PixelIcon, ConnectorLine |
+| Media | Image, ImageGallery, Carousel, Lightbox, VideoPlayer, AudioPlayer, FilePreview, MediaFrame |
+| Advanced forms | FormField, FormGroup, FormError, FileUpload, Dropzone, Rating, QuantityInput, CurrencyInput, Autocomplete |
+| Website sections | Hero, FeatureGrid, PricingTable, Testimonials, FAQ, CTA, LogoCloud, Footer, Header |
+| Utilities and compositions | Clipboard, Clock, Timer, Stopwatch, QRCode, SearchResults, HelpPanel, CommandHelp, DashboardShell, IDELayout, MonitoringConsole, AgentWorkspace, OperationsPanel, AdminLayout |
+| Motion, commerce, editorial | Reveal, Marquee, Typewriter, TextScramble, AnimatedCounter, TransitionPanel, StaggerGroup, ProductGrid, CartItem, OrderSummary, CheckoutForm, PriceDisplay, InventoryIndicator, Article, Blockquote, Callout, TableOfContents, Footnote, AuthorCard, ArticleMetadata, ContentNavigation |
+
+Goal: comprehensive reusable Astro frontend coverage, not a fixed count. Prefer distinct functionality over aliases. Tailwind v4 theme tokens and modern WebTUI/TUIMorphic/termcn/textfox-inspired visual grammar remain mandatory. Deliver complete source batches, merge to main, and defer screenshots until the later capture pass.

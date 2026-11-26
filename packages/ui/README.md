@@ -63,6 +63,9 @@ The package exports these Astro components:
 
 - **Developer tooling:** `DirectoryTree`, `FileExplorer`, `TerminalOutput`, `CommandHistory`, `ProcessList`, `NetworkStatus`, `EnvironmentVariables`, `FileChange`
 
+- **Advanced AI interfaces:** `ToolApproval`, `ModelSelector`, `ContextMeter`, `StreamingText`, `AgentStatus`, `AgentTrace`, `ToolResult`, `PromptInput`
+- **Advanced data display:** `DataGrid`, `SortableTable`, `FilterableTable`, `VirtualList`, `DataInspector`, `DataList`, `MetricCard`, `ResourceMonitor`, `EmptyState`
+
 ## Themes
 
 The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Apply one with `data-tui-theme` on a wrapper to scope the theme.

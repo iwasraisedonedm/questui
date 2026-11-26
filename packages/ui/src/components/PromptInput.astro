@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props=HTMLAttributes<'div'> & {label?:string; name?:string; value?:string; placeholder?:string; rows?:number; required?:boolean; disabled?:boolean; form?:string; submitLabel?:string};
+const {label='Prompt',name='prompt',value='',placeholder='Enter prompt...',rows=3,required=true,disabled=false,form,submitLabel='Send',class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><label class="tui-field"><span class="tui-label">{label}</span><textarea class="tui-control w-full resize-y" name={name} form={form} rows={Math.max(1,Math.min(12,Number.isFinite(rows)?Math.trunc(rows):3))} required={required} disabled={disabled} placeholder={placeholder}>{value}</textarea></label><div class="mt-2 flex flex-wrap items-center justify-between gap-2"><slot name="actions" /><button type="submit" form={form} disabled={disabled} class="tui-dev-button">{submitLabel}</button></div></div>
+

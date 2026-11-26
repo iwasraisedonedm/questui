@@ -449,3 +449,26 @@ test('developer tooling filters commands and omits secret values', async ({page}
  await tree.locator('summary').click();
  await expect(tree.getByText('index.ts',{exact:true})).toBeVisible();
 });
+
+
+test('AI approval emits one scoped decision and data tables sort and filter', async ({page})=>{
+ const approval=entry(page,'tool-approval');
+ await approval.locator('tui-tool-approval').evaluate(el=>el.addEventListener('tui-tool-decision',e=>{el.setAttribute('data-observed',e.detail.requestId+':'+e.detail.decision);}));
+ await approval.getByRole('button',{name:'Approve',exact:true}).click();
+ await expect(approval.locator('tui-tool-approval')).toHaveAttribute('data-observed','demo-42:approve');
+ await expect(approval.getByRole('button',{name:'Reject',exact:true})).toBeDisabled();
+ const grid=entry(page,'data-grid');
+ await grid.getByRole('button',{name:'Count'}).click();
+ await expect(grid.locator('tbody tr').first()).toContainText('Beta');
+ await grid.getByRole('searchbox',{name:'Filter rows'}).fill('alpha');
+ await expect(grid.locator('tbody tr').filter({hasText:'Beta'})).toBeHidden();
+ await grid.getByRole('checkbox',{name:'Select row a'}).check();
+ await expect(grid.getByRole('checkbox',{name:'Select row a'})).toBeChecked();
+ const virtual=entry(page,'virtual-list');
+ await expect.poll(()=>virtual.locator('[data-index]').count()).toBeLessThan(100);
+ await virtual.locator('[data-virtual-viewport]').evaluate(el=>{el.scrollTop=el.scrollHeight;});
+ await expect(virtual.getByText('Task 100',{exact:true})).toBeVisible();
+ const inspector=entry(page,'data-inspector');
+ await inspector.locator('summary').first().click();
+ await expect(inspector.getByText('status: "ready"',{exact:true})).toBeVisible();
+});
