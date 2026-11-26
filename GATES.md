@@ -1,6 +1,6 @@
 # Gates: TUI component reference and library
 
-OWNS: openspec/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, GATES.md
+OWNS: openspec/**, docs/design/**, docs/components/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, GATES.md
 
 Scope: Maintain the source-backed old-school TUI component library and capture its production-ready end state as a comprehensive example plus a phased, implementation-ready OpenSpec roadmap.
 
@@ -66,3 +66,12 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 
 - [x] G15: The OpenSpec proposal, requirements, design, and tasks agree on the focused WebTUI/Tuimorphic-inspired scope and provide a clear handoff for phased implementation.
   EVIDENCE: Cross-reviewed the four OpenSpec artifacts; all preserve the focused Astro TUI identity, defer unsupported API expansion until a gap audit, and define checklist-based implementation phases. `openspec status` reports all planning artifacts done and `openspec validate production-ready-tui-component-library --strict` passes.
+
+- [x] G16: The comprehensive design-language document is in `docs/` and governs component implementation through the production-readiness OpenSpec design.
+  EVIDENCE: `docs/design/TUI-DESIGN-LANGUAGE.md` describes the TUI/ASCII identity, WebTUI and Tuimorphic influence, hierarchy, surfaces, borders, colors, typography, geometry, states, responsive behavior, and component families. The production-readiness design links the document. Strict OpenSpec validation and local Markdown link checks passed.
+
+- [x] G17: The component coverage roadmap identifies all current exports, accepted source-backed gaps, and broader candidates requiring evidence before export.
+  EVIDENCE: `docs/components/COMPONENT-COVERAGE-ROADMAP.md` enumerates the existing 45 exports; tracks `Box`, `TypographyBlock`, `Avatar`, `GridItem`, `Code[kbd]`, and Grid sizing; and lists broader candidates with evidence needs and scope rationale.
+
+- [ ] G18: Every accepted component addition has a documented API, package export, reference entry, isolated preview and screenshot, and relevant behavior/theme evidence.
+  EVIDENCE: Pending implementation and verification against the component coverage roadmap and OpenSpec Phase 2 checklist.

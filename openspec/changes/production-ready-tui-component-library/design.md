@@ -28,6 +28,14 @@ The current architecture favors server-rendered Astro components, native HTML co
 
 ## Decisions
 
+### Use a reference-backed component coverage map
+
+The current 45 exports are a substantial starting library, not proof that the target reference set is complete. Use [`docs/components/COMPONENT-COVERAGE-ROADMAP.md`](../../../docs/components/COMPONENT-COVERAGE-ROADMAP.md) as the inventory of existing components, accepted additions, and candidates that need further evidence. The first accepted gaps are the WebTUI `Box` and typography-block primitives, Tuimorphic `Avatar` and `GridItem`, the `Code` keyboard-key mode, and the expanded `Grid` sizing contract.
+
+The coverage target is the union of WebTUI and Tuimorphic patterns selected in the existing reference registry. Broader patterns such as command palettes, log viewers, empty states, and transient notifications remain visible in the roadmap until their reusable boundaries are demonstrated. This keeps the project ambitious while preventing product-specific compositions from becoming premature public APIs.
+
+**Alternative considered:** add only the original 45 screenshot previews and treat that count as complete. The source pages also document companion primitives, variants, and utilities; excluding them would leave gaps in the design system the library intends to represent.
+
 ### Use a fictional operations console as the complete example
 
 The working example is a **Night Shift Operations Console**: an old-school control-room interface for browsing service health, recent events, a resource tree, and contextual service details. Use deterministic local data so the example is reproducible, works offline, and demonstrates the UI library without implying a backend exists.

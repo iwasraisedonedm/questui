@@ -8,9 +8,9 @@ Depends on: none.
 
 Phase exit: the current state and evidenced gap list are documented, the production acceptance measures are measurable, and the old-school TUI scope has explicit boundaries.
 
-- [ ] 0.1 Inventory the current public exports, component APIs and states, theme tokens, docs examples, generated package files, contributor guidance, and verification commands; verify the inventory against `packages/ui/src/index.ts`, `packages/ui/package.json`, and the docs site.
-- [ ] 0.2 Map the reference registry and complete-example needs to concrete capability gaps in primitives, composition, interaction, extension, docs, and packaging; verify every proposed change has reference evidence or a clearly stated project requirement.
-- [ ] 0.3 Record the prioritized gap list and explicit non-goals, including components or APIs that should not be added; verify the list distinguishes observed defects from ideas and keeps the WebTUI/Tuimorphic-inspired TUI identity.
+- [ ] 0.1 Inventory the current public exports, component APIs and states, theme tokens, docs examples, generated package files, contributor guidance, and verification commands; verify the inventory against `packages/ui/src/index.ts`, `packages/ui/package.json`, the docs site, and the source-backed component coverage map.
+- [ ] 0.2 Map the selected WebTUI and Tuimorphic references and complete-example needs to concrete gaps in primitives, composition, interaction, extension, docs, and packaging; verify every accepted change appears in `docs/components/COMPONENT-COVERAGE-ROADMAP.md` with evidence and an implementation phase.
+- [ ] 0.3 Record the prioritized gap list and explicit non-goals, including accepted reference-backed additions and broader candidates that still need evidence; verify the list distinguishes observed gaps from evaluated ideas and keeps the focused TUI identity.
 - [ ] 0.4 Define production acceptance measures from the baseline for accessible behavior, supported themes, package consumption, documentation examples, compatibility, and runtime/performance budgets; verify each measure has an evidence source and a clear pass condition.
 
 ## Phase 1 — Establish component authoring and visual foundations
@@ -22,22 +22,26 @@ Depends on: Phase 0 baseline and acceptance measures.
 Phase exit: the component and theme conventions are documented, foundational theme issues are resolved or recorded, and a contributor can use the authoring path on a representative component.
 
 - [ ] 1.1 Document the public component contract for props, native-attribute forwarding, slots, consumer classes, semantic elements, states, exports, and style ownership; verify the contract against representative current components from each category.
-- [ ] 1.2 Document the shared TUI visual primitives and theme-token rules for framing, spacing, typography, focus, disabled, invalid, status, and interactive states; verify every supported theme has a mapped token for each required state.
+- [ ] 1.2 Document the shared TUI visual primitives and theme-token rules in [`docs/design/TUI-DESIGN-LANGUAGE.md`](../../../docs/design/TUI-DESIGN-LANGUAGE.md) for framing, spacing, typography, focus, disabled, invalid, status, and interactive states; verify every supported theme has a mapped token for each required state.
 - [ ] 1.3 Measure theme text and control contrast and correct any foundational token defects; verify the recorded contrast evidence covers all nine supported themes and focus/status states.
 - [ ] 1.4 Write a task-oriented component-authoring guide that shows how to add or extend a component, document its API, and record interaction evidence; verify a contributor can follow it for one representative component change without undocumented steps.
 
-## Phase 2 — Close evidence-backed primitive and composition gaps
+## Phase 2 — Complete reference-backed components and composition primitives
 
-Goal: improve terminal-specific building blocks and composition patterns only where the baseline shows a real gap.
+Goal: complete the reusable WebTUI and Tuimorphic component patterns selected by the coverage map, then implement only additional primitives that solve a demonstrated composition gap.
 
 Depends on: Phase 0 evidence and Phase 1 authoring conventions.
 
-Phase exit: every accepted primitive/composition gap is implemented and documented with coverage, or the evidence-backed no-new-primitive decision is recorded and the existing API is shown to satisfy the example.
+Phase exit: every accepted source-backed component and capability is implemented with API and visual coverage, or a specific item is deferred with its evidence and reason recorded in the coverage map.
 
-- [ ] 2.1 Select and document the small set of primitive or composition changes justified by Phase 0 evidence; verify each candidate maps to a concrete example need and is not already covered by an existing component or CSS token.
-- [ ] 2.2 Implement the accepted primitive and composition changes using the Phase 1 authoring contract; if no candidate meets the evidence bar, record that decision and verify the reference application can be composed from the existing API.
-- [ ] 2.3 Add behavior and rendering coverage for each changed primitive, including empty, boundary, disabled, and themed states where applicable; verify the relevant checks fail when the expected behavior is deliberately absent.
-- [ ] 2.4 Update package exports, API guidance, and focused component previews for accepted changes; verify exports and documentation stay aligned with the rendered examples.
+- [ ] 2.1 Complete the source-backed inventory of existing exports and accepted additions in `docs/components/COMPONENT-COVERAGE-ROADMAP.md`; verify every selected WebTUI and Tuimorphic component-level pattern is either present or explicitly tracked.
+- [ ] 2.2 Implement the `Box` frame primitive with square, rounded, and double variants plus documented top/bottom shearing; verify nested surfaces, custom attributes, and all supported themes remain coherent.
+- [ ] 2.3 Implement `TypographyBlock` for semantic headings, prose, inline elements, lists, and blockquotes; verify native element semantics remain intact and nested package components inherit the shared type rhythm.
+- [ ] 2.4 Extend `Grid` with auto-fit columns, independent row and column gaps, and add `GridItem` with a column-span option; verify current numeric-column and single-gap usage remains compatible.
+- [ ] 2.5 Implement `Avatar` with image, initials fallback, documented size variants, optional link semantics, and image-load failure handling; verify accessible names and deterministic fallbacks.
+- [ ] 2.6 Extend `Code` with semantic keyboard-key rendering; verify inline code behavior remains unchanged when the keyboard-key mode is off.
+- [ ] 2.7 Update package exports, README and API guidance, the component reference registry, catalog previews, and screenshots for accepted additions; verify package, docs, and catalog parity.
+- [ ] 2.8 Review each new component's default rendering, meaningful states, responsive behavior, and theme coverage against its reference evidence; record the review and any justified differences.
 
 ## Phase 3 — Make interactive components dependable
 
