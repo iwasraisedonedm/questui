@@ -210,3 +210,20 @@ All require a visible label, forward native input attributes and consumer classe
 | `Toast` | Dismissible inline notification with optional live announcement and cancelable tui-dismiss event. Host application owns positioning, queueing and focus restoration; no auto-expiry. |
 | `NotificationCenter` | Native notification disclosure with local read/unread management, count, mark-all and per-item controls, and read events. Persistence and server synchronization are consumer-owned. |
 | `ActivityIndicator` | Compact process-state indicator with explicit text, square glyph and optional live status. Active animation respects reduced motion. |
+
+## Data visualization — batch 11
+
+All render on the server with Tailwind v4 theme roles, responsive SVG or HTML and no client chart dependency. Caller supplies data; data tables or exact visible values are included. Designed for bounded dashboard datasets, not large-data virtualization.
+
+| Export | API |
+|---|---|
+| `BarChart` | Horizontal/vertical signed bars with shared zero baseline, finite values and expandable exact data table. |
+| `LineChart` | Ordered category trend with finite values, constant/single-point handling and exact data table. |
+| `Sparkline` | Compact trend strip with exact ordered data values; no client chart runtime. |
+| `Histogram` | Equal-width bins over finite samples; last bin includes maximum, constant data uses one bin; exact counts in table. |
+| `Heatmap` | Semantic matrix table with intensity shading, visible exact values and missing-value markers. |
+| `Gauge` | Bounded semicircular utilization gauge with accessible meter semantics and visible value/endpoints. |
+| `DonutChart` | Nonnegative proportional segments, visible legend and exact values; zero-total empty state, repeated palette for large datasets. |
+| `ScatterPlot` | Finite XY points with independent scales, constant-axis handling, visible domain summary and exact data table. |
+| `TimeSeries` | Chronologically sorted timestamp-proportional trend; numeric times are epoch milliseconds; invalid records omitted, UTC data table. |
+| `Meter` | Native meter for bounded measurements with optional low/high/optimum thresholds and explicit displayed value. |

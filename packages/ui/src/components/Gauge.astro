@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'figure'> & { label: string; value: number; min?: number; max?: number; unit?: string };
+const { label, value, min = 0, max = 100, unit = '', class: className, ...attributes } = Astro.props;
+const lower=Number.isFinite(min)?min:0;
+const upper=Number.isFinite(max)&&max>lower?max:lower+100;
+const amount=Number.isFinite(value)?Math.max(lower,Math.min(upper,value)):lower;
+const percent=(amount-lower)/(upper-lower)*100;
+---
+<figure {...attributes} class:list={['tui-chart', 'min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption><div role="meter" aria-label={label} aria-valuemin={lower} aria-valuemax={upper} aria-valuenow={amount} aria-valuetext={amount+' '+unit}><svg viewBox="0 0 120 70" aria-hidden="true" class="tui-chart__svg"><path d="M10 60 A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke="var(--tui-line)" stroke-width="7"/><path d="M10 60 A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke="var(--tui-accent)" stroke-width="7" stroke-dasharray={percent+' 100'}/><text x="60" y="57" text-anchor="middle" fill="var(--tui-fg)" font-size="14">{amount}{unit}</text></svg></div><div class="flex justify-between text-xs text-terminal-muted"><span>{lower}</span><span>{upper}</span></div></figure>

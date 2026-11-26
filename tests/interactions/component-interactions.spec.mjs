@@ -424,3 +424,17 @@ test('feedback components expose bounded progress and local notification state',
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(entry(page,'activity-indicator').locator('.tui-activity-indicator--active .tui-activity-indicator__glyph')).toHaveCSS('animation-name','none');
 });
+
+
+test('data visualizations expose exact data and native bounded meters', async ({ page }) => {
+ const bar = entry(page,'bar-chart');
+ await bar.locator('summary').click();
+ await expect(bar.getByRole('table')).toContainText('72');
+ const heat = entry(page,'heatmap');
+ await expect(heat.getByRole('table')).toContainText('48');
+ await expect(entry(page,'gauge').getByRole('meter',{name:'CPU utilization'})).toHaveAttribute('aria-valuenow','72');
+ await expect(entry(page,'meter').getByRole('meter',{name:'Memory usage'})).toHaveJSProperty('value',64);
+ const time = entry(page,'time-series');
+ await time.locator('summary').click();
+ await expect(time.getByRole('table')).toContainText('2026-11-26T08:00:00.000Z');
+});

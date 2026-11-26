@@ -115,3 +115,7 @@ CommandPalette uses native dialog focus containment, scoped filtering, arrow mov
 ## Batch 10 feedback and status
 
 Banner, MultiProgress, ProgressCircle, Skeleton, StatusMessage and ActivityIndicator render supplied state. Toast dismisses with a cancelable event; NotificationCenter uses native disclosure, local read state and bubbling read events. Motion is optional/reduced-motion-aware; no global queue or server persistence.
+
+## Batch 11 data visualization
+
+Static server-rendered charts, native meter and accessible exact data tables/legends. Native disclosure exposes tabular data without custom keyboard handling. No live fetching, animation or chart runtime.

@@ -157,3 +157,7 @@ Seven exports: `CommandPalette`, `Pagination`, `Stepper`, `Sidebar`, `Navigation
 ## Batch 10 — web feedback and status
 
 Eight source exports: `Banner`, `MultiProgress`, `ProgressCircle`, `Skeleton`, `StatusMessage`, `Toast`, `NotificationCenter`, `ActivityIndicator`. Astro frontend components using Tailwind CSS v4 semantic utilities and shared component CSS. Browser-native progress and disclosure; scoped client scripts only for dismiss/read interactions. Runtime and actual capture evidence pending.
+
+## Batch 11 — data visualization
+
+Ten source exports added: `BarChart`, `LineChart`, `Sparkline`, `Histogram`, `Heatmap`, `Gauge`, `DonutChart`, `ScatterPlot`, `TimeSeries`, `Meter`. Browser-native responsive charts with exact data alternatives and no chart runtime. Runtime, contrast and actual screenshot evidence pending.
