@@ -88,3 +88,11 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 ## Themes
 
 Set `data-tui-theme` on a wrapper. Available names are `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Components inherit CSS variables, so a theme can also be scoped to a subtree.
+
+## Modern structural modes (batch 01)
+
+| Component | Additional props | Contract |
+|---|---|---|
+| `Box` | `line`: `quiet` (default), `strong`, `dashed`; `density`: `standard` (default), `compact`; `surface`: `panel` (default), `transparent`; `title` | Optional visible title and compact theme-aware frame. Use explicit heading or label semantics in the content when needed. Existing variants remain compatible. |
+| `Grid` | `connected` (default `false`) | One-pixel shared rules and panel-colored direct children; overrides visual gaps when enabled. Combine with `GridItem` spans or auto-fit columns. |
+| `View` | `framed` (default `false`) | Opt-in square border and compact inset; retains native scrolling and keyboard focus; width is constrained to its parent. |

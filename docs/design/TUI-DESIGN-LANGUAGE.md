@@ -6,6 +6,8 @@ This document describes the visual and interaction language for the TUI componen
 
 The library brings the character of old-school terminal interfaces into semantic, browser-native UI. It should feel like a carefully organized control surface: compact, deliberate, information-rich, and built from text, lines, box-drawing forms, and a restrained palette. Its browser rendering should preserve the clarity and keyboard orientation of a terminal without pretending that a web page is a real shell.
 
+Modernized terminal design is the direction: precise single-pixel rules, compact titles, connected surfaces, and restrained contrast rather than heavy retro blocks or simulated desktop chrome. [textfox](https://github.com/adriankarlen/textfox) is a structural reference for continuous linework and compact chrome. Midnight Commander is not a design reference. Existing rounded and double variants remain opt-in for compatibility; square single-line framing is the default.
+
 The design takes visual and compositional cues from [WebTUI](https://webtui.ironclad.sh/) and [Tuimorphic](https://tuimorphic.com/docs). Those projects are references for terminal typography, character-cell spacing, box framing, themes, and component states. They are not templates to copy. This library keeps its Astro-native implementation, its public API, and its own token system.
 
 ## Design Intent
