@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own = {size?:'sm'|'md'|'lg'|'xl'|'full';padded?:boolean};
+type Props = Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const {size='lg',padded=true,class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} class:list={['tui-container','tui-container-'+size,padded&&'tui-container-padded',className]}><slot/></div>
+

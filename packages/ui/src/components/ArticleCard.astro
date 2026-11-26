@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own = {label:string;description?:string;href:string;author?:string;published?:string;category?:string;image?:string;imageAlt?:string};
+type Props = Omit<HTMLAttributes<'article'>,keyof Own> & Own;
+const {label,description,href,author,published,category,image,imageAlt='',class:className,...attributes}=Astro.props;
+
+---
+<article {...attributes} class:list={['tui-composite-card','min-w-0 border border-terminal-line bg-terminal-panel',className]}>{image&&<img class="tui-card-media" src={image} alt={imageAlt} loading="lazy" decoding="async"/>}<div class="grid gap-2 p-3">{category&&<p class="text-xs text-terminal-accent">{category}</p>}<h3 class="text-sm font-semibold break-words"><a href={href} class="underline">{label}</a></h3>{description&&<p class="text-xs text-terminal-muted break-words">{description}</p>}<p class="flex flex-wrap gap-2 text-xs text-terminal-muted">{author&&<span>{author}</span>}{published&&<time datetime={published}>{published}</time>}</p><slot/></div>{Astro.slots.has("actions")&&<footer class="border-t border-terminal-line p-3"><slot name="actions"/></footer>}</article>
+

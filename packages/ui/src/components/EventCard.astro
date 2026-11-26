@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own = {label:string;date:string;start?:string;end?:string;description?:string;location?:string;href?:string};
+type Props = Omit<HTMLAttributes<'article'>,keyof Own> & Own;
+const {label,date,start,end,description,location,href,class:className,...attributes}=Astro.props;
+
+---
+<article {...attributes} class:list={['tui-composite-card','min-w-0 border border-terminal-line bg-terminal-panel',className]}><div class="grid gap-2 p-3"><p class="text-xs text-terminal-muted"><time datetime={date}>{date}</time> · {start??'All day'}{end?' – '+end:''}</p><h3 class="text-sm font-semibold break-words">{label}</h3>{description&&<p class="text-xs text-terminal-muted break-words">{description}</p>}{location&&<p class="text-xs">Location: {location}</p>}{href&&<a href={href} class="text-xs underline">Event details</a>}<slot/></div>{Astro.slots.has("actions")&&<footer class="border-t border-terminal-line p-3"><slot name="actions"/></footer>}</article>
+

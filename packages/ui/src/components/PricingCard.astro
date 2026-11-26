@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own = {label:string;price:string;interval?:string;description?:string;features?:{label:string;included?:boolean}[];featured?:boolean;href?:string;actionLabel?:string};
+type Props = Omit<HTMLAttributes<'article'>,keyof Own> & Own;
+const {label,price,interval,description,features=[],featured=false,href,actionLabel='Choose plan',class:className,...attributes}=Astro.props;
+
+---
+<article {...attributes} class:list={['tui-composite-card','min-w-0 border border-terminal-line bg-terminal-panel',className]}><div class:list={['grid gap-2 p-3',featured&&'border-t-2 border-terminal-accent']}>{featured&&<p class="text-xs text-terminal-accent">[ FEATURED ]</p>}<h3 class="text-sm font-semibold break-words">{label}</h3><p class="text-2xl font-semibold tabular-nums">{price}{interval&&<span class="text-xs font-normal text-terminal-muted"> / {interval}</span>}</p>{description&&<p class="text-xs text-terminal-muted break-words">{description}</p>}<ul class="m-0 grid list-none gap-1 p-0 text-xs">{features.map(feature=><li><span aria-hidden="true">{feature.included===false?'[-]':'[+]'} </span><span class="sr-only">{feature.included===false?'Not included: ':'Included: '}</span>{feature.label}</li>)}</ul>{href&&<a class="tui-dev-button text-center" href={href}>{actionLabel}</a>}<slot/></div>{Astro.slots.has("actions")&&<footer class="border-t border-terminal-line p-3"><slot name="actions"/></footer>}</article>
+

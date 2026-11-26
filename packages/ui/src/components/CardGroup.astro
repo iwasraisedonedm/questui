@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own = {label?:string;minWidth?:number;gap?:number;connected?:boolean;style?:string};
+type Props = Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const {label,minWidth=220,gap=12,connected=false,style,class:className,...attributes}=Astro.props;
+const mw=Number.isFinite(minWidth)?Math.max(80,Math.min(800,minWidth)):220;const g=Number.isFinite(gap)?Math.max(0,Math.min(64,gap)):12;
+---
+<div {...attributes} aria-label={label} role={label?'group':undefined} class:list={['tui-card-group',connected&&'tui-card-group-connected',className]} style={'--tui-card-min:'+mw+'px;--tui-card-gap:'+g+'px;'+(style??'')}><slot/></div>
+

@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own = {offset?:number;edge?:'top'|'bottom';label?:string;style?:string};
+type Props = Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const {offset=0,edge='top',label,style,class:className,...attributes}=Astro.props;
+const o=Number.isFinite(offset)?Math.max(0,Math.min(400,offset)):0;
+---
+<div {...attributes} role={label?'region':undefined} aria-label={label} class:list={['tui-sticky-panel border border-terminal-line bg-terminal-panel',edge==='bottom'?'tui-sticky-bottom':'tui-sticky-top',className]} style={'--tui-sticky-offset:'+o+'px;'+(style??'')}><slot/></div>
+

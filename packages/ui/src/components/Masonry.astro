@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own = {columns?:number;gap?:number;label?:string;style?:string};
+type Props = Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const {columns=3,gap=12,label,style,class:className,...attributes}=Astro.props;
+const count=Number.isFinite(columns)?Math.max(1,Math.min(6,Math.trunc(columns))):3;const g=Number.isFinite(gap)?Math.max(0,Math.min(64,gap)):12;
+---
+<div {...attributes} role={label?'group':undefined} aria-label={label} class:list={['tui-masonry',className]} style={'--tui-masonry-columns:'+count+';--tui-layout-gap:'+g+'px;'+(style??'')}><slot/></div>
+

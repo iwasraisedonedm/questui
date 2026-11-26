@@ -66,6 +66,10 @@ The package exports these Astro components:
 - **Advanced AI interfaces:** `ToolApproval`, `ModelSelector`, `ContextMeter`, `StreamingText`, `AgentStatus`, `AgentTrace`, `ToolResult`, `PromptInput`
 - **Advanced data display:** `DataGrid`, `SortableTable`, `FilterableTable`, `VirtualList`, `DataInspector`, `DataList`, `MetricCard`, `ResourceMonitor`, `EmptyState`
 
+- **Calendar & scheduling:** `Calendar`, `MonthView`, `WeekView`, `DayView`, `Agenda`, `DateRangePicker`, `TimeRangePicker`, `EventCard`
+- **Cards & containers:** `FeatureCard`, `StatCard`, `MediaCard`, `ProfileCard`, `PricingCard`, `ArticleCard`, `ProductCard`, `CardGroup`
+- **Advanced layouts:** `Masonry`, `BentoGrid`, `DashboardGrid`, `Container`, `Section`, `Shell`, `SplitLayout`, `StickyPanel`, `Toolbar`, `StatusBar`
+
 ## Themes
 
 The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Apply one with `data-tui-theme` on a wrapper to scope the theme.

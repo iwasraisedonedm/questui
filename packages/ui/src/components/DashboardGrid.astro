@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own = {minWidth?:number;gap?:number;label?:string;style?:string};
+type Props = Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const {minWidth=240,gap=12,label,style,class:className,...attributes}=Astro.props;
+const mw=Number.isFinite(minWidth)?Math.max(80,Math.min(800,minWidth)):220;const g=Number.isFinite(gap)?Math.max(0,Math.min(64,gap)):12;
+---
+<div {...attributes} role={label?'group':undefined} aria-label={label} class:list={['tui-dashboard-grid',className]} style={'--tui-card-min:'+mw+'px;--tui-card-gap:'+g+'px;'+(style??'')}><slot/></div>
+
