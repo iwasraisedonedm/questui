@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = resolve(root, 'packages/ui');
 const fixtureRoot = resolve(root, 'tests/consumer-fixture');
+const packageManifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
 const runRoot = mkdtempSync(join(tmpdir(), 'tui-components-packed-consumer-'));
 const artifactDir = join(runRoot, 'artifact');
 const consumerDir = join(runRoot, 'consumer');
@@ -20,16 +21,25 @@ function run(command, args, cwd) {
   if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} failed with status ${result.status}`);
 }
 
-run('pnpm', ['build'], packageRoot);
-run('pnpm', ['pack', '--pack-destination', artifactDir], packageRoot);
-const archives = readdirSync(artifactDir).filter((name) => name.endsWith('.tgz'));
-assert.equal(archives.length, 1, 'package pack should produce exactly one tarball');
-const archivePath = join(artifactDir, archives[0]);
+const archiveFlagIndex = process.argv.indexOf('--archive');
+let archivePath;
+if (archiveFlagIndex >= 0) {
+  const providedArchive = process.argv[archiveFlagIndex + 1];
+  assert.ok(providedArchive, 'provide a path after --archive');
+  archivePath = resolve(providedArchive);
+  assert.ok(existsSync(archivePath), `provided package archive does not exist: ${archivePath}`);
+} else {
+  run('pnpm', ['build'], packageRoot);
+  run('pnpm', ['pack', '--pack-destination', artifactDir], packageRoot);
+  const archives = readdirSync(artifactDir).filter((name) => name.endsWith('.tgz'));
+  assert.equal(archives.length, 1, 'package pack should produce exactly one tarball');
+  archivePath = join(artifactDir, archives[0]);
+}
 
 cpSync(fixtureRoot, consumerDir, { recursive: true });
 const manifestPath = join(consumerDir, 'package.json');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-manifest.dependencies['tui-components'] = `file:${archivePath}`;
+manifest.dependencies[packageManifest.name] = `file:${archivePath}`;
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
 run('pnpm', ['install', '--no-frozen-lockfile'], consumerDir);

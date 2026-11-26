@@ -27,7 +27,7 @@ export function GET() {
 
   return new Response(JSON.stringify({
     $schema: 'https://ui.shadcn.com/schema/registry.json',
-    name: 'tui-components',
+    name: 'astro-tui-components',
     homepage: 'https://github.com/iwasraisedonedm/tui-components',
     items,
   }, null, 2), {

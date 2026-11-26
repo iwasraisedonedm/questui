@@ -1,23 +1,23 @@
 # Gates: TUI component reference and library
 
-OWNS: openspec/**, docs/design/**, docs/components/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, scripts/verify-packed-consumer.mjs, tests/**, playwright.config.mjs, package.json, pnpm-lock.yaml, .github/workflows/**, spec/**, CONTRIBUTING.md, GATES.md
+OWNS: openspec/**, docs/design/**, docs/components/**, docs/references/**, docs/release/**, packages/ui/src/**, packages/ui/README.md, packages/ui/LICENSE, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, scripts/verify-packed-consumer.mjs, tests/**, playwright.config.mjs, package.json, pnpm-lock.yaml, LICENSE, .github/workflows/**, spec/**, CONTRIBUTING.md, GATES.md
 
 Scope: Maintain the source-backed old-school TUI component library and capture its production-ready end state as a comprehensive example plus a phased, implementation-ready OpenSpec roadmap.
 
-- [x] G1: The OpenSpec change validates against the repository schema.
-  CHECK: openspec validate expand-astro-tui-component-library --strict
-  EXPECT: Change 'expand-astro-tui-component-library' is valid
-  EVIDENCE: automatic-evidence=v1; definition-sha256=858692cdbf9c5004315561b3b1b9adfd41d6a3a23473e8ce92fa50dac81ccc1b; exit=0; EXPECT=matched; output-sha256=02bafd561617ba1fed875c9064f25708c5e17f5b273fb899941e65b43ea2e1f4; output-bytes=53; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+- [x] G1: The OpenSpec release change validates against the repository schema.
+  CHECK: openspec validate prepare-astro-tui-components-0-2-0 --strict
+  EXPECT: Change 'prepare-astro-tui-components-0-2-0' is valid
+  EVIDENCE: automatic-evidence=v1; definition-sha256=19b6f18a07682ae460faf45a502a3fdf597e494d78b2ec122ea2495e646e05ec; exit=0; EXPECT=matched; output-sha256=ced43b3293810fb5611a7f7e1360874cc4670e6641dafa4456bae7f13c4a91f5; output-bytes=53; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G2: The docs app check succeeds after the component and registry changes.
   CHECK: pnpm check
   EXPECT: 0 warnings
-  EVIDENCE: automatic-evidence=v1; definition-sha256=0f3cdc23ab674d0f5662e1e8d47ddf17c6673b640d4763e95d0c04395e0237b4; exit=0; EXPECT=matched; output-sha256=8a81d2ce1072ea5742ed912dcf2ec0e99c3f6c27e1d3b7e489afbb73cfb8c818; output-bytes=280; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=0f3cdc23ab674d0f5662e1e8d47ddf17c6673b640d4763e95d0c04395e0237b4; exit=0; EXPECT=matched; output-sha256=c6c615d54bd3ac96a515e7ab541e2f7eb17bd6f294f1f4d33ac402e31eec969e; output-bytes=280; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G3: The package and docs production build succeeds.
   CHECK: pnpm build
   EXPECT: Complete!
-  EVIDENCE: automatic-evidence=v1; definition-sha256=3f50223bd80020cfeb22cefdeb8f478ef02516c457492bc981f1ecf104e31430; exit=0; EXPECT=matched; output-sha256=71a9c211483df81ae67355982e9683ce387af8f2e2c8acbdd3c68c282185c900; output-bytes=2891; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=3f50223bd80020cfeb22cefdeb8f478ef02516c457492bc981f1ecf104e31430; exit=0; EXPECT=matched; output-sha256=300019833c03bf01ff0d1eed4ccaa5a49b0efe273832143222e7d9b33879d8ef; output-bytes=3175; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G4: Every supplied reference has an evidence entry and requested screenshot/source link.
   EVIDENCE: 102 unique URL records each resolve to a captured-page note and screenshot; all 49 component rows link to local Astro source and inspected upstream page/source. The reference validator found no missing files or empty page notes.
@@ -28,7 +28,7 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [x] G6: Built registry index and item routes cover every package export.
   CHECK: pnpm build && node scripts/verify-component-registry.mjs registry
   EXPECT: registry verification passed: 49 components and theme
-  EVIDENCE: automatic-evidence=v1; definition-sha256=02e0b606541eef101fc0bd4f4a7edbe33c063ba32a8f607fe763c0c87eb3658d; exit=0; EXPECT=matched; output-sha256=fc84ee618301eabb410294bb23bd4264c2fee2667cc22f127c55f359c708ad8a; output-bytes=3223; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=02e0b606541eef101fc0bd4f4a7edbe33c063ba32a8f607fe763c0c87eb3658d; exit=0; EXPECT=matched; output-sha256=20c0be94bfc13a6d8d271de9f5ec962de306097fb0405498d25a539b933af96e; output-bytes=3230; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G7: Package README inventories every exported component and theme.
   CHECK: node scripts/verify-component-registry.mjs readme
@@ -38,22 +38,22 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [x] G8: The component registry specification validates and the docs app checks and builds.
   CHECK: openspec validate component-registry --strict && pnpm check && pnpm build
   EXPECT: Complete!
-  EVIDENCE: automatic-evidence=v1; definition-sha256=becd4b0074548290b19fce2e5168fe89c63d9bb17bab5bdd59551ede9d7aa939; exit=0; EXPECT=matched; output-sha256=55383821153ce6bc5aedfd462438c0ae1f4e0b098450303a34fa3ac8047b6134; output-bytes=3214; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=becd4b0074548290b19fce2e5168fe89c63d9bb17bab5bdd59551ede9d7aa939; exit=0; EXPECT=matched; output-sha256=eb70f6ed3a9d03b046661a906221bc9779a6fc67e9f32f06baf17669f2131ceb; output-bytes=3498; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G9: The catalog has exactly one isolated preview for every exported component.
   CHECK: pnpm build && node scripts/verify-component-visual-catalog.mjs previews
   EXPECT: preview verification passed: 49 components
-  EVIDENCE: automatic-evidence=v1; definition-sha256=2174656afea81b7edb4ea4761f16410157356d5f2eaf50dcd8cab97ca2b39144; exit=0; EXPECT=matched; output-sha256=2775ad08e18ee36702dc25743340c13983986ca47ec980a54fc3a0c4600d4fb9; output-bytes=3212; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=2174656afea81b7edb4ea4761f16410157356d5f2eaf50dcd8cab97ca2b39144; exit=0; EXPECT=matched; output-sha256=c122bfafc1f67ae348a913cd565bb246f687d4718e1d8a5c0a1dd1c246d776d6; output-bytes=3218; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G10: Every component has a linked screenshot with accessible text.
   CHECK: node scripts/verify-component-visual-catalog.mjs screenshots
   EXPECT: screenshot verification passed: 49 components
-  EVIDENCE: automatic-evidence=v1; definition-sha256=878b2384377c8800770856968afeacb2b88ab7ce18aad6801f70bc462cdabc59; exit=0; EXPECT=matched; output-sha256=551ba5ef804200e8e79df31d7c6623f7079a3eed4a9113a6655afbb2ac4e2840; output-bytes=56; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=878b2384377c8800770856968afeacb2b88ab7ce18aad6801f70bc462cdabc59; exit=0; EXPECT=matched; output-sha256=e0fbacf03e7b40b3110d6d040ea58bc163dfd33f2f4fc48157c2d669e823cf6f; output-bytes=56; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G11: The visual-catalog change and docs app pass strict validation and build checks.
   CHECK: openspec validate component-visual-catalog --strict && pnpm check && pnpm build
   EXPECT: Complete!
-  EVIDENCE: automatic-evidence=v1; definition-sha256=120adbab1489b20f80ad9ae788634eae6c9ef9a60cf5661e1c12729f414d7963; exit=0; EXPECT=matched; output-sha256=5489d033ac91281fdc274af60c9fbe6714d29f922340d179799fec61d56df1d9; output-bytes=3213; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=262416311eda/27 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=120adbab1489b20f80ad9ae788634eae6c9ef9a60cf5661e1c12729f414d7963; exit=0; EXPECT=matched; output-sha256=d9689e3db3d45ee3ac5012dda2fc41d7db05d57124540e08968317b45e02a51a; output-bytes=3504; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G12: Each default preview and screenshot is visually reviewed in a controlled browser.
   EVIDENCE: Reviewed a labelled contact sheet of all 49 component PNGs, the full rendered catalog, and the Night Shift Operations Console at desktop, tablet, and mobile widths in controlled agent-browser. All 49 catalog images decoded successfully and the browser reported no page errors.
@@ -85,39 +85,35 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [x] G21: Every public export is represented in a source-derived interaction matrix with keyboard and state behavior or an explicit non-interactive classification.
   EVIDENCE: `docs/components/INTERACTION-MATRIX.md` maps all 49 exports, groups the Toggle/Switch and Slider/Range aliases, records native/custom behavior, and links to automated behavior/accessibility evidence plus explicit coverage limits.
 
-- [x] G22: The complete terminal reference application builds and its primary user flows are verified.
-  CHECK: pnpm check && pnpm build && openspec validate production-ready-tui-component-library --strict
-  EXPECT: Complete!
-  EVIDENCE: automatic-evidence=v1; definition-sha256=74d99d7dfe4bbe055ddd57d5d6a38d0954ae0c4772bd219422e9d5f9fa5f067c; exit=0; EXPECT=matched; output-sha256=8c488e553b8210e0d4dcda7df47871bd0c68c773b962745f01ca847f956ce711; output-bytes=3505; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
+- [x] G22: The terminal reference application builds and the current release OpenSpec change validates.
+  CHECK: pnpm check && pnpm build && openspec validate prepare-astro-tui-components-0-2-0 --strict
+  EXPECT: Change 'prepare-astro-tui-components-0-2-0' is valid
+  EVIDENCE: automatic-evidence=v1; definition-sha256=8f04e9e6b43b045aeab5827cdec5d91bac470772fbbb8eb9c36d237e3eae688a; exit=0; EXPECT=matched; output-sha256=d0e32f98dd632f87cfe2fd2f1f03e50a6d181c7728a8763c16efdff73e2c21ce; output-bytes=3507; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G23: Production component interaction tests cover the documented keyboard, focus, selection, form, dismissal, and failure/boundary contracts.
   CHECK: pnpm test:interactions
-  EXPECT: 21 passed
-  EVIDENCE: All 21 Chromium tests passed: 15 component behavior scenarios, three reference-console workflows for search/selection, event/theme/action behavior and responsive widths, and three accessibility/reduced-motion checks.
+  EXPECT: 23 passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=0e9dce3da12411d3cfd40cf2c4fd22d3d207dd1238053825f4e7be4c15986c67; exit=0; EXPECT=matched; output-sha256=72f5a2203b853671d2efc8e1eda842633b725537a666f89a80b2253d194813b0; output-bytes=5807; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G24: The documented component accessibility audit is backed by automated checks across every supported theme and identifies its limitations.
   CHECK: pnpm test:interactions
-  EXPECT: axe, focus/target, and reduced-motion checks pass
-  EVIDENCE: `docs/design/ACCESSIBILITY-AUDIT.md` records nine-theme axe and focus/24px target checks, reduced-motion results, separate theme contrast evidence, related WCAG criteria, Chromium-only/AT limitations, and avoids claiming full-product conformance.
+  EXPECT: 23 passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=0e9dce3da12411d3cfd40cf2c4fd22d3d207dd1238053825f4e7be4c15986c67; exit=0; EXPECT=matched; output-sha256=dcbefbc86b1142e379ceb2ccef99d61adb41086203d807ad91b0a650ec282635; output-bytes=5807; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G25: Updated component contracts, preview states, and screenshot assets agree after the interaction audit.
   CHECK: pnpm check && pnpm build && node scripts/verify-component-visual-catalog.mjs previews && node scripts/verify-component-visual-catalog.mjs screenshots
-  EXPECT: check/build succeed; 49 previews and 49 screenshots verify
-  EVIDENCE: Check reported 0 errors/warnings/hints; package/docs build completed; preview parity passed for 49 components; screenshot parity passed for 49 components (201 KiB). Eleven affected captures were refreshed at the documented viewport and media preferences.
+  EXPECT: screenshot verification passed: 49 components
+  EVIDENCE: automatic-evidence=v1; definition-sha256=c3cfccbdc24431ec34d8c26a053a34261dbd57b57d9ea7be2925fa9fedadf7eb; exit=0; EXPECT=matched; output-sha256=549d7ecddb85487a7d781d1dd4a8f7f91557f238042f128216607133cf6e48e7; output-bytes=3553; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G26: Supported runtime and framework claims match current official requirements and reproducible packed-consumer results.
-  CHECK: pnpm test:consumer
-  EXPECT: Astro static consumer build passes
-  EVIDENCE: [`docs/design/SUPPORTED-ENVIRONMENTS.md`](docs/design/SUPPORTED-ENVIRONMENTS.md) cites official Node/Astro/Tailwind requirements, records Astro 7.4.13/Tailwind 4.3.5/static output, declares the tested Astro peer range, and lists known browser/rendering limits. The packed fixture passed locally on Node 22.23.4, 24.22.3, and 26.13.1.
+  EVIDENCE: [`docs/design/SUPPORTED-ENVIRONMENTS.md`](docs/design/SUPPORTED-ENVIRONMENTS.md) cites official Node/Astro/Tailwind requirements, records Astro 7.4.13/Tailwind 4.3.5/static output, declares the tested Astro peer range, and lists known browser/rendering limits. The exact release archive passed the consumer fixture on Node 22.23.4, 24.22.3, and 26.13.1.
 
 - [x] G27: A clean external consumer can install the actual package archive and compile its components, CSS, and themes.
   CHECK: pnpm test:consumer
   EXPECT: packed consumer verification passed
-  EVIDENCE: `scripts/verify-packed-consumer.mjs` builds and packs the package, installs the tarball outside the workspace, imports named components and CSS/theme exports, builds the static app, and validates output. All three local Node LTS runs passed.
+  EVIDENCE: automatic-evidence=v1; definition-sha256=fde0a47df201477636f79af6cc0e4b2b5e9f76248d4e089ceb68aa4ded0c6659; exit=0; EXPECT=matched; output-sha256=dc90795ceda3a03d1a37d3ee5006de09ce3ae2e3758292f89457dddf8d83d38f; output-bytes=3359; shell=/bin/sh; cwd=/home/quest/.codex/worktrees/tui-component-library/tui-components; path=ab559d979dad/28 entries
 
 - [x] G28: Pull-request automation was evaluated and its validation contract was established without privileged or untrusted agent execution.
-  CHECK: Historical workflow validation before owner-directed removal
-  EXPECT: actionlint and syntax validation passed before both hosted workflows were removed.
   EVIDENCE: `actionlint` 1.7.7, syntax checks, and successful hosted pull-request and main-push runs (including Node 22/24/26) are historical evidence recorded in task 5.4. The owner later directed removal of both hosted workflows; `pnpm validate`, `pnpm test:interactions`, and `pnpm test:consumer` remain the local quality path. No hosted workflow is currently active.
 
 - [x] G29: Contributor setup, change conventions, verification commands, and release ownership are documented and each command works from a clean checkout.
@@ -130,7 +126,7 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   EVIDENCE: The closeout report distinguishes historical hosted workflow evidence from current local validation and retains Chromium-only automation and unverified SSR, alternate framework versions, assistive-technology, and physical-device coverage as limitations.
 
 - [x] G32: Reconfirm production-readiness sign-off after the newly accepted structural expansion is verified.
-  EVIDENCE: On 2026-11-26, the project owner directed the agent to complete the recommended follow-up with full authority. After reviewing the completed 39/39 roadmap, 23 passing Chromium checks, all 49 catalog assets, validated main specs, and packed-consumer builds on Node 22.23.4, 24.22.3, and 26.13.1, the expanded readiness sign-off is recorded in [`docs/design/PRODUCTION-READINESS-CLOSEOUT.md`](docs/design/PRODUCTION-READINESS-CLOSEOUT.md). The proposed `0.2.0` preparation record is [`docs/release/0.2.0-preparation.md`](docs/release/0.2.0-preparation.md). Documented browser, rendering, and assistive-technology limits remain explicit. Publication, tag creation, and distribution-tag changes are not authorized.
+  EVIDENCE: On 2026-11-26, the project owner directed the agent to complete the recommended follow-up with full authority. After reviewing the completed 39/39 roadmap, 23 passing Chromium checks, all 49 catalog assets, validated main specs, and packed-consumer builds on Node 22.23.4, 24.22.3, and 26.13.1, the expanded readiness sign-off is recorded in [`docs/design/PRODUCTION-READINESS-CLOSEOUT.md`](docs/design/PRODUCTION-READINESS-CLOSEOUT.md). The `astro-tui-components@0.2.0` release record is [`docs/release/0.2.0-preparation.md`](docs/release/0.2.0-preparation.md). The owner authorized publication; package-specific verification and registry authentication remain release gates. Documented browser, rendering, and assistive-technology limits remain explicit.
 
 - [x] G33: Structural batch 01 adds modern Box, Grid, and View modes with compatibility, theme, responsive, registry, and packed-consumer evidence.
   EVIDENCE: `pnpm test:interactions` passed 23 Chromium checks across wide and narrow layouts and all-theme accessibility coverage; registry/preview verification passed; packed consumers passed on Node 22.23.4, 24.22.3, and 26.13.1 after these structural additions.
@@ -140,3 +136,6 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 
 - [x] G35: Structural batch 02 verifies Box corner ticks, Divider rules, Separator modes, and SidebarLayout modes, including refreshed previews.
   EVIDENCE: The 23 Chromium checks cover decorative corner semantics, full Divider rules, vertical/dashed Separator modes, and SidebarLayout landmark and narrow stacking. Box, Divider, Separator, and SidebarLayout captures were refreshed and visually reviewed; all 49 previews and screenshots verify.
+
+- [ ] G36: The distinct MIT-licensed package release is built, verified, published, and tagged from its merged source.
+  EVIDENCE: Pending publication, registry verification, and matching `v0.2.0` source tag. Local package metadata, exact archive SHA-256, repository checks, and Node 22/24/26 consumer results are recorded in OpenSpec change `prepare-astro-tui-components-0-2-0` and `docs/release/0.2.0-preparation.md`.
