@@ -292,3 +292,29 @@ test('structural modes render decorative corners and semantic separators', async
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(pane.locator('.tui-sidebar-layout__sidebar')).toHaveCSS('grid-column-start', '1');
 });
+
+
+test('developer data and AI displays expose supplied content without actions', async ({ page }) => {
+  await expect(entry(page,'key-value').locator('dd').first()).toHaveText('edge-01');
+  await expect(entry(page,'log').getByRole('region',{name:'Log'})).toHaveAttribute('tabindex','0');
+  const tool = entry(page,'tool-call').locator('details');
+  await expect(tool).toHaveAttribute('open','');
+  await tool.locator('summary').click();
+  await expect(tool).not.toHaveAttribute('open','');
+  await expect(entry(page,'token-usage').locator('meter')).toHaveJSProperty('value',3200);
+  await expect(entry(page,'chat-thread').getByRole('region',{name:'Conversation'})).toContainText('Ready.');
+});
+
+test('structural primitives preserve native disabled behavior and accessible sizing', async ({ page }) => {
+  const group = entry(page, 'fieldset-frame');
+  await expect(group.locator('fieldset').filter({ hasText: 'Locked' })).toHaveAttribute('disabled', '');
+  await expect(group.getByRole('textbox', { name: 'Locked host' })).toBeDisabled();
+  await expect(entry(page, 'section-frame').getByRole('heading', { name: 'Queue' })).toBeVisible();
+  const pane = entry(page, 'resizable-pane');
+  await pane.locator('.tui-resizable-pane').evaluate(el => { el.parentElement.style.width = '400px'; });
+  const range = pane.getByRole('slider', { name: 'Primary width' });
+  await range.focus();
+  await range.press('ArrowRight');
+  await expect(pane.locator('[data-pane-output]')).toHaveText('41%');
+  await expect.poll(() => pane.locator('.tui-resizable-pane').evaluate(el => el.style.getPropertyValue('--tui-pane-size'))).toBe('41%');
+});

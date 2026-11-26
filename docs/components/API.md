@@ -105,3 +105,31 @@ Set `data-tui-theme` on a wrapper. Available names are `dark`, `light`, `amber`,
 | `Divider` | `full` (default false) | Stretchable single-pixel rule with optional label; preserves character mode by default. |
 | `Separator` | `vertical`, `line` (quiet, strong, dashed), `align` (start, center, end) | Native horizontal rule when unlabelled; otherwise semantic separator with orientation. Alignment applies to horizontal labels. |
 | `SidebarLayout` | `side` (start, end), `density` (standard, compact), `mainTag` (main, div) | Static split-pane composition; use mainTag=div inside existing main landmarks. Sidebar precedes content in DOM and stacks first on narrow screens. |
+
+## Termcn-inspired developer and AI primitives
+
+| Export | API |
+|---|---|
+| `KeyValue` | items supplies key/value records; native definition-list semantics. |
+| `Definition` | items supplies terms and descriptions; descriptions wrap. |
+| `KeyboardShortcuts` | Displays shortcut hints only; does not bind keys. |
+| `GitStatus` | Consumer supplies repository state; no Git execution. |
+| `Log` | Static entries, labelled keyboard-scrollable region; streaming is consumer-owned. |
+| `JsonView` | Accepts JSON-serializable data; native disclosure for the whole document, not per-node collapse. |
+| `DiffView` | Receives precomputed diff lines; no diff algorithm or editing. |
+| `ToolCall` | Displays supplied tool state, arguments and result; never invokes tools. |
+| `TokenUsage` | Caller supplies counts and optional cost label; context meter uses provided limit. |
+| `ChatMessage` | Slot renders message content; streaming flag is informational, no network behavior. |
+| `ChatThread` | Named static conversation group; message order is consumer-owned. |
+| `ThinkingBlock` | Native disclosure for supplied summary text; no access to hidden model reasoning. |
+
+## Modern structural primitives (batch 03)
+
+| Component | Contract |
+|---|---|
+| `FieldsetFrame` | legend is required; density controls spacing. Native disabled and form attributes apply. |
+| `SectionFrame` | heading is required; headingLevel defaults to 3. Named actions and footer slots are optional. |
+| `PanelGroup` | orientation selects horizontal or vertical grouping; horizontal panels wrap at narrow container sizes. Each direct child is a panel. |
+| `CrosshairDivider` | mark defaults to +; unlabeled decoration is hidden from assistive technology. |
+| `CharacterGrid` | cellWidth defaults to 12ch; gap defaults to 1ch. Cells wrap without stretching and preserve DOM order. |
+| `ResizablePane` | label is required. initial, min and max are percentage values. Native range keyboard and pointer controls resize the primary slot; panes stack in narrow containers. |

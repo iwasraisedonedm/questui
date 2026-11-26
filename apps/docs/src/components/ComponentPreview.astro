@@ -7,7 +7,10 @@ interface Props {
   description: string;
 }
 
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 const { name, slug, api, usage, description } = Astro.props;
+const capturePending = !existsSync(resolve(process.cwd(), 'public/screenshots/components', `${slug}.png`));
 ---
 
 <article id={`component-${slug}`} class="flex min-w-0 flex-col border border-terminal-line bg-terminal-bg" data-component-entry={slug}>
@@ -22,7 +25,7 @@ const { name, slug, api, usage, description } = Astro.props;
   </figure>
   <div class="mt-auto border-t border-terminal-line px-4 py-3">
     <p class="min-h-10 text-xs leading-5 text-terminal-muted">{description}</p>
-    <img class="mt-3 block max-h-48 w-full border border-terminal-line object-contain object-left-top" src={`/screenshots/components/${slug}.png`} alt={`${name} component in its documented dark-theme preview state`} loading="lazy" />
+    {capturePending ? <p class="mt-3 border border-terminal-line p-2 text-xs text-terminal-muted">Screenshot capture pending.</p> : <img class="mt-3 block max-h-48 w-full border border-terminal-line object-contain object-left-top" src={`/screenshots/components/${slug}.png`} alt={`${name} component in its documented dark-theme preview state`} loading="lazy" />}
     <div class="mt-3 flex gap-4 text-xs">
       <a class="text-terminal-accent underline" href={`#api-${slug}`}>API</a>
       <a class="text-terminal-accent underline" href={`#usage-${slug}`}>Usage</a>

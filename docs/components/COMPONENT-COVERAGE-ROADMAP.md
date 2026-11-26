@@ -125,3 +125,11 @@ Source implementation started; capture and verification pending. Extend existing
 ## Modern structural expansion — batch 02
 
 Source and live examples extend Box with corner ticks, Divider with full rules, Separator with vertical/line/alignment modes, and SidebarLayout with static split-pane position, density and nested landmark control. Native fieldset and interactive resizing remain separate candidates. Build, browser and screenshot evidence pending.
+
+## Termcn expansion track
+
+Reference: [termcn documentation index](https://www.termcn.dev/llms.txt). Batch 04 adds twelve source exports for developer data and AI state; screenshots and runtime review pending. Further planned batches: native layout utilities; typed form controls; selection/navigation; feedback/progress; terminal charts; file review and approval; advanced virtualized and command interfaces. Existing controls should be extended rather than duplicated. Browser filesystem and PTY access are not implied.
+
+## Modern structural expansion — batch 03
+
+Six independent source exports and live previews added: `FieldsetFrame`, `SectionFrame`, `PanelGroup`, `CrosshairDivider`, `CharacterGrid`, `ResizablePane`. Runtime, theme review and screenshot capture pending. ResizablePane uses a native range rather than a draggable separator to preserve built-in keyboard behavior.

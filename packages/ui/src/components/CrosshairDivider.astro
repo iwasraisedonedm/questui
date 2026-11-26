@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { mark?: string; label?: string };
+const { mark = '+', label, class: className, ...attributes } = Astro.props;
+---
+<div {...attributes} class:list={['tui-crosshair-divider', className]} aria-hidden={label ? undefined : 'true'}>
+  <span class="tui-crosshair-divider__rule" aria-hidden="true"></span>
+  <span class="tui-crosshair-divider__center"><span aria-hidden="true">{mark}</span>{label && <span>{label}</span>}</span>
+  <span class="tui-crosshair-divider__rule" aria-hidden="true"></span>
+</div>

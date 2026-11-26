@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'dl'> & { items: { key: string; value: string | number }[] };
+const { items, class: className, ...attributes } = Astro.props;
+---
+<dl {...attributes} class:list={['tui-kv', className]}>{items.map(item => <div><dt>{item.key}</dt><dd>{item.value}</dd></div>)}</dl>

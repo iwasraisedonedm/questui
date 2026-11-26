@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { branch: string; staged?: number; modified?: number; untracked?: number; ahead?: number; behind?: number };
+const { branch, staged = 0, modified = 0, untracked = 0, ahead = 0, behind = 0, class: className, ...attributes } = Astro.props;
+---
+<div {...attributes} class:list={['tui-dev-frame', className]}><p class="tui-dev-title">git / {branch}</p><dl class="tui-kv">{[['Staged',staged],['Modified',modified],['Untracked',untracked],['Ahead',ahead],['Behind',behind]].map(([key,value]) => <div><dt>{key}</dt><dd>{value}</dd></div>)}</dl></div>
