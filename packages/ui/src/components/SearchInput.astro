@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = Omit<HTMLAttributes<'input'>, 'type' | 'size'> & { label: string;  size?: 'sm' | 'md' | 'lg' };
+const { label, id, size = 'md', class: className, autocomplete = 'off', ...attributes } = Astro.props;
+const inputId = id ?? `tui-search-input-${crypto.randomUUID()}`;
+
+---
+<div class="tui-advanced-input">
+  <label class="tui-label" for={inputId}>{label}</label>
+  <div class="tui-advanced-input__row">
+    <input {...attributes} type="search" id={inputId} autocomplete={autocomplete} enterkeyhint="search" class:list={['tui-advanced-input__control', `tui-advanced-input__control--${size}`, className]} />
+    
+  </div>
+  
+</div>

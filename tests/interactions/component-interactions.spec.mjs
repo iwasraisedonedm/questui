@@ -329,3 +329,29 @@ test('typography primitives preserve text, keyboard semantics and ASCII descript
   await expect(truncated).toHaveText('worker-operations-production-00042');
   await expect(truncated).toHaveCSS('text-overflow', 'ellipsis');
 });
+
+
+test('advanced inputs retain native validation and password reveal semantics', async ({ page }) => {
+  const email = entry(page, 'email-input').getByRole('textbox', { name: 'Operator email' });
+  await email.fill('not-an-email');
+  await expect.poll(() => email.evaluate(el => el.validity.typeMismatch)).toBe(true);
+  await email.fill('operator@example.com');
+  await expect.poll(() => email.evaluate(el => el.validity.valid)).toBe(true);
+  const pw = entry(page, 'password-input');
+  const secret = pw.locator('input');
+  await secret.fill('example-only');
+  await pw.getByRole('button', { name: 'Show password' }).click();
+  await expect(secret).toHaveAttribute('type', 'text');
+  await expect(secret).toHaveValue('example-only');
+  await pw.getByRole('button', { name: 'Hide password' }).click();
+  await expect(secret).toHaveAttribute('type', 'password');
+  const mask = entry(page, 'masked-input').getByRole('textbox', { name: 'Asset ID' });
+  await mask.fill('AB-1234');
+  await expect.poll(() => mask.evaluate(el => el.validity.valid)).toBe(true);
+  await mask.fill('BAD');
+  await expect.poll(() => mask.evaluate(el => el.validity.patternMismatch)).toBe(true);
+  const otp = entry(page, 'otp-input').getByRole('textbox', { name: 'Verification code' });
+  await otp.fill('001234');
+  await expect(otp).toHaveValue('001234');
+  await expect.poll(() => otp.evaluate(el => el.validity.valid)).toBe(true);
+});

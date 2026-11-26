@@ -141,3 +141,7 @@ Seven source exports added: `AspectRatio`, `Center`, `Columns`, `Stack`, `Spacer
 ## Batch 06 — typography and content
 
 Eight source exports: `BigText`, `Digits`, `GradientText`, `KeyChord`, `Tag`, `AsciiArt`, `PromptLine`, `TruncatedText`. KeyChord complements Code kbd and KeyboardShortcuts; Tag is unframed metadata rather than a Badge alias. GradientText is optional rather than default visual grammar. Runtime and capture evidence pending.
+
+## Batch 07 — advanced inputs
+
+Eight source exports added: `EmailInput`, `NumberInput`, `PasswordInput`, `MaskedInput`, `SearchInput`, `PathInput`, `OTPInput`, `TimePicker`. Use native input types and validation; only PasswordInput adds a reveal handler. MaskedInput is a format-guided validator, not a live mask engine. Runtime and capture verification pending.

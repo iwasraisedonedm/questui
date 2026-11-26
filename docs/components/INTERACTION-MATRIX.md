@@ -99,3 +99,7 @@ Static layouts preserve DOM order; Spacer is decorative, ScrollView is a named n
 ## Batch 06 typography
 
 All eight exports are static. KeyChord uses native kbd; AsciiArt has an accessible image description; PromptLine never executes commands; TruncatedText retains complete text in the DOM. No shortcut handlers or extra tab stops.
+
+## Batch 07 advanced inputs
+
+All fields use native editing, focus, form submission and constraint validation. PasswordInput has a native toggle button with explicit pressed state; PathInput uses native datalist; OTPInput remains a single text field to support paste and autofill. MaskedInput does not intercept or transform typing.

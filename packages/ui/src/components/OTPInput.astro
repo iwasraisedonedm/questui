@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = Omit<HTMLAttributes<'input'>, 'type' | 'size'> & { label: string; length?: number; size?: 'sm' | 'md' | 'lg' };
+const { label, id, size = 'md', class: className, length = 6, autocomplete = 'one-time-code', pattern, maxlength, minlength, inputmode = 'numeric', ...attributes } = Astro.props;
+const inputId = id ?? `tui-otp-input-${crypto.randomUUID()}`;
+const digits = Number.isFinite(length) ? Math.max(1, Math.min(12, Math.trunc(length))) : 6;
+---
+<div class="tui-advanced-input">
+  <label class="tui-label" for={inputId}>{label}</label>
+  <div class="tui-advanced-input__row">
+    <input {...attributes} type="text" id={inputId} autocomplete={autocomplete} pattern={pattern ?? `[0-9]{${digits}}`} maxlength={maxlength ?? digits} minlength={minlength ?? digits} inputmode={inputmode} data-otp-field class:list={['tui-advanced-input__control', `tui-advanced-input__control--${size}`, className]} />
+    
+  </div>
+  
+</div>

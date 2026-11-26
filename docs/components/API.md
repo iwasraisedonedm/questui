@@ -158,3 +158,18 @@ Set `data-tui-theme` on a wrapper. Available names are `dark`, `light`, `amber`,
 | `AsciiArt` | Whitespace-preserving ASCII diagram with required accessible description and optional visible caption. |
 | `PromptLine` | Static command display with prompt and optional directory; never executes commands. |
 | `TruncatedText` | Single-line CSS ellipsis; complete original text remains in DOM and title; maxChars is a width measure, not a string slice. |
+
+## Advanced inputs — batch 07
+
+All require a visible label, forward native input attributes and consumer classes to the input, and support sm/md/lg density. Native form submission and validation are retained.
+
+| Export | API |
+|---|---|
+| `EmailInput` | Native email field with browser format validation, email autocomplete and optional multiple addresses. |
+| `NumberInput` | Native numeric field with min/max/step constraints and optional visual unit; provide unit in label when meaningful. |
+| `PasswordInput` | Native password field with optional accessible show/hide button; preserves value and does not log or transmit it. |
+| `MaskedInput` | Format-guided native input with caller-supplied HTML pattern and accessible format hint; validates rather than automatically rewriting text. |
+| `SearchInput` | Native search field; browser-provided editing and clear behavior, with search keyboard hint. Search execution is caller-owned. |
+| `PathInput` | Text path input with optional native datalist suggestions; no local filesystem access or path execution. |
+| `OTPInput` | Single native numeric-code text field; supports paste, leading zeroes and one-time-code autocomplete; exact-length digit validation by default. |
+| `TimePicker` | Native time input with min/max/step; default minute precision. Value uses 24-hour HH:mm format, display follows browser locale. |
