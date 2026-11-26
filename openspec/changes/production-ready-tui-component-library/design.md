@@ -4,6 +4,8 @@
 
 See `proposal.md` for the motivation and `specs/` for the observable contracts. The package currently contains 45 Astro components, nine scoped themes, a Tailwind CSS v4 stylesheet, a docs showcase, and a shadcn-compatible registry. Component previews and source-backed reference records already exist. The package exports its Astro entry point and generated stylesheet through `packages/ui/package.json`; the docs app exposes check and build commands. There is no `.github/workflows/` directory in the current checkout.
 
+The detailed visual direction for new and revised component work is documented in [`docs/design/TUI-DESIGN-LANGUAGE.md`](../../../docs/design/TUI-DESIGN-LANGUAGE.md). Use it as the shared description of terminal typography, character-cell rhythm, surface hierarchy, borders, semantic states, density, and component families. This design file keeps the roadmap decisions and trade-offs; the design-language document gives contributors the fuller visual picture to apply within those decisions.
+
 The current architecture favors server-rendered Astro components, native HTML controls, CSS variables, and small scripts for interactions that native elements do not provide. The roadmap should preserve that low-runtime approach and use the existing reference inventory as evidence, not as an instruction to reproduce every upstream feature.
 
 ## Goals / Non-Goals
