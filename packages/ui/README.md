@@ -54,7 +54,7 @@ The package exports these Astro components:
 - **Forms:** `Checkbox`, `ComboBox`, `DatePicker`, `Input`, `Radio`, `Range`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`
 - **Layout and navigation:** `Accordion`, `BreadCrumbs`, `Box`, `Card`, `CardDouble`, `Divider`, `Grid`, `GridItem`, `AspectRatio`, `Center`, `Columns`, `Stack`, `Spacer`, `ScrollView`, `Inset`, `FieldsetFrame`, `SectionFrame`, `PanelGroup`, `CrosshairDivider`, `CharacterGrid`, `ResizablePane`, `Menu`, `Navigation`, `Separator`, `SidebarLayout`, `Tabs`, `View`
 - **Overlays and data display:** `Dialog`, `Drawer`, `Popover`, `Table`, `Tooltip`, `TreeView`
-- **Typography and content:** `Code`, `CodeBlock`, `Heading`, `Label`, `Mark`, `Pre`, `Text`, `TypographyBlock`
+- **Typography and content:** `Code`, `CodeBlock`, `Heading`, `Label`, `Mark`, `Pre`, `Text`, `TypographyBlock`, `BigText`, `Digits`, `GradientText`, `KeyChord`, `Tag`, `AsciiArt`, `PromptLine`, `TruncatedText`
 
 - **Data and developer utilities:** `KeyValue`, `Definition`, `KeyboardShortcuts`, `GitStatus`, `Log`, `JsonView`, `DiffView`
 - **AI and agent interfaces:** `ToolCall`, `TokenUsage`, `ChatMessage`, `ChatThread`, `ThinkingBlock`

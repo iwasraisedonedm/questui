@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { command: string; prompt?: string; directory?: string };
+const { command, prompt = '$', directory, class: className, ...attributes } = Astro.props;
+
+---
+<div {...attributes} class:list={['tui-prompt-line', className]}>{directory && <span class="tui-prompt-line__directory">{directory}</span>}<span class="tui-prompt-line__prompt" aria-hidden="true">{prompt}</span><code>{command}</code></div>

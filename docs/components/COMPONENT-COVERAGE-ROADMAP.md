@@ -137,3 +137,7 @@ Six independent source exports and live previews added: `FieldsetFrame`, `Sectio
 ## Batch 05 — layout primitives
 
 Seven source exports added: `AspectRatio`, `Center`, `Columns`, `Stack`, `Spacer`, `ScrollView`, `Inset`. Adjustable split layouts reuse ResizablePane. Runtime and capture verification pending.
+
+## Batch 06 — typography and content
+
+Eight source exports: `BigText`, `Digits`, `GradientText`, `KeyChord`, `Tag`, `AsciiArt`, `PromptLine`, `TruncatedText`. KeyChord complements Code kbd and KeyboardShortcuts; Tag is unframed metadata rather than a Badge alias. GradientText is optional rather than default visual grammar. Runtime and capture evidence pending.

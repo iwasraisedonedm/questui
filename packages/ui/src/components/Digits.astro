@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'span'> & { value: string | number; label?: string; pad?: number };
+const { value, label, pad = 0, class: className, ...attributes } = Astro.props;
+const width = Number.isFinite(pad) ? Math.min(64, Math.max(0, Math.trunc(pad))) : 0;
+const raw = String(value);
+const text = /^-?\d+$/.test(raw) ? (raw.startsWith('-') ? '-' + raw.slice(1).padStart(width, '0') : raw.padStart(width, '0')) : raw;
+---
+<span {...attributes} class:list={['tui-digits', className]}>{label && <span class="tui-digits__label">{label}</span>}<span class="tui-digits__value">{text}</span></span>

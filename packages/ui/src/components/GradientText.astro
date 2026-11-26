@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'span'> & { from?: 'fg' | 'muted' | 'accent' | 'success' | 'warning'; to?: 'fg' | 'muted' | 'accent' | 'success' | 'warning' };
+const { from = 'fg', to = 'accent', style, class: className, ...attributes } = Astro.props;
+const tokens = { fg: 'var(--tui-fg)', muted: 'var(--tui-muted)', accent: 'var(--tui-accent)', success: 'var(--tui-success)', warning: 'var(--tui-warning)' };
+---
+<span {...attributes} style={`--tui-gradient-from:${tokens[from]};--tui-gradient-to:${tokens[to]};${style ?? ''}`} class:list={['tui-gradient-text', className]}><slot /></span>
