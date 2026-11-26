@@ -18,7 +18,7 @@ The production catalog passed the automated checks described here in all nine th
 | Motion preference | With `prefers-reduced-motion: reduce`, browser assertions confirmed decorative spinner and block-loader animation, tooltip transition, and drawer animation are disabled. | User preference support; WCAG 2.2 SC 2.3.3 Animation from Interactions is Level AAA, not part of the AA conformance claim. |
 | Interaction contracts | The [interaction suite](../../tests/interactions/component-interactions.spec.mjs) exercised keyboard navigation, focus return, form values and reset, disabled and boundary states, selection, dismissal, and clipboard outcomes. All 15 scenarios passed in Chromium. | Relevant to 2.1.1 Keyboard, 2.4.3 Focus Order, 3.2.1 On Focus, 3.2.2 On Input, and 4.1.2 Name, Role, Value; checks cover the named scenarios only. |
 
-The suite is reproducible with `pnpm test:interactions`. It builds and serves production output so the results include generated package CSS and the documented catalog markup.
+The suite is reproducible with `pnpm test:interactions`. Alongside 15 component behavior scenarios, it exercises three reference-console workflows across the supported viewport widths, theme selector, filtering, selection, and local action flow. The command builds and serves production output so results include generated package CSS and the documented catalog markup.
 
 ## Coverage limits
 

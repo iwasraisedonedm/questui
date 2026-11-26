@@ -32,6 +32,20 @@ The package now exports 49 Astro components. Each has a documented API and an is
 
 `Toggle` and `Switch` are compatible names for the same switch-style control. `Slider` and `Range` are compatible names for the same native range control. They remain aliases for consumer convenience; future changes should not create independent implementations for each alias.
 
+## Prioritized Production Gaps
+
+The source-backed reference set is complete for the accepted component additions above. Remaining work audits and verifies the complete public API before considering broader exports:
+
+| Gap | Evidence and decision | Implementation phase |
+|---|---|---|
+| Baseline and acceptance measures | The merged package has 49 exports, nine themes, matching API/catalog inventories, and a static Astro example. Clean consumer installation, custom interaction checks, and release evidence are not yet established. | OpenSpec Phase 0; baseline recorded in [`PRODUCTION-READINESS-BASELINE.md`](../design/PRODUCTION-READINESS-BASELINE.md). |
+| Interaction boundary behavior | The interaction matrix identifies remaining dismissal, focus, empty-result, disabled-option, min/max, form-reset, live-region, and reduced-motion review for existing exports. Fix only observed gaps and record repeatable evidence. | OpenSpec Phase 3.2–3.5. |
+| Clean package consumption | The package exports Astro source and generated styles, but the current monorepo build does not prove they resolve from an installed package tarball. | OpenSpec Phase 5.1–5.3. |
+| Contributor and CI path | The repository has authoring guidance and a least-privilege CI workflow; behavior and packed-consumer checks still need to be integrated and their contribution commands kept current. | OpenSpec Phase 5.4–5.5. |
+| Release readiness | Versioning, packed-artifact inspection, compatibility claims, rollback, ownership, and release evidence need a maintainer checklist. | OpenSpec Phase 6.1–6.4. |
+
+Ideas such as `Toast`, `CommandPalette`, and an ASCII-font renderer remain **Evaluate** items with no implementation phase until their reusable contracts and maintenance cost are supported by reference or repeated workflow evidence. Application-specific compositions remain native compositions unless multiple examples establish a stable shared API.
+
 ## Core Reference-Backed Additions
 
 These are accepted gaps because the target references explicitly show a separate composable component, utility, or API capability.

@@ -5,8 +5,10 @@ Astro components for terminal-inspired interfaces. Components are server-rendere
 ## Install
 
 ```sh
-pnpm add tui-components astro tailwindcss @tailwindcss/vite
+pnpm add tui-components astro@7.4.13 tailwindcss@4.3.5 @tailwindcss/vite@4.3.5
 ```
+
+The package currently declares Astro `>=7.4.13 <8`; the packed-consumer build is verified with Astro 7.4.13, Tailwind CSS 4.3.5, and `@tailwindcss/vite` 4.3.5. See the dated [supported environments matrix](../../docs/design/SUPPORTED-ENVIRONMENTS.md) for Node, browser, and rendering-mode limits.
 
 Enable Tailwind CSS v4 in `astro.config.mjs`:
 
@@ -60,4 +62,4 @@ The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `g
 
 ## Contributor guidance
 
-See the [component authoring guide](../../docs/components/AUTHORING-GUIDE.md) for the source, API, preview, registry, screenshot, and verification workflow. The [TUI design language](../../docs/design/TUI-DESIGN-LANGUAGE.md) describes the shared visual system.
+See [Contributing](../../CONTRIBUTING.md) and the [component authoring guide](../../docs/components/AUTHORING-GUIDE.md) for setup, source, API, preview, registry, screenshot, and verification workflows. The [TUI design language](../../docs/design/TUI-DESIGN-LANGUAGE.md) describes the shared visual system.

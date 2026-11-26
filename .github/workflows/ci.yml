@@ -17,9 +17,9 @@ concurrency:
 
 jobs:
   quality:
-    name: Package and docs checks
+    name: Docs, catalog, and browser checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Check out source
@@ -34,11 +34,17 @@ jobs:
           cache: true
           require-lockfile: true
 
+      - name: Install the Chromium test browser
+        run: pnpm exec playwright install --with-deps chromium --only-shell
+
       - name: Check Astro components and docs
         run: pnpm check
 
       - name: Build the component package and docs site
         run: pnpm build
+
+      - name: Verify component interactions and accessibility
+        run: pnpm test:interactions
 
       - name: Verify README and built registry
         run: node scripts/verify-component-registry.mjs all
@@ -48,3 +54,28 @@ jobs:
 
       - name: Verify component screenshots
         run: node scripts/verify-component-visual-catalog.mjs screenshots
+
+  packed-consumer:
+    name: Packed consumer on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js, pnpm, and dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@${{ matrix.node }}
+          cache: true
+          require-lockfile: true
+
+      - name: Verify packed Astro consumer
+        run: pnpm test:consumer

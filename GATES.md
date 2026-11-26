@@ -1,6 +1,6 @@
 # Gates: TUI component reference and library
 
-OWNS: openspec/**, docs/design/**, docs/components/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, tests/**, playwright.config.mjs, package.json, pnpm-lock.yaml, .github/workflows/**, GATES.md
+OWNS: openspec/**, docs/design/**, docs/components/**, docs/references/**, packages/ui/src/**, packages/ui/README.md, apps/docs/src/**, apps/docs/public/screenshots/components/**, scripts/capture-component-visual-catalog.mjs, scripts/verify-component-registry.mjs, scripts/verify-component-visual-catalog.mjs, scripts/verify-packed-consumer.mjs, tests/**, playwright.config.mjs, package.json, pnpm-lock.yaml, .github/workflows/**, spec/**, CONTRIBUTING.md, GATES.md
 
 Scope: Maintain the source-backed old-school TUI component library and capture its production-ready end state as a comprehensive example plus a phased, implementation-ready OpenSpec roadmap.
 
@@ -92,8 +92,8 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 
 - [x] G23: Production component interaction tests cover the documented keyboard, focus, selection, form, dismissal, and failure/boundary contracts.
   CHECK: pnpm test:interactions
-  EXPECT: 18 passed
-  EVIDENCE: All 18 Chromium tests passed: 15 behavior scenarios exercised successful and boundary outcomes for ComboBox, DatePicker, Tabs, TreeView, Menu, Accordion, Navigation, View, status, Popover, Dialog, Drawer, Slider, CodeBlock, and Tooltip; three checks cover accessibility and motion.
+  EXPECT: 21 passed
+  EVIDENCE: All 21 Chromium tests passed: 15 component behavior scenarios, three reference-console workflows for search/selection, event/theme/action behavior and responsive widths, and three accessibility/reduced-motion checks.
 
 - [x] G24: The documented component accessibility audit is backed by automated checks across every supported theme and identifies its limitations.
   CHECK: pnpm test:interactions
@@ -104,3 +104,21 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
   CHECK: pnpm check && pnpm build && node scripts/verify-component-visual-catalog.mjs previews && node scripts/verify-component-visual-catalog.mjs screenshots
   EXPECT: check/build succeed; 49 previews and 49 screenshots verify
   EVIDENCE: Check reported 0 errors/warnings/hints; package/docs build completed; preview parity passed for 49 components; screenshot parity passed for 49 components (201 KiB). Eleven affected captures were refreshed at the documented viewport and media preferences.
+
+- [x] G26: Supported runtime and framework claims match current official requirements and reproducible packed-consumer results.
+  CHECK: pnpm test:consumer
+  EXPECT: Astro static consumer build passes
+  EVIDENCE: [`docs/design/SUPPORTED-ENVIRONMENTS.md`](docs/design/SUPPORTED-ENVIRONMENTS.md) cites official Node/Astro/Tailwind requirements, records Astro 7.4.13/Tailwind 4.3.5/static output, declares the tested Astro peer range, and lists known browser/rendering limits. The packed fixture passed locally on Node 22.23.4, 24.22.3, and 26.13.1.
+
+- [x] G27: A clean external consumer can install the actual package archive and compile its components, CSS, and themes.
+  CHECK: pnpm test:consumer
+  EXPECT: packed consumer verification passed
+  EVIDENCE: `scripts/verify-packed-consumer.mjs` builds and packs the package, installs the tarball outside the workspace, imports named components and CSS/theme exports, builds the static app, and validates output. All three local Node LTS runs passed.
+
+- [x] G28: The CI workflow validates docs, component behavior/accessibility, catalog parity, and packed consumers without privilege or untrusted agent execution.
+  CHECK: actionlint .github/workflows/ci.yml
+  EXPECT: no diagnostics
+  EVIDENCE: `actionlint` 1.7.7 and PyYAML syntax checks passed. Static review found read-only permissions, SHA-pinned actions, standard pull-request/push triggers, no secrets, no agent actions, and no publishing steps. Hosted PR event/run confirmation is recorded separately under OpenSpec task 5.4.
+
+- [ ] G29: Contributor setup, change conventions, verification commands, and release ownership are documented and each command works from a clean checkout.
+  EVIDENCE: [`CONTRIBUTING.md`](CONTRIBUTING.md) documents repository map, Node/pnpm setup, commands, component and PR evidence, and maintainer-owned release actions. Clean-checkout execution is pending under OpenSpec task 5.5.

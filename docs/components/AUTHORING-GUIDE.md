@@ -62,9 +62,13 @@ Use the existing repository checks that match the change. From the repository ro
 ```sh
 pnpm check
 pnpm build
+pnpm test:interactions
+pnpm test:consumer
 node scripts/verify-component-visual-catalog.mjs previews
 node scripts/verify-component-visual-catalog.mjs screenshots
 ```
+
+For the Node.js, Astro, Tailwind CSS, static-rendering, and browser-support limits verified for consumers, see the [supported environments matrix](../design/SUPPORTED-ENVIRONMENTS.md). Repository setup, contributor expectations, and release ownership are summarized in [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
 Run the documented screenshot capture workflow after starting the docs site when the preview or rendering changes. Inspect the rendered preview and captured image at the default viewport, then review meaningful states and at least one alternate theme where color or surface behavior is involved. For responsive layout changes, inspect narrow and wide layouts.
 
