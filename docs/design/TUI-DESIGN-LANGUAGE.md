@@ -12,6 +12,10 @@ The design takes visual and compositional cues from [WebTUI](https://webtui.iron
 
 [termcn](https://www.termcn.dev/llms.txt) is an additional reference for developer-facing data, AI workflows, navigation and terminal visualization breadth. Translate useful contracts into native browser semantics and existing tokens; do not import Ink/OpenTUI runtime or copy their implementation.
 
+## Frontend implementation contract
+
+This is an Astro frontend UI component library for websites and web applications, not a terminal emulator or a CLI runtime. Components render browser-native HTML and use Tailwind CSS v4 semantic theme utilities (`bg-terminal-*`, `text-terminal-*`, `border-terminal-*`) backed by the existing `--tui-*` tokens. Shared component CSS handles geometry and interaction states when utilities alone are insufficient. Keep consumer class overrides, responsive composition, accessible native controls and minimal scoped client JavaScript. Do not introduce terminal runtime dependencies, fixed desktop-only assumptions or application-owned business logic.
+
 ## Design Intent
 
 The interface should communicate its hierarchy through a small number of dependable signals: position, type scale, spacing, color role, surface depth, and line work. A user should be able to scan a screen and tell what area they are in, which items belong together, what can be operated, what is selected, and what needs attention.

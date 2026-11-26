@@ -110,4 +110,12 @@ export const registryComponents = [
   { name: 'navigation-rail', exportName: 'NavigationRail' },
   { name: 'history', exportName: 'History' },
   { name: 'shortcut-menu', exportName: 'ShortcutMenu' },
+  { name: 'banner', exportName: 'Banner' },
+  { name: 'multi-progress', exportName: 'MultiProgress' },
+  { name: 'progress-circle', exportName: 'ProgressCircle' },
+  { name: 'skeleton', exportName: 'Skeleton' },
+  { name: 'status-message', exportName: 'StatusMessage' },
+  { name: 'toast', exportName: 'Toast' },
+  { name: 'notification-center', exportName: 'NotificationCenter' },
+  { name: 'activity-indicator', exportName: 'ActivityIndicator' },
 ] as const satisfies readonly RegistryComponent[];

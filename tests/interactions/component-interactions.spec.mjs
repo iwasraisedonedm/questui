@@ -406,3 +406,21 @@ test('navigation primitives expose current state and scoped keyboard controls', 
   await expect(menu.locator('summary')).toBeFocused();
   await expect(menu.locator('details')).not.toHaveAttribute('open','');
 });
+
+
+test('feedback components expose bounded progress and local notification state', async ({ page }) => {
+  const progress = entry(page,'multi-progress').getByRole('progressbar',{name:'Indexing'});
+  await expect(progress).toHaveJSProperty('value',80);
+  const circle = entry(page,'progress-circle').getByRole('progressbar',{name:'Deployment'});
+  await expect(circle).toHaveAttribute('aria-valuenow','72');
+  const toast = entry(page,'toast');
+  await toast.getByRole('button',{name:'Dismiss notification'}).click();
+  await expect(toast.locator('[data-toast-panel]')).toBeHidden();
+  const notifications = entry(page,'notification-center');
+  await notifications.getByRole('button',{name:'Mark Build finished read'}).click();
+  await expect(notifications.locator('[data-count]')).toHaveText('1 unread');
+  await notifications.getByRole('button',{name:'Mark all read'}).click();
+  await expect(notifications.locator('[data-count]')).toHaveText('0 unread');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(entry(page,'activity-indicator').locator('.tui-activity-indicator--active .tui-activity-indicator__glyph')).toHaveCSS('animation-name','none');
+});

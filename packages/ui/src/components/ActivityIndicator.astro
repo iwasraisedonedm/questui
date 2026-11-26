@@ -1,0 +1,7 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'span'> & { state?: 'active' | 'idle' | 'paused' | 'offline'; label?: string; announce?: boolean };
+const { state = 'idle', label, announce = false, class: className, ...attributes } = Astro.props;
+const names = {active:'Active',idle:'Idle',paused:'Paused',offline:'Offline'};
+---
+<span {...attributes} role={announce?'status':attributes.role} class:list={['tui-activity-indicator',`tui-activity-indicator--${state}`,'inline-flex items-center gap-2 text-xs',className]}><span aria-hidden="true" class="tui-activity-indicator__glyph"></span><span>{label ?? names[state]}</span></span>

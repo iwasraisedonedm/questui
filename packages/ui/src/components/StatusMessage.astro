@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { tone?: 'info' | 'success' | 'warning' | 'danger'; announce?: boolean; label?: string };
+const { tone = 'info', announce = false, label, class: className, ...attributes } = Astro.props;
+const labels = {info:'INFO',success:'OK',warning:'WARN',danger:'ERROR'};
+---
+<div {...attributes} role={announce ? (tone === 'danger' ? 'alert' : 'status') : attributes.role} class:list={['tui-status-message', `tui-feedback--${tone}`, 'flex min-w-0 items-baseline gap-2 text-xs', className]}>
+  <span class="tui-feedback-label shrink-0 font-semibold">[{label ?? labels[tone]}]</span><span class="min-w-0 break-words"><slot /></span>
+</div>

@@ -111,3 +111,7 @@ CheckboxGroup and SegmentedControl use native grouped inputs; MultiSelect uses n
 ## Batch 09 navigation
 
 CommandPalette uses native dialog focus containment, scoped filtering, arrow movement, Enter from search, Escape and trigger focus return. ShortcutMenu uses native disclosure and scoped Escape. Pagination, Stepper, Sidebar, NavigationRail and History preserve ordinary link behavior and DOM order. Application owns routing and state.
+
+## Batch 10 feedback and status
+
+Banner, MultiProgress, ProgressCircle, Skeleton, StatusMessage and ActivityIndicator render supplied state. Toast dismisses with a cancelable event; NotificationCenter uses native disclosure, local read state and bubbling read events. Motion is optional/reduced-motion-aware; no global queue or server persistence.
