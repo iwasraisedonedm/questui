@@ -1,0 +1,48 @@
+---
+type Option = { value: string; label: string; disabled?: boolean };
+type Props = { name: string; label: string; options: Option[]; values?: string[]; disabled?: boolean; form?: string; class?: string };
+const { name, label, options, values = [], disabled = false, form, class: className } = Astro.props;
+const unique = options.filter((option, index) => options.findIndex(item => item.value === option.value) === index);
+const selected = unique.filter(option => !option.disabled && values.includes(option.value));
+const available = unique.filter(option => !selected.includes(option));
+---
+<tui-transfer-list class:list={['tui-transfer-list', className]} data-name={name} data-form={form} role="group" aria-label={label}>
+  <div class="tui-selection-field"><label class="tui-label">Available<select multiple size="5" data-available class="tui-control tui-selection-list" disabled={disabled}>{available.map(option => <option value={option.value} disabled={option.disabled}>{option.label}</option>)}</select></label></div>
+  <div class="tui-transfer-list__actions"><button type="button" data-move="add" aria-label="Move selected items to assigned" disabled={disabled}>ADD →</button><button type="button" data-move="remove" aria-label="Move selected items to available" disabled={disabled}>← REMOVE</button></div>
+  <div class="tui-selection-field"><label class="tui-label">Assigned<select multiple size="5" data-assigned class="tui-control tui-selection-list" disabled={disabled}>{selected.map(option => <option value={option.value}>{option.label}</option>)}</select></label></div>
+  <div data-values hidden>{selected.map(option => <input type="hidden" name={name} value={option.value} form={form} disabled={disabled} />)}</div>
+  <p class="tui-advanced-input__hint" data-status role="status">{selected.length} assigned</p>
+</tui-transfer-list>
+<script>
+  class TuiTransferList extends HTMLElement {
+    private cleanup?: AbortController;
+    connectedCallback() {
+      if (this.cleanup) return;
+      const available = this.querySelector<HTMLSelectElement>('[data-available]');
+      const assigned = this.querySelector<HTMLSelectElement>('[data-assigned]');
+      const values = this.querySelector<HTMLElement>('[data-values]');
+      const status = this.querySelector<HTMLElement>('[data-status]');
+      if (!available || !assigned || !values || !status) return;
+      const controller = new AbortController(); this.cleanup = controller; const signal = controller.signal;
+      const originalAvailable = Array.from(available.options, option => option.cloneNode(true) as HTMLOptionElement);
+      const originalAssigned = Array.from(assigned.options, option => option.cloneNode(true) as HTMLOptionElement);
+      const sync = () => {
+        values.replaceChildren(...Array.from(assigned.options, option => { const input = document.createElement('input'); input.type = 'hidden'; input.name = this.dataset.name ?? ''; input.value = option.value; input.disabled = assigned.disabled; if (this.dataset.form) input.setAttribute('form', this.dataset.form); return input; }));
+        status.textContent = assigned.options.length + ' assigned';
+      };
+      this.addEventListener('click', event => {
+        const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-move]');
+        if (!button || button.matches(':disabled') || assigned.matches(':disabled')) return;
+        const from = button.dataset.move === 'add' ? available : assigned;
+        const to = from === available ? assigned : available;
+        const moving = Array.from(from.selectedOptions).filter(option => !option.disabled);
+        moving.forEach(option => { to.append(option); option.selected = false; });
+        sync(); if (moving.length) this.dispatchEvent(new Event('change', { bubbles: true }));
+      }, { signal });
+      const form = this.dataset.form ? document.getElementById(this.dataset.form) : this.closest('form');
+      form?.addEventListener('reset', event => { queueMicrotask(() => { if (event.defaultPrevented || signal.aborted) return; available.replaceChildren(...originalAvailable.map(option => option.cloneNode(true))); assigned.replaceChildren(...originalAssigned.map(option => option.cloneNode(true))); sync(); }); }, { signal });
+    }
+    disconnectedCallback() { this.cleanup?.abort(); this.cleanup = undefined; }
+  }
+  if (!customElements.get('tui-transfer-list')) customElements.define('tui-transfer-list', TuiTransferList);
+</script>

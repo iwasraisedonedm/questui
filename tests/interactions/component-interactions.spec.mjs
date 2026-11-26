@@ -355,3 +355,30 @@ test('advanced inputs retain native validation and password reveal semantics', a
   await expect(otp).toHaveValue('001234');
   await expect.poll(() => otp.evaluate(el => el.validity.valid)).toBe(true);
 });
+
+
+test('selection controls submit repeated values and restore initial state', async ({ page }) => {
+  const group = entry(page, 'checkbox-group');
+  await group.getByRole('checkbox', { name: 'Database' }).check();
+  await expect.poll(() => group.locator('form').evaluate(form => new FormData(form).getAll('services'))).toEqual(['api','db']);
+  await expect(group.getByRole('checkbox', { name: 'Legacy' })).toBeDisabled();
+  await group.getByRole('button', { name: 'Reset' }).click();
+  await expect(group.getByRole('checkbox', { name: 'Database' })).not.toBeChecked();
+  const tags = entry(page, 'tag-input');
+  await tags.getByRole('textbox', { name: 'Project tags' }).fill('edge');
+  await tags.getByRole('textbox', { name: 'Project tags' }).press('Enter');
+  await expect.poll(() => tags.locator('form').evaluate(form => new FormData(form).getAll('tags'))).toEqual(['infra','production','edge']);
+  await tags.getByRole('button', { name: 'Remove edge' }).click();
+  await expect(tags.getByRole('button', { name: 'Remove edge' })).toHaveCount(0);
+  await tags.getByRole('button', { name: 'Remove infra' }).click();
+  await tags.getByRole('button', { name: 'Reset' }).click();
+  await expect(tags.getByRole('button', { name: 'Remove infra' })).toBeVisible();
+  const transfer = entry(page, 'transfer-list');
+  await transfer.locator('[data-available]').selectOption('write');
+  await transfer.getByRole('button', { name: 'Move selected items to assigned' }).click();
+  await expect.poll(() => transfer.locator('form').evaluate(form => new FormData(form).getAll('permissions'))).toEqual(['read','write']);
+  await transfer.getByRole('button', { name: 'Reset' }).click();
+  await expect.poll(() => transfer.locator('form').evaluate(form => new FormData(form).getAll('permissions'))).toEqual(['read']);
+  await entry(page, 'segmented-control').getByRole('radio', { name: 'METRICS' }).check();
+  await expect(entry(page, 'segmented-control').getByRole('radio', { name: 'METRICS' })).toBeChecked();
+});

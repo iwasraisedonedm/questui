@@ -173,3 +173,15 @@ All require a visible label, forward native input attributes and consumer classe
 | `PathInput` | Text path input with optional native datalist suggestions; no local filesystem access or path execution. |
 | `OTPInput` | Single native numeric-code text field; supports paste, leading zeroes and one-time-code autocomplete; exact-length digit validation by default. |
 | `TimePicker` | Native time input with min/max/step; default minute precision. Value uses 24-hour HH:mm format, display follows browser locale. |
+
+## Selection controls — batch 08
+
+| Export | API |
+|---|---|
+| `CheckboxGroup` | Native fieldset with repeated-name checkbox values, disabled options and group, horizontal or vertical layout. |
+| `MultiSelect` | Native multiple select with repeated submitted values, selected defaults, option disabling and native keyboard behavior. |
+| `TreeSelect` | Indented hierarchy of native single-choice radios. Branches are static labels; selectable nodes have values and full-path accessible names. No collapsing or ARIA tree widget. |
+| `TagInput` | Editable unique trimmed tags, Enter/Add and named removal buttons, repeated hidden form values, limit and duplicate feedback, form reset. No comma splitting. |
+| `ColorPicker` | Native color picker with six-digit hexadecimal initial value and native form semantics. Platform-specific chooser UI. |
+| `SegmentedControl` | Connected radio choices with native arrow navigation, focus, form submission and disabled states. |
+| `TransferList` | Two native multiple-selection lists with explicit Add/Remove buttons, disabled-option filtering, assigned values submitted as repeated hidden fields, status and reset. |

@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Option = { value: string; label: string; disabled?: boolean };
+type Props = Omit<HTMLAttributes<'select'>, 'multiple' | 'value'> & { label: string; options: Option[]; values?: string[] };
+const { label, options, values = [], size = 4, class: className, id, ...attributes } = Astro.props;
+const inputId = id ?? `tui-multi-select-${crypto.randomUUID()}`;
+---
+<div class="tui-selection-field">
+  <label class="tui-label" for={inputId}>{label}</label>
+  <select {...attributes} id={inputId} multiple size={size} class:list={['tui-control', 'tui-selection-list', className]}>
+    {options.map(option => <option value={option.value} selected={values.includes(option.value)} disabled={option.disabled}>{option.label}</option>)}
+  </select>
+</div>

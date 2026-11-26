@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Option = { value: string; label: string; disabled?: boolean };
+type Props = HTMLAttributes<'fieldset'> & { name: string; legend: string; options: Option[]; values?: string[]; orientation?: 'vertical' | 'horizontal'; form?: string };
+const { name, legend, options, values = [], orientation = 'vertical', form, class: className, ...attributes } = Astro.props;
+---
+<fieldset {...attributes} form={form} class:list={['tui-selection-group', `tui-selection-group--${orientation}`, className]}>
+  <legend class="tui-label">{legend}</legend>
+  {options.map(option => <label class="tui-selection-choice"><input type="checkbox" name={name} form={form} value={option.value} checked={values.includes(option.value)} disabled={option.disabled} /><span>{option.label}</span></label>)}
+</fieldset>

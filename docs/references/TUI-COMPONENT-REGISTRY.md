@@ -241,3 +241,7 @@ Original browser adaptations of terminal typography, glyph and metadata patterns
 ### Batch 07 — advanced inputs
 
 Browser-native adaptations of form patterns informed by termcn, WebTUI and TUIMorphic: [EmailInput](../../packages/ui/src/components/EmailInput.astro), [NumberInput](../../packages/ui/src/components/NumberInput.astro), [PasswordInput](../../packages/ui/src/components/PasswordInput.astro), [MaskedInput](../../packages/ui/src/components/MaskedInput.astro), [SearchInput](../../packages/ui/src/components/SearchInput.astro), [PathInput](../../packages/ui/src/components/PathInput.astro), [OTPInput](../../packages/ui/src/components/OTPInput.astro), [TimePicker](../../packages/ui/src/components/TimePicker.astro). No direct upstream implementation parity claimed.
+
+### Batch 08 — selection controls
+
+Browser-native adaptations informed by termcn, WebTUI and TUIMorphic: [CheckboxGroup](../../packages/ui/src/components/CheckboxGroup.astro), [MultiSelect](../../packages/ui/src/components/MultiSelect.astro), [TreeSelect](../../packages/ui/src/components/TreeSelect.astro), [TagInput](../../packages/ui/src/components/TagInput.astro), [ColorPicker](../../packages/ui/src/components/ColorPicker.astro), [SegmentedControl](../../packages/ui/src/components/SegmentedControl.astro), [TransferList](../../packages/ui/src/components/TransferList.astro). No direct upstream implementation parity claimed.
