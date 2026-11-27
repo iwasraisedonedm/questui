@@ -190,3 +190,7 @@ See CONFORMANCE.md. Review new/migrated components against C01–C15, with relev
 ## 17 / Reference decisions
 
 Rockaway's verified concept supplies the architectural ideas (weighted edges, cell metrics, decorative chrome, state invariance, declared exceptions, layered continuity checks). Its React Aria runtime, strict renderer, custom scrollbars and ANSI engine are not implemented here. Tuile's verified widget contract supplies ownership, scoped key claims, explicit changed/submitted outcomes and graceful degradation; its Rust rendering/event model is not imported. WebTUI, TUIMorphic, Textfox and Termcn are visual references as listed in CONCEPT.md and the visual guide; no independent source parity is asserted. Both Rockaway and Tuile are MIT repositories; no upstream source copied.
+
+## 18 / Live design workbench
+
+The /design-system/ documentation route renders canonical typography, semantic palette, spacing, frame styles, connected seams and native state examples with all nine theme choices and three densities. It consumes the manifest and shared recipes directly. Shared opt-in recipes: tui-type-meta/chrome/label/heading/body/page, tui-frame with heavy/double/dashed variants, tui-rule, tui-data-value, tui-state-mark/reverse, tui-status-strip, tui-cell-inset/stack, tui-action-contract. These supplement existing component APIs; no new public export is needed. Rendered verification is separate from source adoption.

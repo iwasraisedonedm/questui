@@ -1,0 +1,64 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { Button, Input, Badge, Progress, Spinner, Checkbox } from 'astro-tui-components';
+import tokens from '../../../../packages/ui/src/design-tokens.json';
+const roles = Object.entries(tokens.semantic.type);
+const resolve = (value: string): string => {
+  if (!value.startsWith('{')) return value;
+  const path = value.slice(1,-1).split('.');
+  const target = path.reduce<unknown>((node,key) => node && typeof node === 'object' ? (node as Record<string,unknown>)[key] : undefined, tokens);
+  return typeof target === 'string' ? resolve(target) : String(target);
+};
+---
+<SiteLayout title="Design system" description="Live reference for the canonical terminal design contract.">
+  <main class="mx-auto max-w-7xl p-3" data-design-workbench data-tui-cells data-tui-density="compact" data-tui-theme="dark">
+    <header class="tui-frame tui-cell-inset tui-cell-inline">
+      <div><a href="/" class="text-terminal-accent">TUI / COMPONENTS</a><h1 class="tui-type-page">DESIGN SYSTEM</h1></div>
+      <nav aria-label="Design navigation" class="tui-cell-inline"><a href="/components/">Components</a><a href="/operations/">Operations</a><a href="#tokens">Tokens</a></nav>
+      <div class="tui-cell-inline">
+        <label>Theme <select class="tui-contract-control" data-theme-select>{tokens.themes.map(theme=><option value={theme}>{theme}</option>)}</select></label>
+        <label>Density <select class="tui-contract-control" data-density-select>{Object.keys(tokens.density).map(density=><option value={density} selected={density==='compact'}>{density}</option>)}</select></label>
+      </div>
+    </header>
+    <div class="tui-cell-stack mt-3">
+      <section class="tui-widget" aria-labelledby="identity"><h2 id="identity" class="tui-widget-header">01 / IDENTITY</h2><div class="tui-widget-body">Compact monospace. Square geometry. Continuous linework. Explicit state. Native controls. One canonical token source.</div><footer class="tui-widget-footer">Rockaway / WebTUI / TUIMorphic / Textfox / Termcn / Tuile</footer></section>
+      <div class="tui-widget-region"><div class="tui-widget-group">
+        <section class="tui-widget" aria-labelledby="typography"><h2 id="typography" class="tui-widget-header">02 / TYPOGRAPHY</h2><div class="tui-widget-body tui-flow">{roles.map(([role,values])=><div class="border-b border-terminal-line pb-2"><p class="tui-type-meta text-terminal-muted">{role} / {resolve(values.size)} / {resolve(values.weight)} / {resolve(values.lineHeight)}</p><p class={role==='metadata'?'tui-type-meta':'tui-type-'+role}>Aa 0123456789 / [READY]</p></div>)}</div></section>
+        <section class="tui-widget" aria-labelledby="palette"><h2 id="palette" class="tui-widget-header">03 / SEMANTIC PALETTE</h2><div class="tui-widget-body tui-flow">{tokens.roles.map(role=><div class="flex items-center gap-3"><span aria-hidden="true" class="size-6 shrink-0 border border-terminal-control-line" style={`background:var(--tui-${role})`}></span><code>{role}</code><span class="ml-auto tui-type-meta" data-color-role={role}></span></div>)}</div></section>
+      </div></div>
+      <div class="tui-widget-region"><div class="tui-widget-group">
+        <section class="tui-widget" aria-labelledby="geometry"><h2 id="geometry" class="tui-widget-header">04 / GEOMETRY</h2><div class="tui-widget-body tui-flow">{['','heavy','double','dashed'].map(kind=><div class:list={['tui-frame tui-cell-inset',kind&&'tui-frame--'+kind]}>{kind||'single'} / frame</div>)}<div class="tui-widget-region"><div class="tui-widget-group"><div class="tui-widget"><div class="tui-widget-body">A</div></div><div class="tui-widget"><div class="tui-widget-body">B</div></div></div></div></div></section>
+        <section class="tui-widget" aria-labelledby="spacing"><h2 id="spacing" class="tui-widget-header">05 / SPACING</h2><div class="tui-widget-body tui-flow">{Object.entries(tokens.space).map(([step,value])=><div class="flex flex-wrap items-center gap-2"><span class="w-20">{step} / {value}</span><span aria-hidden="true" class="h-3 bg-terminal-accent" style={`width:var(--tui-space-${step})`}></span></div>)}<p class="tui-type-meta">Density controls update the workspace in place.</p></div></section>
+      </div></div>
+      <section class="tui-widget" aria-labelledby="states"><h2 id="states" class="tui-widget-header">06 / CONTROLS & STATES</h2><div class="tui-widget-body tui-flow">
+        <div class="tui-inline-flow"><Button>Primary</Button><Button variant="secondary">Secondary</Button><Button variant="outline">Outline</Button><Button variant="quiet">Quiet</Button><Button variant="danger">Danger</Button><Button disabled>Disabled</Button></div>
+        <div class="tui-inline-flow"><label for="workbench-field">Field</label><Input id="workbench-field" placeholder="Enter value" /><Checkbox label="Selected" checked /><Checkbox label="Unselected" /></div>
+        <div class="tui-inline-flow"><Badge tone="success">[OK] Ready</Badge><Badge tone="warning">[!] Warning</Badge><Badge tone="danger">[X] Error</Badge><span class="tui-state-reverse px-2">Selected</span><Spinner label="Loading example" /></div>
+        <label>Measured progress <Progress value={62} label="Example progress" />62%</label>
+      </div><footer class="tui-widget-footer">Keyboard focus, input and checkbox state are real browser interactions.</footer></section>
+      <section class="tui-widget" id="tokens" aria-labelledby="token-heading"><h2 id="token-heading" class="tui-widget-header">07 / TOKEN INVENTORY</h2><div class="tui-widget-body tui-flow"><p>Primitive → semantic → component. Edit the manifest; generate CSS, Markdown and DTCG exchange together.</p><div class="tui-inline-flow"><a href="/components/" class="text-terminal-accent underline">Component inventory</a><a href="/operations/" class="text-terminal-accent underline">Reference workspace</a></div><pre class="overflow-auto border border-terminal-line p-2" tabindex="0" aria-label="Token command examples">pnpm tokens:generate
+pnpm tokens:check
+pnpm design:check</pre></div></section>
+    </div>
+    <footer class="tui-status-strip"><span>DESIGN CONTRACT / V2</span><span>9 themes / 3 densities / native DOM</span></footer>
+  </main>
+</SiteLayout>
+<script>
+  const root=document.querySelector<HTMLElement>('[data-design-workbench]');
+  if(root){
+    const refresh=()=>{
+      const style=getComputedStyle(root);
+      root.querySelectorAll<HTMLElement>('[data-color-role]').forEach(el=>{
+        el.textContent=style.getPropertyValue('--tui-'+el.dataset.colorRole).trim();
+      });
+    };
+    root.querySelector<HTMLSelectElement>('[data-theme-select]')?.addEventListener('change',event=>{
+      root.dataset.tuiTheme=(event.currentTarget as HTMLSelectElement).value;
+      refresh();
+    });
+    root.querySelector<HTMLSelectElement>('[data-density-select]')?.addEventListener('change',event=>{
+      root.dataset.tuiDensity=(event.currentTarget as HTMLSelectElement).value;
+    });
+    refresh();
+  }
+</script>

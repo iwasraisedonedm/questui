@@ -52,3 +52,8 @@ Evidence: design:check passed with two existing heuristic findings (Box, Spinner
 - [ ] 8.1 Establish canonical palette and layered token manifest; generate root designtoken.md, CSS, Tailwind mappings and portable DTCG JSON.
 - [ ] 8.2 Integrate deterministic drift validation, preserve existing public paths and apply shared widget typography/state tokens.
 - [ ] 8.3 Execute generator drift, external DTCG validation and runtime verification (deferred by owner until implementation batch is ready).
+
+## 9. Live design workbench and shared grammar
+- [ ] 9.1 Implement token-driven typography, frame, state and cell recipes; adopt on representative actions and badges.
+- [ ] 9.2 Implement live design-system route with nine themes, three densities, palette values, typography, spacing, frames and real state examples; link from docs navigation.
+- [ ] 9.3 Verify route compilation, keyboard, nested theme/density and responsive behavior; run full validation later as directed by owner.

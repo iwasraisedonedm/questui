@@ -30,15 +30,15 @@
 /* Optional character rhythm and connected semantic widget anatomy. */
 @layer components {
   :where([data-tui-cells]) {
-    --tui-cell-x: 1ch;
-    --tui-cell-y: 1.5em;
+    --tui-cell-x: var(--tui-primitive-cell-inline);
+    --tui-cell-y: var(--tui-primitive-cell-fallback);
   }
   @supports (gap: 1lh) {
-    :where([data-tui-cells]) { --tui-cell-y: 1lh; }
+    :where([data-tui-cells]) { --tui-cell-y: var(--tui-primitive-cell-block); }
   }
   :where([data-tui-cells]) .tui-cell-flow {
     display: grid;
-    gap: var(--tui-cell-y, 1.5em);
+    gap: var(--tui-cell-y, var(--tui-primitive-cell-fallback));
     min-inline-size: 0;
   }
   :where([data-tui-cells]) .tui-cell-inline {
@@ -106,4 +106,38 @@
 @media (forced-colors: active) {
   .tui-widget, .tui-widget-group, .tui-widget-header, .tui-widget-footer,
   .tui-widget-group > .tui-widget + .tui-widget { border-color: CanvasText; }
+}
+
+/* Shared visual grammar; explicit opt-in recipes preserve existing variants. */
+@layer components {
+  .tui-type-meta { font-size:var(--tui-semantic-type-metadata-size); line-height:var(--tui-semantic-type-metadata-line-height); font-weight:var(--tui-semantic-type-metadata-weight); }
+  .tui-type-chrome { font-size:var(--tui-semantic-type-chrome-size); line-height:var(--tui-semantic-type-chrome-line-height); font-weight:var(--tui-semantic-type-chrome-weight); }
+  .tui-type-heading { font-size:var(--tui-semantic-type-heading-size); line-height:var(--tui-semantic-type-heading-line-height); font-weight:var(--tui-semantic-type-heading-weight); }
+  .tui-type-page { font-size:var(--tui-semantic-type-page-size); line-height:var(--tui-semantic-type-page-line-height); font-weight:var(--tui-semantic-type-page-weight); }
+  .tui-type-label { font-size:var(--tui-semantic-type-label-size); line-height:var(--tui-semantic-type-label-line-height); font-weight:var(--tui-semantic-type-label-weight); letter-spacing:var(--tui-semantic-type-label-tracking); }
+  .tui-type-body { font-size:var(--tui-semantic-type-body-size); line-height:var(--tui-semantic-type-body-line-height); font-weight:var(--tui-semantic-type-body-weight); }
+  .tui-frame { min-inline-size:0; border:var(--tui-semantic-border-normal) solid var(--tui-line); border-radius:var(--tui-semantic-radius-surface); background:var(--tui-panel); box-shadow:var(--tui-semantic-shadow-surface); }
+  .tui-frame--heavy { border-width:var(--tui-semantic-border-focus); }
+  .tui-frame--double { border:var(--tui-semantic-border-double) double var(--tui-line); }
+  .tui-frame--dashed { border-style:dashed; }
+  .tui-rule { border:0; border-block-start:var(--tui-semantic-border-normal) solid var(--tui-line); margin:0; }
+  .tui-data-value { font-variant-numeric:tabular-nums; text-align:end; }
+  .tui-state-mark { display:inline-block; min-inline-size:1ch; text-align:center; flex:none; }
+  .tui-state-reverse { background:var(--tui-fg); color:var(--tui-bg); }
+  .tui-status-strip { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--tui-density-gap); padding:var(--tui-space-2); border-block-start:var(--tui-semantic-border-normal) solid var(--tui-line); font-size:var(--tui-semantic-type-metadata-size); color:var(--tui-muted); }
+  .tui-cell-inset { padding-inline:var(--tui-cell-x,1ch); padding-block:calc(.5 * var(--tui-cell-y,1.5em)); }
+  .tui-cell-stack { display:grid; gap:var(--tui-cell-y,1.5em); min-inline-size:0; }
+}
+@media (forced-colors:active) {
+  .tui-state-reverse { background:Highlight; color:HighlightText; forced-color-adjust:none; }
+  .tui-frame,.tui-rule,.tui-status-strip { border-color:CanvasText; }
+}
+
+@layer components {
+  .tui-action-contract { border-radius:var(--tui-semantic-radius-surface); transition:color var(--tui-semantic-motion-feedback) var(--tui-motion-ease), background-color var(--tui-semantic-motion-feedback) var(--tui-motion-ease); }
+  .tui-action-contract:focus-visible { outline:var(--tui-component-control-focus-stroke) solid var(--tui-accent); outline-offset:var(--tui-component-control-focus-offset); }
+  .tui-action-contract:disabled { opacity:var(--tui-component-control-disabled-opacity); cursor:not-allowed; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .tui-action-contract { transition:none; }
 }
