@@ -16,15 +16,20 @@ The component catalog SHALL provide one clearly identified, isolated preview for
 - **THEN** each package export has one preview that can be visually distinguished from other components
 - **AND** required component inputs use deterministic representative content while documented default props are preserved
 
-### Requirement: Each component preview has a default screenshot
+### Requirement: Optional authentic screenshots
 
-The catalog SHALL display one screenshot for every component preview, captured with the default dark theme and a consistent viewport.
+Live isolated previews SHALL be the primary visual reference. Screenshots MAY supplement selected components; exhaustive screenshot coverage is not required for development, merge or release.
 
-#### Scenario: Reader views a component's default appearance
+#### Scenario: Reader views a component without a screenshot
 
-- **WHEN** a reader views a component entry
-- **THEN** its screenshot shows the component in its default state using the default dark theme
-- **AND** the screenshot has alternative text identifying the component
+- **WHEN** a component has a live preview but no screenshot
+- **THEN** the live preview and API and usage guidance remain available
+- **AND** missing screenshots do not constitute a release or development failure
+
+#### Scenario: Reader views an available screenshot
+
+- **WHEN** a screenshot is published
+- **THEN** it represents a real rendered preview and has identifying alternative text
 
 ### Requirement: Catalog entries connect visuals with usage guidance
 

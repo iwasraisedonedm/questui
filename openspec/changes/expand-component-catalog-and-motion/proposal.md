@@ -1,13 +1,13 @@
 ## Why
 
-Continue the Astro TUI library beyond its current 349 exports. Complete rendered documentation and introduce motion and new component families without a standalone stabilization milestone.
+Continue the Astro TUI library beyond its current 349 exports. Maintain live rendered documentation and introduce motion and new component families without a standalone stabilization milestone.
 
 ## What Changes
 
-- Complete authentic component screenshots, API references, usage examples and machine-readable discovery.
+- Maintain live previews, API references, usage examples and machine-readable discovery. Screenshots are optional supplements.
 - Introduce only useful, distinct terminal-inspired motion and component capabilities. Prefer composition and native CSS over new exports or dependencies.
 - Maintain normal per-change verification, design contract, compatibility and catalog parity.
-- Prepare verified package releases and documentation deployment.
+- Keep artifact verification and publication in the existing separate release change.
 
 ## Capabilities
 

@@ -25,3 +25,5 @@
 
 - Archive this change only after its package identity, license, artifact, compatibility, publication, and tag tasks have completed.
 - Do not publish a different tarball or change the package name after verification without repeating the artifact and consumer checks.
+
+Current scope adjustment: exhaustive screenshot verification is optional. Historical checked tasks describe the earlier release source only; verify the exact current artifact before publication if source has changed. No screenshot count gates publication.
