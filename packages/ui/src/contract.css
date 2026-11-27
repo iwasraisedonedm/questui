@@ -91,11 +91,13 @@
   :where([data-tui-cells]) {
     --tui-cell-x: 1ch;
     --tui-cell-y: 1.5em;
-    --tui-cell-y: 1lh;
+  }
+  @supports (gap: 1lh) {
+    :where([data-tui-cells]) { --tui-cell-y: 1lh; }
   }
   :where([data-tui-cells]) .tui-cell-flow {
     display: grid;
-    gap: var(--tui-cell-y);
+    gap: var(--tui-cell-y, 1.5em);
     min-inline-size: 0;
   }
   :where([data-tui-cells]) .tui-cell-inline {
@@ -112,6 +114,7 @@
     border: var(--tui-geometry-border) solid var(--tui-line);
     background: var(--tui-panel);
     overflow-wrap: anywhere;
+    border-radius: var(--tui-geometry-radius);
   }
   .tui-widget-header, .tui-widget-footer {
     display: flex;

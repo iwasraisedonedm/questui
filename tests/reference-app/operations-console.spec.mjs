@@ -70,6 +70,8 @@ test('density and cell layout preserve selection and scoped editing', async ({ p
   for (const density of ['compact', 'comfortable', 'standard']) {
     await page.getByLabel('Density').selectOption(density);
     await expect(root).toHaveAttribute('data-tui-density', density);
+    const minimum = await page.getByLabel('Density').evaluate(el => getComputedStyle(el).minBlockSize);
+    expect(minimum).toBe({ compact: '32px', standard: '40px', comfortable: '48px' }[density]);
     await expect(page.locator('[data-selected-name]')).toHaveText('cache-node-us-03');
     await expect(search).toHaveValue('cache ');
   }
