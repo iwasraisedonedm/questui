@@ -1,14 +1,14 @@
 ---
 type Tab = { id: string; label: string; content: string; disabled?: boolean };
-type Props = { tabs: Tab[]; label?: string; class?: string };
-const { tabs, label = 'Tabs', class: className } = Astro.props;
+type Props = { tabs: Tab[]; label?: string; animated?: boolean; class?: string };
+const { tabs, label = 'Tabs', animated = false, class: className } = Astro.props;
 const tabId = `tui-tabs-${crypto.randomUUID()}`;
 const initialTabIndex = Math.max(0, tabs.findIndex((tab) => !tab.disabled));
 const hasEnabledTab = tabs.some((tab) => !tab.disabled);
 ---
-<div class:list={['tui-tabs', className]} data-tui-tabs id={tabId}>
+<div class:list={['tui-tabs', animated && 'tui-panel-motion', className]} data-tui-tabs id={tabId}>
   <div role="tablist" aria-label={label} class="tui-tabs__list">{tabs.map((tab, index) => <button type="button" role="tab" id={`${tabId}-${tab.id}`} aria-controls={`${tabId}-panel-${tab.id}`} aria-selected={hasEnabledTab && index === initialTabIndex ? 'true' : 'false'} tabindex={index === initialTabIndex && !tab.disabled ? 0 : -1} disabled={tab.disabled} data-tui-tab={tab.id}>{tab.label}</button>)}</div>
-  {tabs.map((tab, index) => <section role="tabpanel" id={`${tabId}-panel-${tab.id}`} aria-labelledby={`${tabId}-${tab.id}`} tabindex="0" hidden={index !== initialTabIndex} data-tui-panel={tab.id}><slot name={tab.id}>{tab.content}</slot></section>)}
+  {tabs.map((tab, index) => <section role="tabpanel" id={`${tabId}-panel-${tab.id}`} aria-labelledby={`${tabId}-${tab.id}`} tabindex="0" hidden={!hasEnabledTab || index !== initialTabIndex} data-tui-panel={tab.id}><slot name={tab.id}>{tab.content}</slot></section>)}
 </div>
 <script>
   document.addEventListener('click', (event) => {
@@ -16,19 +16,20 @@ const hasEnabledTab = tabs.some((tab) => !tab.disabled);
     if (!(target instanceof Element)) return;
     const tab = target.closest<HTMLButtonElement>('[data-tui-tab]');
     const root = tab?.closest<HTMLElement>('[data-tui-tabs]');
-    if (!tab || !root) return;
+    if (!tab || !root || tab.disabled) return;
     root.querySelectorAll<HTMLButtonElement>('[data-tui-tab]').forEach((item) => {
+      if(item.closest('[data-tui-tabs]')!==root)return;
       const selected = item === tab;
       item.setAttribute('aria-selected', String(selected));
       item.tabIndex = selected ? 0 : -1;
     });
-    root.querySelectorAll<HTMLElement>('[data-tui-panel]').forEach((panel) => { panel.hidden = panel.dataset.tuiPanel !== tab.dataset.tuiTab; });
+    root.querySelectorAll<HTMLElement>('[data-tui-panel]').forEach((panel) => { if(panel.closest('[data-tui-tabs]')===root)panel.hidden = panel.dataset.tuiPanel !== tab.dataset.tuiTab; });
   });
   document.addEventListener('keydown', (event) => {
     const target = event.target;
     if (!(target instanceof HTMLButtonElement) || !target.matches('[data-tui-tab]')) return;
     const root = target.closest<HTMLElement>('[data-tui-tabs]');
-    const tabs = [...(root?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])].filter((item) => !item.disabled);
+    const tabs = [...(root?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])].filter((item) => !item.disabled && item.closest('[data-tui-tabs]')===root);
     const index = tabs.indexOf(target);
     let next = index;
     if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;

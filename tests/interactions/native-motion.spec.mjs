@@ -1,0 +1,2 @@
+import {test,expect} from '@playwright/test';
+test('existing controls stay visible and semantic with reduced motion',async({page})=>{await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/components/');const tabs=page.locator('[data-component-preview="tabs"] [role="tab"]').first();await expect(tabs).toBeVisible();await expect(tabs).toHaveAttribute('aria-selected','true');const accordion=page.locator('[data-component-preview="accordion"] details').first();await accordion.locator('summary').click();await expect(accordion).toHaveAttribute('open','');});
