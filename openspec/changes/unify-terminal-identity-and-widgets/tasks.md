@@ -1,0 +1,16 @@
+# Tasks
+
+## 1. Shared identity
+- [ ] 1.1 Update CONCEPT.md and design/DESIGN.md with verified reference links, cell-alignment rules and widget anatomy.
+- [ ] 1.2 Implement scoped cell-relative spacing and shared frame/header/body/footer recipes in contract.css; maintain token parity where machine-readable tokens are added.
+- [ ] 1.3 Implement connected panel recipes with single seams, responsive stacking and visible focus.
+
+## 2. Reference workspace
+- [ ] 2.1 Apply shared recipes to the operations console shell and representative existing panel compositions without losing interactions.
+- [ ] 2.2 Add accessible density selection alongside the existing theme selector, retaining local state and deterministic data.
+- [ ] 2.3 Document composition examples, state ownership, key scope and graceful narrow/empty/loading/error behavior in existing authoring documentation.
+
+## 3. Verification
+- [ ] 3.1 Run design:check, check and build; confirm package and catalog parity.
+- [ ] 3.2 Add and execute focused interaction tests for density/theme, existing console behavior, keyboard isolation and responsive seams; inspect narrow/wide, zoom, forced colors and reduced motion as available.
+- [ ] 3.3 Record actual results in the PR; sync verified deltas and archive only once the change is complete.
