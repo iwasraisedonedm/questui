@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/operations/');
 });
 
-test('service search, empty recovery, and table/tree selection update the inspection panel', async ({ page }) => {
+test('service search, empty recovery, and table and resource selection update the inspection panel', async ({ page }) => {
   const rows = page.locator('[data-service-row]');
   await expect(rows).toHaveCount(4);
 
@@ -16,12 +16,16 @@ test('service search, empty recovery, and table/tree selection update the inspec
   await search.fill('no-matching-service');
   await expect(page.locator('[data-empty-services]')).toBeVisible();
   await search.fill('');
-  await page.getByRole('button', { name: 'cache-node-us-03', exact: true }).click();
+  await page.locator('[data-service-row]').getByRole('button', { name: 'cache-node-us-03', exact: true }).click();
   await expect(page.locator('[data-selected-name]')).toHaveText('cache-node-us-03');
   await expect(page.locator('[data-log-service]')).toHaveText('cache-node-us-03');
 
-  await page.getByRole('treeitem', { name: 'Maintenance' }).click();
-  await page.locator('[data-resource-service][data-service-id="ingest-gateway"]').click();
+  const resources = page.getByRole('group', { name: 'Service resources' });
+  await resources.getByText('Maintenance', { exact: true }).click();
+  const resource = resources.getByRole('button', { name: 'ingest-gateway-04' });
+  await resource.focus();
+  await resource.press('Space');
+  await expect(resource).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-selected-name]')).toHaveText('ingest-gateway-04');
   await expect(page.locator('[data-selected-region]')).toHaveText('ap-south');
 });
@@ -42,11 +46,36 @@ test('event severity, all themes, and the confirmed local action behave as docum
   }
   await expect(page.locator('[data-selected-name]')).toHaveText('edge-router-01');
 
-  await page.getByText('Node actions', { exact: true }).click();
-  await page.getByRole('button', { name: 'Restart selected service' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button', { name: 'Run simulated action' }).click();
+  const trigger = page.getByRole('button', { name: 'Restart selected service' });
+  const dialog = page.getByRole('dialog');
+  const history = page.locator('[data-action-history] > li');
+  await page.getByText('Local action history', { exact: true }).click();
+
+  await trigger.focus();
+  await trigger.press('Enter');
+  await expect(dialog).toContainText('edge-router-01');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(history).toHaveCount(0);
+  await expect(page.getByText('No simulated actions recorded.')).toBeVisible();
+
+  await trigger.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(history).toHaveCount(0);
+
+  await trigger.press('Enter');
+  await dialog.getByRole('button', { name: 'Run simulated action' }).click();
+  await expect(trigger).toBeFocused();
   await expect(page.locator('[data-action-status]')).toContainText('no service was contacted or changed');
+  await expect(history).toHaveText(['Restart simulated for edge-router-01']);
+
+  await page.locator('[data-service-row]').getByRole('button', { name: 'cache-node-us-03' }).click();
+  await trigger.click();
+  await expect(dialog).toContainText('cache-node-us-03');
+  await dialog.getByRole('button', { name: 'Run simulated action' }).click();
+  await expect(history).toHaveText(['Restart simulated for cache-node-us-03', 'Restart simulated for edge-router-01']);
 });
 
 test('the console stays within supported viewport widths', async ({ page }) => {
@@ -59,7 +88,7 @@ test('the console stays within supported viewport widths', async ({ page }) => {
 });
 
 test('density and cell layout preserve selection and scoped editing', async ({ page }) => {
-  await page.getByRole('button', { name: 'cache-node-us-03', exact: true }).click();
+  await page.locator('[data-service-row]').getByRole('button', { name: 'cache-node-us-03', exact: true }).click();
   const root = page.locator('[data-operations-console]');
   const search = page.getByRole('searchbox', { name: 'Filter services' });
   await search.fill('cache');
@@ -79,14 +108,29 @@ test('density and cell layout preserve selection and scoped editing', async ({ p
   await expect(page.locator('[data-selected-name]')).toHaveText('cache-node-us-03');
 });
 
-test('connected summary widgets use single seams in both orientations', async ({ page }) => {
-  const panel = page.locator('.tui-widget-group > .tui-widget').nth(1);
-  for (const width of [1280, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    const edges = await panel.evaluate(el => {
-      const css = getComputedStyle(el);
-      return [css.borderInlineStartWidth, css.borderBlockStartWidth];
-    });
-    expect(edges).toEqual(width > 832 ? ['1px', '0px'] : ['0px', '1px']);
-  }
+test('connected widgets follow the slot with single seams, including forced colors', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const groups = page.locator('main .tui-widget-region');
+  await expect(groups).toHaveCount(3);
+  const sidebarEdge = await page.locator('.operations-sidebar .tui-widget + .tui-widget').evaluate(el => {
+    const style = getComputedStyle(el);
+    return [style.borderInlineStartWidth, style.borderBlockStartWidth];
+  });
+  expect(sidebarEdge).toEqual(['0px', '1px']);
+  const seamWidths = () => groups.evaluateAll(regions => regions.map(region => {
+    const group = region.querySelector('.tui-widget-group');
+    const [first, second] = group.querySelectorAll(':scope > .tui-widget');
+    const edge = getComputedStyle(second);
+    const start = getComputedStyle(first);
+    return [getComputedStyle(group).borderInlineStartWidth, start.borderInlineEndWidth, start.borderBlockEndWidth, edge.borderInlineStartWidth, edge.borderBlockStartWidth];
+  }));
+  expect(await seamWidths()).toEqual(Array.from({ length: 3 }, () => ['1px', '0px', '0px', '1px', '0px']));
+  await groups.evaluateAll(regions => regions.forEach(region => { region.style.inlineSize = '30rem'; }));
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  expect(await seamWidths()).toEqual(Array.from({ length: 3 }, () => ['1px', '0px', '0px', '0px', '1px']));
+  await page.keyboard.press('Tab');
+  const trigger = page.getByRole('button', { name: 'Restart selected service' });
+  await trigger.focus();
+  await expect(trigger).toBeFocused();
+  expect(await trigger.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none');
 });

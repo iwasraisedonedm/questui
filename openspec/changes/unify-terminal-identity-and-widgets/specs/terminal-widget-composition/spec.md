@@ -13,6 +13,10 @@ Connected panel groups SHALL render a single shared boundary between adjacent pa
 - **WHEN** a connected panel group changes from columns to stacked rows
 - **THEN** shared boundaries remain single and content remains reachable without page-level horizontal overflow
 
+#### Scenario: Wide viewport with a narrow workspace
+- **WHEN** an opted-in group is embedded in a slot narrower than 44rem on a wide screen
+- **THEN** the panes stack in DOM order with a single block-axis seam and native focus remains visible
+
 ### Requirement: Widget interaction ownership
 Interactive widgets SHALL document owned state, change and commit semantics, keyboard scope and applicable unavailable states.
 #### Scenario: Editing inside a workspace
@@ -38,3 +42,13 @@ The project SHALL distinguish static, runtime and rendered verification and SHAL
 #### Scenario: Geometry or behavior remains untested
 - **WHEN** an implementation has only source evidence
 - **THEN** its runtime and visual conformance remain pending
+
+### Requirement: Explicit simulation commitment
+The reference workspace SHALL record only confirmed local simulations, using the service captured when confirmation was requested.
+#### Scenario: Dismiss a simulation
+- **WHEN** the operator cancels the dialog or presses Escape
+- **THEN** no record is added and focus returns to the action trigger
+
+#### Scenario: Confirm a simulation
+- **WHEN** the operator explicitly confirms the requested simulation
+- **THEN** the workspace records exactly one local entry for the captured service, announces the result, and does not contact a service

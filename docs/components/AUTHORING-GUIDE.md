@@ -101,7 +101,7 @@ Before calling the component complete, confirm:
 Use existing components for controls and native semantic regions for shared chrome. Import the package stylesheet once.
 
 ```html
-<div data-tui-contract data-tui-cells data-tui-density="standard">
+<div class="tui-widget-region" data-tui-contract data-tui-cells data-tui-density="standard">
   <div class="tui-widget-group">
     <section class="tui-widget" aria-labelledby="jobs-title">
       <h2 class="tui-widget-header" id="jobs-title">Jobs</h2>
@@ -117,3 +117,5 @@ Use existing components for controls and native semantic regions for shared chro
 ```
 
 Document configuration versus mutable state, input changes versus committed actions, and keys claimed by each interactive widget. Native editing keys belong to the focused input; do not capture them globally. Keep persistence and network operations caller-owned. Render explicit empty and error text, retain accessible labels while loading, disable unavailable native actions and preserve focus. At narrow sizes wrap content or provide a named local scroll region for intrinsically wide data. See the operations console for a live example; theme and density changes do not reset selected service or filters.
+
+Wrap a connected group in `tui-widget-region` when a sidebar or embedding surface limits space. The group starts stacked and gains columns only when its slot is at least 44rem wide. Keep source order meaningful in either orientation. The Operations Console captures the selected target when its native dialog opens, then records an action only when the confirm button submits. Cancel, Escape, filtering, and presentation changes do not commit or erase entries.

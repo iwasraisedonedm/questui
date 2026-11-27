@@ -3,11 +3,11 @@
 ## 1. Shared identity
 - [x] 1.1 Update CONCEPT.md and design/DESIGN.md with verified reference links, cell-alignment rules and widget anatomy.
 - [ ] 1.2 Implement scoped cell-relative spacing and shared frame/header/body/footer recipes in contract.css; maintain token parity where machine-readable tokens are added.
-- [ ] 1.3 Implement connected panel recipes with single seams, responsive stacking and visible focus.
+- [x] 1.3 Implement connected panel recipes with single seams, responsive stacking and visible focus.
 
 ## 2. Reference workspace
 - [ ] 2.1 Apply shared recipes to the operations console shell and representative existing panel compositions without losing interactions.
-- [ ] 2.2 Add accessible density selection alongside the existing theme selector, retaining local state and deterministic data.
+- [x] 2.2 Add accessible density selection alongside the existing theme selector, retaining local state and deterministic data.
 - [x] 2.3 Document composition examples, state ownership, key scope and graceful narrow/empty/loading/error behavior in existing authoring documentation.
 
 ## 3. Verification
@@ -33,3 +33,10 @@ Second adoption batch: Card, DashboardShell, AgentWorkspace, AgentStatus, AgentT
 - [ ] 5.1 Define source-grounded benchmarking, typography pairings, three-layer aliases and DTCG exchange mapping.
 - [ ] 5.2 Add compatible manifest and CSS aliases, semantic Tailwind utilities and static validation.
 - [ ] 5.3 Execute repository checks and migrate remaining widget typography; verify nested theme/density behavior.
+
+## 6. Connected console milestone
+- [x] 6.1 Apply container-fit seams across sidebar, summary, service map, and telemetry; keep bare groups backward-compatible.
+- [x] 6.2 Use native resource selection and confirmation; retain in-memory action history without recording cancel or Escape.
+- [x] 6.3 Build both reference routes and run the focused Chromium console suite against source from the active branch.
+
+Evidence: strict OpenSpec validation passed. The focused Astro build rendered the console and its guide. Five Chromium tests passed covering all nine theme choices, three densities, 320/390/768/1280 px layouts, constrained slots, forced colors and reduced motion, keyboard isolation, selection, and cancel/confirm. The wider catalog, full monorepo build/type checks, zoom and packed consumers remain unverified; do not sync or archive on this evidence alone.
