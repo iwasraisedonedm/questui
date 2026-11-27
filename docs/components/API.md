@@ -504,3 +504,7 @@ Typed props and usage are in the machine-readable batch catalog. Graphics consum
 | `AnimatedCounter` | value (number), from (default 0), active (default false), duration (default 600ms; bounded 100–5000ms) | Numeric interpolation from a supplied start to a final value. Full final text remains in the accessibility tree; dispatch tui-play on the internal motion element to replay. |
 | `CursorBlink` | text (string), active (default false), duration (default 600ms; bounded 100–5000ms) | Finite terminal cursor blink, opt-in. Full final text remains in the accessibility tree; dispatch tui-play on the internal motion element to replay. |
 | `Reveal` | active (false), effect (fade or scan), duration (240ms, bounded 100–1000ms) | Default slot; finite CSS animation; focus and reduced motion bypass animation. |
+
+### Optional native transitions
+
+Meter, Progress, Tabs and Accordion accept `animated` (default false). Tabs and Accordion use a short entry fade while retaining native visibility and keyboard behavior. Meter and Progress request a fill transition where supported by the browser; native values remain correct regardless of animation support. Reduced motion and forced colors disable the effects. No additional client script or dependency is required.
