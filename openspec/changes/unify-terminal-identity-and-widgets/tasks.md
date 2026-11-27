@@ -62,3 +62,8 @@ Evidence: design:check passed with two existing heuristic findings (Box, Spinner
 - [x] 10.1 Apply token roles to console chrome and connect sidebar and content with a single available-width seam. Source-reviewed; runtime pending.
 - [x] 10.2 Connect event inspection, service selection and node output; compose scope and severity filters with polite counts and an empty state. Document the behavior in the guide. Source-reviewed; runtime pending.
 - [ ] 10.3 Execute focused browser coverage of event triage, shell seams, keyboard focus and existing console behavior. Regression cases authored; execution deferred.
+
+## 11. Core family normalization
+- [ ] 11.1 Adopt shared native field/choice focus, invalid, label and density styling across Input, Textarea, Select, Checkbox, Radio, Toggle/Switch and Label.
+- [ ] 11.2 Normalize Tabs, Navigation, Menu, Popover, Dialog, Drawer and Table through existing selectors and shared tokens; preserve native semantics and public APIs.
+- [ ] 11.3 Execute focused keyboard, contrast, density, overlay and table verification after implementation (owner deferred runtime execution).

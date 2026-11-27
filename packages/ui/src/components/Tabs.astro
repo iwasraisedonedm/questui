@@ -31,6 +31,7 @@ const hasEnabledTab = tabs.some((tab) => !tab.disabled);
     const root = target.closest<HTMLElement>('[data-tui-tabs]');
     const tabs = [...(root?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])].filter((item) => !item.disabled && item.closest('[data-tui-tabs]')===root);
     const index = tabs.indexOf(target);
+    if (index < 0 || tabs.length === 0) return;
     let next = index;
     if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
     else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;

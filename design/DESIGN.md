@@ -194,3 +194,7 @@ Rockaway's verified concept supplies the architectural ideas (weighted edges, ce
 ## 18 / Live design workbench
 
 The /design-system/ documentation route renders canonical typography, semantic palette, spacing, frame styles, connected seams and native state examples with all nine theme choices and three densities. It consumes the manifest and shared recipes directly. Shared opt-in recipes: tui-type-meta/chrome/label/heading/body/page, tui-frame with heavy/double/dashed variants, tui-rule, tui-data-value, tui-state-mark/reverse, tui-status-strip, tui-cell-inset/stack, tui-action-contract. These supplement existing component APIs; no new public export is needed. Rendered verification is separate from source adoption.
+
+## 19 / Core family adoption
+
+Native input and textarea share tui-native-field focus/invalid/disabled rules; choice labels use the density target and maintain native controls. Select, Radio, Toggle/Switch and Label consume the existing shared form selectors. Tabs, Menu, Navigation and Popover use density padding; tab selection reserves the emphasis border. Dialog/Drawer retain native modal semantics and use tokenized title/body spacing. Tables retain native headers/captions and tabular numeric rhythm. Native radio circles, range geometry and platform controls are intentional shape exceptions; do not replace semantics to enforce square geometry. All-disabled tabs keep panels hidden and do not claim navigation keys. These are source changes, not runtime certification.
