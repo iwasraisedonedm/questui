@@ -18,6 +18,14 @@ The library SHALL define primitive, semantic and component token layers with res
 - **THEN** dependent component aliases resolve without duplicated literals or broken references
 - **AND** the existing design gate detects missing references, cycles and CSS parity errors
 
+### Requirement: Opt-in workspace frame hierarchy
+The contract SHALL expose square frame styles for a deliberately framed workspace, a primary task region and ordinary nested widgets, without changing default perimeter widths.
+
+#### Scenario: A workbench opts in
+- **WHEN** a composition uses the workspace, region and normal frame styles
+- **THEN** it renders two 4px outer rails with a 2px gap, a 2px solid primary region and a 1px solid nested widget
+- **AND** focus and shared seams remain governed separately
+
 ### Requirement: Evidence-based benchmarking
 Reference-derived design recommendations SHALL identify source and observed versus inferred values; DTCG interchange SHALL be distinguished from internal CSS-specific tokens.
 #### Scenario: A reference site is benchmarked

@@ -5,7 +5,7 @@ The contract applies to every public export (356 at the current PR baseline). Ad
 | Rule | Source/static evidence | Runtime or visual evidence |
 |---|---|---|
 | C01 semantic DOM | native element, labels, roles | accessibility tree, axe, keyboard |
-| C02 square geometry | token/utility scan | computed radius and framing |
+| C02 square geometry | token/utility scan; opt-in 4px + gap + 4px / 2px solid / 1px solid composition | computed radius, framing and stable state widths |
 | C03 cell rhythm | named ch/lh recipes | aligned edges, zoom, font fallback |
 | C04 compact typography | shared role tokens | readable text, hierarchy and wrap |
 | C05 single seam | group ownership | adjacent border widths and actual continuity |
@@ -26,7 +26,7 @@ Relaxed: intrinsic content, shared surfaces. Aligned: declared chrome tracks use
 
 ## Verification layers
 
-1. Source: existing design:check validates JSON/CSS token declarations, nine palettes and export/source inventory. Heuristic findings for radius, literal colors and arbitrary spacing are reported by default; strict rejects findings. It is not an AST or browser checker.
+1. Source: existing design:check validates JSON/CSS token declarations, nine palettes, 189 contrast pairs across canvas/panel/raised surfaces, and export/source inventory. It does not certify composited or app-supplied colors. Heuristic findings for radius, literal colors and arbitrary spacing are reported by default; strict rejects findings. It is not an AST or browser checker.
 2. Build: pnpm check and pnpm build, then catalog and packed consumer checks. Verify no API/slot regression.
 3. Behavior: focused Playwright tests cover native and custom keyboard paths, focus, state, input vs submit, cancellation, density, resize and empty/error states.
 4. Render: inspect 320/390/768/1280px, 200% zoom, long labels, all applicable themes and densities, reduced motion and forced colors. Compare computed target sizes and state bounds. For connected frames inspect actual seams at normal and high pixel density; computed border widths alone cannot prove continuity.

@@ -30,7 +30,7 @@ Use the existing quantized scale (not a false exact modular ratio): 12,14,16,18,
 
 Keep 4px rem-based unit (0,4,8,12,16,20,24,32,48px named steps) and local half/full character and row units for aligned chrome. Breakpoint primitives mirror Tailwind defaults 40/48/64/80/96rem; widget stacking 52rem is existing component behavior. Use container/intrinsic layout before adding viewport rules; test 320/390/768/1280 and zoom. Breakpoints are compile-time literals, not runtime CSS vars inside media queries; don't globally override Tailwind defaults.
 
-Radius zero; stroke 1px ordinary, 2px emphasis, 3px double (exception). Shadow none; elevation by role and boundary, not a generic shadow scale. Motion 0/100/160/240ms, existing cubic-bezier(.2,0,0,1); feedback, transition, disclosure respectively. Reduced motion removes nonessential movement. Color modes override semantic palette roles, not dimensions, type or component behavior. Preserve nine named themes and three density presets.
+Radius zero; stroke 1px ordinary, 2px emphasis, 3px double (small exception), and two 4px rails and a 2px gap (explicit outer workspace only). A designated inner region uses the existing 2px primitive through its own semantic alias; ordinary widgets and seams remain 1px. Shadow none; elevation by role and boundary, not a generic shadow scale. Motion 0/100/160/240ms, existing cubic-bezier(.2,0,0,1); feedback, transition, disclosure respectively. Reduced motion removes nonessential movement. Color modes override semantic palette roles, not dimensions, type or component behavior. Preserve nine named themes and three density presets.
 
 ## DTCG exchange mapping
 

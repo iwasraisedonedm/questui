@@ -46,3 +46,54 @@ test('dashboard and agent workbench share an inset seam that follows their avail
     await expect(panes.nth(1)).toContainText(slug === 'dashboard-shell' ? 'Dashboard workspace' : 'Prompt area');
   }
 });
+
+test('the workbench applies nested themes and densities and demonstrates square 8/2/1 frames', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/design-system/');
+  const root = page.locator('[data-design-workbench]');
+  const theme = page.getByRole('combobox', { name: 'Theme' });
+  const density = page.getByRole('combobox', { name: 'Density' });
+  const field = page.getByRole('textbox', { name: 'Field' });
+  const sample = root.locator('[data-frame-sample]');
+  const frameStyles = () => sample.evaluate(el => {
+    const layers = [el, el.querySelector('.tui-frame--region'), el.querySelector('.tui-frame--region > .tui-frame')].map(node => {
+      const css = getComputedStyle(node);
+      return [css.borderInlineStartWidth, css.borderInlineStartStyle, css.borderTopLeftRadius];
+    });
+    const rail = getComputedStyle(el, '::before');
+    return [...layers, [rail.borderInlineStartWidth, rail.borderInlineStartStyle, rail.insetInlineStart]];
+  });
+  const expected = [['4px', 'solid', '0px'], ['2px', 'solid', '0px'], ['1px', 'solid', '0px'], ['4px', 'solid', '2px']];
+  const title = sample.getByRole('heading', { name: 'WORKSPACE / 4 + 4' });
+  await expect(title).toHaveCSS('background-color', await sample.evaluate(el => getComputedStyle(el).backgroundColor));
+  expect(await frameStyles()).toEqual(expected);
+  await field.fill('preserve local value');
+  for (const name of themes) {
+    await theme.selectOption(name);
+    await expect(root).toHaveAttribute('data-tui-theme', name);
+    await expect(page.locator('html')).toHaveAttribute('data-tui-theme', 'dark');
+    const colors = await root.evaluate(el => {
+      const style = getComputedStyle(el);
+      const sample = document.createElement('span');
+      sample.style.color = 'var(--tui-fg)';
+      sample.style.background = 'var(--tui-bg)';
+      el.append(sample);
+      const expected = getComputedStyle(sample);
+      const result = [style.color, expected.color, style.backgroundColor, expected.backgroundColor];
+      sample.remove();
+      return result;
+    });
+    expect(colors[0]).toBe(colors[1]);
+    expect(colors[2]).toBe(colors[3]);
+  }
+  for (const [name, minimum] of [['compact', '32px'], ['standard', '40px'], ['comfortable', '48px']]) {
+    await density.selectOption(name);
+    await expect(root).toHaveAttribute('data-tui-density', name);
+    await expect(density).toHaveCSS('min-block-size', minimum);
+    expect(await frameStyles()).toEqual(expected);
+  }
+  await expect(field).toHaveValue('preserve local value');
+  await field.focus();
+  await expect(field).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

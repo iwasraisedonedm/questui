@@ -119,6 +119,33 @@
   .tui-frame { min-inline-size:0; border:var(--tui-semantic-border-normal) solid var(--tui-line); border-radius:var(--tui-semantic-radius-surface); background:var(--tui-panel); box-shadow:var(--tui-semantic-shadow-surface); }
   .tui-frame--heavy { border-width:var(--tui-semantic-border-focus); }
   .tui-frame--double { border:var(--tui-semantic-border-double) double var(--tui-line); }
+  .tui-frame--workspace {
+    --tui-workspace-inset: calc(var(--tui-semantic-border-workspace-gap) + var(--tui-semantic-border-workspace-rail));
+    position: relative;
+    border: var(--tui-semantic-border-workspace-rail) solid var(--tui-control-line);
+    padding: calc(var(--tui-density-pad) + var(--tui-workspace-inset));
+    background: var(--tui-frame-surface, var(--tui-panel));
+  }
+  .tui-frame--workspace::before {
+    content: "";
+    position: absolute;
+    inset: var(--tui-semantic-border-workspace-gap);
+    border: var(--tui-semantic-border-workspace-rail) solid var(--tui-control-line);
+    pointer-events: none;
+  }
+  .tui-frame-title {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--tui-density-pad);
+    max-inline-size: calc(100% - 2 * var(--tui-density-pad));
+    z-index: 1;
+    transform: translateY(-50%);
+    margin: 0;
+    padding-inline: .5ch;
+    background: var(--tui-frame-surface, var(--tui-panel));
+    overflow-wrap: anywhere;
+  }
+  .tui-frame--region { border:var(--tui-semantic-border-region) solid var(--tui-line); }
   .tui-frame--dashed { border-style:dashed; }
   .tui-rule { border:0; border-block-start:var(--tui-semantic-border-normal) solid var(--tui-line); margin:0; }
   .tui-data-value { font-variant-numeric:tabular-nums; text-align:end; }
@@ -130,7 +157,8 @@
 }
 @media (forced-colors:active) {
   .tui-state-reverse { background:Highlight; color:HighlightText; forced-color-adjust:none; }
-  .tui-frame,.tui-rule,.tui-status-strip { border-color:CanvasText; }
+  .tui-frame,.tui-frame--workspace::before,.tui-rule,.tui-status-strip { border-color:CanvasText; }
+  .tui-frame-title { background:Canvas; color:CanvasText; }
 }
 
 @layer components {

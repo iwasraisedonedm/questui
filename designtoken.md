@@ -4,7 +4,7 @@ Generated from packages/ui/src/design-tokens.json. Do not edit token tables by h
 
 ## Identity
 
-Compact monospace terminal UI; 12–14px chrome, square single-line frames, shared seams, restrained semantic colors, native semantics, no default shadows or rounded containers. Font pairing is mono-only by default; optional system sans for long-form prose outside cell-aligned regions.
+Compact monospace terminal UI; 12–14px chrome, square single-line frames, an opt-in 8 / 2 / 1 workbench hierarchy, shared seams, restrained semantic colors, native semantics, no default shadows or rounded containers. Font pairing is mono-only by default; optional system sans for long-form prose outside cell-aligned regions.
 
 ## Primitive → semantic → component
 
@@ -56,6 +56,8 @@ Compact monospace terminal UI; 12–14px chrome, square single-line frames, shar
 | primitive.breakpoint.widget | 52rem | 52rem |
 | primitive.shadow.none | none | none |
 | primitive.stroke.double | 3px | 3px |
+| primitive.stroke.workspaceRail | 4px | 4px |
+| primitive.stroke.workspaceGap | 2px | 2px |
 | primitive.motion.instant | 0ms | 0ms |
 | primitive.cell.inline | 1ch | 1ch |
 | primitive.cell.block | 1lh | 1lh |
@@ -95,6 +97,9 @@ Compact monospace terminal UI; 12–14px chrome, square single-line frames, shar
 | semantic.border.normal | {geometry.border} | 1px |
 | semantic.border.focus | {geometry.emphasis} | 2px |
 | semantic.border.double | {primitive.stroke.double} | 3px |
+| semantic.border.workspaceRail | {primitive.stroke.workspaceRail} | 4px |
+| semantic.border.workspaceGap | {primitive.stroke.workspaceGap} | 2px |
+| semantic.border.region | {geometry.emphasis} | 2px |
 | semantic.shadow.surface | {primitive.shadow.none} | none |
 | semantic.motion.feedback | {motion.fast} | 100ms |
 | semantic.motion.transition | {motion.normal} | 160ms |
