@@ -47,3 +47,8 @@ Evidence: strict OpenSpec validation passed. The focused Astro build rendered th
 - [x] 7.3 Verify the full workspace build, inventory, focused runtime and exact packed consumer.
 
 Evidence: design:check passed with two existing heuristic findings (Box, Spinner); type check passed with zero diagnostics; full build and source, preview and generated registry checks passed for 356 components. Seven targeted Chromium checks passed. A fresh package archive built in an isolated Node 24 consumer and verified omitted AgentWorkspace slots. The broader browser suite reached its failure limit on catalog accessibility, reduced-motion timing and the all-disabled tabs case. Keep 4.3/4.4 and archive open until the shared scope and catalog checks are resolved.
+
+## 8. Canonical token generation
+- [ ] 8.1 Establish canonical palette and layered token manifest; generate root designtoken.md, CSS, Tailwind mappings and portable DTCG JSON.
+- [ ] 8.2 Integrate deterministic drift validation, preserve existing public paths and apply shared widget typography/state tokens.
+- [ ] 8.3 Execute generator drift, external DTCG validation and runtime verification (deferred by owner until implementation batch is ready).

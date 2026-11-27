@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=p=>readFileSync(resolve(root,p),'utf8');
 const tokens=JSON.parse(read('packages/ui/src/design-tokens.json'));
-const css=read('packages/ui/src/contract.css'),theme=read('packages/ui/src/theme.css');
+const css=read('packages/ui/src/tokens.css'),theme=css;
 const errors=[],findings=[];const strict=process.argv.includes('--strict');
 for(const prefix of ['geometry','space','type','rhythm','control','motion'])for(const [key,value] of Object.entries(tokens[prefix]))if(!css.includes('--tui-'+prefix+'-'+key+': '+value+';'))errors.push('Missing token '+prefix+'/'+key);
 for(const [density,values] of Object.entries(tokens.density)){const selector='[data-tui-density="'+density+'"]';const start=css.indexOf(selector),end=css.indexOf('}',start);const block=css.slice(start,end);for(const [key,value] of Object.entries(values))if(start<0||!block.includes('--tui-density-'+key+': '+value+';'))errors.push('Missing density '+density+'/'+key);}
