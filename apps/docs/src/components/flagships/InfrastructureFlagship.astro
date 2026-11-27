@@ -1,6 +1,6 @@
 ---
 import Nav from '../../../../../packages/blocks/src/Nav.astro';
-import Records from '../../../../../packages/blocks/src/Records.astro';
+import ServiceConfiguration from './ServiceConfiguration.astro';
 import Transfers from '../../../../../packages/blocks/src/Transfers.astro';
 import History from '../../../../../packages/blocks/src/History.astro';
 interface Props { view:'overview'|'incidents'; }
@@ -10,12 +10,6 @@ const base='/flagships/infrastructure/';
 const destinations=[
   {label:'Overview',href:base,current:!incident,note:'Service state and capacity'},
   {label:'Incidents',href:base+'incidents/',current:incident,note:'Event history and follow-up'},
-];
-const services=[
-  {id:'gateway',cells:{service:'API gateway',status:'Ready',latency:'24 ms'}},
-  {id:'queue',cells:{service:'Worker queue',status:'Degraded',latency:'81 ms'}},
-  {id:'health',cells:{service:'Local health check',status:'Ready',latency:'0 ms'}},
-  {id:'cache',cells:{service:'Cache',status:'Not reported',latency:'Not reported'}},
 ];
 const capacity=[
   {label:'Gateway memory',done:4,total:16,unit:'GiB'},
@@ -35,8 +29,7 @@ const events=[
       <div class="tui-widget-body tui-flow" data-infrastructure-view={view}>
         {incident ? <History title="Incident updates" description="Recorded events. No incident actions or notifications are connected." {events} /> :
           <>
-            <Records title="Service health" description="Search service names and status. A measured zero is not missing data."
-              columns={[{key:'service',label:'Service'},{key:'status',label:'Status'},{key:'latency',label:'Latency'}]} rows={services} />
+            <ServiceConfiguration />
             <Transfers title="Server capacity" description="Caller-owned usage and limits." operations={capacity} />
           </>
         }

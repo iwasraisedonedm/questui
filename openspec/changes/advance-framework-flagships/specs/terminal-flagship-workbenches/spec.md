@@ -43,3 +43,11 @@ The project SHALL expose the ten named application templates. Each SHALL have tw
 #### Scenario: A maintainer generates and builds a named app
 - **WHEN** the maintainer previews creation, then explicitly generates and installs the app's named local registry entries
 - **THEN** both routes render with native active-route navigation while installer-owned files remain separate from caller-owned pages
+
+### Requirement: Inline editing and explicit staged review
+DataGrid SHALL keep editors opt-in per non-grouped column and use native text or numeric controls. An invalid or canceled edit SHALL leave the displayed value unchanged. An accepted edit SHALL retain focus on the edited row and column after sorting, or return focus to search if the row no longer matches. The Infrastructure Console SHALL stage edits separately from applied values and provide explicit apply and discard without remote requests.
+
+#### Scenario: An operator reviews edited replica counts
+- **WHEN** the operator saves a valid count and opens the review
+- **THEN** the console shows the applied and staged values separately
+- **AND** apply changes the local fixture while discard restores the previous applied value

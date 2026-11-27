@@ -1,6 +1,6 @@
 ---
+import type { ComponentProps } from 'astro/types';
 import DataTable from '../internal/DataTable.astro';
-type Cell=string|number|boolean|null;
-type Props={label:string;columns:{key:string;label:string;type?:'text'|'number';sortable?:boolean}[];rows:{id:string;cells:Record<string,Cell>}[];name?:string;class?:string;groupBy?:string;bulkSelect?:boolean;resizableColumns?:boolean;pinFirstColumn?:boolean};
+type Props = Omit<ComponentProps<typeof DataTable>, 'sortable' | 'filterable' | 'selectable'>;
 ---
 <DataTable {...Astro.props} sortable filterable selectable />

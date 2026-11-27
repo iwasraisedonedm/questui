@@ -22,3 +22,10 @@ The stdio agent interface SHALL offer local registry search and inspection plus 
 #### Scenario: A caller passes a path as a registry selector
 - **WHEN** a tool receives a selector outside the supported names
 - **THEN** it returns an error and does not read anything outside the chosen local registry
+
+### Requirement: Interactive component playground
+The docs SHALL provide a live, directly addressable specimen for DataGrid, Input, Tabs and Button. Palette and density changes SHALL affect only the specimen and remain readable in the URL. Each specimen SHALL provide the corresponding package usage and named local registry install command.
+
+#### Scenario: A reader compares two components
+- **WHEN** the reader selects a palette and density and switches specimens
+- **THEN** the new specimen uses the same settings and provides its own source and command for copying

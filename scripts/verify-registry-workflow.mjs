@@ -117,7 +117,7 @@ ${installImports}
 ---
 <TuiTheme>
 <Palette trigger="Installed commands" commands={[{label:'Back',href:'#top'}]} />
-<Grid label="Installed registry grid" columns={[{key:'name',label:'Name'}]} rows={[{id:'fixture',cells:{name:'Local only'}}]} />
+<Grid label="Installed registry grid" columns={[{key:'name',label:'Name',editor:{type:'text',required:true}}]} rows={[{id:'fixture',cells:{name:'Local only'}}]} />
 <Dashboard />
 ${installPreviews}
 </TuiTheme>
@@ -130,7 +130,7 @@ const astro = join(app,'node_modules/astro',JSON.parse(read('node_modules/astro/
 const build = spawnSync(process.execPath,[astro,'build'],{cwd:app,encoding:'utf8',env:{...process.env,ASTRO_TELEMETRY_DISABLED:'1'}});
 assert.equal(build.status,0,build.stdout+'\n'+build.stderr);
 const html = read('dist/index.html');
-for(const proof of ['data-tui-theme="nord"','Installed commands','Installed registry grid','Installed operations sample','Local only'])assert(html.includes(proof),'Missing built evidence: '+proof);
+for(const proof of ['data-tui-theme="nord"','Installed commands','Installed registry grid','Installed operations sample','Local only','Edit Name for fixture'])assert(html.includes(proof),'Missing built evidence: '+proof);
 for (const {title} of blocks) assert(html.includes(title.replaceAll('&','&amp;')), 'Missing installed block: '+title);
 for (const empty of ['No destinations available','No items to review','No records available','No reported measurements','No events recorded','No details supplied','No checklist steps','No changes.','No progress records','No draft fields configured']) assert(html.includes(empty), 'Missing empty state: '+empty);
 console.log('registry workflow passed: 150 installed blocks, isolated Astro/Tailwind source install, partial/repeat, dry run + diff, incompatible version, dirty files, update, rollback, traversal, dependency and symlink rejection');

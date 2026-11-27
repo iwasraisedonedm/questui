@@ -253,7 +253,7 @@ All render on the server with Tailwind v4 theme roles, responsive SVG or HTML an
 | `AgentTrace` | Ordered trace of caller-provided execution events, timestamps and states; does not expose private reasoning. |
 | `ToolResult` | Tool outcome with escaped collapsible output, status and duration; no execution or HTML injection. |
 | `PromptInput` | Native textarea and submit control for an owning form, with action slot and native validation; no implicit API call. |
-| `DataGrid` | Native table-based data grid with sorting, filtering and repeated-name row selection. Not a spreadsheet editor. |
+| `DataGrid` | Native table with sorting, filtering, selection and opt-in text or number column editors. See [editable DataGrid](#editable-datagrid). |
 | `SortableTable` | Semantic table with stable client-side text/numeric sorting and aria-sort. |
 | `FilterableTable` | Semantic table with scoped case-insensitive text filtering, empty result count and no data fetching. |
 | `VirtualList` | Fixed-height DOM windowing of display-only rows with overscan, scroll/resize handling, full no-JS list and accessible item positions. Initial HTML contains all rows; not data fetching or interactive focus virtualization. |
@@ -508,3 +508,12 @@ Typed props and usage are in the machine-readable batch catalog. Graphics consum
 ### Optional native transitions
 
 Meter, Progress, Tabs and Accordion accept `animated` (default false). Tabs and Accordion use a short entry fade while retaining native visibility and keyboard behavior. Meter and Progress request a fill transition where supported by the browser; native values remain correct regardless of animation support. Reduced motion and forced colors disable the effects. No additional client script or dependency is required.
+
+
+## Editable DataGrid
+
+Set `columns[].editor` on editable fields. Use `{ type: 'text', required?, maxLength? }` or `{ type: 'number', required?, min?, max?, step? }` (numeric step defaults to `'any'`). Noneditable columns and the active group key stay read-only. Existing tables and server-rendered values are unchanged when no editor is declared or JavaScript is off.
+
+The cell's Edit button opens a single editor. Enter or **Save** validates and replaces the displayed value; Escape or **Cancel** discards the input. An open edit must be resolved before re-filtering or re-sorting. Sorting keeps focus on the same row and column; when a saved value removes the row from the filter, focus returns to the search field. Text is trimmed; an optional cleared value is `null`.
+
+The bubbling `tui-grid-before-edit` event is cancelable for synchronous caller validation. The bubbling `tui-grid-edit` event fires only for a changed, accepted value with `{ rowId, columnKey, previousValue, value }`. There is no fetch, persistence or backend write. To roll back or synchronize a caller-owned, already validated value, use `setCellValue(rowId, columnKey, value)` on the custom element (set the DataGrid `id` to target an instance). This updates the display, active sort and filter without dispatching edit events. It returns false when no eligible cell is found or an edit is open. See the [Infrastructure Console example](../../apps/docs/src/components/flagships/ServiceConfiguration.astro) for staging and apply/discard.

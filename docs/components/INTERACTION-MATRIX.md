@@ -126,7 +126,7 @@ DirectoryTree uses native disclosure, FileExplorer uses links, CommandHistory us
 
 ## Batch 12B/C
 
-ToolApproval dispatches a cancelable intent event and disables repeat decisions; model and prompt controls use native form semantics. StreamingText reflects application state, not a transport. DataGrid/SortableTable/FilterableTable use native table semantics, explicit sort buttons and scoped search. VirtualList windows fixed-height noninteractive rows; full HTML remains initial fallback. DataInspector uses disclosure and bounded recursion. Remaining components render supplied snapshots.
+ToolApproval dispatches a cancelable intent event and disables repeat decisions; model and prompt controls use native form semantics. StreamingText reflects application state, not a transport. DataGrid/SortableTable/FilterableTable use native table semantics, explicit sort buttons and scoped search. DataGrid also offers optional text and number editors with a single open edit, cancelable validation, and a distinct local edit event. VirtualList windows fixed-height noninteractive rows; full HTML remains initial fallback. DataInspector uses disclosure and bounded recursion. Remaining components render supplied snapshots.
 
 ## Batch 13
 
