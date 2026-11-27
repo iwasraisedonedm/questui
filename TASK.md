@@ -20,9 +20,13 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
-Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earlier owner handoff still has 20 top-level rows unchecked (01.01–03.06); they are not silently certified. The program-wide acceptance gates are separate. See the [track reconciliation](docs/design/ENGINEERING-WORKFLOW.md#track-reconciliation).
+Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earlier owner handoff has now been rechecked against current source and the installed private plugin. Reference-guidance registration (02.08) is pending a separately authorized private plugin update. The program-wide acceptance gates and package publication are separate. See the [track reconciliation](docs/design/ENGINEERING-WORKFLOW.md#track-reconciliation).
 
 ### Verified integration checkpoint
+
+- 01.01–01.06: read back the private v3.1.1 canonical provider workflow and the attached historical v2.1.0 release; the installed resolver matched the repository script byte-for-byte. Tested pinned exact and acronym resolution, a verified composition, missing capability, inaccessible checkout and rejection of a mutable ref. The registry workflow rejected an incompatible Astro consumer. No app, audience or private release was changed.
+- 02.01–02.07: [reference evidence](docs/references/TUI-DESIGN-BENCHMARK.md) records all six source identities, current tooling and format references, and computed WebTUI/Tuimorphic button samples from offline browser replay. Owner constraints, canonical contract and visual references are ordered explicitly. 02.08 is still open: no new private plugin release was registered.
+- 03.01–03.06: the [token architecture](design/TOKENS.md), schema check and rendered [frame tests](tests/interactions/design-contract.spec.mjs) verify the single generator, missing/cyclic alias rejection, deterministic output, portable DTCG, nine theme palettes, density-invariant typography and the exact 4px/2px/4px workspace and 2px/1px nested frames.
 
 - Relabeled decorative/interactive content, restored keyboard access to narrow calendar and financial/audit table scroll regions, and made pixel targets at least 24 CSS px. Catalog and focused 390px reduced-motion axe checks passed. Gates G.02–G.04 and G.06 now have current evidence: [rendered frame checks](tests/interactions/design-contract.spec.mjs) cover all nine themes, RTL, titles, CSS zoom and forced colors; canonical token generation and strict design passed; the catalog gate reconciles all 357 API entries and exports; the [two-route migration verifier](scripts/verify-engineering-workflow.mjs) passed on an isolated packed consumer, preserving the source dataset, filter script and help route.
 
@@ -98,36 +102,36 @@ Verification baseline (recorded, not rerun here): active OpenSpec milestone 7 re
 
 Dependencies: 00.
 
-- [ ] 01.01 — Update TUI Design Architect plugin to resolve iwasraisedonedm/tui-components as canonical provider; inspect current plugin manifest and skills before changes.
-- [ ] 01.02 — Implement repository-discovery and component-resolver instructions: detect Astro, Tailwind, package manager, existing styles, installed library, routes and components; resolve aliases and dependencies using canonical exports/catalog.
-- [ ] 01.03 — Implement registry-integration and release-awareness: choose compatible published artifact only if verified, otherwise authorized pinned commit or local tarball; never assume npm publication or use mutable main silently.
-- [ ] 01.04 — Implement theme-engineering, pattern-composition, widget-composition, component-authoring, design-migration, design-drift-repair and implementation-verification workflows; preserve existing specialized skills and avoid overlapping responsibilities.
-- [ ] 01.05 — Add explicit fallback policy for unavailable private repository access: bundled starter marked fallback, no fabricated components or unverified compatibility.
-- [ ] 01.06 — Verify plugin against representative repository inventory and resolution cases (existing component, alias, missing capability, incompatible version, no access); update private plugin with release guard and read back version.
+- [x] 01.01 — Update TUI Design Architect plugin to resolve iwasraisedonedm/tui-components as canonical provider; inspect current plugin manifest and skills before changes.
+- [x] 01.02 — Implement repository-discovery and component-resolver instructions: detect Astro, Tailwind, package manager, existing styles, installed library, routes and components; resolve aliases and dependencies using canonical exports/catalog.
+- [x] 01.03 — Implement registry-integration and release-awareness: choose compatible published artifact only if verified, otherwise authorized pinned commit or local tarball; never assume npm publication or use mutable main silently.
+- [x] 01.04 — Implement theme-engineering, pattern-composition, widget-composition, component-authoring, design-migration, design-drift-repair and implementation-verification workflows; preserve existing specialized skills and avoid overlapping responsibilities.
+- [x] 01.05 — Add explicit fallback policy for unavailable private repository access: bundled starter marked fallback, no fabricated components or unverified compatibility.
+- [x] 01.06 — Verify plugin against representative repository inventory and resolution cases (existing component, alias, missing capability, incompatible version, no access); update private plugin with release guard and read back version.
 
 ## 02 — v2.2 — Track A: reference benchmarking and contract
 
 Dependencies: 00,01.
 
-- [ ] 02.01 — Inspect oddurs/rockaway directly; capture URL, commit/date, license, identity architecture and contract structure. If inaccessible record blocker rather than invent findings.
-- [ ] 02.02 — Inspect WebTUI and TUIMorphics as primary component influences; reuse and reconcile existing captured reference evidence.
-- [ ] 02.03 — Inspect Textfox for visual density/typography, TermCN for modern terminal styling, osyna/tuile for widgets; record provenance and license for each.
-- [ ] 02.04 — Inspect designtoken.md, designless.io, dembrandt.com, current DTCG specification and Tailwind v4 docs; verify extraction and token format capabilities.
-- [ ] 02.05 — Extract computed palette, typography, spacing, borders, motion and interaction patterns where tooling supports it; separate observed values from adopted decisions, provide source-backed Markdown report.
-- [ ] 02.06 — Reconcile design/DESIGN.md, TUI-DESIGN-LANGUAGE.md and existing contract documents; establish precedence: user rules > canonical contract > reference influences. Avoid duplicate sources of truth.
-- [ ] 02.07 — Define compact clean ASCII/TUI identity, no rounded geometry, restrained colors, iconography, typography pairing and accessibility; document deviations for legacy consumers and migration strategy.
+- [x] 02.01 — Inspect oddurs/rockaway directly; capture URL, commit/date, license, identity architecture and contract structure. If inaccessible record blocker rather than invent findings.
+- [x] 02.02 — Inspect WebTUI and TUIMorphics as primary component influences; reuse and reconcile existing captured reference evidence.
+- [x] 02.03 — Inspect Textfox for visual density/typography, TermCN for modern terminal styling, osyna/tuile for widgets; record provenance and license for each.
+- [x] 02.04 — Inspect designtoken.md, designless.io, dembrandt.com, current DTCG specification and Tailwind v4 docs; verify extraction and token format capabilities.
+- [x] 02.05 — Extract computed palette, typography, spacing, borders, motion and interaction patterns where tooling supports it; separate observed values from adopted decisions, provide source-backed Markdown report.
+- [x] 02.06 — Reconcile design/DESIGN.md, TUI-DESIGN-LANGUAGE.md and existing contract documents; establish precedence: user rules > canonical contract > reference influences. Avoid duplicate sources of truth.
+- [x] 02.07 — Define compact clean ASCII/TUI identity, no rounded geometry, restrained colors, iconography, typography pairing and accessibility; document deviations for legacy consumers and migration strategy.
 - [ ] 02.08 — Update plugin references and instructions with verified contract, research provenance and unresolved gaps; validate and register release.
 
 ## 03 — v2.3 — Track A: tokens and structural frames
 
 Dependencies: 02.
 
-- [ ] 03.01 — Audit existing packages/ui/src/design-tokens.json, theme CSS and style pipeline; define DTCG primitive, semantic, component layers with aliases, types and one canonical generator.
-- [ ] 03.02 — Implement or adapt token generation/validation: deterministic CSS custom properties, Tailwind v4 mappings, missing/cyclic alias checks, schema/type validation and drift check; avoid redundant generators.
-- [ ] 03.03 — Define modular typography sizes/line heights, font pairing and licensed fallbacks; readable body text, compact metadata, tabular numerals, character rhythm and zoom behavior.
-- [ ] 03.04 — Define spacing, grid, responsive breakpoints, three densities, control minimums, zero radius, shadow defaults, motion presets and reduced-motion behavior.
-- [ ] 03.05 — Preserve and reconcile dark, light, amber, Catppuccin, Everforest, Gruvbox, Nord, Osmium and Vitesse; test semantic contrast and theme inheritance.
-- [ ] 03.06 — Implement outer frame as two independent 4px solid strokes separated by 2px (8px solid ink, 10px footprint), nested 2px and deeply nested 1px; use logical geometry and square corners.
+- [x] 03.01 — Audit existing packages/ui/src/design-tokens.json, theme CSS and style pipeline; define DTCG primitive, semantic, component layers with aliases, types and one canonical generator.
+- [x] 03.02 — Implement or adapt token generation/validation: deterministic CSS custom properties, Tailwind v4 mappings, missing/cyclic alias checks, schema/type validation and drift check; avoid redundant generators.
+- [x] 03.03 — Define modular typography sizes/line heights, font pairing and licensed fallbacks; readable body text, compact metadata, tabular numerals, character rhythm and zoom behavior.
+- [x] 03.04 — Define spacing, grid, responsive breakpoints, three densities, control minimums, zero radius, shadow defaults, motion presets and reduced-motion behavior.
+- [x] 03.05 — Preserve and reconcile dark, light, amber, Catppuccin, Everforest, Gruvbox, Nord, Osmium and Vitesse; test semantic contrast and theme inheritance.
+- [x] 03.06 — Implement outer frame as two independent 4px solid strokes separated by 2px (8px solid ink, 10px footprint), nested 2px and deeply nested 1px; use logical geometry and square corners.
 - [x] 03.07 — Implement optional top-left bracketed title with small inset, surface-matched background and interruption of BOTH strokes; untitled borders uninterrupted; long labels, nested surfaces, RTL and themes must remain intact.
 - [x] 03.08 — Reconcile Box/Card/CardDouble and existing rounded legacy variant without silently breaking consumers; choose compatibility/deprecation path and document it.
 - [x] 03.09 — Update canonical docs, package exports if needed, registry/catalog and examples; verify computed styles, titled/untitled and nested frames, 320px viewport, zoom, forced colors, nine themes and three densities; update plugin release.

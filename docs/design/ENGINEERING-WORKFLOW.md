@@ -31,11 +31,11 @@ Prefer a verified canonical commit for new authoring. The archive has limited fr
 
 | Track | Evidence and open scope |
 |---|---|
-| A: reference, tokens, frames | The [contract](../../design/DESIGN.md), [token reference](../../designtoken.md), and focused frame checks are usable. The earlier reference and token sign-off rows remain unchecked rather than treating historical source work as fresh benchmarking. |
+| A: reference, tokens, frames | The [contract](../../design/DESIGN.md), [token reference](../../designtoken.md), and focused frame checks are usable. The [new measured reference evidence](../references/TUI-DESIGN-BENCHMARK.md), 2025.10 exchange schema check and rendered frame checks close source-side reference and token sign-off. A private plugin guidance update remains separate. |
 | B: advanced components | All 64 B capability IDs have a checked source/preview reference in TASK.md. This is not a claim that each capability has a separate export or complete catalog-wide accessibility coverage. |
 | C: widgets | All 20 C capability IDs have a checked reference in TASK.md. Rendered examples use caller-owned snapshots rather than production feeds. |
 | D: installation and migration | The documented [consumer workflow](../components/CONSUMER-WORKFLOW.md) remains the supported source installation route; this fixture also verifies migration with the packed artifact. |
-| E: plugin, design audit, integrated engineering | The owner-only TUI Design Architect v3.1.1 release shares the repository workflow and retains existing integrations. Source/audit and targeted browser evidence do not close the older provider-adoption rows or every cross-track gate. |
+| E: plugin, design audit, integrated engineering | The owner-only TUI Design Architect v3.1.1 release shares the repository workflow and retains existing integrations. Current readback confirms the canonical workflow and private audience; the resolver passed pinned exact, acronym, composition, missing and unavailable cases. No new plugin release was registered. |
 | F: standalone | TUI Design Engineering v3.1.0 is available as a reproducible ZIP with source provenance. Its independent local workflow passed; native ChatGPT registration was not performed. |
 
-The last 12 roadmap items are the scope of this pass. It does not close the 20 unchecked rows in the earlier owner handoff (01.01–03.06), automatically satisfy global acceptance gates, archive the OpenSpec change, or authorize publication. The exact previous plugin releases and project baselines remain available as rollback references.
+See TASK.md for individual sign-off and remaining approvals. Earlier batch results remain historical; current evidence does not authorize package publication, tags, hosted CI, or a private plugin update. The exact previous plugin releases and project baselines remain available as rollback references.

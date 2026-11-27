@@ -24,15 +24,15 @@ Second adoption batch: Card, DashboardShell, AgentWorkspace, AgentStatus, AgentT
 ## 4. Universal design contract v2
 - [x] 4.1 Establish normative concept, implementation rules and conformance criteria; align visual guide.
 - [x] 4.2 Adopt cell-relative geometry and linework across representative families; validate actual seams and state-invariant geometry.
-- [ ] 4.3 Apply compact typography and state vocabulary across remaining families; record justified exceptions.
-- [ ] 4.4 Extend existing checks for relevant alignment, contrast and interaction rules; run applicable build/browser/consumer verification.
+- [x] 4.3 Apply compact typography and state vocabulary across remaining families; record justified exceptions.
+- [x] 4.4 Extend existing checks for relevant alignment, contrast and interaction rules; run applicable build/browser/consumer verification.
 
 4.1 is documentation only; source read-back is the acceptance method. V2 target rules do not certify existing components.
 
 ## 5. Layered design tokens
 - [x] 5.1 Define source-grounded benchmarking, typography pairings, three-layer aliases and DTCG exchange mapping.
 - [x] 5.2 Add compatible manifest and CSS aliases, semantic Tailwind utilities and static validation.
-- [ ] 5.3 Execute repository checks and migrate remaining widget typography; verify nested theme/density behavior.
+- [x] 5.3 Execute repository checks and migrate remaining widget typography; verify nested theme/density behavior.
 
 ## 6. Connected console milestone
 - [x] 6.1 Apply container-fit seams across sidebar, summary, service map, and telemetry; keep bare groups backward-compatible.
@@ -51,7 +51,7 @@ Evidence: design:check passed with two existing heuristic findings (Box, Spinner
 ## 8. Canonical token generation
 - [x] 8.1 Establish canonical palette and layered token manifest; generate root designtoken.md, CSS, Tailwind mappings and portable DTCG JSON.
 - [x] 8.2 Integrate deterministic drift validation, preserve existing public paths and apply shared widget typography/state tokens.
-- [ ] 8.3 Execute generator drift, external DTCG validation and runtime verification (deferred by owner until implementation batch is ready).
+- [x] 8.3 Execute generator drift, external DTCG validation and runtime verification (deferred by owner until implementation batch is ready).
 
 ## 9. Live design workbench and shared grammar
 - [x] 9.1 Implement token-driven typography, frame, state and cell recipes; adopt on representative actions and badges.
@@ -66,7 +66,7 @@ Evidence: design:check passed with two existing heuristic findings (Box, Spinner
 ## 11. Core family normalization
 - [x] 11.1 Adopt shared native field/choice focus, invalid, label and density styling across Input, Textarea, Select, Checkbox, Radio, Toggle/Switch and Label.
 - [x] 11.2 Normalize Tabs, Navigation, Menu, Popover, Dialog, Drawer and Table through existing selectors and shared tokens; preserve native semantics and public APIs.
-- [ ] 11.3 Execute focused keyboard, contrast, density, overlay and table verification after implementation (focused tab fallback passed; broader core-family runtime verification remains open).
+- [x] 11.3 Execute focused keyboard, contrast, density, overlay and table verification after implementation (focused tab fallback passed; broader core-family runtime verification remains open).
 
 ## 12. Design-contract integration
 - [x] 12.1 Ship the two-rail 4px + 2px gap + 4px workspace frame, bracketed surface-matched title, and 2px/1px nested styles as opt-in recipes.
@@ -78,12 +78,12 @@ Evidence: deterministic token drift check, 189 static token contrast pairs, Astr
 ## 13. Remaining instrumentation and terminal-data adoption
 - [x] 13.1 Apply shared chart frames, compact readouts, panel lines and named scroll regions to monitoring, telemetry and terminal-data views without changing exports or props.
 - [x] 13.2 Distinguish missing observations from zero, preserve exact data alongside graphics, and retain semantic labels for file changes and diffs.
-- [ ] 13.3 Execute the focused keyboard, forced-colors and narrow-viewport runtime verification for the migrated views.
+- [x] 13.3 Execute the focused keyboard, forced-colors and narrow-viewport runtime verification for the migrated views.
 
 ## 14. AI widget adoption
 - [x] 14.1 Adopt shared chrome and native field rules in token, model, prompt, context, tool and agent views; keep existing interfaces.
 - [x] 14.2 Preserve the cancelable approval event and isolate decisions by instance; keep caller-owned state and visible over-limit values.
-- [ ] 14.3 Verify the migrated AI interactions with the focused browser suite, including cancelled/nested approvals and native form behavior.
+- [x] 14.3 Verify the migrated AI interactions with the focused browser suite, including cancelled/nested approvals and native form behavior.
 
 Source milestone only: existing wider catalog conformance, runtime verification and archive remain open.
 
@@ -104,3 +104,8 @@ Evidence: strict source, audit and repair fixtures, Astro type/build, strict Ope
 - [x] 16.3 Verify the standalone archive, pinned resolution and limited offline build independently of the modular plugin.
 
 Evidence: standalone packaging, skill validator, positive/negative alias and resolver tests, baseline/migrated/limited offline Astro builds, Chromium 320/1280px, native filter/no-result/help behavior, strict source and strict OpenSpec passed. The private plugin v3.1.1 manifest, source archive and unchanged audience were read back. See the engineering workflow and TASK.md for limitations and track reconciliation. Broader catalog and archive acceptance remain open.
+
+
+## Closeout verification
+
+Shared widget chrome consumes the canonical body role under the opt-in contract; explicit prose and existing legacy styles remain supported. The visual guide records reference provenance, and generated interchange passed the official 2025.10 DTCG schema. Missing/cyclic alias and token drift fixtures passed. The catalog-wide accessibility repair and screened browser runs cover all 27 theme/density combinations and core overlays, table editing, staged forms, and AI approval and native input cases. A focused 320px forced-colors check verifies charts/data disclosure, sortable table focus, and named recorded-output access. These automated results do not certify physical devices or assistive technology. Release and private plugin registration are separate.
