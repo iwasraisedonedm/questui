@@ -36,3 +36,10 @@ In addition to infrastructure, the project SHALL provide independent AI Operatio
 #### Scenario: A consumer installs a starter
 - **WHEN** the consumer installs the starter's named registry entries and builds its standalone app
 - **THEN** both routes render with their own caller data and real current-route navigation
+
+### Requirement: Complete standalone starter catalog
+The project SHALL expose the ten named application templates. Each SHALL have two directly addressable routes, isolated synthetic data and verified local registry dependencies. The scaffold SHALL be no-write by default and SHALL refuse to replace an existing destination.
+
+#### Scenario: A maintainer generates and builds a named app
+- **WHEN** the maintainer previews creation, then explicitly generates and installs the app's named local registry entries
+- **THEN** both routes render with native active-route navigation while installer-owned files remain separate from caller-owned pages

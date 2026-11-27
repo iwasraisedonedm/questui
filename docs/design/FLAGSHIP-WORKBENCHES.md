@@ -18,7 +18,7 @@ Section 06 now has all three priority starters, each an independent Astro/Tailwi
 | [AI Operations](../../templates/ai-operations/README.md) | / and /review/ | Recorded workers, token budgets and a local review checklist, not model execution or approval |
 | [Developer Workbench](../../templates/developer-workbench/README.md) | / and /requests/ | Recorded changes, local log search, mock API facts and a draft with no dispatch |
 
-Each starter owns routes and synthetic data, then installs UI dependencies through the verified local registry. The other seven application templates remain separate.
+Each starter owns routes and synthetic data, then installs UI dependencies through the verified local registry. The seven additional starters are now covered in the [complete application starter catalog](APPLICATION-STARTERS.md).
 
 Section 07's read-only registry commands work without a target project:
 
@@ -33,6 +33,6 @@ Verification:
     pnpm exec playwright test tests/reference-app/flagship-workbenches.spec.mjs tests/reference-app/operations-console.spec.mjs
     pnpm test:registry-workflow
     node scripts/verify-infrastructure-starter.mjs
-    node scripts/verify-application-starters.mjs
+    node scripts/verify-application-starters.mjs --browser
 
 No live providers, production deployment, external publishing or whole-catalog accessibility certification is implied.

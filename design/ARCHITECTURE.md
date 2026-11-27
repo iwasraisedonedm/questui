@@ -7,7 +7,7 @@ The dependency direction is **tokens → shared CSS and UI primitives → blocks
 | Tokens and CSS | packages/ui/src | One canonical token JSON, generated palettes, shared square frames, type, density, focus and semantic states |
 | Component APIs | packages/ui/src/components and index.ts | Native Astro, stable props/slots and 356 existing public exports |
 | Blocks | packages/blocks/src | Named reusable tasks built from ten shared composition patterns; caller-owned data and no service side effects |
-| Templates and integrations | Consuming applications | Routing, data sources, authentication, persistence, integrations. Future templates can compose blocks without becoming dependencies. |
+| Templates and integrations | templates/ and consuming applications | [Ten standalone starters](../docs/design/APPLICATION-STARTERS.md) own their routes and fixture data; live authentication, persistence and integrations stay with consuming applications. Blocks do not depend on templates. |
 | Docs and registry | apps/docs | Render actual block source with clearly marked fixtures and emit deterministic install targets |
 | Developer workflow | scripts/tui-workflow.mjs | One local installer handles diff, explicit apply, conflicts, repeat and rollback for both components and blocks |
 
