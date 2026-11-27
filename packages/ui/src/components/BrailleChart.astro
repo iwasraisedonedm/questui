@@ -5,4 +5,4 @@ type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
 const {label,values,height=12,class:className,...attributes}=Astro.props;
 import {clampInt,grid,raster,braille,luminanceChar} from '../internal/character-graphics';import {extent,unit} from '../internal/visualization';const clean=values.filter(Number.isFinite).slice(0,256);const h=clampInt(height,4,64,12);const {lo,hi}=extent(clean);const pixels=Array.from({length:h},(_,y)=>clean.map(v=>y===Math.round((1-unit(v,lo,hi))*(h-1))?1:0));const art=braille(pixels);
 ---
-<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><pre role="img" aria-label={label} class="tui-b16-ascii">{art}</pre><details class="text-xs"><summary>Data values</summary><ol>{clean.map(v=><li>{v}</li>)}</ol></details></figure>
+<figure {...attributes} class:list={['tui-surface',className]}><pre role="img" aria-label={label} class="tui-b16-ascii">{art}</pre><details class="text-xs"><summary>Data values</summary><ol>{clean.map(v=><li>{v}</li>)}</ol></details></figure>
