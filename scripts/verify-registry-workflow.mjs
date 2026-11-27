@@ -21,6 +21,17 @@ const run = (args, expected = 0, source = registry) => {
   return result.stdout + result.stderr;
 };
 assert(!existsSync(join(app,'.tui-install.json')));
+const discovered=JSON.parse(run(['search','Infrastructure & DevOps','--kind','block']));
+assert.equal(discovered.count,10);
+assert(discovered.items.some(item=>item.name==='block/service-health'.replace('/','-')));
+const inspected=JSON.parse(run(['inspect','block/service-health']));
+assert.equal(inspected.name,'block-service-health');
+assert(inspected.files.includes('src/components/tui/blocks/service-health.astro'));
+assert.deepEqual(inspected.dependencies,['@tui-components/theme']);
+assert.match(run(['inspect','block/../service-health'],1),/valid local registry item/);
+assert.match(run(['search','service','--apply'],1),/read-only/);
+assert(!existsSync(join(app,'src')));
+
 assert.match(run(['init','--dry-run','--diff']),/\+\+\+ src\/styles\/tui-theme.css/);
 assert(!existsSync(join(app,'src')));
 run(['init','--apply']);
