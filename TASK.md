@@ -24,6 +24,8 @@ Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earli
 
 ### Verified integration checkpoint
 
+- The standalone [Infrastructure Console](templates/infrastructure-console/README.md) now configures each service with validated review, apply and discard, verified through a fresh registry scaffold, 320px browser workflow and reload. The [DataGrid benchmark](docs/design/DATA-GRID-PERFORMANCE.md) records a 5,000-row latency and payload limit; use bounded caller-side pages rather than making windowing the default. No live backend or release is implied.
+
 - Framework roadmap **05 / Advanced data** adds opt-in DataGrid cell editors and a complete staged replica configuration in the [Infrastructure Console](docs/design/FLAGSHIP-WORKBENCHES.md). **07 / Developer tooling** adds a [four-specimen component playground](docs/design/DEVELOPER-TOOLS.md#component-playground) with scoped palette/density and copyable usage/install commands. Verified native focus and narrow reflow in Chromium, Firefox and WebKit. The console remains an offline fixture; this does not close the remaining advanced component roadmap.
 
 - Framework roadmap **07 / Developer ecosystem (local discovery)** now exposes starter list/create in the main CLI, generated block and starter catalogs, and a bounded read-only MCP server for registry and starter discovery. See the [developer tools](docs/design/DEVELOPER-TOOLS.md). External deployment, editor setup and package publication remain separate.

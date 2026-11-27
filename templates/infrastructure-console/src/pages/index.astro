@@ -2,9 +2,15 @@
 import Layout from '../layouts/ConsoleLayout.astro';
 import ServiceHealth from '../components/tui/blocks/service-health.astro';
 import ServerCapacity from '../components/tui/blocks/server-capacity.astro';
+import ServiceSettings from '../components/ServiceSettings.astro';
+const services = [
+  {id:'gateway', name:'Gateway', latency:'0 ms', replicas:2, retryLimit:2},
+  {id:'cache', name:'Cache', latency:'Not reported', replicas:1, retryLimit:0},
+];
 ---
 <Layout title="Infrastructure console" view="overview">
   <ServiceHealth columns={[{key:'name',label:'Service'},{key:'latency',label:'Latency'}]}
-    rows={[{id:'gateway',cells:{name:'Gateway',latency:'0 ms'}},{id:'cache',cells:{name:'Cache',latency:'Not reported'}}]} />
+    rows={services.map(({id,name,latency}) => ({id,cells:{name,latency}}))} />
+  <ServiceSettings {services} />
   <ServerCapacity operations={[{label:'Gateway memory',done:4,total:16,unit:'GiB'}]} />
 </Layout>

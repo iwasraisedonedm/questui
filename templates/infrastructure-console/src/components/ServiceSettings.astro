@@ -1,0 +1,50 @@
+---
+import StagedForm from './tui/staged-form.astro';
+type Service = { id: string; name: string; replicas: number; retryLimit: number };
+interface Props { services: Service[] }
+const { services } = Astro.props;
+---
+<section class="tui-widget" aria-labelledby="settings-title" id="service-settings">
+  <h2 class="tui-widget-header" id="settings-title">Service settings</h2>
+  <div class="tui-widget-body tui-flow">
+    <p class="tui-type-meta">Choose a service, edit its settings, and review the changes before applying. The applied values are shown separately.</p>
+    <label class="tui-field"><span class="tui-label">Service to configure</span>
+      <select class="tui-control" data-settings-service disabled>
+        {services.map(service => <option value={service.id}>{service.name}</option>)}
+      </select>
+    </label>
+    {services.map(service => <section class="tui-flow" aria-labelledby={'settings-' + service.id} data-settings-for={service.id}>
+      <h3 class="tui-type-label" id={'settings-' + service.id}>{service.name} settings</h3>
+      <StagedForm label={service.name + ' configuration'} fields={[
+        { name: 'replicas', type: 'number', label: 'Replicas', value: service.replicas, required: true, min: 1, max: 20, step: 1 },
+        { name: 'retryLimit', type: 'number', label: 'Retry limit', value: service.retryLimit, required: true, min: 0, max: 5, step: 1, description: 'Zero disables retries.' },
+      ]} />
+      <dl class="tui-flow tui-type-meta" aria-label={service.name + ' applied configuration'}>
+        <div class="tui-inline-flow"><dt>Applied replicas</dt><dd data-settings-replicas>{service.replicas}</dd></div>
+        <div class="tui-inline-flow"><dt>Applied retry limit</dt><dd data-settings-retries>{service.retryLimit}</dd></div>
+      </dl>
+    </section>)}
+  </div>
+  <footer class="tui-widget-footer">Offline example. Applying changes affects only this page; reload restores the original values.</footer>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#service-settings');
+  const picker = root?.querySelector<HTMLSelectElement>('[data-settings-service]');
+  if (root && picker) {
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-settings-for]')];
+    const select = () => {
+      for (const panel of panels) panel.hidden = panel.dataset.settingsFor !== picker.value;
+    };
+    for (const panel of panels) {
+      panel.addEventListener('tui-staged-form-apply', event => {
+        const { values } = (event as CustomEvent<{values: { replicas: number; retryLimit: number }}>).detail;
+        panel.querySelector('[data-settings-replicas]')!.textContent = String(values.replicas);
+        panel.querySelector('[data-settings-retries]')!.textContent = String(values.retryLimit);
+      });
+    }
+    picker.addEventListener('change', select);
+    picker.disabled = false;
+    select();
+  }
+</script>

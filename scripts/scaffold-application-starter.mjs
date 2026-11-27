@@ -6,7 +6,7 @@ import { applicationStarters } from '../templates/application-catalog.mjs';
 import { blocks } from '../packages/blocks/src/catalog.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const sourceComponents=new Set(['terminal-output','command-palette']);
+const sourceComponents=new Set(['terminal-output','command-palette','staged-form']);
 const knownBlocks=new Set(blocks.map(entry=>'block/'+entry.slug));
 const read=path=>readFileSync(join(root,path),'utf8');
 const json=value=>JSON.stringify(value,null,2)+'\n';
@@ -19,6 +19,7 @@ function scaffold(starter){
     if(!knownBlocks.has(selector)&&!(starter.kind==='source'&&sourceComponents.has(selector)))throw Error('Unknown starter selector: '+selector);
   if(starter.kind==='source'){
     const files=['README.md','package.json','astro.config.mjs','src/layouts/'+sourceLayout[starter.name],'src/pages/index.astro','src/pages/'+starter.detail+'.astro'];
+    if(starter.name==='infrastructure-console')files.push('src/components/ServiceSettings.astro');
     return new Map(files.map(path=>[path,read('templates/'+starter.name+'/'+path)]));
   }
   const expected=starter.routes.map(route=>route.path);
