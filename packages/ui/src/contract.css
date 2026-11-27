@@ -68,7 +68,7 @@
   .tui-flow { display:grid;gap:var(--tui-density-gap);min-inline-size:0; }
   .tui-inline-flow { display:flex;flex-wrap:wrap;align-items:center;gap:var(--tui-density-gap);min-inline-size:0; }
   .tui-contract-control { min-block-size:var(--tui-density-control);border:var(--tui-geometry-border) solid var(--tui-control-line);padding-inline:var(--tui-density-pad);background:var(--tui-bg);color:var(--tui-fg);border-radius:var(--tui-geometry-radius); }
-  .tui-contract-label { font-size:var(--tui-type-xs);font-weight:600;line-height:var(--tui-rhythm-tight); }
+  .tui-contract-label { font-size:var(--tui-component-control-label-size);font-weight:var(--tui-component-control-label-weight);line-height:var(--tui-component-control-label-leading); }
   .tui-contract-muted { color:var(--tui-muted);font-size:var(--tui-type-xs); }
   .tui-contract-icon { inline-size:1em;block-size:1em;flex:none;stroke-width:1.5; }
 }
@@ -127,7 +127,7 @@
   }
   .tui-widget-header {
     border-block-end: var(--tui-geometry-border) solid var(--tui-line);
-    font-weight: 600;
+    font-weight: var(--tui-component-widget-header-weight);
   }
   .tui-widget-body {
     flex: 1;
@@ -161,4 +161,82 @@
 @media (forced-colors: active) {
   .tui-widget, .tui-widget-group, .tui-widget-header, .tui-widget-footer,
   .tui-widget-group > .tui-widget + .tui-widget { border-color: CanvasText; }
+}
+
+/* Layered design tokens: literal primitives -> semantic roles -> component aliases. */
+:root {
+  --tui-primitive-font-mono: SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --tui-primitive-font-prose: system-ui, sans-serif;
+  --tui-primitive-weight-regular: 400;
+  --tui-primitive-weight-medium: 500;
+  --tui-primitive-weight-semibold: 600;
+  --tui-primitive-weight-bold: 700;
+  --tui-primitive-tracking-normal: 0em;
+  --tui-primitive-tracking-label: .025em;
+  --tui-primitive-breakpoint-sm: 40rem;
+  --tui-primitive-breakpoint-md: 48rem;
+  --tui-primitive-breakpoint-lg: 64rem;
+  --tui-primitive-breakpoint-xl: 80rem;
+  --tui-primitive-breakpoint-2xl: 96rem;
+  --tui-primitive-breakpoint-widget: 52rem;
+  --tui-primitive-shadow-none: none;
+  --tui-primitive-stroke-double: 3px;
+  --tui-primitive-motion-instant: 0ms;
+  --tui-primitive-cell-inline: 1ch;
+  --tui-primitive-cell-block: 1lh;
+  --tui-primitive-cell-fallback: 1.5em;
+  --tui-semantic-type-metadata-size: var(--tui-type-xs);
+  --tui-semantic-type-metadata-weight: var(--tui-primitive-weight-regular);
+  --tui-semantic-type-metadata-line-height: var(--tui-rhythm-normal);
+  --tui-semantic-type-metadata-tracking: var(--tui-primitive-tracking-normal);
+  --tui-semantic-type-chrome-size: var(--tui-type-sm);
+  --tui-semantic-type-chrome-weight: var(--tui-primitive-weight-regular);
+  --tui-semantic-type-chrome-line-height: var(--tui-rhythm-normal);
+  --tui-semantic-type-chrome-tracking: var(--tui-primitive-tracking-normal);
+  --tui-semantic-type-label-size: var(--tui-type-xs);
+  --tui-semantic-type-label-weight: var(--tui-primitive-weight-semibold);
+  --tui-semantic-type-label-line-height: var(--tui-rhythm-tight);
+  --tui-semantic-type-label-tracking: var(--tui-primitive-tracking-label);
+  --tui-semantic-type-heading-size: var(--tui-type-sm);
+  --tui-semantic-type-heading-weight: var(--tui-primitive-weight-semibold);
+  --tui-semantic-type-heading-line-height: var(--tui-rhythm-tight);
+  --tui-semantic-type-heading-tracking: var(--tui-primitive-tracking-normal);
+  --tui-semantic-type-body-size: var(--tui-type-base);
+  --tui-semantic-type-body-weight: var(--tui-primitive-weight-regular);
+  --tui-semantic-type-body-line-height: var(--tui-rhythm-prose);
+  --tui-semantic-type-body-tracking: var(--tui-primitive-tracking-normal);
+  --tui-semantic-type-page-size: var(--tui-type-xl);
+  --tui-semantic-type-page-weight: var(--tui-primitive-weight-bold);
+  --tui-semantic-type-page-line-height: var(--tui-rhythm-tight);
+  --tui-semantic-type-page-tracking: var(--tui-primitive-tracking-normal);
+  --tui-semantic-radius-surface: var(--tui-geometry-radius);
+  --tui-semantic-border-normal: var(--tui-geometry-border);
+  --tui-semantic-border-focus: var(--tui-geometry-emphasis);
+  --tui-semantic-border-double: var(--tui-primitive-stroke-double);
+  --tui-semantic-shadow-surface: var(--tui-primitive-shadow-none);
+  --tui-semantic-motion-feedback: var(--tui-motion-fast);
+  --tui-semantic-motion-transition: var(--tui-motion-normal);
+  --tui-semantic-motion-disclosure: var(--tui-motion-slow);
+  --tui-semantic-motion-reduced: var(--tui-primitive-motion-instant);
+  --tui-component-widget-header-size: var(--tui-semantic-type-heading-size);
+  --tui-component-widget-header-weight: var(--tui-semantic-type-heading-weight);
+  --tui-component-widget-header-leading: var(--tui-semantic-type-heading-line-height);
+  --tui-component-widget-footer-size: var(--tui-semantic-type-metadata-size);
+  --tui-component-widget-radius: var(--tui-semantic-radius-surface);
+  --tui-component-widget-stroke: var(--tui-semantic-border-normal);
+  --tui-component-control-label-size: var(--tui-semantic-type-label-size);
+  --tui-component-control-label-weight: var(--tui-semantic-type-label-weight);
+  --tui-component-control-label-leading: var(--tui-semantic-type-label-line-height);
+  --tui-component-control-focus-stroke: var(--tui-semantic-border-focus);
+}
+
+@theme inline {
+  --text-tui-meta: var(--tui-semantic-type-metadata-size);
+  --text-tui-meta--line-height: var(--tui-semantic-type-metadata-line-height);
+  --text-tui-chrome: var(--tui-semantic-type-chrome-size);
+  --text-tui-chrome--line-height: var(--tui-semantic-type-chrome-line-height);
+  --text-tui-heading: var(--tui-semantic-type-heading-size);
+  --text-tui-heading--line-height: var(--tui-semantic-type-heading-line-height);
+  --font-tui-prose: var(--tui-primitive-font-prose);
+  --radius-tui: var(--tui-semantic-radius-surface);
 }

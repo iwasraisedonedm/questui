@@ -24,3 +24,7 @@ Add recipes without changing default consumers. Migrate the reference console an
 
 ## V2 contract extension
 The owner explicitly prioritizes a comprehensive identity contract before further widget expansion. CONCEPT.md, design/DESIGN.md and design/CONFORMANCE.md define the normative target, including compact typography, topology, state vocabulary, responsive behavior and family rules. The fixed-cell junction engine and strict alignment checker are future implementation options, not current functionality. Preserve existing public APIs and accessible defaults.
+
+
+## Layered token extension
+Keep existing manifest keys and add primitive/semantic/component aliases, with CSS and verifier parity. Document typed DTCG exchange separately from CSS-specific units. Source benchmark protocol requires observation evidence; no invented extraction. Preserve Tailwind v4 namespaces and nested theme behavior.

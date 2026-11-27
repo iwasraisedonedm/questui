@@ -181,7 +181,7 @@ Existing 100/160/240ms tokens and easing are available. Prefer immediate state c
 
 ## 15 / Token governance and implementation
 
-Import astro-tui-components/styles.css once. Scope data-tui-contract, data-tui-theme, data-tui-density; data-tui-cells opts into character rhythm. Existing CSS/JSON groups geometry, space, type, rhythm, control, motion, density, themes, roles remain canonical shipped values. Do not create a duplicate token catalog. Changes must update JSON, CSS, relevant docs and existing static verifier together. CSS custom properties preserve overrides; do not hard-wire theme values in components. Use existing recipes first. No new runtime dependencies or CI workflows without approval.
+Import astro-tui-components/styles.css once. Scope data-tui-contract, data-tui-theme, data-tui-density; data-tui-cells opts into character rhythm. Existing CSS/JSON groups geometry, space, type, rhythm, control, motion, density, themes, roles remain canonical shipped values. Do not create a duplicate token catalog. [TOKENS.md](TOKENS.md) defines the additive primitive → semantic → component architecture, typography roles, DTCG exchange mapping, Tailwind v4 integration and reference benchmarking protocol. Changes must update JSON, CSS, relevant docs and existing static verifier together. CSS custom properties preserve overrides; do not hard-wire theme values in components. Use existing recipes first. No new runtime dependencies or CI workflows without approval.
 
 ## 16 / Conformance
 

@@ -28,3 +28,8 @@ Second adoption batch: Card, DashboardShell, AgentWorkspace, AgentStatus, AgentT
 - [ ] 4.4 Extend existing checks for relevant alignment, contrast and interaction rules; run applicable build/browser/consumer verification.
 
 4.1 is documentation only; source read-back is the acceptance method. V2 target rules do not certify existing components.
+
+## 5. Layered design tokens
+- [ ] 5.1 Define source-grounded benchmarking, typography pairings, three-layer aliases and DTCG exchange mapping.
+- [ ] 5.2 Add compatible manifest and CSS aliases, semantic Tailwind utilities and static validation.
+- [ ] 5.3 Execute repository checks and migrate remaining widget typography; verify nested theme/density behavior.

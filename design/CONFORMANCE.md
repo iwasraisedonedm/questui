@@ -39,3 +39,5 @@ Screenshots are useful evidence, not an exhaustive development gate. If unavaila
 Existing foundation work: shared tokens, opt-in GUI and cell scope, nine palettes, three density presets, explicit size tokens, widget anatomy and connected recipes. The active change migrated 16 exports and the operations console; source verification exists, runtime verification remains pending. Prior 27 theme/density tests were added, not certified. Preserve the separate 0.2.0 release change.
 
 Next adoption sequence: geometry and linework → primitives/controls → navigation/layout → data and instrumentation → AI/workbench → remaining compositions/motion. Each coherent batch preserves APIs and reviews actual visual identity. New contract requirements may be adopted incrementally; no new export count target, speculative renderer or parallel evidence system.
+
+Token-layer checks: verify every new alias resolves without cycles, CSS declarations match the manifest, and existing token keys remain compatible. Exchange format validation is separate from the internal manifest. Benchmark reports must separate observed values from inference.
