@@ -1,3 +1,5 @@
+import {roadmap} from './roadmap.mjs';
+
 /** Each entry is a task-specific composition of shared primitives, not a new UI export. */
 const entries = [
   ['workspace-navigation','Application shells','Workspace navigation','Switch between workspace destinations without hiding the current route.','Nav','Destinations and current route'],
@@ -16,6 +18,14 @@ const entries = [
   ['access-review','Security & governance','Access review','Filter the recorded scope and status of access reviews. No permissions are changed.','Records','Subject, scope and review status'],
   ['incident-updates','System & feedback','Incident updates','Read an incident timeline, including pending follow-ups.','History','Timestamped incident events'],
 ];
-export const blocks = entries.map(([slug,category,title,description,kind,input])=>({
+const base=entries.map(([slug,category,title,description,kind,input])=>({slug,category,title,description,kind,input}));
+export const blocks=[...base,...roadmap].map(({slug,category,title,description,kind,input})=>({
   slug,category,title,description,kind,input,name:'block-'+slug,route:'/blocks/'+slug+'/',
 }));
+export const categories=[...new Set(blocks.map(block=>block.category))];
+const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+if(blocks.length!==150 || new Set(blocks.map(block=>block.name)).size!==150 || categories.length!==15 ||
+  !blocks.every(block=>slug.test(block.slug)) ||
+  !categories.every(category=>blocks.filter(block=>block.category===category).length===10)) {
+  throw Error('Expected 150 unique block names and ten blocks in each of 15 categories.');
+}

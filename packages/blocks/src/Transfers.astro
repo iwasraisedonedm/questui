@@ -1,0 +1,13 @@
+---
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import Progress from '../../ui/src/components/Progress.astro';
+import BlockFrame from './BlockFrame.astro';
+interface Props {title:string;description:string;operations?:{label:string;done:number|null;total:number;unit?:string}[];}
+const {title,description,operations=[]}=Astro.props;
+const valid=(done:number|null,total:number)=>done!==null&&Number.isFinite(done)&&Number.isFinite(total)&&total>0&&done>=0&&done<=total;
+---
+<BlockFrame {title} {description}>
+  {operations.length ? <ul class="tui-flow">{operations.map(({label,done,total,unit})=><li class="tui-frame tui-cell-inset tui-flow">
+    <strong>{label}</strong>{valid(done,total) ? <><Progress label={label} value={done!} max={total} /><p class="tui-data-value">{done} / {total} {unit}</p></> : <p class="text-terminal-muted">Progress unavailable</p>}
+  </li>)}</ul> : <EmptyState label="No progress records" />}
+</BlockFrame>

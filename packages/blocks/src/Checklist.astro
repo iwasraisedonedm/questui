@@ -1,0 +1,35 @@
+---
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import Progress from '../../ui/src/components/Progress.astro';
+import BlockFrame from './BlockFrame.astro';
+interface Props {title:string;description:string;steps?:{label:string;done?:boolean;locked?:boolean}[];}
+const {title,description,steps=[]}=Astro.props;
+const completed=steps.filter(step=>step.done).length;
+---
+<BlockFrame {title} {description}>
+  {steps.length ? <tui-block-checklist class="tui-flow">
+    <fieldset class="tui-flow"><legend class="tui-type-label">Steps</legend>
+      {steps.map(step=><label class="tui-inline-flow"><input type="checkbox" checked={step.done} disabled={step.locked} />{step.label}{step.locked && <span class="tui-type-meta">(locked)</span>}</label>)}
+    </fieldset>
+    <Progress value={completed} max={steps.length} label="Checklist completion" />
+    <p role="status" data-checklist-count>{completed} of {steps.length} complete</p>
+    <p class="tui-type-meta">Selections are local to this page and are not saved.</p>
+  </tui-block-checklist> : <EmptyState label="No checklist steps" />}
+</BlockFrame>
+<script>
+  if (!customElements.get('tui-block-checklist')) customElements.define('tui-block-checklist',class extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('change',this.refresh);
+    }
+    disconnectedCallback() {
+      this.removeEventListener('change',this.refresh);
+    }
+    refresh() {
+      const choices=[...this.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+      const done=choices.filter(input=>input.checked).length;
+      const bar=this.querySelector('progress'),count=this.querySelector('[data-checklist-count]');
+      if(bar) bar.value=done;
+      if(count) count.textContent=done+' of '+choices.length+' complete';
+    }
+  });
+</script>

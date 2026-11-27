@@ -1,17 +1,61 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { blocks } from '../../../../../packages/blocks/src/catalog.mjs';
+import { blocks,categories } from '../../../../../packages/blocks/src/catalog.mjs';
 ---
 <SiteLayout title="Blocks library" description="Installable terminal workspaces composed from the canonical TUI components.">
-  <main class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
+  <main class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells data-block-catalog>
     <nav class="tui-inline-flow" aria-label="Blocks navigation"><a class="underline" href="/">Home</a><a class="underline" href="/components/">Components</a><a class="underline" href="/design-system/">Design system</a></nav>
-    <header class="tui-frame tui-cell-inset"><h1 class="tui-type-page">BLOCKS / LIBRARY</h1><p>{blocks.length} installable workflows. Components and themes come from the same package.</p></header>
-    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-3">
-      {blocks.map(block => <article class="tui-widget" data-block={block.slug}>
-        <header class="tui-widget-header"><h2><a class="underline" href={block.route}>{block.title}</a></h2></header>
-        <div class="tui-widget-body tui-flow"><p class="tui-type-meta text-terminal-muted">{block.category}</p><p>{block.description}</p></div>
-        <footer class="tui-widget-footer"><a class="underline" href={'/r/'+block.name+'.json'} aria-label={block.title+' registry JSON'}>Registry JSON</a></footer>
-      </article>)}
-    </div>
+    <header class="tui-frame tui-cell-inset"><h1 class="tui-type-page">BLOCKS / LIBRARY</h1><p>{blocks.length} installable workflows across {categories.length} categories.</p></header>
+    <fieldset disabled data-block-filters class="tui-frame tui-cell-inset tui-inline-flow">
+      <legend class="tui-type-label">Filter the library</legend>
+      <label class="tui-flow">Search blocks<input type="search" class="tui-contract-control" data-block-search /></label>
+      <label class="tui-flow">Category<select class="tui-contract-control" data-block-category><option value="">All categories</option>{categories.map(category=><option value={category}>{category}</option>)}</select></label>
+      <button class="tui-contract-control self-end" type="button" data-block-clear>Clear filters</button>
+    </fieldset>
+    <noscript><p>Filters require JavaScript. All blocks and links are available below.</p></noscript>
+    <p role="status" data-block-count>{blocks.length} blocks</p>
+    {categories.map((category,i)=><section class="tui-flow" data-block-section aria-labelledby={'category-'+i}>
+      <h2 class="tui-type-heading" id={'category-'+i}>{category}</h2>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-3">
+        {blocks.filter(block=>block.category===category).map(block=><article class="tui-widget" data-block={block.slug} data-category={category}>
+          <header class="tui-widget-header"><h3><a class="underline" href={block.route}>{block.title}</a></h3></header>
+          <div class="tui-widget-body tui-flow"><p>{block.description}</p></div>
+          <footer class="tui-widget-footer"><a class="underline" href={'/r/'+block.name+'.json'} aria-label={block.title+' registry JSON'}>Registry JSON</a></footer>
+        </article>)}
+      </div>
+    </section>)}
   </main>
 </SiteLayout>
+<script>
+  const catalog=document.querySelector('[data-block-catalog]');
+  const fieldset=catalog?.querySelector<HTMLFieldSetElement>('[data-block-filters]');
+  const search=catalog?.querySelector<HTMLInputElement>('[data-block-search]');
+  const category=catalog?.querySelector<HTMLSelectElement>('[data-block-category]');
+  const count=catalog?.querySelector('[data-block-count]');
+  if(catalog&&fieldset&&search&&category&&count){
+    const sections=[...catalog.querySelectorAll<HTMLElement>('[data-block-section]')];
+    const data=sections.map(section=>({section,cards:[...section.querySelectorAll<HTMLElement>('[data-block]')].map(card=>({card,key:(card.textContent??'').toLowerCase()}))}));
+    const update=()=>{
+      const query=search.value.trim().toLowerCase();
+      let total=0;
+      for(const {section,cards} of data){
+        let visible=0;
+        for(const {card,key} of cards){
+          const show=(!category.value||card.dataset.category===category.value)&&key.includes(query);
+          card.hidden=!show;
+          if(show)visible++;
+        }
+        section.hidden=visible===0;
+        total+=visible;
+      }
+      count.textContent=total===0?'No blocks match the filters.':total+' '+(total===1?'block':'blocks');
+    };
+    search.addEventListener('input',update);
+    category.addEventListener('change',update);
+    catalog.querySelector('[data-block-clear]')?.addEventListener('click',()=>{search.value='';category.value='';update();search.focus();});
+    fieldset.disabled=false;
+  }
+</script>
+<style>
+  [data-block][hidden], [data-block-section][hidden] { display:none; }
+</style>
