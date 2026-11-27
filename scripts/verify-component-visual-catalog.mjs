@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -52,8 +53,13 @@ for (const { slug, exportName } of registry) {
 if (mode === 'screenshots') {
   const screenshotDir = resolve(root, 'apps/docs/public/screenshots/components');
   const builtScreenshotDir = resolve(root, 'apps/docs/dist/screenshots/components');
+  const provenance=JSON.parse(readFileSync(resolve(root,'apps/docs/public/screenshots/provenance.json'),'utf8'));
+  const digest=b=>createHash('sha256').update(b).digest('hex');
   let totalBytes = 0;
-  for (const { slug } of registry) {
+  for (const { slug, exportName } of registry) {
+    const record=provenance.entries?.[slug];
+    if(!record||record.deviceScaleFactor!==2||record.theme!=='dark'||record.density!=='standard')fail(`missing valid capture provenance: ${slug}`);
+    if(record.sourceDigest!==digest(readFileSync(resolve(root,`packages/ui/src/components/${exportName}.astro`))))fail(`stale capture source: ${slug}`);
     for (const directory of [screenshotDir, builtScreenshotDir]) {
       const path = resolve(directory, `${slug}.png`);
       let stat;
@@ -64,6 +70,7 @@ if (mode === 'screenshots') {
       const width = data.readUInt32BE(16);
       const height = data.readUInt32BE(20);
       if (width < 1 || height < 1 || width > 2560 || height > 1800) fail(`screenshot has unexpected dimensions ${width}x${height}: ${path}`);
+      if(record.imageDigest!==digest(data)||record.width!==width||record.height!==height)fail(`capture digest or dimensions mismatch: ${path}`);
       if (directory === screenshotDir) totalBytes += stat.size;
     }
   }
