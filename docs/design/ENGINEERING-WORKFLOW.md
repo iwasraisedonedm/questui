@@ -39,3 +39,7 @@ Prefer a verified canonical commit for new authoring. The archive has limited fr
 | F: standalone | TUI Design Engineering v3.1.0 is available as a reproducible ZIP with source provenance. Its independent local workflow passed; native ChatGPT registration was not performed. |
 
 See TASK.md for individual sign-off and remaining approvals. Earlier batch results remain historical; current evidence does not authorize package publication, tags, hosted CI, or a private plugin update. The exact previous plugin releases and project baselines remain available as rollback references.
+
+### Private plugin guidance handoff
+
+The reference benchmark is in [the canonical repository](../references/TUI-DESIGN-BENCHMARK.md). The current TUI Design Architect release was read back as private v3.1.1. A future authorized plugin update should point the reference-research and orchestrator guidance at the verified repository commit, state that the two style specimens are offline replays rather than imported assets, preserve all other skill files and the existing audience, and verify the new release by reading it back. Until that registration, roadmap 02.08 remains open. The existing plugin and standalone ZIP need no replacement to use the canonical repo where access is already authorized.
