@@ -24,3 +24,5 @@
 Workstreams 1–3 may proceed independently. Existing source implementation: PR #40 capture and catalog generators; PR #41 six text motion exports; PR #43 Reveal and CSS text effects; PR #44 native control transitions; PR #45 metadata and provenance checks. The metadata literal extractor has passed three isolated JavaScript cases; the complete repository build and browser suite remain unverified. Runtime verification remains pending. No tasks are represented as passed. No component-count target, speculative feature quota or new process infrastructure.
 
 Current inventory inspection at ca724cb: 49 checked-in PNGs, 356 expected exports, no capture provenance manifest. Thus 307 additional images and provenance for the entire inventory are required. Registry copy installation must include local Astro dependencies; capture must fail rather than silently record broken images. No release or archive until actual runtime evidence exists.
+
+Source parity inspection: 356 exports, 356 registry entries, 356 README names before this change. Registry verification now checks copied local dependency closure and exact source content. Full build remains pending.

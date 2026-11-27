@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -89,6 +89,15 @@ if (mode === 'registry' || mode === 'all') {
     assert.equal(route.files?.[0]?.target, `src/components/tui/${name}.astro`, `Built route target for ${name} is incorrect`);
     const source = await read(`packages/ui/src/components/${exportName}.astro`);
     assert.equal(route.files?.[0]?.content, source, `Built route for ${name} does not contain the component source`);
+    const targets=new Set(route.files.map(file=>file.target));
+    assert.equal(targets.size,route.files.length,`Duplicate install targets: ${name}`);
+    for(const file of route.files){
+      assert.equal(file.content,await read(file.path),`Registry source mismatch: ${file.path}`);
+      for(const match of file.content.matchAll(/(?:from\s*|import\s*)['"](\.\.?\/[^'"]+\.(?:astro|ts|js|css))['"]/g)){
+        const dependency=posix.normalize(posix.join(posix.dirname(file.target),match[1]));
+        if(dependency.startsWith('src/components/tui/'))assert.ok(targets.has(dependency),`Missing install dependency: ${name} -> ${dependency}`);
+      }
+    }
   }
 
   const themeRoute = await readJson('apps/docs/dist/r/theme.json');
