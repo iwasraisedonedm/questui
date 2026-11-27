@@ -62,3 +62,21 @@ Dashboard and agent workspaces SHALL use the same available-width seam ownership
 #### Scenario: Omit optional slots
 - **WHEN** a caller omits navigation, agents, composer, footer or tools
 - **THEN** the absent regions leave no empty track or redundant rule
+
+### Requirement: Coordinated reference incident triage
+The reference workspace SHALL provide an opt-in event scope for the current service. Service and severity filters SHALL preserve native control focus and expose current result counts.
+
+#### Scenario: Inspect a service from an event
+- **WHEN** a user activates an event's inspect button
+- **THEN** the service selection, inspector and node output identify that event's service
+- **AND** focus remains on the activating button and the severity and scope controls retain their values
+
+#### Scenario: Combine severity and service scope
+- **WHEN** a user scopes events to the selected service and chooses a severity
+- **THEN** only matching events appear and a status reports the active service and result count
+- **AND** if the intersection is empty, visible recovery instructions are available
+
+#### Scenario: Embed the console at different widths
+- **WHEN** the workspace is narrow or wide enough for two columns
+- **THEN** the shell uses one block or inline seam respectively without reordering the sidebar and main content
+- **AND** chrome uses the shared typography roles without shrinking meaning-bearing text below the metadata role

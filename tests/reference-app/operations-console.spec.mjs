@@ -136,3 +136,41 @@ test('connected widgets follow the slot with single seams, including forced colo
   await expect(trigger).toBeFocused();
   expect(await trigger.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none');
 });
+
+test('event triage connects the selected service, event filters and output without stealing focus', async ({ page }) => {
+  const severity = page.getByLabel('Severity');
+  const scope = page.getByLabel('Event scope');
+  const stream = page.getByRole('region', { name: '02 / Event stream' });
+  const results = stream.getByRole('status');
+  await expect(results).toHaveText('5 events · all services');
+  await severity.selectOption('critical');
+  const inspect = stream.getByRole('button', { name: 'Inspect job-runner-eu-02' });
+  await inspect.focus();
+  await inspect.press('Enter');
+  await expect(inspect).toBeFocused();
+  await expect(severity).toHaveValue('critical');
+  await expect(page.locator('[data-selected-name]')).toHaveText('job-runner-eu-02');
+  await expect(page.locator('[data-log-service]')).toHaveText('job-runner-eu-02');
+  await scope.selectOption('selected');
+  await expect(results).toHaveText('1 event · job-runner-eu-02');
+  await page.locator('[data-service-row]').getByRole('button', { name: 'cache-node-us-03' }).click();
+  await expect(results).toHaveText('0 events · cache-node-us-03');
+  await expect(stream.getByText('No events match these filters.', { exact: false })).toBeVisible();
+  await severity.selectOption('all');
+  await expect(results).toHaveText('1 event · cache-node-us-03');
+  await scope.selectOption('all');
+  await expect(results).toHaveText('5 events · all services');
+});
+
+test('console shell follows available space with one sidebar seam', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const main = page.locator('.operations-main');
+  const widths = () => main.evaluate(el => {
+    const css = getComputedStyle(el);
+    return [css.borderBlockStartWidth, css.borderInlineStartWidth];
+  });
+  expect(await widths()).toEqual(['0px', '1px']);
+  await page.locator('[data-operations-console]').evaluate(el => { el.style.maxInlineSize = '38rem'; });
+  expect(await widths()).toEqual(['1px', '0px']);
+  await expect(page.getByRole('button', { name: 'Restart selected service' })).toBeVisible();
+});

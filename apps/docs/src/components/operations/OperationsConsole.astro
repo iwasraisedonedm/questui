@@ -22,15 +22,15 @@ const counts = {
   attention: operationsServices.filter((service) => service.state === 'degraded' || service.state === 'offline').length,
   maintenance: operationsServices.filter((service) => service.state === 'maintenance').length,
 };
-const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serviceId;
+const formatCount = (count: number, singular: string, plural = `${singular}s`) => `${count} ${count === 1 ? singular : plural}`;
 ---
 
 <div class="operations-console" data-operations-console data-tui-cells data-tui-density="standard">
   <header class="operations-masthead">
     <div class="operations-brand">
-      <p class="operations-kicker">NIGHT SHIFT / CONTROL ROOM</p>
-      <h1>Operations Console</h1>
-      <p class="operations-subtitle">A local, deterministic example of a composed terminal workspace.</p>
+      <p class="operations-kicker tui-type-label">NIGHT SHIFT / CONTROL ROOM</p>
+      <h1 class="tui-type-page">Operations Console</h1>
+      <p class="operations-subtitle tui-type-chrome">A local, deterministic example of a composed terminal workspace.</p>
     </div>
     <div class="operations-header-tools tui-cell-inline">
       <Badge tone="success">SIMULATION / ONLINE</Badge>
@@ -53,13 +53,13 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
     </div>
   </header>
 
-  <div class="operations-system-line" aria-label="Local system information">
-    <span>LOCAL DATA ONLY</span><span>SHIFT 03</span><span>REPLAY 02:14 UTC</span><span>4 SERVICES / 5 EVENTS</span>
+  <div class="operations-system-line tui-status-strip" aria-label="Local system information">
+    <span>LOCAL DATA ONLY</span><span>SHIFT 03</span><span>REPLAY 02:14 UTC</span><span>{formatCount(operationsServices.length, 'service')} / {formatCount(operationsEvents.length, 'event')}</span>
   </div>
 
   <div class="operations-shell">
     <aside class="operations-sidebar tui-widget-region" aria-label="Workspace navigation and resources">
-      <div class="tui-widget-group">
+      <div class="tui-widget-group tui-widget-group--inset">
       <section class="tui-widget" aria-labelledby="operations-workspace-title">
         <h2 class="tui-widget-header operations-panel-title" id="operations-workspace-title">Workspace</h2>
         <div class="tui-widget-body">
@@ -117,10 +117,10 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
 
       <section id="services" class="operations-section tui-flow" aria-labelledby="services-title">
         <div class="operations-section-heading">
-          <div><p class="operations-index">01 / SERVICE DIRECTORY</p><h2 id="services-title">Live service map</h2></div>
+          <div><p class="operations-index tui-type-label">01 / SERVICE DIRECTORY</p><h2 id="services-title" class="tui-type-heading">Service map</h2></div>
           <div class="operations-search">
             <label class="operations-search-label tui-contract-label" for="service-search">Filter services</label>
-            <Input id="service-search" type="search" placeholder="Name, region, or state…" data-service-search />
+            <Input id="service-search" type="search" placeholder="Name, region, or state…" aria-controls="operations-service-results" data-service-search />
           </div>
         </div>
 
@@ -131,7 +131,7 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
             <div class="operations-table-scroll tui-widget-body" tabindex="0" role="region" aria-label="Service health table. Scroll horizontally for all columns.">
             <Table caption="Service health and resource use" compact>
               <thead><tr><th scope="col">Service</th><th scope="col">Region</th><th scope="col">State</th><th scope="col">Latency</th><th scope="col">Load</th></tr></thead>
-              <tbody>
+              <tbody id="operations-service-results">
                 {operationsServices.map((service) => (
                   <tr data-service-row data-service-id={service.id} data-searchable={`${service.name} ${service.region} ${service.state}`}>
                     <th scope="row"><Button variant="quiet" size="sm" class="operations-select-service" data-select-service={service.id} aria-pressed={service.id === operationsServices[0].id}>{service.name}</Button></th>
@@ -145,15 +145,18 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
               </tbody>
             </Table>
             </div>
-            <p class="operations-table-hint tui-widget-footer"><span>Select a service name with <kbd>Enter</kbd>. Swipe or scroll horizontally to see every column.</span></p>
+            <div class="operations-table-hint tui-widget-footer">
+              <p role="status" data-service-results>{formatCount(operationsServices.length, 'service')}</p>
+              <p>Select a service with <kbd>Enter</kbd>. Scroll the table to reach all columns.</p>
+            </div>
           </section>
 
           <section class="operations-detail-card tui-widget" id="selected-service" aria-labelledby="operations-inspect-title">
             <h3 class="tui-widget-header operations-panel-title" id="operations-inspect-title">Selected service</h3>
             <div class="tui-widget-body">
-            <div class="operations-selected-heading"><h4 data-selected-name>{operationsServices[0].name}</h4><Badge tone={stateTone[operationsServices[0].state]} data-selected-state>{stateLabels[operationsServices[0].state]}</Badge></div>
+            <div class="operations-selected-heading"><h4 class="tui-type-heading" data-selected-name>{operationsServices[0].name}</h4><Badge tone={stateTone[operationsServices[0].state]} data-selected-state>{stateLabels[operationsServices[0].state]}</Badge></div>
             <p class="operations-selected-summary" data-selected-summary>{operationsServices[0].summary}</p>
-            <dl class="operations-facts">
+            <dl class="operations-facts tui-type-meta">
               <div><dt>Region</dt><dd data-selected-region>{operationsServices[0].region}</dd></div>
               <div><dt>Latency</dt><dd data-selected-latency>{operationsServices[0].latency}</dd></div>
               <div><dt>Version</dt><dd data-selected-version>{operationsServices[0].version}</dd></div>
@@ -161,6 +164,7 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
             </dl>
             <div class="operations-load-heading"><span>Resource load</span><strong data-selected-load-label>{operationsServices[0].load}%</strong></div>
             <Progress value={operationsServices[0].load} label={`${operationsServices[0].name} resource load`} data-selected-load />
+            <p class="sr-only" role="status" data-selection-status></p>
             </div>
             <div class="tui-widget-footer operations-actions">
               <Dialog title="Confirm simulated restart" trigger="Restart selected service" id="operations-restart-dialog">
@@ -176,7 +180,7 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
           </section>
         </div>
         </div>
-        <div class="operations-action-status">
+        <div class="operations-action-status tui-type-meta">
           <p role="status" data-action-status></p>
           <details class="operations-action-history">
             <summary>Local action history</summary>
@@ -191,21 +195,32 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
           <section class="tui-widget" id="events" aria-labelledby="events-title">
             <header class="tui-widget-header">
               <h2 class="operations-panel-title" id="events-title">02 / Event stream</h2>
-              <Select label="Severity" id="event-severity" data-event-filter>
-                <option value="all">All events</option><option value="critical">Critical</option><option value="warning">Warning</option><option value="info">Informational</option>
-              </Select>
+              <div class="operations-event-controls tui-inline-flow">
+                <Select label="Severity" id="event-severity" aria-controls="operations-event-results" data-event-filter>
+                  <option value="all">All events</option><option value="critical">Critical</option><option value="warning">Warning</option><option value="info">Informational</option>
+                </Select>
+                <Select label="Event scope" id="event-scope" aria-controls="operations-event-results" data-event-scope>
+                  <option value="all">All services</option>
+                  <option value="selected">Selected service</option>
+                </Select>
+              </div>
             </header>
-            <div class="operations-event-list tui-widget-body" data-event-list>
-              {operationsEvents.map((event) => (
-                <Message author={serviceForEvent(event.serviceId)} time={event.time} tone={event.severity === 'info' ? 'default' : 'accent'} data-event data-event-severity={event.severity} data-event-service={event.serviceId}>
-                  <div class="operations-event-message"><Badge tone={event.severity === 'critical' ? 'danger' : event.severity === 'warning' ? 'warning' : 'neutral'}>{event.severity}</Badge><span>{event.message}</span></div>
-                </Message>
-              ))}
-              <p class="operations-empty-events" data-empty-events hidden>No events match this severity.</p>
+            <div class="operations-event-list tui-widget-body" id="operations-event-results">
+              {operationsEvents.map((event) => {
+                const service = byId.get(event.serviceId);
+                return (
+                  <Message author={service?.name ?? event.serviceId} time={event.time} tone={event.severity === 'info' ? 'default' : 'accent'} data-event data-event-severity={event.severity} data-event-service={event.serviceId}>
+                    <div class="operations-event-message"><Badge tone={event.severity === 'critical' ? 'danger' : event.severity === 'warning' ? 'warning' : 'neutral'}>{event.severity}</Badge><span>{event.message}</span></div>
+                    {service && <Button variant="quiet" size="sm" class="operations-event-inspect" data-inspect-event-service={service.id} aria-label={`Inspect ${service.name}`} aria-controls="selected-service operations-node-output">Inspect node</Button>}
+                  </Message>
+                );
+              })}
+              <p class="operations-empty-events tui-type-meta" data-empty-events hidden>No events match these filters. Try a different severity or scope.</p>
             </div>
+            <p class="tui-widget-footer" role="status" data-event-results>{formatCount(operationsEvents.length, 'event')} · all services</p>
           </section>
 
-          <section class="operations-log-card tui-widget" aria-labelledby="operations-log-title">
+          <section class="operations-log-card tui-widget" id="operations-node-output" aria-labelledby="operations-log-title">
             <header class="tui-widget-header">
               <h2 class="operations-panel-title" id="operations-log-title">03 / Node output</h2>
               <Badge tone="neutral">Read only</Badge>
@@ -227,7 +242,7 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
     </main>
   </div>
 
-  <footer class="operations-footer"><span>NSOC / OFFLINE FIXTURE</span><span>NO NETWORK · NO PERSISTENCE · NO INFRASTRUCTURE CHANGES</span></footer>
+  <footer class="operations-footer tui-status-strip"><span>NSOC / OFFLINE FIXTURE</span><span>NO NETWORK · NO PERSISTENCE · NO INFRASTRUCTURE CHANGES</span></footer>
 </div>
 
 <script>
@@ -244,9 +259,13 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
   document.querySelectorAll<HTMLElement>('[data-operations-console]').forEach((root) => {
     const search = root.querySelector<HTMLInputElement>('[data-service-search]');
     const filter = root.querySelector<HTMLSelectElement>('[data-event-filter]');
+    const eventScope = root.querySelector<HTMLSelectElement>('[data-event-scope]');
+    const serviceResults = root.querySelector<HTMLElement>('[data-service-results]');
+    const eventResults = root.querySelector<HTMLElement>('[data-event-results]');
     const emptyServices = root.querySelector<HTMLElement>('[data-empty-services]');
     const emptyEvents = root.querySelector<HTMLElement>('[data-empty-events]');
     const selectedName = root.querySelector<HTMLElement>('[data-selected-name]');
+    const selectionStatus = root.querySelector<HTMLElement>('[data-selection-status]');
     const selectedState = root.querySelector<HTMLElement>('[data-selected-state]');
     const selectedSummary = root.querySelector<HTMLElement>('[data-selected-summary]');
     const selectedRegion = root.querySelector<HTMLElement>('[data-selected-region]');
@@ -319,28 +338,40 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
         if (matches) visible += 1;
       });
       if (emptyServices) emptyServices.hidden = visible > 0;
+      if (serviceResults) serviceResults.textContent = `${visible} ${visible === 1 ? 'service' : 'services'}`;
     };
 
     const applyEventFilter = () => {
       const severity = filter?.value ?? 'all';
+      const selectedOnly = eventScope?.value === 'selected';
       let visible = 0;
       root.querySelectorAll<HTMLElement>('[data-event]').forEach((event) => {
-        const matches = severity === 'all' || event.dataset.eventSeverity === severity;
+        const matches = (severity === 'all' || event.dataset.eventSeverity === severity)
+          && (!selectedOnly || event.dataset.eventService === activeService.id);
         event.hidden = !matches;
         if (matches) visible += 1;
       });
       if (emptyEvents) emptyEvents.hidden = visible > 0;
+      if (eventResults) {
+        eventResults.textContent = `${visible} ${visible === 1 ? 'event' : 'events'} · ${selectedOnly ? activeService.name : 'all services'}`;
+      }
     };
 
     search?.addEventListener('input', applyServiceFilter);
     filter?.addEventListener('change', applyEventFilter);
+    eventScope?.addEventListener('change', applyEventFilter);
     root.addEventListener('click', (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
       const selectButton = target.closest<HTMLElement>('[data-select-service]');
       const resource = target.closest<HTMLButtonElement>('[data-resource-service]');
-      if (selectButton?.dataset.selectService) selectService(selectButton.dataset.selectService);
-      else if (resource?.dataset.resourceService) selectService(resource.dataset.resourceService);
+      const inspect = target.closest<HTMLButtonElement>('[data-inspect-event-service]');
+      const serviceId = selectButton?.dataset.selectService ?? resource?.dataset.resourceService ?? inspect?.dataset.inspectEventService;
+      if (!serviceId) return;
+      selectService(serviceId);
+      if (eventScope?.value === 'selected') applyEventFilter();
+      // Announce completed selection without moving focus from the activating widget.
+      if (selectionStatus) selectionStatus.textContent = `Inspecting ${activeService.name}. Details and node output updated.`;
     });
 
     // Snapshot a request when its explicit trigger activates. A native dialog
@@ -372,19 +403,24 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
 </script>
 
 <style>
-  .operations-console { max-width: 100rem; min-width: 0; margin-inline: auto; padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 2rem; }
-  .operations-masthead { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; border: 1px solid var(--tui-control-line); border-bottom: 0; padding: 1.25rem 1.5rem; background: var(--tui-panel); }
-  .operations-brand h1 { margin: .3rem 0; font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: .02em; }
-  .operations-kicker, .operations-index { margin: 0; color: var(--tui-accent); font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-  .operations-subtitle { margin: .35rem 0 0; color: var(--tui-muted); font-size: .78rem; }
+  .operations-console { container: operations-workspace / inline-size; max-inline-size: 100rem; min-inline-size: 0; margin-inline: auto; padding: var(--tui-space-4) clamp(var(--tui-space-2), 3vw, var(--tui-space-8)) var(--tui-space-8); }
+  .operations-masthead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--tui-density-gap); border: var(--tui-component-widget-stroke) solid var(--tui-control-line); border-block-end: 0; padding: var(--tui-density-pad); background: var(--tui-panel); }
+  .operations-brand h1 { margin: var(--tui-space-1) 0; }
+  .operations-kicker, .operations-index { margin: 0; color: var(--tui-accent); text-transform: uppercase; }
+  .operations-subtitle { margin: 0; color: var(--tui-muted); }
   .operations-header-tools { display: flex; align-items: center; gap: var(--tui-density-gap) calc(2 * var(--tui-cell-x)); flex-wrap: wrap; }
   .operations-header-tools :global(.tui-field) { min-inline-size: min(8rem, 100%); }
   .operations-header-tools :global(.tui-control) { min-block-size: var(--tui-density-control); padding-block: var(--tui-space-1); }
-  .operations-system-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.25rem; border: 1px solid var(--tui-control-line); padding: .55rem 1.5rem; color: var(--tui-muted); font-size: .67rem; letter-spacing: .09em; }
-  .operations-shell { display: grid; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); gap: 1rem; padding-top: 1rem; }
+  .operations-system-line { border: var(--tui-component-widget-stroke) solid var(--tui-control-line); padding-inline: var(--tui-density-pad); text-transform: uppercase; }
+  .operations-shell { display: grid; grid-template-columns: minmax(0, 1fr); border-inline: var(--tui-component-widget-stroke) solid var(--tui-control-line); }
+  .operations-sidebar { background: var(--tui-panel); }
+  .operations-main { border-block-start: var(--tui-component-widget-stroke) solid var(--tui-line); padding: var(--tui-density-pad); }
+  @container operations-workspace (min-width: 68rem) {
+    .operations-shell { grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); }
+    .operations-main { border-block-start-width: 0; border-inline-start: var(--tui-component-widget-stroke) solid var(--tui-line); }
+  }
   .operations-sidebar, .operations-main { display: grid; align-content: start; min-width: 0; }
   .operations-main { gap: var(--tui-cell-y); }
-  .operations-sidebar nav ul { gap: .35rem; }
   .operations-tree ul { margin: 0; padding: 0; list-style: none; }
   .operations-tree details > ul { padding-inline-start: calc(2 * var(--tui-cell-x)); }
   .operations-tree summary { min-block-size: var(--tui-density-control); align-content: center; cursor: pointer; }
@@ -395,13 +431,13 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
   .operations-note { margin: 0; font-size: var(--tui-type-xs); line-height: var(--tui-rhythm-normal); }
   .operations-summary { min-width: 0; }
   .operations-summary h2 { margin: 0; font-size: var(--tui-type-xs); text-transform: uppercase; }
-  .operations-summary p { margin: .25rem 0 0; color: var(--tui-muted); font-size: .68rem; }
-  .operations-metric { font-size: 1.55rem; }
-  .operations-metric span { color: var(--tui-muted); font-size: .7rem; font-weight: 400; }
+  .operations-summary p { margin: .25rem 0 0; color: var(--tui-muted); font-size: var(--tui-semantic-type-metadata-size); }
+  .operations-metric { font-size: var(--tui-semantic-type-heading-size); font-variant-numeric: tabular-nums; }
+  .operations-metric span { color: var(--tui-muted); font-size: var(--tui-semantic-type-metadata-size); font-weight: 400; }
   .operations-metric--warning { color: var(--tui-warning); }
   .operations-section { display: grid; gap: .75rem; min-width: 0; }
   .operations-section-heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 16rem); align-items: end; gap: .75rem 1rem; }
-  .operations-section-heading h2 { margin: .3rem 0 0; font-size: 1.05rem; }
+  .operations-section-heading h2 { margin: var(--tui-space-1) 0 0; }
   .operations-search { display: grid; gap: var(--tui-space-1); min-inline-size: 0; }
   .operations-search-label { color: var(--tui-muted); }
   .operations-service-layout { --tui-widget-tracks: minmax(0, 1.6fr) minmax(16rem, 1fr); }
@@ -410,44 +446,47 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
   .operations-table-scroll:focus-visible { outline: 2px solid var(--tui-accent); outline-offset: 2px; }
   .operations-table-scroll :global(.tui-table-wrap) { overflow: visible; }
   .operations-table-scroll :global(.tui-table) { min-width: 34rem; }
-  .operations-table-panel :global(caption) { padding: .65rem .8rem; color: var(--tui-muted); text-align: left; font-size: .68rem; }
+  .operations-table-panel :global(caption) { padding: .65rem .8rem; color: var(--tui-muted); text-align: left; font-size: var(--tui-semantic-type-metadata-size); }
   .operations-table-panel :global(th), .operations-table-panel :global(td) { white-space: nowrap; }
   .operations-select-service { border: 0; background: transparent; color: var(--tui-fg); font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--tui-line); text-underline-offset: .2rem; cursor: pointer; }
   .operations-select-service[aria-pressed="true"] { color: var(--tui-accent); text-decoration-color: var(--tui-accent); }
-  .operations-table-hint { margin: 0; font-size: var(--tui-component-widget-footer-size); }
+  .operations-table-hint { margin: 0; }
+  .operations-table-hint p { margin: 0; }
   .operations-table-hint kbd { border: 1px solid var(--tui-control-line); padding: .05rem .25rem; color: var(--tui-fg); }
   .operations-panel-title { margin: 0; font-size: var(--tui-component-widget-header-size); line-height: var(--tui-component-widget-header-leading); text-transform: uppercase; }
   .operations-selected-heading, .operations-load-heading, .operations-log-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-  .operations-selected-heading h4 { margin: 0; overflow-wrap: anywhere; font-size: .95rem; }
-  .operations-selected-summary { min-height: 2.5em; color: var(--tui-muted); font-size: .72rem; line-height: 1.55; }
+  .operations-selected-heading { flex-wrap: wrap; }
+  .operations-selected-heading h4 { margin: 0; overflow-wrap: anywhere; }
+  .operations-selected-summary { min-height: 2.5em; color: var(--tui-muted); font-size: var(--tui-semantic-type-metadata-size); line-height: 1.55; }
   .operations-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin: 1rem 0; }
   .operations-facts div { border-top: 1px solid var(--tui-line); padding-top: .4rem; }
-  .operations-facts dt { color: var(--tui-muted); font-size: .62rem; text-transform: uppercase; }
-  .operations-facts dd { margin: .15rem 0 0; font-size: .74rem; overflow-wrap: anywhere; }
-  .operations-load-heading { margin-bottom: .35rem; color: var(--tui-muted); font-size: .68rem; }
+  .operations-facts dt { color: var(--tui-muted); font-size: var(--tui-semantic-type-metadata-size); text-transform: uppercase; }
+  .operations-facts dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .operations-load-heading { margin-bottom: .35rem; color: var(--tui-muted); font-size: var(--tui-semantic-type-metadata-size); }
   .operations-actions form { display: grid; gap: var(--tui-density-gap); }
-  .operations-action-status { border: 1px solid var(--tui-control-line); padding: .75rem; color: var(--tui-success); background: var(--tui-panel); font-size: .72rem; line-height: 1.5; }
+  .operations-action-status { border: var(--tui-component-widget-stroke) solid var(--tui-control-line); padding: var(--tui-density-pad); color: var(--tui-success); background: var(--tui-panel); }
   .operations-lower-grid { --tui-widget-tracks: minmax(0, 1.2fr) minmax(0, 1fr); }
   .operations-action-status p:empty { margin: 0; }
   .operations-action-history { color: var(--tui-muted); }
   .operations-action-history summary { min-block-size: var(--tui-density-control); align-content: center; cursor: pointer; }
   .operations-event-list { display: grid; align-content: start; gap: var(--tui-density-gap); }
+  .operations-event-controls { margin-block-start: var(--tui-space-2); align-items: end; }
+  .operations-event-controls :global(.tui-field) { flex: 1 1 11ch; min-inline-size: 0; }
+  .operations-event-list :global([data-event][hidden]) { display: none; }
+  .operations-event-inspect { margin-block-start: var(--tui-space-1); }
   .operations-event-list :global(.tui-message) { max-width: none; padding: .55rem .7rem; }
-  .operations-event-list :global(.tui-message__meta) { margin-bottom: .25rem; font-size: .62rem; }
-  .operations-event-message { display: flex; align-items: start; gap: .55rem; font-size: .7rem; line-height: 1.5; }
-  .operations-empty-events { margin: 0; color: var(--tui-muted); font-size: .7rem; }
-  .operations-log-heading { margin-bottom: .6rem; color: var(--tui-muted); font-size: .68rem; }
+  .operations-event-list :global(.tui-message__meta) { margin-bottom: .25rem; font-size: var(--tui-semantic-type-metadata-size); }
+  .operations-event-message { display: flex; flex-wrap: wrap; align-items: start; gap: var(--tui-space-2); overflow-wrap: anywhere; }
+  .operations-empty-events { margin: 0; color: var(--tui-muted); }
+  .operations-log-heading { margin-bottom: .6rem; color: var(--tui-muted); font-size: var(--tui-semantic-type-metadata-size); }
   .operations-log-view { display: block; max-width: 100%; box-sizing: border-box; height: 12rem; border: 1px solid var(--tui-line); background: var(--tui-bg); }
   .operations-log-view :global(.tui-pre) { min-height: 100%; margin: 0; border: 0; white-space: pre; }
   .operations-log-actions { padding: 0; border: 0; background: transparent; }
-  .operations-log-actions :global(a) { font-size: .65rem; }
-  .operations-composition-note { border-top: 1px solid var(--tui-line); padding-top: .75rem; color: var(--tui-muted); font-size: .7rem; line-height: 1.6; }
+  .operations-log-actions :global(a) { font-size: var(--tui-semantic-type-metadata-size); }
+  .operations-composition-note { border-top: 1px solid var(--tui-line); padding-top: .75rem; color: var(--tui-muted); font-size: var(--tui-semantic-type-metadata-size); line-height: 1.6; }
   .operations-composition-note summary { color: var(--tui-accent); cursor: pointer; }
   .operations-composition-note a { color: var(--tui-fg); text-decoration: underline; }
-  .operations-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin-top: 1rem; border-top: 1px solid var(--tui-control-line); padding-top: .65rem; color: var(--tui-muted); font-size: .62rem; letter-spacing: .08em; }
-  @media (max-width: 70rem) {
-    .operations-shell { grid-template-columns: 1fr; }
-  }
+  .operations-footer { border: var(--tui-component-widget-stroke) solid var(--tui-control-line); padding-inline: var(--tui-density-pad); }
   @media (max-width: 52rem) {
     .operations-masthead { align-items: start; flex-direction: column; padding: 1rem; }
     .operations-header-tools { width: 100%; justify-content: space-between; }
@@ -455,7 +494,6 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
     .operations-section-heading { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 34rem) {
-    .operations-console { padding-inline: .7rem; }
     .operations-header-tools { align-items: start; flex-direction: column; }
     .operations-header-tools :global(.tui-field) { width: 100%; }
     .operations-facts { gap: .4rem; }

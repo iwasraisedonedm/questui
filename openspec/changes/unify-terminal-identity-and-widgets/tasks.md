@@ -57,3 +57,8 @@ Evidence: design:check passed with two existing heuristic findings (Box, Spinner
 - [ ] 9.1 Implement token-driven typography, frame, state and cell recipes; adopt on representative actions and badges.
 - [ ] 9.2 Implement live design-system route with nine themes, three densities, palette values, typography, spacing, frames and real state examples; link from docs navigation.
 - [ ] 9.3 Verify route compilation, keyboard, nested theme/density and responsive behavior; run full validation later as directed by owner.
+
+## 10. Reference console triage
+- [x] 10.1 Apply token roles to console chrome and connect sidebar and content with a single available-width seam. Source-reviewed; runtime pending.
+- [x] 10.2 Connect event inspection, service selection and node output; compose scope and severity filters with polite counts and an empty state. Document the behavior in the guide. Source-reviewed; runtime pending.
+- [ ] 10.3 Execute focused browser coverage of event triage, shell seams, keyboard focus and existing console behavior. Regression cases authored; execution deferred.
