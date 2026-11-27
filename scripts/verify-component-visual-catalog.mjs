@@ -76,6 +76,21 @@ for (const [image] of html.matchAll(/<img\b[^>]*src="\/screenshots\/components\/
     fail('captured preview needs intrinsic dimensions and lazy loading.');
 }
 
+const docsRoot = resolve(root, 'apps/docs/dist');
+let skipPages = 0;
+for (const file of readdirSync(docsRoot, { recursive: true }).filter((path) => path.endsWith('.html'))) {
+  if (file === 'playground/index.html') continue; // Redirect, not a content page.
+  const document = readFileSync(resolve(docsRoot, file), 'utf8');
+  const firstLink = document.match(/<a\b[^>]*>/)?.[0];
+  const targetId = firstLink?.match(/\bhref="#([a-z-]+)"/)?.[1];
+  if (!firstLink?.includes('data-site-skip') || !targetId) fail('missing first skip link in ' + file);
+  const targets = [...document.matchAll(/<[a-z][^>]*\bid="([a-z-]+)"[^>]*>/g)].filter((match) => match[1] === targetId);
+  if (targets.length !== 1 || !targets[0][0].includes('tabindex="-1"'))
+    fail('missing or non-unique skip target in ' + file);
+  skipPages++;
+}
+console.log(`Skip link verification passed: ${skipPages} content pages.`);
+
 const browseRoot = resolve(root, 'apps/docs/dist/components/browse');
 const directory = readFileSync(resolve(browseRoot, 'index.html'), 'utf8');
 if (/<script\b/i.test(directory)) fail('the component directory must remain script-free.');

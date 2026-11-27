@@ -12,7 +12,9 @@ test('component directory is keyboard-reachable without JavaScript at 320px', as
     await expect(page.locator('script')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: 'TUI Components', exact: true })).toBeFocused();
+    await expect(page.getByRole('link', { name: 'Skip to content', exact: true })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Browse components' })).toBeFocused();
     await page.getByRole('link', { name: 'Forms', exact: true }).press('Enter');
     await expect(page).toHaveURL(/\/components\/browse\/forms\/$/);
     await expect(page.getByRole('heading', { name: 'Forms components' })).toBeVisible();

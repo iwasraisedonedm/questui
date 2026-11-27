@@ -1,0 +1,2 @@
+## Decisions
+Use an ordinary fragment link and focusable target with no script; put the target after repeated navigation. Preserve existing public anchors, including the operations overview. Keep test cases focused on native input, focus and dismissal so they are useful in three engines. Test CSS with the exact existing packed fixture using an isolated temporary selector slice. Do not release a new public import on that evidence alone.
