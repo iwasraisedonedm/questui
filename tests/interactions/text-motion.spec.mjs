@@ -15,3 +15,10 @@ test('reduced motion prevents animation',async({page})=>{
  await frame.getByRole('button',{name:'Replay'}).click();
  await expect(frame.locator('[data-motion-display]')).toBeHidden();
 });
+test('reveal defaults to visible and does not require JavaScript',async({page})=>{
+ await page.goto('/components/');
+ const reveal=page.locator('[data-component-preview="reveal"] .tui-reveal');
+ await expect(reveal).toHaveAttribute('data-active','false');
+ await expect(reveal).toBeVisible();
+ await expect(reveal).toHaveCSS('animation-name','none');
+});

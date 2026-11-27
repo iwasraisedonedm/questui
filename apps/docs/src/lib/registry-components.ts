@@ -361,4 +361,5 @@ export const registryComponents = [
   { name: 'text-glitch', exportName: 'TextGlitch' },
   { name: 'animated-counter', exportName: 'AnimatedCounter' },
   { name: 'cursor-blink', exportName: 'CursorBlink' },
+  { name: 'reveal', exportName: 'Reveal' },
 ];

@@ -152,3 +152,4 @@ Native navigation, disclosure, form controls and submit intents. AsciiVideo uses
 - TextGlitch: static SSR content by default; explicit replay, reduced motion, disconnect cleanup and final text restoration. Browser tests pending.
 - AnimatedCounter: static SSR content by default; explicit replay, reduced motion, disconnect cleanup and final text restoration. Browser tests pending.
 - CursorBlink: static SSR content by default; explicit replay, reduced motion, disconnect cleanup and final text restoration. Browser tests pending.
+- Reveal: static SSR by default; opt-in finite CSS effect, bypass on focus, reduced motion and forced colors. Runtime checks pending.

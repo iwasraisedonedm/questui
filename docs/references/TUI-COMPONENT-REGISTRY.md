@@ -290,3 +290,4 @@ Reference: [SRCL AI-readable component catalog](https://www.sacred.computer/llm/
 - [TextGlitch](../../packages/ui/src/components/TextGlitch.astro): Brief offset text distortion without flashing.
 - [AnimatedCounter](../../packages/ui/src/components/AnimatedCounter.astro): Numeric interpolation from a supplied start to a final value.
 - [CursorBlink](../../packages/ui/src/components/CursorBlink.astro): Finite terminal cursor blink, opt-in.
+- [Reveal](../../packages/ui/src/components/Reveal.astro): original CSS-only fade/scan wrapper; no extra animation dependency.
