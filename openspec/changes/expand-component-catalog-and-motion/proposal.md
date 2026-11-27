@@ -5,7 +5,7 @@ Continue the Astro TUI library beyond its current 349 exports. Complete rendered
 ## What Changes
 
 - Complete authentic component screenshots, API references, usage examples and machine-readable discovery.
-- Introduce accessible terminal-inspired motion and expand distinct component capabilities in batches.
+- Introduce only useful, distinct terminal-inspired motion and component capabilities. Prefer composition and native CSS over new exports or dependencies.
 - Maintain normal per-change verification, design contract, compatibility and catalog parity.
 - Prepare verified package releases and documentation deployment.
 
@@ -24,4 +24,4 @@ Continue the Astro TUI library beyond its current 349 exports. Complete rendered
 
 ## Impact
 
-Replaces the unfinished stabilization proposal by explicit user direction; no tasks from that proposal are represented as passed. Removes the fixed 349-export freeze, seven retrospective audit batches, exhaustive 9,423-case prerequisite and stabilization-before-motion dependency. Preserve existing source, historical release records and ordinary verification. No restoration of hosted CI without approval.
+Replaces the unfinished stabilization proposal by explicit user direction; no tasks from that proposal are represented as passed. Removes the fixed 349-export freeze, seven retrospective audit batches, exhaustive 9,423-case prerequisite and stabilization-before-motion dependency. Preserve existing source, historical release records and ordinary verification. No restoration of hosted CI without approval. No new framework, speculative infrastructure, redundant catalog, component-count target or standalone verification program.

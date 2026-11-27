@@ -2,7 +2,7 @@
 
 ### Requirement: Incremental component expansion
 
-New public components SHALL address distinct capabilities and preserve source/export/registry/README/preview parity without a fixed inventory count.
+New public components SHALL address concrete reusable capabilities not adequately served by existing components, variants or composition, and preserve source/export/registry/README/preview parity without a fixed inventory count.
 
 #### Scenario: Incremental component expansion
 
