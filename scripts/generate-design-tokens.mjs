@@ -6,13 +6,29 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const read=p=>readFileSync(resolve(root,p),'utf8');
 const tokens=JSON.parse(read('packages/ui/src/design-tokens.json'));
 const check=process.argv.includes('--check');
+const plan=process.argv.includes('--plan');
 const outputs=generate(tokens);
 let drift=false;
 for(const [path,content] of Object.entries(outputs)){
- if(check){let actual;try{actual=read(path)}catch{}if(actual!==content){console.error('Token drift: '+path);drift=true;}}
+ if(check || plan){
+  let actual;
+  try{actual=read(path)}catch(error){if(error.code!=='ENOENT')throw error;}
+  if(actual!==content){
+   drift=true;
+   if(plan){
+    const next=content.split('\n');
+    const previous=actual?.split('\n')??[];
+    const line=Array.from({length:Math.max(previous.length,next.length)},(_,i)=>i).find(i=>previous[i]!==next[i]);
+    console.log(path+':'+(line+1)+' (first difference; regenerate only after review)');
+    console.log('- '+(previous[line]??'(missing)'));
+    console.log('+ '+(next[line]??'(removed)'));
+   }else console.error('Token drift: '+path);
+  }
+ }
  else writeFileSync(resolve(root,path),content);
 }
-if(drift)process.exitCode=1;
+if(plan){if(!drift)console.log('No generated token drift. No files written.');}
+else if(drift)process.exitCode=1;
 
 function generate(t){
  const groups=['geometry','space','type','rhythm','control','motion','primitive','semantic','component'];

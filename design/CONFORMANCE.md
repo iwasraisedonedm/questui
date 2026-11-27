@@ -26,13 +26,16 @@ Relaxed: intrinsic content, shared surfaces. Aligned: declared chrome tracks use
 
 ## Verification layers
 
-1. Source: existing design:check validates JSON/CSS token declarations, nine palettes, 189 contrast pairs across canvas/panel/raised surfaces, and export/source inventory. It does not certify composited or app-supplied colors. Heuristic findings for radius, literal colors and arbitrary spacing are reported by default; strict rejects findings. It is not an AST or browser checker.
-2. Build: pnpm check and pnpm build, then catalog and packed consumer checks. Verify no API/slot regression.
-3. Behavior: focused Playwright tests cover native and custom keyboard paths, focus, state, input vs submit, cancellation, density, resize and empty/error states.
-4. Render: inspect 320/390/768/1280px, 200% zoom, long labels, all applicable themes and densities, reduced motion and forced colors. Compare computed target sizes and state bounds. For connected frames inspect actual seams at normal and high pixel density; computed border widths alone cannot prove continuity.
-5. Accessibility: WCAG 2.2 AA applicable criteria, actual contrast, axe plus manual keyboard/reading order. Automated axe does not prove complete accessibility.
+1. **Source and inventory.** `pnpm design:check` verifies token generation and aliases, the canonical 4/2/4 rail recipe and 2/1 nesting, static contrast pairs and source/catalog/registry/README export parity. `pnpm design:audit --json` emits rule, file, line, severity, evidence, remediation and exact exception reasons. The markup and CSS scans are intentionally heuristic, not AST or browser checks: they flag literal colors, arbitrary spacing, non-square styles and simple static accessibility/state risks. Dynamic expressions and content, actual focus, composited contrast and all state branches require runtime coverage. `pnpm design:strict` also fails on unsuppressed heuristic warnings. Exact-scope exceptions stay visible and cover only their reviewed uses; they are not file-wide exclusions.
+2. **Build.** Run `pnpm check`, `pnpm build` and the existing registry and packed-consumer checks when the changed surface warrants them. Verify no public API or slot regression. The inventory check is not a substitute for the built registry.
+3. **Behavior and rendering.** `pnpm test:design-runtime` runs the focused workbench tests for 320/390/768/1280px reflow, CSS zoom, long text, focus and keyboard, rendered text contrast, theme/density, reduced motion, forced colors and Chromium touch emulation. With the matching local engines installed, add `--browser=all` to exercise the portable cases. Do not report emulated touch as physical touch, or CSS zoom as native browser zoom. Opt-in workbench evidence does not certify the catalog.
+4. **Accessibility and rendering support.** Inspect browser semantics and use focused axe plus keyboard checks. Keep screen-reader behavior, physical devices, composite visual checks and deployed SSR adapters open unless independently exercised. Static Astro HTML with JavaScript disabled verifies a fallback, not an adapter. For connected frames, verify actual seams when needed; computed widths alone do not prove visual continuity.
 
-Screenshots are useful evidence, not an exhaustive development gate. If unavailable, explicitly mark visual/runtime evidence pending. Never claim a test ran merely because it was authored. No CI restoration without approval.
+### Local audit and repair
+
+- Run `pnpm design:audit` and read the affected source and the matching runtime symptom before editing. Scope each exception to the exact rule and source fragment, give a reason and re-evaluate it when markup changes.
+- Run `pnpm design:repair:plan` for first differences in generated outputs and exact proposed plain-class replacements. This is read-only. Regenerate reviewed token changes with `pnpm tokens:generate`; use manual patches for authored component changes. Do not infer a token for a color or rewrite a dynamic class, aria state or legacy API automatically.
+- Review `git diff`, run `pnpm design:strict` and `pnpm test:design-audit`, then run the narrowest affected build/browser/consumer checks. Record actual commands, engine versions and limitations in the PR. Screenshots can supplement this evidence, not replace it. Do not add or restore hosted CI without approval.
 
 ## Migration
 

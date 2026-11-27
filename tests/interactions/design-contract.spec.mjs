@@ -155,3 +155,86 @@ test('legacy Box and card frame choices retain their public rendering hooks', as
   await expect(double.locator('.tui-card-double__eyebrow')).toBeVisible();
   await expect(double.locator('.tui-card-double__content')).toContainText('Online');
 });
+
+test('reference conformance: responsive reflow, keyboard focus, and textual state', async ({ page, browserName }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/design-system/');
+  const root = page.locator('[data-design-workbench]');
+  const title = root.getByRole('heading', { name: 'WORKSPACE / 4 + 4' });
+  const spinner = root.getByRole('status').filter({ hasText: 'Loading example' });
+  const button = root.getByRole('button', { name: 'Primary', exact: true });
+  const theme = root.getByRole('combobox', { name: 'Theme' });
+  const density = root.getByRole('combobox', { name: 'Density' });
+  await expect(spinner.locator('.tui-spinner')).toHaveCSS('animation-name', 'none');
+  await expect(root.getByText('Measured progress: 62%')).toBeVisible();
+  for (const [width, palette, sizing] of [[320,'dark','compact'], [390,'light','standard'], [768,'amber','comfortable'], [1280,'nord','standard']]) {
+    await page.setViewportSize({ width, height: 900 });
+    await theme.selectOption(palette);
+    await density.selectOption(sizing);
+    await expect(root).toHaveAttribute('data-tui-theme', palette);
+    await expect(root).toHaveAttribute('data-tui-density', sizing);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    const contrast = await root.getByText('Measured progress: 62%').evaluate(el => {
+      const luminance = color => color.match(/[\d.]+/g).slice(0,3).map(Number)
+        .map(n => n / 255).map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4)
+        .reduce((sum,n,i) => sum + n * [.2126,.7152,.0722][i], 0);
+      let surface = el;
+      while (surface && getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)') surface = surface.parentElement;
+      const pair = [luminance(getComputedStyle(el).color), luminance(getComputedStyle(surface).backgroundColor)].sort((a,b) => a-b);
+      return (pair[1] + .05) / (pair[0] + .05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+    expect(await title.evaluate((el) => {
+      const frame = el.parentElement.getBoundingClientRect();
+      const label = el.getBoundingClientRect();
+      return label.left >= frame.left - 1 && label.right <= frame.right + 1;
+    })).toBe(true);
+  }
+  await density.focus();
+  await page.keyboard.press('Tab');
+  await expect(button).toBeFocused();
+  await expect(button).not.toHaveCSS('outline-style', 'none');
+  await expect(root.getByText('[OK] Ready')).toBeVisible();
+  if (browserName === 'chromium') {
+    await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+    await expect(title).toBeVisible();
+    await expect(button).not.toHaveCSS('outline-style', 'none');
+    const documentAudit = await new AxeBuilder({ page }).include('[data-design-workbench]').withRules([
+      'button-name', 'label', 'select-name', 'aria-hidden-focus',
+    ]).analyze();
+    expect(documentAudit.violations).toEqual([]);
+  }
+});
+
+test('reference conformance: generated HTML and no-JavaScript fallback', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const response = await page.goto(new URL('/design-system/', test.info().project.use.baseURL).href);
+    expect(response?.ok()).toBe(true);
+    expect(await response.text()).toContain('Measured progress: 62%');
+    await expect(page.getByRole('heading', { name: 'DESIGN SYSTEM' })).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: 'Selected', exact: true })).toBeChecked();
+    await page.getByRole('checkbox', { name: 'Selected', exact: true }).press('Space');
+    await expect(page.getByRole('checkbox', { name: 'Selected', exact: true })).not.toBeChecked();
+    await expect(page.getByRole('textbox', { name: 'Field' })).toBeEditable();
+  } finally {
+    await context.close();
+  }
+});
+
+
+test('reference conformance: touch emulation uses native controls', async ({ browser, browserName, baseURL }) => {
+  test.skip(browserName !== 'chromium', 'Chromium touch emulation; not physical touch evidence.');
+  const context = await browser.newContext({ hasTouch:true, isMobile:true, viewport:{width:390,height:844} });
+  try {
+    const page = await context.newPage();
+    await page.goto(new URL('/design-system/', baseURL).href);
+    const option = page.getByRole('checkbox', { name:'Unselected' });
+    await expect(option).not.toBeChecked();
+    await page.getByText('Unselected', { exact:true }).tap();
+    await expect(option).toBeChecked();
+  } finally {
+    await context.close();
+  }
+});
