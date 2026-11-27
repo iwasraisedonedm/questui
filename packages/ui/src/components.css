@@ -682,3 +682,20 @@
  .tui-heading--1 { font-size:var(--tui-type-3xl); }
  .tui-text,.tui-typography-block { line-height:var(--tui-rhythm-prose); }
 }
+
+/* Existing layout groups retain their public sizing and orientation options.
+   The group owns the perimeter; gaps paint a single shared seam. */
+@layer components {
+  .tui-card-group-connected > .tui-widget,
+  .tui-panel-group > .tui-widget { border: 0; }
+  .tui-panel-group > .tui-widget { padding: 0; }
+  .tui-panel-group--compact > .tui-widget > :where(.tui-widget-header,.tui-widget-body,.tui-widget-footer) { padding: var(--tui-space-2); }
+  .tui-card-group-connected > :focus-within,
+  .tui-panel-group > :focus-within { position: relative; z-index: 1; }
+  .tui-widget-shell { flex: 1; min-inline-size: 0; }
+}
+@media (forced-colors: active) {
+  /* Background-only gaps may disappear in forced colors; retain boundaries. */
+  .tui-card-group-connected, .tui-panel-group { forced-color-adjust: none; background: CanvasText; }
+  .tui-card-group-connected > *, .tui-panel-group > * { forced-color-adjust: auto; background: Canvas; }
+}

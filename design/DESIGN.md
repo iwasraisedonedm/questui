@@ -44,3 +44,5 @@ Opt in with `data-tui-cells` on a monospace region. `tui-cell-flow` uses one row
 A group owns its perimeter; each direct widget owns its leading seam except the first. Below 52rem, seams move from inline to block edges. Do not nest another framed card solely for decoration. Keep focus outlines visible; no clipping or negative margins. Use native headings and named regions where useful, not decorative glyphs as labels.
 
 Representative package widgets (SectionFrame, WindowFrame, MetricCard, StatCard, InspectorPanel, OperationsPanel, TelemetryPanel and DebugPanel) reuse the shared frame and content recipes. Existing props and slots remain unchanged. Explicit compact SectionFrame variants retain their padding override.
+
+Card, DashboardShell, AgentWorkspace, AgentStatus, AgentTrace, ContextMeter, ToolResult and ToolApproval also share widget anatomy. CardGroup and PanelGroup retain their sizing/orientation contracts; direct shared widgets suppress redundant borders. Approval events remain cancelable requests; the caller owns execution and authorization.

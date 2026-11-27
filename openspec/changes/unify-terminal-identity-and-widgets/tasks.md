@@ -18,3 +18,5 @@
 Source implementation present for 1.2–2.2; runtime verification remains pending. Documentation tasks verified by remote read-back. No CI runs available; browser connection rejected access without originating context. Do not archive until verification completes.
 
 Representative component adoption extends task 2.1 to eight existing exports (SectionFrame, WindowFrame, MetricCard, StatCard, InspectorPanel, OperationsPanel, TelemetryPanel, DebugPanel). No export additions. Runtime verification remains required.
+
+Second adoption batch: Card, DashboardShell, AgentWorkspace, AgentStatus, AgentTrace, ContextMeter, ToolResult and ToolApproval; connected CardGroup/PanelGroup suppress duplicate widget borders. Added focused catalog regression coverage. Source inspection only; runtime checks pending.
