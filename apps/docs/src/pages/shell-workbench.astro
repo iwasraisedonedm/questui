@@ -1,0 +1,50 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import {
+  ActivityIndicator, CommandPalette, InspectorPanel, MenuBar, NavigationRail,
+  ResizablePane, SplitLayout, StatusBar, WorkspaceSwitcher,
+} from 'astro-tui-components';
+
+const workspaces = [
+  { name: 'Shell workbench', href: '/shell-workbench/', current: true },
+  { name: 'Terminal Workbench', href: '/terminal-workbench/' },
+  { name: 'Operations Console', href: '/operations/' },
+];
+const destinations = [{ label: 'Workspace inspector', href: '#workspace-inspector' }, { label: 'Fixture preview', href: '#fixture-preview' }];
+---
+
+<SiteLayout title="Shell Workbench" description="A terminal shell built from existing Astro components with native navigation, panels, and scoped keyboard controls.">
+  <main class="mx-auto max-w-7xl p-4 tui-flow" data-tui-cells>
+    <nav aria-label="Reference navigation" class="tui-inline-flow tui-type-meta">
+      <a href="/components/" class="underline">Components</a>
+      <a href="/terminal-workbench/" class="underline">Terminal Workbench</a>
+    </nav>
+    <header class="tui-flow">
+      <p class="tui-type-label text-terminal-accent">REFERENCE / APPLICATION SHELLS</p>
+      <h1 class="tui-type-page">Shell Workbench</h1>
+      <p class="tui-type-chrome">One static workspace with navigation, a command palette, a resizable split, and an inspector. Values are fixtures, not live activity.</p>
+    </header>
+    <div class="tui-inline-flow">
+      <CommandPalette trigger="Open workspace commands" commands={[...destinations, { label: 'Deploy workspace', href: '#', disabled: true }]} />
+      <MenuBar aria-label="Application menu" groups={[{ label: 'View', items: destinations }]} />
+      <WorkspaceSwitcher aria-label="Switch workspace" items={workspaces} />
+    </div>
+    <SplitLayout ratio={20} connected gap={0} aria-label="Shell layout" role="group">
+      <aside slot="first" class="tui-cell-inset tui-flow" aria-label="Workspace activity">
+        <NavigationRail label="Activity bar" items={[{ label: 'Workspace', href: '/shell-workbench/', glyph: 'WS', current: true }, { label: 'Inspector', href: '#workspace-inspector', glyph: 'IN' }]} />
+        <ActivityIndicator state="active" label="Fixture activity: ready" />
+      </aside>
+      <ResizablePane label="Preview pane width" initial={58} min={30} max={70}>
+        <section slot="primary" class="tui-widget" id="fixture-preview" aria-labelledby="fixture-title">
+          <h2 class="tui-widget-header" id="fixture-title">Fixture preview</h2>
+          <div class="tui-widget-body tui-flow">
+            <p>Press the arrow keys on the width control to resize the panes. At narrow widths the reading order stays the same.</p>
+            <p>Nothing in this workspace runs a command or changes project data.</p>
+          </div>
+        </section>
+        <InspectorPanel id="workspace-inspector" aria-label="Workspace inspector" label="Inspector" properties={[{ label: 'Mode', value: 'Fixture' }, { label: 'Scope', value: 'Local' }]} />
+      </ResizablePane>
+    </SplitLayout>
+    <StatusBar label="Workspace status" items={[{ label: 'Source', value: 'Fixture' }, { label: 'Connection', value: 'Offline' }]} />
+  </main>
+</SiteLayout>
