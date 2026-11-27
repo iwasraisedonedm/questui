@@ -163,3 +163,5 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [ ] Batch 12B/C: build/type, form/decision events, table sorting/filtering, windowed list scrolling, inspector recursion, theme/keyboard checks and packed consumer verification for 147 exports. Screenshot capture deferred by owner request.
 
 - [ ] Batch 13: 173 exports; build/type, civil-date edge cases, native range validation, responsive layout, keyboard and theme checks, packed consumer verification. Screenshot capture deferred.
+
+- [ ] Batch 14: 199 exports; build/type, chart geometry and data alternatives, diagram labels, reduced motion, responsive and theme checks, packed consumer verification. Screenshot capture deferred.

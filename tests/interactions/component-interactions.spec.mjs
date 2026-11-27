@@ -489,3 +489,18 @@ test('calendar and range components render supplied dates and reject reversed ra
  await time.locator('[data-range-end]').fill('08:00');
  await expect(time.getByRole('status')).toContainText('End must not precede start');
 });
+
+
+test('advanced charts expose exact data and diagrams expose connections',async({page})=>{
+ const area=entry(page,'area-chart');
+ await area.getByText('Data table',{exact:true}).click();
+ await expect(area.getByRole('cell',{name:'34',exact:true})).toBeVisible();
+ const flow=entry(page,'flowchart');
+ await flow.getByText('Nodes and connections',{exact:true}).click();
+ await expect(flow.getByText('Input → Process',{exact:true})).toBeVisible();
+ const pixel=entry(page,'pixel-icon');
+ await expect(pixel.getByRole('img',{name:'Plus'})).toBeVisible();
+ const gantt=entry(page,'gantt-chart');
+ await gantt.getByText('Data table',{exact:true}).click();
+ await expect(gantt.getByRole('cell',{name:'2026-11-29',exact:true})).toBeVisible();
+});

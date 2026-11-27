@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={label?:string;size?:number;inset?:number};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const {label,size=10,inset=0,class:className,...attributes}=Astro.props;
+const length=Number.isFinite(size)?Math.max(4,Math.min(40,size)):10;const offset=Number.isFinite(inset)?Math.max(0,Math.min(20,inset)):0;
+---
+<div {...attributes} role={label?'group':undefined} aria-label={label} class:list={['tui-corner-frame',className]} style={'--tui-corner-size:'+length+'px;--tui-corner-inset:'+offset+'px'}>{['tl','tr','bl','br'].map(c=><span aria-hidden="true" class={'tui-corner tui-corner-'+c}/>)}<slot/></div>

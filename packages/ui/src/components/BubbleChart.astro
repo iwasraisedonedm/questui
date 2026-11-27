@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={label:string;data:{label:string;x:number;y:number;size:number}[]};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
+const {label,data,class:className,...attributes}=Astro.props;
+import {extent,unit,palette} from '../internal/visualization';
+const rows=data.filter(r=>Number.isFinite(r.x)&&Number.isFinite(r.y)&&Number.isFinite(r.size)&&r.size>=0);
+const x=extent(rows.map(r=>r.x)),y=extent(rows.map(r=>r.y));let peak=0;for(const r of rows)peak=Math.max(peak,r.size);
+const points=rows.map(r=>({label:r.label,x:44+unit(r.x,x.lo,x.hi)*244,y:136-unit(r.y,y.lo,y.hi)*104,r:peak?18*Math.sqrt(r.size/peak):0}));
+---
+<figure {...attributes} class:list={['tui-chart','min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{rows.length?<svg viewBox="0 0 320 180" aria-hidden="true" class="tui-chart__svg"><path d="M24 12V156H308" fill="none" stroke="var(--tui-line)" stroke-width="1"/>{points.map((p,i)=><circle cx={p.x} cy={p.y} r={p.r} fill={palette[i%palette.length]} fill-opacity=".45" stroke={palette[i%palette.length]} stroke-width="1"><title>{p.label}</title></circle>)}</svg>:<p class="text-xs text-terminal-muted">No data available.</p>}<details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">X</th><th scope="col">Y</th><th scope="col">Size</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.x}</td><td>{r.y}</td><td>{r.size}</td></tr>)}</tbody></table></div></details></figure>

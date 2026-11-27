@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={label:string;data:{label:string;value:number}[]};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
+const {label,data,class:className,...attributes}=Astro.props;
+import {finiteRows,extent,unit} from '../internal/visualization';
+let total=0;const bars:{label:string;value:number;start:number;end:number}[]=[];
+for(const r of finiteRows(data)){const end=total+r.value;if(!Number.isFinite(end))continue;bars.push({...r,start:total,end});total=end;}
+const rows=bars;const {lo,hi}=extent(bars.flatMap(b=>[b.start,b.end]),true);const scale=(v:number)=>156-unit(v,lo,hi)*144;const step=284/Math.max(1,bars.length);
+---
+<figure {...attributes} class:list={['tui-chart','min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{rows.length?<svg viewBox="0 0 320 180" aria-hidden="true" class="tui-chart__svg"><path d="M24 12V156H308" fill="none" stroke="var(--tui-line)" stroke-width="1"/><path d={'M24 '+scale(0)+'H308'} stroke="var(--tui-muted)" stroke-dasharray="3 3"/>{bars.map((b,i)=><g><rect x={24+i*step+step*.15} y={Math.min(scale(b.start),scale(b.end))} width={step*.7} height={Math.max(1,Math.abs(scale(b.start)-scale(b.end)))} fill={b.value>=0?'var(--tui-success)':'var(--tui-danger)'}/>{i<bars.length-1&&<path d={'M'+(24+i*step+step*.85)+' '+scale(b.end)+'H'+(24+(i+1)*step+step*.15)} stroke="var(--tui-muted)" stroke-dasharray="2 2"/>}</g>)}</svg>:<p class="text-xs text-terminal-muted">No data available.</p>}<details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">Change</th><th scope="col">Running total</th></tr></thead><tbody>{bars.map(r=><tr><th scope="row">{r.label}</th><td>{r.value}</td><td>{r.end}</td></tr>)}</tbody></table></div></details></figure>

@@ -131,3 +131,7 @@ ToolApproval dispatches a cancelable intent event and disables repeat decisions;
 ## Batch 13
 
 Calendar, MonthView, WeekView, DayView and Agenda render supplied civil dates and navigable links. DateRangePicker and TimeRangePicker use native controls with scoped cross-field validation. Cards and layouts use native semantics, slots and CSS. Toolbar uses normal tab order, not ARIA toolbar roving focus.
+
+## Batch 14
+
+Charts and diagrams are SSR SVG/CSS with native disclosure data alternatives and keyboard-scrollable diagram regions. No chart pointer-only interaction is required. Decorative layers have no pointer interaction. BorderBeam uses CSS motion with a reduced-motion fallback.

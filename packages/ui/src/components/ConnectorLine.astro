@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={direction?:'horizontal'|'vertical';label?:string;arrow?:'none'|'start'|'end'|'both';dashed?:boolean};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const {direction='horizontal',label,arrow='none',dashed=false,class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} role={label?'img':undefined} aria-label={label} aria-hidden={label?undefined:'true'} class:list={['tui-connector',direction==='vertical'&&'tui-connector-vertical',dashed&&'tui-connector-dashed',className]}><span class:list={['tui-connector-end',(arrow==='start'||arrow==='both')&&'tui-connector-arrow']}></span><span class="tui-connector-rule"></span><span class:list={['tui-connector-end',(arrow==='end'||arrow==='both')&&'tui-connector-arrow']}></span></div>
