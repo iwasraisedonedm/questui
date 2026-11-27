@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;bins:{frequency:number;amplitude:number}[];max?:number};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,bins,max=1,class:className,...attributes}=Astro.props;
+const limit=Number.isFinite(max)&&max>0?max:1;const rows=bins.filter(b=>Number.isFinite(b.frequency)&&Number.isFinite(b.amplitude)).slice(0,128);
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 text-xs font-semibold uppercase tracking-wide">{label}</h3><div class="tui-b16-spectrum" aria-hidden="true">{rows.map(b=><div style={'height:'+Math.max(0,Math.min(100,b.amplitude/limit*100))+'%'}></div>)}</div><div class="flex justify-between text-xs"><span>{rows[0]?.frequency??0} Hz</span><span>{rows[rows.length-1]?.frequency??0} Hz</span></div><details class="text-xs"><summary>Frequency bins</summary><ul>{rows.map(b=><li>{b.frequency} Hz: {b.amplitude}</li>)}</ul></details></figure>

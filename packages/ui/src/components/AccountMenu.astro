@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={name:string;email?:string;items:{label:string;href:string}[]};
+type Props=Omit<HTMLAttributes<'nav'>,keyof Own>&Own;
+const {name,email,items,class:className,...attributes}=Astro.props;
+
+---
+<nav {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><details><summary class="cursor-pointer text-xs">{name}</summary>{email&&<p class="mt-2 text-xs text-terminal-muted">{email}</p>}<ul class="mt-2 grid gap-1">{items.map(i=><li><a href={i.href} class="text-terminal-accent underline text-xs">{i.label}</a></li>)}</ul><slot name="signout"/></details></nav>

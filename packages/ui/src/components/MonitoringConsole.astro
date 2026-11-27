@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label?:string;health?:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {label='Monitoring',health,class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['tui-b16-frame',className]}><header class="tui-b16-head"><h2>{label}</h2>{health&&<span>[{health}]</span>}</header><div class="tui-b16-grid p-2"><slot name="metrics"/></div><div class="border-t border-terminal-line p-2"><slot/></div><div class="border-t border-terminal-line p-2"><slot name="events"/></div></section>

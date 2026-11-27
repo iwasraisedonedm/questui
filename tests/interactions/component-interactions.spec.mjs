@@ -507,3 +507,6 @@ test('advanced charts expose exact data and diagrams expose connections',async({
 
 
 test('batch 15 native disclosures and bounded quantity controls',async({page})=>{const faq=entry(page,'faq');await faq.getByText('Does this need React?',{exact:true}).click();await expect(faq.getByText('No. Astro-native.',{exact:true})).toBeVisible();const q=entry(page,'quantity-input');await q.getByRole('button',{name:'Increase quantity'}).click();await expect(q.getByRole('spinbutton')).toHaveValue('3');const lightbox=entry(page,'lightbox');await lightbox.getByRole('button',{name:'Expand image'}).click();await expect(lightbox.getByRole('dialog')).toBeVisible();await page.keyboard.press('Escape');await expect(lightbox.getByRole('dialog')).toBeHidden();});
+
+
+test('batch 16 frame scrubbing, pixel editing and permissions',async({page})=>{const video=entry(page,'ascii-video');await video.getByRole('slider').fill('2');await expect(video.getByRole('img',{name:'Frame sequence'})).toHaveText('[  >>]');const pixels=entry(page,'pixel-grid');const cell=pixels.getByRole('checkbox',{name:'Pixel 1, 1',exact:true});await cell.check();await expect(cell).toBeChecked();const perms=entry(page,'permission-matrix');await expect(perms.getByRole('checkbox',{name:'Write / Viewer'})).not.toBeChecked();await expect(perms.getByRole('checkbox',{name:'Read / Viewer'})).toBeChecked();});

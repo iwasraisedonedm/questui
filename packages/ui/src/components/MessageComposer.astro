@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={name?:string;label?:string;placeholder?:string;value?:string;form?:string};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const {name='message',label='Message',placeholder='Write a message',value='',form,class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><label class="grid gap-1 text-xs">{label}<textarea name={name} form={form} class="tui-control w-full" rows="3" placeholder={placeholder} required>{value}</textarea></label><div class="mt-2 flex justify-between gap-2"><slot name="attachments"/><button type="submit" form={form} class="tui-dev-button">Send</button></div></div>

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;points:{angle:number;radius:number}[];max?:number};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,points,max=1,class:className,...attributes}=Astro.props;
+const limit=Number.isFinite(max)&&max>0?max:1;const coords=points.filter(p=>Number.isFinite(p.angle)&&Number.isFinite(p.radius)&&p.radius>=0&&p.radius<=limit).slice(0,512).map(p=>({...p,x:100+80*p.radius/limit*Math.cos(p.angle*Math.PI/180),y:100-80*p.radius/limit*Math.sin(p.angle*Math.PI/180)}));
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 text-xs font-semibold uppercase tracking-wide">{label}</h3><svg viewBox="0 0 200 200" aria-hidden="true" class="tui-b16-graphic">{[20,40,60,80].map(r=><circle cx="100" cy="100" r={r} fill="none" stroke="var(--tui-line)"/>)}<path d="M20 100H180M100 20V180" stroke="var(--tui-muted)"/><polyline points={coords.map(p=>p.x+','+p.y).join(' ')} fill="none" stroke="var(--tui-accent)" stroke-width="1.5"/>{coords.map(p=><circle cx={p.x} cy={p.y} r="2" fill="currentColor"/>)}</svg><details class="text-xs"><summary>Polar data</summary><ul>{coords.map(p=><li>{p.angle}°: {p.radius}</li>)}</ul></details></figure>

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={title:string;status?:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {title,status,class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['tui-b16-frame',className]}><header class="tui-b16-head"><span aria-hidden="true">[::]</span><h3 class="flex-1">{title}</h3><slot name="controls"/></header><div class="p-2"><slot/></div>{status&&<footer class="tui-b16-foot">{status}</footer>}</section>

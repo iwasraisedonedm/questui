@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={status:'online'|'away'|'busy'|'offline';label?:string};
+type Props=Omit<HTMLAttributes<'span'>,keyof Own>&Own;
+const {status,label,class:className,...attributes}=Astro.props;
+
+---
+<span {...attributes} class:list={['inline-flex items-center gap-1 text-xs',className]}><span aria-hidden="true" class:list={['tui-b16-dot',status==='online'?'tui-b16-ok':status==='busy'?'tui-b16-error':status==='away'?'tui-b16-warn':'tui-b16-off']}></span>{label?label+' / ':''}{status.toUpperCase()}</span>

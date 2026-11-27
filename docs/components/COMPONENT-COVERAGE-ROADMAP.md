@@ -208,3 +208,7 @@ Goal: comprehensive reusable Astro frontend coverage, not a fixed count. Prefer 
 ## Batch 15 — 75 source components
 
 274 exports. Media (8), advanced forms (9), website sections (9), navigation (12), commerce (12), billing and finance (10), editorial (15). Future batches target 75 distinct components across application compositions, terminal graphics, scientific visualization, communications, administration and specialized patterns; animation expansion follows structural coverage. No screenshot generation until the dedicated visual pass. Runtime verification remains open.
+
+## Batch 16 — 75 source components
+
+349 exports. Application compositions (12), terminal graphics (15), telemetry and science (12), communication (12), authentication and administration (12), monitoring and developer utilities (12). Static graphics are implemented before motion. Future batches expand specialized web patterns, scientific graphics, settings, workflow, utilities and dedicated animations. Screenshot capture deferred; runtime gates open.

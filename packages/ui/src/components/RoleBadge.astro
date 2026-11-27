@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={role:string;scope?:string};
+type Props=Omit<HTMLAttributes<'span'>,keyof Own>&Own;
+const {role,scope,class:className,...attributes}=Astro.props;
+
+---
+<span {...attributes} class:list={['inline-block border border-terminal-line px-1 text-xs',className]}>[{role.toUpperCase()}]{scope&&<span class="text-terminal-muted"> / {scope}</span>}</span>

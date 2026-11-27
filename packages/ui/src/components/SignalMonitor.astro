@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;values:number[];unit?:string};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,values,unit='',class:className,...attributes}=Astro.props;
+import {extent,unit as normalize} from '../internal/visualization';const rows=values.filter(Number.isFinite).slice(0,512);const {lo,hi}=extent(rows);const points=rows.map((v,i)=>(rows.length===1?120:10+i*220/(rows.length-1))+','+(110-normalize(v,lo,hi)*100)).join(' ');
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 text-xs font-semibold uppercase tracking-wide">{label}</h3><div class="flex justify-between text-xs"><span>MIN {rows.length?lo:'—'}</span><span>MAX {rows.length?hi:'—'}</span><span>{rows.length} SAMPLES</span></div><svg viewBox="0 0 240 120" aria-hidden="true" class="tui-b16-graphic"><polyline points={points} fill="none" stroke="var(--tui-accent)" stroke-width="1.5"/></svg><details class="text-xs"><summary>Samples</summary><ol>{rows.map(v=><li>{v} {unit}</li>)}</ol></details></figure>

@@ -410,3 +410,85 @@ Charts accept bounded dashboard datasets, filter invalid values and provide exac
 | `Changelog` | Versioned release notes grouped by date with optional change type. |
 
 Authoritative typed props are in source and the machine-readable batch catalog. All commerce forms are presentation/native form controls; backend processing, authentication, CSRF, file validation and exact monetary arithmetic remain caller responsibilities.
+
+## Batch 16 — application compositions, terminal graphics, telemetry, communication, administration, monitoring
+
+| Export | Contract |
+|---|---|
+| `DashboardShell` | Dashboard composition with navigation, actions, main and footer slots. |
+| `IDELayout` | Editor workspace with explorer, editor, terminal and inspector slots. |
+| `MonitoringConsole` | Monitoring layout separating metrics, plots and incident feed. |
+| `AgentWorkspace` | Agent workspace with roster, transcript, composer and tool slots. |
+| `OperationsPanel` | Operational queue counters plus caller-owned task actions. |
+| `AdminLayout` | Administration shell with menu, breadcrumb and resource content. |
+| `WindowFrame` | Desktop-inspired titled frame with caller-owned controls; no fake minimize buttons. |
+| `WindowManager` | Responsive tiled window workspace, not a draggable window manager. |
+| `TaskBar` | Desktop task navigation with active resource indication. |
+| `DesktopGrid` | Desktop launcher grid with accessible link labels. |
+| `WorkspaceSwitcher` | Disclosure navigation between caller-defined workspaces. |
+| `InspectorPanel` | Object property inspector with extensible details slot. |
+| `AsciiCanvas` | Character-cell display for caller-provided rows; preserves whitespace. |
+| `AsciiImage` | Converts a supplied normalized luminance matrix to ASCII; no remote image decoding. |
+| `AsciiVideo` | Manually scrubbed ASCII frame sequence; playback animation deferred. |
+| `AsciiNoise` | Deterministic static seeded character noise field. |
+| `AsciiWave` | Static sine waveform in character cells; phase is caller-controlled. |
+| `AsciiGlobe` | Static projected spherical graticule with longitude offset, not a geographic map. |
+| `CharacterRain` | Static cascading character columns; animation deferred. |
+| `CharacterMatrix` | Individually bordered character cells for symbolic matrix display. |
+| `BrailleCanvas` | Packs binary pixels into Unicode Braille 2×4 cells. |
+| `BrailleChart` | High-density dot plot using Unicode Braille and exact data disclosure. |
+| `DitheredImage` | Ordered 4×4 Bayer dithering of supplied luminance matrix. |
+| `PixelCanvas` | Palette-indexed SVG pixel art, distinct from fixed-size PixelIcon. |
+| `PixelGrid` | Editable native checkbox pixel grid submitting selected cell indices. |
+| `WireframeGraphic` | Orthographic wireframe projection of supplied 3D vertices and edges. |
+| `CharacterMap` | Unicode glyph catalog with code-point labels. |
+| `SignalMonitor` | Sample trace with min/max readouts and accessible sample list. |
+| `Oscilloscope` | Fixed symmetric amplitude range oscilloscope grid; clipping at display bounds. |
+| `RadarDisplay` | Static polar target display with bearing and distance; no tracking or sweep animation. |
+| `Spectrogram` | Time-frequency intensity raster from caller-supplied bins; no FFT processing. |
+| `SpectrumAnalyzer` | Frequency-bin magnitude bars from precomputed spectrum. |
+| `TelemetryPanel` | Multi-metric instrument panel with explicit status and units. |
+| `FrequencyDisplay` | Frequency readout with automatic Hz/kHz/MHz/GHz units. |
+| `CoordinateDisplay` | Cartesian coordinate readout with optional Z coordinate and precision. |
+| `SegmentDisplay` | Seven-segment numeric SVG readout with accessible exact value. |
+| `SequenceViewer` | Indexed fixed-width sequence viewer for DNA, protein or symbolic sequences. |
+| `DataMatrix` | Labeled rectangular matrix table with missing-cell indication. |
+| `PolarPlot` | Connected polar-coordinate samples with common radial maximum. |
+| `MessageComposer` | Native message composition controls with optional attachment slot and caller-owned form. |
+| `ConversationList` | Conversation navigation with message preview, time and unread count. |
+| `ContactList` | Contact directory rows with initials, role and presence. |
+| `ThreadPanel` | Threaded discussion container with reply slot. |
+| `ChannelList` | Grouped team channel navigation with unread counts. |
+| `PresenceIndicator` | Presence status with square indicator and explicit text. |
+| `TypingIndicator` | Caller-driven typing announcement; motion deferred. |
+| `MessageActions` | Message-specific form submit intents encoded as JSON; caller validates and processes. |
+| `ReactionBar` | Reaction counts and server-owned toggle intents. |
+| `MentionList` | Mention directory with display names and optional profile links. |
+| `ActivityFeed` | Chronological audit/activity feed with actors, actions and dates. |
+| `AttachmentList` | Linked attachment list with file type and size. |
+| `LoginForm` | Native POST sign-in form; caller handles CSRF, authentication, errors and rate limits. |
+| `RegistrationForm` | Account registration form with native fields; caller handles consent, password rules and backend. |
+| `PasswordResetForm` | Password-reset request or new-password form; server owns verification token and reset flow. |
+| `VerificationForm` | Native numeric verification-code form; server validates expiry, attempts and challenge. |
+| `AccountMenu` | Account disclosure menu with navigation and separate sign-out action slot. |
+| `UserDirectory` | Administration user directory with role and account status. |
+| `RoleBadge` | Compact role and scope marker; does not enforce authorization. |
+| `PermissionMatrix` | Read-only or native checkbox permission matrix; server must enforce all changes. |
+| `SessionList` | Session inventory with explicit revocation submit intent; backend authorization required. |
+| `ApiKeyList` | Masked key inventory; never pass full secrets; revocation and creation remain server-owned. |
+| `AuditTrail` | Audit-event table; presentation only, not tamper-evident logging. |
+| `SettingsGroup` | Settings section with explanatory text, controls and actions slot. |
+| `ServiceTopology` | Service dependency topology with explicit health status and connection alternative. |
+| `HealthMatrix` | Service-by-check health matrix with explicit unknown states. |
+| `IncidentTimeline` | Incident event chronology with severity and response details. |
+| `LatencyMonitor` | Latency trace with nearest-rank percentiles and threshold line. |
+| `UptimeGrid` | Discrete period availability grid; percentage excludes unknown periods, not duration-weighted SLA. |
+| `EditorFrame` | Read-only editor surface with file metadata and line count. |
+| `LineNumbers` | Escaped source view with visual line numbering excluded from accessibility tree. |
+| `Minimap` | Read-only code minimap with caller-defined visible range. |
+| `GitGraph` | Commit-parent graph from caller-supplied history; not a Git client. |
+| `DebugPanel` | Debugger state presentation with stack, variables and caller control slot. |
+| `BreakpointList` | Native breakpoint enablement selection; caller integrates debugger. |
+| `SearchResults` | Search result list with query, result count, snippets and pagination slot. |
+
+Typed props and usage are in the machine-readable batch catalog. Graphics consume caller-provided values or deterministic generators; animations are deferred. Authentication and administrative actions require secure caller-owned backend enforcement.

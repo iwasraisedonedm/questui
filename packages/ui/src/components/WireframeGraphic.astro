@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;vertices:{x:number;y:number;z:number}[];edges:[number,number][];rotation?:number};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,vertices,edges,rotation=.5,class:className,...attributes}=Astro.props;
+const points=vertices.slice(0,256).map(v=>({x:120+50*(v.x*Math.cos(rotation)-v.z*Math.sin(rotation)),y:90-50*v.y}));const links=edges.filter(([a,b])=>Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>=0&&a<points.length&&b<points.length).slice(0,1024);
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><svg viewBox="0 0 240 180" role="img" aria-label={label} class="tui-b16-graphic">{links.map(([a,b])=><line x1={points[a].x} y1={points[a].y} x2={points[b].x} y2={points[b].y} stroke="currentColor" stroke-width="1"/>)}{points.map(p=><circle cx={p.x} cy={p.y} r="2" fill="currentColor"/>)}</svg><figcaption class="text-xs">{label}</figcaption></figure>

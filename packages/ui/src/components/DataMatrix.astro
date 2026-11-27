@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;rows:(string|number)[][];columns?:string[];rowLabels?:string[]};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,rows,columns=[],rowLabels=[],class:className,...attributes}=Astro.props;
+const width=Math.min(128,Math.max(columns.length,rows.reduce((m,r)=>Math.max(m,r.length),0)));const headers=Array.from({length:width},(_,i)=>columns[i]??String(i+1));
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 text-xs font-semibold uppercase tracking-wide">{label}</h3><div class="overflow-x-auto"><table class="tui-b15-table"><thead><tr><th scope="col">Row</th>{headers.map(c=><th scope="col">{c}</th>)}</tr></thead><tbody>{rows.slice(0,128).map((row,i)=><tr><th scope="row">{rowLabels[i]??i+1}</th>{headers.map((_,j)=><td>{row[j]??'—'}</td>)}</tr>)}</tbody></table></div></figure>

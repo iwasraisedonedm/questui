@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;value:string};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,value,class:className,...attributes}=Astro.props;
+const chars=Array.from(value).slice(0,16);const segments=['M5 4H19','M20 6V18','M20 22V34','M5 36H19','M4 22V34','M4 6V18','M5 20H19'];const map:Record<string,number[]>={'0':[0,1,2,3,4,5],'1':[1,2],'2':[0,1,6,4,3],'3':[0,1,6,2,3],'4':[5,6,1,2],'5':[0,5,6,2,3],'6':[0,5,6,4,2,3],'7':[0,1,2],'8':[0,1,2,3,4,5,6],'9':[0,1,2,3,5,6],'-':[6]};
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><svg viewBox={'0 0 '+Math.max(1,chars.length)*24+' 40'} role="img" aria-label={label+': '+value} class="tui-b16-graphic">{chars.map((c,i)=><g transform={'translate('+(i*24)+',0)'}>{segments.map((d,j)=><path d={d} stroke="currentColor" stroke-width="3" opacity={(map[c]??[]).includes(j)?1:.1}/>)}</g>)}</svg><figcaption class="text-xs">{label}: {value}</figcaption></figure>

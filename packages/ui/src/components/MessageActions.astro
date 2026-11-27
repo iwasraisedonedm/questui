@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={messageId:string;actions:{label:string;value:string;disabled?:boolean}[];name?:string;form?:string};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const {messageId,actions,name='messageAction',form,class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><div class="flex flex-wrap gap-1">{actions.map(a=><button class="tui-dev-button" type="submit" name={name} value={JSON.stringify({messageId,action:a.value})} disabled={a.disabled} form={form}>{a.label}</button>)}</div></div>

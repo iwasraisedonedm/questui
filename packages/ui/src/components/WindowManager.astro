@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label?:string;columns?:number};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {label='Windows',columns=2,class:className,...attributes}=Astro.props;
+const cols=Number.isFinite(columns)?Math.max(1,Math.min(4,Math.trunc(columns))):2;
+---
+<section {...attributes} class:list={['tui-b16-frame',className]}><h3 class="tui-b16-head">{label}</h3><div class="tui-b16-window-grid" style={'--tui-window-cols:'+cols}><slot/></div></section>

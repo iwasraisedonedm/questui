@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={groups:{name:string;channels:{name:string;href:string;unread?:number;current?:boolean}[]}[]};
+type Props=Omit<HTMLAttributes<'nav'>,keyof Own>&Own;
+const {groups,class:className,...attributes}=Astro.props;
+
+---
+<nav {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}>{groups.map(g=><div class="mb-2"><h3 class="text-xs text-terminal-muted">{g.name}</h3><ul>{g.channels.map(c=><li><a href={c.href} aria-current={c.current?'page':undefined} class="flex justify-between gap-2 py-1 text-xs"><span># {c.name}</span>{!!c.unread&&<span>[{c.unread}]</span>}</a></li>)}</ul></div>)}</nav>
