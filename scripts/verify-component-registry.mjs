@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { emitRegistryModules } from '../apps/docs/src/lib/registry-dependencies.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const mode = process.argv[2] ?? 'all';
@@ -92,15 +93,13 @@ if (mode === 'registry' || mode === 'all') {
     assert.equal(route.title, exportName, `Built route title for ${name} is incorrect`);
     assert.equal(route.files?.[0]?.path, `packages/ui/src/components/${exportName}.astro`, `Built route source path for ${name} is incorrect`);
     assert.equal(route.files?.[0]?.target, `src/components/tui/${name}.astro`, `Built route target for ${name} is incorrect`);
-    const source = await read(`packages/ui/src/components/${exportName}.astro`);
-    assert.equal(route.files?.[0]?.content, source, `Built route for ${name} does not contain the component source`);
-    const targets=new Set(route.files.map(file=>file.target));
-    assert.equal(targets.size,route.files.length,`Duplicate install targets: ${name}`);
-    for(const file of route.files){
-      assert.equal(file.content,await read(file.path),`Registry source mismatch: ${file.path}`);
-      for(const match of file.content.matchAll(/(?:from\s*|import\s*)['"](\.\.?\/[^'"]+\.(?:astro|ts|js|css))['"]/g)){
-        const dependency=posix.normalize(posix.join(posix.dirname(file.target),match[1]));
-        if(dependency.startsWith('src/components/tui/'))assert.ok(targets.has(dependency),`Missing install dependency: ${name} -> ${dependency}`);
+    const expected = await emitRegistryModules(root, exportName, new Map(manifestEntries.map(({name, exportName}) => [exportName, name])));
+    assert.deepEqual(route.files, expected, `Built route for ${name} must contain the complete deterministic module closure`);
+    const targets = new Set(route.files.map(file => file.target));
+    for (const file of route.files) {
+      for (const [, fragment] of file.content.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+        const dependency = posix.normalize(posix.join(posix.dirname(file.target), fragment));
+        assert.ok(targets.has(dependency), `Missing install dependency: ${name} -> ${dependency}`);
       }
     }
   }
