@@ -248,10 +248,16 @@ test('reference conformance: all design-system families have rendered specimens'
   for (const family of ['color','typography','geometry','spacing','linework','iconography','interaction','motion','elevation','responsive','accessibility','data','theme-authoring'])
     await expect(page.locator('[data-design-specimen="'+family+'"]')).toBeVisible();
   const toggle = page.getByRole('button',{name:'Toggle preview mode'});
-  const bounds = await toggle.boundingBox();
+  // Keyboard activation may scroll the page; test geometry relative to the control's row.
+  const localBounds = () => toggle.evaluate(node => {
+    const rect = node.getBoundingClientRect();
+    const row = node.parentElement.getBoundingClientRect();
+    return [rect.left - row.left, rect.top - row.top, rect.width, rect.height];
+  });
+  const bounds = await localBounds();
   await toggle.press('Space');
   await expect(toggle).toHaveAttribute('aria-pressed','true');
-  expect(await toggle.boundingBox()).toEqual(bounds);
+  expect(await localBounds()).toEqual(bounds);
   await expect(page.getByRole('textbox',{name:'Read-only identifier'})).not.toBeEditable();
   await expect(page.getByRole('textbox',{name:'Invalid identifier'})).toHaveAccessibleDescription('Use letters, digits or hyphens.');
   const preview = page.getByRole('button',{name:'Constrain specimen'});

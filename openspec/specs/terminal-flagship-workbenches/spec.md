@@ -1,0 +1,65 @@
+# terminal-flagship-workbenches Specification
+
+## Purpose
+
+Specify working offline reference applications, advanced data interactions, staged configuration, and independent starter acceptance without coupling consumers to the docs site or a live provider.
+
+## Requirements
+
+### Requirement: Offline flagship compositions
+The docs SHALL render infrastructure, agent, and API workbenches as native Astro routes using canonical TUI primitives. The infrastructure overview and incidents view SHALL have directly addressable routes. Fixtures SHALL NOT call remote services, tools or APIs.
+
+#### Scenario: A user selects an API fixture
+- **WHEN** a user loads a named fixture
+- **THEN** its recorded status, headers and body are displayed without making a request
+
+### Requirement: Opt-in advanced data and recorded-output behavior
+Grouped DataGrid instances SHALL keep group ownership and sort within each group. Bulk selection SHALL operate on visible rows, remembering previously selected hidden rows. Searchable TerminalOutput SHALL filter recorded text and levels without running commands.
+
+#### Scenario: Filtering changes while rows are selected
+- **WHEN** a user filters a grouped grid then selects visible rows
+- **THEN** the new action does not silently drop rows previously selected outside the current result
+
+### Requirement: Local installation and discovery
+An independent infrastructure starter SHALL build from the verified local registry with two routes. Discovery SHALL support local search and inspection without writing to a target project.
+
+#### Scenario: A reader inspects a block profile
+- **WHEN** a reader inspects a known block in the built registry
+- **THEN** the tool reports the name, scope, dependencies and managed target files without writing
+
+### Requirement: Opt-in pane and grid sizing
+ResizablePane SHALL only access browser persistence when a valid caller-provided key is present. It SHALL restore an in-range stored width and provide a keyboard-accessible reset. At narrow widths it SHALL keep content reachable without losing that remembered width. DataGrid SHALL allow opt-in keyboard sizing and pinning without introducing document overflow.
+
+#### Scenario: A user returns to a saved pane and resizes a column
+- **WHEN** a page reloads with a valid saved percentage and the user adjusts one grid column
+- **THEN** the matching pane restores independently, and resizing preserves the other column widths and local table scroll
+
+### Requirement: Priority application starters
+In addition to infrastructure, the project SHALL provide independent AI Operations and Developer Workbench apps built from verified registry entries. Each SHALL expose two direct routes, preserve caller-owned page source and omit live operations.
+
+#### Scenario: A consumer installs a starter
+- **WHEN** the consumer installs the starter's named registry entries and builds its standalone app
+- **THEN** both routes render with their own caller data and real current-route navigation
+
+### Requirement: Complete standalone starter catalog
+The project SHALL expose the ten named application templates. Each SHALL have two directly addressable routes, isolated synthetic data and verified local registry dependencies. The scaffold SHALL be no-write by default and SHALL refuse to replace an existing destination.
+
+#### Scenario: A maintainer generates and builds a named app
+- **WHEN** the maintainer previews creation, then explicitly generates and installs the app's named local registry entries
+- **THEN** both routes render with native active-route navigation while installer-owned files remain separate from caller-owned pages
+
+### Requirement: Inline editing and explicit staged review
+DataGrid SHALL keep editors opt-in per non-grouped column and use native text or numeric controls. An invalid or canceled edit SHALL leave the displayed value unchanged. An accepted edit SHALL retain focus on the edited row and column after sorting, or return focus to search if the row no longer matches. The Infrastructure Console SHALL stage edits separately from applied values and provide explicit apply and discard without remote requests.
+
+#### Scenario: An operator reviews edited replica counts
+- **WHEN** the operator saves a valid count and opens the review
+- **THEN** the console shows the applied and staged values separately
+- **AND** apply changes the local fixture while discard restores the previous applied value
+
+### Requirement: Staged multi-field configuration
+A reusable staged form SHALL validate native text, number and select fields plus synchronous caller rules, and SHALL show only changed values before applying. Keep editing SHALL preserve the draft, discard SHALL restore the last applied values, and a canceled apply SHALL NOT change the local baseline. The Infrastructure Console worker policy SHALL demonstrate a validated multi-field update with no request or rollout dispatch.
+
+#### Scenario: An operator reviews a complete worker policy
+- **WHEN** the operator enters an invalid field combination and requests review
+- **THEN** the first invalid field receives focus and the review remains closed
+- **AND** after correction, apply updates the recorded policy locally while discard restores the latest applied values

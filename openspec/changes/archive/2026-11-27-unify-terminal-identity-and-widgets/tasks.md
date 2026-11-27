@@ -13,7 +13,7 @@
 ## 3. Verification
 - [x] 3.1 Run design:check, check and build; confirm package and catalog parity.
 - [x] 3.2 Add and execute focused interaction tests for density/theme, existing console behavior, keyboard isolation and responsive seams; inspect narrow/wide, zoom, forced colors and reduced motion as available.
-- [ ] 3.3 Record actual results in the PR; sync verified deltas and archive only once the change is complete.
+- [x] 3.3 Record actual results in the PR; sync verified deltas and archive only once the change is complete.
 
 Foundation and representative workspace runtime checks are now recorded below. Repository-wide conformance is not certified. Do not archive while open acceptance work remains.
 
@@ -109,3 +109,5 @@ Evidence: standalone packaging, skill validator, positive/negative alias and res
 ## Closeout verification
 
 Shared widget chrome consumes the canonical body role under the opt-in contract; explicit prose and existing legacy styles remain supported. The visual guide records reference provenance, and generated interchange passed the official 2025.10 DTCG schema. Missing/cyclic alias and token drift fixtures passed. The catalog-wide accessibility repair and screened browser runs cover all 27 theme/density combinations and core overlays, table editing, staged forms, and AI approval and native input cases. A focused 320px forced-colors check verifies charts/data disclosure, sortable table focus, and named recorded-output access. These automated results do not certify physical devices or assistive technology. Release and private plugin registration are separate.
+
+Final execution: 121 Chromium cases passed. The scroll-independent geometry assertion passed four repeat runs. [PR #79](https://github.com/iwasraisedonedm/tui-components/pull/79) and [PR #80](https://github.com/iwasraisedonedm/tui-components/pull/80) record source and verification.
