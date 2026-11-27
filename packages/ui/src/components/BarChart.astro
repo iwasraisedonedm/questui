@@ -1,11 +1,39 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'figure'> & { label: string; data: { label: string; value: number }[]; orientation?: 'horizontal' | 'vertical' };
-const { label, data, orientation = 'horizontal', class: className, ...attributes } = Astro.props;
-const rows = data.filter(row=>Number.isFinite(row.value));
-import { extent, unit } from '../internal/visualization';
-const {lo:min,hi:max}=extent(rows.map(row=>row.value),true);
-const position=(v:number)=>min===max?0:unit(v,min,max)*100;
-const zero=position(0);
+import { extent, unit as toUnit } from '../internal/visualization';
+type Props = HTMLAttributes<'figure'> & {
+  label: string;
+  data: { label: string; value: number }[];
+  orientation?: 'horizontal' | 'vertical';
+  /** Visible unit label, e.g. ms or requests. Omit to retain numeric-only output. */
+  unit?: string;
+  /** Expose the actual linear coordinate range, not only the marks. */
+  showScale?: boolean;
+};
+const { label, data, orientation = 'horizontal', unit: unitLabel, showScale = false, class: className, ...attributes } = Astro.props;
+const rows = data.filter(row => Number.isFinite(row.value));
+const {lo:min,hi:max} = extent(rows.map(row => row.value),true);
+const position = (value:number) => min === max ? 0 : toUnit(value,min,max)*100;
+const zero = position(0);
+const format = (value:number) => unitLabel ? value + ' ' + unitLabel : String(value);
 ---
-<figure {...attributes} class:list={['tui-chart', 'tui-chart-frame',className]}><figcaption class="tui-chart-title">{label}</figcaption>{rows.length ? <div class:list={['tui-bar-chart',`tui-bar-chart--${orientation}`]} aria-hidden="true">{rows.map(row=><div class="tui-bar-chart__row"><span>{row.label}</span><div class="tui-bar-chart__track"><i style={`--bar-start:${Math.min(zero,position(row.value))}%;--bar-length:${Math.abs(position(row.value)-zero)}%;--bar-zero:${zero}%`}></i></div><span>{row.value}</span></div>)}</div> : <p class="tui-chart-empty">No data available.</p>}<details class="tui-chart__data"><summary>Data table</summary><table><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody>{rows.map(row=><tr><th scope="row">{row.label}</th><td>{row.value}</td></tr>)}</tbody></table></details></figure>
+<figure {...attributes} class:list={['tui-chart','tui-chart-frame',className]}>
+  <figcaption class="tui-chart-title">{label}</figcaption>
+  {showScale && rows.length > 0 && <p class="tui-type-meta text-terminal-muted">Linear scale: {format(min)} to {format(max)}</p>}
+  {rows.length ? (
+    <div class:list={['tui-bar-chart','tui-bar-chart--'+orientation]} aria-hidden="true">
+      {rows.map(row => <div class="tui-bar-chart__row">
+        <span>{row.label}</span>
+        <div class="tui-bar-chart__track"><i style={ '--bar-start:'+Math.min(zero,position(row.value))+'%;--bar-length:'+Math.abs(position(row.value)-zero)+'%;--bar-zero:'+zero+'%' }></i></div>
+        <span>{format(row.value)}</span>
+      </div>)}
+    </div>
+  ) : <p class="tui-chart-empty">No data available.</p>}
+  <details class="tui-chart__data">
+    <summary>Data table</summary>
+    <table>
+      <thead><tr><th scope="col">Label</th><th scope="col">Value{unitLabel ? ' ('+unitLabel+')' : ''}</th></tr></thead>
+      <tbody>{rows.map(row => <tr><th scope="row">{row.label}</th><td>{format(row.value)}</td></tr>)}</tbody>
+    </table>
+  </details>
+</figure>

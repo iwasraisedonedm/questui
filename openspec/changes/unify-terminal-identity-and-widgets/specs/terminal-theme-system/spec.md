@@ -31,3 +31,10 @@ Reference-derived design recommendations SHALL identify source and observed vers
 #### Scenario: A reference site is benchmarked
 - **WHEN** visual patterns are extracted
 - **THEN** the report records observation context, provenance and adoption decisions rather than treating all observed styles as brand requirements.
+
+### Requirement: Validated custom palette authoring
+The reference workbench SHALL validate the complete opaque semantic role set and use the same contrast requirements as the stock preset gate. It SHALL keep the last passing preview isolated from the page and expose role JSON only for a passing draft.
+
+#### Scenario: An author enters a failing color pair
+- **WHEN** an author changes the draft to a malformed color or a sub-threshold pair
+- **THEN** the previously passing preview remains unchanged, the draft is reported invalid, and its export stays empty

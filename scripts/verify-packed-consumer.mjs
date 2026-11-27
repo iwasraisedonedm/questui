@@ -58,6 +58,8 @@ assert.match(html, /PACKED PROMPT/, 'packed AgentWorkspace should render its com
 for (const label of ['PACKED COMMANDS', 'PACKED DATA GRID', 'PACKED RESOURCE', 'PACKED TOKEN COST']) {
   assert.ok(html.includes(label), 'packed cross-family fixture did not render: ' + label);
 }
+assert.match(html, /Linear scale: 0 ms to 24 ms/, 'packed chart should disclose its actual domain');
+assert.match(html, /<td>0 ms<\/td>/, 'packed chart data must not suppress a measured zero');
 const packedAgent = html.match(/id="packed-agent"[^>]*>([\s\S]*?)<\/section>/)?.[1];
 assert.ok(packedAgent, 'packed AgentWorkspace should preserve its ID');
 assert.doesNotMatch(packedAgent, /<(aside|footer)\b/, 'omitted roster and tools should not create empty panes');

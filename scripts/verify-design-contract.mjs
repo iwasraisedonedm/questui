@@ -1,3 +1,4 @@
+import {assessPalette,normalizePalette} from '../packages/ui/src/internal/palette.mjs';
 import {readFileSync,readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -25,28 +26,14 @@ for(const layer of ['primitive','semantic','component']){
   if(!css.includes(cssName(path)+': '+expected+';'))errors.push('Missing layered CSS token '+path.join('.'));
  }
 }
-// Static contrast for shared text/status, interactive edges and primary action pairs.
-// This does not measure composited or caller-supplied colors in rendered widgets.
-const luminance=hex=>{
-  const digits=hex.slice(1);
-  const rgb=(digits.length===3?[...digits].map(x=>x+x).join(''):digits).match(/../g);
-  return rgb.map(x=>parseInt(x,16)/255)
-    .map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4)
-    .reduce((sum,x,i)=>sum+x*[0.2126,0.7152,0.0722][i],0);
-};
+// Stock themes and the interactive theme authoring workbench share this gate.
 let contrastPairs=0;
 for(const name of tokens.themes){
-  const palette=tokens.palettes[name];
-  const contrast=(ink,surface,min)=>{
-    if(!palette?.[ink]||!palette[surface]){errors.push('Missing contrast roles '+name+'/'+ink+'/'+surface);return;}
-    const a=luminance(palette[ink]),b=luminance(palette[surface]);
-    const ratio=(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
+  const palette=normalizePalette(tokens.palettes[name],tokens.roles);
+  if(!palette){errors.push('Invalid role set or hex for '+name);continue;}
+  for(const {ink,surface,minimum,ratio,pass} of assessPalette(palette)){
     contrastPairs++;
-    if(ratio<min)errors.push('Contrast '+name+'/'+ink+' on '+surface+': '+ratio.toFixed(2)+':1 < '+min+':1');
-  };
-  for(const surface of ['bg','panel','raised']){
-    for(const role of ['fg','muted','accent','success','warning','danger'])contrast(role,surface,4.5);
-    contrast('control-line',surface,3);
+    if(!pass)errors.push('Contrast '+name+'/'+ink+' on '+surface+': '+(ratio?.toFixed(2)??'invalid')+':1 < '+minimum+':1');
   }
 }
 const exports=[...read('packages/ui/src/index.ts').matchAll(/export \{ default as (\w+)/g)].map(m=>m[1]);

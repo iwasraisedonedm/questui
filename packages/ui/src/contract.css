@@ -170,3 +170,23 @@
 @media(prefers-reduced-motion:reduce) {
   .tui-action-contract { transition:none; }
 }
+
+/* Additive recipes only: ordinary components and existing variants retain their API. */
+@layer components {
+  .tui-surface-inset { background:var(--tui-bg); }
+  .tui-surface-overlay { background:var(--tui-raised);border-color:var(--tui-control-line); }
+  .tui-type-prose { font-family:var(--tui-primitive-font-prose);font-size:var(--tui-semantic-type-body-size);line-height:var(--tui-semantic-type-body-line-height); }
+  .tui-contract-control[readonly] { background:var(--tui-panel); }
+  .tui-contract-control[aria-invalid="true"] { border-color:var(--tui-danger); }
+  .tui-contract-control[aria-pressed="true"] { background:var(--tui-accent-strong);color:var(--tui-fg);border-color:var(--tui-accent); }
+  .tui-contract-control:where(button):not(:disabled):hover { text-decoration:underline; }
+  .tui-contract-control:where(button):not(:disabled):active { color:var(--tui-bg);background:var(--tui-accent); }
+  .tui-scroll-region { min-inline-size:0;max-inline-size:100%;overflow:auto; }
+  .tui-frame-junction { border-block-start:var(--tui-semantic-border-normal) solid var(--tui-line);min-inline-size:0; }
+  .tui-frame-junction > .tui-widget-group { border:0; }
+}
+@media (forced-colors:active) {
+  .tui-frame-junction,.tui-surface-overlay { border-color:CanvasText; }
+  .tui-contract-control[aria-pressed="true"] { background:Highlight;color:HighlightText;forced-color-adjust:none; }
+  .tui-contract-control[aria-invalid="true"] { border-style:dashed; }
+}

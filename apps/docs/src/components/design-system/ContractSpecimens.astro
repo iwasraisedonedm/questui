@@ -1,0 +1,85 @@
+---
+import { BarChart, Dialog } from 'astro-tui-components';
+const values = [{label:'API',value:24},{label:'Worker',value:0}];
+const numbers = new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+---
+<section class="tui-widget" aria-labelledby="linework-title" data-design-specimen="linework">
+  <h2 id="linework-title" class="tui-widget-header">LINEWORK / SHARED JUNCTIONS</h2>
+  <div class="tui-widget-body tui-flow">
+    <p>One outer owner and one shared stroke. The upper rule crosses the lower divider without a double perimeter.</p>
+    <div class="tui-frame" data-junction-fixture>
+      <div class="tui-cell-inset">CONNECTED WORKSPACE</div>
+      <div class="tui-frame-junction tui-widget-region">
+        <div class="tui-widget-group">
+          <div class="tui-widget"><div class="tui-widget-body">REGION 01 / Navigation</div></div>
+          <div class="tui-widget"><div class="tui-widget-body">REGION 02 / Primary content</div></div>
+        </div>
+      </div>
+    </div>
+    <p class="tui-type-meta">Single, heavy, double, dashed and titled nested rails appear in Geometry. Use double rails only for an intentional workspace perimeter.</p>
+  </div>
+</section>
+<section class="tui-widget" aria-labelledby="glyphs-title" data-design-specimen="iconography">
+  <h2 id="glyphs-title" class="tui-widget-header">ICONOGRAPHY / MARKS AND TEXT</h2>
+  <div class="tui-widget-body tui-inline-flow">
+    <span class="tui-inline-flow"><span class="tui-state-mark" aria-hidden="true">&gt;</span>Cursor</span>
+    <span class="tui-inline-flow"><span class="tui-state-mark" aria-hidden="true">▸</span>Disclosure</span>
+    <span class="tui-inline-flow"><span class="tui-state-mark" aria-hidden="true">┼</span>Junction</span>
+    <span class="tui-inline-flow"><svg class="tui-contract-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M2 8h12M8 2v12"/></svg>Plus icon</span>
+  </div>
+  <footer class="tui-widget-footer">Keep the label when the glyph is unavailable. SVG uses a 1em box and uniform stroke.</footer>
+</section>
+<section class="tui-widget" aria-labelledby="motion-title" data-design-specimen="motion">
+  <h2 id="motion-title" class="tui-widget-header">MOTION / DISCLOSURE</h2>
+  <div class="tui-widget-body tui-flow">
+    <details><summary>Motion guidance</summary><p>Use motion for orientation or feedback only. The selected row, loading label and completion value must remain understandable with reduced motion or no animation.</p></details>
+    <p class="tui-type-meta">Cursor and selection are stable geometry. See the loading and progress specimens in Controls &amp; States.</p>
+  </div>
+</section>
+<section class="tui-widget" aria-labelledby="surfaces-title" data-design-specimen="elevation">
+  <h2 id="surfaces-title" class="tui-widget-header">ELEVATION / FLAT LAYERS</h2>
+  <div class="tui-widget-body tui-flow">
+    <div class="tui-surface tui-surface-inset">INSET / Canvas</div>
+    <div class="tui-surface">PANEL / Task surface</div>
+    <div class="tui-surface tui-surface-overlay">RAISED / Strong boundary</div>
+    <div><Dialog id="design-overlay" title="Design overlay" trigger="Open design overlay"><p class="py-3">Native modal focus and Escape. Surface and linework establish hierarchy, not shadows.</p></Dialog></div>
+  </div>
+</section>
+<section class="tui-widget" aria-labelledby="responsive-title" data-design-specimen="responsive">
+  <h2 id="responsive-title" class="tui-widget-header">RESPONSIVE / RESIZE THE CONTAINER</h2>
+  <div class="tui-widget-body tui-flow">
+    <p>Toggle this specimen between full width and a narrow workspace. Tab order is unchanged; the shared seam turns from inline to block.</p>
+    <button type="button" class="tui-contract-control justify-self-start" data-force-narrow aria-pressed="false" aria-controls="design-responsive-panes">Constrain specimen</button>
+    <div class="tui-widget-region" data-resize-specimen id="design-responsive-panes">
+      <div class="tui-widget-group"><div class="tui-widget"><div class="tui-widget-body"><a class="underline" href="#responsive-title">Pane 01</a></div></div><div class="tui-widget"><div class="tui-widget-body"><a class="underline" href="#responsive-title">Pane 02</a></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="tui-widget" aria-labelledby="a11y-title" data-design-specimen="accessibility">
+  <h2 id="a11y-title" class="tui-widget-header">ACCESSIBILITY / FOCUS AND LOCAL SCROLL</h2>
+  <div class="tui-widget-body tui-flow">
+    <p>Tab into the named scroll region, then use arrow keys. The workbench itself does not scroll sideways.</p>
+    <div class="tui-scroll-region tui-frame tui-cell-inset" role="region" aria-label="Wide design example" tabindex="0"><code class="block whitespace-nowrap">[KEYBOARD] Inline overflow stays inside this named region instead of moving the whole document sideways.</code></div>
+    <p class="tui-type-meta">See Controls for native read-only, invalid, pressed and selected states. Use a visible label and text error; never signal a state with color alone.</p>
+  </div>
+</section>
+<section class="tui-widget" aria-labelledby="chart-title" data-design-specimen="data">
+  <h2 id="chart-title" class="tui-widget-header">DATA / SCALE, EXACT VALUES, MISSING OBSERVATIONS</h2>
+  <div class="tui-widget-body tui-flow">
+    <BarChart label="Reported latency" unit="ms" showScale data={values} />
+    <dl class="tui-flow">
+      {values.map(({label,value}) => <div class="tui-inline-flow"><dt>{label}</dt><dd class="tui-data-value">{numbers.format(value)} ms</dd></div>)}
+      <div class="tui-inline-flow"><dt>Cache</dt><dd class="text-terminal-muted">Not reported</dd></div>
+    </dl>
+    <p class="tui-type-meta">One linear scale beginning at zero. Bars are decorative; exact values remain available in the data table. A null observation is not plotted as zero. No live monitoring is implied.</p>
+  </div>
+</section>
+<script>
+  const choice = document.querySelector<HTMLButtonElement>('[data-force-narrow]');
+  const region = document.querySelector<HTMLElement>('[data-resize-specimen]');
+  if (choice && region) choice.addEventListener('click', () => {
+    const active = choice.getAttribute('aria-pressed') !== 'true';
+    choice.setAttribute('aria-pressed',String(active));
+    region.classList.toggle('max-w-xs',active);
+  });
+</script>
