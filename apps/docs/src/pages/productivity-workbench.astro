@@ -1,0 +1,96 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { ActivityFeed, Agenda, Button, Calendar, CommandPalette, DashboardGrid, DesktopGrid, NotificationCenter, OperationsPanel, SearchInput, SearchResults } from 'astro-tui-components';
+const dates = [{ id:'review', date:'2026-01-15', title:'Fixture review', start:'09:00' }];
+const fixtures = [{ title:'Review terminal fixtures',href:'/terminal-workbench/',snippet:'Terminal example' },{ title:'Review signal fixtures',href:'/signal-workbench/',snippet:'Monitoring example' }];
+---
+
+<SiteLayout title="Productivity Workbench" description="Static productivity fixtures and a local, pauseable session timer.">
+  <main class="mx-auto max-w-7xl p-4 tui-flow" data-tui-cells>
+    <nav aria-label="Reference navigation" class="tui-inline-flow tui-type-meta"><a class="underline" href="/signal-workbench/">Signal Workbench</a></nav>
+    <header class="tui-flow"><p class="tui-type-label text-terminal-accent">REFERENCE / PRODUCTIVITY</p><h1 class="tui-type-page">Productivity Workbench</h1><p class="tui-type-chrome">A deterministic task board, calendar and inbox. The timer is local; no reminders or messages are sent.</p></header>
+    <DashboardGrid label="Fixture task board" minWidth={260}><OperationsPanel label="Review queue" queue={4} active={1} failed={0} /><OperationsPanel label="Build queue" queue={2} active={0} failed={1} /></DashboardGrid>
+    <div class="grid min-w-0 gap-3 lg:grid-cols-2">
+      <Calendar label="Fixture calendar" date="2026-01-15" events={dates} />
+      <Agenda label="Fixture agenda" events={dates} />
+    </div>
+    <section id="fixture-timer" class="tui-widget" aria-labelledby="timer-heading" data-fixture-timer>
+      <h2 class="tui-widget-header" id="timer-heading">Session timer</h2>
+      <div class="tui-widget-body tui-flow">
+        <p>Start a one-minute local countdown; pause or reset without losing focus.</p>
+        <span role="timer" aria-label="Time remaining" class="tui-data-value tui-type-heading" data-time>01:00</span>
+        <div class="tui-inline-flow"><Button data-start>Start timer</Button><Button variant="outline" data-reset>Reset timer</Button></div>
+        <p role="status" class="tui-type-meta text-terminal-muted" data-timer-status>Timer ready.</p>
+      </div>
+    </section>
+    <section class="tui-widget" aria-labelledby="launcher-title">
+      <h2 id="launcher-title" class="tui-widget-header">Local launcher</h2>
+      <div class="tui-widget-body tui-flow">
+        <CommandPalette trigger="Open fixture launcher" commands={[{label:'Session timer',href:'#fixture-timer'},{label:'Fixture search',href:'#fixture-search'}]} />
+        <DesktopGrid label="Fixture shortcuts" items={[{label:'Timer',href:'#fixture-timer',symbol:'TM'},{label:'Search',href:'#fixture-search',symbol:'SR'}]} />
+      </div>
+    </section>
+    <section id="fixture-search" class="tui-flow" aria-labelledby="search-title" data-fixture-search>
+      <h2 id="search-title" class="tui-type-heading">Search fixture references</h2>
+      <SearchInput label="Filter fixture references" data-fixture-filter />
+      <div data-fixture-results><SearchResults query="fixture" items={fixtures} /></div>
+      <p data-no-fixtures hidden>No matching fixture references.</p>
+      <p role="status" class="tui-type-meta text-terminal-muted" data-result-count>2 fixture references.</p>
+    </section>
+    <NotificationCenter label="Fixture notifications" open items={[{id:'readout',title:'Snapshot ready',message:'Fixture data loaded.',unread:true}]} />
+    <ActivityFeed label="Fixture activity feed" items={[{actor:'Fixture runner',action:'Recorded review queue',date:'2026-01-15'}]} />
+  </main>
+</SiteLayout>
+<script>
+  const timer = document.querySelector<HTMLElement>('[data-fixture-timer]');
+  const display = timer?.querySelector<HTMLElement>('[data-time]');
+  const action = timer?.querySelector<HTMLButtonElement>('[data-start]');
+  const reset = timer?.querySelector<HTMLButtonElement>('[data-reset]');
+  const state = timer?.querySelector<HTMLElement>('[data-timer-status]');
+  if (display && action && reset && state) {
+    const duration = 60_000;
+    let remaining = duration;
+    let deadline = 0;
+    let loop: number | undefined;
+    const stop = () => { if (loop !== undefined) window.clearInterval(loop); loop = undefined; };
+    const render = () => {
+      const seconds = Math.ceil(remaining / 1000);
+      const value = `${Math.floor(seconds / 60).toString().padStart(2,'0')}:${String(seconds % 60).padStart(2,'0')}`;
+      if (display.textContent !== value) display.textContent = value;
+    };
+    const tick = () => {
+      remaining = Math.max(0, deadline - performance.now());
+      render();
+      if (remaining === 0) { stop(); action.textContent = 'Start timer'; state.textContent = 'Timer finished.'; }
+    };
+    action.addEventListener('click', () => {
+      if (loop !== undefined) { tick(); stop(); action.textContent = 'Start timer'; if (remaining > 0) state.textContent = 'Timer paused.'; return; }
+      if (remaining === 0) remaining = duration;
+      deadline = performance.now() + remaining;
+      render();
+      action.textContent = 'Pause timer';
+      state.textContent = 'Timer running.';
+      loop = window.setInterval(tick, 100);
+    });
+    reset.addEventListener('click', () => { stop(); remaining = duration; render(); action.textContent = 'Start timer'; state.textContent = 'Timer reset.'; });
+    window.addEventListener('pagehide', () => { if (loop !== undefined) { tick(); stop(); action.textContent = 'Start timer'; if (remaining > 0) state.textContent = 'Timer paused.'; } });
+  }
+  const search = document.querySelector<HTMLElement>('[data-fixture-search]');
+  const input = search?.querySelector<HTMLInputElement>('[data-fixture-filter]');
+  const list = search?.querySelector<HTMLElement>('[data-fixture-results]');
+  const label = list?.querySelector<HTMLElement>('h3');
+  const status = search?.querySelector<HTMLElement>('[data-result-count]');
+  const empty = search?.querySelector<HTMLElement>('[data-no-fixtures]');
+  if (input && list && label && status && empty) {
+    const rows = [...list.querySelectorAll<HTMLElement>('ol > li')];
+    input.addEventListener('input', () => {
+      const value = input.value.trim();
+      const query = value.toLowerCase();
+      rows.forEach(row => { row.hidden = !(row.textContent ?? '').toLowerCase().includes(query); });
+      const count = rows.filter(row => !row.hidden).length;
+      label.textContent = value ? `${count} results for “${value}”` : `${count} fixture references`;
+      empty.hidden = count !== 0;
+      status.textContent = `${count} matching fixture references.`;
+    });
+  }
+</script>

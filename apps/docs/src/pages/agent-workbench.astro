@@ -1,0 +1,41 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { AgentStatus, AgentTrace, AgentWorkspace, EditorFrame, ModelSelector, OperationsPanel, PromptInput, StreamingText, Timeline, TokenUsage, ToolCall } from 'astro-tui-components';
+const scope = { title: 'Review fixture', time: '10:00 UTC', state: 'complete' as const };
+---
+<SiteLayout title="Agent Workbench" description="A caller-owned agent fixture showing tools, tokens, prompts, and timeline without executing a model or tool.">
+  <main class="mx-auto max-w-7xl p-4 tui-flow" data-tui-cells>
+    <nav aria-label="Reference navigation" class="tui-inline-flow tui-type-meta"><a href="/productivity-workbench/" class="underline">Productivity Workbench</a></nav>
+    <header class="tui-flow"><p class="tui-type-label text-terminal-accent">REFERENCE / AI INTERFACES</p><h1 class="tui-type-page">Agent Workbench</h1><p class="tui-type-chrome">Fixture records only. Model choice, prompt and results stay local; no model, tool or provider is contacted.</p></header>
+    <AgentWorkspace label="Fixture workflow" model="Local fixture">
+      <div slot="agents" class="tui-flow"><AgentStatus name="Fixture analyst" state="complete" task="Review snapshot" /><OperationsPanel label="Snapshot queue" queue={2} active={0} failed={0} /></div>
+      <section class="tui-flow" aria-label="Agent timeline">
+        <AgentTrace events={[scope]} />
+        <Timeline label="Fixture timeline" events={[{ title:'Fixture reviewed', date:'2026-01-15', state:'complete' }]} />
+        <StreamingText label="Fixture response" text="The supplied fixture is ready to review." />
+      </section>
+      <div slot="composer" class="tui-flow">
+        <EditorFrame filename="review.txt" code="Review the deterministic snapshot." />
+        <form data-local-prompt>
+          <ModelSelector name="model" label="Fixture model" models={[{value:'local',label:'Local',provider:'Fixture'},{value:'disabled',label:'Unavailable',disabled:true}]} value="local" required />
+          <PromptInput name="request" rows={2} label="Review prompt" submitLabel="Preview prompt" />
+        </form>
+        <p role="status" data-preview-status class="tui-type-meta text-terminal-muted">No prompt previewed.</p>
+      </div>
+      <section slot="tools" class="tui-flow" aria-label="Tool trace and usage">
+        <AgentTrace label="Tool trace" events={[{ title:'Read known fixture', time:'10:01 UTC', state:'complete' }]} />
+        <ToolCall tool="fixture_read" status="success" result="The fixture returned two records." elapsedMs={18} />
+        <TokenUsage input={16} output={8} contextLimit={64} costLabel="Fixture: no charge" />
+      </section>
+    </AgentWorkspace>
+  </main>
+</SiteLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-local-prompt]');
+  const status = document.querySelector<HTMLElement>('[data-preview-status]');
+  form?.addEventListener('submit', event => {
+    event.preventDefault();
+    const count = String(new FormData(form).get('request') ?? '').trim().length;
+    if (status) status.textContent = `Previewed ${count} characters locally. Nothing was sent.`;
+  });
+</script>
