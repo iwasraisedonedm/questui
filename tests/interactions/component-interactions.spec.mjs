@@ -399,7 +399,7 @@ test('navigation primitives expose current state and scoped keyboard controls', 
   await expect(trigger).toBeFocused();
   await expect(entry(page,'pagination').locator('[aria-current=page]')).toHaveText('4');
   await expect(entry(page,'stepper').locator('[aria-current=step]')).toContainText('Review');
-  const menu = entry(page,'shortcut-menu');
+  const menu = entry(page,'shortcut-menu').locator('[data-component-preview]');
   await menu.locator('summary').click();
   await menu.getByRole('link', {name:/Operations/}).focus();
   await page.keyboard.press('Escape');

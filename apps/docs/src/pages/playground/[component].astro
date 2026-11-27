@@ -1,7 +1,7 @@
 ---
-import { Button, DataGrid, Input, Tabs } from 'astro-tui-components';
+import { Button, CommandPalette, DataGrid, Input, Tabs } from 'astro-tui-components';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { gridColumns, gridRows, playgroundExample, playgroundSlugs, tabs, type PlaygroundSlug } from '../../lib/playground-examples';
+import { gridColumns, gridRows, paletteCommands, playgroundExample, playgroundSlugs, tabs, type PlaygroundSlug } from '../../lib/playground-examples';
 import tokens from '../../../../../packages/ui/src/design-tokens.json';
 
 export function getStaticPaths() {
@@ -37,6 +37,11 @@ const install = `pnpm tui add ${example.slug} --target /path/to/consumer --regis
         </fieldset>
         <div class="tui-frame tui-flow bg-terminal-bg p-[var(--tui-density-pad)]" data-playground-preview data-tui-theme="dark" data-tui-density="compact">
           {component === 'data-grid' && <DataGrid label="Replica settings" columns={[...gridColumns]} rows={gridRows} />}
+          {component === 'command-palette' && <div class="tui-flow">
+            <CommandPalette hotkey commands={paletteCommands} />
+            <p id="command-notes" tabindex="-1">Keyboard navigation stays in this specimen.</p>
+            <label for="command-input">Sample input</label><input id="command-input" />
+          </div>}
           {component === 'input' && <div class="tui-flow">
             <label for="endpoint">Endpoint</label><Input id="endpoint" size="sm" placeholder="api.example.test" />
             <label for="region">Read-only region</label><Input id="region" size="sm" value="us-west" readonly />

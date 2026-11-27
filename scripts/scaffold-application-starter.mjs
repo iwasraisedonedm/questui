@@ -6,6 +6,7 @@ import { applicationStarters } from '../templates/application-catalog.mjs';
 import { blocks } from '../packages/blocks/src/catalog.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
+const sourceComponents=new Set(['terminal-output','command-palette']);
 const knownBlocks=new Set(blocks.map(entry=>'block/'+entry.slug));
 const read=path=>readFileSync(join(root,path),'utf8');
 const json=value=>JSON.stringify(value,null,2)+'\n';
@@ -15,7 +16,7 @@ const sourceLayout={'infrastructure-console':'ConsoleLayout.astro','ai-operation
 
 function scaffold(starter){
   for (const selector of starter.selectors)
-    if(selector!=='terminal-output'&&!knownBlocks.has(selector))throw Error('Unknown canonical block: '+selector);
+    if(!knownBlocks.has(selector)&&!(starter.kind==='source'&&sourceComponents.has(selector)))throw Error('Unknown starter selector: '+selector);
   if(starter.kind==='source'){
     const files=['README.md','package.json','astro.config.mjs','src/layouts/'+sourceLayout[starter.name],'src/pages/index.astro','src/pages/'+starter.detail+'.astro'];
     return new Map(files.map(path=>[path,read('templates/'+starter.name+'/'+path)]));

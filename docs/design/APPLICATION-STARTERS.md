@@ -6,7 +6,7 @@ Section 06 has ten independent Astro/Tailwind apps. Each has an overview and one
 |---|---|---|---|
 | Infrastructure Console | infrastructure-console | /incidents/ | Filter service health and review recorded incidents |
 | AI Operations | ai-operations | /review/ | Inspect workers and context budgets, then review a recorded handoff |
-| Developer Workbench | developer-workbench | /requests/ | Search captured build output and inspect mock request facts |
+| Developer Workbench | developer-workbench | /requests/ | Jump by keyboard to captured build output, recorded responses, or local draft review |
 | SaaS Administration | saas-administration | /billing/ | Filter workspace members and review billing and access status |
 | Analytics Platform | analytics-platform | /quality/ | Compare measurements, including actual zero and missing data, and review quality findings |
 | Terminal Agency Website | terminal-agency-website | /inquiry/ | Explore sample offers and review a local brief without sending it |

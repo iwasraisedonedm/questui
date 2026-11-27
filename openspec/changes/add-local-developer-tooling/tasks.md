@@ -11,3 +11,8 @@ Evidence: Astro type/build and strict checks; 356 component, 150 block and ten s
 
 - [x] 5. Add four directly addressable specimens with real control states, scoped palette and density, exact package usage and local registry install command.
 - [x] 6. Verify shareable specimen settings, copying, no-script browsing and narrow reflow.
+
+## Command navigation
+
+- [x] 7. Add opt-in platform keyboard discovery, multi-term task search and explicit unavailable results to the existing CommandPalette.
+- [x] 8. Wire route and focus jumps into the standalone Developer Workbench and the live playground; verify narrow keyboard navigation, opener restoration, and editing/IME protection.

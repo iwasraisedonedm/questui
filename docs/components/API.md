@@ -190,7 +190,7 @@ All require a visible label, forward native input attributes and consumer classe
 
 | Export | API |
 |---|---|
-| `CommandPalette` | Native modal search launcher for supplied links; filter by label and keywords, arrow navigation, Enter, Escape and focus return. Shortcut hints are not registered globally. |
+| `CommandPalette` | Native modal link launcher with token search, arrow navigation, focus return and optional Ctrl+K / Command+K. See [CommandPalette keyboard behavior](#commandpalette-keyboard-behavior). |
 | `Pagination` | Compact link-based page navigation with current page, bounded neighboring links, ellipses and disabled endpoints. Application provides URL generation and data. |
 | `Stepper` | Ordered workflow indicator with visible state text, current-step semantics and optional links. Horizontal or vertical composition; application owns state transitions. |
 | `Sidebar` | Standalone aside with optional framed heading and footer slots; composes inside SidebarLayout. No drawer, collapse or routing behavior. |
@@ -517,3 +517,10 @@ Set `columns[].editor` on editable fields. Use `{ type: 'text', required?, maxLe
 The cell's Edit button opens a single editor. Enter or **Save** validates and replaces the displayed value; Escape or **Cancel** discards the input. An open edit must be resolved before re-filtering or re-sorting. Sorting keeps focus on the same row and column; when a saved value removes the row from the filter, focus returns to the search field. Text is trimmed; an optional cleared value is `null`.
 
 The bubbling `tui-grid-before-edit` event is cancelable for synchronous caller validation. The bubbling `tui-grid-edit` event fires only for a changed, accepted value with `{ rowId, columnKey, previousValue, value }`. There is no fetch, persistence or backend write. To roll back or synchronize a caller-owned, already validated value, use `setCellValue(rowId, columnKey, value)` on the custom element (set the DataGrid `id` to target an instance). This updates the display, active sort and filter without dispatching edit events. It returns false when no eligible cell is found or an edit is open. See the [Infrastructure Console example](../../apps/docs/src/components/flagships/ServiceConfiguration.astro) for staging and apply/discard.
+
+
+## CommandPalette keyboard behavior
+
+The palette takes caller-supplied links. Commands can include a visible `description`, searchable `keywords`, a display-only `shortcut` hint, or `disabled`. A query matches when each space-separated term occurs in the label, description, keywords or hint. Arrow keys move among available results, Enter activates a result (or the first result from search), and Escape closes the modal and returns to the opener. A same-page link can target a focusable element with an ID; for example, `TerminalOutput` accepts `filterId` on its optional search field.
+
+Set `hotkey` on **one visible palette per page** to register Ctrl+K / Command+K. It does not claim keys in native or ARIA text editing controls, IME composition, open dialogs, or events already claimed by another control. The trigger remains available if a browser reserves the chord. Commands are links, not shell commands or callbacks; result shortcut hints do not register their own keys.

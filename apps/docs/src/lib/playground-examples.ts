@@ -14,6 +14,11 @@ export const tabs = [
   { id: 'notes', label: 'Notes', content: 'No live connections.' },
   { id: 'archive', label: 'Archive', content: '', disabled: true },
 ];
+export const paletteCommands = [
+  { label: 'Jump to specimen notes', href: '#command-notes', description: 'Focus the notes below the palette.', keywords: 'documentation help' },
+  { label: 'Jump to sample input', href: '#command-input', description: 'Focus a field without changing its value.', keywords: 'edit field' },
+  { label: 'Send a request', href: '#', description: 'This fixture has no connected service.', disabled: true },
+];
 const json = (data: unknown) => JSON.stringify(data, null, 2);
 
 export const playgroundExamples = {
@@ -21,6 +26,14 @@ export const playgroundExamples = {
     label: 'DataGrid',
     description: 'Sort or filter the fixture, edit a replica count, and try saving an invalid value. Changes affect only this preview.',
     markup: `<DataGrid label="Replica settings" columns={${json(gridColumns)}} rows={${json(gridRows)}} />`,
+  },
+  'command-palette': {
+    label: 'CommandPalette',
+    description: 'Press Ctrl+K or ⌘+K away from an editing field, search for a task, then press Enter. Escape closes and returns to the opener.',
+    markup: `<CommandPalette hotkey commands={${json(paletteCommands)}} />
+<p id="command-notes" tabindex="-1">Keyboard navigation stays in this specimen.</p>
+<label for="command-input">Sample input</label>
+<input id="command-input" />`,
   },
   input: {
     label: 'Input',

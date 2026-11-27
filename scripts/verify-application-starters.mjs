@@ -92,6 +92,40 @@ if(process.argv.includes('--browser')){
         assert.equal(new URL(page.url()).pathname,'/'+detail+'/');
         assert.equal(await destination.getAttribute('aria-current'),'page');
         assert.ok(await checked(),name+' overflowed detail at 320px');
+        if(name==='developer-workbench'){
+          const palette=page.getByRole('dialog',{name:'Workbench commands'});
+          const search=palette.getByRole('searchbox',{name:'Search commands'});
+          const current=page.getByRole('link',{name:'Request records',exact:true});
+          await current.focus();
+          await page.keyboard.press('Control+k');
+          await search.waitFor();
+          assert.equal(await search.evaluate(node=>node===document.activeElement),true);
+          await page.keyboard.press('Escape');
+          assert.equal(await current.evaluate(node=>node===document.activeElement),true);
+          await page.keyboard.press('Meta+k');
+          await search.fill('draft notes');
+          await search.press('Enter');
+          assert.equal(new URL(page.url()).hash,'#request-draft');
+          assert.equal(await page.evaluate(()=>document.activeElement.id),'request-draft');
+          const draft=page.getByRole('textbox',{name:'Request description'});
+          await draft.focus();
+          await draft.press('Control+k');
+          assert.equal(await palette.isVisible(),false);
+          await draft.fill('Local evidence only');
+          await page.getByRole('button',{name:'Open commands'}).click();
+          await search.fill('repo history');
+          await search.press('Enter');
+          await page.waitForURL(origin+'/');
+          await page.getByRole('button',{name:'Open commands'}).press('Control+k');
+          await search.fill('warning logs');
+          await search.press('ArrowDown');
+          await palette.getByRole('link',{name:/Find text in build output/}).press('Enter');
+          assert.equal(new URL(page.url()).hash,'#build-output-search');
+          assert.equal(await page.evaluate(()=>document.activeElement.id),'build-output-search');
+          await page.getByRole('searchbox',{name:'Find text'}).fill('timing');
+          await page.getByRole('status').filter({hasText:'1 of 2 lines'}).waitFor();
+          assert.ok(await checked(),'developer workbench overflowed at 320px in the keyboard flow');
+        }
         if(name==='crm-workspace'){
           await page.getByRole('textbox',{name:'Subject'}).fill('Review notes');
           await page.getByRole('textbox',{name:'Proposed follow-up'}).fill('Check the local snapshot.');

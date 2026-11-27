@@ -1,16 +1,21 @@
 ---
-type Command = { label: string; href: string; keywords?: string; shortcut?: string; disabled?: boolean };
-type Props = { commands: Command[]; label?: string; trigger?: string; id?: string; class?: string };
-const { commands, label = 'Command palette', trigger = 'Open commands', id, class: className } = Astro.props;
+type Command = { label: string; href: string; keywords?: string; description?: string; shortcut?: string; disabled?: boolean };
+type Props = { commands: Command[]; label?: string; trigger?: string; id?: string; class?: string; hotkey?: boolean };
+const { commands, label = 'Command palette', trigger = 'Open commands', id, hotkey = false, class: className } = Astro.props;
 const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
 ---
 <tui-command-palette class:list={['tui-command-palette', className]}>
-  <button type="button" class="tui-nav-trigger" data-open aria-haspopup="dialog" aria-controls={dialogId}>{trigger}</button>
+  <button type="button" class="tui-nav-trigger" data-open aria-haspopup="dialog" aria-controls={dialogId} aria-keyshortcuts={hotkey ? 'Control+K Meta+K' : undefined}><span>{trigger}</span>{hotkey && <kbd aria-hidden="true">Ctrl/⌘ K</kbd>}</button>
   <dialog id={dialogId} aria-labelledby={dialogId + '-title'} class="tui-command-palette__dialog">
     <header><h2 id={dialogId + '-title'}>{label}</h2><button type="button" data-close aria-label="Close command palette">×</button></header>
     <input type="search" data-query class="tui-control" aria-label="Search commands" placeholder="Search commands..." autocomplete="off" />
     <ul class="tui-command-palette__results" data-results>
-      {commands.map(command => <li data-command data-search={command.label + ' ' + (command.keywords ?? '')}>{command.disabled ? <span aria-disabled="true">{command.label}</span> : <a href={command.href}>{command.label}{command.shortcut && <kbd>{command.shortcut}</kbd>}</a>}</li>)}
+      {commands.map(({ label, href, keywords, description, shortcut, disabled }) => (
+        <li data-command data-search={[label, keywords, description, shortcut].filter(Boolean).join(' ')}>
+          {disabled ? <span aria-disabled="true"><span>{label}{description && <small>{description}</small>}</span><small>Unavailable</small></span> :
+            <a href={href}><span>{label}{description && <small>{description}</small>}</span>{shortcut && <kbd>{shortcut}</kbd>}</a>}
+        </li>
+      ))}
     </ul>
     <p role="status" data-status class="tui-nav-muted"></p>
   </dialog>
@@ -27,25 +32,52 @@ const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
       if (!dialog || !trigger || !query || !status) return;
       const controller = new AbortController(); this.cleanup = controller; const signal = controller.signal;
       const rows = Array.from(this.querySelectorAll<HTMLElement>('[data-command]'));
+      let opener: HTMLElement | undefined;
       const links = () => rows.filter(row => !row.hidden).flatMap(row => Array.from(row.querySelectorAll<HTMLAnchorElement>('a[href]')));
       const filter = () => {
-        const term = query.value.trim().toLocaleLowerCase();
-        rows.forEach(row => { row.hidden = !(row.dataset.search ?? '').toLocaleLowerCase().includes(term); });
+        const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+        rows.forEach(row => {
+          const text = (row.dataset.search ?? '').toLocaleLowerCase();
+          row.hidden = !terms.every(term => text.includes(term));
+        });
         const count = links().length;
-        status.textContent = count ? count + ' commands available' : 'No matching commands';
+        status.textContent = count ? count + (count === 1 ? ' command available' : ' commands available') :
+          rows.some(row => !row.hidden) ? 'No available commands' : 'No matching commands';
       };
-      trigger.addEventListener('click', () => { if (dialog.open) return; query.value = ''; filter(); dialog.showModal(); query.focus(); }, { signal });
+      const open = (from?: HTMLElement) => {
+        if (dialog.open) return;
+        opener = from;
+        query.value = '';
+        filter();
+        dialog.showModal();
+        query.focus();
+      };
+      trigger.addEventListener('click', () => open(trigger), { signal });
+      if (trigger.hasAttribute('aria-keyshortcuts')) {
+        document.addEventListener('keydown', event => {
+          if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat ||
+            event.altKey || event.shiftKey || event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 'k' ||
+            document.querySelector('dialog[open]')) return;
+          const active = document.activeElement;
+          const editing = (item: EventTarget | null) => item instanceof HTMLElement &&
+            (item.isContentEditable || !!item.closest('input,textarea,select,[role="textbox"],[role="combobox"]'));
+          if (editing(active) || event.composedPath().some(editing) || trigger.getClientRects().length === 0) return;
+          event.preventDefault();
+          open(active instanceof HTMLElement && active !== document.body ? active : trigger);
+        }, { signal });
+      }
       this.querySelector('[data-close]')?.addEventListener('click', () => dialog.close(), { signal });
       dialog.addEventListener('close', () => {
         const focused = document.activeElement;
-        if (!focused || focused === document.body || dialog.contains(focused)) trigger.focus();
+        if (!focused || focused === document.body || dialog.contains(focused)) (opener?.isConnected ? opener : trigger).focus();
+        opener = undefined;
       }, { signal });
       query.addEventListener('input', filter, { signal });
       dialog.addEventListener('click', event => {
-        if ((event.target as Element | null)?.closest('[data-command] a')) dialog.close();
+        if (!event.defaultPrevented && event.target instanceof Element && event.target.closest('[data-command] a')) dialog.close();
       }, { signal });
       dialog.addEventListener('keydown', event => {
-        if (event.isComposing || !['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
+        if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
         const active = document.activeElement;
         const options = links();
         if (!options.length || (active !== query && !options.includes(active as HTMLAnchorElement))) return;
@@ -55,7 +87,17 @@ const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : event.key === 'ArrowDown' ? (index + 1) % options.length : (index < 0 ? options.length - 1 : (index - 1 + options.length) % options.length);
         options[next]?.focus();
       }, { signal });
-      query.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); links()[0]?.click(); } }, { signal });
+      query.addEventListener('keydown', event => {
+        if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+        if (event.key === 'Escape') {
+          // Native search may consume Escape to clear text without closing the modal.
+          event.preventDefault();
+          dialog.close();
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          links()[0]?.click();
+        }
+      }, { signal });
     }
     disconnectedCallback() { this.cleanup?.abort(); this.cleanup = undefined; }
   }
