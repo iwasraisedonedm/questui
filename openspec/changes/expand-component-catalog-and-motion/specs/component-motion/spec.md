@@ -11,7 +11,7 @@ Motion components SHALL honor reduced motion, preserve content and native semant
 
 ### Requirement: Terminal-inspired motion primitives
 
-The library SHALL provide distinct text, border, graphics, data and state motion capabilities using shared tokens and optional integrations.
+The library SHALL provide distinct text, border, graphics, data and state motion capabilities where they address distinct practical needs, using shared tokens and native CSS or browser APIs by default. The library SHALL NOT require external animation dependencies for ordinary motion.
 
 #### Scenario: Terminal-inspired motion primitives
 
