@@ -194,7 +194,7 @@ test('reference conformance: responsive reflow, keyboard focus, and textual stat
   await page.keyboard.press('Tab');
   await expect(button).toBeFocused();
   await expect(button).not.toHaveCSS('outline-style', 'none');
-  await expect(root.getByText('[OK] Ready')).toBeVisible();
+  await expect(root.locator('[data-design-specimen="interaction"]').getByText('[OK] Ready')).toBeVisible();
   if (browserName === 'chromium') {
     await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
     await expect(title).toBeVisible();
@@ -237,4 +237,64 @@ test('reference conformance: touch emulation uses native controls', async ({ bro
   } finally {
     await context.close();
   }
+});
+
+test('reference conformance: all design-system families have rendered specimens', async ({page}) => {
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/design-system/');
+  for (const family of ['color','typography','geometry','spacing','linework','iconography','interaction','motion','elevation','responsive','accessibility','data','theme-authoring'])
+    await expect(page.locator('[data-design-specimen="'+family+'"]')).toBeVisible();
+  const toggle = page.getByRole('button',{name:'Toggle preview mode'});
+  const bounds = await toggle.boundingBox();
+  await toggle.press('Space');
+  await expect(toggle).toHaveAttribute('aria-pressed','true');
+  expect(await toggle.boundingBox()).toEqual(bounds);
+  await expect(page.getByRole('textbox',{name:'Read-only identifier'})).not.toBeEditable();
+  await expect(page.getByRole('textbox',{name:'Invalid identifier'})).toHaveAccessibleDescription('Use letters, digits or hyphens.');
+  const preview = page.getByRole('button',{name:'Constrain specimen'});
+  const pane = page.locator('#design-responsive-panes .tui-widget').nth(1);
+  await expect(pane).toHaveCSS('border-inline-start-width','1px');
+  await preview.press('Enter');
+  await expect(preview).toBeFocused();
+  await expect(pane).toHaveCSS('border-inline-start-width','0px');
+  await expect(pane).toHaveCSS('border-block-start-width','1px');
+  const trigger=page.getByRole('button',{name:'Open design overlay'});
+  await trigger.press('Enter');
+  await expect(page.getByRole('dialog',{name:'Design overlay'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await page.getByText('Data table',{exact:true}).click();
+  await expect(page.getByText('Linear scale: 0 ms to 24 ms')).toBeVisible();
+  await expect(page.getByRole('row',{name:'Worker 0 ms'})).toBeVisible();
+  await expect(page.getByText('Not reported',{exact:true})).toBeVisible();
+  await page.setViewportSize({width:320,height:900});
+  const region=page.getByRole('region',{name:'Wide design example'});
+  await region.focus();
+  await expect(region).toBeFocused();
+  await region.press('ArrowRight');
+  await expect.poll(()=>region.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+test('reference conformance: palette drafting validates, preserves preview and exports only passing roles', async ({page}) => {
+  await page.goto('/design-system/');
+  const lab=page.getByRole('region',{name:'CUSTOM THEME / CONTRAST LAB'});
+  await page.getByRole('combobox',{name:'Theme'}).selectOption('light');
+  await lab.getByRole('button',{name:'Load selected preset'}).click();
+  await expect(lab.getByRole('status')).toContainText('Contrast passed: all 23');
+  const output=lab.getByRole('textbox',{name:'Validated palette JSON'});
+  const palette=JSON.parse(await output.inputValue());
+  expect(Object.keys(palette)).toHaveLength(12);
+  const sample=lab.locator('[data-custom-preview]');
+  const prior=await sample.evaluate(el=>el.style.getPropertyValue('--tui-fg'));
+  await lab.getByRole('textbox',{name:'fg',exact:true}).fill(palette.bg);
+  await expect(output).toHaveValue('');
+  await lab.getByRole('button',{name:'Validate and preview'}).click();
+  await expect(lab.getByRole('status')).toContainText('Contrast failed');
+  await expect(lab.getByRole('listitem').first()).toBeVisible();
+  expect(await sample.evaluate(el=>el.style.getPropertyValue('--tui-fg'))).toBe(prior);
+  await lab.getByRole('textbox',{name:'fg',exact:true}).fill('red');
+  await lab.getByRole('button',{name:'Validate and preview'}).click();
+  await expect(lab.getByRole('status')).toContainText('Enter an opaque');
+  await expect(output).toHaveValue('');
 });

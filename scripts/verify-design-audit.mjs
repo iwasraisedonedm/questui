@@ -72,3 +72,18 @@ try {
   rmSync(scratch, {recursive:true, force:true});
 }
 console.log('Design audit fixtures passed: clean source, line evidence, scoped exceptions, no-write repair, stale replacements and frame drift.');
+
+const { assessPalette, contrastRatio, normalizePalette } = await import('../packages/ui/src/internal/palette.mjs');
+const stock = JSON.parse(readFileSync(new URL('../packages/ui/src/design-tokens.json',import.meta.url),'utf8'));
+assert.equal(contrastRatio('#000','#ffffff'),21);
+assert.equal(contrastRatio('#111','#111111'),1);
+assert.equal(contrastRatio('rgb(0 0 0)','#fff'),null);
+for (const name of stock.themes) {
+  const palette = normalizePalette(stock.palettes[name],stock.roles);
+  assert.ok(palette);
+  assert.equal(assessPalette(palette).length,23);
+  assert.ok(assessPalette(palette).every(check=>check.pass));
+}
+assert.equal(normalizePalette({...stock.palettes.dark,line:'transparent'},stock.roles),null);
+assert.equal(normalizePalette({...stock.palettes.dark,extra:'#fff'},stock.roles),null);
+assert.ok(assessPalette({...stock.palettes.dark,fg:stock.palettes.dark.bg}).some(check=>!check.pass));

@@ -103,3 +103,14 @@ Migrated AI widgets SHALL present caller-supplied state and preserve native form
 - **WHEN** a finite usage total exceeds a valid limit
 - **THEN** the graphical meter stops at its limit while text shows the real usage and over-limit state
 - **AND** an invalid usage total is unavailable and is not plotted as zero
+
+### Requirement: Representative component specimens for the comprehensive design system
+The workbench SHALL demonstrate all twelve design families with canonical tokens and shared recipes. The specimens SHALL distinguish controls and decorative marks, named text and data, available container width, and disclosure or modal keyboard behavior.
+
+#### Scenario: A pane becomes narrow without changing the viewport
+- **WHEN** the connected specimen is constrained below its layout breakpoint
+- **THEN** one shared seam changes direction, the active control keeps focus, and reading order remains unchanged
+
+#### Scenario: A measured zero and a missing observation coexist
+- **WHEN** example rows include a real zero and a separate unreported observation
+- **THEN** the exact zero remains available with its unit and the unreported observation is not plotted or reported as zero

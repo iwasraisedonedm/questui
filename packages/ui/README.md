@@ -46,6 +46,12 @@ import 'astro-tui-components/styles.css';
 </main>
 ```
 
+## Shared design system
+
+Use data-tui-contract on the application scope and compose with the existing frame, widget, density and state recipes. The [implementation guide](../../design/DESIGN.md#20--design-system-coverage-and-authoring) covers the design families, custom palette validation and legacy exceptions. The canonical manifest and CSS exports are unchanged.
+
+For exact numeric data, BarChart accepts optional unit and showScale attributes. Without them its output retains the earlier numeric-only contract. Keep missing observations separate from measured zero and supply the text or table equivalent.
+
 ## Components
 
 The package exports these Astro components:

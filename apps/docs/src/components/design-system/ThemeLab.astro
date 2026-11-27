@@ -1,0 +1,82 @@
+---
+import tokens from '../../../../../packages/ui/src/design-tokens.json';
+---
+<section class="tui-widget" aria-labelledby="theme-lab" data-design-specimen="theme-authoring" data-theme-lab>
+  <h2 id="theme-lab" class="tui-widget-header">CUSTOM THEME / CONTRAST LAB</h2>
+  <div class="tui-widget-body tui-flow">
+    <p>Edit all 12 semantic roles. Only opaque #RGB or #RRGGBB values are supported. A failing draft never replaces the last passing preview.</p>
+    <noscript><p>The editor needs JavaScript. Use the displayed stock preview and the documented token workflow instead.</p></noscript>
+    <form class="tui-flow" data-theme-form>
+      <fieldset disabled class="tui-flow min-w-0" data-editable>
+        <legend class="tui-type-label">Palette roles</legend>
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">
+          {tokens.roles.map(role => <label class="tui-flow"><code>{role}</code><input class="tui-contract-control w-full" name={role} value={tokens.palettes.dark[role as keyof typeof tokens.palettes.dark]} autocomplete="off" spellcheck="false" required pattern="#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})" /></label>)}
+        </div>
+        <div class="tui-inline-flow"><button class="tui-contract-control" type="submit">Validate and preview</button><button class="tui-contract-control" type="button" data-theme-load>Load selected preset</button></div>
+      </fieldset>
+    </form>
+    <p role="status" data-theme-result>Stock dark preview. Validate a draft before exporting.</p>
+    <ul class="list-disc ps-6" data-theme-errors hidden></ul>
+    <div class="tui-surface tui-flow" data-tui-theme="dark" data-custom-preview>
+      <strong>Isolated palette preview</strong>
+      <p class="text-terminal-muted">Muted / metadata</p><p class="text-terminal-accent">Accent / orientation</p>
+      <p class="text-terminal-success">[OK] Ready</p><p class="text-terminal-warning">[!] Degraded</p><p class="text-terminal-danger">[X] Failed</p>
+      <span class="bg-terminal-accent-strong text-terminal-fg">Selected surface</span>
+    </div>
+    <label class="tui-flow">Validated palette JSON<textarea class="tui-contract-control p-2" rows="5" readonly data-theme-json></textarea></label>
+    <p class="tui-type-meta">Preview is local and never saves settings or changes the rest of the page. Reuse only validated output; rendered contrast and accessibility still require review.</p>
+  </div>
+</section>
+<script>
+  import { assessPalette, normalizePalette } from '../../../../../packages/ui/src/internal/palette.mjs';
+  import tokens from '../../../../../packages/ui/src/design-tokens.json';
+  const lab = document.querySelector<HTMLElement>('[data-theme-lab]');
+  const form = lab?.querySelector<HTMLFormElement>('[data-theme-form]');
+  const fields = lab?.querySelector<HTMLFieldSetElement>('[data-editable]');
+  const preview = lab?.querySelector<HTMLElement>('[data-custom-preview]');
+  const result = lab?.querySelector<HTMLElement>('[data-theme-result]');
+  const errors = lab?.querySelector<HTMLUListElement>('[data-theme-errors]');
+  const output = lab?.querySelector<HTMLTextAreaElement>('[data-theme-json]');
+  if (lab && form && fields && preview && result && errors && output) {
+    fields.disabled = false;
+    const invalidate = (message: string) => {
+      output.value = '';
+      result.textContent = message;
+      errors.replaceChildren();
+      errors.hidden = true;
+    };
+    form.addEventListener('input', () => invalidate('Draft changed. Validate it before exporting.'));
+    form.addEventListener('invalid', () => invalidate('Enter an opaque #RGB or #RRGGBB value for each role.'), true);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const candidate = normalizePalette(Object.fromEntries(new FormData(form)), tokens.roles);
+      if (!candidate) return invalidate('Enter all 12 semantic colors in opaque hex.');
+      const checks = assessPalette(candidate);
+      const failed = checks.filter(check => !check.pass);
+      if (failed.length) {
+        invalidate('Contrast failed: '+failed.length+' of '+checks.length+' pairs. The last passing preview was kept.');
+        for (const {ink,surface,ratio,minimum} of failed) {
+          const item = document.createElement('li');
+          item.textContent = ink+' on '+surface+': '+ratio?.toFixed(2)+':1; minimum '+minimum+':1.';
+          errors.append(item);
+        }
+        errors.hidden = false;
+        return;
+      }
+      invalidate('Contrast passed: all '+checks.length+' required role pairs.');
+      for (const role of tokens.roles) preview.style.setProperty('--tui-'+role,candidate[role]);
+      output.value = JSON.stringify(candidate,null,2);
+    });
+    lab.querySelector('[data-theme-load]')?.addEventListener('click', () => {
+      const name = document.querySelector<HTMLSelectElement>('[data-theme-select]')?.value ?? 'dark';
+      if (!Object.hasOwn(tokens.palettes,name)) return;
+      const palette = tokens.palettes[name as keyof typeof tokens.palettes];
+      for (const role of tokens.roles) {
+        const field = form.elements.namedItem(role);
+        if (field instanceof HTMLInputElement) field.value = palette[role as keyof typeof palette];
+      }
+      preview.dataset.tuiTheme = name;
+      form.requestSubmit();
+    });
+  }
+</script>
