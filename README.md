@@ -34,3 +34,8 @@ Components render semantic HTML. Native browser controls provide form, disclosur
 The [normative contract](CONCEPT.md) defines the identity. The [implementation guide](design/DESIGN.md) covers layout, framing, typography, states, accessibility and widget ownership. The [generated token reference](designtoken.md) and [conformance rules](design/CONFORMANCE.md) describe what ships and how to verify it. Run the docs and open `/design-system/` for live samples or `/operations/` for a working composition.
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for repository setup and verification commands, and [`docs/design/SUPPORTED-ENVIRONMENTS.md`](docs/design/SUPPORTED-ENVIRONMENTS.md) for the tested runtime and framework contract.
+
+
+## Registry source workflow
+
+Use the [Consumer Workflow](docs/components/CONSUMER-WORKFLOW.md) for a verified local installation, compatible Astro/Tailwind projects, theme selection, update, rollback and evidence. The source install is separate from using the packed package; neither implies publication to npm.

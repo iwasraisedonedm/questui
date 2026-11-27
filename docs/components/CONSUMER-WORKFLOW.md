@@ -1,0 +1,40 @@
+# Terminal source installation and migration
+
+Use the package for a normal dependency (a verified local tarball or separately verified release). Use the built registry when the consumer intentionally owns copied Astro source. Registry entries include the complete local component module closure and a single theme bundle. Local import paths are rewritten to installed targets, not reused from the provider tree. The public registry slugs, including `idelayout`, do not change.
+
+## Before installing
+
+Use an authorized, pinned provider checkout and build it with its actual package manager. The local registry folder is `apps/docs/dist/r`. Requirements: a consumer with Astro 7, Tailwind CSS 4, and configured Tailwind Vite support. This workflow does not install dependencies, read or ship credentials, download files, fetch remote fixtures, or execute source scripts in the target. Only use a verified local registry from the provider.
+
+```sh
+# From the canonical provider checkout, after its build:
+pnpm tui doctor --target /path/to/consumer
+pnpm tui init --target /path/to/consumer --registry apps/docs/dist/r --diff
+pnpm tui init --target /path/to/consumer --registry apps/docs/dist/r --apply
+pnpm tui add frame --target /path/to/consumer --registry apps/docs/dist/r --apply
+pnpm tui add command-palette --target /path/to/consumer --registry apps/docs/dist/r --apply
+pnpm tui add widgets --target /path/to/consumer --registry apps/docs/dist/r --apply
+pnpm tui add operations-dashboard --target /path/to/consumer --registry apps/docs/dist/r --apply
+```
+
+Preview is the default; `--dry-run` is explicit. `--diff` prints before/after lines for managed changes. Apply requires `--apply`. Import `TuiTheme.astro` and the installed components by their local paths. The wrapper imports the shared stylesheet and reads its managed theme JSON. For example, in a target Astro page:
+
+```astro
+---
+import TuiTheme from '../components/tui/TuiTheme.astro';
+import Dashboard from '../components/tui/OperationsDashboardExample.astro';
+---
+<TuiTheme><Dashboard /></TuiTheme>
+```
+
+`theme list` and `theme apply nord --target … --apply` select a preset. `tokens validate` and `tokens generate --apply` use the existing canonical provider generator, never a consumer-owned generator.
+
+## Existing applications, updates and rollback
+
+`migrate [ITEM]` copies the verified pieces alongside your layout. It deliberately does not rewrite business code or silently replace imports. Switch one layout at a time to the new wrapper, checking links, data, focus and semantics before retiring the old styles. Use the library's existing CSS and component semantics rather than duplicating a theme map.
+
+`audit` and `doctor` report project compatibility and managed-file drift. Run `update --registry … --diff` against the next trusted provider build, review the plan, then rerun with `--apply`. A conflicting unmanaged destination, changed managed file, symlink or escaping target is rejected. There is no force-write option. Reconcile project code explicitly; keep any previous user version in Git.
+
+`.tui-install.json` tracks digests and the last reversible generated transaction. `rollback --target …` previews that transaction; add `--apply` to restore it. No unrelated user files are edited. Obsolete previously managed files are not pruned automatically. Do not delete or edit the ledger to bypass conflict checks.
+
+Run `node scripts/verify-registry-workflow.mjs` after the docs build. It exercises fresh, partial and repeated source installs, theme selection, incompatibility, dirty files, dry-run diff, update/rollback, traversal, symbolic links, remote dependency rejection and an isolated consumer Astro build.

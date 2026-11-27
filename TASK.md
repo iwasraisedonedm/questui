@@ -20,9 +20,11 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
-Next in requested batch two (top-level steps 26–50): 06.01. The first-batch handoff was supplied by the owner; earlier unchecked rows are not silently marked verified.
+Next in requested batch two (top-level steps 26–50): 07.01. The first-batch handoff was supplied by the owner; earlier unchecked rows are not silently marked verified.
 
 ### Verified integration checkpoint
+
+- 06.01–06.06: [Consumer Workflow](docs/components/CONSUMER-WORKFLOW.md) reuses the package and registry with a complete local module closure, managed-source CLI, no-write plans, explicit apply, migration alongside user code, verified theme selection and rollback. All 356 registry items and the Astro type/build passed. Isolated consumer evidence covers fresh/partial/repeat installation, dirty/unmanaged conflicts, wrong Astro version, dry-run diff, update, rollback, unsafe paths, symlinks, remote dependency rejection, and an actual standalone build. Private plugin v2.6.0 source-install guidance read back. No public release or CI.
 
 - 04.05: private plugin v2.4.0 retained direct and alias resolution and verified seven real pinned composition patterns; missing provider patterns remain missing. Release and assets read back.
 - 05.01–05.05: all 20 widget capabilities link to the verified Widget Workbench. Two targeted Chromium cases passed at 320/1280px across nine themes and three densities, including every caller state and preserved focus. Astro type/build passed. The authoring guide defines units, source, capture time, exact values, stale/degraded semantics and no polling. Private plugin v2.5.0 resolves the pinned Widget Workbench and includes its authoring rules; release and skills read back.
@@ -130,12 +132,12 @@ Dependencies: 03,04 (monitoring/data foundations).
 
 Dependencies: 01,03,04,05.
 
-- [ ] 06.01 — Audit existing shadcn-compatible registry, package exports, packed consumer fixture and installation docs; decide smallest useful CLI implementation, reuse existing tooling.
-- [ ] 06.02 — Implement init and add (frame, command-palette, widgets, operations-dashboard) or equivalent supported registry workflow; validate dependency graph and duplicate installation.
-- [ ] 06.03 — Implement theme list/apply, tokens generate/validate, audit, migrate, doctor and update; provide help, exit codes, dry-run, diff, non-destructive merge, rollback and explicit overwrite policy.
-- [ ] 06.04 — Verify no credentials embedded, private repo access respected, paths safe, no arbitrary remote execution, compatibility checked and existing files preserved.
-- [ ] 06.05 — Test fresh install, partial install, repeat install, incompatible version, dirty tree, dry run, upgrade and rollback in isolated Astro/Tailwind v4 consumer.
-- [ ] 06.06 — Document package and registry distribution; prepare versioned artifacts but do not publish npm/tag without separate approval; update plugin installation workflow and release.
+- [x] 06.01 — Audit existing shadcn-compatible registry, package exports, packed consumer fixture and installation docs; decide smallest useful CLI implementation, reuse existing tooling.
+- [x] 06.02 — Implement init and add (frame, command-palette, widgets, operations-dashboard) or equivalent supported registry workflow; validate dependency graph and duplicate installation.
+- [x] 06.03 — Implement theme list/apply, tokens generate/validate, audit, migrate, doctor and update; provide help, exit codes, dry-run, diff, non-destructive merge, rollback and explicit overwrite policy.
+- [x] 06.04 — Verify no credentials embedded, private repo access respected, paths safe, no arbitrary remote execution, compatibility checked and existing files preserved.
+- [x] 06.05 — Test fresh install, partial install, repeat install, incompatible version, dirty tree, dry run, upgrade and rollback in isolated Astro/Tailwind v4 consumer.
+- [x] 06.06 — Document package and registry distribution; prepare versioned artifacts but do not publish npm/tag without separate approval; update plugin installation workflow and release.
 
 ## 07 — v2.7 — Track E: drift detection and verification
 
