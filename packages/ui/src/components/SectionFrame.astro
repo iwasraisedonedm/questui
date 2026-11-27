@@ -4,8 +4,8 @@ type Props = HTMLAttributes<'section'> & { heading: string; headingLevel?: 2 | 3
 const { heading, headingLevel = 3, density = 'standard', class: className, ...attributes } = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 ---
-<section {...attributes} class:list={['tui-section-frame', density === 'compact' && 'tui-section-frame--compact', className]}>
-  <header class="tui-section-frame__header"><Heading>{heading}</Heading>{Astro.slots.has('actions') && <div><slot name="actions" /></div>}</header>
-  <div class="tui-section-frame__body"><slot /></div>
-  {Astro.slots.has('footer') && <footer class="tui-section-frame__footer"><slot name="footer" /></footer>}
+<section {...attributes} class:list={['tui-section-frame tui-widget', density === 'compact' && 'tui-section-frame--compact', className]}>
+  <header class="tui-section-frame__header tui-widget-header"><Heading>{heading}</Heading>{Astro.slots.has('actions') && <div><slot name="actions" /></div>}</header>
+  <div class="tui-section-frame__body tui-widget-body"><slot /></div>
+  {Astro.slots.has('footer') && <footer class="tui-section-frame__footer tui-widget-footer"><slot name="footer" /></footer>}
 </section>

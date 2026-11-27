@@ -16,3 +16,5 @@
 - [ ] 3.3 Record actual results in the PR; sync verified deltas and archive only once the change is complete.
 
 Source implementation present for 1.2–2.2; runtime verification remains pending. Documentation tasks verified by remote read-back. No CI runs available; browser connection rejected access without originating context. Do not archive until verification completes.
+
+Representative component adoption extends task 2.1 to eight existing exports (SectionFrame, WindowFrame, MetricCard, StatCard, InspectorPanel, OperationsPanel, TelemetryPanel, DebugPanel). No export additions. Runtime verification remains required.
