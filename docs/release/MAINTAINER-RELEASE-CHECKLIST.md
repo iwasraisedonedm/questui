@@ -20,11 +20,15 @@ Use this checklist for each package version. The production-readiness roadmap do
 |---|---|---|
 | Select the version from the consumer-visible API change and follow semantic versioning. Confirm the package version, Git tag, and release notes agree. | Release maintainer | Proposed version, comparison range, and tag/version check |
 | Reconfirm the Astro peer range, Node LTS lines, Tailwind/plugin versions, browser baseline, and static/SSR claim against the [supported environments matrix](../design/SUPPORTED-ENVIRONMENTS.md). | Release maintainer | Current official source review and passing packed-consumer matrix; list deviations explicitly |
-| Run the repository acceptance checks from [Contributing](../../CONTRIBUTING.md), including the docs check/build, Chromium interaction/accessibility suite, package/README registry, preview/screenshot parity, and packed consumer on Node 22/24/26. | Release maintainer | Current local command output; hosted workflow URLs are historical because hosted workflows were removed by maintainer direction |
+| Run the repository acceptance checks from [Contributing](../../CONTRIBUTING.md), including the docs check/build, Chromium interaction/accessibility suite, package/README registry, live preview parity (screenshots optional), and packed consumer on Node 22/24/26. | Release maintainer | Current local command output; hosted workflow URLs are historical because hosted workflows were removed by maintainer direction |
 | Build the package CSS and inspect the exact `.tgz`; verify `package.json`, exports, `src/`, `dist/styles.css`, `theme.css`, and README are present and no workspace-only files are required. | Release maintainer | Tarball filename, `pnpm pack` listing, and `pnpm test:consumer` result against that artifact |
 | Review the change notes for additions, behavior changes, compatibility changes, fixes, and known limitations in language useful to consumers. | Release maintainer | Approved release notes attached to the release record |
 | Recheck generated package CSS against the 40 KiB raw / 9 KiB gzip budget and inspect generated client behavior when component runtime code changes. | Release maintainer | Raw/gzip measurements and built-script measurement or a note that scripts were unchanged |
 | Confirm no credentials or publishing command are required by CI. Prepare publication through the maintainer's normal authenticated release process only after approval. | Release maintainer | Workflow review and publication run initiated by the authorized maintainer |
+
+## Current source scope
+
+The earlier readiness sign-off and exact artifact verification refer to the historical 49-component source. Current 356-component source requires a fresh artifact build and consumer verification. The screenshot count is not a release gate. Do not reuse the historical archive checksum as current evidence.
 
 ## Known limitations to review
 
