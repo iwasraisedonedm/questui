@@ -47,3 +47,5 @@ The [framework architecture](design/ARCHITECTURE.md) defines the token, componen
 The [flagship workbenches](docs/design/FLAGSHIP-WORKBENCHES.md) demonstrate infrastructure, agent review and API fixture inspection. The infrastructure template runs independently of the docs app.
 
 The [application starter catalog](docs/design/APPLICATION-STARTERS.md) documents all ten standalone Astro apps, their direct routes, generated source and verified local installation.
+
+Use the [developer tooling](docs/design/DEVELOPER-TOOLS.md) to discover components, blocks and starters through the unified CLI or a local read-only MCP bridge.
