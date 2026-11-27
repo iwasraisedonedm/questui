@@ -169,3 +169,5 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [ ] Batch 15: 274 exports; Astro build/type checks; keyboard and interaction tests; native form integration; responsive/theme checks; packed consumer verification; screenshots deferred.
 
 - [ ] Batch 16: 349 exports; compile/type checks; graphics geometry and text alternatives; native frame scrubber and pixel grid tests; auth/form integration; responsive/theme and packed consumer checks; screenshots deferred.
+
+- [ ] Universal GUI contract: design:check, strict audit findings, individual component migration, nine-theme/three-density browser validation, keyboard, contrast, reduced-motion and forced-colors tests. Runtime certification pending.

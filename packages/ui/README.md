@@ -96,3 +96,7 @@ The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `g
 ## Contributor guidance
 
 See [Contributing](../../CONTRIBUTING.md) and the [component authoring guide](../../docs/components/AUTHORING-GUIDE.md) for setup, source, API, preview, registry, screenshot, and verification workflows. The [TUI design language](../../docs/design/TUI-DESIGN-LANGUAGE.md) describes the shared visual system.
+
+## Universal design contract
+
+Import the package styles once. Scope the interface with data-tui-contract, data-tui-theme and data-tui-density (compact, standard or comfortable). Shared tokens are exported at astro-tui-components/design-tokens.json. See the repository CONCEPT.md and design/DESIGN.md. Existing API is preserved; legacy visual migration is tracked separately.
