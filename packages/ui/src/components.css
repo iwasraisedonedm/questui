@@ -771,3 +771,21 @@
  .tui-data-scroll:focus-visible { outline-color:Highlight; }
  .tui-heatmap__cell { color:CanvasText; background:Canvas; }
 }
+
+@layer components {
+  .tui-grid-sized { table-layout: fixed; inline-size:var(--tui-grid-width); border-collapse:separate; border-spacing:0; }
+  .tui-grid-sized :is(th,td) { white-space:normal; overflow-wrap:anywhere; }
+  .tui-grid-sized [data-grid-pinned] { position:sticky; inset-inline-start:0; z-index:1; background:var(--tui-panel); }
+  .tui-grid-sized thead [data-grid-pinned] { background:var(--tui-raised); }
+  .tui-grid-sized [data-grid-pinned="after-selection"] { inset-inline-start:var(--tui-grid-selection-width); }
+  .tui-grid-sized :is([data-grid-pinned="first"],[data-grid-pinned="after-selection"]) { border-inline-end:var(--tui-geometry-border) solid var(--tui-control-line); }
+}
+
+@layer components {
+  .tui-grid-pin-region { container-type:inline-size; scroll-padding-inline-start:calc(var(--tui-grid-selection-width,0px) + 34cqi); }
+  .tui-grid-pin-table {
+    --tui-grid-pinned-width:min(var(--tui-grid-first-width),34cqi);
+    inline-size:calc(var(--tui-grid-width) - var(--tui-grid-first-width) + var(--tui-grid-pinned-width));
+  }
+  .tui-grid-pin-table [data-grid-first] { width:var(--tui-grid-pinned-width) !important; }
+}

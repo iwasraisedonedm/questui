@@ -1,0 +1,15 @@
+---
+import Workspace from '../layouts/Workspace.astro';
+import Roster from '../components/tui/blocks/multi-agent-workspace.astro';
+import TokenBudget from '../components/tui/blocks/token-budget-meter.astro';
+---
+<Workspace title="AI operations" view="roster">
+  <Roster columns={[{key:'worker',label:'Worker'},{key:'stage',label:'Stage'},{key:'state',label:'State'}]} rows={[
+    {id:'coordinator',cells:{worker:'Coordinator',stage:'Summarize the supplied review',state:'Complete'}},
+    {id:'reviewer',cells:{worker:'Reviewer',stage:'Inspect the recorded result',state:'Waiting'}},
+  ]} />
+  <TokenBudget operations={[
+    {label:'Coordinator context',done:0,total:128000,unit:'tokens'},
+    {label:'Reviewer context',done:null,total:128000,unit:'tokens'},
+  ]} />
+</Workspace>

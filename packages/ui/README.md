@@ -54,7 +54,7 @@ For exact numeric data, BarChart accepts optional unit and showScale attributes.
 
 ### Advanced opt-ins
 
-DataGrid accepts groupBy with a known column key, and bulkSelect to offer visible-row selection. Grouped sorting preserves group boundaries; selecting visible rows keeps prior hidden selections. TerminalOutput accepts searchable to filter captured lines by literal text and level. Neither option mutates the supplied data, sends requests or runs terminal commands.
+DataGrid accepts groupBy with a known column key, and bulkSelect to offer visible-row selection. Grouped sorting preserves group boundaries; selecting visible rows keeps prior hidden selections. TerminalOutput accepts searchable to filter captured lines by literal text and level. Neither option mutates the supplied data, sends requests or runs terminal commands. DataGrid additionally accepts resizableColumns and pinFirstColumn; widths are local to the instance, and sticky cells remain inside the named scroll region. ResizablePane accepts persistKey for explicit per-instance restoration. A valid key stores only the percent in same-origin browser storage; reset removes that key and restores initial width. No key means no storage access.
 
 ## Components
 
