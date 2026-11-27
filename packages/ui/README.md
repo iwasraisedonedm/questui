@@ -1,6 +1,6 @@
 # astro-tui-components
 
-Astro components for terminal-inspired interfaces. Components are server-rendered Astro files and do not require a client UI framework.
+Astro components for terminal-inspired interfaces. Astro renders these components to HTML at build time for static sites. No server adapter or client UI framework is required. On-demand rendering is optional and outside the verified support matrix.
 
 ## Install
 

@@ -1,6 +1,6 @@
 # TUI Components
 
-An Astro-native component framework for terminal-inspired interfaces. Components are authored in Astro, styled with Tailwind CSS v4, and use small browser-native enhancements where needed.
+An Astro-native component framework for terminal-inspired interfaces. Components are authored in Astro, styled with Tailwind CSS v4, and use small browser-native enhancements where needed. A static Astro build needs no SSR adapter.
 
 ## Workspace
 

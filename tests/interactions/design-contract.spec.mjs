@@ -307,3 +307,67 @@ test('reference conformance: palette drafting validates, preserves preview and e
   await expect(lab.getByRole('status')).toContainText('Enter an opaque');
   await expect(output).toHaveValue('');
 });
+
+test('reference conformance: application panes omit empty slots and keep one available-width seam', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/shell-workbench/');
+  const examples = page.locator('[data-app-pane-examples]');
+  const admin = page.getByRole('region', { name: 'Administration with menu', exact: true });
+  const adminSolo = page.getByRole('region', { name: 'Administration without menu' });
+  const ide = page.getByRole('region', { name: 'Editor with both panes' });
+  const ideRight = page.getByRole('region', { name: 'Editor with inspector only' });
+  const ideSolo = page.getByRole('region', { name: 'Editor without panes' });
+  const metrics = async (region) => region.locator('.tui-widget-group > .tui-widget').evaluateAll((panes) => panes.map((pane) => {
+    const css = getComputedStyle(pane);
+    const rect = pane.getBoundingClientRect();
+    return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, inline: css.borderInlineStartWidth, block: css.borderBlockStartWidth };
+  }));
+  for (const solo of [adminSolo, ideSolo]) {
+    await expect(solo.locator('aside, .tui-widget-footer')).toHaveCount(0);
+    const [pane] = await metrics(solo);
+    const group = await solo.locator('.tui-widget-group').boundingBox();
+    expect(pane.right - pane.left).toBeCloseTo(group.width, 0);
+  }
+  await expect(ideRight.locator('aside')).toHaveCount(1);
+  await expect(ideRight.locator('.tui-widget-footer')).toHaveCount(0);
+  await expect(ide.locator('.tui-widget-footer')).toHaveText('Local output');
+
+  for (const width of [1000, 390]) {
+    await examples.evaluate((element, value) => { element.style.maxInlineSize = value + 'px'; }, width);
+    for (const [region, count] of [[admin, 2], [ide, 3], [ideRight, 2]]) {
+      const panes = await metrics(region);
+      expect(panes).toHaveLength(count);
+      expect([panes[0].inline, panes[0].block]).toEqual(['0px', '0px']);
+      for (let index = 1; index < panes.length; index += 1) {
+        const previous = panes[index - 1];
+        const current = panes[index];
+        if (width === 1000) {
+          expect([current.inline, current.block]).toEqual(['1px', '0px']);
+          expect(current.left).toBeCloseTo(previous.right, 0);
+        } else {
+          expect([current.inline, current.block]).toEqual(['0px', '1px']);
+          expect(current.top).toBeCloseTo(previous.bottom, 0);
+        }
+      }
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('reference conformance: keyboard focus clears a sticky pane heading', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.goto('/shell-workbench/');
+  const list = page.getByRole('region', { name: 'Resource list' });
+  const link = (index) => list.getByRole('link', { name: 'Resource ' + index, exact: true });
+  await link(8).focus();
+  await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  for (const index of [7, 6, 5, 4, 3, 2, 1]) {
+    await page.keyboard.press('Shift+Tab');
+    await expect(link(index)).toBeFocused();
+    await expect.poll(() => link(index).evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    })).toBe(true);
+  }
+});

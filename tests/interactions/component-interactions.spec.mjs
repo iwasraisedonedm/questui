@@ -77,10 +77,51 @@ test('date picker honors inclusive bounds, keyboard edges, impossible ranges, an
   await expect(unavailable.getByRole('button', { name: 'Next month' })).toBeDisabled();
   await expect(unavailable.getByRole('status')).toContainText('minimum date is after the maximum date');
   await expect(unavailable.locator('[data-tui-date-value]:not(:disabled)')).toHaveCount(0);
+  await expect(unavailable.locator('[data-tui-date-value][tabindex="0"]')).toHaveCount(0);
 
   await preview.getByRole('button', { name: 'Reset date' }).click();
   await expect(input).toHaveValue('2026-06-15');
   await expect(calendar).toBeHidden();
+});
+
+test('date picker keeps a single roving day stop without committing or trapping Tab', async ({ page }) => {
+  const preview = entry(page, 'date-picker');
+  await page.clock.setFixedTime(new Date(2026, 6, 1, 12));
+  const input = preview.locator('input[type="date"]').last();
+  const trigger = preview.getByRole('button', { name: 'Choose optional date' });
+  const calendar = preview.locator('[data-tui-date-calendar]').last();
+  const stop = calendar.locator('[data-tui-date-value][tabindex="0"]');
+  const next = calendar.getByRole('button', { name: 'Next month' });
+  await expect(input).toHaveValue('');
+  await trigger.press('Enter');
+  await expect(stop).toHaveCount(1);
+  await expect(stop).toBeEnabled();
+  await expect(stop).toBeFocused();
+  await expect(stop).toHaveAttribute('data-tui-date-value', '2026-07-10');
+  await page.keyboard.press('ArrowRight');
+  await expect(stop).toHaveCount(1);
+  await expect(stop).toBeFocused();
+  await expect(stop).toHaveAttribute('data-tui-date-value', '2026-07-11');
+  await expect(input).toHaveValue('');
+
+  await page.keyboard.press('Shift+Tab');
+  const monthControls = calendar.locator('[data-tui-date-nav]:not(:disabled)');
+  await expect(monthControls.last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(stop).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(preview.getByRole('button', { name: 'Continue after date' })).toBeFocused();
+  await expect(calendar).toBeHidden();
+
+  await trigger.press('Enter');
+  await next.press('Enter');
+  await expect(stop).toHaveCount(1);
+  await expect(stop).toBeFocused();
+  await expect(stop).not.toHaveAttribute('data-outside', 'true');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(calendar).toBeHidden();
+  await expect(input).toHaveValue('');
 });
 
 test('tabs select the first enabled tab and leave all-disabled content visible without a false selection', async ({ page }) => {
@@ -189,6 +230,13 @@ test('modal dialog keeps its title visible while the body scrolls and restores f
   await body.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   await expect.poll(() => dialog.locator('.tui-dialog__header').evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(Math.round(headerTop));
+  const close = dialog.getByRole('button', { name: 'Close dialog', exact: true });
+  await close.focus();
+  await expect(close).toBeFocused();
+  expect(await close.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  })).toBe(true);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
