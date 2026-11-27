@@ -54,3 +54,21 @@ Each package release SHALL be backed by recorded evidence that the package artif
 - **WHEN** a maintainer prepares a package release
 - **THEN** the release checklist identifies the artifact and consumer checks required for the supported environments
 - **AND** unmet required checks are visible before release publication
+
+### Requirement: Incremental change verification
+
+Changed components SHALL receive available applicable design, build, interaction and accessibility checks, with actual outcomes and unavailable checks recorded. Unavailable runtime checks do not block source merges; exact artifact verification remains a separate publication requirement.
+
+#### Scenario: Incremental change verification
+
+- **WHEN** a feature batch is prepared
+- **THEN** unexecuted checks remain pending and defects encountered are addressed
+
+### Requirement: Verified release artifact
+
+Release publication SHALL use the exact verified package artifact with matching source, version and documentation.
+
+#### Scenario: Verified release artifact
+
+- **WHEN** a maintainer publishes a release
+- **THEN** required current release checks have passed and provenance is recorded
