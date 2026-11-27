@@ -1,0 +1,276 @@
+# TASK.md — TUI Design Engineering Platform
+
+Created 2026-11-26. Owner-approved expansion scope: all six tracks A–F, all numbered milestones and every listed capability. This is the persistent master execution index, not a replacement for OpenSpec tasks, existing catalogs or GATES.md.
+
+## Mission and baseline
+
+Make this repository the canonical production implementation of the TUI design system for Astro + Tailwind CSS v4. TUI Design Architect is the orchestration layer; the standalone skill is its portable entry point. The package, registry, docs and consumer applications consume the same design authority.
+
+Observed baseline: README documents 49 exports and nine themes; packages/ui/package.json declares astro-tui-components 0.2.0; registered private plugin v2.0.0 ([plugin](https://chatgpt.com/plugins/Plugin_15ec2f1e4b00819188643c04c9951e09)). Counts are documentary, not a fresh runtime test. Existing production-readiness records are historical evidence. No publication inferred. See [AGENTS](AGENTS.md), [design contract](design/DESIGN.md), [roadmap](docs/components/COMPONENT-COVERAGE-ROADMAP.md), [closeout](docs/design/PRODUCTION-READINESS-CLOSEOUT.md).
+
+## Resume protocol
+
+- Start every session by reading TASK.md on current main, AGENTS.md and relevant OpenSpec/canonical files. Discover applicable installed skills. Compare active branches/PRs and prior evidence. Never rely on chat memory as the task ledger.
+- Select the earliest unchecked, unblocked item whose dependencies are met. Parallelize only independent work with disjoint file ownership; integrate and retest. Continue through available implementation, not status-only replies. No promise of asynchronous execution.
+- Use stable IDs. For each item record evidence in the relevant PR or existing OpenSpec task and link it here when checked. A blocked item stays unchecked with blocker, dependency and next action; continue independent tasks. Reopen checked items if evidence becomes invalid. Do not delete scope without explicit owner decision.
+- Keep changes small and cohesive; follow repository instructions, compose before exporting, variants before aliases, use existing package/registry/catalog/test infrastructure. Do not restore CI without approval. Use a focused PR for each batch and merge when authorized; update TASK.md with the same batch. Preserve compatibility and business logic.
+- Definition of done: code or documented working composition, typed/public API where applicable, semantic accessibility, token compliance, states and responsive behavior, catalog/docs/registry/export parity where applicable, focused verification and evidence. Record unrun tests honestly. A proposed item is not complete merely because described. An explicitly approved disposition may replace a redundant export with demonstrated composition, not silently omit capability.
+- No arbitrary count target overrides useful coverage. The earlier 191-component estimate is a planning estimate, not a mandatory number of exports; reconcile its categories (foundations, layouts, actions, forms, navigation, data, feedback, overlays, terminal, widgets, visualization, applications, marketing) against the actual capability ledger and record any uncovered useful pattern.
+- Publication, npm tags, public sharing and CI restoration require separate authorization. Plugin release numbers below are proposed milestones, independent of package version.
+
+## Progress
+
+Next: 00.01. All implementation items are initially unchecked. Update this pointer at every checkpoint.
+
+| Track | Scope | Milestones |
+|---|---|---|
+| A | Visual identity, references, contract, tokens and frames | 02,03 |
+| B | Advanced components and compositions | 04 |
+| C | Widget ecosystem | 05 |
+| D | Distribution, installation and migration | 06 |
+| E | Repository-aware plugin, drift and integrated platform | 01,07,08 |
+| F | Standalone master skill | 09 |
+
+## 00 — Baseline and governance
+
+Dependencies: none.
+
+- [ ] 00.01 — Read AGENTS.md, CONCEPT.md, design/DESIGN.md, GATES.md, existing OpenSpec changes, release checklist, coverage roadmap and batch catalogs; record conflicts and active work before editing.
+- [ ] 00.02 — Pin main commit; inventory actual public exports, aliases, registry items, themes, token definitions, docs routes, tests, scripts and existing candidate batches; reconcile README counts with source.
+- [ ] 00.03 — Map each requested capability to existing export, variant, composition, new export or blocked decision; reuse existing catalogs rather than duplicating them.
+- [ ] 00.04 — Record baseline commands and actual results: pnpm catalog:inventory, design:check, check, build, test:interactions, test:consumer; record unavailable runtime checks.
+- [ ] 00.05 — Use focused branches and PRs; maintain this checklist in each batch. No hosted CI restoration, public publication, tag or distribution-tag change without explicit authorization.
+
+## 01 — v2.1 — Track E: canonical repository integration
+
+Dependencies: 00.
+
+- [ ] 01.01 — Update TUI Design Architect plugin to resolve iwasraisedonedm/tui-components as canonical provider; inspect current plugin manifest and skills before changes.
+- [ ] 01.02 — Implement repository-discovery and component-resolver instructions: detect Astro, Tailwind, package manager, existing styles, installed library, routes and components; resolve aliases and dependencies using canonical exports/catalog.
+- [ ] 01.03 — Implement registry-integration and release-awareness: choose compatible published artifact only if verified, otherwise authorized pinned commit or local tarball; never assume npm publication or use mutable main silently.
+- [ ] 01.04 — Implement theme-engineering, pattern-composition, widget-composition, component-authoring, design-migration, design-drift-repair and implementation-verification workflows; preserve existing specialized skills and avoid overlapping responsibilities.
+- [ ] 01.05 — Add explicit fallback policy for unavailable private repository access: bundled starter marked fallback, no fabricated components or unverified compatibility.
+- [ ] 01.06 — Verify plugin against representative repository inventory and resolution cases (existing component, alias, missing capability, incompatible version, no access); update private plugin with release guard and read back version.
+
+## 02 — v2.2 — Track A: reference benchmarking and contract
+
+Dependencies: 00,01.
+
+- [ ] 02.01 — Inspect oddurs/rockaway directly; capture URL, commit/date, license, identity architecture and contract structure. If inaccessible record blocker rather than invent findings.
+- [ ] 02.02 — Inspect WebTUI and TUIMorphics as primary component influences; reuse and reconcile existing captured reference evidence.
+- [ ] 02.03 — Inspect Textfox for visual density/typography, TermCN for modern terminal styling, osyna/tuile for widgets; record provenance and license for each.
+- [ ] 02.04 — Inspect designtoken.md, designless.io, dembrandt.com, current DTCG specification and Tailwind v4 docs; verify extraction and token format capabilities.
+- [ ] 02.05 — Extract computed palette, typography, spacing, borders, motion and interaction patterns where tooling supports it; separate observed values from adopted decisions, provide source-backed Markdown report.
+- [ ] 02.06 — Reconcile design/DESIGN.md, TUI-DESIGN-LANGUAGE.md and existing contract documents; establish precedence: user rules > canonical contract > reference influences. Avoid duplicate sources of truth.
+- [ ] 02.07 — Define compact clean ASCII/TUI identity, no rounded geometry, restrained colors, iconography, typography pairing and accessibility; document deviations for legacy consumers and migration strategy.
+- [ ] 02.08 — Update plugin references and instructions with verified contract, research provenance and unresolved gaps; validate and register release.
+
+## 03 — v2.3 — Track A: tokens and structural frames
+
+Dependencies: 02.
+
+- [ ] 03.01 — Audit existing packages/ui/src/design-tokens.json, theme CSS and style pipeline; define DTCG primitive, semantic, component layers with aliases, types and one canonical generator.
+- [ ] 03.02 — Implement or adapt token generation/validation: deterministic CSS custom properties, Tailwind v4 mappings, missing/cyclic alias checks, schema/type validation and drift check; avoid redundant generators.
+- [ ] 03.03 — Define modular typography sizes/line heights, font pairing and licensed fallbacks; readable body text, compact metadata, tabular numerals, character rhythm and zoom behavior.
+- [ ] 03.04 — Define spacing, grid, responsive breakpoints, three densities, control minimums, zero radius, shadow defaults, motion presets and reduced-motion behavior.
+- [ ] 03.05 — Preserve and reconcile dark, light, amber, Catppuccin, Everforest, Gruvbox, Nord, Osmium and Vitesse; test semantic contrast and theme inheritance.
+- [ ] 03.06 — Implement outer frame as two independent 4px solid strokes separated by 2px (8px solid ink, 10px footprint), nested 2px and deeply nested 1px; use logical geometry and square corners.
+- [ ] 03.07 — Implement optional top-left bracketed title with small inset, surface-matched background and interruption of BOTH strokes; untitled borders uninterrupted; long labels, nested surfaces, RTL and themes must remain intact.
+- [ ] 03.08 — Reconcile Box/Card/CardDouble and existing rounded legacy variant without silently breaking consumers; choose compatibility/deprecation path and document it.
+- [ ] 03.09 — Update canonical docs, package exports if needed, registry/catalog and examples; verify computed styles, titled/untitled and nested frames, 320px viewport, zoom, forced colors, nine themes and three densities; update plugin release.
+
+## 04 — v2.4 — Track B: advanced components and patterns
+
+Dependencies: 03.
+
+- [ ] 04.01 — Use the capability checklist below. For every named item inspect current source and reference evidence, implement or compose a working example, and record actual source/preview links; no item may disappear or count as complete merely because evaluated.
+- [ ] 04.02 — Ship small focused batches by family: terminal, shells, data, monitoring, visualization, productivity, AI and website patterns. Use typed Astro props/slots, native HTML and minimal progressive enhancement; avoid fake backends and arbitrary dependencies.
+- [ ] 04.03 — Apply component definition of done to each item; maintain existing API, README, exports, catalog, registry and docs parity where relevant.
+- [ ] 04.04 — Build responsive reference compositions demonstrating cross-family interoperability; verify consumer package imports and document usage.
+- [ ] 04.05 — Update plugin component resolver and authoring workflow to reflect actual released/pinned capabilities; validate and register release.
+
+## 05 — v2.5 — Track C: Tuile-inspired widgets
+
+Dependencies: 03,04 (monitoring/data foundations).
+
+- [ ] 05.01 — Establish widget contract using existing primitives: typed input, units, timestamp, source, freshness, loading, empty, error, stale, degraded and disabled states; no hidden polling or invented data.
+- [ ] 05.02 — Implement or compose CPU, memory, disk, network, service status, uptime, process, resource, agent-worker, job queue, clock, calendar, counter, shortcuts, activity, token/cost, event, system info, deployment and workflow widgets.
+- [ ] 05.03 — Define chart alternatives, accessible summaries, text labels, keyboard behavior and stable layout during data refresh; use semantic colors plus text.
+- [ ] 05.04 — Build a coherent operations dashboard from widgets, with deterministic fixture data clearly identified; verify narrow/wide layouts, themes, density and state changes.
+- [ ] 05.05 — Integrate widgets into registry and docs without duplicate source; update plugin widget-composition, data binding and resolution guidance; verify and register release.
+
+## 06 — v2.6 — Track D: installation and migration
+
+Dependencies: 01,03,04,05.
+
+- [ ] 06.01 — Audit existing shadcn-compatible registry, package exports, packed consumer fixture and installation docs; decide smallest useful CLI implementation, reuse existing tooling.
+- [ ] 06.02 — Implement init and add (frame, command-palette, widgets, operations-dashboard) or equivalent supported registry workflow; validate dependency graph and duplicate installation.
+- [ ] 06.03 — Implement theme list/apply, tokens generate/validate, audit, migrate, doctor and update; provide help, exit codes, dry-run, diff, non-destructive merge, rollback and explicit overwrite policy.
+- [ ] 06.04 — Verify no credentials embedded, private repo access respected, paths safe, no arbitrary remote execution, compatibility checked and existing files preserved.
+- [ ] 06.05 — Test fresh install, partial install, repeat install, incompatible version, dirty tree, dry run, upgrade and rollback in isolated Astro/Tailwind v4 consumer.
+- [ ] 06.06 — Document package and registry distribution; prepare versioned artifacts but do not publish npm/tag without separate approval; update plugin installation workflow and release.
+
+## 07 — v2.7 — Track E: drift detection and verification
+
+Dependencies: 03,06.
+
+- [ ] 07.01 — Extend existing design:check/design:strict and catalog checks rather than creating duplicate systems; detect unauthorized radius, frame geometry, hardcoded tokens, missing state/accessibility and inconsistent catalog/exports.
+- [ ] 07.02 — Distinguish deterministic static findings from rendered checks; provide file/line evidence, severity, remediation and scoped exceptions.
+- [ ] 07.03 — Implement audit and safe repair workflow with dry-run, minimal diff, explicit exception reasons and rerun gates; test positive and negative fixtures.
+- [ ] 07.04 — Test visual behavior at 320/390/768/1280 widths, 200% zoom, text expansion, keyboard, focus, contrast, forced colors, reduced motion and theme/density combinations proportional to risk.
+- [ ] 07.05 — Expand Firefox/WebKit, assistive technology, physical touch and SSR compatibility evidence where available; explicitly retain unsupported/unverified scope.
+- [ ] 07.06 — Preserve local verification policy; no CI restoration without approval. Update plugin audit/repair/verification skills and register release.
+
+## 08 — v3.0 — Track E: integrated engineering platform
+
+Dependencies: 01-07.
+
+- [ ] 08.01 — Integrate all 13 workflow phases: reference research, inventory, extraction, contract, tokens, Astro foundation, components, widgets, migration, visual verification, repair, enforcement, delivery.
+- [ ] 08.02 — Ensure implement is default; expose research, contract, extract, generate, components, widgets, migrate, audit, repair and verify modes with shared acceptance criteria.
+- [ ] 08.03 — Reconcile plugin starter files with canonical sources; prefer pinned canonical library, preserve explicit offline fallback, avoid contradictory duplicated contracts.
+- [ ] 08.04 — Execute full lifecycle in a separate authorized Astro project or isolated realistic fixture: inventory every applicable file/route/state, migrate without changing business logic, verify build and browser, repair and record evidence.
+- [ ] 08.05 — Verify target project documentation: AGENTS, DESIGN, DESIGNTOKENS, BRAND, COMPONENTS and design docs (principles, references, typography, color, spacing, borders, iconography, layout, responsive, motion, states, component specs, accessibility, plan, coverage, verification) using existing conventions.
+- [ ] 08.06 — Verify target token JSON, CSS reset/global/theme/typography/borders/layout/motion/utilities/accessibility, native Astro components/layouts/pages, generation/validation/audit scripts and tests; adapt paths rather than duplicate.
+- [ ] 08.07 — Verify all required capabilities and tracks, versioned plugin manifest, source archive and current release readback; document actual compatibility, unresolved blockers and rollback.
+
+## 09 — v3.1 — Track F: standalone master skill
+
+Dependencies: 08.
+
+- [ ] 09.01 — Create single-entry tui-design-engineering skill with SKILL.md, agents/openai.yaml, linked references for contract, implementation protocol, component resolution, token architecture, Astro/Tailwind, migration and verification.
+- [ ] 09.02 — Bundle tested inventory/audit/token validation scripts and design templates plus explicitly marked fallback source assets; reuse canonical material and pin provenance.
+- [ ] 09.03 — Follow skill-creator initialization, validation and packaging workflow; test representative invocation without the modular plugin and verify canonical resolution plus offline fallback.
+- [ ] 09.04 — Package complete skill.zip and provide install instructions; verify registration if supported, otherwise disclose manual import. Update plugin docs with exact standalone version.
+- [ ] 09.05 — Reconcile all tracks and capability IDs against final evidence; final report includes commit/PR links, plugin release, skill archive, actual tests, known limitations and remaining owner decisions.
+
+## Track B — individual capability ledger (64 candidates)
+
+Each checkbox requires actual implementation or verified composition plus the definition of done. Existing functionality may satisfy an item only after source and behavior reconciliation. Record links and evidence inline as work completes.
+
+### B01 — Terminal interfaces
+
+- [ ] B01.01 — Terminal emulator surface: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B01.02 — Command input: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B01.03 — Command history: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B01.04 — Terminal output: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B01.05 — Log viewer: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B01.06 — ASCII banner: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B01.07 — Keyboard shortcut panel: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B01.08 — Shell prompt: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+
+### B02 — Application shells
+
+- [ ] B02.01 — Command palette: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B02.02 — Status bar: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B02.03 — Application menubar: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B02.04 — Resizable panels: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B02.05 — Split view: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B02.06 — Workspace switcher: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B02.07 — Inspector panel: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B02.08 — Activity bar: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+
+### B03 — Data interfaces
+
+- [ ] B03.01 — Advanced data table: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B03.02 — Data grid: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B03.03 — Property inspector: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B03.04 — Key-value display: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B03.05 — Diff viewer: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B03.06 — JSON explorer: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B03.07 — File explorer: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B03.08 — Event timeline: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+
+### B04 — System monitoring
+
+- [ ] B04.01 — Process monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B04.02 — CPU monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B04.03 — Memory monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B04.04 — Disk usage: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B04.05 — Network monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B04.06 — Service status: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B04.07 — Uptime display: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B04.08 — Resource meter: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+
+### B05 — Visualization
+
+- [ ] B05.01 — ASCII bar chart: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B05.02 — Sparkline: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B05.03 — Braille chart: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B05.04 — Heatmap: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B05.05 — Histogram: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B05.06 — Gauge: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B05.07 — Time-series chart: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B05.08 — Dependency graph: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+
+### B06 — Productivity
+
+- [ ] B06.01 — Task board: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B06.02 — Calendar: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B06.03 — Agenda: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B06.04 — Timer: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B06.05 — Command launcher: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B06.06 — Search interface: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B06.07 — Notification center: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B06.08 — Activity feed: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+
+### B07 — AI interfaces
+
+- [ ] B07.01 — Agent status: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B07.02 — Tool execution trace: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B07.03 — Token usage: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B07.04 — Model selector: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B07.05 — Prompt editor: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B07.06 — Streaming output: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B07.07 — Agent timeline: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B07.08 — Workflow monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+
+### B08 — Website patterns
+
+- [ ] B08.01 — Terminal hero: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B08.02 — Feature matrix: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B08.03 — Pricing table: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B08.04 — Documentation shell: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B08.05 — Project showcase: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B08.06 — Technical footer: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B08.07 — Changelog: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B08.08 — API reference: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+
+## Track C — individual widget ledger
+
+- [ ] C.01 — CPU widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.02 — Memory widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.03 — Disk widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.04 — Network widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.05 — Service status widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.06 — Uptime widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.07 — Process widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.08 — Resource widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.09 — Agent worker widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.10 — Job queue widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.11 — Clock widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.12 — Calendar widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.13 — Counter widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.14 — Shortcuts widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.15 — Activity widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.16 — Token/cost widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.17 — Event widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.18 — System info widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.19 — Deployment widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.20 — Workflow widget: implement or compose typed data/state contract, preview and verification.
+
+## Cross-track acceptance gates
+
+- [ ] G.01 All A–F tracks and 00–09 milestones reconciled; every B/C capability has evidence or explicit owner-approved disposition.
+- [ ] G.02 Exact 4+4/2/1 square frame, integrated matching-background titles and uninterrupted untitled frames verified in rendered themes.
+- [ ] G.03 Canonical token graph and generated CSS agree; no uncontrolled design drift.
+- [ ] G.04 Package export/API/README/registry/catalog/previews agree; existing compatibility preserved or migration documented.
+- [ ] G.05 Run applicable pnpm catalog:inventory, design:check, design:strict, check, build, validate, test:interactions, test:consumer, registry and preview checks; record exact commands/results and limitations. Screenshot capture is optional unless needed for a specific visual acceptance test; do not block unrelated source work.
+- [ ] G.06 Complete separate Astro consumer migration with file-by-file coverage and business logic preservation; actual rendered verification and fixes.
+- [ ] G.07 Updated private plugin and separate validated skill.zip delivered; canonical source provenance, release version and readback verified.
+- [ ] G.08 Final review of unresolved blockers, owner approvals, rollback, changed files and PR evidence; no false completion or publication claims.
+
+## Checkpoint log
+
+| Date | Task | Evidence / result | Next |
+|---|---|---|---|
+| 2026-11-26 | Master roadmap authored | All six tracks, milestones and candidate families captured; no implementation checks claimed | 00.01 |
