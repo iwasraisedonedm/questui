@@ -1,0 +1,7 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import TextMotion from './internal/TextMotion.astro';
+type Props=HTMLAttributes<'span'> & {value:number; from?:number; active?:boolean; duration?:number};
+const {value,from=0,active=false,duration=600,class:className,...attributes}=Astro.props;
+---
+<span {...attributes} class:list={['tui-motion-animated-counter',className]}><TextMotion mode="counter" text={String(Number.isFinite(value)?Math.round(value):0)} {active} {duration} start={Number.isFinite(from)?Math.round(from):0} end={Number.isFinite(value)?Math.round(value):0}/></span>

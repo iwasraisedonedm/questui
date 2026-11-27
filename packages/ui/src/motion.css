@@ -1,0 +1,11 @@
+@layer components {
+.tui-text-motion {display:inline-grid;grid-template-columns:minmax(0,1fr) auto;max-inline-size:100%;vertical-align:baseline;white-space:pre-wrap;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.tui-motion-readable,[data-motion-display]{grid-area:1/1;}
+.tui-text-motion[data-running] .tui-motion-readable{opacity:0;}
+.tui-text-motion[data-running][data-mode="glitch"] [data-motion-display]{animation:tui-motion-offset var(--tui-motion-slow) var(--tui-motion-ease) 2;}
+[data-motion-cursor]{grid-column:2;color:var(--tui-accent);}
+.tui-text-motion[data-running] [data-motion-cursor]{animation:tui-motion-cursor var(--tui-motion-slow) steps(2,end) 2;}
+@keyframes tui-motion-offset {0%,100%{transform:none}35%{transform:translateX(1px)}65%{transform:translateX(-1px)}}
+@keyframes tui-motion-cursor {50%{opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){.tui-text-motion .tui-motion-readable{opacity:1!important}.tui-text-motion [data-motion-display]{display:none!important}.tui-text-motion [data-motion-cursor]{animation:none!important}}

@@ -89,6 +89,8 @@ The package exports these Astro components:
 - **Authentication & administration:** `LoginForm`, `RegistrationForm`, `PasswordResetForm`, `VerificationForm`, `AccountMenu`, `UserDirectory`, `RoleBadge`, `PermissionMatrix`, `SessionList`, `ApiKeyList`, `AuditTrail`, `SettingsGroup`
 - **Monitoring & developer utilities:** `ServiceTopology`, `HealthMatrix`, `IncidentTimeline`, `LatencyMonitor`, `UptimeGrid`, `EditorFrame`, `LineNumbers`, `Minimap`, `GitGraph`, `DebugPanel`, `BreakpointList`, `SearchResults`
 
+- **Text motion:** `Typewriter`, `TextScramble`, `CharacterReveal`, `TextGlitch`, `AnimatedCounter`, `CursorBlink`
+
 ## Themes
 
 The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Apply one with `data-tui-theme` on a wrapper to scope the theme.

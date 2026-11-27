@@ -1,0 +1,17 @@
+import {test,expect} from '@playwright/test';
+test('text motion preserves final SSR text and supports replay',async({page})=>{
+ await page.goto('/components/');
+ const frame=page.locator('[data-component-preview="typewriter"]');
+ await expect(frame.locator('.tui-motion-readable')).toHaveText('SYSTEM READY');
+ await expect(frame.locator('[data-motion-display]')).toBeHidden();
+ await frame.getByRole('button',{name:'Replay'}).click();
+ await expect(frame.locator('tui-text-motion')).not.toHaveAttribute('data-running','',{timeout:3000});
+ await expect(frame.locator('.tui-motion-readable')).toBeVisible();
+});
+test('reduced motion prevents animation',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/components/');
+ const frame=page.locator('[data-component-preview="typewriter"]');
+ await frame.getByRole('button',{name:'Replay'}).click();
+ await expect(frame.locator('[data-motion-display]')).toBeHidden();
+});

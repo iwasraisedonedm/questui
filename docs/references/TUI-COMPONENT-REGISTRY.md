@@ -281,3 +281,12 @@ WebTUI, TUIMorphic, Termcn, Textfox, and [SRCL](https://www.sacred.computer/) ar
 ### Batch 16 — SRCL-inspired original graphics and application compositions
 
 Reference: [SRCL AI-readable component catalog](https://www.sacred.computer/llm/components/AGENTS.md), WebTUI, TUIMorphic, Termcn and Textfox. Original Astro implementations, no upstream source copied. See [machine-readable batch catalog](../components/batch-16.catalog.json).
+
+### Text motion — original Astro implementations
+
+- [Typewriter](../../packages/ui/src/components/Typewriter.astro): Sequential character typing with stable text layout.
+- [TextScramble](../../packages/ui/src/components/TextScramble.astro): Deterministic character substitution resolving to the supplied text.
+- [CharacterReveal](../../packages/ui/src/components/CharacterReveal.astro): Staggered character opacity reveal.
+- [TextGlitch](../../packages/ui/src/components/TextGlitch.astro): Brief offset text distortion without flashing.
+- [AnimatedCounter](../../packages/ui/src/components/AnimatedCounter.astro): Numeric interpolation from a supplied start to a final value.
+- [CursorBlink](../../packages/ui/src/components/CursorBlink.astro): Finite terminal cursor blink, opt-in.
