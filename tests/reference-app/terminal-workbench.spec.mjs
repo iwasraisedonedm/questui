@@ -7,7 +7,9 @@ test('terminal workbench composes escaped fixture output, log, banner, prompt an
     await expect(page.getByRole('heading', { name: 'Terminal Workbench' })).toBeVisible();
     await expect(page.getByRole('img', { name: 'ASCII art: TUI DEMO' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Fixture output lines' })).toContainText('No shell is attached.');
-    await expect(page.getByRole('region', { name: 'Fixture activity log' })).toContainText('Loaded deterministic fixture.');
+    await expect(page.getByRole('region', { name: 'Fixture activity log' })).toContainText(
+      'Loaded deterministic fixture.',
+    );
     await expect(page.getByText('Move between controls')).toBeVisible();
     await expect(page.locator('.tui-prompt-line code')).toHaveText('status');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -40,7 +42,11 @@ test('replay is explicitly local and history filtering stays separate', async ({
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
-      value: { writeText: async (text) => { document.body.dataset.copiedFixture = text; } },
+      value: {
+        writeText: async (text) => {
+          document.body.dataset.copiedFixture = text;
+        },
+      },
     });
   });
   await page.locator('[data-history-row]:visible').getByRole('button', { name: 'Copy' }).click();

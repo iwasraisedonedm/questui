@@ -1,5 +1,7 @@
 ---
+import type { HTMLAttributes } from 'astro/types';
 type Props={id:string;number:number;text:string;referenceId?:string};
 const {id,number,text,referenceId}=Astro.props;
+// DPUB-ARIA's doc-footnote role is not yet listed in Astro's built-in role union.
 ---
-<div id={id} role="doc-footnote" class="border-t border-terminal-line py-2 text-xs"><sup>{number}</sup> {text} {referenceId&&<a href={'#'+referenceId} aria-label={'Return to reference '+number} class="text-terminal-accent underline underline-offset-2">↩</a>}</div>
+<div id={id} role={'doc-footnote' as HTMLAttributes<'div'>['role']} class="border-t border-terminal-line py-2 text-xs"><sup>{number}</sup> {text} {referenceId&&<a href={'#'+referenceId} aria-label={'Return to reference '+number} class="text-terminal-accent underline underline-offset-2">↩</a>}</div>

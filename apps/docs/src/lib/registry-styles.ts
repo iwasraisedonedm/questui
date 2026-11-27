@@ -1,5 +1,13 @@
 // One install entry and the package CSS files it imports, in the same directory.
-const styles = ['styles.css', 'theme.css', 'tokens.css', 'contract.css', 'widget-region.css', 'components.css', 'motion.css'] as const;
+const styles = [
+  'styles.css',
+  'theme.css',
+  'tokens.css',
+  'contract.css',
+  'widget-region.css',
+  'components.css',
+  'motion.css',
+] as const;
 
 export const registryStyles = styles.map((file) => ({
   path: `packages/ui/src/${file}`,

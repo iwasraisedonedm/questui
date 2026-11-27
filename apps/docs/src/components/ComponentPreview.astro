@@ -8,11 +8,15 @@ interface Props {
 }
 
 import { playgroundSlugs, type PlaygroundSlug } from '../lib/playground-examples';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 const { name, slug, api, usage, description } = Astro.props;
 const hasPlayground = playgroundSlugs.includes(slug as PlaygroundSlug);
-const hasScreenshot = existsSync(resolve(process.cwd(), 'public/screenshots/components', `${slug}.png`));
+const capturePath = resolve(process.cwd(), 'public/screenshots/components', `${slug}.png`);
+const capture = existsSync(capturePath) ? readFileSync(capturePath) : undefined;
+const hasDimensions = capture && capture.length >= 24 && capture.toString('ascii', 12, 16) === 'IHDR';
+const width = hasDimensions ? capture.readUInt32BE(16) : undefined;
+const height = hasDimensions ? capture.readUInt32BE(20) : undefined;
 ---
 
 <article id={`component-${slug}`} class="flex min-w-0 flex-col border border-terminal-line bg-terminal-bg" data-component-entry={slug}>
@@ -27,7 +31,7 @@ const hasScreenshot = existsSync(resolve(process.cwd(), 'public/screenshots/comp
   </figure>
   <div class="mt-auto border-t border-terminal-line px-4 py-3">
     <p class="min-h-10 text-xs leading-5 text-terminal-muted">{description}</p>
-    {hasScreenshot && <img class="mt-3 block max-h-48 w-full border border-terminal-line object-contain object-left-top" src={`/screenshots/components/${slug}.png`} alt={`${name} component in its documented dark-theme preview state`} loading="lazy" />}
+    {capture && <img class="mt-3 block max-h-48 w-full border border-terminal-line object-contain object-left-top" src={`/screenshots/components/${slug}.png`} alt={`${name} component in its documented dark-theme preview state`} loading="lazy" decoding="async" {width} {height} />}
     <div class="mt-3 flex flex-wrap gap-4 text-xs">
       <a class="text-terminal-accent underline" href={`#api-${slug}`}>API</a>
       <a class="text-terminal-accent underline" href={`#usage-${slug}`}>Usage</a>

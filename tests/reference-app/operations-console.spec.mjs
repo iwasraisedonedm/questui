@@ -4,7 +4,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/operations/');
 });
 
-test('service search, empty recovery, and table and resource selection update the inspection panel', async ({ page }) => {
+test('service search, empty recovery, and table and resource selection update the inspection panel', async ({
+  page,
+}) => {
   const rows = page.locator('[data-service-row]');
   await expect(rows).toHaveCount(4);
 
@@ -23,11 +25,11 @@ test('service search, empty recovery, and table and resource selection update th
   const resources = page.getByRole('group', { name: 'Service resources' });
   await resources.getByText('Maintenance', { exact: true }).click();
   const resource = resources.getByRole('button', { name: 'ingest-gateway-04' });
-  const geometry = await resource.evaluate(el => [el.offsetWidth, el.offsetHeight]);
+  const geometry = await resource.evaluate((el) => [el.offsetWidth, el.offsetHeight]);
   await resource.focus();
   await resource.press('Space');
   await expect(resource).toHaveAttribute('aria-pressed', 'true');
-  expect(await resource.evaluate(el => [el.offsetWidth, el.offsetHeight])).toEqual(geometry);
+  expect(await resource.evaluate((el) => [el.offsetWidth, el.offsetHeight])).toEqual(geometry);
   await expect(page.locator('[data-selected-name]')).toHaveText('ingest-gateway-04');
   await expect(page.locator('[data-selected-region]')).toHaveText('ap-south');
 });
@@ -101,7 +103,7 @@ test('density and cell layout preserve selection and scoped editing', async ({ p
   for (const density of ['compact', 'comfortable', 'standard']) {
     await page.getByLabel('Density').selectOption(density);
     await expect(root).toHaveAttribute('data-tui-density', density);
-    const minimum = await page.getByLabel('Density').evaluate(el => getComputedStyle(el).minBlockSize);
+    const minimum = await page.getByLabel('Density').evaluate((el) => getComputedStyle(el).minBlockSize);
     expect(minimum).toBe({ compact: '32px', standard: '40px', comfortable: '48px' }[density]);
     await expect(page.locator('[data-selected-name]')).toHaveText('cache-node-us-03');
     await expect(search).toHaveValue('cache ');
@@ -114,30 +116,45 @@ test('connected widgets follow the slot with single seams, including forced colo
   await page.setViewportSize({ width: 1280, height: 900 });
   const groups = page.locator('main .tui-widget-region');
   await expect(groups).toHaveCount(3);
-  const sidebarEdge = await page.locator('.operations-sidebar .tui-widget + .tui-widget').evaluate(el => {
+  const sidebarEdge = await page.locator('.operations-sidebar .tui-widget + .tui-widget').evaluate((el) => {
     const style = getComputedStyle(el);
     return [style.borderInlineStartWidth, style.borderBlockStartWidth];
   });
   expect(sidebarEdge).toEqual(['0px', '1px']);
-  const seamWidths = () => groups.evaluateAll(regions => regions.map(region => {
-    const group = region.querySelector('.tui-widget-group');
-    const [first, second] = group.querySelectorAll(':scope > .tui-widget');
-    const edge = getComputedStyle(second);
-    const start = getComputedStyle(first);
-    return [getComputedStyle(group).borderInlineStartWidth, start.borderInlineEndWidth, start.borderBlockEndWidth, edge.borderInlineStartWidth, edge.borderBlockStartWidth];
-  }));
+  const seamWidths = () =>
+    groups.evaluateAll((regions) =>
+      regions.map((region) => {
+        const group = region.querySelector('.tui-widget-group');
+        const [first, second] = group.querySelectorAll(':scope > .tui-widget');
+        const edge = getComputedStyle(second);
+        const start = getComputedStyle(first);
+        return [
+          getComputedStyle(group).borderInlineStartWidth,
+          start.borderInlineEndWidth,
+          start.borderBlockEndWidth,
+          edge.borderInlineStartWidth,
+          edge.borderBlockStartWidth,
+        ];
+      }),
+    );
   expect(await seamWidths()).toEqual(Array.from({ length: 3 }, () => ['1px', '0px', '0px', '1px', '0px']));
-  await groups.evaluateAll(regions => regions.forEach(region => { region.style.inlineSize = '30rem'; }));
+  await groups.evaluateAll((regions) =>
+    regions.forEach((region) => {
+      region.style.inlineSize = '30rem';
+    }),
+  );
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   expect(await seamWidths()).toEqual(Array.from({ length: 3 }, () => ['1px', '0px', '0px', '0px', '1px']));
   await page.keyboard.press('Tab');
   const trigger = page.getByRole('button', { name: 'Restart selected service' });
   await trigger.focus();
   await expect(trigger).toBeFocused();
-  expect(await trigger.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none');
+  expect(await trigger.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
 });
 
-test('event triage connects the selected service, event filters and output without stealing focus', async ({ page }) => {
+test('event triage connects the selected service, event filters and output without stealing focus', async ({
+  page,
+}) => {
   const severity = page.getByLabel('Severity');
   const scope = page.getByLabel('Event scope');
   const stream = page.getByRole('region', { name: '02 / Event stream' });
@@ -165,12 +182,15 @@ test('event triage connects the selected service, event filters and output witho
 test('console shell follows available space with one sidebar seam', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const main = page.locator('.operations-main');
-  const widths = () => main.evaluate(el => {
-    const css = getComputedStyle(el);
-    return [css.borderBlockStartWidth, css.borderInlineStartWidth];
-  });
+  const widths = () =>
+    main.evaluate((el) => {
+      const css = getComputedStyle(el);
+      return [css.borderBlockStartWidth, css.borderInlineStartWidth];
+    });
   expect(await widths()).toEqual(['0px', '1px']);
-  await page.locator('[data-operations-console]').evaluate(el => { el.style.maxInlineSize = '38rem'; });
+  await page.locator('[data-operations-console]').evaluate((el) => {
+    el.style.maxInlineSize = '38rem';
+  });
   expect(await widths()).toEqual(['1px', '0px']);
   await expect(page.getByRole('button', { name: 'Restart selected service' })).toBeVisible();
 });

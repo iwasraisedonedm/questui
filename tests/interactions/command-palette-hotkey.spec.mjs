@@ -18,7 +18,7 @@ test('command palette claims only its opt-in chord and never hijacks editing', a
   await expect(input).toBeFocused();
 
   await link.focus();
-  await link.evaluate(node => {
+  await link.evaluate((node) => {
     node.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, isComposing: true }));
     node.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, repeat: true }));
   });
@@ -58,11 +58,13 @@ test('hotkey respects another modal and IME Enter does not activate an available
   });
   await page.keyboard.press('Control+k');
   await expect(root.locator('dialog')).toBeHidden();
-  await page.locator('#other-modal').evaluate(node => node.close());
+  await page.locator('#other-modal').evaluate((node) => node.close());
   await root.getByRole('button', { name: 'Open commands' }).click();
   const search = root.getByRole('searchbox');
   await search.fill('sample input');
-  await search.evaluate(node => node.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true })));
+  await search.evaluate((node) =>
+    node.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true })),
+  );
   await expect(root.locator('dialog')).toBeVisible();
   await search.press('Enter');
   await expect(page.locator('#command-input')).toBeFocused();

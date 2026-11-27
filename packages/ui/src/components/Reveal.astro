@@ -4,5 +4,9 @@ type Own={active?:boolean;effect?:'fade'|'scan';duration?:number};
 type Props=Omit<HTMLAttributes<'div'>,keyof Own> & Own;
 const {active=false,effect='fade',duration=240,class:className,style,...attributes}=Astro.props;
 const ms=Number.isFinite(duration)?Math.max(100,Math.min(1000,duration)):240;
+const durationStyle=ms+'ms';
+const inlineStyle=typeof style==='string'
+  ? style+';--tui-reveal-duration:'+durationStyle
+  : {...style,'--tui-reveal-duration':durationStyle};
 ---
-<div {...attributes} class:list={['tui-reveal',className]} data-active={String(active)} data-effect={effect} style:list={[style,{'--tui-reveal-duration':ms+'ms'}]}><slot /></div>
+<div {...attributes} class:list={['tui-reveal',className]} data-active={String(active)} data-effect={effect} style={inlineStyle}><slot /></div>

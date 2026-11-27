@@ -11,7 +11,7 @@ test('worker policy validates, reviews, applies, and discards at 320px without n
   const dialog = root.getByRole('dialog', { name: 'Review Worker execution policy' });
   const status = root.locator('[data-staged-status]');
   const requests = [];
-  page.on('request', request => requests.push(request.url()));
+  page.on('request', (request) => requests.push(request.url()));
 
   await review.press('Enter');
   await expect(status).toHaveText('No changes to review.');
@@ -66,14 +66,16 @@ test('StagedForm supports text trimming and an immutable, vetoable apply event',
   const field = root.getByRole('textbox', { name: 'Release label' });
   const review = root.getByRole('button', { name: 'Review changes' });
   const dialog = root.getByRole('dialog', { name: 'Review Release policy' });
-  await root.evaluate(node => {
-    node.addEventListener('tui-staged-form-before-apply', event => {
+  await root.evaluate((node) => {
+    node.addEventListener('tui-staged-form-before-apply', (event) => {
       if (event.detail.values.label === 'Denied') event.preventDefault();
     });
-    node.addEventListener('tui-staged-form-apply', event => {
+    node.addEventListener('tui-staged-form-apply', (event) => {
       const detail = event.detail;
       node.dataset.applied = JSON.stringify(detail);
-      node.dataset.immutable = [detail, detail.values, detail.changes, detail.changes[0]].every(Object.isFrozen).toString();
+      node.dataset.immutable = [detail, detail.values, detail.changes, detail.changes[0]]
+        .every(Object.isFrozen)
+        .toString();
     });
   });
   await field.fill('   ');
@@ -91,7 +93,10 @@ test('StagedForm supports text trimming and an immutable, vetoable apply event',
   await review.press('Enter');
   await dialog.getByRole('button', { name: 'Apply changes' }).press('Enter');
   await expect(field).toHaveValue('Candidate');
-  await expect(root).toHaveAttribute('data-applied', '{"values":{"label":"Candidate","count":2},"changes":[{"name":"label","previousValue":"Stable","value":"Candidate"}]}');
+  await expect(root).toHaveAttribute(
+    'data-applied',
+    '{"values":{"label":"Candidate","count":2},"changes":[{"name":"label","previousValue":"Stable","value":"Candidate"}]}',
+  );
   await expect(root).toHaveAttribute('data-immutable', 'true');
 });
 

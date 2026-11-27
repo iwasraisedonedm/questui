@@ -1,5 +1,7 @@
 # Contributing
 
+Start with `pnpm quality` for workspace Astro diagnostics, Biome lint and formatting checks. Use `pnpm format` for the maintained JS/TS/JSON scope. See [project quality and minification](docs/design/PROJECT-QUALITY.md) for coverage and limits.
+
 This repository maintains a focused Astro component library for compact TUI and ASCII-influenced interfaces. Keep contributions centered on reusable terminal surfaces, controls, interaction patterns, and theme primitives grounded in the [design language](docs/design/TUI-DESIGN-LANGUAGE.md) and [component coverage roadmap](docs/components/COMPONENT-COVERAGE-ROADMAP.md).
 
 ## Set up the repository
