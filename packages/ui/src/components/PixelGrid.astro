@@ -4,4 +4,4 @@ type Props={name:string;label:string;width?:number;height?:number;selected?:numb
 const {name,label,width=5,height=5,selected=[]}=Astro.props;
 const w=clampInt(width,1,16,5),h=clampInt(height,1,16,5);
 ---
-<fieldset class="min-w-0 border border-terminal-line bg-terminal-panel p-3"><legend class="text-xs">{label}</legend><div class="tui-b16-pixel-grid" style={'grid-template-columns:repeat('+w+',1.35rem)'}>{Array.from({length:w*h},(_,i)=><label><input type="checkbox" name={name} value={i} checked={selected.includes(i)} aria-label={'Pixel '+(i%w+1)+', '+(Math.floor(i/w)+1)}/></label>)}</div></fieldset>
+<fieldset class="min-w-0 border border-terminal-line bg-terminal-panel p-3"><legend class="text-xs">{label}</legend><div class="tui-b16-pixel-grid overflow-auto" style={'grid-template-columns:repeat('+w+',max(24px,1.5rem))'}>{Array.from({length:w*h},(_,i)=><label><input type="checkbox" name={name} value={i} checked={selected.includes(i)} aria-label={'Pixel '+(i%w+1)+', '+(Math.floor(i/w)+1)}/></label>)}</div></fieldset>
