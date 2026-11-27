@@ -20,9 +20,11 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
-Next: 01.01 (reconcile the already registered v2.1 plugin against the actual source and remaining milestone requirements). Baseline runtime gaps are explicitly recorded below; do not treat them as release certification.
+Next in requested batch two (top-level steps 26–50): 04.01. The first-batch handoff was supplied by the owner; earlier unchecked rows are not silently marked verified.
 
 ### Verified integration checkpoint
+
+- Batch two steps 26–28 (03.07–03.09): the frame title wraps in flow and respects logical start; existing Box, Card and CardDouble behavior is preserved. Verified Chromium frame masking at 320px, RTL, long labels, CSS zoom, forced colors, nine themes and three densities; Astro build, 356-entry parity and a packed consumer build passed. [Private plugin v2.2.0](https://chatgpt.com/plugins/Plugin_15ec2f1e4b00819188643c04c9951e09) updates canonical guidance and fallback frame assets. The next top-level item is 04.01; the batch is not complete.
 
 - [Design contract and Operations Console, PR #54](https://github.com/iwasraisedonedm/tui-components/pull/54), merged as `cc4acdf`. The reference workbench demonstrates the 4px / 2px gap / 4px outer rails, 2px region and 1px nested frame. Token generation and 189 contrast pairs passed; source inventory, README, registry, and previews agree on 356 exports and nine themes. Eleven focused Chromium checks passed. Catalog-wide conformance and external reference benchmarking remain open.
 - [TUI Design Architect v2.1.0](https://chatgpt.com/plugins/Plugin_15ec2f1e4b00819188643c04c9951e09) is saved in the existing private plugin. Canonical source resolution accepts a pinned commit; it prefers verified existing exports and rejects unpinned or unavailable provider input. The resolver was exercised on a local fixture from repository source; the saved skills and owner-only access were read back. This is not proof of the complete separate-project workflow or a package publication.
@@ -93,9 +95,9 @@ Dependencies: 02.
 - [ ] 03.04 — Define spacing, grid, responsive breakpoints, three densities, control minimums, zero radius, shadow defaults, motion presets and reduced-motion behavior.
 - [ ] 03.05 — Preserve and reconcile dark, light, amber, Catppuccin, Everforest, Gruvbox, Nord, Osmium and Vitesse; test semantic contrast and theme inheritance.
 - [ ] 03.06 — Implement outer frame as two independent 4px solid strokes separated by 2px (8px solid ink, 10px footprint), nested 2px and deeply nested 1px; use logical geometry and square corners.
-- [ ] 03.07 — Implement optional top-left bracketed title with small inset, surface-matched background and interruption of BOTH strokes; untitled borders uninterrupted; long labels, nested surfaces, RTL and themes must remain intact.
-- [ ] 03.08 — Reconcile Box/Card/CardDouble and existing rounded legacy variant without silently breaking consumers; choose compatibility/deprecation path and document it.
-- [ ] 03.09 — Update canonical docs, package exports if needed, registry/catalog and examples; verify computed styles, titled/untitled and nested frames, 320px viewport, zoom, forced colors, nine themes and three densities; update plugin release.
+- [x] 03.07 — Implement optional top-left bracketed title with small inset, surface-matched background and interruption of BOTH strokes; untitled borders uninterrupted; long labels, nested surfaces, RTL and themes must remain intact.
+- [x] 03.08 — Reconcile Box/Card/CardDouble and existing rounded legacy variant without silently breaking consumers; choose compatibility/deprecation path and document it.
+- [x] 03.09 — Update canonical docs, package exports if needed, registry/catalog and examples; verify computed styles, titled/untitled and nested frames, 320px viewport, zoom, forced colors, nine themes and three densities; update plugin release.
 
 ## 04 — v2.4 — Track B: advanced components and patterns
 

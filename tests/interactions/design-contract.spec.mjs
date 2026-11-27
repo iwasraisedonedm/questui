@@ -97,3 +97,61 @@ test('the workbench applies nested themes and densities and demonstrates square 
   await expect(field).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('workspace title cuts both rails, wraps at zoom, and follows logical start in RTL', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/design-system/');
+  const frame = page.locator('[data-frame-sample]');
+  const title = frame.locator('.tui-frame-title');
+  const untitled = page.locator('[data-frame-untitled]');
+  const measure = () => frame.evaluate(el => {
+    const title = el.querySelector('.tui-frame-title');
+    const body = el.querySelector('.tui-frame--region');
+    const [a,b,c] = [el,title,body].map(x => x.getBoundingClientRect());
+    const outer = parseFloat(getComputedStyle(el).borderTopWidth);
+    const inner = getComputedStyle(el,'::before');
+    return {
+      outerTop: a.top, innerBottom: a.top + outer + parseFloat(inner.top) + parseFloat(inner.borderTopWidth),
+      titleTop: b.top, titleBottom: b.bottom, bodyTop: c.top,
+      nearStart: getComputedStyle(el).direction === 'rtl' ? a.right-b.right < b.left-a.left : b.left-a.left < a.right-b.right,
+      fits: b.left >= a.left && b.right <= a.right,
+    };
+  });
+  for (const dir of ['ltr', 'rtl']) {
+    await frame.evaluate((el, value) => { el.dir = value; }, dir);
+    for (const name of themes) {
+      await page.getByRole('combobox', { name: 'Theme' }).selectOption(name);
+      const geometry = await measure();
+      expect(geometry.titleTop).toBeLessThan(geometry.outerTop);
+      expect(geometry.titleBottom).toBeGreaterThanOrEqual(geometry.innerBottom);
+      expect(geometry.nearStart).toBe(true);
+      await expect(title).toHaveCSS('background-color', await frame.evaluate(el => getComputedStyle(el).backgroundColor));
+    }
+  }
+  await frame.evaluate(el => { el.style.setProperty('--tui-frame-surface', 'var(--tui-raised)'); });
+  await expect(title).toHaveCSS('background-color', await frame.evaluate(el => getComputedStyle(el).backgroundColor));
+  await title.evaluate(el => { el.textContent = '[ A long localized title with aVeryLongUnbrokenIdentifierThatMustStillFit inside the workbench ]'; });
+  expect(await measure()).toMatchObject({ fits: true });
+  expect((await measure()).titleBottom).toBeLessThanOrEqual((await measure()).bodyTop);
+  await page.setViewportSize({ width: 640, height: 900 });
+  await page.locator('[data-design-workbench]').evaluate(el => { el.style.zoom = '2'; });
+  expect(await measure()).toMatchObject({ fits: true });
+  expect((await measure()).titleBottom).toBeLessThanOrEqual((await measure()).bodyTop);
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(title).toBeVisible();
+  await expect(untitled.locator('.tui-frame-title')).toHaveCount(0);
+  expect(await untitled.evaluate(el => getComputedStyle(el,'::before').borderTopWidth)).toBe('4px');
+});
+
+test('legacy Box and card frame choices retain their public rendering hooks', async ({ page }) => {
+  await page.goto('/components/');
+  const box = page.locator('[data-component-preview="box"] .tui-box--rounded');
+  const card = page.locator('[data-component-preview="card"] .tui-widget');
+  const double = page.locator('[data-component-preview="card-double"] .tui-card-double');
+  await expect(box).toHaveCSS('border-top-left-radius', '0px');
+  await expect(card).toHaveCSS('border-top-style', 'solid');
+  await expect(double).toHaveCSS('border-top-width', '3px');
+  await expect(double).toHaveCSS('border-top-style', 'double');
+  await expect(double.locator('.tui-card-double__eyebrow')).toBeVisible();
+  await expect(double.locator('.tui-card-double__content')).toContainText('Online');
+});
