@@ -1,15 +1,21 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'> & { label: string; initial?: number; min?: number; max?: number };
-const { label, initial = 40, min = 20, max = 80, class: className, style, ...attributes } = Astro.props;
-const clamp = (value: number, fallback: number) => Number.isFinite(value) ? Math.min(95, Math.max(5, Math.round(value))) : fallback;
-const lower = Math.min(clamp(min, 20), clamp(max, 80));
-const upper = Math.max(clamp(min, 20), clamp(max, 80));
-const start = Math.max(lower, Math.min(upper, clamp(initial, 40)));
+type Props = HTMLAttributes<'div'> & {label:string;initial?:number;min?:number;max?:number;persistKey?:string};
+const {label,initial=40,min=20,max=80,persistKey,class:className,style,...attributes}=Astro.props;
+const clamp=(value:number,fallback:number)=>Number.isFinite(value)?Math.min(95,Math.max(5,Math.round(value))):fallback;
+const lower=Math.min(clamp(min,20),clamp(max,80));
+const upper=Math.max(clamp(min,20),clamp(max,80));
+const start=Math.max(lower,Math.min(upper,clamp(initial,40)));
+const key=typeof persistKey==='string'&&/^[a-zA-Z0-9_-][a-zA-Z0-9_.:-]{0,63}$/.test(persistKey)
+  ? 'tui-pane:v1:'+persistKey : undefined;
 ---
-<tui-resizable-pane>
-  <div {...attributes} style={`--tui-pane-size:${start}%;${style ?? ''}`} class:list={['tui-resizable-pane', className]}>
-    <div class="tui-resizable-pane__controls"><label>{label}<input data-pane-range type="range" min={lower} max={upper} value={start} step="1" /></label><output data-pane-output>{start}%</output></div>
+<tui-resizable-pane data-pane-key={key} data-pane-initial={start}>
+  <div {...attributes} style={'--tui-pane-size:'+start+'%;'+(style??'')} class:list={['tui-resizable-pane',className]}>
+    <div class="tui-resizable-pane__controls">
+      <label>{label}<input data-pane-range type="range" min={lower} max={upper} value={start} step="1" /></label>
+      <output data-pane-output>{start}%</output>
+      {key&&<button type="button" class="tui-contract-control" data-pane-reset disabled>Reset pane size</button>}
+    </div>
     <div class="tui-resizable-pane__layout">
       <div class="tui-resizable-pane__primary"><slot name="primary" /></div>
       <div class="tui-resizable-pane__secondary"><slot /></div>
@@ -18,19 +24,41 @@ const start = Math.max(lower, Math.min(upper, clamp(initial, 40)));
 </tui-resizable-pane>
 <script>
   class TuiResizablePane extends HTMLElement {
-    connectedCallback() {
-      const input = this.querySelector<HTMLInputElement>('[data-pane-range]');
-      const panel = this.querySelector<HTMLElement>('.tui-resizable-pane');
-      const output = this.querySelector<HTMLOutputElement>('[data-pane-output]');
-      if (!input || !panel || !output || input.dataset.paneBound) return;
-      input.dataset.paneBound = 'true';
-      const sync = () => {
-        panel.style.setProperty('--tui-pane-size', input.value + '%');
-        output.value = input.value + '%';
+    private controller?:AbortController;
+    connectedCallback(){
+      if(this.controller)return;
+      const input=this.querySelector<HTMLInputElement>('[data-pane-range]');
+      const panel=this.querySelector<HTMLElement>('.tui-resizable-pane');
+      const output=this.querySelector<HTMLOutputElement>('[data-pane-output]');
+      const reset=this.querySelector<HTMLButtonElement>('[data-pane-reset]');
+      if(!input||!panel||!output)return;
+      const signal=(this.controller=new AbortController()).signal;
+      const key=this.dataset.paneKey;
+      const start=this.dataset.paneInitial??input.value;
+      const sync=()=>{
+        panel.style.setProperty('--tui-pane-size',input.value+'%');
+        output.value=input.value+'%';
       };
-      input.addEventListener('input', sync);
+      if(key)try{
+        const saved=localStorage.getItem(key);
+        if(saved!==null&&/^[0-9]{1,2}$/.test(saved)) {
+          const value=Number(saved);
+          if(value>=Number(input.min)&&value<=Number(input.max))input.value=saved;
+        }
+      }catch{/* Restricted storage does not disable the layout. */}
+      input.addEventListener('input',sync,{signal});
+      input.addEventListener('change',()=>{if(key)try{localStorage.setItem(key,input.value);}catch{/* Storage is optional. */}},{signal});
+      if(reset){
+        reset.disabled=false;
+        reset.addEventListener('click',()=>{
+          input.value=start;sync();
+          if(key)try{localStorage.removeItem(key);}catch{/* Storage is optional. */}
+          input.focus();
+        },{signal});
+      }
       sync();
     }
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
   }
-  if (!customElements.get('tui-resizable-pane')) customElements.define('tui-resizable-pane', TuiResizablePane);
+  if(!customElements.get('tui-resizable-pane'))customElements.define('tui-resizable-pane',TuiResizablePane);
 </script>

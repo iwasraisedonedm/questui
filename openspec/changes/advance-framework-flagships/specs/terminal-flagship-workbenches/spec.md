@@ -22,3 +22,17 @@ An independent infrastructure starter SHALL build from the verified local regist
 #### Scenario: A reader inspects a block profile
 - **WHEN** a reader inspects a known block in the built registry
 - **THEN** the tool reports the name, scope, dependencies and managed target files without writing
+
+### Requirement: Opt-in pane and grid sizing
+ResizablePane SHALL only access browser persistence when a valid caller-provided key is present. It SHALL restore an in-range stored width and provide a keyboard-accessible reset. At narrow widths it SHALL keep content reachable without losing that remembered width. DataGrid SHALL allow opt-in keyboard sizing and pinning without introducing document overflow.
+
+#### Scenario: A user returns to a saved pane and resizes a column
+- **WHEN** a page reloads with a valid saved percentage and the user adjusts one grid column
+- **THEN** the matching pane restores independently, and resizing preserves the other column widths and local table scroll
+
+### Requirement: Priority application starters
+In addition to infrastructure, the project SHALL provide independent AI Operations and Developer Workbench apps built from verified registry entries. Each SHALL expose two direct routes, preserve caller-owned page source and omit live operations.
+
+#### Scenario: A consumer installs a starter
+- **WHEN** the consumer installs the starter's named registry entries and builds its standalone app
+- **THEN** both routes render with their own caller data and real current-route navigation

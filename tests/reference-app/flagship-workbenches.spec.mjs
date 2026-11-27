@@ -86,3 +86,49 @@ test('advanced grouped grid and terminal search preserve native focus and scoped
   await expect(terminal.getByRole('status')).toHaveText('3 of 3 lines');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
 });
+
+test('opt-in pane width restores, isolates and resets without breaking narrow layouts',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/advanced/');
+  const pane=page.getByRole('slider',{name:'Workspace pane width'});
+  const other=page.getByRole('slider',{name:'Preview pane width'});
+  await pane.press('End');
+  await expect(pane).toHaveValue('80');
+  await expect(other).toHaveValue('50');
+  await page.reload();
+  await expect(pane).toHaveValue('80');
+  await expect(other).toHaveValue('50');
+  await page.setViewportSize({width:320,height:800});
+  await expect(pane).toBeHidden();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+  await page.setViewportSize({width:1280,height:900});
+  await expect(pane).toHaveValue('80');
+  await page.getByRole('button',{name:'Reset pane size'}).first().click();
+  await expect(pane).toBeFocused();
+  await expect(pane).toHaveValue('40');
+  await page.evaluate(()=>localStorage.setItem('tui-pane:v1:advanced.workspace','999'));
+  await page.reload();
+  await expect(pane).toHaveValue('40');
+});
+
+test('grid column resizing is keyboard-driven and pins identifying cells inside local overflow',async({page})=>{
+  await page.setViewportSize({width:320,height:800});
+  await page.goto('/advanced/');
+  const columns=page.getByRole('combobox',{name:'Column',exact:true});
+  const width=page.getByRole('slider',{name:'Column width'});
+  await columns.selectOption('2');
+  await width.press('End');
+  await expect(page.locator('[data-grid-width-output]')).toHaveText('320 px');
+  await columns.selectOption('0');
+  await expect(width).toHaveValue('144');
+  await columns.selectOption('2');
+  await expect(width).toHaveValue('320');
+  const table=page.getByRole('region',{name:'Observed services table'});
+  const pinned=table.getByRole('columnheader',{name:'Service'});
+  const before=await pinned.evaluate(el=>el.getBoundingClientRect().left);
+  await table.evaluate(el=>{el.scrollLeft=230;});
+  const after=await pinned.evaluate(el=>el.getBoundingClientRect().left);
+  expect(Math.abs(after-before)).toBeLessThanOrEqual(2);
+  expect(await table.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+});

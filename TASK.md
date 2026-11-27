@@ -24,6 +24,8 @@ Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earli
 
 ### Verified integration checkpoint
 
+- Framework roadmap **05 / Advanced components (pane and grid controls)** adds opt-in instance-keyed pane width restoration/reset and keyboard column sizing with sticky identifying columns. **06 / Priority starters** now includes the independent [AI Operations](templates/ai-operations/README.md) and [Developer Workbench](templates/developer-workbench/README.md) starters alongside infrastructure. All three priority starter paths exist; remaining advanced component families and seven non-priority starters remain open.
+
 - Framework roadmap **04 / Flagships**: [offline infrastructure, multi-agent and API workbenches](docs/design/FLAGSHIP-WORKBENCHES.md) are implemented and linked. Also advanced **05** with grouped DataGrid / visible-row selection and recorded terminal search, **06** with the standalone infrastructure starter, and **07** with local CLI search/inspect. The other advanced families, application starters, integrations and publication are not claimed complete.
 
 - Framework roadmap **03 / 150 Blocks**: the [block library](design/ARCHITECTURE.md#blocks-library) reaches 150 installable compositions, ten per category across the 15 planned categories. All are listed, previewable and source-installable; they reuse ten shared composition patterns and the existing design tokens/registry. This completes the numerical blocks target, not the separate applications, external integrations or publication roadmap.
