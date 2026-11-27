@@ -20,9 +20,11 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
-Batch two complete (top-level steps 26–50, 03.07–07.06). Stop at the requested boundary. The next batch starts at 08.01 and contains the 12 remaining top-level rows after this batch. The first-batch handoff was supplied by the owner; earlier unchecked rows are not silently marked verified.
+Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earlier owner handoff still has 20 top-level rows unchecked (01.01–03.06); they are not silently certified. The program-wide acceptance gates are separate. See the [track reconciliation](docs/design/ENGINEERING-WORKFLOW.md#track-reconciliation).
 
 ### Verified integration checkpoint
+
+- 08.01–09.05: [Integrated engineering and standalone delivery](docs/design/ENGINEERING-WORKFLOW.md) shares the 13-phase matrix and default implement mode between the private [TUI Design Architect v3.1.1](https://chatgpt.com/plugins/Plugin_15ec2f1e4b00819188643c04c9951e09) release and the separate TUI Design Engineering v3.1.0 skill. The release manifests, owner-only audience, file contents and full downloadable archive were verified. The standalone ZIP was validated, reproduced byte-for-byte and tested independently; native registration remains manual. The two-route isolated Astro/Tailwind fixture passed baseline and migrated builds, unchanged business data/filter logic, static audit/repair, and Chromium native focus/navigation and ready/unavailable/empty state checks at 320/1280px. Limited offline frame also built and rendered. All 64 B and 20 C capability IDs are accounted for in this ledger. This does not authorize publication, certify a deployed SSR adapter or real-device accessibility, or close the earlier handoff rows.
 
 - 07.01–07.06: [Conformance and repair](design/CONFORMANCE.md) extends the existing local checks with file/line findings, resolved square tokens, exact 4/2/4 and 2/1 frame recipes, markup/state heuristics, scoped exceptions and catalog parity. Strict source checks, the no-write repair fixtures, Astro type/build, OpenSpec and the 356-entry built registry and previews passed. Five targeted Chromium checks cover reference reflow, contrast, CSS zoom, text expansion, keyboard/focus, forced colors, reduced motion, JS-off fallback and touch emulation; separate 390px Firefox 157.0 and Playwright WebKit 27.2 smokes cover rails, horizontal reflow, keyboard and state text. Physical touch, manual assistive technology, native browser zoom, deployed SSR adapters and broader catalog conformance are not certified. The private [TUI Design Architect v2.7.0](https://chatgpt.com/plugins/Plugin_15ec2f1e4b00819188643c04c9951e09) conformance and repair guidance was registered and read back. No hosted CI restoration or public release.
 
@@ -156,23 +158,23 @@ Dependencies: 03,06.
 
 Dependencies: 01-07.
 
-- [ ] 08.01 — Integrate all 13 workflow phases: reference research, inventory, extraction, contract, tokens, Astro foundation, components, widgets, migration, visual verification, repair, enforcement, delivery.
-- [ ] 08.02 — Ensure implement is default; expose research, contract, extract, generate, components, widgets, migrate, audit, repair and verify modes with shared acceptance criteria.
-- [ ] 08.03 — Reconcile plugin starter files with canonical sources; prefer pinned canonical library, preserve explicit offline fallback, avoid contradictory duplicated contracts.
-- [ ] 08.04 — Execute full lifecycle in a separate authorized Astro project or isolated realistic fixture: inventory every applicable file/route/state, migrate without changing business logic, verify build and browser, repair and record evidence.
-- [ ] 08.05 — Verify target project documentation: AGENTS, DESIGN, DESIGNTOKENS, BRAND, COMPONENTS and design docs (principles, references, typography, color, spacing, borders, iconography, layout, responsive, motion, states, component specs, accessibility, plan, coverage, verification) using existing conventions.
-- [ ] 08.06 — Verify target token JSON, CSS reset/global/theme/typography/borders/layout/motion/utilities/accessibility, native Astro components/layouts/pages, generation/validation/audit scripts and tests; adapt paths rather than duplicate.
-- [ ] 08.07 — Verify all required capabilities and tracks, versioned plugin manifest, source archive and current release readback; document actual compatibility, unresolved blockers and rollback.
+- [x] 08.01 — Integrate all 13 workflow phases: reference research, inventory, extraction, contract, tokens, Astro foundation, components, widgets, migration, visual verification, repair, enforcement, delivery.
+- [x] 08.02 — Ensure implement is default; expose research, contract, extract, generate, components, widgets, migrate, audit, repair and verify modes with shared acceptance criteria.
+- [x] 08.03 — Reconcile plugin starter files with canonical sources; prefer pinned canonical library, preserve explicit offline fallback, avoid contradictory duplicated contracts.
+- [x] 08.04 — Execute full lifecycle in a separate authorized Astro project or isolated realistic fixture: inventory every applicable file/route/state, migrate without changing business logic, verify build and browser, repair and record evidence.
+- [x] 08.05 — Verify target project documentation: AGENTS, DESIGN, DESIGNTOKENS, BRAND, COMPONENTS and design docs (principles, references, typography, color, spacing, borders, iconography, layout, responsive, motion, states, component specs, accessibility, plan, coverage, verification) using existing conventions.
+- [x] 08.06 — Verify target token JSON, CSS reset/global/theme/typography/borders/layout/motion/utilities/accessibility, native Astro components/layouts/pages, generation/validation/audit scripts and tests; adapt paths rather than duplicate.
+- [x] 08.07 — Verify all required capabilities and tracks, versioned plugin manifest, source archive and current release readback; document actual compatibility, unresolved blockers and rollback.
 
 ## 09 — v3.1 — Track F: standalone master skill
 
 Dependencies: 08.
 
-- [ ] 09.01 — Create single-entry tui-design-engineering skill with SKILL.md, agents/openai.yaml, linked references for contract, implementation protocol, component resolution, token architecture, Astro/Tailwind, migration and verification.
-- [ ] 09.02 — Bundle tested inventory/audit/token validation scripts and design templates plus explicitly marked fallback source assets; reuse canonical material and pin provenance.
-- [ ] 09.03 — Follow skill-creator initialization, validation and packaging workflow; test representative invocation without the modular plugin and verify canonical resolution plus offline fallback.
-- [ ] 09.04 — Package complete skill.zip and provide install instructions; verify registration if supported, otherwise disclose manual import. Update plugin docs with exact standalone version.
-- [ ] 09.05 — Reconcile all tracks and capability IDs against final evidence; final report includes commit/PR links, plugin release, skill archive, actual tests, known limitations and remaining owner decisions.
+- [x] 09.01 — Create single-entry tui-design-engineering skill with SKILL.md, agents/openai.yaml, linked references for contract, implementation protocol, component resolution, token architecture, Astro/Tailwind, migration and verification.
+- [x] 09.02 — Bundle tested inventory/audit/token validation scripts and design templates plus explicitly marked fallback source assets; reuse canonical material and pin provenance.
+- [x] 09.03 — Follow skill-creator initialization, validation and packaging workflow; test representative invocation without the modular plugin and verify canonical resolution plus offline fallback.
+- [x] 09.04 — Package complete skill.zip and provide install instructions; verify registration if supported, otherwise disclose manual import. Update plugin docs with exact standalone version.
+- [x] 09.05 — Reconcile all tracks and capability IDs against final evidence; final report includes commit/PR links, plugin release, skill archive, actual tests, known limitations and remaining owner decisions.
 
 ## Track B — individual capability ledger (64 candidates)
 

@@ -1,0 +1,26 @@
+---
+import ServiceLayout from '../layouts/ServiceLayout.astro';
+import { services } from '../lib/services.mjs';
+---
+<ServiceLayout title="Services">
+  <section aria-labelledby="services-title">
+    <h1 id="services-title">Service status</h1>
+    <label for="query">Filter services</label>
+    <input id="query" type="search" />
+    <p id="results" role="status">2 services</p>
+    <ul>
+      {services.map(({name,available,latency}) => <li data-service={name}><strong>{name}</strong> <span>{available ? 'Ready' : 'Unavailable'}</span> <span>{latency === null ? 'No latency data' : latency + ' ms'}</span></li>)}
+    </ul>
+  </section>
+</ServiceLayout>
+<script>
+  import { filter, services } from '../lib/services.mjs';
+  const query = document.querySelector<HTMLInputElement>('#query')!;
+  const result = document.querySelector('#results')!;
+  query.addEventListener('input', () => {
+    const matches = filter(services, query.value);
+    for (const row of document.querySelectorAll<HTMLElement>('[data-service]'))
+      row.hidden = !matches.some(service => service.name === row.dataset.service);
+    result.textContent = matches.length === 0 ? 'No services match' : matches.length === 1 ? '1 service' : '2 services';
+  });
+</script>

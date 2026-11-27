@@ -95,3 +95,12 @@ Source milestone only: existing wider catalog conformance, runtime verification 
 - [x] 15.3 Verify the live workbench in Chromium, plus separate Firefox/WebKit narrow reference smokes; document the support boundary and preserve the private-plugin/local-verification workflow.
 
 Evidence: strict source, audit and repair fixtures, Astro type/build, strict OpenSpec, and 356 built registry/preview entries passed. Five Chromium cases and narrow Firefox/WebKit smokes passed. Static HTML and JS-off fallback were checked, not a deployed SSR adapter. Manual assistive technology, physical touch, native browser zoom and wholesale catalog certification remain out of this pass. Keep broader 4.4 and archive acceptance open.
+
+
+## 16. Integrated engineering and standalone portability
+
+- [x] 16.1 Share the integrated 13-phase workflow with the existing private plugin and packaged standalone skill while retaining canonical source precedence.
+- [x] 16.2 Migrate and verify the isolated two-route Astro service desk with its existing business data and behavior intact.
+- [x] 16.3 Verify the standalone archive, pinned resolution and limited offline build independently of the modular plugin.
+
+Evidence: standalone packaging, skill validator, positive/negative alias and resolver tests, baseline/migrated/limited offline Astro builds, Chromium 320/1280px, native filter/no-result/help behavior, strict source and strict OpenSpec passed. The private plugin v3.1.1 manifest, source archive and unchanged audience were read back. See the engineering workflow and TASK.md for limitations and track reconciliation. Broader catalog and archive acceptance remain open.
