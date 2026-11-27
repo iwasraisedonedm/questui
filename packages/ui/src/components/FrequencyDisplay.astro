@@ -5,4 +5,4 @@ type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
 const {hertz,precision=2,label='Frequency',class:className,...attributes}=Astro.props;
 const a=Math.abs(hertz),scale=a>=1e9?1e9:a>=1e6?1e6:a>=1e3?1e3:1,suffix=scale===1e9?'GHz':scale===1e6?'MHz':scale===1e3?'kHz':'Hz';const digits=Number.isFinite(precision)?Math.max(0,Math.min(6,Math.trunc(precision))):2;
 ---
-<div {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 text-xs font-semibold uppercase tracking-wide">{label}</h3><strong class="text-2xl tabular-nums">{Number.isFinite(hertz)?(hertz/scale).toFixed(digits):'—'}</strong><span class="ml-2 text-xs">{suffix}</span></div>
+<div {...attributes} class:list={['tui-chart-frame',className]}><h3 class="tui-chart-title">{label}</h3><strong class="tui-instrument-value">{Number.isFinite(hertz)?(hertz/scale).toFixed(digits):'—'}</strong>{Number.isFinite(hertz) && <span class="ml-2 tui-type-meta">{suffix}</span>}</div>

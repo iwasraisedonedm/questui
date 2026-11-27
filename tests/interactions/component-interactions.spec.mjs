@@ -297,7 +297,7 @@ test('structural modes render decorative corners and semantic separators', async
 test('developer data and AI displays expose supplied content without actions', async ({ page }) => {
   await expect(entry(page,'key-value').locator('dd').first()).toHaveText('edge-01');
   await expect(entry(page,'log').getByRole('region',{name:'Log'})).toHaveAttribute('tabindex','0');
-  const tool = entry(page,'tool-call').locator('details');
+  const tool = entry(page,'tool-call').locator('details.tui-dev-frame');
   await expect(tool).toHaveAttribute('open','');
   await tool.locator('summary').click();
   await expect(tool).not.toHaveAttribute('open','');
@@ -513,3 +513,35 @@ test('batch 16 frame scrubbing, pixel editing and permissions',async({page})=>{c
 
 
 test('GUI contract density and radius tokens resolve',async({page})=>{const result=await page.evaluate(()=>{const host=document.createElement('div');host.setAttribute('data-tui-contract','');host.setAttribute('data-tui-density','compact');const button=document.createElement('button');button.className='tui-contract-control';button.textContent='Test control';host.append(button);document.body.append(host);const compact=getComputedStyle(button).minBlockSize;host.setAttribute('data-tui-density','comfortable');const comfortable=getComputedStyle(button).minBlockSize;const radius=getComputedStyle(button).borderRadius;host.remove();return {compact,comfortable,radius};});expect(parseFloat(result.comfortable)).toBeGreaterThan(parseFloat(result.compact));expect(result.radius).toBe('0px');});
+
+test('terminal data distinguishes empty observations and exposes exact over-limit usage', async ({ page }) => {
+  const latency = entry(page, 'latency-monitor');
+  await expect(latency.getByText('No valid latency samples.')).toBeVisible();
+  await expect(latency.getByText('Threshold 200 ms')).toBeVisible();
+  await expect(entry(page, 'process-list').getByRole('region', { name: 'Processes table' })).toHaveAttribute('tabindex', '0');
+
+  const context = entry(page, 'context-meter');
+  await expect(context.getByText('Context limit exceeded.')).toBeVisible();
+  await expect(context.getByRole('meter', { name: 'Over limit' })).toHaveJSProperty('value', 32768);
+  await expect(context.getByText('32,769 / 32,768')).toBeVisible();
+});
+
+test('nested tool approvals dispatch one request and cancellation leaves controls usable', async ({ page }) => {
+  const parent = entry(page, 'tool-approval').locator('tui-tool-approval');
+  await parent.evaluate(el => {
+    const child = el.cloneNode(true);
+    child.dataset.requestId = 'nested';
+    el.setAttribute('data-observed', '');
+    el.addEventListener('tui-tool-decision', event => {
+      el.setAttribute('data-observed', el.getAttribute('data-observed') + event.detail.requestId + ';');
+      event.preventDefault();
+    });
+    el.append(child);
+  });
+  const root = entry(page, 'tool-approval').locator('tui-tool-approval[data-request-id="demo-42"]');
+  const button = root.locator('tui-tool-approval[data-request-id="nested"]').getByRole('button', { name: 'Approve' });
+  await button.click();
+  await expect(root).toHaveAttribute('data-observed', 'nested;');
+  await expect(button).toBeEnabled();
+  await expect(root.locator(':scope > section [data-approval-actions] > [data-decision="approve"]')).toBeEnabled();
+});

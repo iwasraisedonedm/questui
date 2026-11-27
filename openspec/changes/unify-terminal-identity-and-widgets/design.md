@@ -28,3 +28,9 @@ The owner explicitly prioritizes a comprehensive identity contract before furthe
 
 ## Layered token extension
 Keep existing manifest keys and add primitive/semantic/component aliases, with CSS and verifier parity. Document typed DTCG exchange separately from CSS-specific units. Source benchmark protocol requires observation evidence; no invented extraction. Preserve Tailwind v4 namespaces and nested theme behavior.
+
+## Terminal data and AI adoption
+
+Instrument plots share the existing chart frame; semantic readings and lists stay usable when a plot has no finite data. Present missing input explicitly, not as zero. A named, keyboard-accessible region owns table or source overflow. Preserve source whitespace and existing native disclosures. Heatmap intensity is a supplementary tinted background and rule; numeric values remain readable without color.
+
+AI interfaces use the same compact status and readout roles. The application still owns model selection, streamed content, actions and their outcomes. Tool approvals dispatch the existing cancelable intent once from the owning instance; nested instances and slotted markup do not commit a parent decision. Unavailable token totals do not render a bogus meter. Clamping a drawing to its domain never replaces the visible exact count.

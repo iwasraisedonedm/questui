@@ -5,4 +5,4 @@ type Props=Omit<HTMLAttributes<'fieldset'>,keyof Own>&Own;
 const {name='breakpoints',items,class:className,...attributes}=Astro.props;
 
 ---
-<fieldset {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><legend class="px-1 text-xs">Breakpoints</legend><ul class="grid gap-2">{items.map(i=><li><label class="flex gap-2 text-xs"><input type="checkbox" name={name} value={i.id} checked={i.enabled}/>{i.file}:{i.line}</label></li>)}</ul></fieldset>
+<fieldset {...attributes} class:list={['tui-chart-frame',className]}><legend class="px-1 tui-type-label">Breakpoints</legend>{items.length ? <ul class="tui-flow tui-data-list">{items.map(i=><li><label class="tui-inline-flow tui-type-meta tui-file-row"><input type="checkbox" name={name} value={i.id} checked={i.enabled}/>{i.file}:{i.line}</label></li>)}</ul> : <p class="tui-chart-empty">No breakpoints.</p>}</fieldset>

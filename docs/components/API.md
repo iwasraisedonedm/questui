@@ -221,7 +221,7 @@ All render on the server with Tailwind v4 theme roles, responsive SVG or HTML an
 | `LineChart` | Ordered category trend with finite values, constant/single-point handling and exact data table. |
 | `Sparkline` | Compact trend strip with exact ordered data values; no client chart runtime. |
 | `Histogram` | Equal-width bins over finite samples; last bin includes maximum, constant data uses one bin; exact counts in table. |
-| `Heatmap` | Semantic matrix table with intensity shading, visible exact values and missing-value markers. |
+| `Heatmap` | Keyboard-scrollable semantic matrix with contrast-safe intensity shading, exact values and missing-value markers. |
 | `Gauge` | Bounded semicircular utilization gauge with accessible meter semantics and visible value/endpoints. |
 | `DonutChart` | Nonnegative proportional segments, visible legend and exact values; zero-total empty state, repeated palette for large datasets. |
 | `ScatterPlot` | Finite XY points with independent scales, constant-axis handling, visible domain summary and exact data table. |
@@ -238,7 +238,7 @@ All render on the server with Tailwind v4 theme roles, responsive SVG or HTML an
 | `CommandHistory` | Local text filtering and user-initiated clipboard copying with status feedback; no execution. |
 | `ProcessList` | Semantic responsive process table using supplied snapshots; no process control. |
 | `NetworkStatus` | Endpoint state and latency snapshots; no probing or background monitoring. |
-| `EnvironmentVariables` | Configuration display with explicitly marked secrets omitted from rendered HTML; callers must never pass sensitive values to untrusted client props. |
+| `EnvironmentVariables` | Configuration display with explicitly marked secret values replaced by a redaction label in rendered HTML; callers must never pass sensitive values to untrusted client props. |
 | `FileChange` | File change summary with explicit state, optional prior path and diff counts. |
 
 ## Batch 12B/C — AI interfaces and advanced data

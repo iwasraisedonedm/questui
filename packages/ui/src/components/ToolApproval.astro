@@ -4,11 +4,50 @@ type Props=HTMLAttributes<'section'> & {label?:string; tool:string; action:strin
 const {label='Tool approval',tool,action,requestId,disabled=false,approveLabel='Approve',rejectLabel='Reject',class:className,...attributes}=Astro.props;
 
 ---
-<tui-tool-approval data-request-id={requestId}><section {...attributes} class:list={['tui-dev-panel','tui-widget text-xs',className]}><header class="tui-widget-header">{label}</header><div class="tui-widget-body"><p class="mb-1 font-semibold break-all">{tool}</p><p class="break-words">{action}</p><div class="my-2"><slot /></div><div class="flex flex-wrap gap-2"><button type="button" data-decision="approve" class="tui-dev-button" disabled={disabled}>{approveLabel}</button><button type="button" data-decision="reject" class="tui-dev-button" disabled={disabled}>{rejectLabel}</button></div><p data-approval-status role="status" class="mt-2 text-terminal-muted">Awaiting decision</p></div></section></tui-tool-approval>
+<tui-tool-approval data-request-id={requestId}><section {...attributes} class:list={['tui-dev-panel','tui-widget text-xs',className]}><header class="tui-widget-header">{label}</header><div class="tui-widget-body"><p class="mb-1 font-semibold break-all">{tool}</p><p class="break-words">{action}</p><div class="my-2"><slot /></div><div class="flex flex-wrap gap-2" data-approval-actions><button type="button" data-decision="approve" class="tui-dev-button tui-action-contract" disabled={disabled}>{approveLabel}</button><button type="button" data-decision="reject" class="tui-dev-button tui-action-contract" disabled={disabled}>{rejectLabel}</button></div><p data-approval-status role="status" class="mt-2 text-terminal-muted">{disabled ? "Decision unavailable" : "Awaiting decision"}</p></div></section></tui-tool-approval>
 <script>
 class TuiToolApproval extends HTMLElement {
- private controller?:AbortController;
- connectedCallback(){if(this.controller)return;this.controller=new AbortController();this.addEventListener('click',event=>{const b=(event.target as Element)?.closest<HTMLButtonElement>('button[data-decision]');if(!b||b.disabled)return;const decision=b.dataset.decision;if(decision!=='approve'&&decision!=='reject')return;const accepted=this.dispatchEvent(new CustomEvent('tui-tool-decision',{bubbles:true,cancelable:true,detail:{requestId:this.dataset.requestId,decision}}));if(!accepted)return;this.querySelectorAll<HTMLButtonElement>('button[data-decision]').forEach(button=>button.disabled=true);const status=this.querySelector<HTMLElement>('[data-approval-status]');if(status){status.textContent=decision==='approve'?'Approval requested':'Rejection requested';status.tabIndex=-1;status.focus();}},{signal:this.controller.signal});}
+ private controller?: AbortController;
+ private dispatching = false;
+
+ connectedCallback() {
+   if (this.controller) return;
+   this.controller = new AbortController();
+   this.addEventListener('click', event => {
+     if (this.dispatching || !(event.target instanceof Element)) return;
+     const button = event.target.closest<HTMLButtonElement>('[data-approval-actions] > button[data-decision]');
+     if (!button || button.disabled || button.closest('tui-tool-approval') !== this) return;
+     const decision = button.dataset.decision;
+     if (decision !== 'approve' && decision !== 'reject') return;
+
+     this.dispatching = true;
+     let accepted: boolean;
+     try {
+       accepted = this.dispatchEvent(new CustomEvent('tui-tool-decision', {
+         bubbles: true,
+         cancelable: true,
+         detail: { requestId: this.dataset.requestId, decision },
+       }));
+     } finally {
+       this.dispatching = false;
+     }
+     if (!accepted) return;
+
+     const keepFocus = document.activeElement === button;
+     this.querySelectorAll<HTMLButtonElement>('[data-approval-actions] > button[data-decision]').forEach(control => {
+       if (control.closest('tui-tool-approval') === this) control.disabled = true;
+     });
+     const status = [...this.querySelectorAll<HTMLElement>('[data-approval-status]')]
+       .find(node => node.closest('tui-tool-approval') === this);
+     if (status) {
+       status.textContent = decision === 'approve' ? 'Approval requested' : 'Rejection requested';
+       if (keepFocus) {
+         status.tabIndex = -1;
+         status.focus();
+       }
+     }
+   }, { signal: this.controller.signal });
+ }
  disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
 }
 if(!customElements.get('tui-tool-approval'))customElements.define('tui-tool-approval',TuiToolApproval);

@@ -4,5 +4,5 @@ type Props=HTMLAttributes<'div'> & {label?:string; text?:string; streaming?:bool
 const {label='Response',text='',streaming=false,announce=false,class:className,...attributes}=Astro.props;
 
 ---
-<div {...attributes} class:list={['tui-streaming-text','min-w-0 text-sm',className]} aria-label={label} aria-busy={streaming?'true':'false'}><div data-stream-content class="whitespace-pre-wrap break-words">{text}<slot /></div><span data-stream-state role={announce?'status':undefined} class="mt-1 block text-xs text-terminal-muted">{streaming?'[STREAMING]':'[COMPLETE]'}</span></div>
+<div role="group" {...attributes} class:list={['tui-streaming-text','min-w-0 text-sm',className]} aria-label={label} aria-busy={streaming?'true':'false'}><div data-stream-content class="whitespace-pre-wrap break-words">{text}<slot /></div><span data-stream-state role={announce?'status':undefined} class="mt-1 block tui-type-meta text-terminal-muted">{streaming?'[STREAMING]':'[COMPLETE]'}</span></div>
 

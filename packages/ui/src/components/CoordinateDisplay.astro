@@ -5,4 +5,4 @@ type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
 const {label='Coordinates',x,y,z,precision=2,class:className,...attributes}=Astro.props;
 const digits=Number.isFinite(precision)?Math.max(0,Math.min(8,Math.trunc(precision))):2;const axes=[['X',x],['Y',y],...(z===undefined?[]:[['Z',z]])];
 ---
-<div {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 text-xs font-semibold uppercase tracking-wide">{label}</h3><dl class="tui-b16-kv">{axes.map(([axis,value])=><div><dt>{axis}</dt><dd>{typeof value==='number'&&Number.isFinite(value)?value.toFixed(digits):'—'}</dd></div>)}</dl></div>
+<div {...attributes} class:list={['tui-chart-frame',className]}><h3 class="tui-chart-title">{label}</h3><dl class="tui-b16-kv">{axes.map(([axis,value])=><div><dt>{axis}</dt><dd>{typeof value==='number'&&Number.isFinite(value)?value.toFixed(digits):'—'}</dd></div>)}</dl></div>
