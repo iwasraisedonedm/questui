@@ -6,7 +6,7 @@ Normative v1. Applies to every public Astro component, internal primitive, catal
 
 Modern browser-native terminal-inspired interfaces: legible information, compact rectangular geometry, precise linework, spatial rhythm and predictable interaction. Not a legacy CLI imitation. Astro SSR, semantic HTML and Tailwind CSS v4; progressive enhancement rather than mandatory client frameworks.
 
-Design references: WebTUI, TUIMorphic, Termcn, Textfox, SRCL and the requested Rockaway system. Rockaway CONCEPT.md returned 404; this is an original contract based on the agreed design goals, not a verified adaptation.
+Design references: WebTUI, TUIMorphic, Termcn, Textfox, SRCL and the requested Rockaway system. See [Rockaway concept](https://github.com/oddurs/rockaway/blob/main/docs/concept.md) and [Tuile widget contract](https://github.com/osyna/tuile/blob/main/docs/src/reference/widget-contract.md). Adopt their cell-relative rhythm and explicit widget ownership principles, not their rendering engines or source.
 
 This file establishes intent; design/DESIGN.md defines implementation; packages/ui/src/design-tokens.json defines machine-readable foundations; contract.css implements those foundations; theme.css owns palettes.
 
@@ -24,5 +24,8 @@ This file establishes intent; design/DESIGN.md defines implementation; packages/
 10. Preserve public APIs, escape untrusted content and delegate authentication, payment and persistence to secure caller-owned backends.
 11. Every new component includes typed props, usage, catalog entry, behavior contract and applicable tests.
 12. Enforce through static gates and runtime evidence; do not certify untested designs.
+
+13. Opt-in cell rhythm uses character advance and line height; connected panels share one seam; native semantics, intrinsic wrapping and control minimums take precedence over strict grid alignment.
+14. Widget frames share header, body and footer anatomy; the application owns data, persistence and committed actions. Keyboard handling is scoped to the relevant control.
 
 See design/DESIGN.md and design/CONFORMANCE.md.

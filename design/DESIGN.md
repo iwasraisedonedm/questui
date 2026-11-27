@@ -27,4 +27,18 @@ Hover: supplementary only. Focus-visible: clear outline. Active: actual pressed 
 
 Verify narrow/wide viewports, 200% zoom, text expansion, keyboard and focus order, forced colors, reduced motion, nine themes and three densities. Target WCAG 2.2 AA including applicable target sizing, 4.5:1 normal text, 3:1 large text and applicable non-text contrast. Run pnpm design:check, pnpm check, pnpm build, pnpm test:interactions, pnpm test:consumer and catalog gates. Static checks do not establish rendered conformance. No new CI workflow.
 
-Reference policy: verify licenses before adapting source. SRCL catalog: https://www.sacred.computer/llm/components/AGENTS.md. Rockaway source pending retrieval.
+Reference policy: verify licenses before adapting source. SRCL catalog: https://www.sacred.computer/llm/components/AGENTS.md. Rockaway: https://github.com/oddurs/rockaway/blob/main/docs/concept.md. Tuile: https://github.com/osyna/tuile/blob/main/docs/src/reference/widget-contract.md. Both are MIT-licensed; no upstream source is copied.
+
+## Cell rhythm and widget composition
+
+Opt in with `data-tui-cells` on a monospace region. `tui-cell-flow` uses one row of vertical rhythm, and `tui-cell-inline` uses two character advances horizontally. The vertical unit falls back to em where lh is unavailable. Use rem-based control minimums unchanged. Do not snap wrapping text or large type to rigid rows.
+
+| Recipe | Purpose |
+|---|---|
+| tui-widget | Semantic panel frame |
+| tui-widget-header | Wrapping title and optional actions |
+| tui-widget-body | Intrinsic content region |
+| tui-widget-footer | Secondary information and actions |
+| tui-widget-group | Connected panels, direct tui-widget children |
+
+A group owns its perimeter; each direct widget owns its leading seam except the first. Below 52rem, seams move from inline to block edges. Do not nest another framed card solely for decoration. Keep focus outlines visible; no clipping or negative margins. Use native headings and named regions where useful, not decorative glyphs as labels.

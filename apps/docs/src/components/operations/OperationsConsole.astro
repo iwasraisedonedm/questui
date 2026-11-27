@@ -7,7 +7,6 @@ import {
   Card,
   CardDouble,
   Dialog,
-  Grid,
   Input,
   Message,
   Navigation,
@@ -31,14 +30,14 @@ const counts = {
 const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serviceId;
 ---
 
-<div class="operations-console" data-operations-console>
+<div class="operations-console" data-operations-console data-tui-cells data-tui-density="standard">
   <header class="operations-masthead">
     <div class="operations-brand">
       <p class="operations-kicker">NIGHT SHIFT / CONTROL ROOM</p>
       <h1>Operations Console</h1>
       <p class="operations-subtitle">A local, deterministic example of a composed terminal workspace.</p>
     </div>
-    <div class="operations-header-tools">
+    <div class="operations-header-tools tui-cell-inline">
       <Badge tone="success">SIMULATION / ONLINE</Badge>
       <Select label="Theme" id="operations-theme" data-theme-control>
         <option value="dark" selected>dark</option>
@@ -50,6 +49,11 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
         <option value="nord">nord</option>
         <option value="osmium">osmium</option>
         <option value="vitesse">vitesse</option>
+      </Select>
+      <Select label="Density" id="operations-density" data-density-control>
+        <option value="compact">compact</option>
+        <option value="standard" selected>standard</option>
+        <option value="comfortable">comfortable</option>
       </Select>
     </div>
   </header>
@@ -105,13 +109,13 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
       </Box>
     </aside>
 
-    <main class="operations-main" id="overview">
+    <main class="operations-main tui-cell-flow" id="overview">
       <section aria-label="Service summary">
-        <Grid columns="auto" gap={1} class="operations-summary">
-          <Card title="Healthy nodes"><strong class="operations-metric">{counts.healthy}<span> / {operationsServices.length}</span></strong><p>Responding within baseline</p></Card>
-          <Card title="Needs attention"><strong class="operations-metric operations-metric--warning">{counts.attention}<span> node</span></strong><p>Queue pressure is elevated</p></Card>
-          <Card title="Maintenance"><strong class="operations-metric">{counts.maintenance}<span> window</span></strong><p>Traffic drained to peers</p></Card>
-        </Grid>
+        <div class="operations-summary tui-widget-group">
+          <section class="tui-widget"><h2 class="tui-widget-header">Healthy nodes</h2><div class="tui-widget-body"><strong class="operations-metric">{counts.healthy}<span> / {operationsServices.length}</span></strong><p>Responding within baseline</p></div></section>
+          <section class="tui-widget"><h2 class="tui-widget-header">Needs attention</h2><div class="tui-widget-body"><strong class="operations-metric operations-metric--warning">{counts.attention}<span> node</span></strong><p>Queue pressure is elevated</p></div></section>
+          <section class="tui-widget"><h2 class="tui-widget-header">Maintenance</h2><div class="tui-widget-body"><strong class="operations-metric">{counts.maintenance}<span> window</span></strong><p>Traffic drained to peers</p></div></section>
+        </div>
       </section>
 
       <section id="services" class="operations-section" aria-labelledby="services-title">
@@ -122,7 +126,7 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
         </div>
 
         <div class="operations-service-layout">
-          <div class="operations-table-panel">
+          <div class="operations-table-panel tui-widget">
             <div class="operations-table-scroll" tabindex="0" role="region" aria-label="Service health table. Scroll horizontally for all columns.">
             <Table caption="Service health and resource use" compact>
               <thead><tr><th scope="col">Service</th><th scope="col">Region</th><th scope="col">State</th><th scope="col">Latency</th><th scope="col">Load</th></tr></thead>
@@ -140,7 +144,7 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
               </tbody>
             </Table>
             </div>
-            <p class="operations-table-hint">Select a service name with <kbd>Enter</kbd>. Swipe or scroll horizontally to see every column.</p>
+            <p class="operations-table-hint tui-widget-footer">Select a service name with <kbd>Enter</kbd>. Swipe or scroll horizontally to see every column.</p>
           </div>
 
           <CardDouble title="Selected service" eyebrow="INSPECT / NODE" id="selected-service" class="operations-detail-card">
@@ -195,7 +199,7 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
 
       <details class="operations-composition-note">
         <summary>How this screen is composed</summary>
-        <p>Cards and Box frame the workspace; Grid handles summaries; Table and TreeView present service resources; Badge and Progress encode state; Message and Pre render the event and log streams; native controls power filtering; Popover and Dialog provide local actions.</p>
+        <p>Cards and Box frame the workspace; connected widgets handle summaries; Table and TreeView present service resources; Badge and Progress encode state; Message and Pre render the event and log streams; native controls power filtering; Popover and Dialog provide local actions.</p>
         <a href="/operations-guide/">Open the component map and extension guide →</a>
       </details>
     </main>
@@ -234,6 +238,10 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
     const actionService = root.querySelector<HTMLElement>('[data-action-service]');
     const actionStatus = root.querySelector<HTMLElement>('[data-action-status]');
     const theme = root.querySelector<HTMLSelectElement>('[data-theme-control]');
+    const density = root.querySelector<HTMLSelectElement>('[data-density-control]');
+    density?.addEventListener('change', () => {
+      root.dataset.tuiDensity = density.value;
+    });
     let activeService = operationsServices[0];
 
     const selectService = (serviceId: string) => {
@@ -340,11 +348,11 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
   .operations-brand h1 { margin: .3rem 0; font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: .02em; }
   .operations-kicker, .operations-index { margin: 0; color: var(--tui-accent); font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
   .operations-subtitle { margin: .35rem 0 0; color: var(--tui-muted); font-size: .78rem; }
-  .operations-header-tools { display: flex; align-items: center; gap: 1rem; }
+  .operations-header-tools { display: flex; align-items: center; gap: var(--tui-density-gap); flex-wrap: wrap; }
   .operations-header-tools label { min-width: 8rem; }
   .operations-system-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.25rem; border: 1px solid var(--tui-control-line); padding: .55rem 1.5rem; color: var(--tui-muted); font-size: .67rem; letter-spacing: .09em; }
   .operations-shell { display: grid; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); gap: 1rem; padding-top: 1rem; }
-  .operations-sidebar, .operations-main { display: grid; align-content: start; gap: 1rem; min-width: 0; }
+  .operations-sidebar, .operations-main { display: grid; align-content: start; gap: var(--tui-density-gap); min-width: 0; }
   .operations-sidebar nav ul { gap: .35rem; }
   .operations-resource-card :global(.tui-tree-view) { font-size: .72rem; }
   .operations-resource-card :global(.tui-tree-view li) { padding-block: .25rem; }
@@ -354,9 +362,7 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
   .operations-note-label { margin: 0 0 .4rem; color: var(--tui-accent); font-size: .65rem; text-transform: uppercase; }
   .operations-note p:last-child { margin-bottom: 0; }
   .operations-summary { min-width: 0; }
-  .operations-summary :global(.tui-card) { min-width: 0; }
-  .operations-summary :global(.tui-card h2) { padding-block: .55rem; font-size: .65rem; }
-  .operations-summary :global(.tui-card > div) { padding: .8rem 1rem; }
+  .operations-summary h2 { margin: 0; font-size: var(--tui-type-xs); text-transform: uppercase; }
   .operations-summary p { margin: .25rem 0 0; color: var(--tui-muted); font-size: .68rem; }
   .operations-metric { font-size: 1.55rem; }
   .operations-metric span { color: var(--tui-muted); font-size: .7rem; font-weight: 400; }
@@ -367,7 +373,7 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
   .operations-search-label { grid-column: 2; color: var(--tui-muted); font-size: .68rem; }
   .operations-search-label + :global(.tui-control) { grid-column: 2; }
   .operations-service-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(17rem, .9fr); align-items: start; gap: 1rem; }
-  .operations-table-panel { min-width: 0; border: 1px solid var(--tui-line); background: var(--tui-panel); }
+  .operations-table-panel { min-width: 0; }
   .operations-table-scroll { max-width: 100%; overflow-x: auto; }
   .operations-table-scroll:focus-visible { outline: 2px solid var(--tui-accent); outline-offset: 2px; }
   .operations-table-scroll :global(.tui-table-wrap) { overflow: visible; }
@@ -376,7 +382,7 @@ const serviceForEvent = (serviceId: string) => byId.get(serviceId)?.name ?? serv
   .operations-table-panel :global(th), .operations-table-panel :global(td) { white-space: nowrap; }
   .operations-select-service { border: 0; background: transparent; color: var(--tui-fg); font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--tui-line); text-underline-offset: .2rem; cursor: pointer; }
   .operations-select-service[aria-pressed="true"] { color: var(--tui-accent); text-decoration-color: var(--tui-accent); }
-  .operations-table-hint { margin: 0; padding: .6rem .8rem; border-top: 1px solid var(--tui-line); color: var(--tui-muted); font-size: .65rem; }
+  .operations-table-hint { margin: 0; font-size: var(--tui-type-xs); }
   .operations-table-hint kbd { border: 1px solid var(--tui-control-line); padding: .05rem .25rem; color: var(--tui-fg); }
   .operations-detail-card { margin: .35rem 0 0; padding: 1rem; min-width: 0; }
   .operations-selected-heading, .operations-load-heading, .operations-log-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }

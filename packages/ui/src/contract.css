@@ -85,3 +85,77 @@
  .tui-size-md { min-block-size:var(--tui-control-md); }
  .tui-size-lg { min-block-size:var(--tui-control-lg); }
 }
+
+/* Optional character rhythm and connected semantic widget anatomy. */
+@layer components {
+  :where([data-tui-cells]) {
+    --tui-cell-x: 1ch;
+    --tui-cell-y: 1.5em;
+    --tui-cell-y: 1lh;
+  }
+  :where([data-tui-cells]) .tui-cell-flow {
+    display: grid;
+    gap: var(--tui-cell-y);
+    min-inline-size: 0;
+  }
+  :where([data-tui-cells]) .tui-cell-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tui-density-gap) calc(2 * var(--tui-cell-x));
+    min-inline-size: 0;
+  }
+  .tui-widget {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    border: var(--tui-geometry-border) solid var(--tui-line);
+    background: var(--tui-panel);
+    overflow-wrap: anywhere;
+  }
+  .tui-widget-header, .tui-widget-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--tui-density-gap);
+    padding: var(--tui-density-pad);
+    min-inline-size: 0;
+  }
+  .tui-widget-header {
+    border-block-end: var(--tui-geometry-border) solid var(--tui-line);
+    font-weight: 600;
+  }
+  .tui-widget-body {
+    flex: 1;
+    min-inline-size: 0;
+    padding: var(--tui-density-pad);
+  }
+  .tui-widget-footer {
+    border-block-start: var(--tui-geometry-border) solid var(--tui-line);
+    color: var(--tui-muted);
+  }
+  .tui-widget-group {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+    border: var(--tui-geometry-border) solid var(--tui-line);
+  }
+  .tui-widget-group > .tui-widget { border: 0; }
+  .tui-widget-group > .tui-widget + .tui-widget {
+    border-inline-start: var(--tui-geometry-border) solid var(--tui-line);
+  }
+  .tui-widget-group > .tui-widget:focus-within { position: relative; z-index: 1; }
+  @media (max-width: 52rem) {
+    .tui-widget-group { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); }
+    .tui-widget-group > .tui-widget + .tui-widget {
+      border-inline-start: 0;
+      border-block-start: var(--tui-geometry-border) solid var(--tui-line);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .tui-widget, .tui-widget-group, .tui-widget-header, .tui-widget-footer,
+  .tui-widget-group > .tui-widget + .tui-widget { border-color: CanvasText; }
+}

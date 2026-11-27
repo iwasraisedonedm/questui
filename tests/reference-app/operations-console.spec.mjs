@@ -57,3 +57,34 @@ test('the console stays within supported viewport widths', async ({ page }) => {
     expect(overflow, `unexpected page-level horizontal overflow at ${width}px`).toBe(false);
   }
 });
+
+test('density and cell layout preserve selection and scoped editing', async ({ page }) => {
+  await page.getByRole('button', { name: 'cache-node-us-03', exact: true }).click();
+  const root = page.locator('[data-operations-console]');
+  const search = page.getByRole('searchbox', { name: 'Filter services' });
+  await search.fill('cache');
+  await search.press('Home');
+  await search.press('End');
+  await search.press('Space');
+  await expect(search).toHaveValue('cache ');
+  for (const density of ['compact', 'comfortable', 'standard']) {
+    await page.getByLabel('Density').selectOption(density);
+    await expect(root).toHaveAttribute('data-tui-density', density);
+    await expect(page.locator('[data-selected-name]')).toHaveText('cache-node-us-03');
+    await expect(search).toHaveValue('cache ');
+  }
+  await page.getByLabel('Theme').selectOption('nord');
+  await expect(page.locator('[data-selected-name]')).toHaveText('cache-node-us-03');
+});
+
+test('connected summary widgets use single seams in both orientations', async ({ page }) => {
+  const panel = page.locator('.tui-widget-group > .tui-widget').nth(1);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const edges = await panel.evaluate(el => {
+      const css = getComputedStyle(el);
+      return [css.borderInlineStartWidth, css.borderBlockStartWidth];
+    });
+    expect(edges).toEqual(width > 832 ? ['1px', '0px'] : ['0px', '1px']);
+  }
+});
