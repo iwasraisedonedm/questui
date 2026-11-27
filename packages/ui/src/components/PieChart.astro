@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={label:string;data:{label:string;value:number}[]};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
+const {label,data,class:className,...attributes}=Astro.props;
+import {finiteRows,fractions,palette,polar} from '../internal/visualization';
+const rows=finiteRows(data).filter(r=>r.value>=0);const shares=fractions(rows.map(r=>r.value));let angle=-Math.PI/2;
+const segments=rows.map((r,i)=>{const share=shares[i],start=angle;angle+=share*2*Math.PI;const a=polar(80,80,70,start),b=polar(80,80,70,angle);return {...r,share,color:palette[i%palette.length],path:'M80,80 L'+a.join(',')+' A70,70 0 '+(share>.5?1:0)+',1 '+b.join(',')+' Z'};});
+---
+<figure {...attributes} class:list={['tui-chart','min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{segments.some(s=>s.share>0)?<svg viewBox="0 0 160 160" aria-hidden="true" class="tui-chart__svg tui-viz-pie">{segments.map(s=>s.share>=1?<circle cx="80" cy="80" r="70" fill={s.color}/>:s.share>0?<path d={s.path} fill={s.color} stroke="var(--tui-bg)" stroke-width="1"/>:null)}</svg>:<p class="text-xs text-terminal-muted">No positive data available.</p>}<ul class="tui-viz-legend">{segments.map(s=><li><span aria-hidden="true" style={'background:'+s.color}></span>{s.label}: {s.value} ({Math.round(s.share*100)}%)</li>)}</ul><details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div></details></figure>

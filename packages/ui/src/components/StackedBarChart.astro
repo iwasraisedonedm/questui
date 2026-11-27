@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={label:string;series:{key:string;label:string}[];data:{label:string;values:Record<string,number>}[]};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
+const {label,series,data,class:className,...attributes}=Astro.props;
+import {palette} from '../internal/visualization';
+let max=0;for(const row of data)for(const s of series){const v=row.values[s.key];if(Number.isFinite(v)&&v>max)max=v;}
+const totals=data.map(row=>series.reduce((sum,s)=>{const v=row.values[s.key];return sum+(max&&Number.isFinite(v)&&v>0?v/max:0)},0));let peak=0;for(const t of totals)peak=Math.max(peak,t);
+const rows=data.map(row=>({label:row.label,segments:series.map((s,i)=>{const v=row.values[s.key];const value=Number.isFinite(v)&&v>=0?v:0;return {label:s.label,value,width:max&&peak?value/max/peak*100:0,color:palette[i%palette.length]};})}));
+---
+<figure {...attributes} class:list={['tui-chart','min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{rows.length&&series.length?<div class="grid gap-2">{rows.map(row=><div><p class="text-xs">{row.label}</p><div class="tui-stack-track">{row.segments.map(seg=><span style={'width:'+seg.width+'%;background:'+seg.color} title={seg.label+': '+seg.value}></span>)}</div></div>)}</div>:<p class="text-xs text-terminal-muted">No data available.</p>}<ul class="tui-viz-legend">{series.map((s,i)=><li><span aria-hidden="true" style={'background:'+palette[i%palette.length]}></span>{s.label}</li>)}</ul><details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th>{series.map(s=><th scope="col">{s.label}</th>)}</tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th>{r.segments.map(s=><td>{s.value}</td>)}</tr>)}</tbody></table></div></details></figure>

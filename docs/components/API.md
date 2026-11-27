@@ -295,3 +295,36 @@ All render on the server with Tailwind v4 theme roles, responsive SVG or HTML an
 | `StatusBar` | Compact application status strip with optional live announcements and trailing content. |
 
 Calendar event dates must be YYYY-MM-DD civil dates; optional times use local HH:mm strings. Consumers supply URLs, time zone conversion, state and data. Range validation is client-side enhancement and must be repeated on the server. Card images and URLs must come from trusted application sources. Layouts use slots and CSS, not a framework runtime.
+
+## Batch 14 — advanced charts, diagrams and design primitives
+
+| Export | API |
+|---|---|
+| `AreaChart` | Zero-baseline area chart supporting signed values with normalized scaling and a data table. |
+| `StackedBarChart` | Nonnegative stacked bars on a shared scale; legend and exact per-series table. |
+| `PieChart` | Filled pie slices with normalized nonnegative shares and exact legend/table. |
+| `RadarChart` | Multi-axis radar polygon with numbered axes, common maximum and exact data. |
+| `BubbleChart` | Scatter plot with area-proportional bubbles and independent X/Y scales. |
+| `WaterfallChart` | Signed cumulative changes with floating bars, connectors and running-total table; nonfinite cumulative rows omitted. |
+| `FunnelChart` | Centered stage bars on a common maximum, preserving supplied stage order. |
+| `CandlestickChart` | OHLC candlesticks with validated ranges, hollow rising bodies and filled falling bodies. |
+| `Treemap` | Area-proportional binary partition treemap with numbered regions and exact values. |
+| `Flowchart` | Directed flow steps with labeled connections. Responsive scrollable SVG and exact accessible node/edge alternative; not an interactive graph editor. |
+| `OrgChart` | Hierarchical organization relationships with role details. Responsive scrollable SVG and exact accessible node/edge alternative; not an interactive graph editor. |
+| `NetworkGraph` | Radial relationship graph with undirected links. Responsive scrollable SVG and exact accessible node/edge alternative; not an interactive graph editor. |
+| `DependencyGraph` | Directed dependency relationships with bounded level assignment. Responsive scrollable SVG and exact accessible node/edge alternative; not an interactive graph editor. |
+| `NodeDiagram` | Caller-positioned nodes and edges with bounded coordinates. Responsive scrollable SVG and exact accessible node/edge alternative; not an interactive graph editor. |
+| `ArchitectureDiagram` | Layered system diagram with optional group labels. Responsive scrollable SVG and exact accessible node/edge alternative; not an interactive graph editor. |
+| `Timeline` | Ordered milestone timeline with dates, details and explicit state; source order preserved. |
+| `GanttChart` | Inclusive civil-date task bars on a common timeline; no scheduling or dependency editing. |
+| `DotPattern` | Dot lattice background with adjustable density. Decorative pointer-transparent CSS layer; content stays above it. |
+| `GridPattern` | Fine line grid with adjustable cell spacing. Decorative pointer-transparent CSS layer; content stays above it. |
+| `Scanlines` | Static horizontal scanline texture with reduced visual intensity. Decorative pointer-transparent CSS layer; content stays above it. |
+| `CornerFrame` | Four independent square corner brackets with adjustable size and inset. |
+| `BorderBeam` | Animated square perimeter highlight with static reduced-motion fallback. |
+| `TerminalWindow` | Terminal-inspired web content frame with title, path and footer slots; not a shell emulator. |
+| `AsciiLogo` | Accessible escaped monospace wordmark with optional homepage link. |
+| `PixelIcon` | Crisp binary pixel glyph from caller-supplied bitmap rows; labeled or decorative. |
+| `ConnectorLine` | Horizontal or vertical connecting rule with optional arrowheads and dashed line; decorative unless labeled. |
+
+Charts accept bounded dashboard datasets, filter invalid values and provide exact data alternatives. Diagram layout is deterministic for supplied inputs; explicit coordinates are available in NodeDiagram. These are server-rendered graphics, not canvas editors or graph layout engines. Decorative primitives are pointer-transparent and BorderBeam respects reduced motion.

@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={spacing?:number;opacity?:number;decorativeOnly?:boolean};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const {spacing=12,opacity=.25,decorativeOnly=false,class:className,...attributes}=Astro.props;
+const step=Number.isFinite(spacing)?Math.max(4,Math.min(64,spacing)):12;const alpha=Number.isFinite(opacity)?Math.max(0,Math.min(.6,opacity)):.25;
+---
+<div {...attributes} class:list={['tui-pattern-host',className]}><span aria-hidden="true" class="tui-pattern-layer tui-pattern-grid" style={'--tui-pattern-step:'+step+'px;--tui-pattern-opacity:'+alpha}></span>{!decorativeOnly&&<div class="tui-pattern-content"><slot/></div>}</div>

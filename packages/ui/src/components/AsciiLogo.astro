@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={art:string;label:string;href?:string};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const {art,label,href,class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} class:list={['min-w-0 overflow-x-auto',className]}>{href?<a href={href} aria-label={label} class="inline-block"><pre aria-hidden="true" class="tui-ascii-logo">{art}</pre></a>:<pre role="img" aria-label={label} class="tui-ascii-logo">{art}</pre>}</div>

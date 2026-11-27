@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={duration?:number;active?:boolean};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const {duration=5,active=true,class:className,...attributes}=Astro.props;
+const seconds=Number.isFinite(duration)?Math.max(3,Math.min(30,duration)):5;
+---
+<div {...attributes} class:list={['tui-beam-frame',active&&'tui-beam-active',className]} style={'--tui-beam-duration:'+seconds+'s'}><span class="tui-beam-decoration" aria-hidden="true"></span><div class="tui-beam-content"><slot/></div></div>

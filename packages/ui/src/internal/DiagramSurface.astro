@@ -1,0 +1,25 @@
+---
+type Node={id:string;label:string;detail?:string;x?:number;y?:number;group?:string};
+type Edge={from:string;to:string;label?:string};
+type Props={label:string;nodes:Node[];edges?:Edge[];mode:'flow'|'org'|'network'|'dependency'|'node'|'architecture';class?:string};
+const {label,nodes,edges=[],mode,class:className}=Astro.props;
+const unique=Array.from(new Map(nodes.map(n=>[n.id,n])).values());
+const ids=new Set(unique.map(n=>n.id));const links=edges.filter(e=>ids.has(e.from)&&ids.has(e.to));
+const marker='tui-edge-'+crypto.randomUUID();
+const depth=new Map<string,number>(unique.map(n=>[n.id,0]));
+if(mode==='flow'||mode==='org'||mode==='dependency'||mode==='architecture'){
+ for(let pass=0;pass<unique.length;pass++){let changed=false;for(const e of links){const d=Math.min(unique.length-1,(depth.get(e.from)??0)+1);if(d>(depth.get(e.to)??0)){depth.set(e.to,d);changed=true;}}if(!changed)break;}
+}
+const levels=new Map<number,Node[]>();for(const n of unique){const d=depth.get(n.id)??0;const bucket=levels.get(d)??[];bucket.push(n);levels.set(d,bucket);}
+const maxLevel=Math.max(0,...levels.keys());const maxBucket=Math.max(1,...Array.from(levels.values(),b=>b.length));
+const radial=mode==='network';const manual=mode==='node';
+const width=radial?Math.max(360,unique.length*75):manual?520:Math.max(320,(maxLevel+1)*150);
+const height=radial?width:manual?320:Math.max(140,maxBucket*76+30);
+const positions=unique.map((n,i)=>{const d=depth.get(n.id)??0;const bucket=levels.get(d)??[];const j=bucket.indexOf(n);const a=i*2*Math.PI/Math.max(1,unique.length)-Math.PI/2;
+const x=radial?width/2+Math.cos(a)*(width/2-76):manual?Math.max(66,Math.min(width-66,Number.isFinite(n.x)?n.x!:66+(i%3)*185)):75+d*150;
+const y=radial?height/2+Math.sin(a)*(height/2-44):manual?Math.max(28,Math.min(height-28,Number.isFinite(n.y)?n.y!:44+Math.floor(i/3)*70)):(j+1)*height/(bucket.length+1);
+return {...n,x,y};});
+const byId=new Map(positions.map(n=>[n.id,n]));
+const edgePaths=links.map(e=>{const a=byId.get(e.from)!,b=byId.get(e.to)!;if(a.id===b.id)return {...e,path:'M'+(a.x+62)+' '+a.y+' q35 -50 -30 -25',x:a.x+75,y:a.y-30};const dx=b.x-a.x,dy=b.y-a.y;const divisor=Math.max(Math.abs(dx)/62,Math.abs(dy)/22,1);const ax=a.x+dx/divisor,ay=a.y+dy/divisor,bx=b.x-dx/divisor,by=b.y-dy/divisor;return {...e,path:'M'+ax+' '+ay+' L'+bx+' '+by,x:(ax+bx)/2,y:(ay+by)/2};});
+---
+<figure class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-2 text-xs',className]}><figcaption class="mb-2 font-semibold">{label}</figcaption>{unique.length?<div class="overflow-x-auto" tabindex="0" role="region" aria-label={label+' diagram'}><svg viewBox={'0 0 '+width+' '+height} style={'min-width:'+Math.min(width,900)+'px'} class="tui-diagram-svg" aria-hidden="true"><defs><marker id={marker} markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--tui-muted)"/></marker></defs>{edgePaths.map(e=><g><path d={e.path} fill="none" stroke="var(--tui-muted)" stroke-width="1" marker-end={mode==='network'?undefined:'url(#'+marker+')'}/>{e.label&&<text x={e.x} y={e.y-4} fill="var(--tui-fg)" font-size="9" text-anchor="middle">{e.label.slice(0,24)}</text>}</g>)}{positions.map(n=><g><rect x={n.x-62} y={n.y-22} width="124" height="44" fill="var(--tui-bg)" stroke="var(--tui-accent)"/><text x={n.x} y={n.y-(n.detail||n.group?3:-3)} text-anchor="middle" font-size="11" fill="var(--tui-fg)">{n.label.length>20?n.label.slice(0,19)+'…':n.label}</text>{(n.detail||n.group)&&<text x={n.x} y={n.y+12} text-anchor="middle" font-size="9" fill="var(--tui-muted)">{(n.detail??n.group??'').slice(0,22)}</text>}</g>)}</svg></div>:<p>No nodes.</p>}<details class="tui-chart__data"><summary>Nodes and connections</summary><ul>{unique.map(n=><li><strong>{n.label}</strong>{n.group?' / '+n.group:''}{n.detail?' — '+n.detail:''}</li>)}</ul><ul>{links.map(e=><li>{byId.get(e.from)?.label} → {byId.get(e.to)?.label}{e.label?' ('+e.label+')':''}</li>)}</ul></details></figure>

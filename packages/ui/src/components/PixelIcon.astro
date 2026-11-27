@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={pixels:string[];label?:string;size?:number};
+type Props=Omit<HTMLAttributes<'svg'>,keyof Own> & Own;
+const {pixels,label,size=24,class:className,...attributes}=Astro.props;
+const dimension=Number.isFinite(size)?Math.max(8,Math.min(128,size)):24;const rows=pixels.slice(0,64).map(r=>r.slice(0,64));const h=Math.max(1,rows.length);const w=Math.max(1,...rows.map(r=>r.length));const cells=rows.flatMap((r,y)=>Array.from(r).flatMap((p,x)=>p==='1'||p==='#'?[{x,y}]:[]));
+---
+<svg {...attributes} class:list={['tui-pixel-icon',className]} width={dimension} height={dimension} viewBox={'0 0 '+w+' '+h} role={label?'img':undefined} aria-label={label} aria-hidden={label?undefined:'true'} shape-rendering="crispEdges">{cells.map(c=><rect x={c.x} y={c.y} width="1" height="1" fill="currentColor"/>)}</svg>

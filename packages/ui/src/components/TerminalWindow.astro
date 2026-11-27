@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={label?:string;status?:string;path?:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own> & Own;
+const {label='Terminal',status,path,class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['border border-terminal-line bg-terminal-panel min-w-0',className]}><header class="flex flex-wrap items-center justify-between gap-2 border-b border-terminal-line p-2 text-xs"><span><span aria-hidden="true" class="text-terminal-accent">[::] </span>{label}</span>{path&&<span class="break-all text-terminal-muted">{path}</span>}<slot name="header"/></header><div class="min-w-0 p-3"><slot/></div>{(status||Astro.slots.has('footer'))&&<footer class="flex flex-wrap justify-between gap-2 border-t border-terminal-line p-2 text-xs text-terminal-muted">{status}<slot name="footer"/></footer>}</section>

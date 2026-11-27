@@ -200,3 +200,7 @@ Goal: comprehensive reusable Astro frontend coverage, not a fixed count. Prefer 
 ## Batch 13 — source scope complete
 
 26 exports added across scheduling, cards and layouts; inventory 173. Next: advanced visualization, graphics, diagrams and design primitives. Screenshot matching deferred; runtime gates remain open.
+
+## Batch 14 — source scope complete
+
+26 exports added: 9 charts, 8 diagrams, 9 design primitives. Inventory 199. Next consolidated batch: media, advanced forms and website sections (25 exports). Screenshot capture deferred; runtime gates remain open.

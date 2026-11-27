@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={label:string;data:{label:string;value:number}[];max?:number};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
+const {label,data,max=100,class:className,...attributes}=Astro.props;
+import {finiteRows,polar} from '../internal/visualization';
+const rows=finiteRows(data);const limit=Number.isFinite(max)&&max>0?max:100;
+const angle=(i:number)=>-Math.PI/2+i*2*Math.PI/Math.max(1,rows.length);
+const polygon=(level:number)=>rows.map((_,i)=>polar(120,120,88*level,angle(i)).join(',')).join(' ');
+const axes=rows.map((_,i)=>polar(120,120,88,angle(i)));
+const points=rows.map((r,i)=>polar(120,120,88*Math.max(0,Math.min(1,r.value/limit)),angle(i)).join(',')).join(' ');
+---
+<figure {...attributes} class:list={['tui-chart','min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{rows.length>=3?<svg viewBox="0 0 240 240" aria-hidden="true" class="tui-chart__svg">{[.25,.5,.75,1].map(level=><polygon points={polygon(level)} fill="none" stroke="var(--tui-line)"/>)}{axes.map(a=><line x1="120" y1="120" x2={a[0]} y2={a[1]} stroke="var(--tui-line)"/>)}<polygon points={points} fill="var(--tui-accent)" fill-opacity=".2" stroke="var(--tui-accent)" stroke-width="2"/>{axes.map((a,i)=><text x={120+(a[0]-120)*1.15} y={120+(a[1]-120)*1.15} text-anchor="middle" dominant-baseline="middle" fill="var(--tui-fg)" font-size="9">{i+1}</text>)}</svg>:<p class="text-xs text-terminal-muted">At least three dimensions are required.</p>}<ol class="grid gap-1 text-xs">{rows.map(r=><li>{r.label}: {r.value} / {limit}</li>)}</ol><details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div></details></figure>

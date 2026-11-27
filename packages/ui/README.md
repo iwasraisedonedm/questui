@@ -70,6 +70,10 @@ The package exports these Astro components:
 - **Cards & containers:** `FeatureCard`, `StatCard`, `MediaCard`, `ProfileCard`, `PricingCard`, `ArticleCard`, `ProductCard`, `CardGroup`
 - **Advanced layouts:** `Masonry`, `BentoGrid`, `DashboardGrid`, `Container`, `Section`, `Shell`, `SplitLayout`, `StickyPanel`, `Toolbar`, `StatusBar`
 
+- **Advanced charts:** `AreaChart`, `StackedBarChart`, `PieChart`, `RadarChart`, `BubbleChart`, `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `Treemap`
+- **Graphics & diagrams:** `Flowchart`, `OrgChart`, `NetworkGraph`, `DependencyGraph`, `NodeDiagram`, `ArchitectureDiagram`, `Timeline`, `GanttChart`
+- **Design primitives:** `DotPattern`, `GridPattern`, `Scanlines`, `CornerFrame`, `BorderBeam`, `TerminalWindow`, `AsciiLogo`, `PixelIcon`, `ConnectorLine`
+
 ## Themes
 
 The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Apply one with `data-tui-theme` on a wrapper to scope the theme.

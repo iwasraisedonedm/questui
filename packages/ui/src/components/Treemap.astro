@@ -1,0 +1,12 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Own={label:string;data:{label:string;value:number}[]};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
+const {label,data,class:className,...attributes}=Astro.props;
+import {finiteRows,fractions,palette} from '../internal/visualization';const rows=finiteRows(data).filter(r=>r.value>=0);const shares=fractions(rows.map(r=>r.value));
+type Tile={label:string;value:number;index:number;share:number;x:number;y:number;w:number;h:number;color:string};
+const tiles:Tile[]=rows.map((r,index)=>({...r,index,share:shares[index],x:0,y:0,w:0,h:0,color:palette[index%palette.length]}));
+function layout(items:Tile[],x:number,y:number,w:number,h:number){if(!items.length)return;if(items.length===1){Object.assign(items[0],{x,y,w,h});return;}const sum=items.reduce((s,t)=>s+t.share,0);let cut=1,part=items[0].share;while(cut<items.length-1&&part+items[cut].share/2<sum/2){part+=items[cut].share;cut++;}const ratio=part/sum;if(w>=h){layout(items.slice(0,cut),x,y,w*ratio,h);layout(items.slice(cut),x+w*ratio,y,w*(1-ratio),h);}else{layout(items.slice(0,cut),x,y,w,h*ratio);layout(items.slice(cut),x,y+h*ratio,w,h*(1-ratio));}}
+layout(tiles.filter(t=>t.share>0).sort((a,b)=>b.share-a.share),0,0,320,180);
+---
+<figure {...attributes} class:list={['tui-chart','min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{tiles.some(t=>t.share>0)?<svg viewBox="0 0 320 180" aria-hidden="true" class="tui-chart__svg">{tiles.map(t=>t.share>0&&<g><rect x={t.x} y={t.y} width={t.w} height={t.h} fill={t.color} fill-opacity=".25" stroke="var(--tui-bg)" stroke-width="1"/>{t.w>30&&t.h>18&&<text x={t.x+4} y={t.y+12} fill="var(--tui-fg)" font-size="10">{t.index+1}</text>}</g>)}</svg>:<p class="text-xs text-terminal-muted">No positive data available.</p>}<ol class="text-xs">{tiles.map(t=><li>{t.label}: {t.value}</li>)}</ol><details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div></details></figure>
