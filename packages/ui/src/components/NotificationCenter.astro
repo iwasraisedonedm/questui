@@ -6,10 +6,10 @@ const unique = items.filter((item,index)=>items.findIndex(other=>other.id===item
 const unread = unique.filter(item=>item.unread).length;
 ---
 <tui-notification-center class:list={['block min-w-0',className]}>
-  <details open={open} class="border border-terminal-line bg-terminal-panel text-xs">
+  <details open={open} class="tui-frame tui-type-meta">
     <summary class="tui-notification-summary"><span>{label}</span><span data-count>{unread} unread</span></summary>
-    <div class="flex justify-end border-t border-terminal-line p-2"><button type="button" data-mark-all class="tui-feedback-button">Mark all read</button></div>
-    <ul class="m-0 list-none p-0">{unique.map(item=><li data-notification data-id={item.id} data-unread={String(Boolean(item.unread))} class="tui-notification-row border-t border-terminal-line p-2">
+    <div class="tui-notification-actions"><button type="button" data-mark-all class="tui-feedback-button">Mark all read</button></div>
+    <ul class="m-0 list-none p-0">{unique.map(item=><li data-notification data-id={item.id} data-unread={String(Boolean(item.unread))} class="tui-notification-row">
       <div class="flex flex-wrap items-baseline justify-between gap-1"><strong>{item.title}</strong>{item.time && <span class="text-terminal-muted">{item.time}</span>}</div>
       <p class="my-1 break-words">{item.message}</p><div class="flex flex-wrap items-center justify-between gap-2"><span data-state>{item.unread?'Unread':'Read'}</span>{item.href && <a href={item.href} class="underline">Open</a>}<button type="button" data-mark-read class="tui-feedback-button" disabled={!item.unread} aria-label={`Mark ${item.title} read`}>Read</button></div>
     </li>)}</ul>
@@ -24,7 +24,7 @@ const unread = unique.filter(item=>item.unread).length;
       if (this.controller) return;
       this.controller = new AbortController();
       const signal = this.controller.signal;
-      const rows = Array.from(this.querySelectorAll<HTMLElement>('[data-notification]'));
+      const rows = Array.from(this.querySelectorAll<HTMLElement>('[data-notification]')).filter(row=>row.closest('tui-notification-center')===this);
       const count = this.querySelector<HTMLElement>('[data-count]');
       const status = this.querySelector<HTMLElement>('[data-status]');
       const mark = (row: HTMLElement) => {
@@ -37,7 +37,7 @@ const unread = unique.filter(item=>item.unread).length;
       };
       this.addEventListener('click',event=>{
         const button = (event.target as Element | null)?.closest<HTMLButtonElement>('button[data-mark-all],button[data-mark-read]');
-        if (!button || button.disabled) return;
+        if (!button || button.disabled || button.closest('tui-notification-center') !== this) return;
         if (button.hasAttribute('data-mark-all')) rows.forEach(mark);
         else { const row = button.closest<HTMLElement>('[data-notification]'); if (row) mark(row); }
         const unread = rows.filter(row=>row.dataset.unread==='true').length;

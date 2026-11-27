@@ -98,3 +98,8 @@ Source implementation uses the existing widget-region contract. Runtime verifica
 - [ ] 16.1 Normalize commerce, editorial, media, profile, event and feature cards with shared widget anatomy, compact type and numeric roles. Source implementation present; verify rendered variants.
 - [ ] 16.2 Continue remaining transaction, communication and calendar surfaces without changing public interfaces.
 - [ ] 16.3 Verify media proportions, long labels, optional slots, focus, featured state and all density variants.
+
+## 17. Transactions and communication
+- [ ] 17.1 Normalize cart, order, invoice and status surfaces with density-aware rows, numeric alignment and named keyboard-scrollable invoice region. Source implemented; runtime pending.
+- [ ] 17.2 Normalize chat, messages, composer, notifications and contacts; preserve native form behavior, notification events and explicit unread labels. Source implemented; runtime pending.
+- [ ] 17.3 Verify narrow invoices, long currency values, form submission, nested notification isolation, focus and density at runtime.
