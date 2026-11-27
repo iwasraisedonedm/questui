@@ -1,3 +1,5 @@
 # Catalog development
 
 Run `pnpm catalog:inventory` and `pnpm catalog:generate`. The generated JSON and llms.txt are emitted into docs public assets before build. API rows are reported as unavailable rather than invented when absent. Start the docs app, then run `pnpm catalog:capture http://localhost:4321/components/ --missing` or pass explicit slugs. Playwright captures real dark/standard 2x frames, rejects oversized frames and records SHA-256 image/source/shared-fixture provenance. External network requests are blocked during capture. Review images, rebuild docs, run preview and screenshot verifiers. Legacy captures without provenance are recaptured by --missing. Runtime execution and visual review are pending; no screenshots have been fabricated. Additional state/responsive captures remain separate tasks.
+
+For motion, compose existing BorderBeam, CornerFrame and ConnectorLine rather than adding animated aliases. Reveal combines fade and scan variants in one export. No GSAP/Three.js dependency is needed for these effects.

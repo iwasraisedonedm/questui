@@ -353,3 +353,4 @@ export { default as CharacterReveal } from './components/CharacterReveal.astro';
 export { default as TextGlitch } from './components/TextGlitch.astro';
 export { default as AnimatedCounter } from './components/AnimatedCounter.astro';
 export { default as CursorBlink } from './components/CursorBlink.astro';
+export { default as Reveal } from './components/Reveal.astro';

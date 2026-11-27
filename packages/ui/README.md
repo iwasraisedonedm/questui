@@ -89,7 +89,7 @@ The package exports these Astro components:
 - **Authentication & administration:** `LoginForm`, `RegistrationForm`, `PasswordResetForm`, `VerificationForm`, `AccountMenu`, `UserDirectory`, `RoleBadge`, `PermissionMatrix`, `SessionList`, `ApiKeyList`, `AuditTrail`, `SettingsGroup`
 - **Monitoring & developer utilities:** `ServiceTopology`, `HealthMatrix`, `IncidentTimeline`, `LatencyMonitor`, `UptimeGrid`, `EditorFrame`, `LineNumbers`, `Minimap`, `GitGraph`, `DebugPanel`, `BreakpointList`, `SearchResults`
 
-- **Text motion:** `Typewriter`, `TextScramble`, `CharacterReveal`, `TextGlitch`, `AnimatedCounter`, `CursorBlink`
+- **Text motion:** `Typewriter`, `TextScramble`, `CharacterReveal`, `TextGlitch`, `AnimatedCounter`, `CursorBlink`, `Reveal`
 
 ## Themes
 
