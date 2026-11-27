@@ -19,7 +19,7 @@
 ## 4. Publish the verified release
 
 - [ ] 4.1 After the source PR is merged, recheck the npm name and version, publish the verified `astro-tui-components@0.2.0` archive, and verify the registry version and dist-tag resolve to that artifact.
-- [ ] 4.2 Create and push the matching `v0.2.0` Git tag at the merged release source; verify the remote tag points to the published source commit.
+- [x] 4.2 Create and push the matching `v0.2.0` Git tag at the merged, verified artifact source; verify the peeled remote tag points to that commit. The owner authorized tagging without npm publication.
 
 ## Workflow follow-up
 
@@ -28,4 +28,4 @@
 
 Current scope adjustment: exhaustive screenshot verification is optional. Historical checked tasks describe the earlier release source only; verify the exact current artifact before publication if source has changed. No screenshot count gates publication.
 
-PR #52 closed the expanded source-development scope with 356 exports. The historical PR #16 archive is superseded. On 2026-11-27, the merged PR #80 artifact was rebuilt, independently inspected, hash-pinned and installed in a fresh Astro consumer. See the current candidate in `docs/release/0.2.0-preparation.md`. Publication and tag remain pending and the release change stays active.
+PR #52 closed the expanded source-development scope with 356 exports. The historical PR #16 archive is superseded. On 2026-11-27, the merged PR #80 artifact was rebuilt, independently inspected, hash-pinned and installed in a fresh Astro consumer. See the current candidate in `docs/release/0.2.0-preparation.md`. The verified source was tagged on GitHub. The owner explicitly deferred npm publication, so 4.1 remains open and this change stays active.
