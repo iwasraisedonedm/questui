@@ -113,9 +113,11 @@ function loadRegistry(path, selectors) {
 }
 function work() {
   const {values,positionals} = parseArgs({allowPositionals:true,options:{target:{type:'string'},registry:{type:'string'},apply:{type:'boolean'},help:{type:'boolean'},diff:{type:'boolean'},'dry-run':{type:'boolean'}}});
-  const [action, extra, value] = positionals;
+  const [action, raw, value] = positionals;
+  const extra = typeof raw==='string' && /^block\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(raw) && ['add','migrate','init'].includes(action)
+    ? 'block-'+raw.slice(6) : raw;
   if(values.help||!action||action==='help'){
-    console.log('tui-workflow.mjs [init | add ITEM | theme list | theme apply NAME | tokens generate | tokens validate | audit | migrate [ITEM] | doctor | update | rollback] --target PROJECT --registry LOCAL_R_DIRECTORY [--apply | --dry-run] [--diff]');
+    console.log('tui-workflow.mjs [init | add ITEM|block/SLUG | theme list | theme apply NAME | tokens generate | tokens validate | audit | migrate [ITEM] | doctor | update | rollback] --target PROJECT --registry LOCAL_R_DIRECTORY [--apply | --dry-run] [--diff]');
     return;
   }
   if(values.apply&&values['dry-run']) throw Error('Choose --dry-run or --apply, not both.');

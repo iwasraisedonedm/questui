@@ -1,0 +1,21 @@
+---
+import Badge from '../../ui/src/components/Badge.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import BlockFrame from './BlockFrame.astro';
+interface Props {
+  title:string; description:string;
+  items?: {label:string;state:'ready'|'waiting'|'blocked';detail:string}[];
+}
+const {title,description,items=[]}=Astro.props;
+const tone={ready:'success',waiting:'warning',blocked:'danger'} as const;
+---
+<BlockFrame {title} {description}>
+  {items.length ? (
+    <ul class="tui-flow">{items.map(({label,state,detail})=><li class="tui-frame tui-cell-inset">
+      <details>
+        <summary><span class="me-2">{label}</span><Badge tone={tone[state]}>{state}</Badge></summary>
+        <p class="pt-2">{detail}</p>
+      </details>
+    </li>)}</ul>
+  ) : <EmptyState label="No items to review" />}
+</BlockFrame>

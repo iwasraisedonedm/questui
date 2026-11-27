@@ -1,0 +1,18 @@
+---
+import BarChart from '../../ui/src/components/BarChart.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import MetricCard from '../../ui/src/components/MetricCard.astro';
+import BlockFrame from './BlockFrame.astro';
+interface Props {title:string;description:string;unit?:string;observations?:{label:string;value:number|null}[];}
+const {title,description,observations=[],unit}=Astro.props;
+const known=observations.flatMap(({label,value})=> typeof value==='number' && Number.isFinite(value) ? [{label,value}] : []);
+const missing=observations.filter(({value})=>typeof value!=='number' || !Number.isFinite(value));
+const last=known.at(-1);
+---
+<BlockFrame {title} {description}>
+  {last ? <div class="tui-flow">
+    <MetricCard label={'Last reported / '+last.label} value={last.value} {unit} />
+    <BarChart label={title+' measurements'} data={known} {unit} showScale />
+  </div> : <EmptyState label="No reported measurements" />}
+  {missing.length > 0 && <dl class="tui-flow">{missing.map(({label})=><div class="tui-inline-flow"><dt>{label}</dt><dd>Not reported</dd></div>)}</dl>}
+</BlockFrame>

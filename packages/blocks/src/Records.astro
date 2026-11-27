@@ -1,0 +1,16 @@
+---
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import FilterableTable from '../../ui/src/components/FilterableTable.astro';
+import BlockFrame from './BlockFrame.astro';
+interface Props {
+  title:string; description:string;
+  columns?: {key:string;label:string;type?:'text'|'number';sortable?:boolean}[];
+  rows?: {id:string;cells:Record<string,string|number|boolean|null>}[];
+}
+const {title,description,columns=[],rows=[]}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {columns.length && rows.length
+    ? <FilterableTable label={title+' records'} {columns} {rows} />
+    : <EmptyState label="No records available" />}
+</BlockFrame>

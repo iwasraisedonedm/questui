@@ -1,3 +1,4 @@
+import { blocks, blockDescriptor, emitBlockFiles } from '../../lib/registry-blocks.mjs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { registryComponents } from '../../lib/registry-components';
@@ -9,6 +10,7 @@ export const prerender = true;
 export function getStaticPaths() {
   return [
     { params: { name: 'theme' } },
+    ...blocks.map(({name}) => ({params:{name}})),
     ...registryComponents.map(({ name }) => ({ params: { name } })),
   ];
 }
@@ -17,6 +19,12 @@ export async function GET({ params }: { params: { name?: string } }) {
   const name = params.name;
   const isTheme = name === 'theme';
   const component = registryComponents.find((entry) => entry.name === name);
+  const block = blocks.find(entry=>entry.name===name);
+  if(block){
+    const names=new Map(registryComponents.map(({name,exportName})=>[exportName,name]));
+    const files=await emitBlockFiles(resolve(process.cwd(),'../../'),block,names);
+    return Response.json({$schema:'https://ui.shadcn.com/schema/registry-item.json',...blockDescriptor(block),files});
+  }
   if (!name || (!isTheme && !component)) {
     return new Response('Registry item not found', { status: 404 });
   }
