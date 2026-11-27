@@ -85,7 +85,7 @@ The package exports these Astro components:
 - **Design primitives:** `DotPattern`, `GridPattern`, `Scanlines`, `CornerFrame`, `BorderBeam`, `TerminalWindow`, `AsciiLogo`, `PixelIcon`, `ConnectorLine`
 
 - **Media:** `Image`, `ImageGallery`, `Carousel`, `Lightbox`, `VideoPlayer`, `AudioPlayer`, `FilePreview`, `MediaFrame`
-- **Advanced forms:** `FormField`, `FormGroup`, `FormError`, `FileUpload`, `Dropzone`, `Rating`, `QuantityInput`, `CurrencyInput`, `Autocomplete`
+- **Advanced forms:** `FormField`, `FormGroup`, `FormError`, `StagedForm`, `FileUpload`, `Dropzone`, `Rating`, `QuantityInput`, `CurrencyInput`, `Autocomplete`
 - **Website sections:** `Hero`, `FeatureGrid`, `PricingTable`, `Testimonials`, `FAQ`, `CTA`, `LogoCloud`, `Footer`, `Header`
 - **Navigation:** `MegaMenu`, `MobileNav`, `BottomNav`, `PageNavigation`, `AnchorNav`, `TableOfContents`, `SkipLink`, `BackToTop`, `ActionList`, `ActionListItem`, `MenuBar`, `ContextMenu`
 - **Commerce:** `ProductGrid`, `CartItem`, `CartSummary`, `OrderSummary`, `CheckoutForm`, `PriceDisplay`, `InventoryIndicator`, `ProductVariants`, `OrderStatus`, `DiscountCode`, `ShippingOptions`, `AddressForm`

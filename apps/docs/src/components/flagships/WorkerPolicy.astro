@@ -1,0 +1,42 @@
+---
+import { StagedForm } from 'astro-tui-components';
+
+const policy = { concurrency: 4, retryLimit: 2, rollout: 'canary' };
+const rolloutLabels = { canary: 'Canary rollout', immediate: 'Immediate rollout' };
+---
+<section class="tui-widget" aria-labelledby="worker-policy-heading" data-worker-policy>
+  <h2 id="worker-policy-heading" class="tui-widget-header">Worker queue policy</h2>
+  <div class="tui-widget-body tui-flow">
+    <p class="tui-type-meta">Review concurrency, retries, and rollout together. These settings are separate from the service replica counts above.</p>
+    <StagedForm id="worker-policy-form" label="Worker execution policy" fields={[
+      { name: 'concurrency', label: 'Concurrent jobs', type: 'number', value: policy.concurrency, required: true, min: 1, max: 16, step: 1 },
+      { name: 'retryLimit', label: 'Retry limit', type: 'number', value: policy.retryLimit, required: true, min: 0, max: 5, step: 1, description: 'Zero disables retries.' },
+      { name: 'rollout', label: 'Rollout strategy', type: 'select', value: policy.rollout, required: true,
+        options: Object.entries(rolloutLabels).map(([value, label]) => ({ value, label })) },
+    ]} />
+    <dl class="tui-flow tui-type-meta" aria-label="Applied worker policy">
+      <div class="tui-inline-flow"><dt>Concurrent jobs</dt><dd data-policy-concurrency>{policy.concurrency}</dd></div>
+      <div class="tui-inline-flow"><dt>Retry limit</dt><dd data-policy-retries>{policy.retryLimit}</dd></div>
+      <div class="tui-inline-flow"><dt>Rollout strategy</dt><dd data-policy-rollout>{rolloutLabels[policy.rollout as keyof typeof rolloutLabels]}</dd></div>
+    </dl>
+  </div>
+  <footer class="tui-widget-footer">Offline fixture. Applying a policy does not start jobs or a rollout. Reload restores the fixture.</footer>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-worker-policy]');
+  if (root) {
+    const form = root.querySelector('#worker-policy-form')!;
+    type Values = { concurrency: number; retryLimit: number; rollout: 'canary' | 'immediate' };
+    form.addEventListener('tui-staged-form-validate', event => {
+      const { values, setError } = (event as CustomEvent<{ values: Values; setError: (name: string, message: string) => void }>).detail;
+      if (values.rollout === 'immediate' && values.concurrency > 4) setError('concurrency', 'Immediate rollout supports at most 4 concurrent jobs. Choose canary for a higher limit.');
+    });
+    form.addEventListener('tui-staged-form-apply', event => {
+      const { values } = (event as CustomEvent<{ values: Values }>).detail;
+      root.querySelector('[data-policy-concurrency]')!.textContent = String(values.concurrency);
+      root.querySelector('[data-policy-retries]')!.textContent = String(values.retryLimit);
+      root.querySelector('[data-policy-rollout]')!.textContent = values.rollout === 'immediate' ? 'Immediate rollout' : 'Canary rollout';
+    });
+  }
+</script>

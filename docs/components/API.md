@@ -344,6 +344,7 @@ Charts accept bounded dashboard datasets, filter invalid values and provide exac
 | `FormField` | Label, description and error IDs; caller connects slotted control aria-describedby and aria-invalid. |
 | `FormGroup` | Native fieldset and legend with disabled inheritance. |
 | `FormError` | Error summary with optional links to invalid controls. |
+| `StagedForm` | Validated text, number and select fields with an explicit diff, local apply and discard. |
 | `FileUpload` | Native file picker; form encoding and server validation are caller responsibilities. |
 | `Dropzone` | Native file input with drag/drop enhancement and selection status; accept is a picker hint, server must validate. |
 | `Rating` | Keyboard-native numeric rating radio group. |
@@ -524,3 +525,11 @@ The bubbling `tui-grid-before-edit` event is cancelable for synchronous caller v
 The palette takes caller-supplied links. Commands can include a visible `description`, searchable `keywords`, a display-only `shortcut` hint, or `disabled`. A query matches when each space-separated term occurs in the label, description, keywords or hint. Arrow keys move among available results, Enter activates a result (or the first result from search), and Escape closes the modal and returns to the opener. A same-page link can target a focusable element with an ID; for example, `TerminalOutput` accepts `filterId` on its optional search field.
 
 Set `hotkey` on **one visible palette per page** to register Ctrl+K / Command+K. It does not claim keys in native or ARIA text editing controls, IME composition, open dialogs, or events already claimed by another control. The trigger remains available if a browser reserves the chord. Commands are links, not shell commands or callbacks; result shortcut hints do not register their own keys.
+
+## StagedForm
+
+Use `StagedForm` to collect named text, number and select fields and review an explicit before/after diff before changing the local baseline. Supply a label, a unique optional instance `id`, and fields with unique nonempty names. Set initial values with `value`; each field can have `required` and `description`. Text supports `maxLength`; number supports `min`, `max` and `step`; select takes `options: { value, label }[]` with nonempty option values.
+
+Native constraints are checked before review. Values are trimmed text, finite numbers, option values or `null` for an empty field. Use the bubbling `tui-staged-form-validate` event's `detail.setError(name, message)` for synchronous cross-field rules. Invalid controls expose associated error text and the first invalid control gets focus. Only changed fields appear in review; Escape and **Keep editing** preserve the draft. **Discard changes** restores the last applied baseline.
+
+The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposal without closing review. If accepted, `tui-staged-form-apply` reports immutable `detail.values` and `detail.changes` with `name`, `previousValue` and `value`. The component applies in memory only. It does not send, persist, or authorize changes, and callers must still validate any data on their server. See the [Worker queue example](../../apps/docs/src/components/flagships/WorkerPolicy.astro).

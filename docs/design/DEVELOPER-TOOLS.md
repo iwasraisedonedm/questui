@@ -11,11 +11,11 @@ Section 07 now includes a unified local CLI and read-only discovery. Build the a
 
 Starter creation is a no-write plan unless apply is explicit. Apply requires a new destination and never installs dependencies or overwrites an existing directory. The generated README lists the local registry selectors. See the [install workflow](../components/CONSUMER-WORKFLOW.md) and [starter catalog](APPLICATION-STARTERS.md).
 
-The docs build exposes /component-catalog.json (356), /block-catalog.json (150), /starter-catalog.json (10) and /llms.txt. These document source inventory and usage routes, not universal runtime certification.
+The docs build exposes /component-catalog.json (357), /block-catalog.json (150), /starter-catalog.json (10) and /llms.txt. These document source inventory and usage routes, not universal runtime certification.
 
 ## Component playground
 
-Open `/playground/` from the component catalog. Five live specimens (DataGrid, CommandPalette, Input, Tabs and Button) show working states. Choose one of the nine canonical palettes and three registered densities; share the current settings through the URL without changing the docs theme. Each specimen has its corresponding Astro package usage and a separate command for a managed local registry install. Source is selectable without clipboard permission or JavaScript. This curated workbench supplements the full 356-component catalog.
+Open `/playground/` from the component catalog. Five live specimens (DataGrid, CommandPalette, Input, Tabs and Button) show working states. Choose one of the nine canonical palettes and three registered densities; share the current settings through the URL without changing the docs theme. Each specimen has its corresponding Astro package usage and a separate command for a managed local registry install. Source is selectable without clipboard permission or JavaScript. This curated workbench supplements the full 357-component catalog.
 
 ## Read-only local MCP server
 

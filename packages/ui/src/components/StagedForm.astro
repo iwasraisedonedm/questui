@@ -1,0 +1,173 @@
+---
+import Button from './Button.astro';
+
+type Value = string | number | null;
+type Common = { name: string; label: string; description?: string; required?: boolean };
+type Field = Common & (
+  | { type: 'text'; value?: string | null; maxLength?: number }
+  | { type: 'number'; value?: number | null; min?: number; max?: number; step?: number | 'any' }
+  | { type: 'select'; value?: string | null; options: { value: string; label: string }[] }
+);
+type Props = { label: string; fields: Field[]; id?: string; class?: string };
+const { label, fields, id, class: className } = Astro.props;
+const rootId = id ?? 'tui-staged-form-' + crypto.randomUUID();
+if (new Set(fields.map(field => field.name)).size !== fields.length || fields.some(field => !field.name.trim())) {
+  throw new Error('StagedForm field names must be nonempty and unique.');
+}
+---
+<tui-staged-form id={rootId} class:list={['block min-w-0', className]}>
+  <form class="tui-flow" novalidate>
+    <fieldset disabled class="tui-flow" data-staged-fields>
+      <legend class="tui-type-label mb-2">{label}</legend>
+      {fields.map((field, index) => {
+        const fieldId = rootId + '-field-' + index;
+        const errorId = fieldId + '-error';
+        const descriptionId = field.description ? fieldId + '-description' : undefined;
+        const describedBy = [descriptionId, errorId].filter(Boolean).join(' ');
+        return <div class="tui-field">
+          <label class="tui-label" for={fieldId}>{field.label}</label>
+          {field.description && <p class="tui-type-meta text-terminal-muted" id={descriptionId}>{field.description}</p>}
+          {field.type === 'select' ?
+            <select class="tui-control" id={fieldId} name={field.name} required={field.required} aria-describedby={describedBy} data-staged-field>
+              <option value="" selected={!field.options.some(option => option.value === field.value)}>Select an option</option>
+              {field.options.filter(option => option.value !== '').map(option => <option value={option.value} selected={option.value === field.value}>{option.label}</option>)}
+            </select> :
+            <input class="tui-control" id={fieldId} name={field.name} type={field.type} value={field.value ?? ''} required={field.required} aria-describedby={describedBy} data-staged-field
+              min={field.type === 'number' ? field.min : undefined} max={field.type === 'number' ? field.max : undefined}
+              step={field.type === 'number' ? field.step ?? 'any' : undefined} maxlength={field.type === 'text' ? field.maxLength : undefined} />}
+          <p class="tui-type-meta text-terminal-danger" id={errorId} data-staged-error hidden></p>
+        </div>;
+      })}
+      <div class="tui-inline-flow"><Button type="submit" aria-haspopup="dialog" data-staged-review>Review changes</Button></div>
+    </fieldset>
+  </form>
+  <p class="tui-type-meta text-terminal-muted" role="status" data-staged-status>{fields.length ? 'JavaScript is required to review changes. Nothing is submitted.' : 'No fields to review.'}</p>
+  <dialog class="tui-dialog" aria-labelledby={rootId + '-review-title'}>
+    <header class="tui-dialog__header"><h2 id={rootId + '-review-title'}>Review {label}</h2></header>
+    <div class="tui-dialog__body tui-flow">
+      <ul class="tui-flow break-words" data-staged-diff></ul>
+      <p class="tui-type-meta text-terminal-muted" role="status" data-staged-review-status>Only the fields listed will change.</p>
+      <div class="tui-inline-flow">
+        <Button autofocus variant="secondary" data-staged-back>Keep editing</Button>
+        <Button data-staged-apply>Apply changes</Button>
+        <Button variant="danger" data-staged-discard>Discard changes</Button>
+      </div>
+    </div>
+  </dialog>
+</tui-staged-form>
+
+<script>
+  type Value = string | number | null;
+  type Control = HTMLInputElement | HTMLSelectElement;
+  type Change = Readonly<{ name: string; previousValue: Value; value: Value }>;
+  type Proposal = Readonly<{ values: Readonly<Record<string, Value>>; changes: readonly Change[] }>;
+
+  if (!customElements.get('tui-staged-form')) customElements.define('tui-staged-form', class extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      if (this.controller) return;
+      const form = this.querySelector<HTMLFormElement>('form');
+      const fieldset = this.querySelector<HTMLFieldSetElement>('[data-staged-fields]');
+      const dialog = this.querySelector<HTMLDialogElement>('dialog');
+      const review = this.querySelector<HTMLButtonElement>('[data-staged-review]');
+      const status = this.querySelector<HTMLElement>('[data-staged-status]');
+      const diff = this.querySelector<HTMLElement>('[data-staged-diff]');
+      const reviewStatus = this.querySelector<HTMLElement>('[data-staged-review-status]');
+      if (!form || !fieldset || !dialog || !review || !status || !diff || !reviewStatus) return;
+      const controls = [...fieldset.querySelectorAll<Control>('[data-staged-field]')];
+      if (!controls.length) return;
+      const signal = (this.controller = new AbortController()).signal;
+      const valueOf = (control: Control): Value => {
+        if (control instanceof HTMLSelectElement) return control.value || null;
+        const value = control.value.trim();
+        if (!value) return null;
+        return control instanceof HTMLInputElement && control.type === 'number' ? control.valueAsNumber : value;
+      };
+      const read = () => Object.freeze(Object.fromEntries(controls.map(control => [control.name, valueOf(control)])));
+      let baseline = read();
+      let proposal: Proposal | undefined;
+      const text = (control: Control, value: Value) => value === null ? 'Not set' :
+        control instanceof HTMLSelectElement ? [...control.options].find(option => option.value === value)?.text ?? String(value) : String(value);
+      const label = (control: Control) => control.labels?.[0]?.textContent?.trim() || control.name;
+      const feedback = (control: Control, message = '') => {
+        const error = this.querySelector<HTMLElement>('#' + CSS.escape(control.id + '-error'))!;
+        error.textContent = message;
+        error.hidden = !message;
+        if (message) control.setAttribute('aria-invalid', 'true');
+        else control.removeAttribute('aria-invalid');
+      };
+      form.addEventListener('input', () => {
+        for (const control of controls) feedback(control);
+        if (status.textContent !== 'Review changes before applying.') status.textContent = 'Review changes before applying.';
+      }, { signal });
+
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (dialog.open) return;
+        const values = read();
+        const errors = new Map<string, string>();
+        for (const control of controls) {
+          if (!control.validity.valid) errors.set(control.name, control.validationMessage);
+          else if (control.required && values[control.name] === null) errors.set(control.name, 'Enter a value.');
+        }
+        if (!errors.size) {
+          const setError = (name: string, message: string) => {
+            if (Object.hasOwn(values, name) && message.trim()) errors.set(name, message);
+          };
+          this.dispatchEvent(new CustomEvent('tui-staged-form-validate', { bubbles: true, detail: { values, setError } }));
+        }
+        for (const control of controls) feedback(control, errors.get(control.name));
+        if (errors.size) {
+          status.textContent = `Correct ${errors.size} ${errors.size === 1 ? 'field' : 'fields'} before review.`;
+          controls.find(control => errors.has(control.name))?.focus();
+          return;
+        }
+        const changed = controls.filter(control => !Object.is(baseline[control.name], values[control.name]));
+        if (!changed.length) {
+          status.textContent = 'No changes to review.';
+          return;
+        }
+        proposal = Object.freeze({ values, changes: Object.freeze(changed.map(({name}) => Object.freeze({name, previousValue: baseline[name], value: values[name]}))) });
+        diff.replaceChildren(...changed.map(control => {
+          const row = document.createElement('li');
+          row.textContent = `${label(control)}: ${text(control, baseline[control.name])} → ${text(control, values[control.name])}`;
+          return row;
+        }));
+        reviewStatus.textContent = 'Only the fields listed will change.';
+        dialog.showModal();
+      }, { signal });
+
+      this.querySelector('[data-staged-back]')?.addEventListener('click', () => dialog.close(), { signal });
+      dialog.addEventListener('close', () => { if (!dialog.open) proposal = undefined; }, { signal });
+      this.querySelector('[data-staged-discard]')?.addEventListener('click', () => {
+        for (const control of controls) control.value = String(baseline[control.name] ?? '');
+        status.textContent = 'Changes discarded.';
+        proposal = undefined;
+        dialog.close();
+      }, { signal });
+      this.querySelector('[data-staged-apply]')?.addEventListener('click', () => {
+        if (!proposal || !dialog.open) return;
+        const accepted = this.dispatchEvent(new CustomEvent('tui-staged-form-before-apply', { bubbles: true, cancelable: true, detail: proposal }));
+        if (!accepted) {
+          reviewStatus.textContent = 'Changes were not applied.';
+          return;
+        }
+        const applied = proposal;
+        baseline = applied.values;
+        proposal = undefined;
+        for (const control of controls) control.value = String(baseline[control.name] ?? '');
+        status.textContent = 'Changes applied.';
+        dialog.close();
+        this.dispatchEvent(new CustomEvent('tui-staged-form-apply', { bubbles: true, detail: applied }));
+      }, { signal });
+      status.textContent = 'Nothing is applied before review.';
+      fieldset.disabled = false;
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+      this.controller = undefined;
+    }
+  });
+</script>

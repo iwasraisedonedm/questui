@@ -4,7 +4,7 @@ Open /flagships/ after starting the docs app. These are functional reference com
 
 | Workbench | Routes | Tested workflow and ownership |
 |---|---|---|
-| Infrastructure console | /flagships/infrastructure/ and /flagships/infrastructure/incidents/ | Bookmarkable views; keyboard search, empty-result recovery, exact zero and missing observations; validate, stage, review, apply or discard replica changes; independent incident history. Applied values reset on reload; nothing contacts a provider. |
+| Infrastructure console | /flagships/infrastructure/ and /flagships/infrastructure/incidents/ | Bookmarkable views; keyboard search, empty-result recovery, exact zero and missing observations; validate, stage, review, apply or discard replica changes; independent incident history; staged worker execution policy with cross-field validation. Applied values reset on reload; nothing contacts a provider. |
 | Multi-agent workspace | /flagships/agents/ | Four recorded workers, dependency order, trace filters, local review checklist, and context budgets. Nothing approves or runs a model, tool, or agent. |
 | API workbench | /flagships/api/ | Select from recorded success, empty and unavailable responses. All response details are inspectable offline; no URL entry, credentials or network dispatch. |
 

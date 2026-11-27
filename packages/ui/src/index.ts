@@ -208,6 +208,7 @@ export { default as MediaFrame } from './components/MediaFrame.astro';
 export { default as FormField } from './components/FormField.astro';
 export { default as FormGroup } from './components/FormGroup.astro';
 export { default as FormError } from './components/FormError.astro';
+export { default as StagedForm } from './components/StagedForm.astro';
 export { default as FileUpload } from './components/FileUpload.astro';
 export { default as Dropzone } from './components/Dropzone.astro';
 export { default as Rating } from './components/Rating.astro';

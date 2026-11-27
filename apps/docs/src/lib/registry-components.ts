@@ -216,6 +216,7 @@ export const registryComponents = [
   { name: 'form-field', exportName: 'FormField' },
   { name: 'form-group', exportName: 'FormGroup' },
   { name: 'form-error', exportName: 'FormError' },
+  { name: 'staged-form', exportName: 'StagedForm' },
   { name: 'file-upload', exportName: 'FileUpload' },
   { name: 'dropzone', exportName: 'Dropzone' },
   { name: 'rating', exportName: 'Rating' },
