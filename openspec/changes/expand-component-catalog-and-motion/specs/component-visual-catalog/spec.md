@@ -2,9 +2,9 @@
 
 ### Requirement: Genuine incremental captures
 
-Each public screenshot SHALL be captured from its actual rendered Astro preview with deterministic fixtures and documented capture settings.
+Published new screenshots SHALL be captured from actual rendered Astro previews. Capture is optional and does not gate development or release; existing historical screenshots are not represented as newly verified.
 
-#### Scenario: Genuine incremental captures
+#### Scenario: Optional screenshot capture
 
-- **WHEN** a missing or changed screenshot is captured
-- **THEN** the PNG, provenance, slug and accessible reference match the actual component
+- **WHEN** a screenshot is captured
+- **THEN** its PNG, provenance, slug and accessible reference match the component
