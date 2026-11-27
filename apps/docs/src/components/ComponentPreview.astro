@@ -7,9 +7,11 @@ interface Props {
   description: string;
 }
 
+import { playgroundSlugs, type PlaygroundSlug } from '../lib/playground-examples';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 const { name, slug, api, usage, description } = Astro.props;
+const hasPlayground = playgroundSlugs.includes(slug as PlaygroundSlug);
 const hasScreenshot = existsSync(resolve(process.cwd(), 'public/screenshots/components', `${slug}.png`));
 ---
 
@@ -26,9 +28,10 @@ const hasScreenshot = existsSync(resolve(process.cwd(), 'public/screenshots/comp
   <div class="mt-auto border-t border-terminal-line px-4 py-3">
     <p class="min-h-10 text-xs leading-5 text-terminal-muted">{description}</p>
     {hasScreenshot && <img class="mt-3 block max-h-48 w-full border border-terminal-line object-contain object-left-top" src={`/screenshots/components/${slug}.png`} alt={`${name} component in its documented dark-theme preview state`} loading="lazy" />}
-    <div class="mt-3 flex gap-4 text-xs">
+    <div class="mt-3 flex flex-wrap gap-4 text-xs">
       <a class="text-terminal-accent underline" href={`#api-${slug}`}>API</a>
       <a class="text-terminal-accent underline" href={`#usage-${slug}`}>Usage</a>
+      {hasPlayground && <a class="text-terminal-accent underline" href={`/playground/${slug}/`}>Playground</a>}
     </div>
     <details class="mt-3 border-t border-terminal-line pt-3 text-xs" id={`usage-${slug}`}>
       <summary class="cursor-pointer text-terminal-muted">Usage example</summary>

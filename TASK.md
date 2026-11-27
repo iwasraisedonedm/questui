@@ -24,6 +24,8 @@ Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earli
 
 ### Verified integration checkpoint
 
+- Framework roadmap **05 / Advanced data** adds opt-in DataGrid cell editors and a complete staged replica configuration in the [Infrastructure Console](docs/design/FLAGSHIP-WORKBENCHES.md). **07 / Developer tooling** adds a [four-specimen component playground](docs/design/DEVELOPER-TOOLS.md#component-playground) with scoped palette/density and copyable usage/install commands. Verified native focus and narrow reflow in Chromium, Firefox and WebKit. The console remains an offline fixture; this does not close the remaining advanced component roadmap.
+
 - Framework roadmap **07 / Developer ecosystem (local discovery)** now exposes starter list/create in the main CLI, generated block and starter catalogs, and a bounded read-only MCP server for registry and starter discovery. See the [developer tools](docs/design/DEVELOPER-TOOLS.md). External deployment, editor setup and package publication remain separate.
 
 - Framework roadmap **06 / Application templates** is complete at ten independent offline Astro starters. The [catalog](docs/design/APPLICATION-STARTERS.md) covers the three original source apps plus seven generated apps. Every template has two direct routes and a dry-run-first scaffold, verified local registry installs, isolated builds and narrow browser checks. This is starter completion, not production integrations, release or hosted deployment.

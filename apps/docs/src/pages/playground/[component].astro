@@ -1,0 +1,123 @@
+---
+import { Button, DataGrid, Input, Tabs } from 'astro-tui-components';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { gridColumns, gridRows, playgroundExample, playgroundSlugs, tabs, type PlaygroundSlug } from '../../lib/playground-examples';
+import tokens from '../../../../../packages/ui/src/design-tokens.json';
+
+export function getStaticPaths() {
+  return playgroundSlugs.map(component => ({ params: { component } }));
+}
+
+const component = Astro.params.component as PlaygroundSlug;
+const example = playgroundExample(component);
+const usage = `---\nimport { ${example.exportName} } from 'astro-tui-components';\nimport 'astro-tui-components/styles.css';\n---\n${example.markup}`;
+const install = `pnpm tui add ${example.slug} --target /path/to/consumer --registry apps/docs/dist/r --apply`;
+---
+<SiteLayout title={`${example.label} playground`} description={example.description}>
+  <main class="tui-contract tui-flow mx-auto max-w-5xl p-3" data-component-playground>
+    <header class="tui-frame tui-frame--workspace tui-flow">
+      <h1 class="tui-frame-title tui-type-page">Component playground</h1>
+      <p class="tui-type-meta">Try working states before installing. Palette and density are scoped to the specimen.</p>
+      <nav class="tui-inline-flow text-xs" aria-label="Documentation">
+        <a class="underline" href="/components/">Full component catalog</a>
+        <a class="underline" href="/design-system/">Design system</a>
+      </nav>
+    </header>
+    <nav class="tui-inline-flow" aria-label="Playground components">
+      {playgroundSlugs.map(slug => <a class="tui-contract-control" data-playground-link href={`/playground/${slug}/`} aria-current={slug === component ? 'page' : undefined}>{playgroundExample(slug).label}</a>)}
+    </nav>
+    <section class="tui-widget" aria-labelledby="specimen-heading">
+      <h2 class="tui-widget-header" id="specimen-heading">{example.label} / live specimen</h2>
+      <div class="tui-widget-body tui-flow">
+        <p class="tui-type-meta">{example.description}</p>
+        <fieldset class="tui-inline-flow" data-playground-settings hidden>
+          <legend class="tui-type-label">Specimen settings</legend>
+          <label class="tui-inline-flow">Palette <select class="tui-contract-control" data-playground-theme>{tokens.themes.map(theme => <option value={theme}>{theme}</option>)}</select></label>
+          <label class="tui-inline-flow">Density <select class="tui-contract-control" data-playground-density>{Object.keys(tokens.density).map(density => <option value={density}>{density}</option>)}</select></label>
+        </fieldset>
+        <div class="tui-frame tui-flow bg-terminal-bg p-[var(--tui-density-pad)]" data-playground-preview data-tui-theme="dark" data-tui-density="compact">
+          {component === 'data-grid' && <DataGrid label="Replica settings" columns={[...gridColumns]} rows={gridRows} />}
+          {component === 'input' && <div class="tui-flow">
+            <label for="endpoint">Endpoint</label><Input id="endpoint" size="sm" placeholder="api.example.test" />
+            <label for="region">Read-only region</label><Input id="region" size="sm" value="us-west" readonly />
+            <label for="identifier">Invalid identifier</label><Input id="identifier" size="sm" value="?" aria-invalid="true" aria-describedby="identifier-error" />
+            <p class="text-terminal-danger" id="identifier-error">Use letters, digits, or hyphens.</p>
+          </div>}
+          {component === 'tabs' && <Tabs label="Service details" {tabs} />}
+          {component === 'button' && <div class="tui-inline-flow"><Button>Primary</Button><Button variant="secondary">Secondary</Button><Button disabled>Disabled</Button></div>}
+        </div>
+      </div>
+      <footer class="tui-widget-footer"><a class="underline" href={`/components/#api-${component}`}>View API notes in the full catalog</a></footer>
+    </section>
+    <section class="tui-widget" aria-labelledby="source-heading">
+      <h2 class="tui-widget-header" id="source-heading">Usage and installation</h2>
+      <div class="tui-widget-body tui-flow">
+        <h3 class="tui-type-label">Astro example · package import</h3>
+        <pre id="playground-usage" class="tui-scroll-region min-w-0 whitespace-pre-wrap break-words border border-terminal-line p-2 text-xs" tabindex="0" aria-label="Astro example"><code>{usage}</code></pre>
+        <Button size="sm" variant="secondary" data-playground-copy="playground-usage" hidden>Copy Astro example</Button>
+        <h3 class="tui-type-label">Alternative · copy from the local registry</h3>
+        <p class="tui-type-meta">From a built provider checkout, replace the target with your Astro project path. Omit <code>--apply</code> to inspect the plan first. Registry installs use local imports, not the package import above.</p>
+        <pre id="playground-install" class="tui-scroll-region min-w-0 whitespace-pre-wrap break-words border border-terminal-line p-2 text-xs" tabindex="0" aria-label="Local registry install command"><code>{install}</code></pre>
+        <Button size="sm" variant="secondary" data-playground-copy="playground-install" hidden>Copy install command</Button>
+        <p class="tui-type-meta" data-playground-copy-status role="status"></p>
+      </div>
+    </section>
+  </main>
+</SiteLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-component-playground]');
+  if (root) {
+    const preview = root.querySelector<HTMLElement>('[data-playground-preview]')!;
+    const theme = root.querySelector<HTMLSelectElement>('[data-playground-theme]')!;
+    const density = root.querySelector<HTMLSelectElement>('[data-playground-density]')!;
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-playground-link]')];
+    const url = new URL(location.href);
+    const restore = (select: HTMLSelectElement, value: string | null) => {
+      if ([...select.options].some(option => option.value === value)) select.value = value!;
+    };
+    restore(theme, url.searchParams.get('palette'));
+    restore(density, url.searchParams.get('density'));
+    const update = (writeUrl: boolean) => {
+      preview.dataset.tuiTheme = theme.value;
+      preview.dataset.tuiDensity = density.value;
+      const set = (params: URLSearchParams) => {
+        params.set('palette', theme.value);
+        params.set('density', density.value);
+      };
+      if (writeUrl) {
+        set(url.searchParams);
+        history.replaceState(history.state, '', url);
+      }
+      for (const link of links) {
+        const target = new URL(link.href);
+        set(target.searchParams);
+        link.href = target.href;
+      }
+    };
+    update(false);
+    root.querySelector<HTMLElement>('[data-playground-settings]')!.hidden = false;
+    theme.addEventListener('change', () => update(true));
+    density.addEventListener('change', () => update(true));
+
+    const status = root.querySelector<HTMLElement>('[data-playground-copy-status]')!;
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-playground-copy]')) {
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        const source = document.getElementById(button.dataset.playgroundCopy!)!;
+        status.textContent = '';
+        try {
+          await navigator.clipboard.writeText(source.querySelector('code')!.textContent ?? '');
+          status.textContent = button.dataset.playgroundCopy === 'playground-usage' ? 'Astro example copied.' : 'Install command copied.';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(source);
+          const selection = window.getSelection();
+          selection?.removeAllRanges();
+          selection?.addRange(range);
+          status.textContent = 'Clipboard unavailable. The text is selected for manual copying.';
+        }
+      });
+    }
+  }
+</script>

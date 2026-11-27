@@ -1,0 +1,107 @@
+---
+import { Button, DataGrid } from 'astro-tui-components';
+
+const services = [
+  { id: 'gateway', cells: { service: 'API gateway', status: 'Ready', latency: '24 ms', replicas: 4 } },
+  { id: 'queue', cells: { service: 'Worker queue', status: 'Degraded', latency: '81 ms', replicas: 3 } },
+  { id: 'health', cells: { service: 'Local health check', status: 'Ready', latency: '0 ms', replicas: 1 } },
+  { id: 'cache', cells: { service: 'Cache', status: 'Not reported', latency: 'Not reported', replicas: 2 } },
+];
+const columns = [
+  { key: 'service', label: 'Service' },
+  { key: 'status', label: 'Status' },
+  { key: 'latency', label: 'Latency' },
+  { key: 'replicas', label: 'Replicas', type: 'number', editor: { type: 'number', min: 1, max: 20, step: 1, required: true } },
+] as const;
+---
+<section class="tui-widget" aria-labelledby="service-configuration-heading" data-service-configuration>
+  <h2 class="tui-widget-header" id="service-configuration-heading">Service configuration</h2>
+  <div class="tui-widget-body tui-flow">
+    <p class="tui-type-meta">Filter by service name, then use <strong>Edit</strong> in the Replicas column. Save stages a whole number from 1 to 20; nothing is applied until you review it.</p>
+    <DataGrid id="service-configuration-grid" label="Service health and replica settings" columns={[...columns]} rows={services} />
+    <div class="tui-inline-flow">
+      <Button data-review-service-edits aria-haspopup="dialog" disabled>Review changes</Button>
+      <p class="tui-type-meta" role="status" data-service-edit-status>No staged changes.</p>
+    </div>
+    <dl class="tui-flow tui-type-meta" aria-label="Applied replica configuration">
+      {services.map(({ id, cells }) => <div class="tui-inline-flow"><dt>{cells.service}</dt><dd><span data-applied-service={id}>{cells.replicas}</span> replicas</dd></div>)}
+    </dl>
+  </div>
+  <footer class="tui-widget-footer">Offline fixture. Applied values stay on this page only and reset on reload.</footer>
+  <dialog class="tui-dialog" aria-labelledby="service-review-title">
+    <header class="tui-dialog__header"><h2 id="service-review-title">Review replica changes</h2></header>
+    <div class="tui-dialog__body tui-flow">
+      <p class="tui-type-meta">Compare the applied and staged values before saving to this offline fixture.</p>
+      <ul class="tui-flow" data-service-edit-summary></ul>
+      <div class="tui-inline-flow">
+        <Button variant="secondary" data-back-service-edits autofocus>Keep editing</Button>
+        <Button data-apply-service-edits>Apply changes</Button>
+        <Button variant="danger" data-discard-service-edits>Discard changes</Button>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-service-configuration]');
+  if (root) {
+    const grid = root.querySelector<HTMLElement & { setCellValue(rowId: string, key: string, value: number): boolean }>('#service-configuration-grid')!;
+    const review = root.querySelector<HTMLButtonElement>('[data-review-service-edits]')!;
+    const status = root.querySelector<HTMLElement>('[data-service-edit-status]')!;
+    const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
+    const summary = root.querySelector<HTMLElement>('[data-service-edit-summary]')!;
+    const back = root.querySelector<HTMLButtonElement>('[data-back-service-edits]')!;
+    const fields = new Map([...root.querySelectorAll<HTMLElement>('[data-applied-service]')].map(value => [
+      value.dataset.appliedService!, { value, label: value.closest('dd')?.previousElementSibling?.textContent ?? '', original: Number(value.textContent) },
+    ]));
+    const drafts = new Map<string, number>();
+    const report = (message?: string) => {
+      review.disabled = drafts.size === 0;
+      status.textContent = message ?? (drafts.size === 0 ? 'No staged changes.' : `${drafts.size} staged ${drafts.size === 1 ? 'change' : 'changes'}.`);
+    };
+    grid.addEventListener('tui-grid-edit', event => {
+      const { rowId, columnKey, value } = (event as CustomEvent<{rowId: string; columnKey: string; value: number}>).detail;
+      const field = fields.get(rowId);
+      if (!field || columnKey !== 'replicas') return;
+      if (value === field.original) drafts.delete(rowId);
+      else drafts.set(rowId, value);
+      report();
+    });
+    review.addEventListener('click', () => {
+      const activeEditor = grid.querySelector<HTMLInputElement>('[data-cell-editor]:not([hidden]) input');
+      if (activeEditor) {
+        status.textContent = 'Save or cancel the open cell edit before reviewing.';
+        activeEditor.focus();
+        return;
+      }
+      summary.replaceChildren(...[...drafts].map(([id, value]) => {
+        const field = fields.get(id)!;
+        const item = document.createElement('li');
+        item.textContent = `${field.label}: ${field.original} → ${value} replicas`;
+        return item;
+      }));
+      dialog.showModal();
+      back.focus();
+    });
+    back.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      if (!review.disabled) review.focus();
+      else grid.querySelector<HTMLInputElement>('[data-table-filter]')?.focus();
+    });
+    const finish = (apply: boolean) => {
+      for (const [id, value] of drafts) {
+        const field = fields.get(id)!;
+        if (apply) {
+          field.original = value;
+          field.value.textContent = String(value);
+        } else grid.setCellValue(id, 'replicas', field.original);
+      }
+      const count = drafts.size;
+      drafts.clear();
+      report(`${apply ? 'Applied' : 'Discarded'} ${count} ${count === 1 ? 'change' : 'changes'}.`);
+      dialog.close();
+    };
+    root.querySelector('[data-apply-service-edits]')!.addEventListener('click', () => finish(true));
+    root.querySelector('[data-discard-service-edits]')!.addEventListener('click', () => finish(false));
+  }
+</script>

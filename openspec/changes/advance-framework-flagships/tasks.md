@@ -22,3 +22,9 @@ Evidence: six Chromium flagship/advanced cases; Firefox and WebKit checks for gr
 - [x] 10. Verify all ten independent source installs, 20 routes, no-write/overwrite protections and focused local browser interactions.
 
 Evidence: ten clean scaffold/install/build runs, 20 direct routes, seven generated Astro type checks, no-write and overwrite/symlink rejection, all 20 narrow routes in Chromium, Firefox and WebKit, and a checked starter catalog. No external runtime is included.
+
+## Editable DataGrid and staged replica configuration
+
+- [x] 11. Implement opt-in native text and numeric cell editing with explicit validation, cancel, and focus recovery.
+- [x] 12. Use inline editing for a complete offline service filter → stage → review → apply/discard workflow.
+- [x] 13. Verify the narrow console flow, existing grid controls, static no-script fallback, and registry parity.

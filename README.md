@@ -44,8 +44,8 @@ The [comprehensive design-system contract](design/DESIGN.md#20--design-system-co
 
 The [framework architecture](design/ARCHITECTURE.md) defines the token, component, block and template boundaries. Browse or install all 150 blocks across 15 categories at the docs site’s /blocks/ route. They reuse the existing theme, components and installer.
 
-The [flagship workbenches](docs/design/FLAGSHIP-WORKBENCHES.md) demonstrate infrastructure, agent review and API fixture inspection. The infrastructure template runs independently of the docs app.
+The [flagship workbenches](docs/design/FLAGSHIP-WORKBENCHES.md) demonstrate staged infrastructure configuration, agent review and API fixture inspection. The infrastructure template runs independently of the docs app.
 
 The [application starter catalog](docs/design/APPLICATION-STARTERS.md) documents all ten standalone Astro apps, their direct routes, generated source and verified local installation.
 
-Use the [developer tooling](docs/design/DEVELOPER-TOOLS.md) to discover components, blocks and starters through the unified CLI or a local read-only MCP bridge.
+Use the [developer tooling](docs/design/DEVELOPER-TOOLS.md) to discover components, blocks and starters through the unified CLI or a local read-only MCP bridge. Try working states, scoped palettes and densities, and copyable examples in the docs site’s /playground/ route.

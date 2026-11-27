@@ -11,7 +11,7 @@ test('flagship routes preserve current destination, narrow reflow and observed v
   await expect(page.getByRole('row',{name:/Cache/})).toBeVisible();
   await expect(page.getByRole('row',{name:/Local health check/})).toBeHidden();
   await search.fill('no result');
-  await expect(page.getByRole('status')).toHaveText('0 of 4 rows');
+  await expect(page.locator('[data-table-status]')).toHaveText('0 of 4 rows');
   await search.clear();
   await expect(search).toBeFocused();
   await expect(page.getByRole('row',{name:/Local health check/})).toContainText('0 ms');
