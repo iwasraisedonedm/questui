@@ -36,7 +36,10 @@ const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
       };
       trigger.addEventListener('click', () => { if (dialog.open) return; query.value = ''; filter(); dialog.showModal(); query.focus(); }, { signal });
       this.querySelector('[data-close]')?.addEventListener('click', () => dialog.close(), { signal });
-      dialog.addEventListener('close', () => trigger.focus(), { signal });
+      dialog.addEventListener('close', () => {
+        const focused = document.activeElement;
+        if (!focused || focused === document.body || dialog.contains(focused)) trigger.focus();
+      }, { signal });
       query.addEventListener('input', filter, { signal });
       dialog.addEventListener('click', event => {
         if ((event.target as Element | null)?.closest('[data-command] a')) dialog.close();

@@ -55,6 +55,9 @@ assert.match(html, /GLYPH READY/, 'packed CharacterReveal helper should render')
 assert.match(html, /CONTENT READY/, 'packed Reveal should render');
 assert.match(html, /PACKED NAVIGATION/, 'packed DashboardShell should render its named slot');
 assert.match(html, /PACKED PROMPT/, 'packed AgentWorkspace should render its composer slot');
+for (const label of ['PACKED COMMANDS', 'PACKED DATA GRID', 'PACKED RESOURCE', 'PACKED TOKEN COST']) {
+  assert.ok(html.includes(label), 'packed cross-family fixture did not render: ' + label);
+}
 const packedAgent = html.match(/id="packed-agent"[^>]*>([\s\S]*?)<\/section>/)?.[1];
 assert.ok(packedAgent, 'packed AgentWorkspace should preserve its ID');
 assert.doesNotMatch(packedAgent, /<(aside|footer)\b/, 'omitted roster and tools should not create empty panes');
