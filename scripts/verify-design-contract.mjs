@@ -1,5 +1,7 @@
 import {readFileSync,readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {checkFrameRecipe, proposeDesignRepair, scanDesignSource} from './design-audit.mjs';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=p=>readFileSync(resolve(root,p),'utf8');
@@ -50,8 +52,41 @@ for(const name of tokens.themes){
 const exports=[...read('packages/ui/src/index.ts').matchAll(/export \{ default as (\w+)/g)].map(m=>m[1]);
 const sources=readdirSync(resolve(root,'packages/ui/src/components')).filter(p=>p.endsWith('.astro')).map(p=>p.slice(0,-6));
 if(new Set(exports).size!==exports.length||JSON.stringify([...exports].sort())!==JSON.stringify([...sources].sort()))errors.push('Export/source inventory mismatch');
-for(const name of exports){const source=read('packages/ui/src/components/'+name+'.astro');for(const [rule,regex] of [['radius',/\brounded(?:-(?!none\b)[\w-]+)?(?=[\s"'`])/g],['literal color',/\b(?:bg|text|border|fill|stroke)-\[#(?:[0-9a-f]{3,8})\]/gi],['arbitrary spacing',/\b(?:p[trblxyse]?|m[trblxyse]?|gap(?:-[xy])?)-\[[^\]]+\]/g]]){const matches=[...source.matchAll(regex)];if(matches.length)findings.push(name+': '+rule+' ('+matches.length+')');}}
-console.log('Design contract: '+exports.length+' exports, '+tokens.themes.length+' themes, '+contrastPairs+' static contrast pairs; '+findings.length+' heuristic finding groups.');
-if(findings.length)console.warn(findings.join('\n'));
-if(strict&&findings.length)errors.push('Strict design audit found unresolved styling patterns.');
-if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}
+const sourceFiles = [
+  ...sources.map(name => 'packages/ui/src/components/'+name+'.astro'),
+  'packages/ui/src/contract.css',
+  'packages/ui/src/components.css',
+  'packages/ui/src/widget-region.css',
+].sort();
+const resolved = Object.fromEntries(flatten(tokens.semantic,['semantic']).map(([path,value]) => [cssName(path),resolveAlias(value)]));
+findings.push(...checkFrameRecipe(read('packages/ui/src/contract.css'), 'packages/ui/src/contract.css', resolved));
+const squareTokens = new Set(['geometry','semantic','component'].flatMap(layer =>
+  flatten(tokens[layer],[layer]).filter(([path,value]) => path.some(key => key === 'radius') &&
+    /^0(?:px|em|rem|%)?$/.test(resolveAlias(value))).map(([path]) => 'var('+cssName(path)+')')
+));
+for (const path of sourceFiles) findings.push(...scanDesignSource(path, read(path), squareTokens));
+
+const inventory = spawnSync(process.execPath,[resolve(root,'scripts/verify-component-inventory.mjs')],{encoding:'utf8'});
+if (inventory.status !== 0) errors.push(inventory.error?.message || inventory.stderr.trim() || 'Catalog inventory check failed.');
+const flagged = findings.filter(f => f.severity === 'error' || (strict && f.severity === 'warning'));
+for (const finding of flagged) errors.push(finding.path+':'+finding.line+' '+finding.rule+' '+finding.value);
+const format = f => f.path+':'+f.line+' ['+f.severity+' / static / '+f.rule+'] '+f.value+' — '+(f.reason ?? f.remediation);
+const repairPlan = [];
+if (process.argv.includes('--repair-plan')) {
+  for (const path of sourceFiles) {
+    const scoped = findings.filter(f => f.path === path && f.fix);
+    if (!scoped.length) continue;
+    // Validate the exact replacements against the current source, but never write.
+    proposeDesignRepair(read(path), scoped);
+    repairPlan.push(...scoped.map(f => ({path,line:f.line,before:f.fix.before,after:f.fix.after})));
+  }
+}
+const summary = {exports:exports.length,themes:tokens.themes.length,contrastPairs,catalogInventory:inventory.status === 0};
+if (process.argv.includes('--json')) console.log(JSON.stringify({summary,findings,repairPlan,errors},null,2));
+else {
+  console.log('Design contract: '+summary.exports+' exports, '+summary.themes+' themes, '+contrastPairs+' static contrast pairs; catalog inventory '+(summary.catalogInventory?'matches.':'failed.'));
+  if (findings.length) console.warn(findings.map(format).join('\n'));
+  if (process.argv.includes('--repair-plan')) console.log(repairPlan.length ? repairPlan.map(f => f.path+':'+f.line+'\n- '+f.before+'\n+ '+f.after).join('\n') : 'No mechanical repairs proposed. Review remaining findings manually.');
+  if (errors.length) console.error(errors.join('\n'));
+}
+if(errors.length)process.exitCode=1;

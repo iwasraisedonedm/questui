@@ -86,3 +86,12 @@ Evidence: deterministic token drift check, 189 static token contrast pairs, Astr
 - [ ] 14.3 Verify the migrated AI interactions with the focused browser suite, including cancelled/nested approvals and native form behavior.
 
 Source milestone only: existing wider catalog conformance, runtime verification and archive remain open.
+
+
+## 15. Focused design conformance and safe repair
+
+- [x] 15.1 Extend the existing local design checker with precise frame and token checks, scoped markup/style diagnostics, and the existing source inventory gate.
+- [x] 15.2 Add read-only token and authored-source repair proposals, intentional-exception guidance and positive/negative local fixtures.
+- [x] 15.3 Verify the live workbench in Chromium, plus separate Firefox/WebKit narrow reference smokes; document the support boundary and preserve the private-plugin/local-verification workflow.
+
+Evidence: strict source, audit and repair fixtures, Astro type/build, strict OpenSpec, and 356 built registry/preview entries passed. Five Chromium cases and narrow Firefox/WebKit smokes passed. Static HTML and JS-off fallback were checked, not a deployed SSR adapter. Manual assistive technology, physical touch, native browser zoom and wholesale catalog certification remain out of this pass. Keep broader 4.4 and archive acceptance open.

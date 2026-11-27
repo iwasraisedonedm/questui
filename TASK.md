@@ -20,9 +20,11 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
-Next in requested batch two (top-level steps 26–50): 07.01. The first-batch handoff was supplied by the owner; earlier unchecked rows are not silently marked verified.
+Batch two complete (top-level steps 26–50, 03.07–07.06). Stop at the requested boundary. The next batch starts at 08.01 and contains the 12 remaining top-level rows after this batch. The first-batch handoff was supplied by the owner; earlier unchecked rows are not silently marked verified.
 
 ### Verified integration checkpoint
+
+- 07.01–07.06: [Conformance and repair](design/CONFORMANCE.md) extends the existing local checks with file/line findings, resolved square tokens, exact 4/2/4 and 2/1 frame recipes, markup/state heuristics, scoped exceptions and catalog parity. Strict source checks, the no-write repair fixtures, Astro type/build, OpenSpec and the 356-entry built registry and previews passed. Five targeted Chromium checks cover reference reflow, contrast, CSS zoom, text expansion, keyboard/focus, forced colors, reduced motion, JS-off fallback and touch emulation; separate 390px Firefox 157.0 and Playwright WebKit 27.2 smokes cover rails, horizontal reflow, keyboard and state text. Physical touch, manual assistive technology, native browser zoom, deployed SSR adapters and broader catalog conformance are not certified. The private [TUI Design Architect v2.7.0](https://chatgpt.com/plugins/Plugin_15ec2f1e4b00819188643c04c9951e09) conformance and repair guidance was registered and read back. No hosted CI restoration or public release.
 
 - 06.01–06.06: [Consumer Workflow](docs/components/CONSUMER-WORKFLOW.md) reuses the package and registry with a complete local module closure, managed-source CLI, no-write plans, explicit apply, migration alongside user code, verified theme selection and rollback. All 356 registry items and the Astro type/build passed. Isolated consumer evidence covers fresh/partial/repeat installation, dirty/unmanaged conflicts, wrong Astro version, dry-run diff, update, rollback, unsafe paths, symlinks, remote dependency rejection, and an actual standalone build. Private plugin v2.6.0 source-install guidance read back. No public release or CI.
 
@@ -143,12 +145,12 @@ Dependencies: 01,03,04,05.
 
 Dependencies: 03,06.
 
-- [ ] 07.01 — Extend existing design:check/design:strict and catalog checks rather than creating duplicate systems; detect unauthorized radius, frame geometry, hardcoded tokens, missing state/accessibility and inconsistent catalog/exports.
-- [ ] 07.02 — Distinguish deterministic static findings from rendered checks; provide file/line evidence, severity, remediation and scoped exceptions.
-- [ ] 07.03 — Implement audit and safe repair workflow with dry-run, minimal diff, explicit exception reasons and rerun gates; test positive and negative fixtures.
-- [ ] 07.04 — Test visual behavior at 320/390/768/1280 widths, 200% zoom, text expansion, keyboard, focus, contrast, forced colors, reduced motion and theme/density combinations proportional to risk.
-- [ ] 07.05 — Expand Firefox/WebKit, assistive technology, physical touch and SSR compatibility evidence where available; explicitly retain unsupported/unverified scope.
-- [ ] 07.06 — Preserve local verification policy; no CI restoration without approval. Update plugin audit/repair/verification skills and register release.
+- [x] 07.01 — Extend existing design:check/design:strict and catalog checks rather than creating duplicate systems; detect unauthorized radius, frame geometry, hardcoded tokens, missing state/accessibility and inconsistent catalog/exports.
+- [x] 07.02 — Distinguish deterministic static findings from rendered checks; provide file/line evidence, severity, remediation and scoped exceptions.
+- [x] 07.03 — Implement audit and safe repair workflow with dry-run, minimal diff, explicit exception reasons and rerun gates; test positive and negative fixtures.
+- [x] 07.04 — Test visual behavior at 320/390/768/1280 widths, 200% zoom, text expansion, keyboard, focus, contrast, forced colors, reduced motion and theme/density combinations proportional to risk.
+- [x] 07.05 — Expand Firefox/WebKit, assistive technology, physical touch and SSR compatibility evidence where available; explicitly retain unsupported/unverified scope.
+- [x] 07.06 — Preserve local verification policy; no CI restoration without approval. Update plugin audit/repair/verification skills and register release.
 
 ## 08 — v3.0 — Track E: integrated engineering platform
 
