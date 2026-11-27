@@ -1,0 +1,3 @@
+# Stabilization evidence
+
+Canonical inventory derived from main 7755d45573894762cf906da6f18a8e41812ce5c0: 349 exports, source paths, registry names/slugs and README entries have exact parity. Source digests are Git blob object IDs (SHA-1), not raw SHA-256. All 29 preview modules are present and mounted. Individual source preview parity and built preview parity remain pending. Run pnpm stabilization:inventory and the existing built-preview verifier in the execution workspace. Freeze canonical order for seven batches. No production status is inferred from source parity. Task 1.1 remains unchecked until all preview checks execute successfully.
