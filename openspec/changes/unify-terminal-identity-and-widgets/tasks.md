@@ -103,3 +103,8 @@ Source implementation uses the existing widget-region contract. Runtime verifica
 - [ ] 17.1 Normalize cart, order, invoice and status surfaces with density-aware rows, numeric alignment and named keyboard-scrollable invoice region. Source implemented; runtime pending.
 - [ ] 17.2 Normalize chat, messages, composer, notifications and contacts; preserve native form behavior, notification events and explicit unread labels. Source implemented; runtime pending.
 - [ ] 17.3 Verify narrow invoices, long currency values, form submission, nested notification isolation, focus and density at runtime.
+
+## 18. Calendar and chronology
+- [ ] 18.1 Normalize shared month/week/day calendar, Agenda and timeline surfaces against widget and density roles; preserve actual dates and native links. Source implemented.
+- [ ] 18.2 Adopt native field contract for date/time/range controls and maintain one enabled date-grid tab stop, including keyboard navigation. Source implemented.
+- [ ] 18.3 Verify date boundaries, leap days, min/max, native input/change/reset, focus return, forced colors and narrow scroll regions in existing browser tests.

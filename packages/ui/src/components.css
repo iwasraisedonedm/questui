@@ -829,3 +829,38 @@
  .tui-contact-row { display:flex; flex-wrap:wrap; align-items:center; gap:var(--tui-density-gap); padding-block:var(--tui-space-2); overflow-wrap:anywhere; }
  .tui-contact-row + .tui-contact-row { border-block-start:var(--tui-geometry-border) solid var(--tui-line); }
 }
+
+/* Calendar and chronology: named overflow, compact native controls, stable date marks. */
+@layer components {
+ .tui-calendar-scroll { min-inline-size:0; overflow:auto; }
+ .tui-calendar-scroll:focus-visible { outline:var(--tui-component-control-focus-stroke) solid var(--tui-accent); outline-offset:calc(-1 * var(--tui-component-control-focus-offset)); }
+ .tui-calendar-surface .tui-month-table { font-variant-numeric:tabular-nums; }
+ .tui-calendar-surface .tui-month-table th,.tui-calendar-surface .tui-month-table td { padding:var(--tui-space-1) .5ch; }
+ .tui-calendar-surface .tui-month-table th { border-block-start:0; }
+ .tui-calendar-surface .tui-month-table tr > :first-child { border-inline-start:0; }
+ .tui-calendar-surface .tui-month-table tr > :last-child { border-inline-end:0; }
+ .tui-calendar-surface .tui-month-table tbody tr:last-child td { border-block-end:0; }
+ .tui-calendar-day-number { margin-block-end:var(--tui-space-1); font-variant-numeric:tabular-nums; }
+ .tui-calendar-day-number a { display:inline-flex; align-items:center; min-block-size:var(--tui-density-control); }
+ .tui-calendar-day { min-inline-size:0; padding:var(--tui-density-pad); overflow-wrap:anywhere; }
+ .tui-calendar-period { gap:var(--tui-geometry-border); background:var(--tui-line); }
+ .tui-calendar-period > .tui-calendar-day { border:0; background:var(--tui-panel); }
+ .tui-calendar-events { list-style:none; margin:var(--tui-space-1) 0 0; padding:0; }
+ .tui-calendar-event { padding:var(--tui-density-pad); overflow-wrap:anywhere; }
+ .tui-calendar-today [aria-current="date"] { font-weight:var(--tui-component-widget-header-weight); text-decoration:underline; text-underline-offset:2px; }
+ .tui-calendar-surface a:focus-visible { outline:var(--tui-component-control-focus-stroke) solid var(--tui-accent); outline-offset:var(--tui-component-control-focus-offset); }
+ .tui-agenda-row { padding-block:var(--tui-space-2); overflow-wrap:anywhere; border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+ .tui-agenda-row:last-child,.tui-visual-timeline > li:last-child { border-block-end:0; }
+ .tui-agenda-time { margin-inline-end:1ch; font-variant-numeric:tabular-nums; }
+ .tui-visual-timeline > li { overflow-wrap:anywhere; }
+ .tui-visual-timeline time { font-variant-numeric:tabular-nums; }
+ .tui-visual-timeline > li[aria-current="step"]::before { background:var(--tui-accent); }
+ .tui-date-picker { gap:var(--tui-space-1); }
+ .tui-date-picker__field { gap:var(--tui-space-1); }
+ .tui-date-picker__trigger { min-inline-size:var(--tui-density-control); min-block-size:var(--tui-density-control); }
+ .tui-date-picker__field > input { min-inline-size:0; }
+}
+@media (forced-colors:active) {
+ .tui-calendar-today { outline:1px solid Highlight; outline-offset:-1px; }
+ .tui-visual-timeline > li[aria-current="step"]::before { background:Highlight; forced-color-adjust:none; }
+}

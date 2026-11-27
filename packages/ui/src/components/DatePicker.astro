@@ -9,8 +9,8 @@ const titleId = `${calendarId}-title`;
 <div class:list={['tui-date-picker', className]} data-tui-date-picker>
   <label for={inputId} class="tui-label">{label}</label>
   <div class="tui-date-picker__field">
-    <input {...attributes} id={inputId} class="tui-control tui-date" type="date" name={attributes.name} min={min} max={max} value={value} required={required} disabled={disabled} data-tui-date-input />
-    <button type="button" class="tui-date-picker__trigger" aria-label={`Choose ${label.toLowerCase()}`} aria-haspopup="dialog" aria-expanded="false" aria-controls={calendarId} data-tui-date-open disabled={disabled}>▦</button>
+    <input {...attributes} id={inputId} class="tui-control tui-native-field tui-date" type="date" name={attributes.name} min={min} max={max} value={value} required={required} disabled={disabled} data-tui-date-input />
+    <button type="button" class="tui-date-picker__trigger tui-action-contract" aria-label={`Choose ${label.toLowerCase()}`} aria-haspopup="dialog" aria-expanded="false" aria-controls={calendarId} data-tui-date-open disabled={disabled}>▦</button>
   </div>
   <section id={calendarId} role="dialog" aria-labelledby={titleId} aria-describedby={`${calendarId}-status`} tabindex="-1" class="tui-date-calendar" data-tui-date-calendar hidden>
     <header><button type="button" aria-label="Previous month" data-tui-date-nav="-1">‹</button><h2 id={titleId} data-tui-date-title></h2><button type="button" aria-label="Next month" data-tui-date-nav="1">›</button></header>
@@ -66,6 +66,9 @@ const titleId = `${calendarId}-title`;
       cell.append(button);
       row?.append(cell);
     }
+    const enabled = [...days.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+    const current = enabled.find(button => button.dataset.tuiDateValue === selected) ?? enabled.find(button => !button.dataset.outside) ?? enabled[0];
+    days.querySelectorAll<HTMLButtonElement>('button').forEach(button => { button.tabIndex = button === current ? 0 : -1; });
   };
   document.querySelectorAll<HTMLElement>('[data-tui-date-picker]').forEach((root) => {
     const input = root.querySelector<HTMLInputElement>('[data-tui-date-input]');
@@ -80,17 +83,17 @@ const titleId = `${calendarId}-title`;
       renderDateCalendar(root, month);
       calendar.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
-      (calendar.querySelector<HTMLButtonElement>('[aria-pressed="true"]:not(:disabled), [data-tui-date-value]:not(:disabled):not([data-outside="true"])') ?? calendar.querySelector<HTMLButtonElement>('[data-tui-date-nav]:not(:disabled)') ?? calendar)?.focus();
+      (calendar.querySelector<HTMLButtonElement>('[data-tui-date-value][tabindex="0"]') ?? calendar.querySelector<HTMLButtonElement>('[data-tui-date-nav]:not(:disabled)') ?? calendar)?.focus();
     });
     calendar.addEventListener('click', (event) => {
       const target = event.target;
-      if (!(target instanceof HTMLButtonElement)) return;
+      if (!(target instanceof HTMLButtonElement) || target.disabled) return;
       if (target.matches('[data-tui-date-nav]')) {
         const [year, monthIndex] = (root.dataset.month ?? '').split('-').map(Number);
         const month = Number.isFinite(year) && Number.isFinite(monthIndex) ? new Date(year, monthIndex, 1) : new Date();
         month.setMonth(month.getMonth() + Number(target.dataset.tuiDateNav));
         renderDateCalendar(root, month);
-        (calendar.querySelector<HTMLButtonElement>('[data-tui-date-value]:not(:disabled):not([data-outside="true"])') ?? calendar.querySelector<HTMLButtonElement>('[data-tui-date-nav]:not(:disabled)') ?? calendar)?.focus();
+        (calendar.querySelector<HTMLButtonElement>('[data-tui-date-value][tabindex="0"]') ?? calendar.querySelector<HTMLButtonElement>('[data-tui-date-nav]:not(:disabled)') ?? calendar)?.focus();
       } else if (target.dataset.tuiDateValue) {
         input.value = target.dataset.tuiDateValue;
         input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -112,7 +115,7 @@ const titleId = `${calendarId}-title`;
       let nextIndex = event.key === 'Home' ? index - (index % 7) : event.key === 'End' ? index + (6 - (index % 7)) : Math.max(0, Math.min(buttons.length - 1, index + delta!));
       const direction = event.key === 'Home' ? 1 : event.key === 'End' ? -1 : Math.sign(delta!);
       while (nextIndex >= 0 && nextIndex < buttons.length && buttons[nextIndex].disabled) nextIndex += direction;
-      if (nextIndex >= 0 && nextIndex < buttons.length) buttons[nextIndex].focus();
+      if (nextIndex >= 0 && nextIndex < buttons.length) { buttons.forEach((button,i) => { button.tabIndex = i === nextIndex ? 0 : -1; }); buttons[nextIndex].focus(); }
     });
     input.addEventListener('change', () => renderDateCalendar(root, input.value ? new Date(`${input.value}T12:00:00`) : new Date()));
     document.addEventListener('reset', (event) => {
