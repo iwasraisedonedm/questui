@@ -143,3 +143,12 @@ Native links, form controls, details/summary, scroll snap, dialog and popover ar
 ## Batch 16 interaction contracts
 
 Native navigation, disclosure, form controls and submit intents. AsciiVideo uses a native range input with scoped custom element frame scrubbing; PixelGrid uses native checkboxes. Static instrumentation includes readable numeric data. Caller owns authentication, authorization, service health, message processing, and debugger state. No continuous animation introduced.
+
+## Text motion
+
+- Typewriter: static SSR content by default; explicit replay, reduced motion, disconnect cleanup and final text restoration. Browser tests pending.
+- TextScramble: static SSR content by default; explicit replay, reduced motion, disconnect cleanup and final text restoration. Browser tests pending.
+- CharacterReveal: static SSR content by default; explicit replay, reduced motion, disconnect cleanup and final text restoration. Browser tests pending.
+- TextGlitch: static SSR content by default; explicit replay, reduced motion, disconnect cleanup and final text restoration. Browser tests pending.
+- AnimatedCounter: static SSR content by default; explicit replay, reduced motion, disconnect cleanup and final text restoration. Browser tests pending.
+- CursorBlink: static SSR content by default; explicit replay, reduced motion, disconnect cleanup and final text restoration. Browser tests pending.

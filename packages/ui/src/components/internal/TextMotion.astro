@@ -1,0 +1,44 @@
+---
+type Props = { text:string; mode:'typewriter'|'scramble'|'reveal'|'glitch'|'counter'|'cursor'; active?:boolean; duration?:number; start?:number; end?:number };
+const {text,mode,active=false,duration=600,start=0,end=0}=Astro.props;
+const ms=Number.isFinite(duration)?Math.max(100,Math.min(5000,duration)):600;
+---
+<tui-text-motion data-mode={mode} data-active={String(active)} data-duration={ms} data-start={start} data-end={end} class="tui-text-motion">
+  <span class="tui-motion-readable">{text}</span><span data-motion-display aria-hidden="true" hidden>{text}</span>{mode==='cursor'&&<span data-motion-cursor aria-hidden="true">▌</span>}
+</tui-text-motion>
+<script>
+  class TuiTextMotion extends HTMLElement {
+    private frame=0;
+    private media:MediaQueryList|null=null;
+    private display:HTMLElement|null=null;
+    private original='';
+    private stop=()=>{cancelAnimationFrame(this.frame);this.frame=0;if(this.display){this.display.textContent=this.original;this.display.hidden=true;}this.removeAttribute('data-running');};
+    connectedCallback(){
+      this.display=this.querySelector<HTMLElement>('[data-motion-display]');
+      if(!this.display)return;
+      this.original=this.display.textContent??'';
+      this.media=matchMedia('(prefers-reduced-motion: reduce)');
+      this.media.addEventListener('change',this.stop);
+      this.addEventListener('tui-play',this.play);
+      if(this.dataset.active==='true')this.play();
+    }
+    disconnectedCallback(){this.stop();this.media?.removeEventListener('change',this.stop);this.removeEventListener('tui-play',this.play);}
+    private play=()=>{
+      this.stop();
+      if(this.media?.matches||!this.display)return;
+      const display=this.display, mode=this.dataset.mode, duration=Number(this.dataset.duration)||600;
+      const chars=Array.from(this.original), started=performance.now();
+      this.setAttribute('data-running','');display.hidden=false;
+      const tick=(now:number)=>{
+        const p=Math.min(1,(now-started)/duration), count=Math.floor(chars.length*p);
+        if(mode==='typewriter'||mode==='reveal')display.textContent=chars.slice(0,count).join('');
+        else if(mode==='scramble')display.textContent=chars.map((ch,i)=>i<count||/\s/.test(ch)?ch:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[(i*13+Math.floor(p*20)*7)%36]).join('');
+        else if(mode==='counter'){const a=Number(this.dataset.start),b=Number(this.dataset.end);display.textContent=Number.isFinite(a)&&Number.isFinite(b)?String(Math.round(a+(b-a)*p)):this.original;}
+        else display.textContent=this.original;
+        if(p<1)this.frame=requestAnimationFrame(tick);else this.stop();
+      };
+      this.frame=requestAnimationFrame(tick);
+    };
+  }
+  if(!customElements.get('tui-text-motion'))customElements.define('tui-text-motion',TuiTextMotion);
+</script>

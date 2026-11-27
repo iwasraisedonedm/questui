@@ -492,3 +492,14 @@ Authoritative typed props are in source and the machine-readable batch catalog. 
 | `SearchResults` | Search result list with query, result count, snippets and pagination slot. |
 
 Typed props and usage are in the machine-readable batch catalog. Graphics consume caller-provided values or deterministic generators; animations are deferred. Authentication and administrative actions require secure caller-owned backend enforcement.
+
+## Text motion
+
+| Component | Component props | Content |
+|---|---|---|
+| `Typewriter` | text (string), active (default false), duration (default 600ms; bounded 100–5000ms) | Sequential character typing with stable text layout. Full final text remains in the accessibility tree; dispatch tui-play on the internal motion element to replay. |
+| `TextScramble` | text (string), active (default false), duration (default 600ms; bounded 100–5000ms) | Deterministic character substitution resolving to the supplied text. Full final text remains in the accessibility tree; dispatch tui-play on the internal motion element to replay. |
+| `CharacterReveal` | text (string), active (default false), duration (default 600ms; bounded 100–5000ms) | Staggered character opacity reveal. Full final text remains in the accessibility tree; dispatch tui-play on the internal motion element to replay. |
+| `TextGlitch` | text (string), active (default false), duration (default 600ms; bounded 100–5000ms) | Brief offset text distortion without flashing. Full final text remains in the accessibility tree; dispatch tui-play on the internal motion element to replay. |
+| `AnimatedCounter` | value (number), from (default 0), active (default false), duration (default 600ms; bounded 100–5000ms) | Numeric interpolation from a supplied start to a final value. Full final text remains in the accessibility tree; dispatch tui-play on the internal motion element to replay. |
+| `CursorBlink` | text (string), active (default false), duration (default 600ms; bounded 100–5000ms) | Finite terminal cursor blink, opt-in. Full final text remains in the accessibility tree; dispatch tui-play on the internal motion element to replay. |
