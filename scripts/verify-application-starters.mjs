@@ -92,7 +92,45 @@ if(process.argv.includes('--browser')){
         assert.equal(new URL(page.url()).pathname,'/'+detail+'/');
         assert.equal(await destination.getAttribute('aria-current'),'page');
         assert.ok(await checked(),name+' overflowed detail at 320px');
+        if(name==='infrastructure-console'){
+          await page.getByRole('link',{name:'Overview',exact:true}).press('Enter');
+          const selector=page.getByRole('combobox',{name:'Service to configure'});
+          await selector.press('ArrowDown');
+          await selector.press('Enter');
+          assert.equal(await selector.inputValue(),'cache');
+          const panel=page.getByRole('region',{name:'Cache settings'});
+          const replicas=panel.getByRole('spinbutton',{name:'Replicas'});
+          const retries=panel.getByRole('spinbutton',{name:'Retry limit'});
+          const review=panel.getByRole('button',{name:'Review changes'});
+          const dialog=panel.getByRole('dialog');
+          await replicas.fill('21');
+          await review.press('Enter');
+          assert.equal(await replicas.getAttribute('aria-invalid'),'true');
+          assert.equal(await replicas.evaluate(el=>el===document.activeElement),true);
+          await replicas.fill('3');
+          await retries.fill('1');
+          await selector.selectOption('gateway');
+          assert.equal(await page.getByRole('region',{name:'Gateway settings'}).getByRole('spinbutton',{name:'Replicas'}).inputValue(),'2');
+          await selector.selectOption('cache');
+          await review.press('Enter');
+          assert.deepEqual(await dialog.getByRole('listitem').allTextContents(),['Replicas: 1 → 3','Retry limit: 0 → 1']);
+          assert.equal(await panel.locator('[data-settings-replicas]').textContent(),'1');
+          assert.ok(await checked(),'review overflowed at 320px');
+          await dialog.getByRole('button',{name:'Apply changes'}).press('Enter');
+          assert.equal(await panel.locator('[data-settings-replicas]').textContent(),'3');
+          assert.equal(await panel.locator('[data-settings-retries]').textContent(),'1');
+          await retries.fill('0');
+          await review.press('Enter');
+          await dialog.getByRole('button',{name:'Discard changes'}).press('Enter');
+          assert.equal(await retries.inputValue(),'1');
+          assert.ok(await checked(),'settings overflowed at 320px');
+          await page.reload();
+          await selector.selectOption('cache');
+          assert.equal(await panel.locator('[data-settings-replicas]').textContent(),'1');
+          assert.equal(await panel.locator('[data-settings-retries]').textContent(),'0');
+        }
         if(name==='developer-workbench'){
+          await page.evaluate(()=>customElements.whenDefined('tui-command-palette').then(()=>undefined));
           const palette=page.getByRole('dialog',{name:'Workbench commands'});
           const search=palette.getByRole('searchbox',{name:'Search commands'});
           const current=page.getByRole('link',{name:'Request records',exact:true});

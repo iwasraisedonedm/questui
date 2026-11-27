@@ -4,7 +4,7 @@ Section 06 has ten independent Astro/Tailwind apps. Each has an overview and one
 
 | Starter | CLI name | Second route | Task |
 |---|---|---|---|
-| Infrastructure Console | infrastructure-console | /incidents/ | Filter service health and review recorded incidents |
+| Infrastructure Console | infrastructure-console | /incidents/ | Filter service health, apply or discard settings per service, and review recorded incidents |
 | AI Operations | ai-operations | /review/ | Inspect workers and context budgets, then review a recorded handoff |
 | Developer Workbench | developer-workbench | /requests/ | Jump by keyboard to captured build output, recorded responses, or local draft review |
 | SaaS Administration | saas-administration | /billing/ | Filter workspace members and review billing and access status |

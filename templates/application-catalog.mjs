@@ -11,9 +11,9 @@ const use=(name,props)=>({selector:'block/'+name,props});
 const page=(path,label,title,proof,...blocks)=>({path,label,title,proof,blocks});
 
 export const existingStarters=[
-  {name:'infrastructure-console',title:'Infrastructure Console',description:'Inspect service health, capacity and recorded incidents.',
+  {name:'infrastructure-console',title:'Infrastructure Console',description:'Inspect service health, review and apply fixture settings, and browse recorded incidents.',
     kind:'source',detail:'incidents',link:'Incidents',
-    selectors:['operations-shell','service-health','server-capacity','incident-updates'].map(name=>'block/'+name),
+    selectors:['block/operations-shell','block/service-health','block/server-capacity','block/incident-updates','staged-form'],
     firstProof:'0 ms',secondProof:'Cache follow-up',preview:'/flagships/infrastructure/'},
   {name:'ai-operations',title:'AI Operations',description:'Inspect a recorded agent roster, context budgets and a local review queue.',
     kind:'source',detail:'review',link:'Review queue',

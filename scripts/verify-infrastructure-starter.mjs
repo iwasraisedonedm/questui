@@ -14,12 +14,12 @@ const run=(script,args)=>{
   return result.stdout;
 };
 const read=path=>readFileSync(join(app,path),'utf8');
-const pages=['src/pages/index.astro','src/pages/incidents.astro'];
+const pages=['src/pages/index.astro','src/pages/incidents.astro','src/components/ServiceSettings.astro'];
 const before=pages.map(read);
 const installer=join(root,'scripts/tui-workflow.mjs');
-for(const block of ['operations-shell','service-health','server-capacity','incident-updates']){
-  const args=['add','block/'+block,'--target',app,'--registry',join(root,'apps/docs/dist/r')];
-  assert.match(run(installer,[...args,'--diff']),new RegExp(block+'\\.astro'));
+for(const selector of ['block/operations-shell','block/service-health','block/server-capacity','block/incident-updates','staged-form']){
+  const args=['add',selector,'--target',app,'--registry',join(root,'apps/docs/dist/r')];
+  assert.match(run(installer,[...args,'--diff']),new RegExp(selector.split('/').at(-1)+'\\.astro'));
   run(installer,[...args,'--apply']);
 }
 assert.deepEqual(pages.map(read),before,'registry installation modified caller-owned pages');
@@ -31,8 +31,10 @@ assert.match(overview,/Infrastructure console/);
 assert.match(overview,/href="\/" aria-current="page"/);
 assert.match(overview,/0 ms/);
 assert.match(overview,/Not reported/);
+assert.match(overview,/Service to configure/);
+assert.match(overview,/Gateway configuration/);
 assert.match(incidents,/href="\/incidents\/" aria-current="page"/);
 assert.match(incidents,/Cache follow-up/);
 assert.match(incidents,/Infrastructure incidents/);
 assert.doesNotMatch(incidents,/Cache memory/);
-console.log('Standalone infrastructure starter verified: four registry blocks, unchanged consumer pages, two rebuilt routes, real zero and missing values. Fixture: '+app);
+console.log('Standalone infrastructure starter verified: four registry blocks and StagedForm, unchanged consumer source, two rebuilt routes, real zero and missing values. Fixture: '+app);

@@ -513,6 +513,8 @@ Meter, Progress, Tabs and Accordion accept `animated` (default false). Tabs and 
 
 ## Editable DataGrid
 
+For sizing and page limits, see the [measured performance envelope](../design/DATA-GRID-PERFORMANCE.md).
+
 Set `columns[].editor` on editable fields. Use `{ type: 'text', required?, maxLength? }` or `{ type: 'number', required?, min?, max?, step? }` (numeric step defaults to `'any'`). Noneditable columns and the active group key stay read-only. Existing tables and server-rendered values are unchanged when no editor is declared or JavaScript is off.
 
 The cell's Edit button opens a single editor. Enter or **Save** validates and replaces the displayed value; Escape or **Cancel** discards the input. An open edit must be resolved before re-filtering or re-sorting. Sorting keeps focus on the same row and column; when a saved value removes the row from the filter, focus returns to the search field. Text is trimmed; an optional cleared value is `null`.
