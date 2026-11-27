@@ -19,3 +19,5 @@ Capture selected real screenshots and run browser checks when a suitable environ
 ## Existing evidence
 
 PRs #40–48 implemented catalog generation, seven motion exports, native transitions, provenance checks and registry dependency handling. Source inspection confirmed 356 exports, registry entries and README names. Three isolated literal parser tests passed. Full runtime checks remain unexecuted. The 49 historical PNGs are not a mandatory backlog. Prior unchecked screenshot and release tasks are superseded by this explicitly authorized scope change, not marked passed.
+
+Focused source review corrected root compact-density precedence, character reveal glyph opacity and grapheme segmentation, forced-color motion bypass and the replay test's premature assertion. Browser execution remains optional and unverified.
