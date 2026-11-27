@@ -24,6 +24,8 @@ Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earli
 
 ### Verified integration checkpoint
 
+- Framework roadmap **07 / Developer ecosystem (local discovery)** now exposes starter list/create in the main CLI, generated block and starter catalogs, and a bounded read-only MCP server for registry and starter discovery. See the [developer tools](docs/design/DEVELOPER-TOOLS.md). External deployment, editor setup and package publication remain separate.
+
 - Framework roadmap **06 / Application templates** is complete at ten independent offline Astro starters. The [catalog](docs/design/APPLICATION-STARTERS.md) covers the three original source apps plus seven generated apps. Every template has two direct routes and a dry-run-first scaffold, verified local registry installs, isolated builds and narrow browser checks. This is starter completion, not production integrations, release or hosted deployment.
 
 - Framework roadmap **05 / Advanced components (pane and grid controls)** adds opt-in instance-keyed pane width restoration/reset and keyboard column sizing with sticky identifying columns. **06 / Priority starters** now includes the independent [AI Operations](templates/ai-operations/README.md) and [Developer Workbench](templates/developer-workbench/README.md) starters alongside infrastructure. All three priority starter paths exist; the verified entry above records the later seven-starter completion. Remaining advanced component families are separate.

@@ -21,9 +21,9 @@ The docs site lists all ten at /starters/. The three original priority starters 
 
 From the provider checkout:
 
-    node scripts/scaffold-application-starter.mjs list
-    node scripts/scaffold-application-starter.mjs analytics-platform --out /path/to/new-app
-    node scripts/scaffold-application-starter.mjs analytics-platform --out /path/to/new-app --apply
+    pnpm tui starter list
+    pnpm tui starter create analytics-platform --out /path/to/new-app
+    pnpm tui starter create analytics-platform --out /path/to/new-app --apply
 
 The first two commands write nothing. Apply creates a new directory, refusing to replace any existing directory, file or symlink. It neither installs dependencies nor runs the app. Use the new app's generated README to review and apply each named block install against the verified local registry. Install the app's pinned dependencies and run pnpm build or pnpm dev from that directory. Templates assume an app root; adjust route links when serving from a non-root base.
 

@@ -4,6 +4,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { spawnSync } from 'node:child_process';
+import { validSlug,isManagedPath,registryName,readRegistry,searchRegistry,inspectRegistry } from './lib/registry-discovery.mjs';
 
 const ledgerPath = '.tui-install.json';
 const themePath = 'src/components/tui/tui-theme.json';
@@ -11,8 +12,6 @@ const wrapperPath = 'src/components/tui/TuiTheme.astro';
 const dashboardPath = 'src/components/tui/OperationsDashboardExample.astro';
 const sha = text => createHash('sha256').update(text).digest('hex');
 const json = x => JSON.stringify(x,null,2) + '\n';
-const validSlug = s => typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
-const targetPattern = /^(?:src\/components\/tui\/(?:[\w-]+\/)*[\w-]+\.(?:astro|ts|mjs|js|css|json)|src\/styles\/[\w-]+\.css)$/;
 const themes = ['dark','light','amber','catppuccin','everforest','gruvbox','nord','osmium','vitesse'];
 const presets = {
   frame: ['section-frame'],
@@ -32,7 +31,7 @@ function takeText(root, name) {
   return existsSync(p) ? readFileSync(p,'utf8') : null;
 }
 function checked(root,name) {
-  if (name !== ledgerPath && !targetPattern.test(name)) throw Error('Blocked non-TUI path: ' + name);
+  if (name !== ledgerPath && !isManagedPath(name)) throw Error('Blocked non-TUI path: ' + name);
   let p = root;
   for (const part of name.split('/')) {
     p = join(p,part);
@@ -53,9 +52,6 @@ function write(root,name,value) {
   try { writeFileSync(tmp,value,{flag:'wx'}); renameSync(tmp,path); }
   finally { if (existsSync(tmp)) unlinkSync(tmp); }
 }
-function isManagedPath(name) {
-  return name !== ledgerPath && targetPattern.test(name);
-}
 function readLedger(root) {
   const text = takeText(root,ledgerPath);
   const ledger = text ? JSON.parse(text) : {schema:1, items:[], files:{}, previous:null};
@@ -73,38 +69,6 @@ function inspectProject(root) {
   const deps = {...manifest.devDependencies,...manifest.dependencies};
   if (!/^[~^]?7\.\d+(?:\.\d+)?$/.test(deps.astro??'') || !/^[~^]?4\.\d+(?:\.\d+)?$/.test(deps.tailwindcss??'')) throw Error('Requires an Astro 7 / Tailwind CSS 4 project. No files changed.');
   return {astro:deps.astro,tailwind:deps.tailwindcss};
-}
-function readRegistry(path) {
-  const root=realpathSync(path);
-  const read=name=>{
-    if(!validSlug(name))throw Error('Invalid registry item: '+name);
-    const file=join(root,name+'.json');
-    if(lstatSync(file).isSymbolicLink())throw Error('Registry file must not be a symbolic link');
-    return JSON.parse(readFileSync(file,'utf8'));
-  };
-  const index=read('registry');
-  if(index.name!=='astro-tui-components'||!Array.isArray(index.items))throw Error('Not the canonical TUI registry index.');
-  return {index,read};
-}
-const classification=item=>item.name==='theme'?'theme':item.type==='registry:block'?'block':'component';
-function discover(path,action,extra,kind){
-  if(!path)throw Error('Supply the verified local registry folder via --registry.');
-  if(kind&&!['block','component','theme'].includes(kind))throw Error('Choose --kind block, component or theme.');
-  const {index,read}=readRegistry(path);
-  if(action==='search'){
-    const query=(extra??'').trim().toLocaleLowerCase();
-    const items=index.items.filter(entry=>(!kind||classification(entry)===kind)&&
-      [entry.name,entry.title,entry.description,...(entry.categories??[])].join(' ').toLocaleLowerCase().includes(query));
-    console.log(json({action,query,kind:kind??'all',count:items.length,items:items.map(({name,title,description,categories,type})=>({name,title,description,categories,kind:classification({name,type})}))}));
-    return;
-  }
-  if(!validSlug(extra))throw Error('Choose a valid local registry item.');
-  const indexed=index.items.find(entry=>entry.name===extra);
-  if(!indexed)throw Error('Unknown local registry item: '+extra);
-  const item=read(extra);
-  if(item.name!==extra||!Array.isArray(item.files))throw Error('Invalid registry manifest: '+extra);
-  if(item.files.some(file=>!isManagedPath(file.target)))throw Error('Unsafe registry file target.');
-  console.log(json({action,name:extra,kind:classification(indexed),title:item.title,description:item.description,categories:item.categories,dependencies:item.registryDependencies??[],files:item.files.map(file=>file.target)}));
 }
 function loadRegistry(path, selectors) {
   const {index,read}=readRegistry(path);
@@ -134,15 +98,26 @@ function loadRegistry(path, selectors) {
   return files;
 }
 function work() {
-  const {values,positionals} = parseArgs({allowPositionals:true,options:{target:{type:'string'},registry:{type:'string'},apply:{type:'boolean'},kind:{type:'string'},help:{type:'boolean'},diff:{type:'boolean'},'dry-run':{type:'boolean'}}});
+  const {values,positionals} = parseArgs({allowPositionals:true,options:{target:{type:'string'},registry:{type:'string'},apply:{type:'boolean'},kind:{type:'string'},out:{type:'string'},help:{type:'boolean'},diff:{type:'boolean'},'dry-run':{type:'boolean'}}});
   const [action, raw, value] = positionals;
-  const extra = typeof raw==='string' && /^block\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(raw) && ['add','migrate','init','inspect'].includes(action)
-    ? 'block-'+raw.slice(6) : raw;
+  const extra=['add','migrate','init','inspect'].includes(action)?registryName(raw):raw;
   if(values.help||!action||action==='help'){
-    console.log('tui-workflow.mjs [init | add ITEM|block/SLUG | search [QUERY] | inspect ITEM | theme list | theme apply NAME | tokens generate | tokens validate | audit | migrate [ITEM] | doctor | update | rollback] --target PROJECT --registry LOCAL_R_DIRECTORY [--apply | --dry-run] [--diff] [--kind block|component|theme]');
+    console.log('tui-workflow.mjs [init | add ITEM|block/SLUG | search [QUERY] | inspect ITEM | starter list | starter create NAME --out DIRECTORY | theme list | theme apply NAME | tokens generate | tokens validate | audit | migrate [ITEM] | doctor | update | rollback] --target PROJECT --registry LOCAL_R_DIRECTORY [--apply | --dry-run] [--diff] [--kind block|component|theme]');
     return;
   }
   if(values.apply&&values['dry-run']) throw Error('Choose --dry-run or --apply, not both.');
+  if(action==='starter'){
+    if(positionals.length>3||!['list','create'].includes(extra)||extra==='create'&&!value||extra==='list'&&value)throw Error('Use starter list or starter create NAME --out DIRECTORY.');
+    if(values.registry||values.target||values.kind||values.diff)throw Error('Starter commands accept only --out, --apply and --dry-run.');
+    const starter=fileURLToPath(new URL('./scaffold-application-starter.mjs',import.meta.url));
+    const args=extra==='list'?['list']:[value];
+    if(values.out)args.push('--out',values.out);
+    if(values.apply)args.push('--apply');
+    const result=spawnSync(process.execPath,[starter,...args],{stdio:'inherit'});
+    process.exitCode=result.status??1;return;
+  }
+  if(values.out)throw Error('--out is available only for starter creation.');
+
   if(action==='tokens'){
     if(!['generate','validate'].includes(extra))throw Error('Use tokens generate or tokens validate.');
     if(extra==='generate'&&!values.apply){console.log('Dry run: use --apply to regenerate the canonical provider’s artifacts.');return;}
@@ -154,7 +129,8 @@ function work() {
   if(action==='theme'&&extra==='list'){console.log(themes.join('\n'));return;}
   if(action==='search'||action==='inspect'){
     if(values.apply)throw Error('Discovery is read-only; omit --apply.');
-    discover(values.registry,action,extra,values.kind);return;
+    const registry=readRegistry(values.registry);
+    console.log(json(action==='search'?searchRegistry(registry,{query:extra,kind:values.kind}):inspectRegistry(registry,extra,values.kind)));return;
   }
   const root = realpathSync(values.target??'.');
   const compat = inspectProject(root);
