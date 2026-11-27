@@ -9,13 +9,15 @@
     "test:interactions": "playwright test",
     "test:consumer": "node scripts/verify-packed-consumer.mjs",
     "validate": "pnpm catalog:inventory && pnpm design:check && pnpm check && pnpm build && node scripts/verify-component-registry.mjs all && node scripts/verify-component-visual-catalog.mjs previews",
-    "design:check": "node scripts/verify-design-contract.mjs",
-    "design:strict": "node scripts/verify-design-contract.mjs --strict",
+    "design:check": "pnpm tokens:check && node scripts/verify-design-contract.mjs",
+    "design:strict": "pnpm tokens:check && node scripts/verify-design-contract.mjs --strict",
     "validate:runtime": "pnpm catalog:inventory && pnpm design:check && pnpm check && pnpm build && node scripts/verify-component-registry.mjs all && node scripts/verify-component-visual-catalog.mjs previews && pnpm test:interactions && pnpm test:consumer",
     "catalog:inventory": "node scripts/verify-component-inventory.mjs",
     "catalog:capture": "node scripts/capture-component-visual-catalog.mjs",
     "catalog:generate": "node scripts/generate-component-catalog.mjs",
-    "catalog:verify-screenshots": "node scripts/verify-component-visual-catalog.mjs screenshots"
+    "catalog:verify-screenshots": "node scripts/verify-component-visual-catalog.mjs screenshots",
+    "tokens:generate": "node scripts/generate-design-tokens.mjs",
+    "tokens:check": "node scripts/generate-design-tokens.mjs --check"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

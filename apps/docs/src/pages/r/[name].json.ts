@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve, dirname, relative, sep } from 'node:path';
 import { registryComponents } from '../../lib/registry-components';
+import { registryStyles } from '../../lib/registry-styles';
 
 export const prerender = true;
 
@@ -20,14 +21,15 @@ export async function GET({ params }: { params: { name?: string } }) {
   }
 
   const title = isTheme ? 'Terminal theme' : component!.exportName;
-  const sourcePath = isTheme
-    ? resolve(process.cwd(), '../../packages/ui/src/theme.css')
-    : resolve(process.cwd(), `../../packages/ui/src/components/${component!.exportName}.astro`);
-  const content = await readFile(sourcePath, 'utf8');
-  const target = isTheme ? 'src/styles/tui-theme.css' : `src/components/tui/${name}.astro`;
+  const sourcePath = resolve(process.cwd(), '../../', isTheme ? registryStyles[0].path : `packages/ui/src/components/${title}.astro`);
+  const files = isTheme
+    ? await Promise.all(registryStyles.map(async (file) => {
+        const css = await readFile(resolve(process.cwd(), '../../', file.path), 'utf8');
+        return { ...file, content: file === registryStyles[0] ? css.replace('@source "./components";', '@source "../components/tui";') : css };
+      }))
+    : [{ path: `packages/ui/src/components/${title}.astro`, type: 'registry:file' as const, target: `src/components/tui/${name}.astro`, content: await readFile(sourcePath, 'utf8') }];
 
   const componentRoot=resolve(process.cwd(),'../../packages/ui/src/components');
-  const files=[{path:isTheme?'packages/ui/src/theme.css':`packages/ui/src/components/${title}.astro`,type:'registry:file',target,content}];
   // Preserve relative imports in copied Astro components, including internal helpers.
   const seen=new Set([sourcePath]);
   async function collect(path:string,source:string){
@@ -42,7 +44,7 @@ export async function GET({ params }: { params: { name?: string } }) {
     }
   }
   if(!isTheme){
-    await collect(sourcePath,content);
+    await collect(sourcePath,files[0].content);
   }
   return new Response(JSON.stringify({
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',

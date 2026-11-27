@@ -28,7 +28,12 @@ function equalSets(actual, expected, label) {
 }
 
 function toSlug(exportName) {
-  return exportName.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+  // Keep the published IDELayout route; split acronym-to-word boundaries elsewhere.
+  if (exportName === 'IDELayout') return 'idelayout';
+  return exportName
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase();
 }
 
 function section(markdown, heading) {
@@ -102,7 +107,21 @@ if (mode === 'registry' || mode === 'all') {
 
   const themeRoute = await readJson('apps/docs/dist/r/theme.json');
   assert.equal(themeRoute.name, 'theme', 'Built theme route is missing');
-  assert.equal(themeRoute.files?.[0]?.content, await read('packages/ui/src/theme.css'), 'Built theme route does not contain the theme stylesheet');
+  assert.equal(themeRoute.files?.[0]?.target, 'src/styles/tui-theme.css', 'Theme entry point changed');
+  const installedFiles = new Map(themeRoute.files.map(file => [file.target, file]));
+  assert.equal(installedFiles.size, themeRoute.files.length, 'Duplicate theme install targets');
+  const indexedTheme = items.find(item => item.name === 'theme');
+  equalSets(indexedTheme.files.map(file => file.target), [...installedFiles.keys()], 'Theme index and item targets');
+  for (const file of themeRoute.files) {
+    const source = await read(file.path);
+    const expected = file === themeRoute.files[0] ? source.replace('@source "./components";', '@source "../components/tui";') : source;
+    assert.equal(file.content, expected, `Theme install does not match source: ${file.path}`);
+    for (const [, dependency] of file.content.matchAll(/@import\s+["'](\.\/[^"']+)["']/g)) {
+      const target = posix.normalize(posix.join(posix.dirname(file.target), dependency));
+      assert.ok(installedFiles.has(target), `Missing imported theme file: ${target}`);
+    }
+  }
+  assert.ok(installedFiles.has('src/styles/tokens.css'), 'Theme item does not ship generated tokens');
 
   const itemRouteSource = await read('apps/docs/src/pages/r/[name].json.ts');
   assert.match(itemRouteSource, /Registry item not found/);
@@ -118,7 +137,7 @@ if (mode === 'readme' || mode === 'all') {
   const documentedComponents = [...section(readme, 'Components').matchAll(/`([A-Za-z][A-Za-z0-9]*)`/g)].map(([, name]) => name);
   equalSets(documentedComponents, exportedComponents, 'README component inventory');
 
-  const themeSource = await read('packages/ui/src/theme.css');
+  const themeSource = await read('packages/ui/src/tokens.css');
   const themes = [...themeSource.matchAll(/\[data-tui-theme="([^"]+)"\]/g)].map(([, name]) => name);
   assert.equal(new Set(themes).size, themes.length, 'Theme stylesheet contains duplicate theme selectors');
   const themeList = section(readme, 'Themes').split('. Apply one with')[0];

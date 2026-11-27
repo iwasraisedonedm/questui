@@ -1,4 +1,5 @@
 import { registryComponents } from '../../lib/registry-components';
+import { registryStyles } from '../../lib/registry-styles';
 
 export const prerender = true;
 
@@ -9,7 +10,7 @@ export function GET() {
       type: 'registry:item',
       title: 'Terminal theme',
       description: 'Tailwind CSS v4 theme tokens for TUI Components.',
-      files: [{ path: 'packages/ui/src/theme.css', type: 'registry:file', target: 'src/styles/tui-theme.css' }],
+      files: registryStyles,
     },
     ...registryComponents.map(({ name, exportName }) => ({
       name,

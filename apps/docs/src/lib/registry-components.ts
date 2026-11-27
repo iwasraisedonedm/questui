@@ -355,11 +355,11 @@ export const registryComponents = [
   { name: 'debug-panel', exportName: 'DebugPanel' },
   { name: 'breakpoint-list', exportName: 'BreakpointList' },
   { name: 'search-results', exportName: 'SearchResults' },
-] as const satisfies readonly RegistryComponent[  { name: 'typewriter', exportName: 'Typewriter' },
+  { name: 'typewriter', exportName: 'Typewriter' },
   { name: 'text-scramble', exportName: 'TextScramble' },
   { name: 'character-reveal', exportName: 'CharacterReveal' },
   { name: 'text-glitch', exportName: 'TextGlitch' },
   { name: 'animated-counter', exportName: 'AnimatedCounter' },
   { name: 'cursor-blink', exportName: 'CursorBlink' },
   { name: 'reveal', exportName: 'Reveal' },
-];
+] as const satisfies readonly RegistryComponent[];

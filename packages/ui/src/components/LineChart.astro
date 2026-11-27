@@ -3,9 +3,8 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'figure'> & { label: string; data: { label: string; value: number }[]; };
 const { label, data, class: className, ...attributes } = Astro.props;
 const rows = data.filter(row=>Number.isFinite(row.value));
-const low = Math.min(...rows.map(row=>row.value));
-const high = Math.max(...rows.map(row=>row.value));
-const span = high-low || 1;
-const points = rows.map((row,i)=>({x:rows.length===1?150:16+i*268/(rows.length-1),y:high===low?60:104-(row.value-low)/span*88}));
+import { extent, unit } from '../internal/visualization';
+const {lo:low,hi:high}=extent(rows.map(row=>row.value));
+const points = rows.map((row,i)=>({x:rows.length===1?150:16+i*268/(rows.length-1),y:high===low?60:104-unit(row.value,low,high)*88}));
 ---
-<figure {...attributes} class:list={['tui-chart', 'min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{rows.length ? <svg viewBox="0 0 300 120" aria-hidden="true" class="tui-chart__svg"><path d="M16 16V104H284" fill="none" stroke="var(--tui-line)" stroke-width="1"/><polyline points={points.map(p=>p.x+','+p.y).join(' ')} fill="none" stroke="var(--tui-accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>{points.map(p=><circle cx={p.x} cy={p.y} r="2.5" fill="var(--tui-accent)" />)}</svg> : <p class="text-xs text-terminal-muted">No data available.</p>}<details class="tui-chart__data"><summary>Data table</summary><table><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody>{rows.map(row=><tr><th scope="row">{row.label}</th><td>{row.value}</td></tr>)}</tbody></table></details></figure>
+<figure {...attributes} class:list={['tui-chart', 'tui-chart-frame',className]}><figcaption class="tui-chart-title">{label}</figcaption>{rows.length ? <svg viewBox="0 0 300 120" aria-hidden="true" class="tui-chart__svg"><path d="M16 16V104H284" fill="none" stroke="var(--tui-line)" stroke-width="1"/><polyline points={points.map(p=>p.x+','+p.y).join(' ')} fill="none" stroke="var(--tui-accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>{points.map(p=><circle cx={p.x} cy={p.y} r="2.5" fill="var(--tui-accent)" />)}</svg> : <p class="tui-chart-empty">No data available.</p>}<details class="tui-chart__data"><summary>Data table</summary><table><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody>{rows.map(row=><tr><th scope="row">{row.label}</th><td>{row.value}</td></tr>)}</tbody></table></details></figure>

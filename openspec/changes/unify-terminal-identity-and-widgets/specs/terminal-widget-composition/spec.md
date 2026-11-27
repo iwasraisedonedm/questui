@@ -1,0 +1,82 @@
+## ADDED Requirements
+
+### Requirement: Shared widget anatomy
+The library SHALL provide documented composable frame, header, body and footer recipes using semantic theme roles and square geometry.
+#### Scenario: Compose a workspace
+- **WHEN** a consumer composes multiple widgets with the shared recipes
+- **THEN** titles, content and actions remain independently identifiable and visually aligned
+- **AND** arbitrary consumer content can wrap without being clipped
+
+### Requirement: Connected panel seams
+Connected panel groups SHALL render a single shared boundary between adjacent panels and preserve focus visibility.
+#### Scenario: Responsive panel group
+- **WHEN** a connected panel group changes from columns to stacked rows
+- **THEN** shared boundaries remain single and content remains reachable without page-level horizontal overflow
+
+#### Scenario: Wide viewport with a narrow workspace
+- **WHEN** an opted-in group is embedded in a slot narrower than 44rem on a wide screen
+- **THEN** the panes stack in DOM order with a single block-axis seam and native focus remains visible
+
+### Requirement: Widget interaction ownership
+Interactive widgets SHALL document owned state, change and commit semantics, keyboard scope and applicable unavailable states.
+#### Scenario: Editing inside a workspace
+- **WHEN** a user types or navigates in a focused text control
+- **THEN** unrelated widget shortcuts do not consume its editing keys
+- **AND** disabled controls do not perform actions
+
+### Requirement: Integrated reference composition
+The documentation SHALL demonstrate widget anatomy, connected layout, themes and density in a functional operations workspace.
+#### Scenario: Change presentation
+- **WHEN** a user changes the supported theme or density
+- **THEN** the workspace updates consistently while retaining its local data and existing interactions
+
+### Requirement: Normative universal design identity
+The project SHALL maintain a normative contract defining compact monospace typography, square framing, shared linework, semantic roles, invariant interaction states, widget ownership and responsive degradation.
+#### Scenario: Contributor designs a widget
+- **WHEN** a contributor adds or migrates a widget
+- **THEN** the contract identifies its visual family, anatomy, state and accessibility rules
+- **AND** deviations require a documented reason rather than an undocumented local design
+
+### Requirement: Distinct conformance evidence
+The project SHALL distinguish static, runtime and rendered verification and SHALL NOT certify unexecuted checks.
+#### Scenario: Geometry or behavior remains untested
+- **WHEN** an implementation has only source evidence
+- **THEN** its runtime and visual conformance remain pending
+
+### Requirement: Explicit simulation commitment
+The reference workspace SHALL record only confirmed local simulations, using the service captured when confirmation was requested.
+#### Scenario: Dismiss a simulation
+- **WHEN** the operator cancels the dialog or presses Escape
+- **THEN** no record is added and focus returns to the action trigger
+
+#### Scenario: Confirm a simulation
+- **WHEN** the operator explicitly confirms the requested simulation
+- **THEN** the workspace records exactly one local entry for the captured service, announces the result, and does not contact a service
+
+### Requirement: Portable inset workbenches
+Dashboard and agent workspaces SHALL use the same available-width seam ownership as the reference console, without adding a second outside frame or changing their public slots.
+#### Scenario: Embed the workbench with its sidebar
+- **WHEN** a host embeds either workspace in a narrow slot
+- **THEN** sidebar and content stack in DOM order with a single block seam
+- **AND** they switch to a single inline seam when the slot is wide enough
+#### Scenario: Omit optional slots
+- **WHEN** a caller omits navigation, agents, composer, footer or tools
+- **THEN** the absent regions leave no empty track or redundant rule
+
+### Requirement: Coordinated reference incident triage
+The reference workspace SHALL provide an opt-in event scope for the current service. Service and severity filters SHALL preserve native control focus and expose current result counts.
+
+#### Scenario: Inspect a service from an event
+- **WHEN** a user activates an event's inspect button
+- **THEN** the service selection, inspector and node output identify that event's service
+- **AND** focus remains on the activating button and the severity and scope controls retain their values
+
+#### Scenario: Combine severity and service scope
+- **WHEN** a user scopes events to the selected service and chooses a severity
+- **THEN** only matching events appear and a status reports the active service and result count
+- **AND** if the intersection is empty, visible recovery instructions are available
+
+#### Scenario: Embed the console at different widths
+- **WHEN** the workspace is narrow or wide enough for two columns
+- **THEN** the shell uses one block or inline seam respectively without reordering the sidebar and main content
+- **AND** chrome uses the shared typography roles without shrinking meaning-bearing text below the metadata role
