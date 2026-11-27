@@ -21,4 +21,4 @@
 - [ ] 4.3 Coordinate existing release change and credentials, publish verified artifact, tag matching source and deploy documentation.
 - [ ] 4.4 Verify requirements, sync specs and archive completed change.
 
-Workstreams 1–3 may proceed independently. Existing source implementation: PR #40 capture and catalog generators; PR #41 six text motion exports. Runtime verification remains pending. No tasks are represented as passed. No component-count target, speculative feature quota or new process infrastructure.
+Workstreams 1–3 may proceed independently. Existing source implementation: PR #40 capture and catalog generators; PR #41 six text motion exports; PR #43 Reveal and CSS text effects; PR #44 native control transitions; PR #45 metadata and provenance checks. The metadata literal extractor has passed three isolated JavaScript cases; the complete repository build and browser suite remain unverified. Runtime verification remains pending. No tasks are represented as passed. No component-count target, speculative feature quota or new process infrastructure.
