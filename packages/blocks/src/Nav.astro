@@ -1,0 +1,18 @@
+---
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import BlockFrame from './BlockFrame.astro';
+interface Props {title:string; description:string; destinations?: {label:string;href:string;current?:boolean;note?:string}[];}
+const {title,description,destinations=[]}=Astro.props;
+const safe=destinations.filter(({href})=>!/[\\\u0000-\u0020\u007f]/.test(href)
+  && (/^(?:\/(?!\/)|#)/.test(href) || /^https?:\/\/[^/]/i.test(href)));
+---
+<BlockFrame {title} {description}>
+  {safe.length ? (
+    <nav aria-label={title+' destinations'}><ul class="tui-flow">
+      {safe.map(({label,href,current,note}) => <li class="tui-frame tui-cell-inset">
+        <a class="underline" href={href} aria-current={current?'page':undefined}>{label}</a>
+        {note && <p class="tui-type-meta text-terminal-muted">{note}</p>}
+      </li>)}
+    </ul></nav>
+  ) : <EmptyState label="No destinations available" />}
+</BlockFrame>

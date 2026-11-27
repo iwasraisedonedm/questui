@@ -78,7 +78,7 @@ if (mode === 'registry' || mode === 'all') {
   assert.ok(Array.isArray(items), 'Built registry index is missing its items array');
   assert.equal(items.filter(({ name }) => name === 'theme').length, 1, 'Registry index must contain one theme item');
 
-  const componentItems = items.filter(({ name }) => name !== 'theme');
+  const componentItems = items.filter(({ name, type }) => name !== 'theme' && type !== 'registry:block');
   equalSets(componentItems.map(({ name }) => name), manifestEntries.map(({ name }) => name), 'Built registry index');
 
   for (const { name, exportName } of manifestEntries) {

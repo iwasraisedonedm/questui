@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { blocks } from '../packages/blocks/src/catalog.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const app = mkdtempSync(join(tmpdir(),'tui-registry-consumer-'));
@@ -85,16 +86,29 @@ assert.equal(readFileSync(external,'utf8'),'/* no changes */');
 rmSync(cssPath);writeFileSync(cssPath,css);
 
 put('astro.config.mjs', "import {defineConfig} from 'astro/config';\nimport tailwindcss from '@tailwindcss/vite';\nexport default defineConfig({vite:{plugins:[tailwindcss()]}});\n");
+for(const block of blocks) {
+  const name='block/'+block.slug;
+  assert.match(run(['add',name,'--diff']),new RegExp(block.slug+'\\.astro'));
+  assert(!existsSync(join(app,'src/components/tui/blocks',block.slug+'.astro')));
+  run(['add',name,'--apply']);
+}
+assert.match(run(['add','block/service-health','--apply']),/"changes": \[\]/);
+assert.match(run(['add','block/does-not-exist','--apply'],1),/Unknown local registry item/);
+assert.match(run(['add','block/\.\.\/service-health','--apply'],1),/Invalid preset/);
+const installImports=blocks.map(({slug},index)=>"import B"+index+" from '../components/tui/blocks/"+slug+".astro';").join('\n');
+const installPreviews=blocks.map((_block,index)=>'<B'+index+' />').join('\n');
 put('src/pages/index.astro',`---
 import TuiTheme from '../components/tui/TuiTheme.astro';
 import Palette from '../components/tui/command-palette.astro';
 import Grid from '../components/tui/data-grid.astro';
 import Dashboard from '../components/tui/OperationsDashboardExample.astro';
+${installImports}
 ---
 <TuiTheme>
 <Palette trigger="Installed commands" commands={[{label:'Back',href:'#top'}]} />
 <Grid label="Installed registry grid" columns={[{key:'name',label:'Name'}]} rows={[{id:'fixture',cells:{name:'Local only'}}]} />
 <Dashboard />
+${installPreviews}
 </TuiTheme>
 `);
 mkdirSync(join(app,'node_modules/@tailwindcss'),{recursive:true});
@@ -106,5 +120,7 @@ const build = spawnSync(process.execPath,[astro,'build'],{cwd:app,encoding:'utf8
 assert.equal(build.status,0,build.stdout+'\n'+build.stderr);
 const html = read('dist/index.html');
 for(const proof of ['data-tui-theme="nord"','Installed commands','Installed registry grid','Installed operations sample','Local only'])assert(html.includes(proof),'Missing built evidence: '+proof);
+for (const {title} of blocks) assert(html.includes(title.replaceAll('&','&amp;')), 'Missing installed block: '+title);
+for (const empty of ['No destinations available','No items to review','No records available','No reported measurements','No events recorded']) assert(html.includes(empty), 'Missing empty state: '+empty);
 console.log('registry workflow passed: isolated Astro/Tailwind source install, partial/repeat, dry run + diff, incompatible version, dirty files, update, rollback, traversal, dependency and symlink rejection');
 console.log('fixture preserved at '+app);

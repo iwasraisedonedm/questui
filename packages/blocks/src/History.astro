@@ -1,0 +1,10 @@
+---
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import Timeline from '../../ui/src/components/Timeline.astro';
+import BlockFrame from './BlockFrame.astro';
+interface Props {title:string;description:string;events?:{title:string;date?:string;detail?:string;state?:'complete'|'active'|'pending'}[];}
+const {title,description,events=[]}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {events.length ? <Timeline label={title+' timeline'} {events} /> : <EmptyState label="No events recorded" />}
+</BlockFrame>

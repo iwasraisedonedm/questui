@@ -1,0 +1,17 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { blocks } from '../../../../../packages/blocks/src/catalog.mjs';
+---
+<SiteLayout title="Blocks library" description="Installable terminal workspaces composed from the canonical TUI components.">
+  <main class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
+    <nav class="tui-inline-flow" aria-label="Blocks navigation"><a class="underline" href="/">Home</a><a class="underline" href="/components/">Components</a><a class="underline" href="/design-system/">Design system</a></nav>
+    <header class="tui-frame tui-cell-inset"><h1 class="tui-type-page">BLOCKS / LIBRARY</h1><p>{blocks.length} installable workflows. Components and themes come from the same package.</p></header>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-3">
+      {blocks.map(block => <article class="tui-widget" data-block={block.slug}>
+        <header class="tui-widget-header"><h2><a class="underline" href={block.route}>{block.title}</a></h2></header>
+        <div class="tui-widget-body tui-flow"><p class="tui-type-meta text-terminal-muted">{block.category}</p><p>{block.description}</p></div>
+        <footer class="tui-widget-footer"><a class="underline" href={'/r/'+block.name+'.json'} aria-label={block.title+' registry JSON'}>Registry JSON</a></footer>
+      </article>)}
+    </div>
+  </main>
+</SiteLayout>

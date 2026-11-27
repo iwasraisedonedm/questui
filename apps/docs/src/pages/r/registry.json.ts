@@ -1,3 +1,4 @@
+import { blocks, blockDescriptor } from '../../lib/registry-blocks.mjs';
 import { registryComponents } from '../../lib/registry-components';
 import { registryStyles } from '../../lib/registry-styles';
 
@@ -24,6 +25,7 @@ export function GET() {
         target: `src/components/tui/${name}.astro`,
       }],
     })),
+    ...blocks.map(blockDescriptor),
   ];
 
   return new Response(JSON.stringify({
