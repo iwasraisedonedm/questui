@@ -12,9 +12,9 @@
 
 ## 3. Verify the exact release artifact
 
-- [x] 3.1 Run docs validation/build, registry and screenshot verification, and all 23 Chromium interaction checks; verify all commands pass on the release source.
-- [x] 3.2 Pack `astro-tui-components@0.2.0`, inspect its metadata, exports, CSS, README, and license, and record the tarball SHA-256; verify no workspace-only files are required.
-- [x] 3.3 Run the exact packed artifact through the consumer fixture on Node 22.23.4, 24.22.3, and 26.13.1; verify all three static Astro builds pass.
+- [ ] 3.1 Verify current merged source using existing build and applicable checks; record actual results. Screenshots are optional.
+- [ ] 3.2 Pack the current merged source, inspect package metadata, exports, CSS, README and license, and record exact archive SHA-256.
+- [ ] 3.3 Verify the exact current archive with the existing packed-consumer fixture; record supported environments actually tested.
 
 ## 4. Publish the verified release
 
@@ -27,3 +27,5 @@
 - Do not publish a different tarball or change the package name after verification without repeating the artifact and consumer checks.
 
 Current scope adjustment: exhaustive screenshot verification is optional. Historical checked tasks describe the earlier release source only; verify the exact current artifact before publication if source has changed. No screenshot count gates publication.
+
+PR #52 closed the expanded source-development scope with 356 exports. Earlier checked artifact results apply only to PR #16 (49 components); the three current artifact tasks have been reopened rather than transferring historical evidence. Publication and tag remain pending.
