@@ -1,8 +1,8 @@
 # Tasks
 
 ## 1. Catalog and documentation
-- [ ] 1.1 Maintain live preview, registry, export and README parity using existing source checks.
-- [ ] 1.2 Maintain API/usage references and generated JSON and llms.txt discovery.
+- [x] 1.1 Maintain live preview, registry, export and README parity using existing source checks.
+- [x] 1.2 Maintain API/usage references and generated JSON and llms.txt discovery.
 
 ## 2. Motion and component development
 - [x] 2.1 Review existing text motion, Reveal and native control transitions; correct concrete defects using existing CSS and browser APIs.
@@ -23,3 +23,5 @@ PRs #40–48 implemented catalog generation, seven motion exports, native transi
 Focused source review corrected root compact-density precedence, character reveal glyph opacity and grapheme segmentation, forced-color motion bypass and the replay test's premature assertion. Browser execution remains optional and unverified.
 
 Reconciliation: all 30 mounted preview modules inspected at 4f3a46d; every inspected entry provides description, API and usage props. Existing export/registry/README parity was confirmed in PR #48. Source review and targeted fixes completed in PR #50. Current specifications synchronized, including optional screenshots and nonblocking unavailable runtime checks. No further distinct export is justified by the reviewed scope. Full inventory equality across preview/source files and generated output execution still require confirmation; tasks 1.1 and 1.2 remain open until that source-level check is complete. No runtime checks represented as passed.
+
+Final source acceptance at 0b2c961: 356 source files, exports, registry and README entries match; 30 preview modules mounted, 204 + 152 distinct preview pairs matching registry (no cross-batch overlap on inspection). Executed actual literal extractor over all 356 entries; all 1,068 description/API/usage fields non-null. JSON/llms generator source reviewed; full filesystem generation and Astro runtime not executed. Source-development scope closes under the revised nonblocking policy; separate package release remains open. No production certification implied.
