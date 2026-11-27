@@ -1,0 +1,27 @@
+## Why
+
+Continue the Astro TUI library beyond its current 349 exports. Complete rendered documentation and introduce motion and new component families without a standalone stabilization milestone.
+
+## What Changes
+
+- Complete authentic component screenshots, API references, usage examples and machine-readable discovery.
+- Introduce accessible terminal-inspired motion and expand distinct component capabilities in batches.
+- Maintain normal per-change verification, design contract, compatibility and catalog parity.
+- Prepare verified package releases and documentation deployment.
+
+## Capabilities
+
+### New Capabilities
+
+- `component-motion`: optional, accessible browser-native motion primitives.
+
+### Modified Capabilities
+
+- `component-visual-catalog`: deterministic screenshot workflow.
+- `package-documentation`: complete references and AI-readable index.
+- `component-library-coverage`: ongoing additions with parity and distinct use cases.
+- `package-quality`: incremental verification and release evidence.
+
+## Impact
+
+Replaces the unfinished stabilization proposal by explicit user direction; no tasks from that proposal are represented as passed. Removes the fixed 349-export freeze, seven retrospective audit batches, exhaustive 9,423-case prerequisite and stabilization-before-motion dependency. Preserve existing source, historical release records and ordinary verification. No restoration of hosted CI without approval.
