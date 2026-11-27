@@ -3,6 +3,8 @@ import { test, expect } from '@playwright/test';
 test('DataGrid validates edits, supports caller veto, and focuses the same cell after sorting', async ({ page }) => {
   await page.goto('/playground/data-grid/');
   const grid = page.locator('tui-data-table');
+  await expect(grid.locator('[data-cell-editor]')).toHaveCount(0);
+  await expect(grid.locator('template[data-grid-editor-template]')).toHaveCount(2);
   const edit = grid.getByRole('button', { name: 'Edit Replicas for gateway' });
   const field = grid.getByRole('spinbutton', { name: 'Replicas for gateway' });
   await grid.getByRole('button', { name: 'Replicas', exact: true }).click();
@@ -17,6 +19,7 @@ test('DataGrid validates edits, supports caller veto, and focuses the same cell 
   });
   await edit.press('Enter');
   await expect(field).toBeFocused();
+  await expect(grid.locator('[data-cell-editor]')).toHaveCount(1);
   await field.fill('0');
   await field.press('Enter');
   await expect(field).toHaveAttribute('aria-invalid', 'true');
@@ -28,12 +31,14 @@ test('DataGrid validates edits, supports caller veto, and focuses the same cell 
   await field.fill('20');
   await field.press('Escape');
   await expect(edit).toBeFocused();
+  await expect(grid.locator('[data-cell-editor]')).toHaveCount(0);
   await expect(grid.locator('[data-row-id="gateway"]')).toContainText('4');
   await edit.press('Space');
   await field.fill('1');
   await field.press('Enter');
   await expect(grid.locator('[data-table-row]').first()).toHaveAttribute('data-row-id', 'gateway');
   await expect(edit).toBeFocused();
+  await expect(grid.locator('[data-cell-editor]')).toHaveCount(0);
   await expect(grid).toHaveAttribute('data-test-saved', '{"rowId":"gateway","columnKey":"replicas","value":1,"previousValue":4}');
 });
 
@@ -147,6 +152,20 @@ test('playground keeps navigation, source, and the static table usable without J
     await expect(page.locator('#playground-usage')).toContainText('<DataGrid');
     await page.getByRole('link', { name: 'Input', exact: true }).click();
     await expect(page.getByLabel('Endpoint')).toBeEditable();
+  } finally {
+    await context.close();
+  }
+});
+
+test('DataGrid static fallback shows committed rows without building idle editors', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto('/playground/data-grid/');
+    const grid = page.locator('tui-data-table');
+    await expect(grid.getByRole('row', { name: /gateway/i })).toContainText('4');
+    await expect(grid.locator('[data-cell-editor], [data-cell-input]')).toHaveCount(0);
+    await expect(grid.getByRole('button', { name: /^Edit / })).toHaveCount(0);
   } finally {
     await context.close();
   }

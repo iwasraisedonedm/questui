@@ -3,6 +3,6 @@ import type {HTMLAttributes} from 'astro/types';
 type Own={label?:string;width?:number;height?:number;seed?:number;ramp?:string};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
 const {label='Noise field',width=40,height=12,seed=1,ramp=' .:-=+*#%@',class:className,...attributes}=Astro.props;
-import {clampInt,grid,raster,braille,luminanceChar} from '../internal/character-graphics';let state=seed>>>0;const art=grid(clampInt(width,4,160,40),clampInt(height,2,80,12),()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return luminanceChar(state/4294967295,ramp);});
+import {clampInt,grid,luminanceChar} from '../internal/character-graphics';let state=seed>>>0;const art=grid(clampInt(width,4,160,40),clampInt(height,2,80,12),()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return luminanceChar(state/4294967295,ramp);});
 ---
 <figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><pre role="img" aria-label={label} class="tui-b16-ascii">{art}</pre></figure>
