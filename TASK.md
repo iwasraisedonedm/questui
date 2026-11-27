@@ -20,7 +20,13 @@ Observed baseline: README documents 49 exports and nine themes; packages/ui/pack
 
 ## Progress
 
-Next: 00.01. All implementation items are initially unchecked. Update this pointer at every checkpoint.
+Next: 00.01. Complete the baseline and capability reconciliation before treating downstream milestones as closed.
+
+### Verified integration checkpoint
+
+- [Design contract and Operations Console, PR #54](https://github.com/iwasraisedonedm/tui-components/pull/54), merged as `cc4acdf`. The reference workbench demonstrates the 4px / 2px gap / 4px outer rails, 2px region and 1px nested frame. Token generation and 189 contrast pairs passed; source inventory, README, registry, and previews agree on 356 exports and nine themes. Eleven focused Chromium checks passed. Catalog-wide conformance and external reference benchmarking remain open.
+- [TUI Design Architect v2.1.0](https://chatgpt.com/plugins/Plugin_15ec2f1e4b00819188643c04c9951e09) is saved in the existing private plugin. Canonical source resolution accepts a pinned commit; it prefers verified existing exports and rejects unpinned or unavailable provider input. The resolver was exercised on a local fixture from repository source; the saved skills and owner-only access were read back. This is not proof of the complete separate-project workflow or a package publication.
+- This checkpoint supplies evidence toward 00, 01 and 03. It does not advance the dependency pointer or mark unchecked milestones finished.
 
 | Track | Scope | Milestones |
 |---|---|---|
