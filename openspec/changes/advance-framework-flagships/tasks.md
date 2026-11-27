@@ -14,3 +14,11 @@ Evidence: type/build, strict design and OpenSpec, 356 core component exports and
 - [x] 7. Verify independent routes, opt-in behavior, narrow reflow and core registry parity.
 
 Evidence: six Chromium flagship/advanced cases; Firefox and WebKit checks for grid pinning and sizing, pane restore/reset, narrow starter navigation, local review and draft behavior; three isolated starter builds, packed consumer, strict source and OpenSpec, and 356 component plus 150 block registry checks passed.
+
+## Complete application starters
+
+- [x] 8. Deliver all seven remaining standalone application starters and add the discoverable source catalog.
+- [x] 9. Implement read-only preview and exclusive creation for all ten starters without installing anything into an existing app.
+- [x] 10. Verify all ten independent source installs, 20 routes, no-write/overwrite protections and focused local browser interactions.
+
+Evidence: ten clean scaffold/install/build runs, 20 direct routes, seven generated Astro type checks, no-write and overwrite/symlink rejection, all 20 narrow routes in Chromium, Firefox and WebKit, and a checked starter catalog. No external runtime is included.

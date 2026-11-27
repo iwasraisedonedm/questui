@@ -132,3 +132,15 @@ test('grid column resizing is keyboard-driven and pins identifying cells inside 
   expect(await table.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
 });
+
+test('starter catalog exposes all ten apps and safe preview commands at 320px',async({page})=>{
+  await page.setViewportSize({width:320,height:850});
+  await page.goto('/');
+  await page.getByRole('link',{name:'Starters',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'APPLICATION STARTERS'})).toBeVisible();
+  await expect(page.locator('[data-starter]')).toHaveCount(10);
+  const card=page.locator('[data-starter="analytics-platform"]');
+  await card.getByText('Generate and install',{exact:true}).click();
+  await expect(card.getByRole('region',{name:'Analytics Platform scaffold command'})).toContainText('analytics-platform --out');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+});
