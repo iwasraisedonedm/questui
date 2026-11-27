@@ -24,6 +24,8 @@ Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earli
 
 ### Verified integration checkpoint
 
+- [Runtime performance audit](docs/design/PERFORMANCE-AUDIT.md): indexed the entire 1,024-file baseline, removed verified unused declarations, and reduced the 5,000-row editable DataGrid benchmark HTML by about 48%. Calendar day DOM is built on open. CSS budget and catalog follow-ups remain explicit.
+
 - Calendar selection now belongs to the selected day grid cell and stays independent of focus. The [CSS delivery comparison](docs/design/CSS-DELIVERY.md) found only 381 gzip bytes of savings from selective utility scanning on a small packed Astro route. Retained the existing stylesheet and recorded the historical budget overage; the tag and unpublished archive still represent the earlier release source.
 
 - Design contract v2.1: [closed OpenSpec change](openspec/changes/archive/2026-11-27-harden-design-contract-v2-1/tasks.md) clarifies static Astro delivery (no SSR adapter), separates focus from selection in DatePicker, and gives optional Admin/IDE panes available-width seams without empty tracks. Five focused Chromium cases passed, including sticky and modal focus; strict design, Astro type checks, built registry and preview parity, and a fresh packed static consumer also passed. No npm publication, tag movement, new dependency, hosted CI or plugin change.

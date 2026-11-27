@@ -49,6 +49,7 @@ test('date picker honors inclusive bounds, keyboard edges, impossible ranges, an
   const input = preview.getByRole('textbox', { name: 'Release date' });
   const trigger = preview.getByRole('button', { name: 'Choose release date' });
   await expect(input).toHaveValue('2026-06-15');
+  await expect(preview.locator('[data-tui-date-value]')).toHaveCount(0);
   await input.evaluate((element) => element.addEventListener('change', () => { window.datePickerChange = element.value; }));
   await trigger.click();
   const calendar = preview.getByRole('dialog', { name: /June 2026/ });
@@ -520,6 +521,7 @@ test('AI approval emits one scoped decision and data tables sort and filter', as
  await grid.getByRole('checkbox',{name:'Select row a'}).check();
  await expect(grid.getByRole('checkbox',{name:'Select row a'})).toBeChecked();
  const virtual=entry(page,'virtual-list');
+ await expect(virtual.locator('tui-virtual-list')).toHaveAttribute('data-preview-windowed','true');
  await expect.poll(()=>virtual.locator('[data-index]').count()).toBeLessThan(100);
  await virtual.locator('[data-virtual-viewport]').evaluate(el=>{el.scrollTop=el.scrollHeight;});
  await expect(virtual.getByText('Task 100',{exact:true})).toBeVisible();

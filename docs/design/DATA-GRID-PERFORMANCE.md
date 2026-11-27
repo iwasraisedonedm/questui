@@ -14,6 +14,10 @@ Run `pnpm build` then `node scripts/benchmark-data-grid.mjs`. It builds a fresh 
 
 Next frame is a local scheduling proxy, not INP or a mobile-device measurement. Actual payload and timing vary with column count, controls, engine, network and device. No bandwidth or CPU throttling was applied.
 
+## On-demand editor follow-up
+
+The [performance audit](PERFORMANCE-AUDIT.md#measurements) reran this fixture after moving editors to inert column templates and reading sort keys once per row. At 5,000 rows, HTML fell to 3,072 KiB and synchronous median sort to 43.3 ms. The table still renders its supplied rows, so the bounded-page recommendation remains.
+
 ## Decision
 
 Keep the semantic table as the default. For large editable datasets, scope sorting and filtering to the full dataset in the caller and pass only a bounded page to DataGrid. Start with about 250 rows per page, then measure the consuming app. Use the existing Pagination component with direct page links; clarify that DataGrid's visible-row selection applies only to the loaded page. Keep cross-page selection and committed edits in the application, not the table.

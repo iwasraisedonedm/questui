@@ -22,8 +22,7 @@ const sized=columns.length>0&&(resizableColumns||pinFirstColumn);
 const initialWidth=144;
 const selectionWidth=56;
 const hasEditors=columns.some(column=>column.key!==groupBy&&column.editor);
-const editId=hasEditors?'tui-grid-edit-'+crypto.randomUUID():undefined;
-let nextEditor=0;
+const errorId=hasEditors?'tui-grid-edit-'+crypto.randomUUID():undefined;
 const tableWidth=(selectable?selectionWidth:0)+columns.length*initialWidth;
 ---
 <tui-data-table {id} class:list={['block min-w-0 border border-terminal-line bg-terminal-panel p-2 text-xs',className]}>
@@ -55,24 +54,26 @@ const tableWidth=(selectable?selectionWidth:0)+columns.length*initialWidth;
             const value=row.cells[column.key];
             const editor=column.key===groupBy?undefined:column.editor;
             const target=column.label+' for '+row.id;
-            const errorId=editor?editId+'-'+nextEditor++:undefined;
-            return <td data-grid-pinned={pinFirstColumn&&i===0?(selectable?'after-selection':'first'):undefined} data-cell data-sort-value={display(value)} data-edit-key={editor?column.key:undefined} data-edit-value={editor?JSON.stringify(value??null):undefined}>
+            return <td data-grid-pinned={pinFirstColumn&&i===0?(selectable?'after-selection':'first'):undefined} data-cell data-sort-value={display(value)} data-edit-key={editor?column.key:undefined} data-editor-index={editor?i:undefined} data-edit-value={editor?JSON.stringify(value??null):undefined}>
               <span data-cell-value>{display(value)}</span>
               {editor&&<button type="button" hidden class="tui-dev-button tui-grid-edit-trigger" data-cell-edit aria-expanded="false" aria-label={'Edit '+target}>Edit</button>}
-              {editor&&<div hidden data-cell-editor class="tui-grid-editor">
-                <label><span class="sr-only">{target}</span><input class="tui-control" data-cell-input disabled aria-describedby={errorId} type={editor.type} required={editor.required} min={editor.type==='number'?editor.min:undefined} max={editor.type==='number'?editor.max:undefined} step={editor.type==='number'?editor.step??'any':undefined} maxlength={editor.type==='text'?editor.maxLength:undefined}/></label>
-                <div class="tui-inline-flow">
-                  <button type="button" class="tui-dev-button" data-cell-save>Save</button>
-                  <button type="button" class="tui-dev-button" data-cell-cancel>Cancel</button>
-                </div>
-                <p class="text-terminal-danger" role="alert" id={errorId} data-cell-error></p>
-              </div>}
+
             </td>;
           })}
         </tr>)}
       </tbody>)}
     </table>
   </div>
+  {columns.map(({key,label:columnLabel,editor},i)=>editor&&key!==groupBy&&<template data-grid-editor-template={i}>
+    <div data-cell-editor class="tui-grid-editor">
+      <label><span class="sr-only" data-cell-label>{columnLabel}</span><input class="tui-control" data-cell-input aria-describedby={errorId} type={editor.type} required={editor.required} min={editor.type==='number'?editor.min:undefined} max={editor.type==='number'?editor.max:undefined} step={editor.type==='number'?editor.step??'any':undefined} maxlength={editor.type==='text'?editor.maxLength:undefined}/></label>
+      <div class="tui-inline-flow">
+        <button type="button" class="tui-dev-button" data-cell-save>Save</button>
+        <button type="button" class="tui-dev-button" data-cell-cancel>Cancel</button>
+      </div>
+      <p class="text-terminal-danger" role="alert" id={errorId} data-cell-error></p>
+    </div>
+  </template>)}
   <p data-table-status role="status" class="mt-2 text-terminal-muted">{unique.length} rows</p>
 </tui-data-table>
 <script>
@@ -149,13 +150,10 @@ class TuiDataTable extends HTMLElement {
       error:cell.querySelector<HTMLElement>('[data-cell-error]')!,
     });
     const closeEdit=(cell:HTMLTableCellElement,restore:boolean)=>{
-      const {trigger,panel,input,error}=editParts(cell);
-      panel.hidden=true;
-      input.disabled=true;
+      const {trigger,panel}=editParts(cell);
+      panel.remove();
       trigger.hidden=false;
       trigger.setAttribute('aria-expanded','false');
-      input.removeAttribute('aria-invalid');
-      error.textContent='';
       this.activeCell=undefined;
       if(restore&&!cell.closest('[hidden]'))trigger.focus();
     };
@@ -181,19 +179,19 @@ class TuiDataTable extends HTMLElement {
     const applySort=()=>{
       if(!sortState)return;
       const {index,numeric,direction}=sortState,sign=direction==='ascending'?1:-1;
-      const cell=(row:HTMLTableRowElement)=>row.querySelectorAll<HTMLElement>('[data-cell]')[index]?.dataset.sortValue??'';
+      const collator=numeric?undefined:new Intl.Collator(undefined,{numeric:true});
       for(const group of groups){
         const before=[...group.querySelectorAll<HTMLTableRowElement>('[data-table-row]')];
-        const sorted=[...before].sort((a,b)=>{
-          const av=cell(a),bv=cell(b);
-          if(numeric){
-            const x=Number(av),y=Number(bv);
-            if(!Number.isFinite(x)||!Number.isFinite(y))return Number(Number.isFinite(y))-Number(Number.isFinite(x));
-            return (x-y)*sign;
-          }
-          return av.localeCompare(bv,undefined,{numeric:true})*sign;
+        const sorted=before.map(row=>{
+          const value=row.querySelectorAll<HTMLElement>('[data-cell]')[index]?.dataset.sortValue??'';
+          return {row,value,number:numeric?Number(value):NaN};
+        }).sort((a,b)=>{
+          if(collator)return collator.compare(a.value,b.value)*sign;
+          const x=a.number,y=b.number;
+          if(!Number.isFinite(x)||!Number.isFinite(y))return Number(Number.isFinite(y))-Number(Number.isFinite(x));
+          return (x-y)*sign;
         });
-        if(sorted.some((row,i)=>row!==before[i]))group.append(...sorted);
+        if(sorted.some(({row},i)=>row!==before[i]))group.append(...sorted.map(({row})=>row));
       }
     };
     this.refreshCells=()=>{applySort();update();};
@@ -239,14 +237,18 @@ class TuiDataTable extends HTMLElement {
             editParts(this.activeCell).input.focus();
             return;
           }
-          const {trigger,panel,input}=editParts(cell);
+          const template=this.querySelector<HTMLTemplateElement>(`[data-grid-editor-template="${Number(cell.dataset.editorIndex)}"]`);
+          if(!template)return;
+          const editor=template.content.cloneNode(true) as DocumentFragment;
+          const label=editor.querySelector<HTMLElement>('[data-cell-label]')!;
+          label.textContent+=' for '+cell.closest<HTMLTableRowElement>('[data-row-id]')!.dataset.rowId;
+          cell.append(editor);
+          const {trigger,input}=editParts(cell);
           const value=JSON.parse(cell.dataset.editValue!);
           input.value=value===null?'':String(value);
           this.activeCell=cell;
           trigger.setAttribute('aria-expanded','true');
           trigger.hidden=true;
-          panel.hidden=false;
-          input.disabled=false;
           input.focus();
           if(input.type==='text')input.select();
         }else if(this.activeCell===cell&&button.hasAttribute('data-cell-save'))saveEdit(cell);
@@ -294,14 +296,10 @@ class TuiDataTable extends HTMLElement {
   disconnectedCallback(){this.controller?.abort();this.controller=undefined;this.refreshCells=undefined;
     if(this.activeCell){
       const cell=this.activeCell;
-      cell.querySelector<HTMLElement>('[data-cell-editor]')!.hidden=true;
+      cell.querySelector('[data-cell-editor]')?.remove();
       const button=cell.querySelector<HTMLButtonElement>('[data-cell-edit]')!;
       button.hidden=false;
       button.setAttribute('aria-expanded','false');
-      const input=cell.querySelector<HTMLInputElement>('[data-cell-input]')!;
-      input.disabled=true;
-      input.removeAttribute('aria-invalid');
-      cell.querySelector('[data-cell-error]')!.textContent='';
       this.activeCell=undefined;
     }}
 }
