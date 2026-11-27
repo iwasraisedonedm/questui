@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={subtotal:number;shipping?:number;tax?:number;discount?:number;currency?:string;checkoutHref?:string};
+type Props=Omit<HTMLAttributes<'aside'>,keyof Own>&Own;
+const {subtotal,shipping=0,tax=0,discount=0,currency='USD',checkoutHref,class:className,...attributes}=Astro.props;
+const format=(amount:number)=>{try{return new Intl.NumberFormat('en-US',{style:'currency',currency}).format(amount);}catch{return String(amount)+' '+currency;}};
+---
+<aside {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 font-semibold">Cart summary</h3><dl class="tui-b15-dl">{[['Subtotal',subtotal],['Shipping',shipping],['Tax',tax],['Discount',-discount],['Total',subtotal+shipping+tax-discount]].map(([label,value])=><div><dt>{label}</dt><dd>{format(Number(value))}</dd></div>)}</dl>{checkoutHref&&<a href={checkoutHref} class="mt-2 inline-block tui-dev-button">Checkout</a>}</aside>

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={src:string;label:string;poster?:string;captions?:string;captionLanguage?:string};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {src,label,poster,captions,captionLanguage='en',class:className,...attributes}=Astro.props;
+
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><video src={src} poster={poster} controls preload="metadata" aria-label={label} class="w-full">{captions&&<track kind="captions" src={captions} srclang={captionLanguage} label={captionLanguage}/>}<a href={src}>Download video</a></video><figcaption class="text-xs p-2">{label}</figcaption><slot name="transcript"/></figure>

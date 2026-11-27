@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={products:{name:string;price:string;href:string;image?:string;alt?:string}[];label?:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {products,label='Products',class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h2 class="mb-2 font-semibold">{label}</h2><div class="tui-b15-grid">{products.map(p=><article class="border border-terminal-line p-2">{p.image&&<img src={p.image} alt={p.alt??''} loading="lazy" class="tui-b15-image"/>}<h3><a href={p.href} class="text-terminal-accent underline underline-offset-2">{p.name}</a></h3><p class="text-sm font-semibold">{p.price}</p></article>)}</div></section>

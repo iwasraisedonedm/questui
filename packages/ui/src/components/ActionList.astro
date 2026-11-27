@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label?:string};
+type Props=Omit<HTMLAttributes<'ul'>,keyof Own>&Own;
+const {label,class:className,...attributes}=Astro.props;
+
+---
+<ul {...attributes} class:list={['border border-terminal-line divide-y divide-terminal-line',className]}>{label&&<li class="border-b border-terminal-line p-2 text-xs font-semibold">{label}</li>}<slot/></ul>

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={groups:{label:string;items:{label:string;href:string}[]}[]};
+type Props=Omit<HTMLAttributes<'nav'>,keyof Own>&Own;
+const {groups,class:className,...attributes}=Astro.props;
+
+---
+<nav {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><div class="flex flex-wrap gap-2">{groups.map(g=><details class="relative"><summary class="cursor-pointer text-xs">{g.label}</summary><ul class="mt-1 border border-terminal-line p-2">{g.items.map(i=><li><a href={i.href} class="text-terminal-accent underline underline-offset-2 text-xs">{i.label}</a></li>)}</ul></details>)}</div></nav>

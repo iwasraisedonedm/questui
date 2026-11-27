@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={name:string;label?:string;currency?:string;value?:number;min?:number;max?:number;step?:number;required?:boolean};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const {name,label='Amount',currency='USD',value,min=0,max,step=.01,required=false,class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><label class="tui-field"><span class="tui-label">{label} ({currency})</span><input type="number" inputmode="decimal" class="tui-control w-full" name={name} value={value} min={min} max={max} step={step>0?step:.01} required={required}/></label></div>

@@ -328,3 +328,85 @@ Calendar event dates must be YYYY-MM-DD civil dates; optional times use local HH
 | `ConnectorLine` | Horizontal or vertical connecting rule with optional arrowheads and dashed line; decorative unless labeled. |
 
 Charts accept bounded dashboard datasets, filter invalid values and provide exact data alternatives. Diagram layout is deterministic for supplied inputs; explicit coordinates are available in NodeDiagram. These are server-rendered graphics, not canvas editors or graph layout engines. Decorative primitives are pointer-transparent and BorderBeam respects reduced motion.
+
+## Batch 15 — media, forms, marketing, navigation, commerce, finance, editorial
+
+| Export | Contract |
+|---|---|
+| `Image` | Responsive image with explicit alternative text and optional caption. |
+| `ImageGallery` | Responsive linked image grid with captions; links open original assets. |
+| `Carousel` | Native scroll-snap carousel with keyboard-scrollable region and no autoplay. |
+| `Lightbox` | Native modal dialog image viewer with Escape and close controls. |
+| `VideoPlayer` | Native video controls, optional caption track and transcript slot; caller supplies media. |
+| `AudioPlayer` | Native audio playback with transcript slot; caller supplies media. |
+| `FilePreview` | File metadata and escaped plain-text preview, never executes file contents. |
+| `MediaFrame` | Aspect-ratio media presentation frame with header and caption. |
+| `FormField` | Label, description and error IDs; caller connects slotted control aria-describedby and aria-invalid. |
+| `FormGroup` | Native fieldset and legend with disabled inheritance. |
+| `FormError` | Error summary with optional links to invalid controls. |
+| `FileUpload` | Native file picker; form encoding and server validation are caller responsibilities. |
+| `Dropzone` | Native file input with drag/drop enhancement and selection status; accept is a picker hint, server must validate. |
+| `Rating` | Keyboard-native numeric rating radio group. |
+| `QuantityInput` | Native bounded number input with increment and decrement buttons. |
+| `CurrencyInput` | Decimal currency amount input with explicit currency code; server should parse decimal amounts exactly. |
+| `Autocomplete` | Native datalist suggestions allowing free text; not a restricted combobox. |
+| `Hero` | Marketing hero with heading, supporting copy, CTA and custom slot. |
+| `FeatureGrid` | Responsive numbered feature cards with links. |
+| `PricingTable` | Plan comparison cards with feature lists and optional selection links. |
+| `Testimonials` | Structured quotation and attribution grid; caller supplies authentic testimonials. |
+| `FAQ` | Native disclosure FAQ with keyboard-accessible summaries. |
+| `CTA` | Compact call-to-action section with a genuine navigation link. |
+| `LogoCloud` | Partner or technology logo list with text fallbacks. |
+| `Footer` | Site footer with navigation, brand and copyright. |
+| `Header` | Site header with brand link, responsive wrapping navigation and actions slot. |
+| `MegaMenu` | Disclosure-based grouped navigation, not an ARIA application menu. |
+| `MobileNav` | Compact disclosure navigation for narrow layouts. |
+| `BottomNav` | Compact bottom-oriented navigation; positioning is caller-controlled. |
+| `PageNavigation` | Previous and next page navigation with relational link attributes. |
+| `AnchorNav` | Inline section jump navigation with caller-defined targets. |
+| `TableOfContents` | Indented table of contents with explicit depth. |
+| `SkipLink` | Focus-revealed skip link; caller supplies a valid content target. |
+| `BackToTop` | Native anchor jump to caller-specified top target. |
+| `ActionList` | Semantic list container for slotted actions. |
+| `ActionListItem` | List action link or native button; unnamed buttons require caller event handling. |
+| `MenuBar` | Desktop-inspired disclosure navigation with native link semantics. |
+| `ContextMenu` | Native popover context actions with keyboard-accessible explicit trigger. |
+| `ProductGrid` | Responsive product catalog grid with prices and product links. |
+| `CartItem` | Single cart line with quantity slot and optional form submit removal. |
+| `CartSummary` | Computed cart totals and checkout navigation; illustrative amounts only, server must reprice. |
+| `OrderSummary` | Order line summary with item amounts and totals; caller supplies authoritative pricing. |
+| `CheckoutForm` | Native POST checkout shell; caller supplies payment provider, CSRF, pricing, terms and backend. Does not collect card data. |
+| `PriceDisplay` | Formatted currency with optional previous price and billing unit. |
+| `InventoryIndicator` | Textual inventory status with explicit available quantity. |
+| `ProductVariants` | Native variant selection with disabled options. |
+| `OrderStatus` | Ordered fulfillment status with explicit current step. |
+| `DiscountCode` | Discount input and submit intent for caller-owned form and server validation. |
+| `ShippingOptions` | Native shipping method radio selection with price and estimate. |
+| `AddressForm` | Address fieldset with namespaced controls and browser autocomplete; caller validates jurisdiction-specific fields. |
+| `Invoice` | Invoice presentation with computed line totals, due date and payment instruction slot; not accounting authority. |
+| `Receipt` | Receipt presentation for caller-confirmed payments; never confirms payment itself. |
+| `Statement` | Account statement with opening and closing balances and transaction history. |
+| `Ledger` | Signed running-balance ledger in supplied order; not a double-entry accounting engine. |
+| `TransactionList` | Compact signed transaction feed with date and status. |
+| `BalanceSheet` | Balance sheet presentation with reconciliation difference; caller supplies verified balances. |
+| `PaymentMethod` | Masked payment method display; only last four digits rendered. |
+| `BillingDetails` | Billing contact and mailing address display; caller supplies only masked tax identifiers. |
+| `SubscriptionCard` | Subscription summary with renewal date and management link. |
+| `FinancialSummary` | Multiple financial KPIs with formatted currency and caller-provided changes. |
+| `Article` | Long-form article shell with header, body and footer. |
+| `Blockquote` | Editorial quotation with optional attribution and source link. |
+| `Callout` | Static editorial callout with explicit text severity; no unsolicited live announcements. |
+| `Footnote` | Addressable footnote with optional return link. |
+| `AuthorCard` | Author identity and biography with optional avatar and profile link. |
+| `ArticleMetadata` | Publication dates, byline, reading time and tags. |
+| `ContentNavigation` | Descriptive ordered content navigation for documentation sections. |
+| `Citation` | Inline linked citation using semantic cite element. |
+| `CodeSnippet` | Escaped code block with clipboard action and success/failure status; no syntax highlighting dependency. |
+| `Figure` | Semantic editorial figure with optional figure number. |
+| `DefinitionList` | Semantic glossary list with grouped term and definition pairs. |
+| `ReadingProgress` | Scroll-derived reading progress for document or target element ID; cleans up listeners on disconnect. |
+| `ArticleHeader` | Editorial heading block with publication information. |
+| `RelatedArticles` | Related editorial content with descriptions and dates. |
+| `Changelog` | Versioned release notes grouped by date with optional change type. |
+
+Authoritative typed props are in source and the machine-readable batch catalog. All commerce forms are presentation/native form controls; backend processing, authentication, CSRF, file validation and exact monetary arithmetic remain caller responsibilities.

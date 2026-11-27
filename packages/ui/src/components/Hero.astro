@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={title:string;eyebrow?:string;description?:string;cta?:{label:string;href:string}};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {title,eyebrow,description,cta,class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}>{eyebrow&&<p class="text-xs uppercase tracking-widest text-terminal-accent">{eyebrow}</p>}<h1 class="my-3 text-3xl font-bold break-words">{title}</h1>{description&&<p class="max-w-prose text-sm text-terminal-muted">{description}</p>}{cta&&<a href={cta.href} class="mt-4 inline-block tui-dev-button">{cta.label}</a>}<slot/></section>

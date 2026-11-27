@@ -1,0 +1,9 @@
+---
+type Props={code:string;language?:string;label?:string};
+const {code,language='text',label='Code snippet'}=Astro.props;
+---
+<tui-code-snippet class="block border border-terminal-line"><div class="flex justify-between gap-2 border-b border-terminal-line p-2 text-xs"><span>{label} / {language}</span><button type="button" class="tui-dev-button" data-copy>Copy</button></div><pre class="tui-b15-pre p-2"><code>{code}</code></pre><p role="status" class="px-2 text-xs text-terminal-muted"></p></tui-code-snippet>
+<script>
+class TuiCodeSnippet extends HTMLElement{connectedCallback(){if(this.dataset.ready)return;this.dataset.ready='true';const b=this.querySelector('button');const status=this.querySelector('[role=status]');b?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(this.querySelector('code')?.textContent??'');if(status)status.textContent='Copied';}catch{if(status)status.textContent='Copy unavailable; select code manually.';}});}}
+if(!customElements.get('tui-code-snippet'))customElements.define('tui-code-snippet',TuiCodeSnippet);
+</script>

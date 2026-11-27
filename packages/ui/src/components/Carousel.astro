@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={items:{src:string;alt:string;caption?:string}[];label?:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {items,label='Carousel',class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><div class="flex justify-between gap-2"><h3 class="text-sm font-semibold">{label}</h3><span class="text-xs text-terminal-muted">{items.length} ITEMS</span></div><div class="tui-b15-carousel" tabindex="0" role="region" aria-label={label+' slides'}>{items.map((item,i)=><figure class="tui-b15-slide"><img src={item.src} alt={item.alt} loading="lazy" decoding="async" class="tui-b15-image"/><figcaption class="p-2 text-xs">{i+1}/{items.length} {item.caption}</figcaption></figure>)}</div><p class="text-xs text-terminal-muted">Scroll to browse slides.</p></section>

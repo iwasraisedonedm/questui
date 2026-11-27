@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={title:string;eyebrow?:string;description?:string;author?:string;date?:string};
+type Props=Omit<HTMLAttributes<'header'>,keyof Own>&Own;
+const {title,eyebrow,description,author,date,class:className,...attributes}=Astro.props;
+
+---
+<header {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}>{eyebrow&&<p class="text-xs uppercase text-terminal-accent">{eyebrow}</p>}<h1 class="my-2 text-2xl font-bold">{title}</h1>{description&&<p class="text-sm text-terminal-muted">{description}</p>}<p class="mt-2 text-xs">{author}{date&&<time datetime={date}> / {date}</time>}</p><slot/></header>

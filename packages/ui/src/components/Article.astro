@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={title:string;description?:string;byline?:string};
+type Props=Omit<HTMLAttributes<'article'>,keyof Own>&Own;
+const {title,description,byline,class:className,...attributes}=Astro.props;
+
+---
+<article {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><header class="border-b border-terminal-line pb-3"><h1 class="text-2xl font-bold">{title}</h1>{description&&<p class="text-sm text-terminal-muted">{description}</p>}{byline&&<p class="text-xs">{byline}</p>}</header><div class="tui-b15-prose"><slot/></div><slot name="footer"/></article>

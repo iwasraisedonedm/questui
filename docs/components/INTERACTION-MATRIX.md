@@ -135,3 +135,7 @@ Calendar, MonthView, WeekView, DayView and Agenda render supplied civil dates an
 ## Batch 14
 
 Charts and diagrams are SSR SVG/CSS with native disclosure data alternatives and keyboard-scrollable diagram regions. No chart pointer-only interaction is required. Decorative layers have no pointer interaction. BorderBeam uses CSS motion with a reduced-motion fallback.
+
+## Batch 15 interaction contracts
+
+Native links, form controls, details/summary, scroll snap, dialog and popover are primary. Dropzone and QuantityInput dispatch native control changes; CodeSnippet reports clipboard result; ReadingProgress detaches listeners. Server actions and payment processing are caller-owned. No autoplay. Verify keyboard navigation, focus, modal dismissal, form submission and responsive overflow in runtime gates.

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={items:{label:string;href:string;current?:boolean}[];label?:string};
+type Props=Omit<HTMLAttributes<'nav'>,keyof Own>&Own;
+const {items,label='Bottom navigation',class:className,...attributes}=Astro.props;
+
+---
+<nav {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><div aria-label={label} class="flex flex-wrap justify-around gap-2 text-xs">{items.map(i=><a href={i.href} aria-current={i.current?'page':undefined} class="tui-b15-link">{i.label}</a>)}</div></nav>

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={releases:{version:string;date:string;changes:{type?:string;description:string}[]}[];label?:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {releases,label='Changelog',class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h2 class="mb-2 font-semibold">{label}</h2>{releases.map(r=><article class="border-t border-terminal-line py-2"><div class="flex justify-between gap-2"><h3 class="font-semibold">{r.version}</h3><time datetime={r.date} class="text-xs text-terminal-muted">{r.date}</time></div><ul class="mt-1 grid gap-1 text-xs">{r.changes.map(c=><li>{c.type&&<span class="text-terminal-accent">[{c.type.toUpperCase()}] </span>}{c.description}</li>)}</ul></article>)}</section>

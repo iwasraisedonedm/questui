@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={quantity:number;threshold?:number};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const {quantity,threshold=5,class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><span class:list={['text-xs',quantity<=0?'text-terminal-danger':quantity<=threshold?'text-terminal-warning':'text-terminal-success']}>[{quantity<=0?'OUT OF STOCK':quantity<=threshold?'LOW STOCK':'IN STOCK'}]</span><span class="ml-2 text-xs">{Math.max(0,quantity)} available</span></div>

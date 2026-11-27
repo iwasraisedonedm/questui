@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={quote?:string;cite?:string;attribution?:string};
+type Props=Omit<HTMLAttributes<'blockquote'>,keyof Own>&Own;
+const {quote,cite,attribution,class:className,...attributes}=Astro.props;
+
+---
+<blockquote {...attributes} class:list={['border-l-2 border-terminal-accent pl-3 py-2 text-sm',className]}>{quote&&<p>{quote}</p>}<slot/>{attribution&&<footer class="mt-2 text-xs text-terminal-muted">{cite?<a href={cite} class="text-terminal-accent underline underline-offset-2">{attribution}</a>:attribution}</footer>}</blockquote>

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={items:{label:string;href:string;current?:boolean}[];label?:string;brand:string;copyright?:string};
+type Props=Omit<HTMLAttributes<'footer'>,keyof Own>&Own;
+const {items,label='Footer navigation',brand,copyright,class:className,...attributes}=Astro.props;
+
+---
+<footer {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><div class="flex flex-wrap justify-between gap-2"><strong>{brand}</strong><nav aria-label={label} class="flex flex-wrap gap-2 text-xs">{items.map(i=><a href={i.href} aria-current={i.current?'page':undefined} class="tui-b15-link">{i.label}</a>)}</nav></div>{copyright&&<p class="mt-3 border-t border-terminal-line pt-2 text-xs text-terminal-muted">{copyright}</p>}<slot/></footer>

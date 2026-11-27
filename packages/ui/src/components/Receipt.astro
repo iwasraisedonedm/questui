@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={number:string;date:string;issuer:string;recipient:string;items:{label:string;quantity:number;unitPrice:number}[];currency?:string;tax?:number;method?:string};
+type Props=Omit<HTMLAttributes<'article'>,keyof Own>&Own;
+const {number,date,issuer,recipient,items,currency='USD',tax=0,method,class:className,...attributes}=Astro.props;
+const format=(amount:number)=>{try{return new Intl.NumberFormat('en-US',{style:'currency',currency}).format(amount);}catch{return String(amount)+' '+currency;}};const subtotal=items.reduce((sum,i)=>sum+i.quantity*i.unitPrice,0);
+---
+<article {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h2 class="mb-2 font-semibold">RECEIPT / {number}</h2><div class="flex flex-wrap justify-between gap-2 border-b border-terminal-line pb-2 text-xs"><div>FROM<br/>{issuer}</div><div>TO<br/>{recipient}</div><div>{date}</div></div><div class="overflow-x-auto"><table class="tui-b15-table"><thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Amount</th></tr></thead><tbody>{items.map(i=><tr><th scope="row">{i.label}</th><td>{i.quantity}</td><td>{format(i.unitPrice)}</td><td>{format(i.quantity*i.unitPrice)}</td></tr>)}</tbody></table></div><dl class="tui-b15-dl"><div><dt>Subtotal</dt><dd>{format(subtotal)}</dd></div><div><dt>Tax</dt><dd>{format(tax)}</dd></div><div><dt>Total</dt><dd>{format(subtotal+tax)}</dd></div></dl>{method&&<p class="text-xs">Payment: {method}</p>}<slot/></article>

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;caption?:string;ratio?:'16:9'|'4:3'|'1:1'};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,caption,ratio='16:9',class:className,...attributes}=Astro.props;
+
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line',className]}><figcaption class="border-b border-terminal-line p-2 text-xs font-semibold">{label}</figcaption><div class="tui-b15-media-frame" style={'aspect-ratio:'+ratio.replace(':','/')}><slot/></div>{caption&&<p class="border-t border-terminal-line p-2 text-xs text-terminal-muted">{caption}</p>}</figure>

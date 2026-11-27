@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={previous?:{label:string;href:string};next?:{label:string;href:string};label?:string};
+type Props=Omit<HTMLAttributes<'nav'>,keyof Own>&Own;
+const {previous,next,label='Adjacent pages',class:className,...attributes}=Astro.props;
+
+---
+<nav {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><div aria-label={label} class="flex flex-wrap justify-between gap-3 text-xs">{previous?<a class="text-terminal-accent underline underline-offset-2" rel="prev" href={previous.href}>← {previous.label}</a>:<span/>}{next&&<a class="text-terminal-accent underline underline-offset-2" rel="next" href={next.href}>{next.label} →</a>}</div></nav>

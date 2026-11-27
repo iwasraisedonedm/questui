@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={src:string;alt:string;width?:number;height?:number;loading?:'lazy'|'eager';caption?:string};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {src,alt,width,height,loading='lazy',caption,class:className,...attributes}=Astro.props;
+
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line',className]}><img src={src} alt={alt} width={width} height={height} loading={loading} decoding="async" class="block h-auto max-w-full"/>{caption&&<figcaption class="border-t border-terminal-line p-2 text-xs text-terminal-muted">{caption}</figcaption>}<slot/></figure>

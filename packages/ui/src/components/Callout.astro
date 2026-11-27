@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={title:string;tone?:'info'|'success'|'warning'|'danger'};
+type Props=Omit<HTMLAttributes<'aside'>,keyof Own>&Own;
+const {title,tone='info',class:className,...attributes}=Astro.props;
+
+---
+<aside {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class:list={['mb-1 text-xs font-semibold',tone==='danger'?'text-terminal-danger':tone==='warning'?'text-terminal-warning':tone==='success'?'text-terminal-success':'text-terminal-accent']}>[{tone.toUpperCase()}] {title}</h3><div class="text-xs"><slot/></div></aside>

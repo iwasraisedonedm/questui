@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={brand:string;last4:string;expiry?:string;primary?:boolean};
+type Props=Omit<HTMLAttributes<'article'>,keyof Own>&Own;
+const {brand,last4,expiry,primary=false,class:className,...attributes}=Astro.props;
+const safeLast=/^\d{4}$/.test(last4)?last4:'••••';
+---
+<article {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="font-semibold">{brand} •••• {safeLast}</h3>{expiry&&<p class="text-xs text-terminal-muted">Expires {expiry}</p>}{primary&&<p class="text-xs text-terminal-success">[DEFAULT]</p>}<slot name="actions"/></article>

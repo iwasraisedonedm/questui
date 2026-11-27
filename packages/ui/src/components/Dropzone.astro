@@ -1,0 +1,11 @@
+---
+type Props={name:string;label?:string;accept?:string;multiple?:boolean};
+const {name,label='Drop files or browse',accept,multiple=false}=Astro.props;
+---
+<tui-file-drop class="block border border-dashed border-terminal-line p-4"><label class="grid gap-2 text-xs">{label}<input class="tui-control w-full" type="file" name={name} accept={accept} multiple={multiple}/></label><p role="status" class="mt-2 text-xs text-terminal-muted"></p></tui-file-drop>
+<script>
+class TuiFileDrop extends HTMLElement{
+ connectedCallback(){if(this.dataset.ready)return;this.dataset.ready='true';const input=this.querySelector('input');const status=this.querySelector('[role=status]');if(!input||!status)return;this.addEventListener('dragover',e=>{e.preventDefault();});this.addEventListener('drop',e=>{e.preventDefault();const files=e.dataTransfer?.files;if(!files?.length)return;const transfer=new DataTransfer();for(const file of Array.from(files).slice(0,input.multiple?files.length:1))transfer.items.add(file);input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));});input.addEventListener('change',()=>{status.textContent=Array.from(input.files??[]).map(f=>f.name).join(', ');});}
+}
+if(!customElements.get('tui-file-drop'))customElements.define('tui-file-drop',TuiFileDrop);
+</script>

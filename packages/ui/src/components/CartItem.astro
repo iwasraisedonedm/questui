@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={name:string;price:string;quantity:number;sku?:string;removeName?:string};
+type Props=Omit<HTMLAttributes<'article'>,keyof Own>&Own;
+const {name,price,quantity,sku,removeName,class:className,...attributes}=Astro.props;
+
+---
+<article {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><div class="flex flex-wrap justify-between gap-2"><div><h3 class="font-semibold">{name}</h3>{sku&&<p class="text-xs text-terminal-muted">{sku}</p>}<p class="text-xs">Qty: {quantity}</p></div><strong>{price}</strong></div><slot name="quantity"/>{removeName&&<button type="submit" class="tui-dev-button" name={removeName} value={sku??name}>Remove</button>}</article>

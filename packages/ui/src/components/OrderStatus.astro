@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={steps:{label:string;state:'complete'|'active'|'pending';date?:string}[];label?:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {steps,label='Order status',class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 font-semibold">{label}</h3><ol class="tui-visual-timeline">{steps.map(i=><li aria-current={i.state==='active'?'step':undefined}><strong>{i.label}</strong><span class="ml-2 text-xs text-terminal-muted">[{i.state.toUpperCase()}]</span>{i.date&&<time class="block text-xs" datetime={i.date}>{i.date}</time>}</li>)}</ol></section>

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={author?:string;published?:string;updated?:string;readingTime?:string;tags?:string[]};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const {author,published,updated,readingTime,tags=[],class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><dl class="tui-b15-dl">{author&&<div><dt>Author</dt><dd>{author}</dd></div>}{published&&<div><dt>Published</dt><dd><time datetime={published}>{published}</time></dd></div>}{updated&&<div><dt>Updated</dt><dd><time datetime={updated}>{updated}</time></dd></div>}{readingTime&&<div><dt>Read time</dt><dd>{readingTime}</dd></div>}</dl><ul class="flex flex-wrap gap-1">{tags.map(t=><li class="border border-terminal-line px-1 text-xs">{t}</li>)}</ul></div>
