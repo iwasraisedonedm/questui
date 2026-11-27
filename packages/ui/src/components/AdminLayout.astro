@@ -5,4 +5,4 @@ type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
 const {label,user,class:className,...attributes}=Astro.props;
 
 ---
-<section {...attributes} class:list={['tui-b16-frame',className]}><header class="tui-b16-head"><h2>{label}</h2>{user&&<span>{user}</span>}</header><div class="tui-b16-shell"><aside class="tui-b16-side"><slot name="menu"/></aside><div class="min-w-0 p-3"><slot name="breadcrumb"/><slot/></div></div></section>
+<section {...attributes} class:list={['tui-b16-frame',className]}><header class="tui-widget-header"><h2>{label}</h2>{user&&<span>{user}</span>}</header><div class="tui-widget-region"><div class:list={['tui-widget-group tui-widget-group--inset',Astro.slots.has('menu')&&'tui-widget-workbench']}>{Astro.slots.has('menu')&&<aside class="tui-widget"><div class="tui-widget-body"><slot name="menu"/></div></aside>}<div class="tui-widget"><div class="tui-widget-body"><slot name="breadcrumb"/><slot/></div></div></div></div></section>

@@ -771,3 +771,29 @@
  .tui-data-scroll:focus-visible { outline-color:Highlight; }
  .tui-heatmap__cell { color:CanvasText; background:Canvas; }
 }
+
+/* Application compositions share the existing widget boundary and density contract. */
+@layer components {
+  .tui-ide-regions { --tui-widget-tracks:minmax(0,1fr); }
+  .tui-ide-has-explorer { --tui-widget-tracks:minmax(10ch,1fr) minmax(0,3fr); }
+  .tui-ide-has-inspector { --tui-widget-tracks:minmax(0,3fr) minmax(10ch,1fr); }
+  .tui-ide-has-explorer.tui-ide-has-inspector { --tui-widget-tracks:minmax(10ch,1fr) minmax(0,3fr) minmax(10ch,1fr); }
+  .tui-ide-terminal { display:block; color:inherit; }
+  .tui-shell-sidebar,.tui-sidebar-layout__sidebar,.tui-sidebar-layout__main { padding:var(--tui-density-pad); }
+  .tui-sidebar-layout--solo,.tui-sidebar-layout--solo.tui-sidebar-layout--end { grid-template-columns:minmax(0,1fr); }
+  .tui-sidebar-layout--solo.tui-sidebar-layout--end > .tui-sidebar-layout__main { grid-column:1; }
+  .tui-toolbar,.tui-status-bar { gap:var(--tui-density-gap); padding:var(--tui-density-pad); }
+  .tui-toolbar-compact { padding:var(--tui-space-1); }
+  .tui-sticky-panel { z-index:var(--tui-semantic-stack-navigation); }
+  .tui-sidebar.tui-widget { font-size:var(--tui-semantic-type-chrome-size); }
+  .tui-sidebar.tui-widget > header,.tui-sidebar.tui-widget > footer,.tui-sidebar.tui-widget > .tui-sidebar__body { padding:var(--tui-density-pad); }
+  .tui-sidebar.tui-widget > header { font-weight:var(--tui-component-widget-header-weight); }
+  .tui-sidebar.tui-widget > footer { font-size:var(--tui-component-widget-footer-size); }
+  .tui-workspace-switcher { padding:var(--tui-density-pad); }
+  .tui-workspace-switcher-trigger,.tui-workspace-switcher-link { min-block-size:var(--tui-density-control); overflow-wrap:anywhere; }
+  .tui-workspace-switcher-trigger { cursor:pointer; padding-block:var(--tui-space-1); }
+  .tui-workspace-switcher-list { list-style:none; margin:var(--tui-space-1) 0 0; padding:0; }
+  .tui-workspace-switcher-link { display:flex; align-items:center; padding-inline:var(--tui-space-1); color:var(--tui-fg); text-decoration:underline; }
+  .tui-workspace-switcher-link[aria-current="page"] { background:var(--tui-accent-strong); color:var(--tui-accent); }
+  .tui-workspace-switcher-link:focus-visible,.tui-workspace-switcher-trigger:focus-visible { outline:var(--tui-component-control-focus-stroke) solid var(--tui-accent); outline-offset:var(--tui-component-control-focus-offset); }
+}

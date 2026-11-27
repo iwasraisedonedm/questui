@@ -86,3 +86,10 @@ Evidence: deterministic token drift check, 189 static token contrast pairs, Astr
 - [ ] 14.3 Verify the migrated AI interactions with the focused browser suite, including cancelled/nested approvals and native form behavior.
 
 Source milestone only: existing wider catalog conformance, runtime verification and archive remain open.
+
+## 15. Application composition adoption
+- [ ] 15.1 Adopt connected available-width widget seams in AdminLayout and IDELayout, omit absent secondary panes and preserve public slots.
+- [ ] 15.2 Normalize Shell, SidebarLayout, Sidebar, Toolbar, StatusBar, WorkspaceSwitcher and sticky stacking against existing token roles.
+- [ ] 15.3 Verify narrow and wide container layouts, optional slots, focus order and nested density in focused browser coverage.
+
+Source implementation uses the existing widget-region contract. Runtime verification remains open.

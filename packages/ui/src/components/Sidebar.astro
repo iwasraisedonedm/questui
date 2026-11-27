@@ -3,8 +3,8 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'aside'> & { heading?: string; label?: string };
 const { heading, label = 'Sidebar', class: className, ...attributes } = Astro.props;
 ---
-<aside {...attributes} aria-label={label} class:list={['tui-sidebar',className]}>
-  {heading && <header>{heading}</header>}
-  <div class="tui-sidebar__body"><slot /></div>
-  {Astro.slots.has('footer') && <footer><slot name="footer" /></footer>}
+<aside {...attributes} aria-label={label} class:list={['tui-sidebar tui-widget',className]}>
+  {heading && <header class="tui-widget-header">{heading}</header>}
+  <div class="tui-sidebar__body tui-widget-body"><slot /></div>
+  {Astro.slots.has('footer') && <footer class="tui-widget-footer"><slot name="footer" /></footer>}
 </aside>

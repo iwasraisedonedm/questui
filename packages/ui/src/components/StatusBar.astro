@@ -5,5 +5,5 @@ type Props = Omit<HTMLAttributes<'div'>,keyof Own> & Own;
 const {label='Status',items=[],live=false,class:className,...attributes}=Astro.props;
 
 ---
-<div {...attributes} role={live?'status':'group'} aria-label={label} class:list={['tui-status-bar border border-terminal-line bg-terminal-panel text-xs',className]}><div class="flex flex-wrap items-center gap-x-3 gap-y-1">{items.map(item=><span class:list={['break-words',item.tone==='success'?'text-terminal-success':item.tone==='warning'?'text-terminal-warning':item.tone==='danger'?'text-terminal-danger':'text-terminal-muted']}>{item.label}{item.value!==undefined?': '+item.value:''}</span>)}<slot/></div><slot name="end"/></div>
+<div {...attributes} role={live?'status':'group'} aria-label={label} class:list={['tui-status-bar tui-frame tui-type-meta',className]}><div class="tui-inline-flow">{items.map(item=><span class:list={['break-words',item.tone==='success'?'text-terminal-success':item.tone==='warning'?'text-terminal-warning':item.tone==='danger'?'text-terminal-danger':'text-terminal-muted']}>{item.label}{item.value!==undefined?': '+item.value:''}</span>)}<slot/></div><slot name="end"/></div>
 

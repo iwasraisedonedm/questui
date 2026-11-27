@@ -5,4 +5,4 @@ type Props=Omit<HTMLAttributes<'nav'>,keyof Own>&Own;
 const {items,label='Workspaces',class:className,...attributes}=Astro.props;
 
 ---
-<nav {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><details><summary class="cursor-pointer text-xs">{label}: {items.find(i=>i.current)?.name??'Select'}</summary><ul class="mt-2 grid gap-1">{items.map(i=><li><a href={i.href} aria-current={i.current?'page':undefined} class="text-terminal-accent underline text-xs">{i.name}{i.current?' [ACTIVE]':''}</a></li>)}</ul></details></nav>
+<nav {...attributes} class:list={['tui-frame tui-workspace-switcher',className]}><details><summary class="tui-workspace-switcher-trigger tui-type-chrome">{label}: {items.find(i=>i.current)?.name??'Select'}</summary><ul class="tui-flow tui-workspace-switcher-list">{items.map(i=><li><a href={i.href} aria-current={i.current?'page':undefined} class="tui-workspace-switcher-link tui-type-meta">{i.name}{i.current?' [ACTIVE]':''}</a></li>)}</ul></details></nav>
