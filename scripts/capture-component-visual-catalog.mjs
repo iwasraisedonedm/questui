@@ -19,20 +19,22 @@ const manifest=existsSync(manifestPath)?JSON.parse(readFileSync(manifestPath,'ut
 function digestTree(path){const dir=resolve(root,path);const entries=[];function walk(d){for(const name of readdirSync(d).sort()){const p=resolve(d,name);if(statSync(p).isDirectory())walk(p);else entries.push([relative(root,p),hash(readFileSync(p))]);}}walk(dir);return hash(JSON.stringify(entries));}
 const fixtureDigest=hash(JSON.stringify(['apps/docs/src/components/previews','apps/docs/src/layouts','apps/docs/src/styles','packages/ui/src'].map(digestTree)));
 const targets=registry.filter(c=>!requested.length||requested.includes(c.slug)).filter(c=>{const path=resolve(output,c.slug+'.png');const old=manifest.entries[c.slug];return !missing||!existsSync(path)||old?.fixtureDigest!==fixtureDigest||old?.sourceDigest!==hash(read('packages/ui/src/components/'+c.name+'.astro'))||old?.imageDigest!==hash(readFileSync(path));});
+if(!targets.length){console.log('All requested captures are current.');process.exit(0);}
 const browser=await chromium.launch();
 try{
  const context=await browser.newContext({viewport:{width:1280,height:900},deviceScaleFactor:2,colorScheme:'dark',reducedMotion:'reduce',locale:'en-US',timezoneId:'UTC'});
  const page=await context.newPage();
  const origin=new URL(url).origin;
  await page.route('**/*',route=>{const u=new URL(route.request().url());return ['http:','https:'].includes(u.protocol)&&u.origin!==origin?route.abort():route.continue();});
- await page.goto(url,{waitUntil:'load'});
+ const response=await page.goto(url,{waitUntil:'load'});
+ if(!response?.ok())throw Error('Preview page failed: '+url);
  await page.evaluate(async()=>{document.documentElement.dataset.tuiTheme='dark';document.body.dataset.tuiDensity='standard';await document.fonts.ready;});
  await page.addStyleTag({content:'*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important} video{animation:none!important}'});
  for(const c of targets){
   const frame=page.locator('[data-preview-frame="'+c.slug+'"]');
   if(await frame.count()!==1)throw Error('Missing or duplicate frame: '+c.slug);
   await frame.scrollIntoViewIfNeeded();
-  await frame.evaluate(async el=>{for(const img of el.querySelectorAll('img')){img.loading='eager';await img.decode().catch(()=>{});}});
+  await frame.evaluate(async el=>{for(const img of el.querySelectorAll('img')){img.loading='eager';await img.decode();if(!img.naturalWidth)throw Error('Preview image failed: '+img.getAttribute('src'));}});
   const box=await frame.boundingBox();
   if(!box||box.width<1||box.height<1||box.width>1280||box.height>900)throw Error('Invalid CSS capture bounds: '+c.slug);
   const image=await frame.screenshot({animations:'disabled',caret:'hide',scale:'device'});
