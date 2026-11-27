@@ -1,0 +1,47 @@
+---
+import SiteDocument from '../../../layouts/SiteDocument.astro';
+import { catalogFamilies } from '../../../lib/catalog-families.mjs';
+import { registryComponents } from '../../../lib/registry-components';
+import '../../../../../../packages/ui/src/tokens.css';
+---
+
+<SiteDocument title="Browse components" description="Find Astro TUI components by family, with live examples, usage, and API notes.">
+  <main>
+    <nav aria-label="Component navigation"><a href="/">TUI Components</a> <a href="/components/">Full catalog</a></nav>
+    <header>
+      <h1>Browse components</h1>
+      <p>{registryComponents.length} Astro components. Choose a family for live previews, or open the full catalog to explore every example on one page.</p>
+    </header>
+    <ul aria-label="Component families">
+      {catalogFamilies.map(({ id, label }) => <li><a data-component-family={id} href={`/components/browse/${id}/`}>{label}</a></li>)}
+    </ul>
+  </main>
+</SiteDocument>
+
+<style>
+  :global(html) {
+    color: var(--tui-fg); background: var(--tui-bg); font-family: var(--tui-font-mono);
+  }
+  :global(body) { margin: 0; }
+  main {
+    max-inline-size: 72rem; margin-inline: auto;
+    padding: var(--tui-space-6); line-height: var(--tui-rhythm-normal);
+  }
+  nav { display: flex; flex-wrap: wrap; gap: var(--tui-space-4); }
+  header { border-block-end: var(--tui-geometry-border) solid var(--tui-line); }
+  h1 { font-size: var(--tui-type-2xl); }
+  p { max-inline-size: 70ch; color: var(--tui-muted); }
+  ul {
+    list-style: none; padding: 0; display: grid;
+    gap: var(--tui-space-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+  a { color: var(--tui-accent); }
+  li a {
+    display: block; padding: var(--tui-space-2) var(--tui-space-3);
+    border: var(--tui-geometry-border) solid var(--tui-control-line);
+    overflow-wrap: anywhere;
+  }
+  a:focus-visible {
+    outline: var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset: var(--tui-space-1);
+  }
+</style>

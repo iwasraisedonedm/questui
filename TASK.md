@@ -24,6 +24,8 @@ Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earli
 
 ### Verified integration checkpoint
 
+- [Static component directory](docs/design/COMPONENT-DIRECTORY-PERFORMANCE.md): 30 family routes reuse all 357 previews; the script-free entry is 97.2% smaller in gzip HTML plus CSS than the full catalog, whose URLs and anchors remain intact. Package CSS is unchanged.
+
 - [Runtime performance audit](docs/design/PERFORMANCE-AUDIT.md): indexed the entire 1,024-file baseline, removed verified unused declarations, and reduced the 5,000-row editable DataGrid benchmark HTML by about 48%. Calendar day DOM is built on open. CSS budget and catalog follow-ups remain explicit.
 
 - Calendar selection now belongs to the selected day grid cell and stays independent of focus. The [CSS delivery comparison](docs/design/CSS-DELIVERY.md) found only 381 gzip bytes of savings from selective utility scanning on a small packed Astro route. Retained the existing stylesheet and recorded the historical budget overage; the tag and unpublished archive still represent the earlier release source.
