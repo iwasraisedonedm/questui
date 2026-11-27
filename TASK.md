@@ -6,7 +6,7 @@ Created 2026-11-26. Owner-approved expansion scope: all six tracks A–F, all nu
 
 Make this repository the canonical production implementation of the TUI design system for Astro + Tailwind CSS v4. TUI Design Architect is the orchestration layer; the standalone skill is its portable entry point. The package, registry, docs and consumer applications consume the same design authority.
 
-Observed baseline: README documents 49 exports and nine themes; packages/ui/package.json declares astro-tui-components 0.2.0; registered private plugin v2.0.0 ([plugin](https://chatgpt.com/plugins/Plugin_15ec2f1e4b00819188643c04c9951e09)). Counts are documentary, not a fresh runtime test. Existing production-readiness records are historical evidence. No publication inferred. See [AGENTS](AGENTS.md), [design contract](design/DESIGN.md), [roadmap](docs/components/COMPONENT-COVERAGE-ROADMAP.md), [closeout](docs/design/PRODUCTION-READINESS-CLOSEOUT.md).
+Historical baseline: README previously documented 49 exports and nine themes; packages/ui/package.json declares astro-tui-components 0.2.0; registered private plugin v2.0.0 ([plugin](https://chatgpt.com/plugins/Plugin_15ec2f1e4b00819188643c04c9951e09)). Counts are documentary, not a fresh runtime test. Existing production-readiness records are historical evidence. No publication inferred. See [AGENTS](AGENTS.md), [design contract](design/DESIGN.md), [roadmap](docs/components/COMPONENT-COVERAGE-ROADMAP.md), [closeout](docs/design/PRODUCTION-READINESS-CLOSEOUT.md).
 
 ## Resume protocol
 
@@ -20,7 +20,7 @@ Observed baseline: README documents 49 exports and nine themes; packages/ui/pack
 
 ## Progress
 
-Next: 00.01. Complete the baseline and capability reconciliation before treating downstream milestones as closed.
+Next: 01.01 (reconcile the already registered v2.1 plugin against the actual source and remaining milestone requirements). Baseline runtime gaps are explicitly recorded below; do not treat them as release certification.
 
 ### Verified integration checkpoint
 
@@ -41,11 +41,22 @@ Next: 00.01. Complete the baseline and capability reconciliation before treating
 
 Dependencies: none.
 
-- [ ] 00.01 — Read AGENTS.md, CONCEPT.md, design/DESIGN.md, GATES.md, existing OpenSpec changes, release checklist, coverage roadmap and batch catalogs; record conflicts and active work before editing.
-- [ ] 00.02 — Pin main commit; inventory actual public exports, aliases, registry items, themes, token definitions, docs routes, tests, scripts and existing candidate batches; reconcile README counts with source.
-- [ ] 00.03 — Map each requested capability to existing export, variant, composition, new export or blocked decision; reuse existing catalogs rather than duplicating them.
-- [ ] 00.04 — Record baseline commands and actual results: pnpm catalog:inventory, design:check, check, build, test:interactions, test:consumer; record unavailable runtime checks.
-- [ ] 00.05 — Use focused branches and PRs; maintain this checklist in each batch. No hosted CI restoration, public publication, tag or distribution-tag change without explicit authorization.
+- [x] 00.01 — Read AGENTS.md, CONCEPT.md, design/DESIGN.md, GATES.md, existing OpenSpec changes, release checklist, coverage roadmap and batch catalogs; record conflicts and active work before editing.
+- [x] 00.02 — Pin main commit; inventory actual public exports, aliases, registry items, themes, token definitions, docs routes, tests, scripts and existing candidate batches; reconcile README counts with source.
+- [x] 00.03 — Map each requested capability to existing export, variant, composition, new export or blocked decision; reuse existing catalogs rather than duplicating them.
+- [x] 00.04 — Record baseline commands and actual results: pnpm catalog:inventory, design:check, check, build, test:interactions, test:consumer; record unavailable runtime checks.
+- [x] 00.05 — Use focused branches and PRs; maintain this checklist in each batch. No hosted CI restoration, public publication, tag or distribution-tag change without explicit authorization.
+
+
+### Milestone 00 — source reconciliation (2026-11-26)
+
+Pinned source: [961462c](https://github.com/iwasraisedonedm/tui-components/tree/961462c239f2b251a959d91e817a62fa3ab98416). Source inspection confirms 356 unique export paths, 356 Astro source files, 356 registry entries and matching package README inventory; nine theme entries, layered primitive/semantic/component manifest, 30 preview modules, seven docs/registry routes, eight existing scripts and eight test/fixture source paths (excluding styles and fixture package metadata). Batch 15/16 catalogs represent historical 274/349 snapshots, not current counts. Root README intentionally avoids a fixed count. Toggle/Switch and Slider/Range remain compatibility aliases. Existing catalog previews and reference records remain canonical; do not create another catalog.
+
+Active OpenSpec changes: [unify-terminal-identity-and-widgets](openspec/changes/unify-terminal-identity-and-widgets/tasks.md) and [prepare-astro-tui-components-0-2-0](openspec/changes/prepare-astro-tui-components-0-2-0/tasks.md). The former owns remaining family adoption, catalog accessibility/motion and external DTCG validation; the latter owns exact release artifact/consumer verification and publication/tag (not authorized by this roadmap). Existing GATES entries for historical screenshot requirements are superseded by current AGENTS/OpenSpec optional capture policy; do not silently mark those historical checks passed. Contract v2 and opt-in frame recipes are already present. No need for duplicate token generators or component implementations.
+
+Capability mapping: all 64 B and 20 C entries now carry source-name or gap dispositions inline. These are provisional source-level resolution candidates, not completed components; each still requires the later task-specific API/state/behavior review. Terminal emulator surface is a presentation composition only; actual terminal emulation is outside current contract and requires explicit scope approval. Timer and clock behavior have no direct export; choose a minimal caller-owned implementation when their tasks become ready. All 13 earlier category groups are represented by existing export families or the B/C ledger; no export count quota applies.
+
+Verification baseline (recorded, not rerun here): active OpenSpec milestone 7 records passing design:check (two heuristic findings Box/Spinner), check, build, inventory, generated registry/previews, seven targeted Chromium cases and Node 24 packed consumer; broader interaction suite hit failure limit on catalog accessibility, reduced-motion timing and all-disabled tabs. Milestone 12 records passing token drift, 189 contrast pairs, Astro checks/build, registry/preview parity and 11 focused Chromium cases. Exact current release artifact verification remains open. This connector session performed source/registry/README parity comparison only; pnpm catalog:inventory, design:check, check, build, test:interactions and test:consumer were not executed here. 00.04 requires recording available results and unavailable checks, not falsely passing them. Runtime acceptance remains under the active changes and later gates. No CI restored or publication performed.
 
 ## 01 — v2.1 — Track E: canonical repository integration
 
@@ -155,114 +166,114 @@ Each checkbox requires actual implementation or verified composition plus the de
 
 ### B01 — Terminal interfaces
 
-- [ ] B01.01 — Terminal emulator surface: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B01.02 — Command input: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B01.03 — Command history: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B01.04 — Terminal output: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B01.05 — Log viewer: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B01.06 — ASCII banner: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B01.07 — Keyboard shortcut panel: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B01.08 — Shell prompt: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B01.01 — Terminal emulator surface: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; TerminalWindow+TerminalOutput. Runtime and contract verification pending.
+- [ ] B01.02 — Command input: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; PromptInput+PromptLine. Runtime and contract verification pending.
+- [ ] B01.03 — Command history: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; CommandHistory. Runtime and contract verification pending.
+- [ ] B01.04 — Terminal output: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; TerminalOutput. Runtime and contract verification pending.
+- [ ] B01.05 — Log viewer: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; Log. Runtime and contract verification pending.
+- [ ] B01.06 — ASCII banner: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; AsciiLogo+Banner. Runtime and contract verification pending.
+- [ ] B01.07 — Keyboard shortcut panel: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; KeyboardShortcuts. Runtime and contract verification pending.
+- [ ] B01.08 — Shell prompt: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; PromptLine. Runtime and contract verification pending.
 
 ### B02 — Application shells
 
-- [ ] B02.01 — Command palette: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B02.02 — Status bar: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B02.03 — Application menubar: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B02.04 — Resizable panels: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B02.05 — Split view: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B02.06 — Workspace switcher: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B02.07 — Inspector panel: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B02.08 — Activity bar: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B02.01 — Command palette: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; CommandPalette. Runtime and contract verification pending.
+- [ ] B02.02 — Status bar: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; StatusBar. Runtime and contract verification pending.
+- [ ] B02.03 — Application menubar: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; MenuBar. Runtime and contract verification pending.
+- [ ] B02.04 — Resizable panels: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; ResizablePane. Runtime and contract verification pending.
+- [ ] B02.05 — Split view: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; SplitLayout. Runtime and contract verification pending.
+- [ ] B02.06 — Workspace switcher: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; WorkspaceSwitcher. Runtime and contract verification pending.
+- [ ] B02.07 — Inspector panel: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; InspectorPanel. Runtime and contract verification pending.
+- [ ] B02.08 — Activity bar: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; NavigationRail+ActivityIndicator. Runtime and contract verification pending.
 
 ### B03 — Data interfaces
 
-- [ ] B03.01 — Advanced data table: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B03.02 — Data grid: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B03.03 — Property inspector: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B03.04 — Key-value display: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B03.05 — Diff viewer: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B03.06 — JSON explorer: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B03.07 — File explorer: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B03.08 — Event timeline: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B03.01 — Advanced data table: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; SortableTable+FilterableTable. Runtime and contract verification pending.
+- [ ] B03.02 — Data grid: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; DataGrid. Runtime and contract verification pending.
+- [ ] B03.03 — Property inspector: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; DataInspector+InspectorPanel. Runtime and contract verification pending.
+- [ ] B03.04 — Key-value display: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; KeyValue. Runtime and contract verification pending.
+- [ ] B03.05 — Diff viewer: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; DiffView. Runtime and contract verification pending.
+- [ ] B03.06 — JSON explorer: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; JsonView+TreeView. Runtime and contract verification pending.
+- [ ] B03.07 — File explorer: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; FileExplorer. Runtime and contract verification pending.
+- [ ] B03.08 — Event timeline: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; Timeline+IncidentTimeline. Runtime and contract verification pending.
 
 ### B04 — System monitoring
 
-- [ ] B04.01 — Process monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B04.02 — CPU monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B04.03 — Memory monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B04.04 — Disk usage: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B04.05 — Network monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B04.06 — Service status: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B04.07 — Uptime display: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B04.08 — Resource meter: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B04.01 — Process monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; ProcessList. Runtime and contract verification pending.
+- [ ] B04.02 — CPU monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; ResourceMonitor+MetricCard. Runtime and contract verification pending.
+- [ ] B04.03 — Memory monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; ResourceMonitor+Meter. Runtime and contract verification pending.
+- [ ] B04.04 — Disk usage: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; ResourceMonitor+Meter. Runtime and contract verification pending.
+- [ ] B04.05 — Network monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; NetworkStatus. Runtime and contract verification pending.
+- [ ] B04.06 — Service status: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; HealthMatrix+ServiceTopology. Runtime and contract verification pending.
+- [ ] B04.07 — Uptime display: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; UptimeGrid. Runtime and contract verification pending.
+- [ ] B04.08 — Resource meter: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; Meter+ResourceMonitor. Runtime and contract verification pending.
 
 ### B05 — Visualization
 
-- [ ] B05.01 — ASCII bar chart: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B05.02 — Sparkline: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B05.03 — Braille chart: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B05.04 — Heatmap: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B05.05 — Histogram: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B05.06 — Gauge: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B05.07 — Time-series chart: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B05.08 — Dependency graph: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B05.01 — ASCII bar chart: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; BarChart+AsciiArt. Runtime and contract verification pending.
+- [ ] B05.02 — Sparkline: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; Sparkline. Runtime and contract verification pending.
+- [ ] B05.03 — Braille chart: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; BrailleChart. Runtime and contract verification pending.
+- [ ] B05.04 — Heatmap: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; Heatmap. Runtime and contract verification pending.
+- [ ] B05.05 — Histogram: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; Histogram. Runtime and contract verification pending.
+- [ ] B05.06 — Gauge: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; Gauge. Runtime and contract verification pending.
+- [ ] B05.07 — Time-series chart: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; TimeSeries. Runtime and contract verification pending.
+- [ ] B05.08 — Dependency graph: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; DependencyGraph. Runtime and contract verification pending.
 
 ### B06 — Productivity
 
-- [ ] B06.01 — Task board: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B06.02 — Calendar: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B06.03 — Agenda: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B06.04 — Timer: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B06.05 — Command launcher: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B06.06 — Search interface: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B06.07 — Notification center: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B06.08 — Activity feed: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B06.01 — Task board: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; DashboardGrid+OperationsPanel. Runtime and contract verification pending.
+- [ ] B06.02 — Calendar: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; Calendar. Runtime and contract verification pending.
+- [ ] B06.03 — Agenda: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; Agenda. Runtime and contract verification pending.
+- [ ] B06.04 — Timer: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** gap; NEW: timer behavior; AnimatedCounter is not a timer. Runtime and contract verification pending.
+- [ ] B06.05 — Command launcher: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; CommandPalette+DesktopGrid. Runtime and contract verification pending.
+- [ ] B06.06 — Search interface: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; SearchInput+SearchResults. Runtime and contract verification pending.
+- [ ] B06.07 — Notification center: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; NotificationCenter. Runtime and contract verification pending.
+- [ ] B06.08 — Activity feed: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; ActivityFeed. Runtime and contract verification pending.
 
 ### B07 — AI interfaces
 
-- [ ] B07.01 — Agent status: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B07.02 — Tool execution trace: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B07.03 — Token usage: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B07.04 — Model selector: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B07.05 — Prompt editor: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B07.06 — Streaming output: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B07.07 — Agent timeline: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B07.08 — Workflow monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B07.01 — Agent status: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; AgentStatus. Runtime and contract verification pending.
+- [ ] B07.02 — Tool execution trace: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; AgentTrace+ToolCall. Runtime and contract verification pending.
+- [ ] B07.03 — Token usage: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; TokenUsage. Runtime and contract verification pending.
+- [ ] B07.04 — Model selector: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; ModelSelector. Runtime and contract verification pending.
+- [ ] B07.05 — Prompt editor: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; PromptInput+EditorFrame. Runtime and contract verification pending.
+- [ ] B07.06 — Streaming output: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; StreamingText. Runtime and contract verification pending.
+- [ ] B07.07 — Agent timeline: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; AgentTrace+Timeline. Runtime and contract verification pending.
+- [ ] B07.08 — Workflow monitor: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; OperationsPanel+AgentWorkspace. Runtime and contract verification pending.
 
 ### B08 — Website patterns
 
-- [ ] B08.01 — Terminal hero: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B08.02 — Feature matrix: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B08.03 — Pricing table: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B08.04 — Documentation shell: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B08.05 — Project showcase: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B08.06 — Technical footer: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B08.07 — Changelog: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
-- [ ] B08.08 — API reference: resolve existing implementation, define API/state contract, implement or compose, document example and verify.
+- [ ] B08.01 — Terminal hero: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; Hero+AsciiLogo. Runtime and contract verification pending.
+- [ ] B08.02 — Feature matrix: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; FeatureGrid+Table. Runtime and contract verification pending.
+- [ ] B08.03 — Pricing table: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; PricingTable. Runtime and contract verification pending.
+- [ ] B08.04 — Documentation shell: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; SidebarLayout+TableOfContents. Runtime and contract verification pending.
+- [ ] B08.05 — Project showcase: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; FeatureCard+Grid. Runtime and contract verification pending.
+- [ ] B08.06 — Technical footer: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; Footer. Runtime and contract verification pending.
+- [ ] B08.07 — Changelog: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** existing export; Changelog. Runtime and contract verification pending.
+- [ ] B08.08 — API reference: resolve existing implementation, define API/state contract, implement or compose, document example and verify. **Baseline:** composition candidate; TypographyBlock+CodeBlock+TableOfContents. Runtime and contract verification pending.
 
 ## Track C — individual widget ledger
 
-- [ ] C.01 — CPU widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.02 — Memory widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.03 — Disk widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.04 — Network widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.05 — Service status widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.06 — Uptime widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.07 — Process widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.08 — Resource widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.09 — Agent worker widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.10 — Job queue widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.11 — Clock widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.12 — Calendar widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.13 — Counter widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.14 — Shortcuts widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.15 — Activity widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.16 — Token/cost widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.17 — Event widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.18 — System info widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.19 — Deployment widget: implement or compose typed data/state contract, preview and verification.
-- [ ] C.20 — Workflow widget: implement or compose typed data/state contract, preview and verification.
+- [ ] C.01 — CPU widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ResourceMonitor+MetricCard. State/data contract and runtime verification pending.
+- [ ] C.02 — Memory widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ResourceMonitor+Meter. State/data contract and runtime verification pending.
+- [ ] C.03 — Disk widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ResourceMonitor+Meter. State/data contract and runtime verification pending.
+- [ ] C.04 — Network widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; NetworkStatus. State/data contract and runtime verification pending.
+- [ ] C.05 — Service status widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; HealthMatrix+ServiceTopology. State/data contract and runtime verification pending.
+- [ ] C.06 — Uptime widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; UptimeGrid. State/data contract and runtime verification pending.
+- [ ] C.07 — Process widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ProcessList. State/data contract and runtime verification pending.
+- [ ] C.08 — Resource widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ResourceMonitor. State/data contract and runtime verification pending.
+- [ ] C.09 — Agent worker widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; AgentStatus+AgentWorkspace. State/data contract and runtime verification pending.
+- [ ] C.10 — Job queue widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; OperationsPanel. State/data contract and runtime verification pending.
+- [ ] C.11 — Clock widget: implement or compose typed data/state contract, preview and verification. **Baseline:** gap; NEW: clock behavior; caller supplied time. State/data contract and runtime verification pending.
+- [ ] C.12 — Calendar widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; Calendar. State/data contract and runtime verification pending.
+- [ ] C.13 — Counter widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; AnimatedCounter. State/data contract and runtime verification pending.
+- [ ] C.14 — Shortcuts widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; KeyboardShortcuts. State/data contract and runtime verification pending.
+- [ ] C.15 — Activity widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ActivityFeed. State/data contract and runtime verification pending.
+- [ ] C.16 — Token/cost widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; TokenUsage+MetricCard. State/data contract and runtime verification pending.
+- [ ] C.17 — Event widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; EventCard+Timeline. State/data contract and runtime verification pending.
+- [ ] C.18 — System info widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; KeyValue+TelemetryPanel. State/data contract and runtime verification pending.
+- [ ] C.19 — Deployment widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ServiceTopology+StatusMessage. State/data contract and runtime verification pending.
+- [ ] C.20 — Workflow widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; OperationsPanel+AgentTrace. State/data contract and runtime verification pending.
 
 ## Cross-track acceptance gates
 
@@ -280,3 +291,5 @@ Each checkbox requires actual implementation or verified composition plus the de
 | Date | Task | Evidence / result | Next |
 |---|---|---|---|
 | 2026-11-26 | Master roadmap authored | All six tracks, milestones and candidate families captured; no implementation checks claimed | 00.01 |
+
+| 2026-11-26 | 00.01–00.05 | Pinned source parity and all 84 capability dispositions recorded; runtime limitations preserved | 01.01 |
