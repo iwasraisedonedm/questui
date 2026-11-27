@@ -5,7 +5,9 @@ test('application shell shows its activity, inspector, and responsive split with
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/shell-workbench/');
     await expect(page.getByRole('heading', { name: 'Shell Workbench' })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Activity bar' }).getByRole('link', { name: 'Workspace' })).toHaveAttribute('aria-current', 'page');
+    await expect(
+      page.getByRole('navigation', { name: 'Activity bar' }).getByRole('link', { name: 'Workspace' }),
+    ).toHaveAttribute('aria-current', 'page');
     await expect(page.getByText('Fixture activity: ready')).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Workspace inspector' })).toContainText('Fixture');
     await expect(page.getByRole('group', { name: 'Workspace status' })).toContainText('Connection: Offline');

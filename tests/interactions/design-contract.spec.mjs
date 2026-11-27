@@ -1,25 +1,52 @@
-import {test,expect} from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-const themes=['dark','light','amber','catppuccin','everforest','gruvbox','nord','osmium','vitesse'];
-const densities=['compact','standard','comfortable'];
-for(const theme of themes)for(const density of densities)test('contract '+theme+'/'+density,async({page})=>{
- await page.setViewportSize({width:390,height:844});
- await page.emulateMedia({reducedMotion:'reduce'});
- await page.goto('/components/');
- await page.evaluate(({theme,density})=>{document.documentElement.setAttribute('data-tui-theme',theme);document.documentElement.setAttribute('data-tui-density',density);document.body.setAttribute('data-tui-theme',theme);document.body.setAttribute('data-tui-density',density);},{theme,density});
- expect(await page.locator('[data-component-entry]').count()).toBeGreaterThanOrEqual(349);
- const result=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,theme:getComputedStyle(document.body).getPropertyValue('--tui-fg').trim(),density:getComputedStyle(document.body).getPropertyValue('--tui-density-control').trim()}));
- expect(result.overflow).toBe(false);expect(result.theme).not.toBe('');expect(result.density).not.toBe('');
- const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
- expect(audit.violations).toEqual([]);
-});
+const themes = ['dark', 'light', 'amber', 'catppuccin', 'everforest', 'gruvbox', 'nord', 'osmium', 'vitesse'];
+const densities = ['compact', 'standard', 'comfortable'];
+for (const theme of themes)
+  for (const density of densities)
+    test('contract ' + theme + '/' + density, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/components/');
+      await page.evaluate(
+        ({ theme, density }) => {
+          document.documentElement.setAttribute('data-tui-theme', theme);
+          document.documentElement.setAttribute('data-tui-density', density);
+          document.body.setAttribute('data-tui-theme', theme);
+          document.body.setAttribute('data-tui-density', density);
+        },
+        { theme, density },
+      );
+      expect(await page.locator('[data-component-entry]').count()).toBeGreaterThanOrEqual(349);
+      const result = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > innerWidth + 1,
+        theme: getComputedStyle(document.body).getPropertyValue('--tui-fg').trim(),
+        density: getComputedStyle(document.body).getPropertyValue('--tui-density-control').trim(),
+      }));
+      expect(result.overflow).toBe(false);
+      expect(result.theme).not.toBe('');
+      expect(result.density).not.toBe('');
+      const audit = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(audit.violations).toEqual([]);
+    });
 
-test('shared AI and layout widgets expose density-aware anatomy', async ({page}) => {
+test('shared AI and layout widgets expose density-aware anatomy', async ({ page }) => {
   await page.goto('/components/');
-  const slugs=['card','dashboard-shell','agent-workspace','agent-status','agent-trace','context-meter','tool-result','tool-approval'];
-  for(const slug of slugs) {
-    const entry=page.locator('#component-'+slug);
-    const widget=entry.locator('.tui-widget').first();
+  const slugs = [
+    'card',
+    'dashboard-shell',
+    'agent-workspace',
+    'agent-status',
+    'agent-trace',
+    'context-meter',
+    'tool-result',
+    'tool-approval',
+  ];
+  for (const slug of slugs) {
+    const entry = page.locator('#component-' + slug);
+    const widget = entry.locator('.tui-widget').first();
     await expect(widget).toBeAttached();
     await expect(widget.locator('.tui-widget-header').first()).toBeAttached();
     await expect(widget.locator('.tui-widget-body').first()).toBeAttached();
@@ -27,21 +54,32 @@ test('shared AI and layout widgets expose density-aware anatomy', async ({page})
 });
 
 test('dashboard and agent workbench share an inset seam that follows their available width', async ({ page }) => {
-  await page.setViewportSize({width: 1440, height: 900});
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/components/');
   for (const slug of ['dashboard-shell', 'agent-workspace']) {
-    const region = page.locator('#component-'+slug+' .tui-widget-region').first();
+    const region = page.locator('#component-' + slug + ' .tui-widget-region').first();
     const group = region.locator('.tui-widget-group--inset');
     const panes = group.locator(':scope > .tui-widget');
     await expect(panes).toHaveCount(2);
-    const seams = () => group.evaluate(el => {
-      const [first, second] = el.children;
-      const [frame, a, b] = [el, first, second].map(node => getComputedStyle(node));
-      return [frame.borderInlineStartWidth, a.borderInlineEndWidth, a.borderBlockEndWidth, b.borderInlineStartWidth, b.borderBlockStartWidth];
+    const seams = () =>
+      group.evaluate((el) => {
+        const [first, second] = el.children;
+        const [frame, a, b] = [el, first, second].map((node) => getComputedStyle(node));
+        return [
+          frame.borderInlineStartWidth,
+          a.borderInlineEndWidth,
+          a.borderBlockEndWidth,
+          b.borderInlineStartWidth,
+          b.borderBlockStartWidth,
+        ];
+      });
+    await region.evaluate((el) => {
+      el.style.inlineSize = '45rem';
     });
-    await region.evaluate(el => { el.style.inlineSize = '45rem'; });
     expect(await seams()).toEqual(['0px', '0px', '0px', '1px', '0px']);
-    await region.evaluate(el => { el.style.inlineSize = '26rem'; });
+    await region.evaluate((el) => {
+      el.style.inlineSize = '26rem';
+    });
     expect(await seams()).toEqual(['0px', '0px', '0px', '0px', '1px']);
     await expect(panes.nth(1)).toContainText(slug === 'dashboard-shell' ? 'Dashboard workspace' : 'Prompt area');
   }
@@ -55,25 +93,38 @@ test('the workbench applies nested themes and densities and demonstrates square 
   const density = page.getByRole('combobox', { name: 'Density' });
   const field = page.getByRole('textbox', { name: 'Field' });
   const sample = root.locator('[data-frame-sample]');
-  const frameStyles = () => sample.evaluate(el => {
-    const layers = [el, el.querySelector('.tui-frame--region'), el.querySelector('.tui-frame--region > .tui-frame')].map(node => {
-      const css = getComputedStyle(node);
-      return [css.borderInlineStartWidth, css.borderInlineStartStyle, css.borderTopLeftRadius];
+  const frameStyles = () =>
+    sample.evaluate((el) => {
+      const layers = [
+        el,
+        el.querySelector('.tui-frame--region'),
+        el.querySelector('.tui-frame--region > .tui-frame'),
+      ].map((node) => {
+        const css = getComputedStyle(node);
+        return [css.borderInlineStartWidth, css.borderInlineStartStyle, css.borderTopLeftRadius];
+      });
+      const rail = getComputedStyle(el, '::before');
+      return [...layers, [rail.borderInlineStartWidth, rail.borderInlineStartStyle, rail.insetInlineStart]];
     });
-    const rail = getComputedStyle(el, '::before');
-    return [...layers, [rail.borderInlineStartWidth, rail.borderInlineStartStyle, rail.insetInlineStart]];
-  });
-  const expected = [['4px', 'solid', '0px'], ['2px', 'solid', '0px'], ['1px', 'solid', '0px'], ['4px', 'solid', '2px']];
+  const expected = [
+    ['4px', 'solid', '0px'],
+    ['2px', 'solid', '0px'],
+    ['1px', 'solid', '0px'],
+    ['4px', 'solid', '2px'],
+  ];
   const title = sample.getByRole('heading', { name: 'WORKSPACE / 4 + 4' });
   const widgetBody = root.locator('.tui-widget-body').first();
-  await expect(title).toHaveCSS('background-color', await sample.evaluate(el => getComputedStyle(el).backgroundColor));
+  await expect(title).toHaveCSS(
+    'background-color',
+    await sample.evaluate((el) => getComputedStyle(el).backgroundColor),
+  );
   expect(await frameStyles()).toEqual(expected);
   await field.fill('preserve local value');
   for (const name of themes) {
     await theme.selectOption(name);
     await expect(root).toHaveAttribute('data-tui-theme', name);
     await expect(page.locator('html')).toHaveAttribute('data-tui-theme', 'dark');
-    const colors = await root.evaluate(el => {
+    const colors = await root.evaluate((el) => {
       const style = getComputedStyle(el);
       const sample = document.createElement('span');
       sample.style.color = 'var(--tui-fg)';
@@ -87,7 +138,11 @@ test('the workbench applies nested themes and densities and demonstrates square 
     expect(colors[0]).toBe(colors[1]);
     expect(colors[2]).toBe(colors[3]);
   }
-  for (const [name, minimum] of [['compact', '32px'], ['standard', '40px'], ['comfortable', '48px']]) {
+  for (const [name, minimum] of [
+    ['compact', '32px'],
+    ['standard', '40px'],
+    ['comfortable', '48px'],
+  ]) {
     await density.selectOption(name);
     await expect(root).toHaveAttribute('data-tui-density', name);
     await expect(density).toHaveCSS('min-block-size', minimum);
@@ -107,43 +162,61 @@ test('workspace title cuts both rails, wraps at zoom, and follows logical start 
   const frame = page.locator('[data-frame-sample]');
   const title = frame.locator('.tui-frame-title');
   const untitled = page.locator('[data-frame-untitled]');
-  const measure = () => frame.evaluate(el => {
-    const title = el.querySelector('.tui-frame-title');
-    const body = el.querySelector('.tui-frame--region');
-    const [a,b,c] = [el,title,body].map(x => x.getBoundingClientRect());
-    const outer = parseFloat(getComputedStyle(el).borderTopWidth);
-    const inner = getComputedStyle(el,'::before');
-    return {
-      outerTop: a.top, innerBottom: a.top + outer + parseFloat(inner.top) + parseFloat(inner.borderTopWidth),
-      titleTop: b.top, titleBottom: b.bottom, bodyTop: c.top,
-      nearStart: getComputedStyle(el).direction === 'rtl' ? a.right-b.right < b.left-a.left : b.left-a.left < a.right-b.right,
-      fits: b.left >= a.left && b.right <= a.right,
-    };
-  });
+  const measure = () =>
+    frame.evaluate((el) => {
+      const title = el.querySelector('.tui-frame-title');
+      const body = el.querySelector('.tui-frame--region');
+      const [a, b, c] = [el, title, body].map((x) => x.getBoundingClientRect());
+      const outer = parseFloat(getComputedStyle(el).borderTopWidth);
+      const inner = getComputedStyle(el, '::before');
+      return {
+        outerTop: a.top,
+        innerBottom: a.top + outer + parseFloat(inner.top) + parseFloat(inner.borderTopWidth),
+        titleTop: b.top,
+        titleBottom: b.bottom,
+        bodyTop: c.top,
+        nearStart:
+          getComputedStyle(el).direction === 'rtl'
+            ? a.right - b.right < b.left - a.left
+            : b.left - a.left < a.right - b.right,
+        fits: b.left >= a.left && b.right <= a.right,
+      };
+    });
   for (const dir of ['ltr', 'rtl']) {
-    await frame.evaluate((el, value) => { el.dir = value; }, dir);
+    await frame.evaluate((el, value) => {
+      el.dir = value;
+    }, dir);
     for (const name of themes) {
       await page.getByRole('combobox', { name: 'Theme' }).selectOption(name);
       const geometry = await measure();
       expect(geometry.titleTop).toBeLessThan(geometry.outerTop);
       expect(geometry.titleBottom).toBeGreaterThanOrEqual(geometry.innerBottom);
       expect(geometry.nearStart).toBe(true);
-      await expect(title).toHaveCSS('background-color', await frame.evaluate(el => getComputedStyle(el).backgroundColor));
+      await expect(title).toHaveCSS(
+        'background-color',
+        await frame.evaluate((el) => getComputedStyle(el).backgroundColor),
+      );
     }
   }
-  await frame.evaluate(el => { el.style.setProperty('--tui-frame-surface', 'var(--tui-raised)'); });
-  await expect(title).toHaveCSS('background-color', await frame.evaluate(el => getComputedStyle(el).backgroundColor));
-  await title.evaluate(el => { el.textContent = '[ A long localized title with aVeryLongUnbrokenIdentifierThatMustStillFit inside the workbench ]'; });
+  await frame.evaluate((el) => {
+    el.style.setProperty('--tui-frame-surface', 'var(--tui-raised)');
+  });
+  await expect(title).toHaveCSS('background-color', await frame.evaluate((el) => getComputedStyle(el).backgroundColor));
+  await title.evaluate((el) => {
+    el.textContent = '[ A long localized title with aVeryLongUnbrokenIdentifierThatMustStillFit inside the workbench ]';
+  });
   expect(await measure()).toMatchObject({ fits: true });
   expect((await measure()).titleBottom).toBeLessThanOrEqual((await measure()).bodyTop);
   await page.setViewportSize({ width: 640, height: 900 });
-  await page.locator('[data-design-workbench]').evaluate(el => { el.style.zoom = '2'; });
+  await page.locator('[data-design-workbench]').evaluate((el) => {
+    el.style.zoom = '2';
+  });
   expect(await measure()).toMatchObject({ fits: true });
   expect((await measure()).titleBottom).toBeLessThanOrEqual((await measure()).bodyTop);
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(title).toBeVisible();
   await expect(untitled.locator('.tui-frame-title')).toHaveCount(0);
-  expect(await untitled.evaluate(el => getComputedStyle(el,'::before').borderTopWidth)).toBe('4px');
+  expect(await untitled.evaluate((el) => getComputedStyle(el, '::before').borderTopWidth)).toBe('4px');
 });
 
 test('legacy Box and card frame choices retain their public rendering hooks', async ({ page }) => {
@@ -170,28 +243,43 @@ test('reference conformance: responsive reflow, keyboard focus, and textual stat
   const density = root.getByRole('combobox', { name: 'Density' });
   await expect(spinner.locator('.tui-spinner')).toHaveCSS('animation-name', 'none');
   await expect(root.getByText('Measured progress: 62%')).toBeVisible();
-  for (const [width, palette, sizing] of [[320,'dark','compact'], [390,'light','standard'], [768,'amber','comfortable'], [1280,'nord','standard']]) {
+  for (const [width, palette, sizing] of [
+    [320, 'dark', 'compact'],
+    [390, 'light', 'standard'],
+    [768, 'amber', 'comfortable'],
+    [1280, 'nord', 'standard'],
+  ]) {
     await page.setViewportSize({ width, height: 900 });
     await theme.selectOption(palette);
     await density.selectOption(sizing);
     await expect(root).toHaveAttribute('data-tui-theme', palette);
     await expect(root).toHaveAttribute('data-tui-density', sizing);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-    const contrast = await root.getByText('Measured progress: 62%').evaluate(el => {
-      const luminance = color => color.match(/[\d.]+/g).slice(0,3).map(Number)
-        .map(n => n / 255).map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4)
-        .reduce((sum,n,i) => sum + n * [.2126,.7152,.0722][i], 0);
+    const contrast = await root.getByText('Measured progress: 62%').evaluate((el) => {
+      const luminance = (color) =>
+        color
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map(Number)
+          .map((n) => n / 255)
+          .map((n) => (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4))
+          .reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0);
       let surface = el;
-      while (surface && getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)') surface = surface.parentElement;
-      const pair = [luminance(getComputedStyle(el).color), luminance(getComputedStyle(surface).backgroundColor)].sort((a,b) => a-b);
-      return (pair[1] + .05) / (pair[0] + .05);
+      while (surface && getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)')
+        surface = surface.parentElement;
+      const pair = [luminance(getComputedStyle(el).color), luminance(getComputedStyle(surface).backgroundColor)].sort(
+        (a, b) => a - b,
+      );
+      return (pair[1] + 0.05) / (pair[0] + 0.05);
     });
     expect(contrast).toBeGreaterThanOrEqual(4.5);
-    expect(await title.evaluate((el) => {
-      const frame = el.parentElement.getBoundingClientRect();
-      const label = el.getBoundingClientRect();
-      return label.left >= frame.left - 1 && label.right <= frame.right + 1;
-    })).toBe(true);
+    expect(
+      await title.evaluate((el) => {
+        const frame = el.parentElement.getBoundingClientRect();
+        const label = el.getBoundingClientRect();
+        return label.left >= frame.left - 1 && label.right <= frame.right + 1;
+      }),
+    ).toBe(true);
   }
   await density.focus();
   await page.keyboard.press('Tab');
@@ -202,9 +290,10 @@ test('reference conformance: responsive reflow, keyboard focus, and textual stat
     await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
     await expect(title).toBeVisible();
     await expect(button).not.toHaveCSS('outline-style', 'none');
-    const documentAudit = await new AxeBuilder({ page }).include('[data-design-workbench]').withRules([
-      'button-name', 'label', 'select-name', 'aria-hidden-focus',
-    ]).analyze();
+    const documentAudit = await new AxeBuilder({ page })
+      .include('[data-design-workbench]')
+      .withRules(['button-name', 'label', 'select-name', 'aria-hidden-focus'])
+      .analyze();
     expect(documentAudit.violations).toEqual([]);
   }
 });
@@ -226,89 +315,109 @@ test('reference conformance: generated HTML and no-JavaScript fallback', async (
   }
 });
 
-
 test('reference conformance: touch emulation uses native controls', async ({ browser, browserName, baseURL }) => {
   test.skip(browserName !== 'chromium', 'Chromium touch emulation; not physical touch evidence.');
-  const context = await browser.newContext({ hasTouch:true, isMobile:true, viewport:{width:390,height:844} });
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
     await page.goto(new URL('/design-system/', baseURL).href);
-    const option = page.getByRole('checkbox', { name:'Unselected' });
+    const option = page.getByRole('checkbox', { name: 'Unselected' });
     await expect(option).not.toBeChecked();
-    await page.getByText('Unselected', { exact:true }).tap();
+    await page.getByText('Unselected', { exact: true }).tap();
     await expect(option).toBeChecked();
   } finally {
     await context.close();
   }
 });
 
-test('reference conformance: all design-system families have rendered specimens', async ({page}) => {
-  await page.setViewportSize({width:1280,height:900});
+test('reference conformance: all design-system families have rendered specimens', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/design-system/');
-  for (const family of ['color','typography','geometry','spacing','linework','iconography','interaction','motion','elevation','responsive','accessibility','data','theme-authoring'])
-    await expect(page.locator('[data-design-specimen="'+family+'"]')).toBeVisible();
-  const toggle = page.getByRole('button',{name:'Toggle preview mode'});
+  for (const family of [
+    'color',
+    'typography',
+    'geometry',
+    'spacing',
+    'linework',
+    'iconography',
+    'interaction',
+    'motion',
+    'elevation',
+    'responsive',
+    'accessibility',
+    'data',
+    'theme-authoring',
+  ])
+    await expect(page.locator('[data-design-specimen="' + family + '"]')).toBeVisible();
+  const toggle = page.getByRole('button', { name: 'Toggle preview mode' });
   // Keyboard activation may scroll the page; test geometry relative to the control's row.
-  const localBounds = () => toggle.evaluate(node => {
-    const rect = node.getBoundingClientRect();
-    const row = node.parentElement.getBoundingClientRect();
-    return [rect.left - row.left, rect.top - row.top, rect.width, rect.height];
-  });
+  const localBounds = () =>
+    toggle.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      const row = node.parentElement.getBoundingClientRect();
+      return [rect.left - row.left, rect.top - row.top, rect.width, rect.height];
+    });
   const bounds = await localBounds();
   await toggle.press('Space');
-  await expect(toggle).toHaveAttribute('aria-pressed','true');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   expect(await localBounds()).toEqual(bounds);
-  await expect(page.getByRole('textbox',{name:'Read-only identifier'})).not.toBeEditable();
-  await expect(page.getByRole('textbox',{name:'Invalid identifier'})).toHaveAccessibleDescription('Use letters, digits or hyphens.');
-  const preview = page.getByRole('button',{name:'Constrain specimen'});
+  await expect(page.getByRole('textbox', { name: 'Read-only identifier' })).not.toBeEditable();
+  await expect(page.getByRole('textbox', { name: 'Invalid identifier' })).toHaveAccessibleDescription(
+    'Use letters, digits or hyphens.',
+  );
+  const preview = page.getByRole('button', { name: 'Constrain specimen' });
   const pane = page.locator('#design-responsive-panes .tui-widget').nth(1);
-  await expect(pane).toHaveCSS('border-inline-start-width','1px');
+  await expect(pane).toHaveCSS('border-inline-start-width', '1px');
   await preview.press('Enter');
   await expect(preview).toBeFocused();
-  await expect(pane).toHaveCSS('border-inline-start-width','0px');
-  await expect(pane).toHaveCSS('border-block-start-width','1px');
-  const trigger=page.getByRole('button',{name:'Open design overlay'});
+  await expect(pane).toHaveCSS('border-inline-start-width', '0px');
+  await expect(pane).toHaveCSS('border-block-start-width', '1px');
+  const trigger = page.getByRole('button', { name: 'Open design overlay' });
   await trigger.press('Enter');
-  await expect(page.getByRole('dialog',{name:'Design overlay'})).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Design overlay' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
-  await page.getByText('Data table',{exact:true}).click();
+  await page.getByText('Data table', { exact: true }).click();
   await expect(page.getByText('Linear scale: 0 ms to 24 ms')).toBeVisible();
-  await expect(page.getByRole('row',{name:'Worker 0 ms'})).toBeVisible();
-  await expect(page.getByText('Not reported',{exact:true})).toBeVisible();
-  await page.setViewportSize({width:320,height:900});
-  const region=page.getByRole('region',{name:'Wide design example'});
+  await expect(page.getByRole('row', { name: 'Worker 0 ms' })).toBeVisible();
+  await expect(page.getByText('Not reported', { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 900 });
+  const region = page.getByRole('region', { name: 'Wide design example' });
   await region.focus();
   await expect(region).toBeFocused();
   await region.press('ArrowRight');
-  await expect.poll(()=>region.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
 
-test('reference conformance: palette drafting validates, preserves preview and exports only passing roles', async ({page}) => {
+test('reference conformance: palette drafting validates, preserves preview and exports only passing roles', async ({
+  page,
+}) => {
   await page.goto('/design-system/');
-  const lab=page.getByRole('region',{name:'CUSTOM THEME / CONTRAST LAB'});
-  await page.getByRole('combobox',{name:'Theme'}).selectOption('light');
-  await lab.getByRole('button',{name:'Load selected preset'}).click();
+  const lab = page.getByRole('region', { name: 'CUSTOM THEME / CONTRAST LAB' });
+  await page.getByRole('combobox', { name: 'Theme' }).selectOption('light');
+  await lab.getByRole('button', { name: 'Load selected preset' }).click();
   await expect(lab.getByRole('status')).toContainText('Contrast passed: all 23');
-  const output=lab.getByRole('textbox',{name:'Validated palette JSON'});
-  const palette=JSON.parse(await output.inputValue());
+  const output = lab.getByRole('textbox', { name: 'Validated palette JSON' });
+  const palette = JSON.parse(await output.inputValue());
   expect(Object.keys(palette)).toHaveLength(12);
-  const sample=lab.locator('[data-custom-preview]');
-  const prior=await sample.evaluate(el=>el.style.getPropertyValue('--tui-fg'));
-  await lab.getByRole('textbox',{name:'fg',exact:true}).fill(palette.bg);
+  const sample = lab.locator('[data-custom-preview]');
+  const prior = await sample.evaluate((el) => el.style.getPropertyValue('--tui-fg'));
+  await lab.getByRole('textbox', { name: 'fg', exact: true }).fill(palette.bg);
   await expect(output).toHaveValue('');
-  await lab.getByRole('button',{name:'Validate and preview'}).click();
+  await lab.getByRole('button', { name: 'Validate and preview' }).click();
   await expect(lab.getByRole('status')).toContainText('Contrast failed');
   await expect(lab.getByRole('listitem').first()).toBeVisible();
-  expect(await sample.evaluate(el=>el.style.getPropertyValue('--tui-fg'))).toBe(prior);
-  await lab.getByRole('textbox',{name:'fg',exact:true}).fill('red');
-  await lab.getByRole('button',{name:'Validate and preview'}).click();
+  expect(await sample.evaluate((el) => el.style.getPropertyValue('--tui-fg'))).toBe(prior);
+  await lab.getByRole('textbox', { name: 'fg', exact: true }).fill('red');
+  await lab.getByRole('button', { name: 'Validate and preview' }).click();
   await expect(lab.getByRole('status')).toContainText('Enter an opaque');
   await expect(output).toHaveValue('');
 });
 
-test('reference conformance: application panes omit empty slots and keep one available-width seam', async ({ page }) => {
+test('reference conformance: application panes omit empty slots and keep one available-width seam', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/shell-workbench/');
   const examples = page.locator('[data-app-pane-examples]');
@@ -317,11 +426,21 @@ test('reference conformance: application panes omit empty slots and keep one ava
   const ide = page.getByRole('region', { name: 'Editor with both panes' });
   const ideRight = page.getByRole('region', { name: 'Editor with inspector only' });
   const ideSolo = page.getByRole('region', { name: 'Editor without panes' });
-  const metrics = async (region) => region.locator('.tui-widget-group > .tui-widget').evaluateAll((panes) => panes.map((pane) => {
-    const css = getComputedStyle(pane);
-    const rect = pane.getBoundingClientRect();
-    return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, inline: css.borderInlineStartWidth, block: css.borderBlockStartWidth };
-  }));
+  const metrics = async (region) =>
+    region.locator('.tui-widget-group > .tui-widget').evaluateAll((panes) =>
+      panes.map((pane) => {
+        const css = getComputedStyle(pane);
+        const rect = pane.getBoundingClientRect();
+        return {
+          left: rect.left,
+          top: rect.top,
+          right: rect.right,
+          bottom: rect.bottom,
+          inline: css.borderInlineStartWidth,
+          block: css.borderBlockStartWidth,
+        };
+      }),
+    );
   for (const solo of [adminSolo, ideSolo]) {
     await expect(solo.locator('aside, .tui-widget-footer')).toHaveCount(0);
     const [pane] = await metrics(solo);
@@ -333,8 +452,14 @@ test('reference conformance: application panes omit empty slots and keep one ava
   await expect(ide.locator('.tui-widget-footer')).toHaveText('Local output');
 
   for (const width of [1000, 390]) {
-    await examples.evaluate((element, value) => { element.style.maxInlineSize = value + 'px'; }, width);
-    for (const [region, count] of [[admin, 2], [ide, 3], [ideRight, 2]]) {
+    await examples.evaluate((element, value) => {
+      element.style.maxInlineSize = value + 'px';
+    }, width);
+    for (const [region, count] of [
+      [admin, 2],
+      [ide, 3],
+      [ideRight, 2],
+    ]) {
       const panes = await metrics(region);
       expect(panes).toHaveLength(count);
       expect([panes[0].inline, panes[0].block]).toEqual(['0px', '0px']);
@@ -365,9 +490,13 @@ test('reference conformance: keyboard focus clears a sticky pane heading', async
   for (const index of [7, 6, 5, 4, 3, 2, 1]) {
     await page.keyboard.press('Shift+Tab');
     await expect(link(index)).toBeFocused();
-    await expect.poll(() => link(index).evaluate((element) => {
-      const { x, y, width, height } = element.getBoundingClientRect();
-      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
-    })).toBe(true);
+    await expect
+      .poll(() =>
+        link(index).evaluate((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+        }),
+      )
+      .toBe(true);
   }
 });

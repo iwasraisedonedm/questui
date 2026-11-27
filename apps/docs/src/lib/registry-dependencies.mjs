@@ -34,12 +34,16 @@ export async function emitRegistryModules(root, exportName, slugs) {
     for (const [, , , specifier] of source.matchAll(imports)) {
       if (replacements.has(specifier)) continue;
       const raw = resolve(dirname(path), specifier);
-      const options = /\.[a-z]+$/i.test(raw) ? [raw] : [raw + '.ts', raw + '.astro', raw + '.mjs', raw + '.js', raw + '.css'];
+      const options = /\.[a-z]+$/i.test(raw)
+        ? [raw]
+        : [raw + '.ts', raw + '.astro', raw + '.mjs', raw + '.js', raw + '.css'];
       let ok = false;
       for (const dependency of options) {
         const metadata = visitFile(dependency);
         let content;
-        try { content = await readFile(dependency, 'utf8'); } catch (error) {
+        try {
+          content = await readFile(dependency, 'utf8');
+        } catch (error) {
           if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') continue;
           throw error;
         }
@@ -52,11 +56,15 @@ export async function emitRegistryModules(root, exportName, slugs) {
       }
       if (!ok) throw Error('Missing registry dependency ' + specifier + ' in ' + current.path);
     }
-    current.content = source.replace(imports, (_all, prefix, quote, specifier) => prefix + quote + replacements.get(specifier) + quote);
+    current.content = source.replace(
+      imports,
+      (_all, prefix, quote, specifier) => prefix + quote + replacements.get(specifier) + quote,
+    );
   }
   const path = resolve(ui, 'components', exportName + '.astro');
   await visit(path, await readFile(path, 'utf8'));
   const files = [...seen.values()];
-  if (new Set(files.map(file => file.target.toLowerCase())).size !== files.length) throw Error('Registry install path collision');
+  if (new Set(files.map((file) => file.target.toLowerCase())).size !== files.length)
+    throw Error('Registry install path collision');
   return files;
 }

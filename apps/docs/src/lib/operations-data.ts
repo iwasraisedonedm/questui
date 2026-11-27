@@ -68,16 +68,50 @@ export const operationsServices: OperationsService[] = [
     version: '3.1.0',
     updated: '01:55 UTC',
     summary: 'Scheduled maintenance window; traffic is routed to peers.',
-    log: ['01:55:00Z maintenance window opened', '01:55:02Z traffic drain complete', '01:55:04Z node placed in standby'],
+    log: [
+      '01:55:00Z maintenance window opened',
+      '01:55:02Z traffic drain complete',
+      '01:55:04Z node placed in standby',
+    ],
   },
 ];
 
 export const operationsEvents: OperationsEvent[] = [
-  { id: 'evt-1042', serviceId: 'job-runner', severity: 'warning', time: '02:11:08', message: 'Retry rate exceeded the overnight threshold.' },
-  { id: 'evt-1041', serviceId: 'edge-router', severity: 'info', time: '02:09:54', message: 'Upstream health check completed with all peers ready.' },
-  { id: 'evt-1040', serviceId: 'ingest-gateway', severity: 'info', time: '01:55:04', message: 'Maintenance window entered; traffic drain completed.' },
-  { id: 'evt-1039', serviceId: 'cache-node', severity: 'info', time: '01:48:22', message: 'Cache hit rate returned to the overnight baseline.' },
-  { id: 'evt-1038', serviceId: 'job-runner', severity: 'critical', time: '01:43:17', message: 'One worker missed a heartbeat; replacement started.' },
+  {
+    id: 'evt-1042',
+    serviceId: 'job-runner',
+    severity: 'warning',
+    time: '02:11:08',
+    message: 'Retry rate exceeded the overnight threshold.',
+  },
+  {
+    id: 'evt-1041',
+    serviceId: 'edge-router',
+    severity: 'info',
+    time: '02:09:54',
+    message: 'Upstream health check completed with all peers ready.',
+  },
+  {
+    id: 'evt-1040',
+    serviceId: 'ingest-gateway',
+    severity: 'info',
+    time: '01:55:04',
+    message: 'Maintenance window entered; traffic drain completed.',
+  },
+  {
+    id: 'evt-1039',
+    serviceId: 'cache-node',
+    severity: 'info',
+    time: '01:48:22',
+    message: 'Cache hit rate returned to the overnight baseline.',
+  },
+  {
+    id: 'evt-1038',
+    serviceId: 'job-runner',
+    severity: 'critical',
+    time: '01:43:17',
+    message: 'One worker missed a heartbeat; replacement started.',
+  },
 ];
 
 export const stateLabels: Record<ServiceState, string> = {

@@ -10,7 +10,7 @@ export const prerender = true;
 export function getStaticPaths() {
   return [
     { params: { name: 'theme' } },
-    ...blocks.map(({name}) => ({params:{name}})),
+    ...blocks.map(({ name }) => ({ params: { name } })),
     ...registryComponents.map(({ name }) => ({ params: { name } })),
   ];
 }
@@ -19,35 +19,56 @@ export async function GET({ params }: { params: { name?: string } }) {
   const name = params.name;
   const isTheme = name === 'theme';
   const component = registryComponents.find((entry) => entry.name === name);
-  const block = blocks.find(entry=>entry.name===name);
-  if(block){
-    const names=new Map(registryComponents.map(({name,exportName})=>[exportName,name]));
-    const files=await emitBlockFiles(resolve(process.cwd(),'../../'),block,names);
-    return Response.json({$schema:'https://ui.shadcn.com/schema/registry-item.json',...blockDescriptor(block),files});
+  const block = blocks.find((entry) => entry.name === name);
+  if (block) {
+    const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
+    const files = await emitBlockFiles(resolve(process.cwd(), '../../'), block, names);
+    return Response.json({
+      $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+      ...blockDescriptor(block),
+      files,
+    });
   }
-  if (!name || (!isTheme && !component)) {
+  const title = isTheme ? 'Terminal theme' : component?.exportName;
+  if (!name || !title) {
     return new Response('Registry item not found', { status: 404 });
   }
 
-  const title = isTheme ? 'Terminal theme' : component!.exportName;
   const repo = resolve(process.cwd(), '../../');
   const files = isTheme
-    ? await Promise.all(registryStyles.map(async (file) => {
-        const css = await readFile(resolve(repo, file.path), 'utf8');
-        return { ...file, content: file === registryStyles[0] ? css.replace('@source "./components";', '@source "../components/tui";') : css };
-      }))
-    : await emitRegistryModules(repo, title, new Map(registryComponents.map(({name, exportName}) => [exportName, name])));
-  return new Response(JSON.stringify({
-    $schema: 'https://ui.shadcn.com/schema/registry-item.json',
-    name,
-    type: 'registry:item',
-    title,
-    description: isTheme
-      ? 'Tailwind CSS v4 theme tokens for terminal-inspired components.'
-      : `Astro ${name} component from TUI Components.`,
-    ...(isTheme ? {} : { registryDependencies: ['@tui-components/theme'] }),
-    files,
-  }, null, 2), {
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
-  });
+    ? await Promise.all(
+        registryStyles.map(async (file) => {
+          const css = await readFile(resolve(repo, file.path), 'utf8');
+          return {
+            ...file,
+            content:
+              file === registryStyles[0] ? css.replace('@source "./components";', '@source "../components/tui";') : css,
+          };
+        }),
+      )
+    : await emitRegistryModules(
+        repo,
+        title,
+        new Map(registryComponents.map(({ name, exportName }) => [exportName, name])),
+      );
+  return new Response(
+    JSON.stringify(
+      {
+        $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+        name,
+        type: 'registry:item',
+        title,
+        description: isTheme
+          ? 'Tailwind CSS v4 theme tokens for terminal-inspired components.'
+          : `Astro ${name} component from TUI Components.`,
+        ...(isTheme ? {} : { registryDependencies: ['@tui-components/theme'] }),
+        files,
+      },
+      null,
+      2,
+    ),
+    {
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    },
+  );
 }

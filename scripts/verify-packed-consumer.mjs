@@ -1,5 +1,14 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,7 +65,13 @@ assert.match(html, /GLYPH READY/, 'packed CharacterReveal helper should render')
 assert.match(html, /CONTENT READY/, 'packed Reveal should render');
 assert.match(html, /PACKED NAVIGATION/, 'packed DashboardShell should render its named slot');
 assert.match(html, /PACKED PROMPT/, 'packed AgentWorkspace should render its composer slot');
-for (const label of ['PACKED COMMANDS', 'PACKED DATA GRID', 'PACKED STAGED FORM', 'PACKED RESOURCE', 'PACKED TOKEN COST']) {
+for (const label of [
+  'PACKED COMMANDS',
+  'PACKED DATA GRID',
+  'PACKED STAGED FORM',
+  'PACKED RESOURCE',
+  'PACKED TOKEN COST',
+]) {
   assert.ok(html.includes(label), 'packed cross-family fixture did not render: ' + label);
 }
 assert.match(html, /Linear scale: 0 ms to 24 ms/, 'packed chart should disclose its actual domain');
@@ -76,7 +91,9 @@ assert.match(css, /\.tui-reveal/, 'packed reveal styles should be present');
 assert.match(css, /\.tui-widget-region/, 'packed workbench layout styles should be present');
 assert.match(css, /@container tui-widget-region/, 'packed CSS should retain the widget region query');
 
-console.log(`packed consumer verification passed: Node ${process.version}, Astro ${manifest.dependencies.astro}, Tailwind ${manifest.dependencies.tailwindcss}, static output`);
+console.log(
+  `packed consumer verification passed: Node ${process.version}, Astro ${manifest.dependencies.astro}, Tailwind ${manifest.dependencies.tailwindcss}, static output`,
+);
 console.log(`fixture preserved for inspection at ${runRoot}`);
 
 if (process.argv.includes('--compare-css')) {
@@ -124,18 +141,31 @@ if (process.argv.includes('--compare-css')) {
         await selection.waitFor({ state: 'visible' });
         assert.equal(await selection.getAttribute('data-tui-date-value'), '2026-06-15');
         assert.equal(await selection.evaluate((button) => button === document.activeElement), true);
-        const styles = await page.evaluate(() => [
-          [document.querySelector('#probe-action'), ['alignItems', 'paddingInlineStart', 'backgroundColor', 'color', 'borderRadius']],
-          [document.querySelector('#probe-badge'), ['display', 'paddingInlineStart', 'color']],
-          [document.querySelector('#probe-layout'), ['display', 'gap', 'gridTemplateColumns']],
-          [document.querySelector('[aria-selected="true"] > button'), ['backgroundColor', 'borderColor', 'outlineStyle']],
-        ].map(([element, properties]) => properties.map((property) => getComputedStyle(element)[property])));
+        const styles = await page.evaluate(() =>
+          [
+            [
+              document.querySelector('#probe-action'),
+              ['alignItems', 'paddingInlineStart', 'backgroundColor', 'color', 'borderRadius'],
+            ],
+            [document.querySelector('#probe-badge'), ['display', 'paddingInlineStart', 'color']],
+            [document.querySelector('#probe-layout'), ['display', 'gap', 'gridTemplateColumns']],
+            [
+              document.querySelector('[aria-selected="true"] > button'),
+              ['backgroundColor', 'borderColor', 'outlineStyle'],
+            ],
+          ].map(([element, properties]) => properties.map((property) => getComputedStyle(element)[property])),
+        );
         modes.push(styles);
         await page.keyboard.press('ArrowRight');
         assert.equal(await page.evaluate(() => document.activeElement.dataset.tuiDateValue), '2026-06-16');
         assert.equal(await selection.getAttribute('data-tui-date-value'), '2026-06-15');
         await page.keyboard.press('Escape');
-        assert.equal(await page.getByRole('button', { name: 'Choose start date' }).evaluate((button) => button === document.activeElement), true);
+        assert.equal(
+          await page
+            .getByRole('button', { name: 'Choose start date' })
+            .evaluate((button) => button === document.activeElement),
+          true,
+        );
       }
       snapshots.push(modes);
       await page.close();
@@ -144,7 +174,9 @@ if (process.argv.includes('--compare-css')) {
     assert.equal(snapshots[1][0][0][0], 'center', 'probe must exercise a package-only utility');
     assert.equal(snapshots[1][0][2][2].split(' ').length, 1, 'narrow probe has one grid track');
     assert.equal(snapshots[1][1][2][2].split(' ').length, 2, 'wide probe has two grid tracks');
-    console.log('Chromium comparison passed: representative computed styles and date grid interaction at 390px and 900px.');
+    console.log(
+      'Chromium comparison passed: representative computed styles and date grid interaction at 390px and 900px.',
+    );
   } finally {
     await browser.close();
   }

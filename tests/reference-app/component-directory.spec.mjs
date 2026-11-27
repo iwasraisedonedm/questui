@@ -8,7 +8,7 @@ test('component directory is keyboard-reachable without JavaScript at 320px', as
     await page.getByRole('link', { name: 'Components', exact: true }).first().click();
     await expect(page).toHaveURL(/\/components\/browse\/$/);
     await expect(page.getByRole('heading', { name: 'Browse components' })).toBeVisible();
-    await expect(page.getByRole('list', {name: 'Component families'}).getByRole('link')).toHaveCount(30);
+    await expect(page.getByRole('list', { name: 'Component families' }).getByRole('link')).toHaveCount(30);
     await expect(page.locator('script')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     await page.keyboard.press('Tab');
@@ -33,7 +33,10 @@ test('family route loads only its live components and keeps calendar behavior', 
   await expect(page.locator('[data-component-preview="data-grid"]')).toHaveCount(0);
   const trigger = page.getByRole('button', { name: 'Choose release date' });
   await trigger.press('Enter');
-  await expect(page.getByRole('gridcell', { selected: true }).getByRole('button')).toHaveAttribute('data-tui-date-value', '2026-06-15');
+  await expect(page.getByRole('gridcell', { selected: true }).getByRole('button')).toHaveAttribute(
+    'data-tui-date-value',
+    '2026-06-15',
+  );
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('[data-tui-date-value="2026-06-16"]:focus')).toHaveCount(1);
   await page.keyboard.press('Escape');

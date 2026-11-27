@@ -49,9 +49,11 @@ function section(markdown, heading) {
 }
 
 const indexSource = await read('packages/ui/src/index.ts');
-const exports = [...indexSource.matchAll(
-  /^export\s+\{\s*default\s+as\s+(\w+)\s*\}\s+from\s+['"]\.\/components\/(\w+)\.astro['"];?$/gm,
-)];
+const exports = [
+  ...indexSource.matchAll(
+    /^export\s+\{\s*default\s+as\s+(\w+)\s*\}\s+from\s+['"]\.\/components\/(\w+)\.astro['"];?$/gm,
+  ),
+];
 const exportedComponents = exports.map(([, exportName, fileName]) => {
   assert.equal(exportName, fileName, `Export ${exportName} points to ${fileName}.astro`);
   return exportName;
@@ -60,19 +62,31 @@ assert.ok(exportedComponents.length > 0, 'No package component exports were foun
 assert.equal(new Set(exportedComponents).size, exportedComponents.length, 'Package exports contain duplicates');
 
 const manifestSource = await read('apps/docs/src/lib/registry-components.ts');
-const manifestEntries = [...manifestSource.matchAll(
-  /\{\s*name:\s*'([^']+)',\s*exportName:\s*'([^']+)'\s*\}/g,
-)].map(([, name, exportName]) => ({ name, exportName }));
+const manifestEntries = [...manifestSource.matchAll(/\{\s*name:\s*'([^']+)',\s*exportName:\s*'([^']+)'\s*\}/g)].map(
+  ([, name, exportName]) => ({ name, exportName }),
+);
 assert.equal(manifestEntries.length, exportedComponents.length, 'Registry manifest has the wrong number of entries');
-assert.equal(new Set(manifestEntries.map(({ name }) => name)).size, manifestEntries.length, 'Registry manifest slugs contain duplicates');
-assert.equal(new Set(manifestEntries.map(({ exportName }) => exportName)).size, manifestEntries.length, 'Registry manifest exports contain duplicates');
+assert.equal(
+  new Set(manifestEntries.map(({ name }) => name)).size,
+  manifestEntries.length,
+  'Registry manifest slugs contain duplicates',
+);
+assert.equal(
+  new Set(manifestEntries.map(({ exportName }) => exportName)).size,
+  manifestEntries.length,
+  'Registry manifest exports contain duplicates',
+);
 
 for (const { name, exportName } of manifestEntries) {
   assert.ok(exportedComponents.includes(exportName), `Registry manifest references unexported component ${exportName}`);
   assert.equal(name, toSlug(exportName), `Registry slug ${name} does not match ${exportName}`);
   await read(`packages/ui/src/components/${exportName}.astro`);
 }
-equalSets(manifestEntries.map(({ exportName }) => exportName), exportedComponents, 'Registry manifest');
+equalSets(
+  manifestEntries.map(({ exportName }) => exportName),
+  exportedComponents,
+  'Registry manifest',
+);
 
 if (mode === 'registry' || mode === 'all') {
   const index = await readJson('apps/docs/dist/r/registry.json');
@@ -81,76 +95,142 @@ if (mode === 'registry' || mode === 'all') {
   assert.equal(items.filter(({ name }) => name === 'theme').length, 1, 'Registry index must contain one theme item');
 
   const componentItems = items.filter(({ name, type }) => name !== 'theme' && type !== 'registry:block');
-  equalSets(componentItems.map(({ name }) => name), manifestEntries.map(({ name }) => name), 'Built registry index');
+  equalSets(
+    componentItems.map(({ name }) => name),
+    manifestEntries.map(({ name }) => name),
+    'Built registry index',
+  );
 
   for (const { name, exportName } of manifestEntries) {
     const indexedItem = componentItems.find((item) => item.name === name);
     assert.equal(indexedItem.title, exportName, `Registry title for ${name} is incorrect`);
-    assert.equal(indexedItem.files?.[0]?.path, `packages/ui/src/components/${exportName}.astro`, `Registry source path for ${name} is incorrect`);
-    assert.equal(indexedItem.files?.[0]?.target, `src/components/tui/${name}.astro`, `Registry target for ${name} is incorrect`);
-    assert.ok(indexedItem.registryDependencies?.includes('@tui-components/theme'), `Registry item ${name} is missing its theme dependency`);
+    assert.equal(
+      indexedItem.files?.[0]?.path,
+      `packages/ui/src/components/${exportName}.astro`,
+      `Registry source path for ${name} is incorrect`,
+    );
+    assert.equal(
+      indexedItem.files?.[0]?.target,
+      `src/components/tui/${name}.astro`,
+      `Registry target for ${name} is incorrect`,
+    );
+    assert.ok(
+      indexedItem.registryDependencies?.includes('@tui-components/theme'),
+      `Registry item ${name} is missing its theme dependency`,
+    );
 
     const route = await readJson(`apps/docs/dist/r/${name}.json`);
     assert.equal(route.name, name, `Built route name for ${name} is incorrect`);
     assert.equal(route.title, exportName, `Built route title for ${name} is incorrect`);
-    assert.equal(route.files?.[0]?.path, `packages/ui/src/components/${exportName}.astro`, `Built route source path for ${name} is incorrect`);
-    assert.equal(route.files?.[0]?.target, `src/components/tui/${name}.astro`, `Built route target for ${name} is incorrect`);
-    const expected = await emitRegistryModules(root, exportName, new Map(manifestEntries.map(({name, exportName}) => [exportName, name])));
-    assert.deepEqual(route.files, expected, `Built route for ${name} must contain the complete deterministic module closure`);
-    const targets = new Set(route.files.map(file => file.target));
+    assert.equal(
+      route.files?.[0]?.path,
+      `packages/ui/src/components/${exportName}.astro`,
+      `Built route source path for ${name} is incorrect`,
+    );
+    assert.equal(
+      route.files?.[0]?.target,
+      `src/components/tui/${name}.astro`,
+      `Built route target for ${name} is incorrect`,
+    );
+    const expected = await emitRegistryModules(
+      root,
+      exportName,
+      new Map(manifestEntries.map(({ name, exportName }) => [exportName, name])),
+    );
+    assert.deepEqual(
+      route.files,
+      expected,
+      `Built route for ${name} must contain the complete deterministic module closure`,
+    );
+    const targets = new Set(route.files.map((file) => file.target));
     for (const file of route.files) {
-      for (const [, fragment] of file.content.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+      for (const [, fragment] of file.content.matchAll(
+        /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.{1,2}\/[^'"]+)['"]/g,
+      )) {
         const dependency = posix.normalize(posix.join(posix.dirname(file.target), fragment));
         assert.ok(targets.has(dependency), `Missing install dependency: ${name} -> ${dependency}`);
       }
     }
   }
 
-  const blockItems=items.filter(item=>item.type==='registry:block');
-  equalSets(blockItems.map(({name})=>name),blocks.map(({name})=>name),'Built block catalog');
-  assert.equal(blockItems.length,150);
-  assert.equal(new Set(blocks.map(block=>block.title)).size,150);
-  assert.equal(new Set(blocks.map(block=>block.description)).size,150);
-  assert.equal(new Set(blocks.map(block=>block.kind)).size,10);
-  const validRoutes=new Set(blocks.map(block=>block.route));
-  for(const {kind,raw,slug} of roadmap) {
-    const data=decodeExample(kind,raw);
-    assert.ok(Object.values(data).some(value=>Array.isArray(value)&&value.length>1),'Incomplete specimen: '+slug);
-    if(data.destinations) for(const {href} of data.destinations) {
-      if(href.startsWith('/blocks/')&&href!=='/blocks/') assert.ok(validRoutes.has(href),'Broken specimen link: '+href);
-    }
-    if(data.columns) for(const {cells} of data.rows) assert.equal(Object.keys(cells).length,data.columns.length,'Invalid record columns: '+slug);
-    if(data.fields) assert.equal(new Set(data.fields.map(field=>field.name)).size,data.fields.length,'Duplicate draft field: '+slug);
-    if(data.observations) assert.ok(data.observations.every(row=>row.value===null||Number.isFinite(row.value)),'Nonfinite fixture: '+slug);
+  const blockItems = items.filter((item) => item.type === 'registry:block');
+  equalSets(
+    blockItems.map(({ name }) => name),
+    blocks.map(({ name }) => name),
+    'Built block catalog',
+  );
+  assert.equal(blockItems.length, 150);
+  assert.equal(new Set(blocks.map((block) => block.title)).size, 150);
+  assert.equal(new Set(blocks.map((block) => block.description)).size, 150);
+  assert.equal(new Set(blocks.map((block) => block.kind)).size, 10);
+  const validRoutes = new Set(blocks.map((block) => block.route));
+  for (const { kind, raw, slug } of roadmap) {
+    const data = decodeExample(kind, raw);
+    assert.ok(
+      Object.values(data).some((value) => Array.isArray(value) && value.length > 1),
+      'Incomplete specimen: ' + slug,
+    );
+    if (data.destinations)
+      for (const { href } of data.destinations) {
+        if (href.startsWith('/blocks/') && href !== '/blocks/')
+          assert.ok(validRoutes.has(href), 'Broken specimen link: ' + href);
+      }
+    if (data.columns)
+      for (const { cells } of data.rows)
+        assert.equal(Object.keys(cells).length, data.columns.length, 'Invalid record columns: ' + slug);
+    if (data.fields)
+      assert.equal(
+        new Set(data.fields.map((field) => field.name)).size,
+        data.fields.length,
+        'Duplicate draft field: ' + slug,
+      );
+    if (data.observations)
+      assert.ok(
+        data.observations.every((row) => row.value === null || Number.isFinite(row.value)),
+        'Nonfinite fixture: ' + slug,
+      );
   }
 
-  const names=new Map(manifestEntries.map(({name,exportName})=>[exportName,name]));
-  for(const block of blocks) {
-    const descriptor=blockDescriptor(block);
-    assert.deepEqual(blockItems.find(item=>item.name===block.name),descriptor);
-    const route=await readJson('apps/docs/dist/r/'+block.name+'.json');
-    assert.deepEqual(route.files,await emitBlockFiles(root,block,names));
-    const available=new Set(route.files.map(file=>file.target));
-    for(const file of route.files) {
-      for(const [, fragment] of file.content.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.{1,2}\/[^'"]+)['"]/g)) {
-        assert.ok(available.has(posix.normalize(posix.join(posix.dirname(file.target),fragment))),'Missing block dependency: '+block.name+' -> '+fragment);
+  const names = new Map(manifestEntries.map(({ name, exportName }) => [exportName, name]));
+  for (const block of blocks) {
+    const descriptor = blockDescriptor(block);
+    assert.deepEqual(
+      blockItems.find((item) => item.name === block.name),
+      descriptor,
+    );
+    const route = await readJson('apps/docs/dist/r/' + block.name + '.json');
+    assert.deepEqual(route.files, await emitBlockFiles(root, block, names));
+    const available = new Set(route.files.map((file) => file.target));
+    for (const file of route.files) {
+      for (const [, fragment] of file.content.matchAll(
+        /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.{1,2}\/[^'"]+)['"]/g,
+      )) {
+        assert.ok(
+          available.has(posix.normalize(posix.join(posix.dirname(file.target), fragment))),
+          'Missing block dependency: ' + block.name + ' -> ' + fragment,
+        );
       }
     }
-    const page=await read('apps/docs/dist'+block.route+'index.html');
-    assert.ok(page.includes('Fixture data only.'),'Missing block preview: '+block.name);
+    const page = await read('apps/docs/dist' + block.route + 'index.html');
+    assert.ok(page.includes('Fixture data only.'), 'Missing block preview: ' + block.name);
   }
   console.log('block registry verification passed: 150 routes and complete install closures');
 
   const themeRoute = await readJson('apps/docs/dist/r/theme.json');
   assert.equal(themeRoute.name, 'theme', 'Built theme route is missing');
   assert.equal(themeRoute.files?.[0]?.target, 'src/styles/tui-theme.css', 'Theme entry point changed');
-  const installedFiles = new Map(themeRoute.files.map(file => [file.target, file]));
+  const installedFiles = new Map(themeRoute.files.map((file) => [file.target, file]));
   assert.equal(installedFiles.size, themeRoute.files.length, 'Duplicate theme install targets');
-  const indexedTheme = items.find(item => item.name === 'theme');
-  equalSets(indexedTheme.files.map(file => file.target), [...installedFiles.keys()], 'Theme index and item targets');
+  const indexedTheme = items.find((item) => item.name === 'theme');
+  equalSets(
+    indexedTheme.files.map((file) => file.target),
+    [...installedFiles.keys()],
+    'Theme index and item targets',
+  );
   for (const file of themeRoute.files) {
     const source = await read(file.path);
-    const expected = file === themeRoute.files[0] ? source.replace('@source "./components";', '@source "../components/tui";') : source;
+    const expected =
+      file === themeRoute.files[0] ? source.replace('@source "./components";', '@source "../components/tui";') : source;
     assert.equal(file.content, expected, `Theme install does not match source: ${file.path}`);
     for (const [, dependency] of file.content.matchAll(/@import\s+["'](\.\/[^"']+)["']/g)) {
       const target = posix.normalize(posix.join(posix.dirname(file.target), dependency));
@@ -170,7 +250,9 @@ if (mode === 'readme' || mode === 'all') {
   assert.match(readme, /^## Install$/m, 'README lost its installation instructions');
   assert.match(readme, /^## Use$/m, 'README lost its usage instructions');
 
-  const documentedComponents = [...section(readme, 'Components').matchAll(/`([A-Za-z][A-Za-z0-9]*)`/g)].map(([, name]) => name);
+  const documentedComponents = [...section(readme, 'Components').matchAll(/`([A-Za-z][A-Za-z0-9]*)`/g)].map(
+    ([, name]) => name,
+  );
   equalSets(documentedComponents, exportedComponents, 'README component inventory');
 
   const themeSource = await read('packages/ui/src/tokens.css');

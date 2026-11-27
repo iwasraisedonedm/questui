@@ -19,21 +19,30 @@ export function GET() {
       title: exportName,
       description: `Astro ${name} component from TUI Components.`,
       registryDependencies: ['@tui-components/theme'],
-      files: [{
-        path: `packages/ui/src/components/${exportName}.astro`,
-        type: 'registry:file',
-        target: `src/components/tui/${name}.astro`,
-      }],
+      files: [
+        {
+          path: `packages/ui/src/components/${exportName}.astro`,
+          type: 'registry:file',
+          target: `src/components/tui/${name}.astro`,
+        },
+      ],
     })),
     ...blocks.map(blockDescriptor),
   ];
 
-  return new Response(JSON.stringify({
-    $schema: 'https://ui.shadcn.com/schema/registry.json',
-    name: 'astro-tui-components',
-    homepage: 'https://github.com/iwasraisedonedm/tui-components',
-    items,
-  }, null, 2), {
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
-  });
+  return new Response(
+    JSON.stringify(
+      {
+        $schema: 'https://ui.shadcn.com/schema/registry.json',
+        name: 'astro-tui-components',
+        homepage: 'https://github.com/iwasraisedonedm/tui-components',
+        items,
+      },
+      null,
+      2,
+    ),
+    {
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    },
+  );
 }

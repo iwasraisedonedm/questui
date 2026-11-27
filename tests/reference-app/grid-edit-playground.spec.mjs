@@ -9,11 +9,11 @@ test('DataGrid validates edits, supports caller veto, and focuses the same cell 
   const field = grid.getByRole('spinbutton', { name: 'Replicas for gateway' });
   await grid.getByRole('button', { name: 'Replicas', exact: true }).click();
   await expect(grid.locator('[data-table-row]').last()).toHaveAttribute('data-row-id', 'gateway');
-  await grid.evaluate(node => {
-    node.addEventListener('tui-grid-before-edit', event => {
+  await grid.evaluate((node) => {
+    node.addEventListener('tui-grid-before-edit', (event) => {
       if (event.detail.value === 7) event.preventDefault();
     });
-    node.addEventListener('tui-grid-edit', event => {
+    node.addEventListener('tui-grid-edit', (event) => {
       node.dataset.testSaved = JSON.stringify(event.detail);
     });
   });
@@ -39,7 +39,10 @@ test('DataGrid validates edits, supports caller veto, and focuses the same cell 
   await expect(grid.locator('[data-table-row]').first()).toHaveAttribute('data-row-id', 'gateway');
   await expect(edit).toBeFocused();
   await expect(grid.locator('[data-cell-editor]')).toHaveCount(0);
-  await expect(grid).toHaveAttribute('data-test-saved', '{"rowId":"gateway","columnKey":"replicas","value":1,"previousValue":4}');
+  await expect(grid).toHaveAttribute(
+    'data-test-saved',
+    '{"rowId":"gateway","columnKey":"replicas","value":1,"previousValue":4}',
+  );
 });
 
 test('filter hides only saved values and restores focus when a changed row leaves the results', async ({ page }) => {
@@ -63,7 +66,9 @@ test('filter hides only saved values and restores focus when a changed row leave
   await expect(grid.getByRole('row', { name: /Router/ })).toBeVisible();
 });
 
-test('Infrastructure Console stages, reviews, applies and discards fixture configuration at 320px', async ({ page }) => {
+test('Infrastructure Console stages, reviews, applies and discards fixture configuration at 320px', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/flagships/infrastructure/');
   const status = page.locator('[data-service-edit-status]');
@@ -74,8 +79,8 @@ test('Infrastructure Console stages, reviews, applies and discards fixture confi
   const review = page.locator('[data-service-configuration]').getByRole('button', { name: 'Review changes' });
   const dialog = page.getByRole('dialog', { name: 'Review replica changes' });
   const requests = [];
-  page.on('request', request => requests.push(request.url()));
-  const stage = async count => {
+  page.on('request', (request) => requests.push(request.url()));
+  const stage = async (count) => {
     await edit.press('Enter');
     await field.fill(String(count));
     await field.press('Enter');
@@ -99,7 +104,9 @@ test('Infrastructure Console stages, reviews, applies and discards fixture confi
   await dialog.getByRole('button', { name: 'Discard changes' }).press('Enter');
   await expect(status).toHaveText('Discarded 1 change.');
   await expect(applied).toHaveText('6');
-  await expect(page.getByRole('row', { name: /Worker queue/ }).locator('[data-edit-key="replicas"] [data-cell-value]')).toHaveText('6');
+  await expect(
+    page.getByRole('row', { name: /Worker queue/ }).locator('[data-edit-key="replicas"] [data-cell-value]'),
+  ).toHaveText('6');
   await expect(filter).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
   expect(requests).toEqual([]);
@@ -107,11 +114,18 @@ test('Infrastructure Console stages, reviews, applies and discards fixture confi
   await expect(applied).toHaveText('3');
 });
 
-test('playground shares scoped settings across specimens and copies exact source and install command', async ({ page }) => {
+test('playground shares scoped settings across specimens and copies exact source and install command', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
-      configurable: true, value: { writeText: async text => { window.copiedSpecimen = text; } },
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          window.copiedSpecimen = text;
+        },
+      },
     });
   });
   await page.goto('/playground/');
@@ -120,7 +134,9 @@ test('playground shares scoped settings across specimens and copies exact source
   await page.getByLabel('Density').selectOption('comfortable');
   const preview = page.locator('[data-playground-preview]');
   await expect(preview).toHaveAttribute('data-tui-theme', 'amber');
-  const comfortable = await preview.evaluate(node => getComputedStyle(node).getPropertyValue('--tui-density-control').trim());
+  const comfortable = await preview.evaluate((node) =>
+    getComputedStyle(node).getPropertyValue('--tui-density-control').trim(),
+  );
   expect(comfortable).toBe('3rem');
   await expect(page.locator('html')).toHaveAttribute('data-tui-theme', 'dark');
   await page.getByRole('link', { name: 'Tabs', exact: true }).click();
@@ -131,7 +147,9 @@ test('playground shares scoped settings across specimens and copies exact source
   await page.getByRole('button', { name: 'Copy Astro example' }).click();
   expect(await page.evaluate(() => window.copiedSpecimen)).toContain("import { Tabs } from 'astro-tui-components'");
   await page.getByRole('button', { name: 'Copy install command' }).click();
-  expect(await page.evaluate(() => window.copiedSpecimen)).toBe('pnpm tui add tabs --target /path/to/consumer --registry apps/docs/dist/r --apply');
+  expect(await page.evaluate(() => window.copiedSpecimen)).toBe(
+    'pnpm tui add tabs --target /path/to/consumer --registry apps/docs/dist/r --apply',
+  );
   await page.getByRole('link', { name: 'Input', exact: true }).click();
   await expect(page.getByLabel('Read-only region')).toHaveAttribute('readonly', '');
   await expect(page.getByLabel('Invalid identifier')).toHaveAccessibleDescription('Use letters, digits, or hyphens.');

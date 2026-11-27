@@ -34,7 +34,7 @@ At 5,000 rows the fixture produced about **48% less HTML** and spent about **59%
 
 1. **CSS delivery:** The [existing measurement](CSS-DELIVERY.md) puts the unchanged package stylesheet at about 115 KiB raw / 21 KiB gzip, above its original 40 / 9 KiB target. Selective Tailwind utilities did not materially reduce it. Measure authored family rules on stable consumer workflows before attempting an optional split. A blanket purge is unsafe for dynamic states, forced colors, and source installs.
 2. **Docs catalog:** The baseline all-in-one page emits 911,522 bytes of HTML (108,758 gzip), versus 16,683 (3,751 gzip) for the home page. It intentionally renders all live previews and is not shipped inside consumers. The [static directory and family routes](COMPONENT-DIRECTORY-PERFORMANCE.md) now provide a lighter path without removing full-catalog links or previews.
-3. **Type-check scope:** The expanded package/block probe still reports 79 pre-existing type errors outside the ordinary docs gate. Establish an appropriate package-scoped check and triage those separately; do not silence them or report the expanded probe as clean.
+3. **Type-check scope:** The expanded package/block probe still reports 79 pre-existing type errors outside the ordinary docs gate. The [workspace quality gate](PROJECT-QUALITY.md) established a correct type-check context, then resolved its seven real errors without weakening diagnostics.
 4. **External coverage:** No real-device, adapter, screen-reader or unbounded consumer performance guarantee. Keep dependencies unchanged and benchmark real workloads rather than adding general-purpose runtime machinery.
 
 No npm release, source retagging, CI, or deployment changes.
