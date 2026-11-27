@@ -20,16 +20,16 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
-Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earlier owner handoff has now been rechecked against current source and the installed private plugin. Reference-guidance registration (02.08) is pending a separately authorized private plugin update. The program-wide acceptance gates and package publication are separate. See the [track reconciliation](docs/design/ENGINEERING-WORKFLOW.md#track-reconciliation).
+Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earlier owner handoff has now been rechecked against current source and the installed private plugin. Reference-guidance registration (02.08) is complete in the verified private TUI Design Architect v3.1.2 release. The program-wide acceptance gates and package publication are separate. See the [track reconciliation](docs/design/ENGINEERING-WORKFLOW.md#track-reconciliation).
 
 ### Verified integration checkpoint
 
-- Completion review: the full Chromium sweep passed **121 tests**, including all 27 theme/density cases. The revised scroll-independent geometry assertion passed four repeat runs. Inventory/API parity, Astro type/build, token drift, strict design/OpenSpec, package and registry consumer, developer tooling, and fresh starter workflows passed. See [PR #79](https://github.com/iwasraisedonedm/tui-components/pull/79), [PR #80](https://github.com/iwasraisedonedm/tui-components/pull/80), and the [release record](docs/release/0.2.0-preparation.md). 02.08 and G.01 remain open pending the separate private plugin update. The package release change remains active pending explicit approval and npm access for publication/tagging. No CI or deployment changes. Revert the scoped PR or use the registry rollback mechanism if needed.
+- Completion review: the full Chromium sweep passed **121 tests**, including all 27 theme/density cases. The revised scroll-independent geometry assertion passed four repeat runs. Inventory/API parity, Astro type/build, token drift, strict design/OpenSpec, package and registry consumer, developer tooling, and fresh starter workflows passed. See [PR #79](https://github.com/iwasraisedonedm/tui-components/pull/79), [PR #80](https://github.com/iwasraisedonedm/tui-components/pull/80), and the [release record](docs/release/0.2.0-preparation.md). The private plugin release closes 02.08 and G.01. Package publication and its matching Git tag are separately tracked in the package release change. No CI or deployment changes. Revert the scoped PR or use the registry rollback mechanism if needed.
 
-- The current `astro-tui-components@0.2.0` [release candidate](docs/release/0.2.0-preparation.md) was packed twice byte-for-byte from merged source, license/export/CSS checked, and that exact archive was installed and built by an isolated Astro consumer. The existing private plugin and previously delivered skill ZIP were read back/rebuilt without registering a new release. Publication, tagging and the benchmark-guidance plugin update remain separate and untouched.
+- The current `astro-tui-components@0.2.0` [release candidate](docs/release/0.2.0-preparation.md) was packed twice byte-for-byte from merged source, license/export/CSS checked, and that exact archive was installed and built by an isolated Astro consumer. The separate skill ZIP was previously validated and remains unchanged. The private benchmark guidance was registered in v3.1.2 and read back, with the same private workspace scope and all 90 file paths preserved.
 
 - 01.01–01.06: read back the private v3.1.1 canonical provider workflow and the attached historical v2.1.0 release; the installed resolver matched the repository script byte-for-byte. Tested pinned exact and acronym resolution, a verified composition, missing capability, inaccessible checkout and rejection of a mutable ref. The registry workflow rejected an incompatible Astro consumer. No app, audience or private release was changed.
-- 02.01–02.07: [reference evidence](docs/references/TUI-DESIGN-BENCHMARK.md) records all six source identities, current tooling and format references, and computed WebTUI/Tuimorphic button samples from offline browser replay. Owner constraints, canonical contract and visual references are ordered explicitly. 02.08 is still open: no new private plugin release was registered.
+- 02.01–02.07: [reference evidence](docs/references/TUI-DESIGN-BENCHMARK.md) records all six source identities, current tooling and format references, and computed WebTUI/Tuimorphic button samples from offline browser replay. Owner constraints, canonical contract and visual references are ordered explicitly. 02.08 is complete: both updated skill files were read back from private v3.1.2, with the benchmark pinned to its repository commit and the offline measurement limits stated.
 - 03.01–03.06: the [token architecture](design/TOKENS.md), schema check and rendered [frame tests](tests/interactions/design-contract.spec.mjs) verify the single generator, missing/cyclic alias rejection, deterministic output, portable DTCG, nine theme palettes, density-invariant typography and the exact 4px/2px/4px workspace and 2px/1px nested frames.
 
 - Relabeled decorative/interactive content, restored keyboard access to narrow calendar and financial/audit table scroll regions, and made pixel targets at least 24 CSS px. Catalog and focused 390px reduced-motion axe checks passed. Gates G.02–G.04 and G.06 now have current evidence: [rendered frame checks](tests/interactions/design-contract.spec.mjs) cover all nine themes, RTL, titles, CSS zoom and forced colors; canonical token generation and strict design passed; the catalog gate reconciles all 357 API entries and exports; the [two-route migration verifier](scripts/verify-engineering-workflow.mjs) passed on an isolated packed consumer, preserving the source dataset, filter script and help route.
@@ -124,7 +124,7 @@ Dependencies: 00,01.
 - [x] 02.05 — Extract computed palette, typography, spacing, borders, motion and interaction patterns where tooling supports it; separate observed values from adopted decisions, provide source-backed Markdown report.
 - [x] 02.06 — Reconcile design/DESIGN.md, TUI-DESIGN-LANGUAGE.md and existing contract documents; establish precedence: user rules > canonical contract > reference influences. Avoid duplicate sources of truth.
 - [x] 02.07 — Define compact clean ASCII/TUI identity, no rounded geometry, restrained colors, iconography, typography pairing and accessibility; document deviations for legacy consumers and migration strategy.
-- [ ] 02.08 — Update plugin references and instructions with verified contract, research provenance and unresolved gaps; validate and register release.
+- [x] 02.08 — Update plugin references and instructions with verified contract, research provenance and unresolved gaps; validate and register release.
 
 ## 03 — v2.3 — Track A: tokens and structural frames
 
@@ -321,7 +321,7 @@ Each checkbox requires actual implementation or verified composition plus the de
 
 ## Cross-track acceptance gates
 
-- [ ] G.01 All A–F tracks and 00–09 milestones reconciled; every B/C capability has evidence or explicit owner-approved disposition.
+- [x] G.01 All A–F tracks and 00–09 milestones reconciled; every B/C capability has evidence or explicit owner-approved disposition.
 - [x] G.02 Exact 4+4/2/1 square frame, integrated matching-background titles and uninterrupted untitled frames verified in rendered themes.
 - [x] G.03 Canonical token graph and generated CSS agree; no uncontrolled design drift.
 - [x] G.04 Package export/API/README/registry/catalog/previews agree; existing compatibility preserved or migration documented.
