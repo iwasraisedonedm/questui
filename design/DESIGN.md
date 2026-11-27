@@ -1,6 +1,6 @@
-# Universal TUI design contract v2 — implementation specification
+# Universal TUI design contract v2.1 — implementation specification
 
-Normative. MUST/SHALL denotes a requirement for new or migrated work; SHOULD is the default with a documented reason for deviation. Existing debt is tracked by OpenSpec, not silently certified. CONCEPT.md defines the identity; this file defines the implementation. The package remains Astro SSR + Tailwind v4 with native HTML and scoped enhancements.
+Normative. MUST/SHALL denotes a requirement for new or migrated work; SHOULD is the default with a documented reason for deviation. Existing debt is tracked by OpenSpec, not silently certified. CONCEPT.md defines the identity; this file defines the implementation. The package is an Astro component library for Tailwind CSS v4. Static output is the verified baseline and requires no server adapter. On-demand rendering is a consumer deployment choice, not a prerequisite or a verified support claim. See [Supported Environments](../docs/design/SUPPORTED-ENVIRONMENTS.md).
 
 ## 01 / Visual grammar
 
@@ -149,6 +149,8 @@ Tuile separates configuration and durable state and distinguishes ignored, consu
 
 Native Enter/Space activation, Tab/Shift+Tab traversal, Escape dismissal, arrows/Home/End in documented composites, PageUp/Down where relevant. Never capture editing keys from unrelated fields, contenteditable or composition input. Keyboard shortcuts must be scoped, disclosed and conflict-aware. No focus trap except modal. Disabled controls do not activate; stale hidden targets do not receive actions. Custom elements release listeners on disconnect. Keep state per instance. No backend, authentication or secret ownership in generic widget.
 
+For composites, document and test the applicable [W3C keyboard pattern](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/): Tab entry and exit, scoped navigation, unavailable items, focus versus selection, and Escape/return when dismissible. A roving group has one enabled tab stop when it has eligible items, none when it has no eligible items. Update the tab stop with focus; never commit by arrow movement unless the named pattern intentionally selects on focus. DatePicker enters on the selected enabled day, today if eligible, or the first enabled day in the displayed month. Its non-modal calendar does not trap Tab, and Escape returns focus to the trigger.
+
 ## 11 / Component-family contracts
 
 | Family | Visual contract | Behavioral contract |
@@ -177,13 +179,13 @@ Use aligned units and tabular numeric values, consistent decimal precision, expl
 
 ## 13 / Overflow, responsiveness and overlays
 
-Use intrinsic sizing, min-inline-size:0, logical properties and content-driven height. At narrow widths preserve primary task, context and actions; move secondary panes after main content in logical order. Local named scroll regions for tables/code/graphs; native scrollbar remains available unless an accessible equivalent is implemented and tested. No global scrollbar hiding. Long unbroken labels wrap or disclose. Test 320px, 390px, 768px, 1280px and 200% zoom; no unnecessary page overflow. Do not silently remove essential controls.
+Use intrinsic sizing, min-inline-size:0, logical properties and content-driven height. At narrow widths preserve primary task, context and actions; keep prerequisite navigation before the main content and supplementary panes after it, in logical DOM order. Local named scroll regions for tables/code/graphs; native scrollbar remains available unless an accessible equivalent is implemented and tested. No global scrollbar hiding. Long unbroken labels wrap or disclose. Test 320px, 390px, 768px, 1280px and 200% zoom; no unnecessary page overflow. Do not silently remove essential controls. Pane layouts respond to available container width; an absent optional slot reserves no track, gutter, empty landmark or seam. A visible focus outline is not enough if the control is covered: reserve scroll clearance for sticky chrome in its scroll container and verify focused controls are not hidden by overlapping content. Test overlay entry, dismissal and focus return separately.
 
 Overlays inherit trigger theme/density, have visible boundary, stay within viewport, scroll internally if needed. Use native dialog/popover or existing accessible behavior. Modal focus trap only when modal; restore focus to invoking control, nested overlays close inner first. Position anchored overlays without fractional transforms that break linework when feasible; viewport safety wins over grid snapping. No decorative elevation shadows by default. No new overlay runtime.
 
 ## 14 / Motion and performance
 
-Existing 100/160/240ms tokens and easing are available. Prefer immediate state changes; short transitions only for clarity, no layout oscillation, no default autoplay. Progress uses real progress; pending indicator may animate only while pending, with static reduced-motion alternative. Avoid constant repaint, expensive filters, per-cell DOM for ordinary frames and global listeners. SSR sends meaningful content before JS; CSS first, scoped enhancements only. No canvas/WebGL for interactive widgets; specialized decorative data canvas requires semantic alternative. Measure performance rather than asserting it.
+Existing 100/160/240ms tokens and easing are available. Prefer immediate state changes; short transitions only for clarity, no layout oscillation, no default autoplay. Progress uses real progress; pending indicator may animate only while pending, with static reduced-motion alternative. Avoid constant repaint, expensive filters, per-cell DOM for ordinary frames and global listeners. Astro generates meaningful HTML before JS (at build time for static output); CSS first, scoped enhancements only. No canvas/WebGL for interactive widgets; specialized decorative data canvas requires semantic alternative. Measure performance rather than asserting it.
 
 ## 15 / Token governance and implementation
 

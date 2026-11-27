@@ -3,6 +3,19 @@ import type {HTMLAttributes} from 'astro/types';
 type Own={project:string;file?:string};
 type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
 const {project,file,class:className,...attributes}=Astro.props;
-
+const hasExplorer = Astro.slots.has('explorer');
+const hasInspector = Astro.slots.has('inspector');
 ---
-<section {...attributes} class:list={['tui-b16-frame',className]}><header class="tui-b16-head"><strong>{project}</strong><span>{file}</span><slot name="actions"/></header><div class="tui-b16-ide"><aside class="tui-b16-side"><slot name="explorer"/></aside><div class="min-w-0"><div class="p-2"><slot/></div><div class="border-t border-terminal-line p-2"><slot name="terminal"/></div></div><aside class="tui-b16-inspector"><slot name="inspector"/></aside></div></section>
+<section {...attributes} class:list={['tui-b16-frame', className]}>
+  <header class="tui-b16-head"><strong>{project}</strong>{file && <span>{file}</span>}<slot name="actions" /></header>
+  <div class="tui-widget-region">
+    <div class:list={['tui-widget-group tui-widget-group--inset tui-ide-regions', hasExplorer && 'tui-ide-has-explorer', hasInspector && 'tui-ide-has-inspector']}>
+      {hasExplorer && <aside class="tui-widget"><div class="tui-widget-body"><slot name="explorer" /></div></aside>}
+      <div class="tui-widget">
+        <div class="tui-widget-body"><slot /></div>
+        {Astro.slots.has('terminal') && <div class="tui-widget-footer"><slot name="terminal" /></div>}
+      </div>
+      {hasInspector && <aside class="tui-widget"><div class="tui-widget-body"><slot name="inspector" /></div></aside>}
+    </div>
+  </div>
+</section>

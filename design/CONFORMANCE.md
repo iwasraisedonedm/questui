@@ -1,6 +1,6 @@
 # V2 design conformance and migration
 
-The contract applies to every public export (356 at the current PR baseline). Adoption is incremental; no blanket certification. Record evidence in existing OpenSpec tasks and PR, not a separate tracking system.
+The contract applies to all 357 public exports. Adoption and verification are scoped; the export count is not blanket certification. Record evidence in existing OpenSpec tasks and PR, not a separate tracking system.
 
 | Rule | Source/static evidence | Runtime or visual evidence |
 |---|---|---|
@@ -13,8 +13,8 @@ The contract applies to every public export (356 at the current PR baseline). Ad
 | C07 invariant state | no state size mutations | bounding boxes before/after |
 | C08 density | token parity | computed targets and preserved values |
 | C09 anatomy/ownership | props, slots, event docs | local state and cancelable commitment |
-| C10 keyboard | scoped handlers | editing, Tab, Escape, focus return |
-| C11 degradation | intrinsic layout | narrow/zoom/long text/overflow |
+| C10 keyboard | named pattern and scoped handlers | Tab entry/exit, roving tab stop where applicable, unavailable items, focus versus selection, Escape and focus return |
+| C11 degradation | intrinsic layout and optional-slot guards | narrow/zoom/long text/overflow, empty tracks and seam ownership, focus near sticky or overlay chrome |
 | C12 motion | token and media rules | reduced motion retains information |
 | C13 actual content | native data semantics, escaped text | empty, invalid, pending and error fixtures |
 | C14 compatibility | export/API/registry parity | build and packed consumer |
@@ -39,8 +39,8 @@ Relaxed: intrinsic content, shared surfaces. Aligned: declared chrome tracks use
 
 ## Migration
 
-Existing foundation work: shared tokens, opt-in GUI and cell scope, nine palettes, three density presets, explicit size tokens, widget anatomy and connected recipes. The active change migrated 16 exports and the operations console; source verification exists, runtime verification remains pending. Prior 27 theme/density tests were added, not certified. Preserve the separate 0.2.0 release change.
+The earlier implementation batch completed the catalog/API checks and 27 theme/density Chromium cases as part of a recorded 121-test sweep. See the [verified checkpoint](../TASK.md#verified-integration-checkpoint). Evidence is scoped to the source, previews, fixtures and engines recorded there, not every supported component state.
 
-Next adoption sequence: geometry and linework → primitives/controls → navigation/layout → data and instrumentation → AI/workbench → remaining compositions/motion. Each coherent batch preserves APIs and reviews actual visual identity. New contract requirements may be adopted incrementally; no new export count target, speculative renderer or parallel evidence system.
+For each changed family, record the requirement, specimen, assertions, actual browser(s), and known gaps in the existing PR or OpenSpec. The packed consumer verifies static Astro output; it does not verify an on-demand adapter. CSS zoom, emulated touch and Playwright WebKit are not native browser zoom, physical touch or a Safari certification. Targeted screen-reader, physical-device and deployed-adapter evidence stays open unless exercised. Do not promote a source-only pass into a rendered pass.
 
 Token-layer checks: verify every new alias resolves without cycles, CSS declarations match the manifest, and existing token keys remain compatible. Exchange format validation is separate from the internal manifest. Benchmark reports must separate observed values from inference.
