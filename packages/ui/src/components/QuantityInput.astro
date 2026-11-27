@@ -1,0 +1,9 @@
+---
+type Props={name:string;label?:string;value?:number;min?:number;max?:number;step?:number};
+const {name,label='Quantity',value=1,min=0,max,step=1}=Astro.props;
+---
+<tui-quantity class="block"><label class="grid gap-1 text-xs">{label}<input type="number" class="tui-control w-full" name={name} value={value} min={min} max={max} step={step>0?step:1}/></label><div class="mt-1 flex gap-1"><button type="button" class="tui-dev-button" data-step="-1" aria-label="Decrease quantity">−</button><button type="button" class="tui-dev-button" data-step="1" aria-label="Increase quantity">+</button></div></tui-quantity>
+<script>
+class TuiQuantity extends HTMLElement{connectedCallback(){if(this.dataset.ready)return;this.dataset.ready='true';this.addEventListener('click',event=>{const t=event.target;if(!(t instanceof Element))return;const b=t.closest<HTMLButtonElement>('[data-step]');const input=this.querySelector('input');if(!b||!input||input.disabled||input.readOnly)return;if(b.dataset.step==='1')input.stepUp();else input.stepDown();input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));});}}
+if(!customElements.get('tui-quantity'))customElements.define('tui-quantity',TuiQuantity);
+</script>

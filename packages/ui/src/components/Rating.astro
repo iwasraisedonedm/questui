@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={name:string;label?:string;max?:number;value?:number;required?:boolean;disabled?:boolean};
+type Props=Omit<HTMLAttributes<'fieldset'>,keyof Own>&Own;
+const {name,label='Rating',max=5,value,required=false,disabled=false,class:className,...attributes}=Astro.props;
+const count=Number.isFinite(max)?Math.max(2,Math.min(10,Math.trunc(max))):5;
+---
+<fieldset {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><legend class="px-1 text-xs">{label}</legend><div class="flex flex-wrap gap-2">{Array.from({length:count},(_,i)=><label class="tui-b15-choice"><input type="radio" name={name} value={i+1} checked={value===i+1} required={required} disabled={disabled}/><span>{i+1}</span></label>)}</div></fieldset>

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={caption:string;number?:string};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {caption,number,class:className,...attributes}=Astro.props;
+
+---
+<figure {...attributes} class:list={['border border-terminal-line min-w-0',className]}><div class="min-w-0"><slot/></div><figcaption class="border-t border-terminal-line p-2 text-xs text-terminal-muted">{number?'Fig. '+number+' — ':''}{caption}</figcaption></figure>

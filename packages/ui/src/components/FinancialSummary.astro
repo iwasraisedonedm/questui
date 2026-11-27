@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={items:{label:string;amount:number;change?:string}[];currency?:string;label?:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {items,currency='USD',label='Financial summary',class:className,...attributes}=Astro.props;
+const format=(amount:number)=>{try{return new Intl.NumberFormat('en-US',{style:'currency',currency}).format(amount);}catch{return String(amount)+' '+currency;}};
+---
+<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 font-semibold">{label}</h3><div class="tui-b15-grid">{items.map(i=><div class="border border-terminal-line p-2"><p class="text-xs text-terminal-muted">{i.label}</p><strong class="text-lg tabular-nums">{format(i.amount)}</strong>{i.change&&<p class="text-xs">{i.change}</p>}</div>)}</div></section>

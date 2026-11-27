@@ -504,3 +504,6 @@ test('advanced charts expose exact data and diagrams expose connections',async({
  await gantt.getByText('Data table',{exact:true}).click();
  await expect(gantt.getByRole('cell',{name:'2026-11-29',exact:true})).toBeVisible();
 });
+
+
+test('batch 15 native disclosures and bounded quantity controls',async({page})=>{const faq=entry(page,'faq');await faq.getByText('Does this need React?',{exact:true}).click();await expect(faq.getByText('No. Astro-native.',{exact:true})).toBeVisible();const q=entry(page,'quantity-input');await q.getByRole('button',{name:'Increase quantity'}).click();await expect(q.getByRole('spinbutton')).toHaveValue('3');const lightbox=entry(page,'lightbox');await lightbox.getByRole('button',{name:'Expand image'}).click();await expect(lightbox.getByRole('dialog')).toBeVisible();await page.keyboard.press('Escape');await expect(lightbox.getByRole('dialog')).toBeHidden();});

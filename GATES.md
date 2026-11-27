@@ -165,3 +165,5 @@ Scope: Maintain the source-backed old-school TUI component library and capture i
 - [ ] Batch 13: 173 exports; build/type, civil-date edge cases, native range validation, responsive layout, keyboard and theme checks, packed consumer verification. Screenshot capture deferred.
 
 - [ ] Batch 14: 199 exports; build/type, chart geometry and data alternatives, diagram labels, reduced motion, responsive and theme checks, packed consumer verification. Screenshot capture deferred.
+
+- [ ] Batch 15: 274 exports; Astro build/type checks; keyboard and interaction tests; native form integration; responsive/theme checks; packed consumer verification; screenshots deferred.

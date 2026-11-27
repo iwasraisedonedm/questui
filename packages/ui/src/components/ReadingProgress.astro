@@ -1,0 +1,13 @@
+---
+type Props={target?:string;label?:string};
+const {target,label='Reading progress'}=Astro.props;
+---
+<tui-reading-progress data-target={target} class="block"><label class="grid gap-1 text-xs">{label}<progress max="100" value="0" class="w-full"></progress></label></tui-reading-progress>
+<script>
+class TuiReadingProgress extends HTMLElement{
+ private controller?:AbortController;
+ connectedCallback(){this.controller?.abort();this.controller=new AbortController();const signal=this.controller.signal;const progress=this.querySelector('progress');const update=()=>{if(!progress)return;const target=this.dataset.target?document.getElementById(this.dataset.target):null;const rect=target?.getBoundingClientRect();const distance=rect?rect.height-innerHeight:document.documentElement.scrollHeight-innerHeight;const offset=rect?-rect.top:scrollY;progress.value=distance<=0?100:Math.max(0,Math.min(100,offset/distance*100));};addEventListener('scroll',update,{passive:true,signal});addEventListener('resize',update,{signal});update();}
+ disconnectedCallback(){this.controller?.abort();}
+}
+if(!customElements.get('tui-reading-progress'))customElements.define('tui-reading-progress',TuiReadingProgress);
+</script>

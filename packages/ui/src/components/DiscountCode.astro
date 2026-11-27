@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={name?:string;value?:string;buttonLabel?:string;actionName?:string};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const {name='discount',value,buttonLabel='Apply',actionName='intent',class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><label class="tui-field"><span>Discount code</span><input class="tui-control w-full" name={name} value={value} autocomplete="off"/></label><button type="submit" name={actionName} value="apply-discount" class="mt-2 tui-dev-button">{buttonLabel}</button><slot name="status"/></div>

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={items:{label:string;href:string;description?:string;current?:boolean}[];label?:string};
+type Props=Omit<HTMLAttributes<'nav'>,keyof Own>&Own;
+const {items,label='Content navigation',class:className,...attributes}=Astro.props;
+
+---
+<nav {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><p class="mb-2 font-semibold text-xs">{label}</p><ul class="divide-y divide-terminal-line">{items.map(i=><li class="py-2"><a href={i.href} aria-current={i.current?'page':undefined} class="text-terminal-accent underline underline-offset-2 text-xs">{i.label}</a>{i.description&&<p class="text-xs text-terminal-muted">{i.description}</p>}</li>)}</ul></nav>

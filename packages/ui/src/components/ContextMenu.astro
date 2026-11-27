@@ -1,0 +1,9 @@
+---
+type Props={label?:string;items:{label:string;href:string}[]};
+const {label='More actions',items}=Astro.props;
+const id='tui-context-'+crypto.randomUUID();
+---
+<div class="border border-terminal-line p-2" data-context-target={id}><slot/><button type="button" popovertarget={id} class="tui-dev-button">{label}</button><div id={id} popover class="tui-b15-popover"><nav aria-label={label}><ul>{items.map(i=><li><a class="text-terminal-accent underline underline-offset-2" href={i.href}>{i.label}</a></li>)}</ul></nav></div></div>
+<script>
+document.addEventListener('contextmenu',event=>{const t=event.target;if(!(t instanceof Element))return;const host=t.closest<HTMLElement>('[data-context-target]');if(!host)return;const pop=document.getElementById(host.dataset.contextTarget??'');if(pop&&typeof pop.showPopover==='function'){event.preventDefault();pop.showPopover();}});
+</script>

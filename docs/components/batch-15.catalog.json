@@ -1,0 +1,767 @@
+{
+  "batch": 15,
+  "totalExports": 274,
+  "framework": "Astro",
+  "styling": "Tailwind CSS v4",
+  "theme": "Semantic terminal tokens",
+  "references": [
+    "https://webtui.ironclad.sh/",
+    "https://termcn.dev/",
+    "https://github.com/adriankarlen/textfox",
+    "https://www.sacred.computer/",
+    "https://www.sacred.computer/llm/components/AGENTS.md",
+    "TUIMorphic"
+  ],
+  "components": [
+    {
+      "name": "Image",
+      "slug": "image",
+      "category": "Media",
+      "source": "packages/ui/src/components/Image.astro",
+      "props": "src:string;alt:string;width?:number;height?:number;loading?:'lazy'|'eager';caption?:string",
+      "usage": "<Image src=\"/favicon.svg\" alt=\"Site emblem\" width={96} height={96} caption=\"Asset preview\" />",
+      "contract": "Responsive image with explicit alternative text and optional caption.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ImageGallery",
+      "slug": "image-gallery",
+      "category": "Media",
+      "source": "packages/ui/src/components/ImageGallery.astro",
+      "props": "items:{src:string;alt:string;caption?:string}[];label?:string",
+      "usage": "<ImageGallery items={[{src:\"/favicon.svg\",alt:\"Emblem\",caption:\"Asset 01\"},{src:\"/favicon.svg\",alt:\"Second emblem\",caption:\"Asset 02\"}]} />",
+      "contract": "Responsive linked image grid with captions; links open original assets.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Carousel",
+      "slug": "carousel",
+      "category": "Media",
+      "source": "packages/ui/src/components/Carousel.astro",
+      "props": "items:{src:string;alt:string;caption?:string}[];label?:string",
+      "usage": "<Carousel items={[{src:\"/favicon.svg\",alt:\"Slide one\",caption:\"01\"},{src:\"/favicon.svg\",alt:\"Slide two\",caption:\"02\"}]} />",
+      "contract": "Native scroll-snap carousel with keyboard-scrollable region and no autoplay.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Lightbox",
+      "slug": "lightbox",
+      "category": "Media",
+      "source": "packages/ui/src/components/Lightbox.astro",
+      "props": "src:string;alt:string;label?:string",
+      "usage": "<Lightbox src=\"/favicon.svg\" alt=\"Expanded emblem\" />",
+      "contract": "Native modal dialog image viewer with Escape and close controls.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "VideoPlayer",
+      "slug": "video-player",
+      "category": "Media",
+      "source": "packages/ui/src/components/VideoPlayer.astro",
+      "props": "src:string;label:string;poster?:string;captions?:string;captionLanguage?:string",
+      "usage": "<VideoPlayer src=\"/media/demo.mp4\" label=\"Video preview\" />",
+      "contract": "Native video controls, optional caption track and transcript slot; caller supplies media.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AudioPlayer",
+      "slug": "audio-player",
+      "category": "Media",
+      "source": "packages/ui/src/components/AudioPlayer.astro",
+      "props": "src:string;label:string",
+      "usage": "<AudioPlayer src=\"/media/demo.ogg\" label=\"Audio preview\" />",
+      "contract": "Native audio playback with transcript slot; caller supplies media.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "FilePreview",
+      "slug": "file-preview",
+      "category": "Media",
+      "source": "packages/ui/src/components/FilePreview.astro",
+      "props": "name:string;href:string;size?:string;type?:string;text?:string",
+      "usage": "<FilePreview name=\"readme.txt\" href=\"/robots.txt\" type=\"text/plain\" size=\"1 KB\" text=\"STATUS: READY\" />",
+      "contract": "File metadata and escaped plain-text preview, never executes file contents.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "MediaFrame",
+      "slug": "media-frame",
+      "category": "Media",
+      "source": "packages/ui/src/components/MediaFrame.astro",
+      "props": "label:string;caption?:string;ratio?:'16:9'|'4:3'|'1:1'",
+      "usage": "<MediaFrame label=\"SCREEN 01\" caption=\"Preview surface\"><span>DISPLAY</span></MediaFrame>",
+      "contract": "Aspect-ratio media presentation frame with header and caption.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "FormField",
+      "slug": "form-field",
+      "category": "Advanced forms",
+      "source": "packages/ui/src/components/FormField.astro",
+      "props": "label:string;forId:string;description?:string;error?:string;required?:boolean",
+      "usage": "<FormField label=\"Project\" forId=\"demo-project\" description=\"Enter a name\"><input id=\"demo-project\" aria-describedby=\"demo-project-description\" class=\"tui-control\" /></FormField>",
+      "contract": "Label, description and error IDs; caller connects slotted control aria-describedby and aria-invalid.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "FormGroup",
+      "slug": "form-group",
+      "category": "Advanced forms",
+      "source": "packages/ui/src/components/FormGroup.astro",
+      "props": "label:string;description?:string;disabled?:boolean",
+      "usage": "<FormGroup label=\"Preferences\" description=\"Select your options\"><label><input type=\"checkbox\" /> Alerts</label></FormGroup>",
+      "contract": "Native fieldset and legend with disabled inheritance.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "FormError",
+      "slug": "form-error",
+      "category": "Advanced forms",
+      "source": "packages/ui/src/components/FormError.astro",
+      "props": "errors:{message:string;href?:string}[];label?:string",
+      "usage": "<FormError errors={[{message:\"Email is required\",href:\"#email\"}]} />",
+      "contract": "Error summary with optional links to invalid controls.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "FileUpload",
+      "slug": "file-upload",
+      "category": "Advanced forms",
+      "source": "packages/ui/src/components/FileUpload.astro",
+      "props": "name:string;label?:string;accept?:string;multiple?:boolean;required?:boolean;disabled?:boolean",
+      "usage": "<FileUpload name=\"document\" accept=\".pdf,.txt\" multiple />",
+      "contract": "Native file picker; form encoding and server validation are caller responsibilities.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Dropzone",
+      "slug": "dropzone",
+      "category": "Advanced forms",
+      "source": "packages/ui/src/components/Dropzone.astro",
+      "props": "name:string;label?:string;accept?:string;multiple?:boolean",
+      "usage": "<Dropzone name=\"attachments\" multiple />",
+      "contract": "Native file input with drag/drop enhancement and selection status; accept is a picker hint, server must validate.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Rating",
+      "slug": "rating",
+      "category": "Advanced forms",
+      "source": "packages/ui/src/components/Rating.astro",
+      "props": "name:string;label?:string;max?:number;value?:number;required?:boolean;disabled?:boolean",
+      "usage": "<Rating name=\"score\" value={4} />",
+      "contract": "Keyboard-native numeric rating radio group.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "QuantityInput",
+      "slug": "quantity-input",
+      "category": "Advanced forms",
+      "source": "packages/ui/src/components/QuantityInput.astro",
+      "props": "name:string;label?:string;value?:number;min?:number;max?:number;step?:number",
+      "usage": "<QuantityInput name=\"quantity\" value={2} min={1} max={10} />",
+      "contract": "Native bounded number input with increment and decrement buttons.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "CurrencyInput",
+      "slug": "currency-input",
+      "category": "Advanced forms",
+      "source": "packages/ui/src/components/CurrencyInput.astro",
+      "props": "name:string;label?:string;currency?:string;value?:number;min?:number;max?:number;step?:number;required?:boolean",
+      "usage": "<CurrencyInput name=\"amount\" currency=\"USD\" value={25} />",
+      "contract": "Decimal currency amount input with explicit currency code; server should parse decimal amounts exactly.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Autocomplete",
+      "slug": "autocomplete",
+      "category": "Advanced forms",
+      "source": "packages/ui/src/components/Autocomplete.astro",
+      "props": "name:string;label:string;options:string[];value?:string;required?:boolean",
+      "usage": "<Autocomplete name=\"city\" label=\"City\" options={[\"Irvine\",\"Tustin\",\"Anaheim\"]} />",
+      "contract": "Native datalist suggestions allowing free text; not a restricted combobox.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Hero",
+      "slug": "hero",
+      "category": "Website sections",
+      "source": "packages/ui/src/components/Hero.astro",
+      "props": "title:string;eyebrow?:string;description?:string;cta?:{label:string;href:string}",
+      "usage": "<Hero eyebrow=\"SYSTEM / 01\" title=\"Build better interfaces\" description=\"Astro-native components.\" cta={{label:\"Explore\",href:\"#media-expansion\"}} />",
+      "contract": "Marketing hero with heading, supporting copy, CTA and custom slot.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "FeatureGrid",
+      "slug": "feature-grid",
+      "category": "Website sections",
+      "source": "packages/ui/src/components/FeatureGrid.astro",
+      "props": "items:{title:string;description?:string;href?:string}[];label?:string",
+      "usage": "<FeatureGrid items={[{title:\"Fast\",description:\"SSR first\"},{title:\"Modular\",description:\"Native Astro\"}]} />",
+      "contract": "Responsive numbered feature cards with links.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "PricingTable",
+      "slug": "pricing-table",
+      "category": "Website sections",
+      "source": "packages/ui/src/components/PricingTable.astro",
+      "props": "plans:{name:string;price:string;features:string[];href?:string;featured?:boolean}[];label?:string",
+      "usage": "<PricingTable plans={[{name:\"Basic\",price:\"$19/mo\",features:[\"Core access\"]},{name:\"Pro\",price:\"$49/mo\",features:[\"Core access\",\"Reports\"],featured:true}]} />",
+      "contract": "Plan comparison cards with feature lists and optional selection links.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Testimonials",
+      "slug": "testimonials",
+      "category": "Website sections",
+      "source": "packages/ui/src/components/Testimonials.astro",
+      "props": "items:{quote:string;name:string;role?:string}[];label?:string",
+      "usage": "<Testimonials items={[{quote:\"Example testimonial.\",name:\"Sample customer\",role:\"Operations\"}]} />",
+      "contract": "Structured quotation and attribution grid; caller supplies authentic testimonials.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "FAQ",
+      "slug": "faq",
+      "category": "Website sections",
+      "source": "packages/ui/src/components/FAQ.astro",
+      "props": "items:{question:string;answer:string}[];label?:string",
+      "usage": "<FAQ items={[{question:\"Does this need React?\",answer:\"No. Astro-native.\"}]} />",
+      "contract": "Native disclosure FAQ with keyboard-accessible summaries.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "CTA",
+      "slug": "cta",
+      "category": "Website sections",
+      "source": "packages/ui/src/components/CTA.astro",
+      "props": "title:string;description?:string;href:string;action:string",
+      "usage": "<CTA title=\"Ready to build?\" href=\"#media-expansion\" action=\"Explore\" />",
+      "contract": "Compact call-to-action section with a genuine navigation link.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "LogoCloud",
+      "slug": "logo-cloud",
+      "category": "Website sections",
+      "source": "packages/ui/src/components/LogoCloud.astro",
+      "props": "items:{name:string;src?:string;href?:string}[];label?:string",
+      "usage": "<LogoCloud items={[{name:\"ASTRO\"},{name:\"TAILWIND\"}]} />",
+      "contract": "Partner or technology logo list with text fallbacks.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Footer",
+      "slug": "footer",
+      "category": "Website sections",
+      "source": "packages/ui/src/components/Footer.astro",
+      "props": "items:{label:string;href:string;current?:boolean}[];label?:string;brand:string;copyright?:string",
+      "usage": "<Footer brand=\"TUI/COMPONENTS\" items={[{label:\"Docs\",href:\"#media-expansion\"}]} copyright=\"MIT licensed\" />",
+      "contract": "Site footer with navigation, brand and copyright.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Header",
+      "slug": "header",
+      "category": "Website sections",
+      "source": "packages/ui/src/components/Header.astro",
+      "props": "items:{label:string;href:string;current?:boolean}[];label?:string;brand:string;home?:string",
+      "usage": "<Header brand=\"SYSTEM\" items={[{label:\"Docs\",href:\"#media-expansion\",current:true}]} />",
+      "contract": "Site header with brand link, responsive wrapping navigation and actions slot.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "MegaMenu",
+      "slug": "mega-menu",
+      "category": "Navigation",
+      "source": "packages/ui/src/components/MegaMenu.astro",
+      "props": "groups:{label:string;items:{label:string;href:string}[]}[];label?:string",
+      "usage": "<MegaMenu groups={[{label:\"Products\",items:[{label:\"Components\",href:\"#media-expansion\"}]},{label:\"Resources\",items:[{label:\"Forms\",href:\"#advanced-forms\"}]}]} />",
+      "contract": "Disclosure-based grouped navigation, not an ARIA application menu.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "MobileNav",
+      "slug": "mobile-nav",
+      "category": "Navigation",
+      "source": "packages/ui/src/components/MobileNav.astro",
+      "props": "items:{label:string;href:string;current?:boolean}[];label?:string",
+      "usage": "<MobileNav items={[{label:\"Home\",href:\"/\"},{label:\"Components\",href:\"/components/\"}]} />",
+      "contract": "Compact disclosure navigation for narrow layouts.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "BottomNav",
+      "slug": "bottom-nav",
+      "category": "Navigation",
+      "source": "packages/ui/src/components/BottomNav.astro",
+      "props": "items:{label:string;href:string;current?:boolean}[];label?:string",
+      "usage": "<BottomNav items={[{label:\"Home\",href:\"/\",current:true},{label:\"Library\",href:\"/components/\"}]} />",
+      "contract": "Compact bottom-oriented navigation; positioning is caller-controlled.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "PageNavigation",
+      "slug": "page-navigation",
+      "category": "Navigation",
+      "source": "packages/ui/src/components/PageNavigation.astro",
+      "props": "previous?:{label:string;href:string};next?:{label:string;href:string};label?:string",
+      "usage": "<PageNavigation previous={{label:\"Setup\",href:\"#media-expansion\"}} next={{label:\"Forms\",href:\"#advanced-forms\"}} />",
+      "contract": "Previous and next page navigation with relational link attributes.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AnchorNav",
+      "slug": "anchor-nav",
+      "category": "Navigation",
+      "source": "packages/ui/src/components/AnchorNav.astro",
+      "props": "items:{label:string;href:string;current?:boolean}[];label?:string",
+      "usage": "<AnchorNav items={[{label:\"Media\",href:\"#media-expansion\"},{label:\"Forms\",href:\"#advanced-forms\"}]} />",
+      "contract": "Inline section jump navigation with caller-defined targets.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "TableOfContents",
+      "slug": "table-of-contents",
+      "category": "Navigation",
+      "source": "packages/ui/src/components/TableOfContents.astro",
+      "props": "items:{label:string;href:string;depth?:number}[];label?:string",
+      "usage": "<TableOfContents items={[{label:\"Overview\",href:\"#media-expansion\"},{label:\"Details\",href:\"#advanced-forms\",depth:1}]} />",
+      "contract": "Indented table of contents with explicit depth.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "SkipLink",
+      "slug": "skip-link",
+      "category": "Navigation",
+      "source": "packages/ui/src/components/SkipLink.astro",
+      "props": "href?:string;label?:string",
+      "usage": "<SkipLink href=\"#media-expansion\" />",
+      "contract": "Focus-revealed skip link; caller supplies a valid content target.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "BackToTop",
+      "slug": "back-to-top",
+      "category": "Navigation",
+      "source": "packages/ui/src/components/BackToTop.astro",
+      "props": "href?:string;label?:string",
+      "usage": "<BackToTop href=\"#media-expansion\" />",
+      "contract": "Native anchor jump to caller-specified top target.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ActionList",
+      "slug": "action-list",
+      "category": "Navigation",
+      "source": "packages/ui/src/components/ActionList.astro",
+      "props": "label?:string",
+      "usage": "<ActionList label=\"Actions\"><li class=\"p-2\"><a href=\"#media-expansion\">View media</a></li></ActionList>",
+      "contract": "Semantic list container for slotted actions.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ActionListItem",
+      "slug": "action-list-item",
+      "category": "Navigation",
+      "source": "packages/ui/src/components/ActionListItem.astro",
+      "props": "label:string;href?:string;name?:string;value?:string;disabled?:boolean;description?:string",
+      "usage": "<ul><ActionListItem label=\"Open docs\" href=\"/components/\" description=\"Browse the library\" /></ul>",
+      "contract": "List action link or native button; unnamed buttons require caller event handling.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "MenuBar",
+      "slug": "menu-bar",
+      "category": "Navigation",
+      "source": "packages/ui/src/components/MenuBar.astro",
+      "props": "groups:{label:string;items:{label:string;href:string}[]}[]",
+      "usage": "<MenuBar groups={[{label:\"File\",items:[{label:\"Open\",href:\"/components/\"}]},{label:\"Help\",items:[{label:\"Docs\",href:\"#media-expansion\"}]}]} />",
+      "contract": "Desktop-inspired disclosure navigation with native link semantics.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ContextMenu",
+      "slug": "context-menu",
+      "category": "Navigation",
+      "source": "packages/ui/src/components/ContextMenu.astro",
+      "props": "label?:string;items:{label:string;href:string}[]",
+      "usage": "<ContextMenu items={[{label:\"Open docs\",href:\"/components/\"}]}><p class=\"text-xs\">Right-click or use button</p></ContextMenu>",
+      "contract": "Native popover context actions with keyboard-accessible explicit trigger.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ProductGrid",
+      "slug": "product-grid",
+      "category": "Commerce",
+      "source": "packages/ui/src/components/ProductGrid.astro",
+      "props": "products:{name:string;price:string;href:string;image?:string;alt?:string}[];label?:string",
+      "usage": "<ProductGrid products={[{name:\"Module A\",price:\"$29\",href:\"#commerce\"},{name:\"Module B\",price:\"$49\",href:\"#commerce\"}]} />",
+      "contract": "Responsive product catalog grid with prices and product links.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "CartItem",
+      "slug": "cart-item",
+      "category": "Commerce",
+      "source": "packages/ui/src/components/CartItem.astro",
+      "props": "name:string;price:string;quantity:number;sku?:string;removeName?:string",
+      "usage": "<CartItem name=\"Module A\" price=\"$29\" quantity={2} sku=\"MOD-A\" />",
+      "contract": "Single cart line with quantity slot and optional form submit removal.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "CartSummary",
+      "slug": "cart-summary",
+      "category": "Commerce",
+      "source": "packages/ui/src/components/CartSummary.astro",
+      "props": "subtotal:number;shipping?:number;tax?:number;discount?:number;currency?:string;checkoutHref?:string",
+      "usage": "<CartSummary subtotal={58} shipping={5} tax={4} checkoutHref=\"#commerce\" />",
+      "contract": "Computed cart totals and checkout navigation; illustrative amounts only, server must reprice.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "OrderSummary",
+      "slug": "order-summary",
+      "category": "Commerce",
+      "source": "packages/ui/src/components/OrderSummary.astro",
+      "props": "subtotal:number;shipping?:number;tax?:number;discount?:number;currency?:string;orderId:string;items:{name:string;quantity:number;amount:number}[]",
+      "usage": "<OrderSummary orderId=\"1001\" items={[{name:\"Module A\",quantity:2,amount:58}]} subtotal={58} tax={4} />",
+      "contract": "Order line summary with item amounts and totals; caller supplies authoritative pricing.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "CheckoutForm",
+      "slug": "checkout-form",
+      "category": "Commerce",
+      "source": "packages/ui/src/components/CheckoutForm.astro",
+      "props": "action:string;label?:string",
+      "usage": "<CheckoutForm action=\"/checkout\"><p class=\"text-xs\">Payment handled by provider.</p></CheckoutForm>",
+      "contract": "Native POST checkout shell; caller supplies payment provider, CSRF, pricing, terms and backend. Does not collect card data.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "PriceDisplay",
+      "slug": "price-display",
+      "category": "Commerce",
+      "source": "packages/ui/src/components/PriceDisplay.astro",
+      "props": "amount:number;currency?:string;original?:number;unit?:string",
+      "usage": "<PriceDisplay amount={49} original={69} unit=\"month\" />",
+      "contract": "Formatted currency with optional previous price and billing unit.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "InventoryIndicator",
+      "slug": "inventory-indicator",
+      "category": "Commerce",
+      "source": "packages/ui/src/components/InventoryIndicator.astro",
+      "props": "quantity:number;threshold?:number",
+      "usage": "<InventoryIndicator quantity={3} />",
+      "contract": "Textual inventory status with explicit available quantity.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ProductVariants",
+      "slug": "product-variants",
+      "category": "Commerce",
+      "source": "packages/ui/src/components/ProductVariants.astro",
+      "props": "name:string;label?:string;options:{label:string;value:string;disabled?:boolean}[];value?:string;required?:boolean",
+      "usage": "<ProductVariants name=\"variant\" options={[{label:\"Black\",value:\"black\"},{label:\"White\",value:\"white\",disabled:true}]} value=\"black\" />",
+      "contract": "Native variant selection with disabled options.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "OrderStatus",
+      "slug": "order-status",
+      "category": "Commerce",
+      "source": "packages/ui/src/components/OrderStatus.astro",
+      "props": "steps:{label:string;state:'complete'|'active'|'pending';date?:string}[];label?:string",
+      "usage": "<OrderStatus steps={[{label:\"Ordered\",state:\"complete\"},{label:\"Shipped\",state:\"active\"},{label:\"Delivered\",state:\"pending\"}]} />",
+      "contract": "Ordered fulfillment status with explicit current step.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "DiscountCode",
+      "slug": "discount-code",
+      "category": "Commerce",
+      "source": "packages/ui/src/components/DiscountCode.astro",
+      "props": "name?:string;value?:string;buttonLabel?:string;actionName?:string",
+      "usage": "<DiscountCode />",
+      "contract": "Discount input and submit intent for caller-owned form and server validation.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ShippingOptions",
+      "slug": "shipping-options",
+      "category": "Commerce",
+      "source": "packages/ui/src/components/ShippingOptions.astro",
+      "props": "name?:string;options:{label:string;value:string;price:string;estimate?:string;disabled?:boolean}[];value?:string",
+      "usage": "<ShippingOptions options={[{label:\"Standard\",value:\"standard\",price:\"$5\",estimate:\"3–5 days\"},{label:\"Express\",value:\"express\",price:\"$15\"}]} value=\"standard\" />",
+      "contract": "Native shipping method radio selection with price and estimate.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AddressForm",
+      "slug": "address-form",
+      "category": "Commerce",
+      "source": "packages/ui/src/components/AddressForm.astro",
+      "props": "label?:string;prefix?:string;country?:string;required?:boolean",
+      "usage": "<AddressForm prefix=\"billing\" label=\"Billing address\" />",
+      "contract": "Address fieldset with namespaced controls and browser autocomplete; caller validates jurisdiction-specific fields.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Invoice",
+      "slug": "invoice",
+      "category": "Billing & finance",
+      "source": "packages/ui/src/components/Invoice.astro",
+      "props": "number:string;date:string;issuer:string;recipient:string;items:{label:string;quantity:number;unitPrice:number}[];currency?:string;tax?:number;due?:string",
+      "usage": "<Invoice number=\"INV-001\" date=\"2026-11-26\" issuer=\"Example LLC\" recipient=\"Client\" items={[{label:\"Consulting\",quantity:2,unitPrice:100}]} due=\"2026-12-26\" />",
+      "contract": "Invoice presentation with computed line totals, due date and payment instruction slot; not accounting authority.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Receipt",
+      "slug": "receipt",
+      "category": "Billing & finance",
+      "source": "packages/ui/src/components/Receipt.astro",
+      "props": "number:string;date:string;issuer:string;recipient:string;items:{label:string;quantity:number;unitPrice:number}[];currency?:string;tax?:number;method?:string",
+      "usage": "<Receipt number=\"R-001\" date=\"2026-11-26\" issuer=\"Example LLC\" recipient=\"Customer\" items={[{label:\"Module\",quantity:1,unitPrice:29}]} method=\"Card\" />",
+      "contract": "Receipt presentation for caller-confirmed payments; never confirms payment itself.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Statement",
+      "slug": "statement",
+      "category": "Billing & finance",
+      "source": "packages/ui/src/components/Statement.astro",
+      "props": "entries:{date:string;label:string;amount:number}[];currency?:string;opening?:number;account:string;period:string",
+      "usage": "<Statement account=\"Operating\" period=\"Nov 2026\" opening={100} entries={[{date:\"2026-11-26\",label:\"Deposit\",amount:50}]} />",
+      "contract": "Account statement with opening and closing balances and transaction history.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Ledger",
+      "slug": "ledger",
+      "category": "Billing & finance",
+      "source": "packages/ui/src/components/Ledger.astro",
+      "props": "entries:{date:string;label:string;amount:number}[];currency?:string;opening?:number;label?:string",
+      "usage": "<Ledger entries={[{date:\"2026-11-26\",label:\"Income\",amount:100},{date:\"2026-11-26\",label:\"Expense\",amount:-20}]} />",
+      "contract": "Signed running-balance ledger in supplied order; not a double-entry accounting engine.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "TransactionList",
+      "slug": "transaction-list",
+      "category": "Billing & finance",
+      "source": "packages/ui/src/components/TransactionList.astro",
+      "props": "items:{label:string;date:string;amount:number;status?:string}[];currency?:string;label?:string",
+      "usage": "<TransactionList items={[{label:\"Deposit\",date:\"2026-11-26\",amount:120,status:\"Posted\"},{label:\"Hosting\",date:\"2026-11-26\",amount:-20}]} />",
+      "contract": "Compact signed transaction feed with date and status.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "BalanceSheet",
+      "slug": "balance-sheet",
+      "category": "Billing & finance",
+      "source": "packages/ui/src/components/BalanceSheet.astro",
+      "props": "assets:{label:string;amount:number}[];liabilities:{label:string;amount:number}[];equity:{label:string;amount:number}[];currency?:string;date:string",
+      "usage": "<BalanceSheet date=\"2026-11-26\" assets={[{label:\"Cash\",amount:100}]} liabilities={[{label:\"Payable\",amount:20}]} equity={[{label:\"Capital\",amount:80}]} />",
+      "contract": "Balance sheet presentation with reconciliation difference; caller supplies verified balances.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "PaymentMethod",
+      "slug": "payment-method",
+      "category": "Billing & finance",
+      "source": "packages/ui/src/components/PaymentMethod.astro",
+      "props": "brand:string;last4:string;expiry?:string;primary?:boolean",
+      "usage": "<PaymentMethod brand=\"Visa\" last4=\"1234\" expiry=\"12/29\" primary />",
+      "contract": "Masked payment method display; only last four digits rendered.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "BillingDetails",
+      "slug": "billing-details",
+      "category": "Billing & finance",
+      "source": "packages/ui/src/components/BillingDetails.astro",
+      "props": "name:string;email?:string;address:string[];taxIdMasked?:string",
+      "usage": "<BillingDetails name=\"Example LLC\" email=\"billing@example.com\" address={[\"100 Example St\",\"Irvine, CA\"]} />",
+      "contract": "Billing contact and mailing address display; caller supplies only masked tax identifiers.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "SubscriptionCard",
+      "slug": "subscription-card",
+      "category": "Billing & finance",
+      "source": "packages/ui/src/components/SubscriptionCard.astro",
+      "props": "plan:string;price:string;status:string;renewal?:string;manageHref?:string",
+      "usage": "<SubscriptionCard plan=\"Pro\" price=\"$49/mo\" status=\"active\" renewal=\"2026-12-26\" />",
+      "contract": "Subscription summary with renewal date and management link.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "FinancialSummary",
+      "slug": "financial-summary",
+      "category": "Billing & finance",
+      "source": "packages/ui/src/components/FinancialSummary.astro",
+      "props": "items:{label:string;amount:number;change?:string}[];currency?:string;label?:string",
+      "usage": "<FinancialSummary items={[{label:\"Revenue\",amount:1200,change:\"+8%\"},{label:\"Expenses\",amount:300}]} />",
+      "contract": "Multiple financial KPIs with formatted currency and caller-provided changes.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Article",
+      "slug": "article",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/Article.astro",
+      "props": "title:string;description?:string;byline?:string",
+      "usage": "<Article title=\"Release notes\" byline=\"Editorial\"><p>New components are available.</p></Article>",
+      "contract": "Long-form article shell with header, body and footer.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Blockquote",
+      "slug": "blockquote",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/Blockquote.astro",
+      "props": "quote?:string;cite?:string;attribution?:string",
+      "usage": "<Blockquote quote=\"Keep interfaces readable.\" attribution=\"Design principle\" />",
+      "contract": "Editorial quotation with optional attribution and source link.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Callout",
+      "slug": "callout",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/Callout.astro",
+      "props": "title:string;tone?:'info'|'success'|'warning'|'danger'",
+      "usage": "<Callout title=\"Compatibility\" tone=\"info\">Astro-native components.</Callout>",
+      "contract": "Static editorial callout with explicit text severity; no unsolicited live announcements.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Footnote",
+      "slug": "footnote",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/Footnote.astro",
+      "props": "id:string;number:number;text:string;referenceId?:string",
+      "usage": "<Footnote id=\"demo-footnote\" number={1} text=\"Additional context for the article.\" />",
+      "contract": "Addressable footnote with optional return link.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AuthorCard",
+      "slug": "author-card",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/AuthorCard.astro",
+      "props": "name:string;bio?:string;avatar?:string;href?:string",
+      "usage": "<AuthorCard name=\"Editorial team\" bio=\"Design systems and engineering.\" />",
+      "contract": "Author identity and biography with optional avatar and profile link.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ArticleMetadata",
+      "slug": "article-metadata",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/ArticleMetadata.astro",
+      "props": "author?:string;published?:string;updated?:string;readingTime?:string;tags?:string[]",
+      "usage": "<ArticleMetadata author=\"Editorial\" published=\"2026-11-26\" readingTime=\"5 min\" tags={[\"Astro\",\"TUI\"]} />",
+      "contract": "Publication dates, byline, reading time and tags.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ContentNavigation",
+      "slug": "content-navigation",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/ContentNavigation.astro",
+      "props": "items:{label:string;href:string;description?:string;current?:boolean}[];label?:string",
+      "usage": "<ContentNavigation items={[{label:\"Overview\",href:\"#media-expansion\",current:true},{label:\"Examples\",href:\"#advanced-forms\",description:\"Usage patterns\"}]} />",
+      "contract": "Descriptive ordered content navigation for documentation sections.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Citation",
+      "slug": "citation",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/Citation.astro",
+      "props": "label:string;href:string;title?:string",
+      "usage": "<Citation label=\"Astro documentation\" href=\"https://docs.astro.build/\" />",
+      "contract": "Inline linked citation using semantic cite element.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "CodeSnippet",
+      "slug": "code-snippet",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/CodeSnippet.astro",
+      "props": "code:string;language?:string;label?:string",
+      "usage": "<CodeSnippet language=\"sh\" code=\"pnpm build\" />",
+      "contract": "Escaped code block with clipboard action and success/failure status; no syntax highlighting dependency.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Figure",
+      "slug": "figure",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/Figure.astro",
+      "props": "caption:string;number?:string",
+      "usage": "<Figure number=\"1\" caption=\"System topology\"><div class=\"p-4\">[ NODE ] → [ NODE ]</div></Figure>",
+      "contract": "Semantic editorial figure with optional figure number.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "DefinitionList",
+      "slug": "definition-list",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/DefinitionList.astro",
+      "props": "items:{term:string;definition:string}[]",
+      "usage": "<DefinitionList items={[{term:\"SSR\",definition:\"Server-side rendering\"},{term:\"TUI\",definition:\"Terminal user interface\"}]} />",
+      "contract": "Semantic glossary list with grouped term and definition pairs.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ReadingProgress",
+      "slug": "reading-progress",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/ReadingProgress.astro",
+      "props": "target?:string;label?:string",
+      "usage": "<ReadingProgress label=\"Page reading progress\" />",
+      "contract": "Scroll-derived reading progress for document or target element ID; cleans up listeners on disconnect.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ArticleHeader",
+      "slug": "article-header",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/ArticleHeader.astro",
+      "props": "title:string;eyebrow?:string;description?:string;author?:string;date?:string",
+      "usage": "<ArticleHeader title=\"Interface architecture\" eyebrow=\"Engineering\" author=\"Editorial\" date=\"2026-11-26\" />",
+      "contract": "Editorial heading block with publication information.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "RelatedArticles",
+      "slug": "related-articles",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/RelatedArticles.astro",
+      "props": "items:{title:string;href:string;description?:string;date?:string}[];label?:string",
+      "usage": "<RelatedArticles items={[{title:\"Component foundations\",href:\"#media-expansion\",description:\"Read the guide\"}]} />",
+      "contract": "Related editorial content with descriptions and dates.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Changelog",
+      "slug": "changelog",
+      "category": "Editorial",
+      "source": "packages/ui/src/components/Changelog.astro",
+      "props": "releases:{version:string;date:string;changes:{type?:string;description:string}[]}[];label?:string",
+      "usage": "<Changelog releases={[{version:\"0.2.0\",date:\"2026-11-26\",changes:[{type:\"added\",description:\"New component catalog\"}]}]} />",
+      "contract": "Versioned release notes grouped by date with optional change type.",
+      "verification": "source-only; runtime pending"
+    }
+  ]
+}

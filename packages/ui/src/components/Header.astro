@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={items:{label:string;href:string;current?:boolean}[];label?:string;brand:string;home?:string};
+type Props=Omit<HTMLAttributes<'header'>,keyof Own>&Own;
+const {items,label='Site navigation',brand,home='/',class:className,...attributes}=Astro.props;
+
+---
+<header {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><div class="flex flex-wrap items-center justify-between gap-2"><a href={home} class="font-bold">{brand}</a><nav aria-label={label} class="flex flex-wrap gap-2 text-xs">{items.map(i=><a href={i.href} aria-current={i.current?'page':undefined} class="tui-b15-link">{i.label}</a>)}</nav><slot name="actions"/></div></header>

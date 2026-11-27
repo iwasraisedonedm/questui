@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={title:string;description?:string;href:string;action:string};
+type Props=Omit<HTMLAttributes<'aside'>,keyof Own>&Own;
+const {title,description,href,action,class:className,...attributes}=Astro.props;
+
+---
+<aside {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-semibold">{title}</h2>{description&&<p class="text-xs text-terminal-muted">{description}</p>}</div><a href={href} class="tui-dev-button">{action}</a></div><slot/></aside>

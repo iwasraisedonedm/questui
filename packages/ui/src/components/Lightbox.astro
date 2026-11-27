@@ -1,0 +1,9 @@
+---
+type Props={src:string;alt:string;label?:string};
+const {src,alt,label='Expand image'}=Astro.props;
+const id='lightbox-'+crypto.randomUUID();
+---
+<div class="border border-terminal-line p-2"><button class="tui-dev-button" type="button" commandfor={id} command="show-modal" data-tui-open={id}>{label}</button><dialog id={id} class="tui-b15-dialog" aria-label={alt}><form method="dialog" class="flex justify-end p-2"><button class="tui-dev-button">Close</button></form><img src={src} alt={alt} class="max-h-[70vh] max-w-full"/><p class="p-2 text-xs">{alt}</p></dialog></div>
+<script>
+document.addEventListener('click',event=>{const target=event.target;if(!(target instanceof Element))return;const trigger=target.closest<HTMLButtonElement>('[data-tui-open]');if(!trigger)return;const dialog=document.getElementById(trigger.dataset.tuiOpen??'');if(dialog instanceof HTMLDialogElement&&!dialog.open){event.preventDefault();dialog.showModal();}});
+</script>

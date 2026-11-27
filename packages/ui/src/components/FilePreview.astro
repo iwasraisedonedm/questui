@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={name:string;href:string;size?:string;type?:string;text?:string};
+type Props=Omit<HTMLAttributes<'article'>,keyof Own>&Own;
+const {name,href,size,type,text,class:className,...attributes}=Astro.props;
+
+---
+<article {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="break-all text-sm font-semibold">{name}</h3><p class="text-xs text-terminal-muted">{type} {size}</p>{text&&<pre class="tui-b15-pre">{text}</pre>}<a href={href} class="text-terminal-accent underline underline-offset-2 text-xs">Open file</a></article>

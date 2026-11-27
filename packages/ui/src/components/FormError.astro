@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={errors:{message:string;href?:string}[];label?:string};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const {errors,label='Correct the following',class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} class:list={['text-xs text-terminal-danger',className]}>{errors.length>0&&<div role="alert"><strong>{label}</strong><ul class="list-disc pl-4">{errors.map(e=><li>{e.href?<a href={e.href} class="text-terminal-accent underline underline-offset-2">{e.message}</a>:e.message}</li>)}</ul></div>}</div>

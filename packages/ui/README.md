@@ -74,6 +74,14 @@ The package exports these Astro components:
 - **Graphics & diagrams:** `Flowchart`, `OrgChart`, `NetworkGraph`, `DependencyGraph`, `NodeDiagram`, `ArchitectureDiagram`, `Timeline`, `GanttChart`
 - **Design primitives:** `DotPattern`, `GridPattern`, `Scanlines`, `CornerFrame`, `BorderBeam`, `TerminalWindow`, `AsciiLogo`, `PixelIcon`, `ConnectorLine`
 
+- **Media:** `Image`, `ImageGallery`, `Carousel`, `Lightbox`, `VideoPlayer`, `AudioPlayer`, `FilePreview`, `MediaFrame`
+- **Advanced forms:** `FormField`, `FormGroup`, `FormError`, `FileUpload`, `Dropzone`, `Rating`, `QuantityInput`, `CurrencyInput`, `Autocomplete`
+- **Website sections:** `Hero`, `FeatureGrid`, `PricingTable`, `Testimonials`, `FAQ`, `CTA`, `LogoCloud`, `Footer`, `Header`
+- **Navigation:** `MegaMenu`, `MobileNav`, `BottomNav`, `PageNavigation`, `AnchorNav`, `TableOfContents`, `SkipLink`, `BackToTop`, `ActionList`, `ActionListItem`, `MenuBar`, `ContextMenu`
+- **Commerce:** `ProductGrid`, `CartItem`, `CartSummary`, `OrderSummary`, `CheckoutForm`, `PriceDisplay`, `InventoryIndicator`, `ProductVariants`, `OrderStatus`, `DiscountCode`, `ShippingOptions`, `AddressForm`
+- **Billing & finance:** `Invoice`, `Receipt`, `Statement`, `Ledger`, `TransactionList`, `BalanceSheet`, `PaymentMethod`, `BillingDetails`, `SubscriptionCard`, `FinancialSummary`
+- **Editorial:** `Article`, `Blockquote`, `Callout`, `Footnote`, `AuthorCard`, `ArticleMetadata`, `ContentNavigation`, `Citation`, `CodeSnippet`, `Figure`, `DefinitionList`, `ReadingProgress`, `ArticleHeader`, `RelatedArticles`, `Changelog`
+
 ## Themes
 
 The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Apply one with `data-tui-theme` on a wrapper to scope the theme.

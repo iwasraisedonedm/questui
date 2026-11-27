@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={amount:number;currency?:string;original?:number;unit?:string};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const {amount,currency='USD',original,unit,class:className,...attributes}=Astro.props;
+const format=(amount:number)=>{try{return new Intl.NumberFormat('en-US',{style:'currency',currency}).format(amount);}catch{return String(amount)+' '+currency;}};
+---
+<div {...attributes} class:list={['text-sm',className]}><strong class="text-lg tabular-nums">{format(amount)}</strong>{original!==undefined&&<s class="ml-2 text-xs text-terminal-muted">{format(original)}</s>}{unit&&<span class="text-xs"> / {unit}</span>}</div>

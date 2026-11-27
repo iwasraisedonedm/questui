@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={assets:{label:string;amount:number}[];liabilities:{label:string;amount:number}[];equity:{label:string;amount:number}[];currency?:string;date:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {assets,liabilities,equity,currency='USD',date,class:className,...attributes}=Astro.props;
+const format=(amount:number)=>{try{return new Intl.NumberFormat('en-US',{style:'currency',currency}).format(amount);}catch{return String(amount)+' '+currency;}};const groups=[{label:'Assets',items:assets},{label:'Liabilities',items:liabilities},{label:'Equity',items:equity}].map(g=>({...g,total:g.items.reduce((s,i)=>s+i.amount,0)}));
+---
+<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="font-semibold">BALANCE SHEET</h3><p class="text-xs text-terminal-muted">{date}</p>{groups.map(g=><div class="mt-2 border-t border-terminal-line pt-2"><h4 class="text-xs font-semibold">{g.label}</h4><dl class="tui-b15-dl">{g.items.map(i=><div><dt>{i.label}</dt><dd>{format(i.amount)}</dd></div>)}<div><dt>Total</dt><dd>{format(g.total)}</dd></div></dl></div>)}<p class="mt-2 text-xs">Difference: {format(groups[0].total-groups[1].total-groups[2].total)}</p></section>

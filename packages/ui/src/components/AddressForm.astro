@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label?:string;prefix?:string;country?:string;required?:boolean};
+type Props=Omit<HTMLAttributes<'fieldset'>,keyof Own>&Own;
+const {label='Address',prefix='shipping',country='US',required=true,class:className,...attributes}=Astro.props;
+
+---
+<fieldset {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><legend class="px-1 text-xs">{label}</legend><div class="grid gap-2">{[['name','Full name','name'],['line1','Address line 1','address-line1'],['line2','Address line 2','address-line2'],['city','City','address-level2'],['region','State / region','address-level1'],['postal','Postal code','postal-code']].map(([key,title,auto])=><label class="tui-field"><span>{title}</span><input class="tui-control w-full" name={prefix+'['+key+']'} autocomplete={'section-'+prefix+' '+auto} required={required&&key!=='line2'}/></label>)}<label class="tui-field"><span>Country code</span><input name={prefix+'[country]'} class="tui-control w-full" autocomplete={'section-'+prefix+' country'} value={country} required={required}/></label></div></fieldset>

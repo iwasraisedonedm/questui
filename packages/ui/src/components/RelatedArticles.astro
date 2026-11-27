@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={items:{title:string;href:string;description?:string;date?:string}[];label?:string};
+type Props=Omit<HTMLAttributes<'aside'>,keyof Own>&Own;
+const {items,label='Related articles',class:className,...attributes}=Astro.props;
+
+---
+<aside {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h2 class="mb-2 font-semibold">{label}</h2><ul class="divide-y divide-terminal-line">{items.map(i=><li class="py-2"><a href={i.href} class="text-terminal-accent underline underline-offset-2 text-sm">{i.title}</a>{i.description&&<p class="text-xs text-terminal-muted">{i.description}</p>}{i.date&&<time class="text-xs" datetime={i.date}>{i.date}</time>}</li>)}</ul></aside>

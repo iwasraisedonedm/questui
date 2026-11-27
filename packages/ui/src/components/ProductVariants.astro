@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={name:string;label?:string;options:{label:string;value:string;disabled?:boolean}[];value?:string;required?:boolean};
+type Props=Omit<HTMLAttributes<'fieldset'>,keyof Own>&Own;
+const {name,label='Variant',options,value,required=false,class:className,...attributes}=Astro.props;
+
+---
+<fieldset {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><legend class="px-1 text-xs">{label}</legend><div class="flex flex-wrap gap-2">{options.map(i=><label class="tui-b15-choice"><input type="radio" name={name} value={i.value} checked={i.value===value} disabled={i.disabled} required={required}/>{i.label}</label>)}</div></fieldset>

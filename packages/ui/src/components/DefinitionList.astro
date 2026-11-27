@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={items:{term:string;definition:string}[]};
+type Props=Omit<HTMLAttributes<'dl'>,keyof Own>&Own;
+const {items,class:className,...attributes}=Astro.props;
+
+---
+<dl {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}>{items.map(i=><div class="border-b border-terminal-line py-2"><dt class="font-semibold">{i.term}</dt><dd class="text-xs text-terminal-muted">{i.definition}</dd></div>)}</dl>

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={items:{question:string;answer:string}[];label?:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {items,label='FAQ',class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h2 class="mb-2 font-semibold">{label}</h2>{items.map(i=><details class="border-t border-terminal-line py-2"><summary class="cursor-pointer text-sm">{i.question}</summary><p class="mt-2 text-xs text-terminal-muted">{i.answer}</p></details>)}</section>

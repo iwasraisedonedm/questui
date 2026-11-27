@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={src:string;label:string};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {src,label,class:className,...attributes}=Astro.props;
+
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption><audio src={src} controls preload="none" aria-label={label} class="max-w-full"><a href={src}>Download audio</a></audio><slot name="transcript"/></figure>

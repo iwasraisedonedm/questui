@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={groups:{label:string;items:{label:string;href:string}[]}[];label?:string};
+type Props=Omit<HTMLAttributes<'nav'>,keyof Own>&Own;
+const {groups,label='Browse',class:className,...attributes}=Astro.props;
+
+---
+<nav {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><details><summary class="cursor-pointer font-semibold">{label}</summary><div class="tui-b15-grid mt-2">{groups.map(g=><section class="border border-terminal-line p-2"><h3 class="mb-1 text-xs font-semibold">{g.label}</h3><ul>{g.items.map(i=><li><a class="text-terminal-accent underline underline-offset-2 text-xs" href={i.href}>{i.label}</a></li>)}</ul></section>)}</div></details></nav>

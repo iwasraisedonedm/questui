@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={plans:{name:string;price:string;features:string[];href?:string;featured?:boolean}[];label?:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {plans,label='Plans',class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h2 class="mb-3 font-semibold">{label}</h2><div class="tui-b15-grid">{plans.map(p=><article class:list={['border p-3',p.featured?'border-terminal-accent':'border-terminal-line']}><h3>{p.name}{p.featured&&<span class="text-xs text-terminal-accent"> [FEATURED]</span>}</h3><strong class="block text-xl">{p.price}</strong><ul class="my-2 list-disc pl-4 text-xs">{p.features.map(s=><li>{s}</li>)}</ul>{p.href&&<a class="tui-dev-button" href={p.href}>Choose {p.name}</a>}</article>)}</div></section>

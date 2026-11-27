@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;href:string;title?:string};
+type Props=Omit<HTMLAttributes<'span'>,keyof Own>&Own;
+const {label,href,title,class:className,...attributes}=Astro.props;
+
+---
+<span {...attributes} class:list={['text-xs',className]}><a class="text-terminal-accent underline underline-offset-2" href={href} title={title}><cite>{label}</cite></a></span>
