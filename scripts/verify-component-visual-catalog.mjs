@@ -2,6 +2,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import { catalogFamilies } from '../apps/docs/src/lib/catalog-families.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const mode = process.argv[2];
@@ -49,6 +51,33 @@ for (const { slug, exportName } of registry) {
     fail(`${slug} is missing its default screenshot link or accessible alternative text.`);
   }
 }
+
+const browseRoot = resolve(root, 'apps/docs/dist/components/browse');
+const directory = readFileSync(resolve(browseRoot, 'index.html'), 'utf8');
+if (/<script\b/i.test(directory)) fail('the component directory must remain script-free.');
+const compressedDocumentAndCss = markup => {
+  const urls = new Set([...markup.matchAll(/<link[^>]*href="(\/_astro\/[\w.-]+\.css)"[^>]*>/g)].map(match=>match[1]));
+  return gzipSync(markup).length + [...urls].reduce((total,url)=>total+gzipSync(readFileSync(resolve(root,'apps/docs/dist',url.slice(1)))).length,0);
+};
+const fullCompressedBytes = compressedDocumentAndCss(html);
+if (compressedDocumentAndCss(directory) >= fullCompressedBytes / 4) fail('the directory lost its HTML and CSS size advantage.');
+const familyPreviews = [];
+for (const {id,preview} of catalogFamilies) {
+  if (!directory.includes(`href="/components/browse/${id}/"`) || !html.includes(`id="${id}"`)) fail('missing directory or legacy family anchor: '+id);
+  const source = readFileSync(resolve(root, 'apps/docs/src/components/previews', preview+'.astro'), 'utf8');
+  const expected = [...source.matchAll(/<ComponentPreview\s+name="[^"]+"\s+slug="([^"]+)"/g)].map(match=>match[1]);
+  const family = readFileSync(resolve(browseRoot,id,'index.html'),'utf8');
+  if (compressedDocumentAndCss(family) >= fullCompressedBytes / 2) fail('the split family is too large: '+id);
+  if (!family.includes(`href="/components/#${id}"`)) fail('missing full catalog link for '+id);
+  const mounted = [...family.matchAll(/data-component-preview="([^"]+)"/g)].map(match=>match[1]);
+  if (!expected.length || JSON.stringify(mounted.sort())!==JSON.stringify(expected.sort())) fail('wrong preview family: '+id);
+  for (const slug of mounted) {
+    if (!['api','usage'].every(kind=>family.includes(`href="#${kind}-${slug}"`)&&family.includes(`id="${kind}-${slug}"`))) fail('missing family API or usage anchor: '+slug);
+  }
+  familyPreviews.push(...mounted);
+}
+if (new Set(familyPreviews).size!==previews.length||familyPreviews.length!==previews.length||familyPreviews.some(slug=>!previews.includes(slug))) fail('family catalog coverage mismatch.');
+console.log(`Directory verification passed: ${catalogFamilies.length} static families, ${familyPreviews.length} previews, legacy anchors preserved.`);
 
 if (mode === 'screenshots') {
   const screenshotDir = resolve(root, 'apps/docs/public/screenshots/components');
