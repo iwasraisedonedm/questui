@@ -24,6 +24,8 @@ Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earli
 
 ### Verified integration checkpoint
 
+- Relabeled decorative/interactive content, restored keyboard access to narrow calendar and financial/audit table scroll regions, and made pixel targets at least 24 CSS px. Catalog and focused 390px reduced-motion axe checks passed. Gates G.02–G.04 and G.06 now have current evidence: [rendered frame checks](tests/interactions/design-contract.spec.mjs) cover all nine themes, RTL, titles, CSS zoom and forced colors; canonical token generation and strict design passed; the catalog gate reconciles all 357 API entries and exports; the [two-route migration verifier](scripts/verify-engineering-workflow.mjs) passed on an isolated packed consumer, preserving the source dataset, filter script and help route.
+
 - The standalone [Infrastructure Console](templates/infrastructure-console/README.md) now configures each service with validated review, apply and discard, verified through a fresh registry scaffold, 320px browser workflow and reload. The [DataGrid benchmark](docs/design/DATA-GRID-PERFORMANCE.md) records a 5,000-row latency and payload limit; use bounded caller-side pages rather than making windowing the default. No live backend or release is implied.
 
 - Framework roadmap **05 / Advanced data** adds opt-in DataGrid cell editors and a complete staged replica configuration in the [Infrastructure Console](docs/design/FLAGSHIP-WORKBENCHES.md). **07 / Developer tooling** adds a [four-specimen component playground](docs/design/DEVELOPER-TOOLS.md#component-playground) with scoped palette/density and copyable usage/install commands. Verified native focus and narrow reflow in Chromium, Firefox and WebKit. The console remains an offline fixture; this does not close the remaining advanced component roadmap.
@@ -312,11 +314,11 @@ Each checkbox requires actual implementation or verified composition plus the de
 ## Cross-track acceptance gates
 
 - [ ] G.01 All A–F tracks and 00–09 milestones reconciled; every B/C capability has evidence or explicit owner-approved disposition.
-- [ ] G.02 Exact 4+4/2/1 square frame, integrated matching-background titles and uninterrupted untitled frames verified in rendered themes.
-- [ ] G.03 Canonical token graph and generated CSS agree; no uncontrolled design drift.
-- [ ] G.04 Package export/API/README/registry/catalog/previews agree; existing compatibility preserved or migration documented.
+- [x] G.02 Exact 4+4/2/1 square frame, integrated matching-background titles and uninterrupted untitled frames verified in rendered themes.
+- [x] G.03 Canonical token graph and generated CSS agree; no uncontrolled design drift.
+- [x] G.04 Package export/API/README/registry/catalog/previews agree; existing compatibility preserved or migration documented.
 - [ ] G.05 Run applicable pnpm catalog:inventory, design:check, design:strict, check, build, validate, test:interactions, test:consumer, registry and preview checks; record exact commands/results and limitations. Screenshot capture is optional unless needed for a specific visual acceptance test; do not block unrelated source work.
-- [ ] G.06 Complete separate Astro consumer migration with file-by-file coverage and business logic preservation; actual rendered verification and fixes.
+- [x] G.06 Complete separate Astro consumer migration with file-by-file coverage and business logic preservation; actual rendered verification and fixes.
 - [ ] G.07 Updated private plugin and separate validated skill.zip delivered; canonical source provenance, release version and readback verified.
 - [ ] G.08 Final review of unresolved blockers, owner approvals, rollback, changed files and PR evidence; no false completion or publication claims.
 

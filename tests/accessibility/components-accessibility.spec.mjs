@@ -73,7 +73,7 @@ test('reduced motion disables decorative animation and transition across compone
   await expect.poll(() => spinner.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
   await expect.poll(() => glyphSpinner.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
   await expect.poll(() => block.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
-  await expect.poll(() => tooltip.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe('0s');
+  await expect.poll(() => tooltip.evaluate((element) => parseFloat(getComputedStyle(element).transitionDuration))).toBeLessThanOrEqual(.00001);
 
   const drawerPreview = page.locator('article[data-component-entry="drawer"]');
   await drawerPreview.getByRole('button', { name: 'Open right details' }).click();

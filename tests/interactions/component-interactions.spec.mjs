@@ -324,7 +324,7 @@ test('typography primitives preserve text, keyboard semantics and ASCII descript
   await expect(entry(page, 'digits').locator('.tui-digits__value')).toHaveText('0042');
   await expect(entry(page, 'key-chord').locator('kbd')).toHaveCount(3);
   await expect(entry(page, 'ascii-art').getByRole('img', { name: 'Three connected nodes' })).toBeVisible();
-  await expect(entry(page, 'prompt-line').locator('code')).toHaveText('pnpm validate');
+  await expect(entry(page, 'prompt-line').locator('[data-component-preview] code')).toHaveText('pnpm validate');
   const truncated = entry(page, 'truncated-text').locator('.tui-truncated-text');
   await expect(truncated).toHaveText('worker-operations-production-00042');
   await expect(truncated).toHaveCSS('text-overflow', 'ellipsis');
@@ -428,14 +428,14 @@ test('feedback components expose bounded progress and local notification state',
 
 test('data visualizations expose exact data and native bounded meters', async ({ page }) => {
  const bar = entry(page,'bar-chart');
- await bar.locator('summary').click();
+ await bar.locator('[data-component-preview] summary').click();
  await expect(bar.getByRole('table')).toContainText('72');
  const heat = entry(page,'heatmap');
  await expect(heat.getByRole('table')).toContainText('48');
  await expect(entry(page,'gauge').getByRole('meter',{name:'CPU utilization'})).toHaveAttribute('aria-valuenow','72');
  await expect(entry(page,'meter').getByRole('meter',{name:'Memory usage'})).toHaveJSProperty('value',64);
  const time = entry(page,'time-series');
- await time.locator('summary').click();
+ await time.locator('[data-component-preview] summary').click();
  await expect(time.getByRole('table')).toContainText('2026-11-26T08:00:00.000Z');
 });
 
@@ -446,7 +446,7 @@ test('developer tooling filters commands and omits secret values', async ({page}
  await expect(history.locator('[data-history-row]').filter({hasText:'pnpm test'})).toBeHidden();
  await expect(entry(page,'environment-variables').locator('dd')).toContainText(['production','[REDACTED]']);
  const tree=entry(page,'directory-tree');
- await tree.locator('summary').click();
+ await tree.locator('[data-component-preview] summary').click();
  await expect(tree.getByText('index.ts',{exact:true})).toBeVisible();
 });
 
@@ -458,7 +458,7 @@ test('AI approval emits one scoped decision and data tables sort and filter', as
  await expect(approval.locator('tui-tool-approval')).toHaveAttribute('data-observed','demo-42:approve');
  await expect(approval.getByRole('button',{name:'Reject',exact:true})).toBeDisabled();
  const grid=entry(page,'data-grid');
- await grid.getByRole('button',{name:'Count'}).click();
+ await grid.getByRole('button',{name:'Count',exact:true}).click();
  await expect(grid.locator('tbody tr').first()).toContainText('Beta');
  await grid.getByRole('searchbox',{name:'Filter rows'}).fill('alpha');
  await expect(grid.locator('tbody tr').filter({hasText:'Beta'})).toBeHidden();

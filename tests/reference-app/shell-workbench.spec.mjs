@@ -25,7 +25,7 @@ test('shell navigation uses native disclosures and the palette returns focus aft
   const search = dialog.getByRole('searchbox', { name: 'Search commands' });
   await expect(search).toBeFocused();
   await search.fill('inspector');
-  await expect(dialog.getByRole('status')).toHaveText('1 commands available');
+  await expect(dialog.getByRole('status')).toHaveText('1 command available');
   await search.press('ArrowDown');
   await expect(dialog.getByRole('link', { name: 'Workspace inspector' })).toBeFocused();
   await page.keyboard.press('Escape');
