@@ -110,7 +110,7 @@ CheckboxGroup and SegmentedControl use native grouped inputs; MultiSelect uses n
 
 ## Batch 09 navigation
 
-CommandPalette uses native dialog focus containment, scoped filtering, arrow movement, Enter from search, Escape and trigger focus return. ShortcutMenu uses native disclosure and scoped Escape. Pagination, Stepper, Sidebar, NavigationRail and History preserve ordinary link behavior and DOM order. Application owns routing and state.
+CommandPalette uses native dialog focus containment, token filtering, arrow movement, Enter from search, and Escape with opener focus return. Its opt-in Ctrl+K or Command+K chord leaves editing fields and open dialogs alone. ShortcutMenu uses native disclosure and scoped Escape. Pagination, Stepper, Sidebar, NavigationRail and History preserve ordinary link behavior and DOM order. Application owns routing and state.
 
 ## Batch 10 feedback and status
 

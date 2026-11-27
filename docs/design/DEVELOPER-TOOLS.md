@@ -15,7 +15,7 @@ The docs build exposes /component-catalog.json (356), /block-catalog.json (150),
 
 ## Component playground
 
-Open `/playground/` from the component catalog. Four live specimens (DataGrid, Input, Tabs and Button) show working states. Choose one of the nine canonical palettes and three registered densities; share the current settings through the URL without changing the docs theme. Each specimen has its corresponding Astro package usage and a separate command for a managed local registry install. Source is selectable without clipboard permission or JavaScript. This curated workbench supplements the full 356-component catalog.
+Open `/playground/` from the component catalog. Five live specimens (DataGrid, CommandPalette, Input, Tabs and Button) show working states. Choose one of the nine canonical palettes and three registered densities; share the current settings through the URL without changing the docs theme. Each specimen has its corresponding Astro package usage and a separate command for a managed local registry install. Source is selectable without clipboard permission or JavaScript. This curated workbench supplements the full 356-component catalog.
 
 ## Read-only local MCP server
 

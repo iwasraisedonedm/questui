@@ -24,8 +24,17 @@ The stdio agent interface SHALL offer local registry search and inspection plus 
 - **THEN** it returns an error and does not read anything outside the chosen local registry
 
 ### Requirement: Interactive component playground
-The docs SHALL provide a live, directly addressable specimen for DataGrid, Input, Tabs and Button. Palette and density changes SHALL affect only the specimen and remain readable in the URL. Each specimen SHALL provide the corresponding package usage and named local registry install command.
+The docs SHALL provide a live, directly addressable specimen for DataGrid, Input, Tabs, Button and CommandPalette. Palette and density changes SHALL affect only the specimen and remain readable in the URL. Each specimen SHALL provide the corresponding package usage and named local registry install command.
 
 #### Scenario: A reader compares two components
 - **WHEN** the reader selects a palette and density and switches specimens
 - **THEN** the new specimen uses the same settings and provides its own source and command for copying
+
+
+### Requirement: Opt-in command keyboard navigation
+CommandPalette SHALL support an opt-in Control+K or Command+K opener alongside the visible button. The chord SHALL NOT displace a text editor, composition session, already-handled event, or open modal. The standalone Developer Workbench SHALL demonstrate both route navigation and links to local focus targets without executing commands or contacting any service.
+
+#### Scenario: An operator finds a workbench task without using a pointer
+- **WHEN** the operator opens the palette and searches for a local task
+- **THEN** Enter follows its link and keyboard focus reaches the task
+- **AND** Escape cancels search and returns focus to the opener without navigating

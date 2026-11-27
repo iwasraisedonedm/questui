@@ -21,7 +21,7 @@ export const existingStarters=[
     firstProof:'0 / 128000 tokens',secondProof:'Review evidence locally',preview:'/flagships/agents/'},
   {name:'developer-workbench',title:'Developer Workbench',description:'Inspect recorded changes, searchable output and mock request facts.',
     kind:'source',detail:'requests',link:'Request records',
-    selectors:['block/workspace-navigation','block/repository-change-summary','terminal-output','block/api-response-inspector','block/request-draft'],
+    selectors:['block/workspace-navigation','block/repository-change-summary','terminal-output','command-palette','block/api-response-inspector','block/request-draft'],
     firstProof:'Documentation build complete',secondProof:'Review draft',preview:'/flagships/api/'},
 ];
 
