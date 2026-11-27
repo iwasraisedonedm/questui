@@ -21,3 +21,6 @@ Cell units depend on font metrics; use intrinsic wrapping and test long strings 
 
 ## Migration Plan
 Add recipes without changing default consumers. Migrate the reference console and representative existing layouts, then verify and document reuse. Keep broader catalog adoption incremental and avoid marking release checks complete.
+
+## V2 contract extension
+The owner explicitly prioritizes a comprehensive identity contract before further widget expansion. CONCEPT.md, design/DESIGN.md and design/CONFORMANCE.md define the normative target, including compact typography, topology, state vocabulary, responsive behavior and family rules. The fixed-cell junction engine and strict alignment checker are future implementation options, not current functionality. Preserve existing public APIs and accessible defaults.

@@ -1,48 +1,192 @@
-# Implementation specification
+# Universal TUI design contract v2 — implementation specification
 
-## Tokens and scope
+Normative. MUST/SHALL denotes a requirement for new or migrated work; SHOULD is the default with a documented reason for deviation. Existing debt is tracked by OpenSpec, not silently certified. CONCEPT.md defines the identity; this file defines the implementation. The package remains Astro SSR + Tailwind v4 with native HTML and scoped enhancements.
 
-Use --tui-space-*, --tui-type-*, --tui-rhythm-*, --tui-geometry-*, --tui-control-*, --tui-density-* and --tui-motion-* for shared foundations. Tailwind spacing and text utilities map to the shared scale. Existing terminal-* semantic colors continue to map to theme.css.
+## 01 / Visual grammar
 
-Import astro-tui-components/styles.css once. Use a GUI wrapper with data-tui-contract, data-tui-theme and data-tui-density. Nested density attributes inherit and override the contextual values. Contract selectors are low-specificity defaults; explicit variants retain precedence. Do not wrap unrelated third-party controls. Existing components remain usable outside the wrapper.
+Prefer the visual density of an instrument panel, not promotional web design. A page has one principal frame or coherent workspace, an orientation strip, task regions, and a restrained status/footer strip. Use compact text labels and rules, not card shadows, colored badges everywhere, giant headings or oversized whitespace. No default radius, blur, gradients, glass, floating pills, decorative emoji or fake terminal chrome. Keep the same identity on mobile; stack panes rather than restyling them as generic cards.
 
-| Role | Recipe |
-|---|---|
-| Panel | tui-surface |
-| Raised panel | tui-surface tui-surface-raised |
-| Vertical group | tui-flow |
-| Inline actions | tui-inline-flow |
-| Native control | tui-contract-control |
-| Label | tui-contract-label |
-| Secondary text | tui-contract-muted |
-| Icon | tui-contract-icon |
+```text
+┌─ OPS / WORKSPACE ──────────────────────────┐
+│ region: west   mode: local   [●] READY     │
+├─ RESOURCES ────┬─ SERVICE / INSPECT ───────┤
+│ ▸ production   │ name      api-gateway     │
+│   ├ api         │ state     [OK]            │
+│   └ cache       │ load      [######....]    │
+├─────────────────┴──────────────────────────┤
+│ Enter inspect   / filter          03 nodes │
+└────────────────────────────────────────────┘
+```
 
-Control minimums: 32/40/48 CSS px at default root size. Do not use fixed heights for wrapping text. Small checkbox glyphs require adequate label targets. Focus rings cannot be clipped. Preserve aspect ratios. Use logical properties; document data-dependent dimensions and meaningful exceptions.
+This is a schematic, not literal markup. Native DOM controls and CSS geometry produce the actual surface. Use top-to-bottom reading order and logical properties (including RTL).
 
-## State contract
+## 02 / Cell geometry
 
-Hover: supplementary only. Focus-visible: clear outline. Active: actual pressed feedback. Selected: semantic state and visual indication. Disabled: native disabled where supported; no fake activation. Invalid: associated error and aria-invalid. Loading: retain accessible label and announce meaningful changes. Readonly: distinguish from disabled and allow selection. Never represent an unimplemented backend action as successful.
+Rockaway uses character advance × line box and separates geometry from the painter. Adopt the invariant, not its React renderer. Define x = 1ch and y = 1lh in the local mono context; use 1.5em fallback when lh is unsupported. At present these are opt-in through data-tui-cells and --tui-cell-x/y; rem-based foundations remain supported. Never assume 1ch equals 8px or a Unicode character equals one column. Font loading, zoom, script, variable fonts and grapheme width affect measurement.
 
-## Release gates
+| Count | Horizontal use | Vertical use |
+|---|---|---|
+| 0 | connected seam | connected seam |
+| 0.5 | tight icon/text | internal label or data inset |
+| 1 | field or panel inset | ordinary row/group rhythm |
+| 2 | paired groups | major section separation |
+| 3–4 | exceptional page separation | exceptional major separation |
 
-Verify narrow/wide viewports, 200% zoom, text expansion, keyboard and focus order, forced colors, reduced motion, nine themes and three densities. Target WCAG 2.2 AA including applicable target sizing, 4.5:1 normal text, 3:1 large text and applicable non-text contrast. Run pnpm design:check, pnpm check, pnpm build, pnpm test:interactions, pnpm test:consumer and catalog gates. Static checks do not establish rendered conformance. No new CI workflow.
+Preferred new chrome uses integral cell counts; half cells may pad controls; general prose uses the rem scale. Avoid arbitrary pixel padding except stroke thickness, native platform geometry and measured dimensions. Use min-inline-size:0, intrinsic grid tracks and content-driven block size. CSS layout owns geometry; no hand-built strings of spaces for layout. For fixed ASCII previews only, measure grapheme advances and supply a plain-text fallback. Do not force a row count on wrapping labels, code, localized text or zoomed content.
 
-Reference policy: verify licenses before adapting source. SRCL catalog: https://www.sacred.computer/llm/components/AGENTS.md. Rockaway: https://github.com/oddurs/rockaway/blob/main/docs/concept.md. Tuile: https://github.com/osyna/tuile/blob/main/docs/src/reference/widget-contract.md. Both are MIT-licensed; no upstream source is copied.
+Target alignment profiles (not yet shipped as a checker): relaxed = semantic frames and intrinsic layouts; aligned = designated chrome edges align to the declared local cell grid; strict = explicitly marked fixed-cell surfaces only, with integer geometry and continuity tests. Scope profile to the workspace, not each child. A child may declare a nonempty exception reason, never downgrade the whole workspace. The host viewport itself need not be a whole number of cells. Accessible reflow supersedes strictness.
 
-## Cell rhythm and widget composition
+## 03 / Typography
 
-Opt in with `data-tui-cells` on a monospace region. `tui-cell-flow` uses one row of vertical rhythm, and `tui-cell-inline` uses two character advances horizontally. The vertical unit falls back to em where lh is unavailable. Use rem-based control minimums unchanged. Do not snap wrapping text or large type to rigid rows.
+Use --tui-font-mono throughout chrome. Default stack remains system monospace; consumers may substitute verified bitmap-inspired fonts, with legible fallback and coverage for text and symbols. No distributed font dependency is required. Do not assume that ligatures, emoji or fallback glyphs are single-cell; disable discretionary ligatures in strict code/ASCII alignment where necessary. Preserve real text selection and search.
 
-| Recipe | Purpose |
-|---|---|
-| tui-widget | Semantic panel frame |
-| tui-widget-header | Wrapping title and optional actions |
-| tui-widget-body | Intrinsic content region |
-| tui-widget-footer | Secondary information and actions |
-| tui-widget-group | Connected panels, direct tui-widget children |
+| Role | Existing token | Target appearance |
+|---|---|---|
+| Micro metadata, timestamps, key hints | type-xs (.75rem) | 12px at default root; normal weight |
+| Compact labels, rows, control text | type-sm (.875rem) | 14px; default chrome voice |
+| Reading/body | type-base (1rem) | 16px; long-form reading |
+| Widget title | type-sm or xs | 600 weight, short uppercase optional |
+| Section title | type-sm or base | weight + rule, not oversized |
+| Page title | type-base–xl | stronger weight; larger only editorial |
+| Data value | type-sm/base | tabular numbers, end-aligned |
+| Hero/large measurement | type-2xl–4xl | explicit exception; never routine chrome |
 
-A group owns its perimeter; each direct widget owns its leading seam except the first. Below 52rem, seams move from inline to block edges. Do not nest another framed card solely for decoration. Keep focus outlines visible; no clipping or negative margins. Use native headings and named regions where useful, not decorative glyphs as labels.
+At default 16px root these sizes are examples, not a forced pixel size. No essential text below xs. Do not shrink font with density or viewport. Use rhythm-tight 1.25 for compact single-line labels, normal 1.5 for UI, prose 1.75 for longer content. Reserve one label/value hierarchy before enlarging type; headings retain semantic levels independent of size. Tracking is minimal (avoid wide tracked caps that consume cells). Truncation only with accessible full value or explicit disclosure. Use tabular-nums for data, timestamps, durations, counters and numeric comparisons.
 
-Representative package widgets (SectionFrame, WindowFrame, MetricCard, StatCard, InspectorPanel, OperationsPanel, TelemetryPanel and DebugPanel) reuse the shared frame and content recipes. Existing props and slots remain unchanged. Explicit compact SectionFrame variants retain their padding override.
+## 04 / Density and target sizing
 
-Card, DashboardShell, AgentWorkspace, AgentStatus, AgentTrace, ContextMeter, ToolResult and ToolApproval also share widget anatomy. CardGroup and PanelGroup retain their sizing/orientation contracts; direct shared widgets suppress redundant borders. Approval events remain cancelable requests; the caller owns execution and authorization.
+Existing compact/standard/comfortable names and tokens remain stable. Root font scaling is honored.
+
+| Density | Gap | Pad | Default control min |
+|---|---|---|---|
+| compact | .5rem | .5rem | 2rem (32px) |
+| standard | .75rem | .75rem | 2.5rem (40px) |
+| comfortable | 1rem | 1rem | 3rem (48px) |
+
+Compact is preferred for desktop reference workbenches; standard remains package default. Coarse pointers should use comfortable targets or equivalent 44px preferred hit areas. Never reduce adjacent targets below applicable WCAG 2.2 AA 24px target-size rules. A visual one-cell checkbox may have a larger label hit area. Explicit size variants retain precedence when compatible with accessibility. No fixed control height if text can wrap. Nested density inherits and may be overridden deliberately. A density change shall preserve selection, value, scroll where feasible and keyboard focus.
+
+## 05 / Borders, edges and junctions
+
+Geometry tokens: radius 0px, border 1px, emphasis 2px. Structural lines use line; actionable idle boundaries use control-line; focus uses accent and visible outline. No default rounding (legacy public rounded props remain compatible but square rendering is the default).
+
+| Frame style | Intent | Implementation target |
+|---|---|---|
+| none | text and unframed inline controls | no redundant perimeter |
+| single | standard surface | 1px solid |
+| heavy | focused or exceptional surface | 2px emphasis, reserved geometry or outline |
+| double | exceptional modal/workspace | explicit 3px double, not default |
+| dashed | pending/placeholder boundary | quiet dashed rule; text explains state |
+| ASCII | fixed-cell illustration/export | + - vertical bar; explicit mode |
+
+Do not implement borders with repeated box-drawing text in fluid DOM. Use CSS borders, rules or data-driven decorative geometry. For connected layout one owner per edge: group owns outside; neighboring panels share a leading seam or a one-pixel gap painted by group. Do not add both. On stacking switch inline seam to block seam, not both. Preserve focus with visible outline and stacking context; no clipping or negative margin tricks.
+
+Future fixed-cell junction engine, if justified by a real composition: model each cell as N/E/S/W weights none/light/heavy/double. Merge independently with max weight; require commutative, associative, idempotent merge. Resolve glyph after topology; unsupported mixtures fall back deterministically double→heavy→light, never holes. Paint geometry from center to edges rather than relying on font ink; backgrounds cover full cells. Corner glyphs, T intersections and crosses are decorative, aria-hidden. ASCII may use letters as a deliberate fallback but never replaces interactive labels. No claim this engine currently exists. Prefer simple CSS for normal rectangular DOM; do not add an engine merely for visual novelty.
+
+Titled frames: reserve title space, avoid covering a junction, keep long titles wrapping or truncating with accessible full text. Frame style must not alter semantic hierarchy. Strong outlines use offset or reserved stroke space so hover/focus does not cause layout shift.
+
+## 06 / Surfaces, color and themes
+
+Use existing semantic tokens and Tailwind terminal-* utilities. bg canvas and inset, panel contained region, raised stronger header/overlay, line quiet separator, control-line actionable edge, fg primary, muted supporting, accent active/focus, accent-strong selected fill, success/warning/danger outcomes. Nine presets remain dark, light, amber, catppuccin, everforest, gruvbox, nord, osmium, vitesse. No component-local hex palette or hard-coded black/white except data depiction explicitly supplied by caller.
+
+ANSI-inspired restraint: neutral canvas and text dominate; one accent establishes orientation; outcome hues only for real outcome. An ANSI-16 import/export bridge is optional future work, not shipped. Theme changes recolor roles without shifting geometry or meaning. Reverse video swaps a region's foreground/background; use only verified contrast pair, never assume white. Use full-box background instead of foreground block glyphs for fills. Prefer linework and surface change to shadow; overlay has one stronger boundary and readable backdrop.
+
+Normal text contrast ≥4.5:1, large text ≥3:1, required non-text boundaries and indicators ≥3:1 against adjacent colors (WCAG applicable exceptions apply). Quiet decorative rules need not be actionable. Test actual token pairs and composited states, including muted text; never certify a palette from hex presence alone. Increased contrast promotes muted text/stronger lines without geometry shift; forced colors honor system roles (Canvas, CanvasText, Highlight, HighlightText, GrayText). Do not disable forced-color adjustment broadly. Print preserves meaningful boundaries without depending on backgrounds.
+
+## 07 / Glyph grammar
+
+Use symbols as secondary marks, not sole meaning. Preferred repertoire: + - | for ASCII, ┌ ┐ └ ┘ ─ │ ├ ┤ ┬ ┴ ┼ for topology, ▸ ▾ for disclosure, [x] [ ] [-] for textual check states, ! for warning, > for cursor, dots/ellipsis for continuation. Use text equivalents where glyph fallback is uncertain. No emoji or decorative icon packs in strict chrome. SVG icons may be used for complex recognizable actions: 1em box, uniform 1.5 stroke, currentColor, no arbitrary colored fills. Decorative symbols aria-hidden; icon-only controls require accessible names. Reserve mark cell across states; avoid changing row width when marks change. Braille and block graphs require accessible numeric data and font-independent geometry when fidelity matters.
+
+## 08 / Shared widget anatomy
+
+```html
+<section class="tui-widget" aria-labelledby="jobs-heading">
+  <header class="tui-widget-header">
+    <h2 id="jobs-heading">Jobs</h2>
+    <button type="button">Refresh</button>
+  </header>
+  <div class="tui-widget-body tui-flow">No queued jobs.</div>
+  <footer class="tui-widget-footer">Local fixture</footer>
+</section>
+```
+
+Existing recipes: tui-surface, tui-surface-raised, tui-flow, tui-inline-flow, tui-contract-control, tui-contract-label, tui-contract-muted, tui-contract-icon, tui-cell-flow, tui-cell-inline, tui-widget, tui-widget-header/body/footer/group. A group contains direct widgets. Existing group stacks below 52rem; choose intrinsic/container-dependent layout when needed for nested regions. Frame contains one task. Header identifies task and optional local actions; body owns content; footer supplies contextual status or actions, omitted when empty. Use semantic headings, region labels, native slots and preserved attributes. Align repeated widget headers, values and footer edges when content permits. Avoid nested redundant frames.
+
+Already migrated in PR #54: SectionFrame, WindowFrame, MetricCard, StatCard, InspectorPanel, OperationsPanel, TelemetryPanel, DebugPanel, Card, DashboardShell, AgentWorkspace, AgentStatus, AgentTrace, ContextMeter, ToolResult, ToolApproval. CardGroup and PanelGroup avoid redundant direct-widget borders. This is source adoption, not visual certification.
+
+## 09 / State vocabulary
+
+State reflects native semantics first; data attributes only when needed for custom styling. No geometry changes for hover, focus, pressed, selected or cursor. Error/help content may add rows.
+
+| State | Semantic source | Visual rule |
+|---|---|---|
+| idle | native default | neutral outline/foreground |
+| hover | :hover | underline or restrained surface |
+| focus | :focus-visible | 2px outline + offset; not clipped |
+| pressed | :active / aria-pressed | reverse or explicit pressed mark |
+| cursor | focused row / active descendant | reserved > mark, distinct from selection |
+| selected | aria-selected / checked | accent surface + check/mark |
+| current | aria-current | bold + current mark |
+| expanded | open / aria-expanded | disclosure mark changes in place |
+| disabled | disabled / aria-disabled with behavior guard | muted plus unavailable cue |
+| invalid | aria-invalid + associated description | danger edge + textual correction |
+| required | required / aria-required | label mark, semantic requirement |
+| readonly | readonly | value remains selectable, no mutation |
+| pending | aria-busy / status | reserved activity mark + label |
+| success/warning/error | textual status | semantic color + text |
+| empty | actual empty content | concise explanation, available action |
+
+Never use aria-selected on arbitrary elements without a supporting role. Do not remove focus or label while loading. Distinguish status from tone variants; danger action is not an error outcome. Reserve state mark and border geometry; do not move adjacent controls.
+
+## 10 / Widget behavior and ownership
+
+Tuile separates configuration and durable state and distinguishes ignored, consumed, changed, submitted events. Browser adaptation: props/slots configure rendering; native control values or scoped client state hold local editing; input/change report value updates; explicit activation or submit requests commitment; unclaimed keys pass through. Do not invent a global event bus. Existing public event contracts remain stable. Cancelable custom events document payload, cancellation and caller ownership. A request is not a completed operation; caller confirms actual result.
+
+Native Enter/Space activation, Tab/Shift+Tab traversal, Escape dismissal, arrows/Home/End in documented composites, PageUp/Down where relevant. Never capture editing keys from unrelated fields, contenteditable or composition input. Keyboard shortcuts must be scoped, disclosed and conflict-aware. No focus trap except modal. Disabled controls do not activate; stale hidden targets do not receive actions. Custom elements release listeners on disconnect. Keep state per instance. No backend, authentication or secret ownership in generic widget.
+
+## 11 / Component-family contracts
+
+| Family | Visual contract | Behavioral contract |
+|---|---|---|
+| Buttons/actions | square frame or quiet text, compact label, no pill | native button/link, clear disabled/pressed |
+| Form fields | visible label, inset canvas, single actionable edge | native input, errors associated, submit distinct from edits |
+| Checkbox/radio/switch | compact mark with full label target | native checked/indeterminate semantics |
+| Menus/tabs/navigation | contiguous rows, rule or selected mark | correct roles, scoped keys, current distinct from focus |
+| Trees | aligned branches, one indentation step, text status | disclose with native/appropriate tree behavior |
+| Tables | header rule, aligned columns, numeric end alignment | native table headers, named local overflow, sort state |
+| Lists | consistent row rhythm and reserved marks | focus/selection distinct, stable ordering |
+| Cards/frames | one perimeter, optional title/footer | semantic content, composable slots |
+| Shells/splits | continuous seams, no unnecessary nested borders | reading order preserved, responsive stack |
+| Dialogs/popovers | stronger frame, compact chrome | focus entry/return, Escape, clipping avoidance |
+| Tooltips | short plain explanation, no critical-only content | keyboard accessible trigger, dismissible |
+| Charts/meters | restrained axes, full-box bars, units, semantic legends | real values and text/table alternatives |
+| Logs/code | inset area, monospace, local overflow, timestamps | selectable text, no unsolicited autoscroll |
+| AI/workbench | framed tool calls, trace rows, status, context use | explicit request/result, approval caller-owned |
+| Feedback/loading | concise status and reserved indicator | announced meaningful changes, reduced motion |
+
+Do not add an export when composition already handles the job. New variants require a meaningful difference. Each family documents props, slots, state, minimum usable size, failure/empty behavior and a deterministic preview.
+
+## 12 / Data and visualization
+
+Use aligned units and tabular numeric values, consistent decimal precision, explicit range, zero/baseline where relevant, no fabricated telemetry. Bars use CSS geometry, not glyph strings in fluid layouts. Charts label axes/series and provide accessible values or table; color never sole distinction. Distinguish unknown/NaN/empty from zero; guard finite values and bounds. Do not silently truncate meaningful precision. Prefer sparse grids with only meaningful separators. For long logs preserve whitespace and allow user-controlled scroll; never steal focus on updates. Terminal ASCII art is optional representation, not primary access.
+
+## 13 / Overflow, responsiveness and overlays
+
+Use intrinsic sizing, min-inline-size:0, logical properties and content-driven height. At narrow widths preserve primary task, context and actions; move secondary panes after main content in logical order. Local named scroll regions for tables/code/graphs; native scrollbar remains available unless an accessible equivalent is implemented and tested. No global scrollbar hiding. Long unbroken labels wrap or disclose. Test 320px, 390px, 768px, 1280px and 200% zoom; no unnecessary page overflow. Do not silently remove essential controls.
+
+Overlays inherit trigger theme/density, have visible boundary, stay within viewport, scroll internally if needed. Use native dialog/popover or existing accessible behavior. Modal focus trap only when modal; restore focus to invoking control, nested overlays close inner first. Position anchored overlays without fractional transforms that break linework when feasible; viewport safety wins over grid snapping. No decorative elevation shadows by default. No new overlay runtime.
+
+## 14 / Motion and performance
+
+Existing 100/160/240ms tokens and easing are available. Prefer immediate state changes; short transitions only for clarity, no layout oscillation, no default autoplay. Progress uses real progress; pending indicator may animate only while pending, with static reduced-motion alternative. Avoid constant repaint, expensive filters, per-cell DOM for ordinary frames and global listeners. SSR sends meaningful content before JS; CSS first, scoped enhancements only. No canvas/WebGL for interactive widgets; specialized decorative data canvas requires semantic alternative. Measure performance rather than asserting it.
+
+## 15 / Token governance and implementation
+
+Import astro-tui-components/styles.css once. Scope data-tui-contract, data-tui-theme, data-tui-density; data-tui-cells opts into character rhythm. Existing CSS/JSON groups geometry, space, type, rhythm, control, motion, density, themes, roles remain canonical shipped values. Do not create a duplicate token catalog. Changes must update JSON, CSS, relevant docs and existing static verifier together. CSS custom properties preserve overrides; do not hard-wire theme values in components. Use existing recipes first. No new runtime dependencies or CI workflows without approval.
+
+## 16 / Conformance
+
+See CONFORMANCE.md. Review new/migrated components against C01–C15, with relevant automated assertions and runtime inspection. Static token/source checks do not certify pixels or behavior. Use pnpm design:check, pnpm check, pnpm build, pnpm test:interactions, pnpm test:consumer and existing catalog gates. Verify actual rendered seams, accessible target geometry, theme contrast, keyboard paths, forced colors and reduced motion. Do not require exhaustive screenshots to continue unrelated source work. Record evidence/limitations in PR and active OpenSpec tasks. Do not publish npm or archive incomplete verification.
+
+## 17 / Reference decisions
+
+Rockaway's verified concept supplies the architectural ideas (weighted edges, cell metrics, decorative chrome, state invariance, declared exceptions, layered continuity checks). Its React Aria runtime, strict renderer, custom scrollbars and ANSI engine are not implemented here. Tuile's verified widget contract supplies ownership, scoped key claims, explicit changed/submitted outcomes and graceful degradation; its Rust rendering/event model is not imported. WebTUI, TUIMorphic, Textfox and Termcn are visual references as listed in CONCEPT.md and the visual guide; no independent source parity is asserted. Both Rockaway and Tuile are MIT repositories; no upstream source copied.

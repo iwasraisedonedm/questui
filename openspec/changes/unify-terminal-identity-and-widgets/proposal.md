@@ -17,3 +17,6 @@ The library has broad coverage but its rem-based foundations and independently c
 
 ## Impact
 Shared CSS, machine-readable tokens where appropriate, design contract, authoring documentation, operations console and focused regression tests. No new runtime dependencies, forced global character grid, breaking public API changes, copied upstream implementation, new CI or npm publication. Preserve the existing release change.
+
+## Scope extension
+Establish Universal TUI Design Contract v2 as normative authority for future adoption. Specify Rockaway-inspired geometry and continuity, compact WebTUI/TUIMorphic/Textfox/Termcn visual direction, Tuile-style ownership and measurable conformance. Distinguish shipped foundations from future geometry/checker work.

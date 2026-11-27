@@ -20,3 +20,11 @@ Source implementation present for 1.2–2.2; runtime verification remains pendin
 Representative component adoption extends task 2.1 to eight existing exports (SectionFrame, WindowFrame, MetricCard, StatCard, InspectorPanel, OperationsPanel, TelemetryPanel, DebugPanel). No export additions. Runtime verification remains required.
 
 Second adoption batch: Card, DashboardShell, AgentWorkspace, AgentStatus, AgentTrace, ContextMeter, ToolResult and ToolApproval; connected CardGroup/PanelGroup suppress duplicate widget borders. Added focused catalog regression coverage. Source inspection only; runtime checks pending.
+
+## 4. Universal design contract v2
+- [x] 4.1 Establish normative concept, implementation rules and conformance criteria; align visual guide.
+- [ ] 4.2 Adopt cell-relative geometry and linework across representative families; validate actual seams and state-invariant geometry.
+- [ ] 4.3 Apply compact typography and state vocabulary across remaining families; record justified exceptions.
+- [ ] 4.4 Extend existing checks for relevant alignment, contrast and interaction rules; run applicable build/browser/consumer verification.
+
+4.1 is documentation only; source read-back is the acceptance method. V2 target rules do not certify existing components.

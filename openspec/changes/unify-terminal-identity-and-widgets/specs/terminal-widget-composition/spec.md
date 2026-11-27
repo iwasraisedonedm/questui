@@ -25,3 +25,16 @@ The documentation SHALL demonstrate widget anatomy, connected layout, themes and
 #### Scenario: Change presentation
 - **WHEN** a user changes the supported theme or density
 - **THEN** the workspace updates consistently while retaining its local data and existing interactions
+
+### Requirement: Normative universal design identity
+The project SHALL maintain a normative contract defining compact monospace typography, square framing, shared linework, semantic roles, invariant interaction states, widget ownership and responsive degradation.
+#### Scenario: Contributor designs a widget
+- **WHEN** a contributor adds or migrates a widget
+- **THEN** the contract identifies its visual family, anatomy, state and accessibility rules
+- **AND** deviations require a documented reason rather than an undocumented local design
+
+### Requirement: Distinct conformance evidence
+The project SHALL distinguish static, runtime and rendered verification and SHALL NOT certify unexecuted checks.
+#### Scenario: Geometry or behavior remains untested
+- **WHEN** an implementation has only source evidence
+- **THEN** its runtime and visual conformance remain pending
