@@ -1,0 +1,9 @@
+# Canonical versus offline source
+
+Use a full 40-character SHA from the authorized `iwasraisedonedm/tui-components` repository. Inspect its `CONCEPT.md`, `design/DESIGN.md`, `designtoken.md`, `design/CONFORMANCE.md` and existing dependency/tooling constraints. Where packaged, the matching source snapshots in `assets/baseline/` are for documentation and limited styling, not for claiming the full library works offline.
+
+Resolver: `node scripts/resolve-provider.mjs --repo /path/to/checkout --ref FULL_SHA --query Button`. Resolve exact export, slug or known reference composition. A missing result stays missing; never fetch or execute a remote installation script. Inspect component dependencies and the consumer's Astro/Tailwind versions. Prefer existing compatible installed code, a verified exact archive, or the authorized pinned local registry with its complete relative modules. In existing projects use a no-write plan first.
+
+Target inventory: `node scripts/inventory.mjs --root /path/to/target`. List routes and summarize dynamic state fixtures manually; source inventory is not behavioral evidence. Static audit: `node scripts/audit.mjs --root /path/to/target`. It reports scoped, heuristic findings with file/line evidence and does not certify dynamic DOM. Tokens: `node scripts/validate-tokens.mjs assets/baseline/packages/ui/src/design-tokens.json`, or pass a compatible target token file. Verify actual input normalization, build and rendered usage separately.
+
+Offline: use the bundled baseline only if its checksums and provenance match; do not present old source as current. The fallback contains style recipes, documented tokens, and a deliberately limited local component. It does not include the component catalog, package dependencies, themes outside the included source, or build tool installers. Keep formatting and adaptations deliberate and document unsupported behavior.
