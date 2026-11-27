@@ -55,7 +55,7 @@ assert.match(html, /GLYPH READY/, 'packed CharacterReveal helper should render')
 assert.match(html, /CONTENT READY/, 'packed Reveal should render');
 assert.match(html, /PACKED NAVIGATION/, 'packed DashboardShell should render its named slot');
 assert.match(html, /PACKED PROMPT/, 'packed AgentWorkspace should render its composer slot');
-for (const label of ['PACKED COMMANDS', 'PACKED DATA GRID', 'PACKED RESOURCE', 'PACKED TOKEN COST']) {
+for (const label of ['PACKED COMMANDS', 'PACKED DATA GRID', 'PACKED STAGED FORM', 'PACKED RESOURCE', 'PACKED TOKEN COST']) {
   assert.ok(html.includes(label), 'packed cross-family fixture did not render: ' + label);
 }
 assert.match(html, /Linear scale: 0 ms to 24 ms/, 'packed chart should disclose its actual domain');

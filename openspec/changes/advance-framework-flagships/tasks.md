@@ -28,3 +28,9 @@ Evidence: ten clean scaffold/install/build runs, 20 direct routes, seven generat
 - [x] 11. Implement opt-in native text and numeric cell editing with explicit validation, cancel, and focus recovery.
 - [x] 12. Use inline editing for a complete offline service filter → stage → review → apply/discard workflow.
 - [x] 13. Verify the narrow console flow, existing grid controls, static no-script fallback, and registry parity.
+
+## Validated staged forms
+
+- [x] 14. Ship a registry-installable StagedForm with native constraints, caller validation, immutable review and vetoable apply.
+- [x] 15. Add the Infrastructure Console's worker execution policy and preserve the separate editable replica grid.
+- [x] 16. Verify invalid, unchanged, corrected, canceled, vetoed, applied, discarded and no-script paths without dispatch.

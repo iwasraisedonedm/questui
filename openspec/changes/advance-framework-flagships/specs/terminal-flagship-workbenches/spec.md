@@ -51,3 +51,11 @@ DataGrid SHALL keep editors opt-in per non-grouped column and use native text or
 - **WHEN** the operator saves a valid count and opens the review
 - **THEN** the console shows the applied and staged values separately
 - **AND** apply changes the local fixture while discard restores the previous applied value
+
+### Requirement: Staged multi-field configuration
+A reusable staged form SHALL validate native text, number and select fields plus synchronous caller rules, and SHALL show only changed values before applying. Keep editing SHALL preserve the draft, discard SHALL restore the last applied values, and a canceled apply SHALL NOT change the local baseline. The Infrastructure Console worker policy SHALL demonstrate a validated multi-field update with no request or rollout dispatch.
+
+#### Scenario: An operator reviews a complete worker policy
+- **WHEN** the operator enters an invalid field combination and requests review
+- **THEN** the first invalid field receives focus and the review remains closed
+- **AND** after correction, apply updates the recorded policy locally while discard restores the latest applied values

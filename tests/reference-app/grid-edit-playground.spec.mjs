@@ -66,7 +66,7 @@ test('Infrastructure Console stages, reviews, applies and discards fixture confi
   const edit = page.getByRole('button', { name: 'Edit Replicas for queue' });
   const field = page.getByRole('spinbutton', { name: 'Replicas for queue' });
   const applied = page.locator('[data-applied-service="queue"]');
-  const review = page.getByRole('button', { name: 'Review changes' });
+  const review = page.locator('[data-service-configuration]').getByRole('button', { name: 'Review changes' });
   const dialog = page.getByRole('dialog', { name: 'Review replica changes' });
   const requests = [];
   page.on('request', request => requests.push(request.url()));
