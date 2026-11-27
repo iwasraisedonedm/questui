@@ -277,3 +277,7 @@ Original browser adaptations informed by termcn, WebTUI and TUIMorphic: [BarChar
 ### Design influence expansion
 
 WebTUI, TUIMorphic, Termcn, Textfox, and [SRCL](https://www.sacred.computer/) are design references. [SRCL AI-readable catalog](https://www.sacred.computer/llm/components/AGENTS.md) is a documentation reference; verify upstream license and source before any future adaptation. Batch 15 source is original Astro markup, not a port of third-party React code. See [machine-readable batch catalog](../components/batch-15.catalog.json).
+
+### Batch 16 — SRCL-inspired original graphics and application compositions
+
+Reference: [SRCL AI-readable component catalog](https://www.sacred.computer/llm/components/AGENTS.md), WebTUI, TUIMorphic, Termcn and Textfox. Original Astro implementations, no upstream source copied. See [machine-readable batch catalog](../components/batch-16.catalog.json).

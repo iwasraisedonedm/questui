@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label?:string;properties:{label:string;value:string}[]};
+type Props=Omit<HTMLAttributes<'aside'>,keyof Own>&Own;
+const {label='Inspector',properties,class:className,...attributes}=Astro.props;
+
+---
+<aside {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 text-xs font-semibold uppercase tracking-wide">{label}</h3><dl class="tui-b16-kv">{properties.map(p=><div><dt>{p.label}</dt><dd>{p.value}</dd></div>)}</dl><slot/></aside>

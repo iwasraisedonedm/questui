@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;pixels:number[][];ramp?:string};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,pixels,ramp=' .:-=+*#%@',class:className,...attributes}=Astro.props;
+import {clampInt,grid,raster,braille,luminanceChar} from '../internal/character-graphics';const art=raster(pixels,ramp);
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><pre role="img" aria-label={label} class="tui-b16-ascii">{art}</pre><figcaption class="text-xs text-terminal-muted">{label}</figcaption></figure>

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;pixels:number[][];palette?:string[]};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,pixels,palette=['transparent','currentColor'],class:className,...attributes}=Astro.props;
+const rows=pixels.slice(0,64).map(r=>r.slice(0,64));const h=Math.max(1,rows.length),w=Math.max(1,...rows.map(r=>r.length));
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><svg viewBox={'0 0 '+w+' '+h} role="img" aria-label={label} shape-rendering="crispEdges" class="tui-b16-graphic">{rows.flatMap((row,y)=>row.map((v,x)=><rect x={x} y={y} width="1" height="1" fill={palette[Math.trunc(v)]??'transparent'}/>))}</svg><figcaption class="text-xs">{label}</figcaption></figure>

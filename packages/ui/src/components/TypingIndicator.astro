@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={names:string[]};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const {names,class:className,...attributes}=Astro.props;
+
+---
+<div {...attributes} class:list={['min-w-0',className]}><p role="status" class="text-xs text-terminal-muted">{names.length?names.join(', ')+(names.length===1?' is typing…':' are typing…'):''}</p></div>

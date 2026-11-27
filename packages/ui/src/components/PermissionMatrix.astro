@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={name?:string;roles:string[];permissions:{id:string;label:string;granted:string[]}[];readonly?:boolean};
+type Props=Omit<HTMLAttributes<'fieldset'>,keyof Own>&Own;
+const {name='permissions',roles,permissions,readonly=false,class:className,...attributes}=Astro.props;
+
+---
+<fieldset {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><legend class="px-1 text-xs">Permissions</legend><div class="overflow-x-auto"><table class="tui-b15-table"><thead><tr><th>Permission</th>{roles.map(r=><th>{r}</th>)}</tr></thead><tbody>{permissions.map(p=><tr><th scope="row">{p.label}</th>{roles.map(r=><td>{readonly?<span>{p.granted.includes(r)?'Allowed':'Denied'}</span>:<input type="checkbox" name={name} value={JSON.stringify({permission:p.id,role:r})} checked={p.granted.includes(r)} aria-label={p.label+' / '+r}/>}</td>)}</tr>)}</tbody></table></div></fieldset>

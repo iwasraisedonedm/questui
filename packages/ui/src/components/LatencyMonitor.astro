@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;samples:number[];threshold?:number};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,samples,threshold=200,class:className,...attributes}=Astro.props;
+const rows=samples.filter(v=>Number.isFinite(v)&&v>=0).slice(0,512),sorted=[...rows].sort((a,b)=>a-b);const limit=Number.isFinite(threshold)&&threshold>0?threshold:200;const max=Math.max(limit,...rows);const percentile=(p:number)=>sorted.length?sorted[Math.max(0,Math.ceil(p*sorted.length)-1)]:'—';const y=(v:number)=>95-v/max*90;const coords=rows.map((v,i)=>(rows.length===1?120:i*240/(rows.length-1))+','+y(v)).join(' ');
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 text-xs font-semibold uppercase tracking-wide">{label}</h3><div class="flex flex-wrap gap-3 text-xs"><span>P50 {percentile(.5)} ms</span><span>P95 {percentile(.95)} ms</span><span>MAX {percentile(1)} ms</span></div><svg viewBox="0 0 240 100" aria-hidden="true" class="tui-b16-graphic"><line x1="0" x2="240" y1={y(limit)} y2={y(limit)} stroke="var(--tui-warning)" stroke-dasharray="3 2"/><polyline points={coords} stroke="var(--tui-accent)" fill="none"/></svg><details class="text-xs"><summary>Latency samples</summary><p>{rows.join(', ')} ms</p></details></figure>

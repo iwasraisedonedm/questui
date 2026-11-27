@@ -1,0 +1,765 @@
+{
+  "batch": 16,
+  "totalExports": 349,
+  "framework": "Astro",
+  "styling": "Tailwind CSS v4",
+  "references": [
+    "https://webtui.ironclad.sh/",
+    "https://termcn.dev/",
+    "https://github.com/adriankarlen/textfox",
+    "https://www.sacred.computer/llm/components/AGENTS.md",
+    "TUIMorphic"
+  ],
+  "components": [
+    {
+      "name": "DashboardShell",
+      "slug": "dashboard-shell",
+      "category": "Application compositions",
+      "source": "packages/ui/src/components/DashboardShell.astro",
+      "props": "label:string;status?:string",
+      "usage": "<DashboardShell label=\"Operations\" status=\"ONLINE\"><div slot=\"navigation\">Overview</div><p>Dashboard workspace</p></DashboardShell>",
+      "contract": "Dashboard composition with navigation, actions, main and footer slots.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "IDELayout",
+      "slug": "idelayout",
+      "category": "Application compositions",
+      "source": "packages/ui/src/components/IDELayout.astro",
+      "props": "project:string;file?:string",
+      "usage": "<IDELayout project=\"workspace\" file=\"index.ts\"><div slot=\"explorer\">src/</div><pre>export const ready = true;</pre><div slot=\"terminal\">$ ready</div></IDELayout>",
+      "contract": "Editor workspace with explorer, editor, terminal and inspector slots.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "MonitoringConsole",
+      "slug": "monitoring-console",
+      "category": "Application compositions",
+      "source": "packages/ui/src/components/MonitoringConsole.astro",
+      "props": "label?:string;health?:string",
+      "usage": "<MonitoringConsole health=\"HEALTHY\"><div slot=\"metrics\">CPU 12%</div><p>Signal data</p><p slot=\"events\">No incidents</p></MonitoringConsole>",
+      "contract": "Monitoring layout separating metrics, plots and incident feed.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AgentWorkspace",
+      "slug": "agent-workspace",
+      "category": "Application compositions",
+      "source": "packages/ui/src/components/AgentWorkspace.astro",
+      "props": "label:string;model?:string",
+      "usage": "<AgentWorkspace label=\"Agent control\" model=\"Model A\"><div slot=\"agents\">Worker 01</div><p>Task output</p><div slot=\"composer\">Prompt area</div></AgentWorkspace>",
+      "contract": "Agent workspace with roster, transcript, composer and tool slots.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "OperationsPanel",
+      "slug": "operations-panel",
+      "category": "Application compositions",
+      "source": "packages/ui/src/components/OperationsPanel.astro",
+      "props": "label:string;queue:number;active:number;failed:number",
+      "usage": "<OperationsPanel label=\"Task operations\" queue={4} active={2} failed={0} />",
+      "contract": "Operational queue counters plus caller-owned task actions.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AdminLayout",
+      "slug": "admin-layout",
+      "category": "Application compositions",
+      "source": "packages/ui/src/components/AdminLayout.astro",
+      "props": "label:string;user?:string",
+      "usage": "<AdminLayout label=\"Administration\" user=\"Operator\"><div slot=\"menu\">Users / Settings</div><p>Manage resources</p></AdminLayout>",
+      "contract": "Administration shell with menu, breadcrumb and resource content.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "WindowFrame",
+      "slug": "window-frame",
+      "category": "Application compositions",
+      "source": "packages/ui/src/components/WindowFrame.astro",
+      "props": "title:string;status?:string",
+      "usage": "<WindowFrame title=\"Inspector\" status=\"READY\"><p>Window content</p></WindowFrame>",
+      "contract": "Desktop-inspired titled frame with caller-owned controls; no fake minimize buttons.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "WindowManager",
+      "slug": "window-manager",
+      "category": "Application compositions",
+      "source": "packages/ui/src/components/WindowManager.astro",
+      "props": "label?:string;columns?:number",
+      "usage": "<WindowManager><div class=\"border p-2\">Window A</div><div class=\"border p-2\">Window B</div></WindowManager>",
+      "contract": "Responsive tiled window workspace, not a draggable window manager.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "TaskBar",
+      "slug": "task-bar",
+      "category": "Application compositions",
+      "source": "packages/ui/src/components/TaskBar.astro",
+      "props": "items:{label:string;href:string;active?:boolean}[];label?:string",
+      "usage": "<TaskBar items={[{label:\"Editor\",href:\"#application-compositions\",active:true},{label:\"Monitor\",href:\"#telemetry\"}]} />",
+      "contract": "Desktop task navigation with active resource indication.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "DesktopGrid",
+      "slug": "desktop-grid",
+      "category": "Application compositions",
+      "source": "packages/ui/src/components/DesktopGrid.astro",
+      "props": "items:{label:string;href:string;symbol?:string}[];label?:string",
+      "usage": "<DesktopGrid items={[{label:\"Files\",href:\"#application-compositions\",symbol:\"[F]\"},{label:\"Reports\",href:\"#telemetry\",symbol:\"[R]\"}]} />",
+      "contract": "Desktop launcher grid with accessible link labels.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "WorkspaceSwitcher",
+      "slug": "workspace-switcher",
+      "category": "Application compositions",
+      "source": "packages/ui/src/components/WorkspaceSwitcher.astro",
+      "props": "items:{name:string;href:string;current?:boolean}[];label?:string",
+      "usage": "<WorkspaceSwitcher items={[{name:\"Production\",href:\"#application-compositions\",current:true},{name:\"Sandbox\",href:\"#terminal-graphics\"}]} />",
+      "contract": "Disclosure navigation between caller-defined workspaces.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "InspectorPanel",
+      "slug": "inspector-panel",
+      "category": "Application compositions",
+      "source": "packages/ui/src/components/InspectorPanel.astro",
+      "props": "label?:string;properties:{label:string;value:string}[]",
+      "usage": "<InspectorPanel properties={[{label:\"Type\",value:\"Service\"},{label:\"ID\",value:\"svc-01\"}]} />",
+      "contract": "Object property inspector with extensible details slot.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AsciiCanvas",
+      "slug": "ascii-canvas",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/AsciiCanvas.astro",
+      "props": "label:string;rows:string[]",
+      "usage": "<AsciiCanvas label=\"Circuit\" rows={[\"┌───┐\",\"│ A ├── B\",\"└───┘\"]} />",
+      "contract": "Character-cell display for caller-provided rows; preserves whitespace.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AsciiImage",
+      "slug": "ascii-image",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/AsciiImage.astro",
+      "props": "label:string;pixels:number[][];ramp?:string",
+      "usage": "<AsciiImage label=\"Luminance image\" pixels={[[0,.2,.4,.6,.8,1],[1,.8,.6,.4,.2,0]]} />",
+      "contract": "Converts a supplied normalized luminance matrix to ASCII; no remote image decoding.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AsciiVideo",
+      "slug": "ascii-video",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/AsciiVideo.astro",
+      "props": "label:string;frames:string[][]",
+      "usage": "<AsciiVideo label=\"Frame sequence\" frames={[[\"[>   ]\"],[\"[ >> ]\"],[\"[  >>]\"]]} />",
+      "contract": "Manually scrubbed ASCII frame sequence; playback animation deferred.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AsciiNoise",
+      "slug": "ascii-noise",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/AsciiNoise.astro",
+      "props": "label?:string;width?:number;height?:number;seed?:number;ramp?:string",
+      "usage": "<AsciiNoise seed={42} />",
+      "contract": "Deterministic static seeded character noise field.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AsciiWave",
+      "slug": "ascii-wave",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/AsciiWave.astro",
+      "props": "label?:string;width?:number;height?:number;cycles?:number;phase?:number",
+      "usage": "<AsciiWave cycles={3} />",
+      "contract": "Static sine waveform in character cells; phase is caller-controlled.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AsciiGlobe",
+      "slug": "ascii-globe",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/AsciiGlobe.astro",
+      "props": "label?:string;size?:number;longitude?:number",
+      "usage": "<AsciiGlobe longitude={.7} />",
+      "contract": "Static projected spherical graticule with longitude offset, not a geographic map.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "CharacterRain",
+      "slug": "character-rain",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/CharacterRain.astro",
+      "props": "label?:string;width?:number;height?:number;seed?:number",
+      "usage": "<CharacterRain seed={12} />",
+      "contract": "Static cascading character columns; animation deferred.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "CharacterMatrix",
+      "slug": "character-matrix",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/CharacterMatrix.astro",
+      "props": "label:string;rows:string[][]",
+      "usage": "<CharacterMatrix label=\"Matrix\" rows={[[\"A\",\"B\",\"C\"],[\"1\",\"0\",\"1\"]]} />",
+      "contract": "Individually bordered character cells for symbolic matrix display.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "BrailleCanvas",
+      "slug": "braille-canvas",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/BrailleCanvas.astro",
+      "props": "label:string;pixels:number[][]",
+      "usage": "<BrailleCanvas label=\"Dot pattern\" pixels={[[1,0,1,0],[0,1,0,1],[1,0,1,0],[0,1,0,1]]} />",
+      "contract": "Packs binary pixels into Unicode Braille 2×4 cells.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "BrailleChart",
+      "slug": "braille-chart",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/BrailleChart.astro",
+      "props": "label:string;values:number[];height?:number",
+      "usage": "<BrailleChart label=\"Signal\" values={[2,5,1,8,5,9,3,6]} />",
+      "contract": "High-density dot plot using Unicode Braille and exact data disclosure.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "DitheredImage",
+      "slug": "dithered-image",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/DitheredImage.astro",
+      "props": "label:string;pixels:number[][]",
+      "usage": "<DitheredImage label=\"Dither sample\" pixels={Array.from({length:8},()=>Array.from({length:24},(_,i)=>i/23))} />",
+      "contract": "Ordered 4×4 Bayer dithering of supplied luminance matrix.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "PixelCanvas",
+      "slug": "pixel-canvas",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/PixelCanvas.astro",
+      "props": "label:string;pixels:number[][];palette?:string[]",
+      "usage": "<PixelCanvas label=\"Pixel mark\" pixels={[[0,1,0],[1,1,1],[0,1,0]]} />",
+      "contract": "Palette-indexed SVG pixel art, distinct from fixed-size PixelIcon.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "PixelGrid",
+      "slug": "pixel-grid",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/PixelGrid.astro",
+      "props": "name:string;label:string;width?:number;height?:number;selected?:number[]",
+      "usage": "<PixelGrid name=\"pixels\" label=\"Pixel editor\" selected={[2,7,12,17,22]} />",
+      "contract": "Editable native checkbox pixel grid submitting selected cell indices.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "WireframeGraphic",
+      "slug": "wireframe-graphic",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/WireframeGraphic.astro",
+      "props": "label:string;vertices:{x:number;y:number;z:number}[];edges:[number,number][];rotation?:number",
+      "usage": "<WireframeGraphic label=\"Wireframe\" vertices={[{x:-1,y:-1,z:0},{x:1,y:-1,z:0},{x:1,y:1,z:0},{x:-1,y:1,z:0},{x:0,y:0,z:1}]} edges={[[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]]} />",
+      "contract": "Orthographic wireframe projection of supplied 3D vertices and edges.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "CharacterMap",
+      "slug": "character-map",
+      "category": "Terminal graphics",
+      "source": "packages/ui/src/components/CharacterMap.astro",
+      "props": "label?:string;characters:string[]",
+      "usage": "<CharacterMap characters={[\"┌\",\"┬\",\"█\",\"⠿\"]} />",
+      "contract": "Unicode glyph catalog with code-point labels.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "SignalMonitor",
+      "slug": "signal-monitor",
+      "category": "Telemetry & science",
+      "source": "packages/ui/src/components/SignalMonitor.astro",
+      "props": "label:string;values:number[];unit?:string",
+      "usage": "<SignalMonitor label=\"Signal\" values={[2,4,3,8,5,1,6]} unit=\"V\" />",
+      "contract": "Sample trace with min/max readouts and accessible sample list.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Oscilloscope",
+      "slug": "oscilloscope",
+      "category": "Telemetry & science",
+      "source": "packages/ui/src/components/Oscilloscope.astro",
+      "props": "label:string;values:number[];unit?:string;range?:number",
+      "usage": "<Oscilloscope label=\"CH 1\" values={[0,2,4,2,0,-2,-4,-2,0]} />",
+      "contract": "Fixed symmetric amplitude range oscilloscope grid; clipping at display bounds.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "RadarDisplay",
+      "slug": "radar-display",
+      "category": "Telemetry & science",
+      "source": "packages/ui/src/components/RadarDisplay.astro",
+      "props": "label:string;targets:{label:string;angle:number;distance:number}[];range?:number",
+      "usage": "<RadarDisplay label=\"Targets\" targets={[{label:\"A\",angle:45,distance:60},{label:\"B\",angle:220,distance:35}]} />",
+      "contract": "Static polar target display with bearing and distance; no tracking or sweep animation.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Spectrogram",
+      "slug": "spectrogram",
+      "category": "Telemetry & science",
+      "source": "packages/ui/src/components/Spectrogram.astro",
+      "props": "label:string;bins:number[][];min?:number;max?:number",
+      "usage": "<Spectrogram label=\"Frequency over time\" bins={[[.1,.2,.4,.6],[.5,.8,.9,.3],[.2,.3,.5,.2]]} />",
+      "contract": "Time-frequency intensity raster from caller-supplied bins; no FFT processing.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "SpectrumAnalyzer",
+      "slug": "spectrum-analyzer",
+      "category": "Telemetry & science",
+      "source": "packages/ui/src/components/SpectrumAnalyzer.astro",
+      "props": "label:string;bins:{frequency:number;amplitude:number}[];max?:number",
+      "usage": "<SpectrumAnalyzer label=\"Spectrum\" bins={[{frequency:100,amplitude:.2},{frequency:200,amplitude:.8},{frequency:300,amplitude:.5}]} />",
+      "contract": "Frequency-bin magnitude bars from precomputed spectrum.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "TelemetryPanel",
+      "slug": "telemetry-panel",
+      "category": "Telemetry & science",
+      "source": "packages/ui/src/components/TelemetryPanel.astro",
+      "props": "label?:string;metrics:{name:string;value:string;unit?:string;status?:'ok'|'warn'|'error'}[]",
+      "usage": "<TelemetryPanel metrics={[{name:\"CPU\",value:\"18\",unit:\"%\",status:\"ok\"},{name:\"RAM\",value:\"82\",unit:\"%\",status:\"warn\"}]} />",
+      "contract": "Multi-metric instrument panel with explicit status and units.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "FrequencyDisplay",
+      "slug": "frequency-display",
+      "category": "Telemetry & science",
+      "source": "packages/ui/src/components/FrequencyDisplay.astro",
+      "props": "hertz:number;precision?:number;label?:string",
+      "usage": "<FrequencyDisplay hertz={2450000} />",
+      "contract": "Frequency readout with automatic Hz/kHz/MHz/GHz units.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "CoordinateDisplay",
+      "slug": "coordinate-display",
+      "category": "Telemetry & science",
+      "source": "packages/ui/src/components/CoordinateDisplay.astro",
+      "props": "label?:string;x:number;y:number;z?:number;precision?:number",
+      "usage": "<CoordinateDisplay x={12.4} y={-3.6} z={8} />",
+      "contract": "Cartesian coordinate readout with optional Z coordinate and precision.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "SegmentDisplay",
+      "slug": "segment-display",
+      "category": "Telemetry & science",
+      "source": "packages/ui/src/components/SegmentDisplay.astro",
+      "props": "label:string;value:string",
+      "usage": "<SegmentDisplay label=\"Counter\" value=\"2048\" />",
+      "contract": "Seven-segment numeric SVG readout with accessible exact value.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "SequenceViewer",
+      "slug": "sequence-viewer",
+      "category": "Telemetry & science",
+      "source": "packages/ui/src/components/SequenceViewer.astro",
+      "props": "label:string;sequence:string;lineWidth?:number;offset?:number",
+      "usage": "<SequenceViewer label=\"DNA sample\" sequence=\"ACGTACGTTAGCTAGCTAACGTTAGC\" lineWidth={12} />",
+      "contract": "Indexed fixed-width sequence viewer for DNA, protein or symbolic sequences.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "DataMatrix",
+      "slug": "data-matrix",
+      "category": "Telemetry & science",
+      "source": "packages/ui/src/components/DataMatrix.astro",
+      "props": "label:string;rows:(string|number)[][];columns?:string[];rowLabels?:string[]",
+      "usage": "<DataMatrix label=\"Correlation\" columns={[\"A\",\"B\"]} rows={[[1,.4],[.4,1]]} rowLabels={[\"A\",\"B\"]} />",
+      "contract": "Labeled rectangular matrix table with missing-cell indication.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "PolarPlot",
+      "slug": "polar-plot",
+      "category": "Telemetry & science",
+      "source": "packages/ui/src/components/PolarPlot.astro",
+      "props": "label:string;points:{angle:number;radius:number}[];max?:number",
+      "usage": "<PolarPlot label=\"Response\" points={[{angle:0,radius:.6},{angle:90,radius:.8},{angle:180,radius:.3},{angle:270,radius:.5},{angle:360,radius:.6}]} />",
+      "contract": "Connected polar-coordinate samples with common radial maximum.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "MessageComposer",
+      "slug": "message-composer",
+      "category": "Communication",
+      "source": "packages/ui/src/components/MessageComposer.astro",
+      "props": "name?:string;label?:string;placeholder?:string;value?:string;form?:string",
+      "usage": "<MessageComposer name=\"message\" />",
+      "contract": "Native message composition controls with optional attachment slot and caller-owned form.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ConversationList",
+      "slug": "conversation-list",
+      "category": "Communication",
+      "source": "packages/ui/src/components/ConversationList.astro",
+      "props": "items:{name:string;preview:string;href:string;unread?:number;time?:string;current?:boolean}[];label?:string",
+      "usage": "<ConversationList items={[{name:\"Support\",preview:\"Ticket updated\",href:\"#communication\",unread:2,current:true}]} />",
+      "contract": "Conversation navigation with message preview, time and unread count.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ContactList",
+      "slug": "contact-list",
+      "category": "Communication",
+      "source": "packages/ui/src/components/ContactList.astro",
+      "props": "items:{name:string;detail?:string;href?:string;status?:string}[];label?:string",
+      "usage": "<ContactList items={[{name:\"Operator A\",detail:\"Engineering\",status:\"ONLINE\"}]} />",
+      "contract": "Contact directory rows with initials, role and presence.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ThreadPanel",
+      "slug": "thread-panel",
+      "category": "Communication",
+      "source": "packages/ui/src/components/ThreadPanel.astro",
+      "props": "label:string;count?:number",
+      "usage": "<ThreadPanel label=\"Incident thread\" count={2}><p>Issue resolved.</p><div slot=\"reply\">Reply area</div></ThreadPanel>",
+      "contract": "Threaded discussion container with reply slot.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ChannelList",
+      "slug": "channel-list",
+      "category": "Communication",
+      "source": "packages/ui/src/components/ChannelList.astro",
+      "props": "groups:{name:string;channels:{name:string;href:string;unread?:number;current?:boolean}[]}[]",
+      "usage": "<ChannelList groups={[{name:\"Team\",channels:[{name:\"general\",href:\"#communication\",unread:2},{name:\"ops\",href:\"#communication\",current:true}]}]} />",
+      "contract": "Grouped team channel navigation with unread counts.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "PresenceIndicator",
+      "slug": "presence-indicator",
+      "category": "Communication",
+      "source": "packages/ui/src/components/PresenceIndicator.astro",
+      "props": "status:'online'|'away'|'busy'|'offline';label?:string",
+      "usage": "<PresenceIndicator status=\"online\" label=\"Worker\" />",
+      "contract": "Presence status with square indicator and explicit text.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "TypingIndicator",
+      "slug": "typing-indicator",
+      "category": "Communication",
+      "source": "packages/ui/src/components/TypingIndicator.astro",
+      "props": "names:string[]",
+      "usage": "<TypingIndicator names={[\"Operator A\",\"Operator B\"]} />",
+      "contract": "Caller-driven typing announcement; motion deferred.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "MessageActions",
+      "slug": "message-actions",
+      "category": "Communication",
+      "source": "packages/ui/src/components/MessageActions.astro",
+      "props": "messageId:string;actions:{label:string;value:string;disabled?:boolean}[];name?:string;form?:string",
+      "usage": "<MessageActions messageId=\"m-01\" actions={[{label:\"Reply\",value:\"reply\"},{label:\"Archive\",value:\"archive\"}]} />",
+      "contract": "Message-specific form submit intents encoded as JSON; caller validates and processes.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ReactionBar",
+      "slug": "reaction-bar",
+      "category": "Communication",
+      "source": "packages/ui/src/components/ReactionBar.astro",
+      "props": "messageId:string;reactions:{symbol:string;label:string;count:number;selected?:boolean}[];name?:string;form?:string",
+      "usage": "<ReactionBar messageId=\"m-01\" reactions={[{symbol:\"+1\",label:\"Approve\",count:3,selected:true},{symbol:\"!\",label:\"Important\",count:1}]} />",
+      "contract": "Reaction counts and server-owned toggle intents.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "MentionList",
+      "slug": "mention-list",
+      "category": "Communication",
+      "source": "packages/ui/src/components/MentionList.astro",
+      "props": "items:{name:string;handle:string;href?:string}[];label?:string",
+      "usage": "<MentionList items={[{name:\"Operations\",handle:\"ops\"},{name:\"Engineering\",handle:\"eng\"}]} />",
+      "contract": "Mention directory with display names and optional profile links.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ActivityFeed",
+      "slug": "activity-feed",
+      "category": "Communication",
+      "source": "packages/ui/src/components/ActivityFeed.astro",
+      "props": "items:{actor:string;action:string;date:string;href?:string}[];label?:string",
+      "usage": "<ActivityFeed items={[{actor:\"Operator\",action:\"updated deployment\",date:\"2026-11-26\"}]} />",
+      "contract": "Chronological audit/activity feed with actors, actions and dates.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AttachmentList",
+      "slug": "attachment-list",
+      "category": "Communication",
+      "source": "packages/ui/src/components/AttachmentList.astro",
+      "props": "items:{name:string;href:string;size?:string;type?:string}[];label?:string",
+      "usage": "<AttachmentList items={[{name:\"README\",href:\"/robots.txt\",size:\"1 KB\",type:\"TXT\"}]} />",
+      "contract": "Linked attachment list with file type and size.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "LoginForm",
+      "slug": "login-form",
+      "category": "Authentication & administration",
+      "source": "packages/ui/src/components/LoginForm.astro",
+      "props": "action:string;label?:string;remember?:boolean",
+      "usage": "<LoginForm action=\"/login\" remember />",
+      "contract": "Native POST sign-in form; caller handles CSRF, authentication, errors and rate limits.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "RegistrationForm",
+      "slug": "registration-form",
+      "category": "Authentication & administration",
+      "source": "packages/ui/src/components/RegistrationForm.astro",
+      "props": "action:string;label?:string",
+      "usage": "<RegistrationForm action=\"/register\" />",
+      "contract": "Account registration form with native fields; caller handles consent, password rules and backend.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "PasswordResetForm",
+      "slug": "password-reset-form",
+      "category": "Authentication & administration",
+      "source": "packages/ui/src/components/PasswordResetForm.astro",
+      "props": "action:string;mode?:'request'|'reset'",
+      "usage": "<PasswordResetForm action=\"/password/reset\" />",
+      "contract": "Password-reset request or new-password form; server owns verification token and reset flow.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "VerificationForm",
+      "slug": "verification-form",
+      "category": "Authentication & administration",
+      "source": "packages/ui/src/components/VerificationForm.astro",
+      "props": "action:string;label?:string;length?:number",
+      "usage": "<VerificationForm action=\"/verify\" />",
+      "contract": "Native numeric verification-code form; server validates expiry, attempts and challenge.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AccountMenu",
+      "slug": "account-menu",
+      "category": "Authentication & administration",
+      "source": "packages/ui/src/components/AccountMenu.astro",
+      "props": "name:string;email?:string;items:{label:string;href:string}[]",
+      "usage": "<AccountMenu name=\"Operator\" items={[{label:\"Settings\",href:\"#administration\"}]} />",
+      "contract": "Account disclosure menu with navigation and separate sign-out action slot.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "UserDirectory",
+      "slug": "user-directory",
+      "category": "Authentication & administration",
+      "source": "packages/ui/src/components/UserDirectory.astro",
+      "props": "users:{name:string;email:string;role:string;status:string;href?:string}[];label?:string",
+      "usage": "<UserDirectory users={[{name:\"Sample operator\",email:\"operator@example.com\",role:\"Admin\",status:\"Active\"}]} />",
+      "contract": "Administration user directory with role and account status.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "RoleBadge",
+      "slug": "role-badge",
+      "category": "Authentication & administration",
+      "source": "packages/ui/src/components/RoleBadge.astro",
+      "props": "role:string;scope?:string",
+      "usage": "<RoleBadge role=\"Admin\" scope=\"Workspace\" />",
+      "contract": "Compact role and scope marker; does not enforce authorization.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "PermissionMatrix",
+      "slug": "permission-matrix",
+      "category": "Authentication & administration",
+      "source": "packages/ui/src/components/PermissionMatrix.astro",
+      "props": "name?:string;roles:string[];permissions:{id:string;label:string;granted:string[]}[];readonly?:boolean",
+      "usage": "<PermissionMatrix roles={[\"Admin\",\"Viewer\"]} permissions={[{id:\"read\",label:\"Read\",granted:[\"Admin\",\"Viewer\"]},{id:\"write\",label:\"Write\",granted:[\"Admin\"]}]} />",
+      "contract": "Read-only or native checkbox permission matrix; server must enforce all changes.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "SessionList",
+      "slug": "session-list",
+      "category": "Authentication & administration",
+      "source": "packages/ui/src/components/SessionList.astro",
+      "props": "sessions:{id:string;device:string;location?:string;lastActive:string;current?:boolean}[];form?:string;name?:string",
+      "usage": "<SessionList sessions={[{id:\"s1\",device:\"Desktop\",lastActive:\"Now\",current:true},{id:\"s2\",device:\"Laptop\",lastActive:\"Yesterday\"}]} />",
+      "contract": "Session inventory with explicit revocation submit intent; backend authorization required.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ApiKeyList",
+      "slug": "api-key-list",
+      "category": "Authentication & administration",
+      "source": "packages/ui/src/components/ApiKeyList.astro",
+      "props": "keys:{id:string;label:string;prefix:string;created:string;lastUsed?:string}[];form?:string;name?:string",
+      "usage": "<ApiKeyList keys={[{id:\"k1\",label:\"Integration\",prefix:\"key_demo\",created:\"2026-11-26\"}]} />",
+      "contract": "Masked key inventory; never pass full secrets; revocation and creation remain server-owned.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "AuditTrail",
+      "slug": "audit-trail",
+      "category": "Authentication & administration",
+      "source": "packages/ui/src/components/AuditTrail.astro",
+      "props": "events:{time:string;actor:string;action:string;resource:string;result?:string}[];label?:string",
+      "usage": "<AuditTrail events={[{time:\"10:00 UTC\",actor:\"Operator\",action:\"Update\",resource:\"Policy\",result:\"Success\"}]} />",
+      "contract": "Audit-event table; presentation only, not tamper-evident logging.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "SettingsGroup",
+      "slug": "settings-group",
+      "category": "Authentication & administration",
+      "source": "packages/ui/src/components/SettingsGroup.astro",
+      "props": "label:string;description?:string",
+      "usage": "<SettingsGroup label=\"Notifications\" description=\"Manage preferences\"><label class=\"text-xs\"><input type=\"checkbox\" /> Email alerts</label></SettingsGroup>",
+      "contract": "Settings section with explanatory text, controls and actions slot.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "ServiceTopology",
+      "slug": "service-topology",
+      "category": "Monitoring & developer utilities",
+      "source": "packages/ui/src/components/ServiceTopology.astro",
+      "props": "label?:string;services:{id:string;name:string;status:string}[];links:{from:string;to:string}[]",
+      "usage": "<ServiceTopology services={[{id:\"a\",name:\"Gateway\",status:\"OK\"},{id:\"b\",name:\"API\",status:\"OK\"}]} links={[{from:\"a\",to:\"b\"}]} />",
+      "contract": "Service dependency topology with explicit health status and connection alternative.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "HealthMatrix",
+      "slug": "health-matrix",
+      "category": "Monitoring & developer utilities",
+      "source": "packages/ui/src/components/HealthMatrix.astro",
+      "props": "label?:string;services:{name:string;checks:{label:string;status:'pass'|'fail'|'unknown'}[]}[]",
+      "usage": "<HealthMatrix services={[{name:\"API\",checks:[{label:\"HTTP\",status:\"pass\"},{label:\"DB\",status:\"fail\"}]}]} />",
+      "contract": "Service-by-check health matrix with explicit unknown states.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "IncidentTimeline",
+      "slug": "incident-timeline",
+      "category": "Monitoring & developer utilities",
+      "source": "packages/ui/src/components/IncidentTimeline.astro",
+      "props": "label?:string;events:{time:string;title:string;detail?:string;severity?:string}[]",
+      "usage": "<IncidentTimeline events={[{time:\"09:00\",title:\"Alert fired\",severity:\"P1\"},{time:\"09:12\",title:\"Recovered\"}]} />",
+      "contract": "Incident event chronology with severity and response details.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "LatencyMonitor",
+      "slug": "latency-monitor",
+      "category": "Monitoring & developer utilities",
+      "source": "packages/ui/src/components/LatencyMonitor.astro",
+      "props": "label:string;samples:number[];threshold?:number",
+      "usage": "<LatencyMonitor label=\"HTTP latency\" samples={[42,65,80,220,51,42]} />",
+      "contract": "Latency trace with nearest-rank percentiles and threshold line.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "UptimeGrid",
+      "slug": "uptime-grid",
+      "category": "Monitoring & developer utilities",
+      "source": "packages/ui/src/components/UptimeGrid.astro",
+      "props": "label:string;periods:{label:string;status:'up'|'down'|'degraded'|'unknown'}[]",
+      "usage": "<UptimeGrid label=\"Availability\" periods={[{label:\"Mon\",status:\"up\"},{label:\"Tue\",status:\"up\"},{label:\"Wed\",status:\"down\"},{label:\"Thu\",status:\"unknown\"}]} />",
+      "contract": "Discrete period availability grid; percentage excludes unknown periods, not duration-weighted SLA.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "EditorFrame",
+      "slug": "editor-frame",
+      "category": "Monitoring & developer utilities",
+      "source": "packages/ui/src/components/EditorFrame.astro",
+      "props": "filename:string;language?:string;modified?:boolean;code:string",
+      "usage": "<EditorFrame filename=\"index.ts\" language=\"ts\" code={\"const ready = true;\\nexport { ready };\"} modified />",
+      "contract": "Read-only editor surface with file metadata and line count.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "LineNumbers",
+      "slug": "line-numbers",
+      "category": "Monitoring & developer utilities",
+      "source": "packages/ui/src/components/LineNumbers.astro",
+      "props": "code:string;start?:number;label?:string",
+      "usage": "<LineNumbers code={\"const a = 1;\\nconst b = 2;\"} />",
+      "contract": "Escaped source view with visual line numbering excluded from accessibility tree.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "Minimap",
+      "slug": "minimap",
+      "category": "Monitoring & developer utilities",
+      "source": "packages/ui/src/components/Minimap.astro",
+      "props": "label?:string;lines:string[];start?:number;end?:number",
+      "usage": "<Minimap lines={[\"function main() {\",\"  const a = 1;\",\"  return a;\",\"}\",\"// end\"]} start={1} end={4} />",
+      "contract": "Read-only code minimap with caller-defined visible range.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "GitGraph",
+      "slug": "git-graph",
+      "category": "Monitoring & developer utilities",
+      "source": "packages/ui/src/components/GitGraph.astro",
+      "props": "label?:string;commits:{id:string;message:string;parents:string[];branch?:string}[]",
+      "usage": "<GitGraph commits={[{id:\"a123456\",message:\"Initial\",parents:[]},{id:\"b234567\",message:\"Feature\",parents:[\"a123456\"],branch:\"main\"}]} />",
+      "contract": "Commit-parent graph from caller-supplied history; not a Git client.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "DebugPanel",
+      "slug": "debug-panel",
+      "category": "Monitoring & developer utilities",
+      "source": "packages/ui/src/components/DebugPanel.astro",
+      "props": "label?:string;frames:{function:string;file:string;line:number}[];variables:{name:string;value:string}[]",
+      "usage": "<DebugPanel frames={[{function:\"main\",file:\"index.ts\",line:3}]} variables={[{name:\"ready\",value:\"true\"}]} />",
+      "contract": "Debugger state presentation with stack, variables and caller control slot.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "BreakpointList",
+      "slug": "breakpoint-list",
+      "category": "Monitoring & developer utilities",
+      "source": "packages/ui/src/components/BreakpointList.astro",
+      "props": "name?:string;items:{id:string;file:string;line:number;enabled:boolean}[]",
+      "usage": "<BreakpointList items={[{id:\"b1\",file:\"index.ts\",line:12,enabled:true}]} />",
+      "contract": "Native breakpoint enablement selection; caller integrates debugger.",
+      "verification": "source-only; runtime pending"
+    },
+    {
+      "name": "SearchResults",
+      "slug": "search-results",
+      "category": "Monitoring & developer utilities",
+      "source": "packages/ui/src/components/SearchResults.astro",
+      "props": "query:string;items:{title:string;href:string;snippet?:string;meta?:string}[];total?:number",
+      "usage": "<SearchResults query=\"Astro\" items={[{title:\"Component catalog\",href:\"/components/\",snippet:\"Astro-native interfaces\"}]} />",
+      "contract": "Search result list with query, result count, snippets and pagination slot.",
+      "verification": "source-only; runtime pending"
+    }
+  ]
+}

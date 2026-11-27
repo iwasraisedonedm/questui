@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;sequence:string;lineWidth?:number;offset?:number};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,sequence,lineWidth=40,offset=1,class:className,...attributes}=Astro.props;
+const width=Number.isFinite(lineWidth)?Math.max(4,Math.min(120,Math.trunc(lineWidth))):40;const lines=Array.from({length:Math.ceil(Math.min(sequence.length,10000)/width)},(_,i)=>String(offset+i*width).padStart(7,' ')+'  '+sequence.slice(i*width,(i+1)*width));
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 text-xs font-semibold uppercase tracking-wide">{label}</h3><div class="overflow-x-auto"><pre class="tui-b16-ascii">{lines.join('\n')}</pre></div><figcaption class="text-xs">{sequence.length} characters</figcaption></figure>

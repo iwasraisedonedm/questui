@@ -82,6 +82,13 @@ The package exports these Astro components:
 - **Billing & finance:** `Invoice`, `Receipt`, `Statement`, `Ledger`, `TransactionList`, `BalanceSheet`, `PaymentMethod`, `BillingDetails`, `SubscriptionCard`, `FinancialSummary`
 - **Editorial:** `Article`, `Blockquote`, `Callout`, `Footnote`, `AuthorCard`, `ArticleMetadata`, `ContentNavigation`, `Citation`, `CodeSnippet`, `Figure`, `DefinitionList`, `ReadingProgress`, `ArticleHeader`, `RelatedArticles`, `Changelog`
 
+- **Application compositions:** `DashboardShell`, `IDELayout`, `MonitoringConsole`, `AgentWorkspace`, `OperationsPanel`, `AdminLayout`, `WindowFrame`, `WindowManager`, `TaskBar`, `DesktopGrid`, `WorkspaceSwitcher`, `InspectorPanel`
+- **Terminal graphics:** `AsciiCanvas`, `AsciiImage`, `AsciiVideo`, `AsciiNoise`, `AsciiWave`, `AsciiGlobe`, `CharacterRain`, `CharacterMatrix`, `BrailleCanvas`, `BrailleChart`, `DitheredImage`, `PixelCanvas`, `PixelGrid`, `WireframeGraphic`, `CharacterMap`
+- **Telemetry & science:** `SignalMonitor`, `Oscilloscope`, `RadarDisplay`, `Spectrogram`, `SpectrumAnalyzer`, `TelemetryPanel`, `FrequencyDisplay`, `CoordinateDisplay`, `SegmentDisplay`, `SequenceViewer`, `DataMatrix`, `PolarPlot`
+- **Communication:** `MessageComposer`, `ConversationList`, `ContactList`, `ThreadPanel`, `ChannelList`, `PresenceIndicator`, `TypingIndicator`, `MessageActions`, `ReactionBar`, `MentionList`, `ActivityFeed`, `AttachmentList`
+- **Authentication & administration:** `LoginForm`, `RegistrationForm`, `PasswordResetForm`, `VerificationForm`, `AccountMenu`, `UserDirectory`, `RoleBadge`, `PermissionMatrix`, `SessionList`, `ApiKeyList`, `AuditTrail`, `SettingsGroup`
+- **Monitoring & developer utilities:** `ServiceTopology`, `HealthMatrix`, `IncidentTimeline`, `LatencyMonitor`, `UptimeGrid`, `EditorFrame`, `LineNumbers`, `Minimap`, `GitGraph`, `DebugPanel`, `BreakpointList`, `SearchResults`
+
 ## Themes
 
 The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Apply one with `data-tui-theme` on a wrapper to scope the theme.

@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label?:string;commits:{id:string;message:string;parents:string[];branch?:string}[]};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label='Commit graph',commits,class:className,...attributes}=Astro.props;
+import DiagramSurface from '../internal/DiagramSurface.astro';
+---
+<figure {...attributes} class:list={['min-w-0',className]}><DiagramSurface mode="dependency" label={label} nodes={commits.map(c=>({id:c.id,label:c.id.slice(0,7),detail:c.message,group:c.branch}))} edges={commits.flatMap(c=>c.parents.map(p=>({from:p,to:c.id})))}/><ul class="mt-2 text-xs">{commits.map(c=><li>{c.id.slice(0,7)} {c.message}</li>)}</ul></figure>

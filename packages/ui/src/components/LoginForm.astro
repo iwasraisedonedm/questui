@@ -1,0 +1,5 @@
+---
+type Props={action:string;label?:string;remember?:boolean};
+const {action,label='Sign in',remember=false}=Astro.props;
+---
+<form action={action} method="post" aria-label={label} class="min-w-0 border border-terminal-line bg-terminal-panel p-3 grid gap-2"><h2 class="font-semibold">{label}</h2><label class="tui-field">Email<input type="email" name="email" autocomplete="username" class="tui-control w-full" required/></label><label class="tui-field">Password<input type="password" name="password" autocomplete="current-password" class="tui-control w-full" required/></label>{remember&&<label class="text-xs"><input type="checkbox" name="remember" value="yes"/> Remember me</label>}<slot/><button class="tui-dev-button" type="submit">Sign in</button><slot name="footer"/></form>

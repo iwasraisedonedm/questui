@@ -139,3 +139,7 @@ Charts and diagrams are SSR SVG/CSS with native disclosure data alternatives and
 ## Batch 15 interaction contracts
 
 Native links, form controls, details/summary, scroll snap, dialog and popover are primary. Dropzone and QuantityInput dispatch native control changes; CodeSnippet reports clipboard result; ReadingProgress detaches listeners. Server actions and payment processing are caller-owned. No autoplay. Verify keyboard navigation, focus, modal dismissal, form submission and responsive overflow in runtime gates.
+
+## Batch 16 interaction contracts
+
+Native navigation, disclosure, form controls and submit intents. AsciiVideo uses a native range input with scoped custom element frame scrubbing; PixelGrid uses native checkboxes. Static instrumentation includes readable numeric data. Caller owns authentication, authorization, service health, message processing, and debugger state. No continuous animation introduced.

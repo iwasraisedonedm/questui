@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={sessions:{id:string;device:string;location?:string;lastActive:string;current?:boolean}[];form?:string;name?:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {sessions,form,name='revokeSession',class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 text-xs font-semibold uppercase tracking-wide">Sessions</h3><ul class="divide-y divide-terminal-line">{sessions.map(s=><li class="flex flex-wrap justify-between gap-2 py-2 text-xs"><div><strong>{s.device}</strong>{s.current&&<span> [CURRENT]</span>}<p class="text-terminal-muted">{s.location} · {s.lastActive}</p></div>{!s.current&&<button type="submit" form={form} name={name} value={s.id} class="tui-dev-button">Revoke</button>}</li>)}</ul></section>

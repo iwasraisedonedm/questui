@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;pixels:number[][]};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,pixels,class:className,...attributes}=Astro.props;
+const bayer=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];const art=pixels.slice(0,80).map((row,y)=>row.slice(0,160).map((v,x)=>v>(bayer[y%4][x%4]+.5)/16?'█':' ').join('')).join('\n');
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><pre role="img" aria-label={label} class="tui-b16-ascii">{art}</pre><figcaption class="text-xs text-terminal-muted">{label}</figcaption></figure>

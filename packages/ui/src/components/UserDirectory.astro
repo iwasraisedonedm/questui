@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={users:{name:string;email:string;role:string;status:string;href?:string}[];label?:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {users,label='Users',class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 text-xs font-semibold uppercase tracking-wide">{label}</h3><div class="overflow-x-auto"><table class="tui-b15-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead><tbody>{users.map(u=><tr><th scope="row">{u.href?<a href={u.href} class="text-terminal-accent underline">{u.name}</a>:u.name}</th><td>{u.email}</td><td>{u.role}</td><td>[{u.status}]</td></tr>)}</tbody></table></div></section>

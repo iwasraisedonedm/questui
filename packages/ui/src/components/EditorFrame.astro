@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={filename:string;language?:string;modified?:boolean;code:string};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {filename,language='text',modified=false,code,class:className,...attributes}=Astro.props;
+const lines=code.split('\n').length;
+---
+<section {...attributes} class:list={['tui-b16-frame',className]}><header class="tui-b16-head"><strong>{filename}{modified?' *':''}</strong><span>{language}</span><slot name="actions"/></header><pre class="tui-b16-ascii p-2"><code>{code}</code></pre><footer class="tui-b16-foot">{lines} lines <slot name="status"/></footer></section>

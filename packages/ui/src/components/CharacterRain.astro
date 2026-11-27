@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label?:string;width?:number;height?:number;seed?:number};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label='Character rain',width=36,height=14,seed=7,class:className,...attributes}=Astro.props;
+import {clampInt,grid,raster,braille,luminanceChar} from '../internal/character-graphics';const w=clampInt(width,4,100,36),h=clampInt(height,3,60,14);const art=grid(w,h,(x,y)=>{const head=((Math.imul(x+seed,2654435761)>>>0)%h);const distance=(head-y+h)%h;return distance<Math.max(2,Math.floor(h/2))?String.fromCharCode(33+((Math.imul(x+11,y+seed+3)>>>0)%90)):' ';});
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><pre role="img" aria-label={label} class="tui-b16-ascii">{art}</pre></figure>

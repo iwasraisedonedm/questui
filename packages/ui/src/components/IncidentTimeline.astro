@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label?:string;events:{time:string;title:string;detail?:string;severity?:string}[]};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const {label='Incident timeline',events,class:className,...attributes}=Astro.props;
+
+---
+<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><h3 class="mb-2 text-xs font-semibold uppercase tracking-wide">{label}</h3><ol class="tui-visual-timeline">{events.map(e=><li><time class="text-xs text-terminal-muted">{e.time}</time><h4 class="text-xs font-semibold">{e.severity?'['+e.severity+'] ':''}{e.title}</h4>{e.detail&&<p class="text-xs">{e.detail}</p>}</li>)}</ol></section>

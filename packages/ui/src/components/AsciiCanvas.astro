@@ -1,0 +1,8 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Own={label:string;rows:string[]};
+type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
+const {label,rows,class:className,...attributes}=Astro.props;
+const art=rows.slice(0,80).map(r=>r.slice(0,160)).join('\n');
+---
+<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><pre role="img" aria-label={label} class="tui-b16-ascii">{art}</pre><figcaption class="text-xs text-terminal-muted">{label}</figcaption></figure>

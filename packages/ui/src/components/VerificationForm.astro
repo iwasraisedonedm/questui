@@ -1,0 +1,6 @@
+---
+type Props={action:string;label?:string;length?:number};
+const {action,label='Verification code',length=6}=Astro.props;
+const n=Number.isFinite(length)?Math.max(4,Math.min(12,Math.trunc(length))):6;
+---
+<form action={action} method="post" class="min-w-0 border border-terminal-line bg-terminal-panel p-3 grid gap-2"><label class="tui-field">{label}<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern={'[0-9]{'+n+'}'} minlength={n} maxlength={n} required class="tui-control w-full"/></label><slot/><button type="submit" class="tui-dev-button">Verify</button></form>

@@ -1,0 +1,10 @@
+---
+type Props={label:string;frames:string[][]};
+const {label,frames}=Astro.props;
+const safe=frames.slice(0,120).map(f=>f.slice(0,80).map(r=>r.slice(0,160)).join('\n'));
+---
+<tui-ascii-frames class="block min-w-0 border border-terminal-line bg-terminal-panel p-3"><p class="text-xs">{label}</p><pre data-frame role="img" aria-label={label} class="tui-b16-ascii">{safe[0]??''}</pre><label class="grid gap-1 text-xs">Frame<input type="range" min="0" max={Math.max(0,safe.length-1)} value="0" disabled={safe.length<2}/></label><output class="text-xs">{safe.length?'1 / '+safe.length:'0 / 0'}</output><template>{safe.map(f=><pre>{f}</pre>)}</template></tui-ascii-frames>
+<script>
+class TuiAsciiFrames extends HTMLElement{connectedCallback(){if(this.dataset.ready)return;this.dataset.ready='true';const input=this.querySelector('input');const output=this.querySelector('output');const pre=this.querySelector('[data-frame]');const frames=this.querySelector('template')?.content.querySelectorAll('pre');input?.addEventListener('input',()=>{const i=Number(input.value);if(pre&&frames?.[i])pre.textContent=frames[i].textContent;if(output&&frames)output.textContent=(i+1)+' / '+frames.length;});}}
+if(!customElements.get('tui-ascii-frames'))customElements.define('tui-ascii-frames',TuiAsciiFrames);
+</script>
