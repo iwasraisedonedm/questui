@@ -52,6 +52,10 @@ Use data-tui-contract on the application scope and compose with the existing fra
 
 For exact numeric data, BarChart accepts optional unit and showScale attributes. Without them its output retains the earlier numeric-only contract. Keep missing observations separate from measured zero and supply the text or table equivalent.
 
+### Advanced opt-ins
+
+DataGrid accepts groupBy with a known column key, and bulkSelect to offer visible-row selection. Grouped sorting preserves group boundaries; selecting visible rows keeps prior hidden selections. TerminalOutput accepts searchable to filter captured lines by literal text and level. Neither option mutates the supplied data, sends requests or runs terminal commands.
+
 ## Components
 
 The package exports these Astro components:

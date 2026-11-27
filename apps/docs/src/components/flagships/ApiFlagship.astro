@@ -1,0 +1,122 @@
+---
+import { Badge, CodeBlock, KeyValue } from 'astro-tui-components';
+
+const fixtures = [
+  {
+    id: 'services',
+    title: 'List services',
+    method: 'GET',
+    path: '/api/v1/services',
+    status: '200 OK',
+    latencyMs: 42,
+    headers: [{ key: 'Content-Type', value: 'application/json' }, { key: 'X-Fixture', value: 'services' }],
+    body: {
+      status: 'ok',
+      services: [
+        { name: 'api-gateway', state: 'running' },
+        { name: 'worker-03', state: 'degraded' },
+      ],
+    },
+  },
+  {
+    id: 'empty-incidents',
+    title: 'List active incidents',
+    method: 'GET',
+    path: '/api/v1/incidents?state=active',
+    status: '200 OK',
+    latencyMs: 18,
+    headers: [{ key: 'Content-Type', value: 'application/json' }, { key: 'X-Fixture', value: 'empty-incidents' }],
+    body: { status: 'ok', incidents: [], count: 0 },
+  },
+  {
+    id: 'missing-service',
+    title: 'Read unavailable service',
+    method: 'GET',
+    path: '/api/v1/services/archived-worker',
+    status: '404 Not Found',
+    latencyMs: 24,
+    headers: [{ key: 'Content-Type', value: 'application/json' }, { key: 'X-Fixture', value: 'missing-service' }],
+    body: { status: 'not_found', message: 'This service is not in the fixture.' },
+  },
+] as const;
+---
+
+<section class="tui-flow min-w-0" aria-label="API workbench fixtures" data-api-flagship>
+  <p class="tui-type-chrome">Inspect prerecorded request and response data. Nothing is sent, and no credentials are needed.</p>
+
+  <fieldset class="tui-widget" data-api-controls hidden disabled>
+    <legend class="tui-type-label">Request selector</legend>
+    <div class="tui-widget-body tui-flow">
+      <label class="tui-contract-label" for="api-fixture-choice">Fixture request</label>
+      <select id="api-fixture-choice" class="tui-contract-control w-full min-w-0" data-api-select>
+        {fixtures.map((fixture) => <option value={fixture.id}>{fixture.title}</option>)}
+      </select>
+      <div class="tui-inline-flow">
+        <button type="button" class="tui-contract-control" data-api-load>Load fixture</button>
+        <span class="tui-type-meta" role="status" data-api-status>Fixture ready to inspect.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="tui-flow min-w-0">
+    {fixtures.map((fixture) => (
+      <section
+        class="tui-widget min-w-0"
+        aria-labelledby={'api-' + fixture.id}
+        data-api-result={fixture.id}
+        data-api-announcement={fixture.title + ': ' + fixture.status + ', ' + fixture.latencyMs + ' ms recorded.'}
+      >
+        <header class="tui-widget-header tui-inline-flow">
+          <h2 id={'api-' + fixture.id} class="tui-type-heading">{fixture.title}</h2>
+          <Badge tone={fixture.status.startsWith('200') ? 'success' : 'warning'}>{fixture.status}</Badge>
+          <span class="tui-type-meta">{fixture.latencyMs} ms recorded</span>
+        </header>
+        <div class="tui-widget-body tui-flow min-w-0">
+          <div class="tui-flow min-w-0">
+            <h3 class="tui-type-label">Request</h3>
+            <KeyValue class="break-words" items={[
+              { key: 'Method', value: fixture.method },
+              { key: 'Path', value: fixture.path },
+              { key: 'Accept', value: 'application/json' },
+            ]} />
+          </div>
+          <div class="tui-flow min-w-0">
+            <h3 class="tui-type-label">Response headers</h3>
+            <KeyValue class="break-words" items={[...fixture.headers]} />
+          </div>
+          <div class="tui-flow min-w-0">
+            <h3 class="tui-type-label">Response body</h3>
+            <div class="tui-scroll-region" role="region" aria-label="Recorded response JSON" tabindex="0"><CodeBlock filename="response.json" language="JSON" code={JSON.stringify(fixture.body, null, 2)} /></div>
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-api-flagship]')) {
+    const controls = root.querySelector<HTMLFieldSetElement>('[data-api-controls]');
+    const selection = root.querySelector<HTMLSelectElement>('[data-api-select]');
+    const load = root.querySelector<HTMLButtonElement>('[data-api-load]');
+    const status = root.querySelector<HTMLElement>('[data-api-status]');
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-api-result]')];
+    if (!controls || !selection || !load || !status || panels.length === 0) continue;
+
+    const show = () => {
+      const panel = panels.find((candidate) => candidate.dataset.apiResult === selection.value);
+      if (!panel) return;
+      for (const candidate of panels) candidate.hidden = candidate !== panel;
+      status.textContent = panel.dataset.apiAnnouncement ?? 'Fixture loaded.';
+    };
+
+    load.addEventListener('click', show);
+    show();
+    controls.disabled = false;
+    controls.hidden = false;
+  }
+</script>
+
+<style>
+  [data-api-flagship] [hidden] { display: none; }
+</style>

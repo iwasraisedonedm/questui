@@ -38,3 +38,7 @@ import Dashboard from '../components/tui/OperationsDashboardExample.astro';
 `.tui-install.json` tracks digests and the last reversible generated transaction. `rollback --target …` previews that transaction; add `--apply` to restore it. No unrelated user files are edited. Obsolete previously managed files are not pruned automatically. Do not delete or edit the ledger to bypass conflict checks.
 
 Run `node scripts/verify-registry-workflow.mjs` after the docs build. It exercises fresh, partial and repeated source installs, theme selection, incompatibility, dirty files, dry-run diff, update/rollback, traversal, symbolic links, remote dependency rejection and an isolated consumer Astro build.
+
+## Discover before installing
+
+Use pnpm tui search QUERY --kind block --registry apps/docs/dist/r to search named items, or pnpm tui inspect block/service-health --registry apps/docs/dist/r for a specific entry. Both are read-only and do not require a target. Inspect lists managed paths and registry dependencies without dumping source. The [infrastructure starter](../../templates/infrastructure-console/README.md) demonstrates a separate consumer.

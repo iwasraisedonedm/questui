@@ -1,0 +1,169 @@
+---
+import { AgentStatus, AgentTrace, AgentWorkspace, Badge, ContextMeter } from 'astro-tui-components';
+
+const workers = [
+  {
+    id:'coordinator', name:'Coordinator', state:'complete', task:'Scope the review', dependsOn:'No predecessor',
+    context:{used:19840, limit:128000},
+    events:[
+      {title:'Scope accepted', time:'09:00 UTC', state:'complete', detail:'Review the supplied release record.'},
+      {title:'Handoff recorded', time:'09:04 UTC', state:'complete', detail:'Research can start from the recorded scope.'},
+    ],
+  },
+  {
+    id:'research', name:'Research', state:'complete', task:'Verify the record', dependsOn:'Coordinator',
+    context:{used:48200, limit:128000},
+    events:[
+      {title:'Snapshot inspected', time:'09:08 UTC', state:'complete', detail:'The ready and blocked paths are represented.'},
+      {title:'Evidence prepared', time:'09:11 UTC', state:'complete', detail:'The notes are ready for engineering review.'},
+    ],
+  },
+  {
+    id:'engineer', name:'Engineer', state:'running', task:'Assemble the change', dependsOn:'Research',
+    context:{used:97200, limit:128000},
+    events:[
+      {title:'Change drafted', time:'09:14 UTC', state:'running', detail:'Validation is still in progress in this supplied trace.'},
+      {title:'Fixture check recorded', time:'09:19 UTC', state:'complete', detail:'The scenario retains the observed states.'},
+    ],
+  },
+  {
+    id:'reviewer', name:'Reviewer', state:'waiting', task:'Review the handoff', dependsOn:'Engineer',
+    context:null,
+    events:[
+      {title:'Awaiting engineering', time:'09:22 UTC', state:'pending', detail:'The next review cannot start until a candidate is supplied.'},
+    ],
+  },
+] as const;
+
+const reviews = [
+  {title:'Validate the evidence source', detail:'Confirm that the supplied trace covers the intended scope.'},
+  {title:'Review the context notes', detail:'Keep unavailable observations separate from known allocations.'},
+  {title:'Check the handoff criteria', detail:'No downstream step is represented as approved here.'},
+];
+---
+<flagship-agent-workspace class="block min-w-0">
+  <AgentWorkspace label="Agent orchestration dashboard" model="Recorded fixture · no provider attached" aria-label="Agent orchestration dashboard">
+    <div slot="agents" class="tui-flow">
+      <h3 class="tui-type-heading">Agent roster</h3>
+      <fieldset data-agent-controls disabled>
+        <legend class="tui-type-meta text-terminal-muted">Narrow the trace</legend>
+        <label for="flagship-agent-picker" class="tui-type-label">Agent</label>
+        <select id="flagship-agent-picker" data-agent-picker class="tui-contract-control w-full">
+          <option value="all">All agents</option>
+          {workers.map(worker => <option value={worker.id}>{worker.name}</option>)}
+        </select>
+        <label for="flagship-agent-trace" class="mt-2 block tui-type-label">Trace state</label>
+        <select id="flagship-agent-trace" data-agent-trace class="tui-contract-control w-full">
+          <option value="all">All states</option>
+          <option value="complete">Complete</option>
+          <option value="running">Running</option>
+          <option value="pending">Pending</option>
+        </select>
+      </fieldset>
+      <ol class="tui-flow">
+        {workers.map(worker => <li>
+          <AgentStatus label="Recorded assignment" name={worker.name} state={worker.state} task={worker.task} detail={'Depends on: '+worker.dependsOn} />
+        </li>)}
+      </ol>
+    </div>
+
+    <div class="tui-flow min-w-0">
+      <section aria-labelledby="flagship-agent-dependencies" class="tui-frame tui-cell-inset tui-flow">
+        <h3 id="flagship-agent-dependencies" class="tui-type-heading">Execution graph</h3>
+        <ol class="tui-inline-flow" aria-label="Worker dependencies in order">
+          {workers.map((worker,index) => <li class="tui-inline-flow">
+            {index>0 && <span aria-hidden="true">→</span>}<Badge>{worker.name}</Badge>
+          </li>)}
+        </ol>
+        <p class="tui-type-meta text-terminal-muted">Coordinator hands off to Research, then Engineer, then Reviewer.</p>
+      </section>
+
+      <section aria-labelledby="flagship-agent-trace-title" class="tui-flow">
+        <h3 id="flagship-agent-trace-title" class="tui-type-heading">Execution trace</h3>
+        <p role="status" data-agent-results class="tui-type-meta text-terminal-muted">{workers.reduce((total,worker)=>total+worker.events.length,0)} fixture events</p>
+        <p data-agent-empty hidden class="tui-frame tui-cell-inset">No trace events match the selected agent and state.</p>
+        {workers.map(worker => <div data-agent-panel={worker.id} class="tui-flow">
+          <h4 class="tui-type-label">{worker.name}</h4>
+          {worker.events.map(event=><div data-agent-event={event.state}>
+            <AgentTrace label={worker.name+' trace'} events={[event]} />
+          </div>)}
+        </div>)}
+      </section>
+    </div>
+
+    <div slot="composer" class="tui-flow">
+      <h3 class="tui-type-heading">Local review checklist</h3>
+      <p class="tui-type-meta text-terminal-muted">Mark items as inspected. These checks do not approve, execute or save anything.</p>
+      <fieldset data-agent-review disabled class="tui-flow">
+        <legend class="tui-type-meta">Review preparation</legend>
+        {reviews.map(review => <label class="tui-frame tui-cell-inset block">
+          <span class="tui-inline-flow"><input type="checkbox" data-agent-review-item />{review.title}</span>
+          <span class="block tui-type-meta text-terminal-muted">{review.detail}</span>
+        </label>)}
+      </fieldset>
+      <p role="status" data-agent-review-count class="tui-type-meta">0 of {reviews.length} items inspected locally</p>
+    </div>
+
+    <div slot="tools" class="tui-flow min-w-0 w-full">
+      <h3 class="tui-type-heading">Context budgets</h3>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2">
+        {workers.map(worker=>worker.context ? <ContextMeter label={worker.name+' context'} used={worker.context.used} limit={worker.context.limit} /> :
+          <section class="tui-frame tui-cell-inset"><h4 class="tui-type-label">{worker.name} context</h4><p class="text-terminal-muted">Unavailable. No observation was supplied.</p></section>)}
+      </div>
+    </div>
+  </AgentWorkspace>
+</flagship-agent-workspace>
+
+<script>
+  if (!customElements.get('flagship-agent-workspace')) {
+    customElements.define('flagship-agent-workspace', class extends HTMLElement {
+      controller?: AbortController;
+      connectedCallback() {
+        if (this.controller) return;
+        const controls=this.querySelector<HTMLFieldSetElement>('[data-agent-controls]');
+        const picker=this.querySelector<HTMLSelectElement>('[data-agent-picker]');
+        const state=this.querySelector<HTMLSelectElement>('[data-agent-trace]');
+        const status=this.querySelector('[data-agent-results]');
+        const empty=this.querySelector<HTMLElement>('[data-agent-empty]');
+        const panels=[...this.querySelectorAll<HTMLElement>('[data-agent-panel]')];
+        const review=this.querySelector<HTMLFieldSetElement>('[data-agent-review]');
+        const reviewCount=this.querySelector('[data-agent-review-count]');
+        if(!controls || !picker || !state || !status || !empty || !review || !reviewCount) return;
+        const signal=(this.controller=new AbortController()).signal;
+        const update=()=>{
+          let count=0;
+          for (const panel of panels) {
+            const selected=picker.value==='all'||panel.dataset.agentPanel===picker.value;
+            let matches=0;
+            for(const event of panel.querySelectorAll<HTMLElement>('[data-agent-event]')){
+              const shown=selected&&(state.value==='all'||state.value===event.dataset.agentEvent);
+              event.hidden=!shown;
+              if(shown) matches++;
+            }
+            panel.hidden=matches===0;
+            count+=matches;
+          }
+          status.textContent=count+' fixture '+(count===1?'event':'events');
+          empty.hidden=count!==0;
+        };
+        controls.addEventListener('change',update,{signal});
+        const inspected=()=>{
+          const items=[...review.querySelectorAll<HTMLInputElement>('[data-agent-review-item]')];
+          reviewCount.textContent=items.filter(item=>item.checked).length+' of '+items.length+' items inspected locally';
+        };
+        review.addEventListener('change',inspected,{signal});
+        controls.disabled=false;
+        review.disabled=false;
+        update();
+        inspected();
+      }
+      disconnectedCallback(){
+        this.controller?.abort();
+        this.controller=undefined;
+      }
+    });
+  }
+</script>
+<style>
+  [data-agent-panel][hidden], [data-agent-event][hidden], [data-agent-empty][hidden] { display:none; }
+</style>
