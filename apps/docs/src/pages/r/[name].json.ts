@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { resolve, dirname, relative, sep } from 'node:path';
 import { registryComponents } from '../../lib/registry-components';
 
 export const prerender = true;
@@ -26,6 +26,24 @@ export async function GET({ params }: { params: { name?: string } }) {
   const content = await readFile(sourcePath, 'utf8');
   const target = isTheme ? 'src/styles/tui-theme.css' : `src/components/tui/${name}.astro`;
 
+  const componentRoot=resolve(process.cwd(),'../../packages/ui/src/components');
+  const files=[{path:isTheme?'packages/ui/src/theme.css':`packages/ui/src/components/${title}.astro`,type:'registry:file',target,content}];
+  // Preserve relative imports in copied Astro components, including internal helpers.
+  const seen=new Set([sourcePath]);
+  async function collect(path:string,source:string){
+    for(const match of source.matchAll(/(?:from\s*|import\s*)['"](\.\.?\/[^'"]+\.(?:astro|ts|js|css))['"]/g)){
+      const dependency=resolve(dirname(path),match[1]);
+      const rel=relative(componentRoot,dependency);
+      if(rel==='..'||rel.startsWith('..'+sep)||seen.has(dependency))continue;
+      seen.add(dependency);
+      const dependencyContent=await readFile(dependency,'utf8');
+      files.push({path:'packages/ui/src/components/'+rel,type:'registry:file',target:'src/components/tui/'+rel,content:dependencyContent});
+      await collect(dependency,dependencyContent);
+    }
+  }
+  if(!isTheme){
+    await collect(sourcePath,content);
+  }
   return new Response(JSON.stringify({
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
     name,
@@ -35,12 +53,7 @@ export async function GET({ params }: { params: { name?: string } }) {
       ? 'Tailwind CSS v4 theme tokens for terminal-inspired components.'
       : `Astro ${name} component from TUI Components.`,
     ...(isTheme ? {} : { registryDependencies: ['@tui-components/theme'] }),
-    files: [{
-      path: isTheme ? 'packages/ui/src/theme.css' : `packages/ui/src/components/${title}.astro`,
-      type: 'registry:file',
-      target,
-      content,
-    }],
+    files,
   }, null, 2), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
