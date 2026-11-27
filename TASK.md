@@ -20,9 +20,12 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
-Next in requested batch two (top-level steps 26–50): 04.05. The first-batch handoff was supplied by the owner; earlier unchecked rows are not silently marked verified.
+Next in requested batch two (top-level steps 26–50): 06.01. The first-batch handoff was supplied by the owner; earlier unchecked rows are not silently marked verified.
 
 ### Verified integration checkpoint
+
+- 04.05: private plugin v2.4.0 retained direct and alias resolution and verified seven real pinned composition patterns; missing provider patterns remain missing. Release and assets read back.
+- 05.01–05.05: all 20 widget capabilities link to the verified Widget Workbench. Two targeted Chromium cases passed at 320/1280px across nine themes and three densities, including every caller state and preserved focus. Astro type/build passed. The authoring guide defines units, source, capture time, exact values, stale/degraded semantics and no polling. Private plugin v2.5.0 resolves the pinned Widget Workbench and includes its authoring rules; release and skills read back.
 
 - 04.01–04.04: 64 individual B capabilities are linked to working fixtures, including a real local countdown (no notification transport), typed existing library views, and a read-only terminal surface. Astro type/build, 356-export registry/catalog/preview parity, 12 focused Chromium cases and the expanded isolated packed Astro/Tailwind consumer passed. Broader browser, assistive technology and full catalog certification are not implied.
 
@@ -111,17 +114,17 @@ Dependencies: 03.
 - [x] 04.02 — Ship small focused batches by family: terminal, shells, data, monitoring, visualization, productivity, AI and website patterns. Use typed Astro props/slots, native HTML and minimal progressive enhancement; avoid fake backends and arbitrary dependencies.
 - [x] 04.03 — Apply component definition of done to each item; maintain existing API, README, exports, catalog, registry and docs parity where relevant.
 - [x] 04.04 — Build responsive reference compositions demonstrating cross-family interoperability; verify consumer package imports and document usage.
-- [ ] 04.05 — Update plugin component resolver and authoring workflow to reflect actual released/pinned capabilities; validate and register release.
+- [x] 04.05 — Update plugin component resolver and authoring workflow to reflect actual released/pinned capabilities; validate and register release.
 
 ## 05 — v2.5 — Track C: Tuile-inspired widgets
 
 Dependencies: 03,04 (monitoring/data foundations).
 
-- [ ] 05.01 — Establish widget contract using existing primitives: typed input, units, timestamp, source, freshness, loading, empty, error, stale, degraded and disabled states; no hidden polling or invented data.
-- [ ] 05.02 — Implement or compose CPU, memory, disk, network, service status, uptime, process, resource, agent-worker, job queue, clock, calendar, counter, shortcuts, activity, token/cost, event, system info, deployment and workflow widgets.
-- [ ] 05.03 — Define chart alternatives, accessible summaries, text labels, keyboard behavior and stable layout during data refresh; use semantic colors plus text.
-- [ ] 05.04 — Build a coherent operations dashboard from widgets, with deterministic fixture data clearly identified; verify narrow/wide layouts, themes, density and state changes.
-- [ ] 05.05 — Integrate widgets into registry and docs without duplicate source; update plugin widget-composition, data binding and resolution guidance; verify and register release.
+- [x] 05.01 — Establish widget contract using existing primitives: typed input, units, timestamp, source, freshness, loading, empty, error, stale, degraded and disabled states; no hidden polling or invented data.
+- [x] 05.02 — Implement or compose CPU, memory, disk, network, service status, uptime, process, resource, agent-worker, job queue, clock, calendar, counter, shortcuts, activity, token/cost, event, system info, deployment and workflow widgets.
+- [x] 05.03 — Define chart alternatives, accessible summaries, text labels, keyboard behavior and stable layout during data refresh; use semantic colors plus text.
+- [x] 05.04 — Build a coherent operations dashboard from widgets, with deterministic fixture data clearly identified; verify narrow/wide layouts, themes, density and state changes.
+- [x] 05.05 — Integrate widgets into registry and docs without duplicate source; update plugin widget-composition, data binding and resolution guidance; verify and register release.
 
 ## 06 — v2.6 — Track D: installation and migration
 
@@ -261,26 +264,26 @@ Each checkbox requires actual implementation or verified composition plus the de
 
 ## Track C — individual widget ledger
 
-- [ ] C.01 — CPU widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ResourceMonitor+MetricCard. State/data contract and runtime verification pending.
-- [ ] C.02 — Memory widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ResourceMonitor+Meter. State/data contract and runtime verification pending.
-- [ ] C.03 — Disk widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ResourceMonitor+Meter. State/data contract and runtime verification pending.
-- [ ] C.04 — Network widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; NetworkStatus. State/data contract and runtime verification pending.
-- [ ] C.05 — Service status widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; HealthMatrix+ServiceTopology. State/data contract and runtime verification pending.
-- [ ] C.06 — Uptime widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; UptimeGrid. State/data contract and runtime verification pending.
-- [ ] C.07 — Process widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ProcessList. State/data contract and runtime verification pending.
-- [ ] C.08 — Resource widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ResourceMonitor. State/data contract and runtime verification pending.
-- [ ] C.09 — Agent worker widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; AgentStatus+AgentWorkspace. State/data contract and runtime verification pending.
-- [ ] C.10 — Job queue widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; OperationsPanel. State/data contract and runtime verification pending.
-- [ ] C.11 — Clock widget: implement or compose typed data/state contract, preview and verification. **Baseline:** gap; NEW: clock behavior; caller supplied time. State/data contract and runtime verification pending.
-- [ ] C.12 — Calendar widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; Calendar. State/data contract and runtime verification pending.
-- [ ] C.13 — Counter widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; AnimatedCounter. State/data contract and runtime verification pending.
-- [ ] C.14 — Shortcuts widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; KeyboardShortcuts. State/data contract and runtime verification pending.
-- [ ] C.15 — Activity widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ActivityFeed. State/data contract and runtime verification pending.
-- [ ] C.16 — Token/cost widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; TokenUsage+MetricCard. State/data contract and runtime verification pending.
-- [ ] C.17 — Event widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; EventCard+Timeline. State/data contract and runtime verification pending.
-- [ ] C.18 — System info widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; KeyValue+TelemetryPanel. State/data contract and runtime verification pending.
-- [ ] C.19 — Deployment widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; ServiceTopology+StatusMessage. State/data contract and runtime verification pending.
-- [ ] C.20 — Workflow widget: implement or compose typed data/state contract, preview and verification. **Baseline:** reuse candidate; OperationsPanel+AgentTrace. State/data contract and runtime verification pending.
+- [x] C.01 — CPU widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [ResourceMonitor](packages/ui/src/components/ResourceMonitor.astro) + [MetricCard](packages/ui/src/components/MetricCard.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.02 — Memory widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [ResourceMonitor](packages/ui/src/components/ResourceMonitor.astro) + [Meter](packages/ui/src/components/Meter.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.03 — Disk widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [ResourceMonitor](packages/ui/src/components/ResourceMonitor.astro) + [Meter](packages/ui/src/components/Meter.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.04 — Network widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [NetworkStatus](packages/ui/src/components/NetworkStatus.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.05 — Service status widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [HealthMatrix](packages/ui/src/components/HealthMatrix.astro) + [ServiceTopology](packages/ui/src/components/ServiceTopology.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.06 — Uptime widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [UptimeGrid](packages/ui/src/components/UptimeGrid.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.07 — Process widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [ProcessList](packages/ui/src/components/ProcessList.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.08 — Resource widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [ResourceMonitor](packages/ui/src/components/ResourceMonitor.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.09 — Agent worker widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [AgentStatus](packages/ui/src/components/AgentStatus.astro) + [AgentWorkspace](packages/ui/src/components/AgentWorkspace.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.10 — Job queue widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [OperationsPanel](packages/ui/src/components/OperationsPanel.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.11 — Clock widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** Typed, caller-supplied capture time in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.12 — Calendar widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [Calendar](packages/ui/src/components/Calendar.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.13 — Counter widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [AnimatedCounter](packages/ui/src/components/AnimatedCounter.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.14 — Shortcuts widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [KeyboardShortcuts](packages/ui/src/components/KeyboardShortcuts.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.15 — Activity widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [ActivityFeed](packages/ui/src/components/ActivityFeed.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.16 — Token/cost widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [TokenUsage](packages/ui/src/components/TokenUsage.astro) + [MetricCard](packages/ui/src/components/MetricCard.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.17 — Event widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [EventCard](packages/ui/src/components/EventCard.astro) + [Timeline](packages/ui/src/components/Timeline.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.18 — System info widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [KeyValue](packages/ui/src/components/KeyValue.astro) + [TelemetryPanel](packages/ui/src/components/TelemetryPanel.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.19 — Deployment widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [ServiceTopology](packages/ui/src/components/ServiceTopology.astro) + [StatusMessage](packages/ui/src/components/StatusMessage.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
+- [x] C.20 — Workflow widget: implement or compose typed data/state contract, preview and verification. **Verified reference:** [OperationsPanel](packages/ui/src/components/OperationsPanel.astro) + [AgentTrace](packages/ui/src/components/AgentTrace.astro) in [Widget Workbench](apps/docs/src/pages/widget-workbench.astro) (`/widget-workbench/`).
 
 ## Cross-track acceptance gates
 
