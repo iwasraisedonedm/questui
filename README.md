@@ -42,4 +42,4 @@ Use the [Consumer Workflow](docs/components/CONSUMER-WORKFLOW.md) for a verified
 
 The [comprehensive design-system contract](design/DESIGN.md#20--design-system-coverage-and-authoring) governs new and migrated components, examples, blocks and templates. The /design-system/ workbench demonstrates its primitives, responsive panes and validated custom-theme authoring.
 
-The [framework architecture](design/ARCHITECTURE.md) defines the token, component, block and template boundaries. Browse or install the first 15 blocks at the docs site’s /blocks/ route. They reuse the existing theme, components and installer.
+The [framework architecture](design/ARCHITECTURE.md) defines the token, component, block and template boundaries. Browse or install all 150 blocks across 15 categories at the docs site’s /blocks/ route. They reuse the existing theme, components and installer.

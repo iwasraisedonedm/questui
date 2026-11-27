@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { blocks } from '../../packages/blocks/src/catalog.mjs';
 
 test('all block routes are discoverable, uniquely labeled and fit mobile',async({page,request})=>{
+  test.setTimeout(120_000);
   await page.setViewportSize({width:320,height:800});
   await page.goto('/blocks/');
   await expect(page.locator('[data-block]')).toHaveCount(blocks.length);
@@ -43,4 +44,47 @@ test('blocks preserve real filtering, disclosure, navigation and exact measureme
   await page.goto('/blocks/incident-updates/');
   await expect(page.getByText('Recovery audit',{exact:true})).toBeVisible();
   await expect(page.getByText('[PENDING]',{exact:true})).toBeVisible();
+});
+
+
+test('expanded catalog filters the 150 entries by category and name',async({page})=>{
+  await page.goto('/blocks/');
+  await expect(page.getByRole('status')).toHaveText('150 blocks');
+  await page.getByRole('combobox',{name:'Category'}).selectOption('AI & agents');
+  await expect(page.getByRole('status')).toHaveText('10 blocks');
+  await page.getByRole('searchbox',{name:'Search blocks'}).fill('prompt playground');
+  await expect(page.getByRole('status')).toHaveText('1 block');
+  await expect(page.getByRole('link',{name:'Prompt playground',exact:true})).toBeVisible();
+  await page.getByRole('searchbox',{name:'Search blocks'}).fill('zz-not-a-block');
+  await expect(page.getByRole('status')).toHaveText('No blocks match the filters.');
+  await page.getByRole('button',{name:'Clear filters'}).click();
+  await expect(page.getByRole('status')).toHaveText('150 blocks');
+  await expect(page.getByRole('searchbox',{name:'Search blocks'})).toBeFocused();
+});
+
+test('new block patterns preserve draft, checklist, change, facts and progress behavior',async({page})=>{
+  await page.goto('/blocks/prompt-playground/');
+  const task=page.getByRole('textbox',{name:'Task instruction'});
+  await page.getByRole('button',{name:'Review draft'}).click();
+  await expect(page.getByRole('status')).toContainText('Draft only');
+  await task.fill('Summarize the local document');
+  await page.getByRole('button',{name:'Review draft'}).click();
+  await expect(page.getByRole('status')).toContainText('Nothing was sent.');
+  await expect(page.getByText('Summarize the local document',{exact:true})).toBeVisible();
+  await task.fill('Updated');
+  await expect(page.getByText('Summarize the local document',{exact:true})).toHaveCount(0);
+  await page.goto('/blocks/deployment-verification/');
+  const choice=page.getByRole('checkbox',{name:'Check preview route'});
+  await choice.press('Space');
+  await expect(choice).toBeChecked();
+  await expect(page.getByRole('status')).toHaveText('2 of 3 complete');
+  await page.goto('/blocks/agent-approval-checklist/');
+  await expect(page.getByRole('checkbox',{name:/Obtain explicit owner approval/})).toBeDisabled();
+  await page.goto('/blocks/agent-configuration-diff/');
+  await expect(page.getByText('Approval required: true',{exact:true})).toBeVisible();
+  await page.goto('/blocks/session-state-inspector/');
+  await expect(page.getByText('Credential data',{exact:true})).toBeVisible();
+  await page.goto('/blocks/token-budget-meter/');
+  await expect(page.getByRole('progressbar',{name:'Input context'})).toHaveAttribute('value','48000');
+  await expect(page.getByText('Progress unavailable',{exact:true})).toBeVisible();
 });

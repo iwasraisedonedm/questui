@@ -22,3 +22,14 @@ Blocks SHALL expose appropriate native labels and keyboard behavior, render miss
 #### Scenario: No observations are supplied
 - **WHEN** a consumer omits data for an installed block
 - **THEN** the block shows an explicit empty state rather than fabricating records or network activity
+
+### Requirement: Complete categorized block catalog
+The library SHALL expose exactly 150 distinct registry entries, ten in each of 15 categories. Entries MAY reuse an existing composition, but SHALL have their own task, visible purpose and applicable caller contract. The library SHALL provide local search and category filters without making browse or install links depend on JavaScript.
+
+#### Scenario: An operator filters by category
+- **WHEN** the operator chooses one category
+- **THEN** the library shows its ten entries and announces a count; a search query can narrow the same results
+
+#### Scenario: A local draft is reviewed
+- **WHEN** a user completes and reviews an inline draft
+- **THEN** the draft displays a local review result without sending, saving or contacting a provider

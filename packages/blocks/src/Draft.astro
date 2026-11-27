@@ -1,0 +1,48 @@
+---
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import BlockFrame from './BlockFrame.astro';
+interface Props {title:string;description:string;fields?:{name:string;label:string;hint?:string;required?:boolean}[];}
+const {title,description,fields=[]}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {fields.length ? <tui-block-draft class="tui-flow">
+    <form class="tui-flow" autocomplete="off">
+      <fieldset disabled data-draft-ready class="tui-flow"><legend class="tui-type-label">Local draft</legend>
+      {fields.map(({name,label,hint,required})=><label class="tui-flow"><span>{label}</span><input type="text" class="tui-contract-control" name={name} {required} maxlength="160" />{hint&&<small>{hint}</small>}</label>)}
+      <div class="tui-inline-flow"><button class="tui-contract-control" type="submit">Review draft</button><button class="tui-contract-control" type="reset">Clear</button></div>
+      </fieldset>
+    </form>
+    <noscript><p>Draft review requires JavaScript. Nothing is submitted.</p></noscript>
+    <p role="status" data-draft-status>Draft only. No data will be sent or saved.</p>
+    <dl class="tui-flow break-words" data-draft-output></dl>
+  </tui-block-draft> : <EmptyState label="No draft fields configured" />}
+</BlockFrame>
+<script>
+  if(!customElements.get('tui-block-draft')) customElements.define('tui-block-draft',class extends HTMLElement {
+    controller?:AbortController;
+    connectedCallback() {
+      if(this.controller)return;
+      const form=this.querySelector('form'),ready=this.querySelector<HTMLFieldSetElement>('[data-draft-ready]');
+      const output=this.querySelector('[data-draft-output]'),status=this.querySelector('[data-draft-status]');
+      if(!form||!ready||!output||!status)return;
+      const signal=(this.controller=new AbortController()).signal;
+      const clear=()=>{output.replaceChildren();status.textContent='Draft only. No data will be sent or saved.';};
+      form.addEventListener('reset',clear,{signal});
+      form.addEventListener('input',clear,{signal});
+      form.addEventListener('submit',event=>{
+        event.preventDefault();
+        output.replaceChildren();
+        for(const input of form.querySelectorAll<HTMLInputElement>('input[type=text]')) {
+          if(!input.value.trim())continue;
+          const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');
+          term.textContent=input.labels?.[0]?.querySelector('span')?.textContent??input.name;
+          detail.textContent=input.value.trim();
+          row.append(term,detail);output.append(row);
+        }
+        status.textContent=output.childElementCount?'Draft ready for local review. Nothing was sent.':'No values to review.';
+      },{signal});
+      ready.disabled=false;
+    }
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+  });
+</script>

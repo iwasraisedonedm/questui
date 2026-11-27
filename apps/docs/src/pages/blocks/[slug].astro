@@ -6,12 +6,17 @@ import Queue from '../../../../../packages/blocks/src/Queue.astro';
 import Records from '../../../../../packages/blocks/src/Records.astro';
 import Measure from '../../../../../packages/blocks/src/Measure.astro';
 import History from '../../../../../packages/blocks/src/History.astro';
+import Facts from '../../../../../packages/blocks/src/Facts.astro';
+import Checklist from '../../../../../packages/blocks/src/Checklist.astro';
+import Changes from '../../../../../packages/blocks/src/Changes.astro';
+import Transfers from '../../../../../packages/blocks/src/Transfers.astro';
+import Draft from '../../../../../packages/blocks/src/Draft.astro';
 import { examples } from '../../lib/block-examples';
 export function getStaticPaths() {
   return blocks.map(block=>({params:{slug:block.slug},props:{block}}));
 }
 const {block}=Astro.props;
-const types={Nav,Queue,Records,Measure,History} as const;
+const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft} as const;
 const Block=types[block.kind as keyof typeof types];
 const data=examples[block.slug];
 if (!data) throw Error('Missing preview fixture for '+block.slug);

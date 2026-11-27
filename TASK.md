@@ -24,6 +24,8 @@ Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earli
 
 ### Verified integration checkpoint
 
+- Framework roadmap **03 / 150 Blocks**: the [block library](design/ARCHITECTURE.md#blocks-library) reaches 150 installable compositions, ten per category across the 15 planned categories. All are listed, previewable and source-installable; they reuse ten shared composition patterns and the existing design tokens/registry. This completes the numerical blocks target, not the separate applications, external integrations or publication roadmap.
+
 - Framework roadmap **01 / Framework Architecture** and **03 / Blocks Library (initial collection)**: [layer boundaries](design/ARCHITECTURE.md) are enforced by a block source layer, canonical catalog, static preview routes and local registry compilation. The first 15 installable blocks cover all 15 planned categories; all installed and built in an isolated Astro consumer. Verified the existing 356 component exports and 15 narrow browser previews. The roadmap's 150-block scale remains a progressive target; no flagship app, external runtime, release or hosted CI is implied. The older numbered provider milestone is separate.
 
 - Framework expansion, section **02 / Comprehensive Design System**: additive shared recipes and live specimens cover all twelve design families. The custom palette lab and the strict gate share the same required role pairs; BarChart can explicitly disclose units and linear bounds. See [design authority and scope](design/DESIGN.md#20--design-system-coverage-and-authoring). This is distinct from the earlier numbered reference-benchmarking rows 02.01–02.08, which are not certified by this implementation.

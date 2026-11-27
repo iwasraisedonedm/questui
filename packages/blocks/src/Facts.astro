@@ -1,0 +1,10 @@
+---
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import BlockFrame from './BlockFrame.astro';
+interface Props {title:string;description:string;facts?:{key:string;value:string|number}[];}
+const {title,description,facts=[]}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {facts.length ? <KeyValue class="break-words" items={facts} /> : <EmptyState label="No details supplied" />}
+</BlockFrame>

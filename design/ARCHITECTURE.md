@@ -6,7 +6,7 @@ The dependency direction is **tokens → shared CSS and UI primitives → blocks
 |---|---|---|
 | Tokens and CSS | packages/ui/src | One canonical token JSON, generated palettes, shared square frames, type, density, focus and semantic states |
 | Component APIs | packages/ui/src/components and index.ts | Native Astro, stable props/slots and 356 existing public exports |
-| Blocks | packages/blocks/src | Named reusable tasks built from five shared composition patterns; caller-owned data and no service side effects |
+| Blocks | packages/blocks/src | Named reusable tasks built from ten shared composition patterns; caller-owned data and no service side effects |
 | Templates and integrations | Consuming applications | Routing, data sources, authentication, persistence, integrations. Future templates can compose blocks without becoming dependencies. |
 | Docs and registry | apps/docs | Render actual block source with clearly marked fixtures and emit deterministic install targets |
 | Developer workflow | scripts/tui-workflow.mjs | One local installer handles diff, explicit apply, conflicts, repeat and rollback for both components and blocks |
@@ -15,7 +15,9 @@ A block implements an identifiable task rather than being a synonym for an exist
 
 ## Blocks library
 
-Browse /blocks/ and /blocks/SLUG/ (static [Astro routes](https://docs.astro.build/en/guides/routing/)). The first collection is **15 installable blocks across 15 categories**. The roadmap's 150 is a progressive target, not a shipped count. The five compositions support destinations, review queues, filterable records, numeric measures and dated history. Preview data is not copied into consumer projects. Auth, messaging, command, finance and governance examples are read-only; none connects to an external service.
+Browse /blocks/ and /blocks/SLUG/ (static [Astro routes](https://docs.astro.build/en/guides/routing/)). The catalog ships **150 named installable blocks across 15 categories**, with exactly ten in each category. Search and category filtering are local; without JavaScript all categories and routes are still present. Each entry has a task-specific title, purpose, inputs and fixture. Reuse ten code-level compositions: destinations, review queues, filterable records, numeric measures, dated history, key/value facts, checklists, local drafts, progress and typed changes. This is 150 compositions, not 150 primitive implementations.
+
+The registry only installs the selected entry, its shared composition and resolved component dependencies. It never installs preview values, servers, auth, commands, transport, persistence or integrations. Draft examples don't send their values; checklists track page-local state; progress and histories are caller-supplied snapshots. Auth, messaging, command, finance and governance examples don't connect to external services. These are reusable blocks, not the separate roadmap for flagship applications.
 
 Build the provider and review a local install:
 
@@ -31,4 +33,4 @@ Verification commands:
     pnpm test:registry-workflow
     pnpm exec playwright test tests/reference-app/blocks-library.spec.mjs
 
-A specimen build or browser check is not a live connected-app, SSR-adapter, or assistive-technology certification.
+The registry validator checks all 150 emitted install closures and routes; the consumer builds all installed entries and verifies the empty behavior for every shared composition. Browser coverage checks every preview at narrow width, then exercises representative workflows. A specimen build or browser check is not a live connected-app, SSR-adapter, or assistive-technology certification.

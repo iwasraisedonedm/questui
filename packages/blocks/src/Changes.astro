@@ -1,0 +1,9 @@
+---
+import DiffView from '../../ui/src/components/DiffView.astro';
+import BlockFrame from './BlockFrame.astro';
+interface Props {title:string;description:string;lines?:{kind:'add'|'remove'|'context';text:string;number?:number}[];}
+const {title,description,lines=[]}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  <div class="tui-scroll-region" role="region" aria-label={title+' change lines'} tabindex="0"><DiffView {lines} label="Before and after" /></div>
+</BlockFrame>

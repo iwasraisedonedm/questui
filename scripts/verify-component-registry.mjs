@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { roadmap, decodeExample } from '../packages/blocks/src/roadmap.mjs';
+import { blocks, blockDescriptor, emitBlockFiles } from '../apps/docs/src/lib/registry-blocks.mjs';
 import { emitRegistryModules } from '../apps/docs/src/lib/registry-dependencies.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -103,6 +105,41 @@ if (mode === 'registry' || mode === 'all') {
       }
     }
   }
+
+  const blockItems=items.filter(item=>item.type==='registry:block');
+  equalSets(blockItems.map(({name})=>name),blocks.map(({name})=>name),'Built block catalog');
+  assert.equal(blockItems.length,150);
+  assert.equal(new Set(blocks.map(block=>block.title)).size,150);
+  assert.equal(new Set(blocks.map(block=>block.description)).size,150);
+  assert.equal(new Set(blocks.map(block=>block.kind)).size,10);
+  const validRoutes=new Set(blocks.map(block=>block.route));
+  for(const {kind,raw,slug} of roadmap) {
+    const data=decodeExample(kind,raw);
+    assert.ok(Object.values(data).some(value=>Array.isArray(value)&&value.length>1),'Incomplete specimen: '+slug);
+    if(data.destinations) for(const {href} of data.destinations) {
+      if(href.startsWith('/blocks/')&&href!=='/blocks/') assert.ok(validRoutes.has(href),'Broken specimen link: '+href);
+    }
+    if(data.columns) for(const {cells} of data.rows) assert.equal(Object.keys(cells).length,data.columns.length,'Invalid record columns: '+slug);
+    if(data.fields) assert.equal(new Set(data.fields.map(field=>field.name)).size,data.fields.length,'Duplicate draft field: '+slug);
+    if(data.observations) assert.ok(data.observations.every(row=>row.value===null||Number.isFinite(row.value)),'Nonfinite fixture: '+slug);
+  }
+
+  const names=new Map(manifestEntries.map(({name,exportName})=>[exportName,name]));
+  for(const block of blocks) {
+    const descriptor=blockDescriptor(block);
+    assert.deepEqual(blockItems.find(item=>item.name===block.name),descriptor);
+    const route=await readJson('apps/docs/dist/r/'+block.name+'.json');
+    assert.deepEqual(route.files,await emitBlockFiles(root,block,names));
+    const available=new Set(route.files.map(file=>file.target));
+    for(const file of route.files) {
+      for(const [, fragment] of file.content.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+        assert.ok(available.has(posix.normalize(posix.join(posix.dirname(file.target),fragment))),'Missing block dependency: '+block.name+' -> '+fragment);
+      }
+    }
+    const page=await read('apps/docs/dist'+block.route+'index.html');
+    assert.ok(page.includes('Fixture data only.'),'Missing block preview: '+block.name);
+  }
+  console.log('block registry verification passed: 150 routes and complete install closures');
 
   const themeRoute = await readJson('apps/docs/dist/r/theme.json');
   assert.equal(themeRoute.name, 'theme', 'Built theme route is missing');

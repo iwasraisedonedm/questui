@@ -1,3 +1,4 @@
+import { roadmap, decodeExample } from '../../../../packages/blocks/src/roadmap.mjs';
 type Value=string|number|null;
 const table=(headings:string[],values:Value[][])=>({
   columns:headings.map((label,index)=>({key:'col'+index,label})),
@@ -5,6 +6,7 @@ const table=(headings:string[],values:Value[][])=>({
 });
 const event=(title:string,date:string,detail:string,state:'complete'|'active'|'pending')=>({title,date,detail,state});
 export const examples: Record<string,object> = {
+  ...Object.fromEntries(roadmap.map(row=>[row.slug,decodeExample(row.kind,row.raw)])),
   'workspace-navigation':{destinations:[{label:'Blocks library',href:'/blocks/',note:'Switch workspaces'},{label:'Workspace navigation',href:'/blocks/workspace-navigation/',current:true}]},
   'agent-review-queue':{items:[{label:'Review draft handoff',state:'waiting',detail:'Confirm the author and scope before handing off.'},{label:'Inspect tool result',state:'blocked',detail:'The caller did not provide a result. No tool will be started here.'}]},
   'service-health':table(['Service','Health','Latency (ms)'],[['API','Ready',24],['Worker','Degraded',81],['Cache','Not reported',null]]),

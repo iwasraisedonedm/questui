@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { blocks } from '../../../../packages/blocks/src/catalog.mjs';
 import { emitRegistryModules } from './registry-dependencies.mjs';
 
-const kinds = new Set(['Nav','Queue','Records','Measure','History']);
+const kinds = new Set(['Nav','Queue','Records','Measure','History','Facts','Checklist','Changes','Transfers','Draft']);
 const install = 'src/components/tui/blocks/';
 const source = 'packages/blocks/src/';
 const imports = /^import (\w+) from ['"]\.\.\/\.\.\/ui\/src\/components\/(\w+)\.astro['"];?$/gm;
