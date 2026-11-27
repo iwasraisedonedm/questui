@@ -76,12 +76,12 @@ const titleId = `${calendarId}-title`;
       button.textContent = String(date.getDate());
       button.dataset.tuiDateValue = iso;
       button.setAttribute('aria-label', new Intl.DateTimeFormat(undefined, { dateStyle: 'full' }).format(date));
-      button.setAttribute('aria-pressed', String(iso === selected));
       button.tabIndex = -1;
       if (date.getMonth() !== monthIndex) button.dataset.outside = 'true';
       button.disabled = Boolean((input.min && iso < input.min) || (input.max && iso > input.max));
       const cell = document.createElement('div');
       cell.setAttribute('role', 'gridcell');
+      if (iso === selected) cell.setAttribute('aria-selected', 'true');
       cell.append(button);
       row?.append(cell);
     }

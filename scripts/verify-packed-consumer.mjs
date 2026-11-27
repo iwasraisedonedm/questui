@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { gzipSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = resolve(root, 'packages/ui');
@@ -77,3 +78,74 @@ assert.match(css, /@container tui-widget-region/, 'packed CSS should retain the 
 
 console.log(`packed consumer verification passed: Node ${process.version}, Astro ${manifest.dependencies.astro}, Tailwind ${manifest.dependencies.tailwindcss}, static output`);
 console.log(`fixture preserved for inspection at ${runRoot}`);
+
+if (process.argv.includes('--compare-css')) {
+  // One installed tarball and identical application HTML for both builds.
+  cpSync(join(consumerDir, 'css-probe.astro'), join(consumerDir, 'src', 'pages', 'index.astro'));
+  for (const mode of ['full', 'source']) {
+    if (mode === 'source') cpSync(join(consumerDir, 'css-probe-source.css'), join(consumerDir, 'src', 'styles.css'));
+    run('pnpm', ['exec', 'astro', 'build'], consumerDir);
+    renameSync(distDir, join(consumerDir, 'dist-' + mode));
+  }
+
+  const measure = (mode) => {
+    const output = join(consumerDir, 'dist-' + mode);
+    const assets = readdirSync(join(output, '_astro')).filter((name) => name.endsWith('.css'));
+    assert.equal(assets.length, 1, 'the one-route comparison expects one emitted stylesheet');
+    const bytes = readFileSync(join(output, '_astro', assets[0]));
+    const html = readFileSync(join(output, 'index.html'), 'utf8');
+    assert.ok(html.includes('/_astro/' + assets[0]), 'the page must link the measured stylesheet');
+    return { raw: bytes.length, gzip: gzipSync(bytes).length };
+  };
+  const full = measure('full');
+  const source = measure('source');
+  console.log(JSON.stringify({ full, source, gzipReductionPercent: Math.round((1 - source.gzip / full.gzip) * 100) }));
+
+  const { chromium } = await import('@playwright/test');
+  const browser = await chromium.launch();
+  try {
+    const snapshots = [];
+    for (const mode of ['full', 'source']) {
+      const page = await browser.newPage({ viewport: { width: 390, height: 760 } });
+      const origin = 'https://css-probe.invalid';
+      const directory = join(consumerDir, 'dist-' + mode);
+      await page.route('**/*', async (route) => {
+        const url = new URL(route.request().url());
+        const path = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+        if (url.origin !== origin || !/^(index\.html|_astro\/[a-z0-9._-]+)$/i.test(path)) return route.abort();
+        return route.fulfill({ path: join(directory, path) });
+      });
+      await page.goto(origin);
+      const modes = [];
+      for (const width of [390, 900]) {
+        await page.setViewportSize({ width, height: 760 });
+        await page.getByRole('button', { name: 'Choose start date' }).press('Enter');
+        const selection = page.locator('[role="gridcell"][aria-selected="true"] > button');
+        await selection.waitFor({ state: 'visible' });
+        assert.equal(await selection.getAttribute('data-tui-date-value'), '2026-06-15');
+        assert.equal(await selection.evaluate((button) => button === document.activeElement), true);
+        const styles = await page.evaluate(() => [
+          [document.querySelector('#probe-action'), ['alignItems', 'paddingInlineStart', 'backgroundColor', 'color', 'borderRadius']],
+          [document.querySelector('#probe-badge'), ['display', 'paddingInlineStart', 'color']],
+          [document.querySelector('#probe-layout'), ['display', 'gap', 'gridTemplateColumns']],
+          [document.querySelector('[aria-selected="true"] > button'), ['backgroundColor', 'borderColor', 'outlineStyle']],
+        ].map(([element, properties]) => properties.map((property) => getComputedStyle(element)[property])));
+        modes.push(styles);
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await page.evaluate(() => document.activeElement.dataset.tuiDateValue), '2026-06-16');
+        assert.equal(await selection.getAttribute('data-tui-date-value'), '2026-06-15');
+        await page.keyboard.press('Escape');
+        assert.equal(await page.getByRole('button', { name: 'Choose start date' }).evaluate((button) => button === document.activeElement), true);
+      }
+      snapshots.push(modes);
+      await page.close();
+    }
+    assert.deepEqual(snapshots[0], snapshots[1], 'source and full imports must preserve probe styles');
+    assert.equal(snapshots[1][0][0][0], 'center', 'probe must exercise a package-only utility');
+    assert.equal(snapshots[1][0][2][2].split(' ').length, 1, 'narrow probe has one grid track');
+    assert.equal(snapshots[1][1][2][2].split(' ').length, 2, 'wide probe has two grid tracks');
+    console.log('Chromium comparison passed: representative computed styles and date grid interaction at 390px and 900px.');
+  } finally {
+    await browser.close();
+  }
+}

@@ -53,6 +53,10 @@ test('date picker honors inclusive bounds, keyboard edges, impossible ranges, an
   await trigger.click();
   const calendar = preview.getByRole('dialog', { name: /June 2026/ });
   await expect(calendar).toBeVisible();
+  const selected = calendar.getByRole('gridcell', { selected: true });
+  await expect(selected).toHaveCount(1);
+  await expect(selected.getByRole('button')).toHaveAttribute('data-tui-date-value', '2026-06-15');
+  await expect(selected.getByRole('button')).not.toHaveAttribute('aria-pressed');
   await expect(calendar.getByRole('button', { name: 'Previous month' })).toBeDisabled();
   await expect(calendar.getByRole('button', { name: 'Next month' })).toBeDisabled();
   await calendar.getByRole('button', { name: /Wednesday, June 10, 2026/ }).click();
@@ -66,6 +70,8 @@ test('date picker honors inclusive bounds, keyboard edges, impossible ranges, an
   await expect(minimum).toBeFocused();
   await minimum.press('ArrowRight');
   await expect(calendar.getByRole('button', { name: /Thursday, June 11, 2026/ })).toBeFocused();
+  await expect(selected.getByRole('button')).toHaveAttribute('data-tui-date-value', '2026-06-10');
+  await expect(input).toHaveValue('2026-06-10');
   await calendar.press('Escape');
   await expect(calendar).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -98,6 +104,7 @@ test('date picker keeps a single roving day stop without committing or trapping 
   await expect(stop).toBeEnabled();
   await expect(stop).toBeFocused();
   await expect(stop).toHaveAttribute('data-tui-date-value', '2026-07-10');
+  await expect(calendar.getByRole('gridcell', { selected: true })).toHaveCount(0);
   await page.keyboard.press('ArrowRight');
   await expect(stop).toHaveCount(1);
   await expect(stop).toBeFocused();
