@@ -8,11 +8,11 @@ const dir='apps/docs/src/components/previews/';
 const previewMap=new Map();
 // Extract only literal preview metadata, never execute Astro expressions.
 function literal(header,key){
- const escaped=key.replace(/[.*+?^${}()|[\]\\]/g,'\\const previewMap=new Map();');
- const m=header.match(new RegExp('\\b'+escaped+'=(?:\\{\\s*)?("(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\')'));
+ if(!['description','usage','api'].includes(key))throw Error('Unknown metadata key');
+ const m=header.match(new RegExp('\\b'+key+'\\s*=\\s*(?:\\{\\s*)?("(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\')'));
  if(!m)return null;
  if(m[1][0]==='"'){try{return JSON.parse(m[1]);}catch{return m[1].slice(1,-1);}}
- return m[1].slice(1,-1).replace(/\\'/g,"'");
+ return m[1].slice(1,-1).replace(/\\(['\\])/g,'$1').replace(/\\n/g,'\n').replace(/\\t/g,'\t');
 }
 for(const file of readdirSync(resolve(root,dir)).filter(p=>p.endsWith('.astro'))){
  const source=read(dir+file);

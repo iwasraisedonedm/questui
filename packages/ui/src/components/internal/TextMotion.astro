@@ -9,10 +9,11 @@ const ms=Number.isFinite(duration)?Math.max(100,Math.min(5000,duration)):600;
 <script>
   class TuiTextMotion extends HTMLElement {
     private frame=0;
+    private run=0;
     private media:MediaQueryList|null=null;
     private display:HTMLElement|null=null;
     private original='';
-    private stop=()=>{cancelAnimationFrame(this.frame);this.frame=0;if(this.display){this.display.textContent=this.original;this.display.hidden=true;}this.removeAttribute('data-running');};
+    private stop=()=>{this.run++;cancelAnimationFrame(this.frame);this.frame=0;if(this.display){this.display.textContent=this.original;this.display.hidden=true;}this.removeAttribute('data-running');};
     connectedCallback(){
       this.display=this.querySelector<HTMLElement>('[data-motion-display]');
       if(!this.display)return;
@@ -26,13 +27,13 @@ const ms=Number.isFinite(duration)?Math.max(100,Math.min(5000,duration)):600;
     private play=()=>{
       this.stop();
       if(this.media?.matches||!this.display)return;
-      const mode=this.dataset.mode;
+      const mode=this.dataset.mode, run=this.run;
       if(mode==='cursor'||mode==='glitch'){
         this.setAttribute('data-running','');
         this.frame=requestAnimationFrame(()=>{
           const target=mode==='cursor'?this.querySelector('[data-motion-cursor]'):this.querySelector('.tui-motion-readable');
           const animation=target?.getAnimations()[0];
-          if(animation)animation.finished.then(this.stop,()=>{});else this.stop();
+          if(animation)animation.finished.then(()=>{if(this.run===run)this.stop();},()=>{});else this.stop();
         });
         return;
       }
@@ -40,6 +41,7 @@ const ms=Number.isFinite(duration)?Math.max(100,Math.min(5000,duration)):600;
       const chars=Array.from(this.original), started=performance.now();
       this.setAttribute('data-running','');display.hidden=false;
       const tick=(now:number)=>{
+        if(this.run!==run)return;
         const p=Math.min(1,(now-started)/duration), count=Math.floor(chars.length*p);
         if(mode==='typewriter')display.textContent=chars.slice(0,count).join('');
         else if(mode==='reveal')display.textContent=chars.slice(0,count).join('')+chars.slice(count).map(ch=>/\s/.test(ch)?ch:'\u00a0').join('');
