@@ -2,20 +2,20 @@
 
 ## 1. Shared identity
 - [x] 1.1 Update CONCEPT.md and design/DESIGN.md with verified reference links, cell-alignment rules and widget anatomy.
-- [ ] 1.2 Implement scoped cell-relative spacing and shared frame/header/body/footer recipes in contract.css; maintain token parity where machine-readable tokens are added.
+- [x] 1.2 Implement scoped cell-relative spacing and shared frame/header/body/footer recipes in contract.css; maintain token parity where machine-readable tokens are added.
 - [x] 1.3 Implement connected panel recipes with single seams, responsive stacking and visible focus.
 
 ## 2. Reference workspace
-- [ ] 2.1 Apply shared recipes to the operations console shell and representative existing panel compositions without losing interactions.
+- [x] 2.1 Apply shared recipes to the operations console shell and representative existing panel compositions without losing interactions.
 - [x] 2.2 Add accessible density selection alongside the existing theme selector, retaining local state and deterministic data.
 - [x] 2.3 Document composition examples, state ownership, key scope and graceful narrow/empty/loading/error behavior in existing authoring documentation.
 
 ## 3. Verification
-- [ ] 3.1 Run design:check, check and build; confirm package and catalog parity.
-- [ ] 3.2 Add and execute focused interaction tests for density/theme, existing console behavior, keyboard isolation and responsive seams; inspect narrow/wide, zoom, forced colors and reduced motion as available.
+- [x] 3.1 Run design:check, check and build; confirm package and catalog parity.
+- [x] 3.2 Add and execute focused interaction tests for density/theme, existing console behavior, keyboard isolation and responsive seams; inspect narrow/wide, zoom, forced colors and reduced motion as available.
 - [ ] 3.3 Record actual results in the PR; sync verified deltas and archive only once the change is complete.
 
-Source implementation present for 1.2–2.2; runtime verification remains pending. Documentation tasks verified by remote read-back. No CI runs available; browser connection rejected access without originating context. Do not archive until verification completes.
+Foundation and representative workspace runtime checks are now recorded below. Repository-wide conformance is not certified. Do not archive while open acceptance work remains.
 
 Representative component adoption extends task 2.1 to eight existing exports (SectionFrame, WindowFrame, MetricCard, StatCard, InspectorPanel, OperationsPanel, TelemetryPanel, DebugPanel). No export additions. Runtime verification remains required.
 
@@ -23,7 +23,7 @@ Second adoption batch: Card, DashboardShell, AgentWorkspace, AgentStatus, AgentT
 
 ## 4. Universal design contract v2
 - [x] 4.1 Establish normative concept, implementation rules and conformance criteria; align visual guide.
-- [ ] 4.2 Adopt cell-relative geometry and linework across representative families; validate actual seams and state-invariant geometry.
+- [x] 4.2 Adopt cell-relative geometry and linework across representative families; validate actual seams and state-invariant geometry.
 - [ ] 4.3 Apply compact typography and state vocabulary across remaining families; record justified exceptions.
 - [ ] 4.4 Extend existing checks for relevant alignment, contrast and interaction rules; run applicable build/browser/consumer verification.
 
@@ -39,4 +39,11 @@ Second adoption batch: Card, DashboardShell, AgentWorkspace, AgentStatus, AgentT
 - [x] 6.2 Use native resource selection and confirmation; retain in-memory action history without recording cancel or Escape.
 - [x] 6.3 Build both reference routes and run the focused Chromium console suite against source from the active branch.
 
-Evidence: strict OpenSpec validation passed. The focused Astro build rendered the console and its guide. Five Chromium tests passed covering all nine theme choices, three densities, 320/390/768/1280 px layouts, constrained slots, forced colors and reduced motion, keyboard isolation, selection, and cancel/confirm. The wider catalog, full monorepo build/type checks, zoom and packed consumers remain unverified; do not sync or archive on this evidence alone.
+Evidence: strict OpenSpec validation passed. The focused Astro build rendered the console and its guide. Five Chromium tests passed covering all nine theme choices, three densities, 320/390/768/1280 px layouts, constrained slots, forced colors and reduced motion, keyboard isolation, selection, and cancel/confirm. See milestone 7 for expanded verification. Native browser zoom beyond tested reflow widths was not evaluated.
+
+## 7. Portable workbench adoption
+- [x] 7.1 Reuse connected seams in DashboardShell and AgentWorkspace without changing public slots; omit unused sidebars and footer regions.
+- [x] 7.2 Restore the registry build and preserve all 356 routes, including the existing IDELayout URL.
+- [x] 7.3 Verify the full workspace build, inventory, focused runtime and exact packed consumer.
+
+Evidence: design:check passed with two existing heuristic findings (Box, Spinner); type check passed with zero diagnostics; full build and source, preview and generated registry checks passed for 356 components. Seven targeted Chromium checks passed. A fresh package archive built in an isolated Node 24 consumer and verified omitted AgentWorkspace slots. The broader browser suite reached its failure limit on catalog accessibility, reduced-motion timing and the all-disabled tabs case. Keep 4.3/4.4 and archive open until the shared scope and catalog checks are resolved.

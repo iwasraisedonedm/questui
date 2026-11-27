@@ -53,6 +53,11 @@ assert.match(html, /Open terminal/, 'named Button component should render');
 assert.match(html, /SYSTEM READY/, 'packed Typewriter helper should render');
 assert.match(html, /GLYPH READY/, 'packed CharacterReveal helper should render');
 assert.match(html, /CONTENT READY/, 'packed Reveal should render');
+assert.match(html, /PACKED NAVIGATION/, 'packed DashboardShell should render its named slot');
+assert.match(html, /PACKED PROMPT/, 'packed AgentWorkspace should render its composer slot');
+const packedAgent = html.match(/id="packed-agent"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+assert.ok(packedAgent, 'packed AgentWorkspace should preserve its ID');
+assert.doesNotMatch(packedAgent, /<(aside|footer)\b/, 'omitted roster and tools should not create empty panes');
 
 const cssAssets = readdirSync(join(distDir, '_astro')).filter((name) => name.endsWith('.css'));
 assert.ok(cssAssets.length > 0, 'Astro output should contain generated CSS');
@@ -62,6 +67,8 @@ assert.match(css, /\.border-terminal-accent/, 'component Tailwind utilities shou
 assert.match(css, /--tui-accent/, 'packed package theme tokens should be present in generated CSS');
 assert.match(css, /\.tui-text-motion/, 'packed text motion styles should be present');
 assert.match(css, /\.tui-reveal/, 'packed reveal styles should be present');
+assert.match(css, /\.tui-widget-region/, 'packed workbench layout styles should be present');
+assert.match(css, /@container tui-widget-region/, 'packed CSS should retain the widget region query');
 
 console.log(`packed consumer verification passed: Node ${process.version}, Astro ${manifest.dependencies.astro}, Tailwind ${manifest.dependencies.tailwindcss}, static output`);
 console.log(`fixture preserved for inspection at ${runRoot}`);

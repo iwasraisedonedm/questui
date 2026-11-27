@@ -52,3 +52,13 @@ The reference workspace SHALL record only confirmed local simulations, using the
 #### Scenario: Confirm a simulation
 - **WHEN** the operator explicitly confirms the requested simulation
 - **THEN** the workspace records exactly one local entry for the captured service, announces the result, and does not contact a service
+
+### Requirement: Portable inset workbenches
+Dashboard and agent workspaces SHALL use the same available-width seam ownership as the reference console, without adding a second outside frame or changing their public slots.
+#### Scenario: Embed the workbench with its sidebar
+- **WHEN** a host embeds either workspace in a narrow slot
+- **THEN** sidebar and content stack in DOM order with a single block seam
+- **AND** they switch to a single inline seam when the slot is wide enough
+#### Scenario: Omit optional slots
+- **WHEN** a caller omits navigation, agents, composer, footer or tools
+- **THEN** the absent regions leave no empty track or redundant rule

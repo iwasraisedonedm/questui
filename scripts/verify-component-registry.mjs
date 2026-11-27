@@ -28,7 +28,12 @@ function equalSets(actual, expected, label) {
 }
 
 function toSlug(exportName) {
-  return exportName.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+  // Keep the published IDELayout route; split acronym-to-word boundaries elsewhere.
+  if (exportName === 'IDELayout') return 'idelayout';
+  return exportName
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase();
 }
 
 function section(markdown, heading) {

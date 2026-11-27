@@ -23,9 +23,11 @@ test('service search, empty recovery, and table and resource selection update th
   const resources = page.getByRole('group', { name: 'Service resources' });
   await resources.getByText('Maintenance', { exact: true }).click();
   const resource = resources.getByRole('button', { name: 'ingest-gateway-04' });
+  const geometry = await resource.evaluate(el => [el.offsetWidth, el.offsetHeight]);
   await resource.focus();
   await resource.press('Space');
   await expect(resource).toHaveAttribute('aria-pressed', 'true');
+  expect(await resource.evaluate(el => [el.offsetWidth, el.offsetHeight])).toEqual(geometry);
   await expect(page.locator('[data-selected-name]')).toHaveText('ingest-gateway-04');
   await expect(page.locator('[data-selected-region]')).toHaveText('ap-south');
 });
