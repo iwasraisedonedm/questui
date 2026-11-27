@@ -2,5 +2,13 @@
 import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'div'> & { input: number; output: number; contextLimit?: number; costLabel?: string };
 const { input, output, contextLimit, costLabel, class: className, ...attributes } = Astro.props;
+const validCount = (value: number) => Number.isFinite(value) && value >= 0;
+const formatCount = (value: number) => validCount(value) ? value.toLocaleString('en-US') : 'Unavailable';
+const total = validCount(input) && validCount(output) ? input + output : Number.NaN;
+const validLimit = typeof contextLimit === 'number' && Number.isFinite(contextLimit) && contextLimit > 0;
 ---
-<div {...attributes} class:list={['tui-dev-frame', className]}><dl class="tui-kv"><div><dt>Input</dt><dd>{input.toLocaleString('en-US')}</dd></div><div><dt>Output</dt><dd>{output.toLocaleString('en-US')}</dd></div><div><dt>Total</dt><dd>{(input+output).toLocaleString('en-US')}</dd></div>{costLabel && <div><dt>Cost</dt><dd>{costLabel}</dd></div>}</dl>{contextLimit !== undefined && contextLimit > 0 && <div class="tui-dev-body"><label>Context <meter min="0" max={contextLimit} value={Math.max(0, Math.min(contextLimit,input+output))}></meter></label><span>{input+output} / {contextLimit}</span></div>}</div>
+<div {...attributes} class:list={['tui-dev-frame', className]}><dl class="tui-kv"><div><dt>Input</dt><dd>{formatCount(input)}</dd></div><div><dt>Output</dt><dd>{formatCount(output)}</dd></div><div><dt>Total</dt><dd>{formatCount(total)}</dd></div>{costLabel && <div><dt>Cost</dt><dd>{costLabel}</dd></div>}</dl>{validLimit && <div class="tui-dev-body tui-flow">
+  <div class="tui-data-readouts"><span>Context</span><span>{formatCount(total)} / {formatCount(contextLimit)}</span></div>
+  {validCount(total) && <meter class="tui-native-meter" min={0} max={contextLimit} value={Math.min(contextLimit,total)} aria-label="Context"></meter>}
+  {validCount(total) && total > contextLimit && <p class="tui-type-meta text-terminal-danger">Context limit exceeded.</p>}
+</div>}</div>

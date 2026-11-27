@@ -5,4 +5,4 @@ type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
 const {code,start=1,label='Source code',class:className,...attributes}=Astro.props;
 
 ---
-<figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><figcaption class="text-xs">{label}</figcaption><div class="overflow-x-auto"><pre class="tui-b16-ascii">{code.split('\n').map((line,i)=><span class="block"><span aria-hidden="true" class="inline-block w-12 border-r border-terminal-line pr-2 text-right text-terminal-muted">{start+i}</span><span class="pl-2">{line||' '}</span></span>)}</pre></div></figure>
+<figure {...attributes} class:list={['tui-chart-frame',className]}><figcaption class="tui-chart-title">{label}</figcaption><div class="tui-data-scroll" tabindex="0" role="region" aria-label={label+" lines"}><pre class="tui-b16-ascii">{code.split('\n').map((line,i)=><span class="block"><span aria-hidden="true" class="inline-block w-12 border-r border-terminal-line pr-2 text-right text-terminal-muted">{start+i}</span><span class="pl-2">{line||' '}</span></span>)}</pre></div></figure>

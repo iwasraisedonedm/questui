@@ -5,4 +5,4 @@ type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
 const {filename,language='text',modified=false,code,class:className,...attributes}=Astro.props;
 const lines=code.split('\n').length;
 ---
-<section {...attributes} class:list={['tui-b16-frame',className]}><header class="tui-b16-head"><strong>{filename}{modified?' *':''}</strong><span>{language}</span><slot name="actions"/></header><pre class="tui-b16-ascii p-2"><code>{code}</code></pre><footer class="tui-b16-foot">{lines} lines <slot name="status"/></footer></section>
+<section {...attributes} class:list={['tui-b16-frame tui-widget',className]}><header class="tui-widget-header"><strong>{filename}{modified?' *':''}</strong><span>{language}</span><slot name="actions"/></header><pre class="tui-b16-ascii tui-data-scroll tui-widget-body" tabindex="0" role="region" aria-label={filename+" source code"}><code>{code}</code></pre><footer class="tui-widget-footer">{lines} lines <slot name="status"/></footer></section>

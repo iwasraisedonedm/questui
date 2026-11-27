@@ -80,3 +80,26 @@ The reference workspace SHALL provide an opt-in event scope for the current serv
 - **WHEN** the workspace is narrow or wide enough for two columns
 - **THEN** the shell uses one block or inline seam respectively without reordering the sidebar and main content
 - **AND** chrome uses the shared typography roles without shrinking meaning-bearing text below the metadata role
+
+### Requirement: Readable terminal data and instrument states
+Migrated instrumentation and terminal-data views SHALL preserve native semantics and public interfaces while consuming canonical geometry and type roles.
+
+#### Scenario: An instrument has invalid or missing observations
+- **WHEN** a view receives no valid measurements
+- **THEN** it presents an explicit unavailable state rather than making up zero-valued measurements
+
+#### Scenario: Data exceeds the available width
+- **WHEN** a table or source payload cannot reflow without losing information
+- **THEN** its named local region can be scrolled by keyboard and the exact values remain available
+
+### Requirement: Caller-owned AI widget state
+Migrated AI widgets SHALL present caller-supplied state and preserve native form behavior, events and escaping without executing tools or contacting a provider.
+
+#### Scenario: An approval is nested or canceled
+- **WHEN** a decision is activated in an inner widget or a caller cancels the decision event
+- **THEN** the parent does not dispatch a second decision and cancellation leaves the original controls usable
+
+#### Scenario: Token use exceeds or cannot be compared to the context limit
+- **WHEN** a finite usage total exceeds a valid limit
+- **THEN** the graphical meter stops at its limit while text shows the real usage and over-limit state
+- **AND** an invalid usage total is unavailable and is not plotted as zero

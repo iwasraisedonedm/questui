@@ -458,7 +458,11 @@
  .tui-histogram i { position:absolute; inset-inline:0; bottom:0; height:var(--bar-length); background:var(--tui-accent); }
  .tui-histogram span { position:absolute; inset-inline:0; bottom:0; text-align:center; color:var(--tui-bg); font-size:.65rem; background:var(--tui-accent); }
  .tui-heatmap { overflow:auto; }
- .tui-heatmap__cell { background:color-mix(in srgb,var(--tui-accent) var(--heat),var(--tui-panel)); color:var(--tui-fg); }
+ .tui-heatmap__cell {
+   background: color-mix(in srgb, var(--tui-accent) min(var(--heat), 10%), var(--tui-panel));
+   border-block-end: var(--tui-geometry-border) solid color-mix(in srgb, var(--tui-accent) var(--heat), var(--tui-line));
+   color: var(--tui-fg);
+ }
  .tui-chart__legend { list-style:none; padding:0; margin:.5lh 0 0; font-size: var(--tui-type-xs); }
  .tui-chart__legend li { display:flex; align-items:center; gap:.5ch; border-bottom: var(--tui-geometry-border) solid var(--tui-line); padding:.25lh 0; }
  .tui-chart__legend li > span { width:1ch; height:1ch; flex-shrink:0; }
@@ -738,4 +742,32 @@
 @media (forced-colors:active) {
  .tui-chart-frame { border-color:CanvasText; }
  .tui-chart__legend li > span { border:1px solid CanvasText; }
+}
+
+/* Terminal data and AI workbench chrome. */
+@layer components {
+ .tui-data-readouts { display:flex; flex-wrap:wrap; gap:var(--tui-space-1) 1ch; font-size:var(--tui-semantic-type-metadata-size); font-variant-numeric:tabular-nums; }
+ .tui-data-scroll { min-inline-size:0; max-inline-size:100%; overflow:auto; }
+ .tui-data-scroll:focus-visible { outline:var(--tui-component-control-focus-stroke) solid var(--tui-accent); outline-offset:calc(-1 * var(--tui-component-control-focus-stroke)); }
+ .tui-data-list { margin:0; padding:0; list-style:none; }
+ .tui-data-list > :last-child { border-block-end:0; }
+ .tui-data-pair, .tui-data-pair dt { min-inline-size:0; overflow-wrap:anywhere; }
+ .tui-data-pair dd, .tui-dev-table td { font-variant-numeric:tabular-nums; }
+ .tui-file-row { display:flex; align-items:center; gap:1ch; min-block-size:var(--tui-density-control); padding-block:var(--tui-space-1); }
+ .tui-topology-plot { font-size:var(--tui-semantic-type-metadata-size); line-height:var(--tui-semantic-type-metadata-line-height); }
+ .tui-topology-plot figcaption { font-size:var(--tui-component-widget-header-size); font-weight:var(--tui-component-widget-header-weight); }
+ .tui-dev-frame, .tui-chart-frame { overflow-wrap:anywhere; }
+ .tui-dev-frame { font-size:var(--tui-semantic-type-metadata-size); line-height:var(--tui-semantic-type-metadata-line-height); }
+ .tui-dev-frame summary { min-block-size:var(--tui-density-control); }
+ .tui-dev-title, .tui-tool-summary { align-items:center; padding:var(--tui-density-pad); font-size:var(--tui-component-widget-header-size); font-weight:var(--tui-component-widget-header-weight); }
+ .tui-dev-body { padding:var(--tui-density-pad); }
+ summary.tui-dev-title { display:list-item; list-style-position:inside; }
+ .tui-kv { font-size:var(--tui-semantic-type-metadata-size); }
+ .tui-kv dd { font-variant-numeric:tabular-nums; }
+ .tui-tool-summary > :last-child { font-variant-numeric:tabular-nums; }
+ .tui-b16-frame.tui-widget { background:var(--tui-panel); }
+}
+@media (forced-colors:active) {
+ .tui-data-scroll:focus-visible { outline-color:Highlight; }
+ .tui-heatmap__cell { color:CanvasText; background:Canvas; }
 }

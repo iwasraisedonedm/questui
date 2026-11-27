@@ -74,3 +74,15 @@ Evidence: design:check passed with two existing heuristic findings (Box, Spinner
 - [x] 12.3 Enforce static palette contrast and run a focused browser pass of scoped themes/densities, frame geometry and console behavior.
 
 Evidence: deterministic token drift check, 189 static token contrast pairs, Astro checks and build, 356 registry/preview entries, and 11 focused Chromium cases. The frame hierarchy is opt-in, not a rewrite of all 356 exports. Catalog-wide accessibility and motion coverage, measured upstream reference extraction, all-family adoption and external DTCG validation remain separate open work. Do not archive until that scope is closed.
+
+## 13. Remaining instrumentation and terminal-data adoption
+- [x] 13.1 Apply shared chart frames, compact readouts, panel lines and named scroll regions to monitoring, telemetry and terminal-data views without changing exports or props.
+- [x] 13.2 Distinguish missing observations from zero, preserve exact data alongside graphics, and retain semantic labels for file changes and diffs.
+- [ ] 13.3 Execute the focused keyboard, forced-colors and narrow-viewport runtime verification for the migrated views.
+
+## 14. AI widget adoption
+- [x] 14.1 Adopt shared chrome and native field rules in token, model, prompt, context, tool and agent views; keep existing interfaces.
+- [x] 14.2 Preserve the cancelable approval event and isolate decisions by instance; keep caller-owned state and visible over-limit values.
+- [ ] 14.3 Verify the migrated AI interactions with the focused browser suite, including cancelled/nested approvals and native form behavior.
+
+Source milestone only: existing wider catalog conformance, runtime verification and archive remain open.

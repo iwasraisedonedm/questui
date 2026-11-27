@@ -4,5 +4,5 @@ type Props = HTMLAttributes<'div'> & {label?:string; path:string; status:'added'
 const {label='File change',path,status,previousPath,additions,deletions,class:className,...attributes}=Astro.props;
 
 ---
-<div {...attributes} aria-label={label} class:list={['flex flex-wrap items-center gap-2 border border-terminal-line bg-terminal-panel p-2 text-xs',className]}><span class:list={['font-semibold',status==='added'?'text-terminal-success':status==='deleted'?'text-terminal-danger':'text-terminal-warning']}>[{status.toUpperCase()}]</span><span class="min-w-0 flex-1 break-all">{previousPath&&previousPath+' → '}{path}</span>{additions!==undefined&&<span class="text-terminal-success">+{additions}</span>}{deletions!==undefined&&<span class="text-terminal-danger">−{deletions}</span>}</div>
+<div role="group" {...attributes} aria-label={label} class:list={['tui-frame tui-cell-inset tui-inline-flow tui-type-meta tabular-nums',className]}><span class:list={['font-semibold',status==='added'?'text-terminal-success':status==='deleted'?'text-terminal-danger':'text-terminal-warning']}>[{status.toUpperCase()}]</span><span class="min-w-0 flex-1 break-all">{previousPath&&previousPath+' → '}{path}</span>{additions!==undefined&&<span class="text-terminal-success">+{additions}</span>}{deletions!==undefined&&<span class="text-terminal-danger">−{deletions}</span>}</div>
 
