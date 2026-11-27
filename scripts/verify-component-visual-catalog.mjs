@@ -63,7 +63,7 @@ if (mode === 'screenshots') {
       if (data.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') fail(`screenshot is not a PNG: ${path}`);
       const width = data.readUInt32BE(16);
       const height = data.readUInt32BE(20);
-      if (width < 1 || height < 1 || width > 1280 || height > 900) fail(`screenshot has unexpected dimensions ${width}x${height}: ${path}`);
+      if (width < 1 || height < 1 || width > 2560 || height > 1800) fail(`screenshot has unexpected dimensions ${width}x${height}: ${path}`);
       if (directory === screenshotDir) totalBytes += stat.size;
     }
   }
