@@ -10,6 +10,8 @@ The library brings the character of old-school terminal interfaces into semantic
 
 Modernized terminal design is the direction: precise single-pixel rules, compact titles, connected surfaces, and restrained contrast rather than heavy retro blocks or simulated desktop chrome. [textfox](https://github.com/adriankarlen/textfox) is a structural reference for continuous linework and compact chrome. Midnight Commander is not a design reference. Legacy rounded props remain compatible but square rendering is the default; double framing is exceptional.
 
+Follow explicit project scope and owner constraints first, then the canonical contract, then this illustrative visual guide. The [reference evidence](../references/TUI-DESIGN-BENCHMARK.md) records observed upstream values separately from adopted rules.
+
 The design takes visual and compositional cues from [WebTUI](https://webtui.ironclad.sh/) and [Tuimorphic](https://tuimorphic.com/docs). Those projects are references for terminal typography, character-cell spacing, box framing, themes, and component states. They are not templates to copy. This library keeps its Astro-native implementation, its public API, and its own token system.
 
 [termcn](https://www.termcn.dev/llms.txt) is an additional reference for developer-facing data, AI workflows, navigation and terminal visualization breadth. Translate useful contracts into native browser semantics and existing tokens; do not import Ink/OpenTUI runtime or copy their implementation.

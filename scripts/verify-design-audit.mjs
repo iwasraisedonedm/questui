@@ -68,6 +68,17 @@ try {
   assert.equal(command('--check').status, 1);
   assert.equal(command().status, 0);
   assert.equal(readFileSync(cssPath, 'utf8'), original);
+  const manifest = join(scratch, 'packages/ui/src/design-tokens.json');
+  const clean = readFileSync(manifest, 'utf8');
+  for (const [value, reason] of [['{invalid.missing}', /Missing token/], ['{semantic.border.region}', /Token cycle/]]) {
+    const changed = JSON.parse(clean);
+    changed.semantic.border.region = value;
+    writeFileSync(manifest, JSON.stringify(changed));
+    const invalid = command();
+    assert.notEqual(invalid.status, 0);
+    assert.match(invalid.stderr, reason);
+    assert.equal(readFileSync(cssPath, 'utf8'), original, 'invalid token graph changed generated CSS');
+  }
 } finally {
   rmSync(scratch, {recursive:true, force:true});
 }

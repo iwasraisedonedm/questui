@@ -199,7 +199,7 @@ Rockaway's verified concept supplies the architectural ideas (weighted edges, ce
 
 ## 18 / Live design workbench
 
-The /design-system/ documentation route renders canonical typography, semantic palette, spacing, frame styles, connected seams and native state examples with all nine theme choices and three densities. It consumes the manifest and shared recipes directly. Shared opt-in recipes: tui-type-meta/chrome/label/heading/body/page, tui-frame with workspace/region/heavy/double/dashed variants, tui-rule, tui-data-value, tui-state-mark/reverse, tui-status-strip, tui-cell-inset/stack, tui-action-contract. These supplement existing component APIs; no new public export is needed. Rendered verification is separate from source adoption.
+The /design-system/ documentation route renders canonical typography, semantic palette, spacing, frame styles, connected seams and native state examples with all nine theme choices and three densities. It consumes the manifest and shared recipes directly. Shared opt-in recipes: tui-type-meta/chrome/label/heading/body/page, tui-frame with workspace/region/heavy/double/dashed variants, tui-rule, tui-data-value, tui-state-mark/reverse, tui-status-strip, tui-cell-inset/stack, tui-action-contract. These supplement existing component APIs; no new public export is needed. Scoped widget bodies default to the shared 14px chrome role and dedicated heading and metadata roles; explicit semantic type or application prose overrides remain available. Rendered verification is separate from source adoption.
 
 ## 19 / Core family adoption
 

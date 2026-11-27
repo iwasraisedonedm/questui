@@ -65,6 +65,7 @@ test('the workbench applies nested themes and densities and demonstrates square 
   });
   const expected = [['4px', 'solid', '0px'], ['2px', 'solid', '0px'], ['1px', 'solid', '0px'], ['4px', 'solid', '2px']];
   const title = sample.getByRole('heading', { name: 'WORKSPACE / 4 + 4' });
+  const widgetBody = root.locator('.tui-widget-body').first();
   await expect(title).toHaveCSS('background-color', await sample.evaluate(el => getComputedStyle(el).backgroundColor));
   expect(await frameStyles()).toEqual(expected);
   await field.fill('preserve local value');
@@ -90,6 +91,8 @@ test('the workbench applies nested themes and densities and demonstrates square 
     await density.selectOption(name);
     await expect(root).toHaveAttribute('data-tui-density', name);
     await expect(density).toHaveCSS('min-block-size', minimum);
+    await expect(widgetBody).toHaveCSS('font-size', '14px');
+    await expect(widgetBody).toHaveCSS('line-height', '21px');
     expect(await frameStyles()).toEqual(expected);
   }
   await expect(field).toHaveValue('preserve local value');

@@ -28,3 +28,28 @@ test('chart alternatives provide exact values, missing cells and textual relatio
   await charts.locator('figure').filter({hasText:'Live-format fixture replay'}).locator('summary').click();
   await expect(charts.getByRole('region',{name:'Live-format fixture replay data table'})).toContainText('2026-01-01T12:04:00.000Z');
 });
+
+test('instrumentation and terminal data retain keyboard access and textual state in forced colors', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/signal-workbench/');
+  const service = page.getByRole('region', { name: 'Service status' });
+  await service.locator('summary').press('Enter');
+  await expect(service.getByText('Gateway → API', { exact: true })).toBeVisible();
+  await expect(page.getByText('[DEGRADED]', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
+
+  await page.goto('/data-workbench/');
+  const sort = page.getByRole('table', { name: 'Sortable latency' }).getByRole('button', { name: 'Latency' });
+  await sort.press('Enter');
+  await expect(sort).toBeFocused();
+  await expect(page.locator('th[aria-sort="ascending"]').first()).toContainText('Latency');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
+
+  await page.goto('/terminal-workbench/');
+  const recorded = page.getByRole('region', { name: 'Fixture output lines' });
+  await recorded.focus();
+  await expect(recorded).toBeFocused();
+  await expect(recorded).toContainText('No shell is attached.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
+});
