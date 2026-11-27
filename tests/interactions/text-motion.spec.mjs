@@ -5,6 +5,7 @@ test('text motion preserves final SSR text and supports replay',async({page})=>{
  await expect(frame.locator('.tui-motion-readable')).toHaveText('SYSTEM READY');
  await expect(frame.locator('[data-motion-display]')).toBeHidden();
  await frame.getByRole('button',{name:'Replay'}).click();
+ await expect(frame.locator('tui-text-motion')).toHaveAttribute('data-running','');
  await expect(frame.locator('tui-text-motion')).not.toHaveAttribute('data-running','',{timeout:3000});
  await expect(frame.locator('.tui-motion-readable')).toBeVisible();
 });
