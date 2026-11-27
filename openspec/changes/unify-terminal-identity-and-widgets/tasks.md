@@ -93,3 +93,8 @@ Source milestone only: existing wider catalog conformance, runtime verification 
 - [ ] 15.3 Verify narrow and wide container layouts, optional slots, focus order and nested density in focused browser coverage.
 
 Source implementation uses the existing widget-region contract. Runtime verification remains open.
+
+## 16. Domain card adoption
+- [ ] 16.1 Normalize commerce, editorial, media, profile, event and feature cards with shared widget anatomy, compact type and numeric roles. Source implementation present; verify rendered variants.
+- [ ] 16.2 Continue remaining transaction, communication and calendar surfaces without changing public interfaces.
+- [ ] 16.3 Verify media proportions, long labels, optional slots, focus, featured state and all density variants.
