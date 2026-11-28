@@ -1,10 +1,10 @@
 # Widget recipes
 
-Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. There are 106 recipes, including a [52-type diagram atlas](DIAGRAM-ATLAS.md) built around original terminal-native examples. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
+Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. There are 107 recipes, including a [52-type diagram atlas](DIAGRAM-ATLAS.md) built around original terminal-native examples. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
 
 | Batch | Gallery | Examples |
 | --- | --- | --- |
-| 01 | `/widgets/01/` Operations & observability | Service Health, Regional Uptime, SLO Error Budget |
+| 01 | `/widgets/01/` Operations & observability | Incident Replay, Service Health, SLO Error Budget |
 | 02 | `/widgets/02/` AI & agents | Trace Waterfall, Context Ledger, Review Gate |
 | 03 | `/widgets/03/` Analytics & data | Conversion Funnel, Retention Cohorts, Forecast Range |
 | 04 | `/widgets/04/` Delivery & developer workflows | Test Suite Matrix, HTTP Exchange Inspector, Asset Size Budget |
@@ -25,6 +25,12 @@ pnpm tui add widget-service-health-panel --target /path/to/app --registry apps/d
 ```
 
 Review the plan and repeat with `--apply`. Use the installed `TuiTheme.astro` wrapper and import `src/components/tui/widgets/service-health-panel.astro`. Supply your own typed `data`; the gallery's fixtures are not installed. `title` and `class` are optional overrides. The default palette is Tokyo Night Night; inherited tokens adapt to the other project palettes and to your own CSS. The registry manages copied files with its usual conflict checks. Recipes do not poll, authenticate, or perform operational actions.
+
+## Incident replay
+
+Open `/widgets/01/#incident-replay` to see deploys, alerts, P95 latency, and error rate on an aligned UTC axis. Install `widget-incident-replay` with the local registry. Supply a positive-length window, event timestamps and metric timestamps as Unix epoch milliseconds, latency in milliseconds, and error rate in percentage points (0–100). Keep one sample per timestamp. Use `null` for an unavailable metric; a measured zero remains visible at the baseline. The exact data tables open without JavaScript.
+
+The supplied window is fixed; records outside it are omitted and counted. P95 latency and error rate use independent zero-based vertical scales. Samples are not interpolated. This is a static snapshot, not a live telemetry collector or a claim about what caused an incident.
 
 ## Trace waterfall
 
