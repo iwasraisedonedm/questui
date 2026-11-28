@@ -1,0 +1,31 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { items: { ref: string; name: string; origin: string; state: 'included' | 'missing' | 'withheld'; note?: string }[]; caseId?: string };
+}
+const { title = 'Evidence manifest', class: className, data } = Astro.props;
+const items = data?.items ?? [];
+const tones = { included: 'success', missing: 'warning', withheld: 'neutral' } as const;
+---
+<WidgetFrame {title} class={className}>
+  {items.length ? (
+    <ol role="list" class="divide-y divide-terminal-line border-y border-terminal-line">
+      {items.map(({ ref, name, origin, state, note }) => (
+        <li class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-2 py-2">
+          <code class="tui-type-meta max-w-[10ch] text-terminal-muted [overflow-wrap:anywhere]">{ref}</code>
+          <div class="min-w-0 [overflow-wrap:anywhere]">
+            <div class="flex flex-wrap items-baseline justify-between gap-1">
+              <strong>{name}</strong><Badge tone={tones[state]}>{state}</Badge>
+            </div>
+            <p class="tui-type-meta text-terminal-muted">Origin: {origin}</p>
+            {note && <p class="mt-1">{note}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  ) : <p class="text-terminal-muted">No evidence references were supplied.</p>}
+  {data?.caseId && <span slot="footer">Review: {data.caseId} · References only</span>}
+</WidgetFrame>

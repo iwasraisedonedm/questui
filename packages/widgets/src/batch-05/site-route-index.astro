@@ -1,0 +1,28 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Data = { sections: { name: string; routes: { label: string; path: string; current?: boolean }[] }[] };
+type Props = { data?: Data; title?: string; class?: string };
+const { data, title = 'Site route index', class: className } = Astro.props;
+const sections = data?.sections.map(section => ({
+  ...section,
+  routes: section.routes.filter(route => /^\/(?![\/\\])\S*$/.test(route.path)),
+})).filter(section => section.routes.length) ?? [];
+---
+
+<WidgetFrame {title} class={className}>
+  {sections.length ? (
+    <nav aria-label={title} class="tui-flow [overflow-wrap:anywhere]">
+      {sections.map(section => <div>
+        <p class="tui-type-label text-terminal-muted">{section.name}</p>
+        <ul class="divide-y divide-terminal-line border-bs border-terminal-line">
+          {section.routes.map(route => <li class="flex flex-wrap items-center justify-between gap-x-3 py-1">
+            <a href={route.path} aria-current={route.current ? 'page' : undefined} class="inline-flex min-h-6 items-center underline text-terminal-accent">{route.label}</a>
+            {route.current ? <Badge>Current</Badge> : <code class="tui-type-meta text-terminal-muted">{route.path}</code>}
+          </li>)}
+        </ul>
+      </div>)}
+    </nav>
+  ) : <p class="text-terminal-muted">No local routes supplied.</p>}
+</WidgetFrame>

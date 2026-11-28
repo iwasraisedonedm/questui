@@ -1,0 +1,35 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Progress from '../../../ui/src/components/Progress.astro';
+
+type Phase = 'done' | 'next' | 'blocked';
+type Data = { migration: string; checkpoints: { label: string; phase: Phase; note?: string }[] };
+const phases = {
+  done: { label: 'Done', tone: 'success' },
+  next: { label: 'Pending', tone: 'neutral' },
+  blocked: { label: 'Blocked', tone: 'warning' },
+} as const;
+interface Props { data?: Data; title?: string; class?: string; }
+const { data, title = 'Migration checkpoint', class: className } = Astro.props;
+const count = data?.checkpoints.filter((checkpoint) => checkpoint.phase === 'done').length ?? 0;
+---
+<WidgetFrame {title} class={className}>
+  {data?.checkpoints.length ? (
+    <div class="tui-flow">
+      <div class="tui-flow">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-2"><strong>{data.migration}</strong><span class="tui-type-meta tabular-nums">{count} / {data.checkpoints.length} complete</span></div>
+        <Progress value={count} max={data.checkpoints.length} label="Completed migration checkpoints" />
+      </div>
+      <ol class="m-0 divide-y divide-terminal-line border-t border-terminal-line" role="list">{data.checkpoints.map((checkpoint, index) => (
+        <li class="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 py-2">
+          <span aria-hidden="true" class="tui-type-meta text-terminal-muted tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+          <div>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1"><strong>{checkpoint.label}</strong><Badge tone={phases[checkpoint.phase].tone}>{phases[checkpoint.phase].label}</Badge></div>
+            {checkpoint.note && <p class="tui-type-meta text-terminal-muted">{checkpoint.note}</p>}
+          </div>
+        </li>
+      ))}</ol>
+    </div>
+  ) : <p class="text-terminal-muted">No migration checkpoints recorded.</p>}
+</WidgetFrame>

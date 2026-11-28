@@ -1,0 +1,25 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Progress from '../../../ui/src/components/Progress.astro';
+
+type Data = { items: { label: string; measuredBytes: number | null; budgetBytes: number }[] };
+interface Props { data?: Data; title?: string; class?: string; }
+const { data, title = 'Asset size budget', class: className } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.items.length ? (
+    <ul class="m-0 divide-y divide-terminal-line" role="list">{data.items.map((item) => {
+      const value = item.measuredBytes !== null && Number.isFinite(item.measuredBytes) && item.measuredBytes >= 0 ? item.measuredBytes : null;
+      const budget = Number.isFinite(item.budgetBytes) && item.budgetBytes > 0 ? item.budgetBytes : null;
+      const excess = value !== null && budget !== null && value > budget ? value - budget : null;
+      return <li class="tui-flow py-2 first:pt-0 last:pb-0">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1"><strong>{item.label}</strong>
+          {excess !== null && <Badge tone="danger">+{excess} B over</Badge>}
+        </div>
+        {value !== null && budget !== null && <Progress value={Math.min(value, budget)} max={budget} label={`${item.label} budget consumed`} />}
+        <p class="tui-type-meta tabular-nums"><span class="text-terminal-muted">Observed / </span>{value === null ? 'Not measured' : `${value} B`} <span class="text-terminal-muted">· Limit / </span>{budget === null ? 'Not set' : `${budget} B`}</p>
+      </li>;
+    })}</ul>
+  ) : <p class="text-terminal-muted">No asset budgets supplied.</p>}
+</WidgetFrame>

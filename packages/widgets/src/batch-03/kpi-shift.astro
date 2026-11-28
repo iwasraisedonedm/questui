@@ -1,0 +1,28 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Props = { title?: string; class?: string; data?: { metric: string; unit?: string; current: number | null; previous: number | null } };
+const { title = 'KPI shift', class: className, data } = Astro.props;
+const current = typeof data?.current === 'number' && Number.isFinite(data.current) ? data.current : null;
+const previous = typeof data?.previous === 'number' && Number.isFinite(data.previous) ? data.previous : null;
+const delta = current !== null && previous !== null ? current - previous : null;
+const format = (value: number | null) => value === null || !Number.isFinite(value) ? 'Not reported' : [value, data?.unit].filter(v => v !== undefined && v !== '').join(' ');
+---
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="tui-flow [overflow-wrap:anywhere]">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <p class="tui-type-label text-terminal-muted">{data.metric}</p>
+        <Badge>{delta === null || !Number.isFinite(delta) ? 'Uncompared' : delta > 0 ? 'Increased' : delta < 0 ? 'Decreased' : 'Unchanged'}</Badge>
+      </div>
+      <dl class="grid min-w-0 grid-cols-2 gap-2 tabular-nums">
+        <div class="flex flex-col border-e border-terminal-line pe-2"><dt class="tui-type-meta">Current</dt><dd class="text-lg font-semibold">{format(current)}</dd></div>
+        <div class="flex flex-col"><dt class="tui-type-meta">Previous</dt><dd class="text-lg">{format(previous)}</dd></div>
+        <div class="col-span-2 flex flex-wrap justify-between gap-2 border-t border-terminal-line pt-2">
+          <dt>Change</dt><dd>{delta !== null && delta > 0 && Number.isFinite(delta) ? '+' : ''}{format(delta)}</dd>
+        </div>
+      </dl>
+    </div>
+  ) : <p class="text-terminal-muted">No comparison supplied.</p>}
+</WidgetFrame>

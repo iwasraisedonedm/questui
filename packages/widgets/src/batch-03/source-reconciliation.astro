@@ -1,0 +1,34 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Table from '../../../ui/src/components/Table.astro';
+
+type Snapshot = { key: string; count: number | null };
+type Props = { title?: string; class?: string; data?: { leftLabel: string; rightLabel: string; left: Snapshot[]; right: Snapshot[] } };
+const { title = 'Source reconciliation', class: className, data } = Astro.props;
+const left = new Map<string, number | null>(data?.left.map(({ key, count }) => [key, count]));
+const right = new Map<string, number | null>(data?.right.map(({ key, count }) => [key, count]));
+const duplicateKeys = data && (left.size !== data.left.length || right.size !== data.right.length);
+const keys = [...new Set([...left.keys(), ...right.keys()])];
+const readCount = (value: number | null | undefined) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+const rows = keys.map(key => {
+  const a = readCount(left.get(key));
+  const b = readCount(right.get(key));
+  return { key, a, b, state: a === null || b === null ? 'Unpaired' : a === b ? 'Match' : 'Differs' };
+});
+const mismatch = rows.filter(row => row.state === 'Differs').length;
+---
+<WidgetFrame {title} class={className}>
+  {data && rows.length && !duplicateKeys ? (
+    <div class="tui-flow">
+      <p class="flex flex-wrap justify-between gap-2 tabular-nums">
+        <span>{rows.length} keys across both sources</span><span class:list={[mismatch && 'text-terminal-warning']}>{mismatch} different</span>
+      </p>
+      <div class="tui-data-scroll" role="region" aria-label="Source reconciliation table" tabindex="0">
+        <Table caption="Counts by shared key" compact class="overflow-visible [overflow-wrap:anywhere] [&_td]:text-end [&_td]:tabular-nums">
+          <thead><tr><th scope="col">Key</th><th scope="col">{data.leftLabel}</th><th scope="col">{data.rightLabel}</th><th scope="col">Result</th></tr></thead>
+          <tbody>{rows.map(({ key, a, b, state }) => <tr><th scope="row">{key}</th><td>{a ?? 'Not reported'}</td><td>{b ?? 'Not reported'}</td><td>{state}</td></tr>)}</tbody>
+        </Table>
+      </div>
+    </div>
+  ) : <p class="text-terminal-muted">{duplicateKeys ? 'A source included the same key more than once. Supply one count per key.' : 'No keys supplied by either source.'}</p>}
+</WidgetFrame>

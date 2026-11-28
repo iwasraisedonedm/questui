@@ -1,0 +1,19 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Heatmap from '../../../ui/src/components/Heatmap.astro';
+
+type Props = { title?: string; class?: string; data?: { periods: string[]; cohorts: { label: string; values: (number | null)[] }[] } };
+const { title = 'Retention cohorts', class: className, data } = Astro.props;
+const cohorts = data?.cohorts.map(({ label, values }) => ({
+  label,
+  values: values.map(value => typeof value === 'number' && value >= 0 && value <= 100 ? value : null),
+})) ?? [];
+---
+<WidgetFrame {title} class={className}>
+  {data?.periods.length && cohorts.length ? (
+    <div class="tui-flow">
+      <p class="tui-type-meta text-terminal-muted">Percent retained by signup cohort and elapsed period. A dash means not reported.</p>
+      <Heatmap label="Retention (%)" columns={data.periods} rows={cohorts} class="border-0 bg-transparent p-0" />
+    </div>
+  ) : <p class="text-terminal-muted">No retention cohorts and periods supplied.</p>}
+</WidgetFrame>

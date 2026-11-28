@@ -1,0 +1,30 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Props = { title?: string; class?: string; data?: { period: string; unit?: string; low: number; estimate: number; high: number } };
+const { title = 'Forecast range', class: className, data } = Astro.props;
+const valid = data && [data.low, data.estimate, data.high].every(Number.isFinite) && data.low <= data.estimate && data.estimate <= data.high;
+const magnitude = data ? Math.max(1, Math.abs(data.low), Math.abs(data.high)) : 1;
+const span = data ? data.high / magnitude - data.low / magnitude : 0;
+const marker = data && span > 0 ? Math.min(100, Math.max(0, (data.estimate / magnitude - data.low / magnitude) / span * 100)) : 50;
+const format = (value: number) => [value, data?.unit].filter(v => v !== undefined && v !== '').join(' ');
+---
+<WidgetFrame {title} class={className}>
+  {valid && data ? (
+    <figure class="tui-flow min-w-0 [overflow-wrap:anywhere]">
+      <figcaption class="flex flex-wrap items-center justify-between gap-2"><span>{data.period}</span><Badge>Forecast</Badge></figcaption>
+      <div class="px-[1ch]" aria-hidden="true">
+        <div class="relative h-4 border-x border-terminal-muted bg-terminal-raised">
+          <div class="absolute inset-x-0 top-1/2 border-t border-terminal-muted"></div>
+          <i class="absolute inset-y-0 w-0 border-s-2 border-terminal-accent" style={`inset-inline-start:${marker}%`}></i>
+        </div>
+      </div>
+      <dl class="grid grid-cols-3 gap-2 tabular-nums">
+        <div><dt class="tui-type-meta">Lower</dt><dd>{format(data.low)}</dd></div>
+        <div class="text-center"><dt class="tui-type-meta">Estimate</dt><dd class="font-semibold">{format(data.estimate)}</dd></div>
+        <div class="text-end"><dt class="tui-type-meta">Upper</dt><dd>{format(data.high)}</dd></div>
+      </dl>
+    </figure>
+  ) : <p class="text-terminal-muted">{data ? 'Expected finite lower and upper bounds around the estimate.' : 'No forecast range supplied.'}</p>}
+</WidgetFrame>

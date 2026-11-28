@@ -1,0 +1,30 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Priority = 'ready' | 'review' | 'blocked';
+type Data = { updates: { package: string; installed: string; proposed: string; priority: Priority; reason: string }[] };
+const priorities = {
+  ready: { label: 'Ready', tone: 'success' },
+  review: { label: 'Review', tone: 'warning' },
+  blocked: { label: 'Blocked', tone: 'danger' },
+} as const;
+interface Props { data?: Data; title?: string; class?: string; }
+const { data, title = 'Dependency update docket', class: className } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.updates.length ? (
+    <ul class="m-0 divide-y divide-terminal-line" role="list">{data.updates.map((update) => (
+      <li class="py-2 first:pt-0 last:pb-0">
+        <details>
+          <summary class="cursor-pointer"><strong>{update.package}</strong> <Badge tone={priorities[update.priority].tone}>{priorities[update.priority].label}</Badge></summary>
+          <p class="ps-3 pt-1">{update.reason}</p>
+        </details>
+        <dl class="flex flex-wrap gap-x-3 gap-y-1 ps-3 pt-1 tui-type-meta tabular-nums">
+          <div class="flex gap-1"><dt class="text-terminal-muted">From</dt><dd>{update.installed}</dd></div>
+          <div class="flex gap-1"><dt class="text-terminal-muted">To</dt><dd>{update.proposed}</dd></div>
+        </dl>
+      </li>
+    ))}</ul>
+  ) : <p class="text-terminal-muted">No dependency updates queued for review.</p>}
+</WidgetFrame>

@@ -1,0 +1,26 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Table from '../../../ui/src/components/Table.astro';
+
+type Data = { plans: [string, string]; features: { name: string; values: [string | boolean | null, string | boolean | null] }[] };
+type Props = { data?: Data; title?: string; class?: string };
+const { data, title = 'Plan feature matrix', class: className } = Astro.props;
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.features.length ? (
+    <div class="min-w-0 [overflow-wrap:anywhere]">
+      <Table caption="Feature availability by plan" compact>
+        <thead><tr><th scope="col">Feature</th>{data.plans.map(plan => <th scope="col">{plan}</th>)}</tr></thead>
+        <tbody>
+          {data.features.map(feature => <tr>
+            <th scope="row">{feature.name}</th>
+            {feature.values.map(value => <td>
+              {value === true ? <><span aria-hidden="true">[+]</span> Included</> : value === false ? 'Not included' : value ?? 'Not specified'}
+            </td>)}
+          </tr>)}
+        </tbody>
+      </Table>
+    </div>
+  ) : <p class="text-terminal-muted">No feature comparison supplied.</p>}
+</WidgetFrame>

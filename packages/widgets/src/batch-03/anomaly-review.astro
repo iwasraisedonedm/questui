@@ -1,0 +1,34 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Observation = { label: string; observed: number | null; lower: number; upper: number; note?: string };
+type Props = { title?: string; class?: string; data?: { unit?: string; observations: Observation[] } };
+const { title = 'Anomaly review', class: className, data } = Astro.props;
+const observations = data?.observations ?? [];
+const state = ({ observed, lower, upper }: Observation) => {
+  if (!Number.isFinite(lower) || !Number.isFinite(upper) || lower > upper) return 'Invalid range';
+  if (typeof observed !== 'number' || !Number.isFinite(observed)) return 'Not reported';
+  return observed < lower ? 'Below range' : observed > upper ? 'Above range' : 'Within range';
+};
+const format = (value: number | null) => value !== null && Number.isFinite(value) ? [value, data?.unit].filter(v => v !== undefined && v !== '').join(' ') : 'Not reported';
+---
+<WidgetFrame {title} class={className}>
+  {observations.length ? (
+    <ul role="list" class="divide-y divide-terminal-line [overflow-wrap:anywhere]">
+      {observations.map(row => {
+        const status = state(row);
+        return <li class="py-1">
+          <details>
+            <summary class="cursor-pointer space-x-2 py-1"><span>{row.label}</span><Badge tone={status === 'Above range' || status === 'Below range' || status === 'Invalid range' ? 'warning' : 'neutral'}>{status}</Badge></summary>
+            <dl class="ms-[2ch] grid grid-cols-2 gap-2 pb-2 text-sm tabular-nums">
+              <div><dt class="tui-type-meta">Observed</dt><dd>{format(row.observed)}</dd></div>
+              <div><dt class="tui-type-meta">Expected</dt><dd>{format(row.lower)} to {format(row.upper)}</dd></div>
+              {row.note && <div class="col-span-2"><dt class="tui-type-meta">Note</dt><dd>{row.note}</dd></div>}
+            </dl>
+          </details>
+        </li>;
+      })}
+    </ul>
+  ) : <p class="text-terminal-muted">No observations supplied for review.</p>}
+</WidgetFrame>

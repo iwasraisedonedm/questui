@@ -8,13 +8,13 @@ test('all batches preview ten recipes, with no document overflow at 320px', asyn
   await expect(page.locator('[data-flagship] h2')).toHaveCount(widgetBatches.length);
   for (const { id, entries } of widgetBatches) {
     await page.goto('/widgets/' + id + '/');
-    await expect(page.locator('[data-flagship] h2')).toHaveCount(10);
+    await expect(page.locator('[data-widget-recipe] > h2')).toHaveCount(10);
     for (const { slug, title } of entries) {
       const entry = page.locator('#' + slug);
       await expect(entry.getByRole('heading', { name: title, exact: true })).toBeVisible();
       await expect(entry.locator('details summary').filter({ hasText: 'Install ' + title })).toHaveCount(1);
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Batch ' + id).toBe(true);
   }
 });
 
@@ -33,4 +33,28 @@ test('widget recipe inherits palettes and exposes its source and dependency map 
     '/r/widget-service-health-panel.json',
   );
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
+});
+
+test('recipes stay readable without JavaScript and long code scrolls inside its panel', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 850 } });
+  try {
+    await page.goto('/widgets/02/#tool-call-transcript');
+    const transcript = page.locator('#tool-call-transcript');
+    await transcript.getByText('read_report', { exact: true }).click();
+    await expect(transcript.getByRole('region', { name: 'Recorded input', exact: true }).first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.goto('/widgets/05/#code-quickstart');
+    const recipe = page.locator('#code-quickstart');
+    await recipe.getByText('Install Code quickstart', { exact: true }).press('Enter');
+    await expect(recipe.getByRole('link', { name: 'View widget source and dependencies' })).toBeVisible();
+    const code = recipe.getByRole('region', { name: 'Example code' });
+    await expect(code).toBeVisible();
+    await code.focus();
+    expect(await code.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+    await code.press('ArrowRight');
+    await expect.poll(() => code.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await page.close();
+  }
 });

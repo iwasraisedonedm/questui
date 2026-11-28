@@ -1,0 +1,25 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Data = { version: string; published: string; channel: 'Stable' | 'Preview'; highlights: { kind: 'Added' | 'Changed' | 'Fixed'; text: string }[]; breaking?: string };
+type Props = { data?: Data; title?: string; class?: string };
+const { data, title = 'Release bulletin', class: className } = Astro.props;
+---
+
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="tui-flow [overflow-wrap:anywhere]">
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p class="font-semibold tabular-nums">{data.version} <time class="ms-2 tui-type-meta text-terminal-muted" datetime={data.published}>{data.published}</time></p>
+        <Badge tone={data.channel === 'Preview' ? 'accent' : 'neutral'}>{data.channel}</Badge>
+      </div>
+      {data.breaking && <p class="border-s border-terminal-warning ps-2"><strong>Breaking change:</strong> {data.breaking}</p>}
+      {data.highlights.length ? <ul class="divide-y divide-terminal-line">
+        {data.highlights.map(({ kind, text }) => <li class="grid grid-cols-[minmax(0,7ch)_minmax(0,1fr)] gap-2 py-2">
+          <span class="tui-type-meta text-terminal-muted">{kind}</span><span>{text}</span>
+        </li>)}
+      </ul> : <p class="text-terminal-muted">No release notes supplied.</p>}
+    </div>
+  ) : <p class="text-terminal-muted">No release bulletin supplied.</p>}
+</WidgetFrame>

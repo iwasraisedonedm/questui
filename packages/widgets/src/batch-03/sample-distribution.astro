@@ -1,0 +1,25 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Histogram from '../../../ui/src/components/Histogram.astro';
+
+type Props = { title?: string; class?: string; data?: { unit?: string; samples: (number | null)[] } };
+const { title = 'Sample distribution', class: className, data } = Astro.props;
+const samples = data?.samples ?? [];
+const finite = samples.filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
+const format = (value: number) => [value, data?.unit].filter(v => v !== undefined && v !== '').join(' ');
+const limits = finite.reduce(([low, high], value) => [Math.min(low, value), Math.max(high, value)], [Infinity, -Infinity]);
+const canBin = finite.length <= 10_000 && Number.isFinite(limits[1] - limits[0]);
+---
+<WidgetFrame {title} class={className}>
+  {finite.length ? (
+    <div class="tui-flow [overflow-wrap:anywhere]">
+      <dl class="grid min-w-0 grid-cols-3 gap-2 border-b border-terminal-line pb-2 tabular-nums">
+        <div><dt class="tui-type-meta">Samples</dt><dd class="font-semibold">{finite.length}</dd></div>
+        <div><dt class="tui-type-meta">Min</dt><dd>{format(limits[0])}</dd></div>
+        <div><dt class="tui-type-meta">Max</dt><dd>{format(limits[1])}</dd></div>
+      </dl>
+      {canBin ? <Histogram label={data?.unit ? `Samples by interval (${data.unit})` : 'Samples by interval'} values={finite} bins={6} class="border-0 bg-transparent p-0" /> : <p class="tui-type-meta text-terminal-muted">Chart unavailable for this sample size or range; exact bounds are shown above.</p>}
+      {samples.length > finite.length && <p class="tui-type-meta text-terminal-muted">{samples.length - finite.length} not reported; excluded from bins.</p>}
+    </div>
+  ) : <p class="text-terminal-muted">No finite samples supplied.</p>}
+</WidgetFrame>

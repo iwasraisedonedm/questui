@@ -1,0 +1,36 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import TokenUsage from '../../../ui/src/components/TokenUsage.astro';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { inputTokens: number | null; outputTokens: number | null; billedUsd: number | null; budgetUsd?: number; window?: string };
+}
+const { title = 'Token spend', class: className, data } = Astro.props;
+const measured = (value: number | null | undefined): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
+const tokens = (value: number | null | undefined) =>
+  measured(value) && Number.isSafeInteger(value) ? value : Number.NaN;
+const currency = (value: number) => value.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 6 });
+const spent = data?.billedUsd;
+const budget = data?.budgetUsd;
+---
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="tui-flow">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <p class="tui-type-meta text-terminal-muted">Recorded spend</p>
+          <strong class="text-xl tabular-nums">{measured(spent) ? currency(spent) : 'Not reported'}</strong>
+        </div>
+        {measured(budget) && <p class="tui-type-meta text-terminal-muted tabular-nums">Budget: {currency(budget)}</p>}
+      </div>
+      {measured(spent) && measured(budget) && budget > 0 && (
+        <meter class="tui-native-meter" min="0" max={budget} value={Math.min(spent, budget)} aria-label="Recorded spend against budget"></meter>
+      )}
+      {measured(spent) && measured(budget) && spent > budget && <p class="text-terminal-danger">Recorded spend exceeds budget.</p>}
+      <TokenUsage input={tokens(data.inputTokens)} output={tokens(data.outputTokens)} />
+    </div>
+  ) : <p class="text-terminal-muted">No usage or billing record was supplied.</p>}
+  {data?.window && <span slot="footer">Window: {data.window} · USD</span>}
+</WidgetFrame>

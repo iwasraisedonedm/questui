@@ -1,0 +1,32 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Stage = 'released' | 'candidate' | 'planned';
+type Data = { channel: string; entries: { version: string; stage: Stage; note: string; date?: string }[] };
+const stages = {
+  released: { tone: 'success', mark: '*', label: 'Released' },
+  candidate: { tone: 'accent', mark: '>', label: 'Candidate' },
+  planned: { tone: 'neutral', mark: '.', label: 'Planned' },
+} as const;
+interface Props { data?: Data; title?: string; class?: string; }
+const { data, title = 'Release track', class: className } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.entries.length ? (
+    <div class="tui-flow">
+      <p class="tui-type-meta text-terminal-muted">Channel / {data.channel}</p>
+      <ol class="m-0 border-s border-terminal-line ps-3" role="list">{data.entries.map((entry) => (
+        <li class="border-b border-terminal-line py-2 last:border-b-0">
+          <div class="flex flex-wrap items-baseline gap-2">
+            <span aria-hidden="true" class="text-terminal-muted">{stages[entry.stage].mark}</span>
+            <strong class="tabular-nums">{entry.version}</strong>
+            <Badge tone={stages[entry.stage].tone}>{stages[entry.stage].label}</Badge>
+          </div>
+          <p>{entry.note}</p>
+          {entry.date && <time class="tui-type-meta text-terminal-muted tabular-nums" datetime={entry.date}>{entry.date}</time>}
+        </li>
+      ))}</ol>
+    </div>
+  ) : <p class="text-terminal-muted">No version milestones supplied for this track.</p>}
+</WidgetFrame>

@@ -1,0 +1,30 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Progress from '../../../ui/src/components/Progress.astro';
+
+type Data = { requirements: { label: string; provided: boolean; note?: string }[]; reference?: string };
+type Props = { data?: Data; title?: string; class?: string };
+const { data, title = 'Intake readiness', class: className } = Astro.props;
+const total = data?.requirements.length ?? 0;
+const done = data?.requirements.filter(item => item.provided).length ?? 0;
+---
+
+<WidgetFrame {title} class={className}>
+  {data && total ? (
+    <div class="tui-flow [overflow-wrap:anywhere]">
+      <div class="flex flex-wrap justify-between gap-x-3 gap-y-1">
+        <p><strong class="tabular-nums">{done} / {total}</strong> provided</p>
+        {data.reference && <code class="tui-type-meta text-terminal-muted">{data.reference}</code>}
+      </div>
+      <Progress value={done} max={total} label="Requirements provided" class="w-full" />
+      <ul class="divide-y divide-terminal-line border-bs border-terminal-line">
+        {data.requirements.map(item => <li class="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+          <div class="min-w-0 flex-1 basis-28"><strong>{item.label}</strong>{item.note && <p class="tui-type-meta text-terminal-muted">{item.note}</p>}</div>
+          <span class:list={['tui-type-meta', item.provided ? 'text-terminal-success' : 'text-terminal-warning']}>
+            <span aria-hidden="true">{item.provided ? '[x]' : '[ ]'}</span> {item.provided ? 'Provided' : 'Missing'}
+          </span>
+        </li>)}
+      </ul>
+    </div>
+  ) : <p class="text-terminal-muted">No intake requirements supplied.</p>}
+</WidgetFrame>

@@ -1,0 +1,29 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import CodeBlock from '../../../ui/src/components/CodeBlock.astro';
+
+type Data = { job: string; command: string; exitCode: number | null; durationMs: number | null; output?: string };
+interface Props { data?: Data; title?: string; class?: string; }
+const { data, title = 'Build output readout', class: className } = Astro.props;
+const label = data?.exitCode == null ? 'Exit unreported' : data.exitCode === 0 ? 'Passed' : 'Failed';
+const tone = data?.exitCode == null ? 'neutral' : data.exitCode === 0 ? 'success' : 'danger';
+---
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="tui-flow">
+      <div class="flex flex-wrap items-baseline justify-between gap-2"><strong>{data.job}</strong><Badge {tone}>{label}</Badge></div>
+      <p class="border-y border-terminal-line bg-terminal-bg px-2 py-1"><span class="text-terminal-muted" aria-hidden="true">$ </span><code>{data.command}</code></p>
+      <dl class="flex flex-wrap gap-x-4 gap-y-1 tui-type-meta tabular-nums">
+        <div class="flex flex-wrap gap-2"><dt class="text-terminal-muted">Exit</dt><dd>{data.exitCode ?? 'Not reported'}</dd></div>
+        <div class="flex flex-wrap gap-2"><dt class="text-terminal-muted">Elapsed</dt><dd>{data.durationMs == null ? 'Not reported' : `${data.durationMs} ms`}</dd></div>
+      </dl>
+      {data.output ? (
+        <details>
+          <summary class="cursor-pointer">Read captured output</summary>
+          <CodeBlock code={data.output} role="region" aria-label="Captured build output" tabindex="0" class="mt-2 max-h-48 whitespace-pre-wrap [overflow-wrap:anywhere]" />
+        </details>
+      ) : <p class="tui-type-meta text-terminal-muted">No output captured.</p>}
+    </div>
+  ) : <p class="text-terminal-muted">No build recording supplied.</p>}
+</WidgetFrame>

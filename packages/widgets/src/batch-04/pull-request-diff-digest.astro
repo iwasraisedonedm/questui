@@ -1,0 +1,37 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import DiffView from '../../../ui/src/components/DiffView.astro';
+
+type Data = {
+  revision: string;
+  branch: string;
+  files: { path: string; added: number; removed: number }[];
+  excerpt?: { path: string; lines: { kind: 'add' | 'remove' | 'context'; text: string; number?: number }[] };
+};
+interface Props { data?: Data; title?: string; class?: string; }
+const { data, title = 'Pull request diff digest', class: className } = Astro.props;
+const added = data?.files.reduce((sum, file) => sum + file.added, 0);
+const removed = data?.files.reduce((sum, file) => sum + file.removed, 0);
+---
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="tui-flow">
+      <div class="tui-inline-flow flex-wrap"><Badge>{data.revision}</Badge><code>{data.branch}</code></div>
+      <p class="tui-type-meta tabular-nums">{data.files.length} files / {added} additions / {removed} deletions</p>
+      {data.files.length > 0 ? (
+        <ul class="m-0 divide-y divide-terminal-line" role="list">{data.files.map((file) => (
+          <li class="flex flex-wrap items-baseline justify-between gap-x-2 py-1">
+            <code>{file.path}</code><span class="tabular-nums"><span class="text-terminal-success">+{file.added}</span> / <span class="text-terminal-danger">−{file.removed}</span></span>
+          </li>
+        ))}</ul>
+      ) : <p class="text-terminal-muted">No changed files reported.</p>}
+      {data.excerpt?.lines.length ? (
+        <details class="border-t border-terminal-line pt-2">
+          <summary class="cursor-pointer">Inspect changed lines</summary>
+          <DiffView label={data.excerpt.path} lines={data.excerpt.lines} class="mt-2" />
+        </details>
+      ) : null}
+    </div>
+  ) : <p class="text-terminal-muted">No pull request snapshot supplied.</p>}
+</WidgetFrame>

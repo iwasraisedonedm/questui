@@ -1,0 +1,30 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import KeyValue from '../../../ui/src/components/KeyValue.astro';
+
+type Data = { title: string; summary: string; authors: string[]; published?: string; minuteEstimate?: number; sections?: string[] };
+type Props = { data?: Data; title?: string; class?: string };
+const { data, title = 'Publication brief', class: className } = Astro.props;
+const meta = data ? [
+  ...(data.authors.length ? [{ key: 'Authors', value: data.authors.join(', ') }] : []),
+  ...(data.published ? [{ key: 'Published', value: data.published }] : []),
+  ...(Number.isFinite(data.minuteEstimate) && data.minuteEstimate! > 0 ? [{ key: 'Read time', value: data.minuteEstimate + ' min' }] : []),
+] : [];
+---
+
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="tui-flow [overflow-wrap:anywhere]">
+      <div class="border-s border-terminal-line ps-3">
+        <p class="tui-type-label text-terminal-muted">ABSTRACT</p>
+        <p class="mt-1 font-semibold">{data.title}</p>
+        <p class="mt-1">{data.summary}</p>
+      </div>
+      {meta.length > 0 && <KeyValue items={meta} />}
+      {data.sections?.length ? <details class="border-bs border-terminal-line pt-2">
+        <summary class="min-h-6 cursor-pointer font-semibold">Outline</summary>
+        <ol class="ms-5 list-decimal ps-1">{data.sections.map(section => <li>{section}</li>)}</ol>
+      </details> : null}
+    </div>
+  ) : <p class="text-terminal-muted">No publication abstract supplied.</p>}
+</WidgetFrame>

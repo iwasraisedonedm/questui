@@ -1,0 +1,24 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Data = { name: string; strapline: string; edition?: string; route?: string };
+type Props = { data?: Data; title?: string; class?: string };
+const { data, title = 'ASCII intro plate', class: className } = Astro.props;
+const route = data?.route && /^\/(?![\/\\])\S*$/.test(data.route) ? data.route : undefined;
+const mark = ["  .----.  ", " / ____ \\ ", "| | .  | |", "| |____| |", " \\______/ ", "    ||    "].join('\n');
+---
+
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="flex flex-wrap items-center gap-4">
+      <pre aria-hidden="true" class="shrink-0 border-s border-terminal-line ps-3 text-terminal-muted leading-none select-none">{mark}</pre>
+      <div class="min-w-0 flex-1 basis-32 tui-flow [overflow-wrap:anywhere]">
+        {data.edition && <div><Badge>{data.edition}</Badge></div>}
+        <p class="text-lg font-semibold leading-tight">{data.name}</p>
+        <p>{data.strapline}</p>
+        {route && <a class="inline-flex min-h-6 items-center underline text-terminal-accent" href={route}>Open project <span aria-hidden="true" class="ms-2">-&gt;</span></a>}
+      </div>
+    </div>
+  ) : <p class="text-terminal-muted">No project introduction supplied.</p>}
+</WidgetFrame>

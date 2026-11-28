@@ -1,4 +1,8 @@
 import operations from './batch-01/fixtures.mjs';
+import agents from './batch-02/fixtures.mjs';
+import analytics from './batch-03/fixtures.mjs';
+import delivery from './batch-04/fixtures.mjs';
+import product from './batch-05/fixtures.mjs';
 
 export const widgetBatches = [
   {
@@ -6,6 +10,30 @@ export const widgetBatches = [
     title: 'Operations & observability',
     summary: 'Inspect health, load, incidents, and recovery from one recorded snapshot at a time.',
     entries: operations,
+  },
+  {
+    id: '02',
+    title: 'AI & agents',
+    summary: 'Inspect run evidence, token budgets, human review, and handoffs without running an agent.',
+    entries: agents,
+  },
+  {
+    id: '03',
+    title: 'Analytics & data',
+    summary: 'Compare measurements, assess coverage, and separate real zeroes from missing data.',
+    entries: analytics,
+  },
+  {
+    id: '04',
+    title: 'Delivery & developer workflows',
+    summary: 'Read builds, releases, tests, and migration evidence without dispatching commands.',
+    entries: delivery,
+  },
+  {
+    id: '05',
+    title: 'Terminal web & product',
+    summary: 'Build technical product pages from ASCII, structured specs, quickstarts, and native navigation.',
+    entries: product,
   },
 ].map(({ id, entries, ...batch }) => ({
   ...batch,
@@ -21,6 +49,7 @@ export const widgetBatches = [
 export const widgetRecipes = widgetBatches.flatMap(({ entries }) => entries);
 
 if (
+  widgetBatches.length !== 5 ||
   widgetBatches.some(({ entries }) => entries.length !== 10) ||
   new Set(widgetRecipes.map(({ slug }) => slug)).size !== widgetRecipes.length ||
   widgetRecipes.some(

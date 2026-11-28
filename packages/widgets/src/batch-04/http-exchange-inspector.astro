@@ -1,0 +1,28 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import CodeBlock from '../../../ui/src/components/CodeBlock.astro';
+import KeyValue from '../../../ui/src/components/KeyValue.astro';
+
+type Data = { method: string; path: string; status: number | null; elapsedMs: number | null; bodyBytes: number | null; headers?: { key: string; value: string }[]; body?: string };
+interface Props { data?: Data; title?: string; class?: string; }
+const { data, title = 'HTTP exchange inspector', class: className } = Astro.props;
+const status = data?.status;
+const tone = status == null ? 'neutral' : status >= 500 ? 'danger' : status >= 400 ? 'warning' : status >= 200 && status < 300 ? 'success' : 'neutral';
+---
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="tui-flow">
+      <div class="border-b border-terminal-line pb-2">
+        <p class="tui-type-meta text-terminal-muted">Request</p>
+        <p><strong>{data.method}</strong> <code>{data.path}</code></p>
+      </div>
+      <div class="flex flex-wrap items-baseline justify-between gap-2"><strong>Recorded response</strong><Badge {tone}>{status ?? 'Not reported'}</Badge></div>
+      <KeyValue items={[{ key: 'Elapsed', value: data.elapsedMs == null ? 'Not reported' : `${data.elapsedMs} ms` }, { key: 'Body size', value: data.bodyBytes == null ? 'Not reported' : `${data.bodyBytes} B` }]} />
+      {data.headers?.length ? <details><summary class="cursor-pointer">Response headers</summary><KeyValue items={data.headers} /></details> : null}
+      {data.body !== undefined && <details><summary class="cursor-pointer">Captured body</summary>
+        {data.body ? <CodeBlock code={data.body} role="region" aria-label="Captured response body" tabindex="0" class="mt-2 max-h-48 whitespace-pre-wrap [overflow-wrap:anywhere]" /> : <p class="text-terminal-muted">Empty body.</p>}
+      </details>}
+    </div>
+  ) : <p class="text-terminal-muted">No HTTP exchange captured.</p>}
+</WidgetFrame>

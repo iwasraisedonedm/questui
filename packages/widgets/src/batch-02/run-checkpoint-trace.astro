@@ -1,0 +1,35 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Progress from '../../../ui/src/components/Progress.astro';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { runId: string; checkpoints: { name: string; state: 'passed' | 'active' | 'failed' | 'pending' | 'skipped'; detail?: string }[] };
+}
+const { title = 'Run checkpoint trace', class: className, data } = Astro.props;
+const checkpoints = data?.checkpoints ?? [];
+const passed = checkpoints.filter(({ state }) => state === 'passed').length;
+const marks = { passed: '+', active: '>', failed: '!', pending: '.', skipped: '-' };
+const stateClass = { passed: 'text-terminal-success', active: 'text-terminal-accent', failed: 'text-terminal-danger', pending: 'text-terminal-muted', skipped: 'text-terminal-muted' };
+---
+<WidgetFrame {title} class={className}>
+  {checkpoints.length ? (
+    <div class="tui-flow">
+      <p class="tui-type-meta tabular-nums">{passed} of {checkpoints.length} checkpoints passed</p>
+      <Progress value={passed} max={checkpoints.length} label="Passed checkpoints" />
+      <ol role="list" class="border-s border-terminal-line ps-2">
+        {checkpoints.map(({ name, state, detail }) => (
+          <li class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-2 py-1.5">
+            <span class:list={['tui-state-mark', stateClass[state]]} aria-hidden="true">{marks[state]}</span>
+            <div class="[overflow-wrap:anywhere]">
+              <strong>{name}</strong>
+              <span class:list={['tui-type-meta capitalize', stateClass[state]]}> / {state}</span>
+              {detail && <p class="tui-type-meta text-terminal-muted">{detail}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ) : <p class="text-terminal-muted">No checkpoints were recorded for this run.</p>}
+  {data?.runId && <span slot="footer">Run: {data.runId}</span>}
+</WidgetFrame>
