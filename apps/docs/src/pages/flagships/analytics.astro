@@ -1,0 +1,24 @@
+---
+import Frame from '../../components/flagships/FlagshipFrame.astro';
+import Measure from '../../../../../packages/blocks/src/Measure.astro';
+import Records from '../../../../../packages/blocks/src/Records.astro';
+import Checklist from '../../../../../packages/blocks/src/Checklist.astro';
+import { analyticsFixtures as data } from '../../../../../templates/analytics-fixtures.mjs';
+---
+<Frame title="Analytics workspace" description="Review a session report, check its source breakdown, and see what needs review before sharing.">
+  <div class="tui-flow tui-cell-inset">
+    <nav class="tui-inline-flow" aria-label="Analytics workspace sections">
+      <a class="underline" href="#performance">Performance</a>
+      <a class="underline" href="#report-review">Report review</a>
+      <a class="underline" href="/starters/#analytics-platform">Use the Analytics starter</a>
+    </nav>
+    <section id="performance" class="grid min-w-0 gap-3 lg:grid-cols-2" aria-label="Performance">
+      <Measure title="Session comparison" description="Compare reported sessions and distinguish a measured zero from a missing reading." {...data.measurements} />
+      <Records title="Traffic sources" description="Source breakdown for Monday's reported sessions." {...data.segments} />
+    </section>
+    <section id="report-review" class="grid min-w-0 gap-3 lg:grid-cols-2" aria-label="Report review">
+      <Records title="Data quality" description="Review the issue and confirm which fields are ready." {...data.quality} />
+      <Checklist title="Review checklist" description="Mark local review steps. This example cannot approve an external report." {...data.review} />
+    </section>
+  </div>
+</Frame>

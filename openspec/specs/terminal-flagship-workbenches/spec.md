@@ -114,3 +114,14 @@ A service detail SHALL expose only its direct dependencies and direct dependents
 - **THEN** it lists Queue worker as a dependency and Edge gateway and Report export as dependents
 - **AND** the diagram points each arrow from the depending service to its dependency and excludes unrelated or transitive services
 - **AND** the map, text and record links remain available without JavaScript
+
+### Requirement: Discoverable composed examples
+
+The documentation SHALL provide a gallery of runnable composed examples separate from the installable starter recipes. The gallery SHALL state the task and main UI patterns for each showcased example.
+
+#### Scenario: Reader explores the analytics composition
+
+- **WHEN** a reader follows Examples from the documentation home and opens the analytics workspace
+- **THEN** the page shows a session chart, a filterable sources table, and a local report review
+- **AND** it distinguishes measured zero from a missing observation and inherits the selected site palette
+- **AND** the reader can find the corresponding standalone starter without changing any installed files
