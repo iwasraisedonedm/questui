@@ -1,0 +1,13 @@
+---
+import Layout from '../../layouts/ConsoleLayout.astro';
+import ServiceDetails from '../../components/services/ServiceDetails.astro';
+import { serviceInventory } from '../../lib/service-inventory';
+
+export function getStaticPaths() {
+  return serviceInventory.map(service => ({ params: { service: service.id }, props: { service } }));
+}
+const { service } = Astro.props;
+---
+<Layout title={service.name} view="services" description={service.purpose}>
+  <ServiceDetails base="/services/" {service} />
+</Layout>

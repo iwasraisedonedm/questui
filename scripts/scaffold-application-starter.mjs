@@ -2,11 +2,20 @@ import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { applicationStarters } from '../templates/application-catalog.mjs';
+import {
+  applicationStarters,
+  serviceInventorySelectors,
+  starterRoutePaths,
+} from '../templates/application-catalog.mjs';
 import { blocks } from '../packages/blocks/src/catalog.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const sourceComponents = new Set(['terminal-output', 'command-palette', 'staged-form']);
+const sourceComponents = new Set([
+  'terminal-output',
+  'command-palette',
+  'staged-form',
+  ...Object.values(serviceInventorySelectors),
+]);
 const knownBlocks = new Set(blocks.map((entry) => 'block/' + entry.slug));
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
@@ -31,8 +40,37 @@ function scaffold(starter) {
       'src/pages/index.astro',
       'src/pages/' + starter.detail + '.astro',
     ];
-    if (starter.name === 'infrastructure-console') files.push('src/components/ServiceSettings.astro');
-    return new Map(files.map((path) => [path, read('templates/' + starter.name + '/' + path)]));
+    const result = new Map(files.map((path) => [path, read('templates/' + starter.name + '/' + path)]));
+    if (starter.name === 'infrastructure-console') {
+      for (const path of [
+        'src/components/ServiceSettings.astro',
+        'src/pages/services/index.astro',
+        'src/pages/services/[service].astro',
+      ])
+        result.set(path, read('templates/infrastructure-console/' + path));
+      const data = 'src/lib/service-inventory.ts';
+      result.set(data, read('apps/docs/' + data));
+      for (const filename of ['ServiceInventory.astro', 'ServiceDetails.astro']) {
+        const source = read('apps/docs/src/components/flagships/' + filename);
+        const packageImport = /import \{([^}]+)\} from 'astro-tui-components';/;
+        if (!packageImport.test(source)) throw Error('Missing Service Inventory registry import in ' + filename);
+        result.set(
+          'src/components/services/' + filename,
+          source.replace(packageImport, (_, names) =>
+            names
+              .split(',')
+              .map((name) => {
+                const component = name.trim();
+                if (!Object.hasOwn(serviceInventorySelectors, component))
+                  throw Error('Unknown Service Inventory registry component: ' + component);
+                return `import ${component} from '../tui/${serviceInventorySelectors[component]}.astro';`;
+              })
+              .join('\n'),
+          ),
+        );
+      }
+    }
+    return result;
   }
   const expected = starter.routes.map((route) => route.path);
   if (expected.length !== 2 || expected[0] !== '' || expected[1] !== starter.detail || !slug.test(expected[1]))
@@ -132,11 +170,11 @@ try {
     if (values.apply || values.out || extra.length) throw Error('Listing is read-only and takes no output path.');
     console.log(
       json(
-        applicationStarters.map(({ name, title, description, detail, selectors }) => ({
+        applicationStarters.map(({ name, title, description, detail, additionalRoutes, selectors }) => ({
           name,
           title,
           description,
-          routes: ['/', href(detail)],
+          routes: starterRoutePaths({ detail, additionalRoutes }),
           selectors,
         })),
       ),
@@ -168,7 +206,7 @@ try {
         starter: name,
         out,
         apply: !!values.apply,
-        routes: ['/', href(starter.detail)],
+        routes: starterRoutePaths(starter),
         selectors: starter.selectors,
         files: [...files.keys()],
       }),

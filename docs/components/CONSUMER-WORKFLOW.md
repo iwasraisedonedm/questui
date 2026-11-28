@@ -27,7 +27,7 @@ import Dashboard from '../components/tui/OperationsDashboardExample.astro';
 <TuiTheme><Dashboard /></TuiTheme>
 ```
 
-`theme list` and `theme apply nord --target … --apply` select a preset. `tokens validate` and `tokens generate --apply` use the existing canonical provider generator, never a consumer-owned generator.
+`theme list` and `theme apply nord --target … --apply` select a preset. Theme selection only updates the managed theme JSON and its ledger entry. Your edits to copied components stay intact and remain visible in `audit`. A missing wrapper or changed theme JSON stops the switch. `tokens validate` and `tokens generate --apply` use the existing canonical provider generator, never a consumer-owned generator.
 
 ## Existing applications, updates and rollback
 
@@ -35,7 +35,7 @@ import Dashboard from '../components/tui/OperationsDashboardExample.astro';
 
 `audit` and `doctor` report project compatibility and managed-file drift. Run `update --registry … --diff` against the next trusted provider build, review the plan, then rerun with `--apply`. A conflicting unmanaged destination, changed managed file, symlink or escaping target is rejected. There is no force-write option. Reconcile project code explicitly; keep any previous user version in Git.
 
-`.tui-install.json` tracks digests and the last reversible generated transaction. `rollback --target …` previews that transaction; add `--apply` to restore it. No unrelated user files are edited. Obsolete previously managed files are not pruned automatically. Do not delete or edit the ledger to bypass conflict checks.
+`.tui-install.json` tracks digests and the last reversible generated transaction. `rollback --target …` previews that transaction; add `--apply` to restore it. If the latest transaction changed only the theme JSON, rollback restores just that preset even when copied components were edited. Editing the theme JSON blocks that undo. Reapplying the same preset does not replace the undo snapshot. Updates and other rollbacks retain the full drift check. No unrelated user files are edited. Obsolete previously managed files are not pruned automatically. Do not delete or edit the ledger to bypass conflict checks.
 
 Run `node scripts/verify-registry-workflow.mjs` after the docs build. It exercises fresh, partial and repeated source installs, theme selection, incompatibility, dirty files, dry-run diff, update/rollback, traversal, symbolic links, remote dependency rejection and an isolated consumer Astro build.
 
@@ -49,4 +49,4 @@ In the docs app, open **Flagships → Infrastructure console → Service Invento
 
 Use the same pattern for a consumer: install those items with `pnpm tui add ITEM --target … --registry apps/docs/dist/r --apply`; use local imports under `src/components/tui`, wrap the page in `TuiTheme.astro`, and supply your own data. The reference uses synthetic records only. Filtering is local; the unfiltered inventory and all seven static URLs remain available without JavaScript. Keep actual operational data out of publicly built files.
 
-After building the docs registry with `pnpm build`, run `node scripts/verify-service-inventory-consumer.mjs` to build the same composition in an isolated Astro app with copied components and no package import.
+The [Infrastructure Console starter](../../templates/infrastructure-console/README.md) scaffolds this same composition at `/services/` next to overview, settings, and incidents. The inventory files and data belong to the app; the registry only manages their TUI dependencies. After building the registry, run `node scripts/verify-service-inventory-consumer.mjs` to build the starter and verify all nine static routes without a package import.

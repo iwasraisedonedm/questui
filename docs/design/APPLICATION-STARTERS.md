@@ -4,7 +4,7 @@ Section 06 has ten independent Astro/Tailwind apps. Each has an overview and one
 
 | Starter | CLI name | Second route | Task |
 |---|---|---|---|
-| Infrastructure Console | infrastructure-console | /incidents/ | Filter service health, apply or discard settings per service, and review recorded incidents |
+| Infrastructure Console | infrastructure-console | /incidents/, /services/ | Filter service inventory and open static records, apply or discard settings, and review incidents |
 | AI Operations | ai-operations | /review/ | Inspect workers and context budgets, then review a recorded handoff |
 | Developer Workbench | developer-workbench | /requests/ | Jump by keyboard to captured build output, recorded responses, or local draft review |
 | SaaS Administration | saas-administration | /billing/ | Filter workspace members and review billing and access status |
@@ -34,4 +34,4 @@ The installer owns only its managed files. Route source, editable fixture module
     pnpm validate
     node scripts/verify-application-starters.mjs --browser
 
-The test scaffolds all ten into distinct temporary directories, proves that dry runs write nothing and repeat generation does not overwrite, copies verified local registry entries, type-checks the seven generated starters, builds both routes, verifies page source remains unchanged, and checks all 20 routes at 320px in Chromium. Targeted checks also cover local drafts, record filtering and review checklists. This is a local runtime proof, not production or universal accessibility certification.
+The test scaffolds all ten into distinct temporary directories, proves that dry runs write nothing and repeat generation does not overwrite, copies verified local registry entries, type-checks the seven generated starters, builds each starter's static routes and verifies page source remains unchanged. With `--browser`, it checks each overview and primary detail route at 320px in Chromium. The Infrastructure Console's [Service Inventory checks](../components/CONSUMER-WORKFLOW.md#reference-service-inventory) separately cover its inventory and six service records. Targeted checks also cover local drafts, record filtering and review checklists. This is a local runtime proof, not production or universal accessibility certification.
