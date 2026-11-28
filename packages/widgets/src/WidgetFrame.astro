@@ -1,0 +1,9 @@
+---
+interface Props { title: string; class?: string; label?: string }
+const { title, class: className, label } = Astro.props;
+---
+<section aria-label={label ?? title} class:list={['tui-widget', className]}>
+  <header class="tui-widget-header"><span><span aria-hidden="true" class="text-terminal-muted">[+]</span> {title}</span></header>
+  <div class="tui-widget-body tui-flow"><slot /></div>
+  {Astro.slots.has('footer') && <footer class="tui-widget-footer"><slot name="footer" /></footer>}
+</section>

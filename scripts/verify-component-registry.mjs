@@ -4,6 +4,7 @@ import { dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { roadmap, decodeExample } from '../packages/blocks/src/roadmap.mjs';
 import { blocks, blockDescriptor, emitBlockFiles } from '../apps/docs/src/lib/registry-blocks.mjs';
+import { emitWidget, widgetRecipes } from '../apps/docs/src/lib/registry-widgets.mjs';
 import { emitRegistryModules } from '../apps/docs/src/lib/registry-dependencies.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -94,7 +95,34 @@ if (mode === 'registry' || mode === 'all') {
   assert.ok(Array.isArray(items), 'Built registry index is missing its items array');
   assert.equal(items.filter(({ name }) => name === 'theme').length, 1, 'Registry index must contain one theme item');
 
-  const componentItems = items.filter(({ name, type }) => name !== 'theme' && type !== 'registry:block');
+  const names = new Map(manifestEntries.map(({ name, exportName }) => [exportName, name]));
+  const widgetNames = new Set(widgetRecipes.map(({ name }) => name));
+  const widgetItems = items.filter(({ name }) => widgetNames.has(name));
+  equalSets(
+    widgetItems.map(({ name }) => name),
+    [...widgetNames],
+    'Widget recipes',
+  );
+  for (const widget of widgetRecipes) {
+    const expected = await emitWidget(root, widget, names);
+    const { $schema, ...actual } = await readJson('apps/docs/dist/r/' + widget.name + '.json');
+    assert.equal($schema, 'https://ui.shadcn.com/schema/registry-item.json');
+    assert.deepEqual(actual, expected);
+    const indexed = widgetItems.find(({ name }) => name === widget.name);
+    assert.deepEqual(indexed.registryDependencies, actual.registryDependencies);
+    assert.ok(
+      actual.registryDependencies.every((dependency) =>
+        items.some(({ name }) => dependency === '@tui-components/' + name),
+      ),
+    );
+    assert.ok(
+      (await read('apps/docs/dist/widgets/' + widget.batch + '/index.html')).includes('id="' + widget.slug + '"'),
+    );
+  }
+  console.log('Widget registry verification passed: ' + widgetItems.length + ' recipes.');
+  const componentItems = items.filter(
+    ({ name, type }) => name !== 'theme' && !widgetNames.has(name) && type !== 'registry:block',
+  );
   equalSets(
     componentItems.map(({ name }) => name),
     manifestEntries.map(({ name }) => name),
@@ -191,7 +219,6 @@ if (mode === 'registry' || mode === 'all') {
       );
   }
 
-  const names = new Map(manifestEntries.map(({ name, exportName }) => [exportName, name]));
   for (const block of blocks) {
     const descriptor = blockDescriptor(block);
     assert.deepEqual(

@@ -1,0 +1,13 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import BarChart from '../../../ui/src/components/BarChart.astro';
+interface Props {title?:string; class?:string; data?:{sample:string; percentiles:{label:string; ms:number|null}[]}}
+const {title='Latency Percentiles',class:className,data}=Astro.props;
+const points=data?.percentiles.flatMap(({label,ms})=>ms!==null&&Number.isFinite(ms)&&ms>=0?[{label,value:ms}]:[]) ?? [];
+const missing=data?.percentiles.filter(({ms})=>ms===null||!Number.isFinite(ms)||ms<0) ?? [];
+---
+<WidgetFrame {title} class={className}>
+  {points.length > 0 ? <BarChart label="Recorded percentile latencies" unit="ms" data={points} showScale /> : <p>No percentile latencies reported.</p>}
+  {missing.length>0 && <p class="text-terminal-muted">Not reported: {missing.map(({label})=>label).join(', ')}</p>}
+  {data && <span slot="footer">{data.sample}</span>}
+</WidgetFrame>

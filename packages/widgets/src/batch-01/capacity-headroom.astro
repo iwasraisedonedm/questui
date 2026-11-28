@@ -1,0 +1,16 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import ResourceMonitor from '../../../ui/src/components/ResourceMonitor.astro';
+import StatusMessage from '../../../ui/src/components/StatusMessage.astro';
+interface Props {title?:string; class?:string; data?:{ pool:string; resources:ComponentProps<typeof ResourceMonitor>['resources'] }}
+const {title='Capacity Headroom',class:className,data}=Astro.props;
+const resources=data?.resources ?? [];
+const over=resources.filter(({used,capacity})=>Number.isFinite(used)&&Number.isFinite(capacity)&&capacity>0&&used>capacity);
+---
+<WidgetFrame {title} class={className}>
+  {resources.length ? <>
+    <ResourceMonitor label={data?.pool} {resources} />
+    {over.length>0 && <StatusMessage tone="warning">{over.map(({label})=>label).join(', ')} over capacity.</StatusMessage>}
+  </> : <p>No capacity readings reported.</p>}
+</WidgetFrame>

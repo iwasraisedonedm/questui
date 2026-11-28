@@ -1,0 +1,21 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import HealthMatrix from '../../../ui/src/components/HealthMatrix.astro';
+import ServiceTopology from '../../../ui/src/components/ServiceTopology.astro';
+
+interface Props {
+  title?:string; class?:string;
+  data?:{ checks:ComponentProps<typeof HealthMatrix>['services']; nodes:ComponentProps<typeof ServiceTopology>['services']; links:ComponentProps<typeof ServiceTopology>['links']; capturedAt?:string };
+}
+const {title='Service Health',data,class:className}=Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.checks.length ? <HealthMatrix label="Recorded health checks" services={data.checks} /> : <p>No health checks reported.</p>}
+  {data && data.nodes.length>0 && <details class="border-t border-terminal-line pt-2">
+    <summary class="cursor-pointer">Dependency map</summary>
+    <p>Arrows point to the dependency.</p>
+    <ServiceTopology services={data.nodes} links={data.links} />
+  </details>}
+  {data?.capturedAt && <time slot="footer" datetime={data.capturedAt}>{data.capturedAt}</time>}
+</WidgetFrame>
