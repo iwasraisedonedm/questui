@@ -292,3 +292,39 @@ test('activity calendar has no automated accessibility violations', async ({ pag
     .analyze();
   expect(violations).toEqual([]);
 });
+
+test('box-and-whisker comparison keeps the shared axis and exact statistics readable without JavaScript', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 850 } });
+  try {
+    await page.goto('/widgets/03/#box-whisker-comparison');
+    const widget = page.locator('#box-whisker-comparison');
+    await expect(widget.locator('.box-axis span')).toHaveText(['0', '194']);
+    await expect(widget.locator('.box-lane')).toHaveCount(3);
+    await expect(widget.locator('.box-row').first().locator('.outlier')).toHaveCount(2);
+    await expect(widget.getByText('No recorded samples', { exact: true })).toBeVisible();
+    await widget.getByText('Exact distribution statistics').press('Enter');
+    const table = widget.getByRole('table', { name: 'Distribution statistics (ms)' });
+    await expect(table.getByRole('row', { name: /^Baseline/ }).getByText('194 (×2)')).toBeVisible();
+    await expect(table.getByRole('row', { name: /^Pilot/ }).getByRole('cell', { name: 'Not recorded' })).toBeVisible();
+    const region = widget.getByRole('region', { name: 'Box-and-whisker comparison: distribution statistics' });
+    await region.focus();
+    await region.press('ArrowRight');
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await expect(widget.locator('.tui-widget script')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await page.close();
+  }
+});
+
+test('box-and-whisker comparison has no automated accessibility violations', async ({ page }) => {
+  await page.goto('/widgets/03/#box-whisker-comparison');
+  await page.getByText('Exact distribution statistics').press('Enter');
+  const { violations } = await new AxeBuilder({ page })
+    .include('#box-whisker-comparison')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
+});

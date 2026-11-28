@@ -109,7 +109,7 @@ if (
   widgetBatches.some(
     ({ id, entries }) =>
       entries.length !==
-      ({ '01': 11, '02': 11, '03': 11, '06': 4, '07': 5, '08': 8, '09': 8, 10: 8, 11: 6, 12: 8, 13: 8 }[id] ?? 10),
+      ({ '01': 11, '02': 11, '03': 12, '06': 4, '07': 5, '08': 8, '09': 8, 10: 8, 11: 6, 12: 8, 13: 8 }[id] ?? 10),
   ) ||
   new Set(widgetRecipes.map(({ slug }) => slug)).size !== widgetRecipes.length ||
   widgetRecipes.some(

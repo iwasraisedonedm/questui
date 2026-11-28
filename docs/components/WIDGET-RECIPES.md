@@ -1,12 +1,12 @@
 # Widget recipes
 
-Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. There are 108 recipes, including a [52-type diagram atlas](DIAGRAM-ATLAS.md) built around original terminal-native examples. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
+Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. There are 109 recipes, including a [52-type diagram atlas](DIAGRAM-ATLAS.md) built around original terminal-native examples. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
 
 | Batch | Gallery | Examples |
 | --- | --- | --- |
 | 01 | `/widgets/01/` Operations & observability | Incident Replay, Service Health, SLO Error Budget |
 | 02 | `/widgets/02/` AI & agents | Trace Waterfall, Context Ledger, Review Gate |
-| 03 | `/widgets/03/` Analytics & data | Activity Calendar, Retention Cohorts, Forecast Range |
+| 03 | `/widgets/03/` Analytics & data | Box-and-Whisker Comparison, Activity Calendar, Retention Cohorts |
 | 04 | `/widgets/04/` Delivery & developer workflows | Test Suite Matrix, HTTP Exchange Inspector, Asset Size Budget |
 | 05 | `/widgets/05/` Terminal web & product | ASCII Intro Plate, Product Spec Sheet, Code Quickstart |
 | 06 | `/widgets/06/` Diagrams & terminal art | System Cross-Section, Decision Circuit, ASCII Horizon, Wireframe Emblem |
@@ -25,6 +25,12 @@ pnpm tui add widget-service-health-panel --target /path/to/app --registry apps/d
 ```
 
 Review the plan and repeat with `--apply`. Use the installed `TuiTheme.astro` wrapper and import `src/components/tui/widgets/service-health-panel.astro`. Supply your own typed `data`; the gallery's fixtures are not installed. `title` and `class` are optional overrides. The default palette is Tokyo Night Night; inherited tokens adapt to the other project palettes and to your own CSS. The registry manages copied files with its usual conflict checks. Recipes do not poll, authenticate, or perform operational actions.
+
+## Box-and-whisker comparison
+
+Open `/widgets/03/#box-whisker-comparison` for a distribution comparison on one shared linear axis. Install `widget-box-whisker-comparison`. Pass labeled groups of numeric samples with the same optional unit. Zero is measured; `null` is missing. Non-finite readings are excluded and counted separately. This widget is descriptive: it does not infer statistical significance or collect measurements.
+
+Quartiles use [Hyndman–Fan type 7](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html). The whiskers stop at the lowest and highest observations inside the inclusive 1.5 × IQR fences. Observations outside those fences get hollow marks, following the [NIST fenced box plot](https://www.itl.nist.gov/div898/handbook/eda/section3/boxplot.htm). At small sample sizes an interpolated quartile can extend beyond an observed whisker cap. Constant groups display a median tick; unmeasured groups are labeled instead of plotted. Open **Exact distribution statistics** for the computed values, sample counts and repeated outlier counts. The widget adds no client JavaScript or runtime dependencies.
 
 ## Activity calendar
 

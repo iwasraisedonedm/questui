@@ -1,0 +1,117 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+import { layoutBoxWhisker, type BoxWhiskerData } from './box-whisker-comparison-model.ts';
+
+interface Props { title?: string; class?: string; data?: BoxWhiskerData }
+const { title = 'Box-and-whisker comparison', class: className, data } = Astro.props;
+const { domain, groups, unit } = layoutBoxWhisker(data);
+const at = (value: number) => `--at:${value}%`;
+const span = (start: number, end: number) => `--at:${start}%;--span:${end - start}%`;
+---
+<WidgetFrame {title} class={className}>
+  <p class="flex flex-wrap items-center gap-2 tabular-nums text-terminal-muted">
+    <Badge tone="accent">Distribution</Badge>
+    <span>{groups.length} {groups.length === 1 ? 'group' : 'groups'}{unit && ` · ${unit}`}</span>
+  </p>
+  {domain ? <>
+    <div class="box-chart" aria-hidden="true">
+      <div class="box-axis tui-type-meta" data-constant={domain.min === domain.max ? '' : undefined}>
+        <span>{domain.min}</span>
+        {domain.min !== domain.max && <span>{domain.max}</span>}
+      </div>
+      {groups.map(({ label, count, plot }) => (
+        <div class="box-row">
+          <div class="box-label tui-type-meta">
+            <strong>{label}</strong><span class="text-terminal-muted">{count ? `n=${count}` : 'No recorded samples'}</span>
+          </div>
+          {plot && <div class="box-lane">
+            <span class="whisker" style={span(plot.lower, plot.upper)}></span>
+            {plot.q1 !== plot.q3 && <span class="quartile-box" style={span(plot.q1, plot.q3)}></span>}
+            <span class="cap" style={at(plot.lower)}></span>
+            {plot.lower !== plot.upper && <span class="cap" style={at(plot.upper)}></span>}
+            <span class="median" style={at(plot.median)}></span>
+            {plot.outliers.map((point) => <span class="outlier" style={at(point)}></span>)}
+          </div>}
+        </div>
+      ))}
+    </div>
+    <p class="tui-type-meta text-terminal-muted">Box: middle 50% · Vertical line: median · Caps: observed whiskers · Hollow square: outlier</p>
+  </> : <p class="tui-type-meta text-terminal-muted">No recorded samples to compare.</p>}
+  {!!groups.length && <details class="tui-chart__data">
+    <summary>Exact distribution statistics</summary>
+    <div class="tui-data-scroll box-table-scroll" role="region" aria-label={title + ': distribution statistics'} tabindex="0">
+      <table class="box-table">
+        <caption class="sr-only">{unit ? `Distribution statistics (${unit})` : 'Distribution statistics'}</caption>
+        <thead><tr>
+          <th scope="col">Group</th><th scope="col">Samples</th><th scope="col">Missing</th><th scope="col">Invalid</th>
+          <th scope="col">Low whisker</th><th scope="col">Q1</th><th scope="col">Median</th>
+          <th scope="col">Q3</th><th scope="col">High whisker</th><th scope="col">Outliers</th>
+        </tr></thead>
+        <tbody>{groups.map(({ label, count, missing, invalid, stats }) => (
+          <tr>
+            <th scope="row">{label}</th><td>{count}</td><td>{missing}</td><td>{invalid}</td>
+            <td>{stats?.lower ?? '—'}</td><td>{stats?.q1 ?? '—'}</td><td>{stats?.median ?? '—'}</td>
+            <td>{stats?.q3 ?? '—'}</td><td>{stats?.upper ?? '—'}</td>
+            <td>{stats ? (stats.outliers.size ? <ul>{Array.from(stats.outliers, ([value, times]) => (
+              <li>{value}{times > 1 && ` (×${times})`}</li>
+            ))}</ul> : 'None') : 'Not recorded'}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  </details>}
+  <Fragment slot="footer">Linear quartiles (type 7). Whiskers end at observed values within 1.5 × IQR; values beyond the fences are flagged, not discarded.</Fragment>
+</WidgetFrame>
+
+<style>
+  .box-chart { border: var(--tui-widget-stroke, 1px) solid var(--tui-line); }
+  .box-axis {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--tui-space-2, .5rem);
+    padding: .5lh 1ch;
+    color: var(--tui-muted);
+    overflow-wrap: anywhere;
+  }
+  .box-axis[data-constant] { justify-content: center; }
+  .box-axis span:last-child { text-align: end; }
+  .box-row { border-block-start: 1px solid var(--tui-line); padding: .5lh 1ch; }
+  .box-label {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 1ch;
+    overflow-wrap: anywhere;
+  }
+  .box-lane { position: relative; block-size: 1.75lh; }
+  .box-lane span { position: absolute; inset-inline-start: var(--at); }
+  .whisker, .quartile-box { inline-size: var(--span); }
+  .whisker { inset-block-start: 50%; border-block-start: 1px solid var(--tui-fg); }
+  .quartile-box {
+    inset-block: 22%;
+    border: 1px solid var(--tui-accent);
+    background: var(--tui-accent-strong);
+  }
+  .cap, .median { border-inline-start: 1px solid var(--tui-fg); }
+  .cap { inset-block: 35%; }
+  .median { inset-block: 15%; border-inline-start-width: 2px; }
+  .outlier {
+    inset-block-start: 50%;
+    margin-block-start: -.25rem;
+    margin-inline-start: -.25rem;
+    inline-size: .5rem;
+    block-size: .5rem;
+    background: var(--tui-panel);
+    border: 1px solid var(--tui-warning);
+  }
+  .box-table-scroll { max-block-size: 24rem; }
+  .box-table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .box-table th, .box-table td {
+    padding: .5lh 1ch;
+    border-block-end: 1px solid var(--tui-line);
+    text-align: end;
+    vertical-align: baseline;
+  }
+  .box-table th:first-child { text-align: start; min-inline-size: 12ch; overflow-wrap: anywhere; }
+</style>
