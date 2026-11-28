@@ -1,0 +1,39 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Table from '../../../ui/src/components/Table.astro';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { suite: string; models: { name: string; score: number | null; latencyMs: number | null }[] };
+}
+const { title = 'Model benchmark', class: className, data } = Astro.props;
+const models = data?.models ?? [];
+const reported = (value: number | null): value is number => value !== null && Number.isFinite(value) && value >= 0;
+const scoreReported = (value: number | null): value is number => reported(value) && value <= 100;
+const highest = models.reduce<number | null>((max, { score }) =>
+  scoreReported(score) && (max === null || score > max) ? score : max, null);
+---
+<WidgetFrame {title} class={className}>
+  {models.length ? (
+    <div class="tui-flow">
+      <p class="tui-type-meta text-terminal-muted [overflow-wrap:anywhere]">Suite: {data?.suite}</p>
+      <div class="tui-scroll-region" tabindex="0" role="region" aria-label="Benchmark comparison">
+        <Table compact class="overflow-visible" caption="Reported model readings">
+          <thead><tr><th scope="col">Model</th><th scope="col" class="text-end">Score %</th><th scope="col" class="text-end">Latency ms</th></tr></thead>
+          <tbody>
+            {models.map((row) => (
+              <tr>
+                <th scope="row" class="[overflow-wrap:anywhere]">{row.name}</th>
+                <td class="text-end tabular-nums">{scoreReported(row.score) ? row.score : 'Not reported'}</td>
+                <td class="text-end tabular-nums">{reported(row.latencyMs) ? row.latencyMs : 'Not reported'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </div>
+      {highest !== null && <p><Badge>Highest recorded</Badge> <strong class="tabular-nums">{highest}%</strong></p>}
+    </div>
+  ) : <p class="text-terminal-muted">No benchmark results were supplied.</p>}
+  <span slot="footer">Compare results only within the same test suite.</span>
+</WidgetFrame>

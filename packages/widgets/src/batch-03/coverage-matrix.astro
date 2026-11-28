@@ -1,0 +1,28 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Progress from '../../../ui/src/components/Progress.astro';
+
+type Coverage = 'present' | 'missing' | 'not checked';
+type Props = { title?: string; class?: string; data?: { fields: { name: string; state: Coverage }[] } };
+const { title = 'Field coverage', class: className, data } = Astro.props;
+const fields = data?.fields ?? [];
+const present = fields.filter(field => field.state === 'present').length;
+const symbols: Record<Coverage, string> = { present: '+', missing: '!', 'not checked': '·' };
+const tone: Record<Coverage, string> = { present: 'text-terminal-success', missing: 'text-terminal-warning', 'not checked': 'text-terminal-muted' };
+---
+<WidgetFrame {title} class={className}>
+  {fields.length ? (
+    <div class="tui-flow">
+      <div class="min-w-0">
+        <p class="flex flex-wrap justify-between gap-2"><span>Fields available</span><span class="tabular-nums">{present} / {fields.length}</span></p>
+        <Progress label="Fields available" value={present} max={fields.length} />
+      </div>
+      <ul role="list" class="divide-y divide-terminal-line border-t border-terminal-line [overflow-wrap:anywhere]">
+        {fields.map(field => <li class="flex flex-wrap justify-between gap-x-3 gap-y-1 py-1">
+          <span><span class:list={['inline-block w-[2ch]', tone[field.state]]} aria-hidden="true">{symbols[field.state]}</span>{field.name}</span>
+          <span class="tui-type-meta">{field.state}</span>
+        </li>)}
+      </ul>
+    </div>
+  ) : <p class="text-terminal-muted">No field checks supplied.</p>}
+</WidgetFrame>

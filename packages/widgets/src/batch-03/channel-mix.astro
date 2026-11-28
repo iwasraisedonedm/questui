@@ -1,0 +1,32 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Props = { title?: string; class?: string; data?: { unit: string; channels: { label: string; count: number }[] } };
+const { title = 'Channel mix', class: className, data } = Astro.props;
+const channels = data?.channels ?? [];
+const total = channels.reduce((sum, row) => sum + row.count, 0);
+const valid = Number.isSafeInteger(total) && channels.every(row => Number.isSafeInteger(row.count) && row.count >= 0);
+const percentage = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 });
+---
+<WidgetFrame {title} class={className}>
+  {channels.length && valid ? (
+    <figure class="tui-flow min-w-0 [overflow-wrap:anywhere]">
+      <figcaption class="flex flex-wrap items-center justify-between gap-2">
+        <span class="tui-type-label">Share of all {data?.unit}</span>
+        <Badge><span class="tabular-nums">{total} total</span></Badge>
+      </figcaption>
+      {total > 0 ? (
+        <div class="flex h-4 min-w-0 overflow-hidden border border-terminal-line" aria-hidden="true">
+          {channels.filter(row => row.count > 0).map(row => <i class="min-w-0 basis-0 border-e border-terminal-line bg-terminal-muted last:border-e-0 even:bg-terminal-raised" style={`flex-grow:${row.count / total}`}></i>)}
+        </div>
+      ) : <p class="tui-type-meta text-terminal-muted">No share can be calculated from a zero total.</p>}
+      <ul role="list" class="divide-y divide-terminal-line border-t border-terminal-line">
+        {channels.map((row, i) => <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-1">
+          <span><span class="text-terminal-muted" aria-hidden="true">{String(i + 1).padStart(2, '0')} / </span>{row.label}</span>
+          <span class="text-end tabular-nums">{row.count} <span class="text-terminal-muted">{total ? percentage.format(row.count / total) : '· undefined'}</span></span>
+        </li>)}
+      </ul>
+    </figure>
+  ) : <p class="text-terminal-muted">{channels.length ? 'Channel counts must be non-negative whole numbers within the supported range.' : 'No channel counts supplied.'}</p>}
+</WidgetFrame>

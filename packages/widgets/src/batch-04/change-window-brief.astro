@@ -1,0 +1,28 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type State = 'scheduled' | 'in-window' | 'closed';
+type Stamp = { iso: string; label: string };
+type Data = { change: string; owner: string; start: Stamp; end: Stamp; state: State; rollback?: string };
+const states = {
+  scheduled: { label: 'Scheduled', tone: 'neutral' },
+  'in-window': { label: 'In window', tone: 'warning' },
+  closed: { label: 'Closed', tone: 'success' },
+} as const;
+interface Props { data?: Data; title?: string; class?: string; }
+const { data, title = 'Change window brief', class: className } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="tui-flow">
+      <div class="flex flex-wrap items-baseline justify-between gap-2"><strong>{data.change}</strong><Badge tone={states[data.state].tone}>{states[data.state].label}</Badge></div>
+      <dl class="grid grid-cols-2 border-y border-terminal-line">
+        <div class="min-w-0 p-2"><dt class="tui-type-meta text-terminal-muted">Start</dt><dd><time datetime={data.start.iso} class="tabular-nums">{data.start.label}</time></dd></div>
+        <div class="min-w-0 border-s border-terminal-line p-2"><dt class="tui-type-meta text-terminal-muted">End</dt><dd><time datetime={data.end.iso} class="tabular-nums">{data.end.label}</time></dd></div>
+      </dl>
+      <p class="tui-type-meta"><span class="text-terminal-muted">Owner / </span>{data.owner}</p>
+      {data.rollback && <details><summary class="cursor-pointer">Rollback checkpoint</summary><p class="ps-3 pt-1">{data.rollback}</p></details>}
+    </div>
+  ) : <p class="text-terminal-muted">No maintenance window scheduled in this snapshot.</p>}
+</WidgetFrame>

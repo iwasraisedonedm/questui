@@ -1,0 +1,35 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Progress from '../../../ui/src/components/Progress.astro';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { checks: { label: string; outcome: 'confirmed' | 'pending' | 'blocked'; note?: string }[]; reviewer?: string };
+}
+const { title = 'Review gate', class: className, data } = Astro.props;
+const checks = data?.checks ?? [];
+const confirmed = checks.filter(({ outcome }) => outcome === 'confirmed').length;
+const gate = checks.some(({ outcome }) => outcome === 'blocked') ? 'Blocked' : confirmed === checks.length ? 'Checks met' : 'Review pending';
+const tone = gate === 'Blocked' ? 'danger' : gate === 'Checks met' ? 'success' : 'warning';
+const marks = { confirmed: '+', pending: '.', blocked: '!' };
+---
+<WidgetFrame {title} class={className}>
+  {checks.length ? (
+    <div class="tui-flow">
+      <div class="flex flex-wrap justify-between gap-2"><Badge {tone}>{gate}</Badge><span class="tabular-nums">{confirmed} / {checks.length} confirmed</span></div>
+      <Progress value={confirmed} max={checks.length} label="Confirmed review checks" />
+      <ul role="list" class="divide-y divide-terminal-line border-y border-terminal-line">
+        {checks.map(({ label, outcome, note }) => (
+          <li class="flex min-w-0 items-baseline gap-2 py-1.5">
+            <span class="tui-state-mark text-terminal-muted" aria-hidden="true">{marks[outcome]}</span>
+            <div class="min-w-0 [overflow-wrap:anywhere]"><strong>{label}</strong>
+              <p class="tui-type-meta text-terminal-muted capitalize">{outcome}{note ? ': ' + note : ''}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ) : <p class="text-terminal-muted">No review checks were supplied.</p>}
+  <span slot="footer">{data?.reviewer ? 'Reviewer: ' + data.reviewer + '. ' : ''}This readout does not record approval.</span>
+</WidgetFrame>

@@ -1,0 +1,26 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Data = { baseline: string; environment: string; checks: { label: string; expected: string; observed: string | null }[] };
+interface Props { data?: Data; title?: string; class?: string; }
+const { data, title = 'Environment drift report', class: className } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.checks.length ? (
+    <div class="tui-flow">
+      <p class="tui-type-meta">{data.baseline} <span aria-hidden="true" class="text-terminal-muted">/</span> compared with {data.environment}</p>
+      <ul class="m-0 divide-y divide-terminal-line border-y border-terminal-line" role="list">{data.checks.map((check) => {
+        const state = check.observed === null ? { label: 'Not reported', tone: 'neutral' } as const
+          : check.observed === check.expected ? { label: 'Match', tone: 'success' } as const : { label: 'Drift', tone: 'warning' } as const;
+        return <li class="tui-flow py-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-2"><strong>{check.label}</strong><Badge tone={state.tone}>{state.label}</Badge></div>
+          <dl class="grid grid-cols-2 gap-x-2 tui-type-meta">
+            <div class="min-w-0"><dt class="text-terminal-muted">Expected</dt><dd><code>{check.expected || 'Empty string'}</code></dd></div>
+            <div class="min-w-0 border-s border-terminal-line ps-2"><dt class="text-terminal-muted">Observed</dt><dd><code>{check.observed === null ? 'Not recorded' : check.observed || 'Empty string'}</code></dd></div>
+          </dl>
+        </li>;
+      })}</ul>
+    </div>
+  ) : <p class="text-terminal-muted">No baseline and environment checks supplied.</p>}
+</WidgetFrame>

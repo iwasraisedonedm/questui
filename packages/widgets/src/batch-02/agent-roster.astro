@@ -1,0 +1,32 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { workers: { name: string; role: string; state: 'ready' | 'active' | 'waiting' | 'offline'; assignment?: string }[]; snapshot?: string };
+}
+const { title = 'Agent roster', class: className, data } = Astro.props;
+const workers = data?.workers ?? [];
+const tones = { ready: 'success', active: 'accent', waiting: 'warning', offline: 'neutral' } as const;
+---
+<WidgetFrame {title} class={className}>
+  {workers.length ? (
+    <div class="tui-flow">
+      <p class="tui-type-meta tabular-nums"><strong>{workers.filter((worker) => worker.state === 'active').length}</strong> active / {workers.length} listed</p>
+      <ul role="list" class="divide-y divide-terminal-line border-y border-terminal-line">
+        {workers.map((worker, index) => (
+          <li class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-2 py-2">
+            <span class="tui-type-meta text-terminal-muted tabular-nums" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <div class="[overflow-wrap:anywhere]"><strong>{worker.name}</strong>
+              <p class="tui-type-meta text-terminal-muted">{worker.role}</p>
+              {worker.assignment && <p>{worker.assignment}</p>}
+            </div>
+            <Badge tone={tones[worker.state]}>{worker.state}</Badge>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ) : <p class="text-terminal-muted">No workers were listed in this snapshot.</p>}
+  {data?.snapshot && <span slot="footer">Snapshot: {data.snapshot}</span>}
+</WidgetFrame>

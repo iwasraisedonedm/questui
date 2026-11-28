@@ -1,0 +1,38 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import CodeBlock from '../../../ui/src/components/CodeBlock.astro';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { calls: { tool: string; status: 'recorded' | 'waiting' | 'failed'; input?: string; output?: string; elapsedMs?: number }[] };
+}
+const { title = 'Tool call transcript', class: className, data } = Astro.props;
+const labels = { recorded: 'Recorded', waiting: 'Waiting', failed: 'Failed' };
+const tones = { recorded: 'success', waiting: 'warning', failed: 'danger' } as const;
+---
+<WidgetFrame {title} class={className}>
+  {data?.calls.length ? (
+    <ol role="list" class="divide-y divide-terminal-line border-y border-terminal-line">
+      {data.calls.map((call, index) => (
+        <li class="min-w-0">
+          <details>
+            <summary class="min-h-8 cursor-pointer py-1.5 [overflow-wrap:anywhere]">
+              <span class="me-2 tui-type-meta text-terminal-muted">{String(index + 1).padStart(2, '0')}</span>
+              <strong>{call.tool}</strong> <Badge tone={tones[call.status]}>{labels[call.status]}</Badge>
+            </summary>
+            <div class="tui-flow min-w-0 grid-cols-[minmax(0,1fr)] pb-2 ps-3">
+              {typeof call.elapsedMs === 'number' && Number.isFinite(call.elapsedMs) && call.elapsedMs >= 0 &&
+                <p class="tui-type-meta text-terminal-muted">Elapsed: {call.elapsedMs} ms</p>}
+              {call.input !== undefined && <CodeBlock filename="Recorded input" code={call.input} tabindex="0" role="region" aria-label="Recorded input" />}
+              {call.output !== undefined
+                ? <CodeBlock filename="Recorded output" code={call.output} tabindex="0" role="region" aria-label="Recorded output" />
+                : <p class="text-terminal-muted">No output was recorded.</p>}
+            </div>
+          </details>
+        </li>
+      ))}
+    </ol>
+  ) : <p class="text-terminal-muted">No tool calls were recorded.</p>}
+  <span slot="footer">Read-only transcript. Opening a row never runs a tool.</span>
+</WidgetFrame>

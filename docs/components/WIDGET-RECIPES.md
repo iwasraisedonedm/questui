@@ -1,6 +1,14 @@
 # Widget recipes
 
-Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. Batch 01 covers operations and observability. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
+Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. The 50 recipes are organized into five collections of ten. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
+
+| Batch | Gallery | Examples |
+| --- | --- | --- |
+| 01 | `/widgets/01/` Operations & observability | Service Health, Regional Uptime, SLO Error Budget |
+| 02 | `/widgets/02/` AI & agents | Context Ledger, Review Gate, Token Spend |
+| 03 | `/widgets/03/` Analytics & data | Conversion Funnel, Retention Cohorts, Forecast Range |
+| 04 | `/widgets/04/` Delivery & developer workflows | Test Suite Matrix, HTTP Exchange Inspector, Asset Size Budget |
+| 05 | `/widgets/05/` Terminal web & product | ASCII Intro Plate, Product Spec Sheet, Code Quickstart |
 
 From a provider checkout with the registry built, preview a local install:
 

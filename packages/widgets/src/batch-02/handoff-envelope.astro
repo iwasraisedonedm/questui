@@ -1,0 +1,34 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { subject: string; from: string; to: string; brief: string; receipt: 'draft' | 'queued' | 'received'; timestamp?: string };
+}
+const { title = 'Handoff envelope', class: className, data } = Astro.props;
+const tones = { draft: 'neutral', queued: 'warning', received: 'success' } as const;
+---
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="tui-flow [overflow-wrap:anywhere]">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <strong>{data.subject}</strong><Badge tone={tones[data.receipt]}>{data.receipt}</Badge>
+      </div>
+      <div class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-y border-terminal-line py-2">
+        <dl>
+          <dt class="tui-type-meta text-terminal-muted">From</dt><dd>{data.from}</dd>
+        </dl>
+        <div aria-hidden="true" class="text-terminal-muted">--&gt;</div>
+        <dl>
+          <dt class="tui-type-meta text-terminal-muted">To</dt><dd>{data.to}</dd>
+        </dl>
+      </div>
+      <div>
+        <p class="tui-type-meta text-terminal-muted">Brief</p>
+        <p class="whitespace-pre-wrap">{data.brief}</p>
+      </div>
+    </div>
+  ) : <p class="text-terminal-muted">No handoff record was supplied.</p>}
+  {data?.timestamp && <span slot="footer">Recorded: {data.timestamp}</span>}
+</WidgetFrame>

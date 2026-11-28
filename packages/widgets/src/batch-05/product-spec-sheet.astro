@@ -1,0 +1,21 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import KeyValue from '../../../ui/src/components/KeyValue.astro';
+
+type Data = { product: string; revision: string; summary?: string; specs: { name: string; value: string | number }[] };
+type Props = { data?: Data; title?: string; class?: string };
+const { data, title = 'Product spec sheet', class: className } = Astro.props;
+---
+
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="tui-flow [overflow-wrap:anywhere]">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-terminal-line pb-2">
+        <strong>{data.product}</strong>
+        <code class="tui-type-meta text-terminal-muted">REV {data.revision}</code>
+      </div>
+      {data.summary && <p>{data.summary}</p>}
+      {data.specs.length ? <KeyValue items={data.specs.map(({ name, value }) => ({ key: name, value }))} /> : <p class="text-terminal-muted">No specifications supplied.</p>}
+    </div>
+  ) : <p class="text-terminal-muted">No product record supplied.</p>}
+</WidgetFrame>

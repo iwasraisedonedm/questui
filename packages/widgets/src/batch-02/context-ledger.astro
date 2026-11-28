@@ -1,0 +1,41 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { windowTokens: number; entries: { name: string; tokens: number | null }[]; source?: string };
+}
+const { title = 'Context ledger', class: className, data } = Astro.props;
+const entries = data?.entries ?? [];
+const validCount = (value: number | null): value is number =>
+  value !== null && Number.isSafeInteger(value) && value >= 0;
+const limit = data?.windowTokens ?? 0;
+const subtotal = entries.reduce((sum, entry) => sum + (validCount(entry.tokens) ? entry.tokens : 0), 0);
+const complete = entries.length > 0 && entries.every((entry) => validCount(entry.tokens)) && Number.isSafeInteger(subtotal);
+const validWindow = Number.isSafeInteger(limit) && limit > 0;
+const format = (value: number) => value.toLocaleString('en-US');
+---
+<WidgetFrame {title} class={className}>
+  {entries.length ? (
+    <div class="tui-flow">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <p class="tabular-nums"><strong>{Number.isSafeInteger(subtotal) ? format(subtotal) : 'Unavailable'}</strong> {complete ? 'tokens used' : 'tokens in reported entries'}</p>
+        <Badge tone={complete ? (validWindow && subtotal > limit ? 'danger' : 'neutral') : 'warning'}>
+          {complete ? (validWindow && subtotal > limit ? 'Over window' : 'Complete') : 'Incomplete'}
+        </Badge>
+      </div>
+      <p class="tui-type-meta text-terminal-muted tabular-nums">Window: {validWindow ? format(limit) + ' tokens' : 'Not reported'}</p>
+      {validWindow && complete && <meter class="tui-native-meter" min="0" max={limit} value={Math.min(subtotal, limit)} aria-label="Context window used"></meter>}
+      <dl class="divide-y divide-terminal-line border-y border-terminal-line">
+        {entries.map(({ name, tokens }) => (
+          <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-1.5">
+            <dt class="[overflow-wrap:anywhere]">{name}</dt>
+            <dd class="text-end tabular-nums">{validCount(tokens) ? format(tokens) : 'Not reported'}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  ) : <p class="text-terminal-muted">No context entries were recorded.</p>}
+  {data?.source && <span slot="footer">Source: {data.source}</span>}
+</WidgetFrame>

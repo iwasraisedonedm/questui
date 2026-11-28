@@ -1,0 +1,32 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Table from '../../../ui/src/components/Table.astro';
+
+type Result = 'pass' | 'fail' | 'skip' | null;
+type Data = { environments: string[]; suites: { label: string; results: Record<string, Result> }[] };
+const readings = {
+  pass: { label: 'Pass', ink: 'text-terminal-success' },
+  fail: { label: 'Fail', ink: 'text-terminal-danger' },
+  skip: { label: 'Skipped', ink: 'text-terminal-warning' },
+  unknown: { label: 'Not run', ink: 'text-terminal-muted' },
+} as const;
+interface Props { data?: Data; title?: string; class?: string; }
+const { data, title = 'Test suite matrix', class: className } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.environments.length && data.suites.length ? (
+    <div class="tui-data-scroll" role="region" aria-label={`${title} table`} tabindex="0">
+      <Table caption="Suite results by environment" class="overflow-visible" compact>
+        <thead><tr><th scope="col">Suite</th>{data.environments.map((environment) => <th scope="col">{environment}</th>)}</tr></thead>
+        <tbody>{data.suites.map((suite) => <tr>
+          <th scope="row">{suite.label}</th>
+          {data.environments.map((environment) => {
+            const result = Object.hasOwn(suite.results, environment) ? suite.results[environment] : null;
+            const state = readings[result ?? 'unknown'];
+            return <td class={state.ink}>{state.label}</td>;
+          })}
+        </tr>)}</tbody>
+      </Table>
+    </div>
+  ) : <p class="text-terminal-muted">No suites or test environments supplied.</p>}
+</WidgetFrame>

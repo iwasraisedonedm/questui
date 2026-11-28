@@ -1,0 +1,19 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Table from '../../../ui/src/components/Table.astro';
+
+type Props = { title?: string; class?: string; data?: { baseline: string; candidate: string; unit?: string; rows: { label: string; baseline: number | null; candidate: number | null }[] } };
+const { title = 'Window comparison', class: className, data } = Astro.props;
+const format = (value: number | null) => value !== null && Number.isFinite(value) ? String(value) : 'Not reported';
+---
+<WidgetFrame {title} class={className}>
+  {data?.rows.length ? <div class="tui-data-scroll" role="region" aria-label="Window comparison table" tabindex="0">
+    <Table caption={'Measurements' + (data.unit ? ' / ' + data.unit : '')} compact class="overflow-visible [overflow-wrap:anywhere] [&_td]:text-end [&_td]:tabular-nums">
+      <thead><tr><th scope="col">Measure</th><th scope="col">{data.baseline}</th><th scope="col">{data.candidate}</th><th scope="col">Change</th></tr></thead>
+      <tbody>{data.rows.map(row => {
+        const delta = row.baseline !== null && row.candidate !== null ? row.candidate - row.baseline : null;
+        return <tr><th scope="row">{row.label}</th><td>{format(row.baseline)}</td><td>{format(row.candidate)}</td><td>{delta !== null && delta > 0 && Number.isFinite(delta) ? '+' : ''}{format(delta)}</td></tr>;
+      })}</tbody>
+    </Table>
+  </div> : <p class="text-terminal-muted">No measures supplied for either window.</p>}
+</WidgetFrame>

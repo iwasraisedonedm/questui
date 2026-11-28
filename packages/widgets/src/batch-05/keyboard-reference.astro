@@ -1,0 +1,23 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import KeyboardShortcuts from '../../../ui/src/components/KeyboardShortcuts.astro';
+
+type Data = { environment?: string; groups: { name: string; bindings: { keys: string[]; action: string }[] }[] };
+type Props = { data?: Data; title?: string; class?: string };
+const { data, title = 'Keyboard reference', class: className } = Astro.props;
+const groups = data?.groups.filter(group => group.bindings.length > 0) ?? [];
+---
+
+<WidgetFrame {title} class={className}>
+  {groups.length ? (
+    <div class="tui-flow [overflow-wrap:anywhere]">
+      {data?.environment && <p class="tui-type-meta text-terminal-muted">{data.environment}</p>}
+      {groups.map(group => (
+        <details open class="border-bs border-terminal-line pt-2">
+          <summary class="min-h-6 cursor-pointer font-semibold">{group.name}</summary>
+          <KeyboardShortcuts items={group.bindings} />
+        </details>
+      ))}
+    </div>
+  ) : <p class="text-terminal-muted">No keyboard bindings supplied.</p>}
+</WidgetFrame>

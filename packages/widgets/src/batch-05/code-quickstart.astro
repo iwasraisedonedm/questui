@@ -1,0 +1,18 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import CodeBlock from '../../../ui/src/components/CodeBlock.astro';
+
+type Data = { filename?: string; language?: string; code: string; instructions?: string; requires?: string[] };
+type Props = { data?: Data; title?: string; class?: string };
+const { data, title = 'Code quickstart', class: className } = Astro.props;
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.code.trim() ? (
+    <div class="tui-flow min-w-0 grid-cols-[minmax(0,1fr)] [overflow-wrap:anywhere]">
+      {data.instructions && <p>{data.instructions}</p>}
+      {data.requires?.length ? <p class="tui-type-meta text-terminal-muted">Requires: {data.requires.join(' / ')}</p> : null}
+      <CodeBlock filename={data.filename || 'Example'} language={data.language} code={data.code} tabindex="0" role="region" aria-label="Example code" />
+    </div>
+  ) : <p class="text-terminal-muted">No code sample supplied.</p>}
+</WidgetFrame>

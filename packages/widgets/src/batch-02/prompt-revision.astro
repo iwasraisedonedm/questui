@@ -1,0 +1,28 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import DiffView from '../../../ui/src/components/DiffView.astro';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { previous: string; candidate: string; reason?: string; lines: { kind: 'add' | 'remove' | 'context'; text: string; number?: number }[] };
+}
+const { title = 'Prompt revision', class: className, data } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="tui-flow">
+      <div class="flex flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
+        <Badge>{data.previous}</Badge> <span aria-hidden="true">-&gt;</span>
+        <span class="sr-only">to</span> <Badge tone="accent">{data.candidate}</Badge>
+      </div>
+      {data.reason && <p class="text-terminal-muted [overflow-wrap:anywhere]">{data.reason}</p>}
+      {data.lines.length ? (
+        <div class="tui-scroll-region" role="region" aria-label="Prompt line changes" tabindex="0">
+          <DiffView label="Recorded line changes" lines={data.lines} />
+        </div>
+      ) : <p class="text-terminal-muted">No line changes were supplied for these revisions.</p>}
+    </div>
+  ) : <p class="text-terminal-muted">No prompt revisions were supplied.</p>}
+  <span slot="footer">A recorded comparison only. This widget does not activate a prompt.</span>
+</WidgetFrame>

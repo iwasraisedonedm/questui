@@ -1,0 +1,23 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import FunnelChart from '../../../ui/src/components/FunnelChart.astro';
+
+type Props = { title?: string; class?: string; data?: { steps: { label: string; count: number }[]; unit?: string } };
+const { title = 'Conversion funnel', class: className, data } = Astro.props;
+const steps = data?.steps ?? [];
+const valid = steps.length > 0 && steps.every(({ count }, i) =>
+  Number.isSafeInteger(count) && count >= 0 && (i === 0 || count <= steps[i - 1].count));
+const start = steps[0]?.count ?? 0;
+const end = steps.at(-1)?.count ?? 0;
+const overall = start > 0 ? new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 }).format(end / start) : null;
+---
+<WidgetFrame {title} class={className}>
+  {valid ? (
+    <div class="tui-flow">
+      <FunnelChart label={'Stage counts' + (data?.unit ? ' / ' + data.unit : '')} data={steps.map(({ label, count }) => ({ label, value: count }))} class="border-0 bg-transparent p-0 [overflow-wrap:anywhere]" />
+      <dl class="flex flex-wrap justify-between gap-2 border-t border-terminal-line pt-2 tabular-nums">
+        <dt>First → final stage</dt><dd class="font-semibold">{overall ?? 'Not defined (zero at entry)'}</dd>
+      </dl>
+    </div>
+  ) : <p class="text-terminal-muted">{steps.length ? 'Stage counts must be non-negative whole numbers in decreasing or equal order.' : 'No funnel stages supplied.'}</p>}
+</WidgetFrame>

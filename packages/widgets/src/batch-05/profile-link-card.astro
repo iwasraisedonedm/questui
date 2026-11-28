@@ -1,0 +1,28 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Data = { name: string; role: string; handle?: string; note?: string; links?: { label: string; href: string }[] };
+type Props = { data?: Data; title?: string; class?: string };
+const { data, title = 'Profile link card', class: className } = Astro.props;
+const links = data?.links?.filter(({ href }) => /^(?:https?:\/\/|\/(?![\/\\]))/i.test(href)) ?? [];
+---
+
+<WidgetFrame {title} class={className}>
+  {data ? (
+    <div class="tui-flow [overflow-wrap:anywhere]">
+      <div class="flex flex-wrap items-center gap-3">
+        <span aria-hidden="true" class="inline-grid min-h-10 min-w-10 place-items-center border border-terminal-line text-terminal-muted">[ @ ]</span>
+        <div class="min-w-0">
+          <strong>{data.name}</strong>
+          <p class="text-terminal-muted">{data.role}</p>
+        </div>
+        {data.handle && <Badge class="ms-auto [overflow-wrap:anywhere]">{data.handle}</Badge>}
+      </div>
+      {data.note && <p>{data.note}</p>}
+      {links.length > 0 && <ul aria-label="Profile links" class="flex flex-wrap gap-x-3 gap-y-1 border-bs border-terminal-line pt-1">
+        {links.map(({ label, href }) => <li class="min-w-0"><a class="inline-flex min-h-6 items-center underline text-terminal-accent" href={href}>{label}</a></li>)}
+      </ul>}
+    </div>
+  ) : <p class="text-terminal-muted">No profile supplied.</p>}
+</WidgetFrame>
