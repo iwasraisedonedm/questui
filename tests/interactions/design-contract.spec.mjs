@@ -165,7 +165,7 @@ test('workspace title cuts both rails, wraps at zoom, and follows logical start 
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/design-system/');
   const frame = page.locator('[data-frame-sample]');
-  const title = frame.locator('.tui-frame-title');
+  const title = frame.locator(':scope > .tui-frame-title');
   const untitled = page.locator('[data-frame-untitled]');
   const measure = () =>
     frame.evaluate((el) => {
@@ -222,6 +222,47 @@ test('workspace title cuts both rails, wraps at zoom, and follows logical start 
   await expect(title).toBeVisible();
   await expect(untitled.locator('.tui-frame-title')).toHaveCount(0);
   expect(await untitled.evaluate((el) => getComputedStyle(el, '::before').borderTopWidth)).toBe('3px');
+});
+
+test('nested frame titles alternate across the top edges and leave the inner border continuous', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/design-system/');
+  const frame = page.locator('[data-frame-sample]');
+  const region = frame.locator('[data-region-sample]');
+  const title = region.getByRole('heading', { name: '2px / task region' });
+  const inner = region.locator('[data-inner-sample]');
+  for (const direction of ['ltr', 'rtl']) {
+    await frame.evaluate((el, dir) => {
+      el.dir = dir;
+    }, direction);
+    const result = await region.evaluate((el) => {
+      const heading = el.querySelector('h4');
+      const rect = el.getBoundingClientRect();
+      const label = heading.getBoundingClientRect();
+      const rtl = getComputedStyle(el).direction === 'rtl';
+      return {
+        nearerEnd: rtl
+          ? label.left - rect.left < rect.right - label.right
+          : rect.right - label.right < label.left - rect.left,
+        cutsStroke: label.top < rect.top && label.bottom > rect.top + 2,
+        insetFromCorners: label.left > rect.left && label.right < rect.right,
+      };
+    });
+    expect(result).toEqual({ nearerEnd: true, cutsStroke: true, insetFromCorners: true });
+    await expect(title).toHaveCSS(
+      'background-color',
+      await region.evaluate((el) => getComputedStyle(el).backgroundColor),
+    );
+    await expect(inner).toHaveCSS('border-top-width', '1px');
+    await expect(inner.locator('.tui-frame-title')).toHaveCount(0);
+  }
+  await title.evaluate((el) => {
+    el.textContent = 'An intentionally long region title with AnUnbrokenIdentifierThatShouldWrapInsideTheFrame';
+  });
+  const body = await inner.boundingBox();
+  const heading = await region.locator(':scope > .tui-frame-title').boundingBox();
+  expect(heading.y + heading.height).toBeLessThanOrEqual(body.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
 
 test('legacy Box and card frame choices retain their public rendering hooks', async ({ page }) => {

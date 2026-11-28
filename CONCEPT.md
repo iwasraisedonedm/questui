@@ -13,7 +13,7 @@ A precision instrument: dense small monospace, square geometry, thin continuous 
 ## Invariants
 
 - C01 — Semantics stay in the DOM. Chrome never substitutes for a control, accessible name or actual content.
-- C02 — Square by default: radius zero, a single quiet CSS-pixel rule; when a composition needs a hierarchy, use one two-rail workspace edge (3px + 2px gap + 3px; 6px of stroke), a 2px solid primary task region, and 1px nested widgets and seams.
+- C02 — Square by default: radius zero, a single quiet CSS-pixel rule; when a composition needs a hierarchy, use one two-rail workspace edge (3px + 2px gap + 3px; 6px of stroke), a 2px solid primary task region, and 1px nested widgets and seams. If titled, the workspace is labeled at inline start and its primary region at inline end; the inner border is uninterrupted.
 - C03 — A cell is character advance by line box. Use character and row counts for terminal alignment; allow intrinsic reflow, user zoom and arbitrary language content.
 - C04 — One compact monospace voice. Hierarchy primarily uses weight, case, reverse, position and linework; larger typography is exceptional, not routine widget chrome.
 - C05 — A boundary has one owner. Adjacent connected regions share one seam; geometry, not repeated font glyphs, guarantees continuity.
