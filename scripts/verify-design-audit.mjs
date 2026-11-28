@@ -54,7 +54,10 @@ assert.equal(notAllowed.severity, 'warning');
 assert.equal(scanDesignSource(file, shape)[0].severity, 'warning');
 const css = readFileSync(new URL('../packages/ui/src/contract.css', import.meta.url), 'utf8');
 const borders = Object.fromEntries(
-  Object.entries({ normal: '1px', workspace: '3px', region: '2px' }).map(([k, v]) => ['--tui-semantic-border-' + k, v]),
+  Object.entries({ normal: '1px', workspace: '4px', region: '1.5px' }).map(([k, v]) => [
+    '--tui-semantic-border-' + k,
+    v,
+  ]),
 );
 assert.deepEqual(checkFrameRecipe(css, 'contract.css', borders), []);
 assert.equal(
@@ -65,7 +68,7 @@ assert.equal(
   )[0].rule,
   'frame-recipe',
 );
-assert.equal(checkFrameRecipe(css, 'contract.css', { ...borders, '--tui-semantic-border-workspace': '4px' }).length, 1);
+assert.equal(checkFrameRecipe(css, 'contract.css', { ...borders, '--tui-semantic-border-workspace': '3px' }).length, 1);
 const scratch = mkdtempSync(join(tmpdir(), 'tui-audit-plan-'));
 try {
   const generator = 'scripts/generate-design-tokens.mjs';

@@ -5,7 +5,7 @@ The contract applies to all 357 public exports. Adoption and verification are sc
 | Rule | Source/static evidence | Runtime or visual evidence |
 |---|---|---|
 | C01 semantic DOM | native element, labels, roles | accessibility tree, axe, keyboard |
-| C02 square geometry | token/utility scan; opt-in 3px total double / 2px solid / 1px solid composition | computed radius, framing, start/end title placement, continuous inner borders and stable state widths |
+| C02 square geometry | token/utility scan; opt-in 4px total double / 1.5px solid / 1px solid composition | computed radius, framing, start/end title placement, continuous inner borders and stable state widths |
 | C03 cell rhythm | named ch/lh recipes | aligned edges, zoom, font fallback |
 | C04 compact typography | shared role tokens | readable text, hierarchy and wrap |
 | C05 single seam | group ownership | adjacent border widths and actual continuity |
