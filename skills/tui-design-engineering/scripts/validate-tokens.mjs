@@ -23,8 +23,8 @@ for (const key of ['geometry.radius', 'semantic.radius.surface', 'component.widg
   if (!/^0(?:px|rem|em|%)?$/.test(String(resolve(get(key))))) throw Error('Frame token is not square: ' + key);
 for (const [keys, expected] of Object.entries({
   normal: '1px',
-  region: '2px',
-  workspace: '3px',
+  region: '1.5px',
+  workspace: '4px',
   workspaceRail: '1px',
   workspaceGap: '1px',
 }))

@@ -7,7 +7,7 @@ const rules = {
   'empty-state': ['warning', 'Expose an understandable status or state message.'],
   'frame-recipe': [
     'error',
-    'Restore the canonical 3px double workspace, 2px single region and 1px single widget recipes.',
+    'Restore the canonical 4px double workspace, 1.5px single region and 1px single widget recipes.',
   ],
 };
 
@@ -157,8 +157,8 @@ export function scanDesignSource(path, original, squareTokens = new Set(), allow
 export function checkFrameRecipe(source, path, resolvedValues) {
   const requirements = [
     ['.tui-frame', 'border', '--tui-semantic-border-normal', '1px', ' solid '],
-    ['.tui-frame--workspace', 'border', '--tui-semantic-border-workspace', '3px', ' double '],
-    ['.tui-frame--region', 'border', '--tui-semantic-border-region', '2px', ' solid '],
+    ['.tui-frame--workspace', 'border', '--tui-semantic-border-workspace', '4px', ' double '],
+    ['.tui-frame--region', 'border', '--tui-semantic-border-region', '1.5px', ' solid '],
   ];
   return requirements.flatMap(([selector, property, token, expected, suffix]) => {
     const escaped = selector.replace('.', '\\.');

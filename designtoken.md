@@ -4,7 +4,7 @@ Generated from packages/ui/src/design-tokens.json. Do not edit token tables by h
 
 ## Identity
 
-Compact monospace terminal UI; 12–14px chrome, square single-line frames, an opt-in 3 / 2 / 1 workbench hierarchy, shared seams, restrained semantic colors, native semantics, no default shadows or rounded containers. Font pairing is mono-only by default; optional system sans for long-form prose outside cell-aligned regions.
+Compact monospace terminal UI; 12–14px chrome, square single-line frames, an opt-in 4 / 1.5 / 1 workbench hierarchy, shared seams, restrained semantic colors, native semantics, no default shadows or rounded containers. Font pairing is mono-only by default; optional system sans for long-form prose outside cell-aligned regions.
 
 ## Primitive → semantic → component
 
@@ -56,6 +56,8 @@ Compact monospace terminal UI; 12–14px chrome, square single-line frames, an o
 | primitive.breakpoint.widget | 52rem | 52rem |
 | primitive.shadow.none | none | none |
 | primitive.stroke.double | 3px | 3px |
+| primitive.stroke.workspace | 4px | 4px |
+| primitive.stroke.region | 1.5px | 1.5px |
 | primitive.stroke.workspaceRail | {geometry.border} | 1px |
 | primitive.stroke.workspaceGap | {geometry.border} | 1px |
 | primitive.motion.instant | 0ms | 0ms |
@@ -97,10 +99,10 @@ Compact monospace terminal UI; 12–14px chrome, square single-line frames, an o
 | semantic.border.normal | {geometry.border} | 1px |
 | semantic.border.focus | {geometry.emphasis} | 2px |
 | semantic.border.double | {primitive.stroke.double} | 3px |
-| semantic.border.workspace | {primitive.stroke.double} | 3px |
+| semantic.border.workspace | {primitive.stroke.workspace} | 4px |
 | semantic.border.workspaceRail | {primitive.stroke.workspaceRail} | 1px |
 | semantic.border.workspaceGap | {primitive.stroke.workspaceGap} | 1px |
-| semantic.border.region | {geometry.emphasis} | 2px |
+| semantic.border.region | {primitive.stroke.region} | 1.5px |
 | semantic.shadow.surface | {primitive.shadow.none} | none |
 | semantic.motion.feedback | {motion.fast} | 100ms |
 | semantic.motion.transition | {motion.normal} | 160ms |
