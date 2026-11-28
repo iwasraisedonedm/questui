@@ -42,3 +42,11 @@ Run `node scripts/verify-registry-workflow.mjs` after the docs build. It exercis
 ## Discover before installing
 
 Use pnpm tui search QUERY --kind block --registry apps/docs/dist/r to search named items, or pnpm tui inspect block/service-health --registry apps/docs/dist/r for a specific entry. Both are read-only and do not require a target. Inspect lists managed paths and registry dependencies without dumping source. The [infrastructure starter](../../templates/infrastructure-console/README.md) demonstrates a separate consumer.
+
+## Reference: Service Inventory
+
+In the docs app, open **Flagships → Infrastructure console → Service Inventory**. The [inventory](../../apps/docs/src/components/flagships/ServiceInventory.astro) and [service details](../../apps/docs/src/components/flagships/ServiceDetails.astro) are app-owned code built from six existing registry items: `badge`, `button`, `input`, `key-value`, `section-frame`, and `select`. No new block is required.
+
+Use the same pattern for a consumer: install those items with `pnpm tui add ITEM --target … --registry apps/docs/dist/r --apply`; use local imports under `src/components/tui`, wrap the page in `TuiTheme.astro`, and supply your own data. The reference uses synthetic records only. Filtering is local; the unfiltered inventory and all seven static URLs remain available without JavaScript. Keep actual operational data out of publicly built files.
+
+After building the docs registry with `pnpm build`, run `node scripts/verify-service-inventory-consumer.mjs` to build the same composition in an isolated Astro app with copied components and no package import.

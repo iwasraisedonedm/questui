@@ -1,0 +1,96 @@
+---
+import { Badge, Button, Input, SectionFrame, Select } from 'astro-tui-components';
+import { formatLatency, serviceInventory, serviceStatuses } from '../../lib/service-inventory';
+interface Props { base: string }
+const { base } = Astro.props;
+---
+
+<div class="tui-flow tui-cell-inset" data-service-inventory>
+  <form class="tui-inline-flow items-end" role="search" aria-label="Filter services" data-service-filters hidden>
+    <label class="tui-field w-full min-w-0 sm:w-64">
+      <span class="tui-label">Search services</span>
+      <Input type="search" name="q" class="h-10" placeholder="Name, team, or region" maxlength={100} />
+    </label>
+    <Select label="Status" name="status" class="h-10">
+      <option value="">All statuses</option>
+      {Object.entries(serviceStatuses).map(([value, status]) => <option value={value}>{status.label}</option>)}
+    </Select>
+    <Button type="reset" variant="outline" size="sm" class="h-10 self-end">Clear filters</Button>
+  </form>
+  <noscript><p class="tui-type-meta">Filters require JavaScript. All service records are linked below.</p></noscript>
+  <p role="status" class="tui-type-meta" data-service-count>{serviceInventory.length} services</p>
+  <ul aria-label="Service records" class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3 p-0">
+    {serviceInventory.map((service) => {
+      const state = serviceStatuses[service.status];
+      return (
+        <li class="min-w-0" data-service-record data-status={service.status}
+          data-search={`${service.name} ${service.owner} ${service.region}`.toLowerCase()}>
+          <SectionFrame heading={service.name} headingLevel={2} class="h-full">
+            <div class="tui-flow">
+              <div class="tui-inline-flow">
+                <Badge tone={state.tone}>{state.label}</Badge>
+                <span class="tui-type-meta text-terminal-muted">{formatLatency(service.latencyMs)}</span>
+              </div>
+              <p>{service.purpose}</p>
+              <p class="tui-type-meta text-terminal-muted">{service.owner} · {service.region}</p>
+            </div>
+            <a slot="footer" class="text-terminal-accent underline" href={`${base}${service.id}/`} aria-label={`View record: ${service.name}`}>View record</a>
+          </SectionFrame>
+        </li>
+      );
+    })}
+  </ul>
+</div>
+
+<style>
+  [data-service-filters][hidden], [data-service-record][hidden] { display: none; }
+</style>
+
+<script>
+  const root = document.querySelector('[data-service-inventory]');
+  const form = root?.querySelector<HTMLFormElement>('[data-service-filters]');
+  const search = form?.querySelector<HTMLInputElement>('input[name=q]');
+  const status = form?.querySelector<HTMLSelectElement>('select[name=status]');
+  const count = root?.querySelector('[data-service-count]');
+
+  if (root && form && search && status && count) {
+    const records = [...root.querySelectorAll<HTMLElement>('[data-service-record]')];
+    const update = (save: boolean) => {
+      const value = search.value.trim();
+      const terms = value.toLowerCase().split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const record of records) {
+        const show = (!status.value || record.dataset.status === status.value) &&
+          terms.every((term) => record.dataset.search?.includes(term));
+        record.hidden = !show;
+        if (show) visible++;
+      }
+      const message = visible ? `${visible} of ${records.length} services` : 'No services match these filters.';
+      if (count.textContent !== message) count.textContent = message;
+      if (save) {
+        const url = new URL(window.location.href);
+        for (const [name, parameter] of [['q', value], ['status', status.value]]) {
+          if (parameter) url.searchParams.set(name, parameter);
+          else url.searchParams.delete(name);
+        }
+        if (url.href !== location.href) history.replaceState(history.state, '', url);
+      }
+    };
+    const params = new URLSearchParams(location.search);
+    search.value = (params.get('q') ?? '').slice(0, search.maxLength);
+    const statusParam = params.get('status') ?? '';
+    if ([...status.options].some((option) => option.value === statusParam)) status.value = statusParam;
+    search.addEventListener('input', () => update(true));
+    status.addEventListener('change', () => update(true));
+    form.addEventListener('submit', (event) => { event.preventDefault(); update(true); });
+    form.addEventListener('reset', (event) => {
+      event.preventDefault();
+      search.value = '';
+      status.value = '';
+      update(true);
+      search.focus();
+    });
+    update(false);
+    form.hidden = false;
+  }
+</script>

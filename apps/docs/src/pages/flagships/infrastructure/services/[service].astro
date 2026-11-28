@@ -1,0 +1,12 @@
+---
+import Frame from '../../../../components/flagships/FlagshipFrame.astro';
+import ServiceDetails from '../../../../components/flagships/ServiceDetails.astro';
+import { serviceInventory } from '../../../../lib/service-inventory';
+export function getStaticPaths() {
+  return serviceInventory.map(service => ({ params: { service: service.id }, props: { service } }));
+}
+const { service } = Astro.props;
+---
+<Frame title={service.name} description={service.purpose}>
+  <ServiceDetails base="/flagships/infrastructure/services/" {service} />
+</Frame>
