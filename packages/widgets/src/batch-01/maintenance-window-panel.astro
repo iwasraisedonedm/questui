@@ -1,0 +1,17 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import KeyValue from '../../../ui/src/components/KeyValue.astro';
+interface Props {title?:string; class?:string; data?:{target:string; start:string; end:string; status:'planned'|'in progress'|'closed'; impact:string}}
+const {title='Maintenance Window',class:className,data}=Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data ? <>
+    <div class="tui-inline-flow justify-between"><strong>{data.target}</strong><Badge tone={data.status==='in progress'?'warning':'neutral'}>{data.status}</Badge></div>
+    <dl class="grid gap-2 border-y border-terminal-line py-2 sm:grid-cols-2">
+      <div><dt class="text-terminal-muted">From</dt><dd><time datetime={data.start}>{data.start}</time></dd></div>
+      <div><dt class="text-terminal-muted">Until</dt><dd><time datetime={data.end}>{data.end}</time></dd></div>
+    </dl>
+    <KeyValue items={[{key:'Expected impact',value:data.impact}]} />
+  </> : <p>No maintenance window scheduled in this snapshot.</p>}
+</WidgetFrame>

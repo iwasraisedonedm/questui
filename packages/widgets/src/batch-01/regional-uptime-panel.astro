@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import UptimeGrid from '../../../ui/src/components/UptimeGrid.astro';
+interface Props {title?:string; class?:string; data?:{ window:string; regions:{name:string; periods:ComponentProps<typeof UptimeGrid>['periods']}[]}}
+const {title='Regional Uptime',class:className,data}=Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.regions.length ? <div class="grid min-w-0 gap-2 sm:grid-cols-2">
+    {data.regions.map(({name,periods})=><UptimeGrid label={name} {periods} />)}
+  </div> : <p>No regional observations reported.</p>}
+  {data && <span slot="footer">{data.window} · Up rates exclude unknown periods.</span>}
+</WidgetFrame>

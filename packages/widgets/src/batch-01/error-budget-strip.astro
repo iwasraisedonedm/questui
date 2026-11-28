@@ -1,0 +1,15 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Progress from '../../../ui/src/components/Progress.astro';
+import KeyValue from '../../../ui/src/components/KeyValue.astro';
+interface Props {title?:string; class?:string; data?:{ window:string; allowance:number; spent:number|null }}
+const {title='SLO Error Budget',class:className,data}=Astro.props;
+const valid=data&&data.spent!==null&&Number.isFinite(data.spent)&&data.spent>=0&&Number.isFinite(data.allowance)&&data.allowance>0;
+---
+<WidgetFrame {title} class={className}>
+  {data && valid && data.spent!==null ? <>
+    <div class="tui-inline-flow justify-between"><p><strong class="text-xl tabular-nums">{data.spent}</strong> / {data.allowance} failures</p><span class="tui-type-meta text-terminal-muted">{data.window}</span></div>
+    <Progress class="w-full" label="Error budget consumed" value={Math.min(data.spent,data.allowance)} max={data.allowance} />
+    <KeyValue items={[{key:'Remaining',value:Math.max(0,data.allowance-data.spent)},{key:'Budget',value:data.spent>data.allowance?'Exceeded':data.spent===data.allowance?'Exhausted':'Within limit'}]} />
+  </> : <p>Error budget not reported.</p>}
+</WidgetFrame>

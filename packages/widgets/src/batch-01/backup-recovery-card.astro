@@ -1,0 +1,15 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import KeyValue from '../../../ui/src/components/KeyValue.astro';
+import StatusMessage from '../../../ui/src/components/StatusMessage.astro';
+interface Props {title?:string; class?:string; data?:{snapshot:string; restoredAt?:string; check:'verified'|'failed'|'not tested'; evidence?:string}}
+const {title='Backup Recovery',class:className,data}=Astro.props;
+const tones={verified:'success',failed:'danger','not tested':'info'} as const;
+---
+<WidgetFrame {title} class={className}>
+  {data ? <>
+    <StatusMessage tone={tones[data.check]} label="RESTORE">{data.check}</StatusMessage>
+    <KeyValue items={[{key:'Snapshot',value:data.snapshot},{key:'Last restore',value:data.restoredAt ?? 'Not reported'}]} />
+    {data.evidence && <details class="border-t border-terminal-line pt-2"><summary class="cursor-pointer">Verification evidence</summary><p>{data.evidence}</p></details>}
+  </> : <p>No recovery evidence supplied.</p>}
+</WidgetFrame>

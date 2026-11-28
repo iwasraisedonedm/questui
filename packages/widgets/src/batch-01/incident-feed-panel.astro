@@ -1,0 +1,16 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import IncidentTimeline from '../../../ui/src/components/IncidentTimeline.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+interface Props {title?:string; class?:string; data?:{id:string;state:'active'|'monitoring'|'resolved';events:ComponentProps<typeof IncidentTimeline>['events']}}
+const {title='Incident Feed',class:className,data}=Astro.props;
+const tones={active:'danger',monitoring:'warning',resolved:'success'} as const;
+---
+<WidgetFrame {title} class={className}>
+  {data ? <>
+    <div class="tui-inline-flow justify-between"><strong>{data.id}</strong><Badge tone={tones[data.state]}>{data.state}</Badge></div>
+    <IncidentTimeline label="Incident updates" events={data.events} />
+  </> : <p>No incident record supplied.</p>}
+  <span slot="footer">Updates are ordered by the caller.</span>
+</WidgetFrame>

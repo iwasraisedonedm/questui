@@ -1,0 +1,15 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Sparkline from '../../../ui/src/components/Sparkline.astro';
+import KeyValue from '../../../ui/src/components/KeyValue.astro';
+interface Props {title?:string; class?:string; data?:{ queue:string; samples:number[]; failed:number|null }}
+const {title='Queue Drain',class:className,data}=Astro.props;
+const valid=data?.samples.length&&data.samples.every(n=>Number.isFinite(n)&&n>=0);
+const last=valid?data?.samples.at(-1):undefined;
+---
+<WidgetFrame {title} class={className}>
+  {data ? <>
+    <KeyValue items={[{key:'Queue',value:data.queue},{key:'Remaining jobs',value:last??'Not reported'},{key:'Failed jobs',value:data.failed??'Not reported'}]} />
+    {valid && <Sparkline label="Queued jobs, oldest to newest" values={data.samples} />}
+  </> : <p>No queue snapshot supplied.</p>}
+</WidgetFrame>

@@ -1,0 +1,18 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+interface Props {title?:string; class?:string; data?:{systems:{name:string; latest:string|null; withinTarget:boolean|null}[]}}
+const {title='Recovery Point Coverage',class:className,data}=Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.systems.length ? <dl class="divide-y divide-terminal-line">
+    {data.systems.map(({name,latest,withinTarget})=><div class="grid gap-1 py-2">
+      <dt class="font-semibold">{name}</dt>
+      <dd class="tui-inline-flow justify-between">
+        {latest ? <time datetime={latest} class="tabular-nums">{latest}</time> : <span>Not reported</span>}
+        <Badge tone={withinTarget===true?'success':withinTarget===false?'warning':'neutral'}>{withinTarget===true?'Within target':withinTarget===false?'Outside target':'Unknown'}</Badge>
+      </dd>
+    </div>)}
+  </dl> : <p>No recovery points reported.</p>}
+  <span slot="footer">Coverage is supplied by the caller, not measured here.</span>
+</WidgetFrame>

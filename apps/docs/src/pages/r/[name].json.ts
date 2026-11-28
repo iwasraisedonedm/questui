@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { registryComponents } from '../../lib/registry-components';
 import { registryStyles } from '../../lib/registry-styles';
+import { emitWidget, widgetRecipes } from '../../lib/registry-widgets.mjs';
 import { emitRegistryModules } from '../../lib/registry-dependencies.mjs';
 
 export const prerender = true;
@@ -11,6 +12,7 @@ export function getStaticPaths() {
   return [
     { params: { name: 'theme' } },
     ...blocks.map(({ name }) => ({ params: { name } })),
+    ...widgetRecipes.map(({ name }) => ({ params: { name } })),
     ...registryComponents.map(({ name }) => ({ params: { name } })),
   ];
 }
@@ -19,6 +21,12 @@ export async function GET({ params }: { params: { name?: string } }) {
   const name = params.name;
   const isTheme = name === 'theme';
   const component = registryComponents.find((entry) => entry.name === name);
+  const widget = widgetRecipes.find((entry) => entry.name === name);
+  if (widget) {
+    const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
+    const manifest = await emitWidget(resolve(process.cwd(), '../../'), widget, names);
+    return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
+  }
   const block = blocks.find((entry) => entry.name === name);
   if (block) {
     const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));

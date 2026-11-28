@@ -18,7 +18,9 @@ const facts = (item) => {
       ? '/design-system/'
       : kind === 'block'
         ? '/blocks/' + item.name.slice(6) + '/'
-        : '/components/#usage-' + item.name;
+        : item.name.startsWith('widget-') && /^\/widgets\/\d{2}\/#[a-z0-9-]+$/.test(item.meta?.docsUrl ?? '')
+          ? item.meta.docsUrl
+          : '/components/#usage-' + item.name;
   return {
     name: item.name,
     title: item.title,

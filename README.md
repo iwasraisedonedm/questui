@@ -53,3 +53,7 @@ The [flagship workbenches](docs/design/FLAGSHIP-WORKBENCHES.md) demonstrate stag
 The [application starter catalog](docs/design/APPLICATION-STARTERS.md) documents all ten standalone Astro apps, their direct routes, generated source and verified local installation.
 
 Use the [developer tooling](docs/design/DEVELOPER-TOOLS.md) to discover components, blocks and starters through the unified CLI or a local read-only MCP bridge. Try working states, scoped palettes and densities, and copyable examples in the docs site’s /playground/ route.
+
+## Widget recipes
+
+[Copy-and-own widget recipes](docs/components/WIDGET-RECIPES.md) combine existing primitives into finished, themable panels. Browse live examples at `/widgets/` in the docs app.
