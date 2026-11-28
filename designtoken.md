@@ -148,6 +148,8 @@ Compact monospace terminal UI; 12–14px chrome, square single-line frames, an o
 | nord | #2e3440 | #3b4252 | #434c5e | #4c566a | #9299a6 | #eceff4 | #d8dee9 | #8fc4d3 | #3b4252 | #dfb0b4 | #ebcb8b | #abc395 |
 | osmium | #14131e | #1f1d2d | #242336 | #353553 | #686d8a | #c8d5f1 | #949bb9 | #9abfe8 | #303849 | #e65c7d | #e9d39c | #c9de96 |
 | vitesse | #121212 | #222 | #2f363d | #393a34 | #807f76 | #dbd7ca | #a6abae | #77a2c7 | #2f363d | #d28a8a | #e6cc77 | #60ac8b |
+| tokyo-night-dark | #1a1b26 | #212332 | #292e42 | #454b67 | #7781a6 | #c0caf5 | #a9b1d6 | #7aa2f7 | #293754 | #f7768e | #e0af68 | #9ece6a |
+| tokyo-night-light | #e1e2e7 | #eff0f5 | #d5d6df | #aeb3c8 | #687391 | #24283b | #4c587c | #274d9f | #cbd7f5 | #9f2048 | #715019 | #3e632d |
 
 ## Component grammar
 

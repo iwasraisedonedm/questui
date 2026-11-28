@@ -40,3 +40,9 @@ This is a token-pair screening pass, not a complete WCAG conformance audit. It d
 4. Re-run the calculation if theme tokens or semantic pairings change.
 
 The corrected text, status, focus-accent, and control-boundary token pairs meet the measured thresholds in all nine themes. The rendered operations-console pass also confirms that the selected service's keyboard ring and degraded-status label use the active theme tokens in all nine themes; dark and light versions were visually reviewed. Component-specific state review remains open in Phases 2.8 and 3.
+
+## Tokyo Night additions
+
+`tokyo-night-dark` and `tokyo-night-light` preserve the original Night and Day canvas colors and adapt control boundaries and text/status roles for web UI. [Upstream Night palette](https://github.com/folke/tokyonight.nvim/blob/main/extras/alacritty/tokyonight_night.toml) · [Upstream Day palette](https://github.com/folke/tokyonight.nvim/blob/main/extras/alacritty/tokyonight_day.toml)
+
+The two new presets pass the same 23 stock role checks. Night's minimum text ratio is 4.71:1 and its minimum control-boundary ratio is 3.50:1. Day’s minima are 4.79:1 for text and 3.26:1 for control boundaries. These checks are for stock tokens, not every caller-supplied override.

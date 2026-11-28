@@ -189,6 +189,8 @@ if (process.argv.includes('--compare-css')) {
         // Match the same browser and disability preferences rather than hard-code system colors.
         for (const options of [
           { theme: 'light', density: 'standard', forcedColors: 'none', reducedMotion: 'no-preference' },
+          { theme: 'tokyo-night-dark', density: 'standard', forcedColors: 'none', reducedMotion: 'no-preference' },
+          { theme: 'tokyo-night-light', density: 'standard', forcedColors: 'none', reducedMotion: 'no-preference' },
           { theme: 'amber', density: 'comfortable', forcedColors: 'active', reducedMotion: 'reduce' },
         ]) {
           await page.emulateMedia({ forcedColors: options.forcedColors, reducedMotion: options.reducedMotion });
@@ -196,6 +198,16 @@ if (process.argv.includes('--compare-css')) {
             main.dataset.tuiTheme = theme;
             main.dataset.tuiDensity = density;
           }, options);
+          if (options.theme.startsWith('tokyo-night-')) {
+            const expected = options.theme.endsWith('light') ? ['light', '#e1e2e7'] : ['dark', '#1a1b26'];
+            assert.deepEqual(
+              await page.locator('#probe-date').evaluate((input) => {
+                const style = getComputedStyle(input);
+                return [style.colorScheme, style.getPropertyValue('--tui-bg').trim()];
+              }),
+              expected,
+            );
+          }
           const secondary = page.locator('#button-secondary');
           await secondary.hover();
           const hover = await secondary.evaluate(async (button) => {

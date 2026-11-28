@@ -116,7 +116,23 @@ The package exports these Astro components:
 
 ## Themes
 
-The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Apply one with `data-tui-theme` on a wrapper to scope the theme.
+The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, `vitesse`, `tokyo-night-dark`, and `tokyo-night-light`. Apply one with `data-tui-theme` on a wrapper to scope the theme.
+
+### Customize your own look
+
+Tokyo Night is opt-in: use `<main data-tui-theme="tokyo-night-dark">` for Night or `tokyo-night-light` for Day. The original `dark` remains the default. Both are web UI adaptations of [Tokyo Night](https://github.com/folke/tokyonight.nvim), with semantic text and boundary roles checked for contrast.
+
+- **Whole app or section:** Change the CSS variables on your own wrapper. Tailwind's `*-terminal-*` utilities and component rules follow the same tokens. Keep related colors readable against the surfaces you change.
+- **One component:** Use each component's [documented props, classes and slots](../../docs/components/API.md). Add your own CSS when you need to override a visual rule.
+- **Markup or behavior:** Use the [copied-source registry workflow](../../docs/components/CONSUMER-WORKFLOW.md) and own the Astro source in your project. Updates won't silently overwrite local edits.
+
+For example, put this in your app stylesheet after the TUI imports, and add `class="project-theme"` to the themed wrapper:
+
+```css
+.project-theme[data-tui-theme="tokyo-night-dark"] {
+  --tui-accent: #8db0ff;
+}
+```
 
 ## Contributor guidance
 

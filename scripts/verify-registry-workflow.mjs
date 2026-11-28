@@ -82,6 +82,11 @@ assert.match(read(local), /local edits/);
 put(local, orig);
 assert.match(run(['doctor']), /"tailwind": "4\.3\.5"/);
 assert.match(run(['theme', 'list']), /nord/);
+for (const theme of ['tokyo-night-dark', 'tokyo-night-light']) {
+  assert.match(run(['theme', 'list']), new RegExp(theme));
+  run(['theme', 'apply', theme, '--apply']);
+  assert.equal(JSON.parse(read('src/components/tui/tui-theme.json')).name, theme);
+}
 run(['theme', 'apply', 'nord', '--apply']);
 assert.equal(JSON.parse(read('src/components/tui/tui-theme.json')).name, 'nord');
 run(['migrate', '--apply']);

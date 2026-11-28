@@ -87,7 +87,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 
 ## Themes
 
-Set `data-tui-theme` on a wrapper. Available names are `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Components inherit CSS variables, so a theme can also be scoped to a subtree.
+Set `data-tui-theme` on a wrapper. Available names are `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, `vitesse`, `tokyo-night-dark`, and `tokyo-night-light`. Components inherit CSS variables, so a theme can also be scoped to a subtree.
 
 ## Modern structural modes (batch 01)
 

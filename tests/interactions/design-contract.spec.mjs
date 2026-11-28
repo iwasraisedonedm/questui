@@ -1,6 +1,7 @@
+import tokens from '../../packages/ui/src/design-tokens.json' with { type: 'json' };
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-const themes = ['dark', 'light', 'amber', 'catppuccin', 'everforest', 'gruvbox', 'nord', 'osmium', 'vitesse'];
+const { themes } = tokens;
 const densities = ['compact', 'standard', 'comfortable'];
 for (const theme of themes)
   for (const density of densities)
@@ -122,6 +123,10 @@ test('the workbench applies nested themes and densities and demonstrates square 
   await field.fill('preserve local value');
   for (const name of themes) {
     await theme.selectOption(name);
+    await expect(root).toHaveCSS('color-scheme', tokens.lightThemes.includes(name) ? 'light' : 'dark');
+    expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--tui-bg').trim())).toBe(
+      tokens.palettes[name].bg,
+    );
     await expect(root).toHaveAttribute('data-tui-theme', name);
     await expect(page.locator('html')).toHaveAttribute('data-tui-theme', 'dark');
     const colors = await root.evaluate((el) => {
