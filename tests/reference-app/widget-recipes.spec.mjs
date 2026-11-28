@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
 import { widgetBatches } from '../../packages/widgets/src/catalog.mjs';
 
 test('all collections preview their recipes, with no document overflow at 320px', async ({ page }) => {
@@ -128,5 +128,32 @@ test('the diagram atlas maps all 52 types to live recipe anchors', async ({ brow
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   } finally {
     await page.close();
+  }
+});
+
+test('atlas connector labels fit inside the graphic without touching entity boxes', async ({ page }) => {
+  await page.goto('/widgets/09/#entity-relationship-model');
+  const svg = page.locator('#entity-relationship-model svg');
+  const caption = svg.locator('[data-diagram-edge-label]');
+  await expect(caption).toHaveText('1 / opens / 0..*');
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    const overlap = await svg.evaluate((graphic) => {
+      const label = graphic.querySelector('[data-diagram-edge-label]').getBoundingClientRect();
+      const view = graphic.getBoundingClientRect();
+      return (
+        label.left < view.left ||
+        label.right > view.right ||
+        label.top < view.top ||
+        label.bottom > view.bottom ||
+        [...graphic.querySelectorAll('[data-diagram-node]')].some((node) => {
+          const box = node.getBoundingClientRect();
+          return label.left < box.right && label.right > box.left && label.top < box.bottom && label.bottom > box.top;
+        })
+      );
+    });
+    expect(overlap, `Connector label collision at ${width}px`).toBe(false);
   }
 });
