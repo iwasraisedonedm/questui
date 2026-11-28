@@ -1,4 +1,5 @@
 ---
+import ReferenceWorkspace from '../components/flagships/ReferenceWorkspace.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { AsciiArt, BarChart, BrailleChart, DependencyGraph, Gauge, HealthMatrix, Heatmap, Histogram, Meter, MetricCard, NetworkStatus, ProcessList, ResourceMonitor, ServiceTopology, Sparkline, TimeSeries, UptimeGrid } from 'astro-tui-components';
 const sample = [12, 22, 35, 18, 40];
@@ -9,7 +10,8 @@ const links = [{from:'edge',to:'api'}];
 <SiteLayout title="Signal Workbench" description="Deterministic system-monitoring and visualization compositions.">
   <main class="mx-auto max-w-7xl p-4 tui-flow" data-tui-cells>
     <nav aria-label="Reference navigation" class="tui-inline-flow tui-type-meta"><a href="/data-workbench/" class="underline">Data Workbench</a><a href="/operations/" class="underline">Operations Console</a></nav>
-    <header class="tui-flow"><p class="tui-type-label text-terminal-accent">REFERENCE / SYSTEM MONITORING</p><h1 id="main-content" tabindex="-1" class="tui-type-page">Signal Workbench</h1><p class="tui-type-chrome">Recorded fixture data only. Charts show exact values or disclose them as text. No devices are polled.</p></header>
+    <ReferenceWorkspace title="Signal Workbench">
+    <header slot="intro" class="tui-flow"><p class="tui-type-label text-terminal-accent">REFERENCE / SYSTEM MONITORING</p><p class="tui-type-chrome">Recorded fixture data only. Charts show exact values or disclose them as text. No devices are polled.</p></header>
     <section aria-labelledby="readouts" class="tui-flow">
       <h2 id="readouts" class="tui-type-heading">System readouts</h2>
       <div class="grid min-w-0 gap-3 lg:grid-cols-2">
@@ -36,5 +38,6 @@ const links = [{from:'edge',to:'api'}];
         <DependencyGraph label="Fixture dependency" nodes={[{id:'edge',label:'Gateway'},{id:'api',label:'API'}]} edges={links} />
       </div>
     </section>
+    </ReferenceWorkspace>
   </main>
 </SiteLayout>

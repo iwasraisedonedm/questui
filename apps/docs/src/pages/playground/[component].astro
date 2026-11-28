@@ -15,20 +15,19 @@ const install = `pnpm tui add ${example.slug} --target /path/to/consumer --regis
 ---
 <SiteLayout title={`${example.label} playground`} description={example.description}>
   <main class="tui-contract tui-flow mx-auto max-w-5xl p-3" data-component-playground>
-    <header class="tui-frame tui-frame--workspace tui-flow">
+    <div class="tui-frame tui-frame--workspace tui-flow mt-3">
       <h1 id="main-content" tabindex="-1" class="tui-frame-title tui-type-page"><span aria-hidden="true">[ </span>Component playground<span aria-hidden="true"> ]</span></h1>
       <p class="tui-type-meta">Try working states before installing. Palette and density are scoped to the specimen.</p>
       <nav class="tui-inline-flow text-xs" aria-label="Documentation">
         <a class="underline" href="/components/">Full component catalog</a>
         <a class="underline" href="/design-system/">Design system</a>
       </nav>
-    </header>
     <nav class="tui-inline-flow" aria-label="Playground components">
       {playgroundSlugs.map(slug => <a class="tui-contract-control" data-playground-link href={`/playground/${slug}/`} aria-current={slug === component ? 'page' : undefined}>{playgroundExample(slug).label}</a>)}
     </nav>
-    <section class="tui-widget" aria-labelledby="specimen-heading">
-      <h2 class="tui-widget-header" id="specimen-heading">{example.label} / live specimen</h2>
-      <div class="tui-widget-body tui-flow">
+    <section class="tui-frame tui-frame--region tui-flow" aria-labelledby="specimen-heading">
+      <h2 class="tui-frame-title tui-type-label" id="specimen-heading"><span aria-hidden="true">[ </span>{example.label} / live specimen<span aria-hidden="true"> ]</span></h2>
+      <div class="tui-flow">
         <p class="tui-type-meta">{example.description}</p>
         <fieldset class="tui-inline-flow" data-playground-settings hidden>
           <legend class="tui-type-label">Specimen settings</legend>
@@ -67,6 +66,7 @@ const install = `pnpm tui add ${example.slug} --target /path/to/consumer --regis
         <p class="tui-type-meta" data-playground-copy-status role="status"></p>
       </div>
     </section>
+    </div>
   </main>
 </SiteLayout>
 

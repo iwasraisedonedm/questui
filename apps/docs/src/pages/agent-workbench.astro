@@ -1,4 +1,5 @@
 ---
+import ReferenceWorkspace from '../components/flagships/ReferenceWorkspace.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { AgentStatus, AgentTrace, AgentWorkspace, EditorFrame, ModelSelector, OperationsPanel, PromptInput, StreamingText, Timeline, TokenUsage, ToolCall } from 'astro-tui-components';
 const scope = { title: 'Review fixture', time: '10:00 UTC', state: 'complete' as const };
@@ -6,7 +7,8 @@ const scope = { title: 'Review fixture', time: '10:00 UTC', state: 'complete' as
 <SiteLayout title="Agent Workbench" description="A caller-owned agent fixture showing tools, tokens, prompts, and timeline without executing a model or tool.">
   <main class="mx-auto max-w-7xl p-4 tui-flow" data-tui-cells>
     <nav aria-label="Reference navigation" class="tui-inline-flow tui-type-meta"><a href="/productivity-workbench/" class="underline">Productivity Workbench</a></nav>
-    <header class="tui-flow"><p class="tui-type-label text-terminal-accent">REFERENCE / AI INTERFACES</p><h1 id="main-content" tabindex="-1" class="tui-type-page">Agent Workbench</h1><p class="tui-type-chrome">Fixture records only. Model choice, prompt and results stay local; no model, tool or provider is contacted.</p></header>
+    <ReferenceWorkspace title="Agent Workbench">
+    <header slot="intro" class="tui-flow"><p class="tui-type-label text-terminal-accent">REFERENCE / AI INTERFACES</p><p class="tui-type-chrome">Fixture records only. Model choice, prompt and results stay local; no model, tool or provider is contacted.</p></header>
     <AgentWorkspace label="Fixture workflow" model="Local fixture">
       <div slot="agents" class="tui-flow"><AgentStatus name="Fixture analyst" state="complete" task="Review snapshot" /><OperationsPanel label="Snapshot queue" queue={2} active={0} failed={0} /></div>
       <section class="tui-flow" aria-label="Agent timeline">
@@ -28,6 +30,7 @@ const scope = { title: 'Review fixture', time: '10:00 UTC', state: 'complete' as
         <TokenUsage input={16} output={8} contextLimit={64} costLabel="Fixture: no charge" />
       </section>
     </AgentWorkspace>
+    </ReferenceWorkspace>
   </main>
 </SiteLayout>
 <script>

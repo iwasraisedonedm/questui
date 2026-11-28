@@ -1,4 +1,5 @@
 ---
+import ReferenceWorkspace from '../components/flagships/ReferenceWorkspace.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { DataGrid, DataInspector, DiffView, FileExplorer, FilterableTable, IncidentTimeline, InspectorPanel, JsonView, KeyValue, SortableTable, Timeline, TreeView } from 'astro-tui-components';
 const records = [
@@ -12,7 +13,8 @@ const snapshot = { service: 'Gateway', latency: 42, annotation: '<em>fixture onl
 <SiteLayout title="Data Workbench" description="Accessible, responsive terminal data compositions using existing TUI components.">
   <main class="mx-auto max-w-7xl p-4 tui-flow" data-tui-cells>
     <nav class="tui-inline-flow tui-type-meta" aria-label="Reference navigation"><a class="underline" href="/shell-workbench/">Shell Workbench</a><a class="underline" href="/operations/">Operations Console</a></nav>
-    <header class="tui-flow"><p class="tui-type-label text-terminal-accent">REFERENCE / DATA INTERFACES</p><h1 id="main-content" tabindex="-1" class="tui-type-page">Data Workbench</h1><p class="tui-type-chrome">A static snapshot. Sorting, filtering, selection, and disclosure stay local to the visible controls.</p></header>
+    <ReferenceWorkspace title="Data Workbench">
+    <header slot="intro" class="tui-flow"><p class="tui-type-label text-terminal-accent">REFERENCE / DATA INTERFACES</p><p class="tui-type-chrome">A static snapshot. Sorting, filtering, selection, and disclosure stay local to the visible controls.</p></header>
     <section class="tui-flow" aria-labelledby="table-title">
       <h2 id="table-title" class="tui-type-heading">Tables and selection</h2>
       <SortableTable columns={columns} rows={records} label="Sortable latency" />
@@ -34,5 +36,6 @@ const snapshot = { service: 'Gateway', latency: 42, annotation: '<em>fixture onl
       <Timeline label="Recorded actions" events={[{ title:'Loaded snapshot', date:'2026-01-01', state:'complete' }]} />
       <IncidentTimeline label="Recorded incidents" events={[{ time:'10:00 UTC', title:'Elevated latency', severity:'warning' }]} />
     </section>
+    </ReferenceWorkspace>
   </main>
 </SiteLayout>
