@@ -157,3 +157,52 @@ test('atlas connector labels fit inside the graphic without touching entity boxe
     expect(overlap, `Connector label collision at ${width}px`).toBe(false);
   }
 });
+
+test('trace waterfall preserves overlap, errors and zero or missing durations without browser JavaScript', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1100, height: 850 } });
+  try {
+    await page.goto('/widgets/02/#trace-waterfall');
+    const widget = page.getByRole('region', { name: 'Trace waterfall', exact: true });
+    await expect(widget.getByText('Recorded extent: 0–480 ms')).toBeVisible();
+    const first = widget.getByRole('row', { name: /^Attempt 1/ });
+    const retry = widget.getByRole('row', { name: /^Retry/ });
+    const lookup = widget.getByRole('row', { name: /^Look up metadata/ });
+    await expect(first.getByRole('cell', { name: 'Error', exact: true })).toBeVisible();
+    await expect(retry.getByRole('cell', { name: '185 ms', exact: true })).toBeVisible();
+    await expect(
+      widget.getByRole('row', { name: /^Record handoff/ }).getByRole('cell', { name: '0 ms', exact: true }),
+    ).toBeVisible();
+    await expect(widget.getByRole('row', { name: /^Archive acknowledgment/ }).getByText('No interval')).toBeVisible();
+    await expect(widget.locator('.trace-instant')).toHaveCount(1);
+    await expect(widget.locator('script')).toHaveCount(0);
+    const bar = (row) => row.locator('.trace-mark').evaluate((el) => el.getBoundingClientRect().toJSON());
+    const [a, b, c] = await Promise.all([bar(first), bar(retry), bar(lookup)]);
+    expect(a.left).toBeLessThan(c.left);
+    expect(a.right).toBeGreaterThan(c.left);
+    expect(b.left).toBeGreaterThan(a.right);
+    expect(b.left).toBeLessThan(c.right);
+
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 850 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    await page.setViewportSize({ width: 320, height: 850 });
+    const region = widget.getByRole('region', { name: 'Trace waterfall: span timings' });
+    await region.focus();
+    await expect(region).toBeFocused();
+    await region.press('ArrowRight');
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  } finally {
+    await page.close();
+  }
+});
+
+test('trace waterfall has no automated accessibility violations', async ({ page }) => {
+  await page.goto('/widgets/02/#trace-waterfall');
+  expect(
+    (await new AxeBuilder({ page }).include('#trace-waterfall').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
+      .violations,
+  ).toEqual([]);
+});

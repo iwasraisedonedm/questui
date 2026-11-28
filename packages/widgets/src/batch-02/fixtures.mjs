@@ -1,5 +1,26 @@
 export default [
   {
+    slug: 'trace-waterfall',
+    title: 'Trace waterfall',
+    summary: 'See concurrent calls, failed attempts and retry gaps on one millisecond axis.',
+    supportFiles: ['trace-waterfall-model.ts'],
+    wide: true,
+    fixture: {
+      traceId: 'sample-report-run',
+      spans: [
+        { id: 'run', name: 'Compile report', startMs: 0, durationMs: 480, status: 'ok' },
+        { id: 'auth', name: 'Authorize request', parentId: 'run', startMs: 0, durationMs: 45, status: 'ok' },
+        { id: 'tool', name: 'Read source report', parentId: 'run', startMs: 60, durationMs: 230, status: 'ok' },
+        { id: 'first', name: 'Attempt 1', parentId: 'tool', startMs: 60, durationMs: 90, status: 'error' },
+        { id: 'retry', name: 'Retry', parentId: 'tool', startMs: 185, durationMs: 105, status: 'ok' },
+        { id: 'lookup', name: 'Look up metadata', parentId: 'run', startMs: 80, durationMs: 130, status: 'ok' },
+        { id: 'verify', name: 'Validate evidence', parentId: 'run', startMs: 310, durationMs: 100, status: 'ok' },
+        { id: 'handoff', name: 'Record handoff', parentId: 'run', startMs: 480, durationMs: 0 },
+        { id: 'archive', name: 'Archive acknowledgment', parentId: 'run', startMs: null, durationMs: null },
+      ],
+    },
+  },
+  {
     slug: 'context-ledger',
     title: 'Context ledger',
     summary: 'Read actual token allocations and see when a record is incomplete or over its context window.',

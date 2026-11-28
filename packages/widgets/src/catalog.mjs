@@ -108,11 +108,16 @@ export const widgetRecipes = widgetBatches.flatMap(({ entries }) => entries);
 if (
   widgetBatches.some(
     ({ id, entries }) =>
-      entries.length !== ({ '06': 4, '07': 5, '08': 8, '09': 8, 10: 8, 11: 6, 12: 8, 13: 8 }[id] ?? 10),
+      entries.length !== ({ '02': 11, '06': 4, '07': 5, '08': 8, '09': 8, 10: 8, 11: 6, 12: 8, 13: 8 }[id] ?? 10),
   ) ||
   new Set(widgetRecipes.map(({ slug }) => slug)).size !== widgetRecipes.length ||
   widgetRecipes.some(
-    ({ slug, title, summary, fixture }) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !title || !summary || !fixture,
+    ({ slug, title, summary, fixture, supportFiles }) =>
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
+      !title ||
+      !summary ||
+      !fixture ||
+      supportFiles?.some((file) => !/^[a-z0-9-]+\.ts$/.test(file)),
   )
 )
   throw Error('Widget recipe collection counts or documentation are inconsistent.');

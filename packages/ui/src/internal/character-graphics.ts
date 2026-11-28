@@ -37,7 +37,7 @@ export function braille(rows: number[][]) {
     for (let x = 0; x < w; x += 2) {
       let mask = 0;
       for (let dy = 0; dy < 4; dy++)
-        for (let dx = 0; dx < 2; dx++) if ((rows[y + dy]?.[x + dx] ?? 0) > 0) mask |= bits[dy][dx];
+        for (let dx = 0; dx < 2; dx++) if ((rows[y + dy]?.[x + dx] ?? 0) > 0) mask |= bits[dy]?.[dx] ?? 0;
       line += String.fromCharCode(0x2800 + mask);
     }
     out.push(line);
