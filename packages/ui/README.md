@@ -30,6 +30,19 @@ Import the prebuilt component styles once from your global stylesheet:
 
 The package stylesheet includes the Tailwind utilities used by the components and the terminal theme tokens. Import it after Tailwind in the consuming app.
 
+### Essentials: smaller CSS for four components
+
+If your site only uses **Box, Button, Badge and DatePicker** from this library, replace the full import with:
+
+```css
+@import 'tailwindcss';
+@import 'astro-tui-components/styles-essentials.css';
+```
+
+Import just one package stylesheet, not both. Essentials ships the same theme and design contract, plus styles and utilities for those four components. Astro component imports stay the same. Let your app's Tailwind build handle your own utility classes; you do not need to scan the package. If you add any other TUI component, use the full `styles.css` import. The copied-source registry continues to use the full styles.
+
+Contributors: keep rules for these four components in the annotated ranges in `src/components.css`, inside the component layer. Keep new supported states in the packed CSS comparison. Rules shared with other components stay in their original place and can be included without copying declarations.
+
 ## Use
 
 ```astro
