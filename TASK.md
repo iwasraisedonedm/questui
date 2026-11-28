@@ -24,6 +24,8 @@ Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earli
 
 ### Verified integration checkpoint
 
+- [Docs keyboard entry and CSS family probe](docs/design/KEYBOARD-AND-CSS-FAMILY-PROBE.md): a native skip link on content pages, narrowed cross-engine smoke, and an 8,896-byte gzip four-component CSS experiment. Public package styles remain unchanged.
+
 - [Project quality gate](docs/design/PROJECT-QUALITY.md): pinned Biome, 89 in-scope lint/format inputs, workspace Astro diagnostics on 461 files with no errors or warnings, native Reveal duration and screenshot dimensions. The built output confirms existing Astro/Vite/Tailwind minification; no new minifier or runtime dependency.
 
 - [Static component directory](docs/design/COMPONENT-DIRECTORY-PERFORMANCE.md): 30 family routes reuse all 357 previews; the script-free entry is 97.2% smaller in gzip HTML plus CSS than the full catalog, whose URLs and anchors remain intact. Package CSS is unchanged.

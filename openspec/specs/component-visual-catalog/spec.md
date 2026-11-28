@@ -57,3 +57,11 @@ The docs SHALL offer a script-free directory and smaller static family routes wh
 - **THEN** the directory is usable without JavaScript and links to a build-time family page
 - **AND** the family route renders its own previews and local API and usage anchors
 - **AND** old full-catalog fragments remain valid without a redirect or JavaScript router
+
+### Requirement: Keyboard bypass in documentation
+The static documentation content pages SHALL expose a visible-on-focus skip link as the first keyboard stop with one reachable, focusable destination.
+
+#### Scenario: Bypass navigation with JavaScript disabled
+- **WHEN** a keyboard user activates the first link on a docs page
+- **THEN** focus moves to the intended content fragment without a script
+- **AND** pre-existing fragment destinations continue to work

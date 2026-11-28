@@ -2,9 +2,10 @@
 interface Props {
   title: string;
   description?: string;
+  mainContentId?: string;
 }
 
-const { title, description = 'Astro-native terminal UI components styled with Tailwind CSS.' } = Astro.props;
+const { title, description = 'Astro-native terminal UI components styled with Tailwind CSS.', mainContentId = 'main-content' } = Astro.props;
 ---
 
 <!doctype html>
@@ -17,6 +18,27 @@ const { title, description = 'Astro-native terminal UI components styled with Ta
     <title>{title} · TUI Components</title>
   </head>
   <body data-tui-contract>
+    <a class="site-skip" data-site-skip href={`#${mainContentId}`}>Skip to content</a>
     <slot />
   </body>
 </html>
+
+<style>
+  .site-skip {
+    position: fixed;
+    z-index: 100;
+    inset-block-start: var(--tui-space-2);
+    inset-inline-start: var(--tui-space-2);
+    padding: var(--tui-space-2) var(--tui-space-3);
+    background: var(--tui-panel);
+    color: var(--tui-fg);
+    border: var(--tui-geometry-border) solid var(--tui-control-line);
+  }
+  .site-skip:not(:focus) {
+    clip-path: inset(50%);
+  }
+  .site-skip:focus {
+    outline: var(--tui-geometry-emphasis) solid var(--tui-accent);
+    outline-offset: var(--tui-space-1);
+  }
+</style>

@@ -17,6 +17,10 @@ This library intentionally publishes a narrow, tested compatibility contract. A 
 
 The range for the Astro peer dependency is intentionally narrower than the old `>=5.2.0` declaration: no packed artifact had established that earlier claim. Expand it only after the same consumer fixture passes at the proposed minimum and supported major lines.
 
+## Focused keyboard check
+
+`pnpm test:keyboard` exercises the docs skip link, native date grid, and dialog across Playwright Chromium, Firefox, and WebKit. See the [scope and results](KEYBOARD-AND-CSS-FAMILY-PROBE.md). This does not change the supported consumer version range or certify physical Safari, screen readers, or every component.
+
 ## Reproduce the package evidence
 
 From the repository root:

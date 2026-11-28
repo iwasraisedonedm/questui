@@ -23,3 +23,5 @@ On Chromium at 390px and 900px the builds matched representative computed styles
 Do not ship a second public import for 381 gzip bytes (about 1.8%) of savings. Selective Tailwind discovery still retains the shared authored styles. Requiring consumers to manually list imported components would add another installation contract with little benefit. The benchmark stays runnable; `styles.css`, registry installation and the package's existing support contract stay unchanged.
 
 The historical 40 KiB raw / 9 KiB gzip budget is **not met** by the expanded catalog. Do not report it as passed or silently raise it. For further optimization, measure which authored component-family rules a representative consumer actually uses before planning any opt-in split, and verify the result again with the exact consumer. Avoid global class pruning that could drop dynamic states or shared styles.
+
+A [four-component authored-family probe](KEYBOARD-AND-CSS-FAMILY-PROBE.md#four-component-css-benchmark) subsequently demonstrated a larger saving in the same fixture. It remains private and does not change the supported import.
