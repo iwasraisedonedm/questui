@@ -40,6 +40,7 @@ Run the checks relevant to the change before opening a pull request:
 pnpm check
 pnpm test:widget-models
 pnpm build
+pnpm test:widget-consumer
 pnpm test:interactions
 pnpm test:consumer
 node scripts/verify-component-registry.mjs all
@@ -48,13 +49,13 @@ node scripts/verify-component-visual-catalog.mjs screenshots
 openspec validate production-ready-tui-component-library --strict
 ```
 
-`pnpm test:interactions` uses Chromium and checks built production output. Install its browser once with `pnpm exec playwright install chromium --only-shell`; on Linux, use `pnpm exec playwright install --with-deps chromium --only-shell` when system dependencies are missing. `pnpm test:consumer` packs the actual library, installs it into a temporary project outside the workspace, and verifies an Astro static build. See the [accessibility audit](docs/design/ACCESSIBILITY-AUDIT.md) for the automated coverage and its limits.
+`pnpm test:interactions` uses Chromium and checks built production output. Install its browser once with `pnpm exec playwright install chromium --only-shell`; on Linux, use `pnpm exec playwright install --with-deps chromium --only-shell` when system dependencies are missing. `pnpm test:consumer` packs the actual library, installs it into a temporary project outside the workspace, and verifies an Astro static build. `pnpm test:widget-consumer` uses the built local registry to copy every widget into a fresh Astro app outside the workspace. It audits the installed files and verifies that each widget renders with and without fixture data. Run `pnpm build` first if invoking it on its own. See the [accessibility audit](docs/design/ACCESSIBILITY-AUDIT.md) for the automated coverage and its limits.
 
 If a preview changes visually, recapture its image with the process in [Component Visual Catalog](docs/references/COMPONENT-VISUAL-CATALOG.md). Keep screenshots deterministic: default viewport, dark theme, and reduced motion.
 
 ## Local validation and deployment policy
 
-This repository does not run GitHub Actions workflows. Run `pnpm validate` locally before merging. It checks the design contract, Astro templates, strict TypeScript 7 models, lint and formatting, widget calculations, the production build, and registry and catalog parity. Use `pnpm test:widget-models` to run just the fast deterministic cases under `tests/widget-models/`; these tests do not verify browser behavior. Run `pnpm test:interactions` and `pnpm test:consumer` for relevant changes and before release, including supported Node.js versions 22, 24, and 26. Record actual results in the pull request. Recapture changed screenshots separately; catalog parity does not establish visual freshness. Any independently configured hosting integration remains separate from repository validation.
+This repository does not run GitHub Actions workflows. Run `pnpm validate` locally before merging. It checks the design contract, Astro templates, strict TypeScript 7 models, lint and formatting, widget calculations, the production build, and registry and catalog parity. Use `pnpm test:widget-models` to run just the fast deterministic cases under `tests/widget-models/`; these tests do not verify browser behavior. Use `pnpm validate:runtime` for the release candidate on the primary development runtime; it runs local validation, the copied-widget fixture, browser interactions, and the packed-package fixture. Repeat the packed-package fixture on supported Node.js versions 22, 24, and 26 before release. Record actual results in the pull request. Recapture changed screenshots separately; catalog parity does not establish visual freshness. Any independently configured hosting integration remains separate from repository validation.
 
 ## Pull request evidence
 
