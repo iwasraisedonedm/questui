@@ -191,7 +191,7 @@ function generate(t) {
     '',
     '## Identity',
     '',
-    'Compact monospace terminal UI; 12–14px chrome, square single-line frames, an opt-in 8 / 2 / 1 workbench hierarchy, shared seams, restrained semantic colors, native semantics, no default shadows or rounded containers. Font pairing is mono-only by default; optional system sans for long-form prose outside cell-aligned regions.',
+    'Compact monospace terminal UI; 12–14px chrome, square single-line frames, an opt-in 6 / 2 / 1 workbench hierarchy, shared seams, restrained semantic colors, native semantics, no default shadows or rounded containers. Font pairing is mono-only by default; optional system sans for long-form prose outside cell-aligned regions.',
     '',
     '## Primitive → semantic → component',
     '',
