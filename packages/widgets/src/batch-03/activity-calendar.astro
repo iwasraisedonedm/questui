@@ -1,0 +1,90 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+import { layoutActivityCalendar, type ActivityCalendarData } from './activity-calendar-model.ts';
+
+interface Props { title?: string; class?: string; data?: ActivityCalendarData }
+const { title = 'Activity calendar', class: className, data } = Astro.props;
+const calendar = layoutActivityCalendar(data);
+const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const legend = [
+  ['missing', 'Not recorded'],
+  ['zero', '0'],
+  ['low', '1–2'],
+  ['medium', '3–5'],
+  ['high', '6+'],
+] as const;
+---
+
+<WidgetFrame {title} class={className}>
+  {calendar ? <>
+    <p class="flex flex-wrap items-center gap-2 tabular-nums text-terminal-muted">
+      <Badge tone="accent">{calendar.year} UTC</Badge>
+      <span>{calendar.unit} per day</span>
+      <span>{calendar.active} active · {calendar.zero} zero · {calendar.missing} not recorded</span>
+    </p>
+    <ul aria-label="Activity levels" class="flex flex-wrap gap-x-4 gap-y-2 tui-type-meta">
+      {legend.map(([level, label]) => <li class="flex items-center gap-2"><span class="activity-cell" data-activity-level={level} aria-hidden="true"></span>{label}</li>)}
+    </ul>
+    <div class="tui-data-scroll activity-overflow" role="region" aria-label={title + ': calendar graphic'} tabindex="0">
+      <div class="activity-grid" style={`--weeks:${calendar.weeks}`} aria-hidden="true">
+        {calendar.months.map(({ index, week }) => <span class="activity-month tui-type-meta text-terminal-muted" style={`grid-column:${week + 2} / span 3`}>{monthLabels[index]}</span>)}
+        {weekdays.map((day, i) => <span class="activity-weekday tui-type-meta text-terminal-muted" style={`grid-row:${i + 2}`}>{day}</span>)}
+        {calendar.days.map(({ date, count, week, weekday, level }) => <span
+          class="activity-cell" data-activity-level={level} data-activity-day={date}
+          title={`${date}: ${count ?? 'Not recorded'}`}
+          style={`grid-column:${week + 2};grid-row:${weekday + 2}`}
+        ></span>)}
+      </div>
+    </div>
+    {calendar.missing === calendar.days.length && <p class="tui-type-meta text-terminal-muted">No activity readings were recorded for this year.</p>}
+    <details class="tui-chart__data">
+      <summary>Exact daily counts</summary>
+      <div class="tui-data-scroll activity-table-scroll" role="region" aria-label={title + ': daily counts'} tabindex="0">
+        <table class="activity-table">
+          <caption class="sr-only">{calendar.year} UTC daily {calendar.unit}</caption>
+          <thead><tr><th scope="col">UTC date</th><th scope="col">Count</th></tr></thead>
+          <tbody>{calendar.days.map(({ date, count }) => <tr><th scope="row"><time datetime={date}>{date}</time></th><td>{count ?? 'Not recorded'}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+    {calendar.omitted > 0 && <p class="tui-type-meta text-terminal-muted">{calendar.omitted} {calendar.omitted === 1 ? 'record' : 'records'} omitted: invalid date or count, duplicate date, or outside the year.</p>}
+  </> : <p>No valid calendar year to display.</p>}
+</WidgetFrame>
+
+<style>
+  .activity-overflow, .activity-table-scroll { position: relative; border: var(--tui-geometry-border) solid var(--tui-line); }
+  .activity-grid {
+    display: grid; grid-template-columns: max-content repeat(var(--weeks), var(--activity-cell-size));
+    grid-template-rows: auto repeat(7, var(--activity-cell-size));
+    align-items: center; inline-size: max-content; padding: var(--tui-space-2);
+    gap: var(--tui-geometry-border); --activity-cell-size: .875rem;
+  }
+  .activity-month { grid-row: 1; }
+  .activity-weekday { grid-column: 1; padding-inline-end: var(--tui-space-2); }
+  .activity-cell {
+    display: inline-grid; position: relative; inline-size: .875rem; aspect-ratio: 1;
+    place-items: center; border: var(--tui-geometry-border) solid var(--tui-line);
+    color: var(--tui-accent);
+  }
+  .activity-cell::after { content: ''; display: block; }
+  [data-activity-level="missing"]::after { inline-size: 50%; block-size: var(--tui-geometry-border); background: var(--tui-muted); }
+  [data-activity-level="zero"]::after { inline-size: 40%; aspect-ratio: 1; border: var(--tui-geometry-border) solid var(--tui-muted); }
+  :is([data-activity-level="low"], [data-activity-level="medium"], [data-activity-level="high"])::after {
+    position: absolute; inset-inline: var(--tui-geometry-border); inset-block-end: var(--tui-geometry-border);
+    background: currentColor; block-size: var(--fill);
+  }
+  [data-activity-level="low"] { --fill: 24%; }
+  [data-activity-level="medium"] { --fill: 49%; }
+  [data-activity-level="high"] { --fill: 74%; }
+  .activity-table-scroll { max-block-size: 20rem; margin-block-start: var(--tui-space-2); }
+  .activity-table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .activity-table th, .activity-table td { text-align: start; padding: var(--tui-space-2); border-block-end: var(--tui-geometry-border) solid var(--tui-line); }
+  @media (forced-colors: active) {
+    .activity-cell { color: CanvasText; }
+    .activity-cell::after { forced-color-adjust: none; }
+    [data-activity-level="missing"]::after { background: CanvasText; }
+    [data-activity-level="zero"]::after { border-color: CanvasText; }
+  }
+</style>

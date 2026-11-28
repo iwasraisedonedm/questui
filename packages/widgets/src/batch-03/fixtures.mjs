@@ -1,5 +1,27 @@
 export default [
   {
+    slug: 'activity-calendar',
+    title: 'Activity calendar',
+    summary: 'Scan a full UTC year of daily counts, with measured zero and unrecorded days clearly marked.',
+    supportFiles: ['activity-calendar-model.ts'],
+    wide: true,
+    fixture: {
+      year: 2026,
+      unit: 'Deploys',
+      days: Array.from({ length: 365 }, (_, index) => {
+        const day = new Date(Date.UTC(2026, 0, index + 1));
+        const weekend = day.getUTCDay() === 0 || day.getUTCDay() === 6;
+        const count =
+          index % 17 === 6 || (index >= 224 && index < 232)
+            ? null
+            : weekend
+              ? 0
+              : (index * 7 + Math.floor(index / 5) * 3) % 10;
+        return { date: day.toISOString().slice(0, 10), count };
+      }),
+    },
+  },
+  {
     slug: 'kpi-shift',
     title: 'KPI shift',
     summary: 'Read a current value against the prior period, with a signed change and an explicit missing state.',

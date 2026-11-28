@@ -258,3 +258,37 @@ test('incident replay has no automated accessibility violations', async ({ page 
     .analyze();
   expect(violations).toEqual([]);
 });
+
+test('activity calendar shows one cell per UTC day and distinguishes zero from unrecorded counts with no JavaScript', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 850 } });
+  try {
+    await page.goto('/widgets/03/#activity-calendar');
+    const widget = page.locator('#activity-calendar');
+    await expect(widget.locator('[data-activity-day]')).toHaveCount(365);
+    await expect(widget.locator('[data-activity-day="2026-01-01"]')).toHaveAttribute('data-activity-level', 'zero');
+    await expect(widget.locator('[data-activity-day="2026-01-07"]')).toHaveAttribute('data-activity-level', 'missing');
+    const region = widget.getByRole('region', { name: 'Activity calendar: calendar graphic' });
+    await region.focus();
+    await region.press('ArrowRight');
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await widget.getByText('Exact daily counts').press('Enter');
+    await expect(widget.getByRole('row', { name: '2026-01-01 0', exact: true })).toBeVisible();
+    await expect(widget.getByRole('row', { name: '2026-01-07 Not recorded', exact: true })).toBeVisible();
+    await expect(widget.locator('.tui-widget script')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await page.close();
+  }
+});
+
+test('activity calendar has no automated accessibility violations', async ({ page }) => {
+  await page.goto('/widgets/03/#activity-calendar');
+  await page.getByText('Exact daily counts').press('Enter');
+  const { violations } = await new AxeBuilder({ page })
+    .include('#activity-calendar')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
+});
