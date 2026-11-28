@@ -3,6 +3,7 @@ import agents from './batch-02/fixtures.mjs';
 import analytics from './batch-03/fixtures.mjs';
 import delivery from './batch-04/fixtures.mjs';
 import product from './batch-05/fixtures.mjs';
+import graphics from './batch-06/fixtures.mjs';
 
 export const widgetBatches = [
   {
@@ -35,6 +36,12 @@ export const widgetBatches = [
     summary: 'Build technical product pages from ASCII, structured specs, quickstarts, and native navigation.',
     entries: product,
   },
+  {
+    id: '06',
+    title: 'Diagrams & terminal art',
+    summary: 'Explain system flows or give a page a distinctive terminal illustration.',
+    entries: graphics,
+  },
 ].map(({ id, entries, ...batch }) => ({
   ...batch,
   id,
@@ -49,11 +56,10 @@ export const widgetBatches = [
 export const widgetRecipes = widgetBatches.flatMap(({ entries }) => entries);
 
 if (
-  widgetBatches.length !== 5 ||
-  widgetBatches.some(({ entries }) => entries.length !== 10) ||
+  widgetBatches.some(({ id, entries }) => entries.length !== (id === '06' ? 4 : 10)) ||
   new Set(widgetRecipes.map(({ slug }) => slug)).size !== widgetRecipes.length ||
   widgetRecipes.some(
     ({ slug, title, summary, fixture }) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !title || !summary || !fixture,
   )
 )
-  throw Error('Widget recipe batches require ten unique, documented specimens each.');
+  throw Error('Widget recipe collection counts or documentation are inconsistent.');

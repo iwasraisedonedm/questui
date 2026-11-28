@@ -2,13 +2,13 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { widgetBatches } from '../../packages/widgets/src/catalog.mjs';
 
-test('all batches preview ten recipes, with no document overflow at 320px', async ({ page }) => {
+test('all collections preview their recipes, with no document overflow at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 850 });
   await page.goto('/widgets/');
   await expect(page.locator('[data-flagship] h3')).toHaveCount(widgetBatches.length);
   for (const { id, entries } of widgetBatches) {
     await page.goto('/widgets/' + id + '/');
-    await expect(page.locator('[data-widget-recipe] > h3')).toHaveCount(10);
+    await expect(page.locator('[data-widget-recipe] > h3')).toHaveCount(entries.length);
     for (const { slug, title } of entries) {
       const entry = page.locator('#' + slug);
       await expect(entry.getByRole('heading', { name: title, exact: true })).toBeVisible();
@@ -53,6 +53,27 @@ test('recipes stay readable without JavaScript and long code scrolls inside its 
     expect(await code.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
     await code.press('ArrowRight');
     await expect.poll(() => code.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await page.close();
+  }
+});
+
+test('diagram text alternatives and original art work without JavaScript', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 850 } });
+  try {
+    await page.goto('/widgets/06/');
+    const circuit = page.locator('#decision-circuit');
+    const chart = circuit.getByRole('region', { name: 'Decision paths diagram' });
+    await chart.focus();
+    expect(await chart.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await chart.press('ArrowRight');
+    await expect.poll(() => chart.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await circuit.getByText('Nodes and connections', { exact: true }).press('Enter');
+    await expect(circuit.getByText('Scope reviewed? → Publish draft (Yes)', { exact: true })).toBeVisible();
+    await expect(circuit.getByText('Scope reviewed? → Revise draft (No)', { exact: true })).toBeVisible();
+    await expect(page.getByRole('img', { name: /ASCII sun setting/ })).toBeVisible();
+    await expect(page.getByRole('img', { name: /faceted wireframe crystal/ })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   } finally {
     await page.close();
