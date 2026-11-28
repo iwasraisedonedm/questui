@@ -1,0 +1,31 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Status = 'done' | 'current' | 'pending' | 'blocked';
+type Step = { label: string; detail?: string; status?: Status };
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { steps: readonly Step[] };
+}
+const { title = 'Procedure rail', class: className, data } = Astro.props;
+const tone = { done: 'success', current: 'accent', pending: 'neutral', blocked: 'warning' } as const;
+const complete = data?.steps.filter(({status}) => status === 'done').length ?? 0;
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.steps.length ? <ol role="list" class="min-w-0">
+    {data.steps.map(({label, detail, status = 'pending'}, index) => <li aria-current={status === 'current' ? 'step' : undefined} class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-2">
+      <div aria-hidden="true" class="flex items-center flex-col">
+        <span class:list={['border bg-terminal-panel px-1 tabular-nums', status === 'current' ? 'border-terminal-accent' : 'border-terminal-line']}>{String(index + 1).padStart(2, '0')}</span>
+        {index < data.steps.length - 1 && <span class="flex-1 border-s border-terminal-line"></span>}
+      </div>
+      <div class:list={['min-w-0 wrap-anywhere', index < data.steps.length - 1 && 'pb-3']}>
+        <div class="flex flex-wrap items-center gap-2"><strong>{label}</strong><Badge tone={tone[status]}>{status}</Badge></div>
+        {detail && <p class="tui-type-meta text-terminal-muted">{detail}</p>}
+      </div>
+    </li>)}
+  </ol> : <p>No procedure steps supplied.</p>}
+  {Boolean(data?.steps.length) && <p class="tui-type-meta text-terminal-muted">{complete} of {data?.steps.length} steps done</p>}
+</WidgetFrame>

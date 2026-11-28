@@ -1,0 +1,20 @@
+---
+import LineChart from '../../../ui/src/components/LineChart.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+
+interface Props {
+  title?: string;
+  class?: string;
+  /** Ordered, equally spaced observations. */
+  data?: { label: string; value: number }[];
+}
+const { title = 'Period line trends', class: className, data = [] } = Astro.props;
+const rows = data.filter(({ value }) => Number.isFinite(value));
+---
+
+<WidgetFrame title={title} class={className}>
+  <p class="tui-type-meta text-terminal-muted">Track a value across ordered, equally spaced periods.</p>
+  {rows.length ? <div class="tui-data-scroll" tabindex="0" role="region" aria-label="Period trends">
+    <LineChart label="Value by period" data={rows} class="min-w-0 break-words" />
+  </div> : <p class="tui-type-meta text-terminal-muted">No period values available.</p>}
+</WidgetFrame>

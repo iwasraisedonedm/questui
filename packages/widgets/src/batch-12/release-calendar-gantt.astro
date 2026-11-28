@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import GanttChart from '../../../ui/src/components/GanttChart.astro';
+
+type Data = Pick<ComponentProps<typeof GanttChart>, 'tasks'> & { note?: string };
+interface Props { title?: string; class?: string; data?: Data }
+const { title = 'Release calendar Gantt', class: className, data } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.tasks?.length ? <GanttChart tasks={data.tasks} label="Schedule by UTC date" /> : <p>No scheduled tasks supplied.</p>}
+  {data?.note && <span slot="footer">{data.note}</span>}
+</WidgetFrame>

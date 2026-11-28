@@ -1,0 +1,63 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+import EmptyState from '../../../ui/src/components/EmptyState.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+
+interface CauseGroup {
+  label: string;
+  causes: readonly string[];
+}
+
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { effect: string; groups: readonly CauseGroup[] };
+}
+
+const { title = 'Fishbone diagram', class: className, data } = Astro.props;
+const groups = (data?.groups ?? [])
+  .map(({ label, causes }) => ({ label, causes: causes.filter((cause) => cause.trim()) }))
+  .filter(({ label, causes }) => label.trim() && causes.length);
+const columns = Math.ceil(groups.length / 2);
+const width = columns * 144 + 160;
+const short = (label: string) => label.length > 17 ? `${label.slice(0, 16)}…` : label;
+---
+
+<WidgetFrame title={title} class={className}>
+  {
+    data?.effect.trim() && groups.length ? (
+      <>
+        <p><Badge tone="accent">Effect</Badge> {data.effect}</p>
+        <div class="min-w-0 max-w-full overflow-x-auto" role="region" aria-label={`${title}: cause-and-effect graphic`} tabindex="0">
+          <svg aria-hidden="true" class="block h-auto max-w-none" width={width} viewBox={`0 0 ${width} 160`}>
+            <path d={`M12 80 H${width - 138} m-6 -4 6 4 -6 4`} fill="none" stroke="var(--tui-muted)" stroke-width="2" />
+            <rect x={width - 130} y="59" width="118" height="42" fill="var(--tui-bg)" stroke="var(--tui-accent)" stroke-width="1.5" />
+            <text x={width - 71} y="80" text-anchor="middle" dominant-baseline="central" fill="var(--tui-accent)" font-size="11">{short(data.effect)}</text>
+            {groups.map(({ label, causes }, index) => {
+              const x = 12 + Math.floor(index / 2) * 144;
+              const y = index % 2 === 0 ? 12 : 116;
+              const edge = y < 80 ? y + 34 : y;
+              const bend = y < 80 ? 62 : 100;
+              return (
+                <g>
+                  <path d={`M${x + 56} ${edge} V${bend} H${x + (y < 80 ? 96 : 120)} V80`} fill="none" stroke="var(--tui-muted)" stroke-width="1.5" />
+                  <rect x={x} y={y} width="120" height="34" fill="var(--tui-bg)" stroke="var(--tui-line)" />
+                  <text x={x + 60} y={y + 17} text-anchor="middle" dominant-baseline="central" fill="var(--tui-fg)" font-size="10">{short(`${index + 1}. ${label}`)}</text>
+                  <text x={x + 64} y={y < 80 ? 57 : 110} fill="var(--tui-fg)" font-size="9">{causes.length}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <ol aria-label="Cause groups" class="grid min-w-0 list-decimal gap-2 pl-5 sm:grid-cols-2">
+          {groups.map(({ label, causes }) => (
+            <li class="min-w-0 border border-terminal-line p-2 break-words">
+              <strong>{label}</strong>
+              <ul class="list-disc space-y-1 pl-4 text-terminal-muted">{causes.map((cause) => <li>{cause}</li>)}</ul>
+            </li>
+          ))}
+        </ol>
+      </>
+    ) : <EmptyState label="No cause map" description="Provide an effect and at least one named group with a cause." />
+  }
+</WidgetFrame>

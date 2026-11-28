@@ -1,0 +1,28 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import KeyValue from '../../../ui/src/components/KeyValue.astro';
+
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { layers: { name: string; responsibility: string; modules?: string[]; dependsOn?: string[] }[] };
+}
+const { title = 'Architecture layer stack', class: className, data } = Astro.props;
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.layers.length ? <ol aria-label="Layers ordered top to bottom" class="divide-y divide-terminal-line border border-terminal-line">
+    {data.layers.map(({ name, responsibility, modules, dependsOn }, index) => <li class="p-2 tui-flow wrap-anywhere">
+      <p class="flex gap-2 tui-type-label uppercase">
+        <span aria-hidden="true" class="text-terminal-muted">{String(index + 1).padStart(2, '0')}</span><strong>{name}</strong>
+      </p>
+      <p>{responsibility}</p>
+      {(modules?.length || dependsOn?.length) ? <KeyValue
+        items={[
+          ...(modules?.length ? [{ key: 'Modules', value: modules.join(', ') }] : []),
+          ...(dependsOn?.length ? [{ key: 'Depends on', value: dependsOn.join(', ') }] : []),
+        ]}
+      /> : null}
+    </li>)}
+  </ol> : <p>No architecture layers supplied.</p>}
+</WidgetFrame>

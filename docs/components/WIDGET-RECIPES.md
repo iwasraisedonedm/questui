@@ -1,6 +1,6 @@
 # Widget recipes
 
-Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. The 59 recipes include five original collections of ten, four diagrams and art pieces, and five square data views. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
+Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. There are 105 recipes, including a [52-type diagram atlas](DIAGRAM-ATLAS.md) built around original terminal-native examples. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
 
 | Batch | Gallery | Examples |
 | --- | --- | --- |
@@ -11,6 +11,12 @@ Open `/widgets/` for rendered, themable recipes. Unlike individual components an
 | 05 | `/widgets/05/` Terminal web & product | ASCII Intro Plate, Product Spec Sheet, Code Quickstart |
 | 06 | `/widgets/06/` Diagrams & terminal art | System Cross-Section, Decision Circuit, ASCII Horizon, Wireframe Emblem |
 | 07 | `/widgets/07/` Square data views | Milestone Dependency Map, Delivery Lanes, Load Heatmap, Latency Distribution, Scope Change Waterfall |
+| 08 | `/widgets/08/` Workflow diagrams | Sequence, state machines, journeys, and other handoffs. |
+| 09 | `/widgets/09/` Systems & models | Read deployment, schema, architecture boundaries, and changes. |
+| 10 | `/widgets/10/` Comparison charts | Locate, compare, and measure patterns in categorical and numerical data. |
+| 11 | `/widgets/11/` Specialist maps | Trace flows, causes, evolution, requirements and project scheduling. |
+| 12 | `/widgets/12/` Structure & schedules | Use trees, calendars, ownership and directed systems diagrams. |
+| 13 | `/widgets/13/` Spatial & nested views | Show layers, feedback, floor zones, and release slices. |
 
 From a provider checkout with the registry built, preview a local install:
 

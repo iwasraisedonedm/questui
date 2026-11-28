@@ -1,0 +1,51 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type State = { id: string; label: string; kind?: 'initial' | 'terminal' };
+type Transition = { from: string; to: string; event: string };
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { states: readonly State[]; transitions: readonly Transition[]; current?: string };
+}
+const { title = 'Review state machine', class: className, data } = Astro.props;
+const states = [...new Map((data?.states ?? []).map((state) => [state.id, state])).values()];
+const byId = new Map(states.map((state) => [state.id, state]));
+const positions = new Map(states.map((state, index) => [state.id, index]));
+const transitions = data?.transitions ?? [];
+const valid = transitions.filter(({ from, to }) => byId.has(from) && byId.has(to));
+const position = (id: string) => positions.get(id)!;
+---
+
+<WidgetFrame {title} class={className}>
+  {states.length ? <>
+    <ul role="list" aria-label="States" class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,12ch),1fr))] gap-2">
+      {states.map((state, index) => <li class:list={['min-w-0 border bg-terminal-bg p-2 wrap-anywhere', state.id === data?.current ? 'border-terminal-accent' : 'border-terminal-line']}>
+        <span class="tui-type-meta text-terminal-muted" aria-hidden="true">{String(index + 1).padStart(2, '0')} / </span><strong>{state.label}</strong>
+        {(state.kind || state.id === data?.current) && <div class="mt-1 flex flex-wrap items-center gap-1">
+          {state.kind && <Badge>{state.kind}</Badge>}
+          {state.id === data?.current && <Badge tone="accent">Current</Badge>}
+        </div>}
+      </li>)}
+    </ul>
+    {valid.length ? <ul role="list" aria-label="Transitions" class="min-w-0 divide-y divide-terminal-line border border-terminal-line">
+      {valid.map(({ from, to, event }) => {
+        const a = Math.min(position(from), position(to));
+        const b = Math.max(position(from), position(to));
+        const reverse = position(to) < position(from);
+        const self = from === to;
+        const left = states[a];
+        const right = states[b];
+        return <li class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 bg-terminal-panel p-2 wrap-anywhere">
+          <span class="sr-only">{byId.get(from)?.label} to {byId.get(to)?.label}: {event}</span>
+          <span aria-hidden="true" class="font-semibold">{left.label}</span>
+          <span aria-hidden="true" class:list={['text-terminal-accent', reverse && 'font-bold']}>{self ? '↺' : reverse ? '←──' : '──→'}</span>
+          <span aria-hidden="true" class="font-semibold">{self ? 'Same state' : right.label}</span>
+          <span aria-hidden="true" class="col-span-3 tui-type-meta text-terminal-muted">{reverse ? 'RETURN / ' : self ? 'LOOP / ' : ''}{event}</span>
+        </li>;
+      })}
+    </ul> : <p class="text-terminal-muted">No valid transitions supplied.</p>}
+  </> : <p>No review states supplied.</p>}
+  {valid.length !== transitions.length && <p class="text-terminal-muted">{transitions.length - valid.length} transitions omitted because a state is missing.</p>}
+</WidgetFrame>

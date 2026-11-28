@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import PermissionMatrix from '../../../ui/src/components/PermissionMatrix.astro';
+
+type Data = Pick<ComponentProps<typeof PermissionMatrix>, 'roles' | 'permissions'> & { note?: string };
+interface Props { title?: string; class?: string; data?: Data }
+const { title = 'Read-only access matrix', class: className, data } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.roles?.length ? <PermissionMatrix roles={data.roles} permissions={data.permissions} readonly /> : <p>No permission roles supplied.</p>}
+  {data?.note && <span slot="footer">{data.note}</span>}
+</WidgetFrame>

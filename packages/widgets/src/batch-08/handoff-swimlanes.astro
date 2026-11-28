@@ -1,0 +1,55 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Table from '../../../ui/src/components/Table.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Lane = { id: string; label: string };
+type Phase = { id: string; label: string };
+type Task = { phase: string; lane: string; label: string; handoff?: string };
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { lanes: readonly Lane[]; phases: readonly Phase[]; tasks: readonly Task[] };
+}
+const { title = 'Handoff swimlanes', class: className, data } = Astro.props;
+const lanes = [...new Map((data?.lanes ?? []).map((lane) => [lane.id, lane.label])).entries()];
+const phases = [...new Map((data?.phases ?? []).map((phase) => [phase.id, phase.label])).entries()];
+const laneLabels = new Map(lanes);
+const phaseIds = new Set(phases.map(([id]) => id));
+const cells = new Map<string, Map<string, Task[]>>();
+let invalid = 0;
+for (const task of data?.tasks ?? []) {
+  if (!laneLabels.has(task.lane) || !phaseIds.has(task.phase)) {
+    invalid += 1;
+    continue;
+  }
+  const lane = cells.get(task.lane) ?? new Map<string, Task[]>();
+  const tasks = lane.get(task.phase) ?? [];
+  tasks.push(task);
+  lane.set(task.phase, tasks);
+  cells.set(task.lane, lane);
+}
+---
+
+<WidgetFrame {title} class={className}>
+  {lanes.length && phases.length ? <div class="tui-data-scroll relative" tabindex="0" role="region" aria-label={title + ' table'}>
+    <Table caption="Ownership by phase" compact class="overflow-visible [&_th]:min-w-[10ch] [&_td]:min-w-[13ch]">
+      <thead><tr><th scope="col">Team</th>{phases.map(([, label]) => <th scope="col" class="wrap-anywhere">{label}</th>)}</tr></thead>
+      <tbody>
+        {lanes.map(([id, label]) => <tr>
+          <th scope="row" class="wrap-anywhere">{label}</th>
+          {phases.map(([phase]) => <td class="align-top">
+            {cells.get(id)?.has(phase) ? <ul role="list" class="space-y-2">
+              {cells.get(id)?.get(phase)?.map((task) => <li class="border-s border-terminal-accent bg-terminal-bg px-2 py-1 wrap-anywhere">
+                <strong>{task.label}</strong>
+                {task.handoff && <p class="tui-type-meta text-terminal-muted"><span aria-hidden="true">↳ </span>Handoff to {laneLabels.get(task.handoff) ?? task.handoff}</p>}
+              </li>)}
+            </ul> : <span class="tui-type-meta text-terminal-muted">No task</span>}
+          </td>)}
+        </tr>)}
+      </tbody>
+    </Table>
+  </div> : <p>No teams and phases supplied.</p>}
+  {invalid > 0 && <p class="text-terminal-muted">{invalid} tasks omitted because a team or phase is missing.</p>}
+  {lanes.length > 0 && phases.length > 0 && <Badge>{lanes.length} lanes / {phases.length} phases</Badge>}
+</WidgetFrame>

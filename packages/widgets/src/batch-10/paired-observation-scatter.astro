@@ -1,0 +1,20 @@
+---
+import ScatterPlot from '../../../ui/src/components/ScatterPlot.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { x: number; y: number; label?: string }[];
+  xLabel?: string;
+  yLabel?: string;
+}
+const { title = 'Paired observations', class: className, data = [], xLabel = 'X', yLabel = 'Y' } = Astro.props;
+const rows = data.filter(({ x, y }) => Number.isFinite(x) && Number.isFinite(y));
+---
+
+<WidgetFrame title={title} class={className}>
+  <p class="tui-type-meta text-terminal-muted">Each square is one observation. Axes show the observed range, not necessarily zero.</p>
+  {rows.length ? <ScatterPlot label="Observation coordinates" points={rows} xLabel={xLabel} yLabel={yLabel} class="min-w-0 break-words" /> :
+    <p class="tui-type-meta text-terminal-muted">No paired observations available.</p>}
+</WidgetFrame>

@@ -1,0 +1,74 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+import EmptyState from '../../../ui/src/components/EmptyState.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+
+interface Capability {
+  id: string;
+  label: string;
+  evolution: number;
+  visibility: number;
+  dependsOn?: readonly string[];
+}
+
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { capabilities: readonly Capability[] };
+}
+
+const { title = 'Wardley map', class: className, data } = Astro.props;
+const stages = ['Genesis', 'Custom', 'Product', 'Commodity'] as const;
+const seen = new Set<string>();
+const entries = (data?.capabilities ?? []).filter(({ id, label, evolution, visibility }) => {
+  if (!id.trim() || !label.trim() || seen.has(id) || !Number.isFinite(evolution) ||
+      !Number.isFinite(visibility) || evolution < 0 || evolution > 100 ||
+      visibility < 0 || visibility > 100) return false;
+  seen.add(id);
+  return true;
+}).map((entry, index) => ({
+  ...entry,
+  index: index + 1,
+  x: 56 + entry.evolution * 5.28,
+  y: 235 - entry.visibility * 1.95,
+  stage: stages[Math.min(stages.length - 1, Math.floor(entry.evolution / 25))],
+}));
+const byId = new Map(entries.map((entry) => [entry.id, entry]));
+const dependencies = (entry: (typeof entries)[number]) =>
+  [...new Set(entry.dependsOn ?? [])].flatMap((id) => {
+    const found = byId.get(id);
+    return found && found !== entry ? [found] : [];
+  });
+---
+
+<WidgetFrame title={title} class={className}>
+  {
+    entries.length ? (
+      <>
+        <p><Badge tone="accent">Value chain</Badge> Higher positions are closer to the user.</p>
+        <div class="min-w-0 max-w-full overflow-x-auto" role="region" aria-label={`${title}: capability map`} tabindex="0">
+          <svg aria-hidden="true" class="block w-full min-w-[36rem]" viewBox="0 0 640 284">
+            <rect x="36" y="22" width="574" height="226" fill="var(--tui-bg)" stroke="var(--tui-line)" />
+            <path d="M188 22 V248 M320 22 V248 M452 22 V248 M36 135 H610" stroke="var(--tui-line)" stroke-dasharray="3 5" />
+            {stages.map((stage, index) => <text x={122 + index * 132} y="268" text-anchor="middle" fill="var(--tui-fg)" font-size="12">{stage}</text>)}
+            <text x="12" y="135" transform="rotate(-90 12 135)" text-anchor="middle" fill="var(--tui-fg)" font-size="12">User visibility</text>
+            {entries.flatMap((entry) => dependencies(entry).map((dep) => <path d={`M${entry.x} ${entry.y} V${dep.y} H${dep.x}`} fill="none" stroke="var(--tui-muted)" stroke-width="1.5" />))}
+            {entries.map(({ index, x, y }) => (
+              <g>
+                <rect x={x - 12} y={y - 10} width="24" height="20" stroke="var(--tui-accent)" fill="var(--tui-bg)" />
+                <text x={x} y={y} dominant-baseline="central" text-anchor="middle" fill="var(--tui-fg)" font-size="11">{index}</text>
+              </g>
+            ))}
+          </svg>
+        </div>
+        <ol aria-label="Capability positions and dependencies" class="list-decimal space-y-2 pl-5">
+          {entries.map((entry) => (
+            <li class="break-words"><strong>{entry.label}</strong> <span class="text-terminal-muted">{entry.stage} · evolution {entry.evolution}% · visibility {entry.visibility}%</span>
+              {dependencies(entry).length > 0 && <span class="block text-terminal-muted">Depends on: {dependencies(entry).map(({ label }) => label).join(', ')}</span>}
+            </li>
+          ))}
+        </ol>
+      </>
+    ) : <EmptyState label="No capabilities mapped" description="Provide capability labels and positions from 0 to 100 on both axes." />
+  }
+</WidgetFrame>

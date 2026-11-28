@@ -1,0 +1,36 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Item = { name: string; detail?: string; kind?: string };
+type Boundary = { name: string; items?: Item[]; groups?: { name: string; items: Item[] }[] };
+interface Props { title?: string; class?: string; data?: { boundaries: Boundary[]; note?: string } }
+const { title = 'Nested system boundaries', class: className, data } = Astro.props;
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.boundaries.length ? <ul class="grid gap-2" aria-label="Outermost boundaries">
+    {data.boundaries.map(({ name, items = [], groups = [] }) => <li class="border border-terminal-line p-2 tui-flow wrap-anywhere">
+      <p class="tui-type-label uppercase"><strong>{name}</strong></p>
+      {!items.length && !groups.length && <p>No contents.</p>}
+      {items.length > 0 && <ul aria-label={`${name} items`} class="grid gap-1">
+        {items.map(({ name, detail, kind }) => <li class="min-w-0 border border-terminal-line p-2">
+          <div class="flex flex-wrap items-baseline gap-2"><strong>{name}</strong>{kind && <Badge>{kind}</Badge>}</div>
+          {detail && <p class="text-terminal-muted">{detail}</p>}
+        </li>)}
+      </ul>}
+      {groups.length > 0 && <ul aria-label={`${name} subgroups`} class="grid gap-2">
+        {groups.map(({ name, items }) => <li class="min-w-0 border border-terminal-line p-2 tui-flow">
+          <p class="text-end tui-type-label uppercase"><strong>{name}</strong></p>
+          {items.length ? <ul aria-label={`${name} items`} class="grid gap-1">
+            {items.map(({ name, detail, kind }) => <li class="min-w-0 border border-terminal-line p-2">
+              <div class="flex flex-wrap items-baseline gap-2"><strong>{name}</strong>{kind && <Badge>{kind}</Badge>}</div>
+              {detail && <p class="text-terminal-muted">{detail}</p>}
+            </li>)}
+          </ul> : <p>No contents.</p>}
+        </li>)}
+      </ul>}
+    </li>)}
+  </ul> : <p>No system boundaries supplied.</p>}
+  {data?.note && <span slot="footer">{data.note}</span>}
+</WidgetFrame>

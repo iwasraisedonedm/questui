@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import Timeline from '../../../ui/src/components/Timeline.astro';
+
+type Data = Pick<ComponentProps<typeof Timeline>, 'events'> & { note?: string };
+interface Props { title?: string; class?: string; data?: Data }
+const { title = 'Release event timeline', class: className, data } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.events?.length ? <Timeline events={data.events} label="Release checkpoints" /> : <p>No timeline events supplied.</p>}
+  {data?.note && <span slot="footer">{data.note}</span>}
+</WidgetFrame>

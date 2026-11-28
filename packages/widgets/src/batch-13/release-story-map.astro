@@ -1,0 +1,15 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+interface Props {title?:string;class?:string;data?:{steps:string[];slices:{label:string;stories:(string|null)[]}[]}}
+const {title='Release story map',class:className,data}=Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.steps.length && data.slices.length ? <div class="tui-data-scroll" tabindex="0" role="region" aria-label="Story map table">
+    <table class="tui-b15-table"><caption class="sr-only">Activities by delivery slice</caption>
+      <thead><tr><th scope="col">Slice</th>{data.steps.map(s=><th scope="col">{s}</th>)}</tr></thead>
+      <tbody>{data.slices.map((slice,i)=><tr><th scope="row"><Badge>{i+1}</Badge> {slice.label}</th>{data.steps.map((_,j)=><td>{slice.stories[j]??'Not in this slice'}</td>)}</tr>)}</tbody>
+    </table>
+  </div> : <p>No release story map supplied.</p>}
+</WidgetFrame>

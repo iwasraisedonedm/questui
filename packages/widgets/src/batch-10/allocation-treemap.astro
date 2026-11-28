@@ -1,0 +1,18 @@
+---
+import Treemap from '../../../ui/src/components/Treemap.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { label: string; value: number }[];
+}
+const { title = 'Allocation treemap', class: className, data = [] } = Astro.props;
+const rows = data.filter(({ value }) => Number.isFinite(value) && value >= 0);
+---
+
+<WidgetFrame title={title} class={className}>
+  <p class="tui-type-meta text-terminal-muted">Tile area shows each category’s share. Zero-value categories remain in the data.</p>
+  {rows.length ? <Treemap label="Allocation by category" data={rows} class="min-w-0 break-words" /> :
+    <p class="tui-type-meta text-terminal-muted">No nonnegative allocation values available.</p>}
+</WidgetFrame>

@@ -1,0 +1,15 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+interface Props {title?:string;class?:string;data?:{tiers:{tier:'Bronze'|'Silver'|'Gold';dataset:string;rule:string}[]}}
+const {title='Medallion data pipeline', class:className,data}=Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.tiers.length ? <ol role="list" class="divide-y divide-terminal-line border border-terminal-line">
+    {data.tiers.map((tier,i)=><li class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div class="border-e border-terminal-line p-2"><Badge>{i+1} / {tier.tier}</Badge></div>
+      <div class="p-2"><strong>{tier.dataset}</strong><p class="text-terminal-muted">{tier.rule}</p></div>
+    </li>)}
+  </ol> : <p>No processing tiers supplied.</p>}
+</WidgetFrame>

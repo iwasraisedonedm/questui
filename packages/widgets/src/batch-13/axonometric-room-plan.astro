@@ -1,0 +1,25 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import KeyValue from '../../../ui/src/components/KeyValue.astro';
+
+type Zone={label:string;x:number;y:number;width:number;depth:number};
+interface Props {title?:string;class?:string;data?:{zones:Zone[]}}
+const {title='Axonometric room plan',class:className,data}=Astro.props;
+const zones=(data?.zones??[]).filter(z=>[z.x,z.y,z.width,z.depth].every(Number.isFinite)&&z.x>=0&&z.y>=0&&z.width>0&&z.depth>0&&z.x+z.width<=10&&z.y+z.depth<=10);
+const project=(x:number,y:number,elev=0)=>[130+(x-y)*10,24+(x+y)*5-elev].join(',');
+---
+<WidgetFrame {title} class={className}>
+  {zones.length ? <>
+    <svg viewBox="0 0 260 142" class="mx-auto block w-full max-w-xs" aria-hidden="true">
+      <polygon points={[project(0,0), project(10,0),project(10,10),project(0,10)].join(' ')} fill="none" stroke="var(--tui-line)"/>
+      {zones.map((z,i)=>{
+        const pts=[[z.x,z.y],[z.x+z.width,z.y],[z.x+z.width,z.y+z.depth],[z.x,z.y+z.depth]];
+        const lower=pts.map(([x,y])=>project(x,y));
+        const top=pts.map(([x,y])=>project(x,y,7));
+        const [x,y]=project(z.x+z.width/2,z.y+z.depth/2,7).split(',');
+        return <g><polygon points={[...top.slice(1),...lower.slice(1).reverse()].join(' ')} fill="var(--tui-panel)" stroke="var(--tui-line)"/><polygon points={top.join(' ')} fill="var(--tui-bg)" stroke="var(--tui-control-line)"/><text {x} {y} text-anchor="middle" dominant-baseline="central" fill="var(--tui-fg)" font-size="11">{i+1}</text></g>;
+      })}
+    </svg>
+    <KeyValue items={zones.map((z,i)=>({key:`Zone ${i+1} · ${z.label}`,value:`x ${z.x}, y ${z.y} · ${z.width} × ${z.depth}`}))}/>
+  </> : <p>No valid floor zones supplied.</p>}
+</WidgetFrame>

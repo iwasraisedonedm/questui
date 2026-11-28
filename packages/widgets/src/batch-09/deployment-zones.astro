@@ -1,0 +1,40 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Status = 'ready' | 'rolling' | 'blocked';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { environment?: string; zones: { name: string; hosts: { name: string; workloads: { name: string; version?: string; status: Status }[] }[] }[] };
+}
+const { title = 'Deployment zones', class: className, data } = Astro.props;
+const tones = { ready: 'success', rolling: 'warning', blocked: 'danger' } as const;
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.zones.length ? <ul class="zone-grid" aria-label="Deployment topology">
+    {data.zones.map(({ name, hosts }) => <li class="min-w-0 border border-terminal-line tui-flow p-2">
+      <p class="tui-type-label uppercase text-terminal-muted wrap-anywhere">Zone / <strong>{name}</strong></p>
+      {hosts.length ? <ul class="grid gap-2">
+        {hosts.map(({ name, workloads }) => <li class="border border-terminal-line min-w-0">
+          <p class="border-b border-terminal-line bg-terminal-raised p-2 wrap-anywhere">Host: <strong>{name}</strong></p>
+          {workloads.length ? <ul class="divide-y divide-terminal-line">
+            {workloads.map(({ name, version, status }) => <li class="flex flex-wrap items-baseline justify-between gap-2 p-2 wrap-anywhere">
+              <span>{name}{version && <code class="ms-1 text-terminal-muted">{version}</code>}</span><Badge tone={tones[status]}>{status}</Badge>
+            </li>)}
+          </ul> : <p class="p-2">No workloads.</p>}
+        </li>)}
+      </ul> : <p>No hosts.</p>}
+    </li>)}
+  </ul> : <p>No deployment zones supplied.</p>}
+  {data?.environment && <span slot="footer">Environment: {data.environment}</span>}
+</WidgetFrame>
+
+<style>
+  .zone-grid {
+    display: grid;
+    gap: var(--tui-space-2);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 31ch), 1fr));
+  }
+</style>

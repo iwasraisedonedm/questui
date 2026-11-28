@@ -1,0 +1,25 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+interface Props {title?:string;class?:string;data?:{compartment:string;steps:{entityIn:string;process:string;entityOut:string}[]}}
+const {title='Biological process description',class:className,data}=Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.steps.length ? <div class="tui-flow border border-terminal-line border-dashed p-2">
+    <p><Badge>Compartment</Badge> {data.compartment}</p>
+    <ol role="list" class="divide-y divide-terminal-line">
+      {data.steps.map(step=><li class="py-2">
+        <div class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 text-center">
+          <strong class="border border-terminal-line bg-terminal-bg px-1">{step.entityIn}</strong>
+          <span aria-hidden="true">→</span>
+          <span class="border border-terminal-accent px-1">{step.process}</span>
+          <span aria-hidden="true">→</span>
+          <strong class="border border-terminal-line bg-terminal-bg px-1">{step.entityOut}</strong>
+        </div>
+        <p class="tui-type-meta text-terminal-muted">{step.process} consumes {step.entityIn} and produces {step.entityOut}.</p>
+      </li>)}
+    </ol>
+  </div> : <p>No biological process relationships supplied.</p>}
+  <span slot="footer">Simplified SBGN-inspired consumption and production. Not a complete SBGN renderer.</span>
+</WidgetFrame>
