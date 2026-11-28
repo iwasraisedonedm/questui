@@ -19,14 +19,16 @@ for item in $ITEMS; do
   pnpm tui add "$item" --target "$TARGET" --registry apps/docs/dist/r --apply
 done
 
-pnpm tui theme apply tokyo-night-dark --target "$TARGET" --apply
+# Optional: list or apply an alternative palette.
+pnpm tui theme list
+# pnpm tui theme apply rose-pine-dawn --target "$TARGET" --apply
 cd "$TARGET"
 pnpm install
 pnpm build
 pnpm dev
 ```
 
-The no-write scaffold plan lists the files and local registry selectors. Review each install plan before running its matching `--apply` command, or omit the theme command to keep the default.
+The no-write scaffold plan lists the files and local registry selectors. Review each install plan before running its matching `--apply` command. The default is Tokyo Night Night. Applying another preset affects the entire starter.
 
 - `/`: service health, capacity, and local service settings.
 - `/incidents/`: recorded infrastructure incidents.

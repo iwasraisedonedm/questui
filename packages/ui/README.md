@@ -116,11 +116,19 @@ The package exports these Astro components:
 
 ## Themes
 
-The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, `vitesse`, `tokyo-night-dark`, and `tokyo-night-light`. Apply one with `data-tui-theme` on a wrapper to scope the theme.
+The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, `vitesse`, `tokyo-night-dark`, `tokyo-night-light`, `tokyo-night-moon`, `tokyo-night-storm`, `catppuccin-latte`, `catppuccin-frappe`, `catppuccin-macchiato`, `rose-pine`, `rose-pine-moon`, `rose-pine-dawn`, and `catppuccin-mocha`. Apply one with `data-tui-theme` on a wrapper to scope the theme.
 
 ### Customize your own look
 
-Tokyo Night is opt-in: use `<main data-tui-theme="tokyo-night-dark">` for Night or `tokyo-night-light` for Day. The original `dark` remains the default. Both are web UI adaptations of [Tokyo Night](https://github.com/folke/tokyonight.nvim), with semantic text and boundary roles checked for contrast.
+Tokyo Night Night is the default stylesheet palette and fresh registry install. Use `data-tui-theme="dark"` to retain the former green-accent default, or use the preset ID for any other palette. Existing copied-source projects keep their saved preset after updates. The legacy `catppuccin` ID remains equivalent to Mocha.
+
+| Family | Presets |
+| --- | --- |
+| [Tokyo Night](https://github.com/folke/tokyonight.nvim) | Night (`tokyo-night-dark`), Storm, Moon, Day (`tokyo-night-light`) |
+| [Catppuccin](https://catppuccin.com/palette/) | Mocha, Macchiato, Frappé, Latte |
+| [Rosé Pine](https://rosepinetheme.com/palette/) | Main (`rose-pine`), Moon, Dawn |
+
+These are web UI adaptations: background identity follows the upstream palettes, with semantic text and boundary colors adjusted for contrast where needed. Existing CSS variable overrides remain supported.
 
 - **Whole app or section:** Change the CSS variables on your own wrapper. Tailwind's `*-terminal-*` utilities and component rules follow the same tokens. Keep related colors readable against the surfaces you change.
 - **One component:** Use each component's [documented props, classes and slots](../../docs/components/API.md). Add your own CSS when you need to override a visual rule.

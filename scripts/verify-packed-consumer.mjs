@@ -151,6 +151,14 @@ if (process.argv.includes('--compare-css')) {
         return route.fulfill({ path: join(directory, path) });
       });
       await page.goto(origin);
+      assert.equal(
+        await page.locator('html').evaluate((root) => getComputedStyle(root).getPropertyValue('--tui-bg').trim()),
+        '#1a1b26',
+      );
+      assert.equal(
+        await page.locator('main').evaluate((root) => getComputedStyle(root).getPropertyValue('--tui-bg').trim()),
+        '#0d1110',
+      );
       const modes = [];
       for (const width of [390, 900]) {
         await page.setViewportSize({ width, height: 760 });

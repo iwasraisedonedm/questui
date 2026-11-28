@@ -106,24 +106,24 @@ Color communicates role, not decoration. Components consume semantic tokens inst
 | `accent-strong` | A restrained accent-tinted background for selected or emphasized content |
 | `success`, `warning`, `danger` | Outcome and risk states that must also have a text, icon, or shape cue |
 
-The existing themes are `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, `vitesse`, `tokyo-night-dark`, and `tokyo-night-light`. Every theme maps to the same semantic roles. A success badge means success in every theme; only its palette changes.
+Tokyo Night Night is the default. The twenty [named presets](../../packages/ui/README.md#themes) map to the same semantic roles. A success badge means success in every theme; only its palette changes.
 
-The default dark theme currently grounds those roles in these values. The other themes keep the same role mapping with their own palettes.
+The default Tokyo Night palette grounds those roles in these values. The other themes keep the same role mapping with their own palettes.
 
-| Role | Default dark value |
+| Role | Tokyo Night Night value |
 |---|---|
-| Canvas (`bg`) | `#0d1110` |
-| Panel | `#121a17` |
-| Raised surface | `#19231f` |
-| Quiet line | `#31433a` |
-| Control boundary | `#5f6f66` |
-| Primary text (`fg`) | `#e4eee8` |
-| Muted text | `#91a69a` |
-| Accent | `#5cdb9c` |
-| Strong accent surface | `#102c20` |
-| Danger | `#ff8e8e` |
-| Warning | `#f3c96b` |
-| Success | `#77e3aa` |
+| Canvas (`bg`) | `#1a1b26` |
+| Panel | `#212332` |
+| Raised surface | `#292e42` |
+| Quiet line | `#454b67` |
+| Control boundary | `#7781a6` |
+| Primary text (`fg`) | `#c0caf5` |
+| Muted text | `#a9b1d6` |
+| Accent | `#7aa2f7` |
+| Strong accent surface | `#293754` |
+| Danger | `#f7768e` |
+| Warning | `#e0af68` |
+| Success | `#9ece6a` |
 
 The palette should remain restrained. Most of the screen belongs to neutral surfaces and text. Accent colors should guide the eye to the current location or primary action, while success, warning, and danger should be reserved for actual state. Do not use color as the only carrier of meaning, and do not invent a new semantic color for a one-off component.
 
@@ -232,7 +232,7 @@ The system is organized by responsibility. A component belongs in the smallest c
 | Layout and navigation | Page regions, navigation landmarks, and hierarchical movement | `Grid`, `SidebarLayout`, `Navigation`, `Menu`, `BreadCrumbs`, `Tabs`, `Accordion`, `TreeView` |
 | Overlays | Temporary content that needs focus, dismissal, or anchored placement | `Dialog`, `Drawer`, `Popover`, `Tooltip` |
 | Data display | Structured, hierarchical, or preformatted information | `Table`, `TreeView`, `CodeBlock`, `Pre` |
-| Themes and tokens | Shared palette roles and state styling | Nine named themes and the semantic `tui-*` variables |
+| Themes and tokens | Shared palette roles and state styling | Twenty named presets and the semantic `tui-*` variables |
 | Reference compositions | Complete examples that demonstrate regions and workflows | The component catalog and the Night Shift Operations Console |
 
 Categories may overlap at the composition level. The purpose of the table is to help contributors find the right pattern, not to constrain a component to one visual context.

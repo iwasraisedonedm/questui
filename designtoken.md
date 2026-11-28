@@ -137,6 +137,8 @@ Compact monospace terminal UI; 12–14px chrome, square single-line frames, an o
 
 ## Palettes
 
+Default: `tokyo-night-dark`.
+
 | Theme | bg | panel | raised | line | control-line | fg | muted | accent | accent-strong | danger | warning | success |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dark | #0d1110 | #121a17 | #19231f | #31433a | #5f6f66 | #e4eee8 | #91a69a | #5cdb9c | #102c20 | #ff8e8e | #f3c96b | #77e3aa |
@@ -150,6 +152,15 @@ Compact monospace terminal UI; 12–14px chrome, square single-line frames, an o
 | vitesse | #121212 | #222 | #2f363d | #393a34 | #807f76 | #dbd7ca | #a6abae | #77a2c7 | #2f363d | #d28a8a | #e6cc77 | #60ac8b |
 | tokyo-night-dark | #1a1b26 | #212332 | #292e42 | #454b67 | #7781a6 | #c0caf5 | #a9b1d6 | #7aa2f7 | #293754 | #f7768e | #e0af68 | #9ece6a |
 | tokyo-night-light | #e1e2e7 | #eff0f5 | #d5d6df | #aeb3c8 | #687391 | #24283b | #4c587c | #274d9f | #cbd7f5 | #9f2048 | #715019 | #3e632d |
+| tokyo-night-moon | #222436 | #1e2030 | #2f334d | #545c7e | #828bb8 | #c8d3f5 | #aeb8de | #82aaff | #2f334d | #ff757f | #ffc777 | #c3e88d |
+| tokyo-night-storm | #24283b | #1f2335 | #292e42 | #545c7e | #7781a6 | #c0caf5 | #a9b1d6 | #7aa2f7 | #292e42 | #f7768e | #e0af68 | #9ece6a |
+| catppuccin-latte | #eff1f5 | #e6e9ef | #dce0e8 | #acb0be | #75798e | #4c4f69 | #5c5f77 | #653393 | #dce0e8 | #a20b2d | #77500c | #296321 |
+| catppuccin-frappe | #303446 | #292c3c | #414559 | #626880 | #949cbb | #c6d0f5 | #b5bfe2 | #d6acee | #414559 | #f5a0a1 | #e5c890 | #a6d189 |
+| catppuccin-macchiato | #24273a | #1e2030 | #363a4f | #5b6078 | #939ab7 | #cad3f5 | #b8c0e0 | #c6a0f6 | #363a4f | #ed8796 | #eed49f | #a6da95 |
+| rose-pine | #191724 | #1f1d2e | #26233a | #403d52 | #908caa | #e0def4 | #908caa | #c4a7e7 | #26233a | #eb6f92 | #f6c177 | #9ccfd8 |
+| rose-pine-moon | #232136 | #2a273f | #393552 | #44415a | #908caa | #e0def4 | #a29ebc | #c4a7e7 | #393552 | #f487a6 | #f6c177 | #9ccfd8 |
+| rose-pine-dawn | #faf4ed | #fffaf3 | #f2e9e1 | #cecacd | #797593 | #464261 | #625c77 | #654e83 | #f2e9e1 | #973e59 | #79510d | #286983 |
+| catppuccin-mocha | #1e1e2e | #181825 | #313244 | #45475a | #777b92 | #cdd6f4 | #a6adc8 | #cba6f7 | #313244 | #f38ba8 | #f9e2af | #a6e3a1 |
 
 ## Component grammar
 

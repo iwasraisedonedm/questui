@@ -130,7 +130,7 @@ test('playground shares scoped settings across specimens and copies exact source
   });
   await page.goto('/playground/');
   await expect(page).toHaveURL(/\/playground\/data-grid\/$/);
-  await page.getByLabel('Palette').selectOption('amber');
+  await page.getByRole('combobox', { name: 'Palette', exact: true }).selectOption('amber');
   await page.getByLabel('Density').selectOption('comfortable');
   const preview = page.locator('[data-playground-preview]');
   await expect(preview).toHaveAttribute('data-tui-theme', 'amber');
@@ -138,9 +138,14 @@ test('playground shares scoped settings across specimens and copies exact source
     getComputedStyle(node).getPropertyValue('--tui-density-control').trim(),
   );
   expect(comfortable).toBe('3rem');
-  await expect(page.locator('html')).toHaveAttribute('data-tui-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-tui-theme', 'tokyo-night-dark');
   await page.getByRole('link', { name: 'Tabs', exact: true }).click();
-  await expect(page).toHaveURL(/\/tabs\/\?palette=amber&density=comfortable$/);
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname.endsWith('/tabs/') &&
+      url.searchParams.get('palette') === 'amber' &&
+      url.searchParams.get('density') === 'comfortable',
+  );
   await expect(preview).toHaveAttribute('data-tui-density', 'comfortable');
   await page.getByRole('tab', { name: 'Summary' }).press('ArrowRight');
   await expect(page.getByRole('tabpanel')).toHaveText('No live connections.');
@@ -166,7 +171,7 @@ test('playground keeps navigation, source, and the static table usable without J
     await expect(page.getByRole('table', { name: 'Replica settings' })).toContainText('Worker queue');
     await expect(page.getByRole('button', { name: 'Edit Replicas for queue' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Copy Astro example' })).toHaveCount(0);
-    await expect(page.getByLabel('Palette')).toBeHidden();
+    await expect(page.getByRole('combobox', { name: 'Palette', exact: true })).toBeHidden();
     await expect(page.locator('#playground-usage')).toContainText('<DataGrid');
     await page.getByRole('link', { name: 'Input', exact: true }).click();
     await expect(page.getByLabel('Endpoint')).toBeEditable();

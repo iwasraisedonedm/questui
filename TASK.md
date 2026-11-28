@@ -24,6 +24,8 @@ Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earli
 
 ### Verified integration checkpoint
 
+- [Tokyo Night project default and theme families](packages/ui/README.md#themes): Tokyo Night Night is the docs, stylesheet and fresh registry default. The twenty named IDs include all variants of Tokyo Night, Catppuccin and Rosé Pine. Explicit legacy choices and existing registry configurations are preserved.
+
 - [Service Inventory data views](docs/components/CONSUMER-WORKFLOW.md#reference-service-inventory): a chart of snapshot totals, compact table, and optional cards share one dataset in both the docs and Infrastructure Console starter. The view and filters round-trip through the URL and motion is opt-in to the user's system preference.
 
 - [Copy-and-own themes and Infrastructure Console](docs/components/CONSUMER-WORKFLOW.md#reference-service-inventory): theme switches and theme-only undo preserve copied-source edits. The scaffolded console includes nine static routes and uses the same inventory composition as the docs, without adding a package dependency or a block.

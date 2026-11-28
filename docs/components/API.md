@@ -87,7 +87,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 
 ## Themes
 
-Set `data-tui-theme` on a wrapper. Available names are `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, `vitesse`, `tokyo-night-dark`, and `tokyo-night-light`. Components inherit CSS variables, so a theme can also be scoped to a subtree.
+Tokyo Night Night is the default (`tokyo-night-dark`). Set `data-tui-theme` on a wrapper for any [supported preset](../../packages/ui/README.md#themes); scoped overrides and the legacy `dark` and `catppuccin` IDs remain supported.
 
 ## Modern structural modes (batch 01)
 

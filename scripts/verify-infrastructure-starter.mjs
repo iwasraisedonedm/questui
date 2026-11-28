@@ -45,6 +45,7 @@ run(join(app, 'node_modules/astro', JSON.parse(read('node_modules/astro/package.
 const overview = read('dist/index.html'),
   incidents = read('dist/incidents/index.html');
 assert.match(overview, /Infrastructure console/);
+assert.match(overview, /data-tui-theme="tokyo-night-dark"/);
 assert.match(overview, /href="\/" aria-current="page"/);
 assert.match(overview, /0 ms/);
 assert.match(overview, /Not reported/);

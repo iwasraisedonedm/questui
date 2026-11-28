@@ -57,6 +57,7 @@ assert.match(run(['init', '--dry-run', '--diff']), /\+\+\+ src\/styles\/tui-them
 assert(!existsSync(join(app, 'src')));
 run(['init', '--apply']);
 assert(existsSync(join(app, 'src/components/tui/TuiTheme.astro')));
+assert.equal(JSON.parse(read('src/components/tui/tui-theme.json')).name, 'tokyo-night-dark');
 
 const local = 'src/components/tui/command-palette.astro';
 put(local, '<!-- User code: do not overwrite -->');

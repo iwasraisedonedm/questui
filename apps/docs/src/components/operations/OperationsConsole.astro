@@ -15,7 +15,7 @@ import {
 } from 'astro-tui-components';
 import { operationsEvents, operationsServices, stateLabels } from '../../lib/operations-data';
 
-import tokens from '../../../../../packages/ui/src/design-tokens.json';
+import { defaultTheme, themeGroups } from '../../lib/theme-options';
 
 const byId = new Map(operationsServices.map((service) => [service.id, service]));
 const stateTone = { healthy: 'success', degraded: 'warning', maintenance: 'accent', offline: 'danger' } as const;
@@ -36,8 +36,8 @@ const formatCount = (count: number, singular: string, plural = `${singular}s`) =
     </div>
     <div class="operations-header-tools tui-cell-inline">
       <Badge tone="success">SIMULATION / ONLINE</Badge>
-      <Select label="Theme" id="operations-theme" data-theme-control>
-        {tokens.themes.map(theme => <option value={theme} selected={theme === 'dark'}>{theme}</option>)}
+      <Select label="Theme" id="operations-theme" data-site-palette>
+        {themeGroups.map(({ name, options }) => <optgroup label={name}>{options.map(({ id, label }) => <option value={id} selected={id === defaultTheme}>{label}</option>)}</optgroup>)}
       </Select>
       <Select label="Density" id="operations-density" data-density-control>
         <option value="compact">compact</option>
@@ -278,7 +278,6 @@ const formatCount = (count: number, singular: string, plural = `${singular}s`) =
     const restartDialog = restartForm?.closest<HTMLDialogElement>('dialog');
     const restartTrigger = root.querySelector<HTMLButtonElement>('[data-tui-dialog-open="operations-restart-dialog"]');
     let requestedService: OperationsService | undefined;
-    const theme = root.querySelector<HTMLSelectElement>('[data-theme-control]');
     const density = root.querySelector<HTMLSelectElement>('[data-density-control]');
     density?.addEventListener('change', () => {
       root.dataset.tuiDensity = density.value;
@@ -387,9 +386,6 @@ const formatCount = (count: number, singular: string, plural = `${singular}s`) =
       if (!restartDialog.open) requestedService = undefined;
     });
 
-    theme?.addEventListener('change', () => {
-      document.documentElement.dataset.tuiTheme = theme.value;
-    });
     selectService(activeService.id);
     applyServiceFilter();
     applyEventFilter();

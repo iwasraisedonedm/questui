@@ -18,7 +18,9 @@ The development command builds the framework stylesheet and starts the showcase.
 
 ## Components
 
-The package exports Astro components across typography, actions and status, forms, layout and navigation, overlays, and data display. Nine scoped theme presets are included: dark, light, amber, Catppuccin, Everforest, Gruvbox, Nord, Osmium, and Vitesse. Browse by family at `/components/browse/` or open every rendered example at `/components/`, review the props in [`docs/components/API.md`](docs/components/API.md), and see the source-backed reference inventory in [`docs/references/TUI-COMPONENT-REGISTRY.md`](docs/references/TUI-COMPONENT-REGISTRY.md).
+The package exports Astro components across typography, actions and status, forms, layout and navigation, overlays, and data display. Tokyo Night Night is the project default. The twenty scoped presets include all Tokyo Night, Catppuccin and Rosé Pine variants, with the former green palette still available as `dark`. Browse by family at `/components/browse/` or open every rendered example at `/components/`, review the props in [`docs/components/API.md`](docs/components/API.md), and see the source-backed reference inventory in [`docs/references/TUI-COMPONENT-REGISTRY.md`](docs/references/TUI-COMPONENT-REGISTRY.md).
+
+Use **Site palette** on interactive docs pages to choose a theme. Your choice stays on this browser; the script-free component directory always shows Tokyo Night. In a copied-source project, use `pnpm tui theme list` to see the IDs.
 
 Import the shared styles once in the site's global stylesheet:
 
