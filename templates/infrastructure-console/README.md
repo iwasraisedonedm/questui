@@ -1,6 +1,6 @@
 # Infrastructure console starter
 
-A standalone Astro/Tailwind app with an overview, recorded incidents, and a searchable service inventory. Service records have direct links and remain readable without JavaScript. Settings and inventory use synthetic data and never contact a remote service.
+A standalone Astro/Tailwind app with an overview, recorded incidents, and a searchable service inventory. The inventory table, status totals, and service records remain readable without JavaScript. Settings and inventory use synthetic data and never contact a remote service.
 
 From the provider checkout, build the registry with `pnpm build`. Generate the starter into a new directory that does not exist:
 
@@ -9,7 +9,7 @@ TARGET=/absolute/path/to/new-console
 pnpm tui starter create infrastructure-console --out "$TARGET"
 pnpm tui starter create infrastructure-console --out "$TARGET" --apply
 
-ITEMS='block/operations-shell block/service-health block/server-capacity block/incident-updates staged-form badge button input key-value section-frame select'
+ITEMS='block/operations-shell block/service-health block/server-capacity block/incident-updates staged-form badge bar-chart button input key-value section-frame select table'
 for item in $ITEMS; do
   pnpm tui add "$item" --target "$TARGET" --registry apps/docs/dist/r --diff
 done
@@ -30,7 +30,7 @@ The no-write scaffold plan lists the files and local registry selectors. Review 
 
 - `/`: service health, capacity, and local service settings.
 - `/incidents/`: recorded infrastructure incidents.
-- `/services/`: search by name, owner, or region and filter by status. Each fixture has a bookmarkable `/services/<id>/` record.
+- `/services/`: see status totals for the entire snapshot, then search or filter the compact table or cards. Each fixture has a bookmarkable `/services/<id>/` record.
 
 Edit `src/lib/service-inventory.ts` to change the inventory records. `src/components/services/` is the app-owned composition, and the copied primitives live in `src/components/tui/`. Registry updates check copied sources for conflicts. Theme selection and a theme-only rollback leave those customizations untouched. Do not put sensitive operational data into public static output.
 
