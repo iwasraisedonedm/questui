@@ -32,7 +32,7 @@ assert.equal(audit.items.length, widgetRecipes.length);
 assert.deepEqual(audit.drift, []);
 const imports = widgetRecipes.map(({ slug }, i) => `import W${i} from '../components/tui/widgets/${slug}.astro';`);
 const ready = widgetRecipes.map(
-  ({ slug }, i) => `<section data-ready="${slug}"><W${i} data={fixtures[${i}]} /></section>`,
+  ({ slug }, i) => `<section data-ready="${slug}"><W${i} title={titles[${i}]} data={fixtures[${i}]} /></section>`,
 );
 const empty = widgetRecipes.map(
   ({ slug }, i) => `<section data-empty="${slug}"><W${i} title="Empty sample" /></section>`,
@@ -44,6 +44,7 @@ writeFileSync(
     "import TuiTheme from '../components/tui/TuiTheme.astro';",
     ...imports,
     'const fixtures = ' + JSON.stringify(widgetRecipes.map(({ fixture }) => fixture)) + ';',
+    'const titles = ' + JSON.stringify(widgetRecipes.map(({ title }) => title)) + ';',
     '---',
     '<TuiTheme>',
     ...ready,

@@ -1,0 +1,28 @@
+---
+import Frame from '../../components/flagships/FlagshipFrame.astro';
+import { diagramAtlas } from '../../../../../packages/widgets/src/diagram-atlas.mjs';
+import { widgetRecipes } from '../../../../../packages/widgets/src/catalog.mjs';
+
+const recipes = new Map(widgetRecipes.map((recipe) => [recipe.slug, recipe]));
+const rows = diagramAtlas.map((entry) => {
+  const recipe = recipes.get(entry.slug);
+  if (!recipe) throw Error('Missing diagram recipe: ' + entry.slug);
+  return { ...entry, recipe };
+});
+---
+<Frame title="TUI diagram atlas" regionTitle="52 diagram types" description="Find a graphical pattern and open its live, copyable TUI widget.">
+  <div class="tui-flow tui-cell-inset">
+    <nav class="tui-inline-flow" aria-label="Diagram atlas navigation">
+      <a class="text-terminal-accent underline" href="/widgets/">All widget recipes</a>
+      <a class="underline" href="https://cathrynlavery.github.io/diagram-design/">Original diagram taxonomy</a>
+    </nav>
+    <p>The gallery names the patterns. These implementations use our own square linework, terminal typography, and theme tokens.</p>
+    <ol role="list" class="grid min-w-0 gap-2 lg:grid-cols-2">
+      {rows.map(({id,type,recipe})=><li class="tui-frame tui-cell-inset tui-flow" data-diagram-type={id}>
+        <h3 class="tui-type-heading"><span class="text-terminal-muted">{id} / </span>{type}</h3>
+        <a class="text-terminal-accent underline" href={recipe.route}>{recipe.title}</a>
+        <p class="tui-type-meta text-terminal-muted">{recipe.summary}</p>
+      </li>)}
+    </ol>
+  </div>
+</Frame>

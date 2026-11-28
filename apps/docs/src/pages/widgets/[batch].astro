@@ -6,7 +6,7 @@ export function getStaticPaths() {
   return widgetBatches.map((batch)=>({params:{batch:batch.id},props:{batch}}));
 }
 const { batch } = Astro.props;
-const modules = import.meta.glob<AstroComponentFactory>('../../../../../packages/widgets/src/batch-0[1-7]/*.astro', { eager:true, import:'default' });
+const modules = import.meta.glob<AstroComponentFactory>('../../../../../packages/widgets/src/batch-[0-9][0-9]/*.astro', { eager:true, import:'default' });
 const examples = batch.entries.map((entry)=>{
   const View = modules[`../../../../../packages/widgets/src/batch-${batch.id}/${entry.slug}.astro`];
   if (!View) throw Error('Missing widget recipe: '+entry.slug);
@@ -17,14 +17,21 @@ const examples = batch.entries.map((entry)=>{
   <div class="tui-flow tui-cell-inset">
     <nav class="tui-inline-flow" aria-label="Widget recipe navigation">
       <a class="text-terminal-accent underline" href="/widgets/">All widget recipes</a>
-      {widgetBatches.map(({id,title})=><a class="underline" href={`/widgets/${id}/`} aria-current={id===batch.id?'page':undefined}>{title}</a>)}
+      <a class="underline" href="/widgets/diagram-atlas/">Diagram atlas</a>
+      <span class="tui-type-meta text-terminal-muted" aria-current="page">{batch.title}</span>
     </nav>
+    <details class="min-w-0">
+      <summary class="cursor-pointer">Other collections</summary>
+      <div class="tui-inline-flow py-2">
+        {widgetBatches.filter(({id})=>id!==batch.id).map(({id,title})=><a class="underline" href={`/widgets/${id}/`}>{title}</a>)}
+      </div>
+    </details>
     <ol class="grid min-w-0 gap-4 xl:grid-cols-2">
       {examples.map(({slug,title,summary,fixture,View,name}, i)=>(
         <li id={slug} data-widget-recipe class="min-w-0 tui-flow content-start scroll-mt-4">
           <h3 class="tui-type-heading"><a href={`#${slug}`} class="text-terminal-accent underline"><span class="text-terminal-muted" aria-hidden="true">{String(i+1).padStart(2,'0')} / </span>{title}</a></h3>
           <p class="tui-type-meta text-terminal-muted">{summary}</p>
-          <View data={fixture} />
+          <View {title} data={fixture} />
           <details class="min-w-0 border border-terminal-line p-2">
             <summary class="cursor-pointer">Install {title}</summary>
             <p>From the provider checkout, review this local install plan. Repeat with <code>--apply</code> after review.</p>

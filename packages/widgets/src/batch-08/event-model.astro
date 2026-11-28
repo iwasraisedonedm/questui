@@ -1,0 +1,34 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Slice = { trigger: string; command: string; event: string; view: string };
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { slices: readonly Slice[] };
+}
+const { title = 'Event model', class: className, data } = Astro.props;
+const roles = [
+  { key: 'trigger', label: 'Trigger', tone: 'neutral' },
+  { key: 'command', label: 'Command', tone: 'accent' },
+  { key: 'event', label: 'Event', tone: 'success' },
+  { key: 'view', label: 'Read model', tone: 'neutral' },
+] as const;
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.slices.length ? <ol role="list" class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,20ch),1fr))] gap-2">
+    {data.slices.map((slice, index) => <li class="min-w-0 border border-terminal-line bg-terminal-panel">
+      <p class="border-b border-terminal-line bg-terminal-raised px-2 py-1 font-semibold">Slice {String(index + 1).padStart(2, '0')}</p>
+      <dl class="m-0 p-2">
+        {roles.map(({key, label, tone}, roleIndex) => <div class="min-w-0 wrap-anywhere">
+          {roleIndex > 0 && <div aria-hidden="true" class="ps-2 text-terminal-accent">↓</div>}
+          <dt><Badge tone={tone}>{label}</Badge></dt>
+          <dd class="m-0 border-s border-terminal-line px-2 py-1">{slice[key]}</dd>
+        </div>)}
+      </dl>
+    </li>)}
+  </ol> : <p>No event model slices supplied.</p>}
+  {Boolean(data?.slices.length) && <p class="tui-type-meta text-terminal-muted">Trigger → command → event → read model</p>}
+</WidgetFrame>

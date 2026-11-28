@@ -1,0 +1,17 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+interface Props {title?:string;class?:string;data?:{levels:{label:string;detail?:string}[]}}
+const {title='Priority pyramid',class:className,data}=Astro.props;
+const levels=data?.levels??[];
+---
+<WidgetFrame {title} class={className}>
+  {levels.length ? <ol role="list" class="grid justify-items-center gap-1">
+    {levels.map((level,i)=><li style={`--tier:${48+52*(i+1)/levels.length}%`} class="w-[var(--tier)] min-w-0 border border-terminal-line bg-terminal-bg p-2 text-center">
+      <Badge>{i+1}</Badge> <strong>{level.label}</strong>
+      {level.detail&&<p class="text-terminal-muted tui-type-meta">{level.detail}</p>}
+    </li>)}
+  </ol> : <p>No priority levels supplied.</p>}
+  <span slot="footer">Width shows hierarchy, not quantity.</span>
+</WidgetFrame>

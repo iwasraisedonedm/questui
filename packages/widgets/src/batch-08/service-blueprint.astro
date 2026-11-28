@@ -1,0 +1,49 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Table from '../../../ui/src/components/Table.astro';
+
+type Touchpoint = {
+  stage: string;
+  evidence?: string;
+  customer?: string;
+  frontstage?: string;
+  backstage?: string;
+  support?: string;
+};
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { touchpoints: readonly Touchpoint[] };
+}
+type Layer = { key: Exclude<keyof Touchpoint, 'stage'>; label: string; divider?: string };
+const { title = 'Service blueprint', class: className, data } = Astro.props;
+const layers: Layer[] = [
+  { key: 'evidence', label: 'Evidence' },
+  { key: 'customer', label: 'Customer' },
+  { key: 'frontstage', label: 'Frontstage', divider: 'Interaction' },
+  { key: 'backstage', label: 'Backstage', divider: 'Visibility' },
+  { key: 'support', label: 'Support', divider: 'Internal handoff' },
+];
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.touchpoints.length ? <>
+    <p class="tui-type-meta text-terminal-muted">Read phases left to right and service layers top to bottom.</p>
+    <div class="tui-data-scroll relative" tabindex="0" role="region" aria-label={title + ' table'}>
+      <Table caption="Service evidence and work by phase" compact class="overflow-visible [&_th]:min-w-[12ch] [&_td]:min-w-[16ch]">
+        <thead><tr><th scope="col">Layer</th>{data.touchpoints.map(({stage}) => <th scope="col" class="wrap-anywhere">{stage}</th>)}</tr></thead>
+        <tbody>
+          {layers.map(({key, label, divider}) => <tr class:list={[divider && 'border-t border-dashed border-terminal-accent']}>
+            <th scope="row" class="align-top">
+              {divider && <span class="block tui-type-meta text-terminal-muted">Line of {divider.toLowerCase()}</span>}
+              {label}
+            </th>
+            {data.touchpoints.map((value) => <td class="align-top wrap-anywhere">
+              {value[key] ?? <span class="text-terminal-muted"><span aria-hidden="true">·</span><span class="sr-only">Not supplied</span></span>}
+            </td>)}
+          </tr>)}
+        </tbody>
+      </Table>
+    </div>
+  </> : <p>No service touchpoints supplied.</p>}
+</WidgetFrame>

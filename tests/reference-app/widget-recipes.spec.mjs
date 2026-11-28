@@ -111,3 +111,22 @@ test('square data views keep relationships, missing readings, and totals readabl
     await page.close();
   }
 });
+
+test('the diagram atlas maps all 52 types to live recipe anchors', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 850 } });
+  try {
+    await page.goto('/widgets/');
+    await page.getByRole('link', { name: /Find a diagram by type/ }).press('Enter');
+    await expect(page).toHaveURL('/widgets/diagram-atlas/');
+    const rows = page.locator('[data-diagram-type]');
+    await expect(rows).toHaveCount(52);
+    const links = await rows.getByRole('link').evaluateAll((items) => items.map((link) => link.getAttribute('href')));
+    expect(new Set(links).size).toBe(52);
+    await page.locator('[data-diagram-type="06"]').getByRole('link').press('Enter');
+    await expect(page).toHaveURL(/\/widgets\/08\/#review-state-machine$/);
+    await expect(page.locator('#review-state-machine')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await page.close();
+  }
+});

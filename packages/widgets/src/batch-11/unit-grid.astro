@@ -1,0 +1,65 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+import EmptyState from '../../../ui/src/components/EmptyState.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+
+interface Category {
+  label: string;
+  count: number;
+}
+
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { categories: readonly Category[]; unit?: string };
+}
+
+const { title = 'Unit grid', class: className, data } = Astro.props;
+const categories = (data?.categories ?? []).filter(
+  ({ label, count }) => label.trim() && Number.isSafeInteger(count) && count >= 0,
+);
+const total = categories.reduce((sum, { count }) => sum + BigInt(count), 0n);
+const cellCount = total >= 100n ? 100 : Number(total);
+const cells = BigInt(cellCount);
+const allocation = total > 0n ? categories.map(({ count }, index) => {
+  const scaled = BigInt(count) * cells;
+  return { index, cells: Number(scaled / total), remainder: scaled % total };
+}) : [];
+const unallocated = cellCount - allocation.reduce((sum, entry) => sum + entry.cells, 0);
+const ranked = [...allocation].sort(
+  (a, b) => a.remainder === b.remainder ? a.index - b.index : a.remainder > b.remainder ? -1 : 1,
+);
+for (const entry of ranked.slice(0, unallocated)) entry.cells++;
+const glyph = (index: number) => (index + 1).toString(36).toUpperCase();
+const fmt = new Intl.NumberFormat('en');
+const fingerprint = (count: number) => {
+  const hundredths = (BigInt(count) * 10000n + total / 2n) / total;
+  return `${Number(hundredths) / 100}%`;
+};
+---
+
+<WidgetFrame title={title} class={className}>
+  {
+    total > 0n ? (
+      <>
+        <p><Badge tone="accent">{fmt.format(total)} {data?.unit ?? 'items'}</Badge> <span class="text-terminal-muted">{total > 100n ? 'Each square is approximately 1% of the total.' : 'Each square represents one item.'}</span></p>
+        <div aria-hidden="true" class="grid max-w-[25rem] grid-cols-10 gap-px border border-terminal-line bg-terminal-line">
+          {allocation.flatMap(({ index, cells: count }) =>
+            Array.from({ length: count }, () => (
+              <span class:list={['flex aspect-square items-center justify-center bg-terminal-panel p-px text-[0.65rem]', ['text-terminal-accent', 'text-terminal-success', 'text-terminal-warning', 'text-terminal-fg'][index % 4]]}>{glyph(index)}</span>
+            )),
+          )}
+          {Array.from({ length: cellCount % 10 === 0 ? 0 : 10 - cellCount % 10 }, () => <span class="bg-terminal-bg" />)}
+        </div>
+        <ul aria-label="Category counts and shares" class="grid min-w-0 list-none gap-1 p-0 sm:grid-cols-2">
+          {categories.map(({ label, count }, index) => (
+            <li class="min-w-0 border border-terminal-line p-2 break-words">
+              <span aria-hidden="true" class="mr-2 text-terminal-muted">[{glyph(index)}]</span>
+              <strong>{label}</strong><span class="block text-terminal-muted">{fmt.format(count)} · {fingerprint(count)}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : <EmptyState label="No units to display" description="Provide named categories and whole-number counts, with at least one positive count." />
+  }
+</WidgetFrame>

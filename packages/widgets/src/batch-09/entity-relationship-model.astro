@@ -1,0 +1,35 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import ArchitectureDiagram from '../../../ui/src/components/ArchitectureDiagram.astro';
+import KeyValue from '../../../ui/src/components/KeyValue.astro';
+
+type Count = '1' | '0..1' | '0..*' | '1..*';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { entities: { id: string; name: string; attributes?: string[] }[];
+    relationships?: { from: string; to: string; verb: string; atFrom: Count; atTo: Count }[] };
+}
+const { title = 'Entity relationship model', class: className, data } = Astro.props;
+const entities = data?.entities ?? [];
+const nodes = entities.map(({ id, name }) => ({ id, label: name }));
+const names = new Map(entities.map(({ id, name }) => [id, name]));
+const relationships = (data?.relationships ?? []).filter(({ from, to }) => names.has(from) && names.has(to));
+const edges = relationships.map(({ from, to, verb, atFrom, atTo }) => ({ from, to, label: `${atFrom} / ${verb} / ${atTo}` }));
+---
+
+<WidgetFrame {title} class={className}>
+  {nodes.length ? <>
+    <ArchitectureDiagram label="Entities and relationship cardinalities" {nodes} {edges} />
+    {relationships.length > 0 && <ul aria-label="Relationships" class="grid gap-1">
+      {relationships.map(({ from, to, verb, atFrom, atTo }) => <li class="wrap-anywhere">
+        <strong>{names.get(from)}</strong> [{atFrom}] <span class="text-terminal-muted">{verb}</span> [{atTo}] <strong>{names.get(to)}</strong>
+      </li>)}
+    </ul>}
+    {entities.some(({ attributes }) => attributes?.length) && <KeyValue
+      aria-label="Entity attributes"
+      class="wrap-anywhere"
+      items={entities.flatMap(({ name, attributes }) => attributes?.length ? [{ key: name, value: attributes.join(', ') }] : [])}
+    />}
+  </> : <p>No entities supplied.</p>}
+</WidgetFrame>

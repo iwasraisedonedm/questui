@@ -1,0 +1,60 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+
+interface Props {
+  title?: string;
+  class?: string;
+  /** Categories in cyclic order with nonnegative measurements. */
+  data?: { label: string; value: number }[];
+  max?: number;
+}
+const { title = 'Cyclic load polar', class: className, data = [], max } = Astro.props;
+const rows = data.filter(({ value }) => Number.isFinite(value) && value >= 0);
+const observed = rows.reduce((peak, { value }) => Math.max(peak, value), 0);
+const limit = Math.max(observed, max !== undefined && Number.isFinite(max) && max > 0 ? max : 0) || 1;
+const step = 2 * Math.PI / Math.max(1, rows.length);
+const phase = -Math.PI / 2 - step / 2;
+const center = [120, 120];
+const polar = (radius: number, angle: number) =>
+  [center[0] + radius * Math.cos(angle), center[1] + radius * Math.sin(angle)].map((v) => Math.round(v * 1000) / 1000);
+const path = (radius: number, index: number) => {
+  const start = phase + step * index;
+  const end = start + step;
+  const [a, b] = polar(radius, start);
+  if (rows.length === 1) {
+    const [x, y] = polar(radius, start + Math.PI);
+    return `M ${a} ${b} A ${radius} ${radius} 0 1 1 ${x} ${y} A ${radius} ${radius} 0 1 1 ${a} ${b} Z`;
+  }
+  const [x, y] = polar(radius, end);
+  return `M 120 120 L ${a} ${b} A ${radius} ${radius} 0 0 1 ${x} ${y} Z`;
+};
+---
+
+<WidgetFrame title={title} class={className}>
+  <div class="flex flex-wrap items-center gap-2">
+    <Badge tone="accent">Radius scale: 0–{limit}</Badge>
+    <p class="tui-type-meta text-terminal-muted">Equal angles follow the cycle clockwise; distance from center shows magnitude.</p>
+  </div>
+  {rows.length ? <>
+    <svg viewBox="0 0 240 240" aria-hidden="true" class="tui-chart__svg">
+      {[.25, .5, .75, 1].map(fraction => <circle cx="120" cy="120" r={88 * fraction} fill="none" stroke="var(--tui-line)" stroke-dasharray={fraction < 1 ? '2 3' : undefined} />)}
+      {rows.map(({ value }, index) => {
+        const boundary = phase + step * index;
+        const [x, y] = polar(88, boundary);
+        const [labelX, labelY] = polar(103, boundary + step / 2);
+        return <g>
+          {rows.length > 1 && <line x1="120" y1="120" x2={x} y2={y} stroke="var(--tui-line)" />}
+          {value > 0 && <path d={path(88 * (value / limit), index)} fill="var(--tui-accent)" fill-opacity=".24" stroke="var(--tui-accent)" stroke-width="1" />}
+          <text x={labelX} y={labelY} text-anchor="middle" dominant-baseline="middle" font-size="10" fill="var(--tui-fg)">{index + 1}</text>
+        </g>;
+      })}
+      <rect x="118" y="118" width="4" height="4" fill="var(--tui-fg)" />
+    </svg>
+    <ol class="grid gap-1 text-xs">
+      {rows.map(({ label, value }, index) => <li class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 break-words">
+        <span>{index + 1}. {label}</span><span class="text-terminal-muted">{value}</span>
+      </li>)}
+    </ol>
+  </> : <p class="tui-type-meta text-terminal-muted">No nonnegative cycle values available.</p>}
+</WidgetFrame>

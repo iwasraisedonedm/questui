@@ -1,0 +1,95 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+import EmptyState from '../../../ui/src/components/EmptyState.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+
+interface Task {
+  id: string;
+  label: string;
+  stage: number;
+  duration: number;
+  dependsOn?: readonly string[];
+  critical?: boolean;
+}
+
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { tasks: readonly Task[]; unit?: string };
+}
+
+const { title = 'Schedule network', class: className, data } = Astro.props;
+const seen = new Set<string>();
+const tasks = (data?.tasks ?? []).filter(({ id, label, stage, duration }) => {
+  if (!id.trim() || !label.trim() || seen.has(id) || !Number.isSafeInteger(stage) ||
+      stage < 0 || !Number.isFinite(duration) || duration < 0) return false;
+  seen.add(id);
+  return true;
+});
+const stages = [...new Set(tasks.map(({ stage }) => stage))].sort((a, b) => a - b);
+const stageIndex = new Map(stages.map((stage, index) => [stage, index]));
+const rows = new Map<number, number>();
+const positions = tasks.map((task) => {
+  const row = rows.get(task.stage) ?? 0;
+  rows.set(task.stage, row + 1);
+  return { ...task, x: 14 + (stageIndex.get(task.stage) ?? 0) * 182, y: 44 + row * 82 };
+});
+const byId = new Map(positions.map((task) => [task.id, task]));
+const dependencies = (task: Task) => [...new Set(task.dependsOn ?? [])];
+const edges = positions.flatMap((target) => dependencies(target).flatMap((id) => {
+  const source = byId.get(id);
+  if (!source || source.stage >= target.stage) return [];
+  const sx = source.x + 134;
+  const tx = target.x - 5;
+  const sy = source.y + 23;
+  const ty = target.y + 23;
+  return [`M${sx} ${sy} H${sx + 18} V${ty} H${tx} m-5 -4 5 4 -5 4`];
+}));
+const omitted = tasks.some((task) =>
+  dependencies(task).some((id) => !byId.has(id) || (byId.get(id)?.stage ?? 0) >= task.stage),
+);
+const width = stages.length * 182;
+const height = Math.max(0, ...rows.values()) * 82 + 36;
+const unit = data?.unit ?? 'days';
+const fmt = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+const short = (name: string) => name.length > 17 ? `${name.slice(0, 16)}…` : name;
+---
+
+<WidgetFrame title={title} class={className}>
+  {
+    tasks.length ? (
+      <>
+        <p><Badge tone="accent">! Critical</Badge> <span class="text-terminal-muted">Critical tasks are marked in the supplied data.</span></p>
+        {omitted && <p class="text-terminal-warning">Missing or out-of-order dependencies are listed below but not drawn.</p>}
+        <div class="min-w-0 max-w-full overflow-x-auto" role="region" aria-label={`${title}: dependency graph`} tabindex="0">
+          <svg aria-hidden="true" class="block h-auto max-w-none" width={width} viewBox={`0 0 ${width} ${height}`}>
+            {stages.map((stage, index) => <text x={14 + index * 182} y="25" fill="var(--tui-fg)" font-size="12">STAGE {stage}</text>)}
+            {edges.map((d) => <path d={d} stroke="var(--tui-muted)" stroke-width="1.5" fill="none" />)}
+            {positions.map(({ id, label, critical, x, y }) => (
+              <g>
+                <rect x={x} y={y} width="134" height="46" fill="var(--tui-bg)" stroke={critical ? 'var(--tui-accent)' : 'var(--tui-line)'} stroke-width={critical ? 2 : 1} />
+                <text x={x + 8} y={y + 18} fill={critical ? 'var(--tui-accent)' : 'var(--tui-fg)'} font-size="11">{short(`${critical ? '! ' : ''}${id}`)}</text>
+                <text x={x + 8} y={y + 35} fill="var(--tui-fg)" font-size="11">{short(label)}</text>
+              </g>
+            ))}
+          </svg>
+        </div>
+        <div class="min-w-0 max-w-full overflow-x-auto" role="region" aria-label={`${title}: task list`} tabindex="0">
+          <table class="w-full border-collapse text-left">
+            <caption class="pb-2 text-left">Schedule tasks and predecessors</caption>
+            <thead><tr class="border-b border-terminal-line"><th scope="col" class="p-2">Task</th><th scope="col" class="p-2">Stage</th><th scope="col" class="p-2">Duration ({unit})</th><th scope="col" class="p-2">Depends on</th></tr></thead>
+            <tbody>
+              {tasks.map((task) => (
+                <tr class="border-b border-terminal-line">
+                  <th scope="row" class="p-2">{task.id} · {task.label} {task.critical && <Badge tone="accent">Critical</Badge>}</th>
+                  <td class="p-2">{task.stage}</td><td class="p-2">{fmt.format(task.duration)}</td>
+                  <td class="p-2">{dependencies(task).join(', ') || 'None'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ) : <EmptyState label="No schedule tasks" description="Provide tasks with a stage, duration and optional predecessor IDs." />
+  }
+</WidgetFrame>

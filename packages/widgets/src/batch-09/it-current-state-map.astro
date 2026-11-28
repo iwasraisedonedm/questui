@@ -1,0 +1,42 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Health = 'operational' | 'degraded' | 'offline' | 'unknown';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { asOf?: string; domains: { name: string; assets: { name: string; owner?: string; health?: Health }[] }[];
+    links?: { from: string; to: string; via: string }[] };
+}
+const { title = 'IT current state', class: className, data } = Astro.props;
+const tones = { operational: 'success', degraded: 'warning', offline: 'danger', unknown: 'neutral' } as const;
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.domains.length ? <>
+    <ul aria-label="Infrastructure domains" class="domain-grid">
+      {data.domains.map(({ name, assets }) => <li class="min-w-0 border border-terminal-line">
+        <p class="border-b border-terminal-line bg-terminal-raised p-2 tui-type-label uppercase wrap-anywhere"><strong>{name}</strong></p>
+        {assets.length ? <ul class="divide-y divide-terminal-line">
+          {assets.map(({ name, owner, health = 'unknown' }) => <li class="flex flex-wrap items-baseline justify-between gap-2 p-2 wrap-anywhere">
+            <span><strong>{name}</strong>{owner && <small class="block text-terminal-muted">Owner: {owner}</small>}</span>
+            <Badge tone={tones[health]}>{health}</Badge>
+          </li>)}
+        </ul> : <p class="p-2">No assets listed.</p>}
+      </li>)}
+    </ul>
+    {data.links?.length ? <ul aria-label="Connections" class="grid gap-1 text-terminal-muted">
+      {data.links.map(({ from, to, via }) => <li class="wrap-anywhere"><span class="sr-only">From </span>{from} <span aria-hidden="true">-&gt;</span><span class="sr-only"> to </span> {to} via {via}</li>)}
+    </ul> : null}
+  </> : <p>No current-state domains supplied.</p>}
+  {data?.asOf && <span slot="footer">Snapshot: {data.asOf}</span>}
+</WidgetFrame>
+
+<style>
+  .domain-grid {
+    display: grid;
+    gap: var(--tui-space-2);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 25ch), 1fr));
+  }
+</style>

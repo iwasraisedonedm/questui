@@ -1,0 +1,20 @@
+---
+import BarChart from '../../../ui/src/components/BarChart.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { label: string; value: number }[];
+  unit?: string;
+}
+const { title = 'Category comparison', class: className, data = [], unit } = Astro.props;
+const rows = data.filter(({ value }) => Number.isFinite(value));
+---
+
+<WidgetFrame title={title} class={className}>
+  <p class="tui-type-meta text-terminal-muted">Compare categories against a shared zero baseline.</p>
+  {rows.length ? <div class="tui-data-scroll" tabindex="0" role="region" aria-label="Category comparisons">
+    <BarChart label="Category values" data={rows} unit={unit} showScale class="min-w-[16rem] break-words" />
+  </div> : <p class="tui-type-meta text-terminal-muted">No category values available.</p>}
+</WidgetFrame>

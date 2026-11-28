@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import OrgChart from '../../../ui/src/components/OrgChart.astro';
+
+type Data = Pick<ComponentProps<typeof OrgChart>, 'nodes' | 'edges'> & { note?: string };
+interface Props { title?: string; class?: string; data?: Data }
+const { title = 'Team routing chart', class: className, data } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.nodes?.length ? <OrgChart nodes={data.nodes} edges={data.edges} label="Ownership and reporting" /> : <p>No reporting nodes supplied.</p>}
+  {data?.note && <span slot="footer">{data.note}</span>}
+</WidgetFrame>

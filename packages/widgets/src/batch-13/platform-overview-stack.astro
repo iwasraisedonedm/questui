@@ -1,0 +1,18 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import KeyValue from '../../../ui/src/components/KeyValue.astro';
+
+interface Props {title?:string;class?:string;data?:{audience:string;environment:string;bands:{label:string;components:string[]}[]}}
+const {title='Platform overview stack',class:className,data}=Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.bands.length ? <>
+    <KeyValue items={[{key:'Audience',value:data.audience},{key:'Environment',value:data.environment}]}/>
+    <ol role="list" class="divide-y divide-terminal-line border border-terminal-line">
+      {data.bands.map(b=><li class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] bg-terminal-bg">
+        <strong class="border-e border-terminal-line p-2">{b.label}</strong>
+        <ul role="list" class="tui-inline-flow p-2">{b.components.map(c=><li class="border border-terminal-line px-1">{c}</li>)}</ul>
+      </li>)}
+    </ol>
+  </> : <p>No platform bands supplied.</p>}
+</WidgetFrame>

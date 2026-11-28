@@ -1,0 +1,44 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import ArchitectureDiagram from '../../../ui/src/components/ArchitectureDiagram.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Graph = ComponentProps<typeof ArchitectureDiagram>;
+type Snapshot = { nodes: Omit<Graph['nodes'][number], 'x' | 'y'>[]; edges?: Graph['edges'] };
+type ChangeKind = 'added' | 'changed' | 'removed';
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { before?: Snapshot; after?: Snapshot; changes?: { kind: ChangeKind; subject: string; detail?: string }[] };
+}
+const { title = 'Architecture delta', class: className, data } = Astro.props;
+const snapshots = [{ label: 'Before', graph: data?.before }, { label: 'After', graph: data?.after }];
+const changes = data?.changes ?? [];
+const tone = { added: 'success', changed: 'warning', removed: 'danger' } as const;
+---
+
+<WidgetFrame {title} class={className}>
+  {snapshots.some(({ graph }) => graph?.nodes.length) || changes.length ? <>
+    <div class="delta-grid">
+      {snapshots.map(({ label, graph }) => (
+        <section aria-label={label} class="min-w-0 border border-terminal-line p-2 tui-flow">
+          {graph?.nodes.length ? <ArchitectureDiagram label={`${label} architecture`} {...graph} /> : <p>{label}: no snapshot supplied.</p>}
+        </section>
+      ))}
+    </div>
+    {changes.length > 0 && <ul aria-label="Architecture changes" class="grid gap-1">
+      {changes.map(({ kind, subject, detail }) => <li class="flex flex-wrap items-baseline gap-x-2 gap-y-1 wrap-anywhere">
+        <Badge tone={tone[kind]}>{kind}</Badge><strong>{subject}</strong>{detail && <span class="text-terminal-muted">{detail}</span>}
+      </li>)}
+    </ul>}
+  </> : <p>No architecture changes or snapshots supplied.</p>}
+</WidgetFrame>
+
+<style>
+  .delta-grid {
+    display: grid;
+    gap: var(--tui-space-2);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30ch), 1fr));
+  }
+</style>

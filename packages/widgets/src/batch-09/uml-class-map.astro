@@ -1,0 +1,51 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Visibility = 'public' | 'protected' | 'private' | 'package';
+type Relationship = 'extends' | 'implements' | 'associates with' | 'owns' | 'depends on';
+type Member = { visibility?: Visibility; signature: string };
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { classes: { name: string; stereotype?: string; attributes?: Member[]; methods?: Member[] }[];
+    relations?: { from: string; to: string; kind: Relationship }[] };
+}
+const { title = 'UML class map', class: className, data } = Astro.props;
+const symbols = { public: '+', protected: '#', private: '−', package: '~' } as const;
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.classes.length ? <>
+    <ul aria-label="Classes" class="class-grid">
+      {data.classes.map(({ name, stereotype, attributes, methods }) => <li class="min-w-0 border border-terminal-line wrap-anywhere">
+        <div class="bg-terminal-raised p-2">
+          {stereotype && <Badge>{stereotype}</Badge>}
+          <p><strong>{name}</strong></p>
+        </div>
+        {[{ label: 'Attributes', members: attributes }, { label: 'Methods', members: methods }].map(({ label, members }) =>
+          <div class="border-t border-terminal-line p-2">
+            <p class="tui-type-label uppercase text-terminal-muted">{label}</p>
+            {members?.length ? <ul aria-label={label}>
+              {members.map(({ visibility, signature }) => <li>
+                {visibility && <><span aria-hidden="true">{symbols[visibility]} </span><span class="sr-only">{visibility} </span></>}
+                <code>{signature}</code>
+              </li>)}
+            </ul> : <p>None.</p>}
+          </div>
+        )}
+      </li>)}
+    </ul>
+    {data.relations?.length ? <ul aria-label="Class relationships" class="grid gap-1">
+      {data.relations.map(({ from, to, kind }) => <li class="wrap-anywhere"><strong>{from}</strong> <span class="text-terminal-muted">{kind}</span> <strong>{to}</strong></li>)}
+    </ul> : null}
+  </> : <p>No classes supplied.</p>}
+</WidgetFrame>
+
+<style>
+  .class-grid {
+    display: grid;
+    gap: var(--tui-space-2);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 27ch), 1fr));
+  }
+</style>

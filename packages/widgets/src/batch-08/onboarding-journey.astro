@@ -1,0 +1,31 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Mood = 'friction' | 'neutral' | 'confidence';
+type Moment = { stage: string; action: string; touchpoint: string; mood?: Mood; opportunity?: string };
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { persona?: string; moments: readonly Moment[] };
+}
+const { title = 'Onboarding journey', class: className, data } = Astro.props;
+const moodTone = { friction: 'warning', neutral: 'neutral', confidence: 'success' } as const;
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.persona && <p class="tui-type-meta text-terminal-muted wrap-anywhere">Perspective / {data.persona}</p>}
+  {data?.moments.length ? <ol role="list" class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,19ch),1fr))] gap-2">
+    {data.moments.map((moment, index) => <li class="min-w-0 border border-terminal-line bg-terminal-panel wrap-anywhere">
+      <header class="border-b border-terminal-line p-2">
+        <span class="text-terminal-accent" aria-hidden="true">{String(index + 1).padStart(2, '0')} / </span><strong>{moment.stage}</strong>
+      </header>
+      <div class="space-y-2 p-2">
+        <p>{moment.action}</p>
+        <p class="text-terminal-muted tui-type-meta">Touchpoint / {moment.touchpoint}</p>
+        {moment.mood && <Badge tone={moodTone[moment.mood]}>{moment.mood}</Badge>}
+        {moment.opportunity && <p class="border-t border-terminal-line pt-2 tui-type-meta"><strong>Opportunity:</strong> {moment.opportunity}</p>}
+      </div>
+    </li>)}
+  </ol> : <p>No journey moments supplied.</p>}
+</WidgetFrame>

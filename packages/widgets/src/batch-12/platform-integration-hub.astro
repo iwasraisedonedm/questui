@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import ArchitectureDiagram from '../../../ui/src/components/ArchitectureDiagram.astro';
+
+type Data = Pick<ComponentProps<typeof ArchitectureDiagram>, 'nodes' | 'edges'> & { note?: string };
+interface Props { title?: string; class?: string; data?: Data }
+const { title = 'Platform integration hub', class: className, data } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.nodes?.length ? <ArchitectureDiagram nodes={data.nodes} edges={data.edges} label="Producers, integration hub and consumers" /> : <p>No integration routes supplied.</p>}
+  {data?.note && <span slot="footer">{data.note}</span>}
+</WidgetFrame>

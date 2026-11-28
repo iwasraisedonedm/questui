@@ -1,0 +1,31 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import KeyValue from '../../../ui/src/components/KeyValue.astro';
+
+type Stage = { title: string; input: string; action: string; output: string; gate?: string };
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { stages: readonly Stage[] };
+}
+const { title = 'Intake process', class: className, data } = Astro.props;
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.stages.length ? <ol role="list" class="min-w-0">
+    {data.stages.map((stage, index) => <li class="min-w-0 wrap-anywhere">
+      {index > 0 && <div aria-hidden="true" class="ps-4 text-terminal-accent">│<br />↓</div>}
+      <section aria-label={stage.title} class="min-w-0 border border-terminal-line bg-terminal-bg">
+        <header class="border-b border-terminal-line bg-terminal-raised px-3 py-2">
+          <span class="text-terminal-accent" aria-hidden="true">{String(index + 1).padStart(2, '0')} / </span><strong>{stage.title}</strong>
+        </header>
+        <KeyValue class="min-w-0 p-2" items={[
+          { key: 'In', value: stage.input },
+          { key: 'Work', value: stage.action },
+          { key: 'Out', value: stage.output },
+          ...(stage.gate ? [{ key: 'Gate', value: stage.gate }] : []),
+        ]} />
+      </section>
+    </li>)}
+  </ol> : <p>No process stages supplied.</p>}
+</WidgetFrame>

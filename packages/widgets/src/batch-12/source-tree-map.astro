@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import DirectoryTree from '../../../ui/src/components/DirectoryTree.astro';
+
+type Data = Pick<ComponentProps<typeof DirectoryTree>, 'nodes'> & { note?: string };
+interface Props { title?: string; class?: string; data?: Data }
+const { title = 'Source tree map', class: className, data } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.nodes?.length ? <DirectoryTree nodes={data.nodes} label="Documents and folders" /> : <p>No tree branches supplied.</p>}
+  {data?.note && <span slot="footer">{data.note}</span>}
+</WidgetFrame>

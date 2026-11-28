@@ -1,0 +1,33 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Table from '../../../ui/src/components/Table.astro';
+
+type Column = { name: string; type: string; key?: 'PK' | 'FK' | 'PK+FK'; nullable?: boolean; references?: string };
+interface Props { title?: string; class?: string; data?: { engine?: string; tables: { name: string; columns: Column[] }[] } }
+const { title = 'Database schema', class: className, data } = Astro.props;
+const keys = { PK: 'Primary key', FK: 'Foreign key', 'PK+FK': 'Primary and foreign key' } as const;
+---
+
+<WidgetFrame {title} class={className}>
+  {data?.tables.length ? <ul aria-label="Schema tables" class="grid gap-2">
+    {data.tables.map(({ name, columns }) => <li class="min-w-0">
+      {columns.length ? <div role="region" tabindex="0" aria-label={`${name} column grid`} class="schema-grid tui-data-scroll">
+        <Table caption={name} compact>
+          <thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Key</th><th scope="col">Null?</th><th scope="col">References</th></tr></thead>
+          <tbody>
+            {columns.map(({ name, type, key, nullable, references }) => <tr>
+              <th scope="row"><code>{name}</code></th><td><code>{type}</code></td>
+              <td>{key ? <><span aria-hidden="true">{key}</span><span class="sr-only">{keys[key]}</span></> : 'None'}</td>
+              <td>{nullable === undefined ? 'Not supplied' : nullable ? 'Yes' : 'No'}</td><td>{references ?? 'None'}</td>
+            </tr>)}
+          </tbody>
+        </Table>
+      </div> : <p class="border border-terminal-line p-2 wrap-anywhere"><strong>{name}</strong>: No columns supplied.</p>}
+    </li>)}
+  </ul> : <p>No database tables supplied.</p>}
+  {data?.engine && <span slot="footer">Engine: {data.engine}</span>}
+</WidgetFrame>
+
+<style>
+  .schema-grid > :global(.tui-table-wrap) { overflow: visible; }
+</style>

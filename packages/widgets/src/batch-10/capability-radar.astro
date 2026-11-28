@@ -1,0 +1,21 @@
+---
+import RadarChart from '../../../ui/src/components/RadarChart.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+
+interface Props {
+  title?: string;
+  class?: string;
+  /** Three or more dimensions, all on the same scale. */
+  data?: { label: string; value: number }[];
+  max?: number;
+}
+const { title = 'Capability radar', class: className, data = [], max = 100 } = Astro.props;
+const limit = Number.isFinite(max) && max > 0 ? max : 100;
+const rows = data.filter(({ value }) => Number.isFinite(value) && value >= 0 && value <= limit);
+---
+
+<WidgetFrame title={title} class={className}>
+  <p class="tui-type-meta text-terminal-muted">One axis per capability. The same 0–{limit} scale applies to every axis.</p>
+  {rows.length > 0 ? <RadarChart label="Capability scores" data={rows} max={limit} class="min-w-0 break-words" /> :
+    <p class="tui-type-meta text-terminal-muted">No in-range capability scores available.</p>}
+</WidgetFrame>

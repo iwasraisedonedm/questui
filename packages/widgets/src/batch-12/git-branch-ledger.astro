@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import GitGraph from '../../../ui/src/components/GitGraph.astro';
+
+type Data = Pick<ComponentProps<typeof GitGraph>, 'commits'> & { note?: string };
+interface Props { title?: string; class?: string; data?: Data }
+const { title = 'Git branch ledger', class: className, data } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.commits?.length ? <GitGraph commits={data.commits} label="Branch and merge history" /> : <p>No commits supplied.</p>}
+  {data?.note && <span slot="footer">{data.note}</span>}
+</WidgetFrame>

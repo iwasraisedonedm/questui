@@ -1,0 +1,24 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+interface Props {title?:string;class?:string;data?:{layers:{label:string;detail?:string}[]}}
+const {title='Exploded module stack',class:className,data}=Astro.props;
+const layers=data?.layers ?? [];
+const height=layers.length*46+48;
+---
+<WidgetFrame {title} class={className}>
+  {layers.length ? <>
+    <svg class="mx-auto block w-full max-w-48" viewBox={`0 0 192 ${height}`} aria-hidden="true">
+      <path d={`M96 10V${height-10}`} stroke="var(--tui-muted)" stroke-dasharray="3 3"/>
+      {layers.map((_,i)=> <g transform={`translate(0 ${i*46+12})`}>
+        <path d="M32 18L96 0L160 18L96 36Z" fill="var(--tui-panel)" stroke="var(--tui-control-line)"/>
+        <path d="M32 18V25L96 43L160 25V18M96 36V43" fill="none" stroke="var(--tui-control-line)"/>
+        <text x="96" y="22" text-anchor="middle" fill="var(--tui-fg)" font-size="11">{String(i+1).padStart(2,'0')}</text>
+      </g>)}
+    </svg>
+    <ol role="list" class="divide-y divide-terminal-line">
+      {layers.map((layer,i)=><li class="tui-inline-flow py-1"><Badge>{String(i+1).padStart(2,'0')}</Badge><strong>{layer.label}</strong>{layer.detail && <span class="text-terminal-muted">{layer.detail}</span>}</li>)}
+    </ol>
+  </> : <p>No module stack supplied.</p>}
+</WidgetFrame>

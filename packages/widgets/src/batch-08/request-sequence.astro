@@ -1,0 +1,67 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Participant = { id: string; label: string };
+type Message = { from: string; to: string; label: string; kind?: 'request' | 'reply' };
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { participants: readonly Participant[]; messages: readonly Message[] };
+}
+
+const { title = 'Request sequence', class: className, data } = Astro.props;
+const participants = [...new Map((data?.participants ?? []).map((entry) => [entry.id, entry.label])).entries()];
+const indexes = new Map(participants.map(([id], index) => [id, index]));
+const labels = new Map(participants);
+const messages = data?.messages ?? [];
+const valid = messages.filter(({ from, to }) => indexes.has(from) && indexes.has(to));
+const cell = 126;
+const width = Math.max(cell, participants.length * cell);
+const height = valid.length * 54 + 62;
+const x = (id: string) => (indexes.get(id)! + 0.5) * cell;
+const marker = 'tui-sequence-' + crypto.randomUUID();
+---
+
+<WidgetFrame {title} class={className}>
+  {participants.length && valid.length ? <>
+    <div class="tui-data-scroll" tabindex="0" role="region" aria-label={title + ' diagram'}>
+      <svg class="block text-terminal-accent" width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+        <defs>
+          <marker id={marker} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0 0 L7 4 L0 8" fill="none" stroke="currentColor" />
+          </marker>
+        </defs>
+        {participants.map(([id, label]) => <g>
+          <line x1={x(id)} x2={x(id)} y1="30" y2={height - 6} stroke="var(--tui-muted)" stroke-dasharray="3 4" opacity=".65" />
+          <rect x={x(id) - 58} y="4" width="116" height="26" fill="var(--tui-panel)" stroke="var(--tui-accent)" />
+          <text x={x(id)} y="21" fill="var(--tui-fg)" font-size="12" text-anchor="middle">{label.length > 15 ? label.slice(0, 14) + '…' : label}</text>
+        </g>)}
+        {valid.map((message, index) => {
+          const start = x(message.from);
+          const end = x(message.to);
+          const y = 69 + index * 54;
+          const self = start === end;
+          const path = self ? `M${start} ${y} h36 v18 h-36` : `M${start} ${y} H${end}`;
+          const caption = `${String(index + 1).padStart(2, '0')} ${message.label}`;
+          return <g>
+            <path d={path} fill="none" stroke="currentColor" stroke-dasharray={message.kind === 'reply' ? '4 3' : undefined} marker-end={`url(#${marker})`} />
+            <text x={(start + end) / 2} y={y - 9} text-anchor="middle" fill="var(--tui-fg)" stroke="var(--tui-panel)" stroke-width="4" paint-order="stroke" font-size="12">
+              {caption.length > 17 ? caption.slice(0, 16) + '…' : caption}
+            </text>
+          </g>;
+        })}
+      </svg>
+    </div>
+    <details class="tui-chart__data">
+      <summary>Read message order</summary>
+      <ol class="list-decimal ps-6">
+        {valid.map((message) => <li class="wrap-anywhere">
+          <strong>{labels.get(message.from)} → {labels.get(message.to)}</strong>: {message.label} ({message.kind ?? 'request'})
+        </li>)}
+      </ol>
+    </details>
+  </> : <p>No valid sequence messages supplied. Each message needs a known source and destination.</p>}
+  {valid.length > 0 && <p class="tui-type-meta text-terminal-muted"><Badge>{valid.length} messages</Badge> Solid: request / dashed: reply</p>}
+  {valid.length !== messages.length && <p class="text-terminal-muted">{messages.length - valid.length} messages omitted because a participant is missing.</p>}
+</WidgetFrame>
