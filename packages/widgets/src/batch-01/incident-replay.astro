@@ -1,0 +1,114 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+import { normalizeIncidentReplay, type IncidentReplayData } from './incident-replay-model.ts';
+
+interface Props { title?: string; class?: string; data?: IncidentReplayData }
+const { title = 'Incident replay', class: className, data } = Astro.props;
+const replay = normalizeIncidentReplay(data);
+const hasRecords = replay && (replay.events.length > 0 || replay.samples.length > 0);
+const iso = (at: number) => new Date(at).toISOString();
+const timestamp = (at: number) => iso(at).replace('T', ' ').replace(/(?:\.000)?Z$/, ' UTC');
+const clock = (at: number) => iso(at).split('T')[1]?.replace(/(?:\.000)?Z$/, '');
+const position = (at: number) => replay ? ((at - replay.startMs) / (replay.endMs - replay.startMs)) * 100 : 0;
+const lanes = [
+  { kind: 'deploy', label: 'Deploys' },
+  { kind: 'alert', label: 'Alerts' },
+] as const;
+const metrics = [
+  { key: 'latencyP95Ms', label: 'P95 latency', unit: 'ms', max: replay?.latencyMax ?? 0 },
+  { key: 'errorRatePct', label: 'Error rate', unit: '%', max: replay?.errorMax ?? 0 },
+] as const;
+---
+
+<WidgetFrame {title} class={className}>
+  {hasRecords ? <>
+    <p class="flex flex-wrap items-center gap-2 text-terminal-muted">
+      <Badge tone="accent">Recorded window</Badge>
+      <time datetime={iso(replay.startMs)}>{timestamp(replay.startMs)}</time>
+      <span>to</span>
+      <time datetime={iso(replay.endMs)}>{timestamp(replay.endMs)}</time>
+    </p>
+    <div class="tui-data-scroll replay-scroll" role="region" aria-label={title + ': aligned timeline'} tabindex="0">
+      <div class="replay-grid">
+        <span class="replay-label">Time (UTC)</span>
+        <div class="replay-axis tui-type-meta tabular-nums text-terminal-muted">
+          <time datetime={iso(replay.startMs)}>{clock(replay.startMs)}</time>
+          <time datetime={iso(replay.endMs)}>{clock(replay.endMs)}</time>
+        </div>
+        {lanes.map(({ kind, label }) => {
+          const events = replay.events.filter((event) => event.kind === kind);
+          return <>
+            <span class="replay-label">{label} <small class="text-terminal-muted">[{events.length}]</small></span>
+            <div class="replay-track" data-replay-lane={kind} aria-hidden="true">
+              {events.map(({ atMs }) => <span class:list={['replay-mark', 'replay-event', { 'replay-alert': kind === 'alert' }]} style={`--position:${position(atMs)}%`}></span>)}
+            </div>
+          </>;
+        })}
+        {metrics.map(({ key, label, unit, max }) => {
+          const available = replay.samples.some((sample) => sample[key] !== null);
+          return <>
+            <span class="replay-label">
+              {label}<small class="block text-terminal-muted">{available ? `${max === 0 ? '0' : `0–${max}`} ${unit}` : 'Not recorded'}</small>
+            </span>
+            <div class="replay-track" data-replay-lane={key} aria-hidden="true">
+              {replay.samples.map((sample) => {
+                const value = sample[key];
+                return value !== null && <span class:list={['replay-mark', 'replay-reading', { 'replay-error': key === 'errorRatePct' }]} style={`--position:${position(sample.atMs)}%;--height:${max ? (value / max) * 85 : 0}%`}></span>;
+              })}
+            </div>
+          </>;
+        })}
+      </div>
+    </div>
+    <p class="tui-type-meta text-terminal-muted">Blank space is not a zero reading. Tracks share time, not a vertical scale; timing alone does not establish causation.</p>
+    <details class="tui-chart__data">
+      <summary>Exact events and samples</summary>
+      {replay.events.length > 0 && <div class="tui-data-scroll replay-scroll" role="region" aria-label={title + ': event records'} tabindex="0">
+        <table class="replay-table">
+          <caption>Recorded events</caption>
+          <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Type</th><th scope="col">Event</th></tr></thead>
+          <tbody>{replay.events.map(({ atMs, kind, label }) => <tr><td><time datetime={iso(atMs)}>{timestamp(atMs)}</time></td><td>{kind === 'deploy' ? 'Deploy' : 'Alert'}</td><th scope="row">{label}</th></tr>)}</tbody>
+        </table>
+      </div>}
+      {replay.samples.length > 0 && <div class="tui-data-scroll replay-scroll" role="region" aria-label={title + ': sample records'} tabindex="0">
+        <table class="replay-table">
+          <caption>Recorded samples</caption>
+          <thead><tr><th scope="col">Time (UTC)</th><th scope="col">P95 latency (ms)</th><th scope="col">Error rate (%)</th></tr></thead>
+          <tbody>{replay.samples.map(({ atMs, latencyP95Ms, errorRatePct }) => <tr><th scope="row"><time datetime={iso(atMs)}>{timestamp(atMs)}</time></th><td>{latencyP95Ms ?? 'Not recorded'}</td><td>{errorRatePct ?? 'Not recorded'}</td></tr>)}</tbody>
+        </table>
+      </div>}
+    </details>
+  </> : <p>{replay ? 'No events or samples in this window.' : 'No valid incident window to display.'}</p>}
+  {replay && replay.omitted > 0 && <p class="tui-type-meta text-terminal-muted">{replay.omitted} {replay.omitted === 1 ? 'record' : 'records'} omitted: duplicate, invalid, or outside the window.</p>}
+  {replay && replay.invalidReadings > 0 && <p class="tui-type-meta text-terminal-muted">{replay.invalidReadings} invalid {replay.invalidReadings === 1 ? 'reading omitted' : 'readings omitted'} from the plot.</p>}
+  {data?.incidentId && <span slot="footer">Incident: {data.incidentId}</span>}
+</WidgetFrame>
+
+<style>
+  .replay-scroll { position: relative; border: var(--tui-geometry-border) solid var(--tui-line); }
+  .replay-grid {
+    display: grid; grid-template-columns: 10rem minmax(0, 1fr);
+    min-inline-size: 38rem; align-items: stretch;
+  }
+  .replay-label, .replay-axis, .replay-track { padding: var(--tui-space-2); border-block-end: var(--tui-geometry-border) solid var(--tui-line); }
+  .replay-label { border-inline-end: var(--tui-geometry-border) solid var(--tui-line); }
+  .replay-axis { display: flex; justify-content: space-between; gap: var(--tui-space-2); }
+  .replay-track { position: relative; min-block-size: 2rem; margin-inline: var(--tui-space-2); }
+  .replay-grid > :nth-last-child(-n + 2) { border-block-end: 0; }
+  .replay-mark {
+    position: absolute;
+    inset-inline-start: clamp(0%, calc(var(--position) - var(--tui-geometry-border)), calc(100% - 2 * var(--tui-geometry-border)));
+    inline-size: calc(2 * var(--tui-geometry-border));
+    background: var(--tui-accent);
+  }
+  .replay-event { inset-block: 22%; }
+  .replay-alert { background: var(--tui-warning); }
+  .replay-reading { inset-block-end: var(--tui-geometry-border); block-size: max(var(--tui-geometry-border), var(--height)); }
+  .replay-error { background: var(--tui-danger); }
+  .replay-table { inline-size: 100%; min-inline-size: 34rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .replay-table caption, .replay-table th, .replay-table td { padding: var(--tui-space-2); text-align: start; overflow-wrap: anywhere; }
+  .replay-table tr { border-block-end: var(--tui-geometry-border) solid var(--tui-line); }
+  .tui-chart__data .replay-scroll { margin-block-start: var(--tui-space-2); }
+  @media (forced-colors: active) { .replay-mark { background: CanvasText; forced-color-adjust: none; } }
+</style>

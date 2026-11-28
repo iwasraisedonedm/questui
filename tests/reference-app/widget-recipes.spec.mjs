@@ -206,3 +206,55 @@ test('trace waterfall has no automated accessibility violations', async ({ page 
       .violations,
   ).toEqual([]);
 });
+
+test('incident replay aligns events and samples, with exact UTC values available without scripts', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 940, height: 850 } });
+  try {
+    await page.goto('/widgets/01/#incident-replay');
+    const widget = page.locator('#incident-replay');
+    const lane = (name) => widget.locator(`[data-replay-lane="${name}"]`);
+    await expect(lane('deploy').locator('.replay-mark')).toHaveCount(2);
+    await expect(lane('alert').locator('.replay-mark')).toHaveCount(2);
+    await expect(lane('latencyP95Ms').locator('.replay-mark')).toHaveCount(10);
+    await expect(lane('errorRatePct').locator('.replay-mark')).toHaveCount(10);
+    const deployX = await lane('deploy')
+      .locator('.replay-mark')
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().x);
+    const sampleX = await lane('latencyP95Ms')
+      .locator('.replay-mark')
+      .nth(2)
+      .evaluate((el) => el.getBoundingClientRect().x);
+    expect(deployX).toBeCloseTo(sampleX, 1);
+    await expect(widget.locator('.tui-widget script')).toHaveCount(0);
+    await page.setViewportSize({ width: 320, height: 850 });
+    const region = widget.getByRole('region', { name: 'Incident replay: aligned timeline' });
+    await region.focus();
+    await region.press('ArrowRight');
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await widget.getByText('Exact events and samples').press('Enter');
+    const metrics = widget.getByRole('table', { name: 'Recorded samples' });
+    await expect(
+      metrics.getByRole('row', { name: /07:00:00 UTC/ }).getByRole('cell', { name: '0', exact: true }),
+    ).toBeVisible();
+    await expect(
+      metrics.getByRole('row', { name: /07:10:00 UTC/ }).getByRole('cell', { name: 'Not recorded', exact: true }),
+    ).toHaveCount(2);
+    await expect(widget.getByRole('row', { name: /07:04:00 UTC.*Gateway release 2.4.1/ })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await page.close();
+  }
+});
+
+test('incident replay has no automated accessibility violations', async ({ page }) => {
+  await page.goto('/widgets/01/#incident-replay');
+  await page.getByText('Exact events and samples').press('Enter');
+  const { violations } = await new AxeBuilder({ page })
+    .include('#incident-replay')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
+});

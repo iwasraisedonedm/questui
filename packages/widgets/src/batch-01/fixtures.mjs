@@ -1,5 +1,36 @@
 const periods = (statuses) => statuses.map((status, i) => ({ label: 'Nov ' + (19 + i), status }));
+const atMinute = (minute) => Date.UTC(2026, 10, 28, 7, minute);
 export default [
+  {
+    slug: 'incident-replay',
+    title: 'Incident replay',
+    summary: 'Compare deploys, alerts, P95 latency, and error rate on a shared UTC window.',
+    supportFiles: ['incident-replay-model.ts'],
+    wide: true,
+    fixture: {
+      incidentId: 'Example INC-014',
+      window: { startMs: atMinute(0), endMs: atMinute(20) },
+      events: [
+        { id: 'release', atMs: atMinute(4), label: 'Gateway release 2.4.1', kind: 'deploy' },
+        { id: 'alert', atMs: atMinute(7), label: 'Latency threshold exceeded', kind: 'alert' },
+        { id: 'rollback', atMs: atMinute(12), label: 'Gateway rollback to 2.4.0', kind: 'deploy' },
+        { id: 'clear', atMs: atMinute(17), label: 'Latency alert cleared', kind: 'alert' },
+      ],
+      samples: [
+        [0, 85, 0],
+        [2, 90, 0],
+        [4, 115, 0.2],
+        [6, 380, 2.1],
+        [8, 740, 6.4],
+        [10, null, null],
+        [12, 550, 4.8],
+        [14, 310, 2],
+        [16, 140, 0.6],
+        [18, 95, 0],
+        [20, 85, 0],
+      ].map(([minute, latencyP95Ms, errorRatePct]) => ({ atMs: atMinute(minute), latencyP95Ms, errorRatePct })),
+    },
+  },
   {
     slug: 'service-health-panel',
     title: 'Service Health',
