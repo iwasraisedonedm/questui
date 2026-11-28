@@ -5,7 +5,10 @@ const rules = {
   'empty-control': ['warning', 'Provide visible text or an accessible name and check it in a browser.'],
   'hidden-focus': ['warning', 'Keep decorative aria-hidden content out of the tab order.'],
   'empty-state': ['warning', 'Expose an understandable status or state message.'],
-  'frame-recipe': ['error', 'Restore the canonical 3px rail, 2px gap, 3px rail, 2px region and 1px widget recipes.'],
+  'frame-recipe': [
+    'error',
+    'Restore the canonical 3px double workspace, 2px single region and 1px single widget recipes.',
+  ],
 };
 
 // The graphic is not frame chrome and is hidden from assistive technology.
@@ -154,9 +157,7 @@ export function scanDesignSource(path, original, squareTokens = new Set(), allow
 export function checkFrameRecipe(source, path, resolvedValues) {
   const requirements = [
     ['.tui-frame', 'border', '--tui-semantic-border-normal', '1px', ' solid '],
-    ['.tui-frame--workspace', 'border', '--tui-semantic-border-workspace-rail', '3px', ' solid '],
-    ['.tui-frame--workspace::before', 'border', '--tui-semantic-border-workspace-rail', '3px', ' solid '],
-    ['.tui-frame--workspace::before', 'inset', '--tui-semantic-border-workspace-gap', '2px', ''],
+    ['.tui-frame--workspace', 'border', '--tui-semantic-border-workspace', '3px', ' double '],
     ['.tui-frame--region', 'border', '--tui-semantic-border-region', '2px', ' solid '],
   ];
   return requirements.flatMap(([selector, property, token, expected, suffix]) => {

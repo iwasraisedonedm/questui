@@ -24,8 +24,9 @@ for (const key of ['geometry.radius', 'semantic.radius.surface', 'component.widg
 for (const [keys, expected] of Object.entries({
   normal: '1px',
   region: '2px',
-  workspaceRail: '3px',
-  workspaceGap: '2px',
+  workspace: '3px',
+  workspaceRail: '1px',
+  workspaceGap: '1px',
 }))
   if (resolve(tokens.semantic.border?.[keys]) !== expected) throw Error('Unexpected frame dimension ' + keys);
 for (const name of tokens.themes ?? [])
