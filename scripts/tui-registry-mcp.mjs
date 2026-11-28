@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { readRegistry, searchRegistry, inspectRegistry } from './lib/registry-discovery.mjs';
-import { applicationStarters } from '../templates/application-catalog.mjs';
+import { applicationStarters, starterRoutePaths } from '../templates/application-catalog.mjs';
 
 const preferredVersion = '2025-11-25';
 const supported = new Set([preferredVersion, '2025-06-18']);
@@ -28,7 +28,7 @@ const tools = [
   },
   {
     name: 'tui_starter_list',
-    description: 'List the ten offline Astro application starters and their two direct routes.',
+    description: 'List the ten offline Astro application starters and their entry routes.',
     inputSchema: schema({}),
     annotations: annotation,
   },
@@ -41,11 +41,11 @@ const tools = [
 ];
 const scope = Object.freeze({ source: 'built local TUI registry', mode: 'read-only' });
 const object = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
-const starterInfo = ({ name, title, description, detail }) => ({
+const starterInfo = ({ name, title, description, detail, additionalRoutes }) => ({
   name,
   title,
   description,
-  routes: ['/', '/' + detail + '/'],
+  routes: starterRoutePaths({ detail, additionalRoutes }),
 });
 const response = (id, result) => ({ jsonrpc: '2.0', id, result });
 const error = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });

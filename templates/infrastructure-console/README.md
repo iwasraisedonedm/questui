@@ -1,20 +1,38 @@
 # Infrastructure console starter
 
-A standalone Astro/Tailwind project with direct overview and incidents routes native status filtering, and service settings you can review, apply, or discard. It uses four registry blocks and the shared StagedForm component, without a dependency on the docs app. The data is synthetic; attach your own authorized services separately. The starter never calls remote services.
+A standalone Astro/Tailwind app with an overview, recorded incidents, and a searchable service inventory. Service records have direct links and remain readable without JavaScript. Settings and inventory use synthetic data and never contact a remote service.
 
-1. Copy this directory to a new location outside the provider checkout.
-2. Build the provider with pnpm build. From there, run the commands below, replacing TARGET with the copied directory and reviewing the default dry run before adding --apply to each command.
+From the provider checkout, build the registry with `pnpm build`. Generate the starter into a new directory that does not exist:
 
-    pnpm tui add block/operations-shell --target TARGET --registry apps/docs/dist/r --diff
-    pnpm tui add block/service-health --target TARGET --registry apps/docs/dist/r --diff
-    pnpm tui add block/server-capacity --target TARGET --registry apps/docs/dist/r --diff
-    pnpm tui add block/incident-updates --target TARGET --registry apps/docs/dist/r --diff
-    pnpm tui add staged-form --target TARGET --registry apps/docs/dist/r --diff
+```sh
+TARGET=/absolute/path/to/new-console
+pnpm tui starter create infrastructure-console --out "$TARGET"
+pnpm tui starter create infrastructure-console --out "$TARGET" --apply
 
-3. From the copied directory, install its pinned dependencies with pnpm install and run pnpm build or pnpm dev.
+ITEMS='block/operations-shell block/service-health block/server-capacity block/incident-updates staged-form badge button input key-value section-frame select'
+for item in $ITEMS; do
+  pnpm tui add "$item" --target "$TARGET" --registry apps/docs/dist/r --diff
+done
 
-The local workflow manages only its installed TUI files. The application's pages, routes, data and dependencies belong to you. The installer rollback reverses its latest managed transaction; it does not revert your page changes.
+# Run only after reviewing the plans above.
+for item in $ITEMS; do
+  pnpm tui add "$item" --target "$TARGET" --registry apps/docs/dist/r --apply
+done
 
+pnpm tui theme apply tokyo-night-dark --target "$TARGET" --apply
+cd "$TARGET"
+pnpm install
+pnpm build
+pnpm dev
+```
+
+The no-write scaffold plan lists the files and local registry selectors. Review each install plan before running its matching `--apply` command, or omit the theme command to keep the default.
+
+- `/`: service health, capacity, and local service settings.
+- `/incidents/`: recorded infrastructure incidents.
+- `/services/`: search by name, owner, or region and filter by status. Each fixture has a bookmarkable `/services/<id>/` record.
+
+Edit `src/lib/service-inventory.ts` to change the inventory records. `src/components/services/` is the app-owned composition, and the copied primitives live in `src/components/tui/`. Registry updates check copied sources for conflicts. Theme selection and a theme-only rollback leave those customizations untouched. Do not put sensitive operational data into public static output.
 
 ## Reuse the settings workflow
 

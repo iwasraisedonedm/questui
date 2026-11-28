@@ -1,4 +1,4 @@
-import { applicationStarters } from '../../../../templates/application-catalog.mjs';
+import { applicationStarters, starterRoutePaths } from '../../../../templates/application-catalog.mjs';
 export const prerender = true;
 
 export function GET() {
@@ -6,12 +6,12 @@ export function GET() {
     version: 1,
     package: 'astro-tui-components',
     count: applicationStarters.length,
-    starters: applicationStarters.map(({ name, title, description, detail, selectors }) => ({
-      name,
-      title,
-      description,
-      routes: ['/', '/' + detail + '/'],
-      selectors,
+    starters: applicationStarters.map((starter) => ({
+      name: starter.name,
+      title: starter.title,
+      description: starter.description,
+      routes: starterRoutePaths(starter),
+      selectors: starter.selectors,
       guide: '/starters/',
     })),
   });

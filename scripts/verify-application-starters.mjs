@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, symlinkSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { applicationStarters } from '../templates/application-catalog.mjs';
+import { applicationStarters, starterRoutePaths } from '../templates/application-catalog.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const registry = join(root, 'apps/docs/dist/r');
@@ -38,11 +38,11 @@ assert.match(run(root, scaffold, ['analytics-platform', '--out', guarded, '--app
 assert(!existsSync(join(scratch, 'absent')));
 const built = {};
 let typed = 0;
-for (const { name, kind, selectors, detail, firstProof, secondProof } of applicationStarters) {
+for (const { name, kind, selectors, detail, additionalRoutes, firstProof, secondProof } of applicationStarters) {
   const app = join(scratch, name);
   const read = (path) => readFileSync(join(app, path), 'utf8');
   const plan = JSON.parse(run(root, scaffold, [name, '--out', app]));
-  assert.deepEqual(plan.routes, ['/', '/' + detail + '/']);
+  assert.deepEqual(plan.routes, starterRoutePaths({ detail, additionalRoutes }));
   assert.equal(plan.apply, false);
   assert(!existsSync(app), 'scaffold plan wrote files');
   assert.equal(JSON.parse(run(root, scaffold, [name, '--out', app, '--apply'])).apply, true);
@@ -221,7 +221,9 @@ if (process.argv.includes('--browser')) {
 console.log(
   JSON.stringify({
     count: Object.keys(built).length,
-    routes: Object.keys(built).length * 2,
+    routes: Object.values(built)
+      .flatMap((dir) => readdirSync(dir, { recursive: true }))
+      .filter((path) => path.endsWith('.html')).length,
     typed,
     browser: process.argv.includes('--browser'),
     built,

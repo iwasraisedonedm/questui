@@ -39,6 +39,8 @@ assert.deepEqual(
   starterCatalog.starters.map(({ name, selectors }) => [name, selectors]),
   applicationStarters.map(({ name, selectors }) => [name, selectors]),
 );
+const infrastructure = starterCatalog.starters.find(({ name }) => name === 'infrastructure-console');
+assert.deepEqual(infrastructure.routes, ['/', '/incidents/', '/services/']);
 for (const entry of applicationStarters) {
   for (const selector of entry.selectors)
     assert.ok(
@@ -52,7 +54,9 @@ for (const page of ['/component-catalog.json', '/block-catalog.json', '/starter-
 
 const planned = join(temp, 'new-starter');
 const output = (args, options) => run(cli, args, options).stdout;
-assert.equal(JSON.parse(output(['starter', 'list'])).length, 10);
+const listed = JSON.parse(output(['starter', 'list']));
+assert.equal(listed.length, 10);
+assert.deepEqual(listed.find(({ name }) => name === infrastructure.name).routes, infrastructure.routes);
 assert.match(output(['starter', 'create', 'analytics-platform', '--out', planned]), /"apply": false/);
 assert(!existsSync(planned));
 assert.match(output(['starter', 'create', 'analytics-platform', '--out', planned, '--apply']), /"apply": true/);
@@ -135,6 +139,10 @@ assert.equal(found.items.length, 3);
 const got = replies.get(5).result.structuredContent;
 for (const key of ['name', 'dependencies', 'files', 'docsUrl']) assert.deepEqual(got[key], inspected[key]);
 assert.equal(replies.get(6).result.structuredContent.items.length, 10);
+assert.deepEqual(
+  replies.get(6).result.structuredContent.items.find(({ name }) => name === infrastructure.name).routes,
+  infrastructure.routes,
+);
 assert.deepEqual(replies.get(7).result.structuredContent.routes, ['/', '/quality/']);
 for (const id of [8, 9, 10]) assert.equal(replies.get(id).result.isError, true);
 assert.equal(replies.get(11).error.code, -32602);

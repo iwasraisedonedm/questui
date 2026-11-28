@@ -10,15 +10,26 @@ const events = (...pairs) => ({
 const checks = (...steps) => ({ steps: steps.map(([label, done, locked]) => ({ label, done, locked })) });
 const draft = (...fields) => ({ fields: fields.map(([name, label, required]) => ({ name, label, required })) });
 const use = (name, props) => ({ selector: 'block/' + name, props });
+export const serviceInventorySelectors = {
+  Badge: 'badge',
+  Button: 'button',
+  Input: 'input',
+  KeyValue: 'key-value',
+  SectionFrame: 'section-frame',
+  Select: 'select',
+};
+/** @param {{detail: string, additionalRoutes?: string[]}} starter */
+export const starterRoutePaths = ({ detail, additionalRoutes = [] }) => ['/', '/' + detail + '/', ...additionalRoutes];
 const page = (path, label, title, proof, ...blocks) => ({ path, label, title, proof, blocks });
 
 export const existingStarters = [
   {
     name: 'infrastructure-console',
     title: 'Infrastructure Console',
-    description: 'Inspect service health, review and apply fixture settings, and browse recorded incidents.',
+    description: 'Search service records, review fixture settings and browse recorded incidents.',
     kind: 'source',
     detail: 'incidents',
+    additionalRoutes: ['/services/'],
     link: 'Incidents',
     selectors: [
       'block/operations-shell',
@@ -26,6 +37,7 @@ export const existingStarters = [
       'block/server-capacity',
       'block/incident-updates',
       'staged-form',
+      ...Object.values(serviceInventorySelectors),
     ],
     firstProof: '0 ms',
     secondProof: 'Cache follow-up',

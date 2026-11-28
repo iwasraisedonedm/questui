@@ -24,6 +24,8 @@ Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earli
 
 ### Verified integration checkpoint
 
+- [Copy-and-own themes and Infrastructure Console](docs/components/CONSUMER-WORKFLOW.md#reference-service-inventory): theme switches and theme-only undo preserve copied-source edits. The scaffolded console includes nine static routes and uses the same inventory composition as the docs, without adding a package dependency or a block.
+
 - [Essentials CSS profile](docs/design/CSS-DELIVERY.md#supported-essentials-profile): prebuilt opt-in for Box, Button, Badge and DatePicker. The packed sample route is 65% smaller gzipped; full stylesheet and registry imports are unchanged.
 
 - [Docs keyboard entry and CSS family probe](docs/design/KEYBOARD-AND-CSS-FAMILY-PROBE.md): a native skip link on content pages, narrowed cross-engine smoke, and an 8,896-byte gzip four-component CSS experiment. Public package styles remain unchanged.

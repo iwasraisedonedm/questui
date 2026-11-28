@@ -1,37 +1,42 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync } from 'node:fs';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
-import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const app = mkdtempSync(join(tmpdir(), 'tui-infrastructure-starter-'));
-cpSync(join(root, 'templates/infrastructure-console'), app, { recursive: true });
-const run = (script, args) => {
+const scratch = mkdtempSync(join(tmpdir(), 'tui-infrastructure-starter-'));
+const app = join(scratch, 'app');
+const run = (script, args, cwd = app) => {
   const result = spawnSync(process.execPath, [script, ...args], {
-    cwd: app,
+    cwd,
     encoding: 'utf8',
     env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
   });
   assert.equal(result.status, 0, result.stdout + '\n' + result.stderr);
   return result.stdout;
 };
-const read = (path) => readFileSync(join(app, path), 'utf8');
-const pages = ['src/pages/index.astro', 'src/pages/incidents.astro', 'src/components/ServiceSettings.astro'];
-const before = pages.map(read);
 const installer = join(root, 'scripts/tui-workflow.mjs');
-for (const selector of [
-  'block/operations-shell',
-  'block/service-health',
-  'block/server-capacity',
-  'block/incident-updates',
-  'staged-form',
-]) {
+const plan = JSON.parse(
+  run(installer, ['starter', 'create', 'infrastructure-console', '--out', app, '--apply'], scratch),
+);
+const read = (path) => readFileSync(join(app, path), 'utf8');
+const pages = plan.files.filter((path) => path.startsWith('src/'));
+const before = pages.map(read);
+const ledgerPath = '.tui-install.json';
+for (const selector of plan.selectors) {
   const args = ['add', selector, '--target', app, '--registry', join(root, 'apps/docs/dist/r')];
-  assert.match(run(installer, [...args, '--diff']), new RegExp(selector.split('/').at(-1) + '\\.astro'));
+  const existingLedger = existsSync(join(app, ledgerPath)) ? read(ledgerPath) : null;
+  assert.match(run(installer, [...args, '--diff']), /"apply": false/);
+  if (existingLedger === null) assert.ok(!existsSync(join(app, ledgerPath)));
+  else assert.equal(read(ledgerPath), existingLedger);
   run(installer, [...args, '--apply']);
 }
+assert.deepEqual(
+  JSON.parse(read(ledgerPath)).items,
+  plan.selectors.map((selector) => selector.replace(/^block\//, 'block-')).sort(),
+);
 assert.deepEqual(pages.map(read), before, 'registry installation modified caller-owned pages');
 mkdirSync(join(app, 'node_modules/@tailwindcss'), { recursive: true });
 for (const name of ['astro', 'tailwindcss', '@tailwindcss/vite'])
@@ -49,7 +54,21 @@ assert.match(incidents, /href="\/incidents\/" aria-current="page"/);
 assert.match(incidents, /Cache follow-up/);
 assert.match(incidents, /Infrastructure incidents/);
 assert.doesNotMatch(incidents, /Cache memory/);
+assert.deepEqual(plan.routes, ['/', '/incidents/', '/services/']);
+const inventory = read('dist/services/index.html');
+assert.ok(overview.includes('href="/services/"'));
+assert.ok(inventory.includes('href="/services/" aria-current="page"'));
+assert.match(inventory, /6 services/);
+const records = [...inventory.matchAll(/href="(\/services\/[a-z-]+\/)"/g)].map((match) => match[1]);
+assert.equal(new Set(records).size, 6);
+for (const url of records) {
+  const page = read('dist' + url + 'index.html');
+  assert.match(page, /Latest observation/);
+  assert.ok(page.includes('href="/services/"'));
+}
+assert.match(read('dist/services/event-ingest/index.html'), />0 ms</);
+assert.match(read('dist/services/cache-mirror/index.html'), />Not reported</);
 console.log(
-  'Standalone infrastructure starter verified: four registry blocks and StagedForm, unchanged consumer source, two rebuilt routes, real zero and missing values. Fixture: ' +
+  'Standalone infrastructure starter verified: eleven registry items, unchanged caller source, all nine routes, and measured zero vs missing latency. Fixture: ' +
     app,
 );

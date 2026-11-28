@@ -12,7 +12,7 @@ import {
 } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { spawnSync } from 'node:child_process';
 import {
   validSlug,
@@ -113,6 +113,15 @@ function readLedger(root) {
       throw Error('Invalid rollback metadata.');
   }
   return { ledger, text };
+}
+function isThemeOnlyUndo({ items, files, previous }) {
+  if (!previous || Object.keys(previous.undo).length !== 1 || typeof previous.undo[themePath] !== 'string')
+    return false;
+  const { [themePath]: after, ...unchanged } = files;
+  const { [themePath]: before, ...previousUnchanged } = previous.files;
+  return (
+    after !== before && isDeepStrictEqual(items, previous.items) && isDeepStrictEqual(unchanged, previousUnchanged)
+  );
 }
 function inspectProject(root) {
   const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -238,7 +247,12 @@ function work() {
   const compat = inspectProject(root);
   const { ledger, text: oldLedger } = readLedger(root);
   const inventory = Object.entries(ledger.files);
+  const chooseTheme = action === 'theme' && extra === 'apply';
+  const themeOnly = chooseTheme || (action === 'rollback' && isThemeOnlyUndo(ledger));
+  if (themeOnly && (!ledger.files[wrapperPath] || !ledger.files[themePath] || takeText(root, wrapperPath) === null))
+    throw Error('Theme installation incomplete. Run init or restore the managed theme wrapper and configuration.');
   const drift = inventory
+    .filter(([path]) => !themeOnly || path === themePath)
     .filter(([path, hash]) => {
       const now = takeText(root, path);
       return now === null || sha(now) !== hash;
@@ -264,9 +278,8 @@ function work() {
   }
   const planned = new Map();
   const items = new Set(ledger.items);
-  if (action === 'theme' && extra === 'apply') {
+  if (chooseTheme) {
     if (!themes.includes(value)) throw Error('Unknown theme. Use theme list.');
-    if (!ledger.files[wrapperPath]) throw Error('Run init with --apply before selecting a theme.');
     planned.set(themePath, json({ name: value }));
   } else if (['init', 'add', 'migrate', 'update'].includes(action)) {
     if (action === 'add' && !extra) throw Error('Choose an item or preset.');

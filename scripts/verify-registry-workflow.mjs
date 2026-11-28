@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import {
   cpSync,
   existsSync,
@@ -10,9 +11,8 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { spawnSync } from 'node:child_process';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { blocks } from '../packages/blocks/src/catalog.mjs';
 
@@ -91,6 +91,64 @@ run(['theme', 'apply', 'nord', '--apply']);
 assert.equal(JSON.parse(read('src/components/tui/tui-theme.json')).name, 'nord');
 run(['migrate', '--apply']);
 assert.equal(JSON.parse(read('src/components/tui/tui-theme.json')).name, 'nord');
+run(['add', 'button', '--apply']);
+const button = 'src/components/tui/button.astro';
+const themeFile = 'src/components/tui/tui-theme.json';
+const ledgerFile = '.tui-install.json';
+const baselineTheme = read(themeFile);
+const baselineButton = read(button);
+const editedButton = baselineButton + '\n<!-- Copy-and-own Button -->\n';
+put(button, editedButton);
+const beforeTheme = read(ledgerFile);
+run(['theme', 'apply', 'tokyo-night-dark', '--diff']);
+assert.equal(read(ledgerFile), beforeTheme);
+assert.equal(read(themeFile), baselineTheme);
+run(['theme', 'apply', 'tokyo-night-dark', '--apply']);
+const appliedTheme = read(themeFile);
+const appliedLedger = read(ledgerFile);
+assert.equal(JSON.parse(appliedTheme).name, 'tokyo-night-dark');
+assert.equal(read(button), editedButton);
+assert.equal(JSON.parse(appliedLedger).files[button], JSON.parse(beforeTheme).files[button]);
+assert.match(run(['audit'], 1), /button\.astro/);
+assert.match(run(['update', '--apply'], 1), /reconcile without overwriting/);
+run(['theme', 'apply', 'tokyo-night-dark', '--apply']);
+assert.equal(read(ledgerFile), appliedLedger);
+const themeWrapper = 'src/components/tui/TuiTheme.astro';
+const wrapperSource = read(themeWrapper);
+rmSync(join(app, themeWrapper));
+assert.match(run(['theme', 'apply', 'tokyo-night-light', '--apply'], 1), /Theme installation incomplete/);
+assert.match(run(['rollback', '--apply'], 1), /Theme installation incomplete/);
+assert.equal(read(ledgerFile), appliedLedger);
+put(themeWrapper, wrapperSource);
+put(themeFile, '{"name":"dark"}');
+assert.match(run(['theme', 'apply', 'tokyo-night-light', '--apply'], 1), /tui-theme\.json/);
+assert.match(run(['rollback', '--apply'], 1), /tui-theme\.json/);
+assert.equal(read(themeFile), '{"name":"dark"}');
+assert.equal(read(ledgerFile), appliedLedger);
+put(themeFile, appliedTheme);
+for (const tamper of [
+  (previous) => {
+    previous.files[button] = '0'.repeat(64);
+  },
+  (previous) => {
+    previous.items = previous.items.filter((item) => item !== 'button');
+  },
+]) {
+  const unsafe = JSON.parse(appliedLedger);
+  tamper(unsafe.previous);
+  put(ledgerFile, JSON.stringify(unsafe));
+  assert.match(run(['rollback', '--apply'], 1), /button\.astro/);
+  assert.equal(read(themeFile), appliedTheme);
+}
+put(ledgerFile, appliedLedger);
+run(['rollback']);
+assert.equal(read(ledgerFile), appliedLedger);
+run(['rollback', '--apply']);
+assert.equal(read(themeFile), baselineTheme);
+assert.equal(read(button), editedButton);
+assert.match(run(['audit'], 1), /button\.astro/);
+assert.deepEqual(JSON.parse(read(ledgerFile)).files, JSON.parse(beforeTheme).files);
+put(button, baselineButton);
 
 const modified = mkdtempSync(join(tmpdir(), 'tui-registry-update-'));
 cpSync(registry, modified, { recursive: true });
