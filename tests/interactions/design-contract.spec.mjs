@@ -86,7 +86,7 @@ test('dashboard and agent workbench share an inset seam that follows their avail
   }
 });
 
-test('the workbench applies nested themes and densities and demonstrates square 6/2/1 frames', async ({ page }) => {
+test('the workbench applies nested themes and densities and demonstrates square 3/2/1 frames', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/design-system/');
   const root = page.locator('[data-design-workbench]');
@@ -105,15 +105,10 @@ test('the workbench applies nested themes and densities and demonstrates square 
         return [css.borderInlineStartWidth, css.borderInlineStartStyle, css.borderTopLeftRadius];
       });
       const rail = getComputedStyle(el, '::before');
-      return [...layers, [rail.borderInlineStartWidth, rail.borderInlineStartStyle, rail.insetInlineStart]];
+      return [...layers, rail.content];
     });
-  const expected = [
-    ['3px', 'solid', '0px'],
-    ['2px', 'solid', '0px'],
-    ['1px', 'solid', '0px'],
-    ['3px', 'solid', '2px'],
-  ];
-  const title = sample.getByRole('heading', { name: 'WORKSPACE / 3 + 3' });
+  const expected = [['3px', 'double', '0px'], ['2px', 'solid', '0px'], ['1px', 'solid', '0px'], 'none'];
+  const title = sample.getByRole('heading', { name: 'WORKSPACE / 3px DOUBLE' });
   const widgetBody = root.locator('.tui-widget-body').first();
   await expect(title).toHaveCSS(
     'background-color',
@@ -161,7 +156,7 @@ test('the workbench applies nested themes and densities and demonstrates square 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('workspace title cuts both rails, wraps at zoom, and follows logical start in RTL', async ({ page }) => {
+test('workspace title cuts the double border, wraps at zoom, and follows logical start in RTL', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/design-system/');
   const frame = page.locator('[data-frame-sample]');
@@ -173,10 +168,9 @@ test('workspace title cuts both rails, wraps at zoom, and follows logical start 
       const body = el.querySelector('.tui-frame--region');
       const [a, b, c] = [el, title, body].map((x) => x.getBoundingClientRect());
       const outer = parseFloat(getComputedStyle(el).borderTopWidth);
-      const inner = getComputedStyle(el, '::before');
       return {
         outerTop: a.top,
-        innerBottom: a.top + outer + parseFloat(inner.top) + parseFloat(inner.borderTopWidth),
+        borderBottom: a.top + outer,
         titleTop: b.top,
         titleBottom: b.bottom,
         bodyTop: c.top,
@@ -195,7 +189,7 @@ test('workspace title cuts both rails, wraps at zoom, and follows logical start 
       await page.getByRole('combobox', { name: 'Theme' }).selectOption(name);
       const geometry = await measure();
       expect(geometry.titleTop).toBeLessThan(geometry.outerTop);
-      expect(geometry.titleBottom).toBeGreaterThanOrEqual(geometry.innerBottom);
+      expect(geometry.titleBottom).toBeGreaterThanOrEqual(geometry.borderBottom);
       expect(geometry.nearStart).toBe(true);
       await expect(title).toHaveCSS(
         'background-color',
@@ -221,7 +215,8 @@ test('workspace title cuts both rails, wraps at zoom, and follows logical start 
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(title).toBeVisible();
   await expect(untitled.locator('.tui-frame-title')).toHaveCount(0);
-  expect(await untitled.evaluate((el) => getComputedStyle(el, '::before').borderTopWidth)).toBe('3px');
+  await expect(untitled).toHaveCSS('border-top-width', '3px');
+  await expect(untitled).toHaveCSS('border-top-style', 'double');
 });
 
 test('nested frame titles alternate across the top edges and leave the inner border continuous', async ({ page }) => {
@@ -282,7 +277,7 @@ test('reference conformance: responsive reflow, keyboard focus, and textual stat
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/design-system/');
   const root = page.locator('[data-design-workbench]');
-  const title = root.getByRole('heading', { name: 'WORKSPACE / 3 + 3' });
+  const title = root.getByRole('heading', { name: 'WORKSPACE / 3px DOUBLE' });
   const spinner = root.getByRole('status').filter({ hasText: 'Loading example' });
   const button = root.getByRole('button', { name: 'Primary', exact: true });
   const theme = root.getByRole('combobox', { name: 'Theme' });

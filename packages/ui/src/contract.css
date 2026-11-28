@@ -124,18 +124,10 @@
   .tui-frame--heavy { border-width:var(--tui-semantic-border-focus); }
   .tui-frame--double { border:var(--tui-semantic-border-double) double var(--tui-line); }
   .tui-frame--workspace {
-    --tui-workspace-inset: calc(var(--tui-semantic-border-workspace-gap) + var(--tui-semantic-border-workspace-rail));
     position: relative;
-    border: var(--tui-semantic-border-workspace-rail) solid var(--tui-control-line);
-    padding: calc(var(--tui-density-pad) + var(--tui-workspace-inset));
+    border: var(--tui-semantic-border-workspace) double var(--tui-control-line);
+    padding: var(--tui-density-pad);
     background: var(--tui-frame-surface, var(--tui-panel));
-  }
-  .tui-frame--workspace::before {
-    content: "";
-    position: absolute;
-    inset: var(--tui-semantic-border-workspace-gap);
-    border: var(--tui-semantic-border-workspace-rail) solid var(--tui-control-line);
-    pointer-events: none;
   }
   .tui-frame-title {
     position: relative;
@@ -143,9 +135,8 @@
     inline-size: fit-content;
     max-inline-size: 100%;
     margin: 0;
-    margin-block-start: calc(-1 * (var(--tui-density-pad) + var(--tui-workspace-inset)));
-    margin-inline-start: calc(-1 * var(--tui-workspace-inset));
-    transform: translateY(-.5lh);
+    margin-block-start: calc(-1 * var(--tui-density-pad));
+    transform: translateY(calc(-.5lh - var(--tui-semantic-border-workspace) / 2));
     padding-inline: .5ch;
     background: var(--tui-frame-surface, var(--tui-panel));
     overflow-wrap: anywhere;
@@ -171,7 +162,7 @@
 }
 @media (forced-colors:active) {
   .tui-state-reverse { background:Highlight; color:HighlightText; forced-color-adjust:none; }
-  .tui-frame,.tui-frame--workspace::before,.tui-rule,.tui-status-strip { border-color:CanvasText; }
+  .tui-frame,.tui-rule,.tui-status-strip { border-color:CanvasText; }
   .tui-frame-title { background:Canvas; color:CanvasText; }
 }
 
