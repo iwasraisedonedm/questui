@@ -1,12 +1,12 @@
 # Widget recipes
 
-Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. There are 107 recipes, including a [52-type diagram atlas](DIAGRAM-ATLAS.md) built around original terminal-native examples. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
+Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. There are 108 recipes, including a [52-type diagram atlas](DIAGRAM-ATLAS.md) built around original terminal-native examples. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
 
 | Batch | Gallery | Examples |
 | --- | --- | --- |
 | 01 | `/widgets/01/` Operations & observability | Incident Replay, Service Health, SLO Error Budget |
 | 02 | `/widgets/02/` AI & agents | Trace Waterfall, Context Ledger, Review Gate |
-| 03 | `/widgets/03/` Analytics & data | Conversion Funnel, Retention Cohorts, Forecast Range |
+| 03 | `/widgets/03/` Analytics & data | Activity Calendar, Retention Cohorts, Forecast Range |
 | 04 | `/widgets/04/` Delivery & developer workflows | Test Suite Matrix, HTTP Exchange Inspector, Asset Size Budget |
 | 05 | `/widgets/05/` Terminal web & product | ASCII Intro Plate, Product Spec Sheet, Code Quickstart |
 | 06 | `/widgets/06/` Diagrams & terminal art | System Cross-Section, Decision Circuit, ASCII Horizon, Wireframe Emblem |
@@ -25,6 +25,12 @@ pnpm tui add widget-service-health-panel --target /path/to/app --registry apps/d
 ```
 
 Review the plan and repeat with `--apply`. Use the installed `TuiTheme.astro` wrapper and import `src/components/tui/widgets/service-health-panel.astro`. Supply your own typed `data`; the gallery's fixtures are not installed. `title` and `class` are optional overrides. The default palette is Tokyo Night Night; inherited tokens adapt to the other project palettes and to your own CSS. The registry manages copied files with its usual conflict checks. Recipes do not poll, authenticate, or perform operational actions.
+
+## Activity calendar
+
+Open `/widgets/03/#activity-calendar` for a full UTC calendar year arranged in Monday-first weeks. Install `widget-activity-calendar` through the local registry. Pass a year, an optional unit label (such as Deploys or Backups), and at most one nonnegative integer count per ISO date (`YYYY-MM-DD`). Aggregate events into UTC days before passing them. Use `null` or leave a day absent when nothing was measured; use `0` only when a measurement confirms zero. The legend has fixed bands at 1–2, 3–5, and 6+ so years shared across views remain comparable.
+
+The graphic uses different shapes or fill heights, not color alone. On narrow screens only the calendar scrolls horizontally. Open **Exact daily counts** for a native table, including every day of a leap year. The recipe displays recorded data only and does not poll or make network requests.
 
 ## Incident replay
 
