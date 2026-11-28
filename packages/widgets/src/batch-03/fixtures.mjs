@@ -1,5 +1,21 @@
 export default [
   {
+    slug: 'box-whisker-comparison',
+    title: 'Box-and-whisker comparison',
+    summary: 'Compare the spread, median, and observed outliers of several groups on the same numeric scale.',
+    supportFiles: ['box-whisker-comparison-model.ts'],
+    wide: true,
+    fixture: {
+      unit: 'ms',
+      groups: [
+        { label: 'Baseline', samples: [0, 70, 76, 82, 84, 91, 96, 100, 107, 115, 142, 194, 194] },
+        { label: 'Candidate', samples: [34, 46, 48, 50, 51, 55, 57, 58, 59, 61, 65, 71, 86, null] },
+        { label: 'Cold start', samples: [76, 89, 107, 114, 125, 134, 144, 156, 172, 185] },
+        { label: 'Pilot', samples: [null, null] },
+      ],
+    },
+  },
+  {
     slug: 'activity-calendar',
     title: 'Activity calendar',
     summary: 'Scan a full UTC year of daily counts, with measured zero and unrecorded days clearly marked.',
