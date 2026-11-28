@@ -8,6 +8,13 @@ const totals = statuses.map(([key, { label }]) => ({
   label,
   value: serviceInventory.filter((service) => service.status === key).length,
 }));
+const statusMarks = {
+  healthy: 'text-terminal-success',
+  degraded: 'text-terminal-warning',
+  offline: 'text-terminal-danger',
+  maintenance: 'text-terminal-muted',
+  unknown: 'text-terminal-muted',
+};
 const records = serviceInventory.map((service) => ({
   ...service,
   state: serviceStatuses[service.status],
@@ -16,28 +23,30 @@ const records = serviceInventory.map((service) => ({
 }));
 ---
 
-<div class="tui-flow tui-cell-inset" data-service-inventory>
-  <BarChart label="Status across all service records" data={totals} showScale />
-  <form class="tui-inline-flow items-end" role="search" aria-label="Filter services" data-service-filters hidden>
-    <label class="tui-field w-full min-w-0 sm:w-64">
-      <span class="tui-label">Search services</span>
-      <Input type="search" name="q" class="h-10" placeholder="Name, team, or region" maxlength={100} />
-    </label>
-    <Select label="Status" name="status" class="h-10">
-      <option value="">All statuses</option>
-      {statuses.map(([value, status]) => <option value={value}>{status.label}</option>)}
-    </Select>
-    <Select label="View" name="view" class="h-10">
-      <option value="table">Table</option>
-      <option value="cards">Cards</option>
-    </Select>
-    <Button type="reset" variant="outline" size="sm" class="h-10 self-end">Clear filters</Button>
-  </form>
-  <noscript><p class="tui-type-meta">Filters require JavaScript. All service records are linked below.</p></noscript>
-  <p role="status" class="tui-type-meta" data-service-count>{serviceInventory.length} services</p>
+<div class="inventory-workspace" data-service-inventory>
+  <BarChart label="Status across all service records" data={totals} class="inventory-overview" />
+  <div class="inventory-toolbar">
+    <form class="tui-inline-flow items-end" role="search" aria-label="Filter services" data-service-filters hidden>
+      <label class="tui-field w-full min-w-0 sm:w-64">
+        <span class="tui-label">Search services</span>
+        <Input type="search" name="q" class="h-10" placeholder="Name, team, or region" maxlength={100} />
+      </label>
+      <Select label="Status" name="status" class="h-10">
+        <option value="">All statuses</option>
+        {statuses.map(([value, status]) => <option value={value}>{status.label}</option>)}
+      </Select>
+      <Select label="View" name="view" class="h-10">
+        <option value="table">Table</option>
+        <option value="cards">Cards</option>
+      </Select>
+      <Button type="reset" variant="outline" size="sm" class="h-10 self-end" aria-label="Clear filters">Clear</Button>
+    </form>
+    <noscript><p class="tui-type-meta">Filters require JavaScript. All service records are linked below.</p></noscript>
+    <p role="status" class="tui-type-meta" data-service-count>{serviceInventory.length} services</p>
+  </div>
   <div data-service-view="table" class="min-w-0">
     <div class="tui-table-wrap" role="region" aria-label="Service records table, scrollable" tabindex="0">
-      <Table caption="Service records" compact>
+      <Table caption="Service records" compact class="inventory-table">
         <thead><tr>
           <th scope="col" class="text-start">Service</th>
           <th scope="col" class="text-start">Status</th>
@@ -50,17 +59,22 @@ const records = serviceInventory.map((service) => ({
             <tr data-service-record data-status={service.status} data-search={service.searchable}>
               <th scope="row" class="text-start"><a class="text-terminal-accent underline"
                 aria-label={`View record: ${service.name}`} href={service.href}>{service.name}</a></th>
-              <td><Badge tone={service.state.tone}>{service.state.label}</Badge></td>
+              <td>
+                <span class="inventory-status">
+                  <span class:list={['inventory-status-mark', statusMarks[service.status]]} aria-hidden="true"></span>
+                  {service.state.label}
+                </span>
+              </td>
               <td>{service.owner}</td>
               <td>{service.region}</td>
-              <td class="whitespace-nowrap text-end">{formatLatency(service.latencyMs)}</td>
+              <td class="whitespace-nowrap text-end tabular-nums">{formatLatency(service.latencyMs)}</td>
             </tr>
           ))}
         </tbody>
       </Table>
     </div>
   </div>
-  <ul data-service-view="cards" hidden aria-label="Service cards" class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3 p-0">
+  <ul data-service-view="cards" hidden aria-label="Service cards" class="inventory-cards m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3 p-0">
     {records.map((service) => (
       <li class="min-w-0" data-service-record data-status={service.status} data-search={service.searchable}>
         <SectionFrame heading={service.name} headingLevel={2} class="h-full">
@@ -80,6 +94,86 @@ const records = serviceInventory.map((service) => ({
 </div>
 
 <style>
+  /* The host region owns its perimeter. Overview and toolbar own the only band seams. */
+  .inventory-workspace {
+    --inventory-inset: var(--tui-space-3);
+    min-inline-size: 0;
+    background: var(--tui-panel);
+  }
+  .inventory-workspace :global(.inventory-overview) {
+    border: 0;
+    border-block-end: var(--tui-semantic-border-normal) solid var(--tui-line);
+    padding: var(--tui-space-2) var(--inventory-inset);
+    background: transparent;
+  }
+  .inventory-overview :global(.tui-chart-title) {
+    font-size: var(--tui-semantic-type-label-size);
+    color: var(--tui-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .inventory-overview :global(.tui-bar-chart) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11ch), 1fr));
+    gap: var(--tui-space-2) var(--tui-space-4);
+    max-inline-size: 72ch;
+  }
+  .inventory-overview :global(.tui-bar-chart__row) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label label" "track value";
+    gap: var(--tui-space-1) var(--tui-space-2);
+  }
+  .inventory-overview :global(.tui-bar-chart__row > :first-child) { grid-area: label; }
+  .inventory-overview :global(.tui-bar-chart__row > :last-child) {
+    grid-area: value;
+    font-weight: var(--tui-semantic-type-label-weight);
+    text-align: end;
+  }
+  .inventory-overview :global(.tui-bar-chart__track) {
+    grid-area: track;
+    inline-size: min(8ch, 100%);
+    block-size: max(4px, 0.3lh);
+  }
+  .inventory-overview :global(.tui-bar-chart__track i) { background: var(--tui-muted); }
+  .inventory-overview :global(.tui-chart__data) {
+    border-block-start: 0;
+    margin-block-start: var(--tui-space-1);
+  }
+  .inventory-overview :global(.tui-chart__data summary) {
+    inline-size: fit-content;
+    padding-inline-start: 0;
+  }
+  .inventory-overview :global(.tui-chart__data td) { text-align: end; }
+  .inventory-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--tui-space-2) var(--tui-space-4);
+    padding: var(--tui-space-2) var(--inventory-inset);
+    border-block-end: var(--tui-semantic-border-normal) solid var(--tui-line);
+  }
+  .inventory-workspace :global(.inventory-table .tui-table) {
+    min-inline-size: 46ch;
+  }
+  .inventory-workspace :global(.inventory-table caption) {
+    text-align: start;
+    padding: var(--tui-space-2) var(--inventory-inset);
+    color: var(--tui-muted);
+    background: var(--tui-raised);
+    font: inherit;
+    font-size: var(--tui-semantic-type-label-size);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .inventory-workspace :global(.inventory-table thead) { color: var(--tui-fg); }
+  .inventory-workspace :global(.inventory-table :is(th, td)) {
+    border: 0;
+    border-block-start: var(--tui-semantic-border-normal) solid var(--tui-line);
+    padding-inline: var(--inventory-inset);
+  }
+  .inventory-status { display: inline-flex; align-items: center; gap: var(--tui-space-2); white-space: nowrap; }
+  .inventory-status-mark { inline-size: 0.6ch; block-size: 0.6ch; background: currentColor; border: 1px solid currentColor; }
+  .inventory-cards { padding: var(--inventory-inset); }
   [data-service-filters][hidden], [data-service-record][hidden], [data-service-view][hidden] { display: none; }
   .tui-table-wrap > :global(.tui-table-wrap) { overflow: visible; }
   @media (prefers-reduced-motion: no-preference) {
