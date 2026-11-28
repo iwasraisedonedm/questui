@@ -7,7 +7,7 @@ import { applicationStarters, starterRoutePaths } from '../../../../../templates
     <nav class="tui-inline-flow" aria-label="Starter library navigation"><a class="underline" href="/">Home</a><a class="underline" href="/blocks/">Blocks</a><a class="underline" href="/flagships/">Flagships</a></nav>
     <header class="tui-frame tui-cell-inset"><h1 id="main-content" tabindex="-1" class="tui-type-page">APPLICATION STARTERS</h1><p>Ten independent Astro apps. All use the verified local registry and caller-owned data.</p></header>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-3">
-      {applicationStarters.map(starter=><article class="tui-widget" data-starter={starter.name}>
+      {applicationStarters.map(starter=><article class="tui-widget" id={starter.name} data-starter={starter.name}>
         <header class="tui-widget-header"><h2 class="tui-type-heading">{starter.title}</h2></header>
         <div class="tui-widget-body tui-flow">
           <p>{starter.description}</p><p class="tui-type-meta">Entry routes: {starterRoutePaths(starter).join(', ')}.</p>
@@ -15,7 +15,7 @@ import { applicationStarters, starterRoutePaths } from '../../../../../templates
             <p>Preview first, then repeat with --apply. Review the local registry selectors before installing.</p>
             <pre class="tui-scroll-region whitespace-pre-wrap [overflow-wrap:anywhere]" role="region" aria-label={starter.title+' scaffold command'} tabindex="0"><code>{'pnpm tui starter create '+starter.name+' --out /path/to/new-app'}</code></pre>
           </details>
-          {'preview' in starter&&starter.preview&&<a class="underline" href={starter.preview}>Related flagship preview</a>}
+          {'preview' in starter&&starter.preview&&<a class="underline" href={starter.preview}>Open related live example</a>}
         </div>
       </article>)}
     </div>

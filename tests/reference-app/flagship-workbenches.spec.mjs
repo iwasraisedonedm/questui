@@ -153,3 +153,38 @@ test('starter catalog exposes all ten apps and safe preview commands at 320px', 
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
 });
+
+test('the examples gallery opens a themed analytics workflow and links back to its starter', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Examples', exact: true }).click();
+  await expect(page.locator('[data-flagship] h2')).toHaveCount(6);
+  await page.getByRole('link', { name: 'Analytics workspace', exact: true }).press('Enter');
+  await expect(page).toHaveURL('/flagships/analytics/');
+  await expect(page.locator('html')).toHaveAttribute('data-tui-theme', 'tokyo-night-dark');
+  await page.getByRole('combobox', { name: 'Site palette', exact: true }).selectOption('rose-pine-dawn');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+
+  const comparison = page.getByRole('region', { name: 'Session comparison', exact: true });
+  await expect(comparison.getByText('Not reported', { exact: true })).toBeVisible();
+  await comparison.getByText('Data table', { exact: true }).press('Enter');
+  await expect(comparison.getByRole('row', { name: 'Tuesday 0' })).toBeVisible();
+  const traffic = page.getByRole('region', { name: 'Traffic sources' });
+  await traffic.getByRole('searchbox').fill('referrals');
+  await expect(traffic.getByRole('row', { name: 'Referrals 42' })).toBeVisible();
+  await expect(traffic.getByRole('row', { name: 'Documentation 78' })).toBeHidden();
+
+  await page.getByRole('link', { name: 'Report review' }).press('Enter');
+  await expect(page).toHaveURL(/#report-review$/);
+  await expect(page.getByText('Missing acquisition label')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Review absent observations' }).check();
+  await expect(page.locator('[data-checklist-count]')).toHaveText('2 of 3 complete');
+  await expect(page.getByRole('checkbox', { name: /Approve external report/ })).toBeDisabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await page.getByRole('link', { name: 'Use the Analytics starter' }).press('Enter');
+  await expect(page).toHaveURL('/starters/#analytics-platform');
+  await expect(
+    page.locator('#analytics-platform').getByRole('link', { name: 'Open related live example' }),
+  ).toHaveAttribute('href', '/flagships/analytics/');
+});

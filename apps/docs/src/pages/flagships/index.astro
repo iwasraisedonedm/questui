@@ -1,12 +1,26 @@
 ---
 import Frame from '../../components/flagships/FlagshipFrame.astro';
 const entries=[
-  {title:'Infrastructure console',href:'/flagships/infrastructure/',summary:'Filter service health, distinguish missing telemetry and review incident history.'},
-  {title:'Multi-agent workspace',href:'/flagships/agents/',summary:'Inspect synthetic worker assignments, execution traces and review state.'},
-  {title:'API workbench',href:'/flagships/api/',summary:'Select a predefined request fixture and inspect the local response, headers and body.'},
+  {title:'Night Shift Operations Console',href:'/operations/',summary:'A full operations cockpit: switch resources, inspect logs, and review a simulated action.',parts:'Split panes · resource navigation · action review'},
+  {title:'Infrastructure console',href:'/flagships/infrastructure/',summary:'Explore service health and incidents, then trace a dependency from a service record.',parts:'Filters · status bars · service topology'},
+  {title:'Analytics workspace',href:'/flagships/analytics/',summary:'Compare traffic, inspect missing data, and work through a report review.',parts:'Charts · filterable tables · checklist'},
+  {title:'Multi-agent workspace',href:'/flagships/agents/',summary:'Inspect synthetic worker assignments, execution traces and review state.',parts:'Agent roster · trace filters · review controls'},
+  {title:'API workbench',href:'/flagships/api/',summary:'Select a recorded request and inspect its response, headers and body.',parts:'Fixture picker · status feedback · code panes'},
+  {title:'Site Workbench',href:'/site-workbench/',summary:'See the same visual language in a product site with documentation, pricing and a changelog.',parts:'Hero · sidebar navigation · pricing table'},
 ];
 ---
-<Frame title="Flagship workbenches" description="Three end-to-end compositions of the canonical design system.">
-  <ul class="tui-flow">{entries.map(entry=><li class="tui-surface tui-flow"><a class="tui-type-heading underline" href={entry.href}>{entry.title}</a><p>{entry.summary}</p></li>)}</ul>
-  <a class="underline" href="/advanced/">Advanced component examples</a>
+<Frame title="Flagship workbenches" description="Explore complete TUI examples built by composing the same components and theme tokens.">
+  <div class="tui-flow tui-cell-inset">
+    <nav class="tui-inline-flow" aria-label="More examples">
+      <a class="underline" href="/starters/">Application starters</a>
+      <a class="underline" href="/advanced/">Advanced component examples</a>
+    </nav>
+    <ul class="grid min-w-0 gap-3 sm:grid-cols-2">
+      {entries.map(entry=><li class="tui-surface tui-flow tui-cell-inset">
+        <h2 class="tui-type-heading"><a class="text-terminal-accent underline" href={entry.href}>{entry.title}</a></h2>
+        <p>{entry.summary}</p>
+        <p class="tui-type-meta text-terminal-muted">{entry.parts}</p>
+      </li>)}
+    </ul>
+  </div>
 </Frame>

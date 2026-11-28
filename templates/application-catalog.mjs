@@ -1,3 +1,5 @@
+import { analyticsFixtures } from './analytics-fixtures.mjs';
+
 const rows = (columns, list) => ({
   columns: columns.map(([key, label, type]) => ({ key, label, ...(type ? { type } : {}) })),
   rows: list.map((cells, i) => ({ id: 'r' + i, cells })),
@@ -145,6 +147,7 @@ export const generatedStarters = [
   },
   {
     name: 'analytics-platform',
+    preview: '/flagships/analytics/',
     title: 'Analytics Platform',
     description: 'Compare caller-supplied measurements and inspect report quality.',
     notice: 'Static metrics and quality fixtures. No analytics service, tracking or query backend is connected.',
@@ -154,55 +157,16 @@ export const generatedStarters = [
         'Performance',
         'Analytics performance',
         'Wednesday',
-        use('kpi-comparison', {
-          unit: 'sessions',
-          observations: [
-            { label: 'Monday', value: 120 },
-            { label: 'Tuesday', value: 0 },
-            { label: 'Wednesday', value: null },
-          ],
-        }),
-        use(
-          'segment-breakdown',
-          rows(
-            [
-              ['source', 'Source'],
-              ['sessions', 'Sessions', 'number'],
-            ],
-            [
-              { source: 'Documentation', sessions: 78 },
-              { source: 'Referrals', sessions: 42 },
-            ],
-          ),
-        ),
+        use('kpi-comparison', analyticsFixtures.measurements),
+        use('segment-breakdown', analyticsFixtures.segments),
       ),
       page(
         'quality',
         'Data quality',
         'Reporting quality',
         'Missing acquisition label',
-        use(
-          'data-quality',
-          rows(
-            [
-              ['field', 'Field'],
-              ['finding', 'Finding'],
-              ['state', 'State'],
-            ],
-            [
-              { field: 'channel', finding: 'Missing acquisition label', state: 'Review' },
-              { field: 'event_time', finding: 'UTC recorded', state: 'Ready' },
-            ],
-          ),
-        ),
-        use(
-          'report-review-gate',
-          checks(
-            ['Confirm period', true],
-            ['Review absent observations', false],
-            ['Approve external report', false, true],
-          ),
-        ),
+        use('data-quality', analyticsFixtures.quality),
+        use('report-review-gate', analyticsFixtures.review),
       ),
     ],
   },
