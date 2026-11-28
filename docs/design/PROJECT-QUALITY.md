@@ -4,11 +4,11 @@
 
 Run `pnpm quality` before submitting code. It runs:
 
-- `pnpm check`: Astro-aware diagnostics across the docs, UI package and block sources, with unused locals and parameters checked. This replaces the docs-only scope for the workspace command. All 461 inputs check with zero errors and warnings; three hints remain for the intentionally retained legacy IME key-code fallback.
+- `pnpm check`: Astro-aware diagnostics across the docs, UI package, blocks and widgets, with unused locals and parameters checked. It also runs `pnpm check:ts7` on standalone widget models and shared UI TypeScript. Astro's template checker uses its separately pinned compatible compiler.
 - `pnpm lint`: pinned Biome 2.6.8 on maintained TypeScript, MJS and JSON. Errors and warnings fail the command. Informational suggestions are not a gate.
 - `pnpm format:check`: same file scope; use `pnpm format` to apply formatting. Experimental full Astro formatting is not enabled. Generated token manifests, screenshots provenance and catalog JSON, archives, build outputs and local workspace state are excluded.
 
-`pnpm validate` includes the quality gate, design and inventory checks, production build, registry parity and preview parity. Keep the existing browser accessibility and packed-consumer commands for runtime verification. Biome is a workspace dev dependency, not code a consumer ships.
+`pnpm validate` includes the quality gate, design and inventory checks, `pnpm test:widget-models`, production build, registry parity and preview parity. The [Node test runner](https://nodejs.org/api/test.html) executes the existing model tests without a browser, network access or a third-party test dependency. Keep the existing browser accessibility and packed-consumer commands for runtime verification. Biome is a workspace dev dependency, not code a consumer ships.
 
 The first correctly rooted Astro check reduced the earlier 79-error exploratory result to seven real diagnostics. The seven were resolved without weakening the checker. Footnote retains the standardized DPUB-ARIA role with a local type compatibility assertion because Astro’s role union does not list it. In particular, Reveal now writes its duration and caller styles to the actual `style` attribute. Optional screenshot captures have intrinsic dimensions and async decoding while keeping lazy loading; exact widths and heights come from their PNG headers. This reserves space without claiming a field CLS score.
 

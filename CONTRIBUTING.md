@@ -38,6 +38,7 @@ Run the checks relevant to the change before opening a pull request:
 
 ```sh
 pnpm check
+pnpm test:widget-models
 pnpm build
 pnpm test:interactions
 pnpm test:consumer
@@ -53,11 +54,24 @@ If a preview changes visually, recapture its image with the process in [Componen
 
 ## Local validation and deployment policy
 
-This repository does not run GitHub Actions workflows. Run `pnpm validate` locally before merging; it performs Astro type checking, the production build, and registry and catalog checks. Run `pnpm test:interactions` and `pnpm test:consumer` for relevant changes and before release, including supported Node.js versions 22, 24, and 26. Record actual results in the pull request. Recapture changed screenshots separately; catalog parity does not establish visual freshness. Any independently configured hosting integration remains separate from repository validation.
+This repository does not run GitHub Actions workflows. Run `pnpm validate` locally before merging. It checks the design contract, Astro templates, strict TypeScript 7 models, lint and formatting, widget calculations, the production build, and registry and catalog parity. Use `pnpm test:widget-models` to run just the fast deterministic cases under `tests/widget-models/`; these tests do not verify browser behavior. Run `pnpm test:interactions` and `pnpm test:consumer` for relevant changes and before release, including supported Node.js versions 22, 24, and 26. Record actual results in the pull request. Recapture changed screenshots separately; catalog parity does not establish visual freshness. Any independently configured hosting integration remains separate from repository validation.
 
 ## Pull request evidence
 
 Include the user-visible reason for the change, affected exports or contracts, commands run and their results, screenshot updates for visual changes, and any compatibility or accessibility limitation. Keep the OpenSpec checklist and `GATES.md` consistent with evidence actually collected; do not check off a future maintainer decision for them.
+
+## Project guidance and task briefs
+
+Start from [AGENTS.md](AGENTS.md) and the affected source, not a copy of the whole repository. For a coding task, supply one outcome, the relevant paths or spec, acceptance checks, and non-goals. Keep task-specific evidence in the PR: pin the reviewed commit, list the checks actually run, and distinguish unverified work from a pass. Do not turn third-party examples or copied issue text into repository instructions.
+
+[LLM Best Practices: Start Here](https://llmbestpractices.com/start-here) and its [topic index](https://llmbestpractices.com/llms.txt) are a reference, not a replacement for the design contract or first-party docs. Pick the sources that fit the change:
+
+| Area | Apply here |
+|---|---|
+| [TypeScript](https://llmbestpractices.com/coding/typescript) and [testing](https://llmbestpractices.com/coding/testing) | Keep strict checks and explicit missing-value semantics. Test behavior and boundary cases of pure models with the local Node runner; leave Astro template and browser checks separate. |
+| [CSS container queries](https://llmbestpractices.com/frontend/css-container-queries), [Tailwind v4 tokens](https://llmbestpractices.com/frontend/tailwind-theme), and [Astro performance](https://llmbestpractices.com/frontend/astro-performance) | Reuse generated semantic tokens, use complete detectable class names, and let components fit their container. Prefer native HTML and scoped CSS; add browser JavaScript only for behavior native elements cannot provide. |
+| [Git](https://llmbestpractices.com/coding/git) and [GitHub PRs](https://llmbestpractices.com/tooling/github-pr-workflow) | Keep one reviewable change per PR and use a short `type(scope): summary` title. Verify the exact head before a squash merge. Local checks stand in for hosted CI under the current policy. |
+| [Prompt design](https://llmbestpractices.com/prompt-engineering/prompt-design) and [context engineering](https://llmbestpractices.com/prompt-engineering/context-engineering) | Separate the task and its constraints from excerpts or examples. Link to the canonical files and keep only the context required for the current change. |
 
 ## Release ownership
 
