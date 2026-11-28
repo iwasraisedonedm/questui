@@ -86,7 +86,7 @@ test('dashboard and agent workbench share an inset seam that follows their avail
   }
 });
 
-test('the workbench applies nested themes and densities and demonstrates square 4/1.5/1 frames', async ({ page }) => {
+test('the workbench applies nested themes and densities and demonstrates square 6/1.5/1 frames', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/design-system/');
   const root = page.locator('[data-design-workbench]');
@@ -121,14 +121,14 @@ test('the workbench applies nested themes and densities and demonstrates square 
     const { layers, snapped, authored, extraRail } = await frameStyles();
     expect(authored).toBe('1.5px');
     expect(layers).toEqual([
-      ['1px', 'solid', '0px'],
+      ['2px', 'solid', '0px'],
       [snapped, 'solid', '0px'],
       ['1px', 'solid', '0px'],
     ]);
-    expect(extraRail).toEqual(['1px', '2px', 'none']);
-    expect(parseFloat(layers[0][0]) + parseFloat(extraRail[0]) + parseFloat(extraRail[1])).toBe(4);
+    expect(extraRail).toEqual(['2px', '2px', 'none']);
+    expect(parseFloat(layers[0][0]) + parseFloat(extraRail[0]) + parseFloat(extraRail[1])).toBe(6);
   };
-  const title = sample.getByRole('heading', { name: 'WORKSPACE / 4px DOUBLE' });
+  const title = sample.getByRole('heading', { name: 'WORKSPACE / 6px DOUBLE' });
   const widgetBody = root.locator('.tui-widget-body').first();
   await expect(title).toHaveCSS(
     'background-color',
@@ -239,8 +239,8 @@ test('workspace title cuts the double border, wraps at zoom, and follows logical
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(title).toBeVisible();
   await expect(untitled.locator('.tui-frame-title')).toHaveCount(0);
-  await expect(untitled).toHaveCSS('border-top-width', '1px');
-  expect(await untitled.evaluate((el) => getComputedStyle(el, '::before').borderTopWidth)).toBe('1px');
+  await expect(untitled).toHaveCSS('border-top-width', '2px');
+  expect(await untitled.evaluate((el) => getComputedStyle(el, '::before').borderTopWidth)).toBe('2px');
 });
 
 test('nested frame titles alternate across the top edges and leave the inner border continuous', async ({ page }) => {
@@ -301,7 +301,7 @@ test('reference conformance: responsive reflow, keyboard focus, and textual stat
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/design-system/');
   const root = page.locator('[data-design-workbench]');
-  const title = root.getByRole('heading', { name: 'WORKSPACE / 4px DOUBLE' });
+  const title = root.getByRole('heading', { name: 'WORKSPACE / 6px DOUBLE' });
   const spinner = root.getByRole('status').filter({ hasText: 'Loading example' });
   const button = root.getByRole('button', { name: 'Primary', exact: true });
   const theme = root.getByRole('combobox', { name: 'Theme' });
