@@ -38,6 +38,8 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for repository setup and verification c
 
 ## Registry source workflow
 
+Using only Box, Button, Badge and DatePicker? The package also provides a [smaller Essentials stylesheet](packages/ui/README.md#essentials-smaller-css-for-four-components). Use the full stylesheet for other components.
+
 Use the [Consumer Workflow](docs/components/CONSUMER-WORKFLOW.md) for a verified local installation, compatible Astro/Tailwind projects, theme selection, update, rollback and evidence. The source install is separate from using the packed package; neither implies publication to npm.
 
 The [comprehensive design-system contract](design/DESIGN.md#20--design-system-coverage-and-authoring) governs new and migrated components, examples, blocks and templates. The /design-system/ workbench demonstrates its primitives, responsive panes and validated custom-theme authoring.

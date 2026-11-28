@@ -1,17 +1,27 @@
 ---
 import { Badge, Box, Button, DatePicker } from 'astro-tui-components';
 import '../styles.css';
+const variants = ['primary', 'secondary', 'outline', 'quiet', 'danger'] as const;
+const tones = ['neutral', 'accent', 'success', 'warning', 'danger'] as const;
 ---
 <html lang="en">
   <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>CSS comparison</title></head>
   <body>
     <main class="mx-auto max-w-xl p-4" data-tui-theme="dark" data-tui-density="compact" data-tui-contract>
-      <Box title="Service inventory">
+      <Box id="probe-box" frameTitle="Service inventory" variant="double" line="dashed" shear="both" density="compact" corners>
         <div class="grid gap-3 sm:grid-cols-2" id="probe-layout">
           <Button id="probe-action" variant="primary">Review service</Button>
           <Badge id="probe-badge" tone="warning">Review needed</Badge>
           <DatePicker id="probe-date" label="Start date" value="2026-06-15" min="2026-06-10" max="2026-06-20" />
         </div>
+      </Box>
+      <Box id="probe-secondary-box" frameTitle="Variants" variant="rounded" line="strong" surface="transparent" density="standard">
+        <div>
+          {variants.map((variant) => <Button id={`button-${variant}`} variant={variant} size="sm" disabled={variant === 'quiet'}>{variant}</Button>)}
+          <Button id="probe-link" href="#probe-box" size="lg" variant="outline">View service</Button>
+        </div>
+        <div>{tones.map((tone) => <Badge id={`badge-${tone}`} tone={tone}>{tone}</Badge>)}</div>
+        <DatePicker id="probe-invalid" label="Invalid date" aria-invalid="true" disabled />
       </Box>
     </main>
   </body>

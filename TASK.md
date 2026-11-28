@@ -24,6 +24,8 @@ Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earli
 
 ### Verified integration checkpoint
 
+- [Essentials CSS profile](docs/design/CSS-DELIVERY.md#supported-essentials-profile): prebuilt opt-in for Box, Button, Badge and DatePicker. The packed sample route is 65% smaller gzipped; full stylesheet and registry imports are unchanged.
+
 - [Docs keyboard entry and CSS family probe](docs/design/KEYBOARD-AND-CSS-FAMILY-PROBE.md): a native skip link on content pages, narrowed cross-engine smoke, and an 8,896-byte gzip four-component CSS experiment. Public package styles remain unchanged.
 
 - [Project quality gate](docs/design/PROJECT-QUALITY.md): pinned Biome, 89 in-scope lint/format inputs, workspace Astro diagnostics on 461 files with no errors or warnings, native Reveal duration and screenshot dimensions. The built output confirms existing Astro/Vite/Tailwind minification; no new minifier or runtime dependency.

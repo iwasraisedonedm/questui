@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import {
   cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
-  readFileSync,
   readdirSync,
+  readFileSync,
   renameSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -99,8 +99,13 @@ console.log(`fixture preserved for inspection at ${runRoot}`);
 if (process.argv.includes('--compare-css')) {
   // One installed tarball and identical application HTML for both builds.
   cpSync(join(consumerDir, 'css-probe.astro'), join(consumerDir, 'src', 'pages', 'index.astro'));
-  for (const mode of ['full', 'source']) {
-    if (mode === 'source') cpSync(join(consumerDir, 'css-probe-source.css'), join(consumerDir, 'src', 'styles.css'));
+  const builds = ['full', 'source', 'essentials'];
+  for (const mode of builds) {
+    const styles = join(consumerDir, 'src', 'styles.css');
+    if (mode === 'source') cpSync(join(consumerDir, 'css-probe-source.css'), styles);
+    if (mode === 'essentials') {
+      writeFileSync(styles, "@import 'tailwindcss';\n@import 'astro-tui-components/styles-essentials.css';\n");
+    }
     run('pnpm', ['exec', 'astro', 'build'], consumerDir);
     renameSync(distDir, join(consumerDir, 'dist-' + mode));
   }
@@ -116,13 +121,26 @@ if (process.argv.includes('--compare-css')) {
   };
   const full = measure('full');
   const source = measure('source');
-  console.log(JSON.stringify({ full, source, gzipReductionPercent: Math.round((1 - source.gzip / full.gzip) * 100) }));
+  const essentials = measure('essentials');
+  assert.ok(
+    essentials.raw <= 40 * 1024 && essentials.gzip <= 9 * 1024,
+    'Essentials fixture CSS exceeds 40 KiB / 9 KiB gzip',
+  );
+  assert.ok(essentials.gzip <= full.gzip * 0.5, 'Essentials must save at least half the fixture CSS gzip bytes');
+  console.log(
+    JSON.stringify({
+      full,
+      source,
+      essentials,
+      essentialsGzipReductionPercent: Math.round((1 - essentials.gzip / full.gzip) * 100),
+    }),
+  );
 
   const { chromium } = await import('@playwright/test');
   const browser = await chromium.launch();
   try {
     const snapshots = [];
-    for (const mode of ['full', 'source']) {
+    for (const mode of builds) {
       const page = await browser.newPage({ viewport: { width: 390, height: 760 } });
       const origin = 'https://css-probe.invalid';
       const directory = join(consumerDir, 'dist-' + mode);
@@ -167,15 +185,86 @@ if (process.argv.includes('--compare-css')) {
           true,
         );
       }
+      if (mode !== 'source') {
+        // Match the same browser and disability preferences rather than hard-code system colors.
+        for (const options of [
+          { theme: 'light', density: 'standard', forcedColors: 'none', reducedMotion: 'no-preference' },
+          { theme: 'amber', density: 'comfortable', forcedColors: 'active', reducedMotion: 'reduce' },
+        ]) {
+          await page.emulateMedia({ forcedColors: options.forcedColors, reducedMotion: options.reducedMotion });
+          await page.locator('main').evaluate((main, { theme, density }) => {
+            main.dataset.tuiTheme = theme;
+            main.dataset.tuiDensity = density;
+          }, options);
+          const secondary = page.locator('#button-secondary');
+          await secondary.hover();
+          const hover = await secondary.evaluate(async (button) => {
+            const style = getComputedStyle(button);
+            const duration = style.transitionDuration;
+            await Promise.allSettled(button.getAnimations().map((animation) => animation.finished));
+            return [style.backgroundColor, duration];
+          });
+          await page.mouse.move(0, 0);
+          await secondary.evaluate(async (button) => {
+            const animations = button.getAnimations();
+            await Promise.allSettled(animations.map((animation) => animation.finished));
+          });
+          await page.getByRole('button', { name: 'Choose start date' }).press('Enter');
+          const selected = page.locator('[aria-selected="true"] > button');
+          const unavailable = page.locator('.tui-date-calendar__days button:disabled').first();
+          assert.ok(await unavailable.isDisabled());
+          assert.equal(await selected.getAttribute('data-tui-date-value'), '2026-06-15');
+          assert.equal(await page.locator('#probe-invalid').isDisabled(), true);
+          const state = await page.evaluate(() => {
+            const style = (element, props, pseudo) => props.map((prop) => getComputedStyle(element, pseudo)[prop]);
+            const read = (selector, props, pseudo) => style(document.querySelector(selector), props, pseudo);
+            return [
+              ...['primary', 'secondary', 'outline', 'quiet', 'danger', 'link'].map((variant) =>
+                read(variant === 'link' ? '#probe-link' : '#button-' + variant, [
+                  'display',
+                  'color',
+                  'backgroundColor',
+                  'borderColor',
+                  'opacity',
+                  'transitionDuration',
+                  'minBlockSize',
+                ]),
+              ),
+              ...['neutral', 'accent', 'success', 'warning', 'danger'].map((tone) =>
+                read('#badge-' + tone, ['color', 'backgroundColor', 'borderColor', 'textTransform', 'minBlockSize']),
+              ),
+              read('#probe-box', ['paddingBlockStart', 'borderInlineStartStyle', 'borderInlineStartWidth']),
+              read('#probe-box', ['content', 'borderTopStyle'], '::before'),
+              read('#probe-box .tui-box__corners i', ['borderBlockStartWidth']),
+              read('#probe-secondary-box', ['backgroundColor', 'paddingBlockStart', 'borderRadius']),
+              read('#probe-invalid', ['borderColor', 'opacity', 'cursor']),
+              read('[for="probe-invalid"]', ['lineHeight', 'fontSize']),
+              read('[aria-selected="true"] > button', ['color', 'backgroundColor', 'outlineStyle', 'outlineWidth']),
+              read('.tui-date-calendar__days button:disabled', ['opacity', 'cursor']),
+            ];
+          });
+          const nextDay = page.locator('[data-tui-date-value="2026-06-16"]');
+          await page.keyboard.press('ArrowRight');
+          assert.equal(await nextDay.evaluate((button) => document.activeElement === button), true);
+          await page.keyboard.press('Enter');
+          assert.equal(await page.locator('#probe-date').inputValue(), '2026-06-16');
+          assert.equal(await page.locator('.tui-date-calendar').first().isHidden(), true);
+          await page.locator('#probe-date').evaluate((input) => {
+            input.value = '2026-06-15';
+          });
+          modes.push({ hover, state });
+        }
+      }
       snapshots.push(modes);
       await page.close();
     }
-    assert.deepEqual(snapshots[0], snapshots[1], 'source and full imports must preserve probe styles');
+    assert.deepEqual(snapshots[0].slice(0, 2), snapshots[1], 'source and full imports must preserve probe styles');
+    assert.deepEqual(snapshots[0], snapshots[2], 'Essentials and full imports must preserve sampled styles and states');
     assert.equal(snapshots[1][0][0][0], 'center', 'probe must exercise a package-only utility');
     assert.equal(snapshots[1][0][2][2].split(' ').length, 1, 'narrow probe has one grid track');
     assert.equal(snapshots[1][1][2][2].split(' ').length, 2, 'wide probe has two grid tracks');
     console.log(
-      'Chromium comparison passed: representative computed styles and date grid interaction at 390px and 900px.',
+      'Chromium comparison passed: sizes, variants, hover, disabled/invalid states, forced colors, reduced motion, and DatePicker keyboard interaction at 390px and 900px.',
     );
   } finally {
     await browser.close();
