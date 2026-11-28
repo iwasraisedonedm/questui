@@ -27,7 +27,7 @@ import Dashboard from '../components/tui/OperationsDashboardExample.astro';
 <TuiTheme><Dashboard /></TuiTheme>
 ```
 
-`theme list` and `theme apply nord --target … --apply` select a preset. Theme selection only updates the managed theme JSON and its ledger entry. Your edits to copied components stay intact and remain visible in `audit`. A missing wrapper or changed theme JSON stops the switch. `tokens validate` and `tokens generate --apply` use the existing canonical provider generator, never a consumer-owned generator.
+`theme list` and `theme apply nord --target … --apply` select a preset. Fresh installs use `tokyo-night-dark`; existing ledger selections are retained. Theme selection only updates the managed theme JSON and its ledger entry. Your edits to copied components stay intact and remain visible in `audit`. A missing wrapper or changed theme JSON stops the switch. `tokens validate` and `tokens generate --apply` use the existing canonical provider generator, never a consumer-owned generator.
 
 ## Existing applications, updates and rollback
 

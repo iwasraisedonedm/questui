@@ -1,5 +1,7 @@
 ---
 import tokens from '../../../../../packages/ui/src/design-tokens.json';
+import { defaultTheme } from '../../lib/theme-options';
+const defaults = tokens.palettes[defaultTheme];
 ---
 <section class="tui-widget" aria-labelledby="theme-lab" data-design-specimen="theme-authoring" data-theme-lab>
   <h2 id="theme-lab" class="tui-widget-header">CUSTOM THEME / CONTRAST LAB</h2>
@@ -10,14 +12,14 @@ import tokens from '../../../../../packages/ui/src/design-tokens.json';
       <fieldset disabled class="tui-flow min-w-0" data-editable>
         <legend class="tui-type-label">Palette roles</legend>
         <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">
-          {tokens.roles.map(role => <label class="tui-flow"><code>{role}</code><input class="tui-contract-control w-full" name={role} value={tokens.palettes.dark[role as keyof typeof tokens.palettes.dark]} autocomplete="off" spellcheck="false" required pattern="#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})" /></label>)}
+          {tokens.roles.map(role => <label class="tui-flow"><code>{role}</code><input class="tui-contract-control w-full" name={role} value={defaults[role as keyof typeof defaults]} autocomplete="off" spellcheck="false" required pattern="#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})" /></label>)}
         </div>
         <div class="tui-inline-flow"><button class="tui-contract-control" type="submit">Validate and preview</button><button class="tui-contract-control" type="button" data-theme-load>Load selected preset</button></div>
       </fieldset>
     </form>
-    <p role="status" data-theme-result>Stock dark preview. Validate a draft before exporting.</p>
+    <p role="status" data-theme-result>Tokyo Night preview. Validate a draft before exporting.</p>
     <ul class="list-disc ps-6" data-theme-errors hidden></ul>
-    <div class="tui-surface tui-flow" data-tui-theme="dark" data-custom-preview>
+    <div class="tui-surface tui-flow" data-tui-theme={defaultTheme} data-custom-preview>
       <strong>Isolated palette preview</strong>
       <p class="text-terminal-muted">Muted / metadata</p><p class="text-terminal-accent">Accent / orientation</p>
       <p class="text-terminal-success">[OK] Ready</p><p class="text-terminal-warning">[!] Degraded</p><p class="text-terminal-danger">[X] Failed</p>
@@ -68,7 +70,7 @@ import tokens from '../../../../../packages/ui/src/design-tokens.json';
       output.value = JSON.stringify(candidate,null,2);
     });
     lab.querySelector('[data-theme-load]')?.addEventListener('click', () => {
-      const name = document.querySelector<HTMLSelectElement>('[data-theme-select]')?.value ?? 'dark';
+      const name = document.querySelector<HTMLSelectElement>('[data-theme-select]')?.value || document.documentElement.dataset.tuiTheme || tokens.defaultTheme;
       if (!Object.hasOwn(tokens.palettes,name)) return;
       const palette = tokens.palettes[name as keyof typeof tokens.palettes];
       for (const role of tokens.roles) {

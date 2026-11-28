@@ -32,10 +32,10 @@ const install = `pnpm tui add ${example.slug} --target /path/to/consumer --regis
         <p class="tui-type-meta">{example.description}</p>
         <fieldset class="tui-inline-flow" data-playground-settings hidden>
           <legend class="tui-type-label">Specimen settings</legend>
-          <label class="tui-inline-flow">Palette <select class="tui-contract-control" data-playground-theme>{tokens.themes.map(theme => <option value={theme}>{theme}</option>)}</select></label>
+          <label class="tui-inline-flow">Palette <select class="tui-contract-control" data-playground-theme><option value="">Site palette</option>{tokens.themes.map(theme => <option value={theme}>{theme}</option>)}</select></label>
           <label class="tui-inline-flow">Density <select class="tui-contract-control" data-playground-density>{Object.keys(tokens.density).map(density => <option value={density}>{density}</option>)}</select></label>
         </fieldset>
-        <div class="tui-frame tui-flow bg-terminal-bg p-[var(--tui-density-pad)]" data-playground-preview data-tui-theme="dark" data-tui-density="compact">
+        <div class="tui-frame tui-flow bg-terminal-bg p-[var(--tui-density-pad)]" data-playground-preview data-tui-density="compact">
           {component === 'data-grid' && <DataGrid label="Replica settings" columns={[...gridColumns]} rows={gridRows} />}
           {component === 'command-palette' && <div class="tui-flow">
             <CommandPalette hotkey commands={paletteCommands} />
@@ -84,10 +84,12 @@ const install = `pnpm tui add ${example.slug} --target /path/to/consumer --regis
     restore(theme, url.searchParams.get('palette'));
     restore(density, url.searchParams.get('density'));
     const update = (writeUrl: boolean) => {
-      preview.dataset.tuiTheme = theme.value;
+      if (theme.value) preview.dataset.tuiTheme = theme.value;
+      else delete preview.dataset.tuiTheme;
       preview.dataset.tuiDensity = density.value;
       const set = (params: URLSearchParams) => {
-        params.set('palette', theme.value);
+        if (theme.value) params.set('palette', theme.value);
+        else params.delete('palette');
         params.set('density', density.value);
       };
       if (writeUrl) {

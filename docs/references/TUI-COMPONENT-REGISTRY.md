@@ -62,7 +62,7 @@ Captured 2026-11-24 in the user-directed agent-browser controlled Chrome session
 - The WebTUI docs show native checkbox/radio/range/table/input/textarea controls, native disclosure popovers, and `<dialog>`; the package styles these elements rather than replacing their semantics.
 - Tuimorphic’s rendered docs expose component props, examples and interaction descriptions. The repository separates component implementation (`packages/tuimorphic/src/components/<Name>/`) from CSS Modules. Its component model is React-specific; this project adopts visual and behavior evidence while keeping Astro SSR and native HTML.
 - The supplied applications (Life Control, BitTerm, friends.dorm.social, ai-terminal, Textile, Textual examples, srcl, Chánh Đại, Dot Matrix, AICSS) are composition, information density, typography, animation and product-context references. They are not treated as authoritative APIs for this package.
-- Nine scoped themes normalize the supplied dark/light, Catppuccin, Everforest, Gruvbox, Nord, Osmium, and Vitesse palettes into the library's shared CSS tokens. Theme values were checked against the corresponding public WebTUI theme CSS sources.
+- [Scoped themes](../../packages/ui/README.md#themes) normalize the supported palettes into the library's shared CSS tokens. Theme values were checked against the corresponding public WebTUI theme CSS sources.
 - Screenshots are unaltered browser captures. Captured page notes contain the rendered text and code/example snippets exposed in the page. Inaccessible/empty rendered text is noted in each entry rather than inferred.
 
 ## Complete source-page inventory

@@ -294,7 +294,7 @@ function work() {
     if (!values.registry) throw Error('Supply the verified local registry folder via --registry.');
     for (const [name, body] of loadRegistry(values.registry, selected)) planned.set(name, body);
     planned.set(wrapperPath, wrapper);
-    planned.set(themePath, ledger.files[themePath] ? takeText(root, themePath) : json({ name: 'dark' }));
+    planned.set(themePath, ledger.files[themePath] ? takeText(root, themePath) : json({ name: tokens.defaultTheme }));
     if (items.has('operations-dashboard')) planned.set(dashboardPath, dashboard);
   } else throw Error('Unknown workflow. Run help.');
   const changed = new Map(),
