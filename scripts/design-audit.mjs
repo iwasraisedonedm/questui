@@ -157,19 +157,27 @@ export function scanDesignSource(path, original, squareTokens = new Set(), allow
 export function checkFrameRecipe(source, path, resolvedValues) {
   const requirements = [
     ['.tui-frame', 'border', '--tui-semantic-border-normal', '1px', ' solid '],
-    ['.tui-frame--workspace', 'border', '--tui-semantic-border-workspace', '4px', ' double '],
+    ['.tui-frame--workspace', 'border', '--tui-semantic-border-workspace-rail', '1px', ' solid '],
+    ['.tui-frame--workspace::before', 'border', '--tui-semantic-border-workspace-rail', '1px', ' solid '],
+    ['.tui-frame--workspace::before', 'inset', '--tui-semantic-border-workspace-gap', '2px', ''],
     ['.tui-frame--region', 'border', '--tui-semantic-border-region', '1.5px', ' solid '],
   ];
-  return requirements.flatMap(([selector, property, token, expected, suffix]) => {
-    const escaped = selector.replace('.', '\\.');
-    const block = new RegExp('(?:^|[{}])\\s*' + escaped + '\\s*\\{([^{}]*)\\}', 'm').exec(source);
-    const declaration = block && new RegExp('(?:^|;)\\s*' + property + '\\s*:\\s*([^;]+)').exec(block[1]);
-    const value = declaration?.[1]?.trim() ?? '';
-    const ref = 'var(' + token + ')';
-    return resolvedValues[token] === expected && (suffix ? value.startsWith(ref + suffix) : value === ref)
+  const findings =
+    resolvedValues['--tui-semantic-border-workspace'] === '4px'
       ? []
-      : [add(source, path, 'frame-recipe', block?.index ?? 0, selector + ' / ' + property + ' expects ' + expected)];
-  });
+      : [add(source, path, 'frame-recipe', 0, 'The workspace footprint token must be 4px')];
+  return findings.concat(
+    requirements.flatMap(([selector, property, token, expected, suffix]) => {
+      const escaped = selector.replace('.', '\\.');
+      const block = new RegExp('(?:^|[{}])\\s*' + escaped + '\\s*\\{([^{}]*)\\}', 'm').exec(source);
+      const declaration = block && new RegExp('(?:^|;)\\s*' + property + '\\s*:\\s*([^;]+)').exec(block[1]);
+      const value = declaration?.[1]?.trim() ?? '';
+      const ref = 'var(' + token + ')';
+      return resolvedValues[token] === expected && (suffix ? value.startsWith(ref + suffix) : value === ref)
+        ? []
+        : [add(source, path, 'frame-recipe', block?.index ?? 0, selector + ' / ' + property + ' expects ' + expected)];
+    }),
+  );
 }
 
 export function proposeDesignRepair(source, findings) {

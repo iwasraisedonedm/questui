@@ -54,15 +54,18 @@ assert.equal(notAllowed.severity, 'warning');
 assert.equal(scanDesignSource(file, shape)[0].severity, 'warning');
 const css = readFileSync(new URL('../packages/ui/src/contract.css', import.meta.url), 'utf8');
 const borders = Object.fromEntries(
-  Object.entries({ normal: '1px', workspace: '4px', region: '1.5px' }).map(([k, v]) => [
-    '--tui-semantic-border-' + k,
-    v,
-  ]),
+  Object.entries({
+    normal: '1px',
+    workspace: '4px',
+    'workspace-rail': '1px',
+    'workspace-gap': '2px',
+    region: '1.5px',
+  }).map(([k, v]) => ['--tui-semantic-border-' + k, v]),
 );
 assert.deepEqual(checkFrameRecipe(css, 'contract.css', borders), []);
 assert.equal(
   checkFrameRecipe(
-    css.replace('var(--tui-semantic-border-workspace) double', 'var(--tui-semantic-border-workspace) solid'),
+    css.replace('inset: var(--tui-semantic-border-workspace-gap)', 'inset: 1px'),
     'contract.css',
     borders,
   )[0].rule,

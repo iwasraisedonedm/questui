@@ -65,7 +65,7 @@ The contract SHALL expose square frame styles for a deliberately framed workspac
 
 #### Scenario: A workbench opts in
 - **WHEN** a composition uses the workspace, region and normal frame styles
-- **THEN** it renders a 4px-total double workspace border, a 1.5px solid primary region and a 1px solid nested widget, subject to native device-pixel snapping
+- **THEN** it renders a 4px-total double workspace border (two 1px rails with a 2px gap), a 1.5px solid primary region and a 1px solid nested widget, subject to native device-pixel snapping
 - **AND** focus and shared seams remain governed separately
 
 #### Scenario: A titled region nests inside a titled workspace

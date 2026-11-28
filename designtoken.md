@@ -59,7 +59,7 @@ Compact monospace terminal UI; 12–14px chrome, square single-line frames, an o
 | primitive.stroke.workspace | 4px | 4px |
 | primitive.stroke.region | 1.5px | 1.5px |
 | primitive.stroke.workspaceRail | {geometry.border} | 1px |
-| primitive.stroke.workspaceGap | {geometry.border} | 1px |
+| primitive.stroke.workspaceGap | 2px | 2px |
 | primitive.motion.instant | 0ms | 0ms |
 | primitive.cell.inline | 1ch | 1ch |
 | primitive.cell.block | 1lh | 1lh |
@@ -101,7 +101,7 @@ Compact monospace terminal UI; 12–14px chrome, square single-line frames, an o
 | semantic.border.double | {primitive.stroke.double} | 3px |
 | semantic.border.workspace | {primitive.stroke.workspace} | 4px |
 | semantic.border.workspaceRail | {primitive.stroke.workspaceRail} | 1px |
-| semantic.border.workspaceGap | {primitive.stroke.workspaceGap} | 1px |
+| semantic.border.workspaceGap | {primitive.stroke.workspaceGap} | 2px |
 | semantic.border.region | {primitive.stroke.region} | 1.5px |
 | semantic.shadow.surface | {primitive.shadow.none} | none |
 | semantic.motion.feedback | {motion.fast} | 100ms |

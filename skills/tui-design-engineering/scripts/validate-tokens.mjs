@@ -26,7 +26,7 @@ for (const [keys, expected] of Object.entries({
   region: '1.5px',
   workspace: '4px',
   workspaceRail: '1px',
-  workspaceGap: '1px',
+  workspaceGap: '2px',
 }))
   if (resolve(tokens.semantic.border?.[keys]) !== expected) throw Error('Unexpected frame dimension ' + keys);
 for (const name of tokens.themes ?? [])
