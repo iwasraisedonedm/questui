@@ -12,11 +12,13 @@ const draft = (...fields) => ({ fields: fields.map(([name, label, required]) => 
 const use = (name, props) => ({ selector: 'block/' + name, props });
 export const serviceInventorySelectors = {
   Badge: 'badge',
+  BarChart: 'bar-chart',
   Button: 'button',
   Input: 'input',
   KeyValue: 'key-value',
   SectionFrame: 'section-frame',
   Select: 'select',
+  Table: 'table',
 };
 /** @param {{detail: string, additionalRoutes?: string[]}} starter */
 export const starterRoutePaths = ({ detail, additionalRoutes = [] }) => ['/', '/' + detail + '/', ...additionalRoutes];

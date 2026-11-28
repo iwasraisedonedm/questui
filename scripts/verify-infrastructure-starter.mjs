@@ -59,6 +59,9 @@ const inventory = read('dist/services/index.html');
 assert.ok(overview.includes('href="/services/"'));
 assert.ok(inventory.includes('href="/services/" aria-current="page"'));
 assert.match(inventory, /6 services/);
+assert.match(inventory, /Status across all service records/);
+assert.match(inventory, /<caption>Service records<\/caption>/);
+assert.match(inventory, /<th scope="col"[^>]*>Owner<\/th>/);
 const records = [...inventory.matchAll(/href="(\/services\/[a-z-]+\/)"/g)].map((match) => match[1]);
 assert.equal(new Set(records).size, 6);
 for (const url of records) {
@@ -69,6 +72,6 @@ for (const url of records) {
 assert.match(read('dist/services/event-ingest/index.html'), />0 ms</);
 assert.match(read('dist/services/cache-mirror/index.html'), />Not reported</);
 console.log(
-  'Standalone infrastructure starter verified: eleven registry items, unchanged caller source, all nine routes, and measured zero vs missing latency. Fixture: ' +
+  'Standalone infrastructure starter verified: registry imports, unchanged caller source, all nine routes, and measured zero vs missing latency. Fixture: ' +
     app,
 );

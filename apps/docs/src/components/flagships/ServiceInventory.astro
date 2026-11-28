@@ -1,11 +1,23 @@
 ---
-import { Badge, Button, Input, SectionFrame, Select } from 'astro-tui-components';
+import { Badge, BarChart, Button, Input, SectionFrame, Select, Table } from 'astro-tui-components';
 import { formatLatency, serviceInventory, serviceStatuses } from '../../lib/service-inventory';
 interface Props { base: string }
 const { base } = Astro.props;
+const statuses = Object.entries(serviceStatuses);
+const totals = statuses.map(([key, { label }]) => ({
+  label,
+  value: serviceInventory.filter((service) => service.status === key).length,
+}));
+const records = serviceInventory.map((service) => ({
+  ...service,
+  state: serviceStatuses[service.status],
+  searchable: `${service.name} ${service.owner} ${service.region}`.toLowerCase(),
+  href: `${base}${service.id}/`,
+}));
 ---
 
 <div class="tui-flow tui-cell-inset" data-service-inventory>
+  <BarChart label="Status across all service records" data={totals} showScale />
   <form class="tui-inline-flow items-end" role="search" aria-label="Filter services" data-service-filters hidden>
     <label class="tui-field w-full min-w-0 sm:w-64">
       <span class="tui-label">Search services</span>
@@ -13,37 +25,69 @@ const { base } = Astro.props;
     </label>
     <Select label="Status" name="status" class="h-10">
       <option value="">All statuses</option>
-      {Object.entries(serviceStatuses).map(([value, status]) => <option value={value}>{status.label}</option>)}
+      {statuses.map(([value, status]) => <option value={value}>{status.label}</option>)}
+    </Select>
+    <Select label="View" name="view" class="h-10">
+      <option value="table">Table</option>
+      <option value="cards">Cards</option>
     </Select>
     <Button type="reset" variant="outline" size="sm" class="h-10 self-end">Clear filters</Button>
   </form>
   <noscript><p class="tui-type-meta">Filters require JavaScript. All service records are linked below.</p></noscript>
   <p role="status" class="tui-type-meta" data-service-count>{serviceInventory.length} services</p>
-  <ul aria-label="Service records" class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3 p-0">
-    {serviceInventory.map((service) => {
-      const state = serviceStatuses[service.status];
-      return (
-        <li class="min-w-0" data-service-record data-status={service.status}
-          data-search={`${service.name} ${service.owner} ${service.region}`.toLowerCase()}>
-          <SectionFrame heading={service.name} headingLevel={2} class="h-full">
-            <div class="tui-flow">
-              <div class="tui-inline-flow">
-                <Badge tone={state.tone}>{state.label}</Badge>
-                <span class="tui-type-meta text-terminal-muted">{formatLatency(service.latencyMs)}</span>
-              </div>
-              <p>{service.purpose}</p>
-              <p class="tui-type-meta text-terminal-muted">{service.owner} · {service.region}</p>
+  <div data-service-view="table" class="min-w-0">
+    <div class="tui-table-wrap" role="region" aria-label="Service records table, scrollable" tabindex="0">
+      <Table caption="Service records" compact>
+        <thead><tr>
+          <th scope="col" class="text-start">Service</th>
+          <th scope="col" class="text-start">Status</th>
+          <th scope="col" class="text-start">Owner</th>
+          <th scope="col" class="text-start">Region</th>
+          <th scope="col" class="text-end">Latency</th>
+        </tr></thead>
+        <tbody>
+          {records.map((service) => (
+            <tr data-service-record data-status={service.status} data-search={service.searchable}>
+              <th scope="row" class="text-start"><a class="text-terminal-accent underline"
+                aria-label={`View record: ${service.name}`} href={service.href}>{service.name}</a></th>
+              <td><Badge tone={service.state.tone}>{service.state.label}</Badge></td>
+              <td>{service.owner}</td>
+              <td>{service.region}</td>
+              <td class="whitespace-nowrap text-end">{formatLatency(service.latencyMs)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </div>
+  </div>
+  <ul data-service-view="cards" hidden aria-label="Service cards" class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3 p-0">
+    {records.map((service) => (
+      <li class="min-w-0" data-service-record data-status={service.status} data-search={service.searchable}>
+        <SectionFrame heading={service.name} headingLevel={2} class="h-full">
+          <div class="tui-flow">
+            <div class="tui-inline-flow">
+              <Badge tone={service.state.tone}>{service.state.label}</Badge>
+              <span class="tui-type-meta text-terminal-muted">{formatLatency(service.latencyMs)}</span>
             </div>
-            <a slot="footer" class="text-terminal-accent underline" href={`${base}${service.id}/`} aria-label={`View record: ${service.name}`}>View record</a>
-          </SectionFrame>
-        </li>
-      );
-    })}
+            <p>{service.purpose}</p>
+            <p class="tui-type-meta text-terminal-muted">{service.owner} · {service.region}</p>
+          </div>
+          <a slot="footer" class="text-terminal-accent underline" href={service.href} aria-label={`View record: ${service.name}`}>View record</a>
+        </SectionFrame>
+      </li>
+    ))}
   </ul>
 </div>
 
 <style>
-  [data-service-filters][hidden], [data-service-record][hidden] { display: none; }
+  [data-service-filters][hidden], [data-service-record][hidden], [data-service-view][hidden] { display: none; }
+  .tui-table-wrap > :global(.tui-table-wrap) { overflow: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-service-view][data-entering] {
+      animation: service-view-enter var(--tui-semantic-motion-transition) var(--tui-motion-ease);
+    }
+  }
+  @keyframes service-view-enter { from { opacity: 0.7; } to { opacity: 1; } }
 </style>
 
 <script>
@@ -51,11 +95,23 @@ const { base } = Astro.props;
   const form = root?.querySelector<HTMLFormElement>('[data-service-filters]');
   const search = form?.querySelector<HTMLInputElement>('input[name=q]');
   const status = form?.querySelector<HTMLSelectElement>('select[name=status]');
+  const view = form?.querySelector<HTMLSelectElement>('select[name=view]');
   const count = root?.querySelector('[data-service-count]');
 
-  if (root && form && search && status && count) {
-    const records = [...root.querySelectorAll<HTMLElement>('[data-service-record]')];
-    const update = (save: boolean) => {
+  if (root && form && search && status && view && count) {
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-service-view]')].map((panel) => ({
+      panel,
+      records: [...panel.querySelectorAll<HTMLElement>('[data-service-record]')],
+    }));
+    const update = (save: boolean, animate = false) => {
+      const active = panels.find(({ panel }) => panel.dataset.serviceView === view.value);
+      if (!active) return;
+      const { records } = active;
+      for (const { panel } of panels) {
+        const selected = panel === active.panel;
+        if (animate) panel.toggleAttribute('data-entering', selected);
+        panel.hidden = !selected;
+      }
       const value = search.value.trim();
       const terms = value.toLowerCase().split(/\s+/).filter(Boolean);
       let visible = 0;
@@ -69,7 +125,7 @@ const { base } = Astro.props;
       if (count.textContent !== message) count.textContent = message;
       if (save) {
         const url = new URL(window.location.href);
-        for (const [name, parameter] of [['q', value], ['status', status.value]]) {
+        for (const [name, parameter] of [['q', value], ['status', status.value], ['view', view.value === 'cards' ? 'cards' : '']]) {
           if (parameter) url.searchParams.set(name, parameter);
           else url.searchParams.delete(name);
         }
@@ -80,6 +136,8 @@ const { base } = Astro.props;
     search.value = (params.get('q') ?? '').slice(0, search.maxLength);
     const statusParam = params.get('status') ?? '';
     if ([...status.options].some((option) => option.value === statusParam)) status.value = statusParam;
+    view.value = params.get('view') === 'cards' ? 'cards' : 'table';
+    view.addEventListener('change', () => update(true, true));
     search.addEventListener('input', () => update(true));
     status.addEventListener('change', () => update(true));
     form.addEventListener('submit', (event) => { event.preventDefault(); update(true); });
