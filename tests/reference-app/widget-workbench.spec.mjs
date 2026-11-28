@@ -1,3 +1,4 @@
+import tokens from '../../packages/ui/src/design-tokens.json' with { type: 'json' };
 import { expect, test } from '@playwright/test';
 
 test('widget dashboard shows all fixture families at narrow and wide viewport widths', async ({ page }) => {
@@ -55,7 +56,7 @@ test('caller state controls update source and availability without moving focus'
   await expect(readings).toBeVisible();
   await state.selectOption('degraded');
   await expect(announcement).toContainText('degraded');
-  for (const theme of ['dark', 'light', 'amber', 'catppuccin', 'everforest', 'gruvbox', 'nord', 'osmium', 'vitesse']) {
+  for (const theme of tokens.themes) {
     await page.getByRole('combobox', { name: 'Theme' }).selectOption(theme);
     await expect(root).toHaveAttribute('data-tui-theme', theme);
     await expect(clock).toHaveAttribute('datetime', '2026-01-15T10:01:00Z');

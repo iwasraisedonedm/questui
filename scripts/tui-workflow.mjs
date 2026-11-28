@@ -1,3 +1,4 @@
+import tokens from '../packages/ui/src/design-tokens.json' with { type: 'json' };
 import { createHash, randomUUID } from 'node:crypto';
 import {
   existsSync,
@@ -28,7 +29,7 @@ const wrapperPath = 'src/components/tui/TuiTheme.astro';
 const dashboardPath = 'src/components/tui/OperationsDashboardExample.astro';
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 const json = (x) => JSON.stringify(x, null, 2) + '\n';
-const themes = ['dark', 'light', 'amber', 'catppuccin', 'everforest', 'gruvbox', 'nord', 'osmium', 'vitesse'];
+const { themes } = tokens;
 const presets = {
   frame: ['section-frame'],
   'command-palette': ['command-palette'],

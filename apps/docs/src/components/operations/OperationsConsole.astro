@@ -15,6 +15,8 @@ import {
 } from 'astro-tui-components';
 import { operationsEvents, operationsServices, stateLabels } from '../../lib/operations-data';
 
+import tokens from '../../../../../packages/ui/src/design-tokens.json';
+
 const byId = new Map(operationsServices.map((service) => [service.id, service]));
 const stateTone = { healthy: 'success', degraded: 'warning', maintenance: 'accent', offline: 'danger' } as const;
 const counts = {
@@ -35,15 +37,7 @@ const formatCount = (count: number, singular: string, plural = `${singular}s`) =
     <div class="operations-header-tools tui-cell-inline">
       <Badge tone="success">SIMULATION / ONLINE</Badge>
       <Select label="Theme" id="operations-theme" data-theme-control>
-        <option value="dark" selected>dark</option>
-        <option value="light">light</option>
-        <option value="amber">amber</option>
-        <option value="catppuccin">catppuccin</option>
-        <option value="everforest">everforest</option>
-        <option value="gruvbox">gruvbox</option>
-        <option value="nord">nord</option>
-        <option value="osmium">osmium</option>
-        <option value="vitesse">vitesse</option>
+        {tokens.themes.map(theme => <option value={theme} selected={theme === 'dark'}>{theme}</option>)}
       </Select>
       <Select label="Density" id="operations-density" data-density-control>
         <option value="compact">compact</option>

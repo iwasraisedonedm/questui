@@ -1,7 +1,8 @@
+import tokens from '../../packages/ui/src/design-tokens.json' with { type: 'json' };
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const themes = ['dark', 'light', 'amber', 'catppuccin', 'everforest', 'gruvbox', 'nord', 'osmium', 'vitesse'];
+const { themes } = tokens;
 
 test('component catalog passes WCAG 2.2 AA automated checks in every supported theme', async ({ page }) => {
   test.setTimeout(120_000);

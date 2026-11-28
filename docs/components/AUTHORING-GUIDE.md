@@ -77,7 +77,7 @@ Before calling the component complete, confirm:
 - The package export, README, API reference, preview registry, reference registry, and screenshot catalog agree.
 - A consumer can compose the component with native children and attributes.
 - Semantic HTML, accessible naming, focus, disabled and error behavior, and form behavior match the documented contract.
-- All nine themes use the intended roles without local palette overrides.
+- All stock themes use the intended roles without local palette overrides.
 - Captures are deterministic and show the intended default state.
 - Relevant OpenSpec tasks and gates accurately reflect the evidence collected.
 

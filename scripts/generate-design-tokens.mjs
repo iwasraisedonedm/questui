@@ -78,6 +78,9 @@ function generate(t) {
         .map(([k, v]) => decl('--tui-density-' + k, v))
         .join('\n') +
       '\n}\n';
+  const lightThemes = new Set(t.lightThemes);
+  if (lightThemes.size !== t.lightThemes.length || [...lightThemes].some((theme) => !t.themes.includes(theme)))
+    throw Error('Invalid light theme membership');
   for (const name of t.themes) {
     const palette = t.palettes[name];
     if (!palette || Object.keys(palette).length !== t.roles.length) throw Error('Invalid palette ' + name);
@@ -88,7 +91,7 @@ function generate(t) {
       '[data-tui-theme="' +
       name +
       '"] {\n' +
-      decl('color-scheme', name === 'light' ? 'light' : 'dark') +
+      decl('color-scheme', lightThemes.has(name) ? 'light' : 'dark') +
       '\n' +
       (name === 'dark' ? decl('--tui-font-mono', 'var(--tui-primitive-font-mono)') + '\n' : '') +
       t.roles.map((k) => decl('--tui-' + k, palette[k])).join('\n') +

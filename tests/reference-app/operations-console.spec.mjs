@@ -1,3 +1,4 @@
+import tokens from '../../packages/ui/src/design-tokens.json' with { type: 'json' };
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -43,7 +44,7 @@ test('event severity, all themes, and the confirmed local action behave as docum
   await page.getByLabel('Severity').selectOption('all');
   await expect(page.locator('[data-event]:visible')).toHaveCount(5);
 
-  const themes = ['dark', 'light', 'amber', 'catppuccin', 'everforest', 'gruvbox', 'nord', 'osmium', 'vitesse'];
+  const { themes } = tokens;
   for (const theme of themes) {
     await page.getByLabel('Theme').selectOption(theme);
     await expect(page.locator('html')).toHaveAttribute('data-tui-theme', theme);

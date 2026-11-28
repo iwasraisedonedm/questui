@@ -106,7 +106,7 @@ Color communicates role, not decoration. Components consume semantic tokens inst
 | `accent-strong` | A restrained accent-tinted background for selected or emphasized content |
 | `success`, `warning`, `danger` | Outcome and risk states that must also have a text, icon, or shape cue |
 
-The existing themes are `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, and `vitesse`. Every theme maps to the same semantic roles. A success badge means success in every theme; only its palette changes.
+The existing themes are `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, `vitesse`, `tokyo-night-dark`, and `tokyo-night-light`. Every theme maps to the same semantic roles. A success badge means success in every theme; only its palette changes.
 
 The default dark theme currently grounds those roles in these values. The other themes keep the same role mapping with their own palettes.
 
