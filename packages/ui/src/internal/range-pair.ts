@@ -1,5 +1,5 @@
 class TuiRangePair extends HTMLElement {
-  private controller?: AbortController;
+  private controller: AbortController | undefined;
   connectedCallback() {
     if (this.controller) return;
     const a = this.querySelector<HTMLInputElement>('[data-range-start]'),

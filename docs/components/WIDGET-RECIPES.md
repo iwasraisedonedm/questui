@@ -1,11 +1,11 @@
 # Widget recipes
 
-Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. There are 105 recipes, including a [52-type diagram atlas](DIAGRAM-ATLAS.md) built around original terminal-native examples. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
+Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. There are 106 recipes, including a [52-type diagram atlas](DIAGRAM-ATLAS.md) built around original terminal-native examples. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
 
 | Batch | Gallery | Examples |
 | --- | --- | --- |
 | 01 | `/widgets/01/` Operations & observability | Service Health, Regional Uptime, SLO Error Budget |
-| 02 | `/widgets/02/` AI & agents | Context Ledger, Review Gate, Token Spend |
+| 02 | `/widgets/02/` AI & agents | Trace Waterfall, Context Ledger, Review Gate |
 | 03 | `/widgets/03/` Analytics & data | Conversion Funnel, Retention Cohorts, Forecast Range |
 | 04 | `/widgets/04/` Delivery & developer workflows | Test Suite Matrix, HTTP Exchange Inspector, Asset Size Budget |
 | 05 | `/widgets/05/` Terminal web & product | ASCII Intro Plate, Product Spec Sheet, Code Quickstart |
@@ -25,6 +25,14 @@ pnpm tui add widget-service-health-panel --target /path/to/app --registry apps/d
 ```
 
 Review the plan and repeat with `--apply`. Use the installed `TuiTheme.astro` wrapper and import `src/components/tui/widgets/service-health-panel.astro`. Supply your own typed `data`; the gallery's fixtures are not installed. `title` and `class` are optional overrides. The default palette is Tokyo Night Night; inherited tokens adapt to the other project palettes and to your own CSS. The registry manages copied files with its usual conflict checks. Recipes do not poll, authenticate, or perform operational actions.
+
+## Trace waterfall
+
+Open `/widgets/02/#trace-waterfall` to compare overlapping operations and see where recorded retries spent time. Install `widget-trace-waterfall` the same way as the example above. Pass one trace's spans with unique IDs, names, start offsets and durations in milliseconds, optional parent IDs, and optional `ok`, `error`, or `unset` status. Use `null` for an unrecorded time; a measured zero duration is drawn as a single tick. Normalize absolute timestamps and validate third-party payloads before passing props. This is a read-only display, not a collector or OTLP parser.
+
+The axis begins at zero and ends at the latest complete interval; durations are not summed. The layout preserves partial records and names missing or cyclic parent references without inventing timing. A labeled, keyboard-scrollable table carries exact values without relying on color or JavaScript. Keep credentials and private attribute values out of operation names and other rendered fields.
+
+The standalone TypeScript model is covered by `pnpm check:ts7` (strict TypeScript 7). `pnpm check` also runs Astro's template-aware checker with the compatible compiler. The widget adds no browser script or runtime dependency.
 
 ## Design direction
 

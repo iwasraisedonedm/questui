@@ -1,0 +1,111 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+import WidgetFrame from '../WidgetFrame.astro';
+import { layoutTrace, type TraceSpan } from './trace-waterfall-model.ts';
+
+interface Props {
+  title?: string;
+  class?: string;
+  data?: { traceId?: string; spans: readonly TraceSpan[] };
+}
+
+const { title = 'Trace waterfall', class: className, data } = Astro.props;
+const { rows, endMs, omitted, invalidTiming } = layoutTrace(data?.spans);
+const result = { ok: 'OK', error: 'Error', unset: 'Not set' } as const;
+const percent = (ms: number) => endMs ? (ms / endMs) * 100 : 0;
+const time = (ms: number | null) => ms === null ? 'Not recorded' : `${ms} ms`;
+---
+
+<WidgetFrame {title} class={className}>
+  {rows.length ? <>
+    <p class="flex flex-wrap items-center gap-2 text-terminal-muted">
+      <Badge tone="accent">{rows.length} spans</Badge>
+      {endMs === null ? 'No complete timing intervals' : `Recorded extent: 0–${endMs} ms`}
+    </p>
+    <div class="tui-data-scroll trace-scroll" role="region" aria-label={title + ': span timings'} tabindex="0">
+      <table class="trace-table">
+        <caption class="sr-only">Span hierarchy and elapsed time relative to the start of the trace</caption>
+        <thead>
+          <tr>
+            <th scope="col">Operation</th>
+            <th scope="col">Result</th>
+            <th scope="col">Start</th>
+            <th scope="col">Duration</th>
+            <th scope="col">
+              <span>Elapsed time</span>
+              {endMs !== null && <span class="trace-axis tui-type-meta text-terminal-muted" aria-hidden="true">
+                <span>0 ms</span>{endMs > 0 && <span>{endMs} ms</span>}
+              </span>}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => <tr>
+            <th scope="row">
+              <span class="trace-operation" style={`--trace-depth:${Math.min(row.depth, 3)}`}>
+                {row.depth > 0 && <span aria-hidden="true" class="text-terminal-muted">└ </span>}{row.name}
+              </span>
+              {row.parentNote && <span class="block tui-type-meta text-terminal-muted">{row.parentNote}</span>}
+            </th>
+            <td class:list={row.status === 'error' ? 'text-terminal-danger' : row.status === 'ok' ? 'text-terminal-success' : 'text-terminal-muted'}>{result[row.status]}</td>
+            <td class="tabular-nums">{time(row.startMs)}</td>
+            <td class="tabular-nums">{time(row.durationMs)}</td>
+            <td>
+              {row.timing.kind === 'interval' ? <span class="trace-track" aria-hidden="true">
+                <span
+                  class:list={['trace-mark', { 'trace-instant': row.timing.durationMs === 0, 'trace-error': row.status === 'error' }]}
+                  style={`--trace-start:${percent(row.timing.startMs)}%;--trace-width:${percent(row.timing.durationMs)}%`}
+                ></span>
+              </span> : <span class="tui-type-meta text-terminal-muted">No interval</span>}
+            </td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+  </> : <p>No trace spans to display.</p>}
+  {omitted > 0 && <p class="tui-type-meta text-terminal-muted">{omitted} {omitted === 1 ? 'record' : 'records'} omitted: missing identity or duplicate ID.</p>}
+  {invalidTiming > 0 && <p class="tui-type-meta text-terminal-muted">{invalidTiming} {invalidTiming === 1 ? 'span has' : 'spans have'} invalid timing. Invalid intervals are not plotted.</p>}
+  {data?.traceId && <span slot="footer">Trace: {data.traceId}</span>}
+</WidgetFrame>
+
+<style>
+  .trace-scroll { position: relative; border: var(--tui-geometry-border) solid var(--tui-line); }
+  .trace-table { inline-size: 100%; min-inline-size: 44rem; table-layout: fixed; border-collapse: collapse; text-align: start; }
+  .trace-table th, .trace-table td {
+    padding: var(--tui-space-2);
+    vertical-align: middle;
+    text-align: start;
+    border-block-end: var(--tui-geometry-border) solid var(--tui-line);
+    overflow-wrap: anywhere;
+  }
+  .trace-table thead { background: var(--tui-raised); }
+  .trace-table thead th:nth-child(1) { inline-size: 31%; }
+  .trace-table thead th:nth-child(2) { inline-size: 11%; }
+  .trace-table thead th:nth-child(3), .trace-table thead th:nth-child(4) { inline-size: 12%; }
+  .trace-table tbody tr:last-child > * { border-block-end: 0; }
+  .trace-operation { display: block; padding-inline-start: calc(var(--trace-depth, 0) * var(--tui-space-2)); }
+  .trace-axis { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--tui-space-2); }
+  .trace-track {
+    display: block;
+    position: relative;
+    block-size: 1em;
+    border-block-end: var(--tui-geometry-border) solid var(--tui-line);
+  }
+  .trace-mark {
+    position: absolute;
+    inset-inline-start: var(--trace-start);
+    inset-block-start: 0;
+    inline-size: var(--trace-width);
+    block-size: 65%;
+    background: var(--tui-accent);
+  }
+  .trace-error { background: var(--tui-danger); }
+  .trace-instant {
+    inset-inline-start: min(var(--trace-start), calc(100% - var(--tui-geometry-border)));
+    inline-size: var(--tui-geometry-border);
+    block-size: 100%;
+  }
+  @media (forced-colors: active) {
+    .trace-mark { background: CanvasText; forced-color-adjust: none; }
+  }
+</style>

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "pnpm --filter astro-tui-components build:css && pnpm --filter @tui-components/docs dev",
     "build": "pnpm catalog:generate && pnpm --filter astro-tui-components build && pnpm --filter @tui-components/docs build",
-    "check": "pnpm --filter @tui-components/docs exec astro check --tsconfig ../../tsconfig.check.json",
+    "check": "pnpm --filter @tui-components/docs exec astro check --tsconfig ../../tsconfig.check.json && pnpm check:ts7",
     "test:interactions": "playwright test",
     "test:consumer": "node scripts/verify-packed-consumer.mjs",
     "validate": "pnpm catalog:inventory && pnpm design:check && pnpm quality && pnpm build && node scripts/verify-component-registry.mjs all && node scripts/verify-component-visual-catalog.mjs previews",
@@ -29,7 +29,8 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "quality": "pnpm check && pnpm lint && pnpm format:check",
-    "test:keyboard": "playwright test tests/accessibility/keyboard-smoke.spec.mjs tests/reference-app/component-directory.spec.mjs --browser=all"
+    "test:keyboard": "playwright test tests/accessibility/keyboard-smoke.spec.mjs tests/reference-app/component-directory.spec.mjs --browser=all",
+    "check:ts7": "node node_modules/typescript-native/bin/tsc --project tsconfig.native.json"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -37,6 +38,7 @@
     "@biomejs/biome": "2.6.8",
     "@playwright/test": "1.65.1",
     "astro": "7.4.13",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "typescript-native": "npm:typescript@7.0.2"
   }
 }

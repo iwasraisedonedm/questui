@@ -8,6 +8,7 @@ const targetRoot = 'src/components/tui/widgets/';
 const imports = /^import (\w+) from ['"]\.\.\/\.\.\/\.\.\/ui\/src\/components\/(\w+)\.astro['"];?$/gm;
 
 export function widgetDescriptor(widget) {
+  const batchRoot = sourceRoot + 'batch-' + widget.batch + '/';
   return {
     name: widget.name,
     type: 'registry:item',
@@ -18,7 +19,7 @@ export function widgetDescriptor(widget) {
     registryDependencies: ['@tui-components/theme'],
     files: [
       {
-        path: sourceRoot + 'batch-' + widget.batch + '/' + widget.slug + '.astro',
+        path: batchRoot + widget.slug + '.astro',
         type: 'registry:file',
         target: targetRoot + widget.slug + '.astro',
       },
@@ -27,6 +28,11 @@ export function widgetDescriptor(widget) {
         type: 'registry:file',
         target: targetRoot + 'WidgetFrame.astro',
       },
+      ...(widget.supportFiles ?? []).map((file) => ({
+        path: batchRoot + file,
+        type: 'registry:file',
+        target: targetRoot + file,
+      })),
     ],
   };
 }
@@ -34,7 +40,7 @@ export function widgetDescriptor(widget) {
 /** @param {string} root @param {typeof widgetRecipes[number]} widget @param {Map<string,string>} names */
 export async function emitWidget(root, widget, names) {
   const descriptor = widgetDescriptor(widget);
-  const [recipe, frame] = await Promise.all(
+  const [recipe, ...support] = await Promise.all(
     descriptor.files.map(async (file) => ({ ...file, content: await readFile(resolve(root, file.path), 'utf8') })),
   );
   const dependencies = new Set(descriptor.registryDependencies);
@@ -50,5 +56,5 @@ export async function emitWidget(root, widget, names) {
     });
   if (!count || !recipe.content.includes("'./WidgetFrame.astro'"))
     throw Error('Invalid widget imports: ' + widget.slug);
-  return { ...descriptor, registryDependencies: [...dependencies], files: [recipe, frame] };
+  return { ...descriptor, registryDependencies: [...dependencies], files: [recipe, ...support] };
 }
