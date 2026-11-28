@@ -70,7 +70,14 @@ for (const url of records) {
   assert.match(page, /Latest observation/);
   assert.ok(page.includes('href="/services/"'));
 }
-assert.match(read('dist/services/event-ingest/index.html'), />0 ms</);
+const ingest = read('dist/services/event-ingest/index.html');
+assert.match(ingest, />0 ms</);
+assert.match(ingest, /Dependency map for Event ingest/);
+assert.match(ingest, /Edge gateway → Event ingest/);
+assert.match(ingest, /Report export → Event ingest/);
+assert.match(ingest, /Event ingest → Queue worker/);
+for (const id of ['edge-gateway', 'report-export', 'queue-worker'])
+  assert.ok(ingest.includes('href="/services/' + id + '/"'));
 assert.match(read('dist/services/cache-mirror/index.html'), />Not reported</);
 console.log(
   'Standalone infrastructure starter verified: registry imports, unchanged caller source, all nine routes, and measured zero vs missing latency. Fixture: ' +

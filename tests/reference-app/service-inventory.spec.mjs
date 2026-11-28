@@ -85,7 +85,18 @@ test('service records and skip navigation work without JavaScript', async ({ bro
     await page.getByRole('link', { name: 'View record: Cache mirror' }).press('Enter');
     await expect(page).toHaveURL(inventory + 'cache-mirror/');
     await expect(page.getByText('Not reported', { exact: true })).toHaveCount(2);
-    await expect(page.getByText('Unknown', { exact: true })).toBeVisible();
+    const facts = page
+      .locator('section')
+      .filter({ has: page.getByRole('heading', { name: 'Service record', exact: true }) });
+    await expect(facts.getByText('Unknown', { exact: true })).toBeVisible();
+    const topology = page.getByRole('region', { name: 'Dependency map for Cache mirror diagram' });
+    await expect(topology).toBeVisible();
+    await page.getByText('Nodes and connections', { exact: true }).press('Enter');
+    await expect(page.getByText('Cache mirror → Artifact store', { exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Artifact store', exact: true }).press('Enter');
+    await expect(page).toHaveURL(inventory + 'artifact-store/');
+    await expect(page.getByText('No direct dependencies listed.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Cache mirror', exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'All services' }).press('Enter');
     await expect(page).toHaveURL(inventory);
   } finally {
@@ -142,4 +153,41 @@ test('the status strip and records share one compact workspace', async ({ page }
   expect(tableTop).toBeLessThan(325);
   const label = marks.filter({ hasText: 'Maintenance' }).locator('span').first();
   expect(await label.evaluate((el) => el.offsetHeight)).toBeLessThan(25);
+});
+
+test('a service detail shows only direct links in both directions and scrolls the topology locally', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  await page.goto(inventory + 'event-ingest/');
+  const topology = page.getByRole('region', { name: 'Dependency map for Event ingest diagram' });
+  const relationships = page.locator('dl').filter({ hasText: 'Depended on by' });
+  const dependencyList = relationships.locator('dd').filter({ hasText: 'Queue worker' });
+  const dependentList = relationships.locator('dd').filter({ hasText: 'Edge gateway' });
+  await expect(dependencyList.getByRole('link')).toHaveText(['Queue worker']);
+  await expect(dependentList.getByRole('link')).toHaveText(['Edge gateway', 'Report export']);
+  await expect(topology.locator('svg text')).toHaveText([
+    'Edge gateway',
+    'Healthy',
+    'Report export',
+    'Offline',
+    'Event ingest',
+    'Healthy',
+    'Queue worker',
+    'Degraded',
+  ]);
+
+  await topology.focus();
+  await expect(topology).toBeFocused();
+  expect(await topology.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+  await topology.press('ArrowRight');
+  await expect.poll(() => topology.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await page.getByText('Nodes and connections', { exact: true }).press('Enter');
+  for (const edge of ['Edge gateway → Event ingest', 'Report export → Event ingest', 'Event ingest → Queue worker'])
+    await expect(page.getByText(edge, { exact: true })).toBeVisible();
+  await expect(page.getByText('Cache mirror', { exact: true })).toHaveCount(0);
+  const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
 });
