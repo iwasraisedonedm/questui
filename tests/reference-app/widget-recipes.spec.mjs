@@ -5,10 +5,10 @@ import { widgetBatches } from '../../packages/widgets/src/catalog.mjs';
 test('all batches preview ten recipes, with no document overflow at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 850 });
   await page.goto('/widgets/');
-  await expect(page.locator('[data-flagship] h2')).toHaveCount(widgetBatches.length);
+  await expect(page.locator('[data-flagship] h3')).toHaveCount(widgetBatches.length);
   for (const { id, entries } of widgetBatches) {
     await page.goto('/widgets/' + id + '/');
-    await expect(page.locator('[data-widget-recipe] > h2')).toHaveCount(10);
+    await expect(page.locator('[data-widget-recipe] > h3')).toHaveCount(10);
     for (const { slug, title } of entries) {
       const entry = page.locator('#' + slug);
       await expect(entry.getByRole('heading', { name: title, exact: true })).toBeVisible();

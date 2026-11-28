@@ -68,6 +68,12 @@ The contract SHALL expose square frame styles for a deliberately framed workspac
 - **THEN** it renders two 3px outer rails with a 2px gap (6px visible stroke within an 8px footprint), a 2px solid primary region and a 1px solid nested widget
 - **AND** focus and shared seams remain governed separately
 
+#### Scenario: A titled region nests inside a titled workspace
+- **WHEN** a workbench supplies optional border titles to its workspace and task region
+- **THEN** the workspace title interrupts its rails at logical inline start and the region title interrupts its single border at logical inline end
+- **AND** a 1px widget border stays uninterrupted while semantic in-flow labels remain available
+- **AND** titles mirror in right-to-left layouts, match the frame surface, and wrap without hiding the body
+
 ### Requirement: Evidence-based benchmarking
 Reference-derived design recommendations SHALL identify source and observed versus inferred values; DTCG interchange SHALL be distinguished from internal CSS-specific tokens.
 #### Scenario: A reference site is benchmarked
