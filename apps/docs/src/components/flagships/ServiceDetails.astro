@@ -1,5 +1,5 @@
 ---
-import { Badge, KeyValue, SectionFrame } from 'astro-tui-components';
+import { Badge, KeyValue, SectionFrame, ServiceTopology } from 'astro-tui-components';
 import { formatLatency, serviceInventory, serviceStatuses, type Service } from '../../lib/service-inventory';
 interface Props { base: string; service: Service }
 const { base, service } = Astro.props;
@@ -10,6 +10,20 @@ const dependencies = service.dependencies.map((id) => {
   if (!dependency) throw new Error(`Unknown dependency ${id} for ${service.id}`);
   return dependency;
 });
+const dependents = serviceInventory.filter((record) => record.dependencies.includes(service.id));
+const relationships = [
+  { title: 'Depends on', records: dependencies, empty: 'No direct dependencies listed.' },
+  { title: 'Depended on by', records: dependents, empty: 'No direct dependents listed.' },
+];
+const nodes = [...new Set([...dependents, service, ...dependencies])].map((record) => ({
+  id: record.id,
+  name: record.name,
+  status: serviceStatuses[record.status].label,
+}));
+const links = [
+  ...dependents.map((record) => ({ from: record.id, to: service.id })),
+  ...dependencies.map((record) => ({ from: service.id, to: record.id })),
+];
 const facts = [
   { key: 'Owner', value: service.owner },
   { key: 'Region', value: service.region },
@@ -28,9 +42,24 @@ const facts = [
   <SectionFrame heading="Latest observation" headingLevel={2}>
     <p>{service.observation}</p>
   </SectionFrame>
-  <SectionFrame heading="Dependencies" headingLevel={2}>
-    {dependencies.length ? <ul class="list-disc ps-5">
-      {dependencies.map((dependency) => <li><a class="text-terminal-accent underline" href={`${base}${dependency.id}/`}>{dependency.name}</a></li>)}
-    </ul> : <p>No dependencies listed in this snapshot.</p>}
+  <SectionFrame heading="Service dependencies" headingLevel={2}>
+    {links.length > 0 ? (
+      <div class="tui-flow">
+        <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {relationships.map(({ title, records, empty }) => (
+            <div>
+              <dt class="font-semibold">{title}</dt>
+              <dd>
+                {records.length ? <ul class="list-disc ps-5">
+                  {records.map((record) => <li><a class="text-terminal-accent underline" href={`${base}${record.id}/`}>{record.name}</a></li>)}
+                </ul> : <p>{empty}</p>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p class="text-terminal-muted">Direct relationships in this snapshot. Arrows point toward the service being depended on.</p>
+        <ServiceTopology class="max-w-xl" label={`Dependency map for ${service.name}`} services={nodes} {links} />
+      </div>
+    ) : <p>No direct dependencies or dependents listed in this snapshot.</p>}
   </SectionFrame>
 </div>

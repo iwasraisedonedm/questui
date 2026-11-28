@@ -18,6 +18,7 @@ export const serviceInventorySelectors = {
   KeyValue: 'key-value',
   SectionFrame: 'section-frame',
   Select: 'select',
+  ServiceTopology: 'service-topology',
   Table: 'table',
 };
 /** @param {{detail: string, additionalRoutes?: string[]}} starter */
