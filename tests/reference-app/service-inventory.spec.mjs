@@ -110,3 +110,36 @@ test('view feedback runs only for a deliberate switch and respects reduced motio
   await expect(page.getByRole('table', { name: 'Service records' })).toBeVisible();
   await expect(view).toBeFocused();
 });
+
+test('the status strip and records share one compact workspace', async ({ page }) => {
+  await page.setViewportSize({ width: 1120, height: 820 });
+  await page.goto(inventory);
+  const workspace = page.locator('[data-service-inventory]');
+  const overview = workspace.locator('figure');
+  const toolbar = workspace.locator('.inventory-toolbar');
+  const marks = overview.locator('.tui-bar-chart__row');
+  const bounds = await marks.evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().top));
+  expect(new Set(bounds).size).toBe(1);
+  await expect(overview).toHaveCSS('border-top-width', '0px');
+  await expect(overview).toHaveCSS('border-bottom-width', '1px');
+  await expect(toolbar).toHaveCSS('border-bottom-width', '1px');
+  const chartInk = await marks
+    .first()
+    .locator('i')
+    .evaluate((node) => {
+      const styles = getComputedStyle(node);
+      const sample = document.createElement('span');
+      sample.style.color = 'var(--tui-muted)';
+      node.append(sample);
+      return [styles.backgroundColor, getComputedStyle(sample).color];
+    });
+  expect(chartInk[0]).toBe(chartInk[1]);
+  const latency = workspace.getByRole('cell', { name: '0 ms', exact: true });
+  await expect(latency).toHaveCSS('font-variant-numeric', 'tabular-nums');
+  const table = workspace.getByRole('table', { name: 'Service records' });
+  await expect(table.locator('tbody tr').nth(1).locator('th')).toHaveCSS('border-left-width', '0px');
+  const tableTop = await table.evaluate((table) => table.getBoundingClientRect().top);
+  expect(tableTop).toBeLessThan(325);
+  const label = marks.filter({ hasText: 'Maintenance' }).locator('span').first();
+  expect(await label.evaluate((el) => el.offsetHeight)).toBeLessThan(25);
+});
