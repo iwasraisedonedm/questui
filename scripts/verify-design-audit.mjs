@@ -56,8 +56,8 @@ const css = readFileSync(new URL('../packages/ui/src/contract.css', import.meta.
 const borders = Object.fromEntries(
   Object.entries({
     normal: '1px',
-    workspace: '4px',
-    'workspace-rail': '1px',
+    workspace: '6px',
+    'workspace-rail': '2px',
     'workspace-gap': '2px',
     region: '1.5px',
   }).map(([k, v]) => ['--tui-semantic-border-' + k, v]),

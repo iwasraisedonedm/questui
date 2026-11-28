@@ -7,7 +7,7 @@ const rules = {
   'empty-state': ['warning', 'Expose an understandable status or state message.'],
   'frame-recipe': [
     'error',
-    'Restore the canonical 4px double workspace, 1.5px single region and 1px single widget recipes.',
+    'Restore the canonical 6px double workspace, 1.5px single region and 1px single widget recipes.',
   ],
 };
 
@@ -157,15 +157,15 @@ export function scanDesignSource(path, original, squareTokens = new Set(), allow
 export function checkFrameRecipe(source, path, resolvedValues) {
   const requirements = [
     ['.tui-frame', 'border', '--tui-semantic-border-normal', '1px', ' solid '],
-    ['.tui-frame--workspace', 'border', '--tui-semantic-border-workspace-rail', '1px', ' solid '],
-    ['.tui-frame--workspace::before', 'border', '--tui-semantic-border-workspace-rail', '1px', ' solid '],
+    ['.tui-frame--workspace', 'border', '--tui-semantic-border-workspace-rail', '2px', ' solid '],
+    ['.tui-frame--workspace::before', 'border', '--tui-semantic-border-workspace-rail', '2px', ' solid '],
     ['.tui-frame--workspace::before', 'inset', '--tui-semantic-border-workspace-gap', '2px', ''],
     ['.tui-frame--region', 'border', '--tui-semantic-border-region', '1.5px', ' solid '],
   ];
   const findings =
-    resolvedValues['--tui-semantic-border-workspace'] === '4px'
+    resolvedValues['--tui-semantic-border-workspace'] === '6px'
       ? []
-      : [add(source, path, 'frame-recipe', 0, 'The workspace footprint token must be 4px')];
+      : [add(source, path, 'frame-recipe', 0, 'The workspace footprint token must be 6px')];
   return findings.concat(
     requirements.flatMap(([selector, property, token, expected, suffix]) => {
       const escaped = selector.replace('.', '\\.');
