@@ -114,18 +114,19 @@ test('the workbench applies nested themes and densities and demonstrates square 
         layers,
         snapped,
         authored: getComputedStyle(el).getPropertyValue('--tui-semantic-border-region').trim(),
-        extraRail: rail.content,
+        extraRail: [rail.borderTopWidth, rail.top, rail.pointerEvents],
       };
     });
   const assertWidths = async () => {
     const { layers, snapped, authored, extraRail } = await frameStyles();
     expect(authored).toBe('1.5px');
     expect(layers).toEqual([
-      ['4px', 'double', '0px'],
+      ['1px', 'solid', '0px'],
       [snapped, 'solid', '0px'],
       ['1px', 'solid', '0px'],
     ]);
-    expect(extraRail).toBe('none');
+    expect(extraRail).toEqual(['1px', '2px', 'none']);
+    expect(parseFloat(layers[0][0]) + parseFloat(extraRail[0]) + parseFloat(extraRail[1])).toBe(4);
   };
   const title = sample.getByRole('heading', { name: 'WORKSPACE / 4px DOUBLE' });
   const widgetBody = root.locator('.tui-widget-body').first();
@@ -189,7 +190,11 @@ test('workspace title cuts the double border, wraps at zoom, and follows logical
       const outer = parseFloat(getComputedStyle(el).borderTopWidth);
       return {
         outerTop: a.top,
-        borderBottom: a.top + outer,
+        borderBottom:
+          a.top +
+          outer +
+          parseFloat(getComputedStyle(el, '::before').top) +
+          parseFloat(getComputedStyle(el, '::before').borderTopWidth),
         titleTop: b.top,
         titleBottom: b.bottom,
         bodyTop: c.top,
@@ -234,8 +239,8 @@ test('workspace title cuts the double border, wraps at zoom, and follows logical
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(title).toBeVisible();
   await expect(untitled.locator('.tui-frame-title')).toHaveCount(0);
-  await expect(untitled).toHaveCSS('border-top-width', '4px');
-  await expect(untitled).toHaveCSS('border-top-style', 'double');
+  await expect(untitled).toHaveCSS('border-top-width', '1px');
+  expect(await untitled.evaluate((el) => getComputedStyle(el, '::before').borderTopWidth)).toBe('1px');
 });
 
 test('nested frame titles alternate across the top edges and leave the inner border continuous', async ({ page }) => {
