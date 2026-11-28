@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import Flowchart from '../../../ui/src/components/Flowchart.astro';
+
+type Diagram = Pick<ComponentProps<typeof Flowchart>, 'nodes' | 'edges'>;
+interface Props { title?: string; class?: string; data?: Diagram & { context?: string } }
+const { title = 'Decision circuit', data, class: className } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.nodes.length ? <Flowchart label="Decision paths" nodes={data.nodes} edges={data.edges} /> : <p>No decision path supplied.</p>}
+  {data?.context && <span slot="footer">{data.context}</span>}
+</WidgetFrame>

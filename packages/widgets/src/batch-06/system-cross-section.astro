@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import ArchitectureDiagram from '../../../ui/src/components/ArchitectureDiagram.astro';
+
+type Diagram = Pick<ComponentProps<typeof ArchitectureDiagram>, 'nodes' | 'edges'>;
+interface Props { title?: string; class?: string; data?: Diagram & { context?: string } }
+const { title = 'System cross-section', data, class: className } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.nodes.length ? <ArchitectureDiagram label="System boundaries" nodes={data.nodes} edges={data.edges} /> : <p>No architecture snapshot supplied.</p>}
+  {data?.context && <span slot="footer">{data.context}</span>}
+</WidgetFrame>

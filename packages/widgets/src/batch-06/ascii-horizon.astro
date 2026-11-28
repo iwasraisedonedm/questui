@@ -1,0 +1,15 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import AsciiCanvas from '../../../ui/src/components/AsciiCanvas.astro';
+
+interface Props { title?: string; class?: string; data?: { rows: string[]; description: string; caption?: string } }
+const { title = 'ASCII horizon', data, class: className } = Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.rows.some((row) => row.trim()) ? (
+    <div class="min-w-0 text-terminal-accent">
+      <AsciiCanvas rows={data.rows} label={data.description} role="region" tabindex="0" aria-label="ASCII illustration, scrollable" class="overflow-x-auto [&_pre]:w-max [&_pre]:mx-auto [&_pre]:overflow-visible" />
+    </div>
+  ) : <p>No ASCII artwork supplied.</p>}
+  {data?.caption && <span slot="footer">{data.caption}</span>}
+</WidgetFrame>

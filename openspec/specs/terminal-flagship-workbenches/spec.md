@@ -128,7 +128,7 @@ The documentation SHALL provide a gallery of runnable composed examples separate
 
 ### Requirement: Copy-and-own composed widget recipes
 
-The documentation SHALL present 50 distinct widget recipes in five collections of ten. Each recipe SHALL have a rendered preview of a distinct job and an install path in the local registry. Recipes SHALL use canonical semantic theme tokens and caller-owned typed inputs, provide a deliberate empty state and not require a live provider. Any native interaction SHALL remain locally scoped.
+The documentation SHALL present at least 50 distinct widget recipes, retaining the original five collections of ten. Each recipe SHALL have a rendered preview of a distinct job and an install path in the local registry. Recipes SHALL use canonical semantic theme tokens and caller-owned typed inputs, provide a deliberate empty state and not require a live provider. Any native interaction SHALL remain locally scoped.
 
 #### Scenario: Consumer installs a service health recipe
 

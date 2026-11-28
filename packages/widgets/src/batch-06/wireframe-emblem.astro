@@ -1,0 +1,16 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import WireframeGraphic from '../../../ui/src/components/WireframeGraphic.astro';
+
+type Mesh = Pick<ComponentProps<typeof WireframeGraphic>, 'vertices' | 'edges' | 'rotation'>;
+interface Props { title?: string; class?: string; data?: Mesh & { description: string; caption?: string } }
+const { title = 'Wireframe emblem', data, class: className } = Astro.props;
+const valid = data?.vertices.length && data.vertices.every(({x,y,z}) => [x,y,z].every(Number.isFinite));
+---
+<WidgetFrame {title} class={className}>
+  {data && valid ? (
+    <WireframeGraphic label={data.description} vertices={data.vertices} edges={data.edges} rotation={data.rotation} class="[&_svg]:text-terminal-accent [&_svg]:max-h-40" />
+  ) : <p>No valid wireframe mesh supplied.</p>}
+  {data?.caption && <span slot="footer">{data.caption}</span>}
+</WidgetFrame>
