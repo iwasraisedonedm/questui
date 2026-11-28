@@ -1,6 +1,6 @@
 # Widget recipes
 
-Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. The 54 recipes include five original collections of ten and four diagrams and art pieces. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
+Open `/widgets/` for rendered, themable recipes. Unlike individual components and general-purpose blocks, a recipe is a finished little panel for one job. The 59 recipes include five original collections of ten, four diagrams and art pieces, and five square data views. Each preview lists its local registry name, and its registry JSON includes the copyable Astro source and existing primitives needed to build it.
 
 | Batch | Gallery | Examples |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Open `/widgets/` for rendered, themable recipes. Unlike individual components an
 | 04 | `/widgets/04/` Delivery & developer workflows | Test Suite Matrix, HTTP Exchange Inspector, Asset Size Budget |
 | 05 | `/widgets/05/` Terminal web & product | ASCII Intro Plate, Product Spec Sheet, Code Quickstart |
 | 06 | `/widgets/06/` Diagrams & terminal art | System Cross-Section, Decision Circuit, ASCII Horizon, Wireframe Emblem |
+| 07 | `/widgets/07/` Square data views | Milestone Dependency Map, Delivery Lanes, Load Heatmap, Latency Distribution, Scope Change Waterfall |
 
 From a provider checkout with the registry built, preview a local install:
 
