@@ -1,0 +1,21 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Stage = {label:string; cards:{title:string; owner:string}[]};
+interface Props {title?:string; class?:string; data?:{lanes:Stage[]}}
+const {title='Delivery lanes',class:className,data}=Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.lanes.length ? <ol role="list" class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11ch),1fr))] gap-2">
+    {data.lanes.map((lane,index)=><li class="min-w-0 border border-terminal-line bg-terminal-bg">
+      <div class="tui-inline-flow justify-between border-b border-terminal-line p-2">
+        <strong><span aria-hidden="true" class="text-terminal-muted">{String(index+1).padStart(2,'0')} / </span>{lane.label}</strong>
+        <Badge aria-label={lane.cards.length+' cards'}>{lane.cards.length}</Badge>
+      </div>
+      {lane.cards.length ? <ul role="list" class="divide-y divide-terminal-line">
+        {lane.cards.map(card=><li class="p-2"><strong>{card.title}</strong><p class="text-terminal-muted tui-type-meta">{card.owner}</p></li>)}
+      </ul> : <p class="p-2 text-terminal-muted">No cards</p>}
+    </li>)}
+  </ol> : <p>No delivery stages supplied.</p>}
+</WidgetFrame>

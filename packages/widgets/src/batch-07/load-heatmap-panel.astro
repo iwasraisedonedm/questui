@@ -1,0 +1,15 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import Heatmap from '../../../ui/src/components/Heatmap.astro';
+
+type Matrix = Pick<ComponentProps<typeof Heatmap>, 'columns' | 'rows'>;
+interface Props {title?:string; class?:string; data?:Matrix & {unit:string}}
+const {title='Load heatmap',class:className,data}=Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.columns.length && data.rows.length ? <>
+    <Heatmap label={`Load by region and hour (${data.unit})`} columns={data.columns} rows={data.rows} />
+    <p class="tui-type-meta text-terminal-muted">A dash means not reported. Zero is measured.</p>
+  </> : <p>No load observations supplied.</p>}
+</WidgetFrame>

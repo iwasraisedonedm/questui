@@ -1,0 +1,12 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import Histogram from '../../../ui/src/components/Histogram.astro';
+
+interface Props {title?:string; class?:string; data?:{ samples:number[]; bins?:number }}
+const {title='Latency distribution',class:className,data}=Astro.props;
+const samples=data?.samples.filter(n=>Number.isFinite(n)&&n>=0)??[];
+---
+<WidgetFrame {title} class={className}>
+  {samples.length ? <Histogram label="Latency bins (ms) / request count" values={samples} bins={data?.bins} /> : <p>No latency samples supplied.</p>}
+  {samples.length>0 && <span slot="footer">{samples.length} reported samples</span>}
+</WidgetFrame>

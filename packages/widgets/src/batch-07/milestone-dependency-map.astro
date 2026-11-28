@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WidgetFrame from '../WidgetFrame.astro';
+import DependencyGraph from '../../../ui/src/components/DependencyGraph.astro';
+
+type Graph = Pick<ComponentProps<typeof DependencyGraph>, 'nodes' | 'edges'>;
+interface Props { title?: string; class?: string; data?: Graph & { note?: string } }
+const {title='Milestone dependency map',class:className,data}=Astro.props;
+---
+<WidgetFrame {title} class={className}>
+  {data?.nodes.length ? <DependencyGraph label="Prerequisite flow" nodes={data.nodes} edges={data.edges} /> : <p>No milestone dependencies supplied.</p>}
+  {data?.note && <span slot="footer">{data.note}</span>}
+</WidgetFrame>

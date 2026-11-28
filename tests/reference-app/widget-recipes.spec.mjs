@@ -79,3 +79,35 @@ test('diagram text alternatives and original art work without JavaScript', async
     await page.close();
   }
 });
+
+test('square data views keep relationships, missing readings, and totals readable without JavaScript', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 850 } });
+  try {
+    await page.goto('/widgets/07/');
+    const flow = page.locator('#milestone-dependency-map');
+    await flow.getByText('Nodes and connections', { exact: true }).press('Enter');
+    await expect(flow.getByText('Draft docs → Release ready', { exact: true })).toBeVisible();
+    await expect(flow.getByText('Verify build → Release ready', { exact: true })).toBeVisible();
+    await expect(page.locator('#delivery-lanes').getByText('No cards', { exact: true })).toBeVisible();
+
+    const load = page.locator('#load-heatmap-panel');
+    await expect(
+      load.getByRole('row', { name: /^Central/ }).getByRole('cell', { name: '0', exact: true }),
+    ).toBeVisible();
+    await expect(load.getByRole('row', { name: /^East/ }).getByRole('cell', { name: '—', exact: true })).toBeVisible();
+    const distribution = page.locator('#latency-distribution-panel');
+    const emptyBin = distribution.locator('.tui-histogram > div').filter({ hasText: /^0$/ });
+    await expect(emptyBin.locator('i')).toHaveCSS('height', '0px');
+    await expect(emptyBin.locator('span')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await distribution.getByText('Data table', { exact: true }).press('Enter');
+    await expect(distribution.getByRole('row')).toHaveCount(6);
+    const waterfall = page.locator('#scope-change-waterfall');
+    await waterfall.getByText('Data table', { exact: true }).press('Enter');
+    await expect(waterfall.getByRole('row', { name: 'Duplicates -2 12' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await page.close();
+  }
+});

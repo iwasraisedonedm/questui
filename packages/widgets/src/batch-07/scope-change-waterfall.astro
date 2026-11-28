@@ -1,0 +1,11 @@
+---
+import WidgetFrame from '../WidgetFrame.astro';
+import WaterfallChart from '../../../ui/src/components/WaterfallChart.astro';
+
+interface Props {title?:string; class?:string; data?:{unit:string; changes:{label:string; value:number}[]}}
+const {title='Scope change waterfall',class:className,data}=Astro.props;
+const changes=data?.changes.filter(({value})=>Number.isFinite(value))??[];
+---
+<WidgetFrame {title} class={className}>
+  {data && changes.length ? <WaterfallChart label={`Recorded scope changes (${data.unit})`} data={changes} /> : <p>No scope changes supplied.</p>}
+</WidgetFrame>

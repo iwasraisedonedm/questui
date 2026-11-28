@@ -4,6 +4,7 @@ import analytics from './batch-03/fixtures.mjs';
 import delivery from './batch-04/fixtures.mjs';
 import product from './batch-05/fixtures.mjs';
 import graphics from './batch-06/fixtures.mjs';
+import visualData from './batch-07/fixtures.mjs';
 
 export const widgetBatches = [
   {
@@ -42,6 +43,12 @@ export const widgetBatches = [
     summary: 'Explain system flows or give a page a distinctive terminal illustration.',
     entries: graphics,
   },
+  {
+    id: '07',
+    title: 'Square data views',
+    summary: 'Follow dependencies, scan delivery lanes, and compare loads, distributions and changes.',
+    entries: visualData,
+  },
 ].map(({ id, entries, ...batch }) => ({
   ...batch,
   id,
@@ -56,7 +63,7 @@ export const widgetBatches = [
 export const widgetRecipes = widgetBatches.flatMap(({ entries }) => entries);
 
 if (
-  widgetBatches.some(({ id, entries }) => entries.length !== (id === '06' ? 4 : 10)) ||
+  widgetBatches.some(({ id, entries }) => entries.length !== ({ '06': 4, '07': 5 }[id] ?? 10)) ||
   new Set(widgetRecipes.map(({ slug }) => slug)).size !== widgetRecipes.length ||
   widgetRecipes.some(
     ({ slug, title, summary, fixture }) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !title || !summary || !fixture,
