@@ -1,0 +1,31 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import LoginForm from '../../ui/src/components/LoginForm.astro';
+interface Props {
+  title: string;
+  description: string;
+  action?: string;
+  remember?: boolean;
+  recoveryHref?: string;
+  hiddenFields?: Record<string,string>;
+}
+const { title, description, action, remember, recoveryHref, hiddenFields = {} } = Astro.props;
+const configured = typeof action === 'string' && /^\/(?![\\/])[^\\\s]*$/.test(action);
+---
+<BlockFrame {title} {description}>
+  <div class="login">
+    {!configured && <p class="text-terminal-muted">Preview only. No sign-in endpoint is configured.</p>}
+    <fieldset disabled={!configured}>
+      <legend class="sr-only">Account credentials</legend>
+      <LoginForm action={configured ? action : '#'} label="Account credentials" {remember}>
+        {configured && Object.entries(hiddenFields).map(([name,value])=><input type="hidden" {name} {value} />)}
+      </LoginForm>
+    </fieldset>
+    {recoveryHref && <a href={recoveryHref}>Recover account access</a>}
+  </div>
+</BlockFrame>
+<style>
+  .login { display:grid; gap:var(--tui-space-2); max-inline-size:45ch; min-inline-size:0; }
+  fieldset { min-inline-size:0; margin:0; border:0; padding:0; }
+  a { text-decoration:underline; text-underline-offset:.2em; }
+</style>

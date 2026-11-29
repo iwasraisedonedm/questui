@@ -1,4 +1,6 @@
-import { roadmap, decodeExample } from '../../../../packages/blocks/src/roadmap.mjs';
+import { decodeExample, roadmap } from '../../../../packages/blocks/src/roadmap.mjs';
+import { linedExamples } from './lined-block-examples';
+
 type Value = string | number | null;
 const table = (headings: string[], values: Value[][]) => ({
   columns: headings.map((label, index) => ({ key: 'col' + index, label })),
@@ -79,6 +81,7 @@ export const editorialExamples = {
 };
 export const examples: Record<string, object> = {
   ...editorialExamples,
+  ...linedExamples,
   ...Object.fromEntries(roadmap.map((row) => [row.slug, decodeExample(row.kind, row.raw)])),
   'workspace-navigation': {
     destinations: [

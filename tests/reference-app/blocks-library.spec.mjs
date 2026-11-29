@@ -112,3 +112,31 @@ test('editorial specimen keeps navigation, disclosures and data available withou
     await context.close();
   }
 });
+
+test('lined blocks keep their useful behavior without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+    viewport: { width: 320, height: 800 },
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto('/blocks/lined-specimen/');
+    await expect(page.locator('script')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Jump to studio record' }).click();
+    await expect(page).toHaveURL(/#record$/);
+    await page.getByText('Data table', { exact: true }).press('Enter');
+    await expect(page.getByRole('row', { name: 'W05 84' })).toBeVisible();
+    await page.locator('summary').filter({ hasText: 'Tooling partners' }).press('Enter');
+    await expect(page.getByText('Signal Yard', { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+    await page.goto('/blocks/lined-route-recovery/');
+    await page.locator('summary').filter({ hasText: 'Components' }).press('Enter');
+    await expect(page.getByRole('link', { name: 'Open Components' })).toBeVisible();
+    await page.goto('/blocks/lined-sign-in/');
+    await expect(page.locator('input[autocomplete="username"]')).toBeDisabled();
+    await expect(page.locator('button[type="submit"]')).toBeDisabled();
+  } finally {
+    await context.close();
+  }
+});
