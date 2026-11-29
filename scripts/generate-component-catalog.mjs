@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { catalogFamilies } from '../apps/docs/src/lib/catalog-families.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(resolve(root, p), 'utf8');
 const registry = [
@@ -8,6 +9,7 @@ const registry = [
 ].map((m) => ({ slug: m[1], name: m[2] }));
 const dir = 'apps/docs/src/components/previews/';
 const previewMap = new Map();
+const familyByPreview = new Map(catalogFamilies.map(({ id, preview }) => [preview + '.astro', id]));
 // Extract only literal preview metadata, never execute Astro expressions.
 function literal(header, key) {
   if (!['description', 'usage', 'api'].includes(key)) throw Error('Unknown metadata key');
@@ -30,12 +32,15 @@ function literal(header, key) {
 }
 for (const file of readdirSync(resolve(root, dir)).filter((p) => p.endsWith('.astro'))) {
   const source = read(dir + file);
+  const family = familyByPreview.get(file);
   for (const m of source.matchAll(/<ComponentPreview\s+name="([^"]+)"\s+slug="([^"]+)"/g)) {
+    if (!family) throw Error('Missing catalog family for ' + file);
     if (previewMap.has(m[2])) throw Error('Duplicate preview ' + m[2]);
     const header = source.slice(m.index, source.indexOf('</ComponentPreview>', m.index));
     previewMap.set(m[2], {
       name: m[1],
       category: file.slice(0, -6),
+      family,
       previewSource: dir + file,
       description: literal(header, 'description'),
       usage: literal(header, 'usage'),
@@ -57,8 +62,8 @@ const components = registry.map((c) => {
     importStatement: 'import { ' + c.name + ' } from "astro-tui-components";',
     apiNotes: preview.previewApi ?? row ?? null,
     apiStatus: preview.previewApi || row ? 'documented' : 'consult-source-and-preview',
-    apiUrl: '/components/#api-' + c.slug,
-    usageUrl: '/components/#usage-' + c.slug,
+    apiUrl: '/components/browse/' + preview.family + '/#api-' + c.slug,
+    usageUrl: '/components/browse/' + preview.family + '/#usage-' + c.slug,
     registryUrl: '/r/' + c.slug + '.json',
     slots: [...new Set([...source.matchAll(/<slot(?:\s+name="([^"]+)")?/g)].map((m) => m[1] ?? 'default'))],
     screenshot: existsSync(resolve(root, 'apps/docs/public/screenshots/components/' + c.slug + '.png'))
