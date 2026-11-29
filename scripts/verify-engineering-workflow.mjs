@@ -61,11 +61,10 @@ try {
     [join(skill, 'scripts/resolve-provider.mjs'), '--repo', repo, '--ref', 'main', '--query', 'Box'],
     { expected: 1 },
   );
-  assert.equal(
-    JSON.parse(fromSkill('validate-tokens.mjs', join(baselineFolder, 'packages/ui/src/design-tokens.json'))).themes,
-    9,
-  );
-  const broken = JSON.parse(readFileSync(join(baselineFolder, 'packages/ui/src/design-tokens.json')));
+  const baselineTokens = join(baselineFolder, 'packages/ui/src/design-tokens.json');
+  const broken = JSON.parse(readFileSync(baselineTokens, 'utf8'));
+  const themeCount = broken.themes.length;
+  assert.equal(JSON.parse(fromSkill('validate-tokens.mjs', baselineTokens)).themes, themeCount);
   broken.semantic.radius.surface = '{semantic.radius.surface}';
   const brokenPath = join(scratch, 'broken-tokens.json');
   writeFileSync(brokenPath, JSON.stringify(broken));
@@ -144,7 +143,10 @@ try {
       'Styles: canonical reset/theme/motion/utilities; local global, layout and focus styles. No duplicated layers.',
     ].join('\n') + '\n',
   );
-  assert.equal(JSON.parse(fromSkill('validate-tokens.mjs', join(target, 'design-tokens/source.json'))).themes, 9);
+  assert.equal(
+    JSON.parse(fromSkill('validate-tokens.mjs', join(target, 'design-tokens/source.json'))).themes,
+    themeCount,
+  );
   const after = JSON.parse(fromSkill('inventory.mjs', '--root', target));
   for (const path of [
     'AGENTS.md',

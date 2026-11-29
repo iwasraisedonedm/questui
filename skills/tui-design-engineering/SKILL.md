@@ -2,7 +2,7 @@
 name: tui-design-engineering
 description: Implement, migrate, or audit a compact terminal-style design system in Astro and Tailwind CSS v4 using pinned canonical components and tokens. Use for scoped terminal UI work, design-system rollouts, and design drift repair; not for terminal process execution or unrelated web projects.
 metadata:
-  version: "3.1.0"
+  version: "3.1.1"
 ---
 
 # TUI Design Engineering
