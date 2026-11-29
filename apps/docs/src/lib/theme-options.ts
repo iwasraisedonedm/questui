@@ -35,6 +35,6 @@ export const themeGroups = [
         ? 'Classic dark'
         : id === 'catppuccin'
           ? 'Catppuccin (legacy)'
-          : id[0].toUpperCase() + id.slice(1)),
+          : id.charAt(0).toUpperCase() + id.slice(1)),
   })),
 }));
