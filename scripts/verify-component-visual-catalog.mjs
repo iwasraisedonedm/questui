@@ -109,6 +109,10 @@ const compressedDocumentAndCss = (markup) => {
 const fullCompressedBytes = compressedDocumentAndCss(html);
 if (compressedDocumentAndCss(directory) >= fullCompressedBytes / 4)
   fail('the directory lost its HTML and CSS size advantage.');
+const catalog = JSON.parse(readFileSync(resolve(docsRoot, 'component-catalog.json'), 'utf8'));
+const catalogBySlug = new Map(catalog.components.map((item) => [item.slug, item]));
+if (catalogBySlug.size !== previews.length || catalog.components.length !== previews.length)
+  fail('generated component catalog coverage mismatch.');
 const familyPreviews = [];
 for (const { id, preview } of catalogFamilies) {
   if (!directory.includes(`href="/components/browse/${id}/"`) || !html.includes(`id="${id}"`))
@@ -122,9 +126,14 @@ for (const { id, preview } of catalogFamilies) {
   if (!expected.length || JSON.stringify(mounted.sort()) !== JSON.stringify(expected.sort()))
     fail('wrong preview family: ' + id);
   for (const slug of mounted) {
+    const entry = catalogBySlug.get(slug);
     if (
       !['api', 'usage'].every(
-        (kind) => family.includes(`href="#${kind}-${slug}"`) && family.includes(`id="${kind}-${slug}"`),
+        (kind) =>
+          entry?.family === id &&
+          entry[kind + 'Url'] === `/components/browse/${id}/#${kind}-${slug}` &&
+          family.includes(`href="#${kind}-${slug}"`) &&
+          family.includes(`id="${kind}-${slug}"`),
       )
     )
       fail('missing family API or usage anchor: ' + slug);
