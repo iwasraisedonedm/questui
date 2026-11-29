@@ -565,3 +565,64 @@ test('reference conformance: keyboard focus clears a sticky pane heading', async
       .toBe(true);
   }
 });
+
+test('connected surfaces stay square with one uninterrupted group seam', async ({ page }) => {
+  await page.setViewportSize({ width: 760, height: 850 });
+  await page.goto('/design-system/');
+  await page.evaluate(() => {
+    const fixture = document.createElement('div');
+    fixture.id = 'surface-joins-fixture';
+    for (const group of [
+      'tui-card-group tui-card-group-connected',
+      'tui-panel-group tui-panel-group--horizontal',
+      'tui-grid tui-grid--connected',
+    ]) {
+      const surface = document.createElement('div');
+      surface.className = group;
+      surface.style.cssText = 'width:36rem;max-width:100%;--tui-card-min:10rem';
+      surface.innerHTML = [
+        '<div class="tui-box tui-box--double tui-box--shear-top"><span class="tui-box__corners"></span>Box</div>',
+        '<section class="tui-card-double"><span class="tui-card-double__eyebrow">Node</span>Card</section>',
+        '<section class="tui-frame tui-frame--region">Frame</section>',
+        '<section class="tui-widget"><a href="#surface-joins-fixture">Widget</a></section>',
+      ].join('');
+      fixture.append(surface);
+    }
+    const standalone = document.createElement('div');
+    standalone.className = 'tui-box tui-box--double tui-box--shear-top';
+    standalone.textContent = 'Independent box';
+    fixture.append(standalone);
+    document.querySelector('main').append(fixture);
+  });
+  const fixture = page.locator('#surface-joins-fixture');
+  for (const width of [760, 320]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const group of await fixture.locator(':scope > :is(.tui-card-group, .tui-panel-group, .tui-grid)').all()) {
+      await expect(group).toHaveCSS('gap', '1px');
+      await expect(group).toHaveCSS('padding-top', '1px');
+      for (const cell of await group.locator(':scope > *').all()) {
+        await expect(cell).toHaveCSS('border-top-width', '0px');
+        await expect(cell).toHaveCSS('border-right-width', '0px');
+        await expect(cell).toHaveCSS('border-bottom-width', '0px');
+        await expect(cell).toHaveCSS('border-left-width', '0px');
+        await expect(cell).toHaveCSS('border-radius', '0px');
+      }
+      expect(await group.locator('.tui-box').evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
+      await expect(group.locator('.tui-box__corners')).toBeHidden();
+      await expect(group.locator('.tui-card-double')).toHaveCSS('margin-top', '0px');
+      await expect(group.locator('.tui-card-double__eyebrow')).toHaveCSS('position', 'static');
+    }
+  }
+  const standalone = fixture.locator(':scope > .tui-box');
+  await expect(standalone).toHaveCSS('border-inline-start-width', '3px');
+  expect(await standalone.evaluate((el) => getComputedStyle(el, '::before').content)).not.toBe('none');
+  const grid = fixture.locator('.tui-grid--connected');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(grid).toHaveCSS('forced-color-adjust', 'none');
+  await expect(grid.locator('.tui-widget')).toHaveCSS('forced-color-adjust', 'auto');
+  const inkAndCanvas = await grid.evaluate((el) => [
+    getComputedStyle(el).backgroundColor,
+    getComputedStyle(el.firstElementChild).backgroundColor,
+  ]);
+  expect(inkAndCanvas[0]).not.toBe(inkAndCanvas[1]);
+});
