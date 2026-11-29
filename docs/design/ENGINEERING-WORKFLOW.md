@@ -14,7 +14,7 @@ The fixture runs outside the workspace and uses pinned Astro and Tailwind versio
 
 From a Git checkout with the pinned provider history available:
 
-    python3 scripts/package-tui-skill.py --out /tmp/tui-design-engineering-3.1.0.zip
+    python3 scripts/package-tui-skill.py --out /tmp/tui-design-engineering-3.1.1.zip
 
 The ZIP contains a single tui-design-engineering folder, its UI metadata, scripts, references, template, and limited offline source. assets/PROVENANCE.json names the fallback commit and hashes each input. Keep the archive intact for standalone import. Use the ChatGPT Skills upload interface if available; standalone import is separate from enabling the private modular plugin. For local Codex, extract the single top-level folder into your configured Codex skills directory, normally ~/.codex/skills, and invoke $tui-design-engineering. Do not overwrite an existing installation without comparing and preserving it.
 
@@ -25,7 +25,7 @@ Prefer a verified canonical commit for new authoring. The archive has limited fr
 - Git: revert the closeout PR if needed. Existing library exports, behavior and distribution are unchanged.
 - Target: restore the reviewed pre-migration source; for a managed registry installation use its existing rollback workflow.
 - Private plugin: preserve the current release and use its saved prior release/archive as the rollback reference. Check identity, manifest, audience, and scope before requesting any restoration. No npm tag, hosted CI, public listing or audience change is implied.
-- Standalone: retain the prior archive or folder if replacing one. Offline rendering covers one reference frame only. Browser evidence is targeted; real devices, assistive technology and deployed SSR are not certified.
+- Standalone: retain the prior archive or folder if replacing one. Offline rendering covers the limited reference frame recipe, not the component library. Browser evidence is targeted; real devices, assistive technology and deployed SSR are not certified.
 
 ## Track reconciliation
 
@@ -36,11 +36,15 @@ Prefer a verified canonical commit for new authoring. The archive has limited fr
 | C: widgets | All 20 C capability IDs have a checked reference in TASK.md. Rendered examples use caller-owned snapshots rather than production feeds. |
 | D: installation and migration | The documented [consumer workflow](../components/CONSUMER-WORKFLOW.md) remains the supported source installation route; this fixture also verifies migration with the packed artifact. |
 | E: plugin, design audit, integrated engineering | The owner-only TUI Design Architect v3.1.1 release shares the repository workflow and retains existing integrations. The v3.1.1 readback confirmed the canonical workflow; the resolver passed pinned exact, acronym, composition, missing and unavailable cases. Private v3.1.2 updates only the reference guidance and manifests. |
-| F: standalone | TUI Design Engineering v3.1.0 is available as a reproducible ZIP with source provenance. Its independent local workflow passed; native ChatGPT registration was not performed. |
+| F: standalone | TUI Design Engineering v3.1.1 packages the current pinned frame recipe and token manifest with source provenance. Earlier v3.1.0 workflow evidence remains historical. Standalone installation is separate from the private plugin. |
 
 See TASK.md for individual sign-off and the package release record for npm and Git tag status. Earlier batch results remain historical. No hosted CI or deployment changes were made. The exact previous plugin releases and project baselines remain available as rollback references.
 
 ### Registered private plugin guidance
+
+[TUI Design Architect v3.1.3](https://chatgpt.com/plugins/Plugin_15ec2f1e4b00819188643c04c9951e09) aligns its limited offline frame recipe, starter and tokens with the repository contract. The 13 changed paths matched the submitted bytes; the 90-path inventory and private audience remained intact. Standalone v3.1.1 and the plugin fallback passed targeted offline Astro/Chromium geometry, RTL, narrow layout, forced colors and untitled-frame checks. This is offline fixture evidence, not a new ChatGPT host interaction or a full library test.
+
+#### Historical v3.1.2 evidence
 
 [TUI Design Architect v3.1.2](https://chatgpt.com/plugins/Plugin_15ec2f1e4b00819188643c04c9951e09), release `pluginrel_6b099e02d6508191a79a1e4b76977ce4`, is registered in the same private workspace. Both manifests and both updated skills matched the submitted sources on readback. The 90 archive paths were preserved, with all unaffected file sizes unchanged. No audience or integration settings were changed.
 
