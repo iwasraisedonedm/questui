@@ -7,6 +7,7 @@ import {
   serviceInventorySelectors,
   starterRoutePaths,
 } from '../templates/application-catalog.mjs';
+import { collectProfile } from './lib/infrastructure-css.mjs';
 import { blocks } from '../packages/blocks/src/catalog.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -27,7 +28,7 @@ const sourceLayout = {
   'developer-workbench': 'Workbench.astro',
 };
 
-function scaffold(starter) {
+function scaffold(starter, lean = false) {
   for (const selector of starter.selectors)
     if (!knownBlocks.has(selector) && !(starter.kind === 'source' && sourceComponents.has(selector)))
       throw Error('Unknown starter selector: ' + selector);
@@ -67,6 +68,21 @@ function scaffold(starter) {
               })
               .join('\n'),
           ),
+        );
+      }
+      if (lean) {
+        const folder = 'templates/infrastructure-console/';
+        result.set('astro.config.mjs', read(folder + 'astro.lean.config.mjs'));
+        result.set('src/layouts/ConsoleLayout.astro', read(folder + 'src/layouts/ConsoleLayoutLean.astro'));
+        result.set('tui-css-profile.mjs', read(folder + 'tui-css-profile.mjs'));
+        result.set('tui-css-profile.sha256', read(folder + 'tui-css-profile.sha256'));
+        const styles = read('packages/ui/src/styles.css')
+          .replace('@source "./components"', '@source "../components/tui"')
+          .replace('@import "./components.css"', '@import "./tui-starter-lean-components.css"');
+        result.set('src/styles/tui-starter-lean.css', styles);
+        result.set(
+          'src/styles/tui-starter-lean-components.css',
+          collectProfile(read('packages/ui/src/components.css')),
         );
       }
     }
@@ -161,13 +177,21 @@ function scaffold(starter) {
 try {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { out: { type: 'string' }, apply: { type: 'boolean' }, help: { type: 'boolean' } },
+    options: {
+      out: { type: 'string' },
+      apply: { type: 'boolean' },
+      help: { type: 'boolean' },
+      'lean-css': { type: 'boolean' },
+    },
   });
   const [name, ...extra] = positionals;
   if (values.help) {
-    console.log('Usage: node scripts/scaffold-application-starter.mjs list | NAME --out NEW_DIRECTORY [--apply]');
+    console.log(
+      'Usage: node scripts/scaffold-application-starter.mjs list | NAME --out NEW_DIRECTORY [--lean-css] [--apply]',
+    );
   } else if (!name || name === 'list') {
-    if (values.apply || values.out || extra.length) throw Error('Listing is read-only and takes no output path.');
+    if (values.apply || values.out || values['lean-css'] || extra.length)
+      throw Error('Listing is read-only and takes no output path.');
     console.log(
       json(
         applicationStarters.map(({ name, title, description, detail, additionalRoutes, selectors }) => ({
@@ -184,7 +208,9 @@ try {
     if (!starter || extra.length) throw Error('Choose an exact starter name. Run list to discover names.');
     if (!values.out) throw Error('Supply --out with a new output directory.');
     const out = resolve(values.out);
-    const files = scaffold(starter);
+    if (values['lean-css'] && name !== 'infrastructure-console')
+      throw Error('--lean-css is only available for the Infrastructure Console.');
+    const files = scaffold(starter, values['lean-css']);
     if (values.apply) {
       // Exclusive directory creation is the write boundary; no existing directory,
       // file or symlink is replaced. Write only the trusted paths above.

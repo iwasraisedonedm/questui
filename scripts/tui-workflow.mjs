@@ -183,13 +183,14 @@ function work() {
       help: { type: 'boolean' },
       diff: { type: 'boolean' },
       'dry-run': { type: 'boolean' },
+      'lean-css': { type: 'boolean' },
     },
   });
   const [action, raw, value] = positionals;
   const extra = ['add', 'migrate', 'init', 'inspect'].includes(action) ? registryName(raw) : raw;
   if (values.help || !action || action === 'help') {
     console.log(
-      'tui-workflow.mjs [init | add ITEM|block/SLUG | search [QUERY] | inspect ITEM | starter list | starter create NAME --out DIRECTORY | theme list | theme apply NAME | tokens generate | tokens validate | audit | migrate [ITEM] | doctor | update | rollback] --target PROJECT --registry LOCAL_R_DIRECTORY [--apply | --dry-run] [--diff] [--kind block|component|theme]',
+      'tui-workflow.mjs [init | add ITEM|block/SLUG | search [QUERY] | inspect ITEM | starter list | starter create NAME --out DIRECTORY [--lean-css] | theme list | theme apply NAME | tokens generate | tokens validate | audit | migrate [ITEM] | doctor | update | rollback] --target PROJECT --registry LOCAL_R_DIRECTORY [--apply | --dry-run] [--diff] [--kind block|component|theme]',
     );
     return;
   }
@@ -208,11 +209,12 @@ function work() {
     const args = extra === 'list' ? ['list'] : [value];
     if (values.out) args.push('--out', values.out);
     if (values.apply) args.push('--apply');
+    if (values['lean-css']) args.push('--lean-css');
     const result = spawnSync(process.execPath, [starter, ...args], { stdio: 'inherit' });
     process.exitCode = result.status ?? 1;
     return;
   }
-  if (values.out) throw Error('--out is available only for starter creation.');
+  if (values.out || values['lean-css']) throw Error('--out and --lean-css are available only for starter creation.');
 
   if (action === 'tokens') {
     if (!['generate', 'validate'].includes(extra)) throw Error('Use tokens generate or tokens validate.');

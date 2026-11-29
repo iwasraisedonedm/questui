@@ -1,0 +1,33 @@
+---
+import 'virtual:tui-starter-css';
+import theme from '../components/tui/tui-theme.json';
+import OperationsShell from '../components/tui/blocks/operations-shell.astro';
+interface Props {title:string;view:'overview'|'incidents'|'services'; description?:string;}
+const {title,view,description}=Astro.props;
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>{title}</title></head>
+<body>
+<div data-tui-contract data-tui-theme={theme.name}>
+<div class="min-h-dvh bg-terminal-bg text-terminal-fg">
+  <a class="sr-only focus:not-sr-only" href="#main-content">Skip to content</a>
+  <main class="tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
+    <div class="tui-frame tui-frame--workspace tui-flow mt-3">
+      <h1 id="main-content" tabindex="-1" class="tui-frame-title tui-type-page"><span aria-hidden="true">[ </span>{title}<span aria-hidden="true"> ]</span></h1>
+      <p class="tui-type-meta">Offline fixtures. No live service is connected.</p>
+      {description && <p>{description}</p>}
+      <div class="tui-frame tui-frame--region tui-widget-region">
+        <div class="tui-widget-group tui-widget-group--inset">
+          <div class="tui-widget"><OperationsShell destinations={[
+            {label:'Overview',href:'/',current:view==='overview'},
+            {label:'Incidents',href:'/incidents/',current:view==='incidents'},
+            {label:'Services',href:'/services/',current:view==='services'},
+          ]} /></div>
+          <div class="tui-widget"><div class="tui-widget-body tui-flow"><slot /></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+</body></html>
