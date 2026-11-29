@@ -109,7 +109,10 @@ if (mode === 'registry' || mode === 'all') {
     assert.equal($schema, 'https://ui.shadcn.com/schema/registry-item.json');
     assert.deepEqual(actual, expected);
     const indexed = widgetItems.find(({ name }) => name === widget.name);
-    assert.deepEqual(indexed.registryDependencies, actual.registryDependencies);
+    assert.deepEqual(indexed, {
+      ...actual,
+      files: actual.files.map(({ content: _content, ...file }) => file),
+    });
     assert.ok(
       actual.registryDependencies.every((dependency) =>
         items.some(({ name }) => dependency === '@tui-components/' + name),
