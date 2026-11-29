@@ -14,6 +14,10 @@ const kinds = new Set([
   'Changes',
   'Transfers',
   'Draft',
+  'EditorialProfile',
+  'EditorialWork',
+  'EditorialActivity',
+  'EditorialColophon',
 ]);
 const install = 'src/components/tui/blocks/';
 const source = 'packages/blocks/src/';
@@ -82,11 +86,13 @@ export async function emitBlockFiles(root, block, names) {
       (_all, binding, component) => 'import ' + binding + " from '../" + remapped.get(component) + ".astro';",
     ),
   });
-  push({
-    path: source + 'BlockFrame.astro',
-    type: 'registry:file',
-    target: install + 'BlockFrame.astro',
-    content: await read('BlockFrame.astro'),
-  });
+  if (pattern.includes("from './BlockFrame.astro'")) {
+    push({
+      path: source + 'BlockFrame.astro',
+      type: 'registry:file',
+      target: install + 'BlockFrame.astro',
+      content: await read('BlockFrame.astro'),
+    });
+  }
   return [...files.values()];
 }

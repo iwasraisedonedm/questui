@@ -35,3 +35,7 @@ Source replay identities: WebTUI HTML `40fb9d25…`, CSS `1bca225d…`; Tuimorph
 - [Designless](https://designless.io/) describes structured brand and accessibility context. It is a workflow reference, not installed infrastructure.
 - [Dembrandt upstream usage](https://github.com/dembrandt/dembrandt) documents computed-style extraction, DTCG and Tailwind output and drift comparison. It was inspected, not installed or run in this pass.
 - The [DTCG 2025.10 format](https://www.w3.org/community/reports/design-tokens/CG-FINAL-format-20251028/) defines typed interchange; [Tailwind v4 theme variables](https://tailwindcss.com/docs/theme) describe utility namespaces and inline aliases. Implementation details and limitations live in [TOKENS.md](../../design/TOKENS.md). Neither source mandates our three-layer architecture.
+
+## Secondary editorial reference: Chánh Đại
+
+[Chánh Đại's portfolio](https://chanhdai.com/) and [lined block examples](https://chanhdai.com/blocks) are a reference for long-form rhythm, compact identity facts, linked rows with shared rules, and small publication metadata. Use the compositional ideas, not the original site's typography, branding, imagery, or interactive stack. See the [editorial blocks and specimen](../components/EDITORIAL-BLOCKS.md) for the library's static Astro implementation.
