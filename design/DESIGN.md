@@ -201,7 +201,7 @@ Rockaway's verified concept supplies the architectural ideas (weighted edges, ce
 
 ## 18 / Live design workbench
 
-The /design-system/ documentation route renders canonical typography, semantic palette, spacing, frame styles, connected seams and native state examples with all nine theme choices and three densities. It consumes the manifest and shared recipes directly. Shared opt-in recipes: tui-type-meta/chrome/label/heading/body/page, tui-frame with workspace/region/heavy/double/dashed variants, tui-rule, tui-data-value, tui-state-mark/reverse, tui-status-strip, tui-cell-inset/stack, tui-action-contract. These supplement existing component APIs; no new public export is needed. Scoped widget bodies default to the shared 14px chrome role and dedicated heading and metadata roles; explicit semantic type or application prose overrides remain available. Rendered verification is separate from source adoption.
+The /design-system/ documentation route renders canonical typography, semantic palette, spacing, frame styles, connected seams and native state examples with every manifest-defined theme and three densities. It consumes the manifest and shared recipes directly. Shared opt-in recipes: tui-type-meta/chrome/label/heading/body/page, tui-frame with workspace/region/heavy/double/dashed variants, tui-rule, tui-data-value, tui-state-mark/reverse, tui-status-strip, tui-cell-inset/stack, tui-action-contract. These supplement existing component APIs; no new public export is needed. Scoped widget bodies default to the shared 14px chrome role and dedicated heading and metadata roles; explicit semantic type or application prose overrides remain available. Rendered verification is separate from source adoption.
 
 ## 19 / Core family adoption
 
@@ -213,7 +213,7 @@ This section implements **02 / Comprehensive Design System** in the framework ex
 
 | System | Implementation and evidence | Exception or migration rule |
 |---|---|---|
-| Color | Nine stock palettes; 12 semantic roles; one exact-role checker for stock and custom palettes. Compare 23 opaque role pairs per palette, including normal text, actionable edges and selected surfaces. Use named text outcomes. | Caller-supplied chart colors, translucency and rendered composites need independent testing. Quiet decorative separators are not affordances. |
+| Color | Manifest-defined stock palettes; 12 semantic roles; one exact-role checker for stock and custom palettes. Compare 23 opaque role pairs per palette, including normal text, actionable edges and selected surfaces. Use named text outcomes. | Caller-supplied chart colors, translucency and rendered composites need independent testing. Quiet decorative separators are not affordances. |
 | Typography | Token-driven metadata, chrome, label, heading, body and page roles. Use tabular numeric readouts; opt into tui-type-prose for extended reading. | Keep chrome mono by default; fallback glyph advances may differ. Do not enforce columns on wrapping or multilingual text. |
 | Geometry | Zero visual radius; optional 1ch × 1lh cells and 6px-total double workspace, 1.5px region, 1px nested chrome. | Legacy Box rounded remains accepted and square by stock styling; control-specific geometry and decorative circular loading glyphs keep their documented scopes. |
 | Spacing | Three inherited density modes; semantic pad, gap, cell rhythm and control minimums. | Keep native usable targets and unchanged readable type size. A control's explicit size variant keeps its existing contract. |
