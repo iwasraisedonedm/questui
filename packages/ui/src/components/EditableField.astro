@@ -1,0 +1,18 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Button from './Button.astro';
+import Input from './Input.astro';
+import Label from './Label.astro';
+type Props=HTMLAttributes<'form'>&{label:string;name:string;value:string;editLabel?:string;saveLabel?:string;required?:boolean};
+const {label,name,value,editLabel='Edit',saveLabel='Save',required,class:className,...attributes}=Astro.props;
+const id=`tui-edit-${crypto.randomUUID()}`;
+---
+<div class="tui-catalog-frame">
+  <strong>{label}</strong><p>{value || 'No value set.'}</p>
+  <details><summary>{editLabel}</summary>
+    <form {...attributes} class:list={['tui-catalog-frame',className]}>
+      <Label for={id}>{label}</Label><Input {id} {name} {value} {required} />
+      <slot /><Button type="submit" size="sm">{saveLabel}</Button>
+    </form>
+  </details>
+</div>

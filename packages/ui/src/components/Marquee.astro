@@ -1,0 +1,35 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Button from './Button.astro';
+type Props=HTMLAttributes<'div'>&{label:string;items:string[];animated?:boolean};
+const {label,items,animated=false,class:className,...attributes}=Astro.props;
+---
+<tui-marquee class="tui-catalog-control">
+  <div {...attributes} role="region" aria-label={label} class:list={['tui-marquee',animated&&'tui-marquee--motion',className]}>
+    <ul aria-label={label} class="tui-marquee__items">{items.map(item=><li>{item}</li>)}</ul>
+    {animated && <div aria-hidden="true" class="tui-marquee__viewport"><div class="tui-marquee__track">
+      {[false,true].map(()=><ul class="tui-marquee__items">{items.map(item=><li>{item}</li>)}</ul>)}
+    </div></div>}
+    {animated&&<div class="tui-catalog-actions" data-marquee-actions hidden><Button size="sm" variant="secondary" data-marquee-toggle>Pause motion</Button></div>}
+  </div>
+</tui-marquee>
+<script>
+  class TuiMarquee extends HTMLElement {
+    private controller?:AbortController;
+    connectedCallback(){
+      const toggle=this.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+      const actions=this.querySelector<HTMLElement>('[data-marquee-actions]');
+      if(this.controller||!toggle||!actions)return;
+      this.controller=new AbortController();
+      const {signal}=this.controller;
+      const host=toggle.closest<HTMLElement>('.tui-marquee');
+      const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
+      const sync=()=>{actions.hidden=preference.matches;if(host)host.dataset.motion=preference.matches?'off':host.dataset.motion==='paused'?'paused':'on';};
+      preference.addEventListener('change',sync,{signal});
+      toggle.addEventListener('click',()=>{if(!host||preference.matches)return;const active=host.dataset.motion==='on';host.dataset.motion=active?'paused':'on';toggle.textContent=active?'Resume motion':'Pause motion';},{signal});
+      sync();
+    }
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+  }
+  if(!customElements.get('tui-marquee'))customElements.define('tui-marquee',TuiMarquee);
+</script>

@@ -1,0 +1,81 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Button from './Button.astro';
+type Props = HTMLAttributes<'div'> & { label: string; name: string; items: {id:string;label:string}[]; form?:string };
+const { label, name, items, form, class: className, ...attributes } = Astro.props;
+const id = `tui-order-${crypto.randomUUID()}`;
+---
+<tui-reorder-list class="tui-catalog-control">
+  <div {...attributes} class:list={['tui-catalog-frame', className]}>
+    <strong id={id}>{label}</strong>
+    <ol aria-labelledby={id} class="tui-catalog-list">
+      {items.map((item,i)=><li data-order-item data-item={item.id} class="tui-catalog-row">
+        <span data-order-handle>{item.label}</span><input type="hidden" {name} {form} value={item.id} />
+        <div class="tui-catalog-actions" data-order-actions hidden>
+          <Button size="sm" variant="secondary" data-order="-1" disabled={i===0} aria-label={`Move ${item.label} up`}>↑</Button>
+          <Button size="sm" variant="secondary" data-order="1" disabled={i===items.length-1} aria-label={`Move ${item.label} down`}>↓</Button>
+        </div>
+      </li>)}
+    </ol>
+    <p role="status" class="sr-only" data-order-status>Original order.</p>
+  </div>
+</tui-reorder-list>
+<script>
+  class TuiReorderList extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      const list = this.querySelector('ol');
+      const status = this.querySelector<HTMLElement>('[data-order-status]');
+      if(this.controller || !list || !status) return;
+      this.controller = new AbortController();
+      const {signal} = this.controller;
+      const original = [...list.children];
+      const sync = () => [...list.children].forEach((row,i) => {
+        const actions = row.querySelector<HTMLElement>('[data-order-actions]');
+        if(actions) actions.hidden = false;
+        const up = row.querySelector<HTMLButtonElement>('[data-order="-1"]');
+        const down = row.querySelector<HTMLButtonElement>('[data-order="1"]');
+        if(up) up.disabled = i===0;
+        if(down) down.disabled = i===list.children.length-1;
+      });
+      let moving: HTMLElement | undefined;
+      for(const handle of list.querySelectorAll<HTMLElement>('[data-order-handle]')) handle.draggable=true;
+      const announce=(row:HTMLElement)=>{
+        status.textContent = `Moved to position ${[...list.children].indexOf(row)+1} of ${list.children.length}.`;
+        this.dispatchEvent(new CustomEvent('tui-reorder',{bubbles:true,detail:[...list.querySelectorAll<HTMLElement>('[data-order-item]')].map(item=>item.dataset.item)}));
+      };
+      list.addEventListener('dragstart',event=>{
+        if(!(event.target instanceof HTMLElement)||!event.target.hasAttribute('data-order-handle')||!event.dataTransfer)return;
+        moving=event.target.closest<HTMLElement>('[data-order-item]')??undefined;
+        if(moving){event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',moving.dataset.item??'');}
+      },{signal});
+      list.addEventListener('dragover',event=>{if(moving)event.preventDefault();},{signal});
+      list.addEventListener('dragend',()=>{moving=undefined;},{signal});
+      list.addEventListener('drop',event=>{
+        if(!moving)return;
+        event.preventDefault();
+        const peer=event.target instanceof Element?event.target.closest<HTMLElement>('[data-order-item]'):null;
+        if(!peer||peer===moving||peer.parentElement!==list)return;
+        const box=peer.getBoundingClientRect();
+        if(event.clientY<box.top+box.height/2)peer.before(moving);else peer.after(moving);
+        sync();announce(moving);moving=undefined;
+      },{signal});
+      this.addEventListener('click',event => {
+        const btn = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-order]') : null;
+        const row = btn?.closest<HTMLElement>('[data-order-item]');
+        if(!btn || !row || row.parentElement!==list || btn.disabled) return;
+        const moveUp = btn.dataset.order==='-1';
+        const peer = moveUp ? row.previousElementSibling : row.nextElementSibling;
+        if(!peer) return;
+        if(moveUp) peer.before(row); else peer.after(row);
+        sync();
+        (btn.disabled ? row.querySelector<HTMLButtonElement>('button[data-order]:not(:disabled)') : btn)?.focus();
+        announce(row);
+      },{signal});
+      list.querySelector<HTMLInputElement>('input')?.form?.addEventListener('reset',()=>{list.append(...original);sync();status.textContent='Original order.';},{signal});
+      sync();
+    }
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+  }
+  if(!customElements.get('tui-reorder-list'))customElements.define('tui-reorder-list',TuiReorderList);
+</script>

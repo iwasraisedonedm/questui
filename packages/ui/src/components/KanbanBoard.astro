@@ -1,0 +1,75 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Select from './Select.astro';
+type Lane={id:string;label:string;items:{id:string;title:string;detail?:string}[]};
+type Props=HTMLAttributes<'section'>&{label:string;lanes:Lane[];namePrefix?:string;form?:string};
+const {label,lanes,namePrefix='lane',form,class:className,...attributes}=Astro.props;
+---
+<tui-kanban-board class="tui-catalog-control">
+  <section {...attributes} aria-label={label} class:list={['tui-kanban-grid',className]}>
+    {lanes.map(lane=><section class="tui-catalog-frame" aria-label={lane.label} data-lane-region>
+      <strong>{lane.label}</strong>
+      <ul class="tui-catalog-list" data-lane={lane.id}>
+        {lane.items.map(item=><li class="tui-catalog-frame" data-card={item.id}>
+          <strong data-card-drag>{item.title}</strong>{item.detail && <p>{item.detail}</p>}
+          <Select name={`${namePrefix}[${item.id}]`} {form} aria-label={`Move ${item.title}`} data-lane-choice>
+            {lanes.map(choice=><option value={choice.id} selected={choice.id===lane.id}>{choice.label}</option>)}
+          </Select>
+        </li>)}
+      </ul>
+    </section>)}
+  </section>
+  <p role="status" class="sr-only" data-kanban-status>Board ready.</p>
+</tui-kanban-board>
+<script>
+  class TuiKanbanBoard extends HTMLElement {
+    private controller?:AbortController;
+    connectedCallback(){
+      if(this.controller)return;
+      this.controller=new AbortController();
+      const {signal}=this.controller;
+      const lanes=new Map([...this.querySelectorAll<HTMLElement>('[data-lane]')].map(lane=>[lane.dataset.lane,lane]));
+      const originals=[...lanes.values()].map(lane=>({lane,cards:[...lane.children]}));
+      const status=this.querySelector<HTMLElement>('[data-kanban-status]');
+      let moving: HTMLSelectElement | null = null;
+      for(const handle of this.querySelectorAll<HTMLElement>('[data-card-drag]')) handle.draggable=true;
+      this.addEventListener('dragstart',event=>{
+        const handle=event.target;
+        if(!(handle instanceof HTMLElement)||!handle.hasAttribute('data-card-drag')||!event.dataTransfer)return;
+        const card=handle.closest<HTMLElement>('[data-card]');
+        moving=card?.querySelector<HTMLSelectElement>('[data-lane-choice]')??null;
+        if(moving && !moving.matches(':disabled')){
+          event.dataTransfer.effectAllowed='move';
+          event.dataTransfer.setData('text/plain',card?.dataset.card??'');
+        } else moving=null;
+      },{signal});
+      this.addEventListener('dragover',event=>{
+        if(moving&&event.target instanceof Element&&event.target.closest('[data-lane-region]'))event.preventDefault();
+      },{signal});
+      this.addEventListener('dragend',()=>{moving=null;},{signal});
+      this.addEventListener('drop',event=>{
+        const target=event.target instanceof Element?event.target.closest('[data-lane-region]')?.querySelector<HTMLElement>('[data-lane]'):null;
+        if(!moving||!target?.dataset.lane||!lanes.has(target.dataset.lane))return;
+        event.preventDefault();
+        moving.value=target.dataset.lane;
+        moving.dispatchEvent(new Event('change',{bubbles:true}));
+        moving=null;
+      },{signal});
+      this.addEventListener('change',event=>{
+        const choice=event.target;
+        if(!(choice instanceof HTMLSelectElement) || !choice.hasAttribute('data-lane-choice'))return;
+        const card=choice.closest<HTMLElement>('[data-card]');
+        const lane=lanes.get(choice.value);
+        if(!card||!lane||card.parentElement===lane)return;
+        const restore=document.activeElement===choice;
+        lane.append(card);
+        if(restore)choice.focus();
+        if(status)status.textContent='Moved to '+(choice.selectedOptions[0]?.textContent??choice.value)+'.';
+        this.dispatchEvent(new CustomEvent('tui-card-move',{bubbles:true,detail:{id:card.dataset.card,lane:choice.value}}));
+      },{signal});
+      this.querySelector<HTMLSelectElement>('[data-lane-choice]')?.form?.addEventListener('reset',()=>{for(const {lane,cards} of originals)lane.append(...cards);},{signal});
+    }
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+  }
+  if(!customElements.get('tui-kanban-board'))customElements.define('tui-kanban-board',TuiKanbanBoard);
+</script>

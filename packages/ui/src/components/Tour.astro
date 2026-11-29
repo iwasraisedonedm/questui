@@ -1,0 +1,41 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Button from './Button.astro';
+type Props=HTMLAttributes<'section'>&{label:string;steps:{title:string;description:string;href?:string;linkLabel?:string}[]};
+const {label,steps,class:className,...attributes}=Astro.props;
+---
+<tui-tour class="tui-catalog-control"><section {...attributes} aria-label={label} class:list={['tui-catalog-frame',className]}>
+  <strong>{label}</strong>
+  <p data-tour-status role="status" hidden>Step 1 of {steps.length}</p>
+  <ol class="tui-catalog-list">{steps.map(step=><li data-tour-step tabindex="-1"><strong>{step.title}</strong><p>{step.description}</p>{step.href&&<a href={step.href}>{step.linkLabel??'Open related section'}</a>}</li>)}</ol>
+  <div class="tui-catalog-actions" data-tour-actions hidden><Button size="sm" variant="secondary" data-tour-back>Back</Button><Button size="sm" data-tour-next>Next</Button></div>
+</section></tui-tour>
+<script>
+  class TuiTour extends HTMLElement {
+    private controller?:AbortController;
+    connectedCallback(){
+      const steps=[...this.querySelectorAll<HTMLElement>('[data-tour-step]')];
+      const back=this.querySelector<HTMLButtonElement>('[data-tour-back]');
+      const next=this.querySelector<HTMLButtonElement>('[data-tour-next]');
+      const status=this.querySelector<HTMLElement>('[data-tour-status]');
+      const actions=this.querySelector<HTMLElement>('[data-tour-actions]');
+      if(this.controller||steps.length<2||!back||!next||!status||!actions)return;
+      this.controller=new AbortController();
+      let index=0;
+      const show=(focus=false)=>{
+        steps.forEach((el,i)=>el.hidden=i!==index);
+        status.textContent=`Step ${index+1} of ${steps.length}`;
+        back.disabled=index===0;
+        next.textContent=index===steps.length-1?'Restart':'Next';
+        if(focus)steps[index]?.focus();
+      };
+      const {signal}=this.controller;
+      back.addEventListener('click',()=>{if(index>0){index--;show(true);}},{signal});
+      next.addEventListener('click',()=>{index=(index+1)%steps.length;show(true);},{signal});
+      status.hidden=actions.hidden=false;
+      show();
+    }
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+  }
+  if(!customElements.get('tui-tour'))customElements.define('tui-tour',TuiTour);
+</script>

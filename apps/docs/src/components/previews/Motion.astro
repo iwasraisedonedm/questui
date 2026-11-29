@@ -1,5 +1,5 @@
 ---
-import { Typewriter, TextScramble, CharacterReveal, TextGlitch, AnimatedCounter, CursorBlink, Reveal } from 'astro-tui-components';
+import { Marquee, Typewriter, TextScramble, CharacterReveal, TextGlitch, AnimatedCounter, CursorBlink, Reveal } from 'astro-tui-components';
 import ComponentPreview from '../ComponentPreview.astro';
 ---
 <section id="motion" aria-labelledby="motion-title" class="mb-14"><h2 id="motion-title" class="mb-5 border-b border-terminal-line pb-3 text-2xl">Text motion</h2><div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -10,6 +10,9 @@ import ComponentPreview from '../ComponentPreview.astro';
 <ComponentPreview name="AnimatedCounter" slug="animated-counter" description={"Numeric interpolation from a supplied start to a final value."} api={"value:number; from?:number; active=false; duration=600ms; dispatch tui-play to internal element; native span attributes."} usage={"<AnimatedCounter value={349} />"}><div class="tui-flow"><AnimatedCounter value={349} /><button type="button" data-motion-play class="tui-contract-control">Replay</button></div></ComponentPreview>
 <ComponentPreview name="CursorBlink" slug="cursor-blink" description={"Finite terminal cursor blink, opt-in."} api={"text:string; active=false; duration=600ms; dispatch tui-play to internal element; native span attributes."} usage={"<CursorBlink text=\"SYSTEM READY\" />"}><div class="tui-flow"><CursorBlink text="SYSTEM READY" /><button type="button" data-motion-play class="tui-contract-control">Replay</button></div></ComponentPreview>
 <ComponentPreview name="Reveal" slug="reveal" description="Opt-in fade or terminal scan reveal for arbitrary content." api="active defaults to false; effect fade or scan; duration defaults to 240ms. Focus, reduced motion and forced colors bypass animation." usage={'<Reveal active effect="scan">SYSTEM READY</Reveal>'}><Reveal duration={320} style={{ marginBlock: "0px" }}><div class="tui-surface">SYSTEM READY</div></Reveal></ComponentPreview>
+    <ComponentPreview name="Marquee" slug="marquee" description={"Optional scrolling text strip. Motion is opt-in, reduced-motion is honored, and Pause shows the full static list."} api={"Optional scrolling text strip. Motion is opt-in, reduced-motion is honored, and Pause shows the full static list."} usage={"<Marquee label=\"Pipeline stages\" animated items={[\"INGEST\",\"VALIDATE\",\"REVIEW\",\"EXPORT\"]} />"}>
+      <Marquee label="Pipeline stages" animated items={["INGEST","VALIDATE","REVIEW","EXPORT"]} />
+    </ComponentPreview>
 </div></section>
 <script>
  document.addEventListener('click',event=>{const target=event.target;if(!(target instanceof Element))return;const button=target.closest('[data-motion-play]');if(!button)return;button.parentElement?.querySelector('tui-text-motion')?.dispatchEvent(new Event('tui-play'));});

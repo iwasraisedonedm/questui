@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Input from './Input.astro';
+import Label from './Label.astro';
+type Unit='date'|'datetime-local'|'week'|'month'|'year'|'time';
+type Props=Omit<HTMLAttributes<'input'>,'min'|'max'|'value'|'size'|'type'|'name'>&{label:string;name:string;unit:Unit;value?:string;min?:string;max?:string;end?:{name:string;label:string;value?:string}};
+const {label,name,unit,value,min,max,end,class:className,id=`tui-period-${crypto.randomUUID()}`,...attributes}=Astro.props;
+const type=unit==='year'?'number':unit;
+const inputPattern=unit==='week'?'[0-9]{4}-W(0[1-9]|[1-4][0-9]|5[0-3])':unit==='month'?'[0-9]{4}-(0[1-9]|1[0-2])':undefined;
+const hint={date:'YYYY-MM-DD',week:'YYYY-Www',month:'YYYY-MM',year:'YYYY',time:'HH:MM','datetime-local':'YYYY-MM-DDThh:mm'}[unit];
+---
+<div class:list={['tui-catalog-fields','tui-period-field',className]}>
+  <div class="tui-field"><Label for={id}>{label}</Label><Input {...attributes} {id} {name} {type} {value} {min} {max} pattern={attributes.pattern ?? inputPattern} placeholder={hint} /></div>
+  {end && <div class="tui-field"><Label for={id+'-end'}>{end.label}</Label><Input {...attributes} id={id+'-end'} name={end.name} {type} value={end.value} min={value ?? min} {max} pattern={attributes.pattern ?? inputPattern} placeholder={hint} /></div>}
+</div>

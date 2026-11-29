@@ -1021,3 +1021,80 @@
 .tui-command-group > :is(button, a, input),
 .tui-input-group__field > :is(input, select, textarea),
 .tui-input-group__addon > :is(button, select, a) { border-width: 0; }
+
+@layer components {
+  .tui-catalog-control { display: block; min-inline-size: 0; }
+  .tui-catalog-frame {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--tui-density-gap);
+    padding: var(--tui-density-pad);
+    border: var(--tui-geometry-border) solid var(--tui-line);
+    background: var(--tui-panel);
+    color: var(--tui-fg);
+    overflow-wrap: anywhere;
+  }
+  .tui-catalog-frame p { margin: 0; }
+  .tui-catalog-control [hidden] { display: none; }
+  .tui-catalog-actions,
+  .tui-tag-group { display: flex; flex-wrap: wrap; gap: var(--tui-space-2); align-items: center; }
+  .tui-tag-group { margin: 0; padding: 0; list-style: none; }
+  .tui-tag-group > li { display: inline-flex; align-items: center; gap: .5ch; }
+  .tui-catalog-fields,
+  .tui-period-grid,
+  .tui-grid-list,
+  .tui-kanban-grid,
+  [data-path-levels] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13ch), 1fr)); gap: var(--tui-density-gap); min-inline-size: 0; }
+  .tui-kanban-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22ch), 1fr)); }
+  .tui-kanban-grid > section { align-content: start; }
+  .tui-catalog-list,
+  .tui-grid-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--tui-space-2); }
+  .tui-catalog-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tui-density-gap); border-block-start: var(--tui-geometry-border) solid var(--tui-line); padding-block: var(--tui-space-1); }
+  .tui-icon-tile {
+    display: inline-grid;
+    place-items: center;
+    color: var(--tui-accent);
+    background: var(--tui-panel);
+    border: var(--tui-geometry-border) solid var(--tui-line);
+    inline-size: var(--tui-control-lg);
+    aspect-ratio: 1;
+  }
+  .tui-icon-tile--sm { inline-size: var(--tui-control-sm); }
+  .tui-palette-swatch { display: inline-block; inline-size: 2ch; block-size: 1lh; border: var(--tui-geometry-border) solid var(--tui-control-line); background: var(--tui-swatch); }
+  .tui-time-readout { font-variant-numeric: tabular-nums; font-size: var(--tui-type-lg); }
+  .tui-rating-display > span { color: var(--tui-accent); }
+  .tui-sign-surface { width: 100%; touch-action: none; border: var(--tui-geometry-border) solid var(--tui-control-line); color: var(--tui-accent); }
+  .tui-crop-stage { position: relative; width: fit-content; max-inline-size: 100%; }
+  .tui-crop-stage img { display: block; max-inline-size: 100%; height: auto; }
+  .tui-crop-outline { position: absolute; inset: 0; border: var(--tui-geometry-emphasis) solid var(--tui-accent); pointer-events: none; }
+  /* QR readers require high-contrast modules and a four-module light quiet zone. */
+  .tui-qr-code { inline-size: min(100%, 20ch); block-size: auto; color: black; fill: currentColor; background: white; }
+  .tui-marquee { display: grid; gap: var(--tui-space-2); }
+  .tui-marquee__items { display: flex; flex-wrap: wrap; gap: 1ch; list-style: none; padding: 0; margin: 0; }
+  .tui-marquee__items > li { padding: var(--tui-space-1) 1ch; border: var(--tui-geometry-border) solid var(--tui-line); }
+  .tui-marquee__viewport { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tui-marquee[data-motion="on"] > ul { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .tui-marquee[data-motion="on"] .tui-marquee__viewport { display: block; overflow: hidden; }
+    .tui-marquee__track { display: flex; inline-size: max-content; animation: tui-catalog-marquee 24s linear infinite; }
+    .tui-marquee__track > ul { flex-wrap: nowrap; white-space: nowrap; padding-inline-end: 1ch; }
+  }
+  @keyframes tui-catalog-marquee { to { transform: translateX(-50%); } }
+  .tui-catalog-control [draggable="true"] { cursor: grab; }
+  @supports (field-sizing: content) {
+    .tui-textarea-autosize { field-sizing: content; max-block-size: 24lh; }
+  }
+  .tui-popover--panel .tui-popover__content { resize: both; overflow: auto; min-inline-size: min(20ch, 100%); max-inline-size: min(68ch, calc(100vw - 2rem)); max-block-size: 65dvh; }
+  tui-scroll-spy a[aria-current="location"] { font-weight: bold; text-decoration: underline; }
+}
+
+@layer components {
+  .tui-color-chip { display: inline-flex; gap: .5ch; align-items: center; }
+  .tui-gantt-progress { display: block; block-size: 100%; background: var(--tui-fg); }
+}
+
+@layer components {
+  .tui-catalog-fields > * { min-inline-size: 0; }
+  .tui-period-field { grid-template-columns: repeat(auto-fit,minmax(min(100%, 24ch),1fr)); }
+  .tui-period-field input { min-inline-size: 0; max-inline-size: 100%; }
+}

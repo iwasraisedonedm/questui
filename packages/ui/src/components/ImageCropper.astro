@@ -1,0 +1,39 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import NumberInput from './NumberInput.astro';
+type Props=HTMLAttributes<'fieldset'>&{label:string;src:string;alt:string;namePrefix?:string;form?:string};
+const {label,src,alt,namePrefix='crop',form,class:className,...attributes}=Astro.props;
+const controls=[{key:'x',label:'Left',value:0,min:0,max:99},{key:'y',label:'Top',value:0,min:0,max:99},{key:'width',label:'Width',value:100,min:1,max:100},{key:'height',label:'Height',value:100,min:1,max:100}];
+---
+<tui-image-cropper class="tui-catalog-control"><fieldset {...attributes} class:list={['tui-catalog-frame',className]}><legend class="tui-label">{label}</legend>
+  <div class="tui-crop-stage"><img {src} {alt} loading="lazy" decoding="async" /><span class="tui-crop-outline" data-crop-outline aria-hidden="true"></span></div>
+  <p class="tui-type-meta">Coordinates are percentages of the original image. The caller applies the crop.</p>
+  <div class="tui-catalog-fields">{controls.map(({key,...control})=><NumberInput {...control} {form} name={`${namePrefix}[${key}]`} unit="%" required data-crop-key={key}/>)}</div>
+</fieldset></tui-image-cropper>
+<script>
+  class TuiImageCropper extends HTMLElement {
+    private controller?:AbortController;
+    connectedCallback(){
+      const outline=this.querySelector<HTMLElement>('[data-crop-outline]');
+      const fields=[...this.querySelectorAll<HTMLInputElement>('input[data-crop-key]')];
+      if(this.controller||!outline||fields.length!==4)return;
+      this.controller=new AbortController();
+      const {signal}=this.controller;
+      const sync=()=>{
+        const [x,y,w,h]=fields.map(field=>field.valueAsNumber);
+        if(x===undefined||y===undefined||w===undefined||h===undefined)return;
+        const draw=(field:HTMLInputElement|undefined,start:number,size:number)=>field?.setCustomValidity(Number.isFinite(start+size)&&start+size>100?'This edge must stay inside the image.':'');
+        draw(fields[2],x,w);draw(fields[3],y,h);
+        outline.hidden=fields.some(field=>!field.validity.valid);
+        if(!outline.hidden){
+          outline.style.inset=`${y}% ${100-x-w}% ${100-y-h}% ${x}%`;
+        }
+      };
+      this.addEventListener('input',sync,{signal});
+      fields[0]?.form?.addEventListener('reset',()=>queueMicrotask(sync),{signal});
+      sync();
+    }
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+  }
+  if(!customElements.get('tui-image-cropper'))customElements.define('tui-image-cropper',TuiImageCropper);
+</script>

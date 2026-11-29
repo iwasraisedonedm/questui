@@ -1,0 +1,33 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Button from './Button.astro';
+type Props=HTMLAttributes<'div'>&{value:string;label?:string;buttonLabel?:string};
+const {value,label='Copy value',buttonLabel='Copy',class:className,...attributes}=Astro.props;
+---
+<tui-clipboard class="tui-catalog-control">
+  <div {...attributes} role="group" aria-label={label} class:list={['tui-catalog-frame',className]}>
+    <code data-copy-value>{value}</code>
+    <div class="tui-catalog-actions" data-copy-actions hidden><Button size="sm" variant="secondary" data-copy-button>{buttonLabel}</Button></div>
+    <p class="tui-type-meta" role="status" data-copy-result>Select the value to copy manually.</p>
+  </div>
+</tui-clipboard>
+<script>
+  class TuiClipboard extends HTMLElement {
+    private controller?:AbortController;
+    connectedCallback(){
+      const button=this.querySelector<HTMLButtonElement>('[data-copy-button]');
+      const actions=this.querySelector<HTMLElement>('[data-copy-actions]');
+      const value=this.querySelector<HTMLElement>('[data-copy-value]');
+      const status=this.querySelector<HTMLElement>('[data-copy-result]');
+      if(this.controller||!button||!actions||!value||!status||!navigator.clipboard?.writeText)return;
+      this.controller=new AbortController();
+      actions.hidden=false;
+      button.addEventListener('click',async()=>{
+        try{await navigator.clipboard.writeText(value.textContent??'');status.textContent='Copied.';}
+        catch{status.textContent='Copy unavailable. Select the value to copy manually.';}
+      },{signal:this.controller.signal});
+    }
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+  }
+  if(!customElements.get('tui-clipboard'))customElements.define('tui-clipboard',TuiClipboard);
+</script>

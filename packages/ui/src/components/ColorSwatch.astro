@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props=HTMLAttributes<'span'>&{color:string;label:string;decorative?:boolean};
+const {color,label,decorative=false,class:className,...attributes}=Astro.props;
+const valid=/^#[0-9a-f]{6}$/i.test(color);
+---
+<span {...attributes} class:list={['tui-color-chip',className]} aria-hidden={decorative||undefined}>
+  <span class="tui-palette-swatch" aria-hidden="true" style={valid?`--tui-swatch:${color}`:undefined}></span>
+  {!decorative&&<span>{label}: {valid?color:'Unknown color'}</span>}
+</span>
