@@ -44,7 +44,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | Component | Component props | Content |
 |---|---|---|
 | `Input` | `size`: `sm`, `md`, `lg` (default `md`) | Native input attributes; use a separate `Label` or `aria-label`. |
-| `Textarea` | `size`: `sm`, `md`, `lg` (default `md`), `rows` (default `4`) | Native textarea attributes. |
+| `Textarea` | `size`: `sm`, `md`, `lg` (default `md`), `rows` (default `4`) | Native textarea attributes. `value` is emitted as native initial text. |
 | `Select` | `label` | Default slot contains native `<option>` elements; other select attributes are forwarded. |
 | `Checkbox` | `label` (optional) | Native checkbox; default slot can provide rich label content. |
 | `Radio` | `name`, `options` (`{ value, label, disabled? }[]`), `value`, `legend`, `required`, `disabled`, `orientation`: `vertical`, `horizontal` | Options render as one native radio group. |
@@ -78,7 +78,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 
 | Component | Component props | Content and interaction |
 |---|---|---|
-| `Dialog` | `title`, `trigger` (default `Open dialog`), `id`, `class`, `closeLabel` | Default slot; native modal dialog with focus handling, Escape dismissal, backdrop dismissal, and a close button. The title remains visible while the body scrolls. |
+| `Dialog` | `title`, `trigger` (default `Open dialog`), `id`, `class`, `closeLabel` | Default slot; native modal dialog with focus handling, Escape dismissal, backdrop dismissal, and a close button. The title remains visible while the body scrolls. Variant `alert` requires a visible `description`; the labeled Cancel button receives initial focus and backdrop activation does not dismiss. The named `action` slot is caller-owned. |
 | `Drawer` | `title`, `trigger` (default `Open panel`), `id`, `side`: `left`, `right`, `bottom`, `class` | Default slot; native modal dialog styled as a drawer. Each placement keeps its title fixed while its body scrolls; native close and backdrop dismissal return focus to the trigger. |
 | `Popover` | `label`, `placement`: `start`, `end` | Default slot; native `<details>` disclosure. Escape closes and returns focus to the summary; outside pointer input closes without stealing the newly selected focus. |
 | `Tooltip` | `content`, `placement`: `top`, `bottom` | Default slot holds a short label or control; the tooltip appears on hover or focus. A plain-text trigger receives one keyboard focus stop; when the slot contains focusable controls, the wrapper stop is removed and the tooltip description is associated with those controls. |
@@ -183,7 +183,7 @@ All require a visible label, forward native input attributes and consumer classe
 | `TreeSelect` | Indented hierarchy of native single-choice radios. Branches are static labels; selectable nodes have values and full-path accessible names. No collapsing or ARIA tree widget. |
 | `TagInput` | Editable unique trimmed tags, Enter/Add and named removal buttons, repeated hidden form values, limit and duplicate feedback, form reset. No comma splitting. |
 | `ColorPicker` | Native color picker with six-digit hexadecimal initial value and native form semantics. Platform-specific chooser UI. |
-| `SegmentedControl` | Connected radio choices with native arrow navigation, focus, form submission and disabled states. |
+| `SegmentedControl` | Connected radio choices with native arrow navigation, focus, form submission and disabled states. Pass `multiple` with a string array in `value` to use checkboxes and repeated form values. Without it, the radio API is unchanged. |
 | `TransferList` | Two native multiple-selection lists with explicit Add/Remove buttons, disabled-option filtering, assigned values submitted as repeated hidden fields, status and reset. |
 
 ## Navigation — batch 09
@@ -535,3 +535,16 @@ Use `StagedForm` to collect named text, number and select fields and review an e
 Native constraints are checked before review. Values are trimmed text, finite numbers, option values or `null` for an empty field. Use the bubbling `tui-staged-form-validate` event's `detail.setError(name, message)` for synchronous cross-field rules. Invalid controls expose associated error text and the first invalid control gets focus. Only changed fields appear in review; Escape and **Keep editing** preserve the draft. **Discard changes** restores the last applied baseline.
 
 The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposal without closing review. If accepted, `tui-staged-form-apply` reports immutable `detail.values` and `detail.changes` with `name`, `previousValue` and `value`. The component applies in memory only. It does not send, persist, or authorize changes, and callers must still validate any data on their server. See the [Worker queue example](../../apps/docs/src/components/flagships/WorkerPolicy.astro).
+
+## Catalog gap additions
+
+| Component | API |
+| --- | --- |
+| `ButtonGroup` | Required label; horizontal or vertical orientation. Pass direct buttons or links; each retains native focus. |
+| `ToastStack` | Dispatch tui-toast on the stack root with detail { message, heading?, tone? }. Notices dismiss explicitly; the application owns outcomes. |
+| `InputGroup` | The default slot is the named field; before and after slots accept addons. Give interactive children their own accessible names. |
+| `PhoneInput` | Native telephone autofill. When supplied, the callingCode select submits its own named value. No inferred country or automatic normalization. |
+| `EmojiPicker` | Native select by default; searchable opts into ComboBox. Options take Unicode value, accessible label, optional keywords and disabled. |
+| `Questionnaire` | Questions support text, single choice and multiple choice. JavaScript enables step navigation; without JavaScript the entire form is usable. |
+| `PreviewCard` | Use the label and default slot. Keyboard and touch use the native summary; Escape dismisses a preview and restores focus when appropriate. |
+| `MessageScroller` | Required label; rows sizes the viewport. follow defaults true; live adds an opt-in log role. History loading remains caller-owned. |

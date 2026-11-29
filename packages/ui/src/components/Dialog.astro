@@ -1,12 +1,21 @@
 ---
-type Props = { title: string; trigger?: string; id?: string; class?: string; closeLabel?: string };
-const { title, trigger = 'Open dialog', id, class: className, closeLabel = 'Close dialog' } = Astro.props;
+type Base = { title: string; trigger?: string; id?: string; class?: string; closeLabel?: string };
+type Props = Base & ({ variant?: 'default'; description?: string } | { variant: 'alert'; description: string });
+const { title, trigger = 'Open dialog', id, class: className, closeLabel, variant = 'default', description } = Astro.props;
+const isAlert = variant === 'alert';
 const dialogId = id ?? `tui-dialog-${crypto.randomUUID()}`;
 ---
 <button type="button" class="tui-dialog-trigger" data-tui-dialog-open={dialogId}>{trigger}</button>
-<dialog id={dialogId} aria-labelledby={`${dialogId}-title`} class:list={['tui-dialog', className]}>
-  <header class="tui-dialog__header"><h2 id={`${dialogId}-title`}>{title}</h2><form method="dialog"><button type="submit" aria-label={closeLabel}>×</button></form></header>
-  <div class="tui-dialog__body"><slot /></div>
+<dialog id={dialogId} role={isAlert ? 'alertdialog' : undefined} aria-modal={isAlert ? true : undefined} aria-labelledby={`${dialogId}-title`} aria-describedby={description ? `${dialogId}-description` : undefined} class:list={['tui-dialog', className]}>
+  <header class="tui-dialog__header"><h2 id={`${dialogId}-title`}>{title}</h2>{!isAlert && <form method="dialog"><button type="submit" aria-label={closeLabel ?? 'Close dialog'}>×</button></form>}</header>
+  <div class="tui-dialog__body">
+    {description && <p id={`${dialogId}-description`}>{description}</p>}
+    <slot />
+    {isAlert && <div class="tui-dialog__actions">
+      <form method="dialog"><button type="submit" value="cancel" data-tui-dialog-cancel class="tui-feedback-button">{closeLabel ?? 'Cancel'}</button></form>
+      <slot name="action" />
+    </div>}
+  </div>
 </dialog>
 <script>
   document.addEventListener('click', (event) => {
@@ -15,10 +24,13 @@ const dialogId = id ?? `tui-dialog-${crypto.randomUUID()}`;
     const openButton = target.closest<HTMLButtonElement>('[data-tui-dialog-open]');
     if (openButton) {
       const dialog = document.getElementById(openButton.dataset.tuiDialogOpen ?? '');
-      if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+      if (dialog instanceof HTMLDialogElement && !dialog.open) {
+        dialog.showModal();
+        dialog.querySelector<HTMLButtonElement>('[data-tui-dialog-cancel]')?.focus();
+      }
       return;
     }
-    if (target instanceof HTMLDialogElement && target.classList.contains('tui-dialog') && target.open) {
+    if (target instanceof HTMLDialogElement && target.classList.contains('tui-dialog') && target.open && target.getAttribute('role') !== 'alertdialog') {
       const rect = target.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) target.close();
     }

@@ -926,3 +926,98 @@
   /* infrastructure:include */
   .tui-grid-pin-table [data-grid-first] { width:var(--tui-grid-pinned-width) !important; }
 }
+
+@layer components {
+  .tui-command-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    max-inline-size: 100%;
+    gap: var(--tui-geometry-border);
+    padding: var(--tui-geometry-border);
+    background: var(--tui-control-line);
+  }
+
+  .tui-command-group--vertical { display: inline-grid; }
+  .tui-command-group > :is(button, a, input) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .tui-command-group > :focus-visible { z-index: 1; outline-offset: calc(-1 * var(--tui-geometry-emphasis)); }
+
+  .tui-input-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: var(--tui-geometry-border);
+    padding: var(--tui-geometry-border);
+    min-inline-size: 0;
+    background: var(--tui-control-line);
+  }
+  .tui-input-group__field, .tui-input-group__addon {
+    display: flex;
+    align-items: stretch;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .tui-input-group__field { flex: 1 1 12ch; }
+  .tui-input-group__addon { padding-inline: .5ch; align-items: center; background: var(--tui-panel); overflow-wrap: anywhere; }
+  .tui-input-group__field > :is(input, select, textarea),
+  .tui-input-group__addon > :is(button, select, a) { min-inline-size: 0; max-inline-size: 100%; }
+  .tui-input-group :focus-visible { z-index: 1; outline-offset: calc(-1 * var(--tui-geometry-emphasis)); }
+
+  .tui-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--tui-density-gap);
+    margin-block-start: var(--tui-density-gap);
+  }
+
+  .tui-preview-card { display: block; max-inline-size: 100%; }
+  .tui-preview-card__disclosure > summary {
+    display: list-item;
+    list-style-position: inside;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .tui-preview-card__content {
+    padding: var(--tui-density-pad);
+    border: var(--tui-geometry-border) solid var(--tui-control-line);
+    border-block-start: 0;
+    overflow-wrap: anywhere;
+    background: var(--tui-panel);
+    color: var(--tui-fg);
+  }
+
+  .tui-message-scroller, .tui-toast-stack, .tui-toast-stack [data-toast-stack-items], .tui-questionnaire {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--tui-density-gap);
+  }
+  .tui-message-scroller > button { justify-self: end; }
+  .tui-message-scroller [data-scroll-latest][hidden],
+  .tui-questionnaire [hidden] { display: none; }
+
+  .tui-questionnaire__form {
+    min-inline-size: 0;
+    border: var(--tui-geometry-border) solid var(--tui-line);
+    background: var(--tui-panel);
+    color: var(--tui-fg);
+  }
+  .tui-questionnaire__step, .tui-questionnaire__actions, .tui-questionnaire__progress {
+    margin: 0;
+    padding: var(--tui-density-pad);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .tui-questionnaire__step, .tui-questionnaire__progress { border-block-end: var(--tui-geometry-border) solid var(--tui-line); }
+  .tui-questionnaire__step:focus-visible { outline: var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset: calc(-1 * var(--tui-geometry-emphasis)); }
+  .tui-questionnaire__step > h3 { margin: 0 0 var(--tui-space-2); font-size: var(--tui-component-widget-header-size); font-weight: var(--tui-component-widget-header-weight); }
+  .tui-questionnaire__actions { display: flex; flex-wrap: wrap; gap: var(--tui-density-gap); }
+}
+
+/* Connected groups own the seam rather than stacking each child's utility border. */
+.tui-command-group > :is(button, a, input),
+.tui-input-group__field > :is(input, select, textarea),
+.tui-input-group__addon > :is(button, select, a) { border-width: 0; }

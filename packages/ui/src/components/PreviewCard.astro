@@ -1,0 +1,54 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'details'> & { label: string };
+const { label, class: className, ...attributes } = Astro.props;
+---
+<tui-preview-card class="tui-preview-card">
+  <details {...attributes} class:list={['tui-preview-card__disclosure', className]}>
+    <summary class="tui-control">{label}</summary>
+    <div class="tui-preview-card__content"><slot /></div>
+  </details>
+</tui-preview-card>
+<script>
+  class TuiPreviewCard extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      const details = this.querySelector(':scope > details');
+      const summary = details?.querySelector(':scope > summary');
+      if (this.controller || !(details instanceof HTMLDetailsElement) || !(summary instanceof HTMLElement)) return;
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      let transient = false;
+      const dismiss = () => { transient = false; details.open = false; };
+      this.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'mouse' || details.open) return;
+        transient = true;
+        details.open = true;
+      }, { signal });
+      this.addEventListener('pointerleave', () => {
+        if (transient && !details.contains(document.activeElement)) dismiss();
+        else transient = false;
+      }, { signal });
+      summary.addEventListener('click', (event) => {
+        if (transient && details.open) {
+          event.preventDefault();
+          transient = false;
+        }
+      }, { signal });
+      this.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !details.open) return;
+        event.preventDefault();
+        event.stopPropagation();
+        dismiss();
+        summary.focus();
+      }, { signal });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && transient) dismiss();
+      }, { signal });
+    }
+
+    disconnectedCallback() { this.controller?.abort(); this.controller = undefined; }
+  }
+  if (!customElements.get('tui-preview-card')) customElements.define('tui-preview-card', TuiPreviewCard);
+</script>

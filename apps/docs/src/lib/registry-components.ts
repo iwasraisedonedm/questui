@@ -363,4 +363,12 @@ export const registryComponents = [
   { name: 'animated-counter', exportName: 'AnimatedCounter' },
   { name: 'cursor-blink', exportName: 'CursorBlink' },
   { name: 'reveal', exportName: 'Reveal' },
+  { name: 'button-group', exportName: 'ButtonGroup' },
+  { name: 'toast-stack', exportName: 'ToastStack' },
+  { name: 'input-group', exportName: 'InputGroup' },
+  { name: 'phone-input', exportName: 'PhoneInput' },
+  { name: 'emoji-picker', exportName: 'EmojiPicker' },
+  { name: 'questionnaire', exportName: 'Questionnaire' },
+  { name: 'preview-card', exportName: 'PreviewCard' },
+  { name: 'message-scroller', exportName: 'MessageScroller' },
 ] as const satisfies readonly RegistryComponent[];

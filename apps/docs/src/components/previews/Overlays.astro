@@ -1,5 +1,5 @@
 ---
-import { Dialog, Drawer, Popover, Table, Tooltip, TreeView } from 'astro-tui-components';
+import { Button, PreviewCard, Dialog, Drawer, Popover, Table, Tooltip, TreeView } from 'astro-tui-components';
 import ComponentPreview from '../ComponentPreview.astro';
 ---
 
@@ -8,6 +8,9 @@ import ComponentPreview from '../ComponentPreview.astro';
   <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
     <ComponentPreview name="Dialog" slug="dialog" description="Modal dialog trigger in its closed default state." api="title is required; trigger defaults to Open dialog. Supports id, class, and closeLabel. Uses the native dialog element." usage={'<Dialog title="Confirm action" trigger="Review"><p>Continue?</p></Dialog>'}>
       <Dialog title="Confirm action" trigger="Review action"><p>Continue with this operation?</p><ol>{Array.from({ length: 48 }, (_, index) => <li>Validation record {index + 1}: ready for review.</li>)}</ol></Dialog>
+      <Dialog title="Clear the example queue?" trigger="Open confirmation" variant="alert" description="This preview does not delete or submit anything.">
+        <form slot="action" method="dialog"><Button type="submit" variant="danger" value="confirm">Confirm</Button></form>
+      </Dialog>
     </ComponentPreview>
     <ComponentPreview name="Drawer" slug="drawer" description="Closed native modal drawers for left, right, and bottom placements; each keeps its title visible while long content scrolls." api="title is required; side accepts left, right, or bottom and defaults to right. The title row stays visible, the body scrolls independently, and native dismissal returns focus to the trigger." usage={'<Drawer title="Session details" trigger="Open details" side="right">Current session: local.</Drawer>'}>
       <div class="flex flex-wrap gap-2">{(['right', 'left', 'bottom'] as const).map((side) => <Drawer title={`${side} session details`} trigger={`Open ${side} details`} side={side}><p>Current session: local.</p><ol>{Array.from({ length: 40 }, (_, index) => <li>Session detail {index + 1}: available.</li>)}</ol></Drawer>)}</div>
@@ -24,5 +27,9 @@ import ComponentPreview from '../ComponentPreview.astro';
     <ComponentPreview name="TreeView" slug="tree-view" description="Collapsed file tree with a deterministic accessible label." api="label defaults to Tree. Supply nested details, summaries, and list elements in the default slot." usage={'<TreeView label="Project files"><details><summary>src</summary><ul><li>index.astro</li></ul></details></TreeView>'}>
       <TreeView label="Project files"><details><summary>src</summary><ul><li>index.astro</li><li>styles.css</li></ul></details><details><summary>docs</summary><p>Reference notes</p></details></TreeView>
     </ComponentPreview>
-  </div>
+      <ComponentPreview name="PreviewCard" slug="preview-card" description={"Rich native disclosure with optional mouse-hover preview."} api={"Use the label and default slot. Keyboard and touch use the native summary; Escape dismisses a preview and restores focus when appropriate."} usage={"<PreviewCard label=\"Inspect queue\"><p><strong>JOBS / WEST</strong></p><p>Mode: dispatch · Owner: Operations</p><a href=\"#overlays-data\">View related controls</a></PreviewCard>"}>
+      <PreviewCard label="Inspect queue"><p><strong>JOBS / WEST</strong></p><p>Mode: dispatch · Owner: Operations</p><a href="#overlays-data">View related controls</a></PreviewCard>
+    </ComponentPreview>
+</div>
 </section>
+

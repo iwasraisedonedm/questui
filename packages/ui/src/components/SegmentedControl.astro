@@ -1,10 +1,14 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 type Option = { value: string; label: string; disabled?: boolean };
-type Props = HTMLAttributes<'fieldset'> & { name: string; legend: string; options: Option[]; value?: string; required?: boolean; form?: string };
-const { name, legend, options, value, required = false, form, class: className, ...attributes } = Astro.props;
+type Common = HTMLAttributes<'fieldset'> & { name: string; legend: string; options: Option[]; form?: string };
+type Props = Common & (
+  | { multiple?: false; value?: string; required?: boolean }
+  | { multiple: true; value?: string[]; required?: never }
+);
+const { name, legend, options, value, multiple = false, required = false, form, class: className, ...attributes } = Astro.props;
 ---
 <fieldset {...attributes} form={form} class:list={['tui-selection-group', className]}>
   <legend class="tui-label">{legend}</legend>
-  <div class="tui-segmented-control">{options.map(option => <label><input type="radio" name={name} form={form} value={option.value} checked={option.value === value} required={required} disabled={option.disabled} /><span>{option.label}</span></label>)}</div>
+  <div class="tui-segmented-control">{options.map(option => <label><input type={multiple ? 'checkbox' : 'radio'} name={name} form={form} value={option.value} checked={Array.isArray(value) ? value.includes(option.value) : option.value === value} required={!multiple && required} disabled={option.disabled} /><span>{option.label}</span></label>)}</div>
 </fieldset>

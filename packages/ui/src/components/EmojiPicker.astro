@@ -1,0 +1,18 @@
+---
+import ComboBox from './ComboBox.astro';
+import Select from './Select.astro';
+type Entry = { value: string; label: string; keywords?: string; disabled?: boolean };
+type Props = { name: string; label: string; options: Entry[]; value?: string; required?: boolean; disabled?: boolean; searchable?: boolean; class?: string };
+const { name, label, options, value = '', required, disabled, searchable = false, class: className } = Astro.props;
+const entries = options.map(({ value, label, keywords, disabled }) => ({
+  value, label: `${value} ${label}`, description: keywords, disabled,
+}));
+---
+{searchable ? (
+  <ComboBox name={name} label={label} options={entries} value={value} required={required} disabled={disabled} placeholder="Search symbols" class={className} />
+) : (
+  <Select name={name} label={label} required={required} disabled={disabled} class={className}>
+    <option value="" selected={!entries.some(entry => entry.value === value)}>Choose a symbol</option>
+    {entries.map(entry => <option value={entry.value} selected={entry.value === value} disabled={entry.disabled}>{entry.label}</option>)}
+  </Select>
+)}

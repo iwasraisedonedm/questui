@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { label: string; orientation?: 'horizontal' | 'vertical' };
+const { label, orientation = 'horizontal', class: className, ...attributes } = Astro.props;
+---
+<div {...attributes} role="group" aria-label={label} class:list={['tui-command-group', orientation === 'vertical' && 'tui-command-group--vertical', className]}>
+  <slot />
+</div>

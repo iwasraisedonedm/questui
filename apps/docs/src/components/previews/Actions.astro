@@ -1,5 +1,5 @@
 ---
-import { Banner, MultiProgress, ProgressCircle, Skeleton, StatusMessage, Toast, NotificationCenter, ActivityIndicator, ActionBar, ActionButton, Alert, Avatar, Badge, Button, Loader, Message, Progress, Spinner } from 'astro-tui-components';
+import { ButtonGroup, ToastStack, Banner, MultiProgress, ProgressCircle, Skeleton, StatusMessage, Toast, NotificationCenter, ActivityIndicator, ActionBar, ActionButton, Alert, Avatar, Badge, Button, Loader, Message, Progress, Spinner } from 'astro-tui-components';
 import ComponentPreview from '../ComponentPreview.astro';
 ---
 
@@ -48,5 +48,23 @@ import ComponentPreview from '../ComponentPreview.astro';
     <ComponentPreview name="Toast" slug="toast" description={"Dismissible inline notification with optional live announcement and cancelable tui-dismiss event. Host application owns positioning, queueing and focus restoration; no auto-expiry."} api={"Dismissible inline notification with optional live announcement and cancelable tui-dismiss event. Host application owns positioning, queueing and focus restoration; no auto-expiry."} usage={"<Toast heading=\"BUILD COMPLETE\" tone=\"success\">All checks finished.</Toast>"}><Toast heading="BUILD COMPLETE" tone="success">All checks finished.</Toast></ComponentPreview>
     <ComponentPreview name="NotificationCenter" slug="notification-center" description={"Native notification disclosure with local read/unread management, count, mark-all and per-item controls, and read events. Persistence and server synchronization are consumer-owned."} api={"Native notification disclosure with local read/unread management, count, mark-all and per-item controls, and read events. Persistence and server synchronization are consumer-owned."} usage={"<NotificationCenter open items={[{id:\"build\",title:\"Build finished\",message:\"Production build ready.\",time:\"12:04\",unread:true},{id:\"sync\",title:\"Sync complete\",message:\"All records current.\",time:\"12:01\",unread:true}]} />"}><NotificationCenter open items={[{id:"build",title:"Build finished",message:"Production build ready.",time:"12:04",unread:true},{id:"sync",title:"Sync complete",message:"All records current.",time:"12:01",unread:true}]} /></ComponentPreview>
     <ComponentPreview name="ActivityIndicator" slug="activity-indicator" description={"Compact process-state indicator with explicit text, square glyph and optional live status. Active animation respects reduced motion."} api={"Compact process-state indicator with explicit text, square glyph and optional live status. Active animation respects reduced motion."} usage={"<div class=\"grid gap-2\"><ActivityIndicator state=\"active\" /><ActivityIndicator state=\"idle\" /><ActivityIndicator state=\"paused\" /><ActivityIndicator state=\"offline\" /></div>"}><div class="grid gap-2"><ActivityIndicator state="active" /><ActivityIndicator state="idle" /><ActivityIndicator state="paused" /><ActivityIndicator state="offline" /></div></ComponentPreview>
+    <ComponentPreview name="ButtonGroup" slug="button-group" description={"Connected square controls with one shared seam."} api={"Required label; horizontal or vertical orientation. Pass direct buttons or links; each retains native focus."} usage={"<ButtonGroup label=\"Jobs\"><Button variant=\"secondary\">Queue</Button><Button variant=\"secondary\">Retry</Button></ButtonGroup>"}>
+      <ButtonGroup label="Jobs"><Button variant="secondary">Queue</Button><Button variant="secondary">Retry</Button></ButtonGroup>
+    </ComponentPreview>
+    <ComponentPreview name="ToastStack" slug="toast-stack" description={"Persistent stack of client-dispatched notifications."} api={"Dispatch tui-toast on the stack root with detail { message, heading?, tone? }. Notices dismiss explicitly; the application owns outcomes."} usage={"<ToastStack id=\"notifications\" />\n\n// In a client script, dispatch after the caller's outcome is known:\ndocument.getElementById('notifications')?.dispatchEvent(new CustomEvent('tui-toast', { detail: { message: 'Example dispatch received.' } }));"}>
+      <div class="grid w-full gap-2" data-toast-stack-example>
+        <Button variant="secondary" data-stack-trigger>Show notice</Button>
+        <ToastStack label="Run notifications"><Toast heading="Queue ready" tone="success">2 jobs waiting.</Toast></ToastStack>
+      </div>
+    </ComponentPreview>
   </div>
 </section>
+
+<script>
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const trigger = event.target.closest('[data-stack-trigger]');
+    const stack = trigger?.closest('[data-toast-stack-example]')?.querySelector('tui-toast-stack');
+    stack?.dispatchEvent(new CustomEvent('tui-toast', { detail: { heading: 'RUN NOTICE', message: 'Example dispatch received.', tone: 'success' } }));
+  });
+</script>

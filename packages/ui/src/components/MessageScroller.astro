@@ -1,0 +1,54 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Button from './Button.astro';
+import ScrollView from './ScrollView.astro';
+
+type Props = HTMLAttributes<'div'> & { label: string; rows?: number; follow?: boolean; jumpLabel?: string; live?: boolean };
+const { label, rows, follow = true, jumpLabel = 'Jump to latest', live = false, class: className, ...attributes } = Astro.props;
+---
+<tui-message-scroller class:list={['tui-message-scroller', className]} data-follow={String(follow)}>
+  <ScrollView {...attributes} {label} {rows} axis="vertical" data-scroll-messages>
+    <div data-scroll-content role={live ? 'log' : undefined} aria-label={live ? label : undefined}><slot /></div>
+  </ScrollView>
+  <Button size="sm" variant="secondary" data-scroll-latest hidden>{jumpLabel}</Button>
+</tui-message-scroller>
+<script>
+  class TuiMessageScroller extends HTMLElement {
+    private controller?: AbortController;
+    private observer?: ResizeObserver;
+
+    connectedCallback() {
+      const viewport = this.querySelector<HTMLElement>('[data-scroll-messages]');
+      const content = this.querySelector<HTMLElement>('[data-scroll-content]');
+      const jump = this.querySelector<HTMLButtonElement>('[data-scroll-latest]');
+      if (this.controller || !viewport || !content || !jump) return;
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      let pinned = this.dataset.follow === 'true';
+      const refresh = () => {
+        pinned = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 2;
+        if (pinned && document.activeElement === jump) viewport.focus();
+        jump.hidden = pinned;
+      };
+      const toEnd = () => { viewport.scrollTop = viewport.scrollHeight; };
+      if (pinned) toEnd();
+      refresh();
+      viewport.addEventListener('scroll', refresh, { passive: true, signal });
+      jump.addEventListener('click', () => { toEnd(); refresh(); }, { signal });
+      this.observer = new ResizeObserver(() => {
+        if (pinned && this.dataset.follow === 'true') toEnd();
+        refresh();
+      });
+      this.observer.observe(content);
+      this.observer.observe(viewport);
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+      this.controller = undefined;
+      this.observer?.disconnect();
+      this.observer = undefined;
+    }
+  }
+  if (!customElements.get('tui-message-scroller')) customElements.define('tui-message-scroller', TuiMessageScroller);
+</script>

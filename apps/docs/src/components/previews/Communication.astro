@@ -1,5 +1,5 @@
 ---
-import { MessageComposer, ConversationList, ContactList, ThreadPanel, ChannelList, PresenceIndicator, TypingIndicator, MessageActions, ReactionBar, MentionList, ActivityFeed, AttachmentList } from 'astro-tui-components';
+import { MessageScroller, Message, MessageComposer, ConversationList, ContactList, ThreadPanel, ChannelList, PresenceIndicator, TypingIndicator, MessageActions, ReactionBar, MentionList, ActivityFeed, AttachmentList } from 'astro-tui-components';
 import ComponentPreview from '../ComponentPreview.astro';
 ---
 <section id="communication" class="mb-14" aria-labelledby="communication-title"><h2 id="communication-title" class="mb-5 border-b border-terminal-line pb-3 text-2xl">Communication</h2><div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -15,4 +15,10 @@ import ComponentPreview from '../ComponentPreview.astro';
 <ComponentPreview name="MentionList" slug="mention-list" description={"Mention directory with display names and optional profile links."} api={"items:{name:string;handle:string;href?:string}[];label?:string"} usage={"<MentionList items={[{name:\"Operations\",handle:\"ops\"},{name:\"Engineering\",handle:\"eng\"}]} />"}><MentionList items={[{name:"Operations",handle:"ops"},{name:"Engineering",handle:"eng"}]} /></ComponentPreview>
 <ComponentPreview name="ActivityFeed" slug="activity-feed" description={"Chronological audit/activity feed with actors, actions and dates."} api={"items:{actor:string;action:string;date:string;href?:string}[];label?:string"} usage={"<ActivityFeed items={[{actor:\"Operator\",action:\"updated deployment\",date:\"2026-11-26\"}]} />"}><ActivityFeed items={[{actor:"Operator",action:"updated deployment",date:"2026-11-26"}]} /></ComponentPreview>
 <ComponentPreview name="AttachmentList" slug="attachment-list" description={"Linked attachment list with file type and size."} api={"items:{name:string;href:string;size?:string;type?:string}[];label?:string"} usage={"<AttachmentList items={[{name:\"README\",href:\"/robots.txt\",size:\"1 KB\",type:\"TXT\"}]} />"}><AttachmentList items={[{name:"README",href:"/robots.txt",size:"1 KB",type:"TXT"}]} /></ComponentPreview>
+    <ComponentPreview name="MessageScroller" slug="message-scroller" description={"Message history that follows new content only while pinned to the end."} api={"Required label; rows sizes the viewport. follow defaults true; live adds an opt-in log role. History loading remains caller-owned."} usage={"<MessageScroller label=\"Delivery transcript\" rows={9}>\n        <Message author=\"OPS\">Job queued.</Message><Message author=\"WORKER\">Validation started.</Message><Message author=\"OPS\">Records ready for review.</Message><Message author=\"WORKER\">Export available.</Message>\n      </MessageScroller>"}>
+      <MessageScroller label="Delivery transcript" rows={9}>
+        <Message author="OPS">Job queued.</Message><Message author="WORKER">Validation started.</Message><Message author="OPS">Records ready for review.</Message><Message author="WORKER">Export available.</Message>
+      </MessageScroller>
+    </ComponentPreview>
 </div></section>
+

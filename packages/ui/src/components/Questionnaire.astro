@@ -1,0 +1,109 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Button from './Button.astro';
+import CheckboxGroup from './CheckboxGroup.astro';
+import Radio from './Radio.astro';
+import Textarea from './Textarea.astro';
+
+type Option = { value: string; label: string; disabled?: boolean };
+type Question = { name: string; label: string; description?: string } & (
+  | { type: 'text'; value?: string; required?: boolean }
+  | { type: 'single'; options: Option[]; value?: string; required?: boolean }
+  | { type: 'multiple'; options: Option[]; values?: string[] }
+);
+type Props = HTMLAttributes<'form'> & { questions: Question[]; submitLabel?: string; previousLabel?: string; nextLabel?: string };
+const { questions, submitLabel = 'Submit', previousLabel = 'Previous', nextLabel = 'Next', class: className, ...attributes } = Astro.props;
+const id = attributes.id ?? 'tui-questionnaire-' + crypto.randomUUID();
+if (questions.some(question => !question.name.trim()) || new Set(questions.map(question => question.name)).size !== questions.length) {
+  throw new Error('Question names must be nonempty and unique.');
+}
+---
+<tui-questionnaire class="tui-questionnaire">
+  <form {...attributes} id={id} class:list={['tui-questionnaire__form', className]}>
+    <slot name="fields" />
+    <p class="tui-questionnaire__progress" data-question-progress role="status" hidden>Step 1 of {questions.length}</p>
+    {questions.map((question, index) => (
+      <section class="tui-questionnaire__step" data-question-step tabindex="-1" aria-labelledby={`${id}-label-${index}`}>
+        <h3 id={`${id}-label-${index}`}>{question.label}</h3>
+        {question.description && <p id={`${id}-description-${index}`}>{question.description}</p>}
+        {question.type === 'text' ? (
+          <Textarea name={question.name} aria-labelledby={`${id}-label-${index}`} aria-describedby={question.description ? `${id}-description-${index}` : undefined} required={question.required} value={question.value} />
+        ) : question.type === 'single' ? (
+          <Radio name={question.name} legend="Choose one" options={question.options} value={question.value} required={question.required} />
+        ) : (
+          <CheckboxGroup name={question.name} legend="Choose any" options={question.options} values={question.values} />
+        )}
+      </section>
+    ))}
+    <div class="tui-questionnaire__actions">
+      <Button variant="secondary" data-question-previous hidden>{previousLabel}</Button>
+      <Button data-question-next hidden>{nextLabel}</Button>
+      <Button type="submit" data-question-submit>{submitLabel}</Button>
+    </div>
+  </form>
+</tui-questionnaire>
+<script>
+  class TuiQuestionnaire extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      const form = this.querySelector<HTMLFormElement>(':scope > form');
+      if (this.controller || !form) return;
+      const steps = [...form.querySelectorAll<HTMLElement>('[data-question-step]')];
+      const previous = form.querySelector<HTMLButtonElement>('[data-question-previous]');
+      const next = form.querySelector<HTMLButtonElement>('[data-question-next]');
+      const submit = form.querySelector<HTMLButtonElement>('[data-question-submit]');
+      const progress = form.querySelector<HTMLElement>('[data-question-progress]');
+      if (steps.length < 2 || !previous || !next || !submit || !progress) return;
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const originalNoValidate = form.noValidate;
+      let index = 0;
+      const show = (target: number, focus = true) => {
+        index = target;
+        steps.forEach((step, position) => { step.hidden = position !== target; });
+        previous.hidden = index === 0;
+        next.hidden = index === steps.length - 1;
+        submit.hidden = !next.hidden;
+        progress.hidden = false;
+        progress.textContent = `Step ${index + 1} of ${steps.length}`;
+        if (focus) steps[index]?.focus();
+      };
+      const invalid = (root: HTMLElement) => [...root.querySelectorAll('input, select, textarea')]
+        .find((field) => (field instanceof HTMLInputElement || field instanceof HTMLSelectElement ||
+          field instanceof HTMLTextAreaElement) && field.willValidate && !field.validity.valid);
+      const advance = () => {
+        const step = steps[index];
+        if (!step) return;
+        const control = originalNoValidate ? undefined : invalid(step);
+        if (control instanceof HTMLInputElement || control instanceof HTMLSelectElement || control instanceof HTMLTextAreaElement) {
+          control.reportValidity();
+        } else if (index + 1 < steps.length) show(index + 1);
+      };
+      form.noValidate = true;
+      previous.addEventListener('click', () => { if (index > 0) show(index - 1); }, { signal });
+      next.addEventListener('click', advance, { signal });
+      form.addEventListener('submit', (event) => {
+        if (index < steps.length - 1) { event.preventDefault(); advance(); return; }
+        const control = originalNoValidate ? undefined : invalid(form);
+        if (control instanceof HTMLInputElement || control instanceof HTMLSelectElement || control instanceof HTMLTextAreaElement) {
+          event.preventDefault();
+          const step = steps.findIndex((entry) => entry.contains(control));
+          if (step >= 0 && step !== index) show(step, false);
+          control.reportValidity();
+        }
+      }, { signal });
+      form.addEventListener('reset', () => show(0, false), { signal });
+      signal.addEventListener('abort', () => {
+        form.noValidate = originalNoValidate;
+        steps.forEach((step) => { step.hidden = false; });
+        previous.hidden = next.hidden = progress.hidden = true;
+        submit.hidden = false;
+      }, { once: true });
+      show(0, false);
+    }
+
+    disconnectedCallback() { this.controller?.abort(); this.controller = undefined; }
+  }
+  if (!customElements.get('tui-questionnaire')) customElements.define('tui-questionnaire', TuiQuestionnaire);
+</script>
