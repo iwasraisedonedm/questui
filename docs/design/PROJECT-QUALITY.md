@@ -5,7 +5,7 @@
 Run `pnpm quality` before submitting code. It runs:
 
 - `pnpm check`: Astro-aware diagnostics across the docs, UI package, blocks and widgets, with unused locals and parameters checked. It also runs `pnpm check:ts7` on standalone widget models and shared UI TypeScript. Astro's template checker uses its separately pinned compatible compiler.
-- `pnpm lint`: pinned Biome 2.6.8 on maintained TypeScript, MJS and JSON. Errors and warnings fail the command. Informational suggestions are not a gate.
+- `pnpm lint`: pinned Biome 2.6.9 on maintained TypeScript, MJS and JSON. Errors and warnings fail the command. Informational suggestions are not a gate.
 - `pnpm format:check`: same file scope; use `pnpm format` to apply formatting. Experimental full Astro formatting is not enabled. Generated token manifests, screenshots provenance and catalog JSON, archives, build outputs and local workspace state are excluded.
 
 `pnpm validate` includes the quality gate, design and inventory checks, `pnpm test:widget-models`, production build, registry parity and preview parity. The [Node test runner](https://nodejs.org/api/test.html) executes the existing model tests without a browser, network access or a third-party test dependency. Keep the existing browser accessibility and packed-consumer commands for runtime verification. Biome is a workspace dev dependency, not code a consumer ships.

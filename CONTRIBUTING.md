@@ -6,7 +6,7 @@ This repository maintains a focused Astro component library for compact TUI and 
 
 ## Set up the repository
 
-Requirements: Node.js 22.23.4 or later in the 22.x line, or Node 24.x/26.x, and pnpm 12.15.0 as selected by the root `packageManager` field. See the dated [supported environments matrix](docs/design/SUPPORTED-ENVIRONMENTS.md).
+Requirements: Node.js 22.23.4 or later in the 22.x line, or Node 24.x/26.x, and pnpm 12.23.0 as selected by the root `packageManager` field. See the dated [supported environments matrix](docs/design/SUPPORTED-ENVIRONMENTS.md). Astro Check uses TypeScript 6.0.3 because its peer range does not yet accept TypeScript 7; the separate native TypeScript 7.0.2 gate checks standalone docs code, internal utilities, and widget models. Astro Check still covers `.astro` files, the component export barrel, and the registry code that imports it.
 
 ```sh
 pnpm install --frozen-lockfile
