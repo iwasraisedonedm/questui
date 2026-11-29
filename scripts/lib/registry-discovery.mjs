@@ -82,11 +82,13 @@ export function searchRegistry(registry, { query = '', kind, limit, offset = 0 }
   )
     throw Error('Invalid search page.');
   const key = query.trim().toLowerCase();
-  const items = registry.index.items.filter(
-    (item) =>
-      (!kind || kindOf(item) === kind) &&
-      [item.name, item.title, item.description, ...categories(item)].join(' ').toLowerCase().includes(key),
-  );
+  const words = (value) => value.replace(/[-_\s]+/g, ' ').trim();
+  const phrase = /\S\s+\S|\w_\w/.test(key) ? words(key) : '';
+  const items = registry.index.items.filter((item) => {
+    if (kind && kindOf(item) !== kind) return false;
+    const fields = [item.name, item.title, item.description, ...categories(item)].map((field) => field.toLowerCase());
+    return fields.join(' ').includes(key) || (phrase && fields.some((field) => words(field).includes(phrase)));
+  });
   const result = limit === undefined ? items.slice(offset) : items.slice(offset, offset + limit);
   return {
     action: 'search',

@@ -1,14 +1,13 @@
 import { assessPalette, normalizePalette } from '../packages/ui/src/internal/palette.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { checkFrameRecipe, proposeDesignRepair, scanDesignSource } from './design-audit.mjs';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(resolve(root, p), 'utf8');
 const tokens = JSON.parse(read('packages/ui/src/design-tokens.json'));
-const css = read('packages/ui/src/tokens.css'),
-  theme = css;
+const css = read('packages/ui/src/tokens.css');
 const errors = [],
   findings = [];
 const strict = process.argv.includes('--strict');
@@ -27,9 +26,9 @@ for (const [density, values] of Object.entries(tokens.density)) {
 }
 for (const name of tokens.themes) {
   const selector = '[data-tui-theme="' + name + '"]';
-  const start = theme.indexOf(selector),
-    end = theme.indexOf('}', start);
-  const block = theme.slice(start, end);
+  const start = css.indexOf(selector),
+    end = css.indexOf('}', start);
+  const block = css.slice(start, end);
   for (const role of tokens.roles)
     if (start < 0 || !block.includes('--tui-' + role + ':')) errors.push('Missing theme role ' + name + '/' + role);
 }
@@ -110,12 +109,14 @@ if (
   JSON.stringify([...exports].sort()) !== JSON.stringify([...sources].sort())
 )
   errors.push('Export/source inventory mismatch');
-const sourceFiles = [
-  ...sources.map((name) => 'packages/ui/src/components/' + name + '.astro'),
-  'packages/ui/src/contract.css',
-  'packages/ui/src/components.css',
-  'packages/ui/src/widget-region.css',
-].sort();
+const sourceFiles = ['packages/ui/src', 'packages/widgets/src', 'packages/blocks/src', 'apps/docs/src', 'templates']
+  .flatMap((dir) =>
+    readdirSync(resolve(root, dir), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && /\.(astro|css)$/.test(entry.name))
+      .map((entry) => relative(root, resolve(entry.parentPath, entry.name)).split(sep).join('/')),
+  )
+  .filter((path) => path !== 'packages/ui/src/tokens.css')
+  .sort();
 const resolved = Object.fromEntries(
   flatten(tokens.semantic, ['semantic']).map(([path, value]) => [cssName(path), resolveAlias(value)]),
 );
@@ -163,6 +164,7 @@ if (process.argv.includes('--repair-plan')) {
 }
 const summary = {
   exports: exports.length,
+  sourceFiles: sourceFiles.length,
   themes: tokens.themes.length,
   contrastPairs,
   catalogInventory: inventory.status === 0,
@@ -173,6 +175,8 @@ else {
     'Design contract: ' +
       summary.exports +
       ' exports, ' +
+      summary.sourceFiles +
+      ' source files scanned, ' +
       summary.themes +
       ' themes, ' +
       contrastPairs +

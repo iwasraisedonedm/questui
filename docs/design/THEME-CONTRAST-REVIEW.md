@@ -2,7 +2,7 @@
 
 ## Purpose and Method
 
-This review measures text-token contrast against the three shared surface tokens in every shipped theme. It uses the WCAG relative-luminance contrast formula. For normal text, WCAG 2.2 AA requires 4.5:1; large text has a 3:1 minimum. User-interface component boundaries and state indicators have separate non-text contrast considerations. See the W3C guidance for [Contrast Minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+This historical review measured text-token contrast against the three shared surface tokens for the nine themes then shipped. Run `pnpm design:check` to screen the current manifest-defined palette set; that check is not new browser evidence. It uses the WCAG relative-luminance contrast formula. For normal text, WCAG 2.2 AA requires 4.5:1; large text has a 3:1 minimum. User-interface component boundaries and state indicators have separate non-text contrast considerations. See the W3C guidance for [Contrast Minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
 
 The measured set contains `fg`, `muted`, `accent`, `danger`, `warning`, and `success` against `bg`, `panel`, and `raised`. The table reports primary text on canvas and panel, the minimum muted-text pairing, the minimum accent/status pairing, the minimum focus-accent pairing, the minimum control-boundary pairing, and primary text on the accent-tinted surface. Values are rounded to two decimals. Vitesse's three-digit `panel` color is expanded to its equivalent six-digit value before calculation.
 

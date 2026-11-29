@@ -2,11 +2,11 @@
 
 **Scope:** production-built component catalog and shared component stylesheet
 **Audit date:** 2026-11-26
-**Browser evidence:** Playwright with Chromium; all nine supported themes
+**Browser evidence:** Playwright with Chromium; the nine themes shipped at the time
 
 ## Result
 
-The production catalog passed the automated checks described here in all nine themes. This is evidence about the rendered catalog and tested component states, not a claim that every possible consumer composition conforms to WCAG 2.2 AA. Components expose slots and native attributes, so a consumer can still introduce inaccessible names, relationships, content, or state.
+The production catalog passed the automated checks described here in all nine themes. This is historical evidence about the rendered catalog and tested component states; it does not cover themes introduced after the audit. It is not a claim that every possible consumer composition conforms to WCAG 2.2 AA. Components expose slots and native attributes, so a consumer can still introduce inaccessible names, relationships, content, or state.
 
 ## Checks and evidence
 

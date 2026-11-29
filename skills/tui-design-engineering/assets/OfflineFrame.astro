@@ -1,7 +1,14 @@
 ---
-interface Props { label: string; }
-const { label } = Astro.props;
+interface Props {
+  label: string;
+  variant?: 'single' | 'workspace' | 'region';
+  title?: string;
+}
+const { label, variant = 'single', title } = Astro.props;
 ---
-<section aria-label={label} class="tui-frame">
+<section aria-label={label} class:list={['tui-frame', variant !== 'single' && `tui-frame--${variant}`]}>
+  {title && (variant === 'single'
+    ? <h2 class="tui-type-heading">{title}</h2>
+    : <h2 class="tui-frame-title tui-type-label"><span aria-hidden="true">[ </span>{title}<span aria-hidden="true"> ]</span></h2>)}
   <slot />
 </section>

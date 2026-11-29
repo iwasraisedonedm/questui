@@ -49,7 +49,14 @@ for (const entry of applicationStarters) {
     );
 }
 const llms = readFileSync(join(dist, 'llms.txt'), 'utf8');
-for (const page of ['/component-catalog.json', '/block-catalog.json', '/starter-catalog.json'])
+for (const page of [
+  '/component-catalog.json',
+  '/block-catalog.json',
+  '/starter-catalog.json',
+  '/r/registry.json',
+  '/widgets/',
+  '/docs/components/AI-CODING-GUIDE.md',
+])
   assert.equal(llms.split(page).length, 2);
 
 const planned = join(temp, 'new-starter');
@@ -69,6 +76,11 @@ assert.match(
   run(cli, ['starter', 'create', 'analytics-platform', '--out', planned, '--apply', '--dry-run'], { status: 1 }).stderr,
   /not both/,
 );
+const naturalSearch = JSON.parse(output(['search', 'command palette', '--registry', registry]));
+assert.ok(naturalSearch.items.some(({ name }) => name === 'command-palette'));
+const widgetSearch = JSON.parse(output(['search', 'trace waterfall', '--registry', registry]));
+assert.ok(widgetSearch.items.some(({ name }) => name === 'widget-trace-waterfall'));
+
 const inspected = JSON.parse(output(['inspect', 'block/service-health', '--registry', registry]));
 assert.deepEqual(inspected.dependencies, ['@tui-components/theme']);
 assert.equal(inspected.docsUrl, '/blocks/service-health/');

@@ -81,7 +81,31 @@ writeFileSync(
 );
 writeFileSync(
   resolve(publicDir, 'llms.txt'),
-  '# Astro TUI Components\n\nAstro-native terminal-inspired components. Import shared styles once. See component source for exact typed props; catalog metadata is not runtime certification.\n\n- [Component catalog](/component-catalog.json)\n- [Block catalog](/block-catalog.json)\n- [Starter catalog](/starter-catalog.json)\n- [Browse component families](/components/browse/)\n- [Full live preview catalog](/components/)\n- [Registry](/r/registry.json)\n\n## Components\n\n' +
+  [
+    '# Astro TUI Components',
+    '',
+    'Astro-native terminal-inspired components for Tailwind CSS v4. Static output is the reference path.',
+    '',
+    '## Start here',
+    '',
+    '- [Coding agent guide](https://github.com/iwasraisedonedm/tui-components/blob/main/docs/components/AI-CODING-GUIDE.md)',
+    '- [Component catalog](/component-catalog.json)',
+    '- [Block catalog](/block-catalog.json)',
+    '- [Starter catalog](/starter-catalog.json)',
+    '- [Widget recipes](/widgets/)',
+    '- [Browse component families](/components/browse/)',
+    '- [Full live preview catalog](/components/)',
+    '- [Registry](/r/registry.json)',
+    '',
+    'Use the catalog to resolve an exact item and read its Astro source for typed props and slots.',
+    'Use an existing compatible package or build an authorized, commit-pinned local provider.',
+    'For copied source, inspect the exact registry item and review the CLI diff before applying.',
+    'Load one shared theme; build the consumer and check the changed route. A catalog entry is not runtime certification.',
+    '',
+    '## Components',
+    '',
+    '',
+  ].join('\n') +
     components
       .map((c) => '- [' + c.name + '](' + c.usageUrl + '): ' + c.category + '; source registry ' + c.registryUrl)
       .join('\n') +
