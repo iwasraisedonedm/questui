@@ -706,21 +706,29 @@
  .tui-text,.tui-typography-block { line-height:var(--tui-rhythm-prose); }
 }
 
-/* Existing layout groups retain their public sizing and orientation options.
-   The group owns the perimeter; gaps paint a single shared seam. */
+/* Connected groups own their perimeter; the cell gap paints one shared seam. */
 @layer components {
-  .tui-card-group-connected > .tui-widget,
-  .tui-panel-group > .tui-widget { border: 0; }
+  :is(.tui-card-group-connected, .tui-panel-group, .tui-grid--connected)
+    > :is(.tui-widget, .tui-box, .tui-card-double, .tui-frame:not(.tui-frame--workspace)) {
+    border-width: 0;
+    border-radius: var(--tui-geometry-radius);
+  }
+  :is(.tui-card-group-connected, .tui-panel-group, .tui-grid--connected)
+    > .tui-box::before,
+  :is(.tui-card-group-connected, .tui-panel-group, .tui-grid--connected) > .tui-box::after { content: none; }
+  :is(.tui-card-group-connected, .tui-panel-group, .tui-grid--connected) > .tui-box > .tui-box__corners { display: none; }
+  :is(.tui-card-group-connected, .tui-panel-group, .tui-grid--connected) > .tui-card-double { margin: 0; }
+  :is(.tui-card-group-connected, .tui-panel-group, .tui-grid--connected)
+    > .tui-card-double > .tui-card-double__eyebrow { position: static; padding-inline: 0; }
   .tui-panel-group > .tui-widget { padding: 0; }
   .tui-panel-group--compact > .tui-widget > :where(.tui-widget-header,.tui-widget-body,.tui-widget-footer) { padding: var(--tui-space-2); }
-  .tui-card-group-connected > :focus-within,
-  .tui-panel-group > :focus-within { position: relative; z-index: 1; }
+  :is(.tui-card-group-connected, .tui-panel-group, .tui-grid--connected) > :focus-within { position: relative; z-index: 1; }
   .tui-widget-shell { flex: 1; min-inline-size: 0; }
 }
 @media (forced-colors: active) {
   /* Background-only gaps may disappear in forced colors; retain boundaries. */
-  .tui-card-group-connected, .tui-panel-group { forced-color-adjust: none; background: CanvasText; }
-  .tui-card-group-connected > *, .tui-panel-group > * { forced-color-adjust: auto; background: Canvas; }
+  :is(.tui-card-group-connected, .tui-panel-group, .tui-grid--connected) { forced-color-adjust: none; background: CanvasText; }
+  :is(.tui-card-group-connected, .tui-panel-group, .tui-grid--connected) > * { forced-color-adjust: auto; background: Canvas; }
 }
 
 /* Native control and navigation state normalization. */
