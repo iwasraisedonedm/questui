@@ -269,6 +269,15 @@ test('activity calendar shows one cell per UTC day and distinguishes zero from u
     await expect(widget.locator('[data-activity-day]')).toHaveCount(365);
     await expect(widget.locator('[data-activity-day="2026-01-01"]')).toHaveAttribute('data-activity-level', 'zero');
     await expect(widget.locator('[data-activity-day="2026-01-07"]')).toHaveAttribute('data-activity-level', 'missing');
+    const [thursday, sunday, monday] = await Promise.all(
+      ['2026-01-01', '2026-01-04', '2026-01-05'].map((date) =>
+        widget.locator(`[data-activity-day="${date}"]`).boundingBox(),
+      ),
+    );
+    expect(thursday.x).toBe(sunday.x);
+    expect(sunday.y).toBeGreaterThan(thursday.y);
+    expect(monday.x).toBeGreaterThan(sunday.x);
+    expect(monday.y).toBeLessThan(thursday.y);
     const region = widget.getByRole('region', { name: 'Activity calendar: calendar graphic' });
     await region.focus();
     await region.press('ArrowRight');
