@@ -1,0 +1,73 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import PlatformShell from '../../../../../packages/blocks/src/PlatformShell.astro';
+import PlatformSignals from '../../../../../packages/blocks/src/PlatformSignals.astro';
+import PlatformGrid from '../../../../../packages/blocks/src/PlatformGrid.astro';
+import PlatformRoadmap from '../../../../../packages/blocks/src/PlatformRoadmap.astro';
+import PlatformCalendar from '../../../../../packages/blocks/src/PlatformCalendar.astro';
+import PlatformTopology from '../../../../../packages/blocks/src/PlatformTopology.astro';
+import { platformBlocks } from '../../../../../packages/blocks/src/platform-catalog.mjs';
+import { platformExamples as examples } from '../../lib/platform-examples';
+import type { ComponentProps } from 'astro/types';
+const signals: ComponentProps<typeof PlatformSignals>['cards'] = examples['platform-service-overview'].cards;
+const snapshot: ComponentProps<typeof PlatformGrid>['dataset'] = {
+  ...examples['platform-file-audit'].dataset,
+  columns: [{key:'column0',label:'File'}, {key:'column1',label:'Owner'}, {key:'column2',label:'Bytes',type:'number'}],
+};
+const schedule: ComponentProps<typeof PlatformCalendar>['schedule'] = {...examples['platform-resource-booking'].schedule,view:'week'};
+const milestone: ComponentProps<typeof PlatformRoadmap>['milestones'] = [
+  {title:'Candidate freeze',date:'2026-11-06',state:'complete'},
+  {title:'Build verification',date:'2026-11-10',state:'active'},
+  {title:'Rollout review',date:'2026-11-13',state:'pending'},
+];
+const groups = [...new Set(platformBlocks.map(block=>block.category))];
+---
+<SiteLayout title="Product platform workbench" description="A connected product workspace built with the installable TUI platform blocks.">
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells data-tui-density="compact">
+    <header class="tui-flow mb-2">
+      <nav aria-label="Library"><a href="/blocks/" class="underline">Blocks library</a></nav>
+      <h1 class="tui-type-page">ATLAS / PRODUCT WORKBENCH</h1>
+      <p class="text-terminal-muted">Six connected examples. Use the directory below to find all {platformBlocks.length} product workflows.</p>
+    </header>
+    <div class="tui-frame tui-frame--workspace workbench">
+      <p class="tui-frame-title" aria-hidden="true">PLATFORM / SAMPLE DATA</p>
+      <PlatformShell title="Release workspace" description="A local interface for reviewing a planned release. Nothing here is connected to a production account." {...examples['platform-developer-shell']} destinations={[
+        {label:'Signals',href:'#signals'},{label:'Release plan',href:'#plan'},{label:'Workflow directory',href:'#workflow-directory'},
+      ]} />
+      <div class="tui-frame tui-frame--region stage">
+        <p class="tui-frame-title" aria-hidden="true">INSPECT / PLAN</p>
+        <div class="panes">
+          <div id="signals"><PlatformSignals title="Service signals" description="Sample demand and route-level volume." cards={signals} line={examples['platform-service-overview'].line} breakdown={examples['platform-service-overview'].breakdown} /></div>
+          <div><PlatformTopology title="Dependency path" description="Follow the supplied workflow and check each recorded state." {...examples['platform-service-topology']} /></div>
+          <div id="plan"><PlatformRoadmap title="Release plan" description="Read deadlines, observed progress and recorded milestones." tasks={examples['platform-release-roadmap'].tasks} milestones={milestone} /></div>
+          <div><PlatformCalendar title="Booking snapshot" description="Check the recorded week before planning a handoff." {schedule} context={examples['platform-resource-booking'].context} /></div>
+          <div class="inventory"><PlatformGrid title="Handoff files" description="Filter, sort and select records locally. This does not read or change the files." dataset={snapshot} /></div>
+        </div>
+      </div>
+      <section id="workflow-directory" class="directory tui-cell-inset tui-flow" aria-labelledby="workflow-directory-heading">
+        <h2 id="workflow-directory-heading" class="tui-type-heading">Workflow directory</h2>
+        <div class="panes">
+          {groups.map(group=><details class="tui-frame tui-cell-inset">
+            <summary class="tui-type-label">{group} [{platformBlocks.filter(block=>block.category===group).length}]</summary>
+            <ul role="list" class="tui-flow mt-2">{platformBlocks.filter(block=>block.category===group).map(block=>
+              <li><a class="underline" href={'/blocks/'+block.slug+'/'}>{block.title}</a></li>
+            )}</ul>
+          </details>)}
+        </div>
+      </section>
+    </div>
+  </main>
+</SiteLayout>
+<style>
+  .workbench { margin-block-start:var(--tui-space-4); }
+  .stage { margin-block:var(--tui-space-4); }
+  .panes { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--tui-space-2); align-items:stretch; }
+  .stage .panes { padding:var(--tui-space-2); }
+  .panes > * { min-inline-size:0; overflow-wrap:anywhere; }
+  .panes > div > :global(section) { block-size:100%; align-content:start; }
+  .directory summary { cursor:pointer; min-block-size:var(--tui-control-sm); }
+  @media (min-width:65rem) {
+    .panes { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .inventory { grid-column:1 / -1; }
+  }
+</style>

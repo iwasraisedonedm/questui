@@ -1,0 +1,43 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import type { ComponentProps } from 'astro/types';
+import Flowchart from '../../ui/src/components/Flowchart.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title:string; description:string;
+  graph?:ComponentProps<typeof Flowchart>;
+  nodesState?:{label:string;status:string;detail?:string}[];
+  legend?:ComponentProps<typeof KeyValue>['items'];
+}
+const {title,description,graph,nodesState=[],legend=[]}=Astro.props;
+const names = new Map(graph?.nodes.map(node=>[node.id,node.label]));
+const edges = graph?.edges?.filter(edge=>names.has(edge.from) && names.has(edge.to)) ?? [];
+---
+<BlockFrame {title} {description}>
+  {legend.length > 0 && <KeyValue items={legend} />}
+  {graph?.nodes.length ? <div class="topology">
+    <div class="canvas"><Flowchart {...graph} /></div>
+    <figure class="compact tui-frame tui-cell-inset tui-flow">
+      <figcaption class="tui-type-label">{graph.label}</figcaption>
+      {edges.length ? <ul role="list" class="tui-flow">
+        {edges.map(edge=><li class="border-t border-terminal-line pt-2">{names.get(edge.from)} <span aria-hidden="true">→</span><span class="sr-only"> connects to </span> {names.get(edge.to)}{edge.label && <small class="block text-terminal-muted">{edge.label}</small>}</li>)}
+      </ul> : <ul role="list" class="tui-flow">{[...names.values()].map(label=><li>{label}</li>)}</ul>}
+    </figure>
+  </div> : <EmptyState label="No topology supplied" />}
+  {nodesState.length > 0 && <ul role="list" class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10.5rem),1fr))] gap-2">
+    {nodesState.map(node=><li class="tui-frame tui-cell-inset tui-flow min-w-0 wrap-anywhere">
+      <strong>{node.label}</strong><p><Badge>{node.status}</Badge></p>{node.detail && <p class="text-terminal-muted">{node.detail}</p>}
+    </li>)}
+  </ul>}
+</BlockFrame>
+<style>
+  .topology { container-type:inline-size; min-inline-size:0; }
+  .compact { overflow-wrap:anywhere; }
+  .canvas { display:none; }
+  @container (min-width:33rem) {
+    .canvas { display:block; }
+    .compact { display:none; }
+  }
+</style>

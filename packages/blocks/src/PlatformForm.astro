@@ -1,0 +1,41 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import type { ComponentProps } from 'astro/types';
+import Stepper from '../../ui/src/components/Stepper.astro';
+import FormField from '../../ui/src/components/FormField.astro';
+import Input from '../../ui/src/components/Input.astro';
+import Textarea from '../../ui/src/components/Textarea.astro';
+import Button from '../../ui/src/components/Button.astro';
+import Alert from '../../ui/src/components/Alert.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+type Field = { name:string; label:string; value?:string; required?:boolean; hint?:string; error?:string;
+  type?:'text'|'email'|'url'|'password'|'number'|'date'|'textarea';
+  autocomplete?:ComponentProps<typeof Input>['autocomplete']; };
+interface Props {
+  title:string; description:string; steps?: ComponentProps<typeof Stepper>['steps'];
+  fields?:Field[]; action?:string; submitLabel?:string; token?: {name:string;value:string}; error?:string;
+}
+const {title,description,steps=[],fields=[],action,submitLabel='Continue',token,error}=Astro.props;
+const configured=typeof action==='string' && /^\/(?![\\/])[^\\\s]*$/.test(action);
+const key='platform-form-'+crypto.randomUUID();
+---
+<BlockFrame {title} {description}>
+  {steps.length > 0 && <Stepper {steps} orientation="vertical" />}
+  {fields.length ? <form method="post" action={configured ? action : '#'} aria-label={title+' fields'} class="min-w-0 tui-flow">
+    {!configured && <p class="tui-type-meta text-terminal-muted">Preview only. This form is not connected.</p>}
+    {error && <Alert tone="danger">{error}</Alert>}
+    {configured && token && !fields.some(field=>field.name===token.name) && <input type="hidden" name={token.name} value={token.value} />}
+    <fieldset disabled={!configured} class="tui-flow min-w-0 border-0 p-0">
+      <legend class="tui-type-label">Details</legend>
+      {fields.map((field,index)=>{
+        const id=key+'-'+index;
+        const described=[field.hint && id+'-description',field.error && id+'-error'].filter(Boolean).join(' ') || undefined;
+        return <FormField forId={id} label={field.label} description={field.hint} error={field.error} required={field.required}>
+          {field.type==='textarea' ? <Textarea {id} name={field.name} value={field.value} required={field.required} aria-describedby={described} aria-invalid={field.error ? 'true' : undefined} /> :
+            <Input {id} name={field.name} type={field.type ?? 'text'} value={field.type==='password' ? undefined : field.value} autocomplete={field.autocomplete} required={field.required} aria-describedby={described} aria-invalid={field.error ? 'true' : undefined} />}
+        </FormField>;
+      })}
+      <div><Button type="submit">{submitLabel}</Button></div>
+    </fieldset>
+  </form> : <EmptyState label="No fields supplied" />}
+</BlockFrame>

@@ -1,0 +1,27 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import type { ComponentProps } from 'astro/types';
+import Avatar from '../../ui/src/components/Avatar.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import Button from '../../ui/src/components/Button.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import Timeline from '../../ui/src/components/Timeline.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title:string; description:string;
+  profile?:{name:string;initials:string;position:string;status?:string;facts?:ComponentProps<typeof KeyValue>['items']; destinations?:{label:string;href:string}[]};
+  activity?:ComponentProps<typeof Timeline>['events'];
+}
+const {title,description,profile,activity=[]}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {profile ? <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,21rem),1fr))] gap-2">
+    <div class="tui-frame tui-cell-inset tui-flow min-w-0 wrap-anywhere">
+      <div class="tui-inline-flow"><Avatar initials={profile.initials} aria-hidden="true" /><div><h3 class="tui-type-heading">{profile.name}</h3><p class="text-terminal-muted">{profile.position}</p></div></div>
+      {profile.status && <p><Badge>{profile.status}</Badge></p>}
+      {profile.facts?.length ? <KeyValue items={profile.facts} /> : null}
+      {profile.destinations?.length ? <div class="tui-inline-flow">{profile.destinations.map(item=><Button href={item.href} size="sm" variant="outline">{item.label}</Button>)}</div> : null}
+    </div>
+    {activity.length > 0 && <Timeline label="Profile activity" events={activity} />}
+  </div> : <EmptyState label="No profile supplied" />}
+</BlockFrame>

@@ -1,0 +1,25 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import Button from '../../ui/src/components/Button.astro';
+import Alert from '../../ui/src/components/Alert.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import type { ComponentProps } from 'astro/types';
+
+interface Props {
+  title:string; description:string;
+  state?:{label:string;detail:string;kind:'empty'|'pending'|'blocked'|'failed'};
+  facts?:ComponentProps<typeof KeyValue>['items']; next?:{label:string;href:string};
+}
+const {title,description,state,facts=[],next}=Astro.props;
+const glyph={empty:'[ 0 ]',pending:'[ … ]',blocked:'[ ! ]',failed:'[ × ]'};
+---
+<BlockFrame {title} {description}>
+  {state ? <>
+    <EmptyState label={state.label} description={state.detail} glyph={glyph[state.kind]}>
+      {next && <Button slot="actions" href={next.href} size="sm" variant="outline">{next.label}</Button>}
+    </EmptyState>
+    {(state.kind==='blocked'||state.kind==='failed') && <Alert tone="warning">No action has been taken by this block.</Alert>}
+  </> : <EmptyState label="No status supplied" />}
+  {facts.length > 0 && <KeyValue items={facts} />}
+</BlockFrame>

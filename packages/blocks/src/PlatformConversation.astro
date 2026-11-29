@@ -1,0 +1,28 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import type { ComponentProps } from 'astro/types';
+import ChatThread from '../../ui/src/components/ChatThread.astro';
+import ChatMessage from '../../ui/src/components/ChatMessage.astro';
+import Meter from '../../ui/src/components/Meter.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import Button from '../../ui/src/components/Button.astro';
+interface Props {
+  title:string; description:string;
+  messages?: {speaker:string;text:string;timestamp?:string}[];
+  usage?: ComponentProps<typeof Meter>;
+  provenance?: ComponentProps<typeof KeyValue>['items'];
+  continuation?: {label:string;href:string};
+}
+const {title,description,messages=[],usage,provenance=[],continuation}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {provenance.length > 0 && <KeyValue items={provenance} />}
+  {usage && <Meter {...usage} />}
+  {messages.length ? <ChatThread label="Recorded conversation">
+    {messages.map(message=><ChatMessage speaker={message.speaker} timestamp={message.timestamp}>
+      <p class="whitespace-pre-wrap wrap-anywhere">{message.text}</p>
+    </ChatMessage>)}
+  </ChatThread> : <EmptyState label="No messages supplied" />}
+  {continuation && <div><Button href={continuation.href} variant="outline">{continuation.label}</Button></div>}
+</BlockFrame>

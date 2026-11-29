@@ -1,0 +1,27 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import ProductCard from '../../ui/src/components/ProductCard.astro';
+import ProductVariants from '../../ui/src/components/ProductVariants.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import type { ComponentProps } from 'astro/types';
+
+interface Props {
+  title:string; description:string; product?:ComponentProps<typeof ProductCard>;
+  specs?:ComponentProps<typeof KeyValue>['items']; variants?:ComponentProps<typeof ProductVariants>;
+  next?:{label:string;href:string};
+}
+const {title,description,product,specs=[],variants,next}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {product ? <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-2">
+    <ProductCard {...product} />
+    <div class="tui-flow min-w-0">
+      {specs.length > 0 && <KeyValue items={specs} />}
+      {variants && <ProductVariants {...variants} />}
+      {variants && <p class="tui-type-meta text-terminal-muted">Variant selection is local. It does not change inventory or submit an order.</p>}
+      {next && <div><Button href={next.href} size="sm" variant="outline">{next.label}</Button></div>}
+    </div>
+  </div> : <EmptyState label="No product supplied" />}
+</BlockFrame>

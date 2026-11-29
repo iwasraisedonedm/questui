@@ -1,0 +1,23 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import type { ComponentProps } from 'astro/types';
+import PricingTable from '../../ui/src/components/PricingTable.astro';
+import Accordion from '../../ui/src/components/Accordion.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title:string; description:string;
+  plans?:ComponentProps<typeof PricingTable>['plans'];
+  questions?:{term:string;answer:string}[];
+  note?:string; more?:{label:string;href:string};
+}
+const {title,description,plans=[],questions=[],note,more}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {plans.length ? <PricingTable {plans} label="Available plans" class="wrap-anywhere" /> : <EmptyState label="No plans supplied" />}
+  {note && <p class="tui-type-meta text-terminal-muted">{note}</p>}
+  {questions.length > 0 && <div class="tui-flow"><h3 class="tui-type-label">Plan terms</h3>
+    {questions.map(question=><Accordion title={question.term}>{question.answer}</Accordion>)}
+  </div>}
+  {more && <div><Button href={more.href} variant="outline">{more.label}</Button></div>}
+</BlockFrame>

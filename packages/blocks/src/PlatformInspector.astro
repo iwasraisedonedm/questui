@@ -1,0 +1,26 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import type { ComponentProps } from 'astro/types';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import Button from '../../ui/src/components/Button.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import Timeline from '../../ui/src/components/Timeline.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title:string; description:string;
+  record?:{label:string;state?:string;facts:ComponentProps<typeof KeyValue>['items']; evidence?:{label:string;detail:string}[]; action?:{label:string;href:string}};
+  history?:ComponentProps<typeof Timeline>['events'];
+}
+const {title,description,record,history=[]}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {record ? <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-2">
+    <div class="tui-frame tui-cell-inset tui-flow min-w-0 wrap-anywhere">
+      <div class="tui-inline-flow"><h3 class="tui-type-heading">{record.label}</h3>{record.state && <Badge>{record.state}</Badge>}</div>
+      {record.facts.length ? <KeyValue items={record.facts} /> : <p>No facts supplied.</p>}
+      {record.action && <div><Button href={record.action.href} size="sm" variant="outline">{record.action.label}</Button></div>}
+    </div>
+    {history.length > 0 && <Timeline label="Recorded transitions" events={history} />}
+  </div> : <EmptyState label="No record selected" />}
+  {record?.evidence?.map(item=><details class="tui-frame tui-cell-inset wrap-anywhere"><summary class="tui-type-label cursor-pointer">{item.label}</summary><p class="mt-2 whitespace-pre-wrap">{item.detail}</p></details>)}
+</BlockFrame>

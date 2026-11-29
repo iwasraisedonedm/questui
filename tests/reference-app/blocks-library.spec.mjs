@@ -140,3 +140,28 @@ test('lined blocks keep their useful behavior without JavaScript', async ({ brow
     await context.close();
   }
 });
+
+test('platform workflows keep local operations and host submissions distinct', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/blocks/platform-specimen/');
+  await expect(page.getByRole('heading', { level: 1, name: 'ATLAS / PRODUCT WORKBENCH' })).toBeVisible();
+  await page.locator('summary').filter({ hasText: 'Platform data & observability' }).press('Enter');
+  await expect(page.getByRole('link', { name: 'File review workbench' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  await page.goto('/blocks/platform-file-audit/');
+  await page.getByRole('searchbox', { name: 'Filter rows' }).fill('runbook');
+  await expect(page.getByRole('row', { name: /runbook.md/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /export.csv/ })).toBeHidden();
+  await page.goto('/blocks/platform-workspace-setup/');
+  await expect(page.getByRole('button', { name: 'Continue to team' })).toBeDisabled();
+  await page.goto('/blocks/platform-product-comparison/');
+  await expect(page.getByRole('row', { name: /Warranty.*Not reported/ })).toBeVisible();
+  await page.goto('/blocks/platform-delivery-board/');
+  await expect(page.getByRole('region', { name: 'Lane snapshot' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Lane snapshot' }).getByRole('combobox')).toHaveCount(0);
+  await page.goto('/blocks/platform-evidence-upload/');
+  await expect(page.getByLabel('Evidence files')).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Upload selected files' })).toBeDisabled();
+  await page.goto('/blocks/platform-service-topology/');
+  await expect(page.getByText('Dispatches', { exact: true }).filter({ visible: true })).toBeVisible();
+});

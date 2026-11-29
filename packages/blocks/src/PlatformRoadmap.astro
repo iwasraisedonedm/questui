@@ -1,0 +1,19 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import type { ComponentProps } from 'astro/types';
+import GanttChart from '../../ui/src/components/GanttChart.astro';
+import Timeline from '../../ui/src/components/Timeline.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title:string; description:string;
+  tasks?: ComponentProps<typeof GanttChart>['tasks'];
+  milestones?: ComponentProps<typeof Timeline>['events'];
+}
+const {title,description,tasks=[],milestones=[]}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {tasks.length || milestones.length ? <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-2">
+    {tasks.length > 0 && <GanttChart label="Scheduled work" {tasks} />}
+    {milestones.length > 0 && <Timeline label="Milestone ledger" events={milestones} />}
+  </div> : <EmptyState label="No plan supplied" />}
+</BlockFrame>

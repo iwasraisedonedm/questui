@@ -1,0 +1,28 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import Table from '../../ui/src/components/Table.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+type Option = { label:string; description?:string; href?:string };
+type Criterion = { label:string; values:(string|null)[] };
+interface Props { title:string; description:string; options?:Option[]; criteria?:Criterion[]; note?:string; }
+const {title,description,options=[],criteria=[],note}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {options.length && criteria.length ? <>
+    <div class="tui-data-scroll" tabindex="0" role="group" aria-label="Scrollable comparison matrix">
+      <Table caption="Criteria by option" compact>
+        <thead><tr><th scope="col">Criterion</th>{options.map(option=><th scope="col">{option.label}</th>)}</tr></thead>
+        <tbody>{criteria.map(row=><tr><th scope="row">{row.label}</th>{options.map((_,i)=><td>{row.values[i] ?? 'Not reported'}</td>)}</tr>)}</tbody>
+      </Table>
+    </div>
+    <ul role="list" class="tui-flow">
+      {options.map(option=><li class="tui-inline-flow min-w-0 wrap-anywhere">
+        <Badge>{option.label}</Badge>{option.description && <span>{option.description}</span>}
+        {option.href && <Button href={option.href} size="sm" variant="outline">Read about {option.label}</Button>}
+      </li>)}
+    </ul>
+  </> : <EmptyState label="No comparison supplied" />}
+  {note && <p class="tui-type-meta text-terminal-muted">{note}</p>}
+</BlockFrame>
