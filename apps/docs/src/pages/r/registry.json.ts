@@ -2,19 +2,15 @@ import { blocks, blockDescriptor } from '../../lib/registry-blocks.mjs';
 import { registryComponents } from '../../lib/registry-components';
 import { registryStyles } from '../../lib/registry-styles';
 
-import { emitWidget, widgetRecipes } from '../../lib/registry-widgets.mjs';
+import { indexWidget, widgetRecipes } from '../../lib/registry-widgets.mjs';
 import { resolve } from 'node:path';
 
 export const prerender = true;
 
 export async function GET() {
   const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
-  const widgets = await Promise.all(
-    widgetRecipes.map(async (widget) => {
-      const manifest = await emitWidget(resolve(process.cwd(), '../../'), widget, names);
-      return { ...manifest, files: manifest.files.map(({ content: _content, ...file }) => file) };
-    }),
-  );
+  const root = resolve(process.cwd(), '../../');
+  const widgets = await Promise.all(widgetRecipes.map((widget) => indexWidget(root, widget, names)));
   const items = [
     {
       name: 'theme',
