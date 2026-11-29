@@ -545,7 +545,7 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 | `InputGroup` | The default slot is the named field; before and after slots accept addons. Give interactive children their own accessible names. |
 | `PhoneInput` | Native telephone autofill. When supplied, the callingCode select submits its own named value. No inferred country or automatic normalization. |
 | `EmojiPicker` | Native select by default; searchable opts into ComboBox. Options take Unicode value, accessible label, optional keywords and disabled. |
-| `Questionnaire` | Questions support text, single choice and multiple choice. JavaScript enables step navigation; without JavaScript the entire form is usable. |
+| `Questionnaire` | Questions support text, single choice and multiple choice. JavaScript enables step navigation; without JavaScript the entire form is usable. Use layout="all" for one page with native validation and no step controls. |
 | `PreviewCard` | Use the label and default slot. Keyboard and touch use the native summary; Escape dismisses a preview and restores focus when appropriate. |
 | `MessageScroller` | Required label; rows sizes the viewport. follow defaults true; live adds an opt-in log role. History loading remains caller-owned. |
 
@@ -554,18 +554,18 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 | Component | API |
 | --- | --- |
 | `Cascader` | Select a leaf through native selectors for each level. Submits a stable leaf value; full-path select works without JavaScript. Use unique sibling labels and leaf values. |
-| `FilterPanel` | Named GET filter fields for search, numbers, text, dates, checkboxes, and single or multiple selection. Caller reads query parameters. |
+| `FilterPanel` | Named GET filter fields for search, numbers, text, dates, checkboxes, and single or multiple selection. Caller reads query parameters. Use layout="disclosure" to collapse filters behind a native summary. initiallyOpen starts it open. |
 | `ReorderList` | Reorder a list with drag or native Up/Down buttons. Repeated form values follow the DOM order; tui-reorder emits the current IDs. |
-| `KanbanBoard` | Caller-owned lanes and cards. Drag or use each card’s native selector; tui-card-move emits the latest card and lane. No persistence. |
+| `KanbanBoard` | Caller-owned lanes and cards. Drag or use each card’s native selector; tui-card-move emits the latest card and lane. No persistence. Use readOnly for a status snapshot with no move controls, drag handles, or submitted lane values. |
 | `IconTile` | Square semantic glyph tile. Use a glyph or SVG slot; provide a meaningful label unless decorative. |
 | `PaletteField` | Named native radio palette of labeled six-digit hex colors; visible labels keep color from being the only cue. |
-| `Clipboard` | Accessible copy control for plain text. Copy needs the Clipboard API and an explicit gesture; the value remains selectable. |
+| `Clipboard` | Accessible copy control for plain text. Copy needs the Clipboard API and an explicit gesture; the value remains selectable. Use layout="inline" to put the value and Copy action on one row. |
 | `PeriodField` | Native date, time, date-time, week, month, or year field. An optional end field submits a distinct value. The caller validates range order. |
 | `PeriodCalendar` | Month, ISO week, or year selector using a named native radio grid; optional end select submits separately. Caller validates range order. |
 | `ScheduleBoard` | Compose canonical day, week, month, or agenda views. View links, event routing, and calendar state belong to the host. |
 | `Timer` | Elapsed or countdown clock. Starts on explicit activation; pause and reset supported. Countdown completion emits tui-timer-end. |
 | `Tour` | Non-modal guided sequence with step controls and optional links. All steps remain readable when JavaScript is disabled. |
-| `GridList` | Responsive list of titled items with optional links and detail. Uses native list semantics instead of app-grid keyboard behavior. |
+| `GridList` | Responsive list of titled items with optional links and detail. Uses native list semantics instead of app-grid keyboard behavior. Use layout="rows" for one compact list with shared horizontal seams. |
 | `MeterGroup` | A labeled group of canonical Meter or Progress elements. Each reading has its own accessible label. |
 | `RatingDisplay` | Show a clamped numeric rating with an explicit text value and decorative terminal marks. Use Rating for form input. |
 | `EditableField` | No-script inline edit disclosure. Native form submits a named field to the caller’s action; caller owns save and errors. |
