@@ -1,0 +1,96 @@
+---
+import StudioFrame from './StudioFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import Badge from '../../ui/src/components/Badge.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import Flowchart from '../../ui/src/components/Flowchart.astro';
+import Table from '../../ui/src/components/Table.astro';
+import Timeline from '../../ui/src/components/Timeline.astro';
+import type { ComponentProps } from 'astro/types';
+type Destination = {label:string;detail?:string;href?:string};
+type RecordRow = Destination & {state:string;owner?:string;reference?:string};
+interface Props {
+  title:string;description:string;layout?:string;preset?:string;
+  records?:RecordRow[];destinations?:Destination[];
+  events?:ComponentProps<typeof Timeline>['events'];
+  topology?:ComponentProps<typeof Flowchart>;
+  filter?:{action:string;query?:string};pagination?:{previous?:string;next?:string;label:string};
+  uploadAction?:string;
+}
+const {title,description,layout='ledger',preset,records=[],destinations=[],events=[],topology,filter,pagination,uploadAction}=Astro.props;
+const localAction=(candidate?:string)=>{const url=workbenchHref(candidate);return url?.startsWith('/')?url:undefined;};
+const queryAction=localAction(filter?.action), fileAction=localAction(uploadAction);
+const previous=workbenchHref(pagination?.previous), next=workbenchHref(pagination?.next);
+const nodes = new Map(topology?.nodes.map(node=>[node.id,node]));
+const edges = (topology?.edges??[]).filter(edge=>nodes.has(edge.from)&&nodes.has(edge.to));
+const workspace=layout==='topology';
+---
+<StudioFrame {title} {description} layout={'readout-'+layout} {workspace}>
+  {layout==='ledger'&&queryAction&&<form class="readout-filter studio-raised" method="get" action={queryAction} role="search" aria-label={title+' record filter'}>
+    <label>Find a record <input type="search" name="q" value={filter?.query} maxlength="120" class="tui-input"/></label>
+    <Button type="submit">Apply filter</Button>
+  </form>}
+  {preset==='upload'&&layout==='queue'&&<div class="studio-raised studio-flow">
+    {fileAction ? <form class="readout-filter" method="post" action={fileAction} enctype="multipart/form-data">
+      <label>File to send <input type="file" name="file" required class="tui-input"/></label><Button type="submit">Send file</Button>
+    </form> : <p>File submission is not connected. No file can be sent.</p>}
+  </div>}
+  {layout==='ledger'&&records.length ? <>
+    <div class="tui-data-scroll" role="region" aria-label="Reported record table" tabindex="0"><Table caption="Reported records" compact>
+      <thead><tr><th scope="col">Record</th><th scope="col">State</th><th scope="col">Owner</th><th scope="col">Reference</th></tr></thead>
+      <tbody>{records.map(row=><tr><th scope="row">{row.label}</th><td>{row.state}</td><td>{row.owner??'Not supplied'}</td><td>{row.reference??'Not supplied'}</td></tr>)}</tbody>
+    </Table></div>
+    {pagination && <nav class="tui-inline-flow" aria-label="Record pages">
+      {previous&&<a class="studio-link readout-link" href={previous}>Previous</a>}<span>{pagination.label}</span>{next&&<a class="studio-link readout-link" href={next}>Next</a>}
+    </nav>}
+  </> : layout==='queue'&&records.length ? (
+    <ol role="list" class="studio-flow">
+      {records.map(row=>{const href=workbenchHref(row.href);return <li class="studio-cell">
+        <details><summary><span>{row.label}</span> <Badge>{row.state}</Badge></summary>
+          <div class="studio-flow"><p>{row.detail??'No additional detail supplied.'}</p>
+            {row.owner&&<p>Owner: {row.owner}</p>}{row.reference&&<p>Reference: {row.reference}</p>}
+            {href&&<a class="studio-link readout-link" href={href}>Open {row.label}</a>}
+          </div>
+        </details>
+      </li>;})}
+    </ol>
+  ) : layout==='chronology'&&events.length ? (
+    <div class:list={['studio-flow',records.length>0&&'studio-split']}>
+      <Timeline label="Recorded events" {events}/>
+      {records.length>0&&<dl class="studio-raised studio-flow">{records.map(row=><div><dt>{row.label}</dt><dd>{row.state}</dd></div>)}</dl>}
+    </div>
+  ) : (layout==='directory'||workspace)&&(destinations.length||workspace&&topology?.nodes.length) ? (
+    <div class:list={['studio-flow',workspace&&'tui-frame tui-frame--region studio-region']}>
+      {workspace&&<p class="tui-frame-title" aria-hidden="true">[ DEPENDENCIES ]</p>}
+      {workspace&&topology?.nodes.length&&<div class="readout-graph">
+        <div class="readout-graph-wide"><Flowchart label={topology.label} nodes={[...nodes.values()]} {edges} class="readout-topology"/></div>
+        <div class="readout-graph-compact studio-cell studio-flow">
+          <h3 class="tui-type-heading">{topology.label}</h3>
+          <ul role="list" class="studio-flow">{[...nodes.values()].map(node=><li><strong>{node.label}</strong>{node.detail&&<p>{node.detail}</p>}</li>)}</ul>
+          {edges.length>0&&<details><summary>Connections</summary><ul role="list" class="studio-flow">{edges.map(edge=><li>{nodes.get(edge.from)?.label} → {nodes.get(edge.to)?.label}{edge.label&&' / '+edge.label}</li>)}</ul></details>}
+        </div>
+      </div>}
+      {destinations.length>0&&<ul role="list" class="studio-grid readout-directory">{destinations.map(item=>{const href=workbenchHref(item.href);return <li class="studio-cell studio-flow">
+        {href?<a class="studio-link readout-link" href={href}>{item.label}</a>:<strong>{item.label}</strong>}
+        {item.detail&&<p>{item.detail}</p>}
+      </li>;})}</ul>}
+    </div>
+  ) : <EmptyState label="No records for this view" description="Supply the records, events or destinations for the chosen arrangement."/>}
+</StudioFrame>
+<style>
+  .readout-graph { container:readout-graph / inline-size; min-inline-size:0; }
+  .readout-graph-wide { display:none; }
+  @container readout-graph (min-width:36rem) {
+    .readout-graph-wide { display:block; }
+    .readout-graph-compact { display:none; }
+  }
+  .studio-region :global(.readout-topology svg) { inline-size:min(100%,52rem); margin-inline:auto; }
+  .tui-data-scroll :global(.tui-table-wrap) { overflow:visible; }
+  .readout-filter { display:flex; flex-wrap:wrap; align-items:end; gap:var(--tui-space-2); }
+  .readout-filter label { display:grid; min-inline-size:0; gap:var(--tui-space-1); }
+  .readout-filter input { max-inline-size:100%; }
+  .readout-directory { gap:var(--tui-geometry-border); background:var(--tui-line); border:var(--tui-geometry-border) solid var(--tui-line); }
+  .readout-directory > li { border:0; }
+  .readout-link { display:inline-flex; align-items:center; }
+</style>

@@ -1,6 +1,7 @@
 ---
 import PageLead from './PageLead.astro';
 import PageDiagram from './PageDiagram.astro';
+import RouteSketch from './RouteSketch.astro';
 import OfferingList from './OfferingList.astro';
 import Evidence from './Evidence.astro';
 import SectionFrame from '../../packages/ui/src/components/SectionFrame.astro';
@@ -16,7 +17,14 @@ const lead=leads[kind]!;
 const consult={label:'Plan a first call',href:href('book')};
 const browse={label:'Explore services',href:href('services')};
 ---
-{kind==='home' && (variant==='signal' ? <>
+{kind==='home' && (variant==='instrument' ? <>
+  <div class="pub-panes pub-instrument"><PageLead {...lead} first={browse} second={consult} /><div class="pub-inset pub-flow"><Evidence /></div></div>
+  <div class="pub-split"><OfferingList title="Where to begin" entries={services} /><RouteSketch label="Delivery route" stages={loop.stages} /></div>
+</> : variant==='index' ? <>
+  <PageLead {...lead} first={browse} second={consult} />
+  <div class="pub-panes"><OfferingList title="Service index" entries={services} /><OfferingList title="Scenario index" entries={scenarios} /></div>
+  <div class="pub-raised pub-flow"><h2 class="pub-section-title">Index of the operating system</h2><PageDiagram /></div>
+</> : variant==='signal' ? <>
   <div class="tui-frame tui-frame--workspace pub-workspace pub-flow">
     <p class="tui-frame-title" aria-hidden="true">[ SYSTEMS / FIELDWORK ]</p>
     <div class="tui-frame tui-frame--region pub-region pub-flow">
@@ -41,7 +49,12 @@ const browse={label:'Explore services',href:href('services')};
 </>)}
 {kind==='about' && <>
   <PageLead {...lead} first={consult} />
-  {variant==='roster' ? <>
+  {variant==='practice' ? <>
+    <div class="pub-split pub-side-first"><RouteSketch label="Working practice" stages={loop.stages} /><div class="pub-flow"><LinedTeam title="Who keeps the practice" description="Named responsibilities for the handoff." members={crew} /><Timeline label="Changes to the practice" events={milestones} /></div></div>
+  </> : variant==='constellation' ? <>
+    <div class="pub-raised pub-flow"><h2 class="pub-section-title">Ownership from design to operation</h2><RouteSketch label="Ownership map" stages={crew.map(person=>({label:person.role,detail:person.name+' / '+person.bio}))} /></div>
+    <div class="pub-panes"><LinedTeam title="Roster and responsibilities" description="The owner is part of the design." members={crew} /><Timeline label="Studio record" events={milestones} /></div>
+  </> : variant==='roster' ? <>
     <LinedTeam title="The studio roster" description="Three distinct responsibilities. One handoff record." members={crew} />
     <div class="pub-split"><Timeline label="Origins and milestones" events={milestones} /><FeedbackLoop title="How the studio works" data={loop} /></div>
   </> : <>
@@ -51,7 +64,12 @@ const browse={label:'Explore services',href:href('services')};
 </>}
 {kind==='services' && <>
   <PageLead {...lead} first={consult} second={{label:'See worked scenarios',href:href('solutions')}} />
-  {variant==='directory' ? <>
+  {variant==='deliverables' ? <>
+    <div class="pub-panes"><OfferingList title="Deliverable register" entries={services} /><div class="pub-inset pub-flow"><h2 class="pub-section-title">Check the handoff</h2><RouteSketch label="Delivery gates" stages={loop.stages} /></div></div><Evidence />
+  </> : variant==='pathways' ? <>
+    <div class="pub-split"><div class="pub-inset pub-flow"><h2 class="pub-section-title">Select a delivery path</h2><PageDiagram /></div><OfferingList title="Paths and outputs" entries={services} /></div>
+    <PlatformComparison title="Compare the paths" description="Choose based on deliverable, owner and evidence." {...comparison} />
+  </> : variant==='directory' ? <>
     <OfferingList title="Service directory" entries={services} />
     <Evidence />
   </> : variant==='scope' ? <>
@@ -64,7 +82,13 @@ const browse={label:'Explore services',href:href('services')};
 </>}
 {kind==='solutions' && <>
   <PageLead {...lead} first={consult} second={browse} />
-  {variant==='systems' ? <>
+  {variant==='triage' ? <>
+    <div class="pub-panes"><div class="pub-raised pub-flow"><h2 class="pub-section-title">Locate the failure</h2><RouteSketch label="Triage sequence" stages={loop.stages} /></div><OfferingList title="Observed failures" entries={scenarios} /></div>
+    <PlatformComparison title="Choose response scope" description="Assign only the work needed to verify a repair." {...comparison} />
+  </> : variant==='walkthrough' ? <>
+    <OfferingList title="Scenarios and expected records" entries={scenarios} />
+    <ServiceBlueprint title="Scenario walkthrough" data={blueprint} /><Evidence />
+  </> : variant==='systems' ? <>
     <div class="pub-raised pub-flow"><h2 class="pub-section-title">Systems atlas</h2><PageDiagram /></div>
     <OfferingList title="Which handoff is breaking?" entries={scenarios} />
   </> : variant==='compare' ? <>
@@ -74,3 +98,7 @@ const browse={label:'Explore services',href:href('services')};
     <Evidence /><OfferingList title="Scenarios behind the numbers" entries={scenarios} /><PageDiagram />
   </>}
 </>}
+
+<style>
+  .pub-instrument :global(.tui-chart__svg) { max-block-size:10rem; }
+</style>

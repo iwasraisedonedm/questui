@@ -1,0 +1,23 @@
+---
+import Flowchart from '../../packages/ui/src/components/Flowchart.astro';
+interface Props {label:string;stages:{label:string;detail:string}[]}
+const {label,stages}=Astro.props;
+const nodes=stages.map((stage,index)=>({...stage,id:'stage-'+index}));
+const edges=nodes.slice(1).map((node,index)=>({from:nodes[index]!.id,to:node.id}));
+---
+<div class="pub-art">
+  <div class="pub-figure-wide"><Flowchart {label} {nodes} {edges} /></div>
+  <div class="pub-figure-compact">
+    <p class="tui-type-heading">{label}</p>
+    <ol role="list" class="pub-stages">
+      {stages.map((stage,i)=><li class="pub-panel">
+        <span class="tui-type-meta" aria-hidden="true">{String(i+1).padStart(2,'0')} / </span><strong>{stage.label}</strong>
+        <p>{stage.detail}</p>
+      </li>)}
+    </ol>
+  </div>
+</div>
+<style>
+.pub-stages { display:grid; gap:var(--tui-geometry-border); margin-block-start:var(--tui-space-2); border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-line); }
+.pub-stages li { border:0; }
+</style>

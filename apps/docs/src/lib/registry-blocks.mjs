@@ -63,6 +63,9 @@ const kinds = new Set([
   'StudioSignals',
   'StudioCommerce',
   'StudioData',
+  'ReadoutAnalytics',
+  'ReadoutOperations',
+  'ReadoutPublishing',
 ]);
 const install = 'src/components/tui/blocks/';
 const source = 'packages/blocks/src/';
@@ -105,7 +108,9 @@ export async function emitBlockFiles(root, block, names) {
       '---',
       "import type { ComponentProps } from 'astro/types';",
       "import Pattern from './" + block.kind + ".astro';",
-      "type Props = Omit<ComponentProps<typeof Pattern>, 'title' | 'description'> & { title?:string; description?:string };",
+      "type Props = Omit<ComponentProps<typeof Pattern>, 'title' | 'description'" +
+        ('preset' in block ? " | 'preset'" : '') +
+        '> & { title?:string; description?:string };',
       'const {title=' +
         JSON.stringify(block.title) +
         ',description=' +
@@ -114,6 +119,7 @@ export async function emitBlockFiles(root, block, names) {
       '---',
       '<Pattern {title} {description}' +
         (block.layout ? ' layout=' + JSON.stringify(block.layout) : '') +
+        ('preset' in block && block.preset ? ' preset=' + JSON.stringify(block.preset) : '') +
         ' {...values} />',
       '',
     ].join('\n'),

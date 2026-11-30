@@ -1,0 +1,78 @@
+---
+import StudioFrame from './StudioFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import FormField from '../../ui/src/components/FormField.astro';
+import Input from '../../ui/src/components/Input.astro';
+import TableOfContents from '../../ui/src/components/TableOfContents.astro';
+import Textarea from '../../ui/src/components/Textarea.astro';
+type Entry = {label:string;detail:string;href?:string};
+type Field = {label:string;name:string;kind?:'text'|'email'|'password'|'note';autocomplete?:string;required?:boolean};
+interface Props {
+  title:string;description:string;layout?:string;preset?:string;
+  sections?:Entry[];steps?:Entry[];facts?:{label:string;value:string}[];
+  fields?:Field[];action?:string;next?:{label:string;href:string};
+}
+const {title,description,layout='brief',preset,sections=[],steps=[],facts=[],fields=[],action,next}=Astro.props;
+const candidate=workbenchHref(action), target=candidate?.startsWith('/')?candidate:undefined;
+const nextHref=workbenchHref(next?.href);
+const id='readout-'+crypto.randomUUID();
+const sectionId=(index:number)=>id+'-section-'+index;
+const uniqueFields=[...new Map(fields.filter(field=>/^[a-z][a-z0-9_-]*$/i.test(field.name)).map(field=>[field.name,field])).values()];
+const Host=target?'form':'div';
+const intro=sections[0];
+---
+<StudioFrame {title} {description} layout={'readout-'+layout}>
+  {layout==='brief'&&(intro||facts.length) ? <div class="studio-flow">
+    {intro&&<div class="studio-raised studio-flow"><h3 class="tui-type-heading">{intro.label}</h3><p>{intro.detail}</p></div>}
+    {facts.length>0&&<dl class="studio-grid">{facts.map(item=><div class="studio-cell"><dt>{item.label}</dt><dd class="tui-type-heading">{item.value}</dd></div>)}</dl>}
+    {sections.slice(1).map(item=><p><strong>{item.label}</strong> / {item.detail}</p>)}
+  </div> : layout==='mosaic'&&sections.length ? (
+    <ul role="list" class="studio-grid studio-mosaic">{sections.map(item=>{const href=workbenchHref(item.href);return <li class="studio-cell studio-flow">
+      <h3 class="tui-type-heading">{item.label}</h3><p>{item.detail}</p>{href&&<a class="studio-link readout-link" href={href}>Explore {item.label}</a>}
+    </li>;})}</ul>
+  ) : layout==='chapter'&&sections.length ? (
+    <div class="studio-split studio-rail">
+      <TableOfContents label="Chapters" items={sections.map((item,index)=>({label:item.label,href:'#'+sectionId(index)}))}/>
+      <div class="studio-inset studio-flow">{sections.map((item,index)=><section id={sectionId(index)} tabindex="-1" class="studio-flow">
+        <h3 class="tui-type-heading">{item.label}</h3><p>{item.detail}</p>
+      </section>)}</div>
+    </div>
+  ) : layout==='intake'&&uniqueFields.length ? (
+    <div class="studio-split">
+      <div class="studio-cell studio-flow">
+        <h3 class="tui-type-heading">{preset==='sign-in'?'Account fields':'Request fields'}</h3>
+        {!target&&<p>Submission is not connected. The preview cannot send or save these values.</p>}
+        <Host {...(target?{method:'post',action:target}:{})}>
+          <fieldset class="studio-flow" disabled={!target}>
+            <legend class="sr-only">{preset==='sign-in'?'Sign-in fields':'Intake fields'}</legend>
+            {uniqueFields.map((field,index)=>{
+              const fieldId=id+'-field-'+index;
+              return <FormField label={field.label} forId={fieldId} required={field.required}>
+                {field.kind==='note' ? <Textarea name={field.name} id={fieldId} required={field.required} maxlength={4000}/> :
+                  <Input name={field.name} id={fieldId} type={field.kind??'text'} autocomplete={field.autocomplete} required={field.required} maxlength={254}/>}
+              </FormField>;
+            })}
+            <div><Button type="submit">{preset==='sign-in'?'Continue to host':'Submit request'}</Button></div>
+          </fieldset>
+        </Host>
+      </div>
+      {sections.length>0&&<aside class="studio-raised studio-flow"><h3 class="tui-type-heading">Before continuing</h3>{sections.map(item=><p><strong>{item.label}</strong> / {item.detail}</p>)}</aside>}
+    </div>
+  ) : layout==='guide'&&steps.length ? (
+    <ol class="readout-guide studio-flow">
+      {steps.map(item=>{const href=workbenchHref(item.href);return <li class="studio-cell">
+        <h3 class="tui-type-heading">{item.label}</h3><p>{item.detail}</p>
+        {href&&<a class="studio-link readout-link" href={href}>Open {item.label}</a>}
+      </li>;})}
+    </ol>
+  ) : <EmptyState label="No material for this view"/>}
+  {next&&nextHref&&<div><Button href={nextHref}>{next.label}</Button></div>}
+</StudioFrame>
+<style>
+  .readout-guide { list-style:decimal inside; }
+  .readout-guide h3 { display:inline; }
+  .readout-link { display:inline-flex; align-items:center; }
+  section:target { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:2px; }
+</style>

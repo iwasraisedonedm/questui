@@ -60,6 +60,10 @@ import StudioDesk from '../../../../../packages/blocks/src/StudioDesk.astro';
 import StudioSignals from '../../../../../packages/blocks/src/StudioSignals.astro';
 import StudioCommerce from '../../../../../packages/blocks/src/StudioCommerce.astro';
 import StudioData from '../../../../../packages/blocks/src/StudioData.astro';
+import ReadoutAnalytics from '../../../../../packages/blocks/src/ReadoutAnalytics.astro';
+import ReadoutOperations from '../../../../../packages/blocks/src/ReadoutOperations.astro';
+import ReadoutPublishing from '../../../../../packages/blocks/src/ReadoutPublishing.astro';
+import { readoutExamples } from '../../lib/readout-examples';
 import { studioExamples } from '../../lib/studio-examples';
 import { examples } from '../../lib/block-examples';
 import { workbenchExamples } from '../../lib/workbench-examples';
@@ -78,11 +82,11 @@ export function getStaticPaths() {
   return blocks.map(block=>({params:{slug:block.slug},props:{block}}));
 }
 const {block}=Astro.props;
-const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData} as const;
+const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData,ReadoutAnalytics,ReadoutOperations,ReadoutPublishing} as const;
 const Block=types[block.kind as keyof typeof types];
-const example=studioExamples[block.slug] ?? checkedWorkbenches[block.slug] ?? examples[block.slug];
+const example=readoutExamples[block.slug] ?? studioExamples[block.slug] ?? checkedWorkbenches[block.slug] ?? examples[block.slug];
 if (!example) throw Error('Missing preview fixture for '+block.slug);
-const data={...example,...(block.layout ? {layout:block.layout} : {})};
+const data={...example,...(block.layout ? {layout:block.layout} : {}),...('preset' in block ? {preset:block.preset} : {})};
 ---
 <SiteLayout title={block.title} description={block.description}>
   <main class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells data-tui-density="compact">
