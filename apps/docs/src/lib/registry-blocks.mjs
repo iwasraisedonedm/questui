@@ -67,6 +67,7 @@ const kinds = new Set([
   'ReadoutOperations',
   'ReadoutPublishing',
   'JourneyBlock',
+  'AriaWorkspace',
 ]);
 const install = 'src/components/tui/blocks/';
 const source = 'packages/blocks/src/';

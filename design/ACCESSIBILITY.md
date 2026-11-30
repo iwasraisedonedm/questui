@@ -10,6 +10,8 @@ Accessibility has the same authority as the visual design contract. Terminal sty
 - [About](https://www.w3.org/WAI/ARIA/apg/about/) and [Read Me First](https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/): the APG is non-normative implementation guidance. Examples are not production code or a certification.
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/) is the outcome target at AA; [ARIA in HTML](https://www.w3.org/TR/html-aria/) constrains which ARIA may be used on native elements.
 
+- [WAI-ARIA 1.2](https://www.w3.org/TR/wai-aria-1.2/) specifies the role, state, property and ownership semantics when native HTML is insufficient. Do not treat an APG widget name or a React Aria prop as a role to copy.
+
 ## Required for components, blocks, widgets, and page compositions
 
 1. Preserve native semantics: actual links, buttons, inputs, form labels, fieldsets, tables, headings, `details` and `dialog`. CSS Grid is a layout mechanism, not an ARIA grid. A website menu of links is navigation or a disclosure, not a desktop `menu`. A native disclosure does not need a second role or hand-maintained expanded state.
@@ -33,6 +35,15 @@ Accessibility has the same authority as the visual design contract. Terminal sty
 | Table, DataGrid, chart data | Read-only and conventional-control tables retain native table semantics. Do not claim the interactive grid pattern without directional cell navigation, correct cell roles and explicit edit/focus behavior. |
 | Tooltip and Popover | The APG tooltip pattern is still draft guidance. Tooltip text is descriptive and non-interactive; a popup containing controls is a disclosure/dialog, not a tooltip. |
 | Carousel, live feeds, motion | Native scroll lists are not auto-rotating composites; if automation is added, implement the corresponding stops and announcements. |
+
+## Applying WCAG 2.2 to component changes
+
+| Outcome | Implementation and verification |
+| --- | --- |
+| Information and relationships, color and contrast ([1.3.1](https://www.w3.org/TR/WCAG22/#info-and-relationships), [1.4.1](https://www.w3.org/TR/WCAG22/#use-of-color), [1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum), [1.4.11](https://www.w3.org/TR/WCAG22/#non-text-contrast)) | Use labels, fieldsets, headings, native table headers and text or a non-color mark for selected dates and active links. Check text, focus and functional boundaries on both light and dark surfaces and in forced colors. |
+| Reflow and input access ([1.4.10](https://www.w3.org/TR/WCAG22/#reflow), [2.1.1](https://www.w3.org/TR/WCAG22/#keyboard), [2.1.2](https://www.w3.org/TR/WCAG22/#no-keyboard-trap)) | Keep narrow pages within the viewport. Provide a keyboard equivalent for all pointer actions, and ensure Tab leaves an ordinary composite. |
+| Focus and touch ([2.4.7](https://www.w3.org/TR/WCAG22/#focus-visible), [2.4.11](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum), [2.5.7](https://www.w3.org/TR/WCAG22/#dragging-movements), [2.5.8](https://www.w3.org/TR/WCAG22/#target-size-minimum)) | Keep focus visible and unblocked. Provide single-pointer alternatives to dragging, labeled exact controls, and targets or spacing that meet the minimum criterion or a documented exception. |
+| Validation, status and state ([3.3.1](https://www.w3.org/TR/WCAG22/#error-identification), [3.3.2](https://www.w3.org/TR/WCAG22/#labels-or-instructions), [4.1.2](https://www.w3.org/TR/WCAG22/#name-role-value), [4.1.3](https://www.w3.org/TR/WCAG22/#status-messages)) | Keep the native input the source of submitted values. Associate errors and hints with inputs, expose selected and current states independently, and do not announce changes that did not happen. |
 
 ## Evidence and change gate
 

@@ -184,6 +184,8 @@ All require a visible label, forward native input attributes and consumer classe
 | `TreeSelect` | Indented hierarchy of native single-choice radios. Branches are static labels; selectable nodes have values and full-path accessible names. No collapsing or ARIA tree widget. |
 | `TagInput` | Editable unique trimmed tags, Enter/Add and named removal buttons, repeated hidden form values, limit and duplicate feedback, form reset. No comma splitting. |
 | `ColorPicker` | Native color picker with six-digit hexadecimal initial value and native form semantics. Platform-specific chooser UI. |
+| `ColorField` | Exact text field for six hex digits with a leading #. Native pattern and helper text; takes standard form attributes, label, value and hint. |
+| `ColorChannels` | Native HSL sliders with optional channels, plane or wheel visual feedback. A name prefix submits name_hue, name_saturation, and name_lightness; no client framework required. |
 | `SegmentedControl` | Connected radio choices with native arrow navigation, focus, form submission and disabled states. Pass `multiple` with a string array in `value` to use checkboxes and repeated form values. Without it, the radio API is unchanged. |
 | `TransferList` | Two native multiple-selection lists with explicit Add/Remove buttons, disabled-option filtering, assigned values submitted as repeated hidden fields, status and reset. |
 
@@ -233,7 +235,7 @@ All render on the server with Tailwind v4 theme roles, responsive SVG or HTML an
 
 | Export | API |
 |---|---|
-| `DirectoryTree` | Recursive native disclosure directory tree; caller supplies file names and optional links. |
+| `DirectoryTree` | Recursive native disclosure directory tree; caller supplies file names and optional links. Set mode to navigation and supply currentHref for a named disclosure nav that opens the current branch. |
 | `FileExplorer` | Link-based directory listing with path, file kind, size and current state; no filesystem access. |
 | `TerminalOutput` | Escaped, selectable output lines with textual severity and keyboard-scrollable region; does not run commands. |
 | `CommandHistory` | Local text filtering and user-initiated clipboard copying with status feedback; no execution. |
@@ -269,6 +271,7 @@ All render on the server with Tailwind v4 theme roles, responsive SVG or HTML an
 | Export | API |
 |---|---|
 | `Calendar` | Composable month, week or day calendar with caller-owned navigation. Uses explicit ISO civil dates and UTC arithmetic; no implicit timezone or persistence. |
+| `RangeCalendar` | Inclusive date range with named native fields and an enhanced month grid. Provide month as YYYY-MM or YYYY-MM-DD, optional start/end, bounds, unavailable endpoints and month links. No booking backend. |
 | `MonthView` | Six-week month table with adjacent month days, event counts and date links. Uses explicit ISO civil dates and UTC arithmetic; no implicit timezone or persistence. |
 | `WeekView` | Seven-day responsive schedule with per-day event lists. Uses explicit ISO civil dates and UTC arithmetic; no implicit timezone or persistence. |
 | `DayView` | Single-day ordered agenda with timed and all-day entries. Uses explicit ISO civil dates and UTC arithmetic; no implicit timezone or persistence. |
@@ -566,7 +569,7 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 | `ScheduleBoard` | Compose canonical day, week, month, or agenda views. View links, event routing, and calendar state belong to the host. |
 | `Timer` | Elapsed or countdown clock. Starts on explicit activation; pause and reset supported. Countdown completion emits tui-timer-end. |
 | `Tour` | Non-modal guided sequence with step controls and optional links. All steps remain readable when JavaScript is disabled. |
-| `GridList` | Responsive list of titled items with optional links and detail. Uses native list semantics instead of app-grid keyboard behavior. Use layout="rows" for one compact list with shared horizontal seams. |
+| `GridList` | Responsive list of titled items with optional links and detail. Uses native list semantics instead of app-grid keyboard behavior. Use layout="rows" for one compact list with shared horizontal seams. Optional selection mode single or multiple adds native radios or checkboxes for rows with distinct item values; form state remains native. |
 | `MeterGroup` | A labeled group of canonical Meter or Progress elements. Each reading has its own accessible label. |
 | `RatingDisplay` | Show a clamped numeric rating with an explicit text value and decorative terminal marks. Use Rating for form input. |
 | `EditableField` | No-script inline edit disclosure. Native form submits a named field to the caller’s action; caller owns save and errors. |

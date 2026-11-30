@@ -1,0 +1,41 @@
+---
+import type {ComponentProps} from 'astro/types';
+import StudioFrame from './StudioFrame.astro';
+import ColorChannels from '../../ui/src/components/ColorChannels.astro';
+import ColorField from '../../ui/src/components/ColorField.astro';
+import DirectoryTree from '../../ui/src/components/DirectoryTree.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import GridList from '../../ui/src/components/GridList.astro';
+import RangeCalendar from '../../ui/src/components/RangeCalendar.astro';
+type Props={
+  title:string;description:string;layout?:string;
+  channels?:ComponentProps<typeof ColorChannels>;
+  exactColor?:ComponentProps<typeof ColorField>;
+  schedule?:ComponentProps<typeof RangeCalendar>;
+  collection?:ComponentProps<typeof GridList>;
+  navigation?:Pick<ComponentProps<typeof DirectoryTree>,'nodes'|'currentHref'|'label'>;
+};
+const {title,description,layout='palette',channels,exactColor,schedule,collection,navigation}=Astro.props;
+---
+<StudioFrame {title} {description} layout={'aria-'+layout}>
+  {layout==='palette'&&(channels||exactColor)?(
+    <div class="studio-split">
+      {channels&&<div class="studio-cell"><ColorChannels {...channels}/></div>}
+      {exactColor&&<div class="studio-raised studio-flow">
+        <h3 class="tui-type-heading">Exact color code</h3>
+        <ColorField {...exactColor}/>
+        <p class="tui-type-meta">These are independent inputs. The host decides which representation to use.</p>
+      </div>}
+    </div>
+  ):layout==='schedule'&&schedule?(
+    <div class="studio-split">
+      <div class="studio-cell"><RangeCalendar {...schedule}/></div>
+      <aside class="studio-raised studio-flow"><h3 class="tui-type-heading">Selection notes</h3><p>Choose dates from the month or type them in the date fields. The host validates availability and any saved selection.</p></aside>
+    </div>
+  ):layout==='collection'&&(collection||navigation)?(
+    <div class="studio-split studio-rail">
+      {navigation&&<DirectoryTree {...navigation} mode="navigation"/>}
+      {collection&&<GridList {...collection}/>}
+    </div>
+  ):<EmptyState label="No workspace data supplied" description="Provide the inputs for this workspace before rendering it."/>}
+</StudioFrame>
