@@ -1,6 +1,8 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { blocks,categories } from '../../../../../packages/blocks/src/catalog.mjs';
+import { blocks, categories } from '../../../../../packages/blocks/src/catalog.mjs';
+const groups = new Map(categories.map((category) => [category, [] as typeof blocks]));
+for (const block of blocks) groups.get(block.category)?.push(block);
 ---
 <SiteLayout title="Blocks library" description="Installable terminal workspaces composed from the canonical TUI components.">
   <main class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells data-block-catalog>
@@ -14,10 +16,10 @@ import { blocks,categories } from '../../../../../packages/blocks/src/catalog.mj
     </fieldset>
     <noscript><p>Filters require JavaScript. All blocks and links are available below.</p></noscript>
     <p role="status" data-block-count>{blocks.length} blocks</p>
-    {categories.map((category,i)=><section class="tui-flow" data-block-section aria-labelledby={'category-'+i}>
+    {[...groups].map(([category, entries],i)=><section class="tui-flow" data-block-section={category} aria-labelledby={'category-'+i}>
       <h2 class="tui-type-heading" id={'category-'+i}>{category}</h2>
       <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-3">
-        {blocks.filter(block=>block.category===category).map(block=><article class="tui-widget" data-block={block.slug} data-category={category}>
+        {entries.map(block=><article class="tui-widget" data-block={block.slug}>
           <header class="tui-widget-header"><h3><a class="underline" href={block.route}>{block.title}</a></h3></header>
           <div class="tui-widget-body tui-flow"><p>{block.description}</p></div>
           <footer class="tui-widget-footer"><a class="underline" href={'/r/'+block.name+'.json'} aria-label={block.title+' registry JSON'}>Registry JSON</a></footer>
@@ -34,26 +36,36 @@ import { blocks,categories } from '../../../../../packages/blocks/src/catalog.mj
   const count=catalog?.querySelector('[data-block-count]');
   if(catalog&&fieldset&&search&&category&&count){
     const sections=[...catalog.querySelectorAll<HTMLElement>('[data-block-section]')];
-    const data=sections.map(section=>({section,cards:[...section.querySelectorAll<HTMLElement>('[data-block]')].map(card=>({card,key:(card.textContent??'').toLowerCase()}))}));
-    const update=()=>{
-      const query=search.value.trim().toLowerCase();
-      let total=0;
-      for(const {section,cards} of data){
-        let visible=0;
-        for(const {card,key} of cards){
-          const show=(!category.value||card.dataset.category===category.value)&&key.includes(query);
-          card.hidden=!show;
-          if(show)visible++;
+    const data=sections.map(section=>({section,category:section.dataset.blockSection,cards:[...section.querySelectorAll<HTMLElement>('[data-block]')].map(card=>({card,key:(card.textContent??'').toLowerCase()}))}));
+    let previousQuery = '';
+    let previousCategory = '';
+    const update = () => {
+      const query = search.value.trim().toLowerCase();
+      const selected = category.value;
+      if (query === previousQuery && selected === previousCategory) return;
+      previousQuery = query;
+      previousCategory = selected;
+      let total = 0;
+      for (const { section, category: group, cards } of data) {
+        let visible = 0;
+        for (const { card, key } of cards) {
+          const hidden = (selected !== '' && selected !== group) || !key.includes(query);
+          if (card.hidden !== hidden) card.hidden = hidden;
+          if (!hidden) visible++;
         }
-        section.hidden=visible===0;
-        total+=visible;
+        if (section.hidden !== (visible === 0)) section.hidden = visible === 0;
+        total += visible;
       }
-      count.textContent=total===0?'No blocks match the filters.':total+' '+(total===1?'block':'blocks');
+      const status = total === 0 ? 'No blocks match the filters.' : total + ' ' + (total === 1 ? 'block' : 'blocks');
+      if (count.textContent !== status) count.textContent = status;
     };
     search.addEventListener('input',update);
     category.addEventListener('change',update);
     catalog.querySelector('[data-block-clear]')?.addEventListener('click',()=>{search.value='';category.value='';update();search.focus();});
     fieldset.disabled=false;
+    // Restore filtered results when the browser restores form values.
+    window.addEventListener('pageshow', update);
+    update();
   }
 </script>
 <style>
