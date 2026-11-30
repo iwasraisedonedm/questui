@@ -1,5 +1,7 @@
 # Token architecture and reference benchmarking
 
+Focus and state tokens provide visible treatment, not control semantics. Follow the [accessibility contract](ACCESSIBILITY.md) and verify resolved state contrast and focus without changing the canonical frame geometry. No new token is necessary to implement ARIA semantics.
+
 Normative extension to DESIGN.md §15. The existing design-tokens.json remains the canonical package inventory; its legacy groups and version stay unchanged for compatibility. New primitive/semantic/component groups are additive. This JSON is a project manifest, not itself a DTCG exchange document.
 
 ## Reference decisions

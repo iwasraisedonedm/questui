@@ -4,128 +4,151 @@ type Props = { id?: string; name?: string; label: string; placeholder?: string; 
 const { id, name, label, placeholder = 'Search…', options, value = '', disabled = false, required = false, class: className } = Astro.props;
 const inputId = id ?? `tui-combobox-${crypto.randomUUID()}`;
 const listId = `${inputId}-options`;
-const selected = options.find((option) => option.value === value);
+const selected = options.find(option=>option.value===value && !option.disabled);
 ---
 <div class:list={['tui-combobox', className]} data-tui-combobox>
-  <label class="tui-label" for={inputId}>{label}</label>
-  <input id={inputId} class="tui-control tui-combobox__input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={listId} autocomplete="off" placeholder={placeholder} value={selected?.label ?? value} disabled={disabled} required={required} data-tui-combobox-input />
-  <input type="hidden" name={name} value={selected?.value ?? ''} disabled={disabled} data-tui-combobox-value />
-  <ul id={listId} role="listbox" class="tui-combobox__list" data-tui-combobox-list hidden>
-    {options.map((option, index) => <li id={`${listId}-${index}`} role="option" aria-selected={option.value === selected?.value} aria-disabled={option.disabled ? 'true' : undefined} data-disabled={option.disabled ? '' : undefined} data-tui-combobox-option data-value={option.value} data-label={option.label} data-description={option.description ?? ''}><span>{option.label}</span>{option.description && <small>{option.description}</small>}</li>)}
+  <label class="tui-label" id={inputId+'-label'} for={inputId} data-tui-combobox-label>{label}</label>
+  <select class="tui-control" id={inputId} name={name} disabled={disabled} required={required} data-tui-combobox-native>
+    <option value="" selected={!selected} hidden={Boolean(selected)}>{placeholder}</option>
+    {options.map(option=><option value={option.value} disabled={option.disabled} selected={option===selected}>{option.label}</option>)}
+  </select>
+  <input class="tui-control tui-combobox__input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={listId} autocomplete="off" placeholder={placeholder} value={selected?.label ?? value} required={required} disabled hidden data-tui-combobox-input />
+  <input type="hidden" name={name} value={selected?.value ?? ''} disabled data-tui-combobox-value />
+  <ul id={listId} role="listbox" aria-labelledby={inputId+'-label'} class="tui-combobox__list" data-tui-combobox-list hidden>
+    {options.map((option,index)=><li id={`${listId}-${index}`} role="option" aria-selected={option===selected} aria-disabled={option.disabled?'true':undefined} data-disabled={option.disabled?'':undefined} data-tui-combobox-option data-value={option.value} data-label={option.label} data-description={option.description ?? ''}><span>{option.label}</span>{option.description&&<small>{option.description}</small>}</li>)}
   </ul>
   <p class="tui-combobox__empty" role="status" aria-live="polite" data-tui-combobox-empty hidden></p>
 </div>
 <script>
-  const closeComboBox = (root: HTMLElement) => {
-    const input = root.querySelector<HTMLInputElement>('[data-tui-combobox-input]');
-    const list = root.querySelector<HTMLElement>('[data-tui-combobox-list]');
-    if (!input || !list) return;
-    input.setAttribute('aria-expanded', 'false');
-    input.removeAttribute('aria-activedescendant');
-    list.hidden = true;
-    const empty = root.querySelector<HTMLElement>('[data-tui-combobox-empty]');
-    if (empty) empty.hidden = true;
-  };
-  const filterComboBox = (root: HTMLElement, open = true) => {
-    const input = root.querySelector<HTMLInputElement>('[data-tui-combobox-input]');
-    const list = root.querySelector<HTMLElement>('[data-tui-combobox-list]');
-    const empty = root.querySelector<HTMLElement>('[data-tui-combobox-empty]');
-    if (!input || !list) return [] as HTMLElement[];
-    const query = input.value.trim().toLocaleLowerCase();
-    const options = [...list.querySelectorAll<HTMLElement>('[data-tui-combobox-option]')];
-    const matches = options.filter((option) => `${option.dataset.label} ${option.dataset.description}`.toLocaleLowerCase().includes(query));
-    options.forEach((option) => { option.hidden = !matches.includes(option); option.setAttribute('aria-selected', 'false'); });
-    const enabled = matches.filter((option) => !option.hasAttribute('data-disabled'));
-    list.hidden = !open || matches.length === 0;
-    if (empty) {
-      empty.hidden = !open || matches.length > 0;
-      empty.textContent = open && matches.length === 0 ? 'No matching options.' : '';
-    }
-    input.setAttribute('aria-expanded', String(!list.hidden));
-    input.removeAttribute('aria-activedescendant');
-    if (!list.hidden && enabled[0]) {
-      enabled[0].setAttribute('aria-selected', 'true');
-      input.setAttribute('aria-activedescendant', enabled[0].id);
-    }
-    return matches;
-  };
-  document.querySelectorAll<HTMLElement>('[data-tui-combobox]').forEach((root) => {
-    const input = root.querySelector<HTMLInputElement>('[data-tui-combobox-input]');
-    const valueInput = root.querySelector<HTMLInputElement>('[data-tui-combobox-value]');
-    const list = root.querySelector<HTMLElement>('[data-tui-combobox-list]');
-    if (!input || !valueInput || !list) return;
-    const initialOption = [...list.querySelectorAll<HTMLElement>('[data-tui-combobox-option]')].find((option) => option.dataset.value === valueInput.value);
-    root.dataset.selectedValue = valueInput.value;
-    input.setCustomValidity(input.value && !initialOption ? 'Choose an option from the list.' : '');
-    input.addEventListener('focus', () => filterComboBox(root));
-    input.addEventListener('click', () => filterComboBox(root));
-    input.addEventListener('input', () => {
-      if (root.dataset.committing !== 'true') valueInput.value = '';
-      input.setCustomValidity(root.dataset.committing === 'true' || !input.value ? '' : 'Choose an option from the list.');
-      filterComboBox(root);
+  function mountCombo(root:HTMLElement) {
+    const native=root.querySelector<HTMLSelectElement>('[data-tui-combobox-native]');
+    const input=root.querySelector<HTMLInputElement>('[data-tui-combobox-input]');
+    const valueInput=root.querySelector<HTMLInputElement>('[data-tui-combobox-value]');
+    const list=root.querySelector<HTMLElement>('[data-tui-combobox-list]');
+    const empty=root.querySelector<HTMLElement>('[data-tui-combobox-empty]');
+    if(!native || native.hidden || !input || !valueInput || !list || !empty) return;
+    const options=[...list.querySelectorAll<HTMLElement>('[role="option"]')];
+    const enabled=(option:HTMLElement)=>!option.hasAttribute('data-disabled');
+    const byValue=(value:string)=>options.find(option=>option.dataset.value===value && enabled(option));
+    let committed=byValue(native.value);
+    let dispatching=false;
+    const wasFocused=document.activeElement===native;
+    const takeoverId=native.id;
+    const originallyDisabled=native.disabled;
+    native.removeAttribute('id');
+    native.disabled=true;
+    native.hidden=true;
+    input.id=takeoverId;
+    input.hidden=false;
+    input.disabled=originallyDisabled;
+    valueInput.disabled=originallyDisabled;
+    if(committed) input.value=committed.dataset.label ?? '';
+    valueInput.value=committed?.dataset.value ?? '';
+
+    const validate=()=>input.setCustomValidity(input.value && !committed ? 'Choose an option from the list.' : '');
+    const highlight=(option?:HTMLElement,scroll=false)=>{
+      for(const row of options) row.setAttribute('aria-selected',String(row===option));
+      if(option) {
+        input.setAttribute('aria-activedescendant',option.id);
+        if(scroll) {
+          const area=list.getBoundingClientRect(), row=option.getBoundingClientRect();
+          if(row.top<area.top) list.scrollTop-=area.top-row.top;
+          else if(row.bottom>area.bottom) list.scrollTop+=row.bottom-area.bottom;
+        }
+      } else input.removeAttribute('aria-activedescendant');
+    };
+    const close=()=>{
+      list.hidden=true;
+      empty.hidden=true;
+      empty.textContent='';
+      input.setAttribute('aria-expanded','false');
+      highlight();
+    };
+    const filter=(first='first')=>{
+      const text=input.value.trim().toLocaleLowerCase();
+      const matches=options.filter(option=>`${option.dataset.label} ${option.dataset.description}`.toLocaleLowerCase().includes(text));
+      for(const option of options) option.hidden=!matches.includes(option);
+      const eligible=matches.filter(enabled);
+      list.hidden=matches.length===0;
+      input.setAttribute('aria-expanded',String(!list.hidden));
+      empty.hidden=!list.hidden;
+      empty.textContent=list.hidden ? 'No matching options.' : '';
+      highlight(first==='last' ? eligible.at(-1) : eligible[0],true);
+    };
+    const announce=()=>{
+      dispatching=true;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      dispatching=false;
+      valueInput.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    const commit=(option:HTMLElement|undefined)=>{
+      if(!option || option.hidden || !enabled(option)) return;
+      const changed=option!==committed || input.value!==option.dataset.label;
+      committed=option;
+      input.value=option.dataset.label ?? '';
+      valueInput.value=option.dataset.value ?? '';
+      input.setCustomValidity('');
+      if(changed) announce();
+      close();
+    };
+    validate();
+    input.addEventListener('focus',()=>filter());
+    input.addEventListener('click',()=>filter());
+    input.addEventListener('input',event=>{
+      if(dispatching || (event instanceof InputEvent && event.isComposing)) return;
+      valueInput.value='';
+      input.setCustomValidity(input.value ? 'Choose an option from the list.' : '');
+      filter();
     });
-    input.addEventListener('keydown', (event) => {
-      const matches = [...list.querySelectorAll<HTMLElement>('[data-tui-combobox-option]:not([hidden])')];
-      const enabledMatches = matches.filter((option) => !option.hasAttribute('data-disabled'));
-      const activeId = input.getAttribute('aria-activedescendant');
-      const index = enabledMatches.findIndex((option) => option.id === activeId);
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    input.addEventListener('keydown',event=>{
+      if(event.defaultPrevented || event.isComposing || event.key==='Process' || event.ctrlKey || event.metaKey) return;
+      if(event.key==='ArrowDown' || event.key==='ArrowUp') {
+        if(event.shiftKey || event.altKey) return;
         event.preventDefault();
-        const delta = event.key === 'ArrowDown' ? 1 : -1;
-        const nextIndex = index < 0 ? (delta > 0 ? 0 : enabledMatches.length - 1) : (index + delta + enabledMatches.length) % enabledMatches.length;
-        const next = enabledMatches.length ? enabledMatches[nextIndex] : undefined;
-        matches.forEach((option) => option.setAttribute('aria-selected', String(option === next)));
-        if (next) input.setAttribute('aria-activedescendant', next.id);
-        else input.removeAttribute('aria-activedescendant');
-      } else if (event.key === 'Home' || event.key === 'End') {
-        if (!enabledMatches.length) return;
+        if(list.hidden) { filter(event.key==='ArrowUp'?'last':'first'); return; }
+        const candidates=options.filter(option=>!option.hidden && enabled(option));
+        if(!candidates.length) return;
+        const index=candidates.findIndex(option=>option.id===input.getAttribute('aria-activedescendant'));
+        const delta=event.key==='ArrowDown'?1:-1;
+        highlight(candidates[index<0 ? (delta===1?0:candidates.length-1) : (index+delta+candidates.length)%candidates.length],true);
+      } else if(event.key==='Enter' && !list.hidden && !event.altKey) {
         event.preventDefault();
-        const next = event.key === 'Home' ? enabledMatches[0] : enabledMatches.at(-1);
-        matches.forEach((option) => option.setAttribute('aria-selected', String(option === next)));
-        if (next) input.setAttribute('aria-activedescendant', next.id);
-      } else if (event.key === 'Enter' && !list.hidden) {
+        commit(options.find(option=>option.id===input.getAttribute('aria-activedescendant')));
+      } else if(event.key==='Escape' && (!list.hidden || !empty.hidden || input.value!==(committed?.dataset.label ?? ''))) {
         event.preventDefault();
-        const option = enabledMatches.find((item) => item.id === input.getAttribute('aria-activedescendant')) ?? enabledMatches[0];
-        if (option) option.click();
-      } else if (event.key === 'Escape') {
-        const value = root.dataset.selectedValue ?? '';
-        const selected = [...list.querySelectorAll<HTMLElement>('[data-tui-combobox-option]')].find((option) => option.dataset.value === value);
-        input.value = selected?.dataset.label ?? '';
-        valueInput.value = value;
+        const changed=input.value!==(committed?.dataset.label ?? '') || valueInput.value!==(committed?.dataset.value ?? '');
+        input.value=committed?.dataset.label ?? '';
+        valueInput.value=committed?.dataset.value ?? '';
         input.setCustomValidity('');
-        root.dataset.committing = 'true';
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        delete root.dataset.committing;
-        valueInput.dispatchEvent(new Event('change', { bubbles: true }));
-        closeComboBox(root);
+        if(changed) announce();
+        close();
       }
     });
-    list.addEventListener('mousedown', (event) => event.preventDefault());
-    list.addEventListener('click', (event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLElement)) return;
-      const option = target.closest<HTMLElement>('[data-tui-combobox-option]');
-      if (!option || option.hasAttribute('data-disabled')) return;
-      input.value = option.dataset.label ?? '';
-      valueInput.value = option.dataset.value ?? '';
-      root.dataset.selectedValue = valueInput.value;
-      input.setCustomValidity('');
-      root.dataset.committing = 'true';
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      delete root.dataset.committing;
-      valueInput.dispatchEvent(new Event('change', { bubbles: true }));
-      closeComboBox(root);
+    list.addEventListener('mousedown',event=>event.preventDefault());
+    list.addEventListener('click',event=>{
+      if(!(event.target instanceof Element)) return;
+      const option=event.target.closest<HTMLElement>('[role="option"]');
+      if(option && options.includes(option)) commit(option);
     });
-    input.addEventListener('focusout', () => window.setTimeout(() => {
-      if (!root.contains(document.activeElement)) closeComboBox(root);
-    }, 0));
-    document.addEventListener('click', (event) => { if (event.target instanceof Node && !root.contains(event.target)) closeComboBox(root); });
-    input.form?.addEventListener('reset', () => window.setTimeout(() => {
-      const option = [...list.querySelectorAll<HTMLElement>('[data-tui-combobox-option]')].find((item) => item.dataset.value === valueInput.defaultValue);
-      input.value = option?.dataset.label ?? '';
-      root.dataset.selectedValue = valueInput.value;
+    input.addEventListener('blur',close);
+    root.addEventListener('focusout',event=>{
+      if(event.relatedTarget instanceof Node && root.contains(event.relatedTarget)) return;
+      close();
+    });
+    input.form?.addEventListener('reset',()=>queueMicrotask(()=>{
+      if(!input.isConnected) return;
+      committed=byValue(native.value);
+      input.value=committed?.dataset.label ?? '';
+      valueInput.value=committed?.dataset.value ?? '';
       input.setCustomValidity('');
-      closeComboBox(root);
-    }, 0));
-  });
+      close();
+    }));
+    if(wasFocused && !input.disabled) input.focus();
+  }
+  function mount(){document.querySelectorAll<HTMLElement>('[data-tui-combobox]').forEach(mountCombo);}
+  mount();
+  document.addEventListener('astro:page-load',mount);
 </script>
+<style>
+  [data-tui-combobox] > [hidden] { display:none; }
+</style>

@@ -6,9 +6,9 @@ const { label = 'Open menu', items, class: className } = Astro.props;
 <details class:list={['tui-menu', className]}><summary>{label}</summary><ul>{items.map((item) => <li>{item.disabled ? <span aria-disabled="true">{item.label}</span> : <a href={item.href}>{item.label}</a>}</li>)}</ul><slot /></details>
 <script>
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
-    const menu = event.target.closest<HTMLDetailsElement>('details.tui-menu[open]');
-    if (!menu) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !(event.target instanceof Element)) return;
+    const menu = event.target.closest<HTMLDetailsElement>('details.tui-menu[open], details.tui-popover[open]');
+    if (!menu?.classList.contains('tui-menu')) return;
     event.preventDefault();
     menu.open = false;
     menu.querySelector<HTMLElement>(':scope > summary')?.focus();

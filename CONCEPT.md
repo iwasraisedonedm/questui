@@ -1,5 +1,7 @@
 # Universal TUI design contract — v2
 
+The [accessibility contract](design/ACCESSIBILITY.md) defines how native semantics and applicable W3C ARIA Authoring Practices govern all terminal surfaces.
+
 Normative design authority for every public Astro component, internal primitive, example and application composition. This is a compact terminal-native web system, not a dashboard kit with a monospace font applied.
 
 ## Identity

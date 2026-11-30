@@ -6,17 +6,56 @@ const tooltipId = `tui-tooltip-${crypto.randomUUID()}`;
 ---
 <span {...attributes} tabindex={attributes.tabindex ?? 0} class:list={['tui-tooltip', `tui-tooltip--${placement}`, className]} aria-describedby={tooltipId} data-tui-tooltip><slot /><span role="tooltip" id={tooltipId} class="tui-tooltip__content">{content}</span></span>
 <script>
-  document.querySelectorAll<HTMLElement>('[data-tui-tooltip]').forEach((tooltip) => {
+  for (const tooltip of document.querySelectorAll<HTMLElement>('[data-tui-tooltip]')) {
+    const description=tooltip.querySelector<HTMLElement>(':scope > [role="tooltip"]');
+    if(!description) continue;
     const controls = [...tooltip.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
-      .filter((control) => !control.closest('[role="tooltip"]'));
-    if (!controls.length) return;
-    tooltip.removeAttribute('tabindex');
-    tooltip.removeAttribute('aria-describedby');
-    controls.forEach((control) => {
-      const ids = new Set(control.getAttribute('aria-describedby')?.split(/\s+/).filter(Boolean) ?? []);
-      ids.add(tooltip.querySelector<HTMLElement>('[role="tooltip"]')?.id ?? '');
-      ids.delete('');
-      control.setAttribute('aria-describedby', [...ids].join(' '));
+      .filter(control=>control.closest('[data-tui-tooltip]')===tooltip && !control.closest('[role="tooltip"]'));
+    if(controls.length) {
+      tooltip.removeAttribute('tabindex');
+      tooltip.removeAttribute('aria-describedby');
+      for(const control of controls) {
+        const ids = new Set(control.getAttribute('aria-describedby')?.split(/\s+/).filter(Boolean) ?? []);
+        ids.add(description.id);
+        control.setAttribute('aria-describedby', [...ids].join(' '));
+      }
+    }
+    tooltip.addEventListener('keydown',event=>{
+      if(event.key!=='Escape' || event.defaultPrevented || event.isComposing ||
+        tooltip.dataset.tuiTooltipDismissed!==undefined) return;
+      tooltip.dataset.tuiTooltipDismissed='';
+      event.preventDefault();
     });
+    const reset=()=>{if(!tooltip.matches(':hover,:focus-within')) delete tooltip.dataset.tuiTooltipDismissed;};
+    tooltip.addEventListener('pointerleave',()=>requestAnimationFrame(reset));
+    tooltip.addEventListener('focusout',()=>requestAnimationFrame(reset));
+  }
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape' || event.defaultPrevented || event.isComposing) return;
+    const active=document.activeElement;
+    const dialog=active?.closest('dialog[open]');
+    const tooltip=(active instanceof Element ? active.closest<HTMLElement>('[data-tui-tooltip]:not([data-tui-tooltip-dismissed])') : null)
+      ?? [...document.querySelectorAll<HTMLElement>('[data-tui-tooltip]:hover:not([data-tui-tooltip-dismissed])')].reverse()
+        .find(candidate=>!dialog || dialog.contains(candidate));
+    if(!tooltip) return;
+    tooltip.dataset.tuiTooltipDismissed='';
+    event.preventDefault();
   });
 </script>
+<style>
+  [data-tui-tooltip] > .tui-tooltip__content { visibility:hidden; }
+  [data-tui-tooltip]:not([data-tui-tooltip-dismissed]):is(:hover,:focus-within) > .tui-tooltip__content {
+    visibility:visible;
+    pointer-events:auto;
+  }
+  [data-tui-tooltip][data-tui-tooltip-dismissed] > .tui-tooltip__content { opacity:0; }
+  .tui-tooltip__content::before {
+    content:"";
+    position:absolute;
+    width:100%;
+    height:var(--tui-space-2);
+    inset-inline-start:0;
+  }
+  [data-tui-tooltip].tui-tooltip--top > .tui-tooltip__content::before { inset-block-start:100%; }
+  [data-tui-tooltip].tui-tooltip--bottom > .tui-tooltip__content::before { inset-block-end:100%; }
+</style>

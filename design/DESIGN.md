@@ -1,5 +1,7 @@
 # Universal TUI design contract v2.1 — implementation specification
 
+The [accessibility contract](ACCESSIBILITY.md) governs pattern selection, keyboard, focus, names and states for all components and compositions. Appearance and semantic roles are independent.
+
 Normative. MUST/SHALL denotes a requirement for new or migrated work; SHOULD is the default with a documented reason for deviation. Existing debt is tracked by OpenSpec, not silently certified. CONCEPT.md defines the identity; this file defines the implementation. The package is an Astro component library for Tailwind CSS v4. Static output is the verified baseline and requires no server adapter. On-demand rendering is a consumer deployment choice, not a prerequisite or a verified support claim. See [Supported Environments](../docs/design/SUPPORTED-ENVIRONMENTS.md).
 
 ## 01 / Visual grammar

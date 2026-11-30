@@ -1,5 +1,7 @@
 # V2 design conformance and migration
 
+Accessibility evidence follows the [ARIA Authoring Practices contract](ACCESSIBILITY.md). Record the pattern, keyboard/focus cases, browser/assistive technology and gaps separately. Automated checks alone are not conformance.
+
 The contract applies to every public export, block, widget, maintained docs specimen and starter. Adoption and verification are scoped; the export count is not blanket certification. Record evidence in existing OpenSpec tasks and PR, not a separate tracking system.
 
 | Rule | Source/static evidence | Runtime or visual evidence |

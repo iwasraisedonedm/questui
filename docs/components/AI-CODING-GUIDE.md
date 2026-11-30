@@ -1,5 +1,7 @@
 # Use TUI Components with a coding agent
 
+When composing or changing interactive behavior, follow the [ARIA Authoring Practices contract](../../design/ACCESSIBILITY.md). A native HTML pattern is preferable to an ARIA role that imitates one incompletely.
+
 Start with the target project's `AGENTS.md`, package manager, lockfile, Astro version, existing theme import and local changes. [Supported environments](../design/SUPPORTED-ENVIRONMENTS.md) describe what is actually verified. This is an Astro component library, not a React kit; the static reference path does not require SSR.
 
 ## Pick the smallest fit

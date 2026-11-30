@@ -150,8 +150,9 @@ test('tabs select the first enabled tab and leave all-disabled content visible w
   await expect(enabledTabs.getByRole('tab', { name: 'Events' })).toBeFocused();
 
   const disabledTabs = preview.getByRole('tablist', { name: 'Unavailable views' });
-  await expect(disabledTabs.locator('[aria-selected="true"]')).toHaveCount(0);
-  await expect(preview.getByRole('tabpanel').filter({ hasText: 'Read-only summary remains available.' })).toBeVisible();
+  await expect(disabledTabs).toHaveCount(0);
+  await expect(preview.getByText('Read-only summary remains available.')).toBeVisible();
+  await expect(preview.getByText('No tabs are available.')).toBeVisible();
 });
 
 test('tree disclosure preserves roving focus and arrow navigation follows visible items', async ({ page }) => {
@@ -221,7 +222,9 @@ test('status components expose named status and progress semantics', async ({ pa
 test('popover dismisses on Escape with focus return and on outside pointer input', async ({ page }) => {
   const preview = entry(page, 'popover');
   const summary = preview.getByText('Options', { exact: true });
-  const popover = preview.locator('details.tui-popover');
+  const popover = preview
+    .locator('details.tui-popover')
+    .filter({ has: page.locator('summary').filter({ hasText: /^Options$/ }) });
   await summary.focus();
   await summary.press('Enter');
   await expect(popover).toHaveAttribute('open', '');
@@ -303,7 +306,7 @@ test('all drawer placements retain their header and dismiss through their native
 test('slider output follows keyboard changes and its form reset value', async ({ page }) => {
   const preview = entry(page, 'slider');
   const slider = preview.getByRole('slider', { name: 'Verbosity' });
-  const output = preview.locator('output');
+  const output = preview.locator('output[for="' + (await slider.getAttribute('id')) + '"]');
   await expect(slider).toHaveValue('25');
   await slider.focus();
   await slider.press('ArrowRight');
@@ -338,14 +341,17 @@ test('code copy announces both clipboard success and denial', async ({ page, con
   await expect(preview.getByRole('button', { name: 'Copy unavailable' })).toBeVisible();
 });
 
-test('tooltip supports touch focus and does not add a wrapper focus stop around a button', async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true, isMobile: true });
+test('tooltip supports touch focus and does not add a wrapper focus stop around a button', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true });
   const page = await context.newPage();
-  await page.goto('http://127.0.0.1:4323/components/');
+  await page.goto('/components/');
   const preview = entry(page, 'tooltip');
   const wrapper = preview.locator('[data-tui-tooltip]');
   const button = preview.getByRole('button', { name: 'Help' });
-  const tooltip = preview.getByRole('tooltip');
+  const tooltip = preview.locator('[role="tooltip"]');
   await expect(wrapper).not.toHaveAttribute('tabindex');
   await expect(button).toHaveAttribute('aria-describedby', await tooltip.getAttribute('id'));
   await button.tap();
