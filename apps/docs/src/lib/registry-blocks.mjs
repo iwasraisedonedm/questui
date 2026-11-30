@@ -150,6 +150,7 @@ export async function emitBlockFiles(root, block, names) {
   });
   for (const helper of [
     'BlockFrame.astro',
+    'TerminalShellSession.astro',
     'WorkbenchFrame.astro',
     'StudioFrame.astro',
     'workbench-links.ts',

@@ -4,7 +4,17 @@ export const terminalTemplateExamples = {
     message: 'Read the last captured signal',
     lines: ['[ OK ] Index opened', '[ -- ] Archive ready for review', '[ !! ] Relay not reachable'],
     commands: [
-      { label: 'Open the manifest', command: 'inspect volumes', detail: 'Reference only. This does not open a shell.' },
+      {
+        label: 'Open the captured manifest',
+        command: 'inspect volumes',
+        detail: 'A recorded snapshot, not a system command.',
+        output: ['index   available', 'archive read-only', 'relay   unavailable'],
+      },
+      {
+        label: 'Read the recovery snapshot',
+        command: 'inspect recovery',
+        output: ['capture checks · 68 / 100', 'relay inspection · queued'],
+      },
     ],
   },
   outline: {
@@ -71,6 +81,16 @@ export const terminalTemplateExamples = {
     ],
   },
   setup: {
+    eyebrow: 'WORKSPACE / SETUP',
+    message: 'Prepare a source-owned console',
+    choices: {
+      legend: 'Select example features',
+      options: [
+        { value: 'types', label: 'Typed configuration', description: 'Keep caller data explicit.', checked: true },
+        { value: 'keys', label: 'Keyboard verification', description: 'Inspect focus and native interaction.' },
+        { value: 'compact', label: 'Compact density', description: 'Use the existing compact token preset.' },
+      ],
+    },
     items: [
       { label: 'Review the provider pin', detail: 'Dependency and theme source are known.', state: 'done' },
       { label: 'Verify the install plan', detail: 'Review which files the consumer will own.', state: 'next' },
@@ -89,6 +109,7 @@ export const terminalTemplateExamples = {
     ],
   },
   welcome: {
+    identity: { mark: 'TUI', version: 'SOURCE EDITION' },
     eyebrow: 'WORKSPACE / ORIENTATION',
     message: 'Start with the scope of your session',
     lines: ['Read one task before opening the workspace.', 'The sample links lead to static documentation.'],
