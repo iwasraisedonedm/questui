@@ -1,0 +1,52 @@
+---
+import type { ComponentProps } from 'astro/types';
+import StudioFrame from './StudioFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import Accordion from '../../ui/src/components/Accordion.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import ProductCard from '../../ui/src/components/ProductCard.astro';
+import Table from '../../ui/src/components/Table.astro';
+type Product=Pick<ComponentProps<typeof ProductCard>,'label'|'price'|'description'|'stock'|'sku'|'href'>;
+interface Props {title:string;description:string;layout?:string;
+  products?:Product[];facts?:ComponentProps<typeof KeyValue>['items'];terms?:{label:string;text:string}[];
+  lines?:{item:string;quantity:number;amount:string}[];reviews?:{author:string;rating:string;text:string}[];
+  destinations?:{label:string;href:string;detail?:string}[];next?:{label:string;href:string};state?:string;
+}
+const {title,description,layout='list',products=[],facts=[],terms=[],lines=[],reviews=[],destinations=[],next,state}=Astro.props;
+const links=destinations.flatMap(item=>{const href=workbenchHref(item.href);return href?[{...item,href}]:[];});
+const nextHref=workbenchHref(next?.href);
+const displayProducts=products.map(({label,price,description,stock,sku,href})=>({label,price,description,stock,sku,href:workbenchHref(href)}));
+const single=displayProducts[0];
+---
+<StudioFrame {title} {description} {layout}>
+  {layout==='reviews' ? reviews.length>0 ? <ol role="list" class="studio-flow">
+    {reviews.map(review=><li class="studio-cell studio-flow"><div class="tui-inline-flow"><strong>{review.author}</strong><Badge>{review.rating}</Badge></div><p>{review.text}</p></li>)}
+  </ol> : <EmptyState label="No reviews supplied" /> :
+  layout==='category'||layout==='filter' ? links.length>0 ? <nav aria-label={title+' destinations'}><ul role="list" class:list={[layout==='category'?'studio-grid':'studio-flow']}>
+    {links.map(link=><li class="studio-cell studio-flow"><a href={link.href} class="studio-link">{link.label}</a>{link.detail&&<p>{link.detail}</p>}</li>)}
+  </ul></nav> : <EmptyState label="No category destinations supplied" /> :
+  layout==='offer' ? terms.length>0 ? <div class="studio-inset studio-flow">{state&&<p><Badge tone="accent">{state}</Badge></p>}
+    {terms.map(term=><Accordion title={term.label}><p>{term.text}</p></Accordion>)}
+  </div> : <EmptyState label="No offer terms supplied" /> :
+  layout==='basket'||layout==='checkout'||layout==='confirmation' ? (
+    lines.length||facts.length||state ? <div class:list={['studio-flow',layout==='checkout'&&'studio-split']}>
+      <div class="studio-cell studio-flow">
+        {state&&<p><Badge>{state}</Badge></p>}
+        {lines.length>0&&<div class="tui-data-scroll" role="region" aria-label="Line item review" tabindex="0"><Table caption="Recorded line items" compact>
+          <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Amount</th></tr></thead>
+          <tbody>{lines.map(line=><tr><th scope="row">{line.item}</th><td>{line.quantity}</td><td>{line.amount}</td></tr>)}</tbody>
+        </Table></div>}
+      </div>
+      {facts.length>0&&<div class="studio-raised studio-flow"><h3 class="tui-type-heading">{layout==='confirmation'?'Recorded order facts':'Cost and delivery facts'}</h3><KeyValue items={facts}/></div>}
+    </div> : <EmptyState label="No order information supplied" />
+  ) : layout==='quick' ? single ? <Accordion title={'Inspect '+single.label}><ProductCard {...single}/></Accordion> : <EmptyState label="No product supplied" /> :
+  layout==='product' ? single ? <div class="studio-split"><ProductCard {...single}/>{facts.length>0&&<div class="studio-raised studio-flow"><h3 class="tui-type-heading">Specifications</h3><KeyValue items={facts}/></div>}</div> :
+    <EmptyState label="No product supplied" /> :
+  displayProducts.length>0 ? <div class:list={[layout==='plans'?'studio-flow':'studio-grid']}>{displayProducts.map(item=><ProductCard {...item}/>)}</div> :
+    <EmptyState label="No catalog supplied" />}
+  {next&&nextHref&&<div><Button href={nextHref} variant="outline">{next.label}</Button></div>}
+  {(layout==='checkout'||layout==='basket')&&<p class="tui-type-meta">Recorded snapshot. No payment or cart change takes place here.</p>}
+</StudioFrame>

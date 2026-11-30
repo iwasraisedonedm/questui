@@ -1,0 +1,35 @@
+---
+import StudioFrame from './StudioFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import Badge from '../../ui/src/components/Badge.astro';
+import Button from '../../ui/src/components/Button.astro';
+import Navigation from '../../ui/src/components/Navigation.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+type Group={title:string;items:{label:string;href:string;current?:boolean;detail?:string}[]};
+interface Props {title:string;description:string;layout?:string;groups?:Group[];context?:string;identity?:string}
+const {title,description,layout='header',groups=[],context,identity}=Astro.props;
+const plans=groups.map(group=>({...group,items:group.items.flatMap(item=>{const href=workbenchHref(item.href);return href?[{...item,href}]:[];})})).filter(group=>group.items.length);
+const chrome=layout==='footer'?'footer':layout==='header'?'header':'div';
+const Chrome=chrome;
+---
+<StudioFrame {title} {description} {layout}>
+  {plans.length ? (
+    layout==='disclosure' ? <div class="studio-flow">{plans.map(group=><details class="studio-cell studio-flow">
+      <summary class="tui-type-heading">{group.title}</summary>
+      <Navigation items={group.items} label={group.title} orientation="vertical" />
+    </details>)}</div> :
+    layout==='cards'||layout==='download' ? <div class:list={['studio-flow',layout==='cards'&&'studio-grid']}>{plans.map(group=><section class="studio-cell studio-flow">
+      <h3 class="tui-type-heading">{group.title}</h3>
+      {group.items.map(item=><div class="studio-inset studio-flow"><a class="studio-link" aria-current={item.current?'page':undefined} href={item.href}>{item.label}</a>{item.detail&&<p>{item.detail}</p>}</div>)}
+    </section>)}</div> :
+    layout==='recovery' ? <div class="studio-inset studio-flow">{identity&&<h3 class="tui-type-heading">{identity}</h3>}{context&&<p>{context}</p>}
+      <div class="tui-inline-flow">{plans.flatMap(group=>group.items).map(item=><Button href={item.href} variant="outline" size="sm">{item.label}</Button>)}</div>
+    </div> :
+    <Chrome class:list={['studio-flow',layout==='side'?'studio-split studio-rail':layout==='footer'?'studio-grid':'studio-raised']}>
+      {(identity||context)&&<div class="studio-inset studio-flow">{identity&&<h3 class="tui-type-heading">{identity}</h3>}{context&&<p><Badge>{context}</Badge></p>}</div>}
+      {plans.map(group=><div class="studio-cell studio-flow"><p class="tui-type-label">{group.title}</p>
+        <Navigation items={group.items} label={group.title} orientation={layout==='header'?'horizontal':'vertical'} />
+      </div>)}
+    </Chrome>
+  ) : <EmptyState label="No destinations supplied" />}
+</StudioFrame>

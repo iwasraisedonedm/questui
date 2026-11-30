@@ -6,7 +6,7 @@ Accessibility has the same authority as the visual design contract. Terminal sty
 
 - [Patterns](https://www.w3.org/WAI/ARIA/apg/patterns/): choose the closest pattern and document behavior, roles and state.
 - [Practices](https://www.w3.org/WAI/ARIA/apg/practices/): apply keyboard, focus, accessible names, landmarks, table/grid and range guidance.
-- [Index](https://www.w3.org/WAI/ARIA/apg/index/): find the right pattern, example, role or property; do not use the name of an API export as proof of its semantics.
+- [Index](https://www.w3.org/WAI/ARIA/apg/example-index/): find the right pattern, example, role or property; do not use the name of an API export as proof of its semantics.
 - [About](https://www.w3.org/WAI/ARIA/apg/about/) and [Read Me First](https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/): the APG is non-normative implementation guidance. Examples are not production code or a certification.
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/) is the outcome target at AA; [ARIA in HTML](https://www.w3.org/TR/html-aria/) constrains which ARIA may be used on native elements.
 

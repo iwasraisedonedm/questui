@@ -1,0 +1,34 @@
+---
+import type { ComponentProps } from 'astro/types';
+import StudioFrame from './StudioFrame.astro';
+import BarChart from '../../ui/src/components/BarChart.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import GanttChart from '../../ui/src/components/GanttChart.astro';
+import LineChart from '../../ui/src/components/LineChart.astro';
+import MetricCard from '../../ui/src/components/MetricCard.astro';
+import Timeline from '../../ui/src/components/Timeline.astro';
+type Metric=Pick<ComponentProps<typeof MetricCard>,'label'|'value'|'unit'|'change'|'tone'|'trend'>;
+interface Props {title:string;description:string;layout?:string;
+  metrics?:Metric[];data?:ComponentProps<typeof LineChart>['data'];chartLabel?:string;
+  timeline?:ComponentProps<typeof Timeline>['events'];tasks?:Omit<ComponentProps<typeof GanttChart>['tasks'][number],'href'>[];
+}
+const {title,description,layout='tiles',metrics=[],data=[],chartLabel='Reported values',timeline=[],tasks=[]}=Astro.props;
+const chart=['trend','compare','mosaic'].includes(layout)&&data.length>0;
+---
+<StudioFrame {title} {description} {layout}>
+  {layout==='timeline'&&timeline.length>0 ? <Timeline label="Reported milestones" events={timeline}/> :
+   layout==='gantt'&&tasks.length>0 ? <GanttChart label={chartLabel} tasks={tasks.map(({label,start,end,progress,dependencies})=>({label,start,end,progress,dependencies}))}/> :
+   metrics.length||chart ? <div class:list={['studio-flow',(layout==='mosaic'||layout==='compare')&&'studio-split']}>
+    {chart&&(layout==='compare'?<BarChart label={chartLabel} {data} showScale />:<LineChart label={chartLabel} {data}/>)}
+    {metrics.length>0&&<div class:list={['studio-grid',layout==='motion'&&'studio-motion',layout==='mosaic'&&'studio-metric-rail']}>
+      {metrics.map(item=><MetricCard label={item.label} value={item.value} unit={item.unit} change={item.change} tone={item.tone} trend={item.trend}/>)}
+    </div>}
+  </div> : <EmptyState label="No observations supplied"/>}
+</StudioFrame>
+<style>
+  .studio-metric-rail > :global(:last-child:nth-child(odd)) { grid-column:1 / -1; }
+  @media (prefers-reduced-motion:no-preference) {
+    .studio-motion > :global(:first-child) { animation:studio-enter var(--tui-motion-slow) var(--tui-motion-ease); }
+    @keyframes studio-enter { from { transform:translateY(.25rem); } }
+  }
+</style>

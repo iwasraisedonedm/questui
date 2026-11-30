@@ -1,0 +1,53 @@
+---
+import type { ComponentProps } from 'astro/types';
+import StudioFrame from './StudioFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import Badge from '../../ui/src/components/Badge.astro';
+import Button from '../../ui/src/components/Button.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import Flowchart from '../../ui/src/components/Flowchart.astro';
+import Banner from '../../ui/src/components/Banner.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+type Link={label:string;href:string};
+interface Props {
+  title:string;description:string;layout?:string;
+  statement?:string;kicker?:string;actions?:Link[];facts?:ComponentProps<typeof KeyValue>['items'];
+  graph?:Pick<ComponentProps<typeof Flowchart>,'label'|'nodes'|'edges'>;
+}
+const {title,description,layout='split',statement,kicker,actions=[],facts=[],graph}=Astro.props;
+const links=actions.flatMap(link=>{const href=workbenchHref(link.href);return href?[{label:link.label,href}]:[];});
+const Region=layout==='split'?'section':'div';
+const show=Boolean(statement||kicker||links.length||facts.length||graph?.nodes.length);
+---
+<StudioFrame {title} {description} {layout} workspace={layout==='split'}>
+  {show ? layout==='callout' ? (
+    <Banner heading={statement}>{kicker}<div slot="actions" class="tui-inline-flow">{links.map(item=><Button href={item.href} size="sm">{item.label}</Button>)}</div></Banner>
+  ) : <Region class:list={[layout==='split'&&'tui-frame tui-frame--region studio-region']}>
+    {layout==='split'&&<h3 class="tui-frame-title"><span aria-hidden="true">[ </span>FIELD BRIEF<span aria-hidden="true"> ]</span></h3>}
+    <div class:list={[layout==='feature'||layout==='split'?'studio-joined studio-lead-panes':'studio-flow',layout==='center'&&'text-center',layout==='ledger'&&'studio-lead-ledger']}>
+      <div class="studio-cell studio-flow studio-lead-main">
+        {kicker&&<p><Badge tone="accent">{kicker}</Badge></p>}
+        {statement&&<h3 class="text-xl font-semibold">{statement}</h3>}
+        {!!links.length&&<div class:list={['tui-inline-flow',layout==='center'&&'justify-center']}>
+          {links.map((item,i)=><Button href={item.href} variant={i===0?'primary':'outline'}>{item.label}</Button>)}
+        </div>}
+      </div>
+      {(graph?.nodes.length || facts.length) ? <div class:list={['studio-raised studio-flow',layout==='center'&&'text-start']}>
+        {graph?.nodes.length ? <div class="studio-figure"><div class="studio-figure-large"><Flowchart label={graph.label} nodes={graph.nodes} edges={graph.edges} /></div>
+          <figure class="studio-figure-small studio-inset studio-flow"><figcaption class="tui-type-heading">{graph.label}</figcaption>
+            <ul role="list" class="studio-flow">{graph.nodes.map(node=><li><strong>{node.label}</strong>{node.detail&&<p>{node.detail}</p>}</li>)}</ul>
+            {!!graph.edges?.length&&<ul role="list" class="studio-flow">{graph.edges.map(edge=><li>{graph.nodes.find(node=>node.id===edge.from)?.label??edge.from} <span aria-hidden="true">→</span><span class="sr-only"> connects to </span> {graph.nodes.find(node=>node.id===edge.to)?.label??edge.to}{edge.label?' / '+edge.label:''}</li>)}</ul>}
+          </figure>
+        </div> : null}
+        {!!facts.length&&<KeyValue items={facts}/>}
+      </div> : null}
+    </div>
+  </Region> : <EmptyState label="No lead content supplied" />}
+</StudioFrame>
+<style>
+  .studio-lead-main { align-content:center; }
+  @container studio-block (min-width:39rem) {
+    .studio-lead-panes { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }
+  }
+  .studio-lead-ledger > .studio-cell { border-inline-start:var(--tui-geometry-emphasis) solid var(--tui-accent); }
+</style>

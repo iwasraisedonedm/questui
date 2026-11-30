@@ -1,0 +1,65 @@
+---
+import type { ComponentProps } from 'astro/types';
+import StudioFrame from './StudioFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import Badge from '../../ui/src/components/Badge.astro';
+import ChatMessage from '../../ui/src/components/ChatMessage.astro';
+import ChatThread from '../../ui/src/components/ChatThread.astro';
+import Dialog from '../../ui/src/components/Dialog.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import Flowchart from '../../ui/src/components/Flowchart.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import Navigation from '../../ui/src/components/Navigation.astro';
+import Textarea from '../../ui/src/components/Textarea.astro';
+import TerminalOutput from '../../ui/src/components/TerminalOutput.astro';
+type Entry={label:string;detail:string;state?:string};
+interface Props {title:string;description:string;layout?:string;
+  destinations?:ComponentProps<typeof Navigation>['items'];facts?:ComponentProps<typeof KeyValue>['items'];
+  entries?:Entry[];graph?:Pick<ComponentProps<typeof Flowchart>,'label'|'nodes'|'edges'>;
+  output?:ComponentProps<typeof TerminalOutput>['lines'];draft?:string;
+}
+const {title,description,layout='shell',destinations=[],facts=[],entries=[],graph,output=[],draft}=Astro.props;
+const links=destinations.flatMap(item=>{const href=workbenchHref(item.href);return href?[{...item,href}]:[];});
+const lanes=[...new Set(entries.map(item=>item.state??'Unspecified'))];
+const workspace=layout==='shell'||layout==='workflow';
+const Region=workspace?'section':'div';
+const hasData=links.length||facts.length||entries.length||graph?.nodes.length||output.length||draft!==undefined;
+---
+<StudioFrame {title} {description} {layout} {workspace}>
+  {hasData ? <Region class:list={['studio-flow',workspace&&'studio-region tui-frame tui-frame--region']}>
+    {workspace&&<h3 class="tui-frame-title"><span aria-hidden="true">[ </span>WORK AREA<span aria-hidden="true"> ]</span></h3>}
+    {layout==='board' ? <div class="studio-grid">
+      {lanes.map(lane=><section class="studio-cell studio-flow"><h3 class="tui-type-heading">{lane}</h3>
+        <ul role="list" class="studio-flow">{entries.filter(item=>(item.state??'Unspecified')===lane).map(item=><li class="studio-inset"><strong>{item.label}</strong><p>{item.detail}</p></li>)}</ul>
+      </section>)}
+    </div> : layout==='dialog' ? <div class="studio-flow">
+      <Dialog title="Review evidence" trigger="Inspect recorded changes" description="This review does not submit or commit a change.">
+        {entries.map(item=><p><strong>{item.label}</strong> / {item.detail}</p>)}
+      </Dialog>
+      <noscript><ul role="list">{entries.map(item=><li>{item.label} / {item.detail}</li>)}</ul></noscript>
+    </div> : <div class="studio-split studio-rail">
+      <aside class="studio-raised studio-flow">
+        <h3 class="tui-type-heading">{layout==='inbox'?'Conversation context':layout==='geo'?'Locations':layout==='editor'?'Review notes':'Recorded context'}</h3>
+        {links.length>0&&<Navigation items={links} label={title+' routes'} orientation="vertical" />}
+        {facts.length>0&&<KeyValue items={facts} />}
+        {layout==='editor'&&entries.length>0&&<ul role="list" class="studio-flow">{entries.map(item=><li><strong>{item.label}</strong><p>{item.detail}</p></li>)}</ul>}
+      </aside>
+      <div class="studio-flow">
+        {layout==='inbox' ? <ChatThread label="Recorded messages">
+          {entries.map(item=><ChatMessage speaker={item.label}><p class="whitespace-pre-wrap">{item.detail}</p>{item.state&&<Badge>{item.state}</Badge>}</ChatMessage>)}
+        </ChatThread> : layout==='editor' ? <label class="studio-cell studio-flow"><strong>Local draft</strong><Textarea value={draft??''} rows={7}/><small>Changes are temporary. There is no save action.</small></label> :
+          (layout==='workflow'||layout==='geo')&&graph?.nodes.length ? (
+            <div class="studio-figure"><div class="studio-figure-large"><Flowchart label={graph.label} nodes={graph.nodes} edges={graph.edges}/></div>
+              <div class="studio-figure-small studio-inset studio-flow"><h4 class="tui-type-heading">{graph.label}</h4>
+                <ul role="list" class="studio-flow">{graph.nodes.map(node=><li><strong>{node.label}</strong>{node.detail&&<p>{node.detail}</p>}</li>)}</ul>
+                {!!graph.edges?.length&&<ul role="list" class="studio-flow">{graph.edges.map(edge=><li>{graph.nodes.find(node=>node.id===edge.from)?.label??edge.from} connects to {graph.nodes.find(node=>node.id===edge.to)?.label??edge.to}{edge.label?' / '+edge.label:''}</li>)}</ul>}
+              </div>
+            </div>
+          ) : entries.length>0&&<ul role="list" class="studio-flow">
+            {entries.map(item=><li class="studio-inset studio-flow"><div class="tui-inline-flow"><strong>{item.label}</strong>{item.state&&<Badge>{item.state}</Badge>}</div><p>{item.detail}</p></li>)}
+          </ul>}
+        {output.length>0&&<TerminalOutput lines={output} label="Recorded evidence" searchable={layout==='shell'}/>}
+      </div>
+    </div>}
+  </Region> : <EmptyState label="No work area data supplied" />}
+</StudioFrame>
