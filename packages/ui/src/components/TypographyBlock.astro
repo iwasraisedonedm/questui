@@ -1,6 +1,63 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'>;
-const { class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'div'> & { variant?: 'plain' | 'prose' };
+const { variant = 'plain', class: className, ...attributes } = Astro.props;
 ---
-<div {...attributes} class:list={['tui-typography-block', className]}><slot /></div>
+<div {...attributes} class:list={['tui-typography-block', variant === 'prose' && 'tui-prose-content', className]}><slot /></div>
+
+<style>
+  .tui-prose-content {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--tui-prose-measure, 68ch);
+    min-inline-size: 0;
+    color: var(--tui-fg);
+    font-family: var(--tui-font-mono);
+    font-size: var(--tui-prose-size, var(--tui-semantic-type-body-size));
+    line-height: var(--tui-prose-leading, var(--tui-semantic-type-body-line-height));
+    overflow-wrap: anywhere;
+  }
+  .tui-prose-content > :global(* + *) { margin-block-start: var(--tui-prose-flow, var(--tui-space-3)); }
+  .tui-prose-content :global(:is(h1,h2,h3,h4,h5,h6)) {
+    font-weight: var(--tui-semantic-type-heading-weight);
+    line-height: var(--tui-rhythm-tight);
+  }
+  .tui-prose-content :global(h1) { font-size: var(--tui-type-xl); }
+  .tui-prose-content :global(h2) { font-size: var(--tui-type-lg); }
+  .tui-prose-content :global(:is(h3,h4,h5,h6)) { font-size: var(--tui-type-base); }
+  .tui-prose-content :global(:is(a, a:visited)) {
+    color: var(--tui-accent);
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
+  .tui-prose-content :global(a:focus-visible) {
+    outline: var(--tui-semantic-border-focus) solid var(--tui-accent);
+    outline-offset: var(--tui-space-1);
+  }
+  .tui-prose-content :global(ul) { list-style: square; }
+  .tui-prose-content :global(ol) { list-style: decimal; }
+  .tui-prose-content :global(:is(ol,ul)) { padding-inline-start: 2ch; }
+  .tui-prose-content :global(li + li) { margin-block-start: var(--tui-space-1); }
+  .tui-prose-content :global(:is(pre,blockquote,table,code,kbd)) {
+    background: var(--tui-bg);
+  }
+  .tui-prose-content :global(:is(pre,blockquote)) {
+    border: var(--tui-semantic-border-normal) solid var(--tui-line);
+    padding: var(--tui-space-2);
+  }
+  .tui-prose-content :global(blockquote) { border-inline-start-color: var(--tui-accent); color: var(--tui-muted); }
+  .tui-prose-content :global(pre) { white-space: pre-wrap; }
+  .tui-prose-content :global(:not(pre) > :is(code,kbd)) { padding-inline: .25ch; }
+  .tui-prose-content :global(mark) { background: var(--tui-accent-strong); color: var(--tui-fg); }
+  .tui-prose-content :global(hr) { border: 0; border-block-start: var(--tui-semantic-border-normal) solid var(--tui-line); }
+  .tui-prose-content :global(table) { border-collapse: collapse; inline-size: 100%; table-layout: fixed; }
+  .tui-prose-content :global(:is(th,td)) {
+    border: var(--tui-semantic-border-normal) solid var(--tui-line);
+    padding: var(--tui-space-1) var(--tui-space-2);
+    text-align: start;
+    vertical-align: top;
+  }
+  .tui-prose-content :global(th) { background: var(--tui-raised); }
+  .tui-prose-content :global(caption) { color: var(--tui-muted); text-align: start; margin-block-end: var(--tui-space-1); }
+  .tui-prose-content :global(:is(img,video)) { max-inline-size: 100%; block-size: auto; }
+</style>

@@ -247,7 +247,7 @@ if (mode === 'registry' || mode === 'all') {
   console.log(`block registry verification passed: ${blocks.length} routes and complete install closures`);
 
   const agentIndex = await read('apps/docs/dist/llms.txt');
-  for (const path of ['/widgets/diagram-atlas/', '/illustrations/']) {
+  for (const path of ['/widgets/diagram-atlas/', '/illustrations/', '/terminal-study/']) {
     assert.ok(agentIndex.includes(`](${path})`), `Missing agent discovery link: ${path}`);
     await read(`apps/docs/dist${path}index.html`);
   }
