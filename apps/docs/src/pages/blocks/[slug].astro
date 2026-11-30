@@ -65,6 +65,7 @@ import ReadoutOperations from '../../../../../packages/blocks/src/ReadoutOperati
 import ReadoutPublishing from '../../../../../packages/blocks/src/ReadoutPublishing.astro';
 import JourneyBlock from '../../../../../packages/blocks/src/JourneyBlock.astro';
 import AriaWorkspace from '../../../../../packages/blocks/src/AriaWorkspace.astro';
+import TerminalIllustration from '../../../../../packages/blocks/src/TerminalIllustration.astro';
 import FieldConsole from '../../../../../packages/blocks/src/FieldConsole.astro';
 import { fieldExamples } from '../../lib/field-examples';
 import { ariaExamples } from '../../lib/aria-examples';
@@ -88,9 +89,9 @@ export function getStaticPaths() {
   return blocks.map(block=>({params:{slug:block.slug},props:{block}}));
 }
 const {block}=Astro.props;
-const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData,ReadoutAnalytics,ReadoutOperations,ReadoutPublishing,JourneyBlock,AriaWorkspace,FieldConsole} as const;
+const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData,ReadoutAnalytics,ReadoutOperations,ReadoutPublishing,JourneyBlock,AriaWorkspace,FieldConsole,TerminalIllustration} as const;
 const Block=types[block.kind as keyof typeof types];
-const example:object|undefined=fieldExamples[block.slug] ?? ariaExamples[block.slug] ?? journeyExamples[block.slug] ?? readoutExamples[block.slug] ?? studioExamples[block.slug] ?? checkedWorkbenches[block.slug] ?? examples[block.slug];
+const example:object|undefined='scene' in block ? {scene:block.scene} : fieldExamples[block.slug] ?? ariaExamples[block.slug] ?? journeyExamples[block.slug] ?? readoutExamples[block.slug] ?? studioExamples[block.slug] ?? checkedWorkbenches[block.slug] ?? examples[block.slug];
 if (!example) throw Error('Missing preview fixture for '+block.slug);
 const data={...example,...(block.layout ? {layout:block.layout} : {}),...('preset' in block ? {preset:block.preset} : {})};
 ---
@@ -102,7 +103,7 @@ const data={...example,...(block.layout ? {layout:block.layout} : {}),...('prese
     <Block title={block.title} description={block.description} {...data} />
     <details class="tui-frame tui-cell-inset">
       <summary>Install and pass your data</summary>
-      <p>{block.input}. Supply caller-owned data; omitted props render an explicit empty state.</p>
+      <p>{block.input}. {'scene' in block ? 'The starter includes a static sample; pass your scene to replace it.' : 'Supply caller-owned data; omitted props render an explicit empty state.'}</p>
       <pre class="tui-scroll-region" aria-label="Installation command" tabindex="0"><code>{'pnpm tui add block/'+block.slug+' --target <project> --registry apps/docs/dist/r --diff'}</code></pre>
       <p>Repeat with <code>--apply</code> after you review the plan.</p>
       <a class="underline" href={'/r/'+block.name+'.json'}>Registry JSON</a>

@@ -1,0 +1,47 @@
+---
+import Frame from '../../components/flagships/FlagshipFrame.astro';
+import TerminalIllustration from '../../../../../packages/blocks/src/TerminalIllustration.astro';
+import { illustrationFamilies } from '../../../../../packages/blocks/src/illustration-catalog.mjs';
+
+export function getStaticPaths() {
+  return illustrationFamilies.map((family) => ({ params: { family: family.slug }, props: { family } }));
+}
+const { family } = Astro.props;
+const intro = family.entries[0];
+if (!intro?.scene) throw Error('Illustration family requires a featured plate: ' + family.slug);
+const recipe = 'illustration-' + family.slug;
+---
+<Frame title={family.title} regionTitle="Illustration plates" description={family.description}>
+  <div class="tui-flow tui-cell-inset">
+    <nav class="tui-inline-flow" aria-label="Illustration family navigation">
+      <a class="underline" href="/illustrations/">All illustration families</a>
+      <a class="underline" href={family.reference}>Public reference variants</a>
+      <a class="text-terminal-accent underline" href={'/blocks/' + recipe + '/'}>Install this family</a>
+    </nav>
+    <p class="tui-type-meta text-terminal-muted">{family.count} reference variants · {family.entries.length} mapped examples. Variants that differ only by effects share a static plate.</p>
+    <ol class="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list" data-illustration-grid>
+      {family.entries.map(({plateId,name,scene,references,href,note}) => (
+        <li class="tui-widget min-w-0" id={plateId} data-reference={references.join(' ')}>
+          <div class="tui-widget-header"><h3><a class="text-terminal-accent underline" href={'#' + plateId}>{name}</a></h3></div>
+          <div class="tui-widget-body illustration-plate">
+            {scene ? (
+              <>
+                <TerminalIllustration title={name} description="" {scene} caption={false} />
+                <details>
+                  <summary class="wrap-anywhere">View scene data</summary>
+                  <pre class="tui-scroll-region" tabindex="0" aria-label={name + ' scene JSON'}><code>{JSON.stringify(scene, null, 2)}</code></pre>
+                </details>
+              </>
+            ) : <p><a class="text-terminal-accent underline" href={href}>Open existing TUI recipe</a>. {note}</p>}
+          </div>
+          <div class="tui-widget-footer tui-type-meta wrap-anywhere">{references.join(' / ')}</div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Frame>
+
+<style>
+  .illustration-plate { display: flex; flex-direction: column; gap: var(--tui-density-gap); }
+  .illustration-plate :global(figure.terminal-illustration) { display: grid; flex: 1; }
+</style>

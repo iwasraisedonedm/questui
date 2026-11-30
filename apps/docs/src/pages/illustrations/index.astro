@@ -1,0 +1,30 @@
+---
+import Frame from '../../components/flagships/FlagshipFrame.astro';
+import TerminalIllustration from '../../../../../packages/blocks/src/TerminalIllustration.astro';
+import { illustrationFamilies, illustrationStats } from '../../../../../packages/blocks/src/illustration-catalog.mjs';
+---
+<Frame title="Terminal illustration atlas" regionTitle="Visual index" description="Static illustrations for heroes, feature grids, documentation and product examples.">
+  <div class="tui-flow tui-cell-inset">
+    <nav class="tui-inline-flow" aria-label="Illustration atlas navigation">
+      <a class="underline" href="/widgets/diagram-atlas/">Diagram atlas</a>
+      <a class="underline" href="https://shadcnstudio.com/illustrations">Public reference gallery</a>
+    </nav>
+    <p class="tui-type-meta text-terminal-muted">{illustrationStats.references} references / {illustrationStats.plates} static plates / {illustrationFamilies.length} families</p>
+    <ol class="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4" role="list" data-illustration-grid>
+      {illustrationFamilies.map(({title, route, description, entries, count}) => (
+        <li class="tui-widget min-w-0">
+          <div class="tui-widget-header"><h3><a class="text-terminal-accent underline" href={route}>{title}</a></h3></div>
+          <div class="tui-widget-body illustration-preview">
+            {entries[0]?.scene && <TerminalIllustration title={entries[0].name} {description} scene={entries[0].scene} decorative caption={false} />}
+          </div>
+          <div class="tui-widget-footer">{count} reference variants · {entries.length} mapped examples</div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Frame>
+
+<style>
+  .illustration-preview { display: grid; }
+  .illustration-preview :global(figure.terminal-illustration) { display: grid; }
+</style>
