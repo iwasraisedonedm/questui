@@ -6,6 +6,7 @@ import FormField from '../../packages/ui/src/components/FormField.astro';
 import SectionFrame from '../../packages/ui/src/components/SectionFrame.astro';
 import FeedbackLoop from '../../packages/widgets/src/batch-13/feedback-loop-rail.astro';
 import PageLead from './PageLead.astro';
+import RouteSketch from './RouteSketch.astro';
 import { leads, loop, session } from './content';
 interface Props { kind:string;variant:string;href:(kind:string)=>string;contactAction?:string;bookingUrl?:string; }
 const {kind,variant,href,contactAction,bookingUrl}=Astro.props;
@@ -21,7 +22,9 @@ if(!scheduler && bookingUrl) {
 const lead=leads[kind]!;
 const FormHost = submitTo ? "form" : "div";
 const previewId='contact-'+crypto.randomUUID();
-const routes=[
+const preflight=variant==='intake'||variant==='readiness';
+const leftDirectory=variant==='directory'||variant==='routing';
+const routeSteps=[
   {title:'New project',detail:'Share the desired outcome and the smallest scope worth changing.'},
   {title:'Existing work',detail:'Include the project name and the issue. Use your existing support channel if available.'},
   {title:'General question',detail:'Start with the FAQ when your question is about process or timing.'},
@@ -29,8 +32,8 @@ const routes=[
 ---
 <PageLead {...lead} second={kind==='book' ? {label:'Ask a question',href:href('contact')} : {label:'Read the FAQ',href:href('faq')}} />
 {kind==='book' ? <>
-  <div class:list={['pub-split',variant==='intake'&&'pub-side-first']}>
-    {variant==='intake' && <aside class="pub-raised pub-flow">
+  <div class:list={['pub-split',preflight&&'pub-side-first']}>
+    {preflight && <aside class="pub-raised pub-flow">
       <h2 class="pub-section-title">Bring one concrete example</h2>
       <ul role="list" class="pub-flow"><li>01 / Current handoff</li><li>02 / Known constraints</li><li>03 / Who can confirm success</li></ul>
     </aside>}
@@ -40,15 +43,18 @@ const routes=[
       <p>Booking details and availability belong to the host scheduler.</p>
       {scheduler ? <div><Button href={scheduler}>Open scheduler</Button></div> : <p class="pub-inset">Booking is not connected in this preview. No time slot can be reserved.</p>}
     </section>
+    {variant==='sequence' && <div class="pub-raised pub-flow"><h2 class="pub-section-title">From preparation to confirmation</h2><RouteSketch label="Scheduling route" stages={[{label:'Prepare',detail:'Choose one outcome and a representative example.'},{label:'Check availability',detail:'The connected host controls booking and time zones.'},{label:'Keep confirmation',detail:'Use the confirmation from the host, not this preview.'}]} /></div>}
     {variant==='agenda' && <SectionFrame heading="What happens next" headingLevel={2}>
       <p>After scheduling, confirm the time zone and keep your confirmation from the host.</p>
     </SectionFrame>}
   </div>
-  <FeedbackLoop title="First-call sequence" data={loop} />
+  {variant==='readiness' ? <SectionFrame heading="Ready to schedule?" headingLevel={2}><p>Check access, constraints, and attendance before opening the scheduler.</p><a class="pub-link" href={href('faq')}>Review scope and timing</a></SectionFrame> :
+    variant!=='sequence' && <FeedbackLoop title="First-call sequence" data={loop} />}
 </> : <>
-  <div class:list={['pub-split',variant==='directory'&&'pub-side-first']}>
-    {variant==='directory' && <aside class="pub-raised pub-flow"><h2 class="pub-section-title">Inquiry directory</h2>
-      {routes.map(route=><div class="pub-inset pub-flow"><h3 class="tui-type-heading">{route.title}</h3><p>{route.detail}</p></div>)}
+  <div class:list={['pub-split',leftDirectory&&'pub-side-first']}>
+    {leftDirectory && <aside class="pub-raised pub-flow"><h2 class="pub-section-title">{variant==='routing'?'Inquiry routing matrix':'Inquiry directory'}</h2>
+      {variant==='routing' ? <dl class="pub-inset tui-kv">{routeSteps.map(route=><div><dt>{route.title}</dt><dd>{route.detail}</dd></div>)}</dl> :
+        routeSteps.map(route=><div class="pub-inset pub-flow"><h3 class="tui-type-heading">{route.title}</h3><p>{route.detail}</p></div>)}
     </aside>}
     <section class="pub-panel pub-flow" aria-labelledby={previewId+'-title'}>
       <h2 class="pub-section-title" id={previewId+'-title'}>Message form</h2>
@@ -64,8 +70,9 @@ const routes=[
       </FormHost>
       <p><a href={href('privacy')} class="pub-link">Read the privacy notice</a></p>
     </section>
+    {variant==='handoff'&&<aside class="pub-raised pub-flow"><h2 class="pub-section-title">Message handoff</h2><RouteSketch label="Inquiry route" stages={[{label:'Choose topic',detail:'Identify the team or question.'},{label:'Send to host',detail:'Submission is available only when a host is configured.'},{label:'Await response',detail:'Do not infer delivery from the presence of the form.'}]} /></aside>}
     {variant==='dispatch' && <aside class="pub-raised pub-flow"><h2 class="pub-section-title">Route the inquiry</h2>
-      {routes.map(route=><div class="pub-inset pub-flow"><h3 class="tui-type-heading">{route.title}</h3><p>{route.detail}</p></div>)}
+      {routeSteps.map(route=><div class="pub-inset pub-flow"><h3 class="tui-type-heading">{route.title}</h3><p>{route.detail}</p></div>)}
     </aside>}
   </div>
 </>}

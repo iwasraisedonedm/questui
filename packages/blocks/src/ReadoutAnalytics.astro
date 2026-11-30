@@ -1,0 +1,60 @@
+---
+import StudioFrame from './StudioFrame.astro';
+import AreaChart from '../../ui/src/components/AreaChart.astro';
+import BarChart from '../../ui/src/components/BarChart.astro';
+import DonutChart from '../../ui/src/components/DonutChart.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import LineChart from '../../ui/src/components/LineChart.astro';
+import MetricCard from '../../ui/src/components/MetricCard.astro';
+import Sparkline from '../../ui/src/components/Sparkline.astro';
+import Table from '../../ui/src/components/Table.astro';
+import type { ComponentProps } from 'astro/types';
+type Metric = Pick<ComponentProps<typeof MetricCard>,'label'|'value'|'unit'|'change'|'trend'|'tone'>;
+interface Point { label:string; value:number }
+interface Props {
+  title:string;description:string;layout?:string;preset?:string;
+  metrics?:Metric[];series?:Point[];comparison?:Point[];parts?:Point[];
+  seriesLabel?:string;comparisonLabel?:string;partsLabel?:string;unit?:string;
+}
+const {title,description,layout='focus',preset='line',metrics=[],series=[],comparison=[],parts=[],
+  seriesLabel='Recorded series',comparisonLabel='Comparison series',partsLabel='Allocation by category',unit}=Astro.props;
+const points=series.filter(row=>Number.isFinite(row.value));
+const peers=comparison.filter(row=>Number.isFinite(row.value));
+const shares=parts.filter(row=>Number.isFinite(row.value)&&row.value>=0);
+const hasShares=shares.some(row=>row.value>0)&&Number.isFinite(shares.reduce((total,row)=>total+row.value,0));
+const chartTitle=unit ? seriesLabel+' ('+unit+')' : seriesLabel;
+const Plot = preset==='bars' ? BarChart : preset==='area' ? AreaChart : preset==='donut'&&points.every(p=>p.value>=0)&&points.some(p=>p.value>0)&&Number.isFinite(points.reduce((total,p)=>total+p.value,0)) ? DonutChart : LineChart;
+const showEvidence=layout==='audit'&&points.length>0;
+const showPeers=layout==='compare'&&peers.length>0;
+const joined = [...points.map(p=>({...p,label:seriesLabel+' / '+p.label})),...peers.map(p=>({...p,label:comparisonLabel+' / '+p.label}))];
+---
+<StudioFrame {title} {description} layout={'readout-'+layout}>
+  {layout==='pulse'&&points.length ? <div class="studio-joined readout-pulse">
+    <div class="studio-inset"><Sparkline label={chartTitle} values={points.map(row=>row.value)}/></div>
+    <div class="studio-raised studio-flow">
+      <h3 class="tui-type-heading">Recent observations</h3>
+      <dl class="tui-kv">{points.slice(-3).map(point=><div><dt>{point.label}</dt><dd>{point.value}{unit?' '+unit:''}</dd></div>)}</dl>
+    </div>
+  </div> : layout==='mix' ? (
+    hasShares ? <div class="studio-split"><DonutChart label={partsLabel} data={shares}/>{points.length>0 && <Plot label={chartTitle} data={points}/>}</div> :
+    <EmptyState label="No allocation data" description="Provide non-negative parts with a positive finite total."/>
+  ) : <>
+    {showEvidence && <div class="studio-inset tui-data-scroll" role="region" aria-label="Exact observations" tabindex="0">
+      <Table compact caption={chartTitle}>
+        <thead><tr><th scope="col">Observation</th><th scope="col">Value</th></tr></thead>
+        <tbody>{points.map(point=><tr><th scope="row">{point.label}</th><td>{point.value}</td></tr>)}</tbody>
+      </Table>
+    </div>}
+    {showPeers ? <BarChart label="Series comparison / shared scale" data={joined} {unit} showScale /> :
+      points.length ? <Plot label={chartTitle} data={points}/> :
+      <EmptyState label="No recorded measurements" description="Supply an observed series to show a plot."/>}
+  </>}
+  {metrics.length>0 && <div class="studio-grid readout-metrics">
+    {metrics.map(({label,value,unit,change,trend,tone})=><MetricCard {label} {value} {unit} {change} {trend} {tone} />)}
+  </div>}
+</StudioFrame>
+<style>
+  .readout-metrics { align-items:stretch; }
+  .tui-data-scroll :global(.tui-table-wrap) { overflow:visible; }
+  .readout-pulse :global(.tui-chart__svg) { max-block-size:var(--tui-space-12); }
+</style>

@@ -6,6 +6,7 @@ import LinedJournal from '../../packages/blocks/src/LinedJournal.astro';
 import FeedbackLoop from '../../packages/widgets/src/batch-13/feedback-loop-rail.astro';
 import PageLead from './PageLead.astro';
 import PageDiagram from './PageDiagram.astro';
+import RouteSketch from './RouteSketch.astro';
 import { articleBody, leads, loop, posts as source } from './content';
 interface Props {kind:string;variant:string;slug?:string;href:(kind:string,slug?:string)=>string;}
 const {kind,variant,slug,href}=Astro.props;
@@ -15,12 +16,19 @@ const cards=posts.map(asCard);
 const post=posts.find(item=>item.slug===slug) ?? posts[0]!;
 const lead=kind==='article' ? {...leads.article!,title:post.label,description:post.description} : leads.blog!;
 const chapters=articleBody[post.slug] ?? [];
+const topicNames=[...new Set(posts.map(item=>item.category))];
 const outline=chapters.map((chapter,i)=>({label:chapter.title,href:'#note-'+(i+1)}));
 ---
 <PageLead {...lead} first={kind==='article' ? {label:'Back to journal',href:href('blog')} : undefined}>
   {kind==='article' && <p class="tui-type-meta">{post.author} / <time datetime={post.published}>{post.published}</time> / {post.category}</p>}
 </PageLead>
-{kind==='blog' ? (variant==='featured' ? <>
+{kind==='blog' ? (variant==='edition' ? <>
+  <div class="pub-panes"><section class="pub-raised pub-flow"><h2 class="pub-section-title">Edition feature</h2><ArticleCard {...cards[0]!} /></section><section class="pub-inset pub-flow"><h2 class="pub-section-title">Reading sequence</h2><Timeline label="Articles in the edition" events={posts.map(item=>({title:item.label,date:item.published,detail:item.category}))} /></section></div>
+  <LinedJournal title="Complete edition" description="All articles in the current set." posts={cards} layout="index" />
+</> : variant==='topics' ? <>
+  <div class="pub-reading pub-side-first"><TableOfContents label="Journal topics" items={topicNames.map((label,i)=>({label,href:'#shelf-'+(i+1)}))}/>
+  <div class="pub-flow">{topicNames.map((label,i)=><div id={'shelf-'+(i+1)} tabindex="-1"><LinedJournal title={label} description="Articles for this topic." posts={posts.filter(item=>item.category===label).map(asCard)} layout="index" /></div>)}</div></div>
+</> : variant==='featured' ? <>
   <div class="pub-split pub-panes">
     <section class="pub-raised pub-flow"><h2 class="pub-section-title">Lead story</h2><ArticleCard {...cards[0]!} /></section>
     <section class="pub-inset pub-flow"><h2 class="pub-section-title">From intake to evidence</h2><PageDiagram /></section>
@@ -35,15 +43,18 @@ const outline=chapters.map((chapter,i)=>({label:chapter.title,href:'#note-'+(i+1
     <Timeline label="Publication timeline" events={posts.map(item=>({title:item.label,date:item.published,detail:item.category}))} />
   </div>
 </>) : <>
-  <div class:list={[variant==='reading'?'pub-flow':'pub-reading',variant==='reference'&&'pub-side-first']}>
+  {variant==='chaptered'&&<TableOfContents label="Chapter dossier" items={outline} />}
+  <div class:list={[['reading','chaptered'].includes(variant)?'pub-flow':'pub-reading',variant==='reference'&&'pub-side-first']}>
     {variant==='reference' && <aside class="pub-flow"><TableOfContents label="Article chapters" items={outline} /><PageDiagram /></aside>}
     <article class="pub-panel pub-flow pub-prose">
       {variant==='reading' && <TableOfContents label="In this article" items={outline} />}
       {chapters.map((chapter,i)=><section id={'note-'+(i+1)} tabindex="-1" class="pub-flow">
         <h2 class="pub-section-title">{chapter.title}</h2><p>{chapter.body}</p>
         {variant==='reading' && i===0 && <PageDiagram />}
+        {variant==='chaptered' && i===0 && <RouteSketch label="Inspection stages" stages={loop.stages} />}
       </section>)}
     </article>
+    {variant==='evidence'&&<aside class="pub-raised pub-flow"><h2 class="pub-section-title">Inspection notebook</h2><RouteSketch label="Where evidence enters the narrative" stages={loop.stages}/><TableOfContents label="Return to article chapters" items={outline}/></aside>}
     {variant==='field-note' && <aside class="pub-raised pub-flow"><h2 class="pub-section-title">Evidence panel</h2><TableOfContents label="Field note sections" items={outline} /><FeedbackLoop title="What the next reviewer sees" data={loop} /></aside>}
   </div>
   <LinedJournal title="Related field notes" description="Continue with the adjacent design and operations practices." posts={posts.filter(item=>item.slug!==post.slug).map(asCard)} />

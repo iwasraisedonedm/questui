@@ -1,3 +1,4 @@
+import { readoutBlocks } from './readout-catalog.mjs';
 import { platformBlocks } from './platform-catalog.mjs';
 import { roadmap } from './roadmap.mjs';
 import { studioBlocks } from './studio-catalog.mjs';
@@ -269,19 +270,25 @@ const base = entries.map(([slug, category, title, description, kind, input, layo
   input,
   ...(layout ? { layout } : {}),
 }));
-export const blocks = [...base, ...roadmap, ...platformBlocks, ...workbenchBlocks, ...studioBlocks].map(
-  ({ slug, category, title, description, kind, input, layout }) => ({
-    slug,
-    category,
-    title,
-    description,
-    kind,
-    input,
-    ...(layout ? { layout } : {}),
-    name: 'block-' + slug,
-    route: '/blocks/' + slug + '/',
-  }),
-);
+export const blocks = [
+  ...base,
+  ...roadmap,
+  ...platformBlocks,
+  ...workbenchBlocks,
+  ...studioBlocks,
+  ...readoutBlocks,
+].map(({ slug, category, title, description, kind, input, layout, ...extras }) => ({
+  slug,
+  category,
+  title,
+  description,
+  kind,
+  input,
+  ...(layout ? { layout } : {}),
+  ...('preset' in extras ? { preset: extras.preset } : {}),
+  name: 'block-' + slug,
+  route: '/blocks/' + slug + '/',
+}));
 export const categories = [...new Set(blocks.map((block) => block.category))];
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const expansions = new Set(['Editorial & portfolio', 'Lined marketing', 'Lined application']);

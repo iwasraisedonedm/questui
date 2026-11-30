@@ -3,14 +3,36 @@ import FAQ from '../../packages/ui/src/components/FAQ.astro';
 import TableOfContents from '../../packages/ui/src/components/TableOfContents.astro';
 import PlatformHelp from '../../packages/blocks/src/PlatformHelp.astro';
 import PageLead from './PageLead.astro';
+import RouteSketch from './RouteSketch.astro';
 import { leads, help, policies, site } from './content';
 interface Props { kind:string;variant:string;href:(kind:string)=>string; }
 const {kind,variant,href}=Astro.props;
 const lead=leads[kind]!;
 const doc=kind==='terms' ? policies.terms : policies.privacy;
+const indexed=['notice','clauses'].includes(variant);
+const mapped=['data-map','obligations'].includes(variant);
+const toc=doc.map((part,i)=>({label:part.title,href:'#clause-'+(i+1)}));
+const support=[{label:'Read the topic',detail:'Find a published answer that matches the current question.'},{label:'Check scope',detail:'Compare the answer against your particular situation.'},{label:'Contact the studio',detail:'Send the unresolved question and the relevant handoff.'}];
+const policyRoute=kind==='terms' ? [
+  {label:'Check scope',detail:'Identify the service and agreement that apply.'},
+  {label:'Review duties',detail:'Use the full clauses to understand each party’s responsibilities.'},
+  {label:'Ask the operator',detail:'Resolve ambiguity before agreeing to terms.'},
+] : [
+  {label:'Identify data',detail:'Read the actual data categories and purposes.'},
+  {label:'Check retention',detail:'Use the policy to see how long records are retained.'},
+  {label:'Find your options',detail:'Use the operator’s contact route for data requests.'},
+];
 ---
 <PageLead {...lead} />
-{kind==='faq' ? (variant==='desk' ? <>
+{kind==='faq' ? (variant==='topic-index' ? <>
+  <div class="pub-reading pub-side-first">
+    <TableOfContents label="Support topics" items={help.map((group,i)=>({label:group.label,href:'#topic-'+(i+1)}))} />
+    <div class="pub-flow">{help.map((group,i)=><section id={'topic-'+(i+1)} tabindex="-1" class="pub-panel pub-flow"><h2 class="pub-section-title">{group.label}</h2><FAQ label={group.label} items={group.entries} /></section>)}</div>
+  </div>
+  <a class="pub-link" href={href('contact')}>Send an unanswered question</a>
+</> : variant==='route-map' ? <>
+  <div class="pub-panes"><div class="pub-raised pub-flow"><h2 class="pub-section-title">Find the next stop</h2><RouteSketch label="Support route" stages={support} /><a class="pub-link" href={href('contact')}>Open contact routes</a></div><PlatformHelp title="Answers by topic" description="Open the topics that match your request." sections={help} /></div>
+</> : variant==='desk' ? <>
   <div class="pub-split">
     <PlatformHelp title="Topic desk" description="Expand a matching question to read the answer." sections={help} />
     <aside class="pub-raised pub-flow"><h2 class="pub-section-title">Escalate a question</h2><p>Describe the situation, the expected outcome, and the last known handoff.</p><a class="pub-link" href={href('contact')}>Open contact routes</a></aside>
@@ -20,12 +42,15 @@ const doc=kind==='terms' ? policies.terms : policies.privacy;
   <div class="pub-raised pub-flow"><h2 class="pub-section-title">Still need an answer?</h2><a class="pub-link" href={href('contact')}>Go to contact</a></div>
 </>) : <>
   {site.preview && <p class="pub-raised">[ DRAFT SAMPLE ] Layout only. These placeholders are not a published policy or agreement.</p>}
-  <div class="pub-reading pub-side-first">
-    <TableOfContents label={kind==='privacy' ? 'Notice sections' : 'Agreement clauses'} items={doc.map((part,i)=>({label:part.title,href:'#clause-'+(i+1)}))} />
+  <div class:list={[indexed?'pub-flow':'pub-reading pub-side-first']}>
+    <div class="pub-flow"><TableOfContents label={kind==='privacy' ? 'Notice sections' : 'Agreement clauses'} items={toc} />
+      {mapped&&<div class="pub-raised pub-flow"><h2 class="pub-section-title">Reading companion</h2><RouteSketch label={kind==='privacy'?'Privacy questions in order':'Terms questions in order'} stages={policyRoute}/></div>}
+    </div>
     <article class="pub-panel pub-prose pub-flow">
       {doc.map((part,i)=><section id={'clause-'+(i+1)} tabindex="-1" class="pub-flow">
         <h2 class="tui-type-heading">{part.title}</h2><p>{part.body}</p>
       </section>)}
     </article>
+    {(mapped||indexed)&&<p><a class="pub-link" href={href('contact')}>{kind==='privacy'?'Ask about privacy':'Ask about the terms'}</a></p>}
   </div>
 </>}
