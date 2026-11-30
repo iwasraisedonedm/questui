@@ -1,0 +1,67 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WorkbenchFrame from './WorkbenchFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import BreadCrumbs from '../../ui/src/components/BreadCrumbs.astro';
+import Button from '../../ui/src/components/Button.astro';
+import DirectoryTree from '../../ui/src/components/DirectoryTree.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import Navigation from '../../ui/src/components/Navigation.astro';
+import WorkspaceSwitcher from '../../ui/src/components/WorkspaceSwitcher.astro';
+
+type Node = NonNullable<ComponentProps<typeof DirectoryTree>['nodes']>[number];
+type Destination = ComponentProps<typeof WorkspaceSwitcher>['items'][number];
+interface Props {
+  title: string;
+  description: string;
+  id?: string;
+  projects?: Destination[];
+  versions?: Destination[];
+  breadcrumbs?: ComponentProps<typeof BreadCrumbs>['items'];
+  navigation?: Node[];
+  article?: {
+    title: string;
+    sections: { heading: string; paragraphs: string[]; code?: string }[];
+  };
+  searchHref?: string;
+}
+const { title, description, projects = [], versions = [], breadcrumbs = [], navigation = [], article } = Astro.props;
+const id = Astro.props.id ?? 'tui-docs-' + crypto.randomUUID();
+const searchHref = workbenchHref(Astro.props.searchHref);
+const destinations = (items: Destination[]) => items.flatMap(item => {
+  const href = workbenchHref(item.href);
+  return href ? [{ ...item, href }] : [];
+});
+const tree = (nodes: Node[]): Node[] => nodes.map(node => ({
+  ...node, href:workbenchHref(node.href), ...(node.children && {children:tree(node.children)}),
+}));
+const projectLinks = destinations(projects);
+const versionLinks = destinations(versions);
+const sections = article?.sections.map((section, i) => ({ ...section, id:id + '-section-' + i })) ?? [];
+---
+<WorkbenchFrame {title} {description} task="Documentation and reference">
+  <Fragment slot="header">
+    {breadcrumbs.length > 0 && <BreadCrumbs label="Documentation breadcrumb" items={breadcrumbs.map(item => ({...item,href:workbenchHref(item.href)}))} />}
+  </Fragment>
+  <Fragment slot="rail">
+    <h4 class="tui-type-label">01 / Browse docs</h4>
+    {projectLinks.length > 0 && <WorkspaceSwitcher label="Project" items={projectLinks} />}
+    {versionLinks.length > 0 && <WorkspaceSwitcher label="Version" items={versionLinks} />}
+    {searchHref && <Button href={searchHref} variant="outline" size="sm">Search documentation</Button>}
+    <DirectoryTree label="Documentation tree" nodes={tree(navigation)} />
+  </Fragment>
+  <h4 class="tui-type-label">02 / Article</h4>
+  {article ? <article class="tui-flow">
+    <h5 class="tui-type-heading">{article.title}</h5>
+    {sections.length ? sections.map(section => <section class="tui-frame tui-cell-inset tui-flow" aria-labelledby={section.id}>
+      <h6 class="tui-type-heading" id={section.id} tabindex="-1">{section.heading}</h6>
+      {section.paragraphs.map(text => <p>{text}</p>)}
+      {section.code !== undefined && <pre class="tui-data-scroll whitespace-pre-wrap wrap-anywhere" role="region" aria-label={section.heading + ' example'} tabindex="0"><code>{section.code}</code></pre>}
+    </section>) : <p>No article sections supplied.</p>}
+  </article> : <EmptyState label="No documentation page selected" />}
+  <Fragment slot="inspector">
+    <h4 class="tui-type-label">03 / On this page</h4>
+    {sections.length ? <Navigation orientation="vertical" label="Article outline" items={sections.map(section => ({href:'#'+section.id,label:section.heading}))} />
+      : <p>No headings to list.</p>}
+  </Fragment>
+</WorkbenchFrame>

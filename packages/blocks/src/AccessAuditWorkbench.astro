@@ -1,0 +1,44 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WorkbenchFrame from './WorkbenchFrame.astro';
+import AuditTrail from '../../ui/src/components/AuditTrail.astro';
+import DiffView from '../../ui/src/components/DiffView.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import PermissionMatrix from '../../ui/src/components/PermissionMatrix.astro';
+import StatusBar from '../../ui/src/components/StatusBar.astro';
+
+type Matrix = Pick<ComponentProps<typeof PermissionMatrix>, 'roles' | 'permissions'>;
+interface Props {
+  title: string;
+  description: string;
+  scope?: ComponentProps<typeof KeyValue>['items'];
+  matrix?: Matrix;
+  changes?: ComponentProps<typeof DiffView>['lines'];
+  events?: ComponentProps<typeof AuditTrail>['events'];
+}
+const { title, description, scope = [], matrix, changes = [], events = [] } = Astro.props;
+---
+<WorkbenchFrame {title} {description} task="Access evidence">
+  <Fragment slot="rail">
+    <h4 class="tui-type-label">01 / Scope</h4>
+    {scope.length ? <KeyValue items={scope} /> : <p>No scope reported.</p>}
+  </Fragment>
+  <h4 class="tui-type-label">02 / Permission matrix</h4>
+  {matrix && matrix.roles.length > 0 && matrix.permissions.length > 0 ? <div class="permission-region tui-data-scroll" role="region" aria-label="Read-only permission matrix" tabindex="0">
+    <PermissionMatrix roles={matrix.roles} permissions={matrix.permissions} readonly />
+  </div> : <EmptyState label="No permission matrix supplied" />}
+  {events.length ? <AuditTrail {events} label="Recorded access events" /> : <p>No audit events reported.</p>}
+  <Fragment slot="inspector">
+    <h4 class="tui-type-label">03 / Permission changes</h4>
+    {changes.length ? <DiffView lines={changes} label="Recorded policy changes" /> : <p>No changes supplied.</p>}
+  </Fragment>
+  <StatusBar slot="footer" label="Access data scope" items={[{label:'Read-only snapshot'},{label:'No permissions can be changed here'}]} />
+</WorkbenchFrame>
+<style>
+  .permission-region :global(fieldset > div) { overflow: visible; }
+  .permission-region :global(th), .permission-region :global(td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+</style>

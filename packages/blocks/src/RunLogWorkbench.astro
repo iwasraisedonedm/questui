@@ -1,0 +1,55 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WorkbenchFrame from './WorkbenchFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import Navigation from '../../ui/src/components/Navigation.astro';
+import StatusBar from '../../ui/src/components/StatusBar.astro';
+import Stepper from '../../ui/src/components/Stepper.astro';
+import TerminalOutput from '../../ui/src/components/TerminalOutput.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  runs?: { label: string; href?: string; current?: boolean }[];
+  run?: {
+    label: string;
+    stages: Omit<ComponentProps<typeof Stepper>['steps'][number], 'href'>[];
+    lines: ComponentProps<typeof TerminalOutput>['lines'];
+    artifacts?: { label: string; detail?: string; href?: string }[];
+  };
+}
+const { title, description, runs = [], run } = Astro.props;
+const history = runs.map(item => ({ ...item, href:workbenchHref(item.href) }));
+const links = history.flatMap(item => item.href ? [{ ...item, href:item.href }] : []);
+---
+<WorkbenchFrame {title} {description} task="Run inspection">
+  <Fragment slot="rail">
+    <h4 class="tui-type-label">01 / Run history</h4>
+    {links.length > 0 && <Navigation items={links} label="Recorded runs" orientation="vertical" />}
+    {history.some(item => !item.href) && <ul role="list" class="tui-flow">
+      {history.filter(item => !item.href).map(item => <li>{item.label}{item.current && ' [current]'}</li>)}
+    </ul>}
+    {!history.length && <p>No run history supplied.</p>}
+  </Fragment>
+  <h4 class="tui-type-label">02 / Stage and output</h4>
+  {run ? <>
+    <p><strong>{run.label}</strong></p>
+    {run.stages.length ? <Stepper steps={run.stages.map(({label,state}) => ({label,state}))} label="Recorded stage sequence" /> : <p>No stages reported.</p>}
+    <TerminalOutput label="Recorded output" lines={run.lines} searchable />
+    {run.lines.length > 0 && <noscript><p>All lines are visible. Local filters require JavaScript.</p></noscript>}
+  </> : <EmptyState label="No run selected" />}
+  <Fragment slot="inspector">
+    <h4 class="tui-type-label">03 / Artifacts</h4>
+    {run?.artifacts?.length ? <ul role="list" class="tui-flow">
+      {run.artifacts.map(item => {
+        const href = workbenchHref(item.href);
+        return <li class="tui-frame tui-cell-inset tui-flow">
+          {href ? <a class="underline" href={href}>{item.label}</a> : <strong>{item.label}</strong>}
+          {item.detail && <p class="tui-type-meta text-terminal-muted">{item.detail}</p>}
+        </li>;
+      })}
+    </ul> : <p>No artifacts reported.</p>}
+  </Fragment>
+  <StatusBar slot="footer" label="Run data scope" items={[{label:'Recorded snapshot'},{label:'Local log filters'}]} />
+</WorkbenchFrame>
