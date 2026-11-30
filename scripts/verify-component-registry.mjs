@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { roadmap, decodeExample } from '../packages/blocks/src/roadmap.mjs';
+import { illustrationFamilies } from '../packages/blocks/src/illustration-catalog.mjs';
 import { blocks, blockDescriptor, emitBlockFiles } from '../apps/docs/src/lib/registry-blocks.mjs';
 import { emitWidget, widgetRecipes } from '../apps/docs/src/lib/registry-widgets.mjs';
 import { emitRegistryModules } from '../apps/docs/src/lib/registry-dependencies.mjs';
@@ -244,6 +245,24 @@ if (mode === 'registry' || mode === 'all') {
     assert.ok(page.includes('Fixture data only.'), 'Missing block preview: ' + block.name);
   }
   console.log(`block registry verification passed: ${blocks.length} routes and complete install closures`);
+
+  const atlas = await read('apps/docs/dist/illustrations/index.html');
+  const references = illustrationFamilies.flatMap(({ entries }) => entries.flatMap((entry) => entry.references));
+  assert.equal(new Set(references).size, references.length, 'Illustration reference IDs must map once');
+  for (const { entries, route, slug } of illustrationFamilies) {
+    assert.ok(atlas.includes(`href="${route}"`), `Missing illustration family: ${slug}`);
+    const page = await read(`apps/docs/dist${route}index.html`);
+    const ids = [...page.matchAll(/data-reference="([^"]+)"/gu)].flatMap((match) => match[1].split(' '));
+    equalSets(ids, entries.flatMap((entry) => entry.references), `Illustration family ${slug}`);
+    assert.ok(blockItems.some((block) => block.name === `block-illustration-${slug}`));
+    for (const { href } of entries) {
+      if (!href) continue;
+      const [path, fragment] = href.split('#');
+      const target = await read(`apps/docs/dist${path}index.html`);
+      if (fragment) assert.ok(target.includes(`id="${fragment}"`), `Missing illustration reuse target: ${href}`);
+    }
+  }
+  console.log(`Illustration atlas verification passed: ${references.length} mapped reference IDs.`);
 
   const themeRoute = await readJson('apps/docs/dist/r/theme.json');
   assert.equal(themeRoute.name, 'theme', 'Built theme route is missing');

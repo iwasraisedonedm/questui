@@ -1,0 +1,181 @@
+---
+import Box from '../../ui/src/components/Box.astro';
+import { describeIllustration, illustrationArt, type IllustrationScene } from './illustration-scene.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  scene?: IllustrationScene;
+  decorative?: boolean;
+  caption?: boolean;
+}
+const { title, description, scene, decorative = false, caption = true } = Astro.props;
+const art = scene && (scene.kind === 'flow' || scene.kind === 'orbit' || scene.kind === 'pulse')
+  ? illustrationArt(scene)
+  : undefined;
+const pixelPatterns = [
+  [4, 5, 6, 11, 13, 18, 20, 25, 26, 27, 31, 35],
+  [2, 8, 9, 10, 16, 17, 18, 23, 24, 25, 29, 31, 33],
+  [2, 9, 11, 14, 16, 18, 20, 23, 25, 30, 37],
+  [1, 5, 8, 12, 16, 17, 18, 24, 30, 36, 40],
+  [2, 3, 4, 9, 16, 17, 18, 25, 31, 32, 33],
+  [1, 7, 13, 15, 20, 21, 26, 29, 35, 41],
+];
+const meterAmount = (value: string) => {
+  const match = /(?:^|\s)(\d{1,3})%/u.exec(value);
+  return match?.[1] ? Math.min(100, Number(match[1])) : 0;
+};
+const svgLabel = (label: string) => {
+  let used = 0;
+  let result = '';
+  for (const character of label) {
+    const width = /[ -~]/u.test(character) ? 7 : 11;
+    if (used + width > 60) return result + '…';
+    used += width;
+    result += character;
+  }
+  return result;
+};
+---
+<figure class="terminal-illustration min-w-0" data-illustration={scene?.kind} aria-hidden={decorative ? 'true' : undefined}>
+  <Box class="terminal-illustration__surface">
+    {art && scene ? (
+      <svg viewBox="0 0 320 176" width="320" height="176" aria-hidden="true" focusable="false">
+        {art.tracks.map(({d,tone,dash}) => <path data-part="track" class={tone} {d} fill="none" stroke-dasharray={dash ? '4 4' : undefined} />)}
+        {art.marks.map(({x,y,width,height,active}) => <rect data-part="mark" class:list={['mark',active && 'active']} {x} {y} {width} {height} />)}
+        {art.nodes.map(({x,y,label,active}) => <g data-part="node" class:list={['terminal-illustration__node', active && 'active']}>
+          <rect x={x-40} y={y-11} width="80" height="22" />
+          <text {x} y={y+4} text-anchor="middle" direction="ltr" unicode-bidi="plaintext">{svgLabel(label)}</text>
+        </g>)}
+      </svg>
+    ) : scene ? (
+      <div class:list={['terminal-illustration__composition', scene.kind, 'layout-' + scene.layout]} aria-hidden="true">
+        {scene.labels.map((value, index) => (
+          <div class="terminal-illustration__cell" data-part="cell" data-index={index}>
+            {scene.kind === 'deck' && <span class="terminal-illustration__index">{String(index + 1).padStart(2, '0')}</span>}
+            {scene.kind === 'chat' && <span class="terminal-illustration__index">{scene.layout === 'diff' ? (index % 2 ? '+' : '−') : index % 2 ? '<' : '>'}</span>}
+            {scene.kind === 'strip' && (scene.layout === 'media' || scene.layout === 'pixels') &&
+              <span class="terminal-illustration__pixel-grid">
+                {Array.from({length: 42}, (_, pixel) => <i class:list={[(pixelPatterns[index % pixelPatterns.length] ?? []).includes(pixel) && 'ink']} />)}
+              </span>}
+            {scene.kind === 'type' && scene.layout === 'cells'
+              ? <span class="terminal-illustration__letters">{Array.from(value).map((letter) => <span>{letter}</span>)}</span>
+              : <span>{value}</span>}
+            {scene.kind === 'strip' && scene.layout === 'meter' && <progress max="100" value={meterAmount(value)} />}
+            {scene.kind === 'type' && scene.layout === 'cursor' && index === 0 && <span class="terminal-illustration__cursor"></span>}
+          </div>
+        ))}
+      </div>
+    ) : <p class="tui-type-meta text-terminal-muted">No illustration supplied.</p>}
+  </Box>
+  {(caption || !decorative) && <figcaption class:list={['tui-type-meta', !caption && 'sr-only']}>
+    <strong>{title}</strong><span>{description}</span>
+    {scene && scene.labels.length > 0 && <span class="sr-only">{describeIllustration(scene)}.</span>}
+  </figcaption>}
+</figure>
+
+<style>
+  .terminal-illustration { margin: 0; }
+  .terminal-illustration :global(.terminal-illustration__surface) {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    min-block-size: 11rem;
+    padding: var(--tui-space-2);
+  }
+  .terminal-illustration svg { display: block; inline-size: 100%; block-size: auto; max-inline-size: 24rem; }
+  .terminal-illustration svg path, .terminal-illustration svg rect {
+    vector-effect: non-scaling-stroke;
+    stroke-width: var(--tui-semantic-border-normal);
+  }
+  .rule { stroke: var(--tui-control-line); }
+  .guide { stroke: var(--tui-line); }
+  .signal { stroke: var(--tui-accent); }
+  .mark { fill: var(--tui-control-line); }
+  .mark.active { fill: var(--tui-accent); }
+  .terminal-illustration__node rect { stroke: var(--tui-control-line); fill: var(--tui-bg); }
+  .terminal-illustration__node.active rect { stroke: var(--tui-accent); fill: var(--tui-raised); }
+  .terminal-illustration__node text { fill: var(--tui-fg); font: 600 11px var(--tui-font-mono); }
+  .terminal-illustration__composition {
+    display: grid;
+    gap: var(--tui-space-2);
+    font: 500 var(--tui-type-sm)/var(--tui-rhythm-normal) var(--tui-font-mono);
+    inline-size: min(100%, 24rem);
+  }
+  .terminal-illustration__cell {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    border: var(--tui-semantic-border-normal) solid var(--tui-line);
+    background: var(--tui-bg);
+    padding: var(--tui-space-1) var(--tui-space-2);
+  }
+  .terminal-illustration__cell:first-child { border-color: var(--tui-control-line); background: var(--tui-raised); }
+  .terminal-illustration__index { color: var(--tui-accent); margin-inline-end: var(--tui-space-1); }
+  .chat.layout-thread .terminal-illustration__cell:nth-child(odd) { margin-inline-end: var(--tui-space-6); }
+  .chat.layout-thread .terminal-illustration__cell:nth-child(even) { margin-inline-start: var(--tui-space-6); }
+  .chat.layout-split, .strip.layout-matrix, .strip.layout-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chat.layout-composer, .chat.layout-steps, .chat.layout-diff, .strip.layout-ledger, .deck.layout-file { gap: 0; }
+  :is(.chat.layout-composer,.chat.layout-steps,.chat.layout-diff,.strip.layout-ledger,.deck.layout-file) .terminal-illustration__cell + .terminal-illustration__cell { border-block-start: 0; }
+  .strip.layout-row { grid-template-columns: repeat(auto-fit, minmax(min(7ch, 100%), 1fr)); }
+  .strip.layout-media, .strip.layout-pixels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .strip.layout-swatches { grid-template-columns: repeat(auto-fit, minmax(min(9ch, 100%), 1fr)); }
+  .strip.layout-media, .strip.layout-pixels { text-align: center; }
+  .terminal-illustration__pixel-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--tui-semantic-border-normal);
+    margin-block-end: var(--tui-space-2);
+  }
+  .terminal-illustration__pixel-grid > i { aspect-ratio: 1; background: var(--tui-line); }
+  .terminal-illustration__pixel-grid > i.ink { background: var(--tui-accent); }
+  .strip.layout-meter progress { display: block; inline-size: 100%; accent-color: var(--tui-accent); }
+  .strip.layout-swatches .terminal-illustration__cell::before {
+    content: '';
+    display: block;
+    block-size: var(--tui-space-6);
+    margin-block-end: var(--tui-space-1);
+    border: var(--tui-semantic-border-normal) solid var(--tui-control-line);
+    background: var(--swatch, var(--tui-bg));
+  }
+  .strip.layout-swatches .terminal-illustration__cell:nth-child(2) { --swatch: var(--tui-panel); }
+  .strip.layout-swatches .terminal-illustration__cell:nth-child(3) { --swatch: var(--tui-line); }
+  .strip.layout-swatches .terminal-illustration__cell:nth-child(4) { --swatch: var(--tui-fg); }
+  .strip.layout-swatches .terminal-illustration__cell:nth-child(5) { --swatch: var(--tui-accent); }
+  .strip.layout-column { max-inline-size: 18rem; }
+  .strip.layout-rail .terminal-illustration__cell:nth-child(4n + 2) { border-color: var(--tui-accent); }
+  .deck.layout-step .terminal-illustration__cell:nth-child(2), .deck.layout-bottom .terminal-illustration__cell:nth-last-child(2) {
+    margin-inline-start: var(--tui-space-2);
+  }
+  .deck.layout-step .terminal-illustration__cell:nth-child(3), .deck.layout-bottom .terminal-illustration__cell:last-child {
+    margin-inline-start: var(--tui-space-4);
+  }
+  .deck.layout-layer .terminal-illustration__cell { border-inline-start: var(--tui-geometry-emphasis) solid var(--tui-accent); }
+  .deck.layout-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .type .terminal-illustration__cell { text-align: center; }
+  .type.layout-cursor .terminal-illustration__cell, .type.layout-lines .terminal-illustration__cell {
+    background: transparent;
+    border-color: transparent;
+  }
+  .type.layout-lines .terminal-illustration__cell:first-child { border-block-end-color: var(--tui-accent); }
+  .type.layout-inverse .terminal-illustration__cell:first-child { color: var(--tui-bg); background: var(--tui-fg); }
+  .type.layout-trace .terminal-illustration__cell { border-style: dashed; }
+  .type.layout-bracket .terminal-illustration__cell::before { content: '[ '; color: var(--tui-accent); }
+  .type.layout-bracket .terminal-illustration__cell::after { content: ' ]'; color: var(--tui-accent); }
+  .type.layout-rail { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .terminal-illustration__letters { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--tui-space-1); }
+  .terminal-illustration__letters > span { border: var(--tui-semantic-border-normal) solid var(--tui-control-line); min-inline-size: 1.5ch; white-space: pre; }
+  .terminal-illustration__cursor { display: inline-block; margin-inline-start: var(--tui-space-1); inline-size: .75ch; block-size: .9em; background: var(--tui-accent); }
+  figcaption { padding: var(--tui-space-2); overflow-wrap: anywhere; }
+  figcaption > strong, figcaption > span:not(.sr-only) { display: block; }
+  figcaption > span:empty { display: none; }
+  figcaption > span { color: var(--tui-muted); }
+  @media (forced-colors: active) {
+    .signal, .terminal-illustration__node.active rect { stroke: Highlight; }
+    .rule, .guide, .terminal-illustration__node rect { stroke: CanvasText; }
+    .terminal-illustration__node rect { fill: Canvas; }
+    .terminal-illustration__node text, .mark { fill: CanvasText; }
+    .mark.active { fill: Highlight; }
+    .terminal-illustration__pixel-grid > i { forced-color-adjust: none; background: Canvas; }
+    .terminal-illustration__pixel-grid > i.ink { background: Highlight; }
+  }
+</style>

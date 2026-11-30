@@ -1,3 +1,4 @@
+import { illustrationBlocks } from './illustration-catalog.mjs';
 import { fieldBlocks } from './field-catalog.mjs';
 import { ariaBlocks } from './aria-catalog.mjs';
 import { journeyBlocks } from './journey-catalog.mjs';
@@ -283,6 +284,7 @@ export const blocks = [
   ...journeyBlocks,
   ...ariaBlocks,
   ...fieldBlocks,
+  ...illustrationBlocks,
 ].map(({ slug, category, title, description, kind, input, layout, ...extras }) => ({
   slug,
   category,
@@ -291,6 +293,7 @@ export const blocks = [
   kind,
   input,
   ...(layout ? { layout } : {}),
+  ...('scene' in extras ? { scene: extras.scene } : {}),
   ...('preset' in extras ? { preset: extras.preset } : {}),
   name: 'block-' + slug,
   route: '/blocks/' + slug + '/',

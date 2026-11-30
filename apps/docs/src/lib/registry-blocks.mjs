@@ -69,6 +69,7 @@ const kinds = new Set([
   'JourneyBlock',
   'AriaWorkspace',
   'FieldConsole',
+  'TerminalIllustration',
 ]);
 const install = 'src/components/tui/blocks/';
 const source = 'packages/blocks/src/';
@@ -119,11 +120,12 @@ export async function emitBlockFiles(root, block, names) {
         ',description=' +
         JSON.stringify(block.description) +
         ',...values}=Astro.props;',
+      ...('scene' in block ? ['const scene = values.scene ?? (' + JSON.stringify(block.scene) + ' as const);'] : []),
       '---',
       '<Pattern {title} {description}' +
         (block.layout ? ' layout=' + JSON.stringify(block.layout) : '') +
         ('preset' in block && block.preset ? ' preset=' + JSON.stringify(block.preset) : '') +
-        ' {...values} />',
+        ('scene' in block ? ' {...values} {scene} />' : ' {...values} />'),
       '',
     ].join('\n'),
   });
@@ -149,6 +151,7 @@ export async function emitBlockFiles(root, block, names) {
     'StudioFrame.astro',
     'workbench-links.ts',
     'field-console-types.ts',
+    'illustration-scene.ts',
   ]) {
     if (pattern.includes("from './" + helper + "'")) {
       push({

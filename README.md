@@ -60,6 +60,8 @@ The [React Aria pattern audit](docs/components/REACT-ARIA-CROSSWALK.md) maps Ado
 
 The [Terminal Field Guide](docs/components/TERMINAL-FIELD-GUIDE.md) adds three terminal-native consoles for reference browsing, operating snapshots and theme inspection.
 
+The [Terminal Illustration Atlas](docs/components/TERMINAL-ILLUSTRATIONS.md) collects static, tokenized visual plates for product pages, demos, and documentation.
+
 Coding agent? Start with the [AI coding guide](docs/components/AI-CODING-GUIDE.md).
 
 Use the [developer tooling](docs/design/DEVELOPER-TOOLS.md) to discover components, blocks and starters through the unified CLI or a local read-only MCP bridge. Try working states, scoped palettes and densities, and copyable examples in the docs site’s /playground/ route.
