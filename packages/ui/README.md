@@ -120,7 +120,7 @@ The package exports these Astro components:
 
 ## Themes
 
-The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, `vitesse`, `tokyo-night-dark`, `tokyo-night-light`, `tokyo-night-moon`, `tokyo-night-storm`, `catppuccin-latte`, `catppuccin-frappe`, `catppuccin-macchiato`, `rose-pine`, `rose-pine-moon`, `rose-pine-dawn`, `catppuccin-mocha`, `phosphor-dark`, and `phosphor-light`. Apply one with `data-tui-theme` on a wrapper to scope the theme.
+The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, `vitesse`, `tokyo-night-dark`, `tokyo-night-light`, `tokyo-night-moon`, `tokyo-night-storm`, `catppuccin-latte`, `catppuccin-frappe`, `catppuccin-macchiato`, `rose-pine`, `rose-pine-moon`, `rose-pine-dawn`, and `catppuccin-mocha`. Apply one with `data-tui-theme` on a wrapper to scope the theme.
 
 ### Customize your own look
 

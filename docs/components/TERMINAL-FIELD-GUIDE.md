@@ -14,7 +14,7 @@ Two upstream projects use similar names. This work uses [haukTUI’s component c
 | Terminal character spacing, bold headings, quiet metadata and tokenized focus/border roles | Keep TUI Components’ mono stack, type scale, density tokens and semantic palette. The theme view samples the real tokens, including the distinction between selected fill and focus. |
 | Upstream docs have some decorative radius, glow, gradients, and platform-specific key shortcuts | Keep the project's square geometry, 6 / 1.5 / 1 hierarchy, flat surfaces, native disclosures, normal Tab/Enter behavior and no global key interception. |
 
-The original **Phosphor Dark** and **Phosphor Light** palettes translate the teal-on-ink direction into canonical, contrast-checked roles without using upstream colors. Tokyo Night Night remains the default. Choose Phosphor in the example’s palette control, or use `data-tui-theme="phosphor-dark"` (or `phosphor-light`) in a consumer.
+Tokyo Night Night is the baseline and Tokyo Night Day is the companion for light-mode review. Reference palettes are not imported. All three layouts use the same canonical roles for surfaces, rules, focus, and typography.
 
 No upstream code, graphics, fonts, palette, runtime or protocol is included. The web guide neither runs a terminal nor monitors an external service.
 

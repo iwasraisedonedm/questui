@@ -164,8 +164,6 @@ Default: `tokyo-night-dark`.
 | rose-pine-moon | #232136 | #2a273f | #393552 | #44415a | #908caa | #e0def4 | #a29ebc | #c4a7e7 | #393552 | #f487a6 | #f6c177 | #9ccfd8 |
 | rose-pine-dawn | #faf4ed | #fffaf3 | #f2e9e1 | #cecacd | #797593 | #464261 | #625c77 | #654e83 | #f2e9e1 | #973e59 | #79510d | #286983 |
 | catppuccin-mocha | #1e1e2e | #181825 | #313244 | #45475a | #777b92 | #cdd6f4 | #a6adc8 | #cba6f7 | #313244 | #f38ba8 | #f9e2af | #a6e3a1 |
-| phosphor-dark | #081319 | #102029 | #16313a | #38505b | #6b9a9e | #e2f4f0 | #9cb8ba | #58eac7 | #173d3b | #ffa4a7 | #ffce8c | #92e5ac |
-| phosphor-light | #e7f1ef | #f3faf8 | #dcebe7 | #b0c9c2 | #4e736c | #142923 | #43615d | #00614d | #c8eadf | #9c2340 | #6d4508 | #245f39 |
 
 ## Component grammar
 

@@ -16,14 +16,11 @@ const familyLabels: Record<string, string> = {
   'rose-pine': 'Main',
   'rose-pine-moon': 'Moon',
   'rose-pine-dawn': 'Dawn',
-  'phosphor-dark': 'Phosphor Dark',
-  'phosphor-light': 'Phosphor Light',
 };
 const familyGroups: [string, string[]][] = [
   ['Tokyo Night', ['tokyo-night-dark', 'tokyo-night-storm', 'tokyo-night-moon', 'tokyo-night-light']],
   ['Catppuccin', ['catppuccin-mocha', 'catppuccin-macchiato', 'catppuccin-frappe', 'catppuccin-latte']],
   ['Rosé Pine', ['rose-pine', 'rose-pine-moon', 'rose-pine-dawn']],
-  ['Phosphor', ['phosphor-dark', 'phosphor-light']],
 ];
 export const themeGroups = [
   ...familyGroups,
