@@ -1,5 +1,5 @@
 ---
-import { Button, PreviewCard, Dialog, Drawer, Popover, Table, Tooltip, TreeView } from 'astro-tui-components';
+import { Button, PreviewCard, Dialog, Drawer, Popover, Table, Tooltip, TreeTable, TreeView } from 'astro-tui-components';
 import ComponentPreview from '../ComponentPreview.astro';
 ---
 
@@ -24,6 +24,17 @@ import ComponentPreview from '../ComponentPreview.astro';
     </ComponentPreview>
     <ComponentPreview name="Table" slug="table" description="Semantic two-column table with stable sample rows." api="caption is optional and compact defaults to false. Supply semantic table sections through the default slot." usage={'<Table caption="Recent jobs">…</Table>'}>
       <Table caption="Recent jobs"><thead><tr><th scope="col">Job</th><th scope="col">State</th></tr></thead><tbody><tr><th scope="row">Build #42</th><td>Ready</td></tr><tr><th scope="row">Build #41</th><td>Passed</td></tr></tbody></Table>
+    </ComponentPreview>
+    <ComponentPreview name="TreeTable" slug="tree-table" description="Expandable branches in a semantic table. All records are visible before enhancement." api="Nodes accept cells, children and an initial expanded flag. This is a read-only disclosure table, not a treegrid." usage={'<TreeTable label="Service inventory" columns={columns} nodes={nodes} />'}>
+      <TreeTable label="Service inventory" branchHeading="Resource"
+        columns={[{key:'status',label:'Status'},{key:'count',label:'Units',numeric:true}]}
+        nodes={[
+          {label:'Working group',cells:{status:'Ready',count:3},expanded:true,children:[
+            {label:'Gateway',cells:{status:'Active',count:1}},
+            {label:'Queue',cells:{status:'Review',count:2},children:[{label:'Retry worker',cells:{status:'Pending',count:0}}]},
+          ]},
+          {label:'Archive',cells:{status:'Offline',count:0}},
+        ]}/>
     </ComponentPreview>
     <ComponentPreview name="TreeView" slug="tree-view" description="Collapsed file tree with a deterministic accessible label." api="label defaults to Tree. Supply details with a summary and ul, and nested li elements. Unsupported markup stays as native disclosure without claiming tree behavior." usage={'<TreeView label="Project files"><details><summary>src</summary><ul><li>index.astro</li></ul></details></TreeView>'}>
       <TreeView label="Project files"><details><summary>src</summary><ul><li>index.astro</li><li>styles.css</li></ul></details><details><summary>docs</summary><ul><li>Reference notes</li></ul></details></TreeView>

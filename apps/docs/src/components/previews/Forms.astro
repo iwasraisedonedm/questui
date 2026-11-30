@@ -16,8 +16,9 @@ import ComponentPreview from '../ComponentPreview.astro';
       <Textarea aria-label="Auto-growing note" rows={2} autosize placeholder="Write a run note…" />
       </div>
     </ComponentPreview>
-    <ComponentPreview name="Select" slug="select" description="Native select with the first deterministic option selected." api="label is optional. Supply native option elements in the default slot and native select attributes as needed." usage={'<Select label="Environment"><option>Development</option><option>Production</option></Select>'}>
+    <ComponentPreview name="Select" slug="select" description="Native select with the first deterministic option selected." api="label is optional. Supply native option elements in the default slot and native select attributes as needed. Set visibleRows for a visible single or multiple list." usage={'<Select label="Environment"><option>Development</option><option>Production</option></Select>'}>
       <Select label="Environment"><option>Development</option><option>Production</option></Select>
+      <Select label="Queue" name="queue" visibleRows={4}><option value="incoming" selected>Incoming</option><option value="review">In review</option><option value="waiting" disabled>Waiting</option><option value="archived">Archived</option></Select>
     </ComponentPreview>
     <ComponentPreview name="Checkbox" slug="checkbox" description="Unchecked native checkbox in the default state." api="label is optional; a rich label can be supplied in the default slot. Native checkbox attributes are forwarded." usage={'<Checkbox name="alerts" label="Email alerts" />'}>
       <Checkbox name="alerts" label="Email alerts" />
@@ -31,10 +32,10 @@ import ComponentPreview from '../ComponentPreview.astro';
     <ComponentPreview name="Switch" slug="switch" description="Switch-style control in its default off state." api="Same props and behavior as Toggle; label is required and the default state is unchecked." usage={'<Switch name="sync" label="Background sync" />'}>
       <Switch name="sync-preview" label="Background sync" />
     </ComponentPreview>
-    <ComponentPreview name="Slider" slug="slider" description="Keyboard-adjustable native range control initialized to 25, with a synchronized value display and form reset." api="value defaults to 50, min to 0, max to 100, step to 1, and showValue to true; the output also refreshes when its owning form resets." usage={'<Slider label="Verbosity" />'}>
+    <ComponentPreview name="Slider" slug="slider" description="Keyboard-adjustable native range control initialized to 25, with a synchronized value display and form reset." api="value defaults to 50, min to 0, max to 100, step to 1, and showValue to true; the output also refreshes when its owning form resets. Set appearance to dial for an auxiliary visual gauge." usage={'<Slider label="Verbosity" />'}>
       <form class="grid gap-3"><Slider name="verbosity-preview" label="Verbosity" value={25} /><Button type="reset" variant="outline" size="sm">Reset slider</Button></form>
     
-      <Slider label="Heading angle" name="angle" min={0} max={359} value={90} unit="°" />
+      <form><Slider label="Heading angle" name="angle" min={0} max={359} value={90} unit="°" appearance="dial" /><Button type="reset" variant="outline" size="sm">Reset dial</Button></form>
     </ComponentPreview>
     <ComponentPreview name="Range" slug="range" description="Range control at the documented value of 50." api="Same props as Slider: value defaults to 50, bounds to 0–100, step to 1, and showValue to true." usage={'<Range label="Output width" />'}>
       <Range label="Output width" />

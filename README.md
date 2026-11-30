@@ -54,6 +54,8 @@ The [flagship workbenches](docs/design/FLAGSHIP-WORKBENCHES.md) demonstrate stag
 
 The [application starter catalog](docs/design/APPLICATION-STARTERS.md) documents the standalone Astro apps and verified local installation. The [page collection](templates/publication/README.md) offers 49 layouts across eleven common routes; browse it at /pages/.
 
+The [PrimeReact pattern audit](docs/components/PRIMEREACT-CROSSWALK.md) maps 78 upstream entries to existing components, new variants, or explicit integration boundaries. Preview the additions in the Comparison Workbench at /comparison-workbench/.
+
 Coding agent? Start with the [AI coding guide](docs/components/AI-CODING-GUIDE.md).
 
 Use the [developer tooling](docs/design/DEVELOPER-TOOLS.md) to discover components, blocks and starters through the unified CLI or a local read-only MCP bridge. Try working states, scoped palettes and densities, and copyable examples in the docs site’s /playground/ route.
