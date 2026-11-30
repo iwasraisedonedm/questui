@@ -4,11 +4,11 @@
 
 ### Requirement: Verifiable package entry points
 
-The package SHALL expose documented component and stylesheet entry points under the unique `astro-tui-components` package identity that resolve from an installed package artifact.
+The package SHALL expose documented component and stylesheet entry points under the unique `questui` package identity that resolve from an installed package artifact.
 
 #### Scenario: Consumer imports the package
 
-- **WHEN** a consumer installs `astro-tui-components@0.2.0` and uses a documented component or stylesheet entry point
+- **WHEN** a consumer installs `questui@0.2.0` and uses a documented component or stylesheet entry point
 - **THEN** the module and stylesheet resolve at their documented paths
 - **AND** the consumer can build the Astro application without relying on workspace-only aliases
 
@@ -20,7 +20,7 @@ The published npm package SHALL use an identity that distinguishes this Astro li
 
 #### Scenario: Consumer selects the Astro TUI library
 
-- **WHEN** a consumer installs the documented `astro-tui-components` package
+- **WHEN** a consumer installs the documented `questui` package
 - **THEN** the installed package resolves to this repository's Astro component library
 - **AND** its documentation and package metadata identify the same product
 

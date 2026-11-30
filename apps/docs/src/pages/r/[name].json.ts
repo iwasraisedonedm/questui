@@ -68,8 +68,8 @@ export async function GET({ params }: { params: { name?: string } }) {
         title,
         description: isTheme
           ? 'Tailwind CSS v4 theme tokens for terminal-inspired components.'
-          : `Astro ${name} component from TUI Components.`,
-        ...(isTheme ? {} : { registryDependencies: ['@tui-components/theme'] }),
+          : `Astro ${name} component from quesTUI.`,
+        ...(isTheme ? {} : { registryDependencies: ['@questui/theme'] }),
         files,
       },
       null,

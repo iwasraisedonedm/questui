@@ -118,9 +118,7 @@ if (mode === 'registry' || mode === 'all') {
       files: actual.files.map(({ content: _content, ...file }) => file),
     });
     assert.ok(
-      actual.registryDependencies.every((dependency) =>
-        items.some(({ name }) => dependency === '@tui-components/' + name),
-      ),
+      actual.registryDependencies.every((dependency) => items.some(({ name }) => dependency === '@questui/' + name)),
     );
     assert.ok(
       (await read('apps/docs/dist/widgets/' + widget.batch + '/index.html')).includes('id="' + widget.slug + '"'),
@@ -150,7 +148,7 @@ if (mode === 'registry' || mode === 'all') {
       `Registry target for ${name} is incorrect`,
     );
     assert.ok(
-      indexedItem.registryDependencies?.includes('@tui-components/theme'),
+      indexedItem.registryDependencies?.includes('@questui/theme'),
       `Registry item ${name} is missing its theme dependency`,
     );
 

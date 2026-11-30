@@ -2,14 +2,14 @@
 
 ## Why
 
-The intended package name `tui-components` is already published by an unrelated CLI component library. Publishing the Astro package under that name would install the wrong product for consumers. The current repository also has no explicit package license, which leaves the release terms unclear.
+The library now uses quesTUI for the project and the lowercase questui package name. The source tag is historical and the npm artifact for the renamed package must be independently verified before any authorized release.
 
 ## What Changes
 
-- **BREAKING** Rename the published package and all documented import/install paths to `astro-tui-components`.
+- **BREAKING** Rename the unpublished package and all documented import/install paths to `questui`.
 - Set the release version to `0.2.0`, add repository metadata, and configure public npm access.
-- Add an MIT license to the repository and package artifact, consistent with the two cited source projects' MIT licenses and the owner-authorized public release.
-- Build, inspect, hash, and verify the exact `astro-tui-components@0.2.0` tarball on Node 22, 24, and 26 before publication.
+- Add an MIT license to the repository and package artifact, consistent with the two cited source projects' MIT licenses and the planned release process.
+- Build, inspect, hash, and verify the selected quesTUI release archive on Node 22, 24, and 26 before publication.
 - Publish the verified package after source changes are merged and the npm account is authenticated.
 
 ## Capabilities

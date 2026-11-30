@@ -14,7 +14,7 @@
 
 ## Optional follow-up (not a development or closure gate)
 
-Capture selected real screenshots and run browser checks when a suitable environment is available. No exhaustive screenshot requirement. Exact package artifact verification and publication belong to the separate prepare-astro-tui-components-0-2-0 release change; never claim an unverified artifact is verified.
+Capture selected real screenshots and run browser checks when a suitable environment is available. No exhaustive screenshot requirement. Exact package artifact verification and publication belong to the separate prepare-questui-0-2-0 release change; never claim an unverified artifact is verified.
 
 ## Existing evidence
 

@@ -4,7 +4,7 @@ export const prerender = true;
 export function GET() {
   return Response.json({
     version: 1,
-    package: 'astro-tui-components',
+    package: 'questui',
     count: applicationStarters.length,
     starters: applicationStarters.map((starter) => ({
       name: starter.name,

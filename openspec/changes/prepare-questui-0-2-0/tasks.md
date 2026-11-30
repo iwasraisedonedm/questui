@@ -2,13 +2,13 @@
 
 ## 1. Establish the public package identity
 
-- [x] 1.1 Rename the package to `astro-tui-components@0.2.0`, set public repository/package metadata, update workspace filters, and refresh the lockfile; verify pnpm resolves the renamed workspace package.
-- [x] 1.2 Update every package install/import example, docs-app import, and packed-consumer fixture to use `astro-tui-components`; verify no package specifier still resolves to the conflicting `tui-components` name.
+- [x] 1.1 Rename the package to `questui@0.2.0`, set public repository/package metadata, update workspace filters, and refresh the lockfile; verify pnpm resolves the renamed workspace package.
+- [x] 1.2 Update every package install/import example, docs-app import, and packed-consumer fixture to use `questui`; verify package specifiers resolve to the renamed workspace package.
 
 ## 2. Declare package terms
 
 - [x] 2.1 Add MIT license text to the repository and package and set package license metadata; verify the root and packed license files are identical and metadata says `MIT`.
-- [x] 2.2 Update the package README and release record to identify `astro-tui-components@0.2.0`; verify documented commands and links resolve.
+- [x] 2.2 Update the package README and release record to identify `questui@0.2.0`; verify documented commands and links resolve.
 
 ## 3. Verify the exact release artifact
 
@@ -18,7 +18,7 @@
 
 ## 4. Publish the verified release
 
-- [ ] 4.1 After the source PR is merged, recheck the npm name and version, publish the verified `astro-tui-components@0.2.0` archive, and verify the registry version and dist-tag resolve to that artifact.
+- [ ] 4.1 Only after approval, recheck the npm name and version, pack and verify the approved source under its own release version, then publish that exact artifact and verify the registry version and dist-tag. The historical tag is not the renamed artifact.
 - [x] 4.2 Create and push the matching `v0.2.0` Git tag at the merged, verified artifact source; verify the peeled remote tag points to that commit. The owner authorized tagging without npm publication.
 
 ## Workflow follow-up

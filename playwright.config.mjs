@@ -14,8 +14,8 @@ export default defineConfig({
   },
   webServer: {
     command: process.env.CI
-      ? 'pnpm --filter @tui-components/docs exec astro preview --host 127.0.0.1 --port 4323 --ignore-lock'
-      : 'pnpm build && pnpm --filter @tui-components/docs exec astro preview --host 127.0.0.1 --port 4323 --ignore-lock',
+      ? 'pnpm --filter @questui/docs exec astro preview --host 127.0.0.1 --port 4323 --ignore-lock'
+      : 'pnpm build && pnpm --filter @questui/docs exec astro preview --host 127.0.0.1 --port 4323 --ignore-lock',
     url: 'http://127.0.0.1:4323/components/',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

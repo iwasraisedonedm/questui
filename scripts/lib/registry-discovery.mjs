@@ -1,6 +1,8 @@
 import { constants, closeSync, fstatSync, lstatSync, openSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 
+export const localRegistryPrefix = '@questui/';
+
 export const validSlug = (s) => typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
 const targetPattern =
   /^(?:src\/components\/tui\/(?:[\w-]+\/)*[\w-]+\.(?:astro|ts|mjs|js|css|json)|src\/styles\/[\w-]+\.css)$/;
@@ -51,7 +53,7 @@ export function readRegistry(path) {
   };
   const index = read('registry');
   if (
-    index?.name !== 'astro-tui-components' ||
+    index?.name !== 'questui' ||
     !Array.isArray(index.items) ||
     index.items.length > 5000 ||
     !index.items.every(
@@ -118,7 +120,10 @@ export function inspectRegistry(registry, selector, kind) {
     !Array.isArray(dependencies) ||
     dependencies.length > 100 ||
     !dependencies.every(
-      (dep) => typeof dep === 'string' && dep.startsWith('@tui-components/') && validSlug(dep.slice(16)),
+      (dep) =>
+        typeof dep === 'string' &&
+        dep.startsWith(localRegistryPrefix) &&
+        validSlug(dep.slice(localRegistryPrefix.length)),
     )
   ) {
     throw Error('Only local TUI registry dependencies are allowed.');

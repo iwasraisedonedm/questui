@@ -150,7 +150,7 @@ test('playground shares scoped settings across specimens and copies exact source
   await page.getByRole('tab', { name: 'Summary' }).press('ArrowRight');
   await expect(page.getByRole('tabpanel')).toHaveText('No live connections.');
   await page.getByRole('button', { name: 'Copy Astro example' }).click();
-  expect(await page.evaluate(() => window.copiedSpecimen)).toContain("import { Tabs } from 'astro-tui-components'");
+  expect(await page.evaluate(() => window.copiedSpecimen)).toContain("import { Tabs } from 'questui'");
   await page.getByRole('button', { name: 'Copy install command' }).click();
   expect(await page.evaluate(() => window.copiedSpecimen)).toBe(
     'pnpm tui add tabs --target /path/to/consumer --registry apps/docs/dist/r --apply',

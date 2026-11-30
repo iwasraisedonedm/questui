@@ -1,4 +1,4 @@
-# TermCN → TUI Components
+# TermCN → quesTUI
 
 Reference: [TermCN](https://www.termcn.dev/llms.txt), [MIT source pin `5a02dae`](https://github.com/shadcn-labs/termcn/tree/5a02dae79542add57ba392d2b51785138d0c3b6e), both Ink and OpenTUI. This is an original browser-native adaptation, not copied React, CLI, terminal escape code, or a second theme system.
 

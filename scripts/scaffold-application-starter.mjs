@@ -145,7 +145,7 @@ function scaffold(starter, lean = false) {
       result.set(data, read('apps/docs/' + data));
       for (const filename of ['ServiceInventory.astro', 'ServiceDetails.astro']) {
         const source = read('apps/docs/src/components/flagships/' + filename);
-        const packageImport = /import \{([^}]+)\} from 'astro-tui-components';/;
+        const packageImport = /import \{([^}]+)\} from 'questui';/;
         if (!packageImport.test(source)) throw Error('Missing Service Inventory registry import in ' + filename);
         result.set(
           'src/components/services/' + filename,

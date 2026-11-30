@@ -19,7 +19,7 @@ The docs catalog at `/components/` contains one live default preview, API notes,
 From the repository root, start the docs app:
 
 ```sh
-pnpm --filter @tui-components/docs dev -- --host 127.0.0.1
+pnpm --filter @questui/docs dev -- --host 127.0.0.1
 ```
 
 In another terminal, capture every component:

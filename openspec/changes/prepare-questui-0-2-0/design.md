@@ -2,7 +2,7 @@
 
 ## Context
 
-The repository's package is currently named `tui-components`, but npm resolves that name to an unrelated CLI library. The repository itself has no license file. The intended release is `astro-tui-components@0.2.0`, with the package artifact carrying the same MIT terms as the project's stated WebTUI and Tuimorphic reference projects.
+The tagged release predates the quesTUI rename. Rebuilding from that tag reproduces the original package name; building current source produces `questui`. Both use the project's MIT license.
 
 ## Goals / Non-Goals
 
@@ -20,13 +20,13 @@ The repository's package is currently named `tui-components`, but npm resolves t
 
 ## Decisions
 
-### Use the available `astro-tui-components` registry name
+### Use the available `questui` registry name
 
-Use the unscoped `astro-tui-components` name because the existing `tui-components` package is a distinct CLI product. Registry lookup found no current package record for the chosen name. The repository owner is `iwasraisedonedm`; no third party's scope is assumed.
+Use `questui` as the lowercase package name. Registry lookup at the rename found no published package by that name. Recheck availability before any authorized publication.
 
 ### Keep the proposed `0.2.0` release number
 
-The release record already proposes `0.2.0` for the additive public component API. The conflicting unscoped name is not the same package identity, so that version remains available under `astro-tui-components`.
+The release record already proposes `0.2.0` for the additive public component API. The existing source tag is immutable. A branded release needs a fresh verified artifact and its own release decision.
 
 ### Declare and include MIT terms
 
@@ -34,7 +34,7 @@ Add MIT license text at the repository root and in the package directory, and se
 
 ### Verify the artifact as an installed consumer
 
-Update the packed-consumer fixture and verifier to install the exact `astro-tui-components@0.2.0` tarball. Run the fixture on Node 22, 24, and 26, then inspect the archive contents and checksum before any registry write.
+Update the packed-consumer fixture and verifier to install the exact `questui@0.2.0` tarball. Run the fixture on Node 22, 24, and 26, then inspect the archive contents and checksum before any registry write.
 
 ## Risks / Trade-offs
 

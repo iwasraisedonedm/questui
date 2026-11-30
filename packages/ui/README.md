@@ -1,11 +1,22 @@
-# astro-tui-components
+# questui
 
 Astro components for terminal-inspired interfaces. Astro renders these components to HTML at build time for static sites. No server adapter or client UI framework is required. On-demand rendering is optional and outside the verified support matrix.
 
 ## Install
 
+There is no npm release. From an authorized provider checkout pinned to the commit you reviewed:
+
 ```sh
-pnpm add astro-tui-components astro@7.4.13 tailwindcss@4.3.5 @tailwindcss/vite@4.3.5
+pnpm install --frozen-lockfile
+pnpm --filter questui build
+mkdir -p /tmp/questui-artifacts
+pnpm --dir packages/ui pack --pack-destination /tmp/questui-artifacts
+```
+
+Then, in the Astro consumer:
+
+```sh
+pnpm add /tmp/questui-artifacts/questui-0.2.0.tgz
 ```
 
 The package currently declares Astro `>=7.4.13 <8`; the packed-consumer build is verified with Astro 7.4.13, Tailwind CSS 4.3.5, and `@tailwindcss/vite` 4.3.5. See the dated [supported environments matrix](../../docs/design/SUPPORTED-ENVIRONMENTS.md) for Node, browser, and rendering-mode limits.
@@ -25,7 +36,7 @@ Import the prebuilt component styles once from your global stylesheet:
 
 ```css
 @import 'tailwindcss';
-@import 'astro-tui-components/styles.css';
+@import 'questui/styles.css';
 ```
 
 The package stylesheet includes the Tailwind utilities used by the components and the terminal theme tokens. Import it after Tailwind in the consuming app.
@@ -36,7 +47,7 @@ If your site only uses **Box, Button, Badge and DatePicker** from this library, 
 
 ```css
 @import 'tailwindcss';
-@import 'astro-tui-components/styles-essentials.css';
+@import 'questui/styles-essentials.css';
 ```
 
 Import just one package stylesheet, not both. Essentials ships the same theme and design contract, plus styles and utilities for those four components. Astro component imports stay the same. Let your app's Tailwind build handle your own utility classes; you do not need to scan the package. If you add any other TUI component, use the full `styles.css` import. The copied-source registry continues to use the full styles.
@@ -47,8 +58,8 @@ Contributors: keep rules for these four components in the annotated ranges in `s
 
 ```astro
 ---
-import { Button, Card } from 'astro-tui-components';
-import 'astro-tui-components/styles.css';
+import { Button, Card } from 'questui';
+import 'questui/styles.css';
 ---
 
 <main data-tui-theme="dark">
@@ -152,4 +163,4 @@ See [Contributing](../../CONTRIBUTING.md) and the [component authoring guide](..
 
 ## Universal design contract
 
-Import the package styles once. Scope the interface with data-tui-contract, data-tui-theme and data-tui-density (compact, standard or comfortable). Shared tokens are exported at astro-tui-components/design-tokens.json. See the repository CONCEPT.md and design/DESIGN.md. Existing API is preserved; legacy visual migration is tracked separately.
+Import the package styles once. Scope the interface with data-tui-contract, data-tui-theme and data-tui-density (compact, standard or comfortable). Shared tokens are exported at questui/design-tokens.json. See the repository CONCEPT.md and design/DESIGN.md. Existing API is preserved; legacy visual migration is tracked separately.

@@ -88,7 +88,7 @@ export function blockDescriptor(block) {
     title: block.title,
     description: block.description,
     categories: [block.category],
-    registryDependencies: ['@tui-components/theme'],
+    registryDependencies: ['@questui/theme'],
     files: [
       {
         path: 'packages/blocks/generated/' + block.slug + '.astro',

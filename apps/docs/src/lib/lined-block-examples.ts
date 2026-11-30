@@ -56,7 +56,7 @@ export const linedExamples = {
       label: 'Workbench topology',
       nodes: [
         { id: 'input', label: 'INPUT', detail: 'Caller-owned data', x: 87, y: 70 },
-        { id: 'compose', label: 'COMPOSE', detail: 'TUI components', x: 260, y: 160 },
+        { id: 'compose', label: 'COMPOSE', detail: 'quesTUI', x: 260, y: 160 },
         { id: 'output', label: 'OUTPUT', detail: 'Static HTML', x: 433, y: 250 },
       ],
       edges: [
@@ -78,7 +78,7 @@ export const linedExamples = {
         label: 'Source',
         detail: 'GitHub repository',
         mark: 'GH',
-        href: 'https://github.com/iwasraisedonedm/tui-components',
+        href: 'https://github.com/iwasraisedonedm/quesTUI',
       },
       { label: 'Component index', detail: 'Explore the local catalog', mark: 'UI', href: '/components/browse/' },
       { label: 'Design language', detail: 'Read rules and examples', mark: 'DS', href: '/design-system/' },

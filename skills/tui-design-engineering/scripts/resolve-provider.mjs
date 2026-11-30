@@ -16,7 +16,7 @@ try {
   if (pin !== ref.toLowerCase()) throw Error('The requested SHA must identify the commit directly.');
   const show = (path) => git('show', pin + ':' + path);
   const manifest = JSON.parse(show('packages/ui/package.json'));
-  if (manifest.name !== 'astro-tui-components') throw Error('Checkout does not match the required provider package.');
+  if (manifest.name !== 'questui') throw Error('Checkout does not match the required provider package.');
   const exports = new Map(
     [
       ...show('packages/ui/src/index.ts').matchAll(
@@ -61,7 +61,7 @@ try {
     const exists = spawnSync('git', ['-C', repo, 'cat-file', '-e', pin + ':' + page], { stdio: 'ignore' }).status === 0;
     if (exists) {
       const contents = show(page);
-      const matchImports = contents.match(/import\s*\{([^}]+)\}\s*from\s*['"]astro-tui-components['"]/);
+      const matchImports = contents.match(/import\s*\{([^}]+)\}\s*from\s*['"]questui['"]/);
       if (!matchImports) throw Error('Composition imports could not be verified against ' + page + '.');
       const components = matchImports[1]
         .split(',')

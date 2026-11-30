@@ -48,7 +48,7 @@ assert(discovered.items.some((item) => item.name === 'block/service-health'.repl
 const inspected = JSON.parse(run(['inspect', 'block/service-health']));
 assert.equal(inspected.name, 'block-service-health');
 assert(inspected.files.includes('src/components/tui/blocks/service-health.astro'));
-assert.deepEqual(inspected.dependencies, ['@tui-components/theme']);
+assert.deepEqual(inspected.dependencies, ['@questui/theme']);
 assert.match(run(['inspect', 'block/../service-health'], 1), /valid local registry item/);
 assert.match(run(['search', 'service', '--apply'], 1), /read-only/);
 assert(!existsSync(join(app, 'src')));

@@ -1,4 +1,4 @@
-# Design tokens — TUI components
+# Design tokens — quesTUI
 
 Generated from packages/ui/src/design-tokens.json. Do not edit token tables by hand. Normative identity: [CONCEPT.md](CONCEPT.md); implementation: [design/DESIGN.md](design/DESIGN.md); governance and benchmarking: [design/TOKENS.md](design/TOKENS.md); verification: [design/CONFORMANCE.md](design/CONFORMANCE.md).
 

@@ -2,6 +2,10 @@
 
 Use the package for a normal dependency (a verified local tarball or separately verified release). Use the built registry when the consumer intentionally owns copied Astro source. Registry entries include the complete local component module closure and a single theme bundle. Local import paths are rewritten to installed targets, not reused from the provider tree. The public registry slugs, including `idelayout`, do not change.
 
+## Upgrade from the previous project name
+
+For package installs, replace the dependency with the verified `questui` tarball and update Astro imports and CSS import paths to `questui`. For shadcn clients, configure `@questui` to point to the new registry. Item names and installed source paths are unchanged; reviewed source-managed apps can update from a matching provider build without reinstalling the design system.
+
 ## Before installing
 
 Use an authorized, pinned provider checkout and build it with its actual package manager. The local registry folder is `apps/docs/dist/r`. Requirements: a consumer with Astro 7, Tailwind CSS 4, and configured Tailwind Vite support. This workflow does not install dependencies, read or ship credentials, download files, fetch remote fixtures, or execute source scripts in the target. Only use a verified local registry from the provider.

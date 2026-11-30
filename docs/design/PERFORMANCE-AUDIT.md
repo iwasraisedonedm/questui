@@ -1,6 +1,6 @@
 # Repository performance and dead-code audit
 
-Baseline: [`715e029`](https://github.com/iwasraisedonedm/tui-components/commit/715e029eef75a3faf3c2df5778a1d67f488b1511). This is a tracked-tree audit, not a claim that every external consumer's dynamic branch was executed.
+Baseline: [`715e029`](https://github.com/iwasraisedonedm/quesTUI/commit/715e029eef75a3faf3c2df5778a1d67f488b1511). This is a tracked-tree audit, not a claim that every external consumer's dynamic branch was executed.
 
 ## Coverage
 
