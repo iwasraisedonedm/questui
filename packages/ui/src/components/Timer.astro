@@ -1,0 +1,52 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Button from './Button.astro';
+type Props=HTMLAttributes<'div'>&{label:string;seconds?:number;mode?:'elapsed'|'countdown'};
+const {label,seconds=0,mode='elapsed',class:className,...attributes}=Astro.props;
+const start=Number.isFinite(seconds)?Math.max(0,Math.min(3599999,Math.floor(seconds))):0;
+const format=(value:number)=>[Math.floor(value/3600),Math.floor(value/60)%60,value%60].map(n=>String(n).padStart(2,'0')).join(':');
+---
+<tui-timer class="tui-catalog-control" data-start={start} data-mode={mode}>
+  <div {...attributes} role="group" aria-label={label} class:list={['tui-catalog-frame',className]}>
+    <strong>{label}</strong><div role="timer" data-timer-value class="tui-time-readout">{format(start)}</div>
+    <div data-timer-controls class="tui-catalog-actions" hidden><Button size="sm" data-timer-toggle>Start</Button><Button size="sm" variant="secondary" data-timer-reset>Reset</Button></div>
+    <p role="status" class="sr-only" data-timer-status>Ready.</p>
+  </div>
+</tui-timer>
+<script>
+  class TuiTimer extends HTMLElement {
+    private controller?:AbortController;
+    private tick?:number;
+    connectedCallback(){
+      const readout=this.querySelector('[data-timer-value]');
+      const toggle=this.querySelector<HTMLButtonElement>('[data-timer-toggle]');
+      const reset=this.querySelector<HTMLButtonElement>('[data-timer-reset]');
+      const status=this.querySelector('[data-timer-status]');
+      const controls=this.querySelector<HTMLElement>('[data-timer-controls]');
+      if(this.controller||!readout||!toggle||!reset||!status||!controls)return;
+      this.controller=new AbortController();
+      const {signal}=this.controller;
+      const origin=Number(this.dataset.start)||0;
+      const countdown=this.dataset.mode==='countdown';
+      let accumulated=0, started:number|undefined;
+      const time=()=>accumulated+(started===undefined?0:performance.now()-started);
+      const stop=()=>{accumulated=time();started=undefined;if(this.tick!==undefined)window.clearTimeout(this.tick);this.tick=undefined;};
+      const draw=()=>{
+        const sec=Math.floor(time()/1000);
+        const v=countdown?Math.max(0,origin-sec):origin+sec;
+        readout.textContent=[Math.floor(v/3600),Math.floor(v/60)%60,v%60].map(n=>String(n).padStart(2,'0')).join(':');
+        if(countdown && v===0 && started!==undefined){stop();toggle.textContent='Start';toggle.disabled=true;status.textContent='Time expired.';this.dispatchEvent(new Event('tui-timer-end',{bubbles:true}));}
+        else if(started!==undefined)this.tick=window.setTimeout(draw,250);
+      };
+      toggle.disabled=countdown&&origin===0;
+      toggle.addEventListener('click',()=>{
+        if(started!==undefined){stop();toggle.textContent='Resume';status.textContent='Paused.';draw();return;}
+        started=performance.now();toggle.textContent='Pause';status.textContent='Running.';draw();
+      },{signal});
+      reset.addEventListener('click',()=>{stop();accumulated=0;toggle.textContent='Start';toggle.disabled=countdown&&origin===0;status.textContent='Reset.';draw();},{signal});
+      controls.hidden=false;
+    }
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;if(this.tick!==undefined)window.clearTimeout(this.tick);this.tick=undefined;}
+  }
+  if(!customElements.get('tui-timer'))customElements.define('tui-timer',TuiTimer);
+</script>

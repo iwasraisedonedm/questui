@@ -1,0 +1,41 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Button from './Button.astro';
+import Label from './Label.astro';
+import Textarea from './Textarea.astro';
+type Props=HTMLAttributes<'textarea'>&{label:string;options:{handle:string;label:string}[];name:string;value?:string};
+const {label,options,class:className,id=`tui-mention-${crypto.randomUUID()}`,...attributes}=Astro.props;
+const handles=options.filter(option=>/^[a-zA-Z0-9_.-]+$/.test(option.handle));
+---
+<tui-mention-input class="tui-catalog-control"><div class:list={['tui-catalog-frame',className]}>
+  <Label for={id}>{label}</Label><Textarea {...attributes} {id} data-mention-text />
+  {handles.length>0&&<details data-mention-menu hidden><summary>Insert mention</summary>
+    <div class="tui-catalog-actions">{handles.map(option=><Button size="sm" variant="secondary" data-handle={option.handle} aria-label={`Mention ${option.label}`}>@{option.handle}</Button>)}</div>
+  </details>}
+</div></tui-mention-input>
+<script>
+  class TuiMentionInput extends HTMLElement {
+    private controller?:AbortController;
+    connectedCallback(){
+      const field=this.querySelector<HTMLTextAreaElement>('[data-mention-text]');
+      const menu=this.querySelector<HTMLDetailsElement>('[data-mention-menu]');
+      if(this.controller||!field||!menu)return;
+      this.controller=new AbortController();
+      const {signal}=this.controller;
+      menu.hidden=field.disabled||field.readOnly;
+      menu.addEventListener('click',event=>{
+        const button=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[data-handle]'):null;
+        if(!button?.dataset.handle || field.matches(':disabled') || field.readOnly)return;
+        const start=field.selectionStart;
+        const end=field.selectionEnd;
+        const partial=start===end?field.value.slice(0,start).match(/(?:^|\s)(@[\w.-]*)$/)?.[1]:undefined;
+        field.setRangeText('@'+button.dataset.handle+' ',partial?start-partial.length:start,end,'end');
+        field.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}));
+        menu.open=false;
+        field.focus();
+      },{signal});
+    }
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+  }
+  if(!customElements.get('tui-mention-input'))customElements.define('tui-mention-input',TuiMentionInput);
+</script>

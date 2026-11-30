@@ -44,13 +44,13 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | Component | Component props | Content |
 |---|---|---|
 | `Input` | `size`: `sm`, `md`, `lg` (default `md`) | Native input attributes; use a separate `Label` or `aria-label`. |
-| `Textarea` | `size`: `sm`, `md`, `lg` (default `md`), `rows` (default `4`) | Native textarea attributes. `value` is emitted as native initial text. |
+| `Textarea` | `size`: `sm`, `md`, `lg` (default `md`), `rows` (default `4`) | Native textarea attributes. `value` is emitted as native initial text. `autosize` enables CSS field sizing where supported; rows and manual resize remain the fallback. |
 | `Select` | `label` | Default slot contains native `<option>` elements; other select attributes are forwarded. |
 | `Checkbox` | `label` (optional) | Native checkbox; default slot can provide rich label content. |
 | `Radio` | `name`, `options` (`{ value, label, disabled? }[]`), `value`, `legend`, `required`, `disabled`, `orientation`: `vertical`, `horizontal` | Options render as one native radio group. |
 | `Toggle` | `label`, `onLabel` (default `ON`), `offLabel` (default `OFF`) | Native checkbox with switch semantics and native form value. |
 | `Switch` | Same props as `Toggle` | Equivalent exported name for switch-style controls. |
-| `Slider` | `label`, `value` (default `50`), `min` (default `0`), `max` (default `100`), `step` (default `1`), `showValue` (default `true`) | Native range input; the displayed output follows input changes and form reset, including controls associated with a form by the `form` attribute. |
+| `Slider` | `label`, `value` (default `50`), `min` (default `0`), `max` (default `100`), `step` (default `1`), `showValue` (default `true`) | Native range input; the displayed output follows input changes and form reset, including controls associated with a form by the `form` attribute. Supply a `unit` suffix such as ° for angle values; display updates without changing the submitted number. |
 | `Range` | Same props as `Slider` | Equivalent exported name matching WebTUI's range control. |
 | `ComboBox` | `options` (`{ value, label, description?, disabled? }[]`), `id`, `name`, `label`, `placeholder`, `value`, `disabled`, `required` | Filterable listbox searches labels and descriptions. Disabled options remain visible but cannot become active or be selected. Arrow keys/Home/End move between enabled options, Enter commits, Escape restores the last committed value, Tab and outside click close, and a live status reports empty results. The selected option value is submitted with `name`; form reset restores the initial selection. |
 | `DatePicker` | `label`, `min`, `max`, `value`, `required`, `disabled`, `id`, `name`, plus native input attributes | Native date input plus an optional DOS-style calendar. Calendar supports previous/next month within bounds, date selection, arrow keys, week-bounded Home/End, Escape with focus return, and input/change events. An impossible `min`/`max` range is announced and disables all dates. Form reset refreshes and closes the calendar. |
@@ -80,7 +80,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 |---|---|---|
 | `Dialog` | `title`, `trigger` (default `Open dialog`), `id`, `class`, `closeLabel` | Default slot; native modal dialog with focus handling, Escape dismissal, backdrop dismissal, and a close button. The title remains visible while the body scrolls. Variant `alert` requires a visible `description`; the labeled Cancel button receives initial focus and backdrop activation does not dismiss. The named `action` slot is caller-owned. |
 | `Drawer` | `title`, `trigger` (default `Open panel`), `id`, `side`: `left`, `right`, `bottom`, `class` | Default slot; native modal dialog styled as a drawer. Each placement keeps its title fixed while its body scrolls; native close and backdrop dismissal return focus to the trigger. |
-| `Popover` | `label`, `placement`: `start`, `end` | Default slot; native `<details>` disclosure. Escape closes and returns focus to the summary; outside pointer input closes without stealing the newly selected focus. |
+| `Popover` | `label`, `placement`: `start`, `end` | Default slot; native `<details>` disclosure. Escape closes and returns focus to the summary; outside pointer input closes without stealing the newly selected focus. `panel` allows native resizing of the anchored disclosure. It intentionally does not drag freely. |
 | `Tooltip` | `content`, `placement`: `top`, `bottom` | Default slot holds a short label or control; the tooltip appears on hover or focus. A plain-text trigger receives one keyboard focus stop; when the slot contains focusable controls, the wrapper stop is removed and the tooltip description is associated with those controls. |
 | `Table` | `caption`, `compact` | Default slot contains semantic table sections/rows; optional named `caption` slot. |
 | `TreeView` | `label` (default `Tree`) | Default slot supports nested `<details><summary>` and lists. Up/Down moves through visible nodes, Home/End moves to the first/last, Right expands or enters, and Left collapses or returns to the parent. Disclosure changes preserve the focused visible item as the roving tab stop. |
@@ -316,7 +316,7 @@ Calendar event dates must be YYYY-MM-DD civil dates; optional times use local HH
 | `NodeDiagram` | Caller-positioned nodes and edges with bounded coordinates. Responsive scrollable SVG and exact accessible node/edge alternative; not an interactive graph editor. |
 | `ArchitectureDiagram` | Layered system diagram with optional group labels. Responsive scrollable SVG and exact accessible node/edge alternative; not an interactive graph editor. |
 | `Timeline` | Ordered milestone timeline with dates, details and explicit state; source order preserved. |
-| `GanttChart` | Inclusive civil-date task bars on a common timeline; no scheduling or dependency editing. |
+| `GanttChart` | Inclusive civil-date task bars on a common timeline; no scheduling or dependency editing. Tasks can pass href, dependencies, and numeric progress. |
 | `DotPattern` | Dot lattice background with adjustable density. Decorative pointer-transparent CSS layer; content stays above it. |
 | `GridPattern` | Fine line grid with adjustable cell spacing. Decorative pointer-transparent CSS layer; content stays above it. |
 | `Scanlines` | Static horizontal scanline texture with reduced visual intensity. Decorative pointer-transparent CSS layer; content stays above it. |
@@ -548,3 +548,32 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 | `Questionnaire` | Questions support text, single choice and multiple choice. JavaScript enables step navigation; without JavaScript the entire form is usable. |
 | `PreviewCard` | Use the label and default slot. Keyboard and touch use the native summary; Escape dismisses a preview and restores focus when appropriate. |
 | `MessageScroller` | Required label; rows sizes the viewport. follow defaults true; live adds an opt-in log role. History loading remains caller-owned. |
+
+## ReUI and Hamur additions
+
+| Component | API |
+| --- | --- |
+| `Cascader` | Select a leaf through native selectors for each level. Submits a stable leaf value; full-path select works without JavaScript. Use unique sibling labels and leaf values. |
+| `FilterPanel` | Named GET filter fields for search, numbers, text, dates, checkboxes, and single or multiple selection. Caller reads query parameters. |
+| `ReorderList` | Reorder a list with drag or native Up/Down buttons. Repeated form values follow the DOM order; tui-reorder emits the current IDs. |
+| `KanbanBoard` | Caller-owned lanes and cards. Drag or use each card’s native selector; tui-card-move emits the latest card and lane. No persistence. |
+| `IconTile` | Square semantic glyph tile. Use a glyph or SVG slot; provide a meaningful label unless decorative. |
+| `PaletteField` | Named native radio palette of labeled six-digit hex colors; visible labels keep color from being the only cue. |
+| `Clipboard` | Accessible copy control for plain text. Copy needs the Clipboard API and an explicit gesture; the value remains selectable. |
+| `PeriodField` | Native date, time, date-time, week, month, or year field. An optional end field submits a distinct value. The caller validates range order. |
+| `PeriodCalendar` | Month, ISO week, or year selector using a named native radio grid; optional end select submits separately. Caller validates range order. |
+| `ScheduleBoard` | Compose canonical day, week, month, or agenda views. View links, event routing, and calendar state belong to the host. |
+| `Timer` | Elapsed or countdown clock. Starts on explicit activation; pause and reset supported. Countdown completion emits tui-timer-end. |
+| `Tour` | Non-modal guided sequence with step controls and optional links. All steps remain readable when JavaScript is disabled. |
+| `GridList` | Responsive list of titled items with optional links and detail. Uses native list semantics instead of app-grid keyboard behavior. |
+| `MeterGroup` | A labeled group of canonical Meter or Progress elements. Each reading has its own accessible label. |
+| `RatingDisplay` | Show a clamped numeric rating with an explicit text value and decorative terminal marks. Use Rating for form input. |
+| `EditableField` | No-script inline edit disclosure. Native form submits a named field to the caller’s action; caller owns save and errors. |
+| `MentionInput` | Insert a caller-supplied mention at the caret or replace a partially typed handle. Form remains a normal textarea. |
+| `SignaturePad` | Type a name or draw with a pointer. Drawing data is a bounded stroke-coordinate payload, not identity verification. It stays local until form submission. |
+| `ImageCropper` | Preview a crop with keyboard-accessible percentage fields. Caller applies the crop and validates submitted coordinates. |
+| `QrCode` | Render an externally encoded binary QR matrix with a four-module quiet zone and text fallback. No encoding, redirects, or tracking. |
+| `Marquee` | Optional scrolling text strip. Motion is opt-in, reduced-motion is honored, and Pause shows the full static list. |
+| `TagGroup` | Render labeled tags. Provide removeName only when a real form needs to receive the requested removal. |
+| `ScrollSpy` | Token-styled AnchorNav that tracks same-page sections and sets aria-current=location. Links work without scripts. |
+| `ColorSwatch` | Displays a labeled six-digit hex color; decorative is available when accompanying text already conveys the value. |

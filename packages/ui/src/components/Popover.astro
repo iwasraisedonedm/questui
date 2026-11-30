@@ -1,9 +1,9 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'details'> & { label: string; placement?: 'start' | 'end' };
-const { label, placement = 'start', class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'details'> & { label: string; placement?: 'start' | 'end'; panel?: boolean };
+const { label, placement = 'start', panel = false, class: className, ...attributes } = Astro.props;
 ---
-<details {...attributes} class:list={['tui-popover', `tui-popover--${placement}`, className]}><summary>{label}</summary><div class="tui-popover__content"><slot /></div></details>
+<details {...attributes} class:list={['tui-popover', `tui-popover--${placement}`, panel && 'tui-popover--panel', className]}><summary>{label}</summary><div class="tui-popover__content"><slot /></div></details>
 <script>
   document.addEventListener('click', (event) => {
     const target = event.target;

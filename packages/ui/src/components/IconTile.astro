@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props=HTMLAttributes<'span'>&{label:string;glyph?:string;size?:'sm'|'md';decorative?:boolean};
+const {label,glyph,size='md',decorative=false,class:className,...attributes}=Astro.props;
+---
+<span {...attributes} role={decorative ? undefined : 'img'} aria-label={decorative ? undefined : label} aria-hidden={decorative || undefined} class:list={['tui-icon-tile',`tui-icon-tile--${size}`,className]}>
+  <span aria-hidden="true"><slot>{glyph}</slot></span>
+</span>

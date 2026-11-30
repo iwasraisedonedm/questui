@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Meter from './Meter.astro';
+import Progress from './Progress.astro';
+type Props=HTMLAttributes<'section'>&{label:string;mode?:'meter'|'progress';items:{label:string;value:number;max?:number;unit?:string}[]};
+const {label,mode='meter',items,class:className,...attributes}=Astro.props;
+---
+<section {...attributes} aria-label={label} class:list={['tui-catalog-frame',className]}><strong>{label}</strong>
+  {items.map(item=>mode==='meter'?<Meter {...item} />:
+    <div><span>{item.label}: {item.value}{item.unit}</span><Progress label={item.label} value={item.value} max={item.max}/></div>)}
+</section>

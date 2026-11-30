@@ -1,0 +1,14 @@
+---
+import Calendar from './Calendar.astro';
+import Agenda from './Agenda.astro';
+import Button from './Button.astro';
+import type { CalendarEvent } from '../internal/calendar';
+type View='day'|'week'|'month'|'agenda';
+type Props={date:string;label:string;view?:View;events?:CalendarEvent[];views?:{view:View;href:string;label?:string}[];hrefForDate?:(date:string)=>string;previousHref?:string;nextHref?:string;class?:string};
+const {date,label,view='month',events=[],views=[],hrefForDate,previousHref,nextHref,class:className}=Astro.props;
+---
+<section aria-label={label} class:list={['tui-catalog-frame',className]}>
+  <strong>{label}</strong>
+  {views.length>0 && <nav aria-label="Schedule views" class="tui-catalog-actions">{views.map(link=><Button href={link.href} size="sm" variant={link.view===view?'primary':'secondary'} aria-current={link.view===view?'page':undefined}>{link.label ?? link.view}</Button>)}</nav>}
+  {view==='agenda' ? <Agenda {events} label={label+' agenda'} /> : <Calendar {date} {label} {events} mode={view} {hrefForDate} {previousHref} {nextHref} />}
+</section>

@@ -1,8 +1,8 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'textarea'> & { size?: 'sm' | 'md' | 'lg' };
-const { class: className, rows = 4, value, size = 'md', ...attributes } = Astro.props;
+type Props = HTMLAttributes<'textarea'> & { size?: 'sm' | 'md' | 'lg'; autosize?: boolean };
+const { class: className, rows = 4, value, autosize = false, size = 'md', ...attributes } = Astro.props;
 const sizes = { sm: 'min-h-16 px-2 py-1 text-xs', md: 'min-h-24 px-3 py-2 text-sm', lg: 'min-h-32 px-4 py-3 text-base' };
 ---
 
@@ -12,6 +12,7 @@ const sizes = { sm: 'min-h-16 px-2 py-1 text-xs', md: 'min-h-24 px-3 py-2 text-s
   class:list={[
     'w-full resize-y border border-terminal-control-line bg-terminal-bg text-terminal-fg placeholder:text-terminal-muted tui-native-field',
     sizes[size],
+    autosize && 'tui-textarea-autosize',
     className,
   ]}
 >{value}</textarea>

@@ -5,12 +5,13 @@ interface Props {
   api: string;
   usage: string;
   description: string;
+  wide?: boolean;
 }
 
 import { playgroundSlugs, type PlaygroundSlug } from '../lib/playground-examples';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-const { name, slug, api, usage, description } = Astro.props;
+const { name, slug, api, usage, description, wide = false } = Astro.props;
 const hasPlayground = playgroundSlugs.includes(slug as PlaygroundSlug);
 const capturePath = resolve(process.cwd(), 'public/screenshots/components', `${slug}.png`);
 const capture = existsSync(capturePath) ? readFileSync(capturePath) : undefined;
@@ -19,7 +20,7 @@ const width = hasDimensions ? capture.readUInt32BE(16) : undefined;
 const height = hasDimensions ? capture.readUInt32BE(20) : undefined;
 ---
 
-<article id={`component-${slug}`} class="flex min-w-0 flex-col border border-terminal-line bg-terminal-bg" data-component-entry={slug}>
+<article id={`component-${slug}`} class:list={['flex min-w-0 flex-col border border-terminal-line bg-terminal-bg', wide && 'col-span-full']} data-component-entry={slug}>
   <header class="flex items-baseline justify-between gap-3 border-b border-terminal-line px-4 py-3">
     <h3 class="text-sm font-bold">{name}</h3>
     <code class="text-[.65rem] text-terminal-muted">{slug}</code>

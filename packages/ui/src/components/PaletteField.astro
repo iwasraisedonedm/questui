@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import ColorSwatch from './ColorSwatch.astro';
+type Props=HTMLAttributes<'fieldset'>&{label:string;name:string;value?:string;options:{value:string;label:string;disabled?:boolean}[];required?:boolean;form?:string};
+const {label,name,value,options,required,form,class:className,...attributes}=Astro.props;
+const palette=options.filter(option=>/^#[0-9a-f]{6}$/i.test(option.value));
+---
+<fieldset {...attributes} class:list={['tui-catalog-frame',className]}><legend class="tui-label">{label}</legend>
+  <div class="tui-catalog-fields">
+    {palette.map(option=><label class="tui-selection-choice"><input type="radio" {name} {form} {required} value={option.value} checked={value===option.value} disabled={option.disabled} />
+      <ColorSwatch color={option.value} label={option.label} decorative /><span>{option.label}</span>
+    </label>)}
+  </div>
+</fieldset>

@@ -1,0 +1,37 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import AnchorNav from './AnchorNav.astro';
+type Props=HTMLAttributes<'div'>&{label?:string;items:{label:string;href:string;current?:boolean}[]};
+const {label,items,class:className,...attributes}=Astro.props;
+---
+<tui-scroll-spy class="tui-catalog-control" {...attributes}><AnchorNav {label} {items} class={className}/></tui-scroll-spy>
+<script>
+  class TuiScrollSpy extends HTMLElement {
+    private controller?:AbortController;
+    private frame=0;
+    connectedCallback(){
+      if(this.controller)return;
+      const links=[...this.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].flatMap(link=>{
+        let id:string;try{id=decodeURIComponent(link.hash.slice(1));}catch{return [];}
+        const section=document.getElementById(id);
+        return section?[{link,section}]:[];
+      });
+      if(!links.length)return;
+      this.controller=new AbortController();
+      const update=()=>{
+        this.frame=0;
+        const ceiling=Math.min(160,window.innerHeight*.25);
+        const bounds=links.map(item=>({item,top:item.section.getBoundingClientRect().top})).sort((a,b)=>a.top-b.top);
+        const current=(bounds.filter(entry=>entry.top<=ceiling).at(-1)??bounds[0])?.item.link;
+        for(const {link} of links){if(link===current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
+      };
+      const schedule=()=>{if(!this.frame)this.frame=window.requestAnimationFrame(update);};
+      const {signal}=this.controller;
+      window.addEventListener('scroll',schedule,{passive:true,signal});
+      window.addEventListener('resize',schedule,{signal});
+      schedule();
+    }
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;if(this.frame)window.cancelAnimationFrame(this.frame);this.frame=0;}
+  }
+  if(!customElements.get('tui-scroll-spy'))customElements.define('tui-scroll-spy',TuiScrollSpy);
+</script>

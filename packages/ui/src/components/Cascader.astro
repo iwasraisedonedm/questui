@@ -1,0 +1,92 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Select from './Select.astro';
+type Branch = { label: string; value?: string; disabled?: boolean; children?: Branch[] };
+type Choice = { value: string; path: string[]; disabled: boolean };
+type Props = HTMLAttributes<'fieldset'> & { label: string; name: string; nodes: Branch[]; value?: string; required?: boolean; form?: string };
+const { label, name, nodes, value, required, form, class: className, ...attributes } = Astro.props;
+function leaves(branches: Branch[], path: string[] = [], disabled = false): Choice[] {
+  return branches.flatMap(branch => {
+    const next = [...path, branch.label];
+    const inactive = disabled || Boolean(branch.disabled);
+    return branch.children?.length ? leaves(branch.children, next, inactive) :
+      branch.value === undefined ? [] : [{ value: branch.value, path: next, disabled: inactive }];
+  });
+}
+const options = leaves(nodes);
+const id = `tui-path-${crypto.randomUUID()}`;
+---
+<tui-cascader class="tui-catalog-control">
+  <fieldset {...attributes} class:list={['tui-catalog-frame', className]}>
+    <legend class="tui-label">{label}</legend>
+    <div data-path-levels hidden></div>
+    <div data-path-source>
+      <Select {id} {name} {required} {form} aria-label={label}>
+        <option value="">Choose a path</option>
+        {options.map(option => <option value={option.value} disabled={option.disabled} selected={option.value === value} data-path={JSON.stringify(option.path)}>{option.path.join(' / ')}</option>)}
+      </Select>
+    </div>
+  </fieldset>
+</tui-cascader>
+<script>
+  class TuiCascader extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      const source = this.querySelector<HTMLSelectElement>('[data-path-source] select');
+      const fallback = this.querySelector<HTMLElement>('[data-path-source]');
+      const levels = this.querySelector<HTMLElement>('[data-path-levels]');
+      if (this.controller || !source || !fallback || !levels) return;
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const items = [...source.options].filter(o => o.dataset.path && !o.disabled).map(o => ({ value: o.value, path: JSON.parse(o.dataset.path ?? '[]') as string[] }));
+      if (!items.length) return;
+      const labels = new Map<number, HTMLSelectElement>();
+      const wasRequired = source.required;
+      let path = [...(items.find(item => item.value === source.value)?.path ?? [])];
+      const render = () => {
+        let matches = items;
+        for (let i = 0; matches.some(item => item.path.length > i); i++) {
+          const values = [...new Set(matches.flatMap(item => item.path[i] === undefined ? [] : [item.path[i]!]))];
+          let select = labels.get(i);
+          if (!select) {
+            select = document.createElement('select');
+            select.className = 'tui-control tui-select';
+            select.setAttribute('aria-label', (source.getAttribute('aria-label') ?? 'Path') + ', level ' + (i + 1));
+            const depth = i;
+            select.addEventListener('change', () => {
+              path = path.slice(0, depth);
+              if (select?.value) path.push(select.value);
+              render();
+              source.dispatchEvent(new Event('change', { bubbles: true }));
+            }, { signal });
+            labels.set(i, select);
+            levels.append(select);
+          }
+          const chosen = path[i] ?? '';
+          select.replaceChildren(new Option('Choose a level', ''), ...values.map(value => new Option(value, value)));
+          select.value = chosen;
+          select.required = wasRequired;
+          const form = source.getAttribute('form');
+          if (form) select.setAttribute('form', form);
+          matches = matches.filter(item => item.path[i] === chosen);
+        }
+        const maxLevel = path.length + (items.some(item => item.path.length > path.length && path.every((value, i) => item.path[i] === value)) ? 1 : 0);
+        for (const [depth, select] of labels) if (depth >= maxLevel) { select.remove(); labels.delete(depth); }
+        source.value = items.find(item => item.path.length === path.length && path.every((value, i) => item.path[i] === value))?.value ?? '';
+      };
+      source.required = false;
+      render();
+      fallback.hidden = true;
+      levels.hidden = false;
+      source.form?.addEventListener('reset', () => queueMicrotask(() => {
+        path = [...(items.find(item => item.value === source.value)?.path ?? [])];
+        render();
+      }), { signal });
+      signal.addEventListener('abort', () => {
+        levels.replaceChildren(); levels.hidden = true; fallback.hidden = false; source.required = wasRequired;
+      }, { once: true });
+    }
+    disconnectedCallback() { this.controller?.abort(); this.controller = undefined; }
+  }
+  if (!customElements.get('tui-cascader')) customElements.define('tui-cascader', TuiCascader);
+</script>

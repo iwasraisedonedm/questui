@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props=HTMLAttributes<'span'>&{value:number;max?:number;label?:string};
+const {value,max=5,label='Rating',class:className,...attributes}=Astro.props;
+const limit=Number.isFinite(max)?Math.max(1,Math.min(10,Math.round(max))):5;
+const score=Number.isFinite(value)?Math.max(0,Math.min(limit,value)):0;
+const filled='■'.repeat(Math.round(score));
+const empty='□'.repeat(limit-filled.length);
+---
+<span {...attributes} class:list={['tui-rating-display',className]}><span aria-hidden="true">{filled}{empty}</span> {label}: {score} / {limit}</span>

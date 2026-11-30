@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Tag from './Tag.astro';
+import Button from './Button.astro';
+type Props=HTMLAttributes<'ul'>&{label:string;tags:{id:string;label:string}[];removeName?:string;form?:string};
+const {label,tags,removeName,form,class:className,...attributes}=Astro.props;
+---
+<ul {...attributes} aria-label={label} class:list={['tui-tag-group',className]}>
+  {tags.map(tag=><li>
+    <Tag>{tag.label}</Tag>
+    {removeName&&<Button type="submit" size="sm" variant="quiet" name={removeName} value={tag.id} {form} aria-label={`Remove ${tag.label}`}>×</Button>}
+  </li>)}
+</ul>

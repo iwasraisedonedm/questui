@@ -1,14 +1,14 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = Omit<HTMLAttributes<'input'>, 'type'> & { label: string; value?: number; min?: number; max?: number; step?: number; showValue?: boolean };
-const { label, value = 50, min = 0, max = 100, step = 1, showValue = true, id, class: className, ...attributes } = Astro.props;
+type Props = Omit<HTMLAttributes<'input'>, 'type'> & { label: string; value?: number; min?: number; max?: number; step?: number; showValue?: boolean; unit?: string };
+const { label, value = 50, min = 0, max = 100, step = 1, showValue = true, unit = '', id, class: className, ...attributes } = Astro.props;
 const inputId = id ?? `tui-slider-${crypto.randomUUID()}`;
 ---
-<div class:list={['tui-slider', className]}><label for={inputId} class="tui-label"><span>{label}</span>{showValue && <output for={inputId} data-tui-slider-output={inputId}>{value}</output>}</label><input {...attributes} id={inputId} data-tui-slider={inputId} type="range" min={min} max={max} step={step} value={value} /></div>
+<div class:list={['tui-slider', className]}><label for={inputId} class="tui-label"><span>{label}</span>{showValue && <output for={inputId} data-tui-slider-output={inputId} data-unit={unit}>{value}{unit}</output>}</label><input {...attributes} id={inputId} data-tui-slider={inputId} type="range" min={min} max={max} step={step} value={value} /></div>
 <script>
   const updateSliderOutput = (input: HTMLInputElement) => {
     const output = document.querySelector<HTMLOutputElement>(`[data-tui-slider-output="${CSS.escape(input.dataset.tuiSlider ?? '')}"]`);
-    if (output) output.value = input.value;
+    if (output) output.value = input.value + (output.dataset.unit ?? '');
   };
   document.addEventListener('input', (event) => {
     const input = event.target;

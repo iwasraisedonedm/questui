@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props=HTMLAttributes<'ul'>&{label:string;items:{title:string;href?:string;detail?:string}[]};
+const {label,items,class:className,...attributes}=Astro.props;
+---
+<ul {...attributes} aria-label={label} class:list={['tui-grid-list',className]}>
+  {items.map(item=><li class="tui-catalog-frame">
+    {item.href?<a href={item.href}>{item.title}</a>:<strong>{item.title}</strong>}
+    {item.detail&&<p>{item.detail}</p>}
+  </li>)}
+</ul>

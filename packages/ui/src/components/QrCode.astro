@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props=HTMLAttributes<'figure'>&{label:string;matrix:readonly string[];value:string;href?:string};
+const {label,matrix,value,href,class:className,...attributes}=Astro.props;
+const size=matrix.length;
+const valid=size>=21&&size<=177&&(size-21)%4===0&&matrix.every(row=>row.length===size&&/^[01]+$/.test(row));
+const path=valid?matrix.flatMap((row,y)=>[...row].flatMap((cell,x)=>cell==='1'?`M${x+4} ${y+4}h1v1h-1z`:[])).join(''):'';
+---
+<figure {...attributes} class:list={['tui-catalog-frame',className]}>
+  <figcaption>{label}</figcaption>
+  {valid ? <svg viewBox={`0 0 ${size+8} ${size+8}`} class="tui-qr-code" aria-hidden="true" shape-rendering="crispEdges"><path d={path}/></svg>:<p>QR matrix unavailable.</p>}
+  {href?<a {href}>{value}</a>:<code>{value}</code>}
+</figure>
