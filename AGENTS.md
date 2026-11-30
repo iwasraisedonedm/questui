@@ -2,6 +2,8 @@
 
 Read CONCEPT.md, designtoken.md and design/DESIGN.md before component work. Follow Astro/Tailwind v4 conventions, semantic tokens, shared primitives and native semantics. Maintain square geometry and compact linework. Run pnpm design:check and inspect findings; run applicable compile, browser and consumer tests. Never claim unexecuted tests passed. Maintain export, registry, README, examples and machine-readable catalog parity. Live previews are the primary visual catalog. Screenshots and exhaustive capture coverage are optional; never block development, merges or releases on them. Run browser checks when available; record unavailable checks without stopping source work. No fixed component count or standalone stabilization prerequisite. Do not restore CI workflows without approval.
 
+Accessibility is part of the design contract. Read [ARIA Authoring Practices](design/ACCESSIBILITY.md) before changing interactive behavior. Prefer native semantics; identify the intended APG pattern and verify keyboard, focus and state for changed composites. Keep visual tokens separate from semantic roles.
+
 For scoped task briefs and project-specific reading, see [Contributing](CONTRIBUTING.md#project-guidance-and-task-briefs).
 
 For coding agents consuming the library in another repo, start at [the AI coding guide](docs/components/AI-CODING-GUIDE.md). Use live catalog and registry output from the selected provider revision, not a bundled list.

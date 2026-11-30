@@ -3,51 +3,162 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'div'> & { label?: string };
 const { label = 'Tree', class: className, ...attributes } = Astro.props;
 ---
-<div {...attributes} role="tree" aria-label={label} class:list={['tui-tree-view', className]} data-tui-tree><slot /></div>
+<div {...attributes} class:list={['tui-tree-view', className]} data-tui-tree data-tree-label={label}><slot /></div>
 <script>
-  const visibleTreeItems = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[role="treeitem"]')].filter((item) => item.getClientRects().length > 0);
-  const updateTree = (root: HTMLElement, preferred: HTMLElement | null = document.activeElement instanceof HTMLElement ? document.activeElement : null) => {
-    root.querySelectorAll<HTMLElement>('details > summary').forEach((summary) => {
-      const details = summary.parentElement;
-      summary.setAttribute('role', 'treeitem');
-      summary.setAttribute('aria-expanded', String(details instanceof HTMLDetailsElement && details.open));
-      const group = summary.nextElementSibling;
-      if (group instanceof HTMLElement) group.setAttribute('role', 'group');
+  type Model = { row: HTMLElement; summary?: HTMLElement; list?: HTMLUListElement; children?: Model[]; link?: HTMLAnchorElement; open?: boolean };
+  const interactive = 'a[href],button,input,select,textarea,[tabindex],[contenteditable],details';
+  function readRows(container: Element): Model[] | undefined {
+    const models: Model[] = [];
+    for (const row of container.children) {
+      if (!(row instanceof HTMLElement)) return;
+      if (row instanceof HTMLUListElement && !container.matches('ul,li')) {
+        const items = readRows(row);
+        if (!items?.length) return;
+        models.push(...items);
+        continue;
+      }
+      const details = row instanceof HTMLDetailsElement ? row : row.querySelector(':scope > details');
+      if (details instanceof HTMLDetailsElement) {
+        if (row !== details && (row.tagName !== 'LI' || row.children.length !== 1 ||
+          [...row.childNodes].some(node=>node!==details && node.textContent?.trim()))) return;
+        const [summary,list] = details.children;
+        if (!(summary instanceof HTMLElement) || summary.tagName!=='SUMMARY' || !summary.textContent?.trim() ||
+          summary.querySelector(interactive) || !(list instanceof HTMLUListElement) || details.children.length!==2) return;
+        const children = readRows(list);
+        if (!children?.length) return;
+        models.push({row,summary,list,children,open:details.open});
+        continue;
+      }
+      if (row.tagName !== 'LI' || !row.textContent?.trim() || row.querySelector('ul,ol')) return;
+      const link = row.querySelector(':scope > a[href]');
+      if (row.querySelectorAll(interactive).length > (link ? 1 : 0)) return;
+      if (link instanceof HTMLAnchorElement && (row.children.length !== 1 ||
+        [...row.childNodes].some(node=>node!==link && node.textContent?.trim()))) return;
+      models.push({row,link:link instanceof HTMLAnchorElement ? link : undefined});
+    }
+    return models;
+  }
+
+  function mountTree(root: HTMLElement) {
+    if (root.dataset.treeReady !== undefined) return;
+    const model = readRows(root);
+    if (!model?.length) return;
+
+    const groups = new Map<HTMLElement, HTMLUListElement>();
+    const labels = new Map<HTMLElement, string>();
+    function append(items: Model[], container: Element) {
+      for (const {row,summary,list,children,link,open} of items) {
+        const item = row.tagName === 'LI' ? row : document.createElement('li');
+        const node = link ?? item;
+        if (summary && list && children) {
+          const label = document.createElement('span');
+          label.dataset.tuiTreeNodeLabel = '';
+          const mark = document.createElement('span');
+          mark.setAttribute('aria-hidden','true');
+          mark.dataset.tuiTreeMark = '';
+          mark.textContent = open ? '▾ ' : '▸ ';
+          label.append(mark, ...summary.childNodes);
+          item.replaceChildren(label,list);
+          list.setAttribute('role','group');
+          const groupList = list.cloneNode(false) as HTMLUListElement;
+          list.replaceWith(groupList);
+          groupList.hidden = !open;
+          groups.set(node,groupList);
+          labels.set(node, label.textContent?.slice(2).trim() ?? '');
+          append(children,groupList);
+          node.setAttribute('aria-expanded', String(open));
+        } else {
+          if (link) item.setAttribute('role','presentation');
+          labels.set(node,node.textContent?.trim() ?? '');
+        }
+        node.setAttribute('role','treeitem');
+        node.tabIndex=-1;
+        container.append(item);
+      }
+    }
+    const list=document.createElement('ul');
+    list.setAttribute('role','presentation');
+    append(model,list);
+    root.replaceChildren(list);
+    root.setAttribute('role','tree');
+    if (!root.hasAttribute('aria-labelledby') && !root.hasAttribute('aria-label'))
+      root.setAttribute('aria-label',root.dataset.treeLabel ?? 'Tree');
+    root.dataset.treeReady='';
+
+    const visible=()=>[...labels.keys()].filter(node=>!node.closest('[hidden]'));
+    const activate=(node:HTMLElement,focus=false)=>{
+      for (const item of labels.keys()) item.tabIndex=item===node ? 0 : -1;
+      if(focus) node.focus();
+    };
+    const update=(node:HTMLElement,open:boolean)=>{
+      const group=groups.get(node);
+      if (!group) return;
+      node.setAttribute('aria-expanded',String(open));
+      group.hidden=!open;
+      const mark=node.querySelector(':scope > [data-tui-tree-node-label] > [data-tui-tree-mark]');
+      if(mark) mark.textContent=open ? '▾ ' : '▸ ';
+    };
+    const first=visible()[0];
+    if(first) activate(first);
+    const eventNode=(target:EventTarget|null)=>{
+      const node=target instanceof Element ? target.closest<HTMLElement>('[role="treeitem"]') : null;
+      return node && labels.has(node) ? node : undefined;
+    };
+    root.addEventListener('focusin',event=>{const node=eventNode(event.target); if(node) activate(node);});
+    root.addEventListener('click',event=>{
+      const node=eventNode(event.target);
+      if(!node || !groups.has(node) || !(event.target instanceof Element) ||
+        event.target.closest('[data-tui-tree-node-label]')?.parentElement!==node) return;
+      activate(node,true);
+      update(node,node.getAttribute('aria-expanded')!=='true');
     });
-    root.querySelectorAll<HTMLElement>('li').forEach((item) => {
-      if (!item.querySelector(':scope > details > summary')) item.setAttribute('role', 'treeitem');
-    });
-    root.querySelectorAll<HTMLElement>('ul').forEach((group) => group.setAttribute('role', 'group'));
-    const visibleItems = visibleTreeItems(root);
-    const active = preferred && visibleItems.includes(preferred) ? preferred : visibleItems[0];
-    visibleItems.forEach((item) => { item.tabIndex = item === active ? 0 : -1; });
-  };
-  document.querySelectorAll<HTMLElement>('[data-tui-tree]').forEach((root) => {
-    updateTree(root);
-    root.addEventListener('toggle', () => updateTree(root), true);
-    root.addEventListener('keydown', (event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLElement) || target.getAttribute('role') !== 'treeitem') return;
-      const items = visibleTreeItems(root);
-      const index = items.indexOf(target);
-      let next: HTMLElement | null | undefined;
-      if (event.key === 'ArrowDown') next = items[index + 1];
-      else if (event.key === 'ArrowUp') next = items[index - 1];
-      else if (event.key === 'Home') next = items[0];
-      else if (event.key === 'End') next = items.at(-1);
-      else if (event.key === 'ArrowRight') {
-        const details = target.parentElement;
-        if (details instanceof HTMLDetailsElement && !details.open) { details.open = true; updateTree(root, target); event.preventDefault(); return; }
-        const group = details?.querySelector<HTMLElement>(':scope > [role="group"]');
-        next = group?.querySelector<HTMLElement>(':scope > li[role="treeitem"], :scope > li > details > summary[role="treeitem"]');
-      } else if (event.key === 'ArrowLeft') {
-        const details = target.closest('details');
-        if (target.tagName === 'SUMMARY' && details instanceof HTMLDetailsElement && details.open) { details.open = false; updateTree(root, target); event.preventDefault(); return; }
-        const parent = target.tagName === 'SUMMARY' ? details?.parentElement?.closest('details') : details;
-        next = parent?.querySelector<HTMLElement>(':scope > summary[role="treeitem"]');
-      } else return;
+    let buffer='', last=0;
+    root.addEventListener('keydown',event=>{
+      const node=eventNode(event.target);
+      if (!node || event.defaultPrevented || event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return;
+      const items=visible(), index=items.indexOf(node);
+      const group=groups.get(node);
+      let next:HTMLElement|undefined;
+      switch(event.key) {
+        case 'ArrowDown': next=items[index+1]; break;
+        case 'ArrowUp': next=items[index-1]; break;
+        case 'Home': next=items[0]; break;
+        case 'End': next=items.at(-1); break;
+        case 'ArrowRight':
+          if(group?.hidden) update(node,true);
+          else if(group) next=items[index+1];
+          break;
+        case 'ArrowLeft':
+          if(group && !group.hidden) update(node,false);
+          else {
+            const parent=node.closest('[role="group"]')?.parentElement;
+            if(parent && labels.has(parent)) next=parent;
+          }
+          break;
+        case 'Enter': case ' ':
+          if(!group) return; // Native link activation remains native.
+          update(node,Boolean(group.hidden));
+          break;
+        default: {
+          if(event.key.length!==1) return;
+          const now=performance.now(), key=event.key.toLocaleLowerCase();
+          buffer=now-last>500 ? key : buffer+key;
+          last=now;
+          const query=[...buffer].every(character=>character===key) ? key : buffer;
+          const ordered=[...items.slice(index+1),...items.slice(0,index+1)];
+          next=ordered.find(item=>labels.get(item)?.toLocaleLowerCase().startsWith(query));
+          if(!next) return;
+        }
+      }
       event.preventDefault();
-      if (next) { items.forEach((item) => { item.tabIndex = item === next ? 0 : -1; }); next.focus(); }
+      if(next) activate(next,true);
     });
-  });
+  }
+  function mount() { document.querySelectorAll<HTMLElement>('[data-tui-tree]').forEach(mountTree); }
+  mount();
+  document.addEventListener('astro:page-load',mount);
 </script>
+<style>
+  [data-tui-tree] :global([role="group"]) { padding-inline-start:var(--tui-space-3); }
+  [data-tui-tree] :global([data-tui-tree-node-label]) { display:block; min-block-size:var(--tui-density-control); cursor:pointer; }
+</style>

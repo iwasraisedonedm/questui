@@ -3,41 +3,65 @@ type Tab = { id: string; label: string; content: string; disabled?: boolean };
 type Props = { tabs: Tab[]; label?: string; animated?: boolean; class?: string };
 const { tabs, label = 'Tabs', animated = false, class: className } = Astro.props;
 const tabId = `tui-tabs-${crypto.randomUUID()}`;
-const initialTabIndex = Math.max(0, tabs.findIndex((tab) => !tab.disabled));
-const hasEnabledTab = tabs.some((tab) => !tab.disabled);
+const initialTabIndex = tabs.findIndex((tab) => !tab.disabled);
 ---
 <div class:list={['tui-tabs', animated && 'tui-panel-motion', className]} data-tui-tabs id={tabId}>
-  <div role="tablist" aria-label={label} class="tui-tabs__list">{tabs.map((tab, index) => <button type="button" role="tab" id={`${tabId}-${tab.id}`} aria-controls={`${tabId}-panel-${tab.id}`} aria-selected={hasEnabledTab && index === initialTabIndex ? 'true' : 'false'} tabindex={index === initialTabIndex && !tab.disabled ? 0 : -1} disabled={tab.disabled} data-tui-tab={tab.id}>{tab.label}</button>)}</div>
-  {tabs.map((tab, index) => <section role="tabpanel" id={`${tabId}-panel-${tab.id}`} aria-labelledby={`${tabId}-${tab.id}`} tabindex="0" hidden={index !== initialTabIndex} data-tui-panel={tab.id}><slot name={tab.id}>{tab.content}</slot></section>)}
+  {initialTabIndex>=0 && <div role="tablist" aria-label={label} class="tui-tabs__list" data-tui-tablist hidden>
+    {tabs.map((tab,index)=><button type="button" role="tab" id={`${tabId}-tab-${index}`}
+      aria-controls={tab.disabled ? undefined : `${tabId}-panel-${index}`} aria-selected={index===initialTabIndex} tabindex={index===initialTabIndex ? 0 : -1}
+      disabled={tab.disabled} data-tui-tab>{tab.label}</button>)}
+  </div>}
+  {tabs.map((tab,index)=>(!tab.disabled || (initialTabIndex<0 && index===0)) && <section id={`${tabId}-panel-${index}`} aria-labelledby={`${tabId}-label-${index}`} data-tui-panel data-tui-panel-tab={`${tabId}-tab-${index}`}>
+    <h3 id={`${tabId}-label-${index}`} class="tui-type-heading" data-tui-tab-fallback>{tab.label}</h3>
+    <slot name={tab.id}>{tab.content}</slot>
+  </section>)}
+  {initialTabIndex<0 && <p class="tui-type-meta text-terminal-muted">No tabs are available.</p>}
 </div>
 <script>
-  document.addEventListener('click', (event) => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const tab = target.closest<HTMLButtonElement>('[data-tui-tab]');
-    const root = tab?.closest<HTMLElement>('[data-tui-tabs]');
-    if (!tab || !root || tab.disabled) return;
-    root.querySelectorAll<HTMLButtonElement>('[data-tui-tab]').forEach((item) => {
-      if(item.closest('[data-tui-tabs]')!==root)return;
-      const selected = item === tab;
-      item.setAttribute('aria-selected', String(selected));
-      item.tabIndex = selected ? 0 : -1;
-    });
-    root.querySelectorAll<HTMLElement>('[data-tui-panel]').forEach((panel) => { if(panel.closest('[data-tui-tabs]')===root)panel.hidden = panel.dataset.tuiPanel !== tab.dataset.tuiTab; });
-  });
-  document.addEventListener('keydown', (event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLButtonElement) || !target.matches('[data-tui-tab]')) return;
-    const root = target.closest<HTMLElement>('[data-tui-tabs]');
-    const tabs = [...(root?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])].filter((item) => !item.disabled && item.closest('[data-tui-tabs]')===root);
-    const index = tabs.indexOf(target);
-    if (index < 0 || tabs.length === 0) return;
-    let next = index;
-    if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-    else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
-    else if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = tabs.length - 1;
-    else return;
-    event.preventDefault(); tabs[next]?.focus(); tabs[next]?.click();
-  });
+  function mount() {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-tui-tabs]')) {
+      const list=root.querySelector<HTMLElement>(':scope > [data-tui-tablist]');
+      if(!list?.hidden) continue;
+      const tabs=[...list.querySelectorAll<HTMLButtonElement>(':scope > [data-tui-tab]:not(:disabled)')];
+      const panels=[...root.querySelectorAll<HTMLElement>(':scope > [data-tui-panel]')];
+      const select=(selected:HTMLButtonElement)=>{
+        for(const tab of tabs) {
+          tab.setAttribute('aria-selected',String(tab===selected));
+          tab.tabIndex=tab===selected ? 0 : -1;
+        }
+        for(const panel of panels) panel.hidden=panel.dataset.tuiPanelTab!==selected.id;
+      };
+      const initial=tabs.find(tab=>tab.getAttribute('aria-selected')==='true') ?? tabs[0];
+      if(!initial) continue;
+      for(const panel of panels) {
+        panel.setAttribute('role','tabpanel');
+        panel.setAttribute('aria-labelledby',panel.dataset.tuiPanelTab ?? '');
+        panel.tabIndex=0;
+        panel.querySelector<HTMLElement>(':scope > [data-tui-tab-fallback]')?.setAttribute('hidden','');
+      }
+      select(initial);
+      list.hidden=false;
+      list.addEventListener('click',event=>{
+        if(event.target instanceof HTMLButtonElement && tabs.includes(event.target)) select(event.target);
+      });
+      list.addEventListener('keydown',event=>{
+        if(event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+          !(event.target instanceof HTMLButtonElement)) return;
+        const index=tabs.indexOf(event.target);
+        if(index<0) return;
+        const delta=getComputedStyle(list).direction==='rtl' ? -1 : 1;
+        let next:HTMLButtonElement|undefined;
+        if(event.key==='ArrowRight') next=tabs[(index+delta+tabs.length)%tabs.length];
+        else if(event.key==='ArrowLeft') next=tabs[(index-delta+tabs.length)%tabs.length];
+        else if(event.key==='Home') next=tabs[0];
+        else if(event.key==='End') next=tabs.at(-1);
+        if(!next) return;
+        event.preventDefault();
+        select(next);
+        next.focus();
+      });
+    }
+  }
+  mount();
+  document.addEventListener('astro:page-load',mount);
 </script>

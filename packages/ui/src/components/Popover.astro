@@ -13,9 +13,9 @@ const { label, placement = 'start', panel = false, class: className, ...attribut
     });
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
-    const popover = event.target.closest<HTMLDetailsElement>('details.tui-popover[open]');
-    if (!popover) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !(event.target instanceof Element)) return;
+    const popover = event.target.closest<HTMLDetailsElement>('details.tui-menu[open], details.tui-popover[open]');
+    if (!popover?.classList.contains('tui-popover')) return;
     event.preventDefault();
     popover.open = false;
     popover.querySelector<HTMLElement>(':scope > summary')?.focus();

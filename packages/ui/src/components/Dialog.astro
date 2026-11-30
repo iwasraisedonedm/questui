@@ -5,7 +5,7 @@ const { title, trigger = 'Open dialog', id, class: className, closeLabel, varian
 const isAlert = variant === 'alert';
 const dialogId = id ?? `tui-dialog-${crypto.randomUUID()}`;
 ---
-<button type="button" class="tui-dialog-trigger" data-tui-dialog-open={dialogId}>{trigger}</button>
+<button type="button" class="tui-dialog-trigger" aria-haspopup="dialog" aria-controls={dialogId} data-tui-dialog-open={dialogId}>{trigger}</button>
 <dialog id={dialogId} role={isAlert ? 'alertdialog' : undefined} aria-modal={isAlert ? true : undefined} aria-labelledby={`${dialogId}-title`} aria-describedby={description ? `${dialogId}-description` : undefined} class:list={['tui-dialog', className]}>
   <header class="tui-dialog__header"><h2 id={`${dialogId}-title`}>{title}</h2>{!isAlert && <form method="dialog"><button type="submit" aria-label={closeLabel ?? 'Close dialog'}>×</button></form>}</header>
   <div class="tui-dialog__body">
@@ -18,6 +18,15 @@ const dialogId = id ?? `tui-dialog-${crypto.randomUUID()}`;
   </div>
 </dialog>
 <script>
+  const openers = new WeakMap<HTMLDialogElement, HTMLButtonElement>();
+  document.addEventListener('close', (event) => {
+    if (!(event.target instanceof HTMLDialogElement)) return;
+    const dialog = event.target;
+    const opener = openers.get(dialog);
+    openers.delete(dialog);
+    const focused = document.activeElement;
+    if (opener?.isConnected && !opener.disabled && (!focused || focused === document.body || dialog.contains(focused))) opener.focus();
+  }, true);
   document.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -25,6 +34,7 @@ const dialogId = id ?? `tui-dialog-${crypto.randomUUID()}`;
     if (openButton) {
       const dialog = document.getElementById(openButton.dataset.tuiDialogOpen ?? '');
       if (dialog instanceof HTMLDialogElement && !dialog.open) {
+        openers.set(dialog, openButton);
         dialog.showModal();
         dialog.querySelector<HTMLButtonElement>('[data-tui-dialog-cancel]')?.focus();
       }
