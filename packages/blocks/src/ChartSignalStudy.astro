@@ -1,0 +1,49 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import AreaChart from '../../ui/src/components/AreaChart.astro';
+import BarChart from '../../ui/src/components/BarChart.astro';
+import LineChart from '../../ui/src/components/LineChart.astro';
+import PieChart from '../../ui/src/components/PieChart.astro';
+import RadarChart from '../../ui/src/components/RadarChart.astro';
+import Sparkline from '../../ui/src/components/Sparkline.astro';
+
+type Row = { label: string; value: number };
+interface Props {
+  title: string;
+  description: string;
+  observations?: Row[];
+  outcomes?: Row[];
+  profile?: Row[];
+  radarMax?: number;
+  texture?: 'solid' | 'dither';
+}
+const { title, description, observations = [], outcomes = [], profile = [], radarMax = 100, texture = 'dither' } = Astro.props;
+---
+<BlockFrame {title} {description}>
+  <div class="signal-region"><div class="signal-study">
+    <AreaChart label="Signal area" data={observations} {texture} />
+    <BarChart label="Observed values" data={observations} showScale {texture} />
+    <LineChart label="Signal trend" data={observations} {texture} />
+    <PieChart label="Outcome share" data={outcomes} {texture} />
+    <RadarChart label="Capability profile" data={profile} max={radarMax} {texture} />
+    <Sparkline label="Signal trace" values={observations.map(({value})=>value)} {texture} />
+  </div></div>
+</BlockFrame>
+<style>
+  .signal-region { container-type: inline-size; min-inline-size: 0; }
+  .signal-study {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--tui-space-2);
+    min-inline-size: 0;
+  }
+  @container (min-width: 36rem) {
+    .signal-study { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (min-width: 58rem) {
+    .signal-study { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .signal-study :global(figure) { display: flex; flex-direction: column; min-inline-size: 0; }
+  .signal-study :global(figure > details) { margin-block-start: auto; }
+</style>

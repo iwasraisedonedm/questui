@@ -1,0 +1,27 @@
+---
+import Frame from '../components/flagships/FlagshipFrame.astro';
+import { terminalTemplateBlocks } from '../../../../packages/blocks/src/terminal-template-catalog.mjs';
+---
+<Frame title="Terminal patterns" regionTitle="Templates and data" description="Browser-native variants inspired by the TermCN Ink and OpenTUI catalogs.">
+  <div class="tui-flow tui-cell-inset">
+    <nav class="tui-inline-flow" aria-label="Terminal pattern sources">
+      <a class="underline" href="/components/browse/">Component catalog</a>
+      <a class="underline" href="/terminal-study/#motion">Motion examples</a>
+      <a class="underline" href="https://www.termcn.dev/docs/templates">TermCN reference</a>
+    </nav>
+    <div class="tui-widget">
+      <header class="tui-widget-header"><h3>Chart textures</h3></header>
+      <div class="tui-widget-body tui-flow">
+        <p>Compare six chart families with the same exact values, semantic tokens, and square textures. Standard charts keep their original style unless you opt in.</p>
+        <a class="text-terminal-accent underline" href="/blocks/signal-study/">Open the Dither signal study</a>
+      </div>
+    </div>
+    <ol class="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
+      {terminalTemplateBlocks.map(({slug,title,description},i)=><li class="tui-widget">
+        <header class="tui-widget-header"><h3><a class="text-terminal-accent underline" href={'/blocks/'+slug+'/'}>{title}</a></h3><span class="tui-type-meta" aria-hidden="true">[{String(i+1).padStart(2,'0')}]</span></header>
+        <div class="tui-widget-body"><p>{description}</p></div>
+        <div class="tui-widget-footer"><a class="underline" href={'/r/block-'+slug+'.json'} aria-label={title+' registry JSON'}>Registry JSON</a></div>
+      </li>)}
+    </ol>
+  </div>
+</Frame>

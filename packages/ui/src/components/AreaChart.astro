@@ -1,12 +1,14 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Own={label:string;data:{label:string;value:number}[]};
+import ChartTexture from '../internal/ChartTexture.astro';
+type Own={label:string;texture?:'solid' | 'dither';data:{label:string;value:number}[]};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
-const {label,data,class:className,...attributes}=Astro.props;
+const {label,data,texture='solid',class:className,...attributes}=Astro.props;
 import {finiteRows,extent,unit} from '../internal/visualization';
 const rows=finiteRows(data);const {lo,hi}=extent(rows.map(r=>r.value),true);
 const baseline=156-unit(0,lo,hi)*144;
 const points=rows.map((r,i)=>({x:rows.length===1?166:24+i*284/(rows.length-1),y:156-unit(r.value,lo,hi)*144}));
 const area=points.length?'M'+points[0].x+','+baseline+' L'+points.map(p=>p.x+','+p.y).join(' L')+' L'+points[points.length-1].x+','+baseline+' Z':'';
+const textureId = texture === 'dither' ? 'tui-chart-' + crypto.randomUUID() : undefined;
 ---
-<figure {...attributes} class:list={['tui-chart','tui-chart-frame',className]}><figcaption class="tui-chart-title">{label}</figcaption>{rows.length?<svg viewBox="0 0 320 180" aria-hidden="true" class="tui-chart__svg"><path d="M24 12V156H308" fill="none" stroke="var(--tui-line)" stroke-width="1"/><path d={area} fill="var(--tui-accent)" fill-opacity=".18" stroke="none"/><polyline points={points.map(p=>p.x+','+p.y).join(' ')} fill="none" stroke="var(--tui-accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>{points.map(p=><circle cx={p.x} cy={p.y} r="2.5" fill="var(--tui-accent)"/>)}<path d={'M24 '+baseline+'H308'} stroke="var(--tui-muted)" stroke-dasharray="3 3"/></svg>:<p class="tui-chart-empty">No data available.</p>}<details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div></details></figure>
+<figure {...attributes} data-chart-texture={texture} class:list={['tui-chart','tui-chart-frame',className]}><figcaption class="tui-chart-title">{label}</figcaption>{rows.length?<svg viewBox="0 0 320 180" aria-hidden="true" class="tui-chart__svg">{textureId && <defs><ChartTexture id={textureId} /></defs>}<path d="M24 12V156H308" fill="none" stroke="var(--tui-line)" stroke-width="1"/><path d={area} fill={textureId ? `url(#${textureId})` : 'var(--tui-accent)'} fill-opacity={textureId ? '.7' : '.18'} stroke="none"/><polyline points={points.map(p=>p.x+','+p.y).join(' ')} fill="none" stroke="var(--tui-accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>{points.map(p=><circle cx={p.x} cy={p.y} r="2.5" fill="var(--tui-accent)"/>)}<path d={'M24 '+baseline+'H308'} stroke="var(--tui-muted)" stroke-dasharray="3 3"/></svg>:<p class="tui-chart-empty">No data available.</p>}<details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div></details></figure>

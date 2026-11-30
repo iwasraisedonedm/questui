@@ -64,6 +64,8 @@ The [Terminal Illustration Atlas](docs/components/TERMINAL-ILLUSTRATIONS.md) col
 
 The [Terminal Study](docs/references/AFTERGLOW-CROSSWALK.md) covers Afterglow-inspired prose, semantic theme roles, opt-in signal motion, and a recorded operator session.
 
+The [TermCN crosswalk](docs/references/TERMCN-CROSSWALK.md) maps the upstream registry and examples to native TUI patterns, including nine installable templates and six opt-in chart textures.
+
 Coding agent? Start with the [AI coding guide](docs/components/AI-CODING-GUIDE.md).
 
 Use the [developer tooling](docs/design/DEVELOPER-TOOLS.md) to discover components, blocks and starters through the unified CLI or a local read-only MCP bridge. Try working states, scoped palettes and densities, and copyable examples in the docs site’s /playground/ route.

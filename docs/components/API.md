@@ -216,6 +216,8 @@ All require a visible label, forward native input attributes and consumer classe
 
 ## Data visualization — batch 11
 
+`AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart` and `Sparkline` accept optional `texture: "solid" | "dither"`. The default `solid` keeps the existing appearance. `dither` uses square fills or sample markers with the same values, coordinates and accessible data alternatives. See the [signal study](/blocks/signal-study/).
+
 All render on the server with Tailwind v4 theme roles, responsive SVG or HTML and no client chart dependency. Caller supplies data; data tables or exact visible values are included. Designed for bounded dashboard datasets, not large-data virtualization.
 
 | Export | API |

@@ -1,0 +1,106 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import KeyChord from '../../ui/src/components/KeyChord.astro';
+import Progress from '../../ui/src/components/Progress.astro';
+import PromptLine from '../../ui/src/components/PromptLine.astro';
+import Sparkline from '../../ui/src/components/Sparkline.astro';
+import StatusBar from '../../ui/src/components/StatusBar.astro';
+import { workbenchHref } from './workbench-links.ts';
+
+type Layout = 'shell' | 'outline' | 'help' | 'info' | 'access' | 'setup' | 'splash' | 'usage' | 'welcome';
+type Row = { label: string; detail?: string; href?: string; state?: 'done' | 'next' | 'later'; children?: { label: string; detail?: string }[] };
+interface Props {
+  title: string;
+  description: string;
+  layout?: Layout;
+  eyebrow?: string;
+  message?: string;
+  items?: Row[];
+  commands?: { label: string; command: string; detail?: string }[];
+  lines?: string[];
+  readings?: { label: string; value: number; values?: number[]; goal?: number }[];
+}
+const { title, description, layout = 'shell', eyebrow, message, items = [], commands = [], lines = [], readings = [] } = Astro.props;
+const stateTone = { done: 'success', next: 'accent', later: 'neutral' } as const;
+const links = items.flatMap(({ label, detail, href }) => {
+  const target = workbenchHref(href);
+  return target ? [{ label, detail, href: target }] : [];
+});
+const code = (n: number) => n.toString().padStart(2,'0');
+---
+<BlockFrame {title} {description}>
+  <div class="terminal-template tui-flow" data-template={layout}>
+    {(eyebrow || message) && <header class="template-intro tui-flow">
+      {eyebrow && <p class="tui-type-meta text-terminal-muted">{eyebrow}</p>}
+      {message && <p class="tui-type-heading">{message}</p>}
+    </header>}
+    {layout === 'shell' && <>
+      <div class="template-grid">
+        <div class="template-cell tui-flow"><h3 class="tui-type-label">Output</h3>{lines.length ? <pre>{lines.join('\n')}</pre> : <p>No output supplied.</p>}</div>
+        <div class="template-cell tui-flow"><h3 class="tui-type-label">Command reference</h3>{commands.length ? commands.map(({command,detail})=><div><PromptLine {command}/>{detail && <p>{detail}</p>}</div>) : <p>No commands supplied.</p>}</div>
+      </div>
+      <StatusBar label="Shell scope" items={[{label:'Recorded output'},{label:'No command execution'}]} />
+    </>}
+    {layout === 'outline' && (items.length ? <ul class="template-outline" role="list">{items.map(({label,detail,children})=>
+      <li><strong>{label}</strong>{detail && <p>{detail}</p>}{children?.length ? <ul>{children.map(child=><li>{child.label}{child.detail && <span> · {child.detail}</span>}</li>)}</ul> : null}</li>
+    )}</ul> : <p>No outline entries supplied.</p>)}
+    {layout === 'help' && (commands.length ? <dl class="template-ledger">{commands.map(({command,label,detail})=>
+      <div><dt><code>{command}</code></dt><dd><strong>{label}</strong>{detail && <p>{detail}</p>}</dd></div>
+    )}</dl> : <p>No commands supplied.</p>)}
+    {layout === 'info' && (items.length ? <dl class="template-ledger">{items.map(({label,detail,children})=>
+      <div><dt>{label}</dt><dd>{detail || 'Not supplied'}{children?.length ? <ul>{children.map(child=><li>{child.label}{child.detail && <span> · {child.detail}</span>}</li>)}</ul> : null}</dd></div>
+    )}</dl> : <p>No facts supplied.</p>)}
+    {layout === 'access' && <>
+      {links.length ? <ol class="template-path" role="list">{links.map(({href,label,detail},i)=>
+        <li><span aria-hidden="true" class="template-index">{code(i+1)}</span><div><a class="underline" href={href}>{label}</a>{detail && <p>{detail}</p>}</div></li>
+      )}</ol> : <p>No access routes supplied.</p>}
+      <p class="text-terminal-muted tui-type-meta">The host owns account access and authentication.</p>
+    </>}
+    {layout === 'setup' && (items.length ? <ol class="template-path" role="list">{items.map(({label,detail,state},i)=>
+      <li><span aria-hidden="true" class="template-index">{code(i+1)}</span><div><strong>{label}</strong>{detail && <p>{detail}</p>}</div>{state && <Badge tone={stateTone[state]}>{state}</Badge>}</li>
+    )}</ol> : <p>No setup steps supplied.</p>)}
+    {layout === 'splash' && <div class="template-splash tui-flow">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 144 48"><path d="M8 36V12H40V36ZM56 36V12H88V36ZM104 36V12H136V36ZM22 24H26M70 24H74M118 24H122M40 24H56M88 24H104" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+      {lines.length ? <ul role="list">{lines.map(line=><li>{line}</li>)}</ul> : <p>No startup status supplied.</p>}
+    </div>}
+    {layout === 'usage' && (readings.length ? <div class="template-grid">{readings.filter(({value})=>Number.isFinite(value)).map(({label,value,goal,values})=>
+      <div class="template-cell tui-flow"><h3 class="tui-type-label">{label}</h3><p class="tui-tabular">{value}{Number.isFinite(goal) && goal && goal>0 ? ' / '+goal : ''}</p>
+        {goal && Number.isFinite(goal) && goal>0 ? <Progress label={label + ' progress'} max={goal} value={Math.max(0,Math.min(goal,value))}/> : null}
+        {values?.some(Number.isFinite) && <Sparkline label={label + ' history'} {values} />}
+      </div>
+    )}</div> : <p>No usage values supplied.</p>)}
+    {layout === 'welcome' && <div class="template-grid">
+      <div class="template-cell tui-flow"><h3 class="tui-type-label">Workspace notes</h3>{lines.length ? <ul>{lines.map(line=><li>{line}</li>)}</ul> : <p>No notes supplied.</p>}</div>
+      <div class="template-cell tui-flow"><h3 class="tui-type-label">Destinations</h3>{links.length ? <ul>{links.map(({href,label,detail})=><li><a class="underline" href={href}>{label}</a>{detail && <p>{detail}</p>}</li>)}</ul> : <p>No destinations supplied.</p>}<p class="tui-type-meta"><KeyChord keys={['Tab']} /> to browse links</p></div>
+    </div>}
+  </div>
+</BlockFrame>
+<style>
+  .terminal-template { overflow-wrap: anywhere; }
+  .template-intro, .template-splash {
+    padding: var(--tui-space-3);
+    background: var(--tui-raised);
+    border: var(--tui-semantic-border-normal) solid var(--tui-line);
+  }
+  .template-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30ch),1fr));
+    gap: var(--tui-semantic-border-normal);
+    border: var(--tui-semantic-border-normal) solid var(--tui-line);
+    background: var(--tui-line);
+  }
+  .template-cell { min-inline-size: 0; padding: var(--tui-space-3); background: var(--tui-panel); }
+  .template-cell :global(progress) { inline-size: 100%; }
+  .template-cell pre { white-space: pre-wrap; }
+  .template-cell ul, .template-outline ul, .template-ledger ul { padding-inline-start: 2ch; list-style: square; }
+  .template-outline > li, .template-ledger > div, .template-path > li {
+    padding: var(--tui-space-2);
+    border-block-end: var(--tui-semantic-border-normal) solid var(--tui-line);
+  }
+  .template-ledger > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--tui-space-2); }
+  .template-path > li { display: grid; grid-template-columns: 3ch minmax(0,1fr) auto; align-items: start; gap: var(--tui-space-2); }
+  .template-index { color: var(--tui-accent); }
+  .template-splash { text-align: center; }
+  .template-splash svg { display: block; inline-size: min(100%, 16ch); margin-inline: auto; color: var(--tui-accent); }
+</style>
