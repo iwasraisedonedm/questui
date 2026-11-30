@@ -6,7 +6,7 @@ import { roadmap, decodeExample } from '../packages/blocks/src/roadmap.mjs';
 import { instrumentCoverage } from '../apps/docs/src/lib/instrument-coverage.mjs';
 import { instrumentBlocks } from '../packages/blocks/src/instrument-catalog.mjs';
 import { termcnVariants } from '../apps/docs/src/lib/termcn-variants.mjs';
-import { illustrationFamilies } from '../packages/blocks/src/illustration-catalog.mjs';
+import { illustrationFamilies } from '../packages/blocks/src/illustrations/illustration-catalog.mjs';
 import { blocks, blockDescriptor, emitBlockFiles } from '../apps/docs/src/lib/registry-blocks.mjs';
 import { emitWidget, widgetRecipes } from '../apps/docs/src/lib/registry-widgets.mjs';
 import { emitRegistryModules } from '../apps/docs/src/lib/registry-dependencies.mjs';

@@ -6,6 +6,10 @@ An Astro-native component framework for terminal-inspired interfaces. Components
 
 - `packages/ui` contains the installable Astro components and theme.
 - `apps/docs` is the component showcase and documentation site. It also serves the shadcn-compatible registry at `/r`.
+- `packages/blocks` owns composable sections and illustrations; `packages/widgets` owns task panels and diagram recipes.
+- `templates` owns page layouts and complete application starters.
+
+Browse the UI by type and name at `/catalog/` (machine-readable: `/ui-catalog.json`). See the [UI architecture and naming rules](docs/components/UI-ARCHITECTURE.md).
 
 ## Get started
 

@@ -1,0 +1,236 @@
+import components from '../../../public/component-catalog.json';
+import { blocks } from '../../../../../packages/blocks/src/catalog.mjs';
+import { illustrationFamilies } from '../../../../../packages/blocks/src/illustrations/illustration-catalog.mjs';
+import { widgetRecipes } from '../../../../../packages/widgets/src/catalog.mjs';
+import { diagramAtlas } from '../../../../../packages/widgets/src/diagram-atlas.mjs';
+import { applicationStarters } from '../../../../../templates/application-catalog.mjs';
+import { pageGroups } from '../../../../../templates/publication/catalog.mjs';
+import { catalogFamilies } from '../catalog-families.mjs';
+
+const sections = new Map(catalogFamilies.map(({ id, label }) => [id, label]));
+const diagramTypes = new Map(diagramAtlas.map(({ slug, type }) => [slug, type]));
+const foundation = new Set([
+  'Box',
+  'Grid',
+  'GridItem',
+  'SectionFrame',
+  'Heading',
+  'Text',
+  'Label',
+  'Separator',
+  'Divider',
+]);
+const extraMotion = new Set(['BorderBeam', 'TypingIndicator', 'Spinner', 'Loader']);
+const relatedParts = new Map([
+  ['CardDouble', 'Card'],
+  ['GridItem', 'Grid'],
+  ['BorderBeam', 'Border motion'],
+  ['AnimatedCounter', 'Counter motion'],
+  ['Marquee', 'Marquee'],
+  ['Reveal', 'Reveal'],
+  ['Loader', 'Loading indicators'],
+  ['Spinner', 'Loading indicators'],
+  ['TypingIndicator', 'Typing indicator'],
+  ...['Typewriter', 'TextScramble', 'CharacterReveal', 'TextGlitch', 'CursorBlink'].map((name) => [
+    name,
+    'Text motion',
+  ]),
+]);
+const relatedSections = new Map([
+  ['Card', 'Cards & containers'],
+  ['CardDouble', 'Cards & containers'],
+  ['Grid', 'Layout foundations'],
+  ['GridItem', 'Layout foundations'],
+]);
+const titleFromKind = (kind) => kind.replace(/([a-z])([A-Z])/g, '$1 $2');
+
+const componentEntries = components.components.map(({ slug, name, family, usageUrl, registryUrl }) => ({
+  id: slug,
+  title: name,
+  preview: usageUrl,
+  registryUrl,
+  section: relatedSections.get(name) ?? sections.get(family) ?? family,
+  group: relatedParts.get(name) ?? name,
+  category:
+    family === 'motion' || extraMotion.has(name)
+      ? 'animations'
+      : family === 'design-primitives' || foundation.has(name)
+        ? 'primitives'
+        : 'components',
+}));
+
+const collator = new Intl.Collator('en', { numeric: true });
+const sorted = (a, b) => collator.compare(a, b);
+const nameKey = (name) =>
+  name
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, '');
+
+/**
+ * @typedef {{id: string, title: string, preview: string, registryUrl?: string, note?: string}} Item
+ * @typedef {Item & {section: string, group: string}} Entry
+ */
+
+/** @param {Entry[]} entries */
+function organize(entries) {
+  const byName = Map.groupBy(entries, ({ title }) => nameKey(title));
+  // Identically named items belong together even if their original subjects differ.
+  const location = (/** @type {Entry} */ entry) => {
+    const peers = byName.get(nameKey(entry.title)) ?? [];
+    return peers.length > 1 ? { section: 'Shared names', group: peers[0].title } : entry;
+  };
+  return [...Map.groupBy(entries, (entry) => location(entry).section)]
+    .sort(([a], [b]) => sorted(a, b))
+    .map(([label, members]) => ({
+      label,
+      families: [...Map.groupBy(members, (entry) => location(entry).group)]
+        .sort(([a], [b]) => sorted(a, b))
+        .map(([name, variants]) => ({
+          name,
+          items: variants
+            .map(({ section: _section, group: _group, ...item }) => item)
+            .sort((a, b) => sorted(a.title, b.title) || sorted(a.id, b.id)),
+        })),
+    }));
+}
+
+/** @param {string} id @param {string} title @param {string} description @param {string} gallery @param {Entry[]} entries */
+function directory(id, title, description, gallery, entries) {
+  if (!entries.length || new Set(entries.map((entry) => entry.id)).size !== entries.length)
+    throw Error('Empty directory or repeated item ID: ' + id);
+  return { id, title, description, gallery, count: entries.length, sections: organize(entries) };
+}
+
+/** @param {string} category @param {(entry: (typeof componentEntries)[number]) => string} section */
+const exportsFor = (category, section) =>
+  componentEntries
+    .filter((entry) => entry.category === category)
+    .map(({ category: _category, ...entry }) => ({
+      ...entry,
+      section: section(entry),
+    }));
+/** @param {(typeof widgetRecipes)[number]} recipe */
+const widget = ({ name, title, category, route }) => ({
+  id: name,
+  title,
+  preview: route,
+  registryUrl: '/r/' + name + '.json',
+  section: category,
+  group: title,
+});
+
+export const uiDirectories = [
+  directory(
+    'components',
+    'Components',
+    'Reusable controls, content and UI patterns.',
+    '/components/browse/',
+    exportsFor('components', (entry) => entry.section),
+  ),
+  directory(
+    'primitives',
+    'Primitives',
+    'Low-level structure, type, linework and visual building blocks.',
+    '/components/browse/design-primitives/',
+    exportsFor('primitives', (entry) => entry.section),
+  ),
+  directory(
+    'blocks',
+    'Blocks',
+    'Ready-to-place sections and workbenches. Shared implementations are grouped without changing install IDs.',
+    '/blocks/',
+    blocks.map(({ name, title, route, category, kind }) => ({
+      id: name,
+      title,
+      preview: route,
+      registryUrl: '/r/' + name + '.json',
+      section: category,
+      group: titleFromKind(kind),
+    })),
+  ),
+  directory(
+    'illustrations',
+    'Illustrations',
+    'Static terminal artwork. Existing references that share one scene retain every reference ID.',
+    '/illustrations/',
+    illustrationFamilies.flatMap((family) =>
+      family.entries.map(({ plateId, name, references }) => ({
+        id: family.slug + '/' + plateId,
+        title: name,
+        preview: family.route + '#' + plateId,
+        section: family.title,
+        group: name,
+        note: references.join(' / '),
+      })),
+    ),
+  ),
+  directory(
+    'pages',
+    'Pages',
+    'Full-page compositions grouped by page type, with all layouts intact.',
+    '/pages/',
+    pageGroups.flatMap(({ label, route, variants }) =>
+      variants.map(({ kind, variant, title, preview }) => ({
+        id: kind + '/' + variant,
+        title,
+        preview,
+        section: 'Page types',
+        group: label,
+        note: route,
+      })),
+    ),
+  ),
+  directory(
+    'animations',
+    'Animations',
+    'Opt-in effects and animated indicators. The previews document accessible and reduced-motion behavior.',
+    '/terminal-study/#motion',
+    exportsFor('animations', () => 'Motion patterns'),
+  ),
+  directory(
+    'widgets',
+    'Widgets',
+    'Self-contained panels for a single task, using caller-owned data.',
+    '/widgets/',
+    widgetRecipes.filter(({ slug }) => !diagramTypes.has(slug)).map(widget),
+  ),
+  directory(
+    'diagrams',
+    'Diagrams',
+    'Data and system diagrams indexed by type. These recipes live in the widgets workspace.',
+    '/widgets/diagram-atlas/',
+    widgetRecipes.flatMap((recipe) => {
+      const type = diagramTypes.get(recipe.slug);
+      return type ? [{ ...widget(recipe), group: type }] : [];
+    }),
+  ),
+  directory(
+    'starters',
+    'Starters',
+    'Scaffoldable applications with multiple routes, distinct from individual page layouts.',
+    '/starters/',
+    applicationStarters.map(({ name, title }) => ({
+      id: name,
+      title,
+      preview: '/starters/#' + name,
+      section: 'Applications',
+      group: title,
+    })),
+  ),
+];
+
+// Cross-type homonyms remain independently classified, but can be compared by name.
+export const sharedNames = [
+  ...Map.groupBy(
+    uiDirectories.flatMap(({ title, sections }) =>
+      sections.flatMap(({ families }) =>
+        families.flatMap(({ items }) => items.map((item) => ({ ...item, category: title }))),
+      ),
+    ),
+    ({ title }) => nameKey(title),
+  ).values(),
+]
+  .filter((items) => new Set(items.map(({ category }) => category)).size > 1)
+  .map((items) => ({ name: items[0].title, items }))
+  .sort((a, b) => sorted(a.name, b.name));
