@@ -1,0 +1,61 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { Button, FormField, ImageCompare, Input, Select, Slider, TreeTable } from 'astro-tui-components';
+const before={src:'/images/compare-before.svg',alt:'Intake sends work directly to delivery',label:'Direct route'};
+const after={src:'/images/compare-after.svg',alt:'Intake routes work through review before delivery',label:'Reviewed route'};
+const columns=[{key:'state',label:'State'},{key:'checks',label:'Checks',numeric:true}];
+const nodes=[
+  {label:'Routing',expanded:true,cells:{state:'Review',checks:3},children:[
+    {label:'Intake',cells:{state:'Ready',checks:1}},
+    {label:'Review gate',cells:{state:'Review',checks:2},children:[{label:'Owner confirmation',cells:{state:'Pending',checks:0}}]},
+    {label:'Delivery',cells:{state:'Ready',checks:1}},
+  ]},
+  {label:'Fallback',cells:{state:'Retained',checks:1}},
+];
+---
+<SiteLayout title="Comparison Workbench" description="Inspect a visual change, its tree of evidence, and native controls." paletteControl={true}>
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells data-tui-density="compact">
+    <nav aria-label="Component catalogs" class="tui-inline-flow"><a href="/components/browse/" class="underline">Components</a><a href="/blocks/" class="underline">Blocks</a></nav>
+    <div class="tui-frame tui-frame--workspace compare-workbench tui-flow">
+      <h1 class="tui-frame-title"><span aria-hidden="true">[ </span>COMPARISON WORKBENCH<span aria-hidden="true"> ]</span></h1>
+      <p>Inspect how a review step changes the route. All changes stay in this sample.</p>
+      <section class="tui-frame tui-frame--region compare-region tui-flow">
+        <h2 class="tui-frame-title"><span aria-hidden="true">[ </span>ROUTING DIFF<span aria-hidden="true"> ]</span></h2>
+        <div class="compare-workbench-grid">
+          <div><ImageCompare label="Route comparison" {before} {after} ratio="16:9" position={41} /></div>
+          <div><TreeTable label="Review evidence" branchHeading="Evidence" {nodes} {columns}/></div>
+        </div>
+      </section>
+      <form class="compare-workbench-controls" aria-label="Sample review settings">
+        <button type="submit" disabled hidden>Submission unavailable</button>
+        <div>
+          <FormField forId="review-owner" label="Review owner" appearance="inset" description="Sample value only.">
+            <Input id="review-owner" value="Operations" aria-describedby="review-owner-description"/>
+          </FormField>
+        </div>
+        <div>
+          <Select label="Evidence view" visibleRows={3}>
+            <option selected>All evidence</option><option>Ready for review</option><option>Needs an owner</option>
+          </Select>
+        </div>
+        <div class="tui-flow">
+          <Slider label="Review threshold" min={0} max={100} value={70} unit="%" appearance="dial" />
+          <div><Button type="reset" variant="outline">Reset example</Button></div>
+        </div>
+      </form>
+    </div>
+  </main>
+</SiteLayout>
+<style>
+  .compare-workbench { margin-block-start:var(--tui-space-3); }
+  .compare-region { margin-block-start:var(--tui-space-3); padding:var(--tui-space-3); }
+  .compare-workbench-grid,.compare-workbench-controls {
+    display:grid; gap:var(--tui-geometry-border); min-inline-size:0;
+    border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-line);
+  }
+  .compare-workbench-grid > div,.compare-workbench-controls > * { min-inline-size:0; background:var(--tui-panel); padding:var(--tui-space-2); align-content:start; }
+  .compare-workbench-controls { grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+  @media (min-width:51rem) {
+    .compare-workbench-grid { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
+  }
+</style>

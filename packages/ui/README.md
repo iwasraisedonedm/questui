@@ -76,7 +76,7 @@ The package exports these Astro components:
 - **Actions and status:** `ActionBar`, `ActionButton`, `Alert`, `Avatar`, `Badge`, `Button`, `Loader`, `Message`, `Progress`, `Spinner`, `Banner`, `MultiProgress`, `ProgressCircle`, `Skeleton`, `StatusMessage`, `Toast`, `NotificationCenter`, `ActivityIndicator`
 - **Forms:** `Checkbox`, `ComboBox`, `DatePicker`, `Input`, `Radio`, `Range`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`, `EmailInput`, `NumberInput`, `PasswordInput`, `MaskedInput`, `SearchInput`, `PathInput`, `OTPInput`, `TimePicker`, `CheckboxGroup`, `MultiSelect`, `TreeSelect`, `TagInput`, `ColorPicker`, `SegmentedControl`, `TransferList`
 - **Layout and navigation:** `Accordion`, `BreadCrumbs`, `Box`, `Card`, `CardDouble`, `Divider`, `Grid`, `GridItem`, `AspectRatio`, `Center`, `Columns`, `Stack`, `Spacer`, `ScrollView`, `Inset`, `FieldsetFrame`, `SectionFrame`, `PanelGroup`, `CrosshairDivider`, `CharacterGrid`, `ResizablePane`, `Menu`, `Navigation`, `Separator`, `SidebarLayout`, `Tabs`, `View`, `CommandPalette`, `Pagination`, `Stepper`, `Sidebar`, `NavigationRail`, `History`, `ShortcutMenu`
-- **Overlays and data display:** `Dialog`, `Drawer`, `Popover`, `Table`, `Tooltip`, `TreeView`
+- **Overlays and data display:** `Dialog`, `Drawer`, `Popover`, `Table`, `Tooltip`, `TreeView`, `TreeTable`
 - **Typography and content:** `Code`, `CodeBlock`, `Heading`, `Label`, `Mark`, `Pre`, `Text`, `TypographyBlock`, `BigText`, `Digits`, `GradientText`, `KeyChord`, `Tag`, `AsciiArt`, `PromptLine`, `TruncatedText`
 
 - **Data and developer utilities:** `KeyValue`, `Definition`, `KeyboardShortcuts`, `GitStatus`, `Log`, `JsonView`, `DiffView`
@@ -116,7 +116,7 @@ The package exports these Astro components:
 
 **Reusable compositions:** `ButtonGroup`, `InputGroup`, `PhoneInput`, `EmojiPicker`, `Questionnaire`, `PreviewCard`, `MessageScroller`, `ToastStack`. See the [reference capability crosswalk](../../docs/components/REFERENCE-COMPONENT-CROSSWALK.md) for canonical names and composition recipes.
 
-**Extended catalog:** `ColorSwatch`, `Cascader`, `FilterPanel`, `ReorderList`, `KanbanBoard`, `IconTile`, `PaletteField`, `Clipboard`, `PeriodField`, `PeriodCalendar`, `ScheduleBoard`, `Timer`, `Tour`, `GridList`, `MeterGroup`, `RatingDisplay`, `EditableField`, `MentionInput`, `SignaturePad`, `ImageCropper`, `QrCode`, `Marquee`, `TagGroup`, `ScrollSpy`. See the [ReUI and Hamur coverage map](../../docs/components/REUI-HAMUR-CROSSWALK.md).
+**Extended catalog:** `ColorSwatch`, `Cascader`, `FilterPanel`, `ReorderList`, `KanbanBoard`, `IconTile`, `PaletteField`, `Clipboard`, `PeriodField`, `PeriodCalendar`, `ScheduleBoard`, `Timer`, `Tour`, `GridList`, `MeterGroup`, `RatingDisplay`, `EditableField`, `MentionInput`, `SignaturePad`, `ImageCropper`, `ImageCompare`, `QrCode`, `Marquee`, `TagGroup`, `ScrollSpy`. See the [ReUI and Hamur coverage map](../../docs/components/REUI-HAMUR-CROSSWALK.md).
 
 ## Themes
 

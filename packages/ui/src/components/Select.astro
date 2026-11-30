@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'select'> & { label?: string };
-const { label, class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'select'> & { label?: string; visibleRows?: number };
+const { label, visibleRows, class: className, ...attributes } = Astro.props;
+const listSize=typeof visibleRows==='number'&&Number.isFinite(visibleRows) ? Math.max(2,Math.min(20,Math.trunc(visibleRows))) : attributes.size;
 ---
-<label class="tui-field">{label && <span class="tui-label">{label}</span>}<select {...attributes} class:list={['tui-control', 'tui-select', className]}><slot /></select></label>
+<label class="tui-field">{label && <span class="tui-label">{label}</span>}<select {...attributes} size={listSize} class:list={['tui-control', 'tui-select', (attributes.multiple||Number(listSize)>1)&&'tui-selection-list', className]}><slot /></select></label>

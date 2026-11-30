@@ -1,0 +1,102 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Column={key:string;label:string;numeric?:boolean};
+type Cell=string|number|null;
+interface Node {label:string;cells?:Record<string,Cell>;children?:Node[];expanded?:boolean;}
+type Own={label:string;columns:Column[];nodes:Node[];branchHeading?:string;emptyLabel?:string};
+type Props=Omit<HTMLAttributes<'table'>,keyof Own>&Own;
+const {label,columns,nodes,branchHeading='Item',emptyLabel='No rows',class:className,...attributes}=Astro.props;
+const id='tui-tree-table-'+crypto.randomUUID();
+type Row={node:Node;key:string;parent?:Row;depth:number;index:number;branch:boolean};
+const rows:Row[]=[];
+const ancestors=new Set<Node>();
+const frames=[{nodes,index:0,parent:undefined as Row|undefined}];
+let i=0;
+while(frames.length){
+  const frame=frames[frames.length-1]!;
+  const node=frame.nodes[frame.index++];
+  if(!node){
+    if(frame.parent)ancestors.delete(frame.parent.node);
+    frames.pop();
+    continue;
+  }
+  // Cycles are invalid input. Skip any reference to an active ancestor rather than looping.
+  if(ancestors.has(node))continue;
+  const children=(node.children??[]).filter(child=>child!==node&&!ancestors.has(child));
+  const row:Row={node,key:id+'-'+i++,parent:frame.parent,depth:(frame.parent?.depth??-1)+1,index:frame.index,branch:children.length>0};
+  rows.push(row);
+  if(children.length){ancestors.add(node);frames.push({nodes:children,index:0,parent:row});}
+}
+const fields=[...new Map(columns.map(column=>[column.key,column])).values()];
+---
+<tui-tree-table>
+  <div class="tui-tree-table-scroll" role="region" aria-label={label} tabindex="0">
+    <table {...attributes} class:list={['tui-table tui-tree-table',className]}>
+      <caption>{label}</caption>
+      <thead><tr><th scope="col">{branchHeading}</th>{fields.map(column=><th scope="col" class:list={[column.numeric&&'tui-tree-number']}>{column.label}</th>)}</tr></thead>
+      <tbody>
+        {rows.map(({node,key,parent,depth,index,branch})=><tr id={key} data-branch-row data-parent-row={parent?.key} data-initial-open={node.expanded?'true':'false'}>
+          <th scope="row">
+            <div class="tui-tree-cell" style={'--tui-tree-depth:'+Math.min(depth,6)}>
+              {branch?<button type="button" data-tree-disclose hidden aria-expanded="true" aria-label={'Toggle '+node.label}><span aria-hidden="true">▸</span></button>:<span class="tui-tree-spacer" aria-hidden="true"></span>}
+              <span>{node.label}{parent&&<span class="sr-only"> (within {parent.node.label}, item {index})</span>}</span>
+            </div>
+          </th>
+          {fields.map(column=><td class:list={[column.numeric&&'tui-tree-number']}>{node.cells?.[column.key]??'—'}</td>)}
+        </tr>)}
+        {!rows.length&&<tr><td colspan={fields.length+1}>{emptyLabel}</td></tr>}
+      </tbody>
+    </table>
+  </div>
+</tui-tree-table>
+<script>
+  class TuiTreeTable extends HTMLElement {
+    connectedCallback(){
+      const rows=[...this.querySelectorAll<HTMLTableRowElement>('[data-branch-row]')];
+      const toggles=new Map<string,HTMLButtonElement>();
+      const render=()=>{
+        const visible=new Set<string>();
+        for(const row of rows){
+          const parent=row.dataset.parentRow;
+          row.hidden=!!parent&&(!visible.has(parent)||toggles.get(parent)?.getAttribute('aria-expanded')!=='true');
+          if(!row.hidden)visible.add(row.id);
+        }
+      };
+      for(const row of rows){
+        const toggle=row.querySelector<HTMLButtonElement>('[data-tree-disclose]');
+        if(!toggle)continue;
+        toggles.set(row.id,toggle);
+        toggle.setAttribute('aria-expanded',row.dataset.initialOpen??'false');
+        toggle.hidden=false;
+      }
+      this.onclick=event=>{
+        if(!(event.target instanceof Element))return;
+        const button=event.target.closest<HTMLButtonElement>('[data-tree-disclose]');
+        if(!button||button.closest('tui-tree-table')!==this)return;
+        const focused=document.activeElement;
+        button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
+        render();
+        if(focused?.closest('tr[hidden]'))button.focus();
+      };
+      render();
+    }
+  }
+  if(!customElements.get('tui-tree-table'))customElements.define('tui-tree-table',TuiTreeTable);
+</script>
+<style>
+  tui-tree-table { display:block; min-inline-size:0; }
+  .tui-tree-table-scroll { overflow:auto; border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); }
+  .tui-tree-table-scroll:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:2px; }
+  .tui-tree-table { inline-size:100%; }
+  .tui-tree-table [hidden] { display:none; }
+  .tui-tree-table caption { padding:var(--tui-space-2); text-align:start; font-weight:600; background:var(--tui-raised); }
+  .tui-tree-table td,.tui-tree-table th { overflow-wrap:anywhere; }
+  .tui-tree-table tbody th { text-align:start; }
+  .tui-tree-table .tui-tree-number { text-align:end; font-variant-numeric:tabular-nums; }
+  .tui-tree-cell { display:flex; align-items:center; gap:var(--tui-space-1); padding-inline-start:calc(var(--tui-tree-depth) * .5ch); }
+  .tui-tree-cell button { min-inline-size:var(--tui-control-sm); min-block-size:var(--tui-control-sm); padding:var(--tui-space-1); border:var(--tui-geometry-border) solid var(--tui-control-line); background:var(--tui-bg); cursor:pointer; }
+  .tui-tree-cell button:is(:hover,:focus-visible) { background:var(--tui-accent-strong); color:var(--tui-fg); }
+  .tui-tree-cell button:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:2px; }
+  .tui-tree-cell button[aria-expanded="true"] > span { display:inline-block; transform:rotate(90deg); }
+  .tui-tree-spacer { flex:none; inline-size:var(--tui-control-sm); }
+</style>

@@ -45,7 +45,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 |---|---|---|
 | `Input` | `size`: `sm`, `md`, `lg` (default `md`) | Native input attributes; use a separate `Label` or `aria-label`. |
 | `Textarea` | `size`: `sm`, `md`, `lg` (default `md`), `rows` (default `4`) | Native textarea attributes. `value` is emitted as native initial text. `autosize` enables CSS field sizing where supported; rows and manual resize remain the fallback. |
-| `Select` | `label` | Default slot contains native `<option>` elements; other select attributes are forwarded. |
+| `Select` | `label` | Default slot contains native `<option>` elements; other select attributes are forwarded. Set visibleRows from 2 to 20 for a visible native list, optionally with multiple. |
 | `Checkbox` | `label` (optional) | Native checkbox; default slot can provide rich label content. |
 | `Radio` | `name`, `options` (`{ value, label, disabled? }[]`), `value`, `legend`, `required`, `disabled`, `orientation`: `vertical`, `horizontal` | Options render as one native radio group. |
 | `Toggle` | `label`, `onLabel` (default `ON`), `offLabel` (default `OFF`) | Native checkbox with switch semantics and native form value. |
@@ -84,6 +84,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Tooltip` | `content`, `placement`: `top`, `bottom` | Default slot holds a short label or control; the tooltip appears on hover or focus. A plain-text trigger receives one keyboard focus stop; when the slot contains focusable controls, the wrapper stop is removed and the tooltip description is associated with those controls. |
 | `Table` | `caption`, `compact` | Default slot contains semantic table sections/rows; optional named `caption` slot. |
 | `TreeView` | `label` (default `Tree`) | Default slot supports nested `<details><summary>` and lists. Up/Down moves through visible nodes, Home/End moves to the first/last, Right expands or enters, and Left collapses or returns to the parent. Disclosure changes preserve the focused visible item as the roving tab stop. |
+| `TreeTable` | Native hierarchical read-only table with disclosure buttons. Props: label, columns, nodes, branchHeading and emptyLabel. Node expanded sets initial state; all rows remain readable without JS. |
 
 ## Themes
 
@@ -341,7 +342,7 @@ Charts accept bounded dashboard datasets, filter invalid values and provide exac
 | `AudioPlayer` | Native audio playback with transcript slot; caller supplies media. |
 | `FilePreview` | File metadata and escaped plain-text preview, never executes file contents. |
 | `MediaFrame` | Aspect-ratio media presentation frame with header and caption. |
-| `FormField` | Label, description and error IDs; caller connects slotted control aria-describedby and aria-invalid. |
+| `FormField` | Label, description and error IDs; caller connects slotted control aria-describedby and aria-invalid. Set appearance to inset for an always-visible in-field label around a single directly slotted control. |
 | `FormGroup` | Native fieldset and legend with disabled inheritance. |
 | `FormError` | Error summary with optional links to invalid controls. |
 | `StagedForm` | Validated text, number and select fields with an explicit diff, local apply and discard. |
@@ -572,6 +573,7 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 | `MentionInput` | Insert a caller-supplied mention at the caret or replace a partially typed handle. Form remains a normal textarea. |
 | `SignaturePad` | Type a name or draw with a pointer. Drawing data is a bounded stroke-coordinate payload, not identity verification. It stays local until form submission. |
 | `ImageCropper` | Preview a crop with keyboard-accessible percentage fields. Caller applies the crop and validates submitted coordinates. |
+| `ImageCompare` | Two accessible images with an enhanced native range reveal, horizontal or vertical; before and after each require a src and alt and may have a label. Without scripts both full images remain readable. |
 | `QrCode` | Render an externally encoded binary QR matrix with a four-module quiet zone and text fallback. No encoding, redirects, or tracking. |
 | `Marquee` | Optional scrolling text strip. Motion is opt-in, reduced-motion is honored, and Pause shows the full static list. |
 | `TagGroup` | Render labeled tags. Provide removeName only when a real form needs to receive the requested removal. |

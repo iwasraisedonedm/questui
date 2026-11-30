@@ -23,7 +23,9 @@ test('component directory is keyboard-reachable without JavaScript at 320px', as
     await expect(page).toHaveURL(/#usage-date-picker$/);
     await page.getByRole('link', { name: 'View in full catalog' }).click();
     await expect(page).toHaveURL(/\/components\/#forms$/);
-    await expect(page.locator('[data-component-preview]')).toHaveCount(357);
+    const catalog = await context.request.get('/component-catalog.json');
+    expect(catalog.ok()).toBe(true);
+    await expect(page.locator('[data-component-preview]')).toHaveCount((await catalog.json()).count);
   } finally {
     await context.close();
   }
