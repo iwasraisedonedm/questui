@@ -1,0 +1,71 @@
+---
+import Button from '../../packages/ui/src/components/Button.astro';
+import Input from '../../packages/ui/src/components/Input.astro';
+import Textarea from '../../packages/ui/src/components/Textarea.astro';
+import FormField from '../../packages/ui/src/components/FormField.astro';
+import SectionFrame from '../../packages/ui/src/components/SectionFrame.astro';
+import FeedbackLoop from '../../packages/widgets/src/batch-13/feedback-loop-rail.astro';
+import PageLead from './PageLead.astro';
+import { leads, loop, session } from './content';
+interface Props { kind:string;variant:string;href:(kind:string)=>string;contactAction?:string;bookingUrl?:string; }
+const {kind,variant,href,contactAction,bookingUrl}=Astro.props;
+const localPath = (value: string | undefined) => typeof value === 'string' && /^\/(?![\\/])[^\\\s]*$/.test(value);
+const submitTo=localPath(contactAction) ? contactAction : undefined;
+let scheduler = localPath(bookingUrl) ? bookingUrl : undefined;
+if(!scheduler && bookingUrl) {
+  try {
+    const candidate = new URL(bookingUrl);
+    if(candidate.protocol === 'https:' && !candidate.username && !candidate.password) scheduler = candidate.href;
+  } catch { /* Invalid inputs stay disconnected. */ }
+}
+const lead=leads[kind]!;
+const FormHost = submitTo ? "form" : "div";
+const previewId='contact-'+crypto.randomUUID();
+const routes=[
+  {title:'New project',detail:'Share the desired outcome and the smallest scope worth changing.'},
+  {title:'Existing work',detail:'Include the project name and the issue. Use your existing support channel if available.'},
+  {title:'General question',detail:'Start with the FAQ when your question is about process or timing.'},
+];
+---
+<PageLead {...lead} second={kind==='book' ? {label:'Ask a question',href:href('contact')} : {label:'Read the FAQ',href:href('faq')}} />
+{kind==='book' ? <>
+  <div class:list={['pub-split',variant==='intake'&&'pub-side-first']}>
+    {variant==='intake' && <aside class="pub-raised pub-flow">
+      <h2 class="pub-section-title">Bring one concrete example</h2>
+      <ul role="list" class="pub-flow"><li>01 / Current handoff</li><li>02 / Known constraints</li><li>03 / Who can confirm success</li></ul>
+    </aside>}
+    <section class="pub-panel pub-flow">
+      <h2 class="pub-section-title">Session format</h2>
+      <dl class="tui-kv">{session.map(item=><div><dt>{item.key}</dt><dd>{item.value}</dd></div>)}</dl>
+      <p>Booking details and availability belong to the host scheduler.</p>
+      {scheduler ? <div><Button href={scheduler}>Open scheduler</Button></div> : <p class="pub-inset">Booking is not connected in this preview. No time slot can be reserved.</p>}
+    </section>
+    {variant==='agenda' && <SectionFrame heading="What happens next" headingLevel={2}>
+      <p>After scheduling, confirm the time zone and keep your confirmation from the host.</p>
+    </SectionFrame>}
+  </div>
+  <FeedbackLoop title="First-call sequence" data={loop} />
+</> : <>
+  <div class:list={['pub-split',variant==='directory'&&'pub-side-first']}>
+    {variant==='directory' && <aside class="pub-raised pub-flow"><h2 class="pub-section-title">Inquiry directory</h2>
+      {routes.map(route=><div class="pub-inset pub-flow"><h3 class="tui-type-heading">{route.title}</h3><p>{route.detail}</p></div>)}
+    </aside>}
+    <section class="pub-panel pub-flow" aria-labelledby={previewId+'-title'}>
+      <h2 class="pub-section-title" id={previewId+'-title'}>Message form</h2>
+      {!submitTo && <p class="pub-inset">Message submission is disabled until a host endpoint is configured.</p>}
+      <FormHost {...(submitTo ? {action:submitTo,method:"post"} : {})}>
+        <fieldset class="pub-form" disabled={!submitTo}>
+          <legend class="sr-only">Contact details and message</legend>
+          <FormField label="Your name" forId={previewId+'-name'} required><Input id={previewId+'-name'} name="name" autocomplete="name" required maxlength={120} /></FormField>
+          <FormField label="Email address" forId={previewId+'-email'} required><Input id={previewId+'-email'} name="email" type="email" autocomplete="email" required maxlength={254} /></FormField>
+          <FormField label="Message" forId={previewId+'-message'} required><Textarea id={previewId+'-message'} name="message" required maxlength={4000} /></FormField>
+          <div><Button type="submit">Send message</Button></div>
+        </fieldset>
+      </FormHost>
+      <p><a href={href('privacy')} class="pub-link">Read the privacy notice</a></p>
+    </section>
+    {variant==='dispatch' && <aside class="pub-raised pub-flow"><h2 class="pub-section-title">Route the inquiry</h2>
+      {routes.map(route=><div class="pub-inset pub-flow"><h3 class="tui-type-heading">{route.title}</h3><p>{route.detail}</p></div>)}
+    </aside>}
+  </div>
+</>}

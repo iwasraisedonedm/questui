@@ -1,0 +1,50 @@
+---
+import ArticleCard from '../../packages/ui/src/components/ArticleCard.astro';
+import TableOfContents from '../../packages/ui/src/components/TableOfContents.astro';
+import Timeline from '../../packages/ui/src/components/Timeline.astro';
+import LinedJournal from '../../packages/blocks/src/LinedJournal.astro';
+import FeedbackLoop from '../../packages/widgets/src/batch-13/feedback-loop-rail.astro';
+import PageLead from './PageLead.astro';
+import PageDiagram from './PageDiagram.astro';
+import { articleBody, leads, loop, posts as source } from './content';
+interface Props {kind:string;variant:string;slug?:string;href:(kind:string,slug?:string)=>string;}
+const {kind,variant,slug,href}=Astro.props;
+const posts=source.map(post=>({...post,href:href('blog',post.slug)}));
+const asCard=({slug: _slug,...card}:typeof posts[number])=>card;
+const cards=posts.map(asCard);
+const post=posts.find(item=>item.slug===slug) ?? posts[0]!;
+const lead=kind==='article' ? {...leads.article!,title:post.label,description:post.description} : leads.blog!;
+const chapters=articleBody[post.slug] ?? [];
+const outline=chapters.map((chapter,i)=>({label:chapter.title,href:'#note-'+(i+1)}));
+---
+<PageLead {...lead} first={kind==='article' ? {label:'Back to journal',href:href('blog')} : undefined}>
+  {kind==='article' && <p class="tui-type-meta">{post.author} / <time datetime={post.published}>{post.published}</time> / {post.category}</p>}
+</PageLead>
+{kind==='blog' ? (variant==='featured' ? <>
+  <div class="pub-split pub-panes">
+    <section class="pub-raised pub-flow"><h2 class="pub-section-title">Lead story</h2><ArticleCard {...cards[0]!} /></section>
+    <section class="pub-inset pub-flow"><h2 class="pub-section-title">From intake to evidence</h2><PageDiagram /></section>
+  </div>
+  <LinedJournal title="Also in this edition" description="Follow the companion design and systems notes." posts={cards.slice(1)} layout="index" />
+</> : variant==='grid' ? <>
+  <LinedJournal title="The fieldwork journal" description="Three different views of the same operating practice." posts={cards} />
+  <div class="pub-split"><FeedbackLoop title="Editorial loop" data={loop} /><aside class="pub-raised pub-flow"><h2 class="pub-section-title">Topic guide</h2>{posts.map(item=><a class="pub-link" href={item.href}>{item.category}: {item.label}</a>)}</aside></div>
+</> : <>
+  <div class="pub-reading">
+    <LinedJournal title="All entries" description="Newest first." posts={[...cards].sort((a,b)=>b.published.localeCompare(a.published))} layout="index" />
+    <Timeline label="Publication timeline" events={posts.map(item=>({title:item.label,date:item.published,detail:item.category}))} />
+  </div>
+</>) : <>
+  <div class:list={[variant==='reading'?'pub-flow':'pub-reading',variant==='reference'&&'pub-side-first']}>
+    {variant==='reference' && <aside class="pub-flow"><TableOfContents label="Article chapters" items={outline} /><PageDiagram /></aside>}
+    <article class="pub-panel pub-flow pub-prose">
+      {variant==='reading' && <TableOfContents label="In this article" items={outline} />}
+      {chapters.map((chapter,i)=><section id={'note-'+(i+1)} tabindex="-1" class="pub-flow">
+        <h2 class="pub-section-title">{chapter.title}</h2><p>{chapter.body}</p>
+        {variant==='reading' && i===0 && <PageDiagram />}
+      </section>)}
+    </article>
+    {variant==='field-note' && <aside class="pub-raised pub-flow"><h2 class="pub-section-title">Evidence panel</h2><TableOfContents label="Field note sections" items={outline} /><FeedbackLoop title="What the next reviewer sees" data={loop} /></aside>}
+  </div>
+  <LinedJournal title="Related field notes" description="Continue with the adjacent design and operations practices." posts={posts.filter(item=>item.slug!==post.slug).map(asCard)} />
+</>}

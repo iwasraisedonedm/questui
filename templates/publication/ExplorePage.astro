@@ -1,0 +1,76 @@
+---
+import PageLead from './PageLead.astro';
+import PageDiagram from './PageDiagram.astro';
+import OfferingList from './OfferingList.astro';
+import Evidence from './Evidence.astro';
+import SectionFrame from '../../packages/ui/src/components/SectionFrame.astro';
+import Timeline from '../../packages/ui/src/components/Timeline.astro';
+import LinedTeam from '../../packages/blocks/src/LinedTeam.astro';
+import PlatformComparison from '../../packages/blocks/src/PlatformComparison.astro';
+import FeedbackLoop from '../../packages/widgets/src/batch-13/feedback-loop-rail.astro';
+import ServiceBlueprint from '../../packages/widgets/src/batch-08/service-blueprint.astro';
+import { leads, services, scenarios, crew, milestones, comparison, loop, blueprint } from './content';
+interface Props {kind:string;variant:string;href:(kind:string,slug?:string)=>string;}
+const {kind,variant,href}=Astro.props;
+const lead=leads[kind]!;
+const consult={label:'Plan a first call',href:href('book')};
+const browse={label:'Explore services',href:href('services')};
+---
+{kind==='home' && (variant==='signal' ? <>
+  <div class="tui-frame tui-frame--workspace pub-workspace pub-flow">
+    <p class="tui-frame-title" aria-hidden="true">[ SYSTEMS / FIELDWORK ]</p>
+    <div class="tui-frame tui-frame--region pub-region pub-flow">
+      <p class="tui-frame-title" aria-hidden="true">[ INTAKE → EVIDENCE ]</p>
+      <div class="pub-panes">
+        <PageLead {...lead} first={browse} second={consult} />
+        <div class="pub-raised pub-flow"><p class="tui-type-label">SYSTEM MAP / 01</p><PageDiagram /></div>
+      </div>
+    </div>
+  </div>
+  <OfferingList title="Choose where to start" entries={services} next={{label:'Open the solutions atlas',href:href('solutions')}} />
+  <Evidence />
+</> : variant==='dispatch' ? <>
+  <PageLead {...lead} center first={consult} second={browse} />
+  <OfferingList title="Dispatch directory" entries={services} />
+  <FeedbackLoop title="From first request to confirmed handoff" data={loop} />
+  <SectionFrame heading="Read how the work is done" headingLevel={2}><a class="pub-link" href={href('blog')}>Open the journal</a></SectionFrame>
+</> : <>
+  <PageLead {...lead} first={{label:'Read the delivery brief',href:href('blog','inspectable-handoffs')}} second={consult} />
+  <div class="pub-split"><div class="pub-raised pub-flow"><h2 class="pub-section-title">Delivery brief</h2><PageDiagram /></div><Timeline label="Project sequence" events={milestones} /></div>
+  <OfferingList title="Explore the work" entries={scenarios} next={{label:'See the solutions',href:href('solutions')}} />
+</>)}
+{kind==='about' && <>
+  <PageLead {...lead} first={consult} />
+  {variant==='roster' ? <>
+    <LinedTeam title="The studio roster" description="Three distinct responsibilities. One handoff record." members={crew} />
+    <div class="pub-split"><Timeline label="Origins and milestones" events={milestones} /><FeedbackLoop title="How the studio works" data={loop} /></div>
+  </> : <>
+    <div class="pub-split pub-side-first"><div class="pub-raised pub-flow"><h2 class="pub-section-title">Studio history</h2><Timeline label="Decision record" events={milestones} /></div><div class="pub-flow"><FeedbackLoop title="Practice" data={loop} /><SectionFrame heading="Our default" headingLevel={2}><p>Document the owner and evidence before adding automation.</p></SectionFrame></div></div>
+    <LinedTeam title="People behind the work" description="Responsibilities are visible, not implied." members={crew} />
+  </>}
+</>}
+{kind==='services' && <>
+  <PageLead {...lead} first={consult} second={{label:'See worked scenarios',href:href('solutions')}} />
+  {variant==='directory' ? <>
+    <OfferingList title="Service directory" entries={services} />
+    <Evidence />
+  </> : variant==='scope' ? <>
+    <PlatformComparison title="Choose a scope" description="Compare what ships and who owns it." {...comparison} />
+    <OfferingList title="Included capabilities" entries={services} />
+  </> : <>
+    <ServiceBlueprint title="Client delivery blueprint" data={blueprint} />
+    <div class="pub-split"><OfferingList title="Service capabilities" entries={services} /><FeedbackLoop title="Delivery feedback" data={loop} /></div>
+  </>}
+</>}
+{kind==='solutions' && <>
+  <PageLead {...lead} first={consult} second={browse} />
+  {variant==='systems' ? <>
+    <div class="pub-raised pub-flow"><h2 class="pub-section-title">Systems atlas</h2><PageDiagram /></div>
+    <OfferingList title="Which handoff is breaking?" entries={scenarios} />
+  </> : variant==='compare' ? <>
+    <PlatformComparison title="Solution selector" description="Match the work to the level of ownership and evidence you need." {...comparison} />
+    <div class="pub-split"><OfferingList title="Example scenarios" entries={scenarios} /><FeedbackLoop title="Decision flow" data={loop} /></div>
+  </> : <>
+    <Evidence /><OfferingList title="Scenarios behind the numbers" entries={scenarios} /><PageDiagram />
+  </>}
+</>}

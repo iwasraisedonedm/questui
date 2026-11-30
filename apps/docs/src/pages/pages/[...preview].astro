@@ -1,0 +1,25 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import SitePage from '../../../../../templates/publication/SitePage.astro';
+import { defaultPreview, pageGroups, pageVariants } from '../../../../../templates/publication/catalog.mjs';
+import { posts } from '../../../../../templates/publication/content';
+export function getStaticPaths() {
+  return pageVariants.flatMap(entry => {
+    const path=`${entry.kind}/${entry.variant}`;
+    return [{params:{preview:path},props:{entry,slug:undefined as string | undefined}},
+      ...(entry.kind==='article' ? posts.slice(1).map(post=>({params:{preview:`${path}/${post.slug}`},props:{entry,slug:post.slug}})) : [])];
+  });
+}
+const {entry,slug}=Astro.props;
+const group=pageGroups.find(item=>item.kind===entry.kind)!;
+const tools=[
+  {label:'All page layouts',href:'/pages/'},
+  ...group.variants.map(item=>({label:item.title,href:item.preview+(slug&&entry.kind==='article' ? slug+'/' : ''),current:item.variant===entry.variant})),
+];
+const href=(kind:string,article?:string)=> article
+  ? defaultPreview('article')+(article===posts[0]?.slug?'':article+'/')
+  : defaultPreview(kind);
+---
+<SiteLayout title={entry.label+' / '+entry.title} description={entry.description} paletteControl={true}>
+  <SitePage kind={entry.kind} variant={entry.variant} {href} {slug} {tools} />
+</SiteLayout>

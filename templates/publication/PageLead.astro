@@ -1,0 +1,18 @@
+---
+import Button from '../../packages/ui/src/components/Button.astro';
+interface Props {
+  eyebrow:string; title:string; description:string;
+  first?:{label:string;href:string}; second?:{label:string;href:string}; center?:boolean;
+}
+const {eyebrow,title,description,first,second,center=false}=Astro.props;
+---
+<header class:list={['pub-panel pub-hero',center && 'pub-center']}>
+  <p class="pub-kicker tui-type-label">{eyebrow}</p>
+  <h1>{title}</h1>
+  <p class="pub-lede">{description}</p>
+  {(first||second) && <div class="tui-inline-flow">
+    {first && <Button href={first.href}>{first.label}</Button>}
+    {second && <Button href={second.href} variant="outline">{second.label}</Button>}
+  </div>}
+  <slot />
+</header>
