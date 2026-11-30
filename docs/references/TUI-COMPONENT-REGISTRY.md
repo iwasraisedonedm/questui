@@ -291,3 +291,7 @@ Reference: [SRCL AI-readable component catalog](https://www.sacred.computer/llm/
 - [AnimatedCounter](../../packages/ui/src/components/AnimatedCounter.astro): Numeric interpolation from a supplied start to a final value.
 - [CursorBlink](../../packages/ui/src/components/CursorBlink.astro): Finite terminal cursor blink, opt-in.
 - [Reveal](../../packages/ui/src/components/Reveal.astro): original CSS-only fade/scan wrapper; no extra animation dependency.
+
+### 9ui and UIAble capability review
+
+See the [reference component crosswalk](../components/REFERENCE-COMPONENT-CROSSWALK.md) for the complete mapping. 9ui and UIAble are interaction references only; no React code, assets, dependencies, or parallel styling systems were imported. The crosswalk distinguishes existing native equivalents, additive modes, and new Astro exports.

@@ -114,6 +114,8 @@ The package exports these Astro components:
 
 - **Text motion:** `Typewriter`, `TextScramble`, `CharacterReveal`, `TextGlitch`, `AnimatedCounter`, `CursorBlink`, `Reveal`
 
+**Reusable compositions:** `ButtonGroup`, `InputGroup`, `PhoneInput`, `EmojiPicker`, `Questionnaire`, `PreviewCard`, `MessageScroller`, `ToastStack`. See the [reference capability crosswalk](../../docs/components/REFERENCE-COMPONENT-CROSSWALK.md) for canonical names and composition recipes.
+
 ## Themes
 
 The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, `vitesse`, `tokyo-night-dark`, `tokyo-night-light`, `tokyo-night-moon`, `tokyo-night-storm`, `catppuccin-latte`, `catppuccin-frappe`, `catppuccin-macchiato`, `rose-pine`, `rose-pine-moon`, `rose-pine-dawn`, and `catppuccin-mocha`. Apply one with `data-tui-theme` on a wrapper to scope the theme.

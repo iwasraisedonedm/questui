@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'> & { label?: string };
+const { label, class: className, ...attributes } = Astro.props;
+---
+<div {...attributes} role={label ? 'group' : undefined} aria-label={label} class:list={['tui-input-group', className]}>
+  {Astro.slots.has('before') && <div class="tui-input-group__addon"><slot name="before" /></div>}
+  <div class="tui-input-group__field"><slot /></div>
+  {Astro.slots.has('after') && <div class="tui-input-group__addon"><slot name="after" /></div>}
+</div>

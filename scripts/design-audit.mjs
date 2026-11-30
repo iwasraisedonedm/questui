@@ -90,6 +90,7 @@ for (const [name, value] of [
   ['DateRangePicker.astro', '<p data-range-status role="status" class="mt-1 text-xs text-terminal-danger"></p>'],
   ['Dropzone.astro', '<p role="status" class="mt-2 text-xs text-terminal-muted"></p>'],
   ['NotificationCenter.astro', '<p data-status role="status" class="sr-only"></p>'],
+  ['ToastStack.astro', '<p role="status" class="sr-only" data-toast-stack-status></p>'],
   ['TimeRangePicker.astro', '<p data-range-status role="status" class="mt-1 text-xs text-terminal-danger"></p>'],
 ])
   exceptions.push({

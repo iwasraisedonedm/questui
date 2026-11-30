@@ -212,3 +212,7 @@ Goal: comprehensive reusable Astro frontend coverage, not a fixed count. Prefer 
 ## Batch 16 — 75 source components
 
 349 exports. Application compositions (12), terminal graphics (15), telemetry and science (12), communication (12), authentication and administration (12), monitoring and developer utilities (12). Static graphics are implemented before motion. Future batches expand specialized web patterns, scientific graphics, settings, workflow, utilities and dedicated animations. Screenshot capture deferred; runtime gates open.
+
+### Reference component coverage
+
+The [9ui and UIAble crosswalk](REFERENCE-COMPONENT-CROSSWALK.md) identifies the canonical primitives to use for the requested component families. Use those entries to assemble ready-to-import blocks rather than adding aliases or recreating their controls.

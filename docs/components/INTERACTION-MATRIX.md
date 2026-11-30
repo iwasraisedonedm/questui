@@ -153,3 +153,17 @@ Native navigation, disclosure, form controls and submit intents. AsciiVideo uses
 - AnimatedCounter: static SSR content by default; explicit replay, reduced motion, disconnect cleanup and final text restoration. Browser tests pending.
 - CursorBlink: static SSR content by default; explicit replay, reduced motion, disconnect cleanup and final text restoration. Browser tests pending.
 - Reveal: static SSR by default; opt-in finite CSS effect, bypass on focus, reduced motion and forced colors. Runtime checks pending.
+
+
+## Reference catalog additions
+
+| Interface | Keyboard and state |
+| --- | --- |
+| `ButtonGroup`, `InputGroup`, `PhoneInput` | Native Tab order and form behavior; input addons have their own names. Phone mode optionally submits two distinct values. |
+| `EmojiPicker` | Native select by default; searchable mode uses the existing ComboBox bindings. |
+| `Dialog variant="alert"` | Initial focus on Cancel. Escape cancels; no click-through backdrop dismissal. Confirming only runs the caller's action. |
+| `SegmentedControl multiple` | Tab through checkboxes, Space toggles, checked options submit repeated values. Single mode preserves native arrow navigation. |
+| `PreviewCard` | Native summary Enter/Space or touch activation; mouse preview stays open while interacting with its content. Escape dismisses. |
+| `MessageScroller` | Scroll region owns keyboard scrolling; a jump action appears away from the bottom. Following new content does not move keyboard focus. |
+| `ToastStack` | New notices are announced without stealing focus; dismissing a focused notice restores its invoker when possible. |
+| `Questionnaire` | Previous/Next preserves values; validation blocks leaving an incomplete required step. Without scripts, all questions remain visible. |

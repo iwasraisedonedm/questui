@@ -1,0 +1,38 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Input from './Input.astro';
+import InputGroup from './InputGroup.astro';
+import Label from './Label.astro';
+
+type CallingCode = { value: string; label: string };
+type Props = Omit<HTMLAttributes<'input'>, 'type' | 'size'> & {
+  label: string;
+  callingCode?: { name: string; label: string; options: CallingCode[]; value?: string };
+};
+const {
+  label, callingCode, id = 'tui-phone-' + crypto.randomUUID(), class: className,
+  disabled, form, autocomplete, ...attributes
+} = Astro.props;
+const codes = callingCode?.options ?? [];
+const field = { ...attributes, id, type: 'tel' as const, form, disabled };
+const useCallingCode = Boolean(callingCode && codes.length);
+---
+<div class:list={['tui-field', className]}>
+  <Label for={id}>{label}</Label>
+  {callingCode && useCallingCode ? (
+    <InputGroup>
+      <select
+        slot="before"
+        aria-label={callingCode.label}
+        name={callingCode.name}
+        form={form}
+        disabled={disabled}
+        autocomplete="tel-country-code"
+        class="tui-control tui-select"
+      >
+        {codes.map(code => <option value={code.value} selected={code.value === callingCode.value}>{code.label}</option>)}
+      </select>
+      <Input {...field} autocomplete={autocomplete ?? 'tel-national'} />
+    </InputGroup>
+  ) : <Input {...field} autocomplete={autocomplete ?? 'tel'} />}
+</div>
