@@ -1,0 +1,59 @@
+---
+import { Alert, Badge, Banner, BigText, CodeBlock, Divider, GradientText, MultiProgress, Progress, ProgressCircle, Skeleton, Spinner, StatusMessage, Tag } from 'astro-tui-components';
+
+interface Props { example: string }
+const {example} = Astro.props;
+const schemes = {
+  atlas: ['fg','accent'], cristal: ['accent','fg'], fruit: ['success','warning'], instagram: ['accent','warning'],
+  mind: ['accent','success'], morning: ['fg','warning'], passion: ['warning','accent'], pastel: ['muted','fg'],
+  rainbow: ['success','accent'], retro: ['success','fg'], summer: ['warning','success'], teen: ['fg','success'], vice: ['warning','fg'],
+} as const;
+const key = example.replace(/^gradient-/,'');
+const scheme = Object.hasOwn(schemes,key) ? schemes[key as keyof typeof schemes] : undefined;
+const sizes = ['sm','md','lg'] as const;
+const spinners = ['dots','arrows','cross','square','pie','half','vertical-bars'] as const;
+---
+{example.startsWith('alert-') && (
+  <Alert tone={example==='alert-error'?'danger':example==='alert-warning'?'warning':'info'}
+    class:list={[example==='alert-no-border' && 'border-l-0', example==='alert-custom' && 'border-l-2 border-terminal-accent']}>
+    <strong>{example==='alert-error'?'Export unavailable':example==='alert-warning'?'Review needed':example==='alert-custom'?'Source notice':'Session information'}</strong>
+    <p>{example==='alert-error'?'Retry after the manifest is available.':example==='alert-warning'?'One record is still awaiting confirmation.':'The read-only fixture is ready for inspection.'}</p>
+  </Alert>
+)}
+{example.startsWith('badge-') && (
+  <div class="tui-inline-flow">
+    {example==='badge-custom-border' ? <Badge tone="accent" class="border-dashed">Unverified</Badge> :
+      example==='badge-bold' ? <Badge tone="success" class="font-bold">Ready</Badge> : <><Badge>Queued</Badge><Badge tone="accent">In review</Badge></>}
+  </div>
+)}
+{example.startsWith('banner-') && <Banner heading={example==='banner-error'?'Connection unavailable':'Report prepared'} tone={example==='banner-error'?'danger':'success'}>
+  {example==='banner-error'?'Use the captured report until the connection returns.':'The local comparison has all required records.'}
+</Banner>}
+{example.startsWith('big-text-') && (
+  example==='big-text-shade' ? <div class="border border-terminal-line bg-terminal-raised px-2"><BigText text="SIGNAL" size="lg"/></div> :
+  example==='big-text-slim' ? <BigText text="SIGNAL" size="sm" class="font-normal"/> : <BigText text="SIGNAL"/>
+)}
+{example==='code-multiline' && <CodeBlock language="text" filename="capture.txt" code={'scope: recorded\nchannel: archive\nstate: read-only'} lines copy/>}
+{example==='divider-custom' && <div class="custom-divider"><Divider label="Handoff" character="═"/><Divider label="Review" character="·"/></div>}
+{scheme && <div class="border border-terminal-line bg-terminal-bg p-3"><GradientText from={scheme[0]} to={scheme[1]} class="tui-type-heading font-semibold">{key.toUpperCase()} / TERMINAL</GradientText></div>}
+{example==='multi-progress-compact' && <MultiProgress class="max-w-sm" label="Recorded verification" tasks={[{label:'Manifest',value:100},{label:'Comparison',value:65},{label:'Handoff'}]}/>}
+{example==='progress-bar-custom' && <div class="grid max-w-sm gap-2">
+  <div class="flex justify-between gap-2"><span>Recorded rows</span><span class="tabular-nums">52 / 80</span></div>
+  <Progress label="Recorded rows" value={52} max={80} class="w-full"/>
+</div>}
+{example==='progress-circle-sizes' && <div class="flex flex-wrap items-end gap-3">{sizes.map((size)=><ProgressCircle label={size} value={65} {size}/>)}</div>}
+{example==='skeleton-static' && <div class="grid max-w-sm gap-2"><p>Static loading rows</p><Skeleton lines={4} animated={false}/></div>}
+{example==='spinner-styles' && <ul role="list" class="grid gap-3 sm:grid-cols-3">{spinners.map((variant)=><li class="tui-inline-flow"><Spinner {variant} label={'Pending · '+variant}/><span>{variant}</span></li>)}</ul>}
+{example==='status-message-variants' && <div class="grid gap-2">
+  <StatusMessage tone="info">Capturing a local snapshot.</StatusMessage><StatusMessage tone="success">Manifest read.</StatusMessage>
+  <StatusMessage tone="warning">One check pending.</StatusMessage><StatusMessage tone="danger">Relay unavailable.</StatusMessage>
+</div>}
+{example==='tag-outline-demo' && <div class="tui-inline-flow"><Tag prefix="[" class="border border-terminal-control-line px-2" tone="accent">review ]</Tag><Tag prefix="[" class="border border-terminal-line px-2">fixture ]</Tag></div>}
+{example==='theme-showcase' && <div class="grid gap-2 sm:grid-cols-2">
+  {(['tokyo-night-dark','tokyo-night-light'] as const).map((theme)=><div data-tui-theme={theme} class="grid gap-2 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg">
+    <strong>{theme === 'tokyo-night-dark'?'Tokyo Night Night':'Tokyo Night Day'}</strong>
+    <Badge tone="accent">Selected</Badge><StatusMessage tone="warning">Awaiting review</StatusMessage><Progress label="Recorded theme progress" value={64}/>
+  </div>)}
+</div>}
+
+<style>.custom-divider :global(.tui-divider > span[aria-hidden="true"]) { color: var(--tui-muted); }</style>

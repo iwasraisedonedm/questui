@@ -1,18 +1,19 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 import Button from './Button.astro';
-type Props=HTMLAttributes<'div'>&{label:string;seconds?:number;mode?:'elapsed'|'countdown'};
-const {label,seconds=0,mode='elapsed',class:className,...attributes}=Astro.props;
+import ClockReadout from './internal/ClockReadout.astro';
+type Props=HTMLAttributes<'div'>&{label:string;seconds?:number;mode?:'elapsed'|'countdown'|'clock'; timezone?:string; showSeconds?:boolean; showDate?:boolean; hour12?:boolean};
+const {label,seconds=0,mode='elapsed',timezone='UTC',showSeconds=true,showDate=false,hour12=false,class:className,...attributes}=Astro.props;
 const start=Number.isFinite(seconds)?Math.max(0,Math.min(3599999,Math.floor(seconds))):0;
 const format=(value:number)=>[Math.floor(value/3600),Math.floor(value/60)%60,value%60].map(n=>String(n).padStart(2,'0')).join(':');
 ---
-<tui-timer class="tui-catalog-control" data-start={start} data-mode={mode}>
+{mode==='clock' ? <div {...attributes} class:list={['tui-catalog-frame',className]}><ClockReadout {label} {timezone} {showSeconds} {showDate} {hour12} /></div> : <tui-timer class="tui-catalog-control" data-start={start} data-mode={mode}>
   <div {...attributes} role="group" aria-label={label} class:list={['tui-catalog-frame',className]}>
     <strong>{label}</strong><div role="timer" data-timer-value class="tui-time-readout">{format(start)}</div>
     <div data-timer-controls class="tui-catalog-actions" hidden><Button size="sm" data-timer-toggle>Start</Button><Button size="sm" variant="secondary" data-timer-reset>Reset</Button></div>
     <p role="status" class="sr-only" data-timer-status>Ready.</p>
   </div>
-</tui-timer>
+</tui-timer>}
 <script>
   class TuiTimer extends HTMLElement {
     private controller?:AbortController;

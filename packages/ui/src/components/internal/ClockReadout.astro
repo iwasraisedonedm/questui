@@ -1,0 +1,50 @@
+---
+interface Props { label: string; timezone: string; showSeconds: boolean; showDate: boolean; hour12: boolean }
+const {label, timezone, showSeconds, showDate, hour12} = Astro.props;
+let zone = timezone;
+try { new Intl.DateTimeFormat('en',{timeZone:zone}); } catch { zone = 'UTC'; }
+---
+<tui-wall-clock class="block min-w-0" data-zone={zone} data-seconds={String(showSeconds)} data-date={String(showDate)} data-hour12={String(hour12)}>
+  <strong>{label}</strong>
+  <p class="tui-type-meta text-terminal-muted">{zone}</p>
+  <time class="tui-time-readout tabular-nums">Live clock requires JavaScript.</time>
+</tui-wall-clock>
+<script>
+  class TuiWallClock extends HTMLElement {
+    private controller?: AbortController;
+    private timer?: number;
+    connectedCallback() {
+      if (this.controller) return;
+      const value = this.querySelector('time');
+      if (!value) return;
+      const seconds = this.dataset.seconds === 'true';
+      const display = new Intl.DateTimeFormat(undefined, {
+        timeZone: this.dataset.zone ?? 'UTC',
+        hour: '2-digit', minute: '2-digit',
+        ...(seconds ? {second:'2-digit'} as const : {}),
+        ...(this.dataset.date === 'true' ? {year:'numeric',month:'short',day:'numeric'} as const : {}),
+        hour12: this.dataset.hour12 === 'true',
+      });
+      const {signal} = (this.controller = new AbortController());
+      const interval = seconds ? 1000 : 60000;
+      const tick = () => {
+        if (this.timer !== undefined) window.clearTimeout(this.timer);
+        this.timer = undefined;
+        if (document.hidden) return;
+        const now = new Date();
+        value.dateTime = now.toISOString();
+        value.textContent = display.format(now);
+        this.timer = window.setTimeout(tick, interval - now.getTime() % interval + 20);
+      };
+      document.addEventListener('visibilitychange', tick, {signal});
+      tick();
+    }
+    disconnectedCallback() {
+      this.controller?.abort();
+      this.controller = undefined;
+      if (this.timer !== undefined) window.clearTimeout(this.timer);
+      this.timer = undefined;
+    }
+  }
+  if (!customElements.get('tui-wall-clock')) customElements.define('tui-wall-clock',TuiWallClock);
+</script>

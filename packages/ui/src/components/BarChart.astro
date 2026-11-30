@@ -9,7 +9,7 @@ type Props = HTMLAttributes<'figure'> & {
   unit?: string;
   /** Expose the actual linear coordinate range, not only the marks. */
   showScale?: boolean;
-  texture?: 'solid' | 'dither';
+  texture?: 'solid' | 'dither' | 'hatched' | 'stepped';
 };
 const { label, data, orientation = 'horizontal', unit: unitLabel, showScale = false, texture = 'solid', class: className, ...attributes } = Astro.props;
 const rows = data.filter(row => Number.isFinite(row.value));
@@ -43,7 +43,15 @@ const format = (value:number) => unitLabel ? value + ' ' + unitLabel : String(va
     background: repeating-linear-gradient(to right, var(--tui-accent) 0 2px, transparent 2px 4px);
     border-block-end: var(--tui-semantic-border-normal) solid var(--tui-accent);
   }
+  [data-chart-texture="hatched"] .tui-bar-chart__track i {
+    background: repeating-linear-gradient(135deg, var(--tui-accent) 0 1px, transparent 1px 4px);
+    border-block-end: var(--tui-semantic-border-normal) solid var(--tui-accent);
+  }
+  [data-chart-texture="stepped"] .tui-bar-chart__track i {
+    background: repeating-linear-gradient(to right, var(--tui-accent) 0 4px, transparent 4px 6px);
+    border-block-end: var(--tui-semantic-border-normal) solid var(--tui-accent);
+  }
   @media (forced-colors: active) {
-    [data-chart-texture="dither"] .tui-bar-chart__track i { background: Highlight; border-color: CanvasText; }
+    [data-chart-texture]:not([data-chart-texture="solid"]) .tui-bar-chart__track i { background: Highlight; border-color: CanvasText; }
   }
 </style>

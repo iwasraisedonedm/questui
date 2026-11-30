@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { roadmap, decodeExample } from '../packages/blocks/src/roadmap.mjs';
+import { termcnVariants } from '../apps/docs/src/lib/termcn-variants.mjs';
 import { illustrationFamilies } from '../packages/blocks/src/illustration-catalog.mjs';
 import { blocks, blockDescriptor, emitBlockFiles } from '../apps/docs/src/lib/registry-blocks.mjs';
 import { emitWidget, widgetRecipes } from '../apps/docs/src/lib/registry-widgets.mjs';
@@ -251,6 +252,21 @@ if (mode === 'registry' || mode === 'all') {
     assert.ok(agentIndex.includes(`](${path})`), `Missing agent discovery link: ${path}`);
     await read(`apps/docs/dist${path}index.html`);
   }
+  const termcnRows = (await read('docs/references/TERMCN-EXAMPLES.tsv')).trimEnd().split('\n').slice(1);
+  const linked = new Set(termcnRows.map((row) => row.split('\t')[3]));
+  for (const group of ['charts', 'controls', 'style']) {
+    const route = `/terminal-patterns/${group}/`;
+    const html = await read(`apps/docs/dist${route}index.html`);
+    const slugs = Object.entries(termcnVariants)
+      .filter(([, value]) => value === group)
+      .map(([slug]) => slug);
+    equalSets(
+      [...html.matchAll(/data-termcn-specimen="([^"]+)"/gu)].map((match) => match[1]),
+      slugs,
+      `TermCN ${group} live specimens`,
+    );
+    for (const slug of slugs) assert.ok(linked.has(`${route}#${slug}`), `Missing TermCN example evidence: ${slug}`);
+  }
   const atlas = await read('apps/docs/dist/illustrations/index.html');
   const references = illustrationFamilies.flatMap(({ entries }) => entries.flatMap((entry) => entry.references));
   assert.equal(new Set(references).size, references.length, 'Illustration reference IDs must map once');
@@ -258,7 +274,11 @@ if (mode === 'registry' || mode === 'all') {
     assert.ok(atlas.includes(`href="${route}"`), `Missing illustration family: ${slug}`);
     const page = await read(`apps/docs/dist${route}index.html`);
     const ids = [...page.matchAll(/data-reference="([^"]+)"/gu)].flatMap((match) => match[1].split(' '));
-    equalSets(ids, entries.flatMap((entry) => entry.references), `Illustration family ${slug}`);
+    equalSets(
+      ids,
+      entries.flatMap((entry) => entry.references),
+      `Illustration family ${slug}`,
+    );
     assert.ok(blockItems.some((block) => block.name === `block-illustration-${slug}`));
     for (const { href } of entries) {
       if (!href) continue;

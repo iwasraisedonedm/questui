@@ -216,7 +216,7 @@ All require a visible label, forward native input attributes and consumer classe
 
 ## Data visualization — batch 11
 
-`AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart` and `Sparkline` accept optional `texture: "solid" | "dither"`. The default `solid` keeps the existing appearance. `dither` uses square fills or sample markers with the same values, coordinates and accessible data alternatives. See the [signal study](/blocks/signal-study/).
+`AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart` and `Sparkline` accept optional `texture: "solid" | "dither"`. The default `solid` keeps the existing appearance. `dither` uses square fills or sample markers with the same values, coordinates and accessible data alternatives. Area, bar, pie and radar also support `hatched` and `stepped` fills. Line and sparkline accept `strokeStyle: "solid" | "dashed"`. All defaults remain unchanged. See the [chart variations](/terminal-patterns/charts/).
 
 All render on the server with Tailwind v4 theme roles, responsive SVG or HTML and no client chart dependency. Caller supplies data; data tables or exact visible values are included. Designed for bounded dashboard datasets, not large-data virtualization.
 
@@ -569,7 +569,7 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 | `PeriodField` | Native date, time, date-time, week, month, or year field. An optional end field submits a distinct value. The caller validates range order. |
 | `PeriodCalendar` | Month, ISO week, or year selector using a named native radio grid; optional end select submits separately. Caller validates range order. |
 | `ScheduleBoard` | Compose canonical day, week, month, or agenda views. View links, event routing, and calendar state belong to the host. |
-| `Timer` | Elapsed or countdown clock. Starts on explicit activation; pause and reset supported. Countdown completion emits tui-timer-end. |
+| `Timer` | Elapsed or countdown clock. Starts on explicit activation; pause and reset supported. Countdown completion emits tui-timer-end. Set `mode="clock"` for time of day with `timezone`, `showSeconds`, `showDate`, and `hour12`. The wall clock pauses updates in hidden tabs and shows an explicit no-script fallback. |
 | `Tour` | Non-modal guided sequence with step controls and optional links. All steps remain readable when JavaScript is disabled. |
 | `GridList` | Responsive list of titled items with optional links and detail. Uses native list semantics instead of app-grid keyboard behavior. Use layout="rows" for one compact list with shared horizontal seams. Optional selection mode single or multiple adds native radios or checkboxes for rows with distinct item values; form state remains native. |
 | `MeterGroup` | A labeled group of canonical Meter or Progress elements. Each reading has its own accessible label. |
