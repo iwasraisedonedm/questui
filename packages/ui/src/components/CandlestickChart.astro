@@ -1,8 +1,55 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Own={label:string;data:{label:string;open:number;high:number;low:number;close:number}[]};
-type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
-const {label,data,class:className,...attributes}=Astro.props;
-import {extent,unit} from '../internal/visualization';const rows=data.filter(r=>[r.open,r.high,r.low,r.close].every(Number.isFinite)&&r.low<=Math.min(r.open,r.close)&&r.high>=Math.max(r.open,r.close));const {lo,hi}=extent(rows.flatMap(r=>[r.low,r.high]));const scale=(v:number)=>156-unit(v,lo,hi)*144;const step=284/Math.max(1,rows.length);
+import ChartInspection from '../internal/ChartInspection.astro';
+import { extent, unit } from '../internal/visualization';
+
+type Candle = {label:string;open:number;high:number;low:number;close:number;volume?:number};
+type Props=HTMLAttributes<'figure'> & { label:string; data:Candle[]; volume?:boolean; inspect?:boolean; wide?:boolean };
+const {label,data,volume=false,inspect=false,wide=false,class:className,...attributes}=Astro.props;
+const rows=data.filter(r=>[r.open,r.high,r.low,r.close].every(Number.isFinite)&&r.low<=Math.min(r.open,r.close)&&r.high>=Math.max(r.open,r.close));
+const {lo,hi}=extent(rows.flatMap(r=>[r.low,r.high]));
+const volumeOf=(r:Candle)=>typeof r.volume==='number' && Number.isFinite(r.volume) && r.volume>=0 ? r.volume : undefined;
+const maxVolume=extent(rows.map(r=>volumeOf(r)??0),true).hi;
+const showVolume=volume && rows.some(r=>volumeOf(r)!==undefined);
+const scale=(v:number)=>156-unit(v,lo,hi)*144;
+const step=284/Math.max(1,rows.length);
+const position=(index:number)=>24+(index+.5)*step;
+const id='ohlc-'+crypto.randomUUID();
 ---
-<figure {...attributes} class:list={['tui-chart','min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{rows.length?<svg viewBox="0 0 320 180" aria-hidden="true" class="tui-chart__svg"><path d="M24 12V156H308" fill="none" stroke="var(--tui-line)" stroke-width="1"/>{rows.map((r,i)=>{const x=24+(i+.5)*step;const color=r.close>=r.open?'var(--tui-success)':'var(--tui-danger)';return <g><line x1={x} x2={x} y1={scale(r.high)} y2={scale(r.low)} stroke={color}/><rect x={x-step*.3} y={Math.min(scale(r.open),scale(r.close))} width={step*.6} height={Math.max(1,Math.abs(scale(r.open)-scale(r.close)))} fill={r.close>=r.open?'var(--tui-bg)':color} stroke={color}/></g>})}</svg>:<p class="text-xs text-terminal-muted">No data available.</p>}<details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Period</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.open}</td><td>{r.high}</td><td>{r.low}</td><td>{r.close}</td></tr>)}</tbody></table></div></details></figure>
+<figure {...attributes} class:list={['tui-chart min-w-0 border border-terminal-line bg-terminal-panel p-2',className]} data-chart-inspection={inspect&&rows.length?'':undefined}>
+  <figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>
+  {rows.length ? <>
+    <svg viewBox={'0 0 320 '+(showVolume?216:180)} aria-hidden="true" class="tui-chart__svg" preserveAspectRatio={wide?'none':undefined}>
+      <path d={'M24 12V156H308'+(showVolume?' M24 204H308':'')} fill="none" stroke="var(--tui-line)" stroke-width="1"/>
+      {rows.map((r,i)=>{
+        const x=position(i);
+        const color=r.close>=r.open?'var(--tui-success)':'var(--tui-danger)';
+        const amount=volumeOf(r)??0;
+        const height=maxVolume>0?34*unit(amount,0,maxVolume):0;
+        return <g>
+          <line x1={x} x2={x} y1={scale(r.high)} y2={scale(r.low)} stroke={color} vector-effect={wide?'non-scaling-stroke':undefined}/>
+          <rect x={x-step*.3} y={Math.min(scale(r.open),scale(r.close))} width={step*.6} height={Math.max(1,Math.abs(scale(r.open)-scale(r.close)))} fill={r.close>=r.open?'var(--tui-bg)':color} stroke={color} vector-effect={wide?'non-scaling-stroke':undefined}/>
+          {showVolume && height>0 && <rect x={x-step*.3} y={204-height} width={step*.6} height={height} fill={color} fill-opacity=".48"/>}
+        </g>;
+      })}
+      {inspect&&<path data-chart-cursor={showVolume?"12V204":"12V156"} d={`M${position(0)} 12V${showVolume?204:156}`} stroke="var(--tui-fg)" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" visibility="hidden"/>}
+    </svg>
+    {(showVolume||inspect)&&<p class="tui-type-meta tabular-nums">Price: {lo} to {hi}. Hollow: closed at or above open. Filled: closed lower.{showVolume && ' Lower bars: volume (0 to '+maxVolume+').'}</p>}
+    {inspect && <div data-chart-controls hidden class="tui-flow">
+      <label for={id} class="tui-type-label">Inspect a candle</label>
+      <input id={id} class="block w-full accent-terminal-accent" type="range" min="0" max={rows.length-1} step="1" value="0" disabled={rows.length===1}/>
+      <p class="tui-type-meta tabular-nums" data-chart-readout></p>
+    </div>}
+  </> : <p class="text-xs text-terminal-muted">No data available.</p>}
+  <details class="tui-chart__data">
+    <summary>Data table</summary>
+    <div class="tui-scroll-region min-w-0" role="region" aria-label={label+' values'} tabindex="0">
+      <table>
+        <caption class="sr-only">{label}</caption>
+        <thead><tr><th scope="col">Period</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th>{showVolume && <th scope="col">Volume</th>}</tr></thead>
+        <tbody>{rows.map((r,i)=><tr data-chart-sample data-position={position(i)}><th scope="row">{r.label}</th><td>{r.open}</td><td>{r.high}</td><td>{r.low}</td><td>{r.close}</td>{showVolume&&<td>{volumeOf(r)??'—'}</td>}</tr>)}</tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+{inspect && <ChartInspection />}

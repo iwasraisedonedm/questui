@@ -73,3 +73,7 @@ Use the [developer tooling](docs/design/DEVELOPER-TOOLS.md) to discover componen
 ## Widget recipes
 
 [Copy-and-own widget recipes](docs/components/WIDGET-RECIPES.md) combine existing primitives into finished, themable panels. Browse live examples at `/widgets/` in the docs app.
+
+### Market and instrument primitives
+
+`MarketDepth`, `SankeyChart`, `ScenarioFan`, `SeriesChart`, and `MarketTicket` add depth ladders, cash flow, scenario ranges, sample inspection and local trade estimates. Explore the [Instrument catalog](/instruments/).

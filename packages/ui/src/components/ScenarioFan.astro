@@ -1,0 +1,51 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { extent, unit } from '../internal/visualization';
+
+type Forecast = { label:string; low:number; base:number; high:number };
+type Observation = { label:string; value:number };
+type Props = HTMLAttributes<'figure'> & { label:string; history?:Observation[]; scenarios:Forecast[]; unitLabel?:string };
+const {label,history=[],scenarios,unitLabel,class:className,...attributes}=Astro.props;
+const past=history.filter(row=>Number.isFinite(row.value));
+const future=scenarios.filter(row=>[row.low,row.base,row.high].every(Number.isFinite)&&row.low<=row.base&&row.base<=row.high);
+const {lo,hi}=extent([...past.map(row=>row.value),...future.flatMap(row=>[row.low,row.high])]);
+const count=past.length+future.length;
+const x=(i:number)=>count===1 ? 160 : 16 + 288*i/Math.max(1,count-1);
+const y=(v:number)=>116-unit(v,lo,hi)*100;
+const track=(rows:Observation[],offset=0)=>rows.map((row,i)=>x(i+offset)+','+y(row.value)).join(' ');
+function edge(key:'low'|'base'|'high') {
+  const start=past.length ? [{label:'',value:past.at(-1)!.value}] : [];
+  return track([...start,...future.map(row=>({label:row.label,value:row[key]}))],past.length-start.length);
+}
+const band=edge('high')+' '+edge('low').split(' ').reverse().join(' ');
+---
+<figure {...attributes} class:list={['tui-chart tui-frame min-w-0 p-2',className]}>
+  <figcaption class="tui-type-label">{label}</figcaption>
+  {count ? <>
+    <svg viewBox="0 0 320 132" class="tui-chart__svg" aria-hidden="true">
+      <path d="M16 16H304 M16 66H304 M16 116H304" fill="none" stroke="var(--tui-line)" vector-effect="non-scaling-stroke"/>
+      {past.length>0 && <polyline points={track(past)} fill="none" stroke="var(--tui-fg)" vector-effect="non-scaling-stroke"/>}
+      {past.length===1 && <circle cx={x(0)} cy={y(past[0].value)} r="2" fill="var(--tui-fg)"/>}
+      {future.length>0 && <>
+        <polygon points={band} fill="var(--tui-accent)" fill-opacity=".2"/>
+        <polyline points={edge('high')} fill="none" stroke="var(--tui-accent)" vector-effect="non-scaling-stroke"/>
+        <polyline points={edge('low')} fill="none" stroke="var(--tui-accent)" vector-effect="non-scaling-stroke"/>
+        <polyline points={edge('base')} fill="none" stroke="var(--tui-accent)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+        {future.length===1 && !past.length && <path d={`M160 ${y(future[0].high)}V${y(future[0].low)}`} stroke="var(--tui-accent)"/>}
+        {future.map((row,i)=><rect x={x(past.length+i)-1.5} y={y(row.base)-1.5} width="3" height="3" fill="var(--tui-accent)"/>)}
+      </>}
+    </svg>
+    <p class="tui-type-meta tabular-nums">{lo} to {hi}{unitLabel && ' '+unitLabel}. Solid trace: observations. Bounded area: scenarios. Dashed trace: base case.</p>
+    {!future.length && <p class="tui-type-meta">No valid scenario ranges.</p>}
+    <details class="tui-chart__data"><summary>Observations and ranges</summary>
+      <div class="tui-scroll-region" role="region" aria-label={label+' table'} tabindex="0">
+        <table class="w-full tabular-nums">
+          <caption class="sr-only">{label}{unitLabel && ' · '+unitLabel}</caption>
+          <thead><tr><th scope="col">Period</th><th scope="col">Observed</th><th scope="col">Low</th><th scope="col">Base</th><th scope="col">High</th></tr></thead>
+          <tbody>{past.map(row=><tr><th scope="row">{row.label}</th><td>{row.value}</td><td>—</td><td>—</td><td>—</td></tr>)}
+            {future.map(row=><tr><th scope="row">{row.label}</th><td>—</td><td>{row.low}</td><td>{row.base}</td><td>{row.high}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  </> : <p class="tui-type-meta">No valid observations or scenario ranges.</p>}
+</figure>

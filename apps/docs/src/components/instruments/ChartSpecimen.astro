@@ -1,0 +1,120 @@
+---
+import {
+  MarketDepth, ScenarioFan, SankeyChart, SeriesChart, MarketTicket, AreaChart, BarChart, RadarChart,
+  DataGrid, CandlestickChart, DonutChart, Gauge, GanttChart, Heatmap, ScatterPlot, Sparkline,
+  StackedBarChart, Tabs, Treemap, UptimeGrid, StatCard, Meter, Badge,
+} from 'astro-tui-components';
+import {allocation, averageSeries, candles, flow, indexed, indexedSeries, levels,
+  movingAverages, points, quotes, scenarios, table, printRows} from '../../lib/instrument-data';
+
+interface Props { slug:string }
+const {slug}=Astro.props;
+
+const history=points.map(row=>({label:row.label,value:Number((row.value*280).toFixed(2))}));
+let peak=-Infinity;
+const drawdown=history.map(row=>{
+  peak=Math.max(peak,row.value);
+  return {label:row.label,value:Number(((row.value/peak-1)*100).toFixed(2))};
+});
+const daily=[18,5,-9,21,-11,9,24,-7,-17,15];
+const vol=Object.entries(printRows.reduce<Record<string,number>>((out,row)=>{
+  const price=String(row[2]);out[price]=(out[price]??0)+Number(row[3]);return out;
+},{})).sort(([a],[b])=>Number(a)-Number(b)).map(([label,value])=>({label,value}));
+const maxVolume=vol.reduce((a,b)=>a.value>=b.value?a:b);
+const factors=['Value','Growth','Quality','Stability','Momentum'];
+const indices=(input:number[])=>factors.map((label,i)=>({label,value:input[i]}));
+const windows=[{id:'recent',label:'Last 4',content:''},{id:'mid',label:'Last 8',content:''},{id:'all',label:'All samples',content:''}];
+const sectors=[{label:'Systems',value:43},{label:'Services',value:29},{label:'Compute',value:18},{label:'Reserve',value:10}];
+const returns=[{label:'Study A',values:[1.2,-.4,2.1,1.3,-1.8,.5]},{label:'Study B',values:[-.5,.8,-1.1,2.7,1.6,1.2]}].map(row=>({...row,values:[...row.values,Number(((row.values.reduce((sum,v)=>sum*(1+v/100),1)-1)*100).toFixed(2))]}));
+const eps=[{label:'Q1',expected:.31,reported:.27},{label:'Q2',expected:.38,reported:.44},{label:'Q3',expected:.48,reported:.53},{label:'Q4',expected:.49,reported:.42}];
+const peakEps=Math.max(...eps.flatMap(v=>[v.expected,v.reported]));
+const performanceSeries=[{key:'axis',label:'Sample portfolio'},{key:'market',label:'Benchmark'}];
+const performance=indexed.map(row=>({label:row.label,values:{axis:row.values.axis-100,market:typeof row.values.market==='number'?Number((row.values.market-100).toFixed(2)):null}}));
+const lastPerformance=performance.at(-1)?.values;
+const gap=typeof lastPerformance?.axis==='number'&&typeof lastPerformance.market==='number' ? Number((lastPerformance.axis-lastPerformance.market).toFixed(2)) : null;
+const balanceSamples=history.map(row=>({label:row.label,values:{balance:row.value}}));
+const balanceSeries=[{key:'balance',label:'Observed balance'}];
+const indexTabs=[{id:'axis',label:'AXIS',content:''},{id:'market',label:'Broad market',content:''},{id:'reserve',label:'Reserve',content:''}];
+const date=(day:number)=>'2026-11-'+String(day).padStart(2,'0');
+---
+{slug==='depth-chart' && <MarketDepth label="AXIS cumulative liquidity" {...levels} priceUnit="USD" sizeUnit="units" view="chart"/>}
+{slug==='order-book' && <MarketDepth label="AXIS book · 09:50 UTC" {...levels} priceUnit="USD" sizeUnit="units" view="book"/>}
+{slug==='sankey-flow' && <SankeyChart label="Settlement routes · units" data={flow} unitLabel="Units"/>}
+{slug==='price-target-fan' && <ScenarioFan label="Three illustrative price paths" history={points.slice(-6)} {scenarios} unitLabel="USD"/>}
+{slug==='candlestick' && <CandlestickChart label="AXIS OHLC and volume" data={candles} volume inspect/>}
+{slug==='market-heatmap' && <Treemap label="Market weight and signed change" data={allocation} mode="change" unitLabel="%"/>}
+{slug==='allocation-treemap' && <Treemap label="Holdings · % of portfolio" data={allocation}/>}
+{slug==='donut-chart' && <DonutChart label="Allocation · 100 units total" data={allocation}/>}
+{slug==='sectors-donut' && <DonutChart label="Exposure by operating sector" data={sectors}/>}
+{slug==='dotted-area-chart' && <AreaChart label="AXIS observations · USD" data={points} texture="dither"/>}
+{slug==='balance-chart' && <AreaChart label="Recorded balance · USD" data={history}/>}
+{slug==='equity-drawdown' && <AreaChart label="Drawdown from rolling peak · %" data={drawdown} texture="hatched"/>}
+{slug==='health-gauge' && <Gauge label="Collateral coverage score" value={72} min={0} max={100} unit="/100"/>}
+{slug==='radial-gauge' && <div class="grid gap-2 sm:grid-cols-2">
+  <Gauge label="Evaluation pass rate" value={82} unit="%"/>
+  <Meter label="Acceptance threshold" value={80} max={100} unit="%"/>
+</div>}
+{slug==='ratings-radar' && <RadarChart label="Distribution of review ratings · count" max={20} texture="dither" data={['Strong approve','Approve','Neutral','Defer','Reject'].map((label,i)=>({label,value:[16,11,5,3,1][i]}))}/>}
+{slug==='analyst-radar' && <div class="grid min-w-0 gap-2 sm:grid-cols-2">
+  <RadarChart label="AXIS factor scores · /100" data={indices([76,84,61,71,90])} texture="hatched"/>
+  <RadarChart label="Peer median · /100" data={indices([62,72,66,78,71])}/>
+</div>}
+{slug==='graph-comparison' && <SeriesChart label="Indexed at first observation" series={indexedSeries} data={indexed} baseline={100} inspect/>}
+{slug==='performance-chart' && <div class="tui-flow">
+  {gap!==null && <StatCard label="Latest gap vs. benchmark" value={(gap>0?'+':'')+gap} unit="percentage points"/>}
+  <SeriesChart label="Cumulative movement from sample start" series={performanceSeries} data={performance} unitLabel="%" baseline={0} inspect/>
+</div>}
+{slug==='series-spotlight' && <div class="tui-flow">
+  <SeriesChart label="All reference paths" series={indexedSeries} data={indexed} baseline={100}/>
+  <Tabs label="Inspect one reference series" tabs={indexTabs}>
+    <SeriesChart slot="axis" label="AXIS detail" series={[indexedSeries[0]]} data={indexed} baseline={100} inspect/>
+    <SeriesChart slot="market" label="Market detail" series={[indexedSeries[1]]} data={indexed} baseline={100} inspect/>
+    <SeriesChart slot="reserve" label="Reserve detail" series={[indexedSeries[2]]} data={indexed} baseline={100} inspect/>
+  </Tabs>
+</div>}
+{slug==='sma-chart' && <SeriesChart label="Observed price and trailing averages" series={averageSeries} data={movingAverages} unitLabel="USD" inspect/>}
+{slug==='simple-chart' && <Sparkline label="AXIS · USD" values={quotes[0].values}/>}
+{slug==='price-scrubber' && <SeriesChart label="Read each observed quote" series={[averageSeries[0]]} data={movingAverages} unitLabel="USD" inspect/>}
+{slug==='range-navigator' && <Tabs label="Observation windows" tabs={windows}>
+  <SeriesChart slot="recent" label="Recent samples" series={indexedSeries} data={indexed.slice(-4)} inspect/>
+  <SeriesChart slot="mid" label="Middle window" series={indexedSeries} data={indexed.slice(-8)} inspect/>
+  <SeriesChart slot="all" label="Complete reference window" series={indexedSeries} data={indexed} baseline={100} inspect/>
+</Tabs>}
+{slug==='total-balance' && <div class="tui-flow">
+  <StatCard label="Latest observed balance" value={history.at(-1)?.value??'—'} unit="USD"/>
+  <Tabs label="Balance history range" tabs={windows}>
+    <SeriesChart slot="recent" label="Recent balance window" series={balanceSeries} data={balanceSamples.slice(-4)} unitLabel="USD" inspect/>
+    <SeriesChart slot="mid" label="Middle balance window" series={balanceSeries} data={balanceSamples.slice(-8)} unitLabel="USD" inspect/>
+    <SeriesChart slot="all" label="Complete balance window" series={balanceSeries} data={balanceSamples} unitLabel="USD" inspect/>
+  </Tabs>
+</div>}
+{slug==='index-card' && <Tabs label="Show reference index" tabs={indexTabs}>
+  <SeriesChart slot="axis" label="AXIS reference" series={[indexedSeries[0]]} data={indexed} baseline={100} inspect/>
+  <SeriesChart slot="market" label="Market reference" series={[indexedSeries[1]]} data={indexed} baseline={100} inspect/>
+  <SeriesChart slot="reserve" label="Reserve reference" series={[indexedSeries[2]]} data={indexed} baseline={100} inspect/>
+</Tabs>}
+{slug==='scatter-plot' && <ScatterPlot label="Variability vs. fixture return" xLabel="Variance (%)" yLabel="Return (%)" points={quotes.map((row,i)=>({label:row.label,x:[14,9,24,12][i],y:[12,4,17,-3][i]}))}/>}
+{slug==='flow-bars' && <BarChart label="Net inflow and outflow" unit="units" orientation="vertical" showScale data={daily.map((value,i)=>({label:'S'+(i+1),value}))}/>}
+{slug==='tape-flow' && <BarChart label="Order flow · bids positive, asks negative" unit="units" orientation="vertical" showScale data={printRows.map(row=>({label:String(row[0]),value:Number(row[3])*(row[1]==='Bid'?1:-1)}))}/>}
+{slug==='volume-profile' && <div class="tui-flow"><p class="tui-type-meta tabular-nums">Largest level: {maxVolume.label} USD · {maxVolume.value} units</p><BarChart label="Traded volume by price · USD" data={vol} unit="units" showScale texture="hatched"/></div>}
+{slug==='comb-rows' && <BarChart label="Reference valuation multiples" unit="×" texture="stepped" showScale data={quotes.map((row,i)=>({label:row.label,value:[23,17,31,18][i]}))}/>}
+{slug==='stacked-bars' && <StackedBarChart label="Workload mix by period" series={[{key:'core',label:'Core'},{key:'batch',label:'Batch'},{key:'review',label:'Review'}]} data={daily.slice(0,5).map((v,i)=>({label:'S'+(i+1),values:{core:Math.abs(v),batch:12+i,review:8-i}}))}/>}
+{slug==='heat-calendar' && <Heatmap label="Run count by week and weekday" columns={['Mon','Tue','Wed','Thu','Fri']} rows={[{label:'Week 1',values:[12,19,23,12,16]},{label:'Week 2',values:[32,16,5,20,25]},{label:'Week 3',values:[20,18,12,3,null]}]}/>}
+{slug==='returns-calendar' && <Heatmap label="Monthly fixture returns and compounded total (%)" columns={['May','Jun','Jul','Aug','Sep','Oct','Total']} rows={returns}/>}
+{slug==='gantt-mini' && <GanttChart label="Release coverage" tasks={[
+  {label:'Fixture schema',start:date(11),end:date(15),progress:100},
+  {label:'Indicator review',start:date(15),end:date(20),progress:65},
+  {label:'Regression window',start:date(19),end:date(24),progress:35},
+]}/>}
+{slug==='uptime-bars' && <UptimeGrid label="Availability by day" periods={Array.from({length:28},(_,i)=>({label:date(i+1),status:i===7?'down':i===16?'degraded':i===27?'unknown':'up'}))}/>}
+{slug==='historical-eps' && <div class="tui-flow">
+  <p class="tui-type-meta"><Badge tone="accent">Forecast</Badge> <Badge tone="success">Reported</Badge> Both bars start at zero · USD/share</p>
+  {eps.map(row=><div class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 tui-type-meta">
+    <span>{row.label}</span><div class="grid gap-1"><div aria-hidden="true" class="h-2 bg-terminal-accent" style={{'inline-size':row.expected/peakEps*100+'%'}}></div><div aria-hidden="true" class="h-2 bg-terminal-success" style={{'inline-size':row.reported/peakEps*100+'%'}}></div></div>
+  </div>)}
+  <DataGrid {...table('Quarterly earnings per share',[['Quarter'],['Forecast','number'],['Reported','number'],['Surprise','number']],eps.map(row=>[row.label,row.expected,row.reported,Number((row.reported-row.expected).toFixed(2))]))}/>
+</div>}
+{slug==='kpi-card-row' && <div class="grid min-w-0 gap-2 md:grid-cols-3"><StatCard label="Total requests" value="24,810"/><StatCard label="p95 duration" value={112} unit="ms"/><StatCard label="Availability" value={99.57} unit="%"/></div>}
+{slug==='stat-tile' && <div class="tui-flow"><StatCard label="Settlement delta" value="+182.20" unit="USD"/><Sparkline label="Delta by session" values={daily}/></div>}
+{slug==='health-gauge' || slug==='radial-gauge' ? <p class="tui-type-meta text-terminal-muted">Thresholds and reported scores are caller-supplied.</p> : null}
+{slug==='quick-ticket' && <MarketTicket label="Compact AXIS draft" base="AXIS" quote="USD" price={41.28}/>}

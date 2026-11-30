@@ -400,4 +400,9 @@ export const registryComponents = [
   { name: 'tag-group', exportName: 'TagGroup' },
   { name: 'scroll-spy', exportName: 'ScrollSpy' },
   { name: 'color-swatch', exportName: 'ColorSwatch' },
+  { name: 'market-depth', exportName: 'MarketDepth' },
+  { name: 'sankey-chart', exportName: 'SankeyChart' },
+  { name: 'scenario-fan', exportName: 'ScenarioFan' },
+  { name: 'series-chart', exportName: 'SeriesChart' },
+  { name: 'market-ticket', exportName: 'MarketTicket' },
 ] as const satisfies readonly RegistryComponent[];

@@ -1,0 +1,103 @@
+---
+import {
+  MarketTicket, NumberInput, Button, Dialog, CurrencyInput, Slider, SegmentedControl,
+  Accordion, Toggle, Stepper, DateRangePicker, Progress, Badge, PaymentMethod, KeyValue,
+} from 'astro-tui-components';
+
+interface Props { slug:string }
+const {slug}=Astro.props;
+const mode=slug==='leverage-ticket'?'margin':slug==='order-ticket'?'order':'swap';
+const checks=slug==='approval-quorum'?['Risk reviewer','Treasury reviewer','Control reviewer']:['Read fixture limits','Identify market side','Review exact units'];
+const isChecklist=slug==='approval-quorum'||slug==='onboarding-checklist';
+const required=slug==='approval-quorum'?2:3;
+const windowOptions=[{value:'1',label:'Session'},{value:'5',label:'5 samples'},{value:'12',label:'All 12'}];
+---
+{['order-ticket','leverage-ticket','swap-ticket','swap-confirm','cross-chain-swap','crypto-fiat'].includes(slug) && <div class="tui-flow">
+  {slug==='cross-chain-swap' && <SegmentedControl name="route-fixture" legend="Illustrative settlement route" value="primary" options={[{value:'primary',label:'Primary rail'},{value:'reserve',label:'Reserve rail'}]}/>}
+  <MarketTicket label={slug==='cross-chain-swap'?'Reference conversion (no bridge)':slug==='swap-confirm'?'Review a local conversion':slug.replaceAll('-',' ')} base="AXIS" quote="USD" price={41.28} kind={mode}/>
+</div>}
+{slug==='amount' && <CurrencyInput name="sample-amount" label="Draft amount" currency="USD" value={250} min={0}/>}
+{slug==='inline-slider' && <Slider label="Maximum sample cost" min={0} max={100} step={5} value={50} unit=" USD"/>}
+{slug==='amount-slider' && <div class="tui-flow" data-size-estimate>
+  <Slider label="Share of 400 units" min={0} max={100} step={5} value={25} unit="%"/>
+  <output hidden class="tui-type-label tabular-nums" data-size-readout>100 units</output>
+  <div class="tui-inline-flow" hidden data-size-presets>{[25,50,75,100].map(size=><Button variant="outline" size="sm" type="button" data-size={size}>{size}%</Button>)}</div>
+</div>}
+{slug==='date-range-picker' && <DateRangePicker label="Recorded observations" start="2026-11-24" end="2026-11-30" max="2026-11-30"/>}
+{slug==='segmented-control' && <SegmentedControl name="observation-window" legend="Choose an observation window" options={windowOptions} value="5"/>}
+{slug==='view-switch' && <SegmentedControl name="instrument-view" legend="View mode" value="records" options={[{value:'records',label:'Records'},{value:'chart',label:'Chart'},{value:'notes',label:'Notes'}]}/>}
+{slug==='setup-stepper' && <Stepper orientation="vertical" label="Register setup" steps={[{label:'Choose fixture',state:'complete'},{label:'Verify units',state:'current'},{label:'Open the release notes',href:'/instruments/registers/#release-feed',state:'pending'}]}/>}
+{slug==='preferences-card' && <div class="tui-frame tui-flow p-2"><p class="tui-type-meta">Local preferences only. Refresh to reset.</p><Toggle label="Show quote changes" checked/><Toggle label="Mark reviewed rows"/></div>}
+{slug==='payment-card' && <div class="tui-flow">
+  <KeyValue items={[{key:'Account',value:'Sample business'},{key:'Method',value:'Card ending 2207'},{key:'Currency',value:'USD'}]}/>
+  <Accordion title="Inspect sample card record"><PaymentMethod brand="Example" last4="2207"/></Accordion>
+</div>}
+{slug==='execution-controls' && <Dialog title="Review recorded action" variant="alert" trigger="Review action" closeLabel="Cancel review" description="This is a reversible inspection of fixture data, not order placement.">
+  <KeyValue items={[{key:'Action',value:'Review order draft'},{key:'Mode',value:'Read only'},{key:'Effect',value:'No external change'}]}/>
+</Dialog>}
+{isChecklist && <fieldset class="tui-frame tui-flow min-w-0 p-2" data-instrument-checks data-threshold={required}>
+  <legend class="tui-type-label">{slug==='approval-quorum'?'Simulated readiness quorum':'Setup checklist'}</legend>
+  <p class="tui-type-meta">Local checkboxes only. They do not grant approval or persist.</p>
+  {checks.map(item=><label class="flex min-h-8 items-center gap-2"><input type="checkbox" class="accent-terminal-accent"/><span>{item}</span></label>)}
+  <Progress hidden max={checks.length} value={0} label="Checked items"/>
+  <output hidden class="tui-type-label tabular-nums" data-check-total>0 / {required} required</output>
+</fieldset>}
+{slug==='automation-builder' && <fieldset class="tui-frame tui-flow min-w-0 p-2" data-instrument-filter>
+  <legend class="tui-type-label">Compare a fixture reading</legend>
+  <p class="tui-type-meta">AXIS sample: 41.28 USD. This evaluates one condition without running an automation or submitting anything.</p>
+  <NumberInput label="Is the AXIS sample greater than this value?" value={41} min={0} step="any"/>
+  <output hidden class="tui-type-label" data-filter-result>41.28 is greater than 41.</output>
+</fieldset>}
+{slug==='morph-disclosure' && <Accordion title="AXIS · inspect summary" open>
+  <div class="tui-flow"><Badge tone="accent">Observation</Badge><KeyValue items={[{key:'Source',value:'Static data'},{key:'Samples',value:12},{key:'Ends at',value:'09:50 UTC'}]}/></div>
+</Accordion>}
+
+<script>
+  function enhanceInstruments() {
+    for (const frame of document.querySelectorAll<HTMLElement>('[data-instrument-checks]:not([data-fixture-ready])')) {
+      const boxes=Array.from(frame.querySelectorAll('input[type="checkbox"]')) as HTMLInputElement[];
+      const output=frame.querySelector<HTMLOutputElement>('output'), progress=frame.querySelector('progress');
+      if (!output||!progress) continue;
+      const required=Number(frame.dataset.threshold);
+      const update=()=>{
+        const count=boxes.filter(box=>box.checked).length;
+        progress.value=count;
+        output.value=count+' / '+required+' required · '+(count>=required?'Ready in this demo':'Not yet ready');
+      };
+      frame.addEventListener('change',update);
+      update();
+      output.hidden=false;
+      progress.hidden=false;
+      frame.dataset.fixtureReady='';
+    }
+    for (const frame of document.querySelectorAll<HTMLElement>('[data-size-estimate]:not([data-fixture-ready])')) {
+      const input=frame.querySelector('input'), output=frame.querySelector<HTMLOutputElement>('[data-size-readout]');
+      const presets=frame.querySelector<HTMLElement>('[data-size-presets]');
+      if (!input||!output||!presets) continue;
+      const update=()=>{ output.value=input.valueAsNumber*4+' units'; };
+      input.addEventListener('input',update);
+      for (const key of presets.querySelectorAll<HTMLButtonElement>('button[data-size]')) key.addEventListener('click',()=>{
+        input.value=key.dataset.size??'25';
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+      presets.hidden=false;
+      output.hidden=false;
+      update();
+      frame.dataset.fixtureReady='';
+    }
+    for (const frame of document.querySelectorAll<HTMLElement>('[data-instrument-filter]:not([data-fixture-ready])')) {
+      const input=frame.querySelector('input'), output=frame.querySelector<HTMLOutputElement>('[data-filter-result]');
+      if (!input||!output) continue;
+      const update=()=>{
+        const value=input.valueAsNumber;
+        output.value=!Number.isFinite(value)||!input.validity.valid?'Enter a nonnegative value.':'41.28 '+(41.28>value?'is greater than':'is not greater than')+' '+value+'.';
+      };
+      input.addEventListener('input',update);
+      update();
+      output.hidden=false;
+      frame.dataset.fixtureReady='';
+    }
+  }
+  enhanceInstruments();
+  document.addEventListener('astro:page-load',enhanceInstruments);
+</script>

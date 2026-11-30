@@ -1,0 +1,95 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { extent, unit } from '../internal/visualization';
+
+type Level = { price: number; size: number };
+type Props = HTMLAttributes<'figure'> & {
+  label: string;
+  bids: Level[];
+  asks: Level[];
+  priceUnit?: string;
+  sizeUnit?: string;
+  view?: 'book' | 'chart' | 'both';
+};
+const { label, bids, asks, priceUnit, sizeUnit, view='both', class: className, ...attributes } = Astro.props;
+function side(input: Level[], direction: 1 | -1) {
+  const merged = new Map<number,number>();
+  for (const {price,size} of input) {
+    if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(size) || size <= 0) continue;
+    const next = (merged.get(price) ?? 0) + size;
+    if (Number.isFinite(next)) merged.set(price,next);
+  }
+  let total=0;
+  let notional:number|undefined=0;
+  return [...merged].sort(([a],[b])=>(a-b)*direction).flatMap(([price,size])=>{
+    if (!Number.isFinite(total+size)) return [];
+    total+=size;
+    const value=notional===undefined ? undefined : notional + price * size;
+    notional=typeof value==='number'&&Number.isFinite(value)?value:undefined;
+    return [{price,size,total,notional}];
+  });
+}
+const buy=side(bids,-1), sell=side(asks,1);
+const levels=[...buy,...sell];
+const spread=buy[0]&&sell[0] ? sell[0].price-buy[0].price : undefined;
+const format=(value:number)=>new Intl.NumberFormat('en',{maximumSignificantDigits:12}).format(value);
+const {lo,hi}=extent(levels.map(r=>r.price));
+const max=Math.max(buy.at(-1)?.total??0,sell.at(-1)?.total??0);
+const x=(v:number)=>16+unit(v,lo,hi)*288;
+const y=(v:number)=>106-unit(v,0,max)*88;
+function step(rows: typeof buy, direction: 1 | -1) {
+  if (!rows.length) return '';
+  const first=rows[0];
+  const last=rows.at(-1)!;
+  const end=Math.max(8,Math.min(312,x(last.price)+direction*8));
+  return `M${x(first.price)} 106 V${y(first.total)} ${rows.slice(1).map(r=>`H${x(r.price)} V${y(r.total)}`).join(' ')} H${end} V106 Z`;
+}
+const id='depth-'+crypto.randomUUID();
+const sides=[{label:'Bids',rows:buy,tone:'var(--tui-success)'},{label:'Asks',rows:sell,tone:'var(--tui-danger)'}];
+const priceHeading=priceUnit ? 'Price · '+priceUnit : 'Price';
+const sizeHeading=sizeUnit ? 'Size · '+sizeUnit : 'Size';
+const totalHeading=sizeUnit ? 'Cumulative · '+sizeUnit : 'Cumulative';
+---
+<figure {...attributes} class:list={['tui-chart tui-frame min-w-0 p-2',className]}>
+  <figcaption class="tui-type-label">{label}</figcaption>
+  {!levels.length ? <p class="tui-type-meta">No valid levels available.</p> : <>
+    <p class="tui-type-meta mb-2 tabular-nums">
+      {spread === undefined ? 'Spread unavailable: one side is empty.' : spread<0 ? 'Crossed snapshot' : 'Spread'}
+      {spread!==undefined && <strong> {format(spread)}{priceUnit && ' '+priceUnit}</strong>}
+    </p>
+    {view!=='book' && <>
+      <svg viewBox="0 0 320 120" class="tui-chart__svg" aria-hidden="true">
+        <path d="M16 18H304 M16 62H304 M16 106H304" fill="none" stroke="var(--tui-line)" vector-effect="non-scaling-stroke"/>
+        <path d={step(buy,-1)} fill="var(--tui-success)" fill-opacity=".16" stroke="var(--tui-success)" vector-effect="non-scaling-stroke"/>
+        <path d={step(sell,1)} fill="var(--tui-danger)" fill-opacity=".12" stroke="var(--tui-danger)" stroke-dasharray="4 2" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="flex min-w-0 flex-wrap justify-between gap-x-2 text-terminal-muted tui-type-meta tabular-nums"><span>{format(lo)}{priceUnit && ' '+priceUnit}</span><span>{format(hi)}{priceUnit && ' '+priceUnit}</span></div>
+      <p class="tui-type-meta">Solid: bids. Dashed: asks. Cumulative size starts at zero.</p>
+    </>}
+    {!buy.length && <p class="tui-type-meta">No bid levels.</p>}
+    {!sell.length && <p class="tui-type-meta">No ask levels.</p>}
+    {sides.some(side=>side.rows.length) && <details class="tui-chart__data" open={view!=='chart'}>
+      <summary>Price levels and cumulative size</summary>
+      {sides.filter(side=>side.rows.length).map((side,i)=><div class="tui-scroll-region min-w-0" role="region" aria-labelledby={id+'-'+i} tabindex="0">
+        <table class="depth-table">
+          <caption id={id+'-'+i}>{side.label}</caption>
+          <thead><tr><th scope="col">{priceHeading}</th><th scope="col">{sizeHeading}</th><th scope="col">{totalHeading}</th></tr></thead>
+          <tbody>{side.rows.map(row=><tr style={{'--depth-tone':side.tone}}>
+            <th scope="row">{row.price}</th><td>{row.size}</td>
+            <td class="depth-value"><span class="depth-bar" aria-hidden="true" style={{'inline-size':unit(row.total,0,max)*100+'%'}}></span><span>{row.total}</span></td>
+          </tr>)}</tbody>
+        </table>
+        {side.rows.at(-1)?.notional!==undefined && <p class="tui-type-meta tabular-nums">Cumulative notional: {format(side.rows.at(-1)!.notional!)}{priceUnit && ' '+priceUnit}</p>}
+      </div>)}
+    </details>}
+  </>}
+</figure>
+
+<style>
+  .depth-table { inline-size: 100%; text-align: end; font-variant-numeric: tabular-nums; }
+  caption { text-align: start; font-weight: 600; }
+  th, td { text-align: end; }
+  .depth-value { position: relative; isolation: isolate; }
+  .depth-bar { position: absolute; z-index: -1; inset-block: 0; inset-inline-end: 0; background: var(--depth-tone); opacity: .14; }
+  @media (forced-colors: active) { .depth-bar { display: none; } }
+</style>

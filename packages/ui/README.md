@@ -93,7 +93,7 @@ The package exports these Astro components:
 - **Cards & containers:** `FeatureCard`, `StatCard`, `MediaCard`, `ProfileCard`, `PricingCard`, `ArticleCard`, `ProductCard`, `CardGroup`
 - **Advanced layouts:** `Masonry`, `BentoGrid`, `DashboardGrid`, `Container`, `Section`, `Shell`, `SplitLayout`, `StickyPanel`, `Toolbar`, `StatusBar`
 
-- **Advanced charts:** `AreaChart`, `StackedBarChart`, `PieChart`, `RadarChart`, `BubbleChart`, `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `Treemap`
+- **Advanced charts:** `AreaChart`, `StackedBarChart`, `PieChart`, `RadarChart`, `BubbleChart`, `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `Treemap`, `MarketDepth`, `SankeyChart`, `ScenarioFan`, `SeriesChart`
 - **Graphics & diagrams:** `Flowchart`, `OrgChart`, `NetworkGraph`, `DependencyGraph`, `NodeDiagram`, `ArchitectureDiagram`, `Timeline`, `GanttChart`
 - **Design primitives:** `DotPattern`, `GridPattern`, `Scanlines`, `CornerFrame`, `BorderBeam`, `TerminalWindow`, `AsciiLogo`, `PixelIcon`, `ConnectorLine`
 
@@ -102,7 +102,7 @@ The package exports these Astro components:
 - **Website sections:** `Hero`, `FeatureGrid`, `PricingTable`, `Testimonials`, `FAQ`, `CTA`, `LogoCloud`, `Footer`, `Header`
 - **Navigation:** `MegaMenu`, `MobileNav`, `BottomNav`, `PageNavigation`, `AnchorNav`, `TableOfContents`, `SkipLink`, `BackToTop`, `ActionList`, `ActionListItem`, `MenuBar`, `ContextMenu`
 - **Commerce:** `ProductGrid`, `CartItem`, `CartSummary`, `OrderSummary`, `CheckoutForm`, `PriceDisplay`, `InventoryIndicator`, `ProductVariants`, `OrderStatus`, `DiscountCode`, `ShippingOptions`, `AddressForm`
-- **Billing & finance:** `Invoice`, `Receipt`, `Statement`, `Ledger`, `TransactionList`, `BalanceSheet`, `PaymentMethod`, `BillingDetails`, `SubscriptionCard`, `FinancialSummary`
+- **Billing & finance:** `Invoice`, `Receipt`, `Statement`, `Ledger`, `TransactionList`, `BalanceSheet`, `PaymentMethod`, `BillingDetails`, `SubscriptionCard`, `FinancialSummary`, `MarketTicket`
 - **Editorial:** `Article`, `Blockquote`, `Callout`, `Footnote`, `AuthorCard`, `ArticleMetadata`, `ContentNavigation`, `Citation`, `CodeSnippet`, `Figure`, `DefinitionList`, `ReadingProgress`, `ArticleHeader`, `RelatedArticles`, `Changelog`
 
 - **Application compositions:** `DashboardShell`, `IDELayout`, `MonitoringConsole`, `AgentWorkspace`, `OperationsPanel`, `AdminLayout`, `WindowFrame`, `WindowManager`, `TaskBar`, `DesktopGrid`, `WorkspaceSwitcher`, `InspectorPanel`

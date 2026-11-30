@@ -1,0 +1,59 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { fractions, palette } from '../internal/visualization';
+
+type Link = { source: string; target: string; value: number };
+type Props = HTMLAttributes<'figure'> & { label: string; data: Link[]; unitLabel?: string };
+const {label,data,unitLabel,class:className,...attributes}=Astro.props;
+const rows=data.filter(row=>row.source.trim() && row.target.trim() && Number.isFinite(row.value) && row.value>0);
+const values=fractions(rows.map(row=>row.value));
+const left=[...new Set(rows.map(row=>row.source))];
+const right=[...new Set(rows.map(row=>row.target))];
+const gap=Math.min(8,64/Math.max(left.length,right.length,1));
+const workingHeight=144-gap*(Math.max(left.length,right.length,1)-1);
+function layout(names: string[], edge: 'source'|'target') {
+  let y=16;
+  const ports=new Map<number,number>();
+  const groups=names.map(name=>{
+    const start=y;
+    rows.forEach((row,i)=>{
+      if (row[edge]===name) {
+        ports.set(i,y);
+        y+=values[i]*workingHeight;
+      }
+    });
+    const height=y-start;
+    y+=gap;
+    return {start,height};
+  });
+  return {ports,groups};
+}
+const source=layout(left,'source'),target=layout(right,'target');
+const flow=rows.map((row,i)=>{
+  const a=source.ports.get(i)!, b=target.ports.get(i)!, size=values[i]*workingHeight;
+  return {path:`M25 ${a} C130 ${a} 190 ${b} 295 ${b} V${b+size} C190 ${b+size} 130 ${a+size} 25 ${a+size} Z`,color:palette[left.indexOf(row.source)%palette.length]};
+});
+---
+<figure {...attributes} class:list={['tui-chart tui-frame min-w-0 p-2',className]}>
+  <figcaption class="tui-type-label">{label}</figcaption>
+  {rows.length ? <>
+    <div class="flex min-w-0 flex-wrap justify-between gap-x-2 tui-type-meta">
+      <span>Sources · {left.length}</span><span>Destinations · {right.length}</span>
+    </div>
+    <svg viewBox="0 0 320 176" aria-hidden="true" class="tui-chart__svg">
+      {flow.map(item=><path d={item.path} fill={item.color} fill-opacity=".28" stroke={item.color} stroke-opacity=".75" vector-effect="non-scaling-stroke"/>)}
+      {source.groups.map((item,i)=><rect x="16" y={item.start} width="9" height={item.height} fill={palette[i%palette.length]}/>)}
+      {target.groups.map(item=><rect x="295" y={item.start} width="9" height={item.height} fill="var(--tui-muted)"/>)}
+    </svg>
+    <div class="grid min-w-0 grid-cols-2 gap-2 tui-type-meta">
+      <ul aria-label="Sources" class="min-w-0">{left.map((name,i)=><li class="wrap-anywhere"><span style={{color:palette[i%palette.length]}} aria-hidden="true">■ </span>{name}</li>)}</ul>
+      <ul aria-label="Destinations" class="min-w-0 text-end">{right.map(name=><li class="wrap-anywhere">{name} <span aria-hidden="true">■</span></li>)}</ul>
+    </div>
+    <details class="tui-chart__data"><summary>Flow amounts</summary>
+      <div class="tui-scroll-region" role="region" aria-label={label+' table'} tabindex="0">
+        <table class="w-full tabular-nums"><caption class="sr-only">{label}</caption><thead><tr><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">{unitLabel ?? 'Amount'}</th></tr></thead>
+          <tbody>{rows.map(row=><tr><th scope="row">{row.source}</th><td>{row.target}</td><td>{row.value}</td></tr>)}</tbody></table>
+      </div>
+    </details>
+  </> : <p class="tui-type-meta">No positive flows available.</p>}
+</figure>

@@ -1,0 +1,81 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import NumberInput from './NumberInput.astro';
+import Dialog from './Dialog.astro';
+
+type Props = HTMLAttributes<'section'> & {
+  label: string;
+  base: string;
+  quote: string;
+  price: number;
+  kind?: 'order'|'swap'|'margin';
+};
+const {label,base,quote,price,kind='order',class:className,...attributes}=Astro.props;
+const valid=Number.isFinite(price)&&price>0;
+const id='ticket-'+crypto.randomUUID();
+const description = kind==='swap' ? 'Estimate the output at a supplied rate. Network fees and slippage are not included.' : kind==='margin' ? 'Estimate notional and initial margin. This does not calculate liquidation, fees, or borrowing costs.' : 'Estimate notional at an entered price. This does not place an order.';
+---
+<section {...attributes} aria-labelledby={id} class:list={['tui-frame p-2 min-w-0 tui-flow',className]} data-market-ticket={valid ? kind : undefined} data-base={base} data-quote={quote} data-reference={valid?price:undefined}>
+  <header class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+    <h3 id={id} class="tui-type-label wrap-anywhere">{label}</h3><span class="tui-type-meta text-terminal-muted">ESTIMATE ONLY</span>
+  </header>
+  <p class="tui-type-meta">{description}</p>
+  {valid ? <>
+    <p class="tui-type-meta wrap-anywhere tabular-nums">Reference: 1 {base} = {price} {quote}</p>
+    <div data-ticket-controls hidden class="tui-flow">
+      <fieldset class="tui-flow min-w-0">
+        <legend class="tui-type-label">Draft inputs</legend>
+        {kind==='swap' ? <label class="tui-type-meta flex min-h-8 items-center gap-2"><input type="checkbox" data-ticket-mode class="accent-terminal-accent"/> Reverse pair</label> :
+          <label class="tui-type-meta flex min-h-8 items-center gap-2"><input type="checkbox" data-ticket-mode class="accent-terminal-accent"/> {kind==='margin' ? 'Short direction' : 'Sell direction'}</label>}
+        <NumberInput label="Units" value={1} min={0} max={1e12} step="any" data-ticket-quantity />
+        {kind!=='swap' && <NumberInput label={`Price per unit · ${quote}`} value={price} min={0} step="any" data-ticket-price />}
+        {kind==='margin' && <NumberInput label="Margin factor" value={2} min={1} max={25} step="any" data-ticket-factor />}
+      </fieldset>
+      <output data-ticket-total class="block min-h-8 tui-type-label wrap-anywhere tabular-nums"></output>
+      <Dialog title="Review draft" trigger="Review estimate" variant="alert" description="This is a local estimate. Nothing will be submitted or saved." closeLabel="Return to draft">
+        <p data-ticket-review class="tui-type-meta wrap-anywhere tabular-nums"></p>
+      </Dialog>
+    </div>
+    <noscript><p class="tui-type-meta">The static rate is available above. Enable JavaScript to edit a local estimate.</p></noscript>
+  </> : <p class="tui-type-meta">No positive reference rate available.</p>}
+</section>
+<script>
+  function enhanceTickets() {
+    for (const ticket of document.querySelectorAll<HTMLElement>('[data-market-ticket]:not([data-ticket-ready])')) {
+      const controls=ticket.querySelector<HTMLElement>('[data-ticket-controls]');
+      const quantity=ticket.querySelector<HTMLInputElement>('[data-ticket-quantity]');
+      const mode=ticket.querySelector<HTMLInputElement>('[data-ticket-mode]');
+      const price=ticket.querySelector<HTMLInputElement>('[data-ticket-price]');
+      const factor=ticket.querySelector<HTMLInputElement>('[data-ticket-factor]');
+      const total=ticket.querySelector<HTMLOutputElement>('[data-ticket-total]');
+      const review=ticket.querySelector('[data-ticket-review]');
+      if (!controls || !quantity || !mode || !total || !review) continue;
+      const reference=Number(ticket.dataset.reference);
+      const formatter=new Intl.NumberFormat('en',{maximumSignificantDigits:10});
+      const update=()=>{
+        const swap=ticket.dataset.marketTicket==='swap';
+        const margin=ticket.dataset.marketTicket==='margin';
+        const reverse=swap&&mode.checked;
+        const unit=reverse?ticket.dataset.base:ticket.dataset.quote;
+        const quantityUnit=reverse?ticket.dataset.quote:ticket.dataset.base;
+        const rate=reverse?1/reference:price?.valueAsNumber??reference;
+        const units=quantity.valueAsNumber;
+        const multiple=factor?.valueAsNumber??1;
+        const notional=units*rate;
+        const direction=swap?'Convert':margin?(mode.checked?'Short':'Long'):(mode.checked?'Sell':'Buy');
+        const message=quantity.validity.valid && (!price || price.validity.valid) && (!factor || factor.validity.valid) &&
+          units>0 && rate>0 && multiple>=1 && Number.isFinite(notional) && notional>0
+          ? direction+' '+formatter.format(units)+' '+quantityUnit+' · '+formatter.format(notional)+' '+unit+(margin?' notional · '+formatter.format(notional/multiple)+' '+unit+' initial margin':'')
+          : 'Enter positive values within the shown limits.';
+        total.value=message;
+        review.textContent=message;
+      };
+      controls.addEventListener('input',update);
+      update();
+      controls.hidden=false;
+      ticket.dataset.ticketReady='';
+    }
+  }
+  enhanceTickets();
+  document.addEventListener('astro:page-load',enhanceTickets);
+</script>

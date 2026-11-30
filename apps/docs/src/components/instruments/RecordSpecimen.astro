@@ -1,0 +1,97 @@
+---
+import {
+  DataGrid, Badge, Sparkline, StatCard, CardGroup, Alert, Accordion, AgentTrace, ToolCall,
+  Changelog, Timeline, NotificationCenter, KeyValue, Button, EmptyState, DotPattern, Drawer, Digits,
+} from 'astro-tui-components';
+import {quoteTable, holdingTable, tapeTable, quotes, printRows, table} from '../../lib/instrument-data';
+
+interface Props { slug:string }
+const {slug}=Astro.props;
+const tables:Record<string,ReturnType<typeof table>>={
+  'market-watchlist':quoteTable,
+  'trade-tape':tapeTable,
+  'holdings-table':holdingTable,
+  'positions-table':table('Open positions',[['Symbol'],['Side'],['Qty','number'],['Entry · USD','number'],['Mark · USD','number'],['Δ USD','number']],[
+    ['AXIS','Long',120,40.05,41.28,147.6],['ORBIT','Short',82,26.65,25.9,61.5],['MERIDIAN','Long',140,17.55,17.31,-33.6]]),
+  'fills-blotter':table('Executed sample fills',[['Time · UTC'],['Direction'],['Price · USD','number'],['Units','number'],['Fill']],
+    printRows.map((row,i)=>[...row,'F'+(1062-i)])),
+  'trade-journal-table':table('Closed positions',[['Reference'],['Symbol'],['Entry · USD','number'],['Exit · USD','number'],['Result · USD','number'],['Outcome']],[
+    ['J311','VECTOR',8.1,8.54,154,'Gain'],['J310','AXIS',41.5,41.28,-26.4,'Loss'],['J309','ORBIT',25.2,25.2,0,'Flat']]),
+  'model-comparison':table('Model evaluations',[['Model'],['Quality · %','number'],['p95 · ms','number'],['Cost · USD/M','number'],['Context · tokens','number']],[
+    ['Atlas',92,540,1.4,128000],['Mesa',87,360,.82,64000],['Cinder',83,248,.35,32000]]),
+  'new-items-pill':tapeTable,
+};
+const noticeItems=[
+  {id:'n1',title:'Position reviewed',message:'A user checked the fixture allocation.',time:'09:49 UTC',unread:true},
+  {id:'n2',title:'Price condition',message:'The recorded scenario exceeded 41 USD.',time:'09:47 UTC',unread:true},
+  {id:'n3',title:'Run complete',message:'All fixture tests finished.',time:'09:43 UTC',unread:false},
+];
+const eventItems=[
+  {title:'Allocation review',date:'2026-11-30',detail:'AXIS · balance checked against the quote register',state:'complete' as const},
+  {title:'Compute capacity',date:'2026-11-30',detail:'AMS · one node returns to available',state:'active' as const},
+  {title:'Next reporting window',date:'2026-12-01',detail:'No fixture reading yet',state:'pending' as const},
+];
+const logs=[
+  {name:'GET /v1/instrument/axis',ms:112,code:200,body:'{"symbol":"AXIS","sample":12,"price":41.28}'},
+  {name:'POST /v1/preview',ms:71,code:422,body:'{"error":"quantity must be positive"}'},
+  {name:'GET /v1/benchmarks',ms:52,code:200,body:'{"curves":3,"source":"fixture"}'},
+];
+const releases=[
+  {version:'0.8.2',date:'2026-11-30',changes:[{type:'Added',description:'Directional allocation view'},{type:'Fixed',description:'Empty quote readouts no longer appear as zero'}]},
+  {version:'0.8.1',date:'2026-11-21',changes:[{type:'Changed',description:'Placed units in the table headers'}]},
+];
+const watchLabels:Record<string,string>={'watchlist-stack':'Watchlist','market-shelf':'Instrument shelf','top-coins':'Digital asset fixture','matrix-ticker-board':'Quote board'};
+---
+{tables[slug] && <DataGrid {...tables[slug]}/>}
+{slug==='new-items-pill' && <Accordion title="2 more recorded prints">
+  <DataGrid {...table('Recorded arrivals',[['Time · UTC'],['Side'],['USD','number'],['Units','number']],[
+    ['09:51:21','Bid',41.24,25],['09:51:03','Ask',41.28,70],
+  ])}/>
+</Accordion>}
+{slug in watchLabels && <CardGroup label={watchLabels[slug]} connected minWidth={132}>
+  {quotes.slice(0,slug==='top-coins'?3:4).map(row=><div class="tui-frame tui-flow min-w-0 p-2">
+    <h3 class="tui-type-label">{row.label}</h3>
+    <p class="flex flex-wrap justify-between gap-2 tabular-nums">
+      <Digits value={row.price.toFixed(2)}/><span class:list={['tui-type-meta',row.change.startsWith('+')?'text-terminal-success':'text-terminal-danger']}>{row.change}</span>
+    </p>
+    {slug!=='matrix-ticker-board' && <Sparkline label={row.label+' session values'} values={row.values}/>}
+  </div>)}
+</CardGroup>}
+{slug==='ticker-tape' && <div role="region" aria-label="Quote tape" tabindex="0" class="tui-scroll-region tui-frame p-2">
+  <ul class="flex min-w-max gap-4 divide-x divide-terminal-line tui-type-meta tabular-nums">
+    {quotes.map(row=><li class="ps-2"><strong>{row.label}</strong> {row.price} {row.change}</li>)}
+  </ul>
+</div>}
+{slug==='market-snapshot' && <CardGroup label="Market observations" connected>
+  <StatCard label="AXIS last" value={41.28} unit="USD"/>
+  <StatCard label="Session high" value={41.53} unit="USD"/>
+  <StatCard label="Quote status" value="Recorded"/>
+</CardGroup>}
+{slug==='balance-header'&&<div class="tui-flow"><StatCard label="Total booked" value="127,400" unit="USD"/><Badge tone="success">+820 USD · last session</Badge></div>}
+{slug==='assets-balance-card'&&<div class="tui-flow"><StatCard label="Position value" value="18,163.20" unit="USD"/><KeyValue items={[{key:'Symbol',value:'AXIS'},{key:'Quantity',value:440},{key:'Mark (USD)',value:41.28}]}/></div>}
+{slug==='vitals-strip'&&<CardGroup label="AXIS key stats" connected minWidth={123}>
+  <StatCard label="Price" value={41.28} unit="USD"/><StatCard label="Prior reference" value={40.66} unit="USD"/>
+  <StatCard label="Index contribution" value={44} unit="%"/><StatCard label="Vol / sample" value={93} unit="units"/>
+</CardGroup>}
+{slug==='event-feed' && <Timeline label="Dated market and operations events" events={eventItems}/>}
+{slug==='news-card' && <div class="tui-flow">{eventItems.map((item,i)=><Accordion title={item.title} open={i===0}>
+  <time datetime={item.date} class="tui-type-meta text-terminal-muted">Operations desk · {item.date}</time><p class="tui-type-meta">{item.detail}</p>
+</Accordion>)}</div>}
+{slug==='alert-stack' && <div class="tui-flow"><Alert tone="warning">PRICE CONDITION · Recorded threshold met</Alert>
+  <Accordion title="Earlier alerts"><Alert tone="info">Fixture snapshot received · 09:49 UTC</Alert><Alert tone="success">Allocation reconciled · 09:44 UTC</Alert></Accordion></div>}
+{slug==='inbox' && <NotificationCenter label="Instrument inbox" items={noticeItems} open/>}
+{slug==='agent-run-timeline' && <div class="tui-flow">
+  <AgentTrace label="Research preview run" events={[
+    {title:'Read sources',time:'09:44 UTC',state:'complete',detail:'3 fixture tables'},
+    {title:'Prepare comparison',time:'09:45 UTC',state:'complete',detail:'2 benchmarks'},
+    {title:'Human review',time:'09:48 UTC',state:'pending',detail:'No decision recorded'},
+  ]}/>
+  <ToolCall tool="Load sample" status="success" elapsedMs={28} args={'{"symbol":"AXIS"}'} result={'{"rows":12,"feed":"fixture"}'}/>
+</div>}
+{slug==='request-log' && <div class="tui-flow">{logs.map(row=><ToolCall tool={row.code+' · '+row.name} status={row.code>=400?'error':'success'} elapsedMs={row.ms} result={row.body}/>)}</div>}
+{slug==='tool-call-card' && <ToolCall tool="Compare allocation" status="success" elapsedMs={164} args={'{"index":"base","assets":4}'} result={'{"unallocated":6,"unit":"percent"}'} open/>}
+{slug==='release-feed' && <Changelog label="Instrument release history" {releases}/>}
+{slug==='empty-state' && <div class="relative min-w-0 tui-frame overflow-hidden"><DotPattern><EmptyState label="No matching observations" description="Use the complete quote register to find a symbol."><Button slot="actions" href="#market-watchlist" variant="outline">Open register</Button></EmptyState></DotPattern></div>}
+{slug==='wallet-drawer' && <Drawer title="Fixture wallet · accounts and holdings" trigger="Inspect account">
+  <div class="tui-flow"><KeyValue items={[{key:'Available USD',value:4240},{key:'Pending USD',value:120},{key:'Mode',value:'Read-only fixture'}]}/><DataGrid {...holdingTable}/></div>
+</Drawer>}

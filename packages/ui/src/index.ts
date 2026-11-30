@@ -392,3 +392,8 @@ export { default as Marquee } from './components/Marquee.astro';
 export { default as TagGroup } from './components/TagGroup.astro';
 export { default as ScrollSpy } from './components/ScrollSpy.astro';
 export { default as ColorSwatch } from './components/ColorSwatch.astro';
+export { default as MarketDepth } from './components/MarketDepth.astro';
+export { default as SankeyChart } from './components/SankeyChart.astro';
+export { default as ScenarioFan } from './components/ScenarioFan.astro';
+export { default as SeriesChart } from './components/SeriesChart.astro';
+export { default as MarketTicket } from './components/MarketTicket.astro';

@@ -313,8 +313,13 @@ Calendar event dates must be YYYY-MM-DD civil dates; optional times use local HH
 | `BubbleChart` | Scatter plot with area-proportional bubbles and independent X/Y scales. |
 | `WaterfallChart` | Signed cumulative changes with floating bars, connectors and running-total table; nonfinite cumulative rows omitted. |
 | `FunnelChart` | Centered stage bars on a common maximum, preserving supplied stage order. |
-| `CandlestickChart` | OHLC candlesticks with validated ranges, hollow rising bodies and filled falling bodies. |
-| `Treemap` | Area-proportional binary partition treemap with numbered regions and exact values. |
+| `CandlestickChart` | OHLC candlesticks with validated ranges, hollow rising bodies and filled falling bodies. Set `volume` with per-sample volume for a zero-based histogram, and `inspect` for a keyboard-operated cursor. Set `wide` to use the available plotting width in an instrument desk. |
+| `MarketDepth` | `bids` and `asks`: price/size pairs. Optional `priceUnit`, `sizeUnit`, and `view: "book" \| "chart" \| "both"`. Same-price levels are combined and cumulative sizes start from the best level on each side. |
+| `SankeyChart` | `data`: source, target and positive value. Optional `unitLabel`. Two stages, with proportional ribbon widths and exact amounts in a table. |
+| `ScenarioFan` | `history`: optional label/value samples; `scenarios`: label and ordered low/base/high numbers. Optional `unitLabel`. Does not calculate projections. |
+| `SeriesChart` | `series`: key/label pairs; `data`: labels and per-key values. Optional `unitLabel`, `baseline`, `inspect`. Nulls break the trace; a keyboard slider inspects raw samples when enabled. |
+| `MarketTicket` | `label`, `base`, `quote`, `price`; optional `kind: "order" \| "swap" \| "margin"`. Local estimate, with static reference rate when JavaScript is disabled. Never submits, persists or places an order. |
+| `Treemap` | Area-proportional binary partition treemap with numbered regions and exact values. Opt into `mode="change"` with signed per-tile changes and optional `unitLabel` for a directional market view. |
 | `Flowchart` | Directed flow steps with labeled connections. Responsive scrollable SVG and exact accessible node/edge alternative; not an interactive graph editor. |
 | `OrgChart` | Hierarchical organization relationships with role details. Responsive scrollable SVG and exact accessible node/edge alternative; not an interactive graph editor. |
 | `NetworkGraph` | Radial relationship graph with undirected links. Responsive scrollable SVG and exact accessible node/edge alternative; not an interactive graph editor. |

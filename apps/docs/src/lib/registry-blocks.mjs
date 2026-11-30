@@ -72,6 +72,8 @@ const kinds = new Set([
   'OperatorConsole',
   'ChartSignalStudy',
   'TerminalTemplate',
+  'InstrumentDesk',
+  'InstrumentLanding',
   'TerminalIllustration',
 ]);
 const install = 'src/components/tui/blocks/';
