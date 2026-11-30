@@ -1,11 +1,31 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props=HTMLAttributes<'ul'>&{label:string;items:{title:string;href?:string;detail?:string}[]; layout?:'tiles'|'rows'};
-const {label,items,layout='tiles',class:className,...attributes}=Astro.props;
+type Item={title:string;href?:string;detail?:string;value?:string;disabled?:boolean};
+type Selection={name:string;mode?:'single'|'multiple';values?:string[];disabled?:boolean;form?:string};
+type Props=HTMLAttributes<'ul'>&{label:string;items:Item[];layout?:'tiles'|'rows';selection?:Selection};
+const {label,items,layout='tiles',selection,class:className,...attributes}=Astro.props;
+const supplied=new Set(selection?.values??[]);
+const counted=new Set<string>();
+let singleChecked=false;
+const rows=items.map(item=>{
+  const value=item.value;
+  const selectable=!!selection&&typeof value==='string'&&value.length>0&&!counted.has(value);
+  if(selectable)counted.add(value);
+  const checked=selectable&&supplied.has(value)&&!(selection.mode==='single'&&singleChecked);
+  if(checked&&selection.mode==='single')singleChecked=true;
+  return {item,selectable,value,checked};
+});
 ---
 <ul {...attributes} role="list" aria-label={label} class:list={['tui-grid-list',layout==='rows'&&'tui-grid-list--rows',className]}>
-  {items.map(item=><li class="tui-catalog-frame">
+  {rows.map(({item,selectable,value,checked})=><li class="tui-catalog-frame">
     {item.href?<a href={item.href}>{item.title}</a>:<strong>{item.title}</strong>}
     {item.detail&&<p>{item.detail}</p>}
+    {selectable&&selection&&<label class="tui-selection-choice tui-collection-select">
+      <input type={selection.mode==='single'?'radio':'checkbox'} name={selection.name} form={selection.form} {value} {checked} disabled={selection.disabled||item.disabled}/>
+      <span>Select <span class="sr-only">{item.title}</span></span>
+    </label>}
   </li>)}
 </ul>
+<style>
+  .tui-collection-select { inline-size:fit-content; }
+</style>

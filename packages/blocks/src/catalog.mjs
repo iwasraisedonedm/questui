@@ -1,3 +1,4 @@
+import { ariaBlocks } from './aria-catalog.mjs';
 import { journeyBlocks } from './journey-catalog.mjs';
 import { readoutBlocks } from './readout-catalog.mjs';
 import { platformBlocks } from './platform-catalog.mjs';
@@ -279,6 +280,7 @@ export const blocks = [
   ...studioBlocks,
   ...readoutBlocks,
   ...journeyBlocks,
+  ...ariaBlocks,
 ].map(({ slug, category, title, description, kind, input, layout, ...extras }) => ({
   slug,
   category,

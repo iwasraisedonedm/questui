@@ -1,7 +1,28 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Node = {name:string; href?:string; children?:Node[]; open?:boolean};
-type Props = HTMLAttributes<'section'> & {label?:string; nodes?:Node[]; node?:Node};
-const {label='Directory',nodes=[],node,class:className,...attributes}=Astro.props;
+type Node={name:string;href?:string;children?:Node[];open?:boolean};
+type Props=HTMLAttributes<'section'>&{label?:string;nodes?:Node[];node?:Node;mode?:'directory'|'navigation';currentHref?:string};
+const {label='Directory',nodes=[],node,mode='directory',currentHref,class:className,...attributes}=Astro.props;
+const Host=mode==='navigation'?'nav':'section';
+const containsCurrent=(child:Node):boolean=>!!currentHref&&(child.href===currentHref||!!child.children?.some(containsCurrent));
 ---
-{node ? <li>{node.children ? <details open={node.open}><summary>{node.name}/</summary><ul class="tui-directory-list">{node.children.map(child=><Astro.self node={child}/>)}</ul></details> : node.href ? <a href={node.href}>{node.name}</a> : <span>{node.name}</span>}</li> : <section {...attributes} class:list={['tui-dev-panel','tui-widget',className]}><header class="tui-widget-header">{label}</header><div class="tui-widget-body">{nodes.length ? <ul class="tui-directory-list">{nodes.map(child=><Astro.self node={child}/>)}</ul> : <p class="tui-chart-empty">No files.</p>}</div></section>}
+{node ? <li>
+  {node.children?.length ? <details open={node.open||(mode==='navigation'&&containsCurrent(node))}>
+    <summary>{node.name}{mode==='directory'?'/':''}</summary>
+    <ul class="tui-directory-list">
+      {mode==='navigation'&&node.href&&<li><a href={node.href} aria-current={node.href===currentHref?'page':undefined}>{node.name} overview</a></li>}
+      {node.children.map(child=><Astro.self node={child} {mode} {currentHref}/>)}
+    </ul>
+  </details> : node.href ? <a href={node.href} aria-current={mode==='navigation'&&node.href===currentHref?'page':undefined}>{node.name}</a> : <span>{node.name}</span>}
+</li> : <Host {...attributes} aria-label={mode==='navigation'?label:attributes['aria-label']} class:list={['tui-dev-panel','tui-widget',mode==='navigation'&&'tui-nav-tree',className]}>
+  <header class="tui-widget-header">{label}</header>
+  <div class="tui-widget-body">
+    {nodes.length ? <ul class="tui-directory-list">{nodes.map(child=><Astro.self node={child} {mode} {currentHref}/>)}</ul> : <p class="tui-chart-empty">{mode==='navigation'?'No destinations.':'No files.'}</p>}
+  </div>
+</Host>}
+<style>
+  .tui-nav-tree :global(:is(a,summary)) { display:block; min-block-size:var(--tui-control-sm); padding:var(--tui-space-1); overflow-wrap:anywhere; }
+  .tui-nav-tree :global(summary) { display:list-item; cursor:pointer; }
+  .tui-nav-tree :global([aria-current="page"]) { color:var(--tui-fg); background:var(--tui-accent-strong); text-decoration:underline; font-weight:700; }
+  .tui-nav-tree :global(:is(a,summary):focus-visible) { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:2px; }
+</style>

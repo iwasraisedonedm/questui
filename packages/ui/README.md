@@ -74,7 +74,7 @@ DataGrid accepts groupBy with a known column key, and bulkSelect to offer visibl
 The package exports these Astro components:
 
 - **Actions and status:** `ActionBar`, `ActionButton`, `Alert`, `Avatar`, `Badge`, `Button`, `Loader`, `Message`, `Progress`, `Spinner`, `Banner`, `MultiProgress`, `ProgressCircle`, `Skeleton`, `StatusMessage`, `Toast`, `NotificationCenter`, `ActivityIndicator`
-- **Forms:** `Checkbox`, `ComboBox`, `DatePicker`, `Input`, `Radio`, `Range`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`, `EmailInput`, `NumberInput`, `PasswordInput`, `MaskedInput`, `SearchInput`, `PathInput`, `OTPInput`, `TimePicker`, `CheckboxGroup`, `MultiSelect`, `TreeSelect`, `TagInput`, `ColorPicker`, `SegmentedControl`, `TransferList`
+- **Forms:** `Checkbox`, `ComboBox`, `DatePicker`, `Input`, `Radio`, `Range`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`, `EmailInput`, `NumberInput`, `PasswordInput`, `MaskedInput`, `SearchInput`, `PathInput`, `OTPInput`, `TimePicker`, `CheckboxGroup`, `MultiSelect`, `TreeSelect`, `TagInput`, `ColorPicker`, `ColorField`, `ColorChannels`, `SegmentedControl`, `TransferList`
 - **Layout and navigation:** `Accordion`, `BreadCrumbs`, `Box`, `Card`, `CardDouble`, `Divider`, `Grid`, `GridItem`, `AspectRatio`, `Center`, `Columns`, `Stack`, `Spacer`, `ScrollView`, `Inset`, `FieldsetFrame`, `SectionFrame`, `PanelGroup`, `CrosshairDivider`, `CharacterGrid`, `ResizablePane`, `Menu`, `Navigation`, `Separator`, `SidebarLayout`, `Tabs`, `View`, `CommandPalette`, `Pagination`, `Stepper`, `Sidebar`, `NavigationRail`, `History`, `ShortcutMenu`
 - **Overlays and data display:** `Dialog`, `Drawer`, `Popover`, `Table`, `Tooltip`, `TreeView`, `TreeTable`
 - **Typography and content:** `Code`, `CodeBlock`, `Heading`, `Label`, `Mark`, `Pre`, `Text`, `TypographyBlock`, `BigText`, `Digits`, `GradientText`, `KeyChord`, `Tag`, `AsciiArt`, `PromptLine`, `TruncatedText`
@@ -89,7 +89,7 @@ The package exports these Astro components:
 - **Advanced AI interfaces:** `ToolApproval`, `ModelSelector`, `ContextMeter`, `StreamingText`, `AgentStatus`, `AgentTrace`, `ToolResult`, `PromptInput`
 - **Advanced data display:** `DataGrid`, `SortableTable`, `FilterableTable`, `VirtualList`, `DataInspector`, `DataList`, `MetricCard`, `ResourceMonitor`, `EmptyState`
 
-- **Calendar & scheduling:** `Calendar`, `MonthView`, `WeekView`, `DayView`, `Agenda`, `DateRangePicker`, `TimeRangePicker`, `EventCard`
+- **Calendar & scheduling:** `Calendar`, `RangeCalendar`, `MonthView`, `WeekView`, `DayView`, `Agenda`, `DateRangePicker`, `TimeRangePicker`, `EventCard`
 - **Cards & containers:** `FeatureCard`, `StatCard`, `MediaCard`, `ProfileCard`, `PricingCard`, `ArticleCard`, `ProductCard`, `CardGroup`
 - **Advanced layouts:** `Masonry`, `BentoGrid`, `DashboardGrid`, `Container`, `Section`, `Shell`, `SplitLayout`, `StickyPanel`, `Toolbar`, `StatusBar`
 

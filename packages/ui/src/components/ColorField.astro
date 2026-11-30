@@ -1,0 +1,13 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Input from './Input.astro';
+type Props=Omit<HTMLAttributes<'input'>,'type'|'pattern'|'maxlength'|'size'|'value'>&{label:string;value?:string;hint?:string};
+const {label,value='',hint='Use six hex digits with a leading #, such as #2497BC.',id,class:className,'aria-describedby':describedBy,...attributes}=Astro.props;
+const inputId=id??'tui-hex-'+crypto.randomUUID();
+const ids=[describedBy,hint&&inputId+'-hint'].filter(Boolean).join(' ')||undefined;
+---
+<div class:list={['tui-selection-field',className]}>
+  <label class="tui-label" for={inputId}>{label}</label>
+  <Input {...attributes} id={inputId} {value} type="text" pattern="#[0-9A-Fa-f]{6}" maxlength={7} spellcheck={false} autocapitalize="off" aria-describedby={ids}/>
+  {hint&&<p id={inputId+'-hint'} class="tui-type-meta text-terminal-muted">{hint}</p>}
+</div>
