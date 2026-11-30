@@ -68,6 +68,7 @@ const kinds = new Set([
   'ReadoutPublishing',
   'JourneyBlock',
   'AriaWorkspace',
+  'FieldConsole',
 ]);
 const install = 'src/components/tui/blocks/';
 const source = 'packages/blocks/src/';
@@ -142,7 +143,13 @@ export async function emitBlockFiles(root, block, names) {
       (_all, binding, component) => 'import ' + binding + " from '../" + remapped.get(component) + ".astro';",
     ),
   });
-  for (const helper of ['BlockFrame.astro', 'WorkbenchFrame.astro', 'StudioFrame.astro', 'workbench-links.ts']) {
+  for (const helper of [
+    'BlockFrame.astro',
+    'WorkbenchFrame.astro',
+    'StudioFrame.astro',
+    'workbench-links.ts',
+    'field-console-types.ts',
+  ]) {
     if (pattern.includes("from './" + helper + "'")) {
       push({
         path: source + helper,

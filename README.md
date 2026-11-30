@@ -48,7 +48,7 @@ The [comprehensive design-system contract](design/DESIGN.md#20--design-system-co
 
 The [accessibility contract](design/ACCESSIBILITY.md) maps UI patterns to W3C ARIA Authoring Practices and defines the required keyboard, focus, semantics and state verification.
 
-The [framework architecture](design/ARCHITECTURE.md) defines the token, component, block and template boundaries. Browse or install all 660 blocks across 40 categories at the docs site’s /blocks/ route. They reuse the existing theme, components and installer. See the [lined block guide](docs/components/LINED-BLOCKS.md) for the studio workbench and reference crosswalk, and the [product platform guide](docs/components/PLATFORM-BLOCKS.md) for 84 installable product workflows. The [terminal workbenches guide](docs/components/TERMINAL-WORKBENCHES.md) covers seven complete, installable screens. The [Studio layout collection](docs/components/STUDIO-LAYOUTS.md) adds 100 original Astro blocks organized by layout family. The [Readout atlas](docs/components/READOUT-ATLAS.md) adds 150 original analytics, operations, and publishing arrangements. The [Journey atlas](docs/components/JOURNEY-ATLAS.md) adds 150 workflow stages from choice through handoff.
+The [framework architecture](design/ARCHITECTURE.md) defines the token, component, block and template boundaries. Browse or install all 663 blocks across 41 categories at the docs site’s /blocks/ route. They reuse the existing theme, components and installer. See the [lined block guide](docs/components/LINED-BLOCKS.md) for the studio workbench and reference crosswalk, and the [product platform guide](docs/components/PLATFORM-BLOCKS.md) for 84 installable product workflows. The [terminal workbenches guide](docs/components/TERMINAL-WORKBENCHES.md) covers seven complete, installable screens. The [Studio layout collection](docs/components/STUDIO-LAYOUTS.md) adds 100 original Astro blocks organized by layout family. The [Readout atlas](docs/components/READOUT-ATLAS.md) adds 150 original analytics, operations, and publishing arrangements. The [Journey atlas](docs/components/JOURNEY-ATLAS.md) adds 150 workflow stages from choice through handoff.
 
 The [flagship workbenches](docs/design/FLAGSHIP-WORKBENCHES.md) demonstrate staged infrastructure configuration, agent review and API fixture inspection. The infrastructure template runs independently of the docs app.
 
@@ -57,6 +57,8 @@ The [application starter catalog](docs/design/APPLICATION-STARTERS.md) documents
 The [PrimeReact pattern audit](docs/components/PRIMEREACT-CROSSWALK.md) maps 78 upstream entries to existing components, new variants, or explicit integration boundaries. Preview the additions in the Comparison Workbench at /comparison-workbench/.
 
 The [React Aria pattern audit](docs/components/REACT-ARIA-CROSSWALK.md) maps Adobe components and example compositions. The Interaction Workbench at /interaction-workbench/ demonstrates the native date range, color controls, and collection navigation.
+
+The [Terminal Field Guide](docs/components/TERMINAL-FIELD-GUIDE.md) adds three terminal-native consoles for reference browsing, operating snapshots and theme inspection.
 
 Coding agent? Start with the [AI coding guide](docs/components/AI-CODING-GUIDE.md).
 
