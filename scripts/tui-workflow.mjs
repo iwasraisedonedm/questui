@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { spawnSync } from 'node:child_process';
 import {
+  localRegistryPrefix,
   validSlug,
   isManagedPath,
   registryName,
@@ -148,9 +149,9 @@ function loadRegistry(path, selectors) {
     )
       throw Error('Invalid registry manifest: ' + name);
     for (const dep of item.registryDependencies ?? []) {
-      if (typeof dep !== 'string' || !dep.startsWith('@tui-components/'))
+      if (typeof dep !== 'string' || !dep.startsWith(localRegistryPrefix))
         throw Error('Only local TUI registry dependencies are allowed.');
-      include(dep.slice('@tui-components/'.length));
+      include(dep.slice(localRegistryPrefix.length));
     }
     for (const f of item.files) {
       if (

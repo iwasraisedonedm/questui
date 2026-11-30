@@ -1,6 +1,6 @@
 # Canonical versus offline source
 
-Use a full 40-character SHA from the authorized `iwasraisedonedm/tui-components` repository. Inspect its `CONCEPT.md`, `design/DESIGN.md`, `designtoken.md`, `design/CONFORMANCE.md` and existing dependency/tooling constraints. Where packaged, the matching source snapshots in `assets/baseline/` are for documentation and limited styling, not for claiming the full library works offline.
+Use a full 40-character SHA from the authorized `iwasraisedonedm/quesTUI` repository. Inspect its `CONCEPT.md`, `design/DESIGN.md`, `designtoken.md`, `design/CONFORMANCE.md` and existing dependency/tooling constraints. Where packaged, the matching source snapshots in `assets/baseline/` are for documentation and limited styling, not for claiming the full library works offline.
 
 Resolver: `node scripts/resolve-provider.mjs --repo /path/to/checkout --ref FULL_SHA --query Button`. Resolve exact export, slug or known reference composition. A missing result stays missing; never fetch or execute a remote installation script. Inspect component dependencies and the consumer's Astro/Tailwind versions. Prefer existing compatible installed code, a verified exact archive, or the authorized pinned local registry with its complete relative modules. In existing projects use a no-write plan first.
 

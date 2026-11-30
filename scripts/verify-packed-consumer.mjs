@@ -19,7 +19,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = resolve(root, 'packages/ui');
 const fixtureRoot = resolve(root, 'tests/consumer-fixture');
 const packageManifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
-const runRoot = mkdtempSync(join(tmpdir(), 'tui-components-packed-consumer-'));
+const runRoot = mkdtempSync(join(tmpdir(), 'questui-packed-consumer-'));
 const artifactDir = join(runRoot, 'artifact');
 const consumerDir = join(runRoot, 'consumer');
 mkdirSync(artifactDir);
@@ -75,7 +75,7 @@ for (const label of [
   assert.ok(html.includes(label), 'packed cross-family fixture did not render: ' + label);
 }
 assert.match(html, /Linear scale: 0 ms to 24 ms/, 'packed chart should disclose its actual domain');
-assert.match(html, /<td>0 ms<\/td>/, 'packed chart data must not suppress a measured zero');
+assert.match(html, /<td\b[^>]*>0 ms<\/td>/, 'packed chart data must not suppress a measured zero');
 const packedAgent = html.match(/id="packed-agent"[^>]*>([\s\S]*?)<\/section>/)?.[1];
 assert.ok(packedAgent, 'packed AgentWorkspace should preserve its ID');
 assert.doesNotMatch(packedAgent, /<(aside|footer)\b/, 'omitted roster and tools should not create empty panes');
@@ -104,7 +104,7 @@ if (process.argv.includes('--compare-css')) {
     const styles = join(consumerDir, 'src', 'styles.css');
     if (mode === 'source') cpSync(join(consumerDir, 'css-probe-source.css'), styles);
     if (mode === 'essentials') {
-      writeFileSync(styles, "@import 'tailwindcss';\n@import 'astro-tui-components/styles-essentials.css';\n");
+      writeFileSync(styles, "@import 'tailwindcss';\n@import 'questui/styles-essentials.css';\n");
     }
     run('pnpm', ['exec', 'astro', 'build'], consumerDir);
     renameSync(distDir, join(consumerDir, 'dist-' + mode));

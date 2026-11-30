@@ -44,7 +44,7 @@ def main():
         assert target not in files
         files[target] = subprocess.check_output(["git", "show", PIN + ":" + source], cwd=ROOT)
     files["assets/PROVENANCE.json"] = (json.dumps({
-        "skill": NAME, "version": "3.1.1", "canonical_repository": "iwasraisedonedm/tui-components",
+        "skill": NAME, "version": "3.1.1", "canonical_repository": "iwasraisedonedm/quesTUI",
         "fallback_commit": PIN, "fallback_only": True,
         "inputs": {path: {"source": VENDOR.get(path, "skills/" + NAME + "/" + path),
                           "sha256": hashlib.sha256(data).hexdigest()}

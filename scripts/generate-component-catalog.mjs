@@ -60,7 +60,7 @@ const components = registry.map((c) => {
     ...c,
     ...preview,
     sourcePath,
-    importStatement: 'import { ' + c.name + ' } from "astro-tui-components";',
+    importStatement: 'import { ' + c.name + ' } from "questui";',
     apiNotes: preview.previewApi ?? row ?? null,
     apiStatus: preview.previewApi || row ? 'documented' : 'consult-source-and-preview',
     apiUrl: '/components/browse/' + preview.family + '/#api-' + c.slug,
@@ -83,18 +83,18 @@ if (
 const publicDir = resolve(root, 'apps/docs/public');
 writeFileSync(
   resolve(publicDir, 'component-catalog.json'),
-  JSON.stringify({ version: 1, package: 'astro-tui-components', count: components.length, components }, null, 2) + '\n',
+  JSON.stringify({ version: 1, package: 'questui', count: components.length, components }, null, 2) + '\n',
 );
 writeFileSync(
   resolve(publicDir, 'llms.txt'),
   [
-    '# Astro TUI Components',
+    '# quesTUI',
     '',
     'Astro-native terminal-inspired components for Tailwind CSS v4. Static output is the reference path.',
     '',
     '## Start here',
     '',
-    '- [Coding agent guide](https://github.com/iwasraisedonedm/tui-components/blob/main/docs/components/AI-CODING-GUIDE.md)',
+    '- [Coding agent guide](https://github.com/iwasraisedonedm/quesTUI/blob/main/docs/components/AI-CODING-GUIDE.md)',
     '- [UI catalog by asset type](/catalog/) and [machine-readable UI index](/ui-catalog.json)',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',

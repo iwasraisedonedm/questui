@@ -49,15 +49,22 @@ for (const entry of applicationStarters) {
     );
 }
 const llms = readFileSync(join(dist, 'llms.txt'), 'utf8');
+const llmsLinks = [...llms.matchAll(/\]\(([^)]+)\)/g)].map(([, href]) => href);
 for (const page of [
   '/component-catalog.json',
   '/block-catalog.json',
   '/starter-catalog.json',
+  '/ui-catalog.json',
+  '/catalog/',
   '/r/registry.json',
   '/widgets/',
   '/docs/components/AI-CODING-GUIDE.md',
 ])
-  assert.equal(llms.split(page).length, 2);
+  assert.equal(
+    llmsLinks.filter((href) => href === page || (href.startsWith('https://') && href.endsWith(page))).length,
+    1,
+    page,
+  );
 
 const planned = join(temp, 'new-starter');
 const output = (args, options) => run(cli, args, options).stdout;
@@ -82,7 +89,7 @@ const widgetSearch = JSON.parse(output(['search', 'trace waterfall', '--registry
 assert.ok(widgetSearch.items.some(({ name }) => name === 'widget-trace-waterfall'));
 
 const inspected = JSON.parse(output(['inspect', 'block/service-health', '--registry', registry]));
-assert.deepEqual(inspected.dependencies, ['@tui-components/theme']);
+assert.deepEqual(inspected.dependencies, ['@questui/theme']);
 assert.equal(inspected.docsUrl, '/blocks/service-health/');
 
 const rpc = (id, method, params) => ({ jsonrpc: '2.0', id, method, ...(params === undefined ? {} : { params }) });

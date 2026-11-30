@@ -1,6 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { Alert, Badge, Button, Card, Checkbox, Input, Progress, Separator, Spinner, Textarea } from 'astro-tui-components';
+import { Alert, Badge, Button, Card, Checkbox, Input, Progress, Separator, Spinner, Textarea } from 'questui';
 import { registryComponents } from '../lib/registry-components';
 import tokens from '../../../../packages/ui/src/design-tokens.json';
 const componentNames = [`${registryComponents.length} Astro components`, '11 form controls', 'native semantic elements', `${tokens.themes.length} theme presets`];
@@ -10,7 +10,7 @@ const componentNames = [`${registryComponents.length} Astro components`, '11 for
   <div class="min-h-screen bg-terminal-bg">
     <header class="border-b border-terminal-line">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-        <a href="#top" class="flex items-center gap-3 text-sm font-bold tracking-tight text-terminal-fg"><span aria-hidden="true" class="grid size-8 place-items-center border border-terminal-accent text-terminal-accent">&gt;_</span><span>TUI<span class="text-terminal-accent">/</span>COMPONENTS</span></a>
+        <a href="#top" class="flex items-center gap-3 text-sm font-bold tracking-tight text-terminal-fg"><span aria-hidden="true" class="grid size-8 place-items-center border border-terminal-accent text-terminal-accent">&gt;_</span><span>ques<span class="text-terminal-accent">TUI</span></span></a>
         <nav aria-label="Main navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-terminal-muted"><a class="hover:text-terminal-accent" href="/catalog/">UI catalog</a><a class="hover:text-terminal-accent" href="/components/browse/">Components</a><a href="/design-system/" class="hover:text-terminal-accent">Design system</a><a class="hover:text-terminal-accent" href="/blocks/">Blocks</a><a class="hover:text-terminal-accent" href="/flagships/">Examples</a><a class="hover:text-terminal-accent" href="/starters/">Starters</a><a class="hover:text-terminal-accent" href="/pages/">Pages</a><a class="hover:text-terminal-accent" href="/operations/">Operations example</a><a class="hover:text-terminal-accent" href="#install">Install</a><a class="hidden hover:text-terminal-accent sm:inline" href="/r/registry.json">Registry</a></nav>
       </div>
     </header>
@@ -24,7 +24,7 @@ const componentNames = [`${registryComponents.length} Astro components`, '11 for
           <div class="mt-8 flex flex-wrap gap-3"><Button href="/components/browse/">Explore all {registryComponents.length} components</Button><Button variant="outline" href="/flagships/">See composed examples</Button></div>
         </div>
         <Card title="runtime / overview" class="self-end">
-          <div class="space-y-3 font-mono text-xs sm:text-sm"><p><span class="text-terminal-muted">$</span> pnpm add astro-tui-components</p><p><span class="text-terminal-success">✓</span> astro components ready</p><p><span class="text-terminal-success">✓</span> tailwind v4 theme loaded</p><p><span class="text-terminal-success">✓</span> client framework: none</p><div class="border-t border-terminal-line pt-3 text-terminal-muted">{registryComponents.length} components <span class="float-right text-terminal-accent">v0.2.0</span></div></div>
+          <div class="space-y-3 font-mono text-xs sm:text-sm"><p><span class="text-terminal-muted">$</span> pnpm tui search button</p><p><span class="text-terminal-success">✓</span> astro components ready</p><p><span class="text-terminal-success">✓</span> tailwind v4 theme loaded</p><p><span class="text-terminal-success">✓</span> client framework: none</p><div class="border-t border-terminal-line pt-3 text-terminal-muted">{registryComponents.length} components <span class="float-right text-terminal-accent">v0.2.0</span></div></div>
         </Card>
       </section>
 
@@ -47,15 +47,22 @@ const componentNames = [`${registryComponents.length} Astro components`, '11 for
 
       <section id="install" class="scroll-mt-8 border-t border-terminal-line py-14 sm:py-20" aria-labelledby="install-title">
         <div class="grid min-w-0 gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-          <div class="min-w-0"><p class="mb-2 text-xs uppercase tracking-[0.18em] text-terminal-muted">02 / quick start</p><h2 id="install-title" class="text-2xl font-semibold tracking-tight sm:text-3xl">Add the kit to Astro.</h2><p class="mt-4 max-w-md text-sm leading-6 text-terminal-muted">Install the package, configure Tailwind CSS v4, import the component stylesheet, and compose components in any Astro page.</p></div>
-          <div class="min-w-0 border border-terminal-line bg-terminal-panel p-4 sm:p-6"><pre class="max-w-full overflow-x-auto text-xs leading-6 text-terminal-fg sm:text-sm"><code>{`pnpm add astro-tui-components astro tailwindcss @tailwindcss/vite
+          <div class="min-w-0"><p class="mb-2 text-xs uppercase tracking-[0.18em] text-terminal-muted">02 / quick start</p><h2 id="install-title" class="text-2xl font-semibold tracking-tight sm:text-3xl">Add the kit to Astro.</h2><p class="mt-4 max-w-md text-sm leading-6 text-terminal-muted">Build a tarball from a pinned provider checkout, then add it to your Astro project. The package is not published to npm.</p></div>
+          <div class="min-w-0 border border-terminal-line bg-terminal-panel p-4 sm:p-6"><pre class="max-w-full overflow-x-auto text-xs leading-6 text-terminal-fg sm:text-sm"><code>{`# Provider checkout, pinned to a reviewed commit
+pnpm install --frozen-lockfile
+pnpm --filter questui build
+mkdir -p /tmp/questui-artifacts
+pnpm --dir packages/ui pack --pack-destination /tmp/questui-artifacts
+
+# Astro consumer
+pnpm add /tmp/questui-artifacts/questui-0.2.0.tgz
 
 /* global.css */
 @import 'tailwindcss';
-@import 'astro-tui-components/styles.css';
+@import 'questui/styles.css';
 
 ---
-import { Button, Card } from 'astro-tui-components';
+import { Button, Card } from 'questui';
 ---
 <Card title="System status">
   <p>All services operational.</p>
@@ -64,18 +71,18 @@ import { Button, Card } from 'astro-tui-components';
         </div>
         <div class="mt-6 border border-terminal-line bg-terminal-panel p-4 sm:p-6"><p class="mb-3 text-xs uppercase tracking-[0.16em] text-terminal-muted">Copy-paste registry</p><p class="max-w-3xl text-sm leading-6 text-terminal-muted">Add the registry to shadcn CLI configuration to install only the components you need. First install the theme, import it into your global stylesheet, then add components.</p><pre class="mt-4 overflow-x-auto text-xs leading-6 text-terminal-fg"><code>{`{
   "registries": {
-    "@tui-components": "https://YOUR_SITE_DOMAIN/r/{name}.json"
+    "@questui": "https://YOUR_SITE_DOMAIN/r/{name}.json"
   }
 }
 
-pnpm dlx shadcn@latest add @tui-components/theme
+pnpm dlx shadcn@latest add @questui/theme
 /* global.css */
 @import 'tailwindcss';
-@import './tui-theme.css';
-pnpm dlx shadcn@latest add @tui-components/button`}</code></pre></div>
+@import './styles/tui-theme.css';
+pnpm dlx shadcn@latest add @questui/button`}</code></pre></div>
       </section>
     </main>
 
-    <footer class="border-t border-terminal-line"><div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 text-xs text-terminal-muted sm:flex-row sm:items-center sm:justify-between sm:px-8"><span>TUI Components <span class="text-terminal-accent">/</span> Astro + Tailwind CSS v4</span><span>Core foundations · <a href="/r/registry.json" class="underline decoration-terminal-line underline-offset-4 hover:text-terminal-accent">Registry index</a></span></div></footer>
+    <footer class="border-t border-terminal-line"><div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 text-xs text-terminal-muted sm:flex-row sm:items-center sm:justify-between sm:px-8"><span>quesTUI <span class="text-terminal-accent">/</span> Astro + Tailwind CSS v4</span><span>Core foundations · <a href="/r/registry.json" class="underline decoration-terminal-line underline-offset-4 hover:text-terminal-accent">Registry index</a></span></div></footer>
   </div>
 </SiteLayout>

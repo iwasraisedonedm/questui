@@ -1,4 +1,4 @@
-# TUI Components
+# quesTUI
 
 An Astro-native component framework for terminal-inspired interfaces. Components are authored in Astro, styled with Tailwind CSS v4, and use small browser-native enhancements where needed. A static Astro build needs no SSR adapter.
 
@@ -30,7 +30,7 @@ Import the shared styles once in the site's global stylesheet:
 
 ```css
 @import 'tailwindcss';
-@import 'astro-tui-components/styles.css';
+@import 'questui/styles.css';
 ```
 
 Components render semantic HTML. Native browser controls provide form, disclosure, date, and dialog behavior; tabs and slider value readouts receive small progressive-enhancement scripts.

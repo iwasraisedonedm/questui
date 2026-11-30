@@ -16,15 +16,15 @@ export async function GET() {
       name: 'theme',
       type: 'registry:item',
       title: 'Terminal theme',
-      description: 'Tailwind CSS v4 theme tokens for TUI Components.',
+      description: 'Tailwind CSS v4 theme tokens for quesTUI.',
       files: registryStyles,
     },
     ...registryComponents.map(({ name, exportName }) => ({
       name,
       type: 'registry:item',
       title: exportName,
-      description: `Astro ${name} component from TUI Components.`,
-      registryDependencies: ['@tui-components/theme'],
+      description: `Astro ${name} component from quesTUI.`,
+      registryDependencies: ['@questui/theme'],
       files: [
         {
           path: `packages/ui/src/components/${exportName}.astro`,
@@ -41,8 +41,8 @@ export async function GET() {
     JSON.stringify(
       {
         $schema: 'https://ui.shadcn.com/schema/registry.json',
-        name: 'astro-tui-components',
-        homepage: 'https://github.com/iwasraisedonedm/tui-components',
+        name: 'questui',
+        homepage: 'https://github.com/iwasraisedonedm/quesTUI',
         items,
       },
       null,

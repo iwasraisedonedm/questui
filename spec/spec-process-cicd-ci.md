@@ -3,7 +3,7 @@ title: CI Workflow Specification - Package and Documentation Quality Gates
 version: 1.0
 date_created: 2026-11-25
 last_updated: 2026-11-26
-owner: TUI Components maintainers
+owner: quesTUI maintainers
 tags: [process, cicd, github-actions, quality, astro, pnpm]
 ---
 

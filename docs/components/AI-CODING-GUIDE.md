@@ -1,4 +1,4 @@
-# Use TUI Components with a coding agent
+# Use quesTUI with a coding agent
 
 When composing or changing interactive behavior, follow the [ARIA Authoring Practices contract](../../design/ACCESSIBILITY.md). A native HTML pattern is preferable to an ARIA role that imitates one incompletely.
 
@@ -17,7 +17,7 @@ On the built docs site, start at `/llms.txt`. Use catalog entries to locate an e
 
 ## Use one install path
 
-**Already using the package:** Prefer the compatible checked dependency in the target lockfile. Import from `astro-tui-components` and load its supported stylesheet once. A version in the provider manifest is not proof of an npm release.
+**Already using the package:** Prefer the compatible checked dependency in the target lockfile. Import from `questui` and load its supported stylesheet once. A version in the provider manifest is not proof of an npm release.
 
 **Copy and own:** Build an authorized provider checkout pinned to a full commit SHA. Run these from the provider checkout, substituting a real Astro/Tailwind v4 consumer path:
 
@@ -46,4 +46,4 @@ Start with the consumer's instructions, the pinned provider revision, one exact 
 
 ## Prompt to paste into a coding agent
 
-> Add [capability] to [route] in this Astro project. Follow this project's AGENTS.md. Reuse an existing compatible TUI component or resolve an exact item from an authorized pinned checkout of iwasraisedonedm/tui-components. Read its source for props and states; show the copied-source install diff before applying. Keep the existing theme, business data and other routes unchanged. Build the consumer and verify keyboard behavior, a narrow viewport, and the relevant empty or fallback state. Return: result, exact component or registry ID, provider pin, changed paths, commands and observed results, and anything not verified.
+> Add [capability] to [route] in this Astro project. Follow this project's AGENTS.md. Reuse an existing compatible TUI component or resolve an exact item from an authorized pinned checkout of iwasraisedonedm/quesTUI. Read its source for props and states; show the copied-source install diff before applying. Keep the existing theme, business data and other routes unchanged. Build the consumer and verify keyboard behavior, a narrow viewport, and the relevant empty or fallback state. Return: result, exact component or registry ID, provider pin, changed paths, commands and observed results, and anything not verified.

@@ -1,10 +1,10 @@
-# Afterglow → TUI Components
+# Afterglow → quesTUI
 
 Reviewed [Afterglow](https://afterglow.thebuilder.dk/), its public sitemap, gallery, nested docs and individual registry pages. Reference source pinned at [`fd9dc9c`](https://github.com/thebuilder/afterglow/tree/fd9dc9c8139e3682cc8ca1c904aeb491d47c916f) (MIT). The public sitemap lists 74 pages: 65 individual registry pages, five guides and four entry pages. The registry itself has 66 entries; the theme is covered by the theming guide. Variant headings and demos inform the mapping; this is not React/Base UI API or motion parity. Nothing from Afterglow was copied or installed.
 
 ## Guide and page equivalents
 
-| Afterglow | In TUI Components |
+| Afterglow | In quesTUI |
 | --- | --- |
 | [Home](https://afterglow.thebuilder.dk/) and [Components](https://afterglow.thebuilder.dk/components) | [Terminal study](/terminal-study/) and the existing [component directory](/components/browse/). |
 | [Getting started](https://afterglow.thebuilder.dk/docs), [Installation](https://afterglow.thebuilder.dk/docs/installation) and [Troubleshooting](https://afterglow.thebuilder.dk/docs/troubleshooting) | [Consumer workflow](../components/CONSUMER-WORKFLOW.md) for pinning, theme imports, install plans and update conflicts. |

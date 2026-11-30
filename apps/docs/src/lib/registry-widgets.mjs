@@ -16,7 +16,7 @@ function widgetDescriptor(widget) {
     description: widget.summary,
     categories: ['Widget recipes', widget.category],
     meta: { docsUrl: widget.route },
-    registryDependencies: ['@tui-components/theme'],
+    registryDependencies: ['@questui/theme'],
     files: [
       {
         path: batchRoot + widget.slug + '.astro',
@@ -48,7 +48,7 @@ async function readWidgetRecipe(root, widget, names) {
   for (const [, binding, component] of matches) {
     const slug = names.get(component);
     if (!slug || binding !== component) throw Error('Unknown widget primitive: ' + component);
-    dependencies.add('@tui-components/' + slug);
+    dependencies.add('@questui/' + slug);
   }
   if (!matches.length || (!frameImport.test(content) && !content.includes("'./WidgetFrame.astro'")))
     throw Error('Invalid widget imports: ' + widget.slug);

@@ -19,6 +19,6 @@ The candidate saved **58.2% gzipped**. The existing packed Chromium comparison m
 
 To recreate the private slice, start with the existing `--compare-css` fixture, keep its Tailwind source list, theme and contract CSS, omit widget-region and motion CSS, and replace components.css with a temporary AST slice. Retain rules containing a `.tui-` class from `box|badge|date|control|label|action-contract|type-label|size` followed by a nonalphanumeric boundary, in original order and enclosing scopes. This kept 58 of 764 authored rule nodes in the probe. It is not a production selector-purge rule.
 
-**Decision:** Keep `astro-tui-components/styles.css` exactly as it is. The measured result justifies a future explicitly owned optional family import, not publishing a selector-filtered build. Establish stable family ownership, compare variant/forced-color/reduced-motion behavior and preserve both packed and registry consumers before offering it. The full package CSS budget remains unmet.
+**Decision:** Keep `questui/styles.css` exactly as it is. The measured result justifies a future explicitly owned optional family import, not publishing a selector-filtered build. Establish stable family ownership, compare variant/forced-color/reduced-motion behavior and preserve both packed and registry consumers before offering it. The full package CSS budget remains unmet.
 
 **Follow-up:** The probe is historical. The [Essentials stylesheet](CSS-DELIVERY.md#supported-essentials-profile) uses explicit ownership, not the prototype selector filter.

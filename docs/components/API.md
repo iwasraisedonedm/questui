@@ -1,10 +1,10 @@
 # Component API
 
-The package exports Astro components from `astro-tui-components`. Components render semantic HTML on the server; import the shared stylesheet once from the application's global CSS:
+The package exports Astro components from `questui`. Components render semantic HTML on the server; import the shared stylesheet once from the application's global CSS:
 
 ```css
 @import 'tailwindcss';
-@import 'astro-tui-components/styles.css';
+@import 'questui/styles.css';
 ```
 
 Most components accept the attributes for their rendered HTML element. Unless listed below, use `class` and native attributes such as `id`, `name`, `value`, `required`, `disabled`, `aria-*`, and `data-*` as appropriate.
