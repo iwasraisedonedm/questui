@@ -1,0 +1,76 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WorkbenchFrame from './WorkbenchFrame.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import DiffView from '../../ui/src/components/DiffView.astro';
+import DirectoryTree from '../../ui/src/components/DirectoryTree.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import StatusBar from '../../ui/src/components/StatusBar.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  id?: string;
+  repository?: { branch: string; staged?: number; modified?: number; untracked?: number; ahead?: number; behind?: number };
+  files?: { path: string; lines: ComponentProps<typeof DiffView>['lines'] }[];
+  checks?: { name: string; state: 'Passed' | 'Failed' | 'Pending' | 'Skipped'; detail?: string }[];
+  summary?: string;
+}
+const { title, description, repository, files = [], checks = [], summary } = Astro.props;
+const id = Astro.props.id ?? 'tui-repository-' + crypto.randomUUID();
+type Directory = NonNullable<ComponentProps<typeof DirectoryTree>['nodes']>[number];
+const nodes: Directory[] = [];
+const fileId = (index: number) => id + '-file-' + index;
+for (const [index, file] of files.entries()) {
+  const parts = file.path.split('/').filter(Boolean);
+  const leaf = parts.pop() ?? file.path;
+  let branch = nodes;
+  for (const name of parts) {
+    let folder = branch.find(node => node.name === name && node.children);
+    if (!folder) {
+      folder = { name, children: [], open: true };
+      branch.push(folder);
+    }
+    if (folder.children) branch = folder.children;
+  }
+  branch.push({ name: leaf, href: '#' + fileId(index) });
+}
+const facts = repository ? [
+  {label:'Branch',value:repository.branch},
+  ...([
+    ['Staged',repository.staged], ['Modified',repository.modified], ['Untracked',repository.untracked],
+    ['Ahead',repository.ahead], ['Behind',repository.behind],
+  ] as const).flatMap(([label,value]) => value !== undefined ? [{label,value:String(value)}] : []),
+] : [];
+const tones = { Passed: 'success', Failed: 'danger', Pending: 'warning', Skipped: 'neutral' } as const;
+---
+<WorkbenchFrame {title} {description} task="Change inspection">
+  <Fragment slot="header">{repository && <StatusBar items={facts} label="Repository snapshot" />}</Fragment>
+  <Fragment slot="rail">
+    <h4 class="tui-type-label">01 / Changed files</h4>
+    <DirectoryTree nodes={nodes} label="Files in this review" />
+  </Fragment>
+  <h4 class="tui-type-label">02 / Patch</h4>
+  {files.length ? files.map((file, index) => (
+    <details class="tui-frame tui-cell-inset min-w-0" open={index === 0}>
+      <summary class="tui-contract-control cursor-pointer">{file.path}</summary>
+      <div id={fileId(index)} tabindex="-1" class="tui-flow">
+        <DiffView lines={file.lines} label={'Patch / ' + file.path} />
+      </div>
+    </details>
+  )) : <EmptyState label="No changes supplied" />}
+  <Fragment slot="inspector">
+    <h4 class="tui-type-label">03 / Review checks</h4>
+    {checks.length ? <ul role="list" class="tui-flow">
+      {checks.map(check => <li class="tui-frame tui-cell-inset tui-flow">
+        <strong>{check.name}</strong><p><Badge tone={tones[check.state]}>{check.state}</Badge></p>
+        {check.detail && <p class="tui-type-meta text-terminal-muted">{check.detail}</p>}
+      </li>)}
+    </ul> : <p>No checks reported.</p>}
+    {summary && <p class="tui-frame tui-cell-inset">{summary}</p>}
+  </Fragment>
+  <StatusBar slot="footer" label="Review snapshot" items={[
+    {label:'Changed files',value:String(files.length)},
+    {label:'Reported checks',value:String(checks.length)},
+  ]} />
+</WorkbenchFrame>

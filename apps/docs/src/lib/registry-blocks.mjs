@@ -48,6 +48,13 @@ const kinds = new Set([
   'PlatformProduct',
   'PlatformState',
   'PlatformUpload',
+  'RepositoryWorkbench',
+  'RunLogWorkbench',
+  'AgentRunWorkbench',
+  'ReleaseWorkbench',
+  'DocsWorkbench',
+  'AccessAuditWorkbench',
+  'CommandWorkbench',
 ]);
 const install = 'src/components/tui/blocks/';
 const source = 'packages/blocks/src/';
@@ -119,13 +126,15 @@ export async function emitBlockFiles(root, block, names) {
       (_all, binding, component) => 'import ' + binding + " from '../" + remapped.get(component) + ".astro';",
     ),
   });
-  if (pattern.includes("from './BlockFrame.astro'")) {
-    push({
-      path: source + 'BlockFrame.astro',
-      type: 'registry:file',
-      target: install + 'BlockFrame.astro',
-      content: await read('BlockFrame.astro'),
-    });
+  for (const helper of ['BlockFrame.astro', 'WorkbenchFrame.astro', 'workbench-links.ts']) {
+    if (pattern.includes("from './" + helper + "'")) {
+      push({
+        path: source + helper,
+        type: 'registry:file',
+        target: install + helper,
+        content: await read(helper),
+      });
+    }
   }
   return [...files.values()];
 }

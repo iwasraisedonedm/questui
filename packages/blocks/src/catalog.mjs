@@ -1,5 +1,6 @@
 import { platformBlocks } from './platform-catalog.mjs';
 import { roadmap } from './roadmap.mjs';
+import { workbenchBlocks } from './workbench-catalog.mjs';
 
 /** Each entry is a task-specific composition of shared primitives, not a new UI export. */
 const entries = [
@@ -267,7 +268,7 @@ const base = entries.map(([slug, category, title, description, kind, input, layo
   input,
   ...(layout ? { layout } : {}),
 }));
-export const blocks = [...base, ...roadmap, ...platformBlocks].map(
+export const blocks = [...base, ...roadmap, ...platformBlocks, ...workbenchBlocks].map(
   ({ slug, category, title, description, kind, input, layout }) => ({
     slug,
     category,

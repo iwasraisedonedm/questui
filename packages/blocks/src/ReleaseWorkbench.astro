@@ -1,0 +1,48 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WorkbenchFrame from './WorkbenchFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import Badge from '../../ui/src/components/Badge.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import StatusBar from '../../ui/src/components/StatusBar.astro';
+import Stepper from '../../ui/src/components/Stepper.astro';
+import Timeline from '../../ui/src/components/Timeline.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  environments?: { name: string; revision?: string; state?: string }[];
+  history?: Pick<ComponentProps<typeof Timeline>, 'events'>['events'];
+  gates?: Omit<ComponentProps<typeof Stepper>['steps'][number], 'href'>[];
+  rollback?: { current: string; target: string; impact?: string; reviewHref?: string };
+}
+const { title, description, environments = [], history = [], gates = [], rollback } = Astro.props;
+const reviewHref = workbenchHref(rollback?.reviewHref);
+---
+<WorkbenchFrame {title} {description} task="Release evidence">
+  <Fragment slot="rail">
+    <h4 class="tui-type-label">01 / Environments</h4>
+    {environments.length ? <ul role="list" class="tui-flow">
+      {environments.map(environment => <li class="tui-frame tui-cell-inset tui-flow">
+        <strong>{environment.name}</strong>
+        <KeyValue items={[{key:'Revision',value:environment.revision ?? 'Not reported'}]} />
+        {environment.state && <p><Badge>{environment.state}</Badge></p>}
+      </li>)}
+    </ul> : <p>No environments supplied.</p>}
+  </Fragment>
+  <h4 class="tui-type-label">02 / Deployment history</h4>
+  {history.length ? <Timeline events={history} label="Reported deployments" /> : <EmptyState label="No deployments reported" />}
+  <Fragment slot="inspector">
+    <h4 class="tui-type-label">03 / Readiness</h4>
+    {gates.length ? <Stepper steps={gates.map(({label,state}) => ({label,state}))} orientation="vertical" label="Verification gates" /> : <p>No verification gates reported.</p>}
+    {rollback && <details class="tui-frame tui-cell-inset tui-flow" open>
+      <summary class="tui-contract-control cursor-pointer">Rollback preview</summary>
+      <KeyValue items={[{key:'Current',value:rollback.current},{key:'Target',value:rollback.target}]} />
+      {rollback.impact && <p>{rollback.impact}</p>}
+      {reviewHref && <Button href={reviewHref} size="sm" variant="outline">Open host review</Button>}
+    </details>}
+  </Fragment>
+  <StatusBar slot="footer" label="Release data scope" items={[{label:'Read only'},{label:'This block does not deploy or roll back'}]} />
+</WorkbenchFrame>

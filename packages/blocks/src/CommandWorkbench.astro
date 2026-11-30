@@ -1,0 +1,68 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WorkbenchFrame from './WorkbenchFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import CommandPalette from '../../ui/src/components/CommandPalette.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import KeyboardShortcuts from '../../ui/src/components/KeyboardShortcuts.astro';
+import StatusBar from '../../ui/src/components/StatusBar.astro';
+
+type Action = Omit<ComponentProps<typeof CommandPalette>['commands'][number], 'href'> & {href?: string};
+type Shortcuts = ComponentProps<typeof KeyboardShortcuts>['items'];
+interface Props {
+  title: string;
+  description: string;
+  groups?: { label: string; commands: Action[]; shortcuts?: Shortcuts }[];
+  hints?: Shortcuts;
+}
+const { title, description, groups = [], hints = [] } = Astro.props;
+const directories = groups.map(group => ({
+  ...group,
+  commands: group.commands.map(item => {
+    const href = workbenchHref(item.href);
+    return { ...item, href, disabled:item.disabled || !href };
+  }),
+}));
+const commands = directories.flatMap(group => group.commands.map(item => ({
+  ...item, href:item.href ?? '', keywords:[group.label,item.keywords].filter(Boolean).join(' '),
+})));
+const hasAvailable = commands.some(command => !command.disabled);
+---
+<WorkbenchFrame {title} {description} task="Action lookup">
+  <Fragment slot="rail">
+    <h4 class="tui-type-label">01 / Find an action</h4>
+    {hasAvailable ? <>
+      <div class="palette-trigger"><CommandPalette {commands} trigger="Search actions" label="Searchable action directory" /></div>
+      <noscript><p>The action links are available in the directory. The search dialog requires JavaScript.</p></noscript>
+    </> : <p>No destinations available.</p>}
+  </Fragment>
+  <h4 class="tui-type-label">02 / Action directory</h4>
+  {directories.some(group => group.commands.length) ? directories.filter(group => group.commands.length).map(group => (
+    <section class="tui-frame tui-cell-inset tui-flow">
+      <h5 class="tui-type-heading">{group.label}</h5>
+      <ul class="tui-flow" role="list">
+        {group.commands.map(action => <li class="border-t border-terminal-line pt-2 tui-flow">
+          {action.disabled ? <p>{action.label} <span class="text-terminal-muted">[Unavailable]</span></p>
+            : <a class="underline" href={action.href}>{action.label}</a>}
+          {action.description && <p class="tui-type-meta text-terminal-muted">{action.description}</p>}
+        </li>)}
+      </ul>
+    </section>
+  )) : <EmptyState label="No actions supplied" />}
+  <Fragment slot="inspector">
+    <h4 class="tui-type-label">03 / Shortcut reference</h4>
+    {groups.some(group => group.shortcuts?.length) ? groups.map(group => group.shortcuts?.length ? (
+      <section class="tui-frame tui-cell-inset tui-flow">
+        <h5 class="tui-type-heading">{group.label}</h5>
+        <KeyboardShortcuts items={group.shortcuts} />
+      </section>
+    ) : null) : <p>No host shortcuts documented.</p>}
+  </Fragment>
+  <Fragment slot="footer">
+    <StatusBar label="Action directory scope" items={[{label:'Links only'},{label:'No commands execute here'}]} />
+    {hints.length > 0 && <div class="tui-frame tui-cell-inset"><KeyboardShortcuts items={hints} /></div>}
+  </Fragment>
+</WorkbenchFrame>
+<style>
+  .palette-trigger :global(tui-command-palette:not(:defined)) { display: none; }
+</style>

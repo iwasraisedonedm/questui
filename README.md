@@ -46,7 +46,7 @@ Use the [Consumer Workflow](docs/components/CONSUMER-WORKFLOW.md) for a verified
 
 The [comprehensive design-system contract](design/DESIGN.md#20--design-system-coverage-and-authoring) governs new and migrated components, examples, blocks and templates. The /design-system/ workbench demonstrates its primitives, responsive panes and validated custom-theme authoring.
 
-The [framework architecture](design/ARCHITECTURE.md) defines the token, component, block and template boundaries. Browse or install all 250 blocks across 25 categories at the docs site’s /blocks/ route. They reuse the existing theme, components and installer. See the [lined block guide](docs/components/LINED-BLOCKS.md) for the studio workbench and reference crosswalk, and the [product platform guide](docs/components/PLATFORM-BLOCKS.md) for 84 installable product workflows.
+The [framework architecture](design/ARCHITECTURE.md) defines the token, component, block and template boundaries. Browse or install all 257 blocks across 26 categories at the docs site’s /blocks/ route. They reuse the existing theme, components and installer. See the [lined block guide](docs/components/LINED-BLOCKS.md) for the studio workbench and reference crosswalk, and the [product platform guide](docs/components/PLATFORM-BLOCKS.md) for 84 installable product workflows. The [terminal workbenches guide](docs/components/TERMINAL-WORKBENCHES.md) covers seven complete, installable screens.
 
 The [flagship workbenches](docs/design/FLAGSHIP-WORKBENCHES.md) demonstrate staged infrastructure configuration, agent review and API fixture inspection. The infrastructure template runs independently of the docs app.
 

@@ -1,0 +1,21 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { workbenchBlocks } from '../../../../../packages/blocks/src/workbench-catalog.mjs';
+---
+<SiteLayout title="Terminal workbenches" description="Seven installable Astro workbenches made from the TUI Components library.">
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells data-tui-density="compact">
+    <nav aria-label="Library"><a class="underline" href="/blocks/">Blocks library</a></nav>
+    <header class="tui-frame tui-cell-inset tui-flow">
+      <p class="tui-type-meta text-terminal-muted">BLOCKS / COMPOSITIONS</p>
+      <h1 class="tui-type-page">Terminal workbenches</h1>
+      <p>Seven installs. One shared layout. Each standalone preview uses synthetic records, never production data.</p>
+    </header>
+    <ol class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-3" role="list">
+      {workbenchBlocks.map((block,index) => <li class="tui-widget tui-flow">
+        <header class="tui-widget-header"><h2><span aria-hidden="true">{String(index+1).padStart(2,'0')} / </span><a class="underline" href={'/blocks/'+block.slug+'/'}>{block.title}</a></h2></header>
+        <div class="tui-widget-body"><p>{block.description}</p></div>
+        <footer class="tui-widget-footer"><a class="underline" aria-label={block.title+' registry JSON'} href={'/r/block-'+block.slug+'.json'}>Registry JSON</a></footer>
+      </li>)}
+    </ol>
+  </main>
+</SiteLayout>

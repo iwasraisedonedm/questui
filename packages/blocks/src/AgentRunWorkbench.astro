@@ -1,0 +1,55 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WorkbenchFrame from './WorkbenchFrame.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import FileChange from '../../ui/src/components/FileChange.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import StatusBar from '../../ui/src/components/StatusBar.astro';
+import TokenUsage from '../../ui/src/components/TokenUsage.astro';
+import ToolCall from '../../ui/src/components/ToolCall.astro';
+
+type Call = Pick<ComponentProps<typeof ToolCall>, 'tool' | 'status' | 'args' | 'result' | 'elapsedMs'>;
+type Approval = { label: string; decision: 'Approved' | 'Denied' | 'Pending' | 'Expired'; detail?: string };
+type Change = Pick<ComponentProps<typeof FileChange>, 'path' | 'status' | 'previousPath' | 'additions' | 'deletions'>;
+interface Props {
+  title: string;
+  description: string;
+  run?: {
+    label: string;
+    facts?: ComponentProps<typeof KeyValue>['items'];
+    steps: {
+      label: string; time?: string; call?: Call; approval?: Approval; change?: Change;
+    }[];
+    usage?: Pick<ComponentProps<typeof TokenUsage>, 'input' | 'output' | 'contextLimit' | 'costLabel'>;
+  };
+}
+const { title, description, run } = Astro.props;
+const tones = { Approved: 'success', Denied: 'danger', Pending: 'warning', Expired: 'neutral' } as const;
+---
+<WorkbenchFrame {title} {description} task="Agent run evidence">
+  <Fragment slot="rail">
+    <h4 class="tui-type-label">01 / Run context</h4>
+    {run ? <>
+      <p><strong>{run.label}</strong></p>
+      {run.facts?.length ? <KeyValue items={run.facts} /> : <p>No metadata reported.</p>}
+    </> : <p>No run selected.</p>}
+  </Fragment>
+  <h4 class="tui-type-label">02 / Event sequence</h4>
+  {run?.steps.length ? <ol class="tui-visual-timeline" role="list">
+    {run.steps.map(step => <li class="tui-flow">
+      <p class="tui-inline-flow"><strong>{step.label}</strong>{step.time && <time datetime={step.time} class="tui-type-meta text-terminal-muted">{step.time}</time>}</p>
+      {step.call && <ToolCall tool={step.call.tool} status={step.call.status} args={step.call.args} result={step.call.result} elapsedMs={step.call.elapsedMs} />}
+      {step.approval && <div class="tui-frame tui-cell-inset tui-flow">
+        <p class="tui-inline-flow"><span>{step.approval.label}</span><Badge tone={tones[step.approval.decision]}>{step.approval.decision}</Badge></p>
+        {step.approval.detail && <p>{step.approval.detail}</p>}
+      </div>}
+      {step.change && <FileChange path={step.change.path} status={step.change.status} previousPath={step.change.previousPath} additions={step.change.additions} deletions={step.change.deletions} />}
+    </li>)}
+  </ol> : <EmptyState label="No run events supplied" />}
+  <Fragment slot="inspector">
+    <h4 class="tui-type-label">03 / Usage</h4>
+    {run?.usage ? <TokenUsage input={run.usage.input} output={run.usage.output} contextLimit={run.usage.contextLimit} costLabel={run.usage.costLabel} /> : <p>No token usage reported.</p>}
+  </Fragment>
+  <StatusBar slot="footer" label="Agent data scope" items={[{label:'Recorded evidence'},{label:'No approvals or tool actions run here'}]} />
+</WorkbenchFrame>

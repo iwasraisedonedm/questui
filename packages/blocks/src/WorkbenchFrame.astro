@@ -1,0 +1,59 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  task: string;
+}
+const { title, description, task } = Astro.props;
+const id = 'tui-workbench-' + crypto.randomUUID();
+---
+<section class="tui-frame tui-frame--workspace wb tui-flow" aria-labelledby={id} data-tui-workbench data-tui-cells>
+  <h2 id={id} class="tui-frame-title"><span aria-hidden="true">[ </span>{title}<span aria-hidden="true"> ]</span></h2>
+  <header class="wb-intro tui-cell-inset tui-flow">
+    <p>{description}</p>
+    <slot name="header" />
+  </header>
+  <section class="tui-frame tui-frame--region wb-region" aria-labelledby={id + '-task'}>
+    <h3 id={id + '-task'} class="tui-frame-title"><span aria-hidden="true">[ </span>{task}<span aria-hidden="true"> ]</span></h3>
+    <div class="wb-grid">
+      <div class="wb-pane tui-cell-inset tui-flow"><slot name="rail" /></div>
+      <div class="wb-pane tui-cell-inset tui-flow"><slot /></div>
+      <div class="wb-pane tui-cell-inset tui-flow"><slot name="inspector" /></div>
+    </div>
+  </section>
+  {Astro.slots.has('footer') && <footer class="wb-footer tui-cell-inset tui-flow"><slot name="footer" /></footer>}
+</section>
+
+<style>
+  .wb {
+    margin-block-start: var(--tui-space-4);
+    min-inline-size: 0;
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+  }
+  .wb-intro { color: var(--tui-muted); }
+  .wb-region { min-inline-size: 0; margin-inline: var(--tui-space-2); }
+  .wb-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: var(--tui-space-2);
+    gap: var(--tui-semantic-border-normal);
+    border: var(--tui-semantic-border-normal) solid var(--tui-line);
+    background: var(--tui-line);
+  }
+  .wb-pane {
+    min-inline-size: 0;
+    align-content: start;
+    background: var(--tui-panel);
+  }
+  .wb-pane :global(.tui-directory-list a) {
+    color: var(--tui-accent);
+    text-decoration: underline;
+  }
+  .wb-footer { margin-block-start: 0; }
+  @container (min-width: 62rem) {
+    .wb-grid {
+      grid-template-columns: minmax(11rem, 1fr) minmax(0, 2.9fr) minmax(13rem, 1.2fr);
+    }
+  }
+</style>
