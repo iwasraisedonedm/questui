@@ -2,6 +2,7 @@
 import PageLead from './PageLead.astro';
 import PageDiagram from './PageDiagram.astro';
 import RouteSketch from './RouteSketch.astro';
+import ServiceJourney from './ServiceJourney.astro';
 import OfferingList from './OfferingList.astro';
 import Evidence from './Evidence.astro';
 import SectionFrame from '../../packages/ui/src/components/SectionFrame.astro';
@@ -64,7 +65,7 @@ const browse={label:'Explore services',href:href('services')};
 </>}
 {kind==='services' && <>
   <PageLead {...lead} first={consult} second={{label:'See worked scenarios',href:href('solutions')}} />
-  {variant==='deliverables' ? <>
+  {variant==='decision-desk'||variant==='delivery-runway' ? <ServiceJourney {variant} {href} /> : variant==='deliverables' ? <>
     <div class="pub-panes"><OfferingList title="Deliverable register" entries={services} /><div class="pub-inset pub-flow"><h2 class="pub-section-title">Check the handoff</h2><RouteSketch label="Delivery gates" stages={loop.stages} /></div></div><Evidence />
   </> : variant==='pathways' ? <>
     <div class="pub-split"><div class="pub-inset pub-flow"><h2 class="pub-section-title">Select a delivery path</h2><PageDiagram /></div><OfferingList title="Paths and outputs" entries={services} /></div>

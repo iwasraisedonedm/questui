@@ -1,0 +1,136 @@
+---
+import StudioFrame from './StudioFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import Badge from '../../ui/src/components/Badge.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import FormField from '../../ui/src/components/FormField.astro';
+import Input from '../../ui/src/components/Input.astro';
+import Progress from '../../ui/src/components/Progress.astro';
+import Stepper from '../../ui/src/components/Stepper.astro';
+import Textarea from '../../ui/src/components/Textarea.astro';
+
+interface Choice {label:string;description:string;includes?:{label:string;value:string}[];href?:string;recommended?:boolean;}
+interface Field {name:string;label:string;kind?:'text'|'email'|'date'|'note';autocomplete?:string;description?:string;required?:boolean;value?:string;}
+interface Stage {label:string;state:'pending'|'current'|'complete'|'error';href?:string;}
+interface Review {label:string;value?:string;href?:string;}
+interface Output {label:string;detail?:string;href?:string;}
+interface Props {
+  title:string;description:string;layout?:string;
+  choices?:Choice[];fields?:Field[];action?:string;csrfToken?:string;requestLabel?:string;steps?:Stage[];
+  record?:string;nextStep?:string;review?:Review[];outputs?:Output[];owner?:string;followup?:Output;
+}
+const {title,description,layout='choose',choices=[],fields=[],action,csrfToken,requestLabel='Send request',steps=[],
+  record,nextStep,review=[],outputs=[],owner,followup}=Astro.props;
+const id='journey-'+crypto.randomUUID();
+const rawAction=workbenchHref(action);
+// Target is supplied by a trusted host. Fragments and off-site URLs cannot become a form action.
+const target=rawAction?.startsWith('/') ? rawAction : undefined;
+const Host=target?'form':'div';
+const names=new Set(['csrf_token']);
+const formFields=fields.filter(field=>{
+  if(!/^[a-z][a-z0-9_-]*$/i.test(field.name)||names.has(field.name.toLowerCase()))return false;
+  names.add(field.name.toLowerCase());return true;
+});
+const done=steps.filter(step=>step.state==='complete').length;
+let hasCurrent=false;
+const stages=steps.map(({label,state,href})=>{
+  const stage = state==='current' && hasCurrent ? 'pending' : state;
+  if(state==='current') hasCurrent=true;
+  return {label,state:stage,href:workbenchHref(href)};
+});
+const followHref=workbenchHref(followup?.href);
+---
+<StudioFrame {title} {description} layout={'journey-'+layout}>
+  {layout==='choose'&&choices.length ? (
+    <ul role="list" class="journey-choices studio-grid">
+      {choices.map(choice=>{const href=workbenchHref(choice.href);return <li class="studio-cell studio-flow">
+        <header class="journey-choice-head"><h3 class="tui-type-heading">{choice.label}</h3>{choice.recommended&&<Badge>Recommended</Badge>}</header>
+        <p>{choice.description}</p>
+        {!!choice.includes?.length&&<dl class="tui-kv">{choice.includes.map(item=><div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>}
+        {href&&<div class="journey-choice-action"><Button href={href}>Choose {choice.label}</Button></div>}
+      </li>;})}
+    </ul>
+  ) : layout==='request'&&formFields.length ? (
+    <div class="studio-split">
+      <div class="studio-cell studio-flow">
+        <h3 class="tui-type-heading">Request details</h3>
+        {!target&&<p>This form is not connected. It cannot send or save your information.</p>}
+        <Host {...(target?{action:target,method:'post','aria-label':title+' request form'}:{})}>
+          {target&&csrfToken&&<input type="hidden" name="csrf_token" value={csrfToken} />}
+          <fieldset class="studio-flow" disabled={!target}>
+            <legend class="sr-only">Request fields</legend>
+            {formFields.map((field,index)=>{
+              const fieldId=id+'-f'+index;
+              return <FormField label={field.label} forId={fieldId} required={field.required} description={field.description}>
+                {field.kind==='note'
+                  ? <Textarea id={fieldId} name={field.name} value={field.value} required={field.required} maxlength={4000} aria-describedby={field.description?fieldId+'-description':undefined}/>
+                  : <Input id={fieldId} name={field.name} type={field.kind??'text'} value={field.value} autocomplete={field.autocomplete} required={field.required} maxlength={field.kind==='date'?undefined:254} aria-describedby={field.description?fieldId+'-description':undefined}/>}
+              </FormField>;
+            })}
+            <div><Button type="submit">{requestLabel}</Button></div>
+          </fieldset>
+        </Host>
+      </div>
+      {(nextStep||owner)&&<aside class="studio-raised studio-flow"><h3 class="tui-type-heading">What happens next</h3>
+        {nextStep&&<p>{nextStep}</p>}{owner&&<p>Owner: {owner}</p>}
+      </aside>}
+    </div>
+  ) : layout==='track'&&stages.length ? (
+    <div class="studio-split">
+      <div class="studio-raised studio-flow">
+        <h3 class="tui-type-heading">{record?'Request '+record:'Recorded progress'}</h3>
+        <p>{done} of {stages.length} stages complete</p>
+        <Progress label={title+' completion'} value={done} max={stages.length} />
+        {nextStep&&<p><strong>Next:</strong> {nextStep}</p>}
+      </div>
+      <div class="studio-cell journey-stepper"><Stepper steps={stages} label="Request stages" orientation="vertical"/></div>
+    </div>
+  ) : layout==='review'&&review.length ? (
+    <dl class="journey-review">
+      {review.map(item=>{const href=workbenchHref(item.href);return <div class="journey-review-row">
+        <dt>{item.label}</dt><dd>{item.value?.trim()?item.value:'Not supplied'}</dd>
+        {href&&<dd><a class="studio-link journey-link" href={href}>Change <span class="sr-only">{item.label}</span></a></dd>}
+      </div>;})}
+    </dl>
+  ) : layout==='handoff'&&(outputs.length||owner||followup) ? (
+    <div class="studio-joined journey-handoff">
+      <section class="studio-cell studio-flow">
+        <h3 class="tui-type-heading">Handoff packet</h3>
+        {outputs.length ? <ol class="journey-packet">
+          {outputs.map((item,index)=>{const href=workbenchHref(item.href);return <li>
+            <span aria-hidden="true" class="tui-type-meta">{String(index+1).padStart(2,'0')} / </span>
+            {href?<a class="studio-link journey-link" href={href}>{item.label}</a>:<strong>{item.label}</strong>}
+            {item.detail&&<p>{item.detail}</p>}
+          </li>;})}
+        </ol> : <p>No output records supplied.</p>}
+      </section>
+      <aside class="studio-raised studio-flow">
+        <h3 class="tui-type-heading">Next owner</h3>
+        <p>{owner??'Not assigned'}</p>
+        {followup&&<p>{followHref?<a class="studio-link journey-link" href={followHref}>{followup.label}</a>:followup.label}</p>}
+        {followup?.detail&&<p>{followup.detail}</p>}
+      </aside>
+    </div>
+  ) : <EmptyState label="No journey data supplied" description="Pass the inputs for this stage to show the workflow."/>}
+</StudioFrame>
+<style>
+  .journey-choices { align-items:stretch; gap:var(--tui-geometry-border); background:var(--tui-line); border:var(--tui-geometry-border) solid var(--tui-line); }
+  .journey-choices li { border:0; grid-template-rows:auto auto 1fr auto; align-content:stretch; }
+  .journey-choices li:focus-within { background:var(--tui-raised); }
+  .journey-choice-head { display:flex; align-items:start; flex-wrap:wrap; gap:var(--tui-space-2); justify-content:space-between; }
+  .journey-choice-action { grid-row:4; align-self:end; }
+  .journey-stepper :global(.tui-stepper li :is(a,.tui-stepper__label) > span) { margin-inline-end:var(--tui-space-1); }
+  .journey-review { display:grid; gap:var(--tui-geometry-border); border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-line); }
+  .journey-review-row { min-inline-size:0; display:grid; gap:var(--tui-space-2); padding:var(--tui-space-2); background:var(--tui-panel); }
+  .journey-review-row dt { font-weight:600; }
+  .journey-review-row dd { min-inline-size:0; }
+  .journey-review-row:focus-within { background:var(--tui-raised); }
+  .journey-link { display:inline-flex; align-items:center; }
+  .journey-packet { min-inline-size:0; margin:0; }
+  .journey-packet li { border-block-start:var(--tui-geometry-border) solid var(--tui-line); padding-block:var(--tui-space-2); }
+  .journey-handoff > :last-child { min-inline-size:0; }
+  @container studio-block (min-width:32rem) {
+    .journey-review-row { grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto; align-items:center; }
+  }
+</style>

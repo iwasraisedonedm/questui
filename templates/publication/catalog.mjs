@@ -37,6 +37,12 @@ const entries = [
       ['blueprint', 'Service blueprint', 'A service map with evidence at each handoff.'],
       ['deliverables', 'Deliverables board', 'A joined deliverable ledger with an evidence and handoff rail.'],
       ['pathways', 'Delivery pathways', 'Compare the delivery choices as an editorial guide next to a process sketch.'],
+      [
+        'decision-desk',
+        'Service decision desk',
+        'Choose a service by its deliverable, then follow the decision route.',
+      ],
+      ['delivery-runway', 'Delivery runway', 'A planned stage tracker, expected output packet and handoff blueprint.'],
     ],
   ],
   [
@@ -184,6 +190,9 @@ export const publicationSelectors = {
   LinedJournal: 'block/lined-journal-cards',
   PlatformComparison: 'block/platform-product-comparison',
   PlatformHelp: 'block/platform-help-desk',
+  JourneyChoice: 'block/journey-consultation-choose',
+  JourneyTracking: 'block/journey-implementation-track',
+  JourneyHandoff: 'block/journey-implementation-handoff',
   FeedbackLoop: 'widget-feedback-loop-rail',
   ServiceBlueprint: 'widget-service-blueprint',
 };
