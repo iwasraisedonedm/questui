@@ -1,0 +1,38 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  home?: string;
+  destinations?: { label: string; href: string; hint: string }[];
+}
+const { title, description, path, home, destinations = [] } = Astro.props;
+---
+<BlockFrame {title} {description}>
+  <div class="recovery">
+    <EmptyState label="Route not found" glyph="[ 404 ]" description={path ? 'Requested: '+path : 'The requested page is unavailable.'}>
+      {home && <Button slot="actions" href={home}>Return home</Button>}
+    </EmptyState>
+    {destinations.length > 0 && <div class="diagnostic">
+      <h3 class="tui-type-label">Route diagnostic</h3>
+      <p class="text-terminal-muted">Choose what you were trying to find.</p>
+      {destinations.map(({label,href,hint},index)=><details>
+        <summary><Badge aria-hidden="true">{String(index+1).padStart(2,'0')}</Badge> {label}</summary>
+        <p>{hint}</p>
+        <Button {href} variant="outline" size="sm">Open {label}</Button>
+      </details>)}
+    </div>}
+  </div>
+</BlockFrame>
+<style>
+  .recovery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:var(--tui-space-2); min-inline-size:0; overflow-wrap:anywhere; }
+  .diagnostic { min-inline-size:0; padding:var(--tui-space-2); border:var(--tui-geometry-border) solid var(--tui-line); }
+  .diagnostic > p { margin-block-end:var(--tui-space-2); }
+  details { border-block-start:var(--tui-geometry-border) solid var(--tui-line); padding:var(--tui-space-2); }
+  details p { margin-block:var(--tui-space-2); }
+  summary { cursor:pointer; min-block-size:var(--tui-control-sm); }
+</style>

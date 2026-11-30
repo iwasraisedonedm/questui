@@ -1,0 +1,38 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import LogoCloud from '../../ui/src/components/LogoCloud.astro';
+import type { ComponentProps } from 'astro/types';
+type Partners = ComponentProps<typeof LogoCloud>['items'];
+interface Props {
+  title: string;
+  description: string;
+  items?: Partners;
+  groups?: { label: string; items: Partners }[];
+  layout?: 'rail' | 'groups';
+}
+const { title, description, items = [], groups = [], layout = 'rail' } = Astro.props;
+const available = groups.filter(group => group.items.length > 0);
+---
+<BlockFrame {title} {description}>
+  {layout === 'groups' && available.length ? <div class="groups">
+    {available.map((group,index)=><details open={index === 0}>
+      <summary>{group.label} <span class="count">[{group.items.length}]</span></summary>
+      <LogoCloud label={group.label+' members'} items={group.items} class="partner-grid" />
+    </details>)}
+  </div> : items.length ? <div tabindex="0" role="group" aria-label="Scrollable partner strip" class="partner-rail">
+    <LogoCloud label="Partner directory" {items} />
+  </div> : <EmptyState label="No partners supplied" />}
+</BlockFrame>
+<style>
+  .groups { min-inline-size:0; border:var(--tui-geometry-border) solid var(--tui-line); }
+  details + details { border-block-start:var(--tui-geometry-border) solid var(--tui-line); }
+  summary { cursor:pointer; min-block-size:var(--tui-control-md); padding:var(--tui-space-2); overflow-wrap:anywhere; }
+  .count { color:var(--tui-muted); }
+  .partner-rail { min-inline-size:0; overflow:auto; border:var(--tui-geometry-border) solid var(--tui-line); }
+  .partner-rail > :global(section),.groups :global(.partner-grid) { border:0; }
+  .partner-rail :global(ul) { flex-wrap:nowrap; inline-size:max-content; min-inline-size:100%; }
+  .partner-rail :global(li) { flex:1 0 auto; min-inline-size:14ch; max-inline-size:24ch; display:grid; place-items:center; overflow-wrap:anywhere; }
+  .groups :global(li) { min-inline-size:0; overflow-wrap:anywhere; }
+  .groups :global(img),.partner-rail :global(img) { max-inline-size:100%; object-fit:contain; }
+</style>

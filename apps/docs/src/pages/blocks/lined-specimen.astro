@@ -1,0 +1,60 @@
+---
+import 'astro-tui-components/styles.css';
+import LinedHero from '../../../../../packages/blocks/src/LinedHero.astro';
+import LinedMetrics from '../../../../../packages/blocks/src/LinedMetrics.astro';
+import LinedSocial from '../../../../../packages/blocks/src/LinedSocial.astro';
+import LinedTeam from '../../../../../packages/blocks/src/LinedTeam.astro';
+import LinedJournal from '../../../../../packages/blocks/src/LinedJournal.astro';
+import LinedPartners from '../../../../../packages/blocks/src/LinedPartners.astro';
+import LinedTestimonials from '../../../../../packages/blocks/src/LinedTestimonials.astro';
+import { linedExamples as sample } from '../../lib/lined-block-examples';
+---
+<!doctype html>
+<html lang="en" data-tui-theme="tokyo-night-dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fieldwork Workbench | Lined TUI blocks</title>
+    <meta name="description" content="A static studio homepage composed from installable terminal UI blocks." />
+  </head>
+  <body>
+    <a class="tui-b15-skip" data-site-skip href="#main-content">Skip to main content</a>
+    <header class="masthead">
+      <h1 class="tui-type-heading">Fieldwork Workbench</h1>
+      <nav aria-label="Specimen"><a href="#record">Jump to studio record</a><a href="/blocks/">All blocks</a></nav>
+    </header>
+    <main id="main-content" tabindex="-1" class="tui-contract specimen" data-tui-cells data-tui-density="compact">
+      <div class="tui-frame tui-frame--workspace">
+        <p class="tui-frame-title" aria-hidden="true">FIELDWORK / VOL. 02</p>
+        <LinedHero title="Interfaces for work in progress." description="A small studio building tools that make complex work easier to inspect, share and hand off." {...sample['lined-hero']} />
+        <div class="tui-frame tui-frame--region record" id="record">
+          <p class="tui-frame-title" aria-hidden="true">STUDIO / RECORD</p>
+          <div class="ledger">
+            <LinedMetrics title="Studio activity" description="Recorded signals from an example review queue." {...sample['lined-metrics']} />
+            <LinedTeam title="On the workbench" description="The disciplines behind this example studio." {...sample['lined-team']} />
+            <LinedJournal title="Field notes" description="Notes on the choices that shaped this work." layout="index" {...sample['lined-journal-index']} />
+            <LinedPartners title="Work in good company" description="Browse the studio and tooling groups." layout="groups" {...sample['lined-partner-groups']} />
+            <LinedTestimonials title="In review" description="Example feedback, with attribution." {...sample['lined-testimonial-ledger']} />
+            <LinedSocial title="Elsewhere on the system" description="Open a reference or head back into the library." {...sample['lined-social-links']} />
+          </div>
+        </div>
+        <footer class="endnote"><p>SPECIMEN / Synthetic content, no third-party assets, no JavaScript.</p><a href="/blocks/editorial-specimen/">Previous specimen</a></footer>
+      </div>
+    </main>
+  </body>
+</html>
+<style>
+  body { margin:0; min-inline-size:0; background:var(--tui-bg); color:var(--tui-fg); font-family:var(--tui-font-mono); }
+  .masthead,.specimen { margin-inline:auto; max-inline-size:76rem; padding-inline:var(--tui-space-3); }
+  .masthead,.masthead nav,.endnote { display:flex; flex-wrap:wrap; align-items:center; gap:var(--tui-space-2) var(--tui-space-4); }
+  .masthead { justify-content:space-between; padding-block:var(--tui-space-3); }
+  .masthead a,.endnote a { display:inline-flex; align-items:center; min-block-size:var(--tui-control-sm); text-decoration:underline; text-underline-offset:.2em; }
+  .specimen { margin-block:var(--tui-space-3) var(--tui-space-6); }
+  .specimen .tui-frame-title { display:block; }
+  .record { margin-block:var(--tui-space-4); }
+  .ledger { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:var(--tui-space-2); min-inline-size:0; }
+  .ledger { padding:var(--tui-space-2); }
+  .endnote { justify-content:space-between; padding-inline:var(--tui-space-2); color:var(--tui-muted); font-size:var(--tui-type-xs); }
+  .endnote p { margin:0; }
+  @media (min-width:63rem) { .ledger { grid-template-columns:minmax(0,3fr) minmax(0,2fr); } }
+</style>

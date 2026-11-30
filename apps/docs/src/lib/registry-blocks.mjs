@@ -18,10 +18,20 @@ const kinds = new Set([
   'EditorialWork',
   'EditorialActivity',
   'EditorialColophon',
+  'LinedHero',
+  'LinedPartners',
+  'LinedSocial',
+  'LinedMetrics',
+  'LinedTeam',
+  'LinedTestimonials',
+  'LinedJournal',
+  'LinedRecovery',
+  'LinedSignIn',
 ]);
 const install = 'src/components/tui/blocks/';
 const source = 'packages/blocks/src/';
 const imports = /^import (\w+) from ['"]\.\.\/\.\.\/ui\/src\/components\/(\w+)\.astro['"];?$/gm;
+
 export { blocks };
 export function blockDescriptor(block) {
   return {
@@ -66,7 +76,9 @@ export async function emitBlockFiles(root, block, names) {
         JSON.stringify(block.description) +
         ',...values}=Astro.props;',
       '---',
-      '<Pattern {title} {description} {...values} />',
+      '<Pattern {title} {description}' +
+        (block.layout ? ' layout=' + JSON.stringify(block.layout) : '') +
+        ' {...values} />',
       '',
     ].join('\n'),
   });

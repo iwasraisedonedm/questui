@@ -1,0 +1,32 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import ArticleCard from '../../ui/src/components/ArticleCard.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import type { ComponentProps } from 'astro/types';
+interface Props {
+  title: string;
+  description: string;
+  posts?: Pick<ComponentProps<typeof ArticleCard>, 'label' | 'description' | 'href' | 'author' | 'published' | 'category' | 'image' | 'imageAlt'>[];
+  layout?: 'cards' | 'index';
+}
+const { title, description, posts = [], layout = 'cards' } = Astro.props;
+---
+<BlockFrame {title} {description}>
+  {posts.length ? <ul role="list" class:list={['journal',layout]}>
+    {posts.map(({image,imageAlt,...post})=><li><ArticleCard {...post} image={layout === 'cards' ? image : undefined} {imageAlt} /></li>)}
+  </ul> : <EmptyState label="No articles supplied" />}
+</BlockFrame>
+<style>
+  .journal { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:minmax(0,1fr); }
+  .cards { grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:var(--tui-space-2); }
+  .journal li { min-inline-size:0; overflow-wrap:anywhere; }
+  .journal li > :global(article) { block-size:100%; }
+  .index { container-type:inline-size; gap:var(--tui-geometry-border); background:var(--tui-line); border:var(--tui-geometry-border) solid var(--tui-line); }
+  .index li > :global(article) { border:0; }
+  @container (min-width:36rem) {
+    .index :global(article > div) { grid-template-columns:minmax(10ch,1fr) minmax(0,3fr); }
+    .index :global(article h3) { grid-column:2; grid-row:1; }
+    .index :global(article h3 + p:not(:last-child)) { grid-column:2; }
+    .index :global(article p:last-child) { grid-column:2; }
+  }
+</style>

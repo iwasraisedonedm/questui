@@ -1,0 +1,33 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title: string;
+  description: string;
+  links?: { label: string; detail?: string; mark?: string; href: string }[];
+}
+const { title, description, links = [] } = Astro.props;
+---
+<BlockFrame {title} {description}>
+  {links.length ? <nav aria-label="Social destinations">
+    <ul role="list" class="ruled">
+      {links.map(link=><li><a href={link.href}>
+        {link.mark && <Badge aria-hidden="true">{link.mark}</Badge>}
+        <span><strong>{link.label}</strong>{link.detail && <small>{link.detail}</small>}</span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a></li>)}
+    </ul>
+  </nav> : <EmptyState label="No social destinations supplied" />}
+</BlockFrame>
+<style>
+  .ruled { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:var(--tui-geometry-border); background:var(--tui-panel); border:var(--tui-geometry-border) solid var(--tui-line); }
+  li,a,small { min-inline-size:0; }
+  li { outline:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); }
+  a { display:flex; align-items:center; gap:var(--tui-space-2); min-block-size:var(--tui-control-lg); block-size:100%; padding:var(--tui-space-2) var(--tui-space-3); overflow-wrap:anywhere; }
+  a:is(:hover,:focus-visible) { background:var(--tui-raised); }
+  a:focus-visible { position:relative; z-index:1; }
+  a:hover strong { text-decoration:underline; }
+  small { display:block; color:var(--tui-muted); }
+  .arrow { margin-inline-start:auto; color:var(--tui-accent); }
+</style>

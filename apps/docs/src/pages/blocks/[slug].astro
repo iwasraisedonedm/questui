@@ -15,15 +15,25 @@ import EditorialProfile from '../../../../../packages/blocks/src/EditorialProfil
 import EditorialWork from '../../../../../packages/blocks/src/EditorialWork.astro';
 import EditorialActivity from '../../../../../packages/blocks/src/EditorialActivity.astro';
 import EditorialColophon from '../../../../../packages/blocks/src/EditorialColophon.astro';
+import LinedHero from '../../../../../packages/blocks/src/LinedHero.astro';
+import LinedPartners from '../../../../../packages/blocks/src/LinedPartners.astro';
+import LinedSocial from '../../../../../packages/blocks/src/LinedSocial.astro';
+import LinedMetrics from '../../../../../packages/blocks/src/LinedMetrics.astro';
+import LinedTeam from '../../../../../packages/blocks/src/LinedTeam.astro';
+import LinedTestimonials from '../../../../../packages/blocks/src/LinedTestimonials.astro';
+import LinedJournal from '../../../../../packages/blocks/src/LinedJournal.astro';
+import LinedRecovery from '../../../../../packages/blocks/src/LinedRecovery.astro';
+import LinedSignIn from '../../../../../packages/blocks/src/LinedSignIn.astro';
 import { examples } from '../../lib/block-examples';
 export function getStaticPaths() {
   return blocks.map(block=>({params:{slug:block.slug},props:{block}}));
 }
 const {block}=Astro.props;
-const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon} as const;
+const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn} as const;
 const Block=types[block.kind as keyof typeof types];
-const data=examples[block.slug];
-if (!data) throw Error('Missing preview fixture for '+block.slug);
+const example=examples[block.slug];
+if (!example) throw Error('Missing preview fixture for '+block.slug);
+const data={...example,...(block.layout ? {layout:block.layout} : {})};
 ---
 <SiteLayout title={block.title} description={block.description}>
   <main class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells data-tui-density="compact">

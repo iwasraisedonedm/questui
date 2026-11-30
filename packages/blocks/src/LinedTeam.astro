@@ -1,0 +1,33 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import Avatar from '../../ui/src/components/Avatar.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title: string;
+  description: string;
+  members?: { name: string; initials: string; role: string; bio?: string; discipline?: string; href?: string }[];
+}
+const { title, description, members = [] } = Astro.props;
+---
+<BlockFrame {title} {description}>
+  {members.length ? <ul role="list" class="roster">
+    {members.map(member=><li>
+      <div class="identity">
+        <Avatar initials={member.initials} aria-hidden="true" />
+        <div><h3>{member.href ? <a href={member.href}>{member.name}</a> : member.name}</h3><p>{member.role}</p></div>
+      </div>
+      {member.bio && <p class="bio">{member.bio}</p>}
+      {member.discipline && <p><Badge>{member.discipline}</Badge></p>}
+    </li>)}
+  </ul> : <EmptyState label="No team members supplied" />}
+</BlockFrame>
+<style>
+  .roster { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:var(--tui-geometry-border); background:var(--tui-panel); border:var(--tui-geometry-border) solid var(--tui-line); }
+  li { outline:var(--tui-geometry-border) solid var(--tui-line); min-inline-size:0; display:grid; align-content:start; gap:var(--tui-space-2); padding:var(--tui-space-3); background:var(--tui-panel); overflow-wrap:anywhere; }
+  li:focus-within,li:hover { background:var(--tui-raised); }
+  .identity { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:var(--tui-space-2); }
+  h3 { font-weight:700; }
+  h3 a { text-decoration:underline; text-underline-offset:.2em; }
+  .identity p,.bio { color:var(--tui-muted); }
+</style>

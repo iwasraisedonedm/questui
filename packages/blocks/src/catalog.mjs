@@ -154,29 +154,133 @@ const entries = [
     'EditorialColophon',
     'Publication key/value details and accessible destinations',
   ],
+  [
+    'lined-hero',
+    'Lined marketing',
+    'Lined hero',
+    'A two-pane introduction paired with an original terminal topology diagram.',
+    'LinedHero',
+    'Headline, actions and optional node diagram',
+  ],
+  [
+    'lined-partner-rail',
+    'Lined marketing',
+    'Partner rail',
+    'Browse a single, keyboard-scrollable strip of partners without autoplay.',
+    'LinedPartners',
+    'Partner names, optional logo sources and destinations',
+    'rail',
+  ],
+  [
+    'lined-partner-groups',
+    'Lined marketing',
+    'Partner groups',
+    'Expand labeled groups of partners using native disclosures.',
+    'LinedPartners',
+    'Named partner groups and their members',
+    'groups',
+  ],
+  [
+    'lined-social-links',
+    'Lined marketing',
+    'Social links grid',
+    'Navigate a joined grid of labeled destinations with short channel details.',
+    'LinedSocial',
+    'Destination labels, links and optional marks',
+  ],
+  [
+    'lined-metrics',
+    'Lined marketing',
+    'Metrics and trend',
+    'Read headline numbers, a line chart and its exact underlying values.',
+    'LinedMetrics',
+    'Metric values, timed observations and optional provenance',
+  ],
+  [
+    'lined-team',
+    'Lined marketing',
+    'Team roster',
+    'Browse a compact team directory with square monograms, roles and bios.',
+    'LinedTeam',
+    'Member names, roles, monograms and optional links',
+  ],
+  [
+    'lined-testimonial-ledger',
+    'Lined marketing',
+    'Testimonial ledger',
+    'Read attributed quotes in a continuous ruled column.',
+    'LinedTestimonials',
+    'Quotes, attributions and optional role labels',
+    'ledger',
+  ],
+  [
+    'lined-testimonial-rails',
+    'Lined marketing',
+    'Testimonial rails',
+    'Browse up to two independently scrollable quote lanes without autoplay.',
+    'LinedTestimonials',
+    'One or two lists of attributed quotes',
+    'rails',
+  ],
+  [
+    'lined-journal-cards',
+    'Lined marketing',
+    'Journal cards',
+    'Show article metadata and optional cover images in a responsive card grid.',
+    'LinedJournal',
+    'Article titles, links, dates and optional cover images',
+    'cards',
+  ],
+  [
+    'lined-journal-index',
+    'Lined marketing',
+    'Journal index',
+    'Scan an image-free publication index with shared row rules.',
+    'LinedJournal',
+    'Article titles, links, dates and optional categories',
+    'index',
+  ],
+  [
+    'lined-route-recovery',
+    'Lined application',
+    'Route recovery',
+    'Recover from a missing route with home navigation and an optional choose-your-route diagnostic.',
+    'LinedRecovery',
+    'Requested path, home link and destination hints',
+  ],
+  [
+    'lined-sign-in',
+    'Lined application',
+    'Sign-in panel',
+    'Use a native form with a caller-owned endpoint, or a disabled static preview.',
+    'LinedSignIn',
+    'Trusted same-origin POST target, recovery link and optional hidden fields',
+  ],
 ];
-const base = entries.map(([slug, category, title, description, kind, input]) => ({
+const base = entries.map(([slug, category, title, description, kind, input, layout]) => ({
   slug,
   category,
   title,
   description,
   kind,
   input,
+  ...(layout ? { layout } : {}),
 }));
-export const blocks = [...base, ...roadmap].map(({ slug, category, title, description, kind, input }) => ({
+export const blocks = [...base, ...roadmap].map(({ slug, category, title, description, kind, input, layout }) => ({
   slug,
   category,
   title,
   description,
   kind,
   input,
+  ...(layout ? { layout } : {}),
   name: 'block-' + slug,
   route: '/blocks/' + slug + '/',
 }));
 export const categories = [...new Set(blocks.map((block) => block.category))];
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const editorial = 'Editorial & portfolio';
-const established = blocks.filter((block) => block.category !== editorial);
+const expansions = new Set(['Editorial & portfolio', 'Lined marketing', 'Lined application']);
+const established = blocks.filter((block) => !expansions.has(block.category));
 const establishedCategories = new Set(established.map((block) => block.category));
 if (
   new Set(blocks.map((block) => block.name)).size !== blocks.length ||

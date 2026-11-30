@@ -1,0 +1,35 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import Testimonials from '../../ui/src/components/Testimonials.astro';
+import type { ComponentProps } from 'astro/types';
+type Quotes = ComponentProps<typeof Testimonials>['items'];
+interface Props {
+  title: string;
+  description: string;
+  items?: Quotes;
+  secondRow?: Quotes;
+  layout?: 'ledger' | 'rails';
+}
+const { title, description, items = [], secondRow = [], layout = 'ledger' } = Astro.props;
+const rows = [items, secondRow].filter(group => group.length);
+---
+<BlockFrame {title} {description}>
+  {rows.length ? layout === 'rails' ? <div class="quote-rails">
+    {rows.map((group,index)=><div class="quote-rail" tabindex="0" role="group" aria-label={'Scrollable quote lane '+(index+1)}>
+      <Testimonials label={'Quote lane '+(index+1)} items={group} />
+    </div>)}
+  </div> : <div class="quote-ledger"><Testimonials label="Selected quotes" items={rows.flat()} /></div>
+  : <EmptyState label="No testimonials supplied" />}
+</BlockFrame>
+<style>
+  .quote-ledger,.quote-rail { min-inline-size:0; border:var(--tui-geometry-border) solid var(--tui-line); }
+  .quote-rails { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--tui-space-2); }
+  .quote-rail { overflow:auto; }
+  .quote-rail > :global(section),.quote-ledger > :global(section) { padding:var(--tui-space-2); border:0; }
+  .quote-rail :global(.tui-b15-grid) { display:grid; grid-auto-flow:column; grid-auto-columns:clamp(16ch,70%,42ch); grid-template-columns:none; }
+  .quote-ledger :global(.tui-b15-grid) { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
+  .quote-ledger :global(figure) { border:0; border-block-start:var(--tui-geometry-border) solid var(--tui-line); }
+  .quote-ledger :global(figcaption) { border:0; padding:0; }
+  .quote-ledger :global(figure),.quote-rail :global(figure) { min-inline-size:0; overflow-wrap:anywhere; }
+</style>

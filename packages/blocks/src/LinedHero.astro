@@ -1,0 +1,67 @@
+---
+import Badge from '../../ui/src/components/Badge.astro';
+import Button from '../../ui/src/components/Button.astro';
+import NodeDiagram from '../../ui/src/components/NodeDiagram.astro';
+import type { ComponentProps } from 'astro/types';
+interface Props {
+  title: string;
+  description: string;
+  signal?: string;
+  links?: { label: string; href: string }[];
+  diagram?: ComponentProps<typeof NodeDiagram>;
+}
+const { title, description, signal, links = [], diagram } = Astro.props;
+const nodes = [...new Map(diagram?.nodes.map(node => [node.id, node])).values()];
+const labels = new Map(nodes.map(node => [node.id, node.label]));
+const edges = (diagram?.edges ?? []).filter(edge => labels.has(edge.from) && labels.has(edge.to));
+---
+<section class="tui-frame hero" aria-label={title}>
+  <div class="hero-grid">
+    <header class="tui-flow">
+      {signal && <Badge tone="accent">{signal}</Badge>}
+      <h2 class="tui-type-page">{title}</h2>
+      <p>{description}</p>
+      {links.length > 0 && <div class="tui-inline-flow">
+        {links.map(({label,href}, index)=><Button {href} variant={index === 0 ? 'primary' : 'outline'}>{label}</Button>)}
+      </div>}
+    </header>
+    {diagram && <div class="hero-diagram">
+      <div class="hero-canvas"><NodeDiagram {...diagram} /></div>
+      <figure class="hero-compact tui-flow">
+        <figcaption class="tui-type-label">{diagram.label}</figcaption>
+        {nodes.length ? <ul role="list">
+          {nodes.map(node => <li><strong>{node.label}</strong>{(node.detail ?? node.group) && <span>{node.detail ?? node.group}</span>}</li>)}
+        </ul> : <p>No nodes.</p>}
+        {edges.length > 0 && <details>
+          <summary>Connections</summary>
+          <ul role="list">
+            {edges.map(edge => <li>{labels.get(edge.from)} → {labels.get(edge.to)}{edge.label && <span>{edge.label}</span>}</li>)}
+          </ul>
+        </details>}
+      </figure>
+    </div>}
+  </div>
+</section>
+<style>
+  .hero { container-type:inline-size; min-inline-size:0; overflow-wrap:anywhere; }
+  .hero-grid { display:grid; grid-template-columns:minmax(0,1fr); }
+  header,.hero-diagram { min-inline-size:0; padding:var(--tui-space-4); }
+  header { align-content:center; justify-items:start; }
+  header p { color:var(--tui-muted); max-inline-size:58ch; }
+  .hero-diagram { border-block-start:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-bg); }
+  .hero-diagram { container-type:inline-size; }
+  .hero-compact { margin:0; padding:var(--tui-space-2); border:var(--tui-geometry-border) solid var(--tui-line); }
+  .hero-compact ul { margin:0; padding:0; list-style:none; }
+  .hero-compact li { padding-block:var(--tui-space-2); border-block-start:var(--tui-geometry-border) solid var(--tui-line); }
+  .hero-compact li span { display:block; color:var(--tui-muted); }
+  .hero-compact summary { cursor:pointer; min-block-size:var(--tui-control-sm); }
+  .hero-canvas { display:none; }
+  @container (min-width:33.75rem) {
+    .hero-canvas { display:block; }
+    .hero-compact { display:none; }
+  }
+  @container (min-width:44rem) {
+    .hero-grid:has(.hero-diagram) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .hero-diagram { border-block-start:0; border-inline-start:var(--tui-geometry-border) solid var(--tui-line); }
+  }
+</style>
