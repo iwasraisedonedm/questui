@@ -66,6 +66,7 @@ const kinds = new Set([
   'ReadoutAnalytics',
   'ReadoutOperations',
   'ReadoutPublishing',
+  'JourneyBlock',
 ]);
 const install = 'src/components/tui/blocks/';
 const source = 'packages/blocks/src/';

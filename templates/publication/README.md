@@ -1,6 +1,6 @@
 # TUI Publication site
 
-An offline-ready Astro starter with 11 route types and 47 layout variants. Defaults are already wired. From the library, browse `/pages/` or read `/page-catalog.json` for the exact page and layout IDs.
+An offline-ready Astro starter with 11 route types and 49 layout variants. Defaults are already wired. From the library, browse `/pages/` or read `/page-catalog.json` for the exact page and layout IDs.
 
 ## Choose a layout
 
@@ -8,7 +8,7 @@ An offline-ready Astro starter with 11 route types and 47 layout variants. Defau
 | --- | --- |
 | / (also /home redirect) | signal, dispatch, briefing, instrument, index |
 | /about | roster, chronicle, practice, constellation |
-| /services | directory, scope, blueprint, deliverables, pathways |
+| /services | directory, scope, blueprint, deliverables, pathways, decision-desk, delivery-runway |
 | /solutions | systems, compare, signals, triage, walkthrough |
 | /faq | desk, ledger, topic-index, route-map |
 | /privacy | policy, notice, data-map |

@@ -1,0 +1,40 @@
+---
+import JourneyChoice from '../../packages/blocks/src/JourneyBlock.astro';
+import JourneyTracking from '../../packages/blocks/src/JourneyBlock.astro';
+import JourneyHandoff from '../../packages/blocks/src/JourneyBlock.astro';
+import ServiceBlueprint from '../../packages/widgets/src/batch-08/service-blueprint.astro';
+import RouteSketch from './RouteSketch.astro';
+import { blueprint, loop, services } from './content';
+interface Props {variant:'decision-desk'|'delivery-runway';href:(kind:string)=>string;}
+const {variant,href}=Astro.props;
+const choices=services.map(item=>({
+  label:item.title,description:item.detail,
+  includes:[{label:'Deliverable',value:item.deliverable},{label:'First action',value:'Describe a representative handoff'}],
+  href:href('book'),
+}));
+const steps=blueprint.touchpoints.map(touchpoint=>({label:touchpoint.stage,state:'pending' as const}));
+const outputs=services.map(item=>({label:item.deliverable,detail:'Expected output for '+item.title.toLowerCase()+'.'}));
+---
+{variant==='decision-desk' ? <>
+  <div class="tui-frame tui-frame--workspace pub-workspace pub-flow">
+    <p class="tui-frame-title" aria-hidden="true">[ SERVICES / DECISION DESK ]</p>
+    <div class="tui-frame tui-frame--region pub-region pub-flow">
+      <p class="tui-frame-title" aria-hidden="true">[ COMPARE ROUTES ]</p>
+      <JourneyChoice layout="choose" title="Choose a starting point" description="Compare the named output, then discuss the scope with the host." {choices}/>
+    </div>
+  </div>
+  <div class="pub-split">
+    <div class="pub-inset pub-flow"><h2 class="pub-section-title">How a decision moves</h2><RouteSketch label="Decision path" stages={loop.stages}/></div>
+    <section class="pub-raised pub-flow"><h2 class="pub-section-title">Not sure which route fits?</h2><p>Bring a recent example and describe what should have happened. The first conversation is for deciding whether the work fits.</p><a class="pub-link" href={href('faq')}>Review the scope questions</a><a class="pub-link" href={href('contact')}>Ask about a different route</a></section>
+  </div>
+</> : <>
+  <div class="pub-split pub-delivery-grid">
+    <JourneyTracking layout="track" title="Delivery stages" description="A planning example; no active engagement or progress is being reported." {steps} nextStep="Confirm the brief with the responsible owner."/>
+    <JourneyHandoff layout="handoff" title="Expected delivery outputs" description="Name the deliverable and owner before approving work." {outputs} owner="Agreed during scope review" followup={{label:'Discuss the scope',href:href('book'),detail:'Actual progress and approval belong to the delivery team.'}}/>
+  </div>
+  <ServiceBlueprint title="Read the handoffs before work starts" data={blueprint} />
+</>}
+
+<style>
+.pub-delivery-grid { align-items:stretch; }
+</style>

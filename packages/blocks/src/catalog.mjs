@@ -1,3 +1,4 @@
+import { journeyBlocks } from './journey-catalog.mjs';
 import { readoutBlocks } from './readout-catalog.mjs';
 import { platformBlocks } from './platform-catalog.mjs';
 import { roadmap } from './roadmap.mjs';
@@ -277,6 +278,7 @@ export const blocks = [
   ...workbenchBlocks,
   ...studioBlocks,
   ...readoutBlocks,
+  ...journeyBlocks,
 ].map(({ slug, category, title, description, kind, input, layout, ...extras }) => ({
   slug,
   category,
