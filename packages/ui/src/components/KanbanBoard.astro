@@ -2,30 +2,31 @@
 import type { HTMLAttributes } from 'astro/types';
 import Select from './Select.astro';
 type Lane={id:string;label:string;items:{id:string;title:string;detail?:string}[]};
-type Props=HTMLAttributes<'section'>&{label:string;lanes:Lane[];namePrefix?:string;form?:string};
-const {label,lanes,namePrefix='lane',form,class:className,...attributes}=Astro.props;
+type Props=HTMLAttributes<'section'>&{label:string;lanes:Lane[];namePrefix?:string;form?:string; readOnly?:boolean};
+const {label,lanes,namePrefix='lane',form,readOnly=false,class:className,...attributes}=Astro.props;
 ---
-<tui-kanban-board class="tui-catalog-control">
+<tui-kanban-board class="tui-catalog-control" data-readonly={readOnly ? 'true' : undefined}>
   <section {...attributes} aria-label={label} class:list={['tui-kanban-grid',className]}>
     {lanes.map(lane=><section class="tui-catalog-frame" aria-label={lane.label} data-lane-region>
       <strong>{lane.label}</strong>
       <ul class="tui-catalog-list" data-lane={lane.id}>
         {lane.items.map(item=><li class="tui-catalog-frame" data-card={item.id}>
-          <strong data-card-drag>{item.title}</strong>{item.detail && <p>{item.detail}</p>}
-          <Select name={`${namePrefix}[${item.id}]`} {form} aria-label={`Move ${item.title}`} data-lane-choice>
+          <strong data-card-drag={readOnly ? undefined : ''}>{item.title}</strong>{item.detail && <p>{item.detail}</p>}
+          {!readOnly && <Select name={`${namePrefix}[${item.id}]`} {form} aria-label={`Move ${item.title}`} data-lane-choice>
             {lanes.map(choice=><option value={choice.id} selected={choice.id===lane.id}>{choice.label}</option>)}
-          </Select>
+          </Select>}
         </li>)}
       </ul>
+      {readOnly && lane.items.length===0 && <p class="tui-type-meta">No cards.</p>}
     </section>)}
   </section>
-  <p role="status" class="sr-only" data-kanban-status>Board ready.</p>
+  {!readOnly && <p role="status" class="sr-only" data-kanban-status>Board ready.</p>}
 </tui-kanban-board>
 <script>
   class TuiKanbanBoard extends HTMLElement {
     private controller?:AbortController;
     connectedCallback(){
-      if(this.controller)return;
+      if(this.controller || this.dataset.readonly==='true')return;
       this.controller=new AbortController();
       const {signal}=this.controller;
       const lanes=new Map([...this.querySelectorAll<HTMLElement>('[data-lane]')].map(lane=>[lane.dataset.lane,lane]));

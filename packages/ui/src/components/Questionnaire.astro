@@ -11,17 +11,17 @@ type Question = { name: string; label: string; description?: string } & (
   | { type: 'single'; options: Option[]; value?: string; required?: boolean }
   | { type: 'multiple'; options: Option[]; values?: string[] }
 );
-type Props = HTMLAttributes<'form'> & { questions: Question[]; submitLabel?: string; previousLabel?: string; nextLabel?: string };
-const { questions, submitLabel = 'Submit', previousLabel = 'Previous', nextLabel = 'Next', class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'form'> & { questions: Question[]; submitLabel?: string; previousLabel?: string; nextLabel?: string; layout?: 'guided' | 'all' };
+const { questions, submitLabel = 'Submit', previousLabel = 'Previous', nextLabel = 'Next', layout = 'guided', class: className, ...attributes } = Astro.props;
 const id = attributes.id ?? 'tui-questionnaire-' + crypto.randomUUID();
 if (questions.some(question => !question.name.trim()) || new Set(questions.map(question => question.name)).size !== questions.length) {
   throw new Error('Question names must be nonempty and unique.');
 }
 ---
-<tui-questionnaire class="tui-questionnaire">
+<tui-questionnaire class="tui-questionnaire" data-layout={layout}>
   <form {...attributes} id={id} class:list={['tui-questionnaire__form', className]}>
     <slot name="fields" />
-    <p class="tui-questionnaire__progress" data-question-progress role="status" hidden>Step 1 of {questions.length}</p>
+    {layout==='guided' && <p class="tui-questionnaire__progress" data-question-progress role="status" hidden>Step 1 of {questions.length}</p>}
     {questions.map((question, index) => (
       <section class="tui-questionnaire__step" data-question-step tabindex="-1" aria-labelledby={`${id}-label-${index}`}>
         <h3 id={`${id}-label-${index}`}>{question.label}</h3>
@@ -36,8 +36,7 @@ if (questions.some(question => !question.name.trim()) || new Set(questions.map(q
       </section>
     ))}
     <div class="tui-questionnaire__actions">
-      <Button variant="secondary" data-question-previous hidden>{previousLabel}</Button>
-      <Button data-question-next hidden>{nextLabel}</Button>
+      {layout==='guided' && <><Button variant="secondary" data-question-previous hidden>{previousLabel}</Button><Button data-question-next hidden>{nextLabel}</Button></>}
       <Button type="submit" data-question-submit>{submitLabel}</Button>
     </div>
   </form>
@@ -48,7 +47,7 @@ if (questions.some(question => !question.name.trim()) || new Set(questions.map(q
 
     connectedCallback() {
       const form = this.querySelector<HTMLFormElement>(':scope > form');
-      if (this.controller || !form) return;
+      if (this.controller || this.dataset.layout==='all' || !form) return;
       const steps = [...form.querySelectorAll<HTMLElement>('[data-question-step]')];
       const previous = form.querySelector<HTMLButtonElement>('[data-question-previous]');
       const next = form.querySelector<HTMLButtonElement>('[data-question-next]');

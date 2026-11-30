@@ -1,11 +1,11 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 import Button from './Button.astro';
-type Props=HTMLAttributes<'div'>&{value:string;label?:string;buttonLabel?:string};
-const {value,label='Copy value',buttonLabel='Copy',class:className,...attributes}=Astro.props;
+type Props=HTMLAttributes<'div'>&{value:string;label?:string;buttonLabel?:string; layout?:'stacked'|'inline'};
+const {value,label='Copy value',buttonLabel='Copy',layout='stacked',class:className,...attributes}=Astro.props;
 ---
 <tui-clipboard class="tui-catalog-control">
-  <div {...attributes} role="group" aria-label={label} class:list={['tui-catalog-frame',className]}>
+  <div {...attributes} role="group" aria-label={label} class:list={['tui-catalog-frame',layout==='inline'&&'tui-clipboard--inline',className]}>
     <code data-copy-value>{value}</code>
     <div class="tui-catalog-actions" data-copy-actions hidden><Button size="sm" variant="secondary" data-copy-button>{buttonLabel}</Button></div>
     <p class="tui-type-meta" role="status" data-copy-result>Select the value to copy manually.</p>

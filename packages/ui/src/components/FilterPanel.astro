@@ -9,24 +9,29 @@ type Field = { name: string; label: string } & (
   | { type: 'select' | 'multiple'; options: {value:string;label:string}[]; values?: string[] }
   | { type: 'checkbox'; checked?: boolean }
 );
-type Props = HTMLAttributes<'form'> & { label: string; fields: Field[]; clearHref?: string; submitLabel?: string };
-const { label, fields, clearHref, submitLabel = 'Apply filters', class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'form'> & { label: string; fields: Field[]; clearHref?: string; submitLabel?: string; layout?: 'expanded' | 'disclosure'; initiallyOpen?: boolean };
+const { label, fields, clearHref, submitLabel = 'Apply filters', layout = 'expanded', initiallyOpen = false, class: className, ...attributes } = Astro.props;
+const disclosure = layout === 'disclosure';
+const Body = disclosure ? 'details' : 'div';
 const prefix = `tui-filter-${crypto.randomUUID()}`;
 ---
 <form {...attributes} method="get" aria-label={label} class:list={['tui-catalog-frame', className]}>
-  <div class="tui-catalog-fields">
-    {fields.map((field,i) => {
-      const id = prefix + '-' + i;
-      if (field.type === 'select' || field.type === 'multiple') return (
-        <Select label={field.label} name={field.name} multiple={field.type === 'multiple' ? true : undefined}>
-          {field.type === 'select' && <option value="">All</option>}
-          {field.options.map(option => <option value={option.value} selected={field.values?.includes(option.value)}>{option.label}</option>)}
-        </Select>
-      );
-      if (field.type === 'checkbox') return <label class="tui-selection-choice"><input type="checkbox" name={field.name} value="true" checked={field.checked} />{field.label}</label>;
-      return <div class="tui-field"><Label for={id}>{field.label}</Label><Input {id} name={field.name} type={field.type} value={'value' in field ? field.value : undefined} /></div>;
-    })}
-  </div>
-  <slot />
-  <div class="tui-catalog-actions"><Button type="submit" size="sm">{submitLabel}</Button>{clearHref && <Button size="sm" variant="secondary" href={clearHref}>Clear</Button>}</div>
+  <Body class={disclosure ? 'tui-filter-disclosure' : 'tui-filter-expanded'} {...(disclosure && initiallyOpen ? { open: true } : {})}>
+    {disclosure && <summary>{label}</summary>}
+    <div class="tui-catalog-fields">
+      {fields.map((field,i) => {
+        const id = prefix + '-' + i;
+        if (field.type === 'select' || field.type === 'multiple') return (
+          <Select label={field.label} name={field.name} multiple={field.type === 'multiple' ? true : undefined}>
+            {field.type === 'select' && <option value="">All</option>}
+            {field.options.map(option => <option value={option.value} selected={field.values?.includes(option.value)}>{option.label}</option>)}
+          </Select>
+        );
+        if (field.type === 'checkbox') return <label class="tui-selection-choice"><input type="checkbox" name={field.name} value="true" checked={field.checked} />{field.label}</label>;
+        return <div class="tui-field"><Label for={id}>{field.label}</Label><Input {id} name={field.name} type={field.type} value={'value' in field ? field.value : undefined} /></div>;
+      })}
+    </div>
+    <slot />
+    <div class="tui-catalog-actions"><Button type="submit" size="sm">{submitLabel}</Button>{clearHref && <Button size="sm" variant="secondary" href={clearHref}>Clear</Button>}</div>
+  </Body>
 </form>
