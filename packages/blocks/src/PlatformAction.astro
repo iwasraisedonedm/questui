@@ -1,0 +1,24 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import FeatureGrid from '../../ui/src/components/FeatureGrid.astro';
+import Button from '../../ui/src/components/Button.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import type { ComponentProps } from 'astro/types';
+
+interface Props {
+  title:string; description:string;
+  steps?:ComponentProps<typeof FeatureGrid>['items']; actions?:{label:string;href:string}[];
+  signal?:string; terms?:string;
+}
+const {title,description,steps=[],actions=[],signal,terms}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {signal && <p><Badge tone="accent">{signal}</Badge></p>}
+  {steps.length > 0 && <FeatureGrid label="What to expect" items={steps} class="wrap-anywhere" />}
+  {actions.length > 0 && <div class="tui-inline-flow">
+    {actions.map((action,i)=><Button href={action.href} variant={i ? 'outline' : 'primary'}>{action.label}</Button>)}
+  </div>}
+  {terms && <p class="tui-type-meta text-terminal-muted">{terms}</p>}
+  {!steps.length && !actions.length && <EmptyState label="No next actions supplied" />}
+</BlockFrame>

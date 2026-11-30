@@ -1,0 +1,21 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import type { ComponentProps } from 'astro/types';
+import DataGrid from '../../ui/src/components/DataGrid.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title:string; description:string; dataset?: ComponentProps<typeof DataGrid>;
+  facts?: ComponentProps<typeof KeyValue>['items'];
+  views?: {label:string;href:string;current?:boolean}[];
+}
+const {title,description,dataset,facts=[],views=[]}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {views.length > 0 && <nav aria-label="Record views" class="tui-inline-flow">
+    {views.map(view=><Button href={view.href} aria-current={view.current ? 'page' : undefined} size="sm" variant={view.current ? 'primary' : 'outline'}>{view.label}</Button>)}
+  </nav>}
+  {facts.length > 0 && <KeyValue items={facts} />}
+  {dataset?.columns.length ? <DataGrid {...dataset} /> : <EmptyState label="No dataset supplied" />}
+</BlockFrame>

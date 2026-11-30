@@ -1,0 +1,24 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import Accordion from '../../ui/src/components/Accordion.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title:string; description:string;
+  sections?:{label:string;entries:{question:string;answer:string;link?:{label:string;href:string}}[]}[];
+  contact?:{label:string;href:string};
+}
+const {title,description,sections=[],contact}=Astro.props;
+const groups=sections.filter(section=>section.entries.length);
+---
+<BlockFrame {title} {description}>
+  {groups.length ? <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-2">
+    {groups.map(group=><div class="tui-frame tui-cell-inset tui-flow min-w-0 wrap-anywhere">
+      <h3 class="tui-type-label">{group.label}</h3>
+      {group.entries.map(entry=><Accordion title={entry.question}><p>{entry.answer}</p>
+        {entry.link && <p class="mt-2"><Button href={entry.link.href} size="sm" variant="outline">{entry.link.label}</Button></p>}
+      </Accordion>)}
+    </div>)}
+  </div> : <EmptyState label="No help topics supplied" />}
+  {contact && <div><Button href={contact.href}>{contact.label}</Button></div>}
+</BlockFrame>

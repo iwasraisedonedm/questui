@@ -1,0 +1,30 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import FileUpload from '../../ui/src/components/FileUpload.astro';
+import AttachmentList from '../../ui/src/components/AttachmentList.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import type { ComponentProps } from 'astro/types';
+interface Props {
+  title:string; description:string;
+  field?:Pick<ComponentProps<typeof FileUpload>,'name'|'label'|'accept'|'multiple'|'required'>;
+  files?:ComponentProps<typeof AttachmentList>['items']; action?:string; policy?:string;
+  token?:{name:string;value:string};
+}
+const {title,description,field,files=[],action,policy,token}=Astro.props;
+const enabled=typeof action==='string' && /^\/(?![\\/])[^\\\s]*$/.test(action);
+---
+<BlockFrame {title} {description}>
+  {files.length > 0 && <AttachmentList items={files} label="Recorded attachments" />}
+  {field && <form method="post" enctype="multipart/form-data" action={enabled ? action : '#'} aria-label={title+' form'} class="tui-flow min-w-0">
+    {!enabled && <p class="tui-type-meta text-terminal-muted">Preview only. No upload destination is configured.</p>}
+    {policy && <p class="tui-type-meta">{policy}</p>}
+    {enabled && token?.name && token.name!==field.name && <input type="hidden" name={token.name} value={token.value} />}
+    <fieldset disabled={!enabled} class="tui-flow min-w-0 border-0 p-0">
+      <legend class="sr-only">File selection</legend>
+      <FileUpload {...field} />
+      <div><Button type="submit">Upload selected files</Button></div>
+    </fieldset>
+  </form>}
+  {!field && !files.length && <EmptyState label="No attachment controls supplied" />}
+</BlockFrame>

@@ -1,0 +1,30 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import type { ComponentProps } from 'astro/types';
+import Table from '../../ui/src/components/Table.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import CheckoutForm from '../../ui/src/components/CheckoutForm.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title:string; description:string;
+  items?: {label:string;quantity:number;subtotal:string}[];
+  totals?:ComponentProps<typeof KeyValue>['items'];
+  checkout?: {action:string;termsHref:string;token?:{name:string;value:string}};
+  returnLink?:{label:string;href:string};
+}
+const {title,description,items=[],totals=[],checkout,returnLink}=Astro.props;
+const configured=checkout && /^\/(?![\\/])[^\\\s]*$/.test(checkout.action) && checkout.termsHref;
+---
+<BlockFrame {title} {description}>
+  {items.length ? <div class="tui-data-scroll" tabindex="0" role="group" aria-label="Scrollable line items"><Table caption="Line items" compact>
+    <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Subtotal</th></tr></thead>
+    <tbody>{items.map(item=><tr><th scope="row">{item.label}</th><td>{item.quantity}</td><td>{item.subtotal}</td></tr>)}</tbody>
+  </Table></div> : <EmptyState label="No line items supplied" />}
+  {totals.length > 0 && <KeyValue items={totals} />}
+  {configured && items.length > 0 && <CheckoutForm action={checkout.action}>
+    {checkout.token && !['email','terms'].includes(checkout.token.name) && <input type="hidden" name={checkout.token.name} value={checkout.token.value} />}
+    <a slot="terms" href={checkout.termsHref} class="underline">Read terms of purchase</a>
+  </CheckoutForm>}
+  {returnLink && <div><Button href={returnLink.href} variant="outline">{returnLink.label}</Button></div>}
+</BlockFrame>

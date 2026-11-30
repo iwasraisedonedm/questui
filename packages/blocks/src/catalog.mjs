@@ -1,3 +1,4 @@
+import { platformBlocks } from './platform-catalog.mjs';
 import { roadmap } from './roadmap.mjs';
 
 /** Each entry is a task-specific composition of shared primitives, not a new UI export. */
@@ -266,21 +267,23 @@ const base = entries.map(([slug, category, title, description, kind, input, layo
   input,
   ...(layout ? { layout } : {}),
 }));
-export const blocks = [...base, ...roadmap].map(({ slug, category, title, description, kind, input, layout }) => ({
-  slug,
-  category,
-  title,
-  description,
-  kind,
-  input,
-  ...(layout ? { layout } : {}),
-  name: 'block-' + slug,
-  route: '/blocks/' + slug + '/',
-}));
+export const blocks = [...base, ...roadmap, ...platformBlocks].map(
+  ({ slug, category, title, description, kind, input, layout }) => ({
+    slug,
+    category,
+    title,
+    description,
+    kind,
+    input,
+    ...(layout ? { layout } : {}),
+    name: 'block-' + slug,
+    route: '/blocks/' + slug + '/',
+  }),
+);
 export const categories = [...new Set(blocks.map((block) => block.category))];
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const expansions = new Set(['Editorial & portfolio', 'Lined marketing', 'Lined application']);
-const established = blocks.filter((block) => !expansions.has(block.category));
+const established = [...base, ...roadmap].filter((block) => !expansions.has(block.category));
 const establishedCategories = new Set(established.map((block) => block.category));
 if (
   new Set(blocks.map((block) => block.name)).size !== blocks.length ||

@@ -1,0 +1,30 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import PasswordResetForm from '../../ui/src/components/PasswordResetForm.astro';
+import VerificationForm from '../../ui/src/components/VerificationForm.astro';
+import Button from '../../ui/src/components/Button.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+
+interface Props {
+  title:string; description:string;
+  mode?:'request'|'reset'|'verify'; action?:string; length?:number;
+  token?:{name:string;value:string}; alternate?:{label:string;href:string};
+}
+const {title,description,mode,action,length,token,alternate}=Astro.props;
+const enabled=typeof action==='string' && /^\/(?![\\/])[^\\\s]*$/.test(action);
+const hidden=enabled && token?.name && !['email','password','code'].includes(token.name);
+---
+<BlockFrame {title} {description}>
+  {mode ? <div class="grid max-w-xl gap-2 min-w-0">
+    {!enabled && <p class="tui-type-meta text-terminal-muted">Preview only. No account workflow is connected.</p>}
+    <fieldset disabled={!enabled} class="min-w-0 border-0 p-0">
+      <legend class="sr-only">Account recovery or verification</legend>
+      {mode==='verify' ? <VerificationForm action={enabled ? action : '#'} {length}>
+        {hidden && <input type="hidden" name={token.name} value={token.value} />}
+      </VerificationForm> : <PasswordResetForm action={enabled ? action : '#'} {mode}>
+        {hidden && <input type="hidden" name={token.name} value={token.value} />}
+      </PasswordResetForm>}
+    </fieldset>
+  </div> : <EmptyState label="No access flow supplied" />}
+  {alternate && <div><Button href={alternate.href} size="sm" variant="outline">{alternate.label}</Button></div>}
+</BlockFrame>

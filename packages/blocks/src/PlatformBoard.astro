@@ -1,0 +1,22 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import type { ComponentProps } from 'astro/types';
+import KanbanBoard from '../../ui/src/components/KanbanBoard.astro';
+import StatCard from '../../ui/src/components/StatCard.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title:string; description:string;
+  lanes?: ComponentProps<typeof KanbanBoard>['lanes'];
+  note?:string;
+}
+const {title,description,lanes=[],note}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {lanes.length ? <>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2">{lanes.map(lane=>
+      <StatCard label={lane.label} value={lane.items.length} unit="items" />
+    )}</div>
+    <KanbanBoard label="Lane snapshot" {lanes} readOnly />
+    {note && <p class="tui-type-meta text-terminal-muted">{note}</p>}
+  </> : <EmptyState label="No lanes supplied" />}
+</BlockFrame>

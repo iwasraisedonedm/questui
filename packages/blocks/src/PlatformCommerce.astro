@@ -1,0 +1,23 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import type { ComponentProps } from 'astro/types';
+import ProductCard from '../../ui/src/components/ProductCard.astro';
+import FilterPanel from '../../ui/src/components/FilterPanel.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title:string; description:string;
+  products?:ComponentProps<typeof ProductCard>[];
+  filters?: { action?:string; fields:ComponentProps<typeof FilterPanel>['fields']; clearHref?:string };
+}
+const {title,description,products=[],filters}=Astro.props;
+const filterable=typeof filters?.action==='string' && /^\/(?![\\/])[^\\\s]*$/.test(filters.action);
+---
+<BlockFrame {title} {description}>
+  {filters && (filterable ? <FilterPanel label="Catalog filters" action={filters.action} fields={filters.fields} clearHref={filters.clearHref} layout="disclosure" /> :
+    <fieldset disabled class="min-w-0"><legend class="tui-type-label">Preview only: filters are not connected</legend>
+      <FilterPanel label="Catalog filters" action="#" fields={filters.fields} layout="disclosure" />
+    </fieldset>)}
+  {products.length ? <ul role="list" class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2">
+    {products.map(product=><li class="min-w-0"><ProductCard {...product} class={[product.class,'h-full wrap-anywhere'].filter(Boolean).join(' ')} /></li>)}
+  </ul> : <EmptyState label="No products supplied" />}
+</BlockFrame>

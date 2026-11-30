@@ -1,0 +1,29 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import type { ComponentProps } from 'astro/types';
+import StatCard from '../../ui/src/components/StatCard.astro';
+import LineChart from '../../ui/src/components/LineChart.astro';
+import BarChart from '../../ui/src/components/BarChart.astro';
+import Heatmap from '../../ui/src/components/Heatmap.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {
+  title:string; description:string;
+  cards?: ComponentProps<typeof StatCard>[];
+  line?: ComponentProps<typeof LineChart>;
+  breakdown?: ComponentProps<typeof BarChart>;
+  matrix?: ComponentProps<typeof Heatmap>;
+  source?:string;
+}
+const {title,description,cards=[],line,breakdown,matrix,source}=Astro.props;
+---
+<BlockFrame {title} {description}>
+  {cards.length > 0 && <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10.5rem),1fr))] gap-2">
+    {cards.map(card=><StatCard {...card} />)}
+  </div>}
+  {line || breakdown || matrix ? <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-2">
+    {line && <LineChart {...line} />}
+    {breakdown && <BarChart {...breakdown} />}
+    {matrix && <Heatmap {...matrix} />}
+  </div> : !cards.length && <EmptyState label="No observations supplied" />}
+  {source && <p class="tui-type-meta text-terminal-muted">{source}</p>}
+</BlockFrame>
