@@ -1,0 +1,47 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { sharedNames, uiDirectories } from '../../lib/catalog/ui-index.mjs';
+---
+<SiteLayout title="UI catalog" description="Browse the TUI library by asset type, name and variation.">
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
+    <nav class="tui-inline-flow" aria-label="Library navigation">
+      <a class="underline" href="/">Library home</a>
+      <a class="underline" href="/ui-catalog.json">Catalog JSON</a>
+      <a class="underline" href="/design-system/">Design system</a>
+    </nav>
+    <header class="tui-frame tui-cell-inset tui-flow">
+      <p class="tui-type-label text-terminal-accent">TUI COMPONENTS / DIRECTORY</p>
+      <h1 class="tui-type-page">UI catalog</h1>
+      <p>Find the right level of composition, then choose a variation. Entries link to the existing live examples and registry files.</p>
+    </header>
+    <ul role="list" class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
+      {uiDirectories.map(({id, title, count, description})=>(
+        <li class="tui-widget">
+          <div class="tui-widget-header"><h2><a class="text-terminal-accent underline" href={`/catalog/${id}/`}>{title}</a></h2></div>
+          <div class="tui-widget-body"><p>{description}</p></div>
+          <div class="tui-widget-footer">{count} entries</div>
+        </li>
+      ))}
+    </ul>
+    {sharedNames.length > 0 && (
+      <section class="tui-widget">
+        <header class="tui-widget-header"><h2>Shared names across categories</h2></header>
+        <ul role="list" class="tui-widget-body grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
+          {sharedNames.map(({name, items})=>(
+            <li class="min-w-0 border-t border-terminal-line pt-2 [overflow-wrap:anywhere]">
+              <details>
+                <summary>{name} <span class="tui-type-meta">[{items.length}]</span></summary>
+                <ul role="list" class="tui-flow mt-2">
+                  {items.map(({title, preview, category, id})=>(
+                    <li><a class="text-terminal-accent underline" href={preview}>{title}</a> <span class="tui-type-meta">· {category} / {id}</span></li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    <p class="tui-type-meta">Working examples, design tokens and the install registry keep their existing homes. Some assets have more than one install surface.</p>
+  </main>
+</SiteLayout>

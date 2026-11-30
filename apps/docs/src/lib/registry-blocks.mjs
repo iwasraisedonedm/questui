@@ -78,7 +78,7 @@ const kinds = new Set([
 ]);
 const install = 'src/components/tui/blocks/';
 const source = 'packages/blocks/src/';
-const imports = /^import (\w+) from ['"]\.\.\/\.\.\/ui\/src\/components\/(\w+)\.astro['"];?$/gm;
+const imports = /^import (\w+) from ['"](?:\.\.\/){2,3}ui\/src\/components\/(\w+)\.astro['"];?$/gm;
 
 export { blocks };
 export function blockDescriptor(block) {
@@ -103,7 +103,8 @@ export function blockDescriptor(block) {
 export async function emitBlockFiles(root, block, names) {
   if (!kinds.has(block.kind) || !/^[-a-z0-9]+$/.test(block.slug)) throw Error('Invalid canonical block');
   const read = (path) => readFile(resolve(root, source, path), 'utf8');
-  const pattern = await read(block.kind + '.astro');
+  const patternDir = block.kind === 'TerminalIllustration' ? 'illustrations/' : '';
+  const pattern = await read(patternDir + block.kind + '.astro');
   const remapped = new Map();
   const files = new Map();
   const push = (file) => {
@@ -142,7 +143,7 @@ export async function emitBlockFiles(root, block, names) {
   }
   if (!remapped.size) throw Error('Block must use at least one existing primitive');
   push({
-    path: source + block.kind + '.astro',
+    path: source + patternDir + block.kind + '.astro',
     type: 'registry:file',
     target: install + block.kind + '.astro',
     content: pattern.replace(
@@ -162,10 +163,10 @@ export async function emitBlockFiles(root, block, names) {
   ]) {
     if (pattern.includes("from './" + helper + "'")) {
       push({
-        path: source + helper,
+        path: source + patternDir + helper,
         type: 'registry:file',
         target: install + helper,
-        content: await read(helper),
+        content: await read(patternDir + helper),
       });
     }
   }

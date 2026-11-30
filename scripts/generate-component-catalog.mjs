@@ -95,6 +95,7 @@ writeFileSync(
     '## Start here',
     '',
     '- [Coding agent guide](https://github.com/iwasraisedonedm/tui-components/blob/main/docs/components/AI-CODING-GUIDE.md)',
+    '- [UI catalog by asset type](/catalog/) and [machine-readable UI index](/ui-catalog.json)',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',

@@ -20,11 +20,18 @@ pnpm dev
 | `packages/ui/src/components/` | Public Astro components |
 | `packages/ui/src/components.css` and `theme.css` | Shared component styles and semantic theme tokens |
 | `packages/ui/src/index.ts` | Public package exports |
+| `packages/ui/src/animations/` | Shared motion styles; public Astro effects keep their existing imports |
+| `packages/blocks/src/illustrations/` | Terminal illustration renderer and scene catalog |
+| `packages/blocks/src/` and `packages/widgets/src/` | Section patterns and task-scoped widget and diagram recipes |
+| `templates/` | Publication page layouts and application starters |
+| `apps/docs/src/lib/catalog/` | Cross-category UI navigation derived from established catalogs |
 | `apps/docs/src/components/previews/` | One isolated catalog example per export |
 | `apps/docs/src/pages/operations/` | Complete deterministic terminal console example |
 | `docs/components/` | Public API, interaction matrix, authoring guide, and coverage roadmap |
 | `docs/references/` | Upstream evidence, registry records, and visual catalog process |
 | `openspec/changes/` | Change contracts, implementation checklists, and verification evidence |
+
+See the [UI architecture and naming rules](docs/components/UI-ARCHITECTURE.md) before adding a new category or renaming a variant.
 
 ## Make a component change
 

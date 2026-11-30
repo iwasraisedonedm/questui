@@ -10,7 +10,7 @@ const styles = [
 ] as const;
 
 export const registryStyles = styles.map((file) => ({
-  path: `packages/ui/src/${file}`,
+  path: `packages/ui/src/${file === 'motion.css' ? 'animations/' : ''}${file}`,
   type: 'registry:file' as const,
   target: `src/styles/${file === 'styles.css' ? 'tui-theme.css' : file}`,
 }));

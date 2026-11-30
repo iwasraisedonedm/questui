@@ -1,7 +1,7 @@
 import { instrumentBlocks } from './instrument-catalog.mjs';
 import { terminalTemplateBlocks } from './terminal-template-catalog.mjs';
 import { signalStudyBlock } from './signal-study-catalog.mjs';
-import { illustrationBlocks } from './illustration-catalog.mjs';
+import { illustrationBlocks } from './illustrations/illustration-catalog.mjs';
 import { fieldBlocks, operatorBlock } from './field-catalog.mjs';
 import { ariaBlocks } from './aria-catalog.mjs';
 import { journeyBlocks } from './journey-catalog.mjs';
