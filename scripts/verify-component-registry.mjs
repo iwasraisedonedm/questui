@@ -246,6 +246,11 @@ if (mode === 'registry' || mode === 'all') {
   }
   console.log(`block registry verification passed: ${blocks.length} routes and complete install closures`);
 
+  const agentIndex = await read('apps/docs/dist/llms.txt');
+  for (const path of ['/widgets/diagram-atlas/', '/illustrations/']) {
+    assert.ok(agentIndex.includes(`](${path})`), `Missing agent discovery link: ${path}`);
+    await read(`apps/docs/dist${path}index.html`);
+  }
   const atlas = await read('apps/docs/dist/illustrations/index.html');
   const references = illustrationFamilies.flatMap(({ entries }) => entries.flatMap((entry) => entry.references));
   assert.equal(new Set(references).size, references.length, 'Illustration reference IDs must map once');
