@@ -1,0 +1,171 @@
+---
+import type { FieldConsoleProps as Props, FieldConsoleLink as Link } from './field-console-types.ts';
+import { workbenchHref } from './workbench-links.ts';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import KeyChord from '../../ui/src/components/KeyChord.astro';
+import Progress from '../../ui/src/components/Progress.astro';
+import Sparkline from '../../ui/src/components/Sparkline.astro';
+import StatusBar from '../../ui/src/components/StatusBar.astro';
+import Table from '../../ui/src/components/Table.astro';
+const {title,description,layout='guide',sections=[],nav=[],views=[],transcript=[],records=[],trend,progress,status=[]}=Astro.props;
+const id='field-console-'+crypto.randomUUID();
+const safe=(links:Link[])=>links.flatMap(item=>{
+  const href=workbenchHref(item.href);
+  return href?[{...item,href}]:[];
+});
+const modes=safe(views);
+const groups=nav.map(group=>({...group,links:safe(group.links)})).filter(group=>group.links.length);
+const article=sections.map((item,i)=>({...item,id:id+'-note-'+i}));
+const progressOk=progress&&Number.isFinite(progress.value)&&Number.isFinite(progress.max)&&progress.max>0;
+const themeRoles=[
+  {id:'canvas',label:'Canvas',token:'--tui-bg',usage:'Inset and reading background'},
+  {id:'panel',label:'Panel',token:'--tui-panel',usage:'Base task surface'},
+  {id:'raised',label:'Raised',token:'--tui-raised',usage:'Pinnable context and headers'},
+  {id:'selection',label:'Selection',token:'--tui-accent-strong',usage:'Current destination or selected row'},
+  {id:'focus',label:'Focus',token:'--tui-accent',usage:'Transient focus outline'},
+  {id:'rule',label:'Rule',token:'--tui-line',usage:'A shared boundary'},
+];
+const task=layout==='monitor'?'OPERATIONS SNAPSHOT':layout==='theme'?'SEMANTIC ROLE MAP':'REFERENCE WORKSPACE';
+---
+<section class="tui-frame tui-frame--workspace field-console" data-field-console={layout} data-tui-cells aria-labelledby={id}>
+  <h2 id={id} class="tui-frame-title"><span aria-hidden="true">[ </span>{title}<span aria-hidden="true"> ]</span></h2>
+  <header class="field-mast">
+    <p>{description}</p>
+    {modes.length>0&&<nav aria-label="Console views"><ul role="list" class="field-views">
+      {modes.map((link,index)=><li><a href={link.href} aria-current={link.current?'page':undefined}><span aria-hidden="true">{String(index+1).padStart(2,'0')} /</span>{link.label}</a></li>)}
+    </ul></nav>}
+  </header>
+  <section class="tui-frame tui-frame--region field-region" aria-labelledby={id+'-task'}>
+    <h3 id={id+'-task'} class="tui-frame-title"><span aria-hidden="true">[ </span>{task}<span aria-hidden="true"> ]</span></h3>
+    <div class:list={['field-grid',groups.length>0&&'has-rail']}>
+      {groups.length>0&&<nav class="field-rail" aria-label="Reference sections">
+        <p class="field-pane-label">BROWSE</p>
+        {groups.map(group=><details open={group.links.some(link=>link.current)}>
+          <summary>{group.label}</summary><ul role="list">
+            {group.links.map(link=><li><a href={link.href} aria-current={link.current?'page':undefined}>{link.label}</a></li>)}
+          </ul>
+        </details>)}
+      </nav>}
+      <div class="field-core">
+        {layout==='theme'?<>
+          <header class="field-intro"><p class="field-kicker">03 / THEME INSPECTOR</p><h4>Surface, text, and focus.</h4><p>The same layout keeps its hierarchy as the palette changes.</p></header>
+          <ul role="list" class="field-swatches">
+            {themeRoles.map(role=><li data-role={role.id}>
+              <span class="field-chip" aria-hidden="true"></span><div><strong>{role.label}</strong><p>{role.usage}</p><code>{role.token}</code></div>
+            </li>)}
+          </ul>
+          <section class="field-type field-proof"><h5 id={id+'-type'} tabindex="-1">Typography register</h5>
+            <dl>
+              <div><dt>01 / Heading</dt><dd class="tui-type-heading">Release notes</dd></div>
+              <div><dt>02 / Body</dt><dd>The work stays visible at compact density.</dd></div>
+              <div><dt>03 / Metadata</dt><dd class="tui-type-meta">TRACE 0042 / READY</dd></div>
+              <div><dt>04 / Keyboard</dt><dd><KeyChord keys={['Shift','Tab']} /></dd></div>
+            </dl>
+          </section>
+        </>:layout==='monitor'?<>
+          <header class="field-intro"><p class="field-kicker">02 / OPERATIONS</p><h4>Read the state. Check the evidence.</h4><p>Caller-supplied data only. This layout does not monitor or change a system.</p></header>
+          {records.length===0&&!trend&&!progressOk?<EmptyState label="No operating data supplied"/>:<>
+            {(trend||progressOk)&&<div class="field-meters">
+              {progressOk&&<div class="field-progress">
+                <p class="field-pane-label">{progress.label}</p>
+                <Progress label={progress.label} value={Math.min(progress.max,Math.max(0,progress.value))} max={progress.max}/>
+                <p>{Math.min(progress.max,Math.max(0,progress.value))} / {progress.max}</p>
+              </div>}
+              {trend&&<Sparkline label={trend.label} values={trend.values}/>}
+            </div>}
+            {records.length>0&&<div class="field-records tui-data-scroll" role="region" aria-label="Operating records table" tabindex="0">
+              <Table compact caption="Operating records">
+                <thead><tr><th scope="col">Record</th><th scope="col">State</th><th scope="col">Evidence</th></tr></thead>
+                <tbody>{records.map(row=><tr><th scope="row">{row.name}</th><td>{row.stage}</td><td>{row.detail}</td></tr>)}</tbody>
+              </Table>
+            </div>}
+          </>}
+        </>:<>
+          <header class="field-intro"><p class="field-kicker">01 / FIELD GUIDE</p><h4>Find the pattern. Inspect the example.</h4><p>A reading surface with an index and a terminal-style specimen.</p></header>
+          {transcript.length>0&&<figure class="field-transcript">
+            <figcaption><span aria-hidden="true">▰ ▰ ▰</span> Console excerpt</figcaption>
+            <dl>{transcript.map(line=><div><dt>{line.label}</dt><dd>{line.value}</dd></div>)}</dl>
+          </figure>}
+          {article.length===0&&transcript.length===0&&<EmptyState label="No reference content supplied"/>}
+        </>}
+        {article.map(item=><section class="field-proof" aria-labelledby={item.id}><h5 id={item.id} tabindex="-1">{item.title}</h5><p>{item.text}</p></section>)}
+      </div>
+      <aside class="field-index" aria-label="Reading aids">
+        <p class="field-pane-label">ON THIS VIEW</p>
+        {(article.length>0||layout==='theme')?<nav aria-label="Sections in this view"><ol role="list">
+          {layout==='theme'&&<li><a href={'#'+id+'-type'}>Typography register</a></li>}
+          {article.map(item=><li><a href={'#'+item.id}>{item.title}</a></li>)}
+        </ol></nav>:<p class="field-muted">No additional notes.</p>}
+        <div class="field-keyboard"><p class="field-pane-label">KEYBOARD</p><dl>
+          <div><dt><KeyChord keys={['Tab']} /></dt><dd>Next control</dd></div>
+          <div><dt><KeyChord keys={['Enter']} /></dt><dd>Open a link</dd></div>
+        </dl></div>
+      </aside>
+    </div>
+  </section>
+  {status.length>0&&<footer class="field-footer"><StatusBar label="Console status" items={status} /></footer>}
+</section>
+<style>
+  .field-console { display:grid; gap:var(--tui-space-3); margin-block-start:var(--tui-space-3); container:field-console / inline-size; min-inline-size:0; overflow-wrap:anywhere; font-family:var(--tui-font-mono); }
+  .field-mast { display:grid; align-items:center; gap:var(--tui-space-2); }
+  .field-mast > p,.field-muted { color:var(--tui-muted); }
+  .field-views { display:flex; flex-wrap:wrap; gap:var(--tui-space-1); }
+  .field-views a { color:var(--tui-fg); display:inline-flex; align-items:center; gap:var(--tui-space-1); border:var(--tui-geometry-border) solid var(--tui-control-line); padding:var(--tui-space-1) var(--tui-space-2); min-block-size:var(--tui-control-sm); }
+  .field-views a span { color:var(--tui-muted); font-size:var(--tui-type-xs); }
+  .field-region { min-inline-size:0; margin-block-start:var(--tui-space-3); }
+  .field-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--tui-geometry-border); background:var(--tui-line); border:var(--tui-geometry-border) solid var(--tui-line); }
+  .field-grid > * { min-inline-size:0; background:var(--tui-panel); }
+  .field-rail,.field-index { background:var(--tui-panel); padding:var(--tui-space-2); }
+  .field-pane-label { font-size:var(--tui-type-xs); color:var(--tui-muted); font-weight:700; }
+  .field-rail a,.field-index a { display:flex; align-items:center; min-block-size:var(--tui-control-sm); border-inline-start:var(--tui-geometry-emphasis) solid transparent; color:var(--tui-accent); text-decoration:underline; text-underline-offset:.2em; padding-inline:var(--tui-space-1); }
+  .field-rail details { border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+  .field-rail summary { min-block-size:var(--tui-control-sm); padding:var(--tui-space-1); cursor:pointer; font-weight:600; }
+  .field-rail :is(a,summary):focus-visible,.field-index a:focus-visible,.field-views a:focus-visible,.field-proof h5:target,.field-records:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:-2px; }
+  .field-console :is(a,summary):hover,.field-console a[aria-current] { color:var(--tui-fg); background:var(--tui-accent-strong); }
+  .field-console a[aria-current] { text-decoration:underline; font-weight:700; }
+  .field-rail a[aria-current] { border-inline-start:var(--tui-geometry-emphasis) solid var(--tui-accent); }
+  .field-core { padding:var(--tui-space-3); display:grid; gap:var(--tui-space-3); }
+  .field-intro { display:grid; gap:var(--tui-space-1); }
+  .field-intro h4 { font-size:var(--tui-type-2xl); font-weight:700; line-height:var(--tui-rhythm-tight); }
+  .field-intro > p:not(.field-kicker) { color:var(--tui-muted); max-inline-size:62ch; }
+  .field-kicker { color:var(--tui-accent); font-weight:700; font-size:var(--tui-type-xs); }
+  .field-transcript,.field-type,.field-meters,.field-swatches { border:var(--tui-geometry-border) solid var(--tui-line); }
+  .field-transcript { background:var(--tui-bg); }
+  .field-transcript figcaption { padding:var(--tui-space-2); background:var(--tui-raised); border-block-end:var(--tui-geometry-border) solid var(--tui-line); font-weight:700; }
+  .field-transcript figcaption span { color:var(--tui-accent); margin-inline-end:var(--tui-space-1); }
+  .field-transcript dl { display:grid; grid-template-columns:fit-content(32%) minmax(0,1fr); column-gap:var(--tui-space-2); padding:var(--tui-space-2); }
+  .field-transcript dl > div { display:grid; grid-column:1 / -1; grid-template-columns:minmax(0,32%) minmax(0,1fr); grid-template-columns:subgrid; column-gap:var(--tui-space-2); }
+  .field-transcript dt { color:var(--tui-muted); }
+  .field-proof { border-block-start:var(--tui-geometry-border) solid var(--tui-line); padding-block-start:var(--tui-space-2); }
+  .field-proof h5 { font-weight:700; }
+  .field-proof p { max-inline-size:68ch; color:var(--tui-muted); }
+  .field-keyboard { padding-block-start:var(--tui-space-2); margin-block-start:var(--tui-space-2); border-block-start:var(--tui-geometry-border) solid var(--tui-line); }
+  .field-keyboard dl > div { display:flex; gap:var(--tui-space-2); flex-wrap:wrap; align-items:center; padding-block:var(--tui-space-1); font-size:var(--tui-type-xs); }
+  .field-meters,.field-swatches { display:grid; gap:var(--tui-geometry-border); background:var(--tui-line); grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+  .field-progress,.field-meters > :global(figure),.field-swatches li { background:var(--tui-panel); padding:var(--tui-space-2); min-inline-size:0; }
+  .field-meters > :global(figure) { border:0; }
+  .field-progress progress { inline-size:100%; }
+  .field-records :global(.tui-table-wrap) { overflow:visible; }
+  .field-swatches li { display:flex; gap:var(--tui-space-2); }
+  .field-swatches p { color:var(--tui-muted); }
+  .field-chip { border:var(--tui-geometry-border) solid var(--tui-control-line); inline-size:var(--tui-control-sm); block-size:var(--tui-control-sm); flex:none; }
+  [data-role="canvas"] .field-chip { background:var(--tui-bg); }
+  [data-role="panel"] .field-chip { background:var(--tui-panel); }
+  [data-role="raised"] .field-chip { background:var(--tui-raised); }
+  [data-role="selection"] .field-chip { background:var(--tui-accent-strong); }
+  [data-role="focus"] .field-chip { background:var(--tui-accent); }
+  [data-role="rule"] .field-chip { background:var(--tui-line); }
+  .field-type { padding:var(--tui-space-2); background:var(--tui-bg); }
+  .field-type dl > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--tui-space-2); border-block-start:var(--tui-geometry-border) solid var(--tui-line); padding-block:var(--tui-space-1); }
+  .field-type dt { font-size:var(--tui-type-xs); color:var(--tui-muted); }
+  @container field-console (min-width:42rem) {
+    .field-mast { display:flex; flex-wrap:wrap; justify-content:space-between; }
+    .field-grid.has-rail { grid-template-columns:minmax(10rem,1fr) minmax(0,3.4fr); }
+    .field-index { grid-column:1 / -1; }
+  }
+  @container field-console (min-width:67rem) {
+    .field-grid { grid-template-columns:minmax(0,3.4fr) minmax(12rem,1.2fr); }
+    .field-grid.has-rail { grid-template-columns:minmax(11rem,1.05fr) minmax(0,3.4fr) minmax(12rem,1.2fr); }
+    .field-index { grid-column:auto; }
+  }
+</style>
