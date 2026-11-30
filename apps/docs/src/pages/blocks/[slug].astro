@@ -66,6 +66,8 @@ import ReadoutPublishing from '../../../../../packages/blocks/src/ReadoutPublish
 import JourneyBlock from '../../../../../packages/blocks/src/JourneyBlock.astro';
 import AriaWorkspace from '../../../../../packages/blocks/src/AriaWorkspace.astro';
 import TerminalIllustration from '../../../../../packages/blocks/src/TerminalIllustration.astro';
+import OperatorConsole from '../../../../../packages/blocks/src/OperatorConsole.astro';
+import { operatorExample } from '../../lib/operator-example';
 import FieldConsole from '../../../../../packages/blocks/src/FieldConsole.astro';
 import { fieldExamples } from '../../lib/field-examples';
 import { ariaExamples } from '../../lib/aria-examples';
@@ -89,9 +91,9 @@ export function getStaticPaths() {
   return blocks.map(block=>({params:{slug:block.slug},props:{block}}));
 }
 const {block}=Astro.props;
-const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData,ReadoutAnalytics,ReadoutOperations,ReadoutPublishing,JourneyBlock,AriaWorkspace,FieldConsole,TerminalIllustration} as const;
+const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData,ReadoutAnalytics,ReadoutOperations,ReadoutPublishing,JourneyBlock,AriaWorkspace,FieldConsole,TerminalIllustration,OperatorConsole} as const;
 const Block=types[block.kind as keyof typeof types];
-const example:object|undefined='scene' in block ? {scene:block.scene} : fieldExamples[block.slug] ?? ariaExamples[block.slug] ?? journeyExamples[block.slug] ?? readoutExamples[block.slug] ?? studioExamples[block.slug] ?? checkedWorkbenches[block.slug] ?? examples[block.slug];
+const example:object|undefined='scene' in block ? {scene:block.scene} : block.kind === 'OperatorConsole' ? operatorExample : fieldExamples[block.slug] ?? ariaExamples[block.slug] ?? journeyExamples[block.slug] ?? readoutExamples[block.slug] ?? studioExamples[block.slug] ?? checkedWorkbenches[block.slug] ?? examples[block.slug];
 if (!example) throw Error('Missing preview fixture for '+block.slug);
 const data={...example,...(block.layout ? {layout:block.layout} : {}),...('preset' in block ? {preset:block.preset} : {})};
 ---

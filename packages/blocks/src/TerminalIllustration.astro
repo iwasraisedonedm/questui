@@ -8,10 +8,16 @@ interface Props {
   scene?: IllustrationScene;
   decorative?: boolean;
   caption?: boolean;
+  previewMotion?: boolean;
 }
-const { title, description, scene, decorative = false, caption = true } = Astro.props;
+const { title, description, scene, decorative = false, caption = true, previewMotion = false } = Astro.props;
 const art = scene && (scene.kind === 'flow' || scene.kind === 'orbit' || scene.kind === 'pulse')
   ? illustrationArt(scene)
+  : undefined;
+const preview = !decorative && previewMotion && scene
+  ? scene.kind === 'flow' && scene.layout === 'line' && scene.labels[0] && scene.labels[1]
+    ? 'transfer'
+    : scene.kind === 'pulse' && scene.layout === 'rings' ? 'ripple' : undefined
   : undefined;
 const pixelPatterns = [
   [4, 5, 6, 11, 13, 18, 20, 25, 26, 27, 31, 35],
@@ -50,6 +56,11 @@ const svgLabel = (label: string) => {
 };
 ---
 <figure class="terminal-illustration min-w-0" data-illustration={scene?.kind} aria-hidden={decorative ? 'true' : undefined}>
+  {preview && <details class="motion-preview">
+    <summary>Preview motion</summary>
+    <p class="motion-normal sr-only">One pass. Close and reopen to replay.</p>
+    <p class="motion-unavailable sr-only">Motion is disabled by your display settings. The complete illustration is below.</p>
+  </details>}
   <Box class="terminal-illustration__surface">
     {art && scene ? (
       <svg viewBox="0 0 320 176" width="320" height="176" aria-hidden="true" focusable="false">
@@ -59,6 +70,10 @@ const svgLabel = (label: string) => {
           <rect x={x-40} y={y-11} width="80" height="22" />
           <text {x} y={y+4} text-anchor="middle" direction="ltr" unicode-bidi="plaintext">{svgLabel(label)}</text>
         </g>)}
+        {preview === 'transfer' && <rect class="motion-packet" x="99" y="86" width="4" height="4" />}
+        {preview === 'ripple' && art.tracks.map(({d},i) =>
+          <path d={d} class:list={['motion-ring', `motion-stage-${i}`]} fill="none" />
+        )}
       </svg>
     ) : scene ? (
       <div class:list={['terminal-illustration__composition', scene.kind, 'layout-' + scene.layout]} aria-hidden="true">
@@ -185,6 +200,38 @@ const svgLabel = (label: string) => {
   figcaption > strong, figcaption > span:not(.sr-only) { display: block; }
   figcaption > span:empty { display: none; }
   figcaption > span { color: var(--tui-muted); }
+  .motion-preview { padding: var(--tui-space-2); color: var(--tui-muted); }
+  .motion-preview summary { cursor: pointer; color: var(--tui-fg); }
+  .motion-preview summary:focus-visible { outline: var(--tui-semantic-border-focus) solid var(--tui-accent); }
+  .motion-packet, .motion-ring, .motion-unavailable { display: none; }
+  .motion-packet { fill: var(--tui-accent); }
+  .motion-ring { stroke: var(--tui-accent); }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .motion-preview[open] + :global(.terminal-illustration__surface) .motion-packet {
+      display: block;
+      animation: tui-plate-packet var(--tui-motion-slow) var(--tui-motion-ease) both;
+    }
+    .motion-preview[open] + :global(.terminal-illustration__surface) .motion-ring {
+      display: block;
+      animation: tui-plate-ring var(--tui-motion-normal) steps(3, end) var(--ring-delay, 0s) both;
+    }
+    .motion-stage-1 { --ring-delay: var(--tui-motion-fast); }
+    .motion-stage-2 { --ring-delay: var(--tui-motion-normal); }
+    .motion-stage-3 { --ring-delay: var(--tui-motion-slow); }
+    @keyframes tui-plate-packet {
+      0% { opacity: 0; transform: translateX(0); }
+      25%, 65% { opacity: 1; }
+      100% { opacity: 0; transform: translateX(10px); }
+    }
+    @keyframes tui-plate-ring {
+      0%, 100% { opacity: 0; }
+      45% { opacity: 1; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .motion-unavailable { display: block; }
+    .motion-normal { display: none; }
+  }
   @media (forced-colors: active) {
     .signal, .terminal-illustration__node.active rect { stroke: Highlight; }
     .rule, .guide, .terminal-illustration__node rect { stroke: CanvasText; }

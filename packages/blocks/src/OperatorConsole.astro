@@ -1,0 +1,96 @@
+---
+import type { OperatorConsoleProps as Props } from './operator-console-types.ts';
+import WorkbenchFrame from './WorkbenchFrame.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import Progress from '../../ui/src/components/Progress.astro';
+import StatusBar from '../../ui/src/components/StatusBar.astro';
+import Table from '../../ui/src/components/Table.astro';
+import TerminalWindow from '../../ui/src/components/TerminalWindow.astro';
+import PromptLine from '../../ui/src/components/PromptLine.astro';
+import ActivityIndicator from '../../ui/src/components/ActivityIndicator.astro';
+
+const { title, description, host, captured, checks = [], volumes = [], jobs = [], inspections = [], status = [] } = Astro.props;
+const checkTone = { passed: 'success', pending: 'neutral', attention: 'warning' } as const;
+const volumeTone = { online: 'success', 'read-only': 'warning', offline: 'danger' } as const;
+const number = new Intl.NumberFormat('en-US');
+const percent = (value?: number) => typeof value === 'number' && Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : undefined;
+---
+<WorkbenchFrame {title} {description} task="Operator session">
+  <div slot="header" class="tui-inline-flow tui-type-meta">
+    <ActivityIndicator state={host ? 'idle' : 'offline'} label={host ? 'Recorded snapshot' : 'No snapshot supplied'} />
+    {host && <span>{host}</span>}
+    {captured && <span>{captured}</span>}
+  </div>
+  <Fragment slot="rail">
+    <h4 class="tui-type-label">01 / Boot checks</h4>
+    {checks.length ? (
+      <ol class="operator-checks" role="list">
+        {checks.map(({label,note,state}) => <li><div><strong>{label}</strong><p>{note}</p></div><Badge tone={checkTone[state]}>{state}</Badge></li>)}
+      </ol>
+    ) : <p>No boot checks supplied.</p>}
+  </Fragment>
+  <section class="tui-flow" aria-label="Volume manifest">
+    <h4 class="tui-type-label">02 / Volume manifest</h4>
+    {volumes.length ? <Table compact caption="Recorded volumes" class="operator-manifest">
+      <thead><tr><th scope="col">Volume</th><th scope="col">State</th><th scope="col" class="operator-number">Blocks</th></tr></thead>
+      <tbody>{volumes.map(({label,state,blocks}) => <tr><th scope="row">{label}</th><td><Badge tone={volumeTone[state]}>{state}</Badge></td><td class="operator-number">{Number.isFinite(blocks) && blocks >= 0 ? number.format(blocks) : 'Unknown'}</td></tr>)}</tbody>
+    </Table> : <p>No volumes supplied.</p>}
+    <TerminalWindow label="Inspection transcript" path={host} status="Read only · no commands are executed">
+      {inspections.length ? <div class="operator-queries">
+        {inspections.map(({query,lines}) => <details>
+          <summary><code>{query}</code></summary>
+          <div class="tui-cell-inset tui-flow">
+            <PromptLine command={query} />
+            {lines.length ? <pre class="operator-output">{lines.join('\n')}</pre> : <p>No recorded output.</p>}
+          </div>
+        </details>)}
+      </div> : <p>No inspection output supplied.</p>}
+    </TerminalWindow>
+  </section>
+  <Fragment slot="inspector">
+    <h4 class="tui-type-label">03 / Recovery queue</h4>
+    {jobs.length ? (
+      <ul class="operator-checks" role="list">
+        {jobs.map(({label,complete,note}) => {
+          const progress = percent(complete);
+          return <li class="operator-job">
+            <div class="operator-job-title"><strong>{label}</strong><span>{progress === undefined ? 'Not measured' : progress + '%'}</span></div>
+            {progress !== undefined && <Progress value={progress} label={label} />}
+            <p>{note}</p>
+          </li>;
+        })}
+      </ul>
+    ) : <p>No recovery jobs supplied.</p>}
+  </Fragment>
+  <StatusBar slot="footer" label="Recorded session status" items={status} />
+</WorkbenchFrame>
+
+<style>
+  .operator-checks, .operator-queries {
+    display: grid;
+    gap: var(--tui-space-2);
+    min-inline-size: 0;
+  }
+  .operator-checks > li, .operator-queries > details {
+    border: var(--tui-semantic-border-normal) solid var(--tui-line);
+    background: var(--tui-bg);
+  }
+  .operator-checks > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--tui-space-2);
+    padding: var(--tui-space-2);
+    min-inline-size: 0;
+  }
+  .operator-checks p { color: var(--tui-muted); }
+  .operator-checks > .operator-job { justify-items: stretch; }
+  .operator-job-title { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--tui-space-1); font-variant-numeric: tabular-nums; }
+  .operator-job :global(progress) { inline-size: 100%; }
+  .operator-queries summary { padding: var(--tui-space-2); cursor: pointer; }
+  .operator-queries details[open] > summary { border-block-end: var(--tui-semantic-border-normal) solid var(--tui-line); background: var(--tui-raised); }
+  .operator-output { white-space: pre-wrap; overflow-wrap: anywhere; }
+  :global(.operator-manifest) :global(th) { text-align: start; }
+  .operator-number, :global(.operator-manifest) .operator-number { text-align: end; font-variant-numeric: tabular-nums; }
+  .operator-queries summary:focus-visible { outline: var(--tui-semantic-border-focus) solid var(--tui-accent); }
+</style>

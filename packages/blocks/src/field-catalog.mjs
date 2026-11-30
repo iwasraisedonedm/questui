@@ -27,3 +27,12 @@ export const fieldBlocks = [
     input: 'Optional caller-owned view links, notes and status; uses the active canonical theme',
   },
 ];
+
+export const operatorBlock = {
+  slug: 'operator-session',
+  category: 'Field consoles',
+  title: 'Recorded operator session',
+  description: 'Read boot checks, recovery progress, an exact volume manifest and local inspection transcripts.',
+  kind: 'OperatorConsole',
+  input: 'Caller-owned snapshot metadata, checks, volumes, recovery jobs, inspection outputs and status',
+};

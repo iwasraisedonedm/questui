@@ -69,6 +69,7 @@ const kinds = new Set([
   'JourneyBlock',
   'AriaWorkspace',
   'FieldConsole',
+  'OperatorConsole',
   'TerminalIllustration',
 ]);
 const install = 'src/components/tui/blocks/';
@@ -151,6 +152,7 @@ export async function emitBlockFiles(root, block, names) {
     'StudioFrame.astro',
     'workbench-links.ts',
     'field-console-types.ts',
+    'operator-console-types.ts',
     'illustration-scene.ts',
   ]) {
     if (pattern.includes("from './" + helper + "'")) {

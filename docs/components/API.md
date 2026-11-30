@@ -19,7 +19,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Text` | `tone`: `default`, `muted`, `accent` | Default slot; paragraph element. |
 | `Label` | `required` (default `false`) | Default slot; associate with a control using native `for`. |
 | `Code` | `kbd` (default `false`) | Default slot; inline `<code>` or semantic `<kbd>` when `kbd` is true. |
-| `TypographyBlock` | None | Default slot; styles semantic long-form HTML while preserving native headings, paragraphs, lists, links, and blockquotes. |
+| `TypographyBlock` | `variant?: "plain" \| "prose"` | The default `plain` preserves existing styling. `prose` applies tokenized typography to semantic HTML. Override `--tui-prose-measure`, `--tui-prose-size`, `--tui-prose-leading`, and `--tui-prose-flow` on a wrapper. |
 | `CodeBlock` | `language`, `filename`, `code`, `lines`, `copy` | Default slot or `code` string. `lines` renders line numbers for the `code` prop; `copy` adds a keyboard-accessible clipboard button with live success/failure feedback. Clicking the button label or nested content invokes the same action. |
 | `Pre` | `size`: `sm`, `md`, `lg` (default `md`) | Default slot. |
 | `Mark` | `tone`: `accent`, `warning`, `success` (default `accent`) | Default slot; native `<mark>`. |
