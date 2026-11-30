@@ -1,0 +1,50 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { studioBlocks } from '../../../../../packages/blocks/src/studio-catalog.mjs';
+import StudioLead from '../../../../../packages/blocks/src/StudioLead.astro';
+import StudioSignals from '../../../../../packages/blocks/src/StudioSignals.astro';
+import StudioDesk from '../../../../../packages/blocks/src/StudioDesk.astro';
+import StudioCommerce from '../../../../../packages/blocks/src/StudioCommerce.astro';
+import { studioExample } from '../../lib/studio-examples';
+
+const categories=[...new Set(studioBlocks.map(block=>block.category))];
+const sample=(slug:string)=>{
+  const found=studioBlocks.find(block=>block.slug==='studio-'+slug);
+  if(!found) throw Error('Missing Studio atlas specimen '+slug);
+  const {title,description,layout}=found;
+  return {title,description,layout,...studioExample(found)};
+};
+---
+<SiteLayout title="Studio layout atlas" description="An Astro-native reference collection of terminal block layouts.">
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
+    <nav aria-label="Block library" class="tui-inline-flow">
+      <a class="underline" href="/blocks/">Blocks library</a>
+      <a class="underline" href="#studio-directory">Jump to all layouts</a>
+      <a class="underline" href="/block-catalog.json">Catalog JSON</a>
+    </nav>
+    <header class="tui-frame tui-cell-inset tui-flow">
+      <p class="tui-type-meta text-terminal-accent">FIELDWORK / BLOCK COLLECTION</p>
+      <h1 class="tui-type-page">Studio layout atlas</h1>
+      <p>{studioBlocks.length} original TUI blocks. Each example has an installable source entry.</p>
+    </header>
+    <StudioLead {...sample('hero-console')} actions={[{label:'Explore all layouts',href:'#studio-directory'},{label:'Inspect the workflow',href:'#studio-workflow'}]} />
+    <StudioSignals {...sample('bento-spotlight')} />
+    <div id="studio-workflow" class="tui-flow"><StudioDesk {...sample('workflow-topology')} /></div>
+    <StudioCommerce {...sample('product-specimen')} />
+    <section id="studio-directory" class="tui-flow">
+      <h2 class="tui-type-heading">Installable layout directory</h2>
+      <p>All previews use original synthetic records. Sample actions are not connected to external services.</p>
+      {categories.map(category=><details class="tui-frame tui-cell-inset">
+        <summary class="tui-type-label py-2">{category} [{studioBlocks.filter(block=>block.category===category).length}]</summary>
+        <ul role="list" class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-2">
+          {studioBlocks.filter(block=>block.category===category).map(block=>
+            <li class="tui-frame tui-cell-inset tui-flow">
+              <a class="text-terminal-accent underline" href={'/blocks/'+block.slug+'/'}>{block.title}</a>
+              <p class="tui-type-meta">{block.description}</p>
+            </li>
+          )}
+        </ul>
+      </details>)}
+    </section>
+  </main>
+</SiteLayout>

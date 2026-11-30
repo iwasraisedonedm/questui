@@ -55,6 +55,14 @@ const kinds = new Set([
   'DocsWorkbench',
   'AccessAuditWorkbench',
   'CommandWorkbench',
+  'StudioLead',
+  'StudioDirectory',
+  'StudioNavigation',
+  'StudioForms',
+  'StudioDesk',
+  'StudioSignals',
+  'StudioCommerce',
+  'StudioData',
 ]);
 const install = 'src/components/tui/blocks/';
 const source = 'packages/blocks/src/';
@@ -126,7 +134,7 @@ export async function emitBlockFiles(root, block, names) {
       (_all, binding, component) => 'import ' + binding + " from '../" + remapped.get(component) + ".astro';",
     ),
   });
-  for (const helper of ['BlockFrame.astro', 'WorkbenchFrame.astro', 'workbench-links.ts']) {
+  for (const helper of ['BlockFrame.astro', 'WorkbenchFrame.astro', 'StudioFrame.astro', 'workbench-links.ts']) {
     if (pattern.includes("from './" + helper + "'")) {
       push({
         path: source + helper,

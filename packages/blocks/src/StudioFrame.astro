@@ -1,0 +1,62 @@
+---
+interface Props {title:string;description:string;layout:string;workspace?:boolean}
+const {title,description,layout,workspace=false}=Astro.props;
+const id='studio-block-'+crypto.randomUUID();
+---
+<section class:list={['studio-block tui-flow',workspace&&'tui-frame tui-frame--workspace']} aria-labelledby={id} data-studio-layout={layout}>
+  {workspace ? <h2 id={id} class="tui-frame-title"><span aria-hidden="true">[ </span>{title}<span aria-hidden="true"> ]</span></h2> :
+    <header class="studio-header"><h2 id={id} class="tui-type-heading">{title}</h2></header>}
+  <div class="studio-body studio-flow">
+    <p class="studio-description">{description}</p>
+    <slot />
+  </div>
+</section>
+<style is:global>
+  .studio-block {
+    min-inline-size:0;
+    container:studio-block / inline-size;
+    border:var(--tui-geometry-border) solid var(--tui-line);
+    background:var(--tui-panel);
+    overflow-wrap:anywhere;
+    gap:0;
+  }
+  .studio-block.tui-frame--workspace {
+    border:var(--tui-semantic-border-workspace-rail) solid var(--tui-control-line);
+    margin-block-start:var(--tui-space-3);
+  }
+  .studio-header { background:var(--tui-raised); padding:var(--tui-space-3); border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+  .studio-body { padding:var(--tui-space-3); }
+  .studio-description { color:var(--tui-muted); max-inline-size:72ch; }
+  .studio-flow,.studio-grid,.studio-split,.studio-joined { display:grid; gap:var(--tui-space-3); min-inline-size:0; align-content:start; }
+  .studio-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); }
+  .studio-split,.studio-joined { grid-template-columns:minmax(0,1fr); }
+  .studio-split > *,.studio-joined > *,.studio-grid > * { min-inline-size:0; }
+  .studio-joined { gap:var(--tui-geometry-border); background:var(--tui-line); border:var(--tui-geometry-border) solid var(--tui-line); }
+  .studio-cell,.studio-inset,.studio-raised { min-inline-size:0; padding:var(--tui-space-3); border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); }
+  .studio-inset { background:var(--tui-bg); }
+  .studio-raised { background:var(--tui-raised); }
+  .studio-joined > :is(.studio-cell,.studio-inset,.studio-raised) { border:0; }
+  .studio-block .studio-region { padding:var(--tui-space-3); margin-block-start:var(--tui-space-2); }
+  .studio-block .studio-link { text-decoration:underline; text-underline-offset:.2em; color:var(--tui-accent); }
+  .studio-block :is(a,summary):focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:2px; }
+  .studio-block :is(.studio-link,summary) { min-block-size:var(--tui-control-sm); }
+  .studio-block summary { cursor:pointer; }
+  .studio-block :is(.studio-link:hover,summary:hover,details[open]>summary) { background:var(--tui-accent-strong); color:var(--tui-fg); }
+  .studio-mosaic > :first-child { background:var(--tui-raised); }
+  .studio-figure { container:studio-figure / inline-size; min-inline-size:0; }
+  .studio-figure-large { display:none; }
+  @container studio-figure (min-width:31rem) {
+    .studio-figure-large { display:block; }
+    .studio-figure-small { display:none; }
+  }
+  @container studio-block (min-width:39rem) {
+    .studio-split,.studio-joined { grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); }
+    .studio-split.studio-rail { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+    .studio-mosaic { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .studio-mosaic > :first-child { grid-column:span 2; }
+    .studio-mosaic > :last-child:nth-child(even) { grid-column:span 2; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .studio-block :is(.studio-link,summary) { transition:background-color var(--tui-motion-fast),color var(--tui-motion-fast); }
+  }
+</style>

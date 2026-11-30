@@ -1,0 +1,42 @@
+---
+import type { ComponentProps } from 'astro/types';
+import StudioFrame from './StudioFrame.astro';
+import FormField from '../../ui/src/components/FormField.astro';
+import Button from '../../ui/src/components/Button.astro';
+import Input from '../../ui/src/components/Input.astro';
+import Textarea from '../../ui/src/components/Textarea.astro';
+import Stepper from '../../ui/src/components/Stepper.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+type Field={name:string;label:string;hint?:string;required?:boolean;type?:'text'|'email'|'password'|'textarea'|'date'|'checkbox'|'file';autocomplete?:ComponentProps<typeof Input>['autocomplete']};
+interface Props {title:string;description:string;layout?:string;fields?:Field[];steps?:ComponentProps<typeof Stepper>['steps'];facts?:ComponentProps<typeof KeyValue>['items'];action?:string;submitLabel?:string}
+const {title,description,layout='split',fields=[],steps=[],facts=[],action,submitLabel='Continue'}=Astro.props;
+const endpoint=typeof action==='string' && /^\/(?![\\/])[^\\\s]*$/.test(action) ? action : undefined;
+const Host=endpoint?'form':'div';
+const prefix='studio-form-'+crypto.randomUUID();
+const multipart=fields.some(field=>field.type==='file');
+const hasRail=layout==='split'||layout==='booking'||layout==='upload';
+---
+<StudioFrame {title} {description} {layout}>
+  {steps.length>0&&layout==='steps'&&<Stepper steps={steps.map(({label,state})=>({label,state}))} label="Recorded setup steps" />}
+  {fields.length>0 ? <div class:list={[hasRail&&facts.length?'studio-split':'studio-flow']}>
+    <Host class:list={['studio-cell studio-flow',layout==='minimal'&&'max-w-lg']} {...(endpoint?{action:endpoint,method:'post',enctype:multipart?'multipart/form-data':undefined}:{})}>
+      {!endpoint&&<p class="tui-type-meta">Not connected. No submission is available.</p>}
+      <fieldset disabled={!endpoint} class="studio-flow">
+        <legend class="tui-type-label">{layout==='choices'?'Preferences':layout==='access'?'Access details':'Request details'}</legend>
+        {fields.map((field,i)=>{
+          const id=prefix+'-'+i, described=field.hint?id+'-description':undefined;
+          return field.type==='checkbox' ? <div class="studio-flow">
+            <label class="tui-inline-flow"><input type="checkbox" name={field.name} aria-describedby={described} required={field.required}/>{field.label}</label>
+            {field.hint&&<p id={described} class="tui-type-meta text-terminal-muted">{field.hint}</p>}
+          </div> : <FormField forId={id} label={field.label} description={field.hint} required={field.required}>
+            {field.type==='textarea'?<Textarea {id} name={field.name} required={field.required} aria-describedby={described} />:
+              <Input {id} type={field.type??'text'} name={field.name} autocomplete={field.autocomplete} required={field.required} aria-describedby={described} />}
+          </FormField>;
+        })}
+        <div><Button type="submit">{submitLabel}</Button></div>
+      </fieldset>
+    </Host>
+    {facts.length>0&&<aside class="studio-raised studio-flow"><h3 class="tui-type-heading">{layout==='booking'?'Session and time zone':layout==='upload'?'File guidance':'Before continuing'}</h3><KeyValue items={facts}/></aside>}
+  </div> : <EmptyState label="No fields supplied" />}
+</StudioFrame>

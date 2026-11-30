@@ -1,0 +1,41 @@
+---
+import StudioFrame from './StudioFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import Accordion from '../../ui/src/components/Accordion.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import FeatureCard from '../../ui/src/components/FeatureCard.astro';
+type Entry={label:string;detail:string;meta?:string;href?:string;image?:string;alt?:string};
+interface Props {title:string;description:string;layout?:string;entries?:Entry[];note?:string}
+const {title,description,layout='cards',entries=[],note}=Astro.props;
+const variant=layout==='spotlight'||layout==='mosaic'?'studio-mosaic':undefined;
+---
+<StudioFrame {title} {description} {layout}>
+  {entries.length ? layout==='disclosure' ? (
+    <div class:list={[note?'studio-split':'studio-flow']}><div class="studio-cell studio-flow">
+      {entries.map(item=><Accordion title={item.label} animated><p>{item.detail}</p></Accordion>)}
+    </div>{note&&<aside class="studio-raised"><p>{note}</p></aside>}</div>
+  ) : <ul role="list" class:list={['studio-flow',layout==='ledger'?'': 'studio-grid',variant,layout==='quotes'&&'studio-joined studio-quote-lead']}>
+    {entries.map((item,i)=>{
+      const href=workbenchHref(item.href), image=workbenchHref(item.image);
+      return <li class:list={[layout==='marks'&&'studio-cell',layout==='ledger'&&'studio-inset',layout==='mosaic'&&'studio-cell',
+        (layout==='quotes'||layout==='quote-grid')&&'studio-cell',i===0&&(layout==='spotlight'||layout==='quotes')&&'studio-raised']}>
+        {layout==='quotes'||layout==='quote-grid' ? <figure class="studio-flow"><blockquote>{item.detail}</blockquote><figcaption>{item.label}{item.meta?' / '+item.meta:''}</figcaption></figure> :
+          layout==='ledger' ? <div class="tui-inline-flow"><Badge>{item.meta??String(i+1).padStart(2,'0')}</Badge><strong>{item.label}</strong><span>{item.detail}</span>{href&&<a class="studio-link" href={href}>Open {item.label}</a>}</div> :
+          layout==='marks' ? <div class="studio-flow"><Badge tone="accent">{item.label}</Badge><p>{item.detail}</p></div> :
+          <div class="studio-flow">
+            {layout==='mosaic'&&image&&<img src={image} alt={item.alt??''} loading="lazy" decoding="async" class="max-w-full h-auto"/>}
+            {layout==='mosaic'&&!image&&<p class="studio-inset tui-type-label" aria-hidden="true">{'['+String(i+1).padStart(2,'0')+'] ── '+(item.meta??'INDEX')}</p>}
+            <FeatureCard label={item.label} description={item.detail} href={href} linkLabel={'Open '+item.label}>
+              {item.meta&&<p class="tui-type-meta">{item.meta}</p>}
+            </FeatureCard>
+          </div>}
+      </li>;
+    })}
+  </ul> : <EmptyState label="No entries supplied" />}
+  {note&&layout!=='disclosure'&&<p class="tui-type-meta">{note}</p>}
+</StudioFrame>
+
+<style>
+  .studio-quote-lead > :first-child { grid-column:1 / -1; }
+</style>

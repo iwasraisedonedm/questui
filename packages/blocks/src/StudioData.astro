@@ -1,0 +1,45 @@
+---
+import type { ComponentProps } from 'astro/types';
+import StudioFrame from './StudioFrame.astro';
+import { workbenchHref } from './workbench-links.ts';
+import Accordion from '../../ui/src/components/Accordion.astro';
+import Button from '../../ui/src/components/Button.astro';
+import DataGrid from '../../ui/src/components/DataGrid.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import Table from '../../ui/src/components/Table.astro';
+type Dataset=Pick<ComponentProps<typeof DataGrid>,'label'|'columns'|'rows'|'groupBy'>;
+interface Props {title:string;description:string;layout?:string;
+  dataset?:Dataset;facts?:ComponentProps<typeof KeyValue>['items'];details?:{label:string;text:string}[];
+  destinations?:{label:string;href:string;current?:boolean}[];
+}
+const {title,description,layout='records',dataset,facts=[],details=[],destinations=[]}=Astro.props;
+const links=destinations.flatMap(item=>{const href=workbenchHref(item.href);return href?[{...item,href}]:[];});
+const enhanced=['edit','filtered','grouped','columns','inspector'].includes(layout);
+const columns=dataset?.columns.map(({key,label,type,sortable,editor})=>({key,label,type,sortable,editor:layout==='edit'?editor:undefined}))??[];
+const label=dataset?.label??'Recorded values';
+---
+<StudioFrame {title} {description} {layout}>
+  {!!links.length&&<nav aria-label={layout==='export'?'Export destinations':layout==='paged'?'Record pages':'Record destinations'} class="tui-inline-flow">
+    {links.map(item=><Button size="sm" variant="outline" href={item.href} aria-current={item.current?'page':undefined}>{item.label}</Button>)}
+  </nav>}
+  {columns.length>0&&dataset ? <div class:list={['studio-flow',layout==='inspector'&&facts.length>0&&'studio-split studio-rail']}>
+    {facts.length>0&&<div class="studio-raised studio-flow"><h3 class="tui-type-heading">{layout==='ordered'?'Recorded order':'Scope and definition'}</h3><KeyValue items={facts}/></div>}
+    {enhanced ? <DataGrid {columns} rows={dataset.rows} {label}
+      resizableColumns={layout==='columns'||layout==='inspector'} pinFirstColumn={layout==='inspector'}
+      groupBy={layout==='grouped'?dataset.groupBy:undefined} /> :
+      <div class="tui-data-scroll" role="region" tabindex="0" aria-label={label+' table'}>
+        <Table caption={label} compact>
+          <thead><tr>{columns.map(column=><th scope="col">{column.label}</th>)}</tr></thead>
+          <tbody>{dataset.rows.map(row=><tr>{columns.map((column,i)=>i===0
+            ? <th scope="row">{row.cells[column.key]==null?'Not reported':String(row.cells[column.key])}</th>
+            : <td>{row.cells[column.key]==null?'Not reported':String(row.cells[column.key])}</td>)}</tr>)}</tbody>
+        </Table>
+      </div>}
+  </div> : <EmptyState label="No records supplied"/>}
+  {layout==='expanded'&&details.length>0&&<div class="studio-cell studio-flow">
+    <h3 class="tui-type-heading">Record details</h3>{details.map(item=><Accordion title={item.label}><p>{item.text}</p></Accordion>)}
+  </div>}
+  {layout==='edit'&&<p class="tui-type-meta">Edits are local until a host handles them.</p>}
+  {layout==='export'&&!links.length&&<p class="tui-type-meta">No export destination supplied.</p>}
+</StudioFrame>

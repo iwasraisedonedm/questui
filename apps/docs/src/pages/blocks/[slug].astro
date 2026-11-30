@@ -52,6 +52,15 @@ import ReleaseWorkbench from '../../../../../packages/blocks/src/ReleaseWorkbenc
 import DocsWorkbench from '../../../../../packages/blocks/src/DocsWorkbench.astro';
 import AccessAuditWorkbench from '../../../../../packages/blocks/src/AccessAuditWorkbench.astro';
 import CommandWorkbench from '../../../../../packages/blocks/src/CommandWorkbench.astro';
+import StudioLead from '../../../../../packages/blocks/src/StudioLead.astro';
+import StudioDirectory from '../../../../../packages/blocks/src/StudioDirectory.astro';
+import StudioNavigation from '../../../../../packages/blocks/src/StudioNavigation.astro';
+import StudioForms from '../../../../../packages/blocks/src/StudioForms.astro';
+import StudioDesk from '../../../../../packages/blocks/src/StudioDesk.astro';
+import StudioSignals from '../../../../../packages/blocks/src/StudioSignals.astro';
+import StudioCommerce from '../../../../../packages/blocks/src/StudioCommerce.astro';
+import StudioData from '../../../../../packages/blocks/src/StudioData.astro';
+import { studioExamples } from '../../lib/studio-examples';
 import { examples } from '../../lib/block-examples';
 import { workbenchExamples } from '../../lib/workbench-examples';
 import type { ComponentProps } from 'astro/types';
@@ -69,9 +78,9 @@ export function getStaticPaths() {
   return blocks.map(block=>({params:{slug:block.slug},props:{block}}));
 }
 const {block}=Astro.props;
-const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench} as const;
+const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData} as const;
 const Block=types[block.kind as keyof typeof types];
-const example=checkedWorkbenches[block.slug] ?? examples[block.slug];
+const example=studioExamples[block.slug] ?? checkedWorkbenches[block.slug] ?? examples[block.slug];
 if (!example) throw Error('Missing preview fixture for '+block.slug);
 const data={...example,...(block.layout ? {layout:block.layout} : {})};
 ---
