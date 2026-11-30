@@ -1,0 +1,31 @@
+---
+import FAQ from '../../packages/ui/src/components/FAQ.astro';
+import TableOfContents from '../../packages/ui/src/components/TableOfContents.astro';
+import PlatformHelp from '../../packages/blocks/src/PlatformHelp.astro';
+import PageLead from './PageLead.astro';
+import { leads, help, policies, site } from './content';
+interface Props { kind:string;variant:string;href:(kind:string)=>string; }
+const {kind,variant,href}=Astro.props;
+const lead=leads[kind]!;
+const doc=kind==='terms' ? policies.terms : policies.privacy;
+---
+<PageLead {...lead} />
+{kind==='faq' ? (variant==='desk' ? <>
+  <div class="pub-split">
+    <PlatformHelp title="Topic desk" description="Expand a matching question to read the answer." sections={help} />
+    <aside class="pub-raised pub-flow"><h2 class="pub-section-title">Escalate a question</h2><p>Describe the situation, the expected outcome, and the last known handoff.</p><a class="pub-link" href={href('contact')}>Open contact routes</a></aside>
+  </div>
+</> : <>
+  <FAQ label="Question ledger" items={help.flatMap(group=>group.entries)} />
+  <div class="pub-raised pub-flow"><h2 class="pub-section-title">Still need an answer?</h2><a class="pub-link" href={href('contact')}>Go to contact</a></div>
+</>) : <>
+  {site.preview && <p class="pub-raised">[ DRAFT SAMPLE ] Layout only. These placeholders are not a published policy or agreement.</p>}
+  <div class="pub-reading pub-side-first">
+    <TableOfContents label={kind==='privacy' ? 'Notice sections' : 'Agreement clauses'} items={doc.map((part,i)=>({label:part.title,href:'#clause-'+(i+1)}))} />
+    <article class="pub-panel pub-prose pub-flow">
+      {doc.map((part,i)=><section id={'clause-'+(i+1)} tabindex="-1" class="pub-flow">
+        <h2 class="tui-type-heading">{part.title}</h2><p>{part.body}</p>
+      </section>)}
+    </article>
+  </div>
+</>}

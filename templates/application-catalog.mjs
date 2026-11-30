@@ -1,4 +1,5 @@
 import { analyticsFixtures } from './analytics-fixtures.mjs';
+import { publicationStarter } from './publication/catalog.mjs';
 
 const rows = (columns, list) => ({
   columns: columns.map(([key, label, type]) => ({ key, label, ...(type ? { type } : {}) })),
@@ -424,13 +425,13 @@ export const generatedStarters = [
   ],
 }));
 
-export const applicationStarters = [...existingStarters, ...generatedStarters];
+export const applicationStarters = [...existingStarters, ...generatedStarters, publicationStarter];
 if (
-  applicationStarters.length !== 10 ||
-  new Set(applicationStarters.map((entry) => entry.name)).size !== 10 ||
+  applicationStarters.length !== 11 ||
+  new Set(applicationStarters.map((entry) => entry.name)).size !== 11 ||
   !applicationStarters.every(
     (entry) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.name) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.detail),
   )
 ) {
-  throw Error('Expected ten distinct, valid application starter definitions.');
+  throw Error('Expected eleven distinct, valid application starter definitions.');
 }

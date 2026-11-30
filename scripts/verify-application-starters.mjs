@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, symlinkSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, resolve, sep } from 'node:path';
 import { tmpdir } from 'node:os';
+import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
 import { applicationStarters, starterRoutePaths } from '../templates/application-catalog.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -22,7 +22,7 @@ const run = (cwd, script, args, expected = 0) => {
   return expected === 0 ? result.stdout : result.stderr;
 };
 const listed = JSON.parse(run(root, scaffold, ['list']));
-assert.equal(listed.length, 10);
+assert.equal(listed.length, applicationStarters.length);
 assert.deepEqual(
   listed.map((entry) => entry.name),
   applicationStarters.map((entry) => entry.name),

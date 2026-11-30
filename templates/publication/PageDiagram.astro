@@ -1,0 +1,18 @@
+---
+import Flowchart from '../../packages/ui/src/components/Flowchart.astro';
+import { topology } from './content';
+---
+<div class="pub-art">
+  <div class="pub-figure-wide"><Flowchart {...topology} /></div>
+  <figure class="pub-figure-compact pub-inset pub-flow">
+    <figcaption class="tui-type-heading">{topology.label}</figcaption>
+    <ol role="list" class="pub-flow">
+      {topology.nodes.map((node,i) => (
+        <li class="border-t border-terminal-line pt-2">
+          <strong>{String(i+1).padStart(2,'0')} / {node.label}</strong><p>{node.detail}</p>
+          {topology.edges[i] && <small>Next: {topology.edges[i]?.label}</small>}
+        </li>
+      ))}
+    </ol>
+  </figure>
+</div>

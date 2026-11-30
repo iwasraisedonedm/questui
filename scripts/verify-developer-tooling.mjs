@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
 import { blocks } from '../packages/blocks/src/catalog.mjs';
 import { applicationStarters } from '../templates/application-catalog.mjs';
 
@@ -34,7 +34,7 @@ assert.deepEqual(
   blockCatalog.blocks.map(({ name, route }) => [name, route]),
   blocks.map(({ name, route }) => [name, route]),
 );
-assert.equal(starterCatalog.count, 10);
+assert.equal(starterCatalog.count, applicationStarters.length);
 assert.deepEqual(
   starterCatalog.starters.map(({ name, selectors }) => [name, selectors]),
   applicationStarters.map(({ name, selectors }) => [name, selectors]),
@@ -62,7 +62,7 @@ for (const page of [
 const planned = join(temp, 'new-starter');
 const output = (args, options) => run(cli, args, options).stdout;
 const listed = JSON.parse(output(['starter', 'list']));
-assert.equal(listed.length, 10);
+assert.equal(listed.length, applicationStarters.length);
 assert.deepEqual(listed.find(({ name }) => name === infrastructure.name).routes, infrastructure.routes);
 assert.match(output(['starter', 'create', 'analytics-platform', '--out', planned]), /"apply": false/);
 assert(!existsSync(planned));
@@ -150,7 +150,7 @@ assert.equal(found.nextOffset, 5);
 assert.equal(found.items.length, 3);
 const got = replies.get(5).result.structuredContent;
 for (const key of ['name', 'dependencies', 'files', 'docsUrl']) assert.deepEqual(got[key], inspected[key]);
-assert.equal(replies.get(6).result.structuredContent.items.length, 10);
+assert.equal(replies.get(6).result.structuredContent.items.length, applicationStarters.length);
 assert.deepEqual(
   replies.get(6).result.structuredContent.items.find(({ name }) => name === infrastructure.name).routes,
   infrastructure.routes,
@@ -173,5 +173,5 @@ symlinkSync(linkMarker, join(guarded, 'registry.json'));
 assert.match(run(bridge, ['--registry', guarded], { status: 1 }).stderr, /Registry file must not be a symbolic link/);
 assert.equal(readFileSync(linkMarker, 'utf8'), '{"untouched":true}');
 console.log(
-  `Developer tooling: ${blocks.length} blocks, ten starters, CLI create/inspect, read-only MCP handshake and four tools, no-write and invalid input checks passed.`,
+  `Developer tooling: ${blocks.length} blocks, ${applicationStarters.length} starters, CLI create/inspect, read-only MCP handshake and four tools, no-write and invalid input checks passed.`,
 );

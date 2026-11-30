@@ -1,0 +1,30 @@
+---
+import PageFrame from './PageFrame.astro';
+import ExplorePage from './ExplorePage.astro';
+import ConnectPage from './ConnectPage.astro';
+import HelpPage from './HelpPage.astro';
+import JournalPage from './JournalPage.astro';
+import { siteRoutes } from './content';
+interface Props {
+  kind:string;
+  variant:string;
+  href:(kind:string,slug?:string)=>string;
+  slug?:string;
+  contactAction?:string;
+  bookingUrl?:string;
+  tools?:{label:string;href:string;current?:boolean}[];
+}
+const {kind,variant,href,slug,contactAction,bookingUrl,tools=[]}=Astro.props;
+const current = kind==='article' ? 'blog' : kind;
+const navigation=siteRoutes.map(([key,label])=>({label,href:href(key),current:key===current && kind!=='article'}));
+const policies=['privacy','terms','contact'].map(key=>({label:key[0]?.toUpperCase()+key.slice(1),href:href(key),current:key===kind}));
+---
+<PageFrame current={kind} {variant} {navigation} {policies} home={href('home')}>
+  {tools.length > 0 && <nav class="pub-inset tui-inline-flow" aria-label="Page layout previews">
+    {tools.map(item=><a class="pub-link" href={item.href} aria-current={item.current?'page':undefined}>{item.label}</a>)}
+  </nav>}
+  {['home','about','services','solutions'].includes(kind) && <ExplorePage {kind} {variant} {href} />}
+  {['faq','privacy','terms'].includes(kind) && <HelpPage {kind} {variant} {href} />}
+  {['book','contact'].includes(kind) && <ConnectPage {kind} {variant} {href} {contactAction} {bookingUrl} />}
+  {['blog','article'].includes(kind) && <JournalPage {kind} {variant} {href} {slug} />}
+</PageFrame>

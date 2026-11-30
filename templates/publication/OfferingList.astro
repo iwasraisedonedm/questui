@@ -1,0 +1,16 @@
+---
+import Badge from '../../packages/ui/src/components/Badge.astro';
+interface Props { title:string; entries:{code:string;title:string;detail:string;deliverable:string}[]; next?:{label:string;href:string}; }
+const {title,entries,next}=Astro.props;
+---
+<section class="pub-flow">
+  <h2 class="pub-section-title">{title}</h2>
+  <ul class="pub-grid" role="list">
+    {entries.map(item=><li class="pub-panel pub-flow">
+      <div><Badge tone="accent">{item.code}</Badge></div>
+      <h3 class="tui-type-heading">{item.title}</h3><p>{item.detail}</p>
+      <p class="border-t border-terminal-line pt-2 tui-type-meta"><strong>OUTPUT</strong> / {item.deliverable}</p>
+    </li>)}
+  </ul>
+  {next && <p><a class="pub-link" href={next.href}>{next.label}<span aria-hidden="true">→</span></a></p>}
+</section>

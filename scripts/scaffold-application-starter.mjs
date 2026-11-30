@@ -1,14 +1,15 @@
-import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { blocks } from '../packages/blocks/src/catalog.mjs';
 import {
   applicationStarters,
   serviceInventorySelectors,
   starterRoutePaths,
 } from '../templates/application-catalog.mjs';
+import { pageGroups, publicationSelectors } from '../templates/publication/catalog.mjs';
 import { collectProfile } from './lib/infrastructure-css.mjs';
-import { blocks } from '../packages/blocks/src/catalog.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sourceComponents = new Set([
@@ -28,7 +29,98 @@ const sourceLayout = {
   'developer-workbench': 'Workbench.astro',
 };
 
+function scaffoldPublication(starter) {
+  const source = 'templates/publication/';
+  const target = 'src/components/publication/';
+  const dependencies = new Set();
+  const result = new Map([
+    ['README.md', read(source + 'README.md')],
+    [
+      'package.json',
+      json({ ...JSON.parse(read('templates/infrastructure-console/package.json')), name: 'tui-publication' }),
+    ],
+    ['astro.config.mjs', read('templates/infrastructure-console/astro.config.mjs')],
+    [
+      'tsconfig.json',
+      json({ extends: 'astro/tsconfigs/strict', include: ['.astro/types.d.ts', '**/*'], exclude: ['dist'] }),
+    ],
+    ['src/layouts/PublicationDocument.astro', read(source + 'PublicationDocument.astro.in')],
+  ]);
+  for (const filename of readdirSync(join(root, source)).sort()) {
+    if (!/^[A-Za-z][A-Za-z0-9.-]*\.(?:astro|mjs|ts)$/.test(filename)) continue;
+    const component = read(source + filename).replace(
+      /^import (\w+) from '\.\.\/\.\.\/packages\/[^']+\.astro';$/gm,
+      (_match, name) => {
+        const selector = publicationSelectors[name];
+        if (!selector) throw Error('Missing publication registry mapping: ' + name);
+        dependencies.add(selector);
+        const path = selector.startsWith('block/')
+          ? 'blocks/' + selector.slice(6)
+          : selector.startsWith('widget-')
+            ? 'widgets/' + selector.slice(7)
+            : selector;
+        return 'import ' + name + " from '../tui/" + path + ".astro';";
+      },
+    );
+    if (component.includes('../../packages/')) throw Error('Unmapped publication dependency in ' + filename);
+    result.set(target + filename, component);
+  }
+  if (dependencies.size !== starter.selectors.length || !starter.selectors.every((name) => dependencies.has(name)))
+    throw Error('Publication registry dependencies and source imports differ.');
+  for (const group of pageGroups) {
+    const files = group.kind === 'home' ? ['index', 'home'] : [group.route.slice(1)];
+    for (const path of files) {
+      if (path === 'home') {
+        result.set('src/pages/home.astro', "---\nreturn Astro.redirect('/');\n---\n");
+        continue;
+      }
+      const prefix = path.includes('/') ? '../../' : '../';
+      const dynamic = group.kind === 'article';
+      result.set(
+        'src/pages/' + path + '.astro',
+        [
+          '---',
+          "import Document from '" + prefix + "layouts/PublicationDocument.astro';",
+          "import SitePage from '" + prefix + "components/publication/SitePage.astro';",
+          'import { ' + (dynamic ? 'posts' : 'leads') + " } from '" + prefix + "components/publication/content';",
+          "import { variantFor, routeHref, contactAction, bookingUrl } from '" +
+            prefix +
+            "components/publication/config';",
+          'const kind = ' + JSON.stringify(group.kind) + ';',
+          ...(dynamic
+            ? [
+                'export function getStaticPaths() {',
+                '  const slugs = posts.map(post => post.slug);',
+                "  if (new Set(slugs).size !== slugs.length || !slugs.every(slug => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))) throw Error('Blog slugs must be unique kebab-case identifiers.');",
+                '  return posts.map(post => ({ params: { slug: post.slug }, props: { post } }));',
+                '}',
+                'const { post } = Astro.props;',
+                'const { label: title, description, slug } = post;',
+              ]
+            : ['const { title, description } = leads[kind]!;', 'const slug = undefined;']),
+          '---',
+          '<Document {title} {description}>',
+          '  <SitePage {kind} variant={variantFor(kind)} href={routeHref} {slug} {contactAction} {bookingUrl} />',
+          '</Document>',
+          '',
+        ].join('\n'),
+      );
+    }
+  }
+  result.set(
+    'README.md',
+    result.get('README.md') +
+      '\nCopy these exact registry dependencies:\n\n' +
+      starter.selectors
+        .map((selector) => '    pnpm tui add ' + selector + ' --target TARGET --registry apps/docs/dist/r --apply')
+        .join('\n') +
+      '\n',
+  );
+  return result;
+}
+
 function scaffold(starter, lean = false) {
+  if (starter.kind === 'publication') return scaffoldPublication(starter);
   for (const selector of starter.selectors)
     if (!knownBlocks.has(selector) && !(starter.kind === 'source' && sourceComponents.has(selector)))
       throw Error('Unknown starter selector: ' + selector);

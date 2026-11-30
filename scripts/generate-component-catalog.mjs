@@ -1,7 +1,8 @@
-import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { catalogFamilies } from '../apps/docs/src/lib/catalog-families.mjs';
+
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(resolve(root, p), 'utf8');
 const registry = [
@@ -97,6 +98,7 @@ writeFileSync(
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',
+    '- [Page layouts](/pages/): Full-page compositions; [page catalog](/page-catalog.json).',
     '- [Widget recipes](/widgets/)',
     '- [Browse component families](/components/browse/)',
     '- [Full live preview catalog](/components/)',
