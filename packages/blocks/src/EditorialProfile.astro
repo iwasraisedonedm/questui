@@ -1,0 +1,42 @@
+---
+import Badge from '../../ui/src/components/Badge.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+
+type Profile = {name:string; monogram?:string; identity:string; status?:string; facts?:{label:string;value:string}[]; links?:{label:string;href:string;detail?:string}[]};
+interface Props {title:string; description:string; profile?:Profile; headingLevel?:1|2;}
+const {title,description,profile,headingLevel=2}=Astro.props;
+const Heading=headingLevel===1?'h1':'h2';
+const id='tui-editorial-profile-'+crypto.randomUUID();
+---
+<section aria-labelledby={id} class="editorial-profile">
+  <div class="profile-meta tui-type-meta"><span id={id}>{title}</span>{profile?.status&&<Badge tone="accent">{profile.status}</Badge>}</div>
+  {profile ? <>
+    <div class="profile-name">
+      {profile.monogram&&<span class="profile-mark" aria-hidden="true">{profile.monogram}</span>}
+      <div><Heading>{profile.name}</Heading><p class="profile-identity">{profile.identity}</p></div>
+    </div>
+    <p class="profile-description">{description}</p>
+    {Boolean(profile.facts?.length)&&<dl class="profile-grid">{profile.facts?.map(fact=><div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
+    {Boolean(profile.links?.length)&&<nav aria-label={profile.name+' destinations'} class="profile-grid">
+      {profile.links?.map(link=><a href={link.href}><span><strong>{link.label}</strong>{link.detail&&<small>{link.detail}</small>}</span><span aria-hidden="true">↗</span></a>)}
+    </nav>}
+  </> : <><Heading>{title}</Heading><EmptyState label="No profile supplied" /></>}
+</section>
+<style>
+  .editorial-profile { min-inline-size:0; color:var(--tui-fg); background:var(--tui-panel); overflow-wrap:anywhere; }
+  .profile-meta,.profile-name,.profile-description { margin:0; padding:var(--tui-density-pad); }
+  .profile-meta { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--tui-space-2); border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+  .profile-name { display:flex; flex-wrap:wrap; align-items:center; gap:var(--tui-density-gap); padding-block:var(--tui-space-4); }
+  .profile-name > div { min-inline-size:0; }
+  .profile-name :is(h1,h2) { margin:0; font-size:var(--tui-type-2xl); line-height:var(--tui-rhythm-tight); font-weight:700; }
+  .profile-identity { margin:var(--tui-space-1) 0 0; }
+  .profile-mark { display:grid; place-items:center; min-inline-size:4ch; min-block-size:var(--tui-control-lg); padding-inline:.5ch; border:var(--tui-geometry-border) solid var(--tui-control-line); color:var(--tui-accent); }
+  .profile-description { padding-block-start:0; max-inline-size:72ch; color:var(--tui-muted); }
+  .profile-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,26ch),1fr)); gap:var(--tui-geometry-border); padding-block-start:var(--tui-geometry-border); margin:0; background:var(--tui-line); }
+  .profile-grid > * { min-inline-size:0; background:var(--tui-panel); padding:var(--tui-density-pad); }
+  .profile-grid dt,.profile-grid small { font-size:var(--tui-type-xs); color:var(--tui-muted); display:block; }
+  .profile-grid dd { margin:0; }
+  .profile-grid a { display:flex; justify-content:space-between; gap:1ch; min-block-size:var(--tui-density-control); color:var(--tui-fg); text-decoration:none; }
+  .profile-grid a:hover { background:var(--tui-raised); }
+  .profile-grid a:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:calc(-1 * var(--tui-geometry-emphasis)); }
+</style>

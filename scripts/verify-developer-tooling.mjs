@@ -29,7 +29,7 @@ const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const expected = readJson(join(registry, 'registry.json')).items;
 const blockCatalog = readJson(join(dist, 'block-catalog.json'));
 const starterCatalog = readJson(join(dist, 'starter-catalog.json'));
-assert.equal(blockCatalog.count, 150);
+assert.equal(blockCatalog.count, blocks.length);
 assert.deepEqual(
   blockCatalog.blocks.map(({ name, route }) => [name, route]),
   blocks.map(({ name, route }) => [name, route]),
@@ -173,5 +173,5 @@ symlinkSync(linkMarker, join(guarded, 'registry.json'));
 assert.match(run(bridge, ['--registry', guarded], { status: 1 }).stderr, /Registry file must not be a symbolic link/);
 assert.equal(readFileSync(linkMarker, 'utf8'), '{"untouched":true}');
 console.log(
-  'Developer tooling: 150 blocks, ten starters, CLI create/inspect, read-only MCP handshake and four tools, no-write and invalid input checks passed.',
+  `Developer tooling: ${blocks.length} blocks, ten starters, CLI create/inspect, read-only MCP handshake and four tools, no-write and invalid input checks passed.`,
 );

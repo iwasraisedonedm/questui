@@ -1,0 +1,25 @@
+---
+import Badge from '../../ui/src/components/Badge.astro';
+import Heatmap from '../../ui/src/components/Heatmap.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {title:string;description:string;label?:string;columns?:string[];rows?:{label:string;values:(number|null)[]}[];source?:{label:string;href:string};}
+const {title,description,label='Recorded activity',columns=[],rows=[],source}=Astro.props;
+const cells = rows.flatMap(row=>row.values.slice(0,columns.length));
+const total= cells.reduce<number>((sum,cell)=>typeof cell==='number'&&Number.isFinite(cell)?sum+cell:sum,0);
+const id='tui-editorial-activity-'+crypto.randomUUID();
+---
+<section class="editorial-activity" aria-labelledby={id}>
+  <div class="activity-heading">
+    <div><h2 id={id} class="tui-type-heading">{title}</h2><p>{description}</p></div>
+    {cells.some(cell=>typeof cell==='number'&&Number.isFinite(cell))&&<Badge tone="accent">{total.toLocaleString('en')} total</Badge>}
+  </div>
+  {columns.length && rows.length ? <Heatmap {label} {columns} {rows} /> : <EmptyState label="No activity supplied" />}
+  {source&&<p class="tui-type-meta"><a href={source.href}>{source.label}</a></p>}
+</section>
+<style>
+  .editorial-activity { display:grid; min-inline-size:0; gap:var(--tui-density-gap); padding:var(--tui-density-pad); color:var(--tui-fg); background:var(--tui-panel); overflow-wrap:anywhere; }
+  .activity-heading { display:flex; flex-wrap:wrap; align-items:start; justify-content:space-between; gap:var(--tui-space-2); }
+  :is(h2,p) { margin:0; }
+  p { color:var(--tui-muted); }
+  a { color:var(--tui-accent); }
+</style>

@@ -1,0 +1,22 @@
+---
+import KeyValue from '../../ui/src/components/KeyValue.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+interface Props {title:string;description:string;details?:{key:string;value:string|number}[];links?:{label:string;href:string}[];}
+const {title,description,details=[],links=[]}=Astro.props;
+const id='tui-editorial-colophon-'+crypto.randomUUID();
+---
+<section class="editorial-colophon" aria-labelledby={id}>
+  <div><h2 id={id} class="tui-type-heading">{title}</h2><p>{description}</p></div>
+  <div class="colophon-inventory">
+    {details.length ? <KeyValue class="break-words" items={details} /> : !links.length && <EmptyState label="No publication details supplied" />}
+    {Boolean(links.length)&&<nav aria-label={title+' links'}><ul role="list">{links.map(link=><li><a href={link.href}>{link.label}</a></li>)}</ul></nav>}
+  </div>
+</section>
+<style>
+  .editorial-colophon { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,28ch),1fr)); min-inline-size:0; gap:var(--tui-space-4); padding:var(--tui-density-pad); color:var(--tui-fg); background:var(--tui-panel); overflow-wrap:anywhere; }
+  :is(h2,p) { margin:0; }
+  p { color:var(--tui-muted); }
+  .colophon-inventory { display:grid; min-inline-size:0; gap:var(--tui-space-2); }
+  ul { list-style:none; display:flex; flex-wrap:wrap; padding:0; margin:0; gap:var(--tui-space-3); }
+  a { color:var(--tui-accent); display:inline-flex; align-items:center; min-block-size:var(--tui-control-sm); }
+</style>

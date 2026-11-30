@@ -122,6 +122,38 @@ const entries = [
     'History',
     'Timestamped incident events',
   ],
+  [
+    'editorial-profile',
+    'Editorial & portfolio',
+    'Editorial profile',
+    'A ruled identity masthead with facts and a linked directory.',
+    'EditorialProfile',
+    'Profile identity, facts and destinations',
+  ],
+  [
+    'editorial-work-ledger',
+    'Editorial & portfolio',
+    'Editorial work ledger',
+    'Scan dated work and open native disclosures for additional context.',
+    'EditorialWork',
+    'Dated work entries, states, links and details',
+  ],
+  [
+    'editorial-activity',
+    'Editorial & portfolio',
+    'Editorial activity',
+    'Show supplied activity with exact numeric cells and a source note.',
+    'EditorialActivity',
+    'Activity labels and values, optional provenance link',
+  ],
+  [
+    'editorial-colophon',
+    'Editorial & portfolio',
+    'Editorial colophon',
+    'Close a page with a compact publication record and resource links.',
+    'EditorialColophon',
+    'Publication key/value details and accessible destinations',
+  ],
 ];
 const base = entries.map(([slug, category, title, description, kind, input]) => ({
   slug,
@@ -143,12 +175,17 @@ export const blocks = [...base, ...roadmap].map(({ slug, category, title, descri
 }));
 export const categories = [...new Set(blocks.map((block) => block.category))];
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const editorial = 'Editorial & portfolio';
+const established = blocks.filter((block) => block.category !== editorial);
+const establishedCategories = new Set(established.map((block) => block.category));
 if (
-  blocks.length !== 150 ||
-  new Set(blocks.map((block) => block.name)).size !== 150 ||
-  categories.length !== 15 ||
+  new Set(blocks.map((block) => block.name)).size !== blocks.length ||
   !blocks.every((block) => slug.test(block.slug)) ||
-  !categories.every((category) => blocks.filter((block) => block.category === category).length === 10)
+  established.length !== 150 ||
+  establishedCategories.size !== 15 ||
+  ![...establishedCategories].every(
+    (category) => established.filter((block) => block.category === category).length === 10,
+  )
 ) {
-  throw Error('Expected 150 unique block names and ten blocks in each of 15 categories.');
+  throw Error('Block slugs must be unique and the original fifteen ten-block categories must remain intact.');
 }

@@ -13,7 +13,72 @@ const event = (title: string, date: string, detail: string, state: 'complete' | 
   detail,
   state,
 });
+export const editorialExamples = {
+  'editorial-profile': {
+    profile: {
+      name: 'Fieldwork Studio',
+      monogram: 'FW',
+      identity: 'Interface engineering and systems design',
+      status: 'LAB EDITION',
+      facts: [
+        { label: 'Focus', value: 'Interfaces, tooling, documentation' },
+        { label: 'Build', value: 'Static HTML and CSS' },
+      ],
+      links: [
+        {
+          label: 'Selected work',
+          detail: 'Projects, releases, and decisions',
+          href: '/blocks/editorial-specimen/#work',
+        },
+        {
+          label: 'Activity',
+          detail: 'Recorded work in the last four weeks',
+          href: '/blocks/editorial-specimen/#activity',
+        },
+      ],
+    },
+  },
+  'editorial-work-ledger': {
+    entries: [
+      {
+        name: 'Relay Console',
+        period: '2026 / Q4',
+        summary: 'A keyboard-first interface for inspecting queued work.',
+        state: 'Published',
+        detail: 'The design keeps review evidence beside the queue and lets each panel reflow on a narrow screen.',
+        tags: ['Keyboard', 'Workflow'],
+      },
+      {
+        name: 'Field Notes',
+        period: '2026 / Q3',
+        summary: 'A lined knowledge base for operational decisions.',
+        state: 'Archive',
+        detail: 'Paired entries show decisions and their supporting evidence without requiring a secondary page.',
+        tags: ['Editorial', 'Archive'],
+      },
+    ],
+  },
+  'editorial-activity': {
+    label: 'Recorded actions by week and weekday',
+    columns: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+    rows: [
+      { label: 'W01', values: [2, 0, 3, 2, 1] },
+      { label: 'W02', values: [4, 1, 2, 0, 2] },
+      { label: 'W03', values: [1, 5, null, 4, 1] },
+      { label: 'W04', values: [2, 3, 0, 1, 3] },
+    ],
+  },
+  'editorial-colophon': {
+    details: [
+      { key: 'Edition', value: 'Fieldwork / 01' },
+      { key: 'Runtime', value: 'None' },
+      { key: 'Data', value: 'Synthetic editorial fixtures' },
+    ],
+    links: [{ label: 'TUI blocks library', href: '/blocks/' }],
+  },
+};
 export const examples: Record<string, object> = {
+  ...editorialExamples,
   ...Object.fromEntries(roadmap.map((row) => [row.slug, decodeExample(row.kind, row.raw)])),
   'workspace-navigation': {
     destinations: [

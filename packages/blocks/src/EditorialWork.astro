@@ -1,0 +1,41 @@
+---
+import Badge from '../../ui/src/components/Badge.astro';
+import EmptyState from '../../ui/src/components/EmptyState.astro';
+type Entry={name:string;period?:string;summary:string;href?:string;state?:string;detail?:string;tags?:string[]};
+interface Props {title:string;description:string;entries?:Entry[];}
+const {title,description,entries=[]}=Astro.props;
+const id='tui-editorial-work-'+crypto.randomUUID();
+---
+<section aria-labelledby={id} class="editorial-work">
+  <header><h2 id={id} class="tui-type-heading">{title}</h2><p>{description}</p></header>
+  {entries.length ? <ul role="list" class="work-list">
+    {entries.map(entry=><li class="work-row">
+      <p class="work-period tui-type-meta">{entry.period??'Not dated'}</p>
+      <div class="work-body">
+        <div class="work-top"><h3>{entry.href ? <a href={entry.href}>{entry.name}</a> : entry.name}</h3>{entry.state&&<Badge>{entry.state}</Badge>}</div>
+        <p>{entry.summary}</p>
+        {(entry.detail||Boolean(entry.tags?.length))&&<details>
+          <summary>Details<span class="sr-only"> for {entry.name}</span></summary>
+          {entry.detail&&<p>{entry.detail}</p>}
+          {Boolean(entry.tags?.length)&&<ul role="list" aria-label={entry.name+' tags'} class="work-tags">{entry.tags?.map(tag=><li><Badge>{tag}</Badge></li>)}</ul>}
+        </details>}
+      </div>
+    </li>)}
+  </ul> : <EmptyState label="No entries supplied" />}
+</section>
+<style>
+  .editorial-work { container-type:inline-size; min-inline-size:0; color:var(--tui-fg); background:var(--tui-panel); overflow-wrap:anywhere; }
+  header,.work-row { padding:var(--tui-density-pad); }
+  :is(h2,h3,p) { margin:0; }
+  header p,.work-period { color:var(--tui-muted); }
+  .work-list,.work-tags { list-style:none; padding:0; margin:0; }
+  .work-row { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--tui-density-gap); border-block-start:var(--tui-geometry-border) solid var(--tui-line); }
+  @container (min-width:32rem) { .work-row { grid-template-columns:12ch minmax(0,1fr); } }
+  .work-top,.work-tags { display:flex; flex-wrap:wrap; align-items:center; gap:var(--tui-space-2); }
+  .work-top h3 { font-weight:700; }
+  .work-top a { color:var(--tui-accent); text-underline-offset:.2em; }
+  .work-body { display:grid; align-content:start; min-inline-size:0; gap:var(--tui-space-1); }
+  details { margin-block-start:var(--tui-space-1); }
+  details > :not(summary) { margin-block-start:var(--tui-space-2); }
+  summary { min-block-size:var(--tui-density-control); padding-block:var(--tui-space-1); cursor:pointer; }
+</style>

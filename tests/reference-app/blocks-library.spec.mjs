@@ -46,9 +46,9 @@ test('blocks preserve real filtering, disclosure, navigation and exact measureme
   await expect(page.getByText('[PENDING]', { exact: true })).toBeVisible();
 });
 
-test('expanded catalog filters the 150 entries by category and name', async ({ page }) => {
+test('expanded catalog filters entries by category and name', async ({ page }) => {
   await page.goto('/blocks/');
-  await expect(page.getByRole('status')).toHaveText('150 blocks');
+  await expect(page.getByRole('status')).toHaveText(`${blocks.length} blocks`);
   await page.getByRole('combobox', { name: 'Category' }).selectOption('AI & agents');
   await expect(page.getByRole('status')).toHaveText('10 blocks');
   await page.getByRole('searchbox', { name: 'Search blocks' }).fill('prompt playground');
@@ -57,7 +57,7 @@ test('expanded catalog filters the 150 entries by category and name', async ({ p
   await page.getByRole('searchbox', { name: 'Search blocks' }).fill('zz-not-a-block');
   await expect(page.getByRole('status')).toHaveText('No blocks match the filters.');
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(page.getByRole('status')).toHaveText('150 blocks');
+  await expect(page.getByRole('status')).toHaveText(`${blocks.length} blocks`);
   await expect(page.getByRole('searchbox', { name: 'Search blocks' })).toBeFocused();
 });
 
@@ -86,4 +86,29 @@ test('new block patterns preserve draft, checklist, change, facts and progress b
   await page.goto('/blocks/token-budget-meter/');
   await expect(page.getByRole('progressbar', { name: 'Input context' })).toHaveAttribute('value', '48000');
   await expect(page.getByText('Progress unavailable', { exact: true })).toBeVisible();
+});
+
+test('editorial specimen keeps navigation, disclosures and data available without scripts', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+    viewport: { width: 320, height: 800 },
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto('/blocks/editorial-specimen/');
+    await expect(page.locator('script')).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: 'Fieldwork Studio' })).toBeVisible();
+    await page.getByRole('link', { name: /Selected work/ }).click();
+    await expect(page).toHaveURL(/#work$/);
+    await page.locator('summary').filter({ hasText: 'Details for Relay Console' }).press('Enter');
+    await expect(page.getByText(/keeps review evidence beside/)).toBeVisible();
+    await expect(page.getByRole('table').getByRole('cell', { name: '—', exact: true })).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  } finally {
+    await context.close();
+  }
 });

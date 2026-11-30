@@ -260,6 +260,6 @@ for (const empty of [
 ])
   assert(html.includes(empty), 'Missing empty state: ' + empty);
 console.log(
-  'registry workflow passed: 150 installed blocks, isolated Astro/Tailwind source install, partial/repeat, dry run + diff, incompatible version, dirty files, update, rollback, traversal, dependency and symlink rejection',
+  'registry workflow passed: catalog blocks installed, isolated Astro/Tailwind source install, partial/repeat, dry run + diff, incompatible version, dirty files, update, rollback, traversal, dependency and symlink rejection',
 );
 console.log('fixture preserved at ' + app);
