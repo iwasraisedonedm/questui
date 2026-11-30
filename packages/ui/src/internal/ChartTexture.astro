@@ -1,0 +1,24 @@
+---
+interface Props { id: string; ink?: string; phase?: number; mode?: 'dither' | 'hatched' | 'stepped' }
+const { id, ink = 'var(--tui-accent)', phase = 0, mode = 'dither' } = Astro.props;
+const offsets = [
+  'M0 0h2v2H0z M3 3h2v2H3z',
+  'M1 0h2v2H1z M1 3h2v2H1z',
+  'M0 1h2v2H0z M3 1h2v2H3z',
+  'M0 0h2v2H0z M0 2h2v2H0z M3 3h2v2H3z',
+];
+const dot = offsets[phase % offsets.length];
+const hatch = phase % 2 ? 'M-2 2L2 -2M0 6L6 0M4 8L8 4' : 'M-2 4L2 8M0 0L6 6M4 -2L8 2';
+---
+<pattern {id} width="6" height="6" patternUnits="userSpaceOnUse">
+  {mode === 'hatched'
+    ? <path class="tui-chart-texture-hatch" d={hatch} fill="none" stroke={ink} stroke-width="1" />
+    : <path class="tui-chart-texture-ink" d={mode === 'stepped' ? 'M0 0h4v2H0z M2 3h4v2H2z' : dot} fill={ink} shape-rendering="crispEdges" />
+  }
+</pattern>
+<style>
+  @media (forced-colors: active) {
+    .tui-chart-texture-ink { fill: CanvasText; }
+    .tui-chart-texture-hatch { stroke: CanvasText; }
+  }
+</style>

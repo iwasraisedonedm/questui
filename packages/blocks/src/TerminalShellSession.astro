@@ -1,0 +1,110 @@
+---
+type Command = { label: string; command: string; detail?: string; output?: string[] };
+interface Props {
+  label: string;
+  lines: string[];
+  commands: Command[];
+}
+const { label, lines, commands } = Astro.props;
+const rows = [...new Map(commands.filter(x => x.command.trim()).map(x => [x.command.trim(), x])).entries()];
+---
+<tui-template-session class="block min-w-0">
+  <section class="session-frame" aria-label={label}>
+    <header class="session-header">
+      <p class="tui-type-label">Command inspection</p>
+      <p class="tui-type-meta text-terminal-muted">Recorded responses only · no commands are executed</p>
+    </header>
+    {rows.length > 0 && <form data-session-form class="session-form" hidden>
+      <label class="tui-type-meta">Inspect a listed command<input data-session-input class="tui-contract-control" type="text" name="command" autocomplete="off" spellcheck="false" /></label>
+      <button type="submit" class="tui-contract-control">Inspect</button>
+    </form>}
+    <div class="session-output" tabindex="0" role="region" aria-label="Recorded terminal output">
+      {lines.length ? <pre>{lines.join('\n')}</pre> : <p>No recorded output supplied.</p>}
+      <pre data-session-output hidden></pre>
+    </div>
+    <p class="session-feedback tui-type-meta text-terminal-muted" role="status" data-session-status>{rows.length ? "No command selected." : "No commands supplied."}</p>
+    {rows.length > 0 && <details class="session-commands">
+      <summary>Command reference</summary>
+      <dl>
+        {rows.map(([key,{label:title,detail,output}])=>
+          <div data-session-command={key}>
+            <dt><code>{key}</code></dt><dd><strong>{title}</strong>{detail && <p>{detail}</p>}{output?.length ? <pre data-command-output>{output.join('\n')}</pre> : null}</dd>
+          </div>)}
+      </dl>
+    </details>}
+    <footer class="session-footer tui-type-meta"><span>READ ONLY</span><span data-session-keys hidden>Tab: focus · Enter: inspect · ↑/↓: history</span></footer>
+  </section>
+</tui-template-session>
+
+<style>
+  .session-frame { border: var(--tui-semantic-border-normal) solid var(--tui-line); background: var(--tui-bg); min-inline-size: 0; }
+  .session-header,.session-form,.session-output,.session-commands,.session-footer { padding: var(--tui-space-2); }
+  .session-header,.session-form { border-block-end: var(--tui-semantic-border-normal) solid var(--tui-line); }
+  .session-header,.session-footer { background: var(--tui-raised); }
+  .session-form:not([hidden]) { display: flex; flex-wrap: wrap; align-items: end; gap: var(--tui-space-2); }
+  .session-form label { display: grid; gap: var(--tui-space-1); min-inline-size: min(100%, 22ch); flex: 1; }
+  .session-output { overflow: auto; max-block-size: 16rem; }
+  .session-output pre,.session-commands pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .session-output pre:not([hidden]) + pre:not([hidden]) { margin-block-start: var(--tui-space-2); }
+  .session-feedback:not(:empty) { padding-inline: var(--tui-space-2); }
+  .session-commands summary { cursor: pointer; min-block-size: var(--tui-density-control); padding-block: var(--tui-space-1); }
+  .session-commands dl > div { border-block-start: var(--tui-semantic-border-normal) solid var(--tui-line); padding-block: var(--tui-space-2); }
+  .session-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--tui-space-2); border-block-start: var(--tui-semantic-border-normal) solid var(--tui-line); color: var(--tui-muted); }
+  .session-output:focus-visible,.session-commands summary:focus-visible { outline: var(--tui-semantic-border-focus) solid var(--tui-accent); outline-offset: calc(-1 * var(--tui-space-1)); }
+</style>
+<script>
+  class TuiTemplateSession extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      if (this.controller) return;
+      const form = this.querySelector<HTMLFormElement>('[data-session-form]');
+      const input = this.querySelector<HTMLInputElement>('[data-session-input]');
+      const output = this.querySelector<HTMLElement>('[data-session-output]');
+      const status = this.querySelector('[data-session-status]');
+      const keys = this.querySelector<HTMLElement>('[data-session-keys]');
+      if (!form || !input || !output || !status || !keys) return;
+      const commands = new Map<string, string>();
+      for (const row of this.querySelectorAll<HTMLElement>('[data-session-command]')) {
+        const name = row.dataset.sessionCommand;
+        if (name) commands.set(name, row.querySelector('[data-command-output]')?.textContent ?? 'No recorded response.');
+      }
+      const {signal} = (this.controller = new AbortController());
+      const history: string[] = [];
+      let cursor = 0;
+      let draft = '';
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const command = input.value.trim();
+        if (!command) return;
+        if (history.at(-1) !== command) {
+          history.push(command);
+          if (history.length > 30) history.shift();
+        }
+        cursor = history.length;
+        draft = '';
+        const response = commands.get(command);
+        output.textContent = '> ' + command + '\n' + (response ?? 'No matching recorded command. Open Command reference.');
+        output.hidden = false;
+        status.textContent = response === undefined ? 'Command not found in the recording.' : 'Recorded response displayed.';
+        input.value = '';
+        input.focus();
+      }, {signal});
+      input.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') || !history.length) return;
+        event.preventDefault();
+        if (cursor === history.length) draft = input.value;
+        cursor = Math.min(history.length, Math.max(0, cursor + (event.key === 'ArrowUp' ? -1 : 1)));
+        input.value = history[cursor] ?? draft;
+        input.setSelectionRange(input.value.length, input.value.length);
+      }, {signal});
+      form.hidden = false;
+      keys.hidden = false;
+    }
+    disconnectedCallback() {
+      this.controller?.abort();
+      this.controller = undefined;
+    }
+  }
+  if (!customElements.get('tui-template-session')) customElements.define('tui-template-session', TuiTemplateSession);
+</script>

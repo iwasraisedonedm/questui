@@ -1,0 +1,32 @@
+---
+import Frame from '../../components/flagships/FlagshipFrame.astro';
+import ChartVariant from '../../components/termcn/ChartVariant.astro';
+import StyleVariant from '../../components/termcn/StyleVariant.astro';
+import ControlVariant from '../../components/termcn/ControlVariant.astro';
+import {termcnVariants} from '../../lib/termcn-variants.mjs';
+
+export function getStaticPaths() {
+  return ['charts','controls','style'].map(group=>({params:{group},props:{group}}));
+}
+const {group}=Astro.props;
+const entries=Object.entries(termcnVariants).filter(([,scope])=>scope===group).map(([name])=>name);
+const title = {charts:'Chart variations',controls:'Control variations',style:'Visual variations'}[group as 'charts'|'controls'|'style'];
+const Variant=group==='charts'?ChartVariant:group==='controls'?ControlVariant:StyleVariant;
+---
+<Frame {title} regionTitle="Live Astro equivalents" description="TermCN example states, using canonical TUI primitives and semantic Tokyo Night roles.">
+  <div class="tui-flow tui-cell-inset">
+    <nav class="tui-inline-flow" aria-label="Terminal variant groups">
+      <a class="underline" href="/terminal-patterns/">Terminal patterns</a>
+      <a class="underline" href="/terminal-patterns/charts/">Charts</a>
+      <a class="underline" href="/terminal-patterns/controls/">Controls</a>
+      <a class="underline" href="/terminal-patterns/style/">Visual style</a>
+    </nav>
+    <p>{entries.length} distinct working specimens. Ink and OpenTUI share the same browser equivalent when their examples have the same name.</p>
+    <div class:list={['grid min-w-0 gap-3',group!=='charts' && 'lg:grid-cols-2']}>
+      {entries.map(example=><article class="tui-widget min-w-0 scroll-mt-2" id={example} data-termcn-specimen={example}>
+        <header class="tui-widget-header"><h3><a class="underline" href={'#'+example}>{example.replaceAll('-',' ')}</a></h3></header>
+        <div class="tui-widget-body"><Variant {example}/></div>
+      </article>)}
+    </div>
+  </div>
+</Frame>

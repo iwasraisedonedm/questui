@@ -1,3 +1,5 @@
+import { terminalTemplateBlocks } from './terminal-template-catalog.mjs';
+import { signalStudyBlock } from './signal-study-catalog.mjs';
 import { illustrationBlocks } from './illustration-catalog.mjs';
 import { fieldBlocks, operatorBlock } from './field-catalog.mjs';
 import { ariaBlocks } from './aria-catalog.mjs';
@@ -285,6 +287,8 @@ export const blocks = [
   ...ariaBlocks,
   ...fieldBlocks,
   operatorBlock,
+  signalStudyBlock,
+  ...terminalTemplateBlocks,
   ...illustrationBlocks,
 ].map(({ slug, category, title, description, kind, input, layout, ...extras }) => ({
   slug,

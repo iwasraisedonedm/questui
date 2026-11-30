@@ -9,15 +9,16 @@ type Props = HTMLAttributes<'figure'> & {
   unit?: string;
   /** Expose the actual linear coordinate range, not only the marks. */
   showScale?: boolean;
+  texture?: 'solid' | 'dither' | 'hatched' | 'stepped';
 };
-const { label, data, orientation = 'horizontal', unit: unitLabel, showScale = false, class: className, ...attributes } = Astro.props;
+const { label, data, orientation = 'horizontal', unit: unitLabel, showScale = false, texture = 'solid', class: className, ...attributes } = Astro.props;
 const rows = data.filter(row => Number.isFinite(row.value));
 const {lo:min,hi:max} = extent(rows.map(row => row.value),true);
 const position = (value:number) => min === max ? 0 : toUnit(value,min,max)*100;
 const zero = position(0);
 const format = (value:number) => unitLabel ? value + ' ' + unitLabel : String(value);
 ---
-<figure {...attributes} class:list={['tui-chart','tui-chart-frame',className]}>
+<figure {...attributes} data-chart-texture={texture} class:list={['tui-chart','tui-chart-frame',className]}>
   <figcaption class="tui-chart-title">{label}</figcaption>
   {showScale && rows.length > 0 && <p class="tui-type-meta text-terminal-muted">Linear scale: {format(min)} to {format(max)}</p>}
   {rows.length ? (
@@ -37,3 +38,20 @@ const format = (value:number) => unitLabel ? value + ' ' + unitLabel : String(va
     </table>
   </details>
 </figure>
+<style>
+  [data-chart-texture="dither"] .tui-bar-chart__track i {
+    background: repeating-linear-gradient(to right, var(--tui-accent) 0 2px, transparent 2px 4px);
+    border-block-end: var(--tui-semantic-border-normal) solid var(--tui-accent);
+  }
+  [data-chart-texture="hatched"] .tui-bar-chart__track i {
+    background: repeating-linear-gradient(135deg, var(--tui-accent) 0 1px, transparent 1px 4px);
+    border-block-end: var(--tui-semantic-border-normal) solid var(--tui-accent);
+  }
+  [data-chart-texture="stepped"] .tui-bar-chart__track i {
+    background: repeating-linear-gradient(to right, var(--tui-accent) 0 4px, transparent 4px 6px);
+    border-block-end: var(--tui-semantic-border-normal) solid var(--tui-accent);
+  }
+  @media (forced-colors: active) {
+    [data-chart-texture]:not([data-chart-texture="solid"]) .tui-bar-chart__track i { background: Highlight; border-color: CanvasText; }
+  }
+</style>

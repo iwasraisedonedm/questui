@@ -39,3 +39,9 @@ Source replay identities: WebTUI HTML `40fb9d25…`, CSS `1bca225d…`; Tuimorph
 ## Secondary editorial reference: Chánh Đại
 
 [Chánh Đại's portfolio](https://chanhdai.com/) and [lined block examples](https://chanhdai.com/blocks) are a reference for long-form rhythm, compact identity facts, linked rows with shared rules, and small publication metadata. Use the compositional ideas, not the original site's typography, branding, imagery, or interactive stack. See the [editorial blocks and specimen](../components/EDITORIAL-BLOCKS.md) for the library's static Astro implementation.
+
+## Reference adaptation acceptance
+
+A crosswalk records scope and substitutions; it does not count as an implementation. For an adopted reference, compare the rendered states and preserve the layout silhouette, component anatomy, density, ordering, and recognizable interactions as closely as the browser allows. Change only what conflicts with the canonical tokens, geometry, accessibility, or runtime boundaries. Prefer an additive variant of the existing Astro component over a lookalike export. Use Tailwind v4 for tokenized layout and state utilities, with scoped CSS for geometry or interactions that are clearer expressed in CSS.
+
+Record the exact upstream example, the local preview, and deliberate differences in behavior. Test the actual interaction and both Tokyo Night reference themes, not just an install or generated catalog row. Distinguish an equivalent rendered specimen from an exact API port and from an inventory-only mapping.

@@ -1,10 +1,10 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'figure'> & { label: string; values: number[] };
-const { label, values, class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'figure'> & { label: string; texture?: 'solid' | 'dither'; strokeStyle?: 'solid' | 'dashed'; values: number[] };
+const { label, values, texture = 'solid', strokeStyle = 'solid', class: className, ...attributes } = Astro.props;
 const clean = values.filter(Number.isFinite);
 import { extent, unit } from '../internal/visualization';
 const {lo:low,hi:high}=extent(clean);
 const points = clean.map((v,i)=>({x:clean.length===1?60:2+i*116/(clean.length-1),y:high===low?16:30-unit(v,low,high)*28}));
 ---
-<figure {...attributes} class:list={['tui-chart', 'tui-chart-frame',className]}><figcaption class="tui-chart-title">{label}</figcaption>{clean.length ? <svg viewBox="0 0 120 32" aria-hidden="true" class="tui-chart__svg"><polyline points={points.map(p=>p.x+','+p.y).join(' ')} fill="none" stroke="var(--tui-accent)" stroke-width="1.5"/>{clean.length===1 && <circle cx="60" cy="16" r="2" fill="var(--tui-accent)" />}</svg> : <p class="tui-chart-empty">No data available.</p>}<details class="tui-chart__data"><summary>Data values</summary><ol>{clean.map(value=><li>{value}</li>)}</ol></details></figure>
+<figure {...attributes} data-chart-texture={texture} class:list={['tui-chart', 'tui-chart-frame',className]}><figcaption class="tui-chart-title">{label}</figcaption>{clean.length ? <svg viewBox="0 0 120 32" aria-hidden="true" class="tui-chart__svg"><polyline points={points.map(p=>p.x+','+p.y).join(' ')} fill="none" stroke="var(--tui-accent)" stroke-dasharray={strokeStyle === 'dashed' ? '4 3' : undefined} stroke-width="1.5"/>{texture === 'dither' ? points.map(p=><rect x={p.x-1.5} y={p.y-1.5} width="3" height="3" fill="var(--tui-accent)" />) : clean.length===1 && <circle cx="60" cy="16" r="2" fill="var(--tui-accent)" />}</svg> : <p class="tui-chart-empty">No data available.</p>}<details class="tui-chart__data"><summary>Data values</summary><ol>{clean.map(value=><li>{value}</li>)}</ol></details></figure>

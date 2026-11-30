@@ -1,0 +1,47 @@
+---
+import { AreaChart, BarChart, LineChart, PieChart, RadarChart, Sparkline, StackedBarChart, Table } from 'astro-tui-components';
+import ChartTexture from '../../../../../packages/ui/src/internal/ChartTexture.astro';
+
+interface Props { example: string }
+const { example } = Astro.props;
+const data = [{label:'Mon',value:10},{label:'Tue',value:26},{label:'Wed',value:16},{label:'Thu',value:31}];
+const shares = [{label:'Direct',value:42},{label:'Search',value:31},{label:'Mail',value:17},{label:'Referral',value:10}];
+const profile = [{label:'Reach',value:65},{label:'Coverage',value:92},{label:'Recall',value:72},{label:'Clarity',value:80}];
+const series = [{key:'intake',label:'Intake'},{key:'review',label:'Review'}];
+const stacked = data.map((row,i)=>({label:row.label,values:{intake:row.value,review:[16,10,23,11][i] ?? 0}}));
+const y = (value:number) => 100-value*1.5;
+const lower = stacked.map(({values},i)=>[22+i*80,y(values.intake)]);
+const upper = stacked.map(({values},i)=>[22+i*80,y(values.intake+values.review)]);
+const points=(rows:number[][])=>rows.map(row=>row.join(',')).join(' ');
+const id = 'termcn-stacked-' + crypto.randomUUID();
+const fills = ['stepped','dither','hatched','solid'] as const;
+const labels = {stepped:'Stepped density',dither:'Ordered dots',hatched:'Hatched',solid:'Solid'};
+---
+{example.endsWith('stacking') ? (
+  example.includes('bar-chart') ? <StackedBarChart label="Intake and review by day" {series} data={stacked}/> :
+    <figure class="tui-chart tui-chart-frame">
+      <figcaption class="tui-chart-title">Intake and review · stacked area</figcaption>
+      <svg viewBox="0 0 280 114" aria-hidden="true" class="tui-chart__svg">
+        <defs><ChartTexture id={id} mode="dither"/><ChartTexture id={id+'-review'} mode="hatched" ink="var(--tui-success)"/></defs>
+        <path d="M22 12V100H264" fill="none" stroke="var(--tui-line)" />
+        <polygon points={`22,100 ${points(lower)} 262,100`} fill={`url(#${id})`} stroke="var(--tui-accent)"/>
+        <polygon points={`${points(upper)} ${points([...lower].reverse())}`} fill={`url(#${id}-review)`} stroke="var(--tui-success)"/>
+      </svg>
+      <details class="tui-chart__data"><summary>Data table</summary>
+        <Table compact><thead><tr><th scope="col">Day</th><th scope="col">Intake</th><th scope="col">Review</th></tr></thead><tbody>{stacked.map(({label,values})=><tr><th scope="row">{label}</th><td>{values.intake}</td><td>{values.review}</td></tr>)}</tbody></Table>
+      </details>
+    </figure>
+) : example.includes('line-chart') || example.includes('sparkline') ? (
+  <div class="grid gap-2 sm:grid-cols-2">
+    {(['solid','dashed'] as const).map((strokeStyle)=>example.includes('sparkline')
+      ? <Sparkline label={strokeStyle + ' trace'} values={data.map(x=>x.value)} texture="dither" {strokeStyle} />
+      : <LineChart label={strokeStyle + ' line'} {data} texture="dither" {strokeStyle} />)}
+  </div>
+) : <div class="grid gap-2 sm:grid-cols-2">
+  {fills.map(texture=>
+    example.includes('area-chart') ? <AreaChart label={labels[texture]} {data} {texture} /> :
+    example.includes('bar-chart') ? <BarChart label={labels[texture]} {data} {texture} /> :
+    example.includes('pie-chart') ? <PieChart label={labels[texture]} data={shares} {texture} /> :
+    <RadarChart label={labels[texture]} data={profile} {texture} />
+  )}
+</div>}

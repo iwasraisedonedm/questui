@@ -70,6 +70,8 @@ const kinds = new Set([
   'AriaWorkspace',
   'FieldConsole',
   'OperatorConsole',
+  'ChartSignalStudy',
+  'TerminalTemplate',
   'TerminalIllustration',
 ]);
 const install = 'src/components/tui/blocks/';
@@ -148,6 +150,7 @@ export async function emitBlockFiles(root, block, names) {
   });
   for (const helper of [
     'BlockFrame.astro',
+    'TerminalShellSession.astro',
     'WorkbenchFrame.astro',
     'StudioFrame.astro',
     'workbench-links.ts',

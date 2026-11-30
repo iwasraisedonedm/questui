@@ -1,0 +1,131 @@
+---
+import BlockFrame from './BlockFrame.astro';
+import Checkbox from '../../ui/src/components/Checkbox.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import KeyChord from '../../ui/src/components/KeyChord.astro';
+import Progress from '../../ui/src/components/Progress.astro';
+import Sparkline from '../../ui/src/components/Sparkline.astro';
+import TerminalShellSession from './TerminalShellSession.astro';
+import { workbenchHref } from './workbench-links.ts';
+
+type Layout = 'shell' | 'outline' | 'help' | 'info' | 'access' | 'setup' | 'splash' | 'usage' | 'welcome';
+type Row = { label: string; detail?: string; href?: string; state?: 'done' | 'next' | 'later'; children?: { label: string; detail?: string }[] };
+interface Props {
+  title: string;
+  description: string;
+  layout?: Layout;
+  eyebrow?: string;
+  message?: string;
+  identity?: { mark: string; version?: string };
+  items?: Row[];
+  commands?: { label: string; command: string; detail?: string; output?: string[] }[];
+  lines?: string[];
+  choices?: { legend?: string; name?: string; form?: string; options: { value: string; label: string; description?: string; checked?: boolean; disabled?: boolean }[] };
+  readings?: { label: string; value: number; values?: number[]; goal?: number }[];
+}
+const { title, description, layout = 'shell', eyebrow, message, identity, items = [], commands = [], lines = [], choices, readings = [] } = Astro.props;
+const currentStage = items.findIndex(({ state }) => state === 'next');
+const stateTone = { done: 'success', next: 'accent', later: 'neutral' } as const;
+const links = items.flatMap(({ label, detail, href }) => {
+  const target = workbenchHref(href);
+  return target ? [{ label, detail, href: target }] : [];
+});
+const code = (n: number) => n.toString().padStart(2,'0');
+---
+<BlockFrame {title} {description}>
+  <div class="terminal-template tui-flow" data-template={layout}>
+    {(eyebrow || message) && <header class="template-intro tui-flow">
+      {eyebrow && <p class="tui-type-meta text-terminal-muted">{eyebrow}</p>}
+      {message && <p class="tui-type-heading">{message}</p>}
+    </header>}
+    {layout === 'shell' && <TerminalShellSession label={title + ' inspection'} {lines} {commands} />}
+    {layout === 'outline' && (items.length ? <ul class="template-outline" role="list">{items.map(({label,detail,children})=>
+      <li><strong>{label}</strong>{detail && <p>{detail}</p>}{children?.length ? <ul>{children.map(child=><li>{child.label}{child.detail && <span> · {child.detail}</span>}</li>)}</ul> : null}</li>
+    )}</ul> : <p>No outline entries supplied.</p>)}
+    {layout === 'help' && (commands.length ? <dl class="template-ledger">{commands.map(({command,label,detail})=>
+      <div><dt><code>{command}</code></dt><dd><strong>{label}</strong>{detail && <p>{detail}</p>}</dd></div>
+    )}</dl> : <p>No commands supplied.</p>)}
+    {layout === 'info' && (items.length ? <dl class="template-ledger">{items.map(({label,detail,children})=>
+      <div><dt>{label}</dt><dd>{detail || 'Not supplied'}{children?.length ? <ul>{children.map(child=><li>{child.label}{child.detail && <span> · {child.detail}</span>}</li>)}</ul> : null}</dd></div>
+    )}</dl> : <p>No facts supplied.</p>)}
+    {layout === 'access' && <>
+      {links.length ? <ol class="template-path" role="list">{links.map(({href,label,detail},i)=>
+        <li><span aria-hidden="true" class="template-index">{code(i+1)}</span><div><a class="underline" href={href}>{label}</a>{detail && <p>{detail}</p>}</div></li>
+      )}</ol> : <p>No access routes supplied.</p>}
+      <p class="text-terminal-muted tui-type-meta">The host owns account access and authentication.</p>
+    </>}
+    {layout === 'setup' && <>
+      {items.length ? <ol class="setup-rail" role="list">{items.map(({label,detail,state}, index)=>
+        <li data-stage={state} aria-current={index === currentStage ? 'step' : undefined}>
+          <span aria-hidden="true" class="setup-marker"><i></i></span>
+          <div class="setup-step"><strong>{label}</strong>{detail && <p class="text-terminal-muted">{detail}</p>}</div>
+          {state && <Badge tone={stateTone[state]}>{state}</Badge>}
+        </li>
+      )}</ol> : <p>No setup steps supplied.</p>}
+      {choices?.options.length ? <fieldset class="setup-options">
+        <legend>{choices.legend ?? 'Select features'}</legend>
+        <p class="tui-type-meta text-terminal-muted">Press Space to toggle a focused choice.</p>
+        {choices.options.map(({value,label,description,checked,disabled})=><Checkbox name={choices.name ?? 'feature'} form={choices.form} {value} {checked} {disabled}>
+          <span>{label}{description && <span class="block tui-type-meta text-terminal-muted">{description}</span>}</span>
+        </Checkbox>)}
+        {!choices.form && <p class="tui-type-meta text-terminal-muted">Preview only. Choices stay on this page.</p>}
+      </fieldset> : null}
+    </>}
+    {layout === 'splash' && <div class="template-splash tui-flow">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 144 48"><path d="M8 36V12H40V36ZM56 36V12H88V36ZM104 36V12H136V36ZM22 24H26M70 24H74M118 24H122M40 24H56M88 24H104" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+      {lines.length ? <ul role="list">{lines.map(line=><li>{line}</li>)}</ul> : <p>No startup status supplied.</p>}
+    </div>}
+    {layout === 'usage' && (readings.length ? <div class="template-grid">{readings.filter(({value})=>Number.isFinite(value)).map(({label,value,goal,values})=>
+      <div class="template-cell tui-flow"><h3 class="tui-type-label">{label}</h3><p class="tui-tabular">{value}{Number.isFinite(goal) && goal && goal>0 ? ' / '+goal : ''}</p>
+        {goal && Number.isFinite(goal) && goal>0 ? <Progress label={label + ' progress'} max={goal} value={Math.max(0,Math.min(goal,value))}/> : null}
+        {values?.some(Number.isFinite) && <Sparkline label={label + ' history'} {values} />}
+      </div>
+    )}</div> : <p>No usage values supplied.</p>)}
+    {layout === 'welcome' && <div class="template-grid">
+      <div class="template-cell tui-flow">
+        {identity && <div class="template-identity"><span class="template-monogram">{identity.mark}</span>{identity.version && <Badge>{identity.version}</Badge>}</div>}
+        <h3 class="tui-type-label">Workspace notes</h3>{lines.length ? <ul>{lines.map(line=><li>{line}</li>)}</ul> : <p>No notes supplied.</p>}</div>
+      <div class="template-cell tui-flow"><h3 class="tui-type-label">Destinations</h3>{links.length ? <ul>{links.map(({href,label,detail})=><li><a class="underline" href={href}>{label}</a>{detail && <p>{detail}</p>}</li>)}</ul> : <p>No destinations supplied.</p>}<p class="tui-type-meta"><KeyChord keys={['Tab']} /> to browse links</p></div>
+    </div>}
+  </div>
+</BlockFrame>
+<style>
+  .terminal-template { overflow-wrap: anywhere; }
+  .template-intro, .template-splash {
+    padding: var(--tui-space-3);
+    background: var(--tui-raised);
+    border: var(--tui-semantic-border-normal) solid var(--tui-line);
+  }
+  .template-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30ch),1fr));
+    gap: var(--tui-semantic-border-normal);
+    border: var(--tui-semantic-border-normal) solid var(--tui-line);
+    background: var(--tui-line);
+  }
+  .template-cell { min-inline-size: 0; padding: var(--tui-space-3); background: var(--tui-panel); }
+  .template-cell a, .template-path a { display: inline-flex; align-items: center; min-block-size: var(--tui-density-control); }
+  .template-cell :global(progress) { inline-size: 100%; }
+  .template-cell pre { white-space: pre-wrap; }
+  .template-cell ul, .template-outline ul, .template-ledger ul { padding-inline-start: 2ch; list-style: square; }
+  .template-outline > li, .template-ledger > div, .template-path > li {
+    padding: var(--tui-space-2);
+    border-block-end: var(--tui-semantic-border-normal) solid var(--tui-line);
+  }
+  .template-ledger > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--tui-space-2); }
+  .template-path > li { display: grid; grid-template-columns: 3ch minmax(0,1fr) auto; align-items: start; gap: var(--tui-space-2); }
+  .setup-rail > li { position: relative; display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto; gap: var(--tui-space-2); padding: var(--tui-space-2); align-items: start; }
+  .setup-marker { display: grid; place-items: center; min-block-size: 1lh; color: var(--tui-muted); }
+  .setup-marker > i { display: block; z-index: 1; inline-size: .65em; block-size: .65em; background: var(--tui-panel); border: var(--tui-semantic-border-normal) solid currentColor; }
+  .setup-rail > li:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: calc(var(--tui-space-2) + 1ch); inset-block-start: calc(var(--tui-space-2) + .5lh); inset-block-end: calc(-1 * (var(--tui-space-2) + .5lh)); border-inline-start: var(--tui-semantic-border-normal) solid var(--tui-control-line); pointer-events: none; }
+  .setup-rail > li[data-stage="done"] .setup-marker > i { background: var(--tui-success); color: var(--tui-success); }
+  .setup-rail > li[data-stage="next"] .setup-marker > i { color: var(--tui-accent); border-width: var(--tui-geometry-emphasis); }
+  .setup-options { display: grid; gap: var(--tui-space-2); min-inline-size: 0; border: var(--tui-semantic-border-normal) solid var(--tui-line); background: var(--tui-bg); padding: var(--tui-space-2); }
+  .setup-options :global(label) { min-block-size: var(--tui-density-control); }
+  .setup-options :global(input:focus-visible) { outline: var(--tui-semantic-border-focus) solid var(--tui-accent); outline-offset: var(--tui-space-1); }
+  .template-index { color: var(--tui-accent); }
+  .template-splash { text-align: center; }
+  .template-identity { display: flex; flex-wrap: wrap; align-items: end; gap: var(--tui-space-2); }
+  .template-monogram { display: grid; place-items: center; min-inline-size: 7ch; min-block-size: 3lh; padding: var(--tui-space-1); border: var(--tui-semantic-border-normal) solid var(--tui-control-line); color: var(--tui-accent); font-weight: var(--tui-semantic-type-heading-weight); }
+  .template-splash svg { display: block; inline-size: min(100%, 16ch); margin-inline: auto; color: var(--tui-accent); }
+</style>
