@@ -1,0 +1,78 @@
+---
+import {
+  AsciiGlobe, Badge, Button, CardGroup, DotPattern, GridPattern, TerminalWindow,
+  StatCard, Sparkline, Accordion, Avatar, Tabs, SectionFrame, Stepper,
+} from 'astro-tui-components';
+import {quotes} from '../../lib/instrument-data';
+
+interface Props { slug:string }
+const {slug}=Astro.props;
+const badgeCopy:Record<string,{text:string; mark:string; tone:'neutral'|'accent'|'success'|'warning'|'danger'; field:'flat'|'lines'|'dots'|'grid'}>={
+  'metal-badge':{text:'Instrument',mark:'▪',tone:'neutral',field:'lines'},
+  'stone-badge':{text:'Offline',mark:'∴',tone:'neutral',field:'dots'},
+  'gold-badge':{text:'Reviewed',mark:'■',tone:'warning',field:'flat'},
+  'holo-badge':{text:'Compared',mark:'⊞',tone:'accent',field:'grid'},
+  'glass-badge':{text:'Observation',mark:'□',tone:'neutral',field:'flat'},
+  'neon-badge':{text:'Selected',mark:'>',tone:'accent',field:'flat'},
+  'lightning-badge':{text:'Fast path',mark:'»',tone:'success',field:'lines'},
+  'ascii-badge':{text:'Cell grid',mark:'[+]',tone:'accent',field:'dots'},
+};
+const badge=badgeCopy[slug];
+const Field=badge?.field==='dots'?DotPattern:GridPattern;
+const slices=[
+  {id:'a',label:'0°',content:''},{id:'b',label:'45°',content:''},{id:'c',label:'90°',content:''},
+];
+const previewPanes=[
+  {id:'register',label:'Register',content:''},{id:'series',label:'Series',content:''},{id:'ledger',label:'Ledger',content:''},
+];
+const paths=[{title:'Analysis',href:'/instruments/charts/'},{title:'Records',href:'/instruments/registers/'},{title:'Controls',href:'/instruments/controls/'}];
+---
+{badge && <div class="tui-flow">
+  <Field class="tui-frame min-w-0" spacing={badge.field==='grid'?12:8} opacity={badge.field==='flat'?0:.25}>
+    <div class:list={['p-2',badge.field==='lines' && 'border-s-2 border-terminal-line']}>
+      <Badge tone={badge.tone}><span aria-hidden="true" class="me-2">{badge.mark}</span>{badge.text}</Badge>
+    </div>
+  </Field>
+  <p class="tui-type-meta text-terminal-muted">Tokenized square plate. No glow, metal, glass, or gradient effect.</p>
+</div>}
+{slug==='ascii-turntable' && <div class="tui-flow"><Tabs label="Select a view of the ASCII globe" tabs={slices}>
+  <AsciiGlobe slot="a" label="Globe, zero degrees longitude" size={10} longitude={0}/>
+  <AsciiGlobe slot="b" label="Globe, 45 degrees longitude" size={10} longitude={Math.PI/4}/>
+  <AsciiGlobe slot="c" label="Globe, 90 degrees longitude" size={10} longitude={Math.PI/2}/>
+</Tabs></div>}
+{slug==='bento-gallery' && <div class="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+  <div class="tui-frame tui-flow p-2 min-w-0"><h4 class="tui-type-label">Observed curve</h4><Sparkline label="AXIS" values={quotes[0].values}/></div>
+  <StatCard label="Latest close" value={41.28} unit="USD"/>
+  <StatCard label="Mode" value="Static"/>
+  <div class="tui-frame tui-flow p-2 min-w-0"><h4 class="tui-type-label">Allocation reading</h4><Sparkline label="ORBIT" values={quotes[3].values}/></div>
+</div>}
+{(slug==='browser-window'||slug==='macbook-frame') && <TerminalWindow label={slug==='browser-window'?'preview / instrument.html':'preview / workspace'} >
+  <div class="tui-flow min-w-0 p-2"><p class="tui-type-meta">No simulated OS buttons. Content is real HTML.</p>
+  <Sparkline label="Compact product view" values={quotes[0].values}/></div>
+</TerminalWindow>}
+{slug==='cutout-card' && <SectionFrame heading="Inspection stencil"><DotPattern spacing={9} opacity={.18}>
+  <div class="tui-flow p-3"><Badge>Observation</Badge><h4 class="tui-type-label">Read the plate, then the values</h4><Sparkline label="MERIDIAN" values={quotes[1].values}/></div>
+</DotPattern></SectionFrame>}
+{slug==='card-grid' && <CardGroup label="Instrument lanes" connected minWidth={120}>
+  {quotes.slice(0,3).map(row=><StatCard label={row.label} value={row.price} unit="USD" detail={row.change}/>)}
+</CardGroup>}
+{(slug==='project-index'||slug==='card-list') && <div class="tui-flow">{paths.map(path=><div class="tui-frame flex flex-wrap items-center justify-between gap-2 p-2"><h4 class="tui-type-label">{path.title}</h4><Button href={path.href} variant="quiet" size="sm">Inspect {path.title.toLowerCase()}</Button></div>)}</div>}
+{(slug==='card-stack'||slug==='screen-shuffle') && <Tabs label={slug==='card-stack'?'Browse the three cards':'Select a screen preview'} tabs={previewPanes}>
+  <StatCard slot="register" label="Record snapshot" value={4} detail="Four quote rows"/>
+  <Sparkline slot="series" label="AXIS sample window" values={quotes[0].values}/>
+  <StatCard slot="ledger" label="Settlement ledger" value={4} detail="Four recorded entries"/>
+</Tabs>}
+{slug==='project-card' && <div class="tui-frame tui-flow p-2"><h4 class="tui-type-label">Instrument study</h4><p class="tui-type-meta">Compare samples, account reading and settlement.</p><Button href="/blocks/instrument-tradeboard/" size="sm">Open research dashboard</Button></div>}
+{slug==='info-card' && <div class="tui-frame tui-flow p-2"><Badge tone="neutral">Read only</Badge><h4 class="tui-type-label">Working without a feed?</h4><p class="tui-type-meta">Open the coverage notes to see the origin and time of each fixed sample.</p><Button href="/instruments/" variant="outline" size="sm">Review coverage</Button></div>}
+{slug==='avatar-stack' && <ul class="flex min-w-0 flex-wrap gap-2" aria-label="Reviewers">
+  {['Risk','Treasury','Control'].map(name=><li class="flex min-w-0 items-center gap-1"><Avatar initials={name.slice(0,1)} size="sm" aria-hidden="true"/><span class="tui-type-meta">{name}</span></li>)}
+</ul>}
+{slug==='mouse-trail-cta' && <GridPattern opacity={.2}>
+  <div class="tui-flow p-3"><h4 class="tui-type-label">Go to the local execution study</h4><Button href="/blocks/instrument-terminal-cex/" variant="outline" class="transition-colors hover:bg-terminal-raised focus-visible:bg-terminal-raised motion-reduce:transition-none">Open terminal</Button></div>
+</GridPattern>}
+{slug==='macos-dock' && <nav aria-label="Instrument quick access" class="tui-inline-flow tui-frame p-2">
+  {paths.map(path=><Button href={path.href} size="sm" variant="quiet">{path.title}</Button>)}
+</nav>}
+{slug==='accordion' && <Accordion title="What does the fixture include?">
+  <Stepper label="Three operator reviews" steps={[{label:'Read sample'},{label:'Verify values'},{label:'Review state'}]}/>
+</Accordion>}

@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { roadmap, decodeExample } from '../packages/blocks/src/roadmap.mjs';
+import { instrumentCoverage } from '../apps/docs/src/lib/instrument-coverage.mjs';
+import { instrumentBlocks } from '../packages/blocks/src/instrument-catalog.mjs';
 import { termcnVariants } from '../apps/docs/src/lib/termcn-variants.mjs';
 import { illustrationFamilies } from '../packages/blocks/src/illustration-catalog.mjs';
 import { blocks, blockDescriptor, emitBlockFiles } from '../apps/docs/src/lib/registry-blocks.mjs';
@@ -248,10 +250,48 @@ if (mode === 'registry' || mode === 'all') {
   console.log(`block registry verification passed: ${blocks.length} routes and complete install closures`);
 
   const agentIndex = await read('apps/docs/dist/llms.txt');
-  for (const path of ['/widgets/diagram-atlas/', '/illustrations/', '/terminal-study/', '/terminal-patterns/']) {
+  for (const path of [
+    '/widgets/diagram-atlas/',
+    '/illustrations/',
+    '/terminal-study/',
+    '/terminal-patterns/',
+    '/instruments/',
+  ]) {
     assert.ok(agentIndex.includes(`](${path})`), `Missing agent discovery link: ${path}`);
     await read(`apps/docs/dist${path}index.html`);
   }
+  const instrumentIndex = await read('apps/docs/dist/instruments/index.html');
+  const instrumentIds = instrumentCoverage.map(([id]) => id);
+  assert.equal(instrumentIds.length, 116, 'Pinned free catalog count changed');
+  assert.equal(new Set(instrumentIds).size, instrumentIds.length, 'Duplicate instrument reference');
+  for (const group of ['charts', 'registers', 'controls', 'visuals']) {
+    const html = await read(`apps/docs/dist/instruments/${group}/index.html`);
+    const expected = instrumentCoverage.filter(([, , scope]) => group === scope).map(([id]) => id);
+    equalSets(
+      [...html.matchAll(/data-instrument-specimen="([^"]+)"/gu)].map((match) => match[1]),
+      expected,
+      `Instrument ${group} live specimens`,
+    );
+    assert.equal([...html.matchAll(/data-instrument-fixture(?:="")?>/gu)].length, expected.length);
+    assert.ok(!/data-instrument-fixture(?:="")?>\s*<\/div>/u.test(html), `Empty instrument fixture: ${group}`);
+  }
+  const componentIndex = await read('apps/docs/dist/components/index.html');
+  for (const [id, , group, canonical] of instrumentCoverage)
+    if (group === 'canonical') {
+      assert.ok(instrumentIndex.includes(`id="${id}"`));
+      assert.ok(componentIndex.includes(`id="component-${canonical}"`), `Missing reuse: ${id}`);
+    }
+  assert.equal(instrumentBlocks.length, 19, 'Pinned dashboard and landing count changed');
+  for (const { slug, kind } of instrumentBlocks) {
+    assert.ok(instrumentIndex.includes(`href="/blocks/${slug}/"`));
+    assert.ok(blockItems.some(({ name }) => name === 'block-' + slug));
+    const html = await read(`apps/docs/dist/blocks/${slug}/index.html`);
+    const attribute = kind === 'InstrumentDesk' ? 'data-instrument-desk' : 'data-instrument-landing';
+    assert.ok(html.includes(attribute + '='), `Missing composed instrument preview: ${slug}`);
+  }
+  console.log(
+    `Instrument verification passed: ${instrumentIds.length} component references and ${instrumentBlocks.length} installable screens.`,
+  );
   const termcnRows = (await read('docs/references/TERMCN-EXAMPLES.tsv')).trimEnd().split('\n').slice(1);
   const linked = new Set(termcnRows.map((row) => row.split('\t')[3]));
   for (const group of ['charts', 'controls', 'style']) {

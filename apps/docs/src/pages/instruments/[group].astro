@@ -1,0 +1,36 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Frame from '../../components/flagships/FlagshipFrame.astro';
+import InstrumentNav from '../../components/instruments/InstrumentNav.astro';
+import ChartSpecimen from '../../components/instruments/ChartSpecimen.astro';
+import RecordSpecimen from '../../components/instruments/RecordSpecimen.astro';
+import ControlSpecimen from '../../components/instruments/ControlSpecimen.astro';
+import VisualSpecimen from '../../components/instruments/VisualSpecimen.astro';
+import { instrumentCoverage } from '../../lib/instrument-coverage.mjs';
+
+export const getStaticPaths = (()=>[
+  { params:{group:'charts'}, props:{title:'Instrument charts'} },
+  { params:{group:'registers'}, props:{title:'Instrument registers'} },
+  { params:{group:'controls'}, props:{title:'Instrument controls'} },
+  { params:{group:'visuals'}, props:{title:'Instrument visuals'} },
+]) satisfies GetStaticPaths;
+const {group}=Astro.params;
+const {title}=Astro.props;
+const Specimen=group==='charts'?ChartSpecimen:group==='registers'?RecordSpecimen:group==='controls'?ControlSpecimen:VisualSpecimen;
+const entries=instrumentCoverage.filter(row=>row[2]===group);
+---
+<Frame {title} regionTitle="Working reference specimens" description="Tokenized, native Astro interpretations of the public ssych catalog.">
+  <div class="tui-flow tui-cell-inset">
+    <InstrumentNav/>
+    <p class="tui-type-meta">{entries.length} examples in this group. Chart coordinates, totals and states can be checked against the underlying fixture values.</p>
+    <ul aria-label="Jump to a specimen" class="flex min-w-0 flex-wrap gap-x-3 gap-y-1">
+      {entries.map(([slug,title])=><li class="tui-type-meta"><a class="inline-flex min-h-6 items-center underline" href={'#'+slug}>{title}</a></li>)}
+    </ul>
+    <div class:list={['grid min-w-0 gap-2',group==='visuals' && 'md:grid-cols-2']}>
+      {entries.map(([slug,title,,,note])=><article id={slug} class="tui-widget min-w-0 scroll-mt-2" data-instrument-specimen={slug}>
+        <header class="tui-widget-header"><h3><a class="underline" href={'#'+slug}>{title}</a></h3></header>
+        <div class="tui-widget-body tui-flow min-w-0"><div class="tui-flow min-w-0" data-instrument-fixture><Specimen {slug}/></div>{note&&<p class="tui-type-meta text-terminal-muted">{note}</p>}</div>
+      </article>)}
+    </div>
+  </div>
+</Frame>

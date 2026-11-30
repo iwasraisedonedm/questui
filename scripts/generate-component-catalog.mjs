@@ -100,6 +100,7 @@ writeFileSync(
     '- [Starter catalog](/starter-catalog.json)',
     '- [Page layouts](/pages/): Full-page compositions; [page catalog](/page-catalog.json).',
     '- [Widget recipes](/widgets/)',
+    '- [Instrument library](/instruments/): Dense market, finance, compute and agent examples with installable dashboards and landing compositions.',
     '- [Terminal patterns](/terminal-patterns/): Nine installable templates and six optional chart textures.',
     '- [Terminal study](/terminal-study/): Tokenized prose, theme roles, optional motion, and a recorded operator session.',
     '- [Diagram atlas](/widgets/diagram-atlas/): Find a diagram by type before opening the widget recipe.',

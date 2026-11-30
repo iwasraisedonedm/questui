@@ -1,0 +1,29 @@
+<script>
+  function enhanceCharts() {
+    for (const chart of document.querySelectorAll<HTMLElement>('[data-chart-inspection]:not([data-chart-ready])')) {
+      const controls=chart.querySelector<HTMLElement>('[data-chart-controls]');
+      const input=controls?.querySelector('input');
+      const readout=controls?.querySelector('[data-chart-readout]');
+      const cursor=chart.querySelector('[data-chart-cursor]');
+      const rows=chart.querySelectorAll<HTMLTableRowElement>('[data-chart-sample]');
+      const headers=Array.from(chart.querySelectorAll('thead th')).slice(1);
+      const cursorY=cursor?.getAttribute('data-chart-cursor');
+      if (!controls||!input||!readout||!cursor||!rows.length||!cursorY) continue;
+      const update=()=>{
+        const row=rows[input.valueAsNumber];
+        if (!row) return;
+        const text=[row.cells[0].textContent?.trim(),...headers.map((h,i)=>h.textContent?.trim()+': '+row.cells[i+1]?.textContent?.trim())].join(' · ');
+        readout.textContent=text;
+        input.setAttribute('aria-valuetext',text);
+        cursor.setAttribute('d','M'+row.dataset.position+' '+cursorY);
+      };
+      input.addEventListener('input',update);
+      update();
+      cursor.removeAttribute('visibility');
+      controls.hidden=false;
+      chart.dataset.chartReady='';
+    }
+  }
+  enhanceCharts();
+  document.addEventListener('astro:page-load',enhanceCharts);
+</script>

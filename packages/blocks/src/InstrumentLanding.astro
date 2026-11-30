@@ -1,0 +1,54 @@
+---
+import type { ComponentProps } from 'astro/types';
+import AsciiGlobe from '../../ui/src/components/AsciiGlobe.astro';
+import CandlestickChart from '../../ui/src/components/CandlestickChart.astro';
+import SankeyChart from '../../ui/src/components/SankeyChart.astro';
+import Button from '../../ui/src/components/Button.astro';
+import StatCard from '../../ui/src/components/StatCard.astro';
+import Stepper from '../../ui/src/components/Stepper.astro';
+import DefinitionList from '../../ui/src/components/DefinitionList.astro';
+
+type Props={
+  title:string; description:string;
+  layout:'ascii'|'product'|'settlement'|'library';
+  overline?:string; headline?:string;
+  action?:{label:string;href:string};
+  secondary?:{label:string;href:string};
+  metrics?:ComponentProps<typeof StatCard>[];
+  candles?:ComponentProps<typeof CandlestickChart>['data'];
+  flow?:ComponentProps<typeof SankeyChart>['data'];
+  features?:{label:string; detail:string}[];
+  steps?:ComponentProps<typeof Stepper>['steps'];
+};
+const {title,description,layout,overline,headline,action,secondary,metrics=[],candles,flow,features=[],steps=[]}=Astro.props;
+---
+<section class="tui-contract tui-flow min-w-0" aria-label={title} data-tui-density="compact" data-tui-cells data-instrument-landing={layout}>
+  <div class="landing-hero tui-frame min-w-0">
+    <div class="tui-flow p-3 min-w-0">
+      {overline&&<p class="tui-type-meta text-terminal-accent">{overline}</p>}
+      <h2 class="tui-type-page wrap-anywhere">{headline??title}</h2>
+      <p class="max-w-prose wrap-anywhere">{description}</p>
+      {(action||secondary)&&<div class="tui-inline-flow">{action&&<Button href={action.href}>{action.label}</Button>}{secondary&&<Button variant="outline" href={secondary.href}>{secondary.label}</Button>}</div>}
+    </div>
+    {layout==='ascii'&&<AsciiGlobe class="landing-plate landing-plate--art" label="Static ASCII globe with coordinate grid" size={13}/>}
+    {layout==='product'&&candles&&<CandlestickChart class="landing-plate" label="Product preview · Example candle readings" data={candles} volume wide/>}
+    {layout==='settlement'&&flow&&<SankeyChart class="landing-plate" label="Settlement routing" data={flow} unitLabel="Amount"/>}
+    {layout==='library'&&features.length>0&&<DefinitionList class="landing-plate p-3" items={features.map(feature=>({term:feature.label,definition:feature.detail}))}/>}
+  </div>
+  {metrics.length>0&&<div class="landing-cells">{metrics.map(metric=><StatCard {...metric}/>)}</div>}
+  {features.length>0 && layout!=='library' && <div class="landing-cells">{features.map((feature,i)=><article class="tui-frame tui-flow min-w-0 p-3">
+    <p class="tui-type-meta text-terminal-muted" aria-hidden="true">/{String(i+1).padStart(2,'0')}</p><h3 class="tui-type-label wrap-anywhere">{feature.label}</h3><p class="tui-type-meta wrap-anywhere">{feature.detail}</p>
+  </article>)}</div>}
+  {steps.length>0&&<Stepper label="How it works" {steps}/>}
+</section>
+<style>
+  .landing-hero { display: grid; align-items: stretch; grid-template-columns: minmax(0,1fr); }
+  .landing-hero .landing-plate { margin: 0; min-inline-size: 0; background: var(--tui-raised); border: 0; border-block-start: var(--tui-geometry-border) solid var(--tui-line); }
+  .landing-plate--art { display: grid; place-items: center; }
+  .landing-cells { display: grid; gap: var(--tui-space-2); grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+  .tui-contract { container-type: inline-size; }
+  @container (min-width: 46rem) {
+    .landing-hero:has(.landing-plate) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .landing-hero .landing-plate { border-block-start: 0; border-inline-start: var(--tui-geometry-border) solid var(--tui-line); }
+  }
+</style>

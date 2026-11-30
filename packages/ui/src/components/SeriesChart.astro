@@ -1,0 +1,68 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import ChartInspection from '../internal/ChartInspection.astro';
+import { extent, palette, unit } from '../internal/visualization';
+
+type Series = { key:string; label:string };
+type Sample = { label:string; values:Record<string, number | null | undefined> };
+type Props = HTMLAttributes<'figure'> & {
+  label:string; series:Series[]; data:Sample[]; unitLabel?:string;
+  baseline?:number; inspect?:boolean;
+};
+const {label,series,data,unitLabel,baseline,inspect=false,class:className,...attributes}=Astro.props;
+const unique=[...new Map(series.filter(s=>s.key && s.label).map(s=>[s.key,s])).values()];
+const values=data.map(row=>unique.map(s=>{
+  const value=row.values[s.key];
+  return typeof value==='number' && Number.isFinite(value) ? value : null;
+}));
+const available=values.flatMap(row=>row.filter((v):v is number=>v!==null));
+const reference=Number.isFinite(baseline) ? baseline : undefined;
+const {lo,hi}=extent(reference===undefined ? available : [...available,reference]);
+const x=(i:number)=>data.length===1 ? 160 : 16+i*288/Math.max(1,data.length-1);
+const y=(v:number)=>108-92*unit(v,lo,hi);
+const dash=['','6 3','2 2','8 2 2 2','3 2 1 2'];
+const tracks=unique.map((s,j)=>{
+  let active=false;
+  let path='';
+  const markers: {x:number;y:number}[]=[];
+  values.forEach((cells,i)=>{
+    const value=cells[j];
+    if (value===null) { active=false; return; }
+    const xy=[x(i),y(value)];
+    path+=(active?' L':' M')+xy.join(' ');
+    active=true;
+    if ((i===0||values[i-1][j]===null)&&(i===values.length-1||values[i+1][j]===null)) markers.push({x:xy[0],y:xy[1]});
+  });
+  return {...s,path,markers,color:palette[j%palette.length],dash:dash[j%dash.length]};
+});
+const id='series-'+crypto.randomUUID();
+---
+<figure {...attributes} class:list={['tui-chart tui-frame min-w-0 p-2',className]} data-chart-inspection={inspect && available.length>0 ? '' : undefined}>
+  <figcaption class="tui-type-label">{label}</figcaption>
+  {available.length ? <>
+    <ul class="flex min-w-0 flex-wrap gap-x-3 gap-y-1 tui-type-meta" aria-label="Chart series">
+      {tracks.map(track=><li class="inline-flex min-w-0 items-center gap-1 wrap-anywhere"><svg width="24" height="9" viewBox="0 0 24 9" aria-hidden="true"><path d="M0 4.5H24" stroke={track.color} stroke-width="2" stroke-dasharray={track.dash||undefined}/></svg>{track.label}</li>)}
+    </ul>
+    <svg viewBox="0 0 320 124" class="tui-chart__svg" aria-hidden="true">
+      <path d="M16 16H304 M16 62H304 M16 108H304" fill="none" stroke="var(--tui-line)" vector-effect="non-scaling-stroke"/>
+      {reference!==undefined && <path d={`M16 ${y(reference)}H304`} stroke="var(--tui-muted)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>}
+      {tracks.map(track=><g><path d={track.path.trim()} fill="none" stroke={track.color} stroke-width="1.5" stroke-dasharray={track.dash||undefined} vector-effect="non-scaling-stroke"/>
+        {track.markers.map(mark=><rect x={mark.x-1.5} y={mark.y-1.5} width="3" height="3" fill={track.color}/>)}</g>)}
+      {inspect && <path data-chart-cursor="14V110" d={`M${x(0)} 14V110`} stroke="var(--tui-fg)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke" visibility="hidden"/>}
+    </svg>
+    <p class="tui-type-meta tabular-nums">{data[0].label} to {data.at(-1)?.label} · {lo} to {hi}{unitLabel && ' '+unitLabel}{reference!==undefined && ' · Reference '+reference}</p>
+    {inspect && <div data-chart-controls hidden class="mt-2 min-w-0">
+      <label for={id} class="tui-type-label">Inspect a sample</label>
+      <input id={id} class="block w-full accent-terminal-accent" type="range" min="0" max={Math.max(0,data.length-1)} value="0" step="1" disabled={data.length===1} />
+      <p data-chart-readout class="tui-type-meta wrap-anywhere tabular-nums"></p>
+    </div>}
+    <details class="tui-chart__data"><summary>Series values</summary>
+      <div class="tui-scroll-region" role="region" aria-label={label+' table'} tabindex="0"><table class="w-full tabular-nums">
+        <caption class="sr-only">{label}{unitLabel && ' · '+unitLabel}</caption>
+        <thead><tr><th scope="col">Sample</th>{unique.map(s=><th scope="col">{s.label}</th>)}</tr></thead>
+        <tbody>{data.map((row,i)=><tr data-chart-sample data-position={x(i)}><th scope="row">{row.label}</th>{values[i].map(v=><td>{v??'—'}</td>)}</tr>)}</tbody>
+      </table></div>
+    </details>
+  </> : <p class="tui-type-meta">No values available.</p>}
+</figure>
+{inspect && <ChartInspection />}

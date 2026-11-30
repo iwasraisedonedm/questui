@@ -1,3 +1,4 @@
+import { instrumentBlocks } from './instrument-catalog.mjs';
 import { terminalTemplateBlocks } from './terminal-template-catalog.mjs';
 import { signalStudyBlock } from './signal-study-catalog.mjs';
 import { illustrationBlocks } from './illustration-catalog.mjs';
@@ -289,6 +290,7 @@ export const blocks = [
   operatorBlock,
   signalStudyBlock,
   ...terminalTemplateBlocks,
+  ...instrumentBlocks,
   ...illustrationBlocks,
 ].map(({ slug, category, title, description, kind, input, layout, ...extras }) => ({
   slug,

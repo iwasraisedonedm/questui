@@ -1,0 +1,118 @@
+---
+import type { ComponentProps } from 'astro/types';
+import MarketDepth from '../../ui/src/components/MarketDepth.astro';
+import CandlestickChart from '../../ui/src/components/CandlestickChart.astro';
+import SeriesChart from '../../ui/src/components/SeriesChart.astro';
+import Treemap from '../../ui/src/components/Treemap.astro';
+import DonutChart from '../../ui/src/components/DonutChart.astro';
+import SankeyChart from '../../ui/src/components/SankeyChart.astro';
+import BarChart from '../../ui/src/components/BarChart.astro';
+import MarketTicket from '../../ui/src/components/MarketTicket.astro';
+import DataGrid from '../../ui/src/components/DataGrid.astro';
+import StatCard from '../../ui/src/components/StatCard.astro';
+import Accordion from '../../ui/src/components/Accordion.astro';
+import Alert from '../../ui/src/components/Alert.astro';
+import Badge from '../../ui/src/components/Badge.astro';
+import ToolCall from '../../ui/src/components/ToolCall.astro';
+import Sparkline from '../../ui/src/components/Sparkline.astro';
+
+type Layout = 'overview'|'allocation'|'accounts'|'discovery'|'screener'|'terminal'|'compute'|'wallet'|'balances'|'payouts'|'money'|'benchmarks'|'watch'|'alerts'|'research';
+type Records = ComponentProps<typeof DataGrid>;
+type Summary = ComponentProps<typeof StatCard>;
+type Points = ComponentProps<typeof BarChart>['data'];
+type Props = {
+  title:string; description:string; layout:Layout;
+  label?:string; timestamp?:string; asOf?:string;
+  stats?:Summary[];
+  records?:Records;
+  book?:ComponentProps<typeof MarketDepth>;
+  candles?:ComponentProps<typeof CandlestickChart>;
+  series?:ComponentProps<typeof SeriesChart>;
+  holdings?:ComponentProps<typeof Treemap>['data'];
+  flows?:ComponentProps<typeof SankeyChart>['data'];
+  activity?:Points;
+  watch?:{label:string; price:number; change:string; values:number[]}[];
+  ticket?:ComponentProps<typeof MarketTicket>;
+  notices?:{label:string; detail:string; tone?:'info'|'warning'|'danger'|'success'}[];
+  sourceNote?:string;
+};
+const {title,description,layout,label,timestamp,asOf,stats=[],records,book,candles,series,holdings,flows,activity,watch=[],ticket,notices=[],sourceNote}=Astro.props;
+const withData=stats.length||records||book||candles||series||holdings||flows||activity||watch.length||ticket||notices.length;
+const seriesFirst=['terminal','research','overview','benchmarks','watch','alerts','wallet'].includes(layout);
+const recordsFirst=['screener','compute','money','accounts','payouts'].includes(layout);
+const isDiscovery=layout==='discovery'||layout==='screener';
+const showWatchTop=layout==='discovery';
+const showAllocation=holdings&&['allocation','overview','accounts','wallet','discovery'].includes(layout);
+const isResearch=layout==='research'||layout==='benchmarks';
+const metricLabel=label??'Instrument';
+const mainCaption={overview:'Balance and records',allocation:'Concentration',accounts:'Account exposures',discovery:'Market discovery',screener:'Instrument screening',terminal:'Trading monitor',compute:'Resource screening',wallet:'Asset positions',balances:'Cash and routing',payouts:'Ledger and settlement',money:'Currency accounts',benchmarks:'Portfolio benchmark',watch:'Market watch',alerts:'Alert review',research:'Research terminal'}[layout];
+---
+<div class="tui-contract tui-flow" data-tui-density="compact" data-tui-cells data-instrument-desk={layout}>
+  <section class="tui-frame tui-frame--workspace tui-flow mt-3 min-w-0" aria-label={title}>
+    <h2 class="tui-frame-title tui-type-page"><span aria-hidden="true">[ </span>{title}<span aria-hidden="true"> ]</span></h2>
+    <header class="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 tui-type-meta">
+      <span>{metricLabel}</span>
+      {asOf && (timestamp ? <time datetime={timestamp}>As of {asOf}</time> : <span>As of {asOf}</span>)}
+      <Badge tone="neutral">Reference only</Badge>
+    </header>
+    <p class="tui-type-meta text-terminal-muted wrap-anywhere">{description}</p>
+    {withData ? <div class="tui-frame tui-frame--region tui-flow min-w-0">
+      <h3 class="tui-frame-title tui-type-label"><span aria-hidden="true">[ </span>{mainCaption}<span aria-hidden="true"> ]</span></h3>
+      {stats.length>0 && <div class="desk-metrics">{stats.map(stat=><StatCard {...stat}/>)}</div>}
+      {recordsFirst && records && <DataGrid {...records}/>}
+      {showWatchTop && watch.length>0 && <ul class="desk-metrics desk-list" aria-label="Watch shelf">{watch.map(row=><li class="tui-frame p-2 min-w-0">
+        <p class="flex min-w-0 flex-wrap justify-between gap-1 tui-type-label tabular-nums"><strong>{row.label}</strong><span>{row.price} · {row.change}</span></p>
+        <Sparkline label={row.label+' samples'} values={row.values}/>
+      </li>)}</ul>}
+      {seriesFirst && (candles||series||book||ticket) && <div class:list={['desk-main',Boolean(book||ticket) && 'desk-main--split',(layout==='terminal'||layout==='research') && book&&ticket&&'desk-main--trade']}>
+        <div class="desk-main-view tui-flow min-w-0">
+          {candles && <CandlestickChart {...candles}/>}
+          {series && <SeriesChart {...series}/>}
+        </div>
+        {book && <MarketDepth {...book}/>}
+        {ticket && <MarketTicket {...ticket}/>}
+      </div>}
+      {showAllocation && <div class:list={['desk-main',layout!=='wallet' && 'desk-main--split']}>
+        <Treemap label={isDiscovery?'Capitalization / signed change':'Allocation by group'} data={holdings} mode={isDiscovery?'change':'allocation'} unitLabel="%"/>
+        {layout!=='wallet' && <DonutChart label="Share of supplied total" data={holdings}/>}
+      </div>}
+      {(flows||activity) && <div class:list={['desk-main',flows&&activity&&'desk-main--split']}>
+        {flows && <SankeyChart label="Cash and settlement routes" data={flows} unitLabel="Amount"/>}
+        {activity && <BarChart label={layout==='compute'?'Available capacity by zone':'Period activity'} data={activity} showScale/>}
+      </div>}
+      {!seriesFirst && (candles||series||book||ticket) && <div class:list={['desk-main',((book||ticket)&&(candles||series)) && 'desk-main--split']}>
+        {(candles||series) && <div class="tui-flow min-w-0">
+          {candles && <CandlestickChart {...candles}/>}
+          {series && <SeriesChart {...series}/>}
+        </div>}
+        {(book||ticket) && <div class="tui-flow min-w-0">
+          {book && <MarketDepth {...book}/>}
+          {ticket && <MarketTicket {...ticket}/>}
+        </div>}
+      </div>}
+      {!recordsFirst && records && <DataGrid {...records}/>}
+      {!showWatchTop && watch.length>0 && <ul class="desk-metrics desk-list" aria-label="Watch shelf">{watch.map(row=><li class="tui-frame p-2 min-w-0">
+        <p class="flex min-w-0 flex-wrap justify-between gap-1 tui-type-label tabular-nums"><strong>{row.label}</strong><span>{row.price} · {row.change}</span></p>
+        <Sparkline label={row.label+' samples'} values={row.values}/>
+      </li>)}</ul>}
+      {notices.map(note=><Accordion title={note.label}><Alert tone={note.tone??'info'}>{note.detail}</Alert></Accordion>)}
+      {isResearch && sourceNote && <ToolCall tool="Source review" status="success" result={sourceNote}/>}
+    </div> : <p class="tui-frame p-2 tui-type-meta">No instrument data supplied.</p>}
+    {sourceNote && !isResearch && <p class="tui-type-meta text-terminal-muted">{sourceNote}</p>}
+  </section>
+</div>
+
+<style>
+  .desk-main, .desk-metrics { display: grid; gap: var(--tui-space-2); min-inline-size: 0; grid-template-columns: minmax(0,1fr); }
+  .desk-metrics { grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+  .desk-list { margin: 0; padding: 0; list-style: none; }
+  .tui-frame--region { container-type: inline-size; }
+  .desk-main { align-items: start; }
+  .desk-main--split { grid-template-columns: repeat(auto-fit,minmax(min(100%,24ch),1fr)); }
+  @container (min-width: 50rem) {
+    .desk-main--split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  }
+  @container (min-width: 67rem) {
+    .desk-main--trade { grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr) minmax(0, 1fr); }
+  }
+</style>
