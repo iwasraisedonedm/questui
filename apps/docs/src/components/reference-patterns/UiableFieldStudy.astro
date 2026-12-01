@@ -1,7 +1,7 @@
 ---
 import { Badge, Button, FormField, Input, InputGroup, KeyChord, Label, OTPInput, PhoneInput, Select, Slider, Spinner, Textarea, Tooltip } from 'questui';
 import StudyMenu from './StudyMenu.astro';
-import { referenceFormField, referenceInputGroup } from '../../lib/catalog/reference-production.mjs';
+import { referenceFormField, referenceInputGroup, referenceOtp } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family:string }
 const { id, family } = Astro.props;
 const variant=id.slice(family.length+1);
@@ -9,8 +9,7 @@ const stem='ui2-'+id;
 const field=family==='input', group=family==='input-group', otp=family==='input-otp';
 const length=variant==='four-digits'?4:6;
 const initial=otp?(variant==='filled'?'123456':variant==='controlled'?'12':variant==='invalid'?'54':undefined):undefined;
-const segmented=['alphanumeric','disabled','form','invalid','separator'].includes(variant);
-const separated=segmented?[length/2,length/2]:[length];
+const otpRecipe=otp?referenceOtp('uiable-'+id):undefined;
 const inForm=field&&['fieldgroup','form'].includes(variant);
 const search=field&&['inline','button-group'].includes(variant);
 const common=field?referenceFormField('uiable-'+id):undefined;
@@ -117,16 +116,13 @@ const OtpShell=variant==='form'?'form':'div';
 </GroupShell>}
 {otp&&<OtpShell method={variant==='form'?'dialog':undefined} class:list={['tui-flow',variant==='form'&&'tui-frame tui-cell-inset']} data-ui2-otp-form={variant==='form'?'':undefined}>
   {variant==='form'&&<p class="tui-type-label">Verify sample access</p>}
-  <OTPInput id={stem} label={variant==='pattern'?'Digits only':'Sample verification code'} {length} value={initial}
-    disabled={variant==='disabled'} aria-invalid={variant==='invalid'||undefined} pattern={variant==='alphanumeric'?'[A-Za-z0-9]{6}':undefined}
-    inputmode={variant==='alphanumeric'?'text':'numeric'} data-ui2-otp required={variant==='form'} aria-describedby={stem+'-help'}/>
-  <div class="tui-inline-flow ui2-otp-display" aria-hidden="true">
-    {separated.map((size,row)=><span class:list={['inline-flex',variant==='outlined'&&'ui2-otp-outline']}>{Array.from({length:size},(_,i)=><span class="tui-frame px-1" data-ui2-digit={row*size+i}>{initial?.[row*size+i]??'·'}</span>)}</span>)}
-  </div>
-  <p class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']} id={stem+'-help'}>
-    {variant==='invalid'?'Sample code incomplete.':variant==='alphanumeric'?'Use letters or numbers.':'Enter '+length+' sample digits.'}
-  </p>
-  {variant==='form'&&<div class="tui-inline-flow"><Button type="submit" size="sm">Verify locally</Button><Button size="sm" variant="quiet" data-ui2-reset-otp>Clear code</Button></div>}
+  <OTPInput id={stem} name="code" label={variant==='pattern'?'Digits only':'Sample verification code'}
+    length={length} mirror="joined" {...otpRecipe?.props} value={initial} data-ui2-otp aria-describedby={stem+'-help'}>
+    <p slot="hint" class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']} id={stem+'-help'}>
+      {variant==='invalid'?'Sample code incomplete.':variant==='alphanumeric'?'Use letters or numbers.':'Enter '+length+' sample digits.'}
+    </p>
+  </OTPInput>
+  {variant==='form'&&<div class="tui-inline-flow"><Button type="submit" size="sm">Check sample format</Button><Button type="reset" size="sm" variant="quiet">Clear code</Button></div>}
 </OtpShell>}
 <p role="status" class="tui-type-meta" data-ui2-field-result>{otp?'No code leaves this preview.':'Local sample. Nothing is sent.'}</p>
 </tui-uiable-field>
@@ -136,7 +132,6 @@ const OtpShell=variant==='form'?'form':'div';
       const result=this.querySelector<HTMLElement>('[data-ui2-field-result]');
       if(!result)return;
       const update=(s:string)=>{result.textContent=s;};
-      const variant=this.dataset.ui2FieldCase;
       const search=this.querySelector<HTMLInputElement>('[data-local-search]');
       const form=this.querySelector<HTMLFormElement>('[data-ui2-local-form]');
       if(form){
@@ -164,15 +159,13 @@ const OtpShell=variant==='form'?'form':'div';
       }
       const otp=this.querySelector<HTMLInputElement>('[data-ui2-otp]');
       if(otp){
-        const updateOtp=()=>{
-          otp.value=otp.value.replace(variant==='alphanumeric'?/[^A-Za-z0-9]/g:/[^0-9]/g,'').slice(0,otp.maxLength);
-          for(const cell of this.querySelectorAll<HTMLElement>('[data-ui2-digit]'))cell.textContent=otp.value[Number(cell.dataset.ui2Digit)]??'·';
-          update(`${otp.value.length} / ${otp.maxLength} characters.`);
-        };
-        otp.oninput=updateOtp;
-        this.querySelector('[data-ui2-reset-otp]')?.addEventListener('click',()=>{otp.value='';updateOtp();otp.focus();});
-        const f=this.querySelector<HTMLFormElement>('form[data-ui2-otp-form]');
-        if(f)f.onsubmit=e=>{e.preventDefault();update('Sample code format verified. Nothing was sent.');};
+        const updateOtp=()=>update(`${otp.value.length} / ${otp.maxLength} characters.`);
+        otp.addEventListener('input',updateOtp);
+        const f=otp.form;
+        if(f){
+          f.addEventListener('reset',()=>window.setTimeout(updateOtp,0));
+          f.addEventListener('submit',e=>{e.preventDefault();update('Format accepted by the browser. No code was sent or verified.');});
+        }
       }
       for(const field of this.querySelectorAll<HTMLInputElement>('[data-file-local]'))field.onchange=()=>{
         const n=field.files?.length??0;update(n?n+' local file selected. No upload.':'No local file selected.');
@@ -205,6 +198,4 @@ const OtpShell=variant==='form'?'form':'div';
   }
   .ui2-input-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10ch),1fr));gap:var(--tui-space-2); }
   .ui2-input-actions { display:grid;grid-template-columns:minmax(0,1fr) auto; }
-  .ui2-otp-display [data-ui2-digit] + [data-ui2-digit] { border-inline-start:0; }
-  .ui2-otp-outline { outline:var(--tui-geometry-border) solid var(--tui-accent); }
 </style>

@@ -1,6 +1,6 @@
 ---
 import { Button, DatePicker, Input, Label, OTPInput, Pagination, Table } from 'questui';
-import { referenceNativeContent } from '../../lib/catalog/reference-production.mjs';
+import { referenceNativeContent, referenceOtp } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const content=referenceNativeContent('nine-'+id);
@@ -30,13 +30,10 @@ const pages = ['System inventory','Service ownership','Verification cadence','Re
   </form>
   <p role="status" class="tui-type-meta" data-nine-task-status>Ready for a sample.</p>
 </tui-nine-task> }
-{ id === 'input-otp-demo' && <tui-nine-task class="tui-flow nine-code">
-  <OTPInput label="Six-digit sample code" length={6} id="nine-code" aria-describedby="nine-otp-hint" data-nine-otp />
-  <div class="tui-inline-flow" aria-hidden="true">
-    {[0,1].map(group=><span class="inline-flex">{[0,1,2].map(cell=><span class="tui-frame px-1" data-nine-digit={group*3+cell}>·</span>)}</span>)}
-  </div>
-  <p id="nine-otp-hint" class="tui-type-meta">Type or paste six sample digits. The two groups mirror the single input.</p>
-</tui-nine-task> }
+{ id === 'input-otp-demo' && <OTPInput label="Six-digit sample code" name="code" {...referenceOtp('nine-input-otp-demo')?.props}
+  id="nine-code" aria-describedby="nine-otp-hint">
+  <p slot="hint" id="nine-otp-hint" class="tui-type-meta">Type or paste six sample digits. The two groups mirror the single input.</p>
+</OTPInput> }
 { id === 'table-demo' && <Table caption="Ranked sample services" {...(content?.exportName==='Table'?content.props:{})}>
   <thead><tr><th scope="col">Service</th><th scope="col">Since</th><th scope="col" class="text-right">Uptime</th></tr></thead>
   <tbody>{rows.map(([name,year,rate])=><tr><th scope="row">{name}</th><td>{year}</td><td class="text-right tabular-nums">{rate}</td></tr>)}</tbody>
@@ -79,12 +76,6 @@ const pages = ['System inventory','Service ownership','Verification cadence','Re
           invalid[0]?.focus();
         };
       }
-      const otp = this.querySelector<HTMLInputElement>('[data-nine-otp]');
-      const digits = this.querySelectorAll<HTMLElement>('[data-nine-digit]');
-      if (otp) otp.oninput = () => {
-        otp.value = otp.value.replace(/[^0-9]/g,'').slice(0,6);
-        digits.forEach((slot,i) => slot.textContent = otp.value[i] ?? '·');
-      };
       const pages = [...this.querySelectorAll<HTMLElement>('[data-nine-page]')];
       if (pages.length) pages.forEach((page,i) => page.hidden = i!==1);
       if (pages.length) this.onclick = event => {
@@ -118,7 +109,6 @@ const pages = ['System inventory','Service ownership','Verification cadence','Re
   if (!customElements.get('tui-nine-task')) customElements.define('tui-nine-task', TuiNineTask);
 </script>
 <style>
-  [data-nine-digit] + [data-nine-digit] { border-inline-start: 0; }
   [data-nine-scrub] { cursor: ew-resize; touch-action: pan-y; }
   [data-nine-error]:empty { display: none; }
 </style>
