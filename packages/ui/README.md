@@ -90,6 +90,40 @@ import { Button } from 'questui';
 
 The same API is available in the `button` registry item.
 
+### Notice, badge, and progress treatments
+
+`Alert` uses `treatment="light"`, `"outline"`, `"solid"`, or `"rail"`. Provide
+a decorative `icon` through its named slot when needed. An optional `action`
+slot accepts a real link or control supplied by the application. Set
+`announcement="off"` on persistent notices. Opt in to `"polite"` for updates
+or `"assertive"` only for urgent changes. Omitting the new props keeps the
+existing alert behavior.
+
+`Badge` uses `treatment="light"`, `"outline"`, `"solid"`, or `"marked"` with a
+square leading rule. It also accepts `size="xs"`, `"sm"`, `"md"`, or `"lg"`.
+Both components use `signalTone` for treatment color: `primary`, `secondary`,
+`info`, `danger`, `warning`, `success`, or `inverse`. Existing `tone` values
+still work without a treatment.
+
+`Progress` uses the same seven values via `tone`, with optional `size="sm"`,
+`"md"`, or `"lg"`. Supply a descriptive label and actual measured value;
+omit the value when completion is unknown.
+
+```astro
+---
+import { Alert, Badge, Progress } from 'questui';
+---
+<Alert treatment="rail" signalTone="warning" announcement="off">
+  <span slot="icon">!</span>
+  <strong>Storage is nearly full</strong>
+  <p>Move old exports before running another backup.</p>
+</Alert>
+<Badge treatment="marked" signalTone="success">Ready</Badge>
+<Progress label="Files uploaded" value={34} max={50} tone="success" />
+```
+
+The same APIs are available in the `alert`, `badge`, and `progress` registry items.
+
 ## Shared design system
 
 Use data-tui-contract on the application scope and compose with the existing frame, widget, density and state recipes. The [implementation guide](../../design/DESIGN.md#20--design-system-coverage-and-authoring) covers the design families, custom palette validation and legacy exceptions. The canonical manifest and CSS exports are unchanged.

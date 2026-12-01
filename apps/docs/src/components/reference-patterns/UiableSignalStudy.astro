@@ -1,5 +1,6 @@
 ---
 import { Alert, Avatar, Badge, Button, Spinner } from 'questui';
+import { referenceAlertVariant, referenceBadgeVariant } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string;family:string}
 const {id,family}=Astro.props;
 const v=id.slice(family.length+1);
@@ -16,13 +17,18 @@ const words={
  warning:['Review needed','The next sample run will use its last retry.','!'],
 };
 const item=words[tone as keyof typeof words];
-const toneMap={danger:'danger',success:'success',warning:'warning',dark:'neutral',info:'accent',primary:'accent',secondary:'neutral'} as const;
+const alertVariant=referenceAlertVariant('uiable-'+id);
+const badgeVariant=referenceBadgeVariant('uiable-'+id);
 const author=[['Riley Kim','RK','reference-operator.svg'],['Lee Chen','LC','reference-operator-2.svg'],['Ari Dean','AD','reference-operator-3.svg']];
 const action=v==='action', dismiss=treatment==='dismissible', isAlert=family==='alert';
 const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
 ---
 <tui-uiable-signal class="tui-flow" data-signal-family={family}>
-  {isAlert&&<>
+  {alertVariant&&(alertVariant.icon
+    ? <Alert {...alertVariant.props}><span slot="icon">{item[2]}</span><strong>{item[0]}</strong><p>{item[1]}</p></Alert>
+    : <Alert {...alertVariant.props}><strong>{item[0]}</strong><p>{item[1]}</p></Alert>
+  )}
+  {isAlert&&!alertVariant&&<>
     <Alert tone={tone==='danger'?'danger':tone==='success'?'success':tone==='warning'?'warning':'info'}
       class="ui3-signal" data-style={treatment} data-semantic={tone} data-ui3-alert>
       <div class="ui3-alert-copy">
@@ -37,8 +43,8 @@ const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
     </Alert>
     {dismiss&&<Button size="sm" variant="outline" aria-label="Restore notice" data-ui3-restore hidden>Restore notice</Button>}
   </>}
-  {!isAlert&&match&&<div class="tui-inline-flow">
-    <Badge tone={toneMap[tone as keyof typeof toneMap]} class="ui3-signal" data-style={treatment} data-semantic={tone}>
+  {badgeVariant&&<div class="tui-inline-flow">
+    <Badge {...badgeVariant}>
       {item[0]}
     </Badge>
   </div>}
@@ -61,7 +67,7 @@ const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
   </div>}
   {!isAlert&&v==='icon'&&<div class="tui-inline-flow"><Badge tone="success">[✓] Verified</Badge><Badge tone="accent">[◇] Bookmarked</Badge></div>}
   {!isAlert&&v==='link'&&<Badge tone="accent"><a class="underline" href="#run-now">Open sample record ↗</a></Badge>}
-  {!isAlert&&v==='sizes'&&<div class="tui-inline-flow items-center">{['XS','Small','Default','Large'].map((label,i)=><Badge class={'ui3-badge-size-'+i}>{label}</Badge>)}</div>}
+  {!isAlert&&v==='sizes'&&<div class="tui-inline-flow items-center">{(['xs','sm','md','lg'] as const).map((size,i)=><Badge {size}>{['XS','Small','Default','Large'][i]}</Badge>)}</div>}
   {!isAlert&&v==='spinner'&&<div class="tui-inline-flow"><Badge class="gap-1"><Spinner size="sm" aria-hidden="true"/> Deleting preview</Badge><Badge tone="accent" class="gap-1">Generating preview <Spinner size="sm" aria-hidden="true"/></Badge></div>}
   {!isAlert&&v==='status'&&<div class="tui-inline-flow">
     {(['success','warning','danger','neutral','accent'] as const).map((value,i)=><Badge tone={value}>
@@ -121,6 +127,4 @@ const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
   .ui3-badge-stripe i+i { background:var(--tui-warning); }.ui3-badge-stripe[data-ui3-stripe="1"] i+i { background:var(--tui-success); }
   .ui3-badge-stripe[data-ui3-stripe="2"] i { background:var(--tui-danger); }.ui3-badge-stripe[data-ui3-stripe="3"] i { background:var(--tui-success); }
   .ui3-badge-stripe[data-ui3-stripe="4"] i+i { background:var(--tui-muted); }
-  .ui3-badge-size-0 { padding-inline:var(--tui-space-1); }.ui3-badge-size-2 { padding-inline:var(--tui-space-3);min-block-size:var(--tui-space-6); }
-  .ui3-badge-size-3 { padding-inline:var(--tui-space-4);min-block-size:var(--tui-density-control); }
 </style>

@@ -2,8 +2,16 @@
 import type { HTMLAttributes } from 'astro/types';
 
 type Tone = 'info' | 'success' | 'warning' | 'danger';
-type Props = HTMLAttributes<'div'> & { tone?: Tone };
-const { tone = 'info', class: className, ...attributes } = Astro.props;
+type SignalTone = 'primary' | 'secondary' | 'info' | 'danger' | 'warning' | 'success' | 'inverse';
+type Treatment = 'light' | 'outline' | 'solid' | 'rail';
+type Props = HTMLAttributes<'div'> & {
+  tone?: Tone;
+  signalTone?: SignalTone;
+  treatment?: Treatment;
+  announcement?: 'off' | 'polite' | 'assertive';
+};
+
+const { tone = 'info', signalTone = 'primary', treatment, announcement, class: className, ...attributes } = Astro.props;
 
 const tones: Record<Tone, string> = {
   info: 'border-terminal-line bg-terminal-panel text-terminal-fg',
@@ -15,8 +23,47 @@ const tones: Record<Tone, string> = {
 
 <div
   {...attributes}
-  role={tone === 'danger' ? 'alert' : 'status'}
-  class:list={['border-l-2 px-4 py-3 text-sm', tones[tone], className]}
+  role={announcement === 'off' ? undefined : announcement === 'assertive' ? 'alert' : announcement === 'polite' ? 'status' : tone === 'danger' ? 'alert' : 'status'}
+  data-alert-treatment={treatment}
+  data-alert-signal={treatment ? signalTone : undefined}
+  class:list={['px-4 py-3 text-sm', !treatment && 'border-l-2', !treatment && tones[tone], className]}
 >
-  <slot />
+  {Astro.slots.has('icon') ? (
+    <div class="notice-icon-row">
+      <span aria-hidden="true" class="tui-frame px-1"><slot name="icon" /></span>
+      <div class="min-w-0"><slot /></div>
+    </div>
+  ) : <slot />}
+  <slot name="action" />
 </div>
+
+<style>
+  .notice-icon-row { display: flex; align-items: flex-start; gap: var(--tui-space-2); overflow-wrap: anywhere; }
+  [data-alert-treatment] {
+    --signal-color: var(--tui-accent);
+    border: var(--tui-geometry-border) solid var(--signal-color);
+    color: var(--tui-fg);
+  }
+  [data-alert-signal="secondary"] { --signal-color: var(--tui-muted); }
+  [data-alert-signal="info"] { --signal-color: var(--tui-control-line); }
+  [data-alert-signal="danger"] { --signal-color: var(--tui-danger); }
+  [data-alert-signal="success"] { --signal-color: var(--tui-success); }
+  [data-alert-signal="warning"] { --signal-color: var(--tui-warning); }
+  [data-alert-signal="inverse"] { --signal-color: var(--tui-fg); }
+  [data-alert-treatment="light"], [data-alert-treatment="rail"] {
+    background: color-mix(in srgb, var(--signal-color) 12%, var(--tui-panel));
+  }
+  [data-alert-treatment="solid"] { background: var(--signal-color); color: var(--tui-bg); }
+  [data-alert-treatment="solid"][data-alert-signal="info"] {
+    background: var(--tui-raised);
+    color: var(--tui-fg);
+  }
+  [data-alert-treatment="rail"] {
+    border-color: transparent;
+    border-inline-start: var(--tui-geometry-emphasis) solid var(--signal-color);
+  }
+  @media (forced-colors: active) {
+    [data-alert-treatment]:not([data-alert-treatment="rail"]) { border-color: currentColor; }
+    [data-alert-treatment="rail"] { border-inline-start-color: currentColor; }
+  }
+</style>

@@ -2,8 +2,11 @@
 import type { HTMLAttributes } from 'astro/types';
 
 type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
-type Props = HTMLAttributes<'span'> & { tone?: Tone };
-const { tone = 'neutral', class: className, ...attributes } = Astro.props;
+type SignalTone = 'primary' | 'secondary' | 'info' | 'danger' | 'warning' | 'success' | 'inverse';
+type Treatment = 'light' | 'outline' | 'solid' | 'marked';
+type Size = 'xs' | 'sm' | 'md' | 'lg';
+type Props = HTMLAttributes<'span'> & { tone?: Tone; signalTone?: SignalTone; treatment?: Treatment; size?: Size };
+const { tone = 'neutral', signalTone = 'primary', treatment, size = 'sm', class: className, ...attributes } = Astro.props;
 
 const tones: Record<Tone, string> = {
   neutral: 'border-terminal-line bg-terminal-raised text-terminal-fg',
@@ -16,11 +19,45 @@ const tones: Record<Tone, string> = {
 
 <span
   {...attributes}
+  data-badge-treatment={treatment}
+  data-badge-signal={treatment ? signalTone : undefined}
+  data-badge-size={size}
   class:list={[
     'inline-flex min-h-6 items-center border px-2 tui-type-label uppercase',
-    tones[tone],
+    !treatment && tones[tone],
     className,
   ]}
 >
   <slot />
 </span>
+
+<style>
+  [data-badge-treatment] {
+    --signal-color: var(--tui-accent);
+    border-color: var(--signal-color);
+    color: var(--tui-fg);
+  }
+  [data-badge-signal="secondary"] { --signal-color: var(--tui-muted); }
+  [data-badge-signal="info"] { --signal-color: var(--tui-control-line); }
+  [data-badge-signal="danger"] { --signal-color: var(--tui-danger); }
+  [data-badge-signal="success"] { --signal-color: var(--tui-success); }
+  [data-badge-signal="warning"] { --signal-color: var(--tui-warning); }
+  [data-badge-signal="inverse"] { --signal-color: var(--tui-fg); }
+  [data-badge-treatment="light"] { background: color-mix(in srgb, var(--signal-color) 12%, var(--tui-panel)); }
+  [data-badge-treatment="solid"] { background: var(--signal-color); color: var(--tui-bg); }
+  [data-badge-treatment="solid"][data-badge-signal="info"] {
+    background: var(--tui-raised);
+    color: var(--tui-fg);
+  }
+  [data-badge-treatment="marked"] {
+    border-inline-start-width: var(--tui-geometry-emphasis);
+    padding-inline: var(--tui-space-3);
+  }
+  [data-badge-size="xs"] { padding-inline: var(--tui-space-1); }
+  [data-badge-size="md"] { padding-inline: var(--tui-space-3); }
+  [data-badge-size="lg"] { padding-inline: var(--tui-space-4); min-block-size: var(--tui-density-control); }
+  @media (forced-colors: active) {
+    [data-badge-treatment] { border-color: currentColor; }
+    [data-badge-treatment="marked"] { border-inline-start-width: var(--tui-geometry-emphasis); }
+  }
+</style>
