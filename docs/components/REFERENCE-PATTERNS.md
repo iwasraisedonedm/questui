@@ -36,8 +36,9 @@ not as new standalone exports.
 | `Spinner` caller-labeled loading modes | 7 |
 | Native Button and static Alert recipes | 18 |
 | Native Checkbox and Switch recipes | 11 |
-| **Total** | **135 of 600** |
+| 9ui Badge, Meter, AspectRatio and SegmentedControl recipes | 9 |
+| **Total** | **144 of 600** |
 
-The remaining 465 source matches are not production variants. Continue with
+The remaining 456 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.

@@ -1,9 +1,10 @@
 ---
 import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
 
-import { referenceChoiceVariant } from '../../lib/catalog/reference-production.mjs';
+import { referenceChoiceVariant, referenceFoundationVariant } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
+const foundation = referenceFoundationVariant('nine-'+id);
 const productionChoice = referenceChoiceVariant('nine-'+id);
 const badge = {
   'badge-demo': ['neutral', 'Queued'],
@@ -27,7 +28,7 @@ const tools = ['Index', 'Gateway', 'Cache', 'Scheduler', 'Queue', 'Monitor', 'Le
 const alignOptions = [{value:'left',label:'Left'}, {value:'center',label:'Center'}, {value:'right',label:'Right'}];
 const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'}, {value:'underline',label:'Underline'}];
 ---
-{badgeProps && <Badge tone={badgeProps[0]} class:list={[id === 'badge-outline-demo' && 'bg-transparent', id === 'badge-secondary-demo' && 'bg-terminal-panel text-terminal-muted']}>{badgeProps[1]}</Badge>}
+{badgeProps && <Badge tone={foundation?.exportName === 'Badge' ? foundation.props.tone : badgeProps[0]} class:list={[id === 'badge-outline-demo' && 'bg-transparent', id === 'badge-secondary-demo' && 'bg-terminal-panel text-terminal-muted']}>{badgeProps[1]}</Badge>}
 {id.startsWith('checkbox-') && id !== 'checkbox-group-demo' && <div class="tui-flow">
   <Checkbox
     {...productionChoice?.props}
@@ -61,14 +62,14 @@ const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'
   </InputGroup>
 </tui-nine-foundation>}
 {id === 'kbd-demo' && <p class="tui-inline-flow items-center"><KeyChord keys={['Ctrl', 'K']} /> <span>Open commands</span></p>}
-{id === 'meter-demo' && <Meter label="Tasks complete" value={4} max={5} />}
+{id === 'meter-demo' && <Meter {...(foundation?.exportName === 'Meter' ? foundation.props : {})} label="Tasks complete" value={4} max={5} />}
 {id === 'separator-demo' && <div class="tui-flow">
   <p>Workspace resources</p>
   <Separator />
   <div class="tui-inline-flow items-stretch"><span>Docs</span><Separator vertical /><span>Registry</span><Separator vertical /><span>Support</span></div>
 </div>}
-{id === 'toggle-group-demo' && <SegmentedControl name={fieldId} legend="Text alignment" options={alignOptions} value="left" />}
-{id === 'toggle-group-multiple-demo' && <SegmentedControl name={fieldId} legend="Text emphasis" options={typeOptions} multiple value={['bold']} />}
+{id === 'toggle-group-demo' && <SegmentedControl name={fieldId} legend="Text alignment" options={alignOptions} multiple={foundation?.exportName === 'SegmentedControl' && foundation.props.multiple === false ? foundation.props.multiple : false} value="left" />}
+{id === 'toggle-group-multiple-demo' && <SegmentedControl name={fieldId} legend="Text emphasis" options={typeOptions} multiple={foundation?.exportName === 'SegmentedControl' && foundation.props.multiple === true ? foundation.props.multiple : true} value={['bold']} />}
 {id.startsWith('progress-') && <tui-nine-foundation class="tui-flow">
   <div class="tui-inline-flow items-baseline justify-between">
     <span class="tui-type-label">Sample index</span>{id === 'progress-with-value-demo' && <output data-nine-progress-value aria-live="off">0%</output>}
@@ -76,7 +77,7 @@ const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'
   <Progress label="Sample indexing progress" value={0} data-nine-progress />
   <Button type="button" variant="outline" size="sm" data-nine-start hidden>Run sample</Button>
 </tui-nine-foundation>}
-{id === 'aspect-ratio-demo' && <AspectRatio ratio={16 / 9} class="tui-frame bg-terminal-panel">
+{id === 'aspect-ratio-demo' && <AspectRatio {...(foundation?.exportName === 'AspectRatio' ? foundation.props : {})}>
   <span class="grid size-full place-items-center">[ 16 : 9 ]</span>
 </AspectRatio>}
 {id === 'avatar-demo' && <Avatar src={portrait} alt="Operator portrait" initials="RK" />}
