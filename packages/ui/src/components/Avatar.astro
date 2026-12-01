@@ -1,21 +1,29 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'span'> & { src?: string; alt?: string; initials: string; size?: 'sm' | 'md' | 'lg'; href?: string };
-const { src, alt = '', initials, size = 'md', href, class: className, ...attributes } = Astro.props;
+const { src, alt, initials, size = 'md', href, class: className, role, 'aria-label': ariaLabel, ...attributes } = Astro.props;
 const Tag = href ? 'a' : 'span';
+const accessibleName = ariaLabel ?? (href ? (alt || initials) : (alt || undefined));
+const imageRole = !href && accessibleName ? 'img' : undefined;
+const altText = accessibleName ? '' : alt ?? initials;
 ---
-<Tag {...attributes} href={href} class:list={['tui-avatar', `tui-avatar--${size}`, className]} aria-label={href && !src ? initials : undefined}>
-  {src && <img src={src} alt={alt || initials} data-avatar-image />}
-  <span data-avatar-fallback aria-hidden={src ? 'true' : undefined} class:list={[src && 'tui-avatar__fallback--hidden']}>{initials}</span>
+<Tag {...attributes} href={href} class:list={['tui-avatar', `tui-avatar--${size}`, className]} role={role ?? imageRole} aria-label={accessibleName}>
+  {src && <img src={src} alt={altText} data-avatar-image />}
+  <span data-avatar-fallback aria-hidden={src || accessibleName ? 'true' : undefined} class:list={[src && 'tui-avatar__fallback--hidden']}>
+    <slot name="fallback">{initials}</slot>
+  </span>
 </Tag>
 {src && <script>
-  document.querySelectorAll('[data-avatar-image]').forEach((image) => {
-    image.addEventListener('error', () => {
+  document.querySelectorAll<HTMLImageElement>('[data-avatar-image]').forEach((image) => {
+    const revealFallback = () => {
       const avatar = image.closest('.tui-avatar');
+      if (!avatar) return;
       image.remove();
-      const fallback = avatar?.querySelector('[data-avatar-fallback]');
+      const fallback = avatar.querySelector('[data-avatar-fallback]');
       fallback?.classList.remove('tui-avatar__fallback--hidden');
-      fallback?.removeAttribute('aria-hidden');
-    }, { once: true });
+      if (!avatar.getAttribute('aria-label')) fallback?.removeAttribute('aria-hidden');
+    };
+    image.addEventListener('error', revealFallback, { once: true });
+    if (image.complete && image.naturalWidth === 0) revealFallback();
   });
 </script>}

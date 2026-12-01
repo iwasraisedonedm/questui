@@ -249,6 +249,50 @@ export function referenceInputGroup(id) {
   };
 }
 
+const avatarCases = /** @type {const} */ ({
+  'nine-avatar-demo': 'image',
+  'nine-avatar-group-demo': 'group',
+  'nine-avatar-sizes-demo': 'sizes',
+  'nine-avatar-with-fallback-demo': 'fallback',
+  'uiable-avatar-badge': 'badge',
+  'uiable-avatar-badge-icon': 'badge-icon',
+  'uiable-avatar-basic': 'image',
+  'uiable-avatar-counter-indicator': 'counter',
+  'uiable-avatar-fallback': 'fallback',
+  'uiable-avatar-group': 'group',
+  'uiable-avatar-group-count': 'group-count',
+  'uiable-avatar-group-count-icon': 'group-count-icon',
+  'uiable-avatar-placeholder-icon': 'placeholder',
+  'uiable-avatar-size': 'sizes',
+});
+
+const avatarNotes = /** @type {const} */ ({
+  image: 'Supply the portrait src, its accessible alt, and initials for an unavailable image.',
+  fallback: 'Omit src and supply initials plus a full aria-label for each person.',
+  sizes: 'Render the same named portrait with size sm, md, or lg.',
+  group: 'Render caller-owned people in a labeled list with one Avatar per list item.',
+  'group-count': 'Render the visible people in a labeled list. Put remaining people in native details, with the real overflow count in summary.',
+  'group-count-icon': 'Render the visible people in a labeled list. Use a decorative icon and actual overflow count in a native details summary; put the remaining people inside it.',
+  badge: 'Place a success Badge next to Avatar with the caller’s real status.',
+  'badge-icon': 'Place a success Badge next to Avatar with status text and a decorative icon.',
+  counter: 'Use a warning Badge next to each Avatar with the caller’s unread count and its unit.',
+  placeholder: 'Omit src, give Avatar a full aria-label, and supply the decorative icon in fallback.',
+});
+
+/** @param {string} id */
+export function referenceAvatar(id) {
+  if (!Object.hasOwn(avatarCases, id)) return undefined;
+  const variant = avatarCases[/** @type {keyof typeof avatarCases} */ (id)];
+  const tone = variant === 'counter' ? 'warning' : 'success';
+  return {
+    exportName: 'Avatar', registry: '/r/avatar.json', props: {},
+    variant,
+    contentNote: avatarNotes[variant],
+    ...(variant === 'placeholder' ? { slots: ['fallback'] } : {}),
+    ...(['badge', 'badge-icon', 'counter'].includes(variant) ? { parts: [{ exportName: 'Badge', registry: '/r/badge.json', props: { tone } }] } : {}),
+  };
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
@@ -267,6 +311,8 @@ export function referenceProduction(id) {
   if (field) return field;
   const selection = referenceNativeSelection(id);
   if (selection) return selection;
+  const avatar = referenceAvatar(id);
+  if (avatar) return avatar;
   const group = referenceInputGroup(id);
   if (group) return group;
   const badge = referenceBadgeVariant(id);
