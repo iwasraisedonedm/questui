@@ -105,12 +105,35 @@ export function referenceNativeAlert(id) {
   };
 }
 
+const choiceCases = /** @type {const} */ ({
+  'nine-checkbox-demo': { exportName: 'Checkbox', props: {}, contentNote: 'Provide the accessible name with aria-label.' },
+  'nine-checkbox-with-label-demo': { exportName: 'Checkbox', props: {}, contentNote: 'Supply the visible label.' },
+  'nine-checkbox-disabled-demo': { exportName: 'Checkbox', props: { disabled: true }, contentNote: 'Provide the accessible name with aria-label.' },
+  'nine-checkbox-error-demo': { exportName: 'Checkbox', props: { 'aria-invalid': true }, contentNote: 'Supply id, aria-label and the actual error as hint.' },
+  'uiable-checkbox-basic': { exportName: 'Checkbox', props: {}, contentNote: 'Supply the visible label.' },
+  'uiable-checkbox-description': { exportName: 'Checkbox', props: {}, contentNote: 'Supply id, label and hint to link the explanation.' },
+  'uiable-checkbox-disabled': { exportName: 'Checkbox', props: { disabled: true }, contentNote: 'Supply the visible label.' },
+  'uiable-checkbox-invalid': { exportName: 'Checkbox', props: { 'aria-invalid': true }, contentNote: 'Supply id, label and the actual error as hint.' },
+  'nine-switch-demo': { exportName: 'Switch', props: { hideLabel: true }, contentNote: 'Supply a descriptive label; it remains accessible.' },
+  'nine-switch-with-label-demo': { exportName: 'Switch', props: {}, contentNote: 'Supply the visible label.' },
+  'nine-switch-disabled-demo': { exportName: 'Switch', props: { hideLabel: true, disabled: true }, contentNote: 'Supply a descriptive label; it remains accessible.' },
+});
+
+/** @param {string} id */
+export function referenceChoiceVariant(id) {
+  if (!Object.hasOwn(choiceCases, id)) return undefined;
+  const item = choiceCases[/** @type {keyof typeof choiceCases} */ (id)];
+  return { ...item, registry: '/r/' + item.exportName.toLowerCase() + '.json' };
+}
+
 /** @param {string} id */
 export function referenceProduction(id) {
   const button = referenceButtonVariant(id);
   if (button) return button;
   const native = referenceNativeButton(id) ?? referenceNativeAlert(id);
   if (native) return native;
+  const choice = referenceChoiceVariant(id);
+  if (choice) return choice;
   const badge = referenceBadgeVariant(id);
   if (badge) return { exportName: 'Badge', registry: '/r/badge.json', props: badge };
   const alert = referenceAlertVariant(id);

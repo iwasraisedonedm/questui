@@ -1,10 +1,12 @@
 ---
 import { Badge, Button, Checkbox, CheckboxGroup, Label, Progress, Radio, Select, Switch, Table, Textarea } from 'questui';
+import { referenceChoiceVariant } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family: string }
 const { id, family } = Astro.props;
 const stem='ui2-'+id;
 const variant=id.slice(family.length+1);
 const opts=(values:string[])=>values.map(label=>({value:label.toLowerCase().replaceAll(' ','-'),label}));
+const productionChoice=referenceChoiceVariant('uiable-'+id);
 const check=family==='checkbox',radio=family==='radio-group',sw=family==='switch';
 const toggle=family==='toggle',group=family==='toggle-group',textarea=family==='textarea',native=family==='native-select';
 const colors=['Success','Info','Warning','Danger'];
@@ -21,9 +23,8 @@ const statusField=textarea?variant==='feedback'||variant==='button'||variant==='
 ---
 <tui-uiable-choices class="tui-flow" data-kind={family} data-choice-case={variant}>
 {check && ['basic','description','disabled','invalid'].includes(variant) && <div class="tui-flow">
-  <Checkbox label={variant==='disabled'?'Enable notifications':'Accept sample policy'} disabled={variant==='disabled'} aria-invalid={variant==='invalid'||undefined}
-    aria-describedby={variant==='description'||variant==='invalid'?stem+'-hint':undefined}/>
-  {(variant==='description'||variant==='invalid')&&<p id={stem+'-hint'} class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']}>{variant==='invalid'?'Confirmation is required.':'The local preview never sends or stores this choice.'}</p>}
+  <Checkbox {...productionChoice?.props} id={stem} label={variant==='disabled'?'Enable notifications':'Accept sample policy'}
+    hint={variant==='invalid'?'Confirmation is required.':variant==='description'?'The local preview never sends or stores this choice.':undefined} />
 </div>}
 {check&&variant==='colors'&&<fieldset class="tui-inline-flow">
   <legend class="tui-label">Status tones</legend>{colors.map((label,i)=><Checkbox {label} checked class={'ui2-accent-'+i} />)}
