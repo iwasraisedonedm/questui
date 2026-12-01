@@ -1,7 +1,18 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'h2'> & { level?: 1 | 2 | 3 | 4 | 5 | 6 };
-const { level = 2, class: className, ...attributes } = Astro.props;
+type Level = 1 | 2 | 3 | 4 | 5 | 6;
+type Props = HTMLAttributes<'h2'> & { level?: Level; scale?: 'default' | 'compact'; visualLevel?: Level };
+const { level = 2, visualLevel = level, scale = 'default', class: className, ...attributes } = Astro.props;
 const Tag = `h${level}` as const;
 ---
-<Tag {...attributes} class:list={['tui-heading', `tui-heading--${level}`, className]}><slot /></Tag>
+<Tag {...attributes} data-heading-compact={scale === "compact" ? visualLevel : undefined} class:list={['tui-heading', `tui-heading--${visualLevel}`, className]}><slot /></Tag>
+
+<style>
+  [data-heading-compact] { font-weight: 600; }
+  [data-heading-compact="1"] { font-size: var(--tui-type-2xl); }
+  [data-heading-compact="2"] { font-size: var(--tui-type-xl); }
+  [data-heading-compact="3"] { font-size: var(--tui-type-lg); }
+  [data-heading-compact="4"] { font-size: var(--tui-type-base); }
+  [data-heading-compact="5"] { font-size: var(--tui-type-sm); }
+  [data-heading-compact="6"] { font-size: var(--tui-type-xs); }
+</style>

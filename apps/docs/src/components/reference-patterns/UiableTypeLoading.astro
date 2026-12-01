@@ -1,14 +1,15 @@
 ---
-import { Badge, Button, Input, InputGroup, Spinner, Table } from 'questui';
+import { Badge, Button, Heading, Input, InputGroup, Spinner, Table } from 'questui';
+import { referenceHeadingVariant, referenceSpinnerVariant } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string;family:string}
 const {id,family}=Astro.props,variant=id.slice(family.length+1);
 const text=family==='typography';
 const headings=['Operations index','Workspace health','Snapshot inventory','Verification log','Run ledger','Notes and evidence'];
-const headingLevel=/^h[1-6]$/.test(variant)?Number(variant[1]):0;
-const intervals=['bars-scale','wave-helix','dots-pulse','segmented-aperture','capsule-track','growing','border'];
+const heading=referenceHeadingVariant('uiable-'+id);
+const spinner=referenceSpinnerVariant('uiable-'+id);
 ---
 <tui-uiable-type class="tui-flow" data-ui3-type={variant}>
-{text&&headingLevel>0&&<p class={'ui3-text-head ui3-text-head-'+headingLevel}>{headings[headingLevel-1]}</p>}
+{heading&&<Heading {...heading} level={3}>{headings[heading.visualLevel-1]}</Heading>}
 {text&&variant==='blockquote'&&<blockquote class="border-s-2 border-terminal-line ps-3"><p>“Record the state you can verify, not the state you hoped to see.”</p><cite class="tui-type-meta">Sample operator notes</cite></blockquote>}
 {text&&variant==='p'&&<p>Each run leaves a compact record. Read the timestamp, inspect the affected service, then compare the last known good snapshot.</p>}
 {text&&variant==='inline-code'&&<p>Run <code class="tui-frame px-1">status --local</code> in your own shell to inspect a local example.</p>}
@@ -24,12 +25,7 @@ const intervals=['bars-scale','wave-helix','dots-pulse','segmented-aperture','ca
   <p data-ui3-typewriter aria-hidden="true">Local workspace ready.</p><span class="sr-only">Local workspace ready.</span>
   <Button size="sm" variant="outline" data-ui3-type-replay>Replay sample</Button>
 </div>}
-{!text&&intervals.includes(variant)&&<div class="tui-inline-flow items-center" role="status">
-  <span class:list={['ui3-load-mark','ui3-load-'+variant]} aria-hidden="true">
-    {Array.from({length:variant==='segmented-aperture'?8:variant==='wave-helix'?7:variant==='bars-scale'?4:variant==='dots-pulse'?3:1},(_,i)=><i style={'--i:'+i}></i>)}
-  </span>
-  <span class="tui-type-meta">Loading sample</span>
-</div>}
+{spinner&&<Spinner {...spinner} label="Loading sample" />}
 {!text&&variant==='badge'&&<div class="tui-inline-flow">{['Syncing','Updating','Processing'].map(label=><Badge class="gap-1"><Spinner size="sm" aria-hidden="true"/>{label}</Badge>)}</div>}
 {!text&&variant==='button'&&<div class="tui-inline-flow"><Button size="sm" disabled aria-busy="true"><Spinner size="sm" aria-hidden="true"/>Checking</Button><Button size="sm" variant="outline" disabled aria-busy="true">Preparing <Spinner size="sm" aria-hidden="true"/></Button></div>}
 {!text&&variant==='empty'&&<div class="tui-frame tui-cell-inset tui-flow"><Spinner variant="square" size="lg" label="Processing sample"/><strong>Processing your example</strong><p data-ui3-processing class="tui-type-meta" role="status">Local preview is pending.</p><Button size="sm" variant="outline" data-load-cancel>Cancel sample</Button></div>}
@@ -71,23 +67,5 @@ const intervals=['bars-scale','wave-helix','dots-pulse','segmented-aperture','ca
   if(!customElements.get('tui-uiable-type'))customElements.define('tui-uiable-type',TuiUiableType);
 </script>
 <style is:global>
-  .ui3-text-head { font-weight:600; }.ui3-text-head-1 { font-size:var(--tui-type-2xl); }.ui3-text-head-2 { font-size:var(--tui-type-xl); }
-  .ui3-text-head-3 { font-size:var(--tui-type-lg); }.ui3-text-head-4 { font-size:var(--tui-type-base); }.ui3-text-head-5 { font-size:var(--tui-type-sm); }.ui3-text-head-6 {font-size:var(--tui-type-xs);}
-  [data-ui3-typewriter] { min-block-size:1lh; }
-  .ui3-load-mark { display:inline-flex;align-items:center;gap:var(--tui-space-1);min-block-size:var(--tui-density-control);color:var(--tui-accent); }
-  .ui3-load-mark i { inline-size:var(--tui-space-1);block-size:var(--tui-space-4);background:currentColor;animation:ui3-wave 1s calc(var(--i) * 100ms) ease-in-out 3 alternate both; }
-  .ui3-load-dots-pulse i { block-size:var(--tui-space-1);animation-name:ui3-blink; }
-  .ui3-load-wave-helix i { block-size:var(--tui-space-5);animation-delay:calc(var(--i) * 120ms); }
-  .ui3-load-capsule-track { inline-size:var(--tui-space-12);block-size:var(--tui-space-3);min-block-size:0;border:var(--tui-geometry-border) solid var(--tui-control-line);overflow:hidden; }
-  .ui3-load-capsule-track i { inline-size:33%;block-size:100%;animation-name:ui3-track; }
-  .ui3-load-segmented-aperture { position:relative;inline-size:var(--tui-space-6); }
-  .ui3-load-segmented-aperture i { position:absolute;inset-inline-start:calc(50% - var(--tui-space-1) / 2);inset-block-start:0;transform-origin:center var(--tui-space-3);transform:rotate(calc(var(--i) * 45deg));block-size:var(--tui-space-2);animation-name:ui3-blink; }
-  .ui3-load-border i,.ui3-load-growing i { inline-size:var(--tui-space-5);block-size:var(--tui-space-5);background:none;border:var(--tui-geometry-emphasis) solid var(--tui-line);border-block-start-color:currentColor;animation-name:ui3-spin; }
-  .ui3-load-growing i { border-color:currentColor;animation-name:ui3-grow; }
-  @keyframes ui3-wave { from{transform:scaleY(.45);opacity:.55;} to{transform:scaleY(1);opacity:1;} }
-  @keyframes ui3-blink { from{opacity:.28;} to{opacity:1;} }
-  @keyframes ui3-track { from{transform:translateX(0);} to{transform:translateX(190%);} }
-  @keyframes ui3-spin { to{transform:rotate(360deg);} }
-  @keyframes ui3-grow { from{transform:scale(.58);} to{transform:scale(1);} }
-  @media(prefers-reduced-motion:reduce){.ui3-load-mark i{animation:none;}}
+  [data-ui3-typewriter] { min-block-size: 1lh; }
 </style>

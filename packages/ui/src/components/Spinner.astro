@@ -2,13 +2,39 @@
 import type { HTMLAttributes } from 'astro/types';
 
 type Variant = 'circle' | 'dots' | 'arrows' | 'cross' | 'square' | 'pie' | 'half' | 'vertical-bars';
-type Props = HTMLAttributes<'span'> & { label?: string; size?: 'sm' | 'md' | 'lg'; variant?: Variant };
-const { label = 'Loading', size = 'md', variant = 'circle', class: className, ...attributes } = Astro.props;
+type Mode = 'bars-scale' | 'wave-helix' | 'dots-pulse' | 'segmented-aperture' | 'capsule-track' | 'growing' | 'border';
+type Props = HTMLAttributes<'span'> & { label?: string; size?: 'sm' | 'md' | 'lg'; variant?: Variant; mode?: Mode; showLabel?: boolean };
+const { label = 'Loading', size = 'md', variant = 'circle', mode, showLabel = false, class: className, ...attributes } = Astro.props;
+const parts: Record<Mode, number> = {
+  'bars-scale': 4, 'wave-helix': 7, 'dots-pulse': 3,
+  'segmented-aperture': 8, 'capsule-track': 1, growing: 1, border: 1,
+};
 const sizes = { sm: 'size-3', md: 'size-5', lg: 'size-7' };
 const glyphs: Record<Exclude<Variant, 'circle'>, string> = { dots: '·', arrows: '↗', cross: '+', square: '■', pie: '◔', half: ')', 'vertical-bars': '▂' };
 ---
 
 <span {...attributes} role="status" class:list={['inline-flex items-center gap-2 text-sm text-terminal-muted', className]}>
-  {variant === 'circle' ? <span aria-hidden="true" class:list={['tui-spinner rounded-full border-2 border-terminal-line border-t-terminal-accent motion-safe:animate-[tui-spin_900ms_linear_infinite]', sizes[size]]}></span> : <span aria-hidden="true" class:list={['tui-spinner__glyph', `tui-spinner__glyph--${variant}`, sizes[size]]}>{glyphs[variant]}</span>}
-  <span class="sr-only">{label}</span>
+  {mode ? <span class:list={['spinner-mode-mark', 'spinner-mode-'+mode]} data-spinner-mode={mode} aria-hidden="true">
+    {Array.from({ length: parts[mode] }, (_, i) => <i style={{ '--i': i }}></i>)}
+  </span> : variant === 'circle' ? <span aria-hidden="true" class:list={['tui-spinner rounded-full border-2 border-terminal-line border-t-terminal-accent motion-safe:animate-[tui-spin_900ms_linear_infinite]', sizes[size]]}></span> : <span aria-hidden="true" class:list={['tui-spinner__glyph', `tui-spinner__glyph--${variant}`, sizes[size]]}>{glyphs[variant]}</span>}
+  <span class={showLabel ? "tui-type-meta" : "sr-only"}>{label}</span>
 </span>
+
+<style>
+  .spinner-mode-mark { display:inline-flex;align-items:center;gap:var(--tui-space-1);min-block-size:var(--tui-density-control);color:var(--tui-accent); }
+  .spinner-mode-mark i { inline-size:var(--tui-space-1);block-size:var(--tui-space-4);background:currentColor;animation:spinner-wave var(--tui-motion-slow) calc(var(--i) * var(--tui-motion-fast)) var(--tui-motion-ease) 3 alternate both; }
+  .spinner-mode-dots-pulse i { block-size:var(--tui-space-1);animation-name:spinner-blink; }
+  .spinner-mode-wave-helix i { block-size:var(--tui-space-5);animation-delay:calc(var(--i) * var(--tui-motion-normal)); }
+  .spinner-mode-capsule-track { inline-size:var(--tui-space-12);block-size:var(--tui-space-3);min-block-size:0;border:var(--tui-geometry-border) solid var(--tui-control-line);overflow:hidden; }
+  .spinner-mode-capsule-track i { inline-size:33%;block-size:100%;animation-name:spinner-track; }
+  .spinner-mode-segmented-aperture { position:relative;inline-size:var(--tui-space-6); }
+  .spinner-mode-segmented-aperture i { position:absolute;inset-inline-start:calc(50% - var(--tui-space-1) / 2);inset-block-start:0;transform-origin:center var(--tui-space-3);rotate:calc(var(--i) * 45deg);block-size:var(--tui-space-2);animation-name:spinner-blink; }
+  .spinner-mode-border i,.spinner-mode-growing i { inline-size:var(--tui-space-5);block-size:var(--tui-space-5);background:none;border:var(--tui-geometry-emphasis) solid var(--tui-line);border-block-start-color:currentColor;animation-name:spinner-spin; }
+  .spinner-mode-growing i { border-color:currentColor;animation-name:spinner-grow; }
+  @keyframes spinner-wave { from{transform:scaleY(.45);opacity:.55;} to{transform:scaleY(1);opacity:1;} }
+  @keyframes spinner-blink { from{opacity:.28;} to{opacity:1;} }
+  @keyframes spinner-track { from{transform:translateX(0);} to{transform:translateX(190%);} }
+  @keyframes spinner-spin { to{transform:rotate(360deg);} }
+  @keyframes spinner-grow { from{transform:scale(.58);} to{transform:scale(1);} }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active){.spinner-mode-mark i{animation:none;}}
+</style>

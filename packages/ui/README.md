@@ -124,6 +124,24 @@ import { Alert, Badge, Progress } from 'questui';
 
 The same APIs are available in the `alert`, `badge`, and `progress` registry items.
 
+### Compact headings and loading modes
+
+`Heading` accepts `scale="compact"` and an optional `visualLevel` from 1 to
+6. Set `level` to the real section depth, independently of size.
+
+`Spinner` accepts opt-in modes `bars-scale`, `wave-helix`, `dots-pulse`,
+`segmented-aperture`, `capsule-track`, `growing`, and `border`. Supply the
+actual operation as `label`, and set `showLabel` to render it visibly. The
+mode's accent is decorative and the animation stops after a finite cycle.
+Reduced motion and forced colors keep a static indicator.
+
+```astro
+<Heading level={2} scale="compact" visualLevel={4}>Archive jobs</Heading>
+<Spinner mode="bars-scale" label="Indexing new documents" showLabel />
+```
+
+Both APIs are available in the `heading` and `spinner` registry items.
+
 ## Shared design system
 
 Use data-tui-contract on the application scope and compose with the existing frame, widget, density and state recipes. The [implementation guide](../../design/DESIGN.md#20--design-system-coverage-and-authoring) covers the design families, custom palette validation and legacy exceptions. The canonical manifest and CSS exports are unchanged.
