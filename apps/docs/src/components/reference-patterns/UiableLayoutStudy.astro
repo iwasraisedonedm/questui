@@ -1,5 +1,6 @@
 ---
 import { AspectRatio, Avatar, Badge, Button, EmptyState, Input, Label, Separator, Skeleton, Table, Timeline } from 'questui';
+import { referenceLayout } from '../../lib/catalog/reference-production.mjs';
 interface Props{id:string;family:string}
 const {id,family}=Astro.props,v=id.slice(family.length+1),stem='ui3-'+id;
 const sep=family==='separator', loading=family==='skeleton', time=family==='timeline', empty=family==='empty', marker=family==='marker', aspect=family==='aspect-ratio';
@@ -12,21 +13,22 @@ const events=[
 ] as const;
 const emptyTitles:Record<string,string>={avatar:'Operator offline','avatar-group':'No team members',background:'No notifications',card:'No projects yet','input-group':'Find a sample resource','no-search-result':'No matching results',outline:'Cloud sample is empty','with-large-icon':'No files available'};
 const emptyActions:Record<string,string>={avatar:'Draft local message','avatar-group':'Preview invite',background:'Refresh',card:'Start sample project','input-group':'Search sample index','no-search-result':'Clear filter',outline:'Choose a local file','with-large-icon':'Choose a file'};
-const aspectMap:Record<string,number>={cinematic:21/9,portrait:3/4,square:1};
+const recipe = referenceLayout('uiable-'+id);
+const separator = recipe?.exportName === 'Separator' ? recipe.props : {};
 ---
 <tui-uiable-layout class="tui-flow" data-ui3-layout={v}>
-{sep&&v==='list'&&<ul class="tui-flow">{['Service registry','Render fixtures','Token reference'].map((label,i)=><li class="tui-flow">{i>0&&<Separator/>}{label}</li>)}</ul>}
+{sep&&v==='list'&&<ul class="tui-flow">{['Service registry','Render fixtures','Token reference'].map((label,i)=><li class="tui-flow">{i>0&&<Separator {...separator}/>}{label}</li>)}</ul>}
 {sep&&v==='menu'&&<nav aria-label="Secondary actions" class="tui-flow tui-frame tui-cell-inset"><strong>Settings</strong><p class="tui-type-meta">Manage the local profile</p><Separator/><a href="#run-now" class="underline">Account preview</a><a href="#dry-run" class="underline">Help</a></nav>}
 {sep&&v==='stats'&&<dl class="ui3-stat-strip">
   {([['Processed','2,504'],['Ready','236'],['Passed','96%']]).map(([label,value],i)=><div class="tui-flow">{i>0&&<Separator/>}<dt>{label}</dt><dd class="font-semibold tabular-nums">{value}</dd></div>)}
 </dl>}
-{sep&&v==='vertical'&&<div class="tui-inline-flow items-stretch"><span>Overview</span><Separator vertical/><span>Docs</span><Separator vertical/><span>Registry</span></div>}
-{sep&&v==='with-text'&&<div class="tui-flow"><Separator label="Continue with"/><Separator label="Section break" line="dashed"/><Separator label="Updated today" align="end"/></div>}
+{sep&&v==='vertical'&&<div class="tui-inline-flow items-stretch"><span>Overview</span><Separator {...separator}/><span>Docs</span><Separator {...separator}/><span>Registry</span></div>}
+{sep&&v==='with-text'&&<div class="tui-flow"><Separator {...separator} label="Continue with"/><Separator label="Section break" line="dashed"/><Separator label="Updated today" align="end"/></div>}
 
 {loading&&<div class="tui-frame tui-cell-inset tui-flow" aria-label="Loading sample" aria-busy="true">
   {v==='avatar'&&<div class="tui-inline-flow items-center"><span class="ui3-placeholder-avatar" aria-hidden="true"></span><Skeleton lines={2} class="min-w-28" label="Loading account name"/></div>}
   {v==='profile'&&<><span class="ui3-placeholder-banner" aria-hidden="true"></span><div class="tui-inline-flow"><span class="ui3-placeholder-avatar" aria-hidden="true"></span><Skeleton lines={2} class="min-w-28" label="Loading profile"/></div></>}
-  {v==='text'&&<Skeleton lines={5} label="Loading details"/>}
+  {v==='text'&&<Skeleton {...(recipe?.exportName === 'Skeleton' ? recipe.props : {})} label="Loading details"/>}
   {v==='card'&&<><span class="ui3-placeholder-banner" aria-hidden="true"></span><Skeleton lines={3} label="Loading card"/></>}
   {v==='chart'&&<><Skeleton lines={1} label="Loading chart title"/><div class="ui3-placeholder-bars" aria-hidden="true">{[2,4,3,5,4,6].map(n=><i class={'ui3-skeleton-bar-'+n}></i>)}</div></>}
   {v==='form'&&<><Skeleton lines={1} class="w-1/2" label="Loading form label"/><span class="ui3-placeholder-field" aria-hidden="true"></span><Skeleton lines={1} class="w-1/2" label="Loading label"/><span class="ui3-placeholder-field" aria-hidden="true"></span></>}
@@ -67,8 +69,8 @@ const aspectMap:Record<string,number>={cinematic:21/9,portrait:3/4,square:1};
   {['variants','with-icon','bordered','status'].includes(v)&&<li class="tui-inline-flow items-center"><span aria-hidden="true">✓</span><span>Local sync complete</span>{v==='status'&&<Badge tone="success">Done</Badge>}</li>}
 </ol>}
 
-{aspect&&<figure class="tui-flow">
-  <AspectRatio ratio={aspectMap[v]} class:list={['tui-frame bg-terminal-panel','ui3-ratio-'+v]}>
+{aspect&&recipe?.exportName==='AspectRatio'&&<figure class="tui-flow">
+  <AspectRatio {...recipe.props}>
     <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Terminal grid in a framed aspect ratio" class="size-full">
       <path d="M16 15h68v70H16z M16 35h68 M38 35v50 M47 48h27M47 60h20M47 72h26" fill="none" stroke="var(--tui-accent)"/>
     </svg>
@@ -107,7 +109,6 @@ const aspectMap:Record<string,number>={cinematic:21/9,portrait:3/4,square:1};
   .ui3-timeline-horizontal { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12ch),1fr));gap:var(--tui-geometry-border); }
   .ui3-marker-pulse { animation:ui3-marker-enter .5s ease both; }
   .ui3-empty-large>[aria-hidden=true] { font-size:var(--tui-type-xl); }
-  .ui3-ratio-portrait { max-inline-size:18ch; }
   @keyframes ui3-marker-enter { from{opacity:.55;} to{opacity:1;} }
   @media(prefers-reduced-motion:reduce){.ui3-marker-pulse{animation:none;}}
 </style>

@@ -1,10 +1,11 @@
 ---
 import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, FormField, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
 
-import { referenceChoiceVariant, referenceFoundationVariant, referenceFormField, referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
+import { referenceChoiceVariant, referenceFoundationVariant, referenceFormField, referenceLayout, referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const foundation = referenceFoundationVariant('nine-'+id);
+const layout = referenceLayout('nine-'+id);
 const selection = referenceNativeSelection('nine-'+id);
 const productionChoice = referenceChoiceVariant('nine-'+id);
 const badge = {
@@ -63,7 +64,7 @@ const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'
 {id === 'meter-demo' && <Meter {...(foundation?.exportName === 'Meter' ? foundation.props : {})} label="Tasks complete" value={4} max={5} />}
 {id === 'separator-demo' && <div class="tui-flow">
   <p>Workspace resources</p>
-  <Separator />
+  <Separator {...(layout?.exportName === 'Separator' ? layout.props : {})} />
   <div class="tui-inline-flow items-stretch"><span>Docs</span><Separator vertical /><span>Registry</span><Separator vertical /><span>Support</span></div>
 </div>}
 {id === 'toggle-group-demo' && <SegmentedControl name={fieldId} legend="Text alignment" options={alignOptions} multiple={foundation?.exportName === 'SegmentedControl' && foundation.props.multiple === false ? foundation.props.multiple : false} value="left" />}
@@ -86,9 +87,9 @@ const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'
 {id === 'avatar-group-demo' && <ul class="flex items-center gap-0.5" aria-label="On-call operators">
   {['Riley Kim','Lee Chen','Ari Dean'].map((name,i) => <li><Avatar src={`/images/reference-operator${i ? '-' + (i+1) : ''}.svg`} alt={name} initials={name.split(' ').map(n=>n[0]).join('')} /></li>)}
 </ul>}
-{id === 'skeleton-demo' && <div class="tui-frame tui-cell-inset tui-flow">
-  <AspectRatio ratio={16 / 9} class="tui-frame bg-terminal-raised" aria-hidden="true" />
-  <Skeleton lines={4} label="Loading overview illustration and details" />
+{layout?.exportName === 'Skeleton' && <div class="tui-frame tui-cell-inset tui-flow">
+  <AspectRatio {...layout.parts?.[0]?.props} />
+  <Skeleton {...layout.props} label="Loading overview illustration and details" />
 </div>}
 {id === 'scroll-area-demo' && <div class="tui-frame tui-cell-inset max-h-40 overflow-y-auto focus-visible:outline" tabindex="0" role="region" aria-label="Service list">
   <ul class="tui-flow">{tools.map(tool=><li class="tui-frame tui-cell-inset">{tool}</li>)}</ul>

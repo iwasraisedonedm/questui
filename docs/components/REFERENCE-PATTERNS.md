@@ -41,9 +41,10 @@ not as new standalone exports.
 | Native Radio, CheckboxGroup, and Select recipes | 13 |
 | Native InputGroup addon compositions | 7 |
 | Native Avatar portraits, fallbacks, sizes, and group compositions | 14 |
-| **Total** | **194 of 600** |
+| AspectRatio, Separator, and Skeleton compositions | 9 |
+| **Total** | **203 of 600** |
 
-The remaining 406 source matches are not production variants. Continue with
+The remaining 397 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
