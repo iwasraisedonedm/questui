@@ -1,5 +1,5 @@
 ---
-import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, FormField, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
+import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, CheckboxGroup, FormField, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
 
 import { referenceBadgeComposition, referenceChoiceVariant, referenceFoundationVariant, referenceFormField, referenceLayout, referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
@@ -102,35 +102,14 @@ const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'
   <ul class="tui-flow"><li><code>DEMO-SET-A</code></li><li><code>DEMO-SET-B</code></li><li><code>DEMO-SET-C</code></li></ul>
 </Accordion>}
 {id.startsWith('radio-group-') && <Radio name={fieldId} legend={disabled ? 'Notification channel (unavailable)' : 'Workspace plan'} options={radioOptions} {...(selection?.exportName==='Radio'?selection.props:{})} />}
-{id === 'checkbox-group-demo' && <tui-nine-foundation class="tui-flow">
-  <div data-nine-select-all hidden><Checkbox label="Select all alerts" data-nine-master /></div>
-  <fieldset class="tui-selection-group">
-    <legend class="tui-label">Alert channels</legend>
-    <div class="tui-flow">
-      {['Builds','Deployments','Incidents','Reports'].map(channel => <Checkbox label={channel} data-nine-option />)}
-    </div>
-  </fieldset>
-</tui-nine-foundation>}
+{id === 'checkbox-group-demo' && <CheckboxGroup
+  {...(selection?.exportName === 'CheckboxGroup' ? selection.props : {})}
+  name="alert-channel" legend="Alert channels" selectAllLabel="Select all alerts"
+  options={['Builds','Deployments','Incidents','Reports'].map(label => ({ label, value: label.toLowerCase() }))}
+/>}
 <script>
   class TuiNineFoundation extends HTMLElement {
     connectedCallback() {
-      const master = this.querySelector<HTMLInputElement>('[data-nine-master]');
-      const selectAll = this.querySelector<HTMLElement>('[data-nine-select-all]');
-      const options = [...this.querySelectorAll<HTMLInputElement>('[data-nine-option]')];
-      if (master && selectAll && options.length) {
-        selectAll.hidden = false;
-        const update = () => {
-          const count = options.filter(option => option.checked).length;
-          master.checked = count === options.length;
-          master.indeterminate = count > 0 && count < options.length;
-        };
-        master.onchange = () => {
-          for (const option of options) option.checked = master.checked;
-          update();
-        };
-        for (const option of options) option.onchange = update;
-        update();
-      }
       const password = this.querySelector<HTMLInputElement>('[data-nine-password]');
       const visibility = this.querySelector<HTMLButtonElement>('[data-nine-visibility]');
       if (password && visibility) {

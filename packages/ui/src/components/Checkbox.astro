@@ -1,8 +1,10 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'input'> & { label?: string; hint?: string };
-const { label, hint, id, 'aria-describedby': describedBy, 'aria-invalid': invalid, class: className, type: _type, ...attributes } = Astro.props;
+const tones = { accent: 'accent-terminal-accent', success: 'accent-terminal-success', danger: 'accent-terminal-danger', warning: 'accent-terminal-warning', info: 'accent-terminal-accent' };
+const sizes = { sm: 'size-3', md: 'size-4', lg: 'size-5' };
+type Props = HTMLAttributes<'input'> & { label?: string; hint?: string; tone?: keyof typeof tones; controlSize?: keyof typeof sizes };
+const { label, hint, tone = 'accent', controlSize = 'md', id, 'aria-describedby': describedBy, 'aria-invalid': invalid, class: className, type: _type, ...attributes } = Astro.props;
 const hintId = hint && id ? id + '-hint' : undefined;
 const descriptions = [describedBy, hintId].filter(Boolean).join(' ') || undefined;
 ---
@@ -15,7 +17,7 @@ const descriptions = [describedBy, hintId].filter(Boolean).join(' ') || undefine
     aria-invalid={invalid}
     aria-describedby={descriptions}
     class:list={[
-      'size-4 shrink-0 accent-terminal-accent tui-native-field',
+      'shrink-0 tui-native-field', sizes[controlSize], tones[tone],
       className,
     ]}
   />

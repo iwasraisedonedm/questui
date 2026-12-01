@@ -1,6 +1,6 @@
 ---
 import { Badge, Button, Checkbox, CheckboxGroup, FormField, Label, Progress, Radio, Select, Switch, Table, Textarea } from 'questui';
-import { referenceChoiceVariant, referenceFormField, referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
+import { referenceCheckboxCollection, referenceChoiceVariant, referenceFormField, referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
 import { referencePressedButton } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family: string }
 const { id, family } = Astro.props;
@@ -9,6 +9,7 @@ const variant=id.slice(family.length+1);
 const opts=(values:string[])=>values.map(label=>({value:label.toLowerCase().replaceAll(' ','-'),label}));
 const nativeTextarea=family==='textarea'?referenceFormField('uiable-'+id):undefined;
 const selection=referenceNativeSelection('uiable-'+id);
+const collection=referenceCheckboxCollection('uiable-'+id);
 const productionChoice=referenceChoiceVariant('uiable-'+id);
 const check=family==='checkbox',radio=family==='radio-group',sw=family==='switch';
 const toggle=family==='toggle',group=family==='toggle-group',textarea=family==='textarea',native=family==='native-select';
@@ -31,16 +32,18 @@ const pressed=referencePressedButton('uiable-'+id);
     hint={variant==='invalid'?'Confirmation is required.':variant==='description'?'The local preview never sends or stores this choice.':undefined} />
 </div>}
 {check&&variant==='colors'&&<fieldset class="tui-inline-flow">
-  <legend class="tui-label">Status tones</legend>{colors.map((label,i)=><Checkbox {label} checked class={'ui2-accent-'+i} />)}
+  <legend class="tui-label">Status tones</legend>{colors.map((label,i)=><Checkbox {label} checked name={stem} value={label.toLowerCase()} tone={collection?.variant === 'tones' ? collection.tones[i] : undefined} />)}
 </fieldset>}
 {check&&variant==='size'&&<fieldset class="tui-inline-flow"><legend class="tui-label">Choice sizes</legend>
-  {sizes.map((label,i)=><Checkbox {label} class={'ui2-choice-size-'+i}/>)}
+  {sizes.map((label,i)=><Checkbox {label} name={stem} value={label.toLowerCase()} controlSize={collection?.variant === 'sizes' ? collection.sizes[i] : undefined}/>)}
 </fieldset>}
 {check&&variant==='group'&&<CheckboxGroup {...(selection?.exportName==='CheckboxGroup'?selection.props:{})} name={stem} legend="Show devices on desktop" options={opts(['Hard drives','External disks','Optical media','Connected servers'])} />}
-{check&&variant==='list'&&<ul class="tui-flow">{['Apple','Banana','Blueberry','Grapes','Pineapple'].map(label=><li class="tui-frame tui-cell-inset"><Checkbox {label}/></li>)}</ul>}
-{check&&variant==='indeterminate'&&<div class="tui-flow">
-  <Checkbox label="Select all channels" data-ui2-master/><div class="tui-frame tui-cell-inset tui-flow"><Checkbox label="Deployments" data-ui2-child/><Checkbox label="Incidents" data-ui2-child/></div>
-</div>}
+{check&&collection?.variant==='list'&&<ul class="tui-flow" role="list">{['Apple','Banana','Blueberry','Grapes','Pineapple'].map(label=><li class={collection.rowClass}><Checkbox {label} name={stem} value={label.toLowerCase()}/></li>)}</ul>}
+{check&&variant==='indeterminate'&&<CheckboxGroup
+  {...(selection?.exportName === 'CheckboxGroup' ? selection.props : {})}
+  name={stem} legend="Channels" selectAllLabel="Select all channels"
+  options={opts(['Deployments','Incidents'])} values={['deployments']}
+/>}
 {check&&variant==='table'&&<Table caption="Operators" compact>
   <thead><tr><th scope="col"><Checkbox aria-label="Select all operators" data-ui2-master/></th><th scope="col">Name</th><th scope="col">Role</th></tr></thead>
   <tbody>{names.map((name,i)=><tr><td><Checkbox aria-label={'Select '+name} data-ui2-child/></td><th scope="row">{name}</th><td>{i===0?'Maintainer':'Viewer'}</td></tr>)}</tbody>
@@ -157,8 +160,6 @@ const pressed=referencePressedButton('uiable-'+id);
 </script>
 <style is:global>
   .ui2-choice-vertical { flex-direction:column; align-items:flex-start; }
-  .ui2-choice-size-0 { inline-size:var(--tui-space-3);block-size:var(--tui-space-3); }
-  .ui2-choice-size-2 { inline-size:var(--tui-space-5);block-size:var(--tui-space-5); }
   .ui2-accent-0 { accent-color:var(--tui-success); }.ui2-accent-1 { accent-color:var(--tui-danger); }.ui2-accent-2 { accent-color:var(--tui-warning); }.ui2-accent-3 { accent-color:var(--tui-accent); }
   tui-uiable-choices [aria-pressed=true]:not([data-button-pressed-style]) { color:var(--tui-accent);background:var(--tui-raised); }
   tui-uiable-choices [data-preview-dark] { color:var(--tui-bg);background:var(--tui-fg); }

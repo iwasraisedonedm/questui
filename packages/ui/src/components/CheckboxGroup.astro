@@ -1,10 +1,72 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 type Option = { value: string; label: string; disabled?: boolean };
-type Props = HTMLAttributes<'fieldset'> & { name: string; legend: string; options: Option[]; values?: string[]; orientation?: 'vertical' | 'horizontal'; form?: string };
-const { name, legend, options, values = [], orientation = 'vertical', form, class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'fieldset'> & {
+  name: string;
+  legend: string;
+  options: Option[];
+  values?: string[];
+  orientation?: 'vertical' | 'horizontal';
+  form?: string;
+  selectAllLabel?: string;
+  framedOptions?: boolean;
+};
+const { name, legend, options, values = [], orientation = 'vertical', form, selectAllLabel, framedOptions, class: className, ...attributes } = Astro.props;
 ---
 <fieldset {...attributes} form={form} class:list={['tui-selection-group', `tui-selection-group--${orientation}`, className]}>
   <legend class="tui-label">{legend}</legend>
-  {options.map(option => <label class="tui-selection-choice"><input type="checkbox" name={name} form={form} value={option.value} checked={values.includes(option.value)} disabled={option.disabled} /><span>{option.label}</span></label>)}
+  {selectAllLabel && <tui-check-all hidden>
+    <label class="tui-selection-choice"><input type="checkbox" /><span>{selectAllLabel}</span></label>
+  </tui-check-all>}
+  {framedOptions ? <div class="tui-frame tui-cell-inset tui-flow">{options.map(option => <label class="tui-selection-choice"><input type="checkbox" name={name} form={form} value={option.value} checked={values.includes(option.value)} disabled={option.disabled} data-tui-check-option={selectAllLabel ? '' : undefined} /><span>{option.label}</span></label>)}</div> : options.map(option => <label class="tui-selection-choice"><input type="checkbox" name={name} form={form} value={option.value} checked={values.includes(option.value)} disabled={option.disabled} data-tui-check-option={selectAllLabel ? '' : undefined} /><span>{option.label}</span></label>)}
 </fieldset>
+<script>
+  class TuiCheckAll extends HTMLElement {
+    #listeners?: AbortController;
+
+    connectedCallback() {
+      this.#listeners?.abort();
+      const fieldset = this.parentElement;
+      const master = this.querySelector('input');
+      if (!fieldset || !master) return;
+      const options = [...fieldset.querySelectorAll<HTMLInputElement>('[data-tui-check-option]')];
+      const listeners = new AbortController();
+      this.#listeners = listeners;
+      const eventOptions = { signal: listeners.signal };
+      const enabledOptions = () => options.filter(option => !option.matches(':disabled'));
+      const sync = () => {
+        const enabled = enabledOptions();
+        const checked = enabled.filter(option => option.checked).length;
+        master.disabled = enabled.length === 0;
+        master.checked = enabled.length > 0 && checked === enabled.length;
+        master.indeterminate = checked > 0 && checked < enabled.length;
+      };
+      master.addEventListener('change', () => {
+        const changed = enabledOptions().filter(option => option.checked !== master.checked);
+        for (const option of changed) option.checked = master.checked;
+        sync();
+        for (const option of changed) {
+          option.dispatchEvent(new Event('input', { bubbles: true }));
+          option.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }, eventOptions);
+      for (const option of options) option.addEventListener('change', sync, eventOptions);
+      options[0]?.form?.addEventListener('reset', () => setTimeout(sync, 0), eventOptions);
+      window.addEventListener('pageshow', sync, eventOptions);
+      const observer = new MutationObserver(sync);
+      // Observe only state owners: the option itself and any ancestor fieldsets.
+      for (const option of options) observer.observe(option, { attributeFilter: ['disabled'] });
+      for (let parent: HTMLElement | null = fieldset; parent; parent = parent.parentElement) {
+        if (parent instanceof HTMLFieldSetElement) observer.observe(parent, { attributeFilter: ['disabled'] });
+      }
+      listeners.signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+      sync();
+      this.hidden = false;
+    }
+
+    disconnectedCallback() {
+      this.#listeners?.abort();
+    }
+  }
+  if (!customElements.get('tui-check-all')) customElements.define('tui-check-all', TuiCheckAll);
+</script>
