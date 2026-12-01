@@ -1,0 +1,87 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Panes from '../../components/reference-patterns/Panes.astro';
+import Controls from '../../components/reference-patterns/Controls.astro';
+import Accordion from '../../../../../packages/ui/src/components/Accordion.astro';
+import Button from '../../../../../packages/ui/src/components/Button.astro';
+import ButtonGroup from '../../../../../packages/ui/src/components/ButtonGroup.astro';
+import Menu from '../../../../../packages/ui/src/components/Menu.astro';
+import SegmentedControl from '../../../../../packages/ui/src/components/SegmentedControl.astro';
+import { patterns, patternAssetRoot } from '../../lib/catalog/reference-patterns.mjs';
+const questions = [
+  ['Run window', 'Choose a quiet window when the worker can reconcile the queue.'],
+  ['Retry budget', 'Keep a limited number of attempts and make the remaining budget visible.'],
+] as const;
+const choices = [
+  {label: 'Dry run', href: '#dry-run'},
+  {label: 'Schedule window', href: '#schedule-window'},
+];
+---
+<SiteLayout title="Reference patterns · quesTUI" description="Original quesTUI implementations of disclosure, grouped action and resizable layout references.">
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
+    <nav class="tui-inline-flow" aria-label="Catalog navigation"><a class="underline" href="/catalog/">UI catalog</a><a class="underline" href="/reference-patterns.json">Pattern index JSON</a></nav>
+    <header class="tui-frame tui-frame--workspace tui-cell-inset tui-flow">
+      <p class="tui-type-label text-terminal-accent">quesTUI / STUDIES 01–03</p>
+      <h1 class="tui-type-page">Reference patterns</h1>
+      <p>Original terminal patterns. Try each live specimen, inspect the exact registry items, or open its captured state.</p>
+    </header>
+    <nav class="tui-inline-flow" aria-label="Pattern sources">
+      <a class="underline" href="https://www.9ui.dev/docs/components/accordion">9ui accordion reference</a>
+      <a class="underline" href="https://www.9ui.dev/docs/components/button">9ui buttons</a>
+      <a class="underline" href="https://www.9ui.dev/docs/components/alert">9ui alerts</a>
+      <a class="underline" href="https://www.9ui.dev/docs/components/dialog">9ui dialog</a>
+      <a class="underline" href="https://www.9ui.dev/docs/components/alert-dialog">9ui alert dialog</a>
+      <a class="underline" href="https://www.9ui.dev/docs/components/resizable">9ui resizable layouts</a>
+      <a class="underline" href="https://uiable.com/components/button-group">UIAble button group reference</a>
+    </nav>
+    <div class="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
+      {patterns.map(({ id, title, description, registry }) => (
+        <section id={id} class="tui-widget min-w-0 scroll-mt-4" aria-labelledby={id + '-title'}>
+          <header class="tui-widget-header"><h2 id={id + '-title'}>{title}</h2></header>
+          <div class="tui-widget-body tui-flow">
+            <p>{description}</p>
+            <div data-pattern-frame={id} class="tui-frame tui-cell-inset bg-terminal-bg">
+              {id === 'accordion-independent' && questions.map(([title, body]) => <Accordion title={title} open><p>{body}</p></Accordion>)}
+              {id === 'accordion-exclusive' && questions.map(([title, body], index) => <Accordion title={title} name="reference-run-policy" open={index === 0}><p>{body}</p></Accordion>)}
+              {id === 'accordion-disabled' && (
+                <><Accordion title="Run window" open><p>The worker is ready for a dry run.</p></Accordion><Accordion title="Retry budget" disabled disabledLabel="Policy locked" /></>
+              )}
+              {id === 'actions-horizontal' && (
+                <ButtonGroup label="Run shortcuts"><Button href="#run-now">Run now</Button><Button variant="secondary" href="#dry-run">Dry run</Button></ButtonGroup>
+              )}
+              {id === 'actions-vertical' && (
+                <ButtonGroup label="Run shortcuts in a vertical stack" orientation="vertical"><Button href="#run-now">Run now</Button><Button variant="secondary" href="#dry-run">Dry run</Button><Button variant="secondary" href="#schedule-window">Schedule window</Button></ButtonGroup>
+              )}
+              {id === 'actions-icons' && (
+                <ButtonGroup label="Run shortcuts with icon labels">
+                  <Button href="#run-now" aria-label="Run now"><span aria-hidden="true">▶</span></Button>
+                  <Button variant="secondary" href="#dry-run" aria-label="Dry run"><span aria-hidden="true">◇</span></Button>
+                  <Button variant="secondary" href="#schedule-window" aria-label="Schedule window"><span aria-hidden="true">▦</span></Button>
+                </ButtonGroup>
+              )}
+              {id === 'actions-single-selection' && (
+                <SegmentedControl name="reference-run-mode" legend="Execution mode" value="dry" options={[{value: 'dry', label: 'Dry run'}, {value: 'scheduled', label: 'Scheduled'}, {value: 'now', label: 'Immediate'}]} />
+              )}
+              {id.startsWith('panes-') ? <Panes id={id} /> : <Controls id={id} />}
+              {id === 'actions-split' && (
+                <ButtonGroup label="Run and other choices"><Button href="#run-now">Run now</Button><Menu label="More options" items={choices} /></ButtonGroup>
+              )}
+            </div>
+          </div>
+          <footer class="tui-widget-footer tui-inline-flow">
+            <a class="underline" href={patternAssetRoot + id + '.webp'} aria-label={'Screenshot of ' + title}>Screenshot</a>
+            {registry.map((slug) => <a class="underline" href={'/r/' + slug + '.json'}>{slug}.json</a>)}
+          </footer>
+        </section>
+      ))}
+    </div>
+    <section class="tui-widget" aria-labelledby="outcomes">
+      <header class="tui-widget-header"><h2 id="outcomes">Local action destinations</h2></header>
+      <div class="tui-widget-body tui-flow">
+        <p id="run-now" class="scroll-mt-4"><strong>Run now:</strong> Start the queued job immediately in a real host. This preview only navigates to this note.</p>
+        <p id="dry-run" class="scroll-mt-4"><strong>Dry run:</strong> Review the intended changes without applying them.</p>
+        <p id="schedule-window" class="scroll-mt-4"><strong>Schedule window:</strong> Choose a future window for the job.</p>
+      </div>
+    </section>
+  </main>
+</SiteLayout>

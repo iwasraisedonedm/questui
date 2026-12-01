@@ -1,0 +1,16 @@
+import { patterns, patternAssetRoot } from '../lib/catalog/reference-patterns.mjs';
+
+export const prerender = true;
+
+export function GET() {
+  return Response.json({
+    version: 1,
+    patterns: patterns.map(({id, registry, ...pattern}) => ({
+      id,
+      ...pattern,
+      preview: '/reference-patterns/#' + id,
+      screenshot: patternAssetRoot + id + '.webp',
+      registry: registry.map((slug) => '/r/' + slug + '.json'),
+    })),
+  });
+}
