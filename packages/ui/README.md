@@ -184,6 +184,8 @@ DataGrid accepts groupBy with a known column key, and bulkSelect to offer visibl
 
 OTPInput offers optional `mirror="joined"`, `mirror="split"` and `mirror="outlined"` previews. One editable input owns autocomplete, paste, native validation and the submitted value. The optional hint slot belongs before the field; use aria-describedby to link it. When setting a value from client code, dispatch an input event to update the mirror. The mirror is decorative and omitted when scripting is unavailable. Use a named field, a POST form and host-side verification for real codes. Never embed reusable credentials in the install examples.
 
+Slider accepts orientation vertical for a bottom-to-top native range, and tone success, warning or danger for a semantic accent. Always provide a visible label; use text and numeric values rather than relying on color alone.
+
 ## Components
 
 The package exports these Astro components:

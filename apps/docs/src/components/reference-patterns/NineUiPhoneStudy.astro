@@ -1,7 +1,10 @@
 ---
 import { Button, PhoneInput } from 'questui';
+import { referenceNativeFieldOrLoading } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
+const recipe=referenceNativeFieldOrLoading('nine-'+id);
+const PhoneShell=recipe?'div':'form';
 const key = 'phone-study-'+id;
 const local = id.includes('internationalization');
 const form = id.includes('-form-');
@@ -13,21 +16,21 @@ const regions = [
   {value:'+90',label:local?'Türkiye +90':'Türkiye +90'},
 ];
 ---
-<tui-nine-phone class="tui-flow" data-phone-case={id}>
-  <form method="dialog" class="tui-flow">
+<tui-nine-phone class="tui-flow" data-phone-case={id} data-phone-native={recipe?'':undefined}>
+  <PhoneShell method={recipe?undefined:"dialog"} class="tui-flow">
     <PhoneInput
       id={key} name="phone" label={local?'Telefon numarası':'Sample phone number'}
       value={prefilled} placeholder={local?'Telefon numarası':'Enter a sample number'}
       callingCode={{name:'dial',label:local?'Ülke kodu':'Country calling code',options:regions,value:hasDefault && !prefilled?'+90':'+1'}}
-      aria-describedby={key+'-help '+key+'-status'} autocomplete="off"
+      aria-describedby={key+'-help'+(recipe?'':' '+key+'-status')} autocomplete={recipe?undefined:'off'}
     />
     <p id={key+'-help'} class="tui-type-meta">{local?'Örnek: üç bölge. Numara gönderilmez.':'Local examples for +1, +44 and +90. No number is sent or verified with a carrier.'}</p>
     {form && <Button type="submit" size="sm" data-phone-submit hidden>Check sample form</Button>}
-    <p id={key+'-status'} class="tui-type-meta" role="status">{local?'Örnek numara girin.':'Enter sample digits.'}</p>
+    {!recipe&&<p id={key+'-status'} class="tui-type-meta" role="status">{local?'Örnek numara girin.':'Enter sample digits.'}</p>}
     {id.includes('formatting-value') && <dl class="tui-flow" aria-label="Phone formats" data-phone-readouts>
       <div><dt>National</dt><dd data-phone-national>—</dd></div><div><dt>International</dt><dd data-phone-international>—</dd></div><div><dt>Calling code</dt><dd data-phone-code>+1</dd></div>
     </dl>}
-  </form>
+  </PhoneShell>
 </tui-nine-phone>
 
 <script>
@@ -39,6 +42,7 @@ const regions = [
   };
   class TuiNinePhone extends HTMLElement {
     connectedCallback() {
+      if(this.hasAttribute('data-phone-native')) return;
       const form = this.querySelector('form');
       const field = this.querySelector<HTMLInputElement>('input[name=phone]');
       const region = this.querySelector<HTMLSelectElement>('select[name=dial]');

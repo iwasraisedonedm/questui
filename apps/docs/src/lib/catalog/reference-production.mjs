@@ -519,6 +519,30 @@ export function referenceTypography(id) {
   };
 }
 
+const nativeFieldsAndLoading = /** @type {const} */ ({
+  'nine-phone-input-demo': ['PhoneInput','phone-input',{}, 'Provide a named telephone field and caller-owned callingCode label, name and options. Each value submits natively.'],
+  'nine-phone-input-default-country-demo': ['PhoneInput','phone-input',{}, 'Pass the actual initial region as callingCode.value, using one of your callingCode.options.'],
+  'nine-phone-input-internationalization-demo': ['PhoneInput','phone-input',{}, 'Localize the visible label, callingCode label/choices and hint in the caller. Codes and submitted data are unchanged.'],
+  'uiable-input-select': ['PhoneInput','phone-input',{}, 'Use the named tel field and the adjacent callingCode options. Choose distinct form names for the number and dialing prefix.'],
+  'uiable-slider-disabled': ['Slider','slider',{disabled:true}, 'Supply a visible label and last known value. Disabled fields are not submitted.'],
+  'uiable-slider-multiple': ['Slider','slider',{}, 'Render repeated Sliders with individual labels, names, bounds, steps and caller values.'],
+  'uiable-slider-vertical': ['Slider','slider',{orientation:'vertical'}, 'Supply the actual bounds, value, unit and label. The native control increments upward.'],
+  'uiable-slider-color-options': ['Slider','slider',{}, 'Use tone success, warning or danger to tint the native range. Keep visible labels and actual numeric values; color is not the only cue.'],
+  'uiable-spinner-badge': ['Spinner','spinner',{size:'sm','aria-hidden':true}, 'Place the Spinner before caller-owned pending text in a Badge with class gap-1. Render only while the actual work is pending.'],
+  'uiable-spinner-size': ['Spinner','spinner',{}, 'Render the caller’s real loading labels with size sm circle, md square or lg circle; the geometry is decorative.'],
+  'uiable-spinner-size-small': ['Spinner','spinner',{size:'sm'}, 'Give the small spinner a descriptive label tied to actual pending work.'],
+});
+
+/** @param {string} id */
+export function referenceNativeFieldOrLoading(id) {
+  if (!Object.hasOwn(nativeFieldsAndLoading,id)) return undefined;
+  const [exportName, slug, props, contentNote] = nativeFieldsAndLoading[/** @type {keyof typeof nativeFieldsAndLoading} */(id)];
+  return {
+    exportName, registry:'/r/'+slug+'.json', props, contentNote,
+    ...(id==='uiable-spinner-badge' ? {parts:[{exportName:'Badge',registry:'/r/badge.json',props:{class:'gap-1'}}]} : {}),
+  };
+}
+
 const otpCases = /** @type {const} */ ({
   'nine-input-otp-demo': [{ mirror:'split' }, 'Use a six-digit code with two visual groups.'],
   'uiable-input-otp-alphanumeric': [{ mirror:'split', inputmode:'text', pattern:'[A-Za-z0-9]{6}' }, 'Use the application’s six-character letters-and-digits policy and visible format instructions.'],
@@ -691,6 +715,8 @@ export function referenceProduction(id) {
   if (composition) return composition;
   const chart = referenceChart(id);
   if (chart) return chart;
+  const nativeFieldOrLoading = referenceNativeFieldOrLoading(id);
+  if (nativeFieldOrLoading) return nativeFieldOrLoading;
   const otp = referenceOtp(id);
   if (otp) return otp;
   const overview = referenceOverviewChoice(id);

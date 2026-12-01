@@ -53,9 +53,10 @@ not as new standalone exports.
 | Loading layouts, native Switch recipes, and connected ButtonGroup actions | 14 |
 | Tab appearances and native select / slider choices | 9 |
 | Single-field OTP with installable decorative mirrors | 11 |
-| **Total** | **320 of 600** |
+| Native phone, range, and pending Spinner recipes | 11 |
+| **Total** | **331 of 600** |
 
-The remaining 280 source matches are not production variants. Continue with
+The remaining 269 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
