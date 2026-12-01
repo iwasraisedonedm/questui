@@ -189,6 +189,36 @@ export function referenceFormField(id) {
   };
 }
 
+const formCompositions = /** @type {const} */ ({
+  'nine-input-with-icons-demo': ['password-icons', ['InputGroup', 'Label', 'Button'], 'Put a decorative glyph in before and a type=button reveal action in after. Connect aria-controls to the named password Input and toggle its native type and Show/Hide text.'],
+  'uiable-input-button-group': ['search-framed', ['Label','Button'], 'Use a named search field and an explicit submit button in a framed inline row. Put them in a search form with a real GET destination.'],
+  'uiable-input-fieldgroup': ['fieldgroup', ['Label','Button'], 'Wrap the required name and email fields in a fieldset with a legend. Use independent labels and names, and native submit and reset buttons.'],
+  'uiable-input-form': ['form', ['Label','Select','Button'], 'Compose name, email, optional phone and a labeled Select with real country choices. Use native constraints and send values to your actual POST form action.'],
+  'uiable-input-grid': ['grid', ['Label'], 'Put real independently labeled and named fields in the wrapping grid; do not use a placeholder as a label.'],
+  'uiable-input-inline': ['search-inline', ['Label','Button'], 'Place a labeled search field next to a type=submit Button and supply a real GET destination. Keep the editable field first in DOM order.'],
+  'uiable-input-range': ['numeric-range', ['Label','Slider'], 'Use one named number field as the value of record. Match min, max, step and initial value on its separately labeled unnamed Slider. Sync valid numeric input and arrow/pointer range changes in both directions, and resync after reset. Hide the optional slider until the binding is active so the number field works alone without script.'],
+  'uiable-input-validation': ['validation', ['Label','Button'], 'Use native required and pattern constraints for the real host policy, persistent linked text, and current inline rule results. If offering reveal, wire a type=button to the password input via aria-controls. Do not log or echo the secret.'],
+});
+const formCompositionSlugs = /** @type {const} */ ({ InputGroup:'input-group', Label:'label', Button:'button', Select:'select', Slider:'slider' });
+
+/** @param {string} id */
+export function referenceNativeFormComposition(id) {
+  if (!Object.hasOwn(formCompositions,id)) return undefined;
+  const [variant,parts,contentNote] = formCompositions[/** @type {keyof typeof formCompositions} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('Input'), registry: '/r/input.json',
+    variant,
+    layoutClass: variant==='grid' ? 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,10ch),1fr))] gap-2' :
+      variant==='search-framed' ? 'grid grid-cols-[minmax(0,1fr)_auto] tui-frame' :
+      variant==='search-inline' ? 'grid grid-cols-[minmax(0,1fr)_auto]' : 'tui-flow',
+    props: variant.startsWith('search-') ? { type: /** @type {const} */ ('search'), required:true } :
+      variant==='numeric-range' ? { type: /** @type {const} */ ('number') } :
+      variant==='validation'||variant==='password-icons' ? { type: /** @type {const} */ ('password') } : {},
+    parts: parts.map(exportName=>({exportName,registry:'/r/'+formCompositionSlugs[exportName]+'.json',props:{}})),
+    contentNote,
+  };
+}
+
 const radioCases = /** @type {const} */ ({
   'nine-radio-group-demo': {},
   'nine-radio-group-disabled-demo': { disabled: true },
@@ -808,6 +838,8 @@ export function referenceProduction(id) {
   if (foundation) return foundation;
   const field = referenceFormField(id);
   if (field) return field;
+  const nativeForm = referenceNativeFormComposition(id);
+  if (nativeForm) return nativeForm;
   const structured = referenceStructuredField(id);
   if (structured) return structured;
   const selection = referenceNativeSelection(id);
