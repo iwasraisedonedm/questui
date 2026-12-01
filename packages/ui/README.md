@@ -186,6 +186,8 @@ OTPInput offers optional `mirror="joined"`, `mirror="split"` and `mirror="outlin
 
 Slider accepts orientation vertical for a bottom-to-top native range, and tone success, warning or danger for a semantic accent. Always provide a visible label; use text and numeric values rather than relying on color alone.
 
+Use ActionList with appearance plain and individually composed list items when a layout needs a frame around each item instead of around the whole group. Give the group an aria-label and keep its list role if custom styles suppress list markers.
+
 ## Components
 
 The package exports these Astro components:
