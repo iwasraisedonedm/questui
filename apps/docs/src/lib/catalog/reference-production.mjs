@@ -479,6 +479,33 @@ export function referencePressedButton(id) {
   };
 }
 
+const typographyNotes = /** @type {const} */ ({
+  'uiable-typography-blockquote': 'Use blockquote with class border-s-2 border-terminal-line ps-3. Render the actual quote in a paragraph and a cite with tui-type-meta for the source title.',
+  'uiable-typography-inline-code': 'Put the actual command or identifier in code with class tui-frame px-1, within a paragraph.',
+  'uiable-typography-italic': 'Use em inside the paragraph for genuine emphasis.',
+  'uiable-typography-large': 'Use a paragraph with class text-base font-bold and caller-owned content.',
+  'uiable-typography-lead': 'Use a paragraph with class text-base text-terminal-muted for actual introductory text.',
+  'uiable-typography-link': 'Use a native anchor in a paragraph with class underline text-terminal-accent and a real href. Give the anchor descriptive text.',
+  'uiable-typography-list': 'Use an ordered list with class list-decimal ps-5 and actual list items.',
+  'uiable-typography-muted': 'Use a paragraph with class tui-type-meta text-terminal-muted for supporting information.',
+  'uiable-typography-p': 'Use a paragraph for readable caller-provided text.',
+  'uiable-typography-small': 'Use a tui-flow wrapper with an adjacent tui-type-meta label and a paragraph containing the actual value.',
+});
+
+/** @param {string} id */
+export function referenceTypography(id) {
+  if (id==='uiable-typography-table') return {
+    exportName: /** @type {const} */ ('Table'), registry: '/r/table.json', props: { compact: true },
+    contentNote: 'Provide a caption, scoped column and row headers, and actual data rows. Use this compact table as part of readable content.',
+  };
+  if (!Object.hasOwn(typographyNotes,id)) return undefined;
+  return {
+    exportName: /** @type {const} */ ('TypographyBlock'), registry: '/r/typography-block.json',
+    props: { variant: /** @type {const} */ ('plain') },
+    contentNote: typographyNotes[/** @type {keyof typeof typographyNotes} */ (id)],
+  };
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
@@ -497,6 +524,8 @@ export function referenceProduction(id) {
   if (field) return field;
   const selection = referenceNativeSelection(id);
   if (selection) return selection;
+  const type = referenceTypography(id);
+  if (type) return type;
   const pressed = referencePressedButton(id);
   if (pressed) return pressed;
   const content = referenceNativeContent(id);
