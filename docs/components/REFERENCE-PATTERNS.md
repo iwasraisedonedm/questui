@@ -47,9 +47,10 @@ not as new standalone exports.
 | Measured Progress and pending Spinner compositions | 10 |
 | Native labels, table, date field, and content surfaces | 10 |
 | App-controlled pressed Button recipes | 9 |
-| **Total** | **247 of 600** |
+| Semantic TypographyBlock and compact table recipes | 11 |
+| **Total** | **258 of 600** |
 
-The remaining 353 source matches are not production variants. Continue with
+The remaining 342 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 

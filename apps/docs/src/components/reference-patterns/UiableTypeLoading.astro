@@ -1,6 +1,6 @@
 ---
-import { Badge, Button, Heading, Input, InputGroup, Spinner, Table } from 'questui';
-import { referenceHeadingVariant, referenceMeasuredState, referenceSpinnerVariant } from '../../lib/catalog/reference-production.mjs';
+import { Badge, Button, Heading, Input, InputGroup, Spinner, Table, TypographyBlock } from 'questui';
+import { referenceHeadingVariant, referenceMeasuredState, referenceSpinnerVariant, referenceTypography } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string;family:string}
 const {id,family}=Astro.props,variant=id.slice(family.length+1);
 const text=family==='typography';
@@ -9,20 +9,23 @@ const heading=referenceHeadingVariant('uiable-'+id);
 const spinner=referenceSpinnerVariant('uiable-'+id);
 const measured=referenceMeasuredState('uiable-'+id);
 const glyph=measured?.exportName==='Spinner' ? measured.props : {};
+const typeRecipe=referenceTypography('uiable-'+id);
 ---
 <tui-uiable-type class="tui-flow" data-ui3-type={variant}>
 {heading&&<Heading {...heading} level={3}>{headings[heading.visualLevel-1]}</Heading>}
-{text&&variant==='blockquote'&&<blockquote class="border-s-2 border-terminal-line ps-3"><p>“Record the state you can verify, not the state you hoped to see.”</p><cite class="tui-type-meta">Sample operator notes</cite></blockquote>}
-{text&&variant==='p'&&<p>Each run leaves a compact record. Read the timestamp, inspect the affected service, then compare the last known good snapshot.</p>}
-{text&&variant==='inline-code'&&<p>Run <code class="tui-frame px-1">status --local</code> in your own shell to inspect a local example.</p>}
-{text&&variant==='italic'&&<p><em>Confirm the review window before handing over the queue.</em></p>}
-{text&&variant==='large'&&<p class="text-base font-bold">No jobs waiting on review</p>}
-{text&&variant==='lead'&&<p class="text-base text-terminal-muted">A short guide to inspecting service state without leaving the workspace.</p>}
-{text&&variant==='link'&&<p>Read the <a class="underline text-terminal-accent" href="#dry-run">sample verification notes</a>.</p>}
-{text&&variant==='list'&&<ol class="list-decimal ps-5"><li>Read the run record.</li><li>Compare expected checks.</li><li>Keep the resulting evidence.</li></ol>}
-{text&&variant==='muted'&&<p class="tui-type-meta text-terminal-muted">Last updated from the sample index.</p>}
-{text&&variant==='small'&&<div class="tui-flow"><span class="tui-type-meta">Operator contact</span><p>operator@example.invalid</p></div>}
-{text&&variant==='table'&&<Table compact caption="Readout before and after"><thead><tr><th scope="col">Queue</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody><tr><th scope="row">Review</th><td>12</td><td>4</td></tr><tr><th scope="row">Verify</th><td>8</td><td>5</td></tr></tbody></Table>}
+{typeRecipe?.exportName==='TypographyBlock'&&<TypographyBlock {...typeRecipe.props}>
+{variant==='blockquote'&&<blockquote class="border-s-2 border-terminal-line ps-3"><p>“Record the state you can verify, not the state you hoped to see.”</p><cite class="tui-type-meta">Sample operator notes</cite></blockquote>}
+{variant==='p'&&<p>Each run leaves a compact record. Read the timestamp, inspect the affected service, then compare the last known good snapshot.</p>}
+{variant==='inline-code'&&<p>Run <code class="tui-frame px-1">status --local</code> in your own shell to inspect a local example.</p>}
+{variant==='italic'&&<p><em>Confirm the review window before handing over the queue.</em></p>}
+{variant==='large'&&<p class="text-base font-bold">No jobs waiting on review</p>}
+{variant==='lead'&&<p class="text-base text-terminal-muted">A short guide to inspecting service state without leaving the workspace.</p>}
+{variant==='link'&&<p>Read the <a class="underline text-terminal-accent" href="/catalog/">component verification examples</a>.</p>}
+{variant==='list'&&<ol class="list-decimal ps-5"><li>Read the run record.</li><li>Compare expected checks.</li><li>Keep the resulting evidence.</li></ol>}
+{variant==='muted'&&<p class="tui-type-meta text-terminal-muted">Last updated from the sample index.</p>}
+{variant==='small'&&<div class="tui-flow"><span class="tui-type-meta">Operator contact</span><p>operator@example.invalid</p></div>}
+</TypographyBlock>}
+{text&&variant==='table'&&<Table {...(typeRecipe?.exportName==='Table'?typeRecipe.props:{})} caption="Readout before and after"><thead><tr><th scope="col">Queue</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody><tr><th scope="row">Review</th><td>12</td><td>4</td></tr><tr><th scope="row">Verify</th><td>8</td><td>5</td></tr></tbody></Table>}
 {text&&variant==='typewriter'&&<div class="tui-flow">
   <p data-ui3-typewriter aria-hidden="true">Local workspace ready.</p><span class="sr-only">Local workspace ready.</span>
   <Button size="sm" variant="outline" data-ui3-type-replay>Replay sample</Button>
