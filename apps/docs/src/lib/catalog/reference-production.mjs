@@ -185,7 +185,51 @@ export function referenceFormField(id) {
   };
 }
 
+const radioCases = /** @type {const} */ ({
+  'nine-radio-group-demo': {},
+  'nine-radio-group-disabled-demo': { disabled: true },
+  'uiable-radio-group-box': { appearance: 'card' },
+  'uiable-radio-group-choice-card': { appearance: 'card' },
+  'uiable-radio-group-description': { appearance: 'card' },
+  'uiable-radio-group-list': { appearance: 'list' },
+  'uiable-radio-group-disabled': { disabled: true },
+  'uiable-radio-group-fieldset': {},
+  'uiable-radio-group-invalid': { invalid: true },
+  'uiable-radio-group-sizes': { orientation: 'horizontal' },
+});
+const selectCases = /** @type {const} */ ({
+  'uiable-native-select-disabled': { disabled: true },
+  'uiable-native-select-groups': {},
+});
+
 /** @param {string} id */
+export function referenceNativeSelection(id) {
+  if (Object.hasOwn(radioCases,id)) {
+    return {
+      exportName: 'Radio', registry: '/r/radio.json',
+      props: radioCases[/** @type {keyof typeof radioCases} */ (id)],
+      contentNote: 'Supply name, legend, options, and the actual value. To show a validation error supply id and error.',
+    };
+  }
+  if (Object.hasOwn(selectCases,id)) {
+    return {
+      exportName: 'Select', registry: '/r/select.json',
+      props: selectCases[/** @type {keyof typeof selectCases} */ (id)],
+      contentNote: 'Supply label, name, and the actual option or optgroup markup in the default slot.',
+    };
+  }
+  if (id === 'uiable-checkbox-group') return {
+    exportName: 'CheckboxGroup', registry: '/r/checkbox-group.json', props: {},
+    contentNote: 'Supply name, legend, options and current values.',
+  };
+  return undefined;
+}
+
+/** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
+/**
+ * @param {string} id
+ * @returns {(ComponentRecipe & {control?: ComponentRecipe, contentNote?: string, slots?: readonly string[], message?: string}) | undefined}
+ */
 export function referenceProduction(id) {
   const button = referenceButtonVariant(id);
   if (button) return button;
@@ -197,6 +241,8 @@ export function referenceProduction(id) {
   if (foundation) return foundation;
   const field = referenceFormField(id);
   if (field) return field;
+  const selection = referenceNativeSelection(id);
+  if (selection) return selection;
   const badge = referenceBadgeVariant(id);
   if (badge) return { exportName: 'Badge', registry: '/r/badge.json', props: badge };
   const alert = referenceAlertVariant(id);

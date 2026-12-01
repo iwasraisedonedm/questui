@@ -32,6 +32,9 @@ import Menu from '../../../../../packages/ui/src/components/Menu.astro';
 import SegmentedControl from '../../../../../packages/ui/src/components/SegmentedControl.astro';
 import { patterns, patternAssetRoot } from '../../lib/catalog/reference-patterns.mjs';
 import { referenceProduction } from '../../lib/catalog/reference-production.mjs';
+const formatProps = (props: Record<string, string | number | boolean>) => Object.entries(props)
+  .map(([key, value]) => key + '=' + (typeof value === 'string' ? JSON.stringify(value) : '{' + JSON.stringify(value) + '}'))
+  .join(' ');
 const carouselCases = { 'carousel-demo': 0, 'carousel-vertical-demo': 1, 'carousel-multiple-demo': 2, 'carousel-looped-demo': 0, 'carousel-thumbnail-demo': 8 } as const;
 const carouselIndex = (id: string) => carouselCases[id as keyof typeof carouselCases];
 const uiableCommandIndex: Record<string,number> = {
@@ -131,7 +134,17 @@ const choices = [
           <footer class="tui-widget-footer tui-inline-flow">
             <a class="underline" href={patternAssetRoot + id + '.webp'} aria-label={'Screenshot of ' + title}>Screenshot</a>
             {reference && <a class="underline" href={reference}>Source reference</a>}
-            {production && <span>Use <a class="underline" href={production.registry}>{production.exportName}</a> <code>{Object.entries(production.props).map(([key, value]) => key + '=' + (typeof value === 'string' ? JSON.stringify(value) : '{' + JSON.stringify(value) + '}')).join(' ')}</code>{'contentNote' in production && production.contentNote && <span> · {production.contentNote}</span>}{'control' in production && <span> · default slot: <a class="underline" href={production.control.registry}>{production.control.exportName}</a> <code>{Object.entries(production.control.props).map(([key, value]) => key + '=' + (typeof value === 'string' ? JSON.stringify(value) : '{' + JSON.stringify(value) + '}')).join(' ')}</code>{production.control.describedBySuffix && <span> · aria-describedby: <code>id + {production.control.describedBySuffix}</code></span>}</span>}{'slots' in production && <span> · slot: <code>{production.slots?.join(', ')}</code></span>}</span>}
+            {production && <span>
+              Use <a class="underline" href={production.registry}>{production.exportName}</a>
+              {' '}<code>{formatProps(production.props)}</code>
+              {production.contentNote && <span> · {production.contentNote}</span>}
+              {production.control && <span>
+                {' · default slot: '}<a class="underline" href={production.control.registry}>{production.control.exportName}</a>
+                {' '}<code>{formatProps(production.control.props)}</code>
+                {production.control.describedBySuffix && <span> · aria-describedby: <code>id + {production.control.describedBySuffix}</code></span>}
+              </span>}
+              {production.slots?.length && <span> · slot: <code>{production.slots.join(', ')}</code></span>}
+            </span>}
             {registry.map((slug) => <a class="underline" href={'/r/' + slug + '.json'}>{slug}.json</a>)}
           </footer>
         </section>
