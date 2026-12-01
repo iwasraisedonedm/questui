@@ -211,6 +211,19 @@ const selectCases = /** @type {const} */ ({
   'uiable-native-select-groups': {},
 });
 
+const checkboxCollections = /** @type {const} */ ({
+  'uiable-checkbox-colors': { variant: 'tones', tones: ['success', 'info', 'warning', 'danger'], note: 'Render checked controls with the supplied semantic tones. Use actual labels and named values; color is not a status label.' },
+  'uiable-checkbox-size': { variant: 'sizes', sizes: ['sm', 'md', 'lg'], note: 'Pass the supplied controlSize values; the label keeps the same target size. Supply the actual labels and named values.' },
+  'uiable-checkbox-list': { variant: 'list', rowClass: 'tui-frame tui-cell-inset', note: 'Place each labeled, named Checkbox in a framed li inside a ul. Use your list values and initialized selection.' },
+});
+
+/** @param {string} id */
+export function referenceCheckboxCollection(id) {
+  if (!Object.hasOwn(checkboxCollections, id)) return undefined;
+  const { note, ...recipe } = checkboxCollections[/** @type {keyof typeof checkboxCollections} */ (id)];
+  return { ...recipe, exportName: /** @type {const} */ ('Checkbox'), registry: '/r/checkbox.json', props: {}, contentNote: note };
+}
+
 /** @param {string} id */
 export function referenceNativeSelection(id) {
   if (Object.hasOwn(radioCases,id)) {
@@ -229,6 +242,11 @@ export function referenceNativeSelection(id) {
         + (id.endsWith('scrollable') ? ' Supply the full set of choices; the browser scrolls its native popup without replacing keyboard support.' : ''),
     };
   }
+  if (id === 'nine-checkbox-group-demo' || id === 'uiable-checkbox-indeterminate') return {
+    exportName: /** @type {const} */ ('CheckboxGroup'), registry: '/r/checkbox-group.json',
+    props: { framedOptions: id === 'uiable-checkbox-indeterminate' },
+    contentNote: 'Supply name, legend, options, actual values, and a visible selectAllLabel. A partial enabled selection appears mixed. Disabled values are not changed or submitted; the select-all control is not submitted. Without JavaScript, use the individual checkboxes.',
+  };
   if (id === 'uiable-checkbox-group') return {
     exportName: 'CheckboxGroup', registry: '/r/checkbox-group.json', props: {},
     contentNote: 'Supply name, legend, options and current values.',
@@ -763,6 +781,8 @@ export function referenceProduction(id) {
   if (structured) return structured;
   const selection = referenceNativeSelection(id);
   if (selection) return selection;
+  const checkboxCollection = referenceCheckboxCollection(id);
+  if (checkboxCollection) return checkboxCollection;
   const type = referenceTypography(id);
   if (type) return type;
   const pressed = referencePressedButton(id);

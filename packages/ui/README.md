@@ -190,6 +190,8 @@ Use ActionList with appearance plain and individually composed list items when a
 
 Alert can show an optional dismissLabel button without creating a modal or automatically hiding the notice. Set dismissFocusId to an appropriate focus destination outside the Alert, or handle its bubbling tui-alert-dismiss event to move focus after dismissal. The notice remains readable without JavaScript. Action content belongs in the named action slot and works with real caller handlers.
 
+Checkbox accepts tone and controlSize for native color and box size; meaningful state still needs a real label and value. CheckboxGroup accepts selectAllLabel to add an optional native master and framedOptions for a framed choice region. Pass unique option values, a form name and the initial values. The unnamed master reflects only enabled options, leaves disabled values untouched, and matches native form reset. Without JavaScript each choice still works independently. If host code changes a choice programmatically, dispatch a change event to sync the master.
+
 ## Components
 
 The package exports these Astro components:

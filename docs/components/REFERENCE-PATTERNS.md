@@ -56,9 +56,10 @@ not as new standalone exports.
 | Native phone, range, and pending Spinner recipes | 11 |
 | ActionList entity and item compositions | 15 |
 | Inline notices with native dismissal and caller actions | 12 |
-| **Total** | **358 of 600** |
+| Native checkbox collections, sizes, tones, and select-all groups | 5 |
+| **Total** | **363 of 600** |
 
-The remaining 242 source matches are not production variants. Continue with
+The remaining 237 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
