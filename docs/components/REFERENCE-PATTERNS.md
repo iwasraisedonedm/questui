@@ -57,9 +57,10 @@ not as new standalone exports.
 | ActionList entity and item compositions | 15 |
 | Inline notices with native dismissal and caller actions | 12 |
 | Native checkbox collections, sizes, tones, and select-all groups | 5 |
-| **Total** | **363 of 600** |
+| Native breadcrumb trails and scroll regions | 4 |
+| **Total** | **367 of 600** |
 
-The remaining 237 source matches are not production variants. Continue with
+The remaining 233 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 

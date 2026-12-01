@@ -192,6 +192,8 @@ Alert can show an optional dismissLabel button without creating a modal or autom
 
 Checkbox accepts tone and controlSize for native color and box size; meaningful state still needs a real label and value. CheckboxGroup accepts selectAllLabel to add an optional native master and framedOptions for a framed choice region. Pass unique option values, a form name and the initial values. The unnamed master reflects only enabled options, leaves disabled values untouched, and matches native form reset. Without JavaScript each choice still works independently. If host code changes a choice programmatically, dispatch a change event to sync the master.
 
+BreadCrumbs accepts a named overflow slot and zero-based overflowAfter index to insert a native disclosure between visible ancestors. Provide actual hierarchy links, label the disclosure and mark the current page separately. ScrollView takes a named axis, row budget and region label and leaves scrolling to the browser.
+
 ## Components
 
 The package exports these Astro components:

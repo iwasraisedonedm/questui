@@ -324,6 +324,29 @@ export function referenceAvatar(id) {
   };
 }
 
+/** @param {string} id */
+export function referenceWayfinding(id) {
+  if (id === 'nine-breadcrumbs-demo' || id === 'nine-breadcrumbs-custom-separator-demo') return {
+    exportName: /** @type {const} */ ('BreadCrumbs'), registry: '/r/bread-crumbs.json',
+    props: { separator: id === 'nine-breadcrumbs-custom-separator-demo' ? '/' : '›', overflowAfter: 0 },
+    slots: ['overflow'],
+    parts: [{ exportName: 'Menu', registry: '/r/menu.json', props: {} }],
+    contentNote: 'Pass your ordered visible ancestor links and current page item. Put a labeled Menu with actual intervening hierarchy links in the overflow slot; it expands as a native disclosure. The separator is decorative.',
+  };
+  if (id === 'nine-scroll-area-demo' || id === 'nine-scroll-area-horizontal-demo') {
+    const horizontal = id === 'nine-scroll-area-horizontal-demo';
+    return {
+      exportName: /** @type {const} */ ('ScrollView'), registry: '/r/scroll-view.json',
+      props: { axis: horizontal ? /** @type {const} */ ('horizontal') : /** @type {const} */ ('vertical'), rows: horizontal ? 6 : 7, class: 'tui-frame tui-cell-inset' },
+      rowClass: 'tui-frame tui-cell-inset',
+      listClass: horizontal ? 'flex w-max gap-2' : 'tui-flow',
+      slots: ['default'],
+      contentNote: 'Give the focusable region its actual label. Render your content in its reusable default slot; for a list use the supplied list and row classes. Native keyboard, wheel, and touch scrolling work without script.',
+    };
+  }
+  return undefined;
+}
+
 const ratioCases = /** @type {const} */ ({
   'uiable-aspect-ratio-cinematic': { ratio: 21 / 9, class: 'tui-frame bg-terminal-panel' },
   'uiable-aspect-ratio-portrait': { ratio: 3 / 4, class: 'tui-frame bg-terminal-panel', style: 'max-inline-size:18ch' },
@@ -783,6 +806,8 @@ export function referenceProduction(id) {
   if (selection) return selection;
   const checkboxCollection = referenceCheckboxCollection(id);
   if (checkboxCollection) return checkboxCollection;
+  const wayfinding = referenceWayfinding(id);
+  if (wayfinding) return wayfinding;
   const type = referenceTypography(id);
   if (type) return type;
   const pressed = referencePressedButton(id);
