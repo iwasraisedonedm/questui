@@ -1,7 +1,9 @@
 ---
 import { Button, DatePicker, Input, Label, OTPInput, Pagination, Table } from 'questui';
+import { referenceNativeContent } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
+const content=referenceNativeContent('nine-'+id);
 const rows = [
   ['API gateway', '2024', '99.9%'], ['Log capture', '2024', '99.8%'], ['Job queue', '2023', '99.7%'],
   ['Cache service', '2024', '99.6%'], ['Snapshot vault', '2024', '99.6%'], ['Archive index', '2023', '99.5%'],
@@ -35,7 +37,7 @@ const pages = ['System inventory','Service ownership','Verification cadence','Re
   </div>
   <p id="nine-otp-hint" class="tui-type-meta">Type or paste six sample digits. The two groups mirror the single input.</p>
 </tui-nine-task> }
-{ id === 'table-demo' && <Table caption="Ranked sample services" compact>
+{ id === 'table-demo' && <Table caption="Ranked sample services" {...(content?.exportName==='Table'?content.props:{})}>
   <thead><tr><th scope="col">Service</th><th scope="col">Since</th><th scope="col" class="text-right">Uptime</th></tr></thead>
   <tbody>{rows.map(([name,year,rate])=><tr><th scope="row">{name}</th><td>{year}</td><td class="text-right tabular-nums">{rate}</td></tr>)}</tbody>
 </Table> }

@@ -417,6 +417,44 @@ export function referenceMeasuredState(id) {
   return undefined;
 }
 
+const contentCases = /** @type {const} */ ({
+  'nine-table-demo': { exportName: 'Table', registry: '/r/table.json', props: { compact: true }, contentNote: 'Provide a caption, scoped column and row headers, and actual rows. Apply text-right tabular-nums to the numeric column.' },
+  'nine-collapsible-demo': { exportName: 'Accordion', registry: '/r/accordion.json', props: {}, contentNote: 'Pass the expansion title and actual content in the default slot. The native disclosure remains available without JavaScript.' },
+  'nine-preview-card-demo': { exportName: 'PreviewCard', registry: '/r/preview-card.json', props: {}, contentNote: 'Pass a meaningful trigger label and your preview content; any links inside should use real destinations.' },
+  'nine-date-picker-demo': { exportName: 'DatePicker', registry: '/r/date-picker.json', props: {}, contentNote: 'Pass a unique field name, label, and actual ISO date value and bounds where needed. An ordinary date input remains available without JavaScript.' },
+});
+const labelCases = /** @type {const} */ ({
+  'nine-label-demo': { control: 'Checkbox', note: 'Pair for with the checkbox id; pass the checkbox name and value.' },
+  'uiable-label-basic': { control: 'Checkbox', note: 'Pair for with the checkbox id in an inline row; pass the checkbox name and value.' },
+  'uiable-label-card': { control: 'Checkbox', note: 'Pair for with the checkbox id; link the checkbox to the real explanatory text with aria-describedby and optionally include a Badge in the label row.' },
+  'uiable-label-disabled': { control: 'Input', props: { class: 'text-terminal-muted' }, note: 'Use one label per disabled input. Put disabled on the control, not the label.' },
+  'uiable-label-required': { control: 'Input', props: { required: true }, note: 'Mark the specific input required as well as the label. Pair for with the input id and provide the actual input name and type.' },
+});
+
+/** @param {string} id */
+export function referenceNativeContent(id) {
+  if (Object.hasOwn(contentCases,id)) return contentCases[/** @type {keyof typeof contentCases} */ (id)];
+  if (Object.hasOwn(labelCases,id)) {
+    const row = labelCases[/** @type {keyof typeof labelCases} */ (id)];
+    const controlProps = id.endsWith('required') ? { type: 'email', required: true } : id.endsWith('disabled') ? { disabled: true } : {};
+    return {
+      exportName: /** @type {const} */ ('Label'), registry: '/r/label.json',
+      props: 'props' in row ? row.props : {},
+      parts: [
+        { exportName: row.control, registry: '/r/'+row.control.toLowerCase()+'.json', props: controlProps },
+        ...(id.endsWith('-card') ? [{ exportName: 'Badge', registry: '/r/badge.json', props: { tone: 'accent' } }] : []),
+      ],
+      contentNote: row.note,
+    };
+  }
+  if(id==='nine-card-with-image-demo') return {
+    exportName: 'Card', registry: '/r/card.json', props: {},
+    parts: [{ exportName: 'AspectRatio', registry: '/r/aspect-ratio.json', props: { ratio: 16 / 9, class: 'tui-frame bg-terminal-bg' } }, { exportName: 'Button', registry: '/r/button.json', props: { size: 'sm', variant: 'outline' } }],
+    contentNote: 'Supply your title, an accessible 16:9 image or illustration, actual description, and an action with a real destination.',
+  };
+  return undefined;
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
@@ -435,6 +473,8 @@ export function referenceProduction(id) {
   if (field) return field;
   const selection = referenceNativeSelection(id);
   if (selection) return selection;
+  const content = referenceNativeContent(id);
+  if (content) return content;
   const measured = referenceMeasuredState(id);
   if (measured) return measured;
   const composition = referenceComposition(id);

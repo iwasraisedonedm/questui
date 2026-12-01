@@ -45,9 +45,10 @@ not as new standalone exports.
 | Native data-driven chart recipes | 5 |
 | KeyChord compositions, native Accordion, and Timeline | 10 |
 | Measured Progress and pending Spinner compositions | 10 |
-| **Total** | **228 of 600** |
+| Native labels, table, date field, and content surfaces | 10 |
+| **Total** | **238 of 600** |
 
-The remaining 372 source matches are not production variants. Continue with
+The remaining 362 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
