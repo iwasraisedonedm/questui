@@ -196,6 +196,8 @@ BreadCrumbs accepts a named overflow slot and zero-based overflowAfter index to 
 
 InputGroup supports stackAfter to put the after slot on a full-width row without changing keyboard order. Use a named, labeled native field. To right-align a disclosure in the after slot, pass class tui-input-group-menu to Menu and supply real links. Domain actions and data submission remain caller-owned.
 
+ComboBox uses a native select without JavaScript. Pass autoHighlight=false to wait for arrow navigation before highlighting, clearLabel for an optional clear button, and emptyMessage for dataset-specific empty results. When the host returns a validation error, pass error to describe it next to the field and remove it on revalidation. Input text is not a committed value.
+
 ## Components
 
 The package exports these Astro components:

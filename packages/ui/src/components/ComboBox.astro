@@ -1,22 +1,25 @@
 ---
 type Option = { value: string; label: string; description?: string; disabled?: boolean };
-type Props = { id?: string; name?: string; label: string; placeholder?: string; options: Option[]; value?: string; disabled?: boolean; required?: boolean; class?: string };
-const { id, name, label, placeholder = 'Search…', options, value = '', disabled = false, required = false, class: className } = Astro.props;
+type Props = { id?: string; name?: string; label: string; placeholder?: string; options: Option[]; value?: string; disabled?: boolean; required?: boolean; autoHighlight?: boolean; clearLabel?: string; error?: string; emptyMessage?: string; class?: string };
+const { id, name, label, placeholder = 'Search…', options, value = '', disabled = false, required = false, autoHighlight = true, clearLabel, error, emptyMessage = 'No matching options.', class: className } = Astro.props;
 const inputId = id ?? `tui-combobox-${crypto.randomUUID()}`;
+const errorId = error ? inputId+'-error' : undefined;
 const listId = `${inputId}-options`;
 const selected = options.find(option=>option.value===value && !option.disabled);
 ---
-<div class:list={['tui-combobox', className]} data-tui-combobox>
+<div class:list={['tui-combobox', className]} data-tui-combobox data-manual-highlight={!autoHighlight ? '' : undefined} data-empty-message={emptyMessage}>
   <label class="tui-label" id={inputId+'-label'} for={inputId} data-tui-combobox-label>{label}</label>
-  <select class="tui-control" id={inputId} name={name} disabled={disabled} required={required} data-tui-combobox-native>
-    <option value="" selected={!selected} hidden={Boolean(selected)}>{placeholder}</option>
+  <select class="tui-control" id={inputId} name={name} disabled={disabled} required={required} aria-invalid={error ? true : undefined} aria-describedby={errorId} data-tui-combobox-native>
+    <option value="" selected={!selected} hidden={Boolean(selected) && !(clearLabel && !required)}>{placeholder}</option>
     {options.map(option=><option value={option.value} disabled={option.disabled} selected={option===selected}>{option.label}</option>)}
   </select>
-  <input class="tui-control tui-combobox__input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={listId} autocomplete="off" placeholder={placeholder} value={selected?.label ?? value} required={required} disabled hidden data-tui-combobox-input />
+  <input class="tui-control tui-combobox__input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={listId} aria-invalid={error ? true : undefined} aria-describedby={errorId} autocomplete="off" placeholder={placeholder} value={selected?.label ?? value} required={required} disabled hidden data-tui-combobox-input />
   <input type="hidden" name={name} value={selected?.value ?? ''} disabled data-tui-combobox-value />
+  {clearLabel && !disabled && <button type="button" class="tui-control" data-tui-combobox-clear hidden>{clearLabel}</button>}
   <ul id={listId} role="listbox" aria-labelledby={inputId+'-label'} class="tui-combobox__list" data-tui-combobox-list hidden>
     {options.map((option,index)=><li id={`${listId}-${index}`} role="option" aria-selected={option===selected} aria-disabled={option.disabled?'true':undefined} data-disabled={option.disabled?'':undefined} data-tui-combobox-option data-value={option.value} data-label={option.label} data-description={option.description ?? ''}><span>{option.label}</span>{option.description&&<small>{option.description}</small>}</li>)}
   </ul>
+  {error && <p class="tui-type-meta text-terminal-danger" id={errorId}>{error}</p>}
   <p class="tui-combobox__empty" role="status" aria-live="polite" data-tui-combobox-empty hidden></p>
 </div>
 <script>
@@ -25,6 +28,7 @@ const selected = options.find(option=>option.value===value && !option.disabled);
     const input=root.querySelector<HTMLInputElement>('[data-tui-combobox-input]');
     const valueInput=root.querySelector<HTMLInputElement>('[data-tui-combobox-value]');
     const list=root.querySelector<HTMLElement>('[data-tui-combobox-list]');
+    const clear=root.querySelector<HTMLButtonElement>('[data-tui-combobox-clear]');
     const empty=root.querySelector<HTMLElement>('[data-tui-combobox-empty]');
     if(!native || native.hidden || !input || !valueInput || !list || !empty) return;
     const options=[...list.querySelectorAll<HTMLElement>('[role="option"]')];
@@ -64,7 +68,8 @@ const selected = options.find(option=>option.value===value && !option.disabled);
       input.setAttribute('aria-expanded','false');
       highlight();
     };
-    const filter=(first='first')=>{
+    const preferred=()=>root.hasAttribute('data-manual-highlight')?undefined:'first' as const;
+    const filter=(first?:'first'|'last')=>{
       const text=input.value.trim().toLocaleLowerCase();
       const matches=options.filter(option=>`${option.dataset.label} ${option.dataset.description}`.toLocaleLowerCase().includes(text));
       for(const option of options) option.hidden=!matches.includes(option);
@@ -72,8 +77,8 @@ const selected = options.find(option=>option.value===value && !option.disabled);
       list.hidden=matches.length===0;
       input.setAttribute('aria-expanded',String(!list.hidden));
       empty.hidden=!list.hidden;
-      empty.textContent=list.hidden ? 'No matching options.' : '';
-      highlight(first==='last' ? eligible.at(-1) : eligible[0],true);
+      empty.textContent=list.hidden ? root.dataset.emptyMessage ?? 'No matching options.' : '';
+      highlight(first==='last' ? eligible.at(-1) : first==='first' ? eligible[0] : undefined,true);
     };
     const announce=()=>{
       dispatching=true;
@@ -92,13 +97,26 @@ const selected = options.find(option=>option.value===value && !option.disabled);
       close();
     };
     validate();
-    input.addEventListener('focus',()=>filter());
-    input.addEventListener('click',()=>filter());
+    input.addEventListener('focus',()=>filter(preferred()));
+    input.addEventListener('click',()=>filter(preferred()));
+    if(clear) {
+      clear.hidden=false;
+      clear.addEventListener('click',()=>{
+        const changed=Boolean(input.value || valueInput.value);
+        committed=undefined;
+        input.value='';
+        valueInput.value='';
+        input.setCustomValidity('');
+        if(changed) announce();
+        input.focus();
+        close();
+      });
+    }
     input.addEventListener('input',event=>{
       if(dispatching || (event instanceof InputEvent && event.isComposing)) return;
       valueInput.value='';
       input.setCustomValidity(input.value ? 'Choose an option from the list.' : '');
-      filter();
+      filter(preferred());
     });
     input.addEventListener('keydown',event=>{
       if(event.defaultPrevented || event.isComposing || event.key==='Process' || event.ctrlKey || event.metaKey) return;

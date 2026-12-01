@@ -189,6 +189,30 @@ export function referenceFormField(id) {
   };
 }
 
+const comboCases = /** @type {const} */ ({
+  'nine-combobox-demo': {labelMode:'normal',autoHighlight:false},
+  'uiable-combobox-basic': {labelMode:'normal',autoHighlight:false},
+  'uiable-combobox-auto-highlight': {labelMode:'highlight',autoHighlight:true},
+  'uiable-combobox-clear': {labelMode:'clear',autoHighlight:false},
+  'uiable-combobox-disabled': {labelMode:'disabled',autoHighlight:false,disabled:true},
+  'uiable-combobox-error': {labelMode:'no-match',autoHighlight:false},
+  'uiable-combobox-invalid': {labelMode:'invalid',autoHighlight:false,required:true},
+});
+
+/** @param {string} id */
+export function referenceComboBox(id) {
+  if (!Object.hasOwn(comboCases,id)) return undefined;
+  const {labelMode,...props}=comboCases[/** @type {keyof typeof comboCases} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('ComboBox'), registry:'/r/combo-box.json', props, variant:labelMode,
+    contentNote:'Pass a label, unique name, array of caller options with stable values, and the actual selected value. Native select is the no-script fallback.'
+      +(labelMode==='clear'?' Pass clearLabel to enable a native button that resets the choice.':
+        labelMode==='no-match'?' Supply emptyMessage relevant to the caller dataset.':
+        labelMode==='invalid'?' Pass the actual host validation error via error; it is shown and associated with the control. Clear it after host revalidation.':
+        labelMode==='highlight'?' The first matching enabled option is highlighted, but nothing is submitted until committed.':''),
+  };
+}
+
 const formCompositions = /** @type {const} */ ({
   'nine-input-with-icons-demo': ['password-icons', ['InputGroup', 'Label', 'Button'], 'Put a decorative glyph in before and a type=button reveal action in after. Connect aria-controls to the named password Input and toggle its native type and Show/Hide text.'],
   'uiable-input-button-group': ['search-framed', ['Label','Button'], 'Use a named search field and an explicit submit button in a framed inline row. Put them in a search form with a real GET destination.'],
@@ -838,6 +862,8 @@ export function referenceProduction(id) {
   if (foundation) return foundation;
   const field = referenceFormField(id);
   if (field) return field;
+  const comboBox = referenceComboBox(id);
+  if (comboBox) return comboBox;
   const nativeForm = referenceNativeFormComposition(id);
   if (nativeForm) return nativeForm;
   const structured = referenceStructuredField(id);
