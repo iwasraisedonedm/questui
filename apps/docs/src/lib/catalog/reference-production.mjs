@@ -126,6 +126,24 @@ export function referenceChoiceVariant(id) {
   return { ...item, registry: '/r/' + item.exportName.toLowerCase() + '.json' };
 }
 
+const foundations = /** @type {const} */ ({
+  'nine-badge-demo': { exportName: 'Badge', registry: '/r/badge.json', props: { tone: 'neutral' } },
+  'nine-badge-success-demo': { exportName: 'Badge', registry: '/r/badge.json', props: { tone: 'success' } },
+  'nine-badge-info-demo': { exportName: 'Badge', registry: '/r/badge.json', props: { tone: 'accent' } },
+  'nine-badge-warning-demo': { exportName: 'Badge', registry: '/r/badge.json', props: { tone: 'warning' } },
+  'nine-badge-danger-demo': { exportName: 'Badge', registry: '/r/badge.json', props: { tone: 'danger' } },
+  'nine-meter-demo': { exportName: 'Meter', registry: '/r/meter.json', props: {}, contentNote: 'Supply label, measured value and the actual bounds.' },
+  'nine-aspect-ratio-demo': { exportName: 'AspectRatio', registry: '/r/aspect-ratio.json', props: { ratio: 16 / 9, class: 'tui-frame bg-terminal-panel' }, contentNote: 'Place your media or content in the default slot.' },
+  'nine-toggle-group-demo': { exportName: 'SegmentedControl', registry: '/r/segmented-control.json', props: { multiple: false }, contentNote: 'Supply name, legend, options and the selected option value.' },
+  'nine-toggle-group-multiple-demo': { exportName: 'SegmentedControl', registry: '/r/segmented-control.json', props: { multiple: true }, contentNote: 'Supply name, legend, options and selected values as an array.' },
+});
+
+/** @param {string} id */
+export function referenceFoundationVariant(id) {
+  if (!Object.hasOwn(foundations, id)) return undefined;
+  return foundations[/** @type {keyof typeof foundations} */ (id)];
+}
+
 /** @param {string} id */
 export function referenceProduction(id) {
   const button = referenceButtonVariant(id);
@@ -134,6 +152,8 @@ export function referenceProduction(id) {
   if (native) return native;
   const choice = referenceChoiceVariant(id);
   if (choice) return choice;
+  const foundation = referenceFoundationVariant(id);
+  if (foundation) return foundation;
   const badge = referenceBadgeVariant(id);
   if (badge) return { exportName: 'Badge', registry: '/r/badge.json', props: badge };
   const alert = referenceAlertVariant(id);
