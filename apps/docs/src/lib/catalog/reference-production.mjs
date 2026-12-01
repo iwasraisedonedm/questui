@@ -519,6 +519,25 @@ export function referenceTypography(id) {
   };
 }
 
+const overviewChoices = /** @type {const} */ ({
+  'nine-tabs-demo': ['Tabs', 'tabs', { appearance:'boxed' }, 'Supply caller-owned tab IDs, labels and corresponding named panel slots.'],
+  'nine-tabs-disabled-demo': ['Tabs', 'tabs', { appearance:'boxed' }, 'Supply actual tab IDs and labels. Set disabled on an unavailable tab and provide the reason outside the tablist where useful.'],
+  'nine-tabs-underline-demo': ['Tabs', 'tabs', { appearance:'underline' }, 'Supply caller-owned tabs and slots; the selected tab keeps a visible underline.'],
+  'nine-select-demo': ['Select', 'select', {}, 'Provide a visible label, name, actual option values and a disabled blank prompt.'],
+  'nine-select-with-groups-demo': ['Select', 'select', {}, 'Provide a visible label, name, disabled blank prompt and actual options in named optgroup elements.'],
+  'nine-select-multiple-demo': ['MultiSelect', 'multi-select', {}, 'Supply label, name, actual options and the initial values array. Native FormData.getAll reads the chosen values.'],
+  'nine-slider-demo': ['Slider', 'slider', { showValue:false, unit:'%' }, 'Supply label, name and actual min, max, step and current value.'],
+  'nine-slider-disabled-demo': ['Slider', 'slider', { disabled:true, showValue:false, unit:'%' }, 'Supply label and last known value for the unavailable slider; disabled controls do not submit values.'],
+  'nine-slider-with-value-demo': ['Slider', 'slider', { showValue:true, unit:'%' }, 'Supply label, name, current value, bounds and your unit. The readout follows native changes and reset.'],
+});
+
+/** @param {string} id */
+export function referenceOverviewChoice(id) {
+  if (!Object.hasOwn(overviewChoices,id)) return undefined;
+  const [exportName, slug, props, contentNote] = overviewChoices[/** @type {keyof typeof overviewChoices} */ (id)];
+  return { exportName, registry:'/r/'+slug+'.json', props, contentNote };
+}
+
 const groupedActionCases = /** @type {const} */ ({
   'uiable-button-group-input': [{ class:'grid w-full max-w-[24ch] grid-cols-[minmax(0,1fr)_auto]' }, ['Label', 'Input', 'Button'], 'Use a search form with a real GET action, a Label linked to a required named search Input of size sm with class min-w-0, and a size sm outline submit Button with a meaningful name.'],
   'uiable-button-group-select': [{ class:'max-w-full min-w-0' }, ['Label', 'Select', 'Input', 'Button'], 'Use a named currency Select before a named number Input of size sm and class min-w-0 with the appropriate minimum and step, followed by a size sm submit Button. Provide an actual form destination, with POST for mutations.'],
@@ -647,6 +666,8 @@ export function referenceProduction(id) {
   if (composition) return composition;
   const chart = referenceChart(id);
   if (chart) return chart;
+  const overview = referenceOverviewChoice(id);
+  if (overview) return overview;
   const grouped = referenceGroupedAction(id);
   if (grouped) return grouped;
   const layout = referenceSkeletonComposition(id) ?? referenceLayout(id);

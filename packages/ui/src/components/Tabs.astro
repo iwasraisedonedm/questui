@@ -1,11 +1,11 @@
 ---
 type Tab = { id: string; label: string; content: string; disabled?: boolean };
-type Props = { tabs: Tab[]; label?: string; animated?: boolean; class?: string };
-const { tabs, label = 'Tabs', animated = false, class: className } = Astro.props;
+type Props = { tabs: Tab[]; label?: string; animated?: boolean; appearance?: 'underline' | 'boxed'; class?: string };
+const { tabs, label = 'Tabs', animated = false, appearance = 'underline', class: className } = Astro.props;
 const tabId = `tui-tabs-${crypto.randomUUID()}`;
 const initialTabIndex = tabs.findIndex((tab) => !tab.disabled);
 ---
-<div class:list={['tui-tabs', animated && 'tui-panel-motion', className]} data-tui-tabs id={tabId}>
+<div class:list={['tui-tabs', animated && 'tui-panel-motion', className]} data-tui-tabs data-tui-tabs-appearance={appearance} id={tabId}>
   {initialTabIndex>=0 && <div role="tablist" aria-label={label} class="tui-tabs__list" data-tui-tablist hidden>
     {tabs.map((tab,index)=><button type="button" role="tab" id={`${tabId}-tab-${index}`}
       aria-controls={tab.disabled ? undefined : `${tabId}-panel-${index}`} aria-selected={index===initialTabIndex} tabindex={index===initialTabIndex ? 0 : -1}
@@ -65,3 +65,18 @@ const initialTabIndex = tabs.findIndex((tab) => !tab.disabled);
   mount();
   document.addEventListener('astro:page-load',mount);
 </script>
+
+<style>
+  .tui-tabs { min-inline-size: 0; }
+  .tui-tabs__list > button { flex: none; }
+  [data-tui-tabs-appearance="boxed"] > .tui-tabs__list > button {
+    border: var(--tui-geometry-border) solid var(--tui-line);
+  }
+  [data-tui-tabs-appearance="boxed"] > .tui-tabs__list > button + button { border-inline-start-width: 0; }
+  [data-tui-tabs-appearance="boxed"] > .tui-tabs__list > button[aria-selected="true"] {
+    background: var(--tui-raised);
+    color: var(--tui-fg);
+    text-decoration: underline;
+    text-underline-offset: var(--tui-space-1);
+  }
+</style>

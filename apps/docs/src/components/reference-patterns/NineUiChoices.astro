@@ -1,23 +1,25 @@
 ---
 import { Avatar, Input, Label, MultiSelect, Select, Slider, Tabs } from 'questui';
+import { referenceOverviewChoice } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const fruits = ['Apple','Banana','Cherry'];
 const roots = ['Carrot','Potato','Turnip'];
 const users = ['Riley Kim','Lee Chen','Ari Dean'];
+const recipe = referenceOverviewChoice('nine-' + id);
 const disabledTab = id === 'tabs-disabled-demo';
 const viewId = 'study-' + id;
 ---
-{id === 'select-demo' && <Select label="Select a fruit">
+{id === 'select-demo' && <Select label="Select a fruit" name="fruit">
   <option value="" selected disabled>Select an option</option>
   {fruits.map(item=><option>{item}</option>)}
 </Select>}
-{id === 'select-with-groups-demo' && <Select label="Choose a grocery">
+{id === 'select-with-groups-demo' && <Select label="Choose a grocery" name="grocery">
   <option value="" selected disabled>Choose a grocery</option>
   <optgroup label="Fruits">{fruits.map(item=><option>{item}</option>)}</optgroup>
   <optgroup label="Vegetables">{roots.map(item=><option>{item}</option>)}</optgroup>
 </Select>}
-{id === 'select-multiple-demo' && <MultiSelect label="Choose multiple groceries" options={[...fruits,...roots].map(item=>({value:item.toLowerCase(),label:item}))} />}
+{id === 'select-multiple-demo' && <MultiSelect label="Choose multiple groceries" name="groceries" options={[...fruits,...roots].map(item=>({value:item.toLowerCase(),label:item}))} />}
 {id === 'select-with-custom-value-demo' && <tui-nine-choices class="tui-flow">
   <Select label="Assign owner" data-nine-assignee>
     <option value="">Unassigned</option>
@@ -30,7 +32,7 @@ const viewId = 'study-' + id;
     </span>)}
   </div>
 </tui-nine-choices>}
-{id.startsWith('slider-') && id !== 'slider-range-demo' && <Slider label="Output level" value={50} disabled={id === 'slider-disabled-demo'} showValue={id === 'slider-with-value-demo'} unit="%" />}
+{id.startsWith('slider-') && id !== 'slider-range-demo' && <Slider label="Output level" name="output" value={50} {...(recipe?.exportName==='Slider'?recipe.props:{})} />}
 {id === 'slider-range-demo' && <tui-nine-choices class="tui-flow">
   <fieldset class="tui-flow">
     <legend class="tui-label">Working range</legend>
@@ -40,7 +42,7 @@ const viewId = 'study-' + id;
 </tui-nine-choices>}
 {id.startsWith('tabs-') && <div class="tui-flow">
   <Tabs
-    label="Account mode" class={id === 'tabs-underline-demo' ? undefined : 'nine-tab-boxes'}
+    label="Account mode" {...(recipe?.exportName==='Tabs'?recipe.props:{})}
     tabs={[{id:'signin',label:'Sign in',content:''},{id:'enroll',label:'Enroll',content:'',disabled:disabledTab}]}
   >
     <div slot="signin" class="tui-frame tui-cell-inset tui-flow">
@@ -81,13 +83,3 @@ const viewId = 'study-' + id;
   }
   if (!customElements.get('tui-nine-choices')) customElements.define('tui-nine-choices', TuiNineChoices);
 </script>
-<style is:global>
-  .nine-tab-boxes .tui-tabs__list button { border: var(--tui-geometry-border) solid var(--tui-line); }
-  .nine-tab-boxes .tui-tabs__list button + button { border-inline-start: 0; }
-  .nine-tab-boxes .tui-tabs__list button[aria-selected="true"] {
-    background: var(--tui-raised);
-    color: var(--tui-fg);
-    text-decoration: underline;
-    text-underline-offset: var(--tui-space-1);
-  }
-</style>
