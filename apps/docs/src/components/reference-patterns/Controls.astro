@@ -4,34 +4,37 @@ import Alert from '../../../../../packages/ui/src/components/Alert.astro';
 import Button from '../../../../../packages/ui/src/components/Button.astro';
 import Dialog from '../../../../../packages/ui/src/components/Dialog.astro';
 import Spinner from '../../../../../packages/ui/src/components/Spinner.astro';
+import { referenceNativeAlert, referenceNativeButton } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const buttonVariants = {
-  'button-default': {variant: 'primary', label: 'Run now', href: '#run-now'},
-  'button-secondary': {variant: 'secondary', label: 'Dry run', href: '#dry-run'},
-  'button-outline': {variant: 'outline', label: 'Schedule window', href: '#schedule-window'},
-  'button-quiet': {variant: 'quiet', label: 'Read run details', href: '#run-now'},
-  'button-danger': {variant: 'danger', label: 'Review destructive action', href: '#alert-dialog-destructive'},
+  'button-default': {label: 'Run now', href: '#run-now'},
+  'button-secondary': {label: 'Dry run', href: '#dry-run'},
+  'button-outline': {label: 'Schedule window', href: '#schedule-window'},
+  'button-quiet': {label: 'Read run details', href: '#run-now'},
+  'button-danger': {label: 'Review destructive action', href: '#alert-dialog-destructive'},
 } as const;
 const alertVariants = {
-  'alert-default': { heading: 'Run brief', body: 'The worker reads the queued input before it reserves a window.', tone: 'info' },
-  'alert-info': { heading: 'Dry run active', body: 'The worker will report planned changes without applying them.', tone: 'info' },
-  'alert-success': { heading: 'Run completed', body: 'The report was added to the local run record.', tone: 'success' },
-  'alert-warning': { heading: 'Retry budget low', body: 'One attempt remains before this job needs review.', tone: 'warning' },
-  'alert-danger': { heading: 'Run could not start', body: 'Check the worker configuration and try a dry run.', tone: 'danger' },
+  'alert-default': { heading: 'Run brief', body: 'The worker reads the queued input before it reserves a window.' },
+  'alert-info': { heading: 'Dry run active', body: 'The worker will report planned changes without applying them.' },
+  'alert-success': { heading: 'Run completed', body: 'The report was added to the local run record.' },
+  'alert-warning': { heading: 'Retry budget low', body: 'One attempt remains before this job needs review.' },
+  'alert-danger': { heading: 'Run could not start', body: 'Check the worker configuration and try a dry run.' },
 } as const;
 const button = buttonVariants[id as keyof typeof buttonVariants];
 const alert = alertVariants[id as keyof typeof alertVariants];
+const buttonRecipe = referenceNativeButton(id);
+const alertRecipe = referenceNativeAlert(id);
 ---
-{button && <Button variant={button.variant} href={button.href}>{button.label}</Button>}
+{button && <Button {...buttonRecipe?.props} href={button.href}>{button.label}</Button>}
 {id === 'button-sizes' && <div class="tui-inline-flow items-center">
   {(['sm','md','lg'] as const).map((size) => <Button href="#dry-run" variant="secondary" size={size}>{size.toUpperCase()} / Dry run</Button>)}
 </div>}
-{id === 'button-icon-only' && <Button href="#schedule-window" variant="outline" aria-label="Edit schedule"><span aria-hidden="true">✎</span></Button>}
+{id === 'button-icon-only' && <Button {...buttonRecipe?.props} href="#schedule-window" aria-label="Edit schedule"><span aria-hidden="true">✎</span></Button>}
 {id === 'button-leading-icon' && <Button href="#schedule-window"><span aria-hidden="true">▦</span>Schedule window</Button>}
 {id === 'button-inline-link' && <a href="#dry-run" class="text-terminal-accent underline">Open dry run details</a>}
 {id === 'button-pending' && <Button disabled aria-busy="true" variant="secondary"><Spinner size="sm" aria-hidden="true" />Generating report</Button>}
-{alert && <Alert tone={alert.tone}><strong>{alert.heading}</strong><p>{alert.body}</p></Alert>}
+{alert && <Alert {...alertRecipe?.props}><strong>{alert.heading}</strong><p>{alert.body}</p></Alert>}
 {id === 'dialog-details' && (
   <Dialog id="study-dialog-details" title="Review run" trigger="Review run" description="Inspect the configuration before starting.">
     <div class="tui-flow max-h-40 overflow-auto focus-visible:outline" tabindex="0" aria-label="Policy details" role="region">

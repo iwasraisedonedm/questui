@@ -1,21 +1,23 @@
 ---
 import { Badge, Button, Separator } from 'questui';
+import { referenceNativeButton } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const basic = {
-  default:['primary','Inspect queue','run-now'],
-  secondary:['secondary','Inspect policy','dry-run'],
-  destructive:['danger','Review removal','alert-dialog-destructive'],
-  outline:['outline','Review schedule','schedule-window'],
-  ghost:['quiet','View details','run-now'],
-  icon:['outline','Upload preview','run-now'],
-  render:['primary','Sign in example','run-now'],
+  default:['Inspect queue','run-now'],
+  secondary:['Inspect policy','dry-run'],
+  destructive:['Review removal','alert-dialog-destructive'],
+  outline:['Review schedule','schedule-window'],
+  ghost:['View details','run-now'],
+  icon:['Upload preview','run-now'],
+  render:['Sign in example','run-now'],
 } as const;
 const config=basic[id as keyof typeof basic];
+const recipe=referenceNativeButton('uiable-button-'+id);
 const animated=['animated','animated-border','animated-gradient'].includes(id);
 ---
 <tui-uiable-button-extra class="tui-flow">
-  {config && <Button variant={config[0]} href={'#'+config[2]} aria-label={id==='icon'?config[1]:undefined}>{id==='icon'?<span aria-hidden="true">↑</span>:config[1]}</Button>}
+  {config && <Button {...recipe?.props} href={'#'+config[1]} aria-label={id==='icon'?config[0]:undefined}>{id==='icon'?<span aria-hidden="true">↑</span>:config[0]}</Button>}
   {id==='link' && <a class="text-terminal-accent underline" href="#schedule-window">Inspect sample schedule</a>}
   {animated && <Button href="#run-now" variant="outline" class:list={['ui2-motion','ui2-motion--'+id]}>
     <span>{id==='animated'?'Inspect activity':id==='animated-border'?'Open workspace':'Read field notes'}</span><span class="ui2-motion-mark" aria-hidden="true">→</span>
