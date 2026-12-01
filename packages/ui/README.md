@@ -142,6 +142,14 @@ Reduced motion and forced colors keep a static indicator.
 
 Both APIs are available in the `heading` and `spinner` registry items.
 
+### Native form choices
+
+Give a `Checkbox` a stable `id` when passing a `hint`. The hint is linked
+with `aria-describedby`; any caller-provided description IDs are retained.
+Pass `aria-invalid={true}` only after actual validation. A `Switch` supports
+`hideLabel` when the visible label is redundant. Still provide its descriptive
+`label`. The underlying inputs submit their real values in native forms.
+
 ## Shared design system
 
 Use data-tui-contract on the application scope and compose with the existing frame, widget, density and state recipes. The [implementation guide](../../design/DESIGN.md#20--design-system-coverage-and-authoring) covers the design families, custom palette validation and legacy exceptions. The canonical manifest and CSS exports are unchanged.

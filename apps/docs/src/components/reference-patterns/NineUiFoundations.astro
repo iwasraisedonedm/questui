@@ -1,8 +1,10 @@
 ---
 import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
 
+import { referenceChoiceVariant } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
+const productionChoice = referenceChoiceVariant('nine-'+id);
 const badge = {
   'badge-demo': ['neutral', 'Queued'],
   'badge-outline-demo': ['neutral', 'Scheduled'],
@@ -28,19 +30,18 @@ const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'
 {badgeProps && <Badge tone={badgeProps[0]} class:list={[id === 'badge-outline-demo' && 'bg-transparent', id === 'badge-secondary-demo' && 'bg-terminal-panel text-terminal-muted']}>{badgeProps[1]}</Badge>}
 {id.startsWith('checkbox-') && id !== 'checkbox-group-demo' && <div class="tui-flow">
   <Checkbox
+    {...productionChoice?.props}
+    id={fieldId}
     label={id === 'checkbox-with-label-demo' ? 'Accept workspace rules' : undefined}
     aria-label={id !== 'checkbox-with-label-demo' ? 'Accept workspace rules' : undefined}
-    disabled={disabled}
-    aria-invalid={invalid || undefined}
-    aria-describedby={invalid ? errorId : undefined}
+    hint={invalid ? 'Confirm the workspace rules before continuing.' : undefined}
   />
-  {invalid && <p id={errorId} class="tui-type-meta text-terminal-danger">Confirm the workspace rules before continuing.</p>}
 </div>}
 {id === 'label-demo' && <div class="tui-inline-flow items-center">
   <Label for={fieldId}>Accept the usage policy</Label>
   <Checkbox id={fieldId} />
 </div>}
-{id.startsWith('switch-') && <Switch label={id === 'switch-with-label-demo' ? 'Use reduced bandwidth' : 'Enable local notifications'} class:list={[id !== 'switch-with-label-demo' && '[&>span:last-child]:sr-only']} disabled={disabled} />}
+{id.startsWith('switch-') && <Switch {...productionChoice?.props} label={id === 'switch-with-label-demo' ? 'Use reduced bandwidth' : 'Enable local notifications'} />}
 {id.startsWith('textarea-') && <div class="tui-flow">
   <Label for={fieldId}>Operator notes</Label>
   <Textarea id={fieldId} size="sm" rows={2} placeholder="Add your notes" disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} />

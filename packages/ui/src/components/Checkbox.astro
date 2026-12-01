@@ -1,14 +1,19 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'input'> & { label?: string };
-const { label, class: className, type: _type, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'input'> & { label?: string; hint?: string };
+const { label, hint, id, 'aria-describedby': describedBy, 'aria-invalid': invalid, class: className, type: _type, ...attributes } = Astro.props;
+const hintId = hint && id ? id + '-hint' : undefined;
+const descriptions = [describedBy, hintId].filter(Boolean).join(' ') || undefined;
 ---
 
 <label class="inline-flex tui-native-choice cursor-pointer items-center gap-2 text-tui-chrome text-terminal-fg">
   <input
     {...attributes}
     type="checkbox"
+    {id}
+    aria-invalid={invalid}
+    aria-describedby={descriptions}
     class:list={[
       'size-4 shrink-0 accent-terminal-accent tui-native-field',
       className,
@@ -17,3 +22,4 @@ const { label, class: className, type: _type, ...attributes } = Astro.props;
   {label && <span>{label}</span>}
   <slot />
 </label>
+{hint && <p id={hintId} class:list={['tui-type-meta', (invalid === true || invalid === 'true') && 'text-terminal-danger']}>{hint}</p>}
