@@ -293,6 +293,45 @@ export function referenceAvatar(id) {
   };
 }
 
+const ratioCases = /** @type {const} */ ({
+  'uiable-aspect-ratio-cinematic': { ratio: 21 / 9, class: 'tui-frame bg-terminal-panel' },
+  'uiable-aspect-ratio-portrait': { ratio: 3 / 4, class: 'tui-frame bg-terminal-panel', style: 'max-inline-size:18ch' },
+  'uiable-aspect-ratio-square': { ratio: 1, class: 'tui-frame bg-terminal-panel' },
+});
+
+const separatorCases = /** @type {const} */ ({
+  'nine-separator-demo': { props: {}, note: 'Use a horizontal Separator between rows and vertical Separator elements between inline items.' },
+  'uiable-separator-list': { props: {}, note: 'In a labeled list, insert a horizontal Separator before every item after the first.' },
+  'uiable-separator-vertical': { props: { vertical: true }, note: 'Place the rule between inline siblings in a wrapping flex row with stretched items.' },
+  'uiable-separator-with-text': { props: {}, note: 'Provide meaningful label text. To vary the rule, pass line="dashed" or align="end".' },
+});
+
+/** @param {string} id */
+export function referenceLayout(id) {
+  if (Object.hasOwn(ratioCases, id)) {
+    return {
+      exportName: /** @type {const} */ ('AspectRatio'), registry: '/r/aspect-ratio.json',
+      props: ratioCases[/** @type {keyof typeof ratioCases} */ (id)],
+      contentNote: 'Provide the actual image, diagram or media in the default slot. Give the media its own accessible description, and add an optional figure caption.',
+    };
+  }
+  if (Object.hasOwn(separatorCases, id)) {
+    const { props, note } = separatorCases[/** @type {keyof typeof separatorCases} */ (id)];
+    return { exportName: /** @type {const} */ ('Separator'), registry: '/r/separator.json', props, contentNote: note };
+  }
+  if (id === 'uiable-skeleton-text' || id === 'nine-skeleton-demo') {
+    const overview = id === 'nine-skeleton-demo';
+    return {
+      exportName: /** @type {const} */ ('Skeleton'), registry: '/r/skeleton.json', props: { lines: overview ? 4 : 5 },
+      ...(overview ? { parts: [{ exportName: 'AspectRatio', registry: '/r/aspect-ratio.json', props: { ratio: 16 / 9, class: 'tui-frame bg-terminal-raised', 'aria-hidden': /** @type {const} */ ('true') } }] } : {}),
+      contentNote: overview
+        ? 'Place the decorative AspectRatio placeholder above the lines. Supply the real loading label and remove the skeleton when content arrives.'
+        : 'Supply the real loading label. Keep the loading region busy until its actual content arrives, then replace the skeleton.',
+    };
+  }
+  return undefined;
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
@@ -311,6 +350,8 @@ export function referenceProduction(id) {
   if (field) return field;
   const selection = referenceNativeSelection(id);
   if (selection) return selection;
+  const layout = referenceLayout(id);
+  if (layout) return layout;
   const avatar = referenceAvatar(id);
   if (avatar) return avatar;
   const group = referenceInputGroup(id);
