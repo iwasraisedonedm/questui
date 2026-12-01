@@ -332,6 +332,19 @@ export function referenceLayout(id) {
   return undefined;
 }
 
+const chartCases = /** @type {const} */ ({
+  'nine-chart-demo': { exportName: 'BarChart', registry: '/r/bar-chart.json', props: { orientation: 'vertical', showScale: true }, contentNote: 'Supply a descriptive label and your category/value rows. The numeric scale is shown.' },
+  'nine-chart-area-demo': { exportName: 'AreaChart', registry: '/r/area-chart.json', props: {}, contentNote: 'Supply a label and your ordered label/value samples. The chart also provides a native data table.' },
+  'nine-chart-line-demo': { exportName: 'SeriesChart', registry: '/r/series-chart.json', props: { inspect: true }, contentNote: 'Supply your series keys/labels and ordered sample rows keyed by series. Inspection works with the arrow keys.' },
+  'nine-chart-pie-demo': { exportName: 'PieChart', registry: '/r/pie-chart.json', props: {}, contentNote: 'Supply your categorical labels and nonnegative values. The chart computes shares and includes a data table.' },
+  'nine-chart-scatter-demo': { exportName: 'ScatterPlot', registry: '/r/scatter-plot.json', props: {}, contentNote: 'Supply your label, axis labels and coordinate pairs. Optional point labels appear in the data table.' },
+});
+
+/** @param {string} id */
+export function referenceChart(id) {
+  return Object.hasOwn(chartCases,id) ? chartCases[/** @type {keyof typeof chartCases} */ (id)] : undefined;
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
@@ -350,6 +363,8 @@ export function referenceProduction(id) {
   if (field) return field;
   const selection = referenceNativeSelection(id);
   if (selection) return selection;
+  const chart = referenceChart(id);
+  if (chart) return chart;
   const layout = referenceLayout(id);
   if (layout) return layout;
   const avatar = referenceAvatar(id);

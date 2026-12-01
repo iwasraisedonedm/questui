@@ -1,8 +1,10 @@
 ---
 import { AreaChart, BarChart, PieChart, ScatterPlot, SeriesChart } from 'questui';
 import { palette, polar } from '../../../../../packages/ui/src/internal/visualization';
+import { referenceChart } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
+const recipe = referenceChart('nine-'+id);
 const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
 const volume = [44, 51, 48, 63, 72, 81];
 const cost = [27, 30, 31, 37, 44, 42];
@@ -18,10 +20,10 @@ const buildB = [63, 88, 72, 82, 64];
 const polygon = (values: number[]) => values.map((value, i) =>
   polar(120, 104, value * .8, -Math.PI / 2 + (i / values.length) * Math.PI * 2).join(',')).join(' ');
 ---
-{id === 'chart-demo' && <BarChart label="Monthly processed jobs" data={trend} orientation="vertical" showScale />}
+{id === 'chart-demo' && <BarChart label="Monthly processed jobs" data={trend} {...(recipe?.exportName === 'BarChart' ? recipe.props : {})} />}
 {id === 'chart-area-demo' && <AreaChart label="Index throughput by month" data={trend} />}
 {id === 'chart-line-demo' && <SeriesChart
-  label="Monthly client growth" series={[{key:'active',label:'Active'},{key:'returning',label:'Returning'}]} data={series} inspect
+  label="Monthly client growth" series={[{key:'active',label:'Active'},{key:'returning',label:'Returning'}]} data={series} {...(recipe?.exportName === 'SeriesChart' ? recipe.props : {})}
 />}
 {id === 'chart-pie-demo' && <PieChart label="Capacity by department" data={breakdown} />}
 {id === 'chart-scatter-demo' && <ScatterPlot label="Service load and latency" xLabel="Requests / second" yLabel="Latency (ms)"

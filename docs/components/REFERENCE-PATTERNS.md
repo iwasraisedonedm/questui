@@ -42,9 +42,10 @@ not as new standalone exports.
 | Native InputGroup addon compositions | 7 |
 | Native Avatar portraits, fallbacks, sizes, and group compositions | 14 |
 | AspectRatio, Separator, and Skeleton compositions | 9 |
-| **Total** | **203 of 600** |
+| Native data-driven chart recipes | 5 |
+| **Total** | **208 of 600** |
 
-The remaining 397 source matches are not production variants. Continue with
+The remaining 392 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
