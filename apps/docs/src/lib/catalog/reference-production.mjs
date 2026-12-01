@@ -225,10 +225,34 @@ export function referenceNativeSelection(id) {
   return undefined;
 }
 
+const inputGroupCases = /** @type {const} */ ({
+  'uiable-input-group-inline-start': { parts: ['Input'], note: 'Use a search Input and a decorative glyph in before.' },
+  'uiable-input-group-icon': { parts: ['Input'], note: 'Place a decorative icon in before. Give search, email, or text controls their own label.' },
+  'uiable-input-group-kbd': { parts: ['Input', 'KeyChord'], note: 'Use a search Input and place the actual shortcut in after. A visual key hint does not register a keyboard shortcut.' },
+  'uiable-input-group-spinner': { parts: ['Input', 'Spinner'], note: 'Place a labeled Spinner in after while a real operation is pending. The host owns loading state.' },
+  'uiable-input-group-text': { parts: ['Input', 'Textarea'], note: 'Place applicable units, a URL prefix, or optional-field copy in before or after. The editable control stays in the default slot.' },
+  'uiable-input-group-with-addons': { parts: ['Input'], note: 'Place the prefix or decorative glyph in before and optional-field copy in after.' },
+  'uiable-input-group-with-kbd': { parts: ['Input', 'KeyChord'], note: 'Place the app’s shortcut in after and its search or text control in the default slot.' },
+});
+
+const groupPartSlugs = /** @type {const} */ ({ Input: 'input', Textarea: 'textarea', KeyChord: 'key-chord', Spinner: 'spinner' });
+
+/** @param {string} id */
+export function referenceInputGroup(id) {
+  if (!Object.hasOwn(inputGroupCases, id)) return undefined;
+  const { parts, note } = inputGroupCases[/** @type {keyof typeof inputGroupCases} */ (id)];
+  return {
+    exportName: 'InputGroup', registry: '/r/input-group.json', props: {},
+    parts: parts.map((exportName) => ({ exportName, registry: '/r/' + groupPartSlugs[exportName] + '.json', props: {} })),
+    slots: ['before', 'after'],
+    contentNote: 'Supply your named control and its label. ' + note,
+  };
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
- * @returns {(ComponentRecipe & {control?: ComponentRecipe, contentNote?: string, slots?: readonly string[], message?: string}) | undefined}
+ * @returns {(ComponentRecipe & {control?: ComponentRecipe, parts?: ComponentRecipe[], contentNote?: string, slots?: readonly string[], message?: string}) | undefined}
  */
 export function referenceProduction(id) {
   const button = referenceButtonVariant(id);
@@ -243,6 +267,8 @@ export function referenceProduction(id) {
   if (field) return field;
   const selection = referenceNativeSelection(id);
   if (selection) return selection;
+  const group = referenceInputGroup(id);
+  if (group) return group;
   const badge = referenceBadgeVariant(id);
   if (badge) return { exportName: 'Badge', registry: '/r/badge.json', props: badge };
   const alert = referenceAlertVariant(id);

@@ -1,7 +1,7 @@
 ---
 import { Badge, Button, FormField, Input, InputGroup, KeyChord, Label, OTPInput, PhoneInput, Select, Slider, Spinner, Textarea, Tooltip } from 'questui';
 import StudyMenu from './StudyMenu.astro';
-import { referenceFormField } from '../../lib/catalog/reference-production.mjs';
+import { referenceFormField, referenceInputGroup } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family:string }
 const { id, family } = Astro.props;
 const variant=id.slice(family.length+1);
@@ -39,6 +39,7 @@ const groupVariants:Record<string,{label:string,before?:string,after?:string,typ
  'with-kbd':[{label:'App search',type:'search',after:'Ctrl K'},{label:'Draft query',after:'Tab'},{label:'Username',after:'Ctrl Enter'}],
  'with-tooltip':[{label:'Tooltip metadata',after:'Info'},{label:'Menu metadata',after:'More'},{label:'Popover metadata',after:'Details'}],
 };
+const groupRecipe=group?referenceInputGroup('uiable-'+id):undefined;
 const models=groupVariants[variant]??[];
 const actions=new Set(['Copy','Search','Post','Preview','Run preview','Default','Outline','Secondary']);
 const layout=variant==='block-start'||variant==='block-end';
@@ -92,10 +93,10 @@ const OtpShell=variant==='form'?'form':'div';
     return <div class="tui-flow">
       <Label for={code}>{label}</Label>
       {layout&&before&&<p class="tui-frame tui-cell-inset">{before}</p>}
-      <InputGroup label={label+' controls'}>
+      <InputGroup {...groupRecipe?.props} label={label+' controls'}>
         {before&&!layout&&(before==='Attach'?<label slot="before" class="tui-control">Attach <input type="file" class="max-w-28" data-file-local aria-label="Choose local attachment"/></label>
           :before==='Scope'?<Select slot="before" aria-label="Search scope"><option>Docs</option><option>Log</option><option>Changelog</option></Select>
-          :<span slot="before" class="tui-type-meta">{before}</span>)}
+          :<span slot="before" class="tui-type-meta" aria-hidden={variant==='icon'||variant==='inline-start'?true:undefined}>{before}</span>)}
         {tall?<Textarea id={code} placeholder="Enter sample text" rows={3} size="sm" autosize={variant==='custom'} {disabled} readonly={label==='Code excerpt'} value={label==='Code excerpt'?'status --sample':undefined} aria-invalid={invalid||undefined}/>
           :<Input id={code} placeholder={type==='password'?'Sample passphrase':'Enter sample value'} type={type??'text'} {disabled} aria-invalid={invalid||undefined} size="sm"/>}
         {after&&!layout&&(after==='Show'?<Button slot="after" size="sm" variant="quiet" data-ui2-show={code} aria-controls={code}>Show</Button>
@@ -103,7 +104,7 @@ const OtpShell=variant==='form'?'form':'div';
           :after==='More'?<StudyMenu slot="after" id={code+'-menu'} label="More" items={[{label:'Settings'},{label:'Inspect local path'},{label:'Open directory'}]} />
           :after==='Details'?<details slot="after"><summary>Details</summary><p>Local sample only.</p></details>
           :after==='Info'||after==='Help'?<Tooltip slot="after" class="ui2-input-help" content="This field is a local sample"><Button variant="quiet" size="sm">{after}</Button></Tooltip>
-          :variant==='spinner'?<span slot="after" class="tui-inline-flow items-center"><Spinner size="sm" aria-hidden="true"/><span class="sr-only">{after}</span></span>
+          :variant==='spinner'?<Spinner slot="after" size="sm" label={after}/>
           :variant.includes('kbd')?<KeyChord slot="after" keys={after.split(' ')} />
           :<span slot="after" class="tui-type-meta">{after}</span>)}
       </InputGroup>
