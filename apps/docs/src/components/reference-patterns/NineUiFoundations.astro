@@ -1,9 +1,10 @@
 ---
 import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, FormField, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
 
-import { referenceChoiceVariant, referenceFoundationVariant, referenceFormField, referenceLayout, referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
+import { referenceBadgeComposition, referenceChoiceVariant, referenceFoundationVariant, referenceFormField, referenceLayout, referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
+const badgeComposition = referenceBadgeComposition('nine-'+id);
 const foundation = referenceFoundationVariant('nine-'+id);
 const layout = referenceLayout('nine-'+id);
 const selection = referenceNativeSelection('nine-'+id);
@@ -33,7 +34,7 @@ const tools = ['Index', 'Gateway', 'Cache', 'Scheduler', 'Queue', 'Monitor', 'Le
 const alignOptions = [{value:'left',label:'Left'}, {value:'center',label:'Center'}, {value:'right',label:'Right'}];
 const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'}, {value:'underline',label:'Underline'}];
 ---
-{badgeProps && <Badge tone={foundation?.exportName === 'Badge' ? foundation.props.tone : badgeProps[0]} class:list={[id === 'badge-outline-demo' && 'bg-transparent', id === 'badge-secondary-demo' && 'bg-terminal-panel text-terminal-muted']}>{badgeProps[1]}</Badge>}
+{badgeProps && <Badge tone={foundation?.exportName === 'Badge' ? foundation.props.tone : badgeProps[0]} {...badgeComposition?.props}>{badgeProps[1]}</Badge>}
 {id.startsWith('checkbox-') && id !== 'checkbox-group-demo' && <div class="tui-flow">
   <Checkbox
     {...productionChoice?.props}

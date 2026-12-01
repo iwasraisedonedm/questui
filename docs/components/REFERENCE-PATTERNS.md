@@ -49,9 +49,10 @@ not as new standalone exports.
 | App-controlled pressed Button recipes | 9 |
 | Semantic TypographyBlock and compact table recipes | 11 |
 | Native structured fields and grouped input compositions | 14 |
-| **Total** | **272 of 600** |
+| Badge compositions and named native selects | 14 |
+| **Total** | **286 of 600** |
 
-The remaining 328 source matches are not production variants. Continue with
+The remaining 314 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 

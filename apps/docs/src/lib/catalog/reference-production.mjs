@@ -199,6 +199,11 @@ const radioCases = /** @type {const} */ ({
 });
 const selectCases = /** @type {const} */ ({
   'uiable-native-select-disabled': { disabled: true },
+  'uiable-native-select-invalid': { 'aria-invalid': true },
+  'uiable-select-disabled': { disabled: true },
+  'uiable-select-groups': {},
+  'uiable-select-invalid': { 'aria-invalid': true },
+  'uiable-select-scrollable': {},
   'uiable-native-select-groups': {},
 });
 
@@ -215,7 +220,9 @@ export function referenceNativeSelection(id) {
     return {
       exportName: 'Select', registry: '/r/select.json',
       props: selectCases[/** @type {keyof typeof selectCases} */ (id)],
-      contentNote: 'Supply label, name, and the actual option or optgroup markup in the default slot.',
+      contentNote: 'Supply label, name, and the actual option or optgroup markup in the default slot.'
+        + (id.endsWith('invalid') ? ' Link persistent error text with aria-describedby and clear aria-invalid when corrected.' : '')
+        + (id.endsWith('scrollable') ? ' Supply the full set of choices; the browser scrolls its native popup without replacing keyboard support.' : ''),
     };
   }
   if (id === 'uiable-checkbox-group') return {
@@ -508,6 +515,29 @@ export function referenceTypography(id) {
   };
 }
 
+const badgeCompositions = /** @type {const} */ ({
+  'nine-badge-outline-demo': [{ class: 'bg-transparent' }, 'Render a visible short label.'],
+  'nine-badge-secondary-demo': [{ class: 'bg-terminal-panel text-terminal-muted' }, 'Render a visible secondary status label.'],
+  'uiable-badge-avatar': [{ tone: 'neutral', class: 'gap-1' }, 'Render one Badge per person; nest a size sm Avatar marked aria-hidden when the adjacent text already names the person.'],
+  'uiable-badge-colors': [{}, 'Render the caller’s actual state in words; use tone accent, success, neutral, warning or danger.'],
+  'uiable-badge-icon': [{}, 'Use success or accent Badge and a decorative aria-hidden glyph next to caller-owned text.'],
+  'uiable-badge-link': [{ tone: 'accent' }, 'Put an underlined anchor with a real destination and descriptive text inside Badge.'],
+  'uiable-badge-sizes': [{}, 'Use size xs, sm, md or lg with real labels.'],
+  'uiable-badge-spinner': [{ class: 'gap-1' }, 'Use a size sm aria-hidden Spinner before or after the label only while the host operation is pending. Put the real operation name in visible text.'],
+  'uiable-badge-status': [{}, 'Use success, warning, danger, neutral or accent according to actual status. Provide a visible text label; the glyph is decorative and aria-hidden.'],
+});
+
+/** @param {string} id */
+export function referenceBadgeComposition(id) {
+  if (!Object.hasOwn(badgeCompositions,id)) return undefined;
+  const [props, contentNote] = badgeCompositions[/** @type {keyof typeof badgeCompositions} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('Badge'), registry: '/r/badge.json', props, contentNote,
+    ...(id==='uiable-badge-avatar' ? { parts: [{ exportName:'Avatar', registry:'/r/avatar.json', props: { size:'sm', 'aria-hidden':true } }] }
+      : id==='uiable-badge-spinner' ? { parts: [{ exportName:'Spinner', registry:'/r/spinner.json', props: { size:'sm', 'aria-hidden':true } }] } : {}),
+  };
+}
+
 const structuredFieldCases = /** @type {const} */ ({
   'uiable-input-badge': ['Input', ['Label', 'Badge'], { type: 'url' }, 'Place the matching Label and an accent Badge in a tui-inline-flow row above a named URL control.'],
   'uiable-input-input-group': ['InputGroup', ['Label', 'Input'], {}, 'Place a matching Label above InputGroup and its fixed scheme in before. Describe the scheme with aria-describedby on the named Input.'],
@@ -577,6 +607,8 @@ export function referenceProduction(id) {
   if (avatar) return avatar;
   const group = referenceInputGroup(id);
   if (group) return group;
+  const badgeComposition = referenceBadgeComposition(id);
+  if (badgeComposition) return badgeComposition;
   const badge = referenceBadgeVariant(id);
   if (badge) return { exportName: 'Badge', registry: '/r/badge.json', props: badge };
   const alert = referenceAlertVariant(id);

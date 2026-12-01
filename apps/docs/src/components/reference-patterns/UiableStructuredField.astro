@@ -1,9 +1,11 @@
 ---
 import { Avatar, Badge, Button, CheckboxGroup, Input, InputGroup, KeyChord, Label, MultiSelect, OTPInput, Radio, Select, Slider, Switch, Textarea, Tooltip } from 'questui';
+import { referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
 interface Props{id:string;family:string}
 const {id,family}=Astro.props, v=id.slice(family.length+1), stem='ui3-'+id;
 const field=family==='field';
 const select=family==='select';
+const selectRecipe=referenceNativeSelection('uiable-'+id);
 const fruits=['Apple','Banana','Blueberry','Grapes','Pineapple'];
 const categories=['Engineering','Design','Product','Marketing','Support'];
 const roles=['Starter','Team','Enterprise'];
@@ -56,7 +58,7 @@ const tagged=v==='with-icons'||v==='with-status'||v==='with-users';
 </div>}
 {select&&v!=='multi'&&v!=='align-item'&&<div class="tui-flow">
   <Select label={v==='clearable'?'Department':v==='scrollable'?'Time zone':v==='with-users'?'Assign operator':v==='with-icons'?'Payment method (sample)':v==='with-status'?'Run status':'Choose a fruit'}
-    disabled={v==='disabled'} aria-invalid={v==='invalid'||undefined} aria-describedby={v==='invalid'?stem+'-error':undefined} data-ui3-select>
+    {...(selectRecipe?.exportName==='Select'?selectRecipe.props:{})} name={id} aria-describedby={v==='invalid'?stem+'-error':undefined} data-ui3-select>
     <option value="">{v==='invalid'?'No choice':'Choose one'}</option>
     {v==='groups'?<><optgroup label="Fruit">{fruits.slice(0,3).map(label=><option>{label}</option>)}</optgroup><optgroup label="Vegetables"><option>Carrot</option><option>Broccoli</option><option>Spinach</option></optgroup></>
       :commonItems.map((label,i)=><option value={tagged?String(i):label}>{label}</option>)}
