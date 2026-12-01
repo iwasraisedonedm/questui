@@ -1,9 +1,10 @@
 ---
 import { Badge, Button, Checkbox, Input, KeyChord, Label, MultiProgress, Progress, ProgressCircle, Slider } from 'questui';
-import { referenceProgressVariant } from '../../lib/catalog/reference-production.mjs';
+import { referenceMeasuredState, referenceProgressVariant } from '../../lib/catalog/reference-production.mjs';
 interface Props{id:string;family:string}
 const {id,family}=Astro.props, key=id.slice(family.length+1), stem='ui2-'+id;
 const progressVariant=referenceProgressVariant('uiable-'+id);
+const measured=referenceMeasuredState('uiable-'+id);
 const progress=family==='progress', label=family==='label', kbd=family==='kbd';
 const toned=key.startsWith('solid-')?key.slice(6):'primary';
 const values:Record<string,number>={danger:100,dark:85,info:60,primary:75,secondary:50,success:25,warning:40};
@@ -26,8 +27,8 @@ const keysets:Record<string,string[][]>={
     <Progress {...progressVariant} label={key==='label'?'Upload preview progress':'Completion'} value={amount} animated={key==='animated-primary'} data-ui2-progress/>
     {key==='animated-primary'&&<Button size="sm" variant="outline" data-ui2-run-progress>Replay</Button>}
   </div>}
-  {progress&&key==='circular'&&<ProgressCircle label="Verification progress" value={64} size="sm" />}
-  {progress&&key==='circular-with-label'&&<div class="tui-inline-flow items-center"><ProgressCircle label="Archive scan" value={72} size="md" /><p class="tui-type-meta">72 of 100 files checked.</p></div>}
+  {progress&&key==='circular'&&<ProgressCircle label="Verification progress" value={64} {...(measured?.exportName==='ProgressCircle'?measured.props:{})} />}
+  {progress&&key==='circular-with-label'&&<div class="tui-inline-flow items-center"><ProgressCircle label="Archive scan" value={72} {...(measured?.exportName==='ProgressCircle'?measured.props:{})} /><p class="tui-type-meta">72 of 100 files checked.</p></div>}
   {progress&&key==='controlled'&&<div class="tui-flow">
     <Progress label="Controlled progress" value={45} data-ui2-progress />
     <Slider label="Set progress" value={45} data-ui2-set-progress unit="%" />

@@ -383,6 +383,40 @@ export function referenceComposition(id) {
   return undefined;
 }
 
+const measuredProgress = /** @type {const} */ ({
+  'uiable-progress-with-value': { exportName: 'Progress', registry: '/r/progress.json', props: {}, contentNote: 'Pass the actual measured value, max, and accessible label. Derive the adjacent visible percentage from those same values.' },
+  'uiable-progress-label': { exportName: 'Progress', registry: '/r/progress.json', props: {}, contentNote: 'Place the actual operation name and computed percentage above the native progress bar; pass the same name, value, and max to Progress.' },
+  'uiable-progress-height': { exportName: 'Progress', registry: '/r/progress.json', props: {}, contentNote: 'Use size sm, md, or lg with each operation’s actual measured value, max, and label.' },
+  'uiable-progress-circular': { exportName: 'ProgressCircle', registry: '/r/progress-circle.json', props: { size: 'sm' }, contentNote: 'Supply the operation’s actual value, max, and label. The ring shows the computed percentage.' },
+  'uiable-progress-circular-with-label': { exportName: 'ProgressCircle', registry: '/r/progress-circle.json', props: { size: 'md' }, contentNote: 'Supply the measured value, max, and label. Show real units and totals as neighboring text in a wrapping row.' },
+  'uiable-progress-multiple': { exportName: 'MultiProgress', registry: '/r/multi-progress.json', props: {}, contentNote: 'Supply the group label and actual task array with labels, values and maxima. Omit a task’s value while progress is unknown.' },
+});
+const sizedGlyphs = /** @type {const} */ ({
+  'uiable-spinner-custom': { variant: 'half', size: 'md' },
+  'uiable-spinner-size-custom': { variant: 'cross', size: 'lg' },
+});
+
+/** @param {string} id */
+export function referenceMeasuredState(id) {
+  if (Object.hasOwn(measuredProgress,id)) return measuredProgress[/** @type {keyof typeof measuredProgress} */ (id)];
+  if (Object.hasOwn(sizedGlyphs,id)) return {
+    exportName: /** @type {const} */ ('Spinner'), registry: '/r/spinner.json',
+    props: sizedGlyphs[/** @type {keyof typeof sizedGlyphs} */ (id)],
+    contentNote: id.endsWith('size-custom') ? 'Use a large cross or a medium square glyph and label the actual operation.' : 'Use the half glyph with the operation’s actual label.',
+  };
+  if (id==='uiable-spinner-button') return {
+    exportName: /** @type {const} */ ('Button'), registry: '/r/button.json', props: { size: 'sm', disabled: true, 'aria-busy': true },
+    parts: [{ exportName: 'Spinner', registry: '/r/spinner.json', props: { size: 'sm', 'aria-hidden': true } }],
+    contentNote: 'Keep this state only while the real operation is pending. Put a decorative Spinner before or after visible action text; restore normal button behavior when the operation ends.',
+  };
+  if (id==='uiable-spinner-input-group') return {
+    exportName: /** @type {const} */ ('InputGroup'), registry: '/r/input-group.json', props: {}, slots: ['after'],
+    parts: [{ exportName: 'Input', registry: '/r/input.json', props: { disabled: true } }, { exportName: 'Spinner', registry: '/r/spinner.json', props: { size: 'sm', variant: 'dots' } }],
+    contentNote: 'While preparing the field, render the named, labeled Input in the default slot and Spinner with the actual loading label in after. Enable the field when ready.',
+  };
+  return undefined;
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
@@ -401,6 +435,8 @@ export function referenceProduction(id) {
   if (field) return field;
   const selection = referenceNativeSelection(id);
   if (selection) return selection;
+  const measured = referenceMeasuredState(id);
+  if (measured) return measured;
   const composition = referenceComposition(id);
   if (composition) return composition;
   const chart = referenceChart(id);
