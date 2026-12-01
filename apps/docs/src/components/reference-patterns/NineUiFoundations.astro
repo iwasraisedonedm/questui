@@ -1,11 +1,12 @@
 ---
-import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, CheckboxGroup, FormField, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
+import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, CheckboxGroup, FormField, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, ScrollView, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
 
-import { referenceBadgeComposition, referenceChoiceVariant, referenceFoundationVariant, referenceFormField, referenceLayout, referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
+import { referenceBadgeComposition, referenceChoiceVariant, referenceFoundationVariant, referenceFormField, referenceLayout, referenceNativeSelection, referenceWayfinding } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const badgeComposition = referenceBadgeComposition('nine-'+id);
 const foundation = referenceFoundationVariant('nine-'+id);
+const wayfinding = referenceWayfinding('nine-'+id);
 const layout = referenceLayout('nine-'+id);
 const selection = referenceNativeSelection('nine-'+id);
 const productionChoice = referenceChoiceVariant('nine-'+id);
@@ -92,12 +93,12 @@ const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'
   <AspectRatio {...layout.parts?.[0]?.props} />
   <Skeleton {...layout.props} label="Loading overview illustration and details" />
 </div>}
-{id === 'scroll-area-demo' && <div class="tui-frame tui-cell-inset max-h-40 overflow-y-auto focus-visible:outline" tabindex="0" role="region" aria-label="Service list">
-  <ul class="tui-flow">{tools.map(tool=><li class="tui-frame tui-cell-inset">{tool}</li>)}</ul>
-</div>}
-{id === 'scroll-area-horizontal-demo' && <div class="tui-frame tui-cell-inset overflow-x-auto focus-visible:outline" tabindex="0" role="region" aria-label="Service strip">
-  <ul class="flex w-max gap-2">{tools.map(tool=><li class="tui-frame tui-cell-inset">{tool}</li>)}</ul>
-</div>}
+{wayfinding?.exportName === 'ScrollView' && <ScrollView {...wayfinding.props}
+  label={wayfinding.props.axis === 'horizontal' ? 'Service strip' : 'Service list'}>
+  <ul role="list" class={wayfinding.listClass}>
+    {tools.map(tool => <li class={wayfinding.rowClass}>{tool}</li>)}
+  </ul>
+</ScrollView>}
 {id === 'collapsible-demo' && <Accordion title="Show sample recovery codes">
   <ul class="tui-flow"><li><code>DEMO-SET-A</code></li><li><code>DEMO-SET-B</code></li><li><code>DEMO-SET-C</code></li></ul>
 </Accordion>}

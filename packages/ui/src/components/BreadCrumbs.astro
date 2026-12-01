@@ -1,6 +1,32 @@
 ---
 type Crumb = { href?: string; label: string; current?: boolean };
-type Props = { items: Crumb[]; label?: string; separator?: string; class?: string };
-const { items, label = 'Breadcrumb', separator = '/', class: className } = Astro.props;
+type Props = { items: Crumb[]; label?: string; separator?: string; class?: string; overflowAfter?: number };
+const { items, label = 'Breadcrumb', separator = '/', class: className, overflowAfter = 0 } = Astro.props;
+const showOverflow = Astro.slots.has('overflow') && Number.isInteger(overflowAfter) && overflowAfter >= 0 && overflowAfter < items.length - 1;
 ---
-<nav aria-label={label} class:list={['tui-breadcrumbs', className]}><ol>{items.map((item, index) => <li>{index > 0 && <span aria-hidden="true" class="tui-breadcrumbs__separator">{separator}</span>}{item.href && !item.current ? <a href={item.href}>{item.label}</a> : <span aria-current={item.current || index === items.length - 1 ? 'page' : undefined}>{item.label}</span>}</li>)}</ol></nav>
+<nav aria-label={label} class:list={['tui-breadcrumbs', className]}>
+  <ol role="list">
+    {items.map((item, index) => (
+      <Fragment>
+        <li class="trail-segment">
+          {index > 0 && <span aria-hidden="true" class="tui-breadcrumbs__separator">{separator}</span>}
+          {item.href && !item.current
+            ? <a class="trail-link" href={item.href}>{item.label}</a>
+            : <span class="trail-label" aria-current={item.current || index === items.length - 1 ? 'page' : undefined}>{item.label}</span>}
+        </li>
+        {showOverflow && index === overflowAfter && <li class="trail-segment trail-overflow">
+          <span aria-hidden="true" class="tui-breadcrumbs__separator">{separator}</span>
+          <slot name="overflow" />
+        </li>}
+      </Fragment>
+    ))}
+  </ol>
+</nav>
+<style>
+  .trail-segment { align-items: center; min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+  .trail-link { text-decoration: underline; }
+  .trail-label[aria-current="page"] { font-weight: 600; }
+  .trail-overflow:has(:global(details[open])) { align-items: start; }
+  .trail-overflow :global(.tui-menu[open] > ul) { position: static; min-inline-size: 0; }
+  .trail-overflow :global(.tui-menu) { min-inline-size: 0; }
+</style>
