@@ -55,9 +55,10 @@ not as new standalone exports.
 | Single-field OTP with installable decorative mirrors | 11 |
 | Native phone, range, and pending Spinner recipes | 11 |
 | ActionList entity and item compositions | 15 |
-| **Total** | **346 of 600** |
+| Inline notices with native dismissal and caller actions | 12 |
+| **Total** | **358 of 600** |
 
-The remaining 254 source matches are not production variants. Continue with
+The remaining 242 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 

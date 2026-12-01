@@ -5,6 +5,7 @@ import Button from '../../../../../packages/ui/src/components/Button.astro';
 import Dialog from '../../../../../packages/ui/src/components/Dialog.astro';
 import Spinner from '../../../../../packages/ui/src/components/Spinner.astro';
 import { referenceNativeAlert, referenceNativeButton } from '../../lib/catalog/reference-production.mjs';
+import { referenceNotice } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const buttonVariants = {
@@ -54,9 +55,9 @@ const alertRecipe = referenceNativeAlert(id);
 
 {id === 'alert-with-action' && (
   <tui-reference-retry class="tui-flow">
-    <Alert class="tui-inline-flow items-center justify-between">
+    <Alert {...referenceNotice('alert-with-action')?.props}>
       <strong><span aria-hidden="true">[!]</span> Connection unavailable</strong>
-      <Button type="button" size="sm" variant="outline" data-reference-retry hidden>Retry check</Button>
+      <Button type="button" size="sm" variant="outline" slot="action" data-reference-retry hidden>Retry check</Button>
     </Alert>
     <p class="tui-type-meta" role="status" data-retry-result>Sample connection check.</p>
   </tui-reference-retry>

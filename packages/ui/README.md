@@ -188,6 +188,8 @@ Slider accepts orientation vertical for a bottom-to-top native range, and tone s
 
 Use ActionList with appearance plain and individually composed list items when a layout needs a frame around each item instead of around the whole group. Give the group an aria-label and keep its list role if custom styles suppress list markers.
 
+Alert can show an optional dismissLabel button without creating a modal or automatically hiding the notice. Set dismissFocusId to an appropriate focus destination outside the Alert, or handle its bubbling tui-alert-dismiss event to move focus after dismissal. The notice remains readable without JavaScript. Action content belongs in the named action slot and works with real caller handlers.
+
 ## Components
 
 The package exports these Astro components:
