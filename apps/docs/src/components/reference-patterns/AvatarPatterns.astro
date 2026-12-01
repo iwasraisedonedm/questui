@@ -1,0 +1,52 @@
+---
+import { Avatar, Badge } from 'questui';
+
+interface Props {
+  variant: 'image' | 'fallback' | 'sizes' | 'group' | 'group-count' | 'group-count-icon' | 'badge' | 'badge-icon' | 'counter' | 'placeholder';
+}
+
+const { variant } = Astro.props;
+const people = [
+  { name: 'Riley Kim', initials: 'RK', src: '/images/reference-operator.svg', unread: 2 },
+  { name: 'Lee Chen', initials: 'LC', src: '/images/reference-operator-2.svg', unread: 3 },
+  { name: 'Ari Dean', initials: 'AD', src: '/images/reference-operator-3.svg', unread: 4 },
+  { name: 'Eden Cole', initials: 'EC', src: undefined, unread: 0 },
+];
+const [primary] = people;
+const group = variant === 'group' || variant === 'group-count' || variant === 'group-count-icon';
+const overflow = variant === 'group' ? [] : people.slice(3);
+---
+{variant === 'image' && <Avatar src={primary.src} alt={primary.name} initials={primary.initials} />}
+{variant === 'fallback' && <div class="tui-inline-flow">
+  {people.map(({ name, initials }) => <Avatar aria-label={name} {initials} />)}
+</div>}
+{variant === 'placeholder' && <Avatar initials="" aria-label="No profile portrait">
+  <span slot="fallback" aria-hidden="true">◇</span>
+</Avatar>}
+{variant === 'sizes' && <div class="tui-inline-flow items-center">
+  {(['sm', 'md', 'lg'] as const).map(size => <Avatar src={primary.src} alt={primary.name} initials={primary.initials} {size} />)}
+</div>}
+{(variant === 'badge' || variant === 'badge-icon') && <div class="tui-inline-flow items-end">
+  <Avatar src={primary.src} alt={primary.name} initials={primary.initials} />
+  <Badge tone="success">{variant === 'badge-icon' ? <><span aria-hidden="true">[✓]</span> Verified</> : 'Online'}</Badge>
+</div>}
+{variant === 'counter' && <ul class="tui-inline-flow" aria-label="Operators with unread messages">
+  {people.filter(person => person.unread > 0).map(({ src, name, initials, unread }) => <li class="tui-inline-flow items-end">
+    <Avatar {src} alt={name} {initials} /><Badge tone="warning">{unread} unread</Badge>
+  </li>)}
+</ul>}
+{group && <div class="tui-flow">
+  <ul class="tui-inline-flow items-center" aria-label="On-call operators">
+    {people.slice(0, 3).map(({ src, name, initials }) => <li><Avatar {src} alt={name} {initials} /></li>)}
+  </ul>
+  {overflow.length > 0 && <details>
+    <summary class="tui-type-label">
+      {variant === 'group-count-icon' && <span aria-hidden="true">[+] </span>}{overflow.length} more {overflow.length === 1 ? 'operator' : 'operators'}
+    </summary>
+    <ul class="tui-flow" aria-label="Additional on-call operators">
+      {overflow.map(({ name, initials, src }) => <li class="tui-inline-flow items-center">
+        <Avatar {src} alt={name} {initials} aria-hidden="true" /><span>{name}</span>
+      </li>)}
+    </ul>
+  </details>}
+</div>}

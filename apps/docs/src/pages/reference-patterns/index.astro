@@ -6,6 +6,7 @@ import NineUiPhoneStudy from '../../components/reference-patterns/NineUiPhoneStu
 import NineUiSearch from '../../components/reference-patterns/NineUiSearch.astro';
 import UiableSignalStudy from '../../components/reference-patterns/UiableSignalStudy.astro';
 import UiableTypeLoading from '../../components/reference-patterns/UiableTypeLoading.astro';
+import AvatarPatterns from '../../components/reference-patterns/AvatarPatterns.astro';
 import UiableEntityStudy from '../../components/reference-patterns/UiableEntityStudy.astro';
 import UiableStructuredField from '../../components/reference-patterns/UiableStructuredField.astro';
 import UiableLayoutStudy from '../../components/reference-patterns/UiableLayoutStudy.astro';
@@ -31,7 +32,7 @@ import ButtonGroup from '../../../../../packages/ui/src/components/ButtonGroup.a
 import Menu from '../../../../../packages/ui/src/components/Menu.astro';
 import SegmentedControl from '../../../../../packages/ui/src/components/SegmentedControl.astro';
 import { patterns, patternAssetRoot } from '../../lib/catalog/reference-patterns.mjs';
-import { referenceProduction } from '../../lib/catalog/reference-production.mjs';
+import { referenceAvatar, referenceProduction } from '../../lib/catalog/reference-production.mjs';
 const formatProps = (props: Record<string, string | number | boolean>) => Object.entries(props)
   .map(([key, value]) => key + '=' + (typeof value === 'string' ? JSON.stringify(value) : '{' + JSON.stringify(value) + '}'))
   .join(' ');
@@ -70,6 +71,7 @@ const choices = [
     <div class="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
       {patterns.map(({ id, title, description, registry, reference, family }) => {
         const production = referenceProduction(id);
+        const avatarRecipe = referenceAvatar(id);
         return (
         <section id={id} class="tui-widget min-w-0 scroll-mt-4" aria-labelledby={id + '-title'}>
           <header class="tui-widget-header"><h2 id={id + '-title'}>{title}</h2></header>
@@ -100,7 +102,8 @@ const choices = [
               {id === 'actions-single-selection' && (
                 <SegmentedControl name="reference-run-mode" legend="Execution mode" value="dry" options={[{value: 'dry', label: 'Dry run'}, {value: 'scheduled', label: 'Scheduled'}, {value: 'now', label: 'Immediate'}]} />
               )}
-              {id.startsWith('panes-') ? <Panes id={id} />
+              {avatarRecipe ? <AvatarPatterns variant={avatarRecipe.variant} />
+                : id.startsWith('panes-') ? <Panes id={id} />
                 : id.startsWith('nine-carousel-') ? <FinalReuiStudy id={id} family="carousel" index={carouselIndex(id.slice(5))} carouselMode={id === 'nine-carousel-looped-demo' || id === 'nine-carousel-vertical-demo' ? 'loop' : 'bounded'} />
                 : ['select','slider','tabs'].some(family => id.startsWith('nine-'+family+'-')) ? <NineUiChoices id={id.slice(5)} />
                 : ['nine-date-picker-demo','nine-form-demo','nine-input-otp-demo','nine-table-demo','nine-pagination-demo','nine-number-field-demo'].includes(id) ? <NineUiTasks id={id.slice(5)} />

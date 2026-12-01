@@ -40,8 +40,19 @@ not as new standalone exports.
 | Native FormField compositions with Input and Textarea | 16 |
 | Native Radio, CheckboxGroup, and Select recipes | 13 |
 | Native InputGroup addon compositions | 7 |
-| **Total** | **180 of 600** |
+| Native Avatar portraits, fallbacks, sizes, and group compositions | 14 |
+| **Total** | **194 of 600** |
 
-The remaining 420 source matches are not production variants. Continue with
+The remaining 406 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
+
+
+### Avatar composition
+
+The Avatar recipes take caller-owned image URLs, names and initials.
+When no portrait is available, use the named `fallback` slot for a decorative
+placeholder and an accessible name on Avatar. For groups, use one `Avatar`
+per list item. For an overflow disclosure, put remaining people in native
+`details`; the summary shows the real number of additional people. Use
+`Badge` next to Avatar for caller-owned status or unread counts.
