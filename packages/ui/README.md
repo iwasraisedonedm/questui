@@ -194,6 +194,8 @@ Checkbox accepts tone and controlSize for native color and box size; meaningful 
 
 BreadCrumbs accepts a named overflow slot and zero-based overflowAfter index to insert a native disclosure between visible ancestors. Provide actual hierarchy links, label the disclosure and mark the current page separately. ScrollView takes a named axis, row budget and region label and leaves scrolling to the browser.
 
+InputGroup supports stackAfter to put the after slot on a full-width row without changing keyboard order. Use a named, labeled native field. To right-align a disclosure in the after slot, pass class tui-input-group-menu to Menu and supply real links. Domain actions and data submission remain caller-owned.
+
 ## Components
 
 The package exports these Astro components:

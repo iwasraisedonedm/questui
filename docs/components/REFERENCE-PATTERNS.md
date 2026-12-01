@@ -39,7 +39,7 @@ not as new standalone exports.
 | 9ui Badge, Meter, AspectRatio and SegmentedControl recipes | 9 |
 | Native FormField compositions with Input and Textarea | 16 |
 | Native Radio, CheckboxGroup, and Select recipes | 13 |
-| Native InputGroup addon compositions | 7 |
+| Native InputGroup addon compositions | 14 |
 | Native Avatar portraits, fallbacks, sizes, and group compositions | 14 |
 | AspectRatio, Separator, and Skeleton compositions | 9 |
 | Native data-driven chart recipes | 5 |
@@ -58,9 +58,9 @@ not as new standalone exports.
 | Inline notices with native dismissal and caller actions | 12 |
 | Native checkbox collections, sizes, tones, and select-all groups | 5 |
 | Native breadcrumb trails and scroll regions | 4 |
-| **Total** | **367 of 600** |
+| **Total** | **374 of 600** |
 
-The remaining 233 source matches are not production variants. Continue with
+The remaining 226 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
