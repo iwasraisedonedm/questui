@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+import Button from './Button.astro';
 
 type Tone = 'info' | 'success' | 'warning' | 'danger';
 type SignalTone = 'primary' | 'secondary' | 'info' | 'danger' | 'warning' | 'success' | 'inverse';
@@ -9,9 +10,11 @@ type Props = HTMLAttributes<'div'> & {
   signalTone?: SignalTone;
   treatment?: Treatment;
   announcement?: 'off' | 'polite' | 'assertive';
+  dismissLabel?: string;
+  dismissFocusId?: string;
 };
 
-const { tone = 'info', signalTone = 'primary', treatment, announcement, class: className, ...attributes } = Astro.props;
+const { tone = 'info', signalTone = 'primary', treatment, announcement, dismissLabel, dismissFocusId, class: className, ...attributes } = Astro.props;
 
 const tones: Record<Tone, string> = {
   info: 'border-terminal-line bg-terminal-panel text-terminal-fg',
@@ -24,20 +27,39 @@ const tones: Record<Tone, string> = {
 <div
   {...attributes}
   role={announcement === 'off' ? undefined : announcement === 'assertive' ? 'alert' : announcement === 'polite' ? 'status' : tone === 'danger' ? 'alert' : 'status'}
+  data-tui-alert-dismissable={dismissLabel ? '' : undefined}
+  data-tui-alert-focus={dismissFocusId}
   data-alert-treatment={treatment}
   data-alert-signal={treatment ? signalTone : undefined}
   class:list={['px-4 py-3 text-sm', !treatment && 'border-l-2', !treatment && tones[tone], className]}
 >
-  {Astro.slots.has('icon') ? (
+  {(Astro.slots.has('icon') || dismissLabel) ? (
     <div class="notice-icon-row">
-      <span aria-hidden="true" class="tui-frame px-1"><slot name="icon" /></span>
+      {Astro.slots.has('icon') && <span aria-hidden="true" class="tui-frame px-1"><slot name="icon" /></span>}
       <div class="min-w-0"><slot /></div>
+      {dismissLabel && <Button type="button" size="sm" variant="quiet" class="notice-dismiss" aria-label={dismissLabel} data-tui-alert-dismiss hidden>×</Button>}
     </div>
   ) : <slot />}
   <slot name="action" />
 </div>
 
+<script>
+  const revealDismiss = () => document.querySelectorAll<HTMLButtonElement>('[data-tui-alert-dismiss]').forEach(button => { button.hidden = false; });
+  revealDismiss();
+  document.addEventListener('astro:page-load', revealDismiss);
+  document.addEventListener('click', event => {
+    const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-tui-alert-dismiss]') : null;
+    const alert = button?.closest<HTMLElement>('[data-tui-alert-dismissable]');
+    if (!alert || alert.hidden) return;
+    alert.hidden = true;
+    alert.dispatchEvent(new CustomEvent('tui-alert-dismiss', { bubbles: true }));
+    const focusId = alert.dataset.tuiAlertFocus;
+    if (focusId) document.getElementById(focusId)?.focus();
+  });
+</script>
 <style>
+  [data-tui-alert-dismissable][hidden], .notice-dismiss[hidden] { display: none; }
+  .notice-dismiss { margin-inline-start: auto; flex: none; }
   .notice-icon-row { display: flex; align-items: flex-start; gap: var(--tui-space-2); overflow-wrap: anywhere; }
   [data-alert-treatment] {
     --signal-color: var(--tui-accent);

@@ -1,6 +1,6 @@
 ---
 import { Alert, Avatar, Badge, Button, Spinner } from 'questui';
-import { referenceAlertVariant, referenceBadgeVariant, referenceBadgeComposition } from '../../lib/catalog/reference-production.mjs';
+import { referenceAlertVariant, referenceBadgeVariant, referenceBadgeComposition, referenceNotice } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string;family:string}
 const {id,family}=Astro.props;
 const v=id.slice(family.length+1);
@@ -17,11 +17,15 @@ const words={
  warning:['Review needed','The next sample run will use its last retry.','!'],
 };
 const item=words[tone as keyof typeof words];
+const notice=referenceNotice('uiable-'+id);
+const restoreId='restore-'+id;
 const alertVariant=referenceAlertVariant('uiable-'+id);
 const badgeComposition=referenceBadgeComposition('uiable-'+id);
 const badgeVariant=referenceBadgeVariant('uiable-'+id);
 const author=[['Riley Kim','RK','reference-operator.svg'],['Lee Chen','LC','reference-operator-2.svg'],['Ari Dean','AD','reference-operator-3.svg']];
 const action=v==='action', dismiss=treatment==='dismissible', isAlert=family==='alert';
+const noticeTitle=v==='action'?'Inverse contrast available':v==='destructive'?'Sample payment failed':v==='colors'?'Subscription sample expires soon':item[0];
+const noticeDetail=v==='destructive'?'Check the sample payment method before trying again. No payment was made.':v==='colors'?'Review the current plan in the example before expiry.':item[1];
 const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
 ---
 <tui-uiable-signal class="tui-flow" data-signal-family={family}>
@@ -29,20 +33,14 @@ const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
     ? <Alert {...alertVariant.props}><span slot="icon">{item[2]}</span><strong>{item[0]}</strong><p>{item[1]}</p></Alert>
     : <Alert {...alertVariant.props}><strong>{item[0]}</strong><p>{item[1]}</p></Alert>
   )}
-  {isAlert&&!alertVariant&&<>
-    <Alert tone={tone==='danger'?'danger':tone==='success'?'success':tone==='warning'?'warning':'info'}
-      class="ui3-signal" data-style={treatment} data-semantic={tone} data-ui3-alert>
-      <div class="ui3-alert-copy">
-        {(treatment==='icon'||dismiss||['destructive','colors'].includes(v)) && <span aria-hidden="true" class="tui-frame px-1">{item[2]}</span>}
-        <div class="min-w-0">
-          <strong>{v==='action'?'Inverse contrast available':v==='destructive'?'Sample payment failed':v==='colors'?'Subscription sample expires soon':item[0]}</strong>
-          <p>{v==='destructive'?'Check the sample payment method before trying again. No payment was made.':v==='colors'?'Review the current plan in the example before expiry.':item[1]}</p>
-        </div>
-        {dismiss&&<Button variant="quiet" size="sm" aria-label="Dismiss notice" data-ui3-dismiss>×</Button>}
-      </div>
-      {action&&<Button size="sm" variant="outline" class="mt-2" aria-pressed="false" data-ui3-inverse>Toggle sample contrast</Button>}
-    </Alert>
-    {dismiss&&<Button size="sm" variant="outline" aria-label="Restore notice" data-ui3-restore hidden>Restore notice</Button>}
+  {isAlert&&notice&&<>
+    {notice.slots.includes('icon')?<Alert {...notice.props} {...(dismiss?{dismissLabel:'Dismiss notice',dismissFocusId:restoreId}:{})} data-ui3-alert>
+      <span slot="icon">{item[2]}</span><strong>{noticeTitle}</strong><p>{noticeDetail}</p>
+    </Alert>:<Alert {...notice.props} data-ui3-alert>
+      <strong>{noticeTitle}</strong><p>{noticeDetail}</p>
+      {action&&<Button slot="action" type="button" size="sm" variant="outline" class="mt-2" aria-pressed="false" data-ui3-inverse>Toggle sample contrast</Button>}
+    </Alert>}
+    {dismiss&&<Button id={restoreId} type="button" size="sm" variant="outline" aria-label="Restore notice" data-ui3-restore hidden>Restore notice</Button>}
   </>}
   {badgeVariant&&<div class="tui-inline-flow">
     <Badge {...badgeVariant}>
@@ -83,16 +81,16 @@ const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
       const report=this.querySelector('[data-ui3-result]');
       const alert=this.querySelector<HTMLElement>('[data-ui3-alert]');
       const restore=this.querySelector<HTMLButtonElement>('[data-ui3-restore]');
-      const close=this.querySelector<HTMLButtonElement>('[data-ui3-dismiss]');
+      const close=this.querySelector<HTMLButtonElement>('[data-tui-alert-dismiss]');
       const inverse=this.querySelector<HTMLButtonElement>('[data-ui3-inverse]');
       if(!report)return;
       if(alert&&restore&&close){
-        close.onclick=()=>{alert.hidden=true;restore.hidden=false;restore.focus();report.textContent='Sample notice dismissed.';};
+        alert.addEventListener('tui-alert-dismiss',()=>{restore.hidden=false;report.textContent='Sample notice dismissed.';});
         restore.onclick=()=>{alert.hidden=false;restore.hidden=true;close.focus();report.textContent='Sample notice restored.';};
       }
       if(alert&&inverse) inverse.onclick=()=>{
         const active=inverse.getAttribute('aria-pressed')!=='true';
-        inverse.setAttribute('aria-pressed',String(active));alert.dataset.style=active?'solid':'light';alert.dataset.semantic=active?'dark':'primary';
+        inverse.setAttribute('aria-pressed',String(active));alert.dataset.alertTreatment=active?'solid':'light';alert.dataset.alertSignal=active?'inverse':'primary';
         report.textContent=active?'Inverse contrast is on for this sample.':'Default sample contrast restored.';
       };
       const tags=[...this.querySelectorAll<HTMLButtonElement>('[data-ui3-tag]')];
@@ -108,21 +106,6 @@ const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
   if(!customElements.get('tui-uiable-signal'))customElements.define('tui-uiable-signal',TuiUiableSignal);
 </script>
 <style is:global>
-  .ui3-signal { --ui3-mark:var(--tui-accent); }
-  .ui3-signal[data-semantic=danger] { --ui3-mark:var(--tui-danger); }
-  .ui3-signal[data-semantic=success] { --ui3-mark:var(--tui-success); }
-  .ui3-signal[data-semantic=warning] { --ui3-mark:var(--tui-warning); }
-  .ui3-signal[data-semantic=dark] { --ui3-mark:var(--tui-fg); }
-  .ui3-signal[data-semantic=info] { --ui3-mark:var(--tui-control-line); }
-  .ui3-signal[data-semantic=secondary] { --ui3-mark:var(--tui-muted); }
-  .ui3-signal[data-style] { border:var(--tui-geometry-border) solid var(--ui3-mark);color:var(--tui-fg); }
-  .ui3-signal:is([data-style=light],[data-style=icon],[data-style=dismissible],[data-style=border-left]) { background:color-mix(in srgb,var(--ui3-mark),var(--tui-panel) 88%); }
-  .ui3-signal:is([data-style=outlined],[data-style=outline]) {background:transparent;}
-  .ui3-signal[data-style=solid] { background:var(--ui3-mark);color:var(--tui-bg); }
-  .ui3-signal[data-style=pill] { border-inline-start-width:var(--tui-geometry-emphasis); padding-inline:var(--tui-space-3); }
-  .ui3-signal[data-style=border-left] { border-color:transparent;border-inline-start:var(--tui-geometry-emphasis) solid var(--ui3-mark); }
-  .ui3-alert-copy { display:flex;align-items:flex-start;gap:var(--tui-space-2);overflow-wrap:anywhere; }
-  .ui3-alert-copy button { margin-inline-start:auto; }
   .ui3-badge-stripe span { display:inline-flex; }
   .ui3-badge-stripe i { display:inline-block;inline-size:var(--tui-space-1);block-size:var(--tui-space-3);background:var(--tui-accent); }
   .ui3-badge-stripe i+i { background:var(--tui-warning); }.ui3-badge-stripe[data-ui3-stripe="1"] i+i { background:var(--tui-success); }

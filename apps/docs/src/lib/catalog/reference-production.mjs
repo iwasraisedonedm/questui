@@ -519,6 +519,28 @@ export function referenceTypography(id) {
   };
 }
 
+const noticeCases = /** @type {const} */ ({
+  'uiable-alert-basic': [{signalTone:'success',tone:'success',treatment:'light',announcement:'off'}, false, false, 'Use visible headline and actual success context.'],
+  'uiable-alert-colors': [{signalTone:'warning',tone:'warning',treatment:'light',announcement:'off'}, true, false, 'Supply real visible warning copy and a decorative icon.'],
+  'uiable-alert-destructive': [{signalTone:'danger',tone:'danger',treatment:'light',announcement:'off'}, true, false, 'Supply actual failure text and recovery instructions, not only a colored border. Use assertive announcement only for a newly added urgent notice.'],
+  'uiable-alert-action': [{signalTone:'primary',treatment:'light',announcement:'off'}, false, true, 'Use an outline size sm Button in action, aria-pressed from actual host state and a handler that changes the alert treatment and signal tone. Keep the name stable.'],
+  'alert-with-action': [{class:'tui-inline-flow items-center justify-between'}, false, true, 'Put an outline size sm Button in action. The host performs the actual retry and reports its result; the component does not claim a retry happened.'],
+});
+
+/** @param {string} id */
+export function referenceNotice(id) {
+  const dismiss=/^uiable-alert-dismissible-(danger|dark|info|primary|secondary|success|warning)$/.exec(id);
+  if(dismiss) return {
+    exportName:'Alert',registry:'/r/alert.json', props:{ treatment:/** @type {const} */('light'), signalTone:signal(dismiss[1]), announcement:/** @type {const} */('off') },
+    slots:['icon'],
+    contentNote:'Supply real notice copy and a descriptive dismissLabel. Give dismissFocusId the ID of a visible focus destination outside the notice, or manage focus in the tui-alert-dismiss event. An optional restore action belongs to the host.',
+  };
+  if (!Object.hasOwn(noticeCases,id)) return undefined;
+  const [props, icon, action, contentNote] = noticeCases[/** @type {keyof typeof noticeCases} */(id)];
+  return { exportName:'Alert', registry:'/r/alert.json', props, slots:[...(icon?['icon']:[]),...(action?['action']:[])], contentNote,
+    ...(action?{parts:[{exportName:'Button',registry:'/r/button.json',props:{size:'sm',variant:'outline'}}]}:{}) };
+}
+
 const entityFrame = 'tui-frame';
 const itemRow = 'tui-flow tui-cell-inset wrap-anywhere';
 const itemGrid = 'grid-cols-[repeat(auto-fit,minmax(min(100%,14ch),1fr))]';
@@ -753,6 +775,8 @@ export function referenceProduction(id) {
   if (composition) return composition;
   const chart = referenceChart(id);
   if (chart) return chart;
+  const notice = referenceNotice(id);
+  if (notice) return notice;
   const item = referenceItem(id);
   if (item) return item;
   const nativeFieldOrLoading = referenceNativeFieldOrLoading(id);
