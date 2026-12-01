@@ -48,9 +48,10 @@ not as new standalone exports.
 | Native labels, table, date field, and content surfaces | 10 |
 | App-controlled pressed Button recipes | 9 |
 | Semantic TypographyBlock and compact table recipes | 11 |
-| **Total** | **258 of 600** |
+| Native structured fields and grouped input compositions | 14 |
+| **Total** | **272 of 600** |
 
-The remaining 342 source matches are not production variants. Continue with
+The remaining 328 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 

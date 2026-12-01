@@ -22,15 +22,15 @@ const tagged=v==='with-icons'||v==='with-status'||v==='with-users';
 </fieldset>}
 {field&&v==='fieldset'&&<fieldset class="tui-flow tui-frame tui-cell-inset">
   <legend class="tui-label">Address</legend>
-  {['Street','City','Postal code'].map((name,i)=><div class="tui-flow"><Label for={stem+i}>{name}</Label><Input id={stem+i} placeholder={['12 Example Lane','Sample City','00000'][i]}/></div>)}
+  {['Street','City','Postal code'].map((name,i)=><div class="tui-flow"><Label for={stem+i}>{name}</Label><Input id={stem+i} name={['street','city','postal-code'][i]} autocomplete={['street-address','address-level2','postal-code'][i]} placeholder={['12 Example Lane','Sample City','00000'][i]}/></div>)}
 </fieldset>}
 {field&&v==='group'&&<div class="tui-flow">
-  <fieldset class="tui-flow tui-frame tui-cell-inset"><legend class="tui-label">Responses</legend><Switch label="Push notifications"/></fieldset>
-  <fieldset class="tui-flow tui-frame tui-cell-inset"><legend class="tui-label">Tasks</legend><Switch label="Email notifications"/></fieldset>
+  <fieldset class="tui-flow tui-frame tui-cell-inset"><legend class="tui-label">Responses</legend><Switch label="Push notifications" name="push"/></fieldset>
+  <fieldset class="tui-flow tui-frame tui-cell-inset"><legend class="tui-label">Tasks</legend><Switch label="Email notifications" name="email"/></fieldset>
 </div>}
 {field&&v==='input'&&<div class="tui-flow">
-  <Label for={stem+'-name'}>Username</Label><Input id={stem+'-name'} placeholder="operator"/>
-  <Label for={stem+'-secret'}>Sample passphrase</Label><Input id={stem+'-secret'} type="password" autocomplete="off" />
+  <Label for={stem+'-name'}>Username</Label><Input id={stem+'-name'} name="username" autocomplete="username" placeholder="operator"/>
+  <Label for={stem+'-secret'}>Sample passphrase</Label><Input id={stem+'-secret'} name="password" type="password" autocomplete="new-password" />
 </div>}
 {field&&v==='one-time-password-form'&&<form method="dialog" class="tui-flow" data-structure-form>
   <OTPInput label="Verification code" length={6} required/>
@@ -43,10 +43,10 @@ const tagged=v==='with-icons'||v==='with-status'||v==='with-users';
   <p id={stem+'-hint'} class="tui-type-meta">Name used in this local example.</p>
   <div class="tui-inline-flow"><Button size="sm" type="submit">Check profile</Button><Button size="sm" type="reset" variant="quiet">Clear</Button></div>
 </form>}
-{field&&v==='select'&&<Select label="Department"><option>Choose a department</option>{categories.map(label=><option>{label}</option>)}</Select>}
-{field&&v==='slider'&&<Slider label="Price limit" value={80} max={500} unit=" USD" />}
-{field&&v==='switch'&&<div class="tui-flow"><Switch label="Multi-factor authentication" aria-describedby={stem+'-info'}/><p id={stem+'-info'} class="tui-type-meta">Local only. No security settings change.</p></div>}
-{field&&v==='textarea'&&<div class="tui-flow"><Label for={stem}>Feedback</Label><Textarea id={stem} rows={3} placeholder="Leave sample feedback…" aria-describedby={stem+'-help'}/><p class="tui-type-meta" id={stem+'-help'}>Use a short local example.</p></div>}
+{field&&v==='select'&&<Select label="Department" name="department"><option value="">Choose a department</option>{categories.map(label=><option value={label.toLowerCase()}>{label}</option>)}</Select>}
+{field&&v==='slider'&&<Slider label="Price limit" name="price-limit" value={80} max={500} unit=" USD" />}
+{field&&v==='switch'&&<div class="tui-flow"><Switch label="Multi-factor authentication" name="two-factor" aria-describedby={stem+'-info'}/><p id={stem+'-info'} class="tui-type-meta">Local only. No security settings change.</p></div>}
+{field&&v==='textarea'&&<div class="tui-flow"><Label for={stem}>Feedback</Label><Textarea id={stem} name="feedback" rows={3} placeholder="Leave sample feedback…" aria-describedby={stem+'-help'}/><p class="tui-type-meta" id={stem+'-help'}>Use a short local example.</p></div>}
 
 {select&&v==='multi'&&<MultiSelect label="Tools" options={options(['Astro','TypeScript','Tailwind','SQLite','Shell','Node','Python'])} values={['Astro','Shell']} data-ui3-select size={4} />}
 {select&&v==='align-item'&&<div class="tui-flow">

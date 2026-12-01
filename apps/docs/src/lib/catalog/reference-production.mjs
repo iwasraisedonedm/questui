@@ -226,6 +226,8 @@ export function referenceNativeSelection(id) {
 }
 
 const inputGroupCases = /** @type {const} */ ({
+  'uiable-input-group-basic': { parts: ['Input'], note: 'Use size sm on each Input. Set disabled on unavailable controls and link aria-invalid controls to error text via aria-describedby.' },
+  'uiable-input-group-block-start': { parts: ['Input', 'Textarea'], note: 'In a tui-flow stack place a Label, then instructions in tui-frame tui-cell-inset, then InputGroup containing a size sm Input or Textarea. Link the control and instructions with aria-describedby.' },
   'uiable-input-group-inline-start': { parts: ['Input'], note: 'Use a search Input and a decorative glyph in before.' },
   'uiable-input-group-icon': { parts: ['Input'], note: 'Place a decorative icon in before. Give search, email, or text controls their own label.' },
   'uiable-input-group-kbd': { parts: ['Input', 'KeyChord'], note: 'Use a search Input and place the actual shortcut in after. A visual key hint does not register a keyboard shortcut.' },
@@ -506,6 +508,37 @@ export function referenceTypography(id) {
   };
 }
 
+const structuredFieldCases = /** @type {const} */ ({
+  'uiable-input-badge': ['Input', ['Label', 'Badge'], { type: 'url' }, 'Place the matching Label and an accent Badge in a tui-inline-flow row above a named URL control.'],
+  'uiable-input-input-group': ['InputGroup', ['Label', 'Input'], {}, 'Place a matching Label above InputGroup and its fixed scheme in before. Describe the scheme with aria-describedby on the named Input.'],
+  'uiable-input-file': ['Input', ['Label'], { type: 'file' }, 'Supply a matching Label, actual control name and accept hint. For an upload use POST with multipart/form-data and validate files on the server.'],
+  'uiable-field-checkbox': ['CheckboxGroup', [], {}, 'Supply the actual legend, name, options and selected values.'],
+  'uiable-field-fieldset': ['Input', ['Label'], {}, 'Group labeled inputs in a fieldset with tui-flow tui-frame tui-cell-inset. Put a legend with class tui-label first. Supply address autocomplete tokens where applicable.'],
+  'uiable-field-group': ['Switch', [], {}, 'Place named Switch controls under separate fieldset legends using tui-flow tui-frame tui-cell-inset. Supply the real values and checked states.'],
+  'uiable-field-input': ['Input', ['Label'], {}, 'Use matching Labels and named text and password Inputs in a tui-flow stack. Set appropriate autocomplete tokens and submit sensitive inputs via POST.'],
+  'uiable-field-radio': ['Radio', [], {}, 'Supply the actual legend, name, option values and selection.'],
+  'uiable-field-select': ['Select', [], {}, 'Supply the actual label, name and option markup, with a blank prompt when no choice is set.'],
+  'uiable-field-slider': ['Slider', [], {}, 'Supply your label, name, initial value, min, max, step and unit. The native range control provides the submitted value.'],
+  'uiable-field-switch': ['Switch', [], {}, 'Supply the actual label, name, checked state and preference value. Associate persistent help via aria-describedby.'],
+  'uiable-field-textarea': ['Textarea', ['Label'], { rows: 3 }, 'Supply a matching Label, name and persistent helper text linked with aria-describedby.'],
+});
+
+const structuredFieldSlugs = Object.freeze({
+  Input: 'input', InputGroup: 'input-group', Label: 'label', Badge: 'badge', CheckboxGroup: 'checkbox-group',
+  Switch: 'switch', Radio: 'radio', Select: 'select', Slider: 'slider', Textarea: 'textarea',
+});
+
+/** @param {string} id */
+function referenceStructuredField(id) {
+  if (!Object.hasOwn(structuredFieldCases,id)) return undefined;
+  const [exportName, parts, props, contentNote] = structuredFieldCases[/** @type {keyof typeof structuredFieldCases} */ (id)];
+  return {
+    exportName, registry: '/r/'+structuredFieldSlugs[exportName]+'.json', props, contentNote,
+    parts: parts.map((part) => ({ exportName: part, registry: '/r/'+structuredFieldSlugs[part]+'.json', props: {} })),
+    ...(id==='uiable-input-input-group' ? { slots: ['before'] } : {}),
+  };
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
@@ -522,6 +555,8 @@ export function referenceProduction(id) {
   if (foundation) return foundation;
   const field = referenceFormField(id);
   if (field) return field;
+  const structured = referenceStructuredField(id);
+  if (structured) return structured;
   const selection = referenceNativeSelection(id);
   if (selection) return selection;
   const type = referenceTypography(id);
