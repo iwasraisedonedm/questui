@@ -1,0 +1,126 @@
+---
+import { Alert, Avatar, Badge, Button, Spinner } from 'questui';
+interface Props {id:string;family:string}
+const {id,family}=Astro.props;
+const v=id.slice(family.length+1);
+const match=/^(border-left|dismissible|icon|light|outlined|outline|solid|pill)-(danger|dark|info|primary|secondary|success|warning)$/.exec(v);
+const treatment=match?.[1]??'light';
+const tone=match?.[2]??({destructive:'danger',colors:'warning',basic:'success',action:'primary'} as Record<string,string>)[v]??'primary';
+const words={
+ danger:['Failure','A sample job could not finish. Check the local run log.','×'],
+ dark:['Inverse view','The specimen can use its inverse contrast treatment.','◐'],
+ info:['Information','A refreshed sample index is available.','i'],
+ primary:['Attention','Review the current workspace before continuing.','→'],
+ secondary:['Context','There is no change to the sample queue.','◇'],
+ success:['Completed','All checks on this sample passed.','✓'],
+ warning:['Review needed','The next sample run will use its last retry.','!'],
+};
+const item=words[tone as keyof typeof words];
+const toneMap={danger:'danger',success:'success',warning:'warning',dark:'neutral',info:'accent',primary:'accent',secondary:'neutral'} as const;
+const author=[['Riley Kim','RK','reference-operator.svg'],['Lee Chen','LC','reference-operator-2.svg'],['Ari Dean','AD','reference-operator-3.svg']];
+const action=v==='action', dismiss=treatment==='dismissible', isAlert=family==='alert';
+const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
+---
+<tui-uiable-signal class="tui-flow" data-signal-family={family}>
+  {isAlert&&<>
+    <Alert tone={tone==='danger'?'danger':tone==='success'?'success':tone==='warning'?'warning':'info'}
+      class="ui3-signal" data-style={treatment} data-semantic={tone} data-ui3-alert>
+      <div class="ui3-alert-copy">
+        {(treatment==='icon'||dismiss||['destructive','colors'].includes(v)) && <span aria-hidden="true" class="tui-frame px-1">{item[2]}</span>}
+        <div class="min-w-0">
+          <strong>{v==='action'?'Inverse contrast available':v==='destructive'?'Sample payment failed':v==='colors'?'Subscription sample expires soon':item[0]}</strong>
+          <p>{v==='destructive'?'Check the sample payment method before trying again. No payment was made.':v==='colors'?'Review the current plan in the example before expiry.':item[1]}</p>
+        </div>
+        {dismiss&&<Button variant="quiet" size="sm" aria-label="Dismiss notice" data-ui3-dismiss>×</Button>}
+      </div>
+      {action&&<Button size="sm" variant="outline" class="mt-2" aria-pressed="false" data-ui3-inverse>Toggle sample contrast</Button>}
+    </Alert>
+    {dismiss&&<Button size="sm" variant="outline" aria-label="Restore notice" data-ui3-restore hidden>Restore notice</Button>}
+  </>}
+  {!isAlert&&match&&<div class="tui-inline-flow">
+    <Badge tone={toneMap[tone as keyof typeof toneMap]} class="ui3-signal" data-style={treatment} data-semantic={tone}>
+      {item[0]}
+    </Badge>
+  </div>}
+  {!isAlert&&v==='avatar'&&<div class="tui-inline-flow">
+    {author.map(([name,initials,img])=><Badge tone="neutral" class="gap-1"><Avatar src={'/images/'+img} {initials} size="sm" aria-hidden="true"/>{name}</Badge>)}
+  </div>}
+  {!isAlert&&v==='closable'&&<div class="tui-flow">
+    <ul class="tui-inline-flow" aria-label="Technology tags">
+      {['Astro','TypeScript','Tailwind','HTML'].map(tag=><li><Badge>{tag}<Button size="sm" variant="quiet" aria-label={'Remove '+tag} data-ui3-tag={tag}>×</Button></Badge></li>)}
+    </ul>
+    <Button variant="outline" size="sm" data-ui3-reset-tags>Restore tags</Button>
+  </div>}
+  {!isAlert&&v==='colors'&&<div class="tui-inline-flow">
+    {(['accent','success','neutral','warning','danger'] as const).map((value,i)=><Badge tone={value}>{['Index','Ready','Draft','Paused','Failed'][i]}</Badge>)}
+  </div>}
+  {!isAlert&&v==='gradient'&&<div class="tui-inline-flow">
+    {['Spectrum','Ocean','Twilight','Field','Low contrast'].map((label,i)=><Badge class="ui3-badge-stripe gap-1" data-ui3-stripe={i}>
+      <span aria-hidden="true"><i></i><i></i></span>{label}
+    </Badge>)}
+  </div>}
+  {!isAlert&&v==='icon'&&<div class="tui-inline-flow"><Badge tone="success">[✓] Verified</Badge><Badge tone="accent">[◇] Bookmarked</Badge></div>}
+  {!isAlert&&v==='link'&&<Badge tone="accent"><a class="underline" href="#run-now">Open sample record ↗</a></Badge>}
+  {!isAlert&&v==='sizes'&&<div class="tui-inline-flow items-center">{['XS','Small','Default','Large'].map((label,i)=><Badge class={'ui3-badge-size-'+i}>{label}</Badge>)}</div>}
+  {!isAlert&&v==='spinner'&&<div class="tui-inline-flow"><Badge class="gap-1"><Spinner size="sm" aria-hidden="true"/> Deleting preview</Badge><Badge tone="accent" class="gap-1">Generating preview <Spinner size="sm" aria-hidden="true"/></Badge></div>}
+  {!isAlert&&v==='status'&&<div class="tui-inline-flow">
+    {(['success','warning','danger','neutral','accent'] as const).map((value,i)=><Badge tone={value}>
+      <span aria-hidden="true">{['■','◇','×','·','■'][i]}</span> {['Online','Away','Busy','Offline','Live status'][i]}
+    </Badge>)}
+  </div>}
+  {state&&<p class="tui-type-meta" role="status" data-ui3-result>{isAlert?'Sample notice visible.':'4 tags.'}</p>}
+</tui-uiable-signal>
+<script>
+  class TuiUiableSignal extends HTMLElement {
+    connectedCallback() {
+      const report=this.querySelector('[data-ui3-result]');
+      const alert=this.querySelector<HTMLElement>('[data-ui3-alert]');
+      const restore=this.querySelector<HTMLButtonElement>('[data-ui3-restore]');
+      const close=this.querySelector<HTMLButtonElement>('[data-ui3-dismiss]');
+      const inverse=this.querySelector<HTMLButtonElement>('[data-ui3-inverse]');
+      if(!report)return;
+      if(alert&&restore&&close){
+        close.onclick=()=>{alert.hidden=true;restore.hidden=false;restore.focus();report.textContent='Sample notice dismissed.';};
+        restore.onclick=()=>{alert.hidden=false;restore.hidden=true;close.focus();report.textContent='Sample notice restored.';};
+      }
+      if(alert&&inverse) inverse.onclick=()=>{
+        const active=inverse.getAttribute('aria-pressed')!=='true';
+        inverse.setAttribute('aria-pressed',String(active));alert.dataset.style=active?'solid':'light';alert.dataset.semantic=active?'dark':'primary';
+        report.textContent=active?'Inverse contrast is on for this sample.':'Default sample contrast restored.';
+      };
+      const tags=[...this.querySelectorAll<HTMLButtonElement>('[data-ui3-tag]')];
+      const reset=this.querySelector<HTMLButtonElement>('[data-ui3-reset-tags]');
+      for(const tag of tags)tag.onclick=()=>{
+        tag.closest('li')?.setAttribute('hidden','');const remaining=tags.filter(btn=>!btn.closest('li')?.hidden);
+        report.textContent=remaining.length+' tags remaining.';
+        (remaining[0]??reset)?.focus();
+      };
+      if(reset)reset.onclick=()=>{for(const tag of tags)tag.closest('li')?.removeAttribute('hidden');report.textContent=tags.length+' tags restored.';};
+    }
+  }
+  if(!customElements.get('tui-uiable-signal'))customElements.define('tui-uiable-signal',TuiUiableSignal);
+</script>
+<style is:global>
+  .ui3-signal { --ui3-mark:var(--tui-accent); }
+  .ui3-signal[data-semantic=danger] { --ui3-mark:var(--tui-danger); }
+  .ui3-signal[data-semantic=success] { --ui3-mark:var(--tui-success); }
+  .ui3-signal[data-semantic=warning] { --ui3-mark:var(--tui-warning); }
+  .ui3-signal[data-semantic=dark] { --ui3-mark:var(--tui-fg); }
+  .ui3-signal[data-semantic=info] { --ui3-mark:var(--tui-control-line); }
+  .ui3-signal[data-semantic=secondary] { --ui3-mark:var(--tui-muted); }
+  .ui3-signal[data-style] { border:var(--tui-geometry-border) solid var(--ui3-mark);color:var(--tui-fg); }
+  .ui3-signal:is([data-style=light],[data-style=icon],[data-style=dismissible],[data-style=border-left]) { background:color-mix(in srgb,var(--ui3-mark),var(--tui-panel) 88%); }
+  .ui3-signal:is([data-style=outlined],[data-style=outline]) {background:transparent;}
+  .ui3-signal[data-style=solid] { background:var(--ui3-mark);color:var(--tui-bg); }
+  .ui3-signal[data-style=pill] { border-inline-start-width:var(--tui-geometry-emphasis); padding-inline:var(--tui-space-3); }
+  .ui3-signal[data-style=border-left] { border-color:transparent;border-inline-start:var(--tui-geometry-emphasis) solid var(--ui3-mark); }
+  .ui3-alert-copy { display:flex;align-items:flex-start;gap:var(--tui-space-2);overflow-wrap:anywhere; }
+  .ui3-alert-copy button { margin-inline-start:auto; }
+  .ui3-badge-stripe span { display:inline-flex; }
+  .ui3-badge-stripe i { display:inline-block;inline-size:var(--tui-space-1);block-size:var(--tui-space-3);background:var(--tui-accent); }
+  .ui3-badge-stripe i+i { background:var(--tui-warning); }.ui3-badge-stripe[data-ui3-stripe="1"] i+i { background:var(--tui-success); }
+  .ui3-badge-stripe[data-ui3-stripe="2"] i { background:var(--tui-danger); }.ui3-badge-stripe[data-ui3-stripe="3"] i { background:var(--tui-success); }
+  .ui3-badge-stripe[data-ui3-stripe="4"] i+i { background:var(--tui-muted); }
+  .ui3-badge-size-0 { padding-inline:var(--tui-space-1); }.ui3-badge-size-2 { padding-inline:var(--tui-space-3);min-block-size:var(--tui-space-6); }
+  .ui3-badge-size-3 { padding-inline:var(--tui-space-4);min-block-size:var(--tui-density-control); }
+</style>

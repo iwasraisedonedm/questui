@@ -1,0 +1,63 @@
+---
+import { Button } from 'questui';
+const anchor = '2025-06-12';
+const format = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+---
+<tui-uiable-persian class="tui-flow" data-persian-anchor={anchor}>
+  <div class="tui-inline-flow items-center">
+    <Button variant="outline" size="sm" aria-label="Previous Persian month" data-persian-nav="-1">‹</Button>
+    <strong class="tui-type-label" lang="fa" data-persian-month>{format.format(new Date(anchor+'T12:00:00Z'))}</strong>
+    <Button variant="outline" size="sm" aria-label="Next Persian month" data-persian-nav="1">›</Button>
+  </div>
+  <div lang="fa" class="ui2-persian-days" dir="rtl" aria-label="Persian calendar days" role="group" data-persian-days></div>
+  <p role="status" class="tui-type-meta" data-persian-output>Solar Hijri date: {format.format(new Date(anchor+'T12:00:00Z'))} · {anchor}</p>
+</tui-uiable-persian>
+<script>
+  const numeric = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'});
+  const dayNumber = new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',timeZone:'UTC'});
+  const monthName = new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'long', year:'numeric',timeZone:'UTC'});
+  const dateName = new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'full',timeZone:'UTC'});
+  const step = (date:Date,days:number)=> new Date(date.valueOf()+days*86400000);
+  const dateKey = (date:Date)=>date.toISOString().slice(0,10);
+  const dayNum = (date:Date)=>Number(numeric.formatToParts(date).find(x=>x.type==='day')?.value??0);
+  class TuiUiablePersian extends HTMLElement {
+    connectedCallback(){
+      const grid=this.querySelector('[data-persian-days]'),heading=this.querySelector('[data-persian-month]'),out=this.querySelector('[data-persian-output]');
+      if(!grid||!heading||!out)return;
+      let selected=this.dataset.persianAnchor??'2025-06-12';
+      const date=new Date(selected+'T12:00:00Z');
+      let first=step(date,1-dayNum(date));
+      const render=()=>{
+        heading.textContent=monthName.format(first);
+        grid.replaceChildren();
+        for(const title of ['ش','ی','د','س','چ','پ','ج']){
+          const cell=document.createElement('span');cell.textContent=title;cell.setAttribute('aria-hidden','true');grid.append(cell);
+        }
+        for(let n=0;n<(first.getUTCDay()+1)%7;n++)grid.append(document.createElement('span'));
+        for(let n=0;n<31;n++){
+          const item=step(first,n);
+          if(n>0&&dayNum(item)===1)break;
+          const id=dateKey(item),b=document.createElement('button');
+          b.type='button';b.className='tui-action-contract';b.textContent=dayNumber.format(item);
+          b.setAttribute('aria-label',dateName.format(item));b.setAttribute('aria-pressed',String(selected===id));
+          b.onclick=()=>{
+            selected=id;grid.querySelectorAll('button[aria-pressed=true]').forEach(x=>x.setAttribute('aria-pressed','false'));
+            b.setAttribute('aria-pressed','true');out.textContent='Solar Hijri date: '+dateName.format(item)+' · '+id;
+          };
+          grid.append(b);
+        }
+      };
+      for(const b of this.querySelectorAll<HTMLButtonElement>('[data-persian-nav]'))b.onclick=()=>{
+        const day=step(first,Number(b.dataset.persianNav)>0?32:-1);
+        first=step(day,1-dayNum(day));render();
+      };
+      render();
+    }
+  }
+  if(!customElements.get('tui-uiable-persian'))customElements.define('tui-uiable-persian',TuiUiablePersian);
+</script>
+<style is:global>
+  .ui2-persian-days { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center; }
+  .ui2-persian-days button { min-block-size:var(--tui-control-sm); }
+  .ui2-persian-days button[aria-pressed=true] { background:var(--tui-accent);color:var(--tui-bg); }
+</style>

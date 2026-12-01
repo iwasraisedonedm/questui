@@ -1,4 +1,27 @@
 ---
+import FinalReuiStudy from '../../components/reference-patterns/FinalReuiStudy.astro';
+import NineUiSurfaces from '../../components/reference-patterns/NineUiSurfaces.astro';
+import NineUiFeedback from '../../components/reference-patterns/NineUiFeedback.astro';
+import NineUiPhoneStudy from '../../components/reference-patterns/NineUiPhoneStudy.astro';
+import NineUiSearch from '../../components/reference-patterns/NineUiSearch.astro';
+import UiableSignalStudy from '../../components/reference-patterns/UiableSignalStudy.astro';
+import UiableTypeLoading from '../../components/reference-patterns/UiableTypeLoading.astro';
+import UiableEntityStudy from '../../components/reference-patterns/UiableEntityStudy.astro';
+import UiableStructuredField from '../../components/reference-patterns/UiableStructuredField.astro';
+import UiableLayoutStudy from '../../components/reference-patterns/UiableLayoutStudy.astro';
+import UiableStatusStudy from '../../components/reference-patterns/UiableStatusStudy.astro';
+import UiableDateStudy from '../../components/reference-patterns/UiableDateStudy.astro';
+import UiableSliderStudy from '../../components/reference-patterns/UiableSliderStudy.astro';
+import CommandStudy from '../../components/reference-patterns/CommandStudy.astro';
+import UiableFieldStudy from '../../components/reference-patterns/UiableFieldStudy.astro';
+import UiableButtonExtras from '../../components/reference-patterns/UiableButtonExtras.astro';
+import UiableChoicesStudy from '../../components/reference-patterns/UiableChoicesStudy.astro';
+import UiableButtons from '../../components/reference-patterns/UiableButtons.astro';
+import NineUiChartStudy from '../../components/reference-patterns/NineUiChartStudy.astro';
+import NineUiTasks from '../../components/reference-patterns/NineUiTasks.astro';
+import NineUiChoices from '../../components/reference-patterns/NineUiChoices.astro';
+import NineUiFoundations from '../../components/reference-patterns/NineUiFoundations.astro';
+import UiableButtonGroups from '../../components/reference-patterns/UiableButtonGroups.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Panes from '../../components/reference-patterns/Panes.astro';
 import Controls from '../../components/reference-patterns/Controls.astro';
@@ -8,6 +31,12 @@ import ButtonGroup from '../../../../../packages/ui/src/components/ButtonGroup.a
 import Menu from '../../../../../packages/ui/src/components/Menu.astro';
 import SegmentedControl from '../../../../../packages/ui/src/components/SegmentedControl.astro';
 import { patterns, patternAssetRoot } from '../../lib/catalog/reference-patterns.mjs';
+const carouselCases = { 'carousel-demo': 0, 'carousel-vertical-demo': 1, 'carousel-multiple-demo': 2, 'carousel-looped-demo': 0, 'carousel-thumbnail-demo': 8 } as const;
+const carouselIndex = (id: string) => carouselCases[id as keyof typeof carouselCases];
+const uiableCommandIndex: Record<string,number> = {
+  'uiable-command-basic':0, 'uiable-command-dialog':2, 'uiable-command-groups':2, 'uiable-command-invite-members':5,
+  'uiable-command-scrollable':3, 'uiable-command-shortcuts':1,
+};
 const questions = [
   ['Run window', 'Choose a quiet window when the worker can reconcile the queue.'],
   ['Retry budget', 'Keep a limited number of attempts and make the remaining budget visible.'],
@@ -35,14 +64,17 @@ const choices = [
       <a class="underline" href="https://uiable.com/components/button-group">UIAble button group reference</a>
     </nav>
     <div class="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
-      {patterns.map(({ id, title, description, registry }) => (
+      {patterns.map(({ id, title, description, registry, reference, family }) => (
         <section id={id} class="tui-widget min-w-0 scroll-mt-4" aria-labelledby={id + '-title'}>
           <header class="tui-widget-header"><h2 id={id + '-title'}>{title}</h2></header>
           <div class="tui-widget-body tui-flow">
-            <p>{description}</p>
+            {description && <p>{description}</p>}
             <div data-pattern-frame={id} class="tui-frame tui-cell-inset bg-terminal-bg">
               {id === 'accordion-independent' && questions.map(([title, body]) => <Accordion title={title} open><p>{body}</p></Accordion>)}
-              {id === 'accordion-exclusive' && questions.map(([title, body], index) => <Accordion title={title} name="reference-run-policy" open={index === 0}><p>{body}</p></Accordion>)}
+              {id === 'accordion-exclusive' && <>
+                {questions.map(([title, body], index) => <Accordion title={title} name="reference-run-policy" open={index === 0}><p>{body}</p></Accordion>)}
+                <Accordion title="Emergency override" disabled disabledLabel="Policy locked" />
+              </>}
               {id === 'accordion-disabled' && (
                 <><Accordion title="Run window" open><p>The worker is ready for a dry run.</p></Accordion><Accordion title="Retry budget" disabled disabledLabel="Policy locked" /></>
               )}
@@ -62,7 +94,32 @@ const choices = [
               {id === 'actions-single-selection' && (
                 <SegmentedControl name="reference-run-mode" legend="Execution mode" value="dry" options={[{value: 'dry', label: 'Dry run'}, {value: 'scheduled', label: 'Scheduled'}, {value: 'now', label: 'Immediate'}]} />
               )}
-              {id.startsWith('panes-') ? <Panes id={id} /> : <Controls id={id} />}
+              {id.startsWith('panes-') ? <Panes id={id} />
+                : id.startsWith('nine-carousel-') ? <FinalReuiStudy id={id} family="carousel" index={carouselIndex(id.slice(5))} carouselMode={id === 'nine-carousel-looped-demo' || id === 'nine-carousel-vertical-demo' ? 'loop' : 'bounded'} />
+                : ['select','slider','tabs'].some(family => id.startsWith('nine-'+family+'-')) ? <NineUiChoices id={id.slice(5)} />
+                : ['nine-date-picker-demo','nine-form-demo','nine-input-otp-demo','nine-table-demo','nine-pagination-demo','nine-number-field-demo'].includes(id) ? <NineUiTasks id={id.slice(5)} />
+                : id.startsWith('nine-chart-') ? <NineUiChartStudy id={id.slice(5)} />
+                : id.startsWith('nine-autocomplete-') || id.startsWith('nine-combobox-') ? <NineUiSearch id={id.slice(5)} />
+                : id.startsWith('nine-phone-input-') ? <NineUiPhoneStudy id={id.slice(5)} />
+                : ['toast','sonner','toggle','breadcrumbs','tooltip'].some(family=>id.startsWith('nine-'+family+'-')) && !id.startsWith('nine-toggle-group-') ? <NineUiFeedback id={id.slice(5)} />
+                : ['calendar','command','context-menu','menubar','navigation-menu','dropdown-menu','sheet','drawer','emoji-picker','popover','preview-card','card','toolbar'].some(f=>id.startsWith('nine-'+f+'-')) ? <NineUiSurfaces id={id.slice(5)} />
+                : id.startsWith('nine-') ? <NineUiFoundations id={id.slice(5)} />
+                : family && ['input','input-group','input-otp'].includes(family) ? <UiableFieldStudy id={id.slice(7)} {family} />
+                : family==='combobox' ? <NineUiSearch id={id.slice(7)} uiable />
+                : family==='command' ? <CommandStudy id={id} index={uiableCommandIndex[id]??0} uiable={id.slice(15)} />
+                : family==='date-picker' || family==='calendar' ? <UiableDateStudy id={id.slice(7)} {family} />
+                : family==='slider' ? <UiableSliderStudy id={id.slice(7)} />
+                : family==='alert'||family==='badge' ? <UiableSignalStudy id={id.slice(7)} {family} />
+                : family==='typography'||family==='spinner' ? <UiableTypeLoading id={id.slice(7)} {family} />
+                : family==='avatar'||family==='item' ? <UiableEntityStudy id={id.slice(7)} {family} />
+                : family && (['field','select','radio'].includes(family)||['uiable-kbd-input-group','uiable-kbd-shortcut-keys','uiable-kbd-tooltip'].includes(id)) ? <UiableStructuredField id={id.slice(7)} {family} />
+                : family && ['separator','skeleton','timeline','empty','marker','aspect-ratio'].includes(family) ? <UiableLayoutStudy id={id.slice(7)} {family} />
+                : family && ['progress','label','kbd'].includes(family) ? <UiableStatusStudy id={id.slice(7)} {family} />
+                : family==='button' ? <UiableButtonExtras id={id.slice(14)} />
+                : family && ['checkbox','radio-group','switch','toggle','toggle-group','native-select','textarea'].includes(family) ? <UiableChoicesStudy id={id.slice(7)} {family} />
+                : id.startsWith('uiable-button-') && !id.startsWith('uiable-button-group-') ? <UiableButtons id={id.slice(14)} />
+                : id.startsWith('uiable-') ? <UiableButtonGroups id={id} />
+                : <Controls id={id} />}
               {id === 'actions-split' && (
                 <ButtonGroup label="Run and other choices"><Button href="#run-now">Run now</Button><Menu label="More options" items={choices} /></ButtonGroup>
               )}
@@ -70,6 +127,7 @@ const choices = [
           </div>
           <footer class="tui-widget-footer tui-inline-flow">
             <a class="underline" href={patternAssetRoot + id + '.webp'} aria-label={'Screenshot of ' + title}>Screenshot</a>
+            {reference && <a class="underline" href={reference}>Source demo</a>}
             {registry.map((slug) => <a class="underline" href={'/r/' + slug + '.json'}>{slug}.json</a>)}
           </footer>
         </section>
@@ -85,3 +143,7 @@ const choices = [
     </section>
   </main>
 </SiteLayout>
+
+<style is:global>
+  [data-pattern-frame] dialog.tui-dialog[open] { position:fixed; inset:0; margin:auto; }
+</style>

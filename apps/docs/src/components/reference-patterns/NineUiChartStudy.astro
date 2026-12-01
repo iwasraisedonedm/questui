@@ -1,0 +1,75 @@
+---
+import { AreaChart, BarChart, PieChart, ScatterPlot, SeriesChart } from 'questui';
+import { palette, polar } from '../../../../../packages/ui/src/internal/visualization';
+interface Props { id: string }
+const { id } = Astro.props;
+const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+const volume = [44, 51, 48, 63, 72, 81];
+const cost = [27, 30, 31, 37, 44, 42];
+const trend = volume.map((value, i) => ({ label: month[i], value }));
+const series = trend.map(({ label, value }, i) => ({ label, values: { active: value, returning: cost[i] } }));
+const breakdown = [
+  { label: 'Core', value: 42 }, { label: 'Docs', value: 26 },
+  { label: 'Support', value: 18 }, { label: 'Labs', value: 14 },
+];
+const axes = ['Speed', 'Coverage', 'Reliability', 'Clarity', 'Fit'];
+const buildA = [82, 68, 91, 72, 77];
+const buildB = [63, 88, 72, 82, 64];
+const polygon = (values: number[]) => values.map((value, i) =>
+  polar(120, 104, value * .8, -Math.PI / 2 + (i / values.length) * Math.PI * 2).join(',')).join(' ');
+---
+{id === 'chart-demo' && <BarChart label="Monthly processed jobs" data={trend} orientation="vertical" showScale />}
+{id === 'chart-area-demo' && <AreaChart label="Index throughput by month" data={trend} />}
+{id === 'chart-line-demo' && <SeriesChart
+  label="Monthly client growth" series={[{key:'active',label:'Active'},{key:'returning',label:'Returning'}]} data={series} inspect
+/>}
+{id === 'chart-pie-demo' && <PieChart label="Capacity by department" data={breakdown} />}
+{id === 'chart-scatter-demo' && <ScatterPlot label="Service load and latency" xLabel="Requests / second" yLabel="Latency (ms)"
+  points={[{x:22,y:17,label:'Vault'},{x:44,y:24,label:'Cache'},{x:67,y:21,label:'Index'},{x:82,y:32,label:'Queue'},{x:98,y:47,label:'Gateway'}]}
+/>}
+{id === 'chart-bar-demo' && <figure class="tui-chart tui-chart-frame tui-flow">
+  <figcaption class="tui-chart-title">Jobs received and retried</figcaption>
+  <svg viewBox="0 0 260 134" class="w-full" aria-hidden="true">
+    {[26,50,74,98,122].map(y=><path d={`M12 ${y}H250`} stroke="var(--tui-line)" />)}
+    {volume.map((a,i)=>{
+      const x=17+i*39,b=cost[i];
+      return <g>
+        <title>{month[i]}: {a} received, {b} retried</title>
+        <rect x={x} y={122-a} width="13" height={a} fill={palette[0]} />
+        <rect x={x+15} y={122-b} width="13" height={b} fill={palette[1]} />
+      </g>;
+    })}
+  </svg>
+  <p class="tui-type-meta">Jan to Jun · Received / retried</p>
+  <details class="tui-chart__data"><summary>Chart data</summary>
+    <table class="w-full"><thead><tr><th scope="col">Month</th><th scope="col">Received</th><th scope="col">Retried</th></tr></thead>
+    <tbody>{volume.map((value,i)=><tr><th scope="row">{month[i]}</th><td>{value}</td><td>{cost[i]}</td></tr>)}</tbody></table>
+  </details>
+</figure>}
+{id === 'chart-radar-demo' && <figure class="tui-chart tui-chart-frame tui-flow">
+  <figcaption class="tui-chart-title">Compare two builds</figcaption>
+  <svg viewBox="0 0 240 195" class="w-full" aria-hidden="true">
+    {[25,50,75,100].map(r=><polygon points={polygon(axes.map(()=>r))} fill="none" stroke="var(--tui-line)" />)}
+    <polygon points={polygon(buildA)} fill="none" stroke={palette[0]} stroke-width="2" />
+    <polygon points={polygon(buildB)} fill="none" stroke={palette[1]} stroke-width="2" stroke-dasharray="4 3" />
+  </svg>
+  <p class="tui-type-meta">Solid: Build A · Dashed: Build B</p>
+  <details class="tui-chart__data"><summary>Score breakdown</summary>
+    <table class="w-full"><thead><tr><th scope="col">Metric</th><th scope="col">Build A</th><th scope="col">Build B</th></tr></thead>
+    <tbody>{axes.map((axis,i)=><tr><th scope="row">{axis}</th><td>{buildA[i]}</td><td>{buildB[i]}</td></tr>)}</tbody></table>
+  </details>
+</figure>}
+{id === 'chart-radial-bar-demo' && <figure class="tui-chart tui-chart-frame tui-flow">
+  <figcaption class="tui-chart-title">Worker usage</figcaption>
+  <svg viewBox="0 0 200 200" class="w-full" aria-hidden="true">
+    {breakdown.map((row,i)=>{
+      const radius=77-i*15;
+      return <g>
+        <title>{row.label}: {row.value}%</title>
+        <circle cx="100" cy="100" r={radius} fill="none" stroke="var(--tui-line)" stroke-width="10" />
+        <circle pathLength="100" cx="100" cy="100" r={radius} fill="none" stroke={palette[i]} stroke-width="10" stroke-dasharray={`${row.value} ${100-row.value}`} transform="rotate(-90 100 100)" />
+      </g>;
+    })}
+  </svg>
+  <ul class="tui-flow">{breakdown.map(row=><li class="flex justify-between gap-2"><span>{row.label}</span><span>{row.value}%</span></li>)}</ul>
+</figure>}

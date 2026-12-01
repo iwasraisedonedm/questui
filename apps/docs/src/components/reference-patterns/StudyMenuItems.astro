@@ -1,0 +1,30 @@
+---
+type Item = { label:string; mark?:string; key?:string; detail?:string; disabled?:boolean; danger?:boolean; checked?:boolean; radio?:string; heading?:boolean; children?:Item[] };
+interface Props { items:Item[]; id:string }
+const {items,id}=Astro.props;
+---
+{items.map((item,i)=>{
+  const sub=id+'-sub-'+i;
+  const role=item.radio?'menuitemradio':typeof item.checked==='boolean'?'menuitemcheckbox':'menuitem';
+  return item.heading
+   ? <div role="presentation" class="study-menu-heading tui-type-label">{item.label}</div>
+   : <div role="none" class="min-w-0">
+    <button
+      type="button" tabindex="-1" role={role}
+      aria-disabled={item.disabled?'true':undefined}
+      aria-checked={role==='menuitem'?undefined:(item.checked??false)}
+      aria-haspopup={item.children?'menu':undefined}
+      aria-expanded={item.children?'false':undefined}
+      aria-controls={item.children?sub:undefined}
+      data-radio={item.radio}
+      class:list={['study-menu-item',item.danger&&'text-terminal-danger']}
+    >
+      {item.mark&&<span aria-hidden="true">{item.mark}</span>}
+      {role!=='menuitem'&&<span class="study-menu-state" aria-hidden="true"></span>}
+      <span class="min-w-0 break-words">{item.label}{item.detail&&<small class="block text-terminal-muted break-words">{item.detail}</small>}</span>
+      {item.key&&<kbd>{item.key}</kbd>}
+      {item.children&&<span aria-hidden="true" class="ms-auto">›</span>}
+    </button>
+    {item.children&&<div role="menu" aria-label={item.label} data-submenu id={sub} class="study-menu-sub" hidden><Astro.self items={item.children} id={sub} /></div>}
+   </div>;
+})}

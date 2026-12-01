@@ -1,0 +1,186 @@
+---
+import { Button, ButtonGroup, Input, InputGroup, Label, Menu, Popover, Select, Separator, Textarea } from 'questui';
+interface Props { id: string }
+const { id } = Astro.props;
+const layout = [{value:'rows',label:'Rows',icon:'☰'}, {value:'grid',label:'Grid',icon:'▦'}, {value:'tiles',label:'Tiles',icon:'⊞'}];
+---
+<tui-uiable-actions class="tui-flow">
+  {id === 'uiable-button-group-icon' && <ButtonGroup class="w-fit max-w-full" label="Inventory layout">
+    {layout.map(({value,label,icon}) => <Button
+      size="sm" variant="outline" aria-label={label} aria-pressed={value === 'grid'} data-layout={value}
+    ><span aria-hidden="true">{icon}</span></Button>)}
+  </ButtonGroup>}
+  {id === 'uiable-button-group-orientation' && <ButtonGroup class="w-fit max-w-full" label="Zoom controls" orientation="vertical">
+    <Button size="sm" variant="outline" data-level={1} aria-label="Increase zoom">+</Button>
+    <Button size="sm" variant="outline" data-level={-1} aria-label="Decrease zoom">−</Button>
+  </ButtonGroup>}
+  {id === 'uiable-button-group-qty-select' && <div class="tui-flow">
+    <Label for="study-qty" id="study-qty-label">Seats</Label>
+    <ButtonGroup class="uiable-quantity" label="Seat quantity">
+      <Button size="sm" variant="outline" data-delta={-1} aria-label="Remove one seat">−</Button>
+      <Input type="number" min={1} max={99} value="1" class="max-w-24" id="study-qty" size="sm" />
+      <Button size="sm" variant="outline" data-delta={1} aria-label="Add one seat">+</Button>
+    </ButtonGroup>
+  </div>}
+  {id === 'uiable-button-group-input' && <form class="tui-flow" action="#uiable-button-group-input">
+    <Label for="study-group-query">Find a service</Label>
+    <ButtonGroup class="uiable-search-actions" label="Service search">
+      <Input id="study-group-query" type="search" placeholder="Index, cache, or gateway" size="sm" required />
+      <Button type="submit" size="sm" variant="outline" aria-label="Search services">[?]</Button>
+    </ButtonGroup>
+  </form>}
+  {id === 'uiable-button-group-size' && (['sm','md','lg'] as const).map((size) => <ButtonGroup class="w-fit max-w-full" label={`${size} actions`}>
+    <Button size={size} href="#run-now">Run</Button>
+    <Button size={size} href="#dry-run">Test</Button>
+    <Button size={size} href="#schedule-window" aria-label="Schedule window">+</Button>
+  </ButtonGroup>)}
+  {id === 'uiable-button-group-separator' && <div class="tui-inline-flow items-stretch">
+    <ButtonGroup class="w-fit max-w-full" label="Sample buffer">
+      <Button size="sm" data-buffer="copy">Copy</Button>
+      <Separator vertical />
+      <Button size="sm" data-buffer="paste">Paste</Button>
+    </ButtonGroup>
+  </div>}
+  {id === 'uiable-button-group-split' && <ButtonGroup class="w-fit max-w-full" label="Queue actions">
+    <Button size="sm" variant="secondary" href="#run-now">Review queue</Button>
+    <Separator vertical />
+    <Button size="sm" variant="secondary" href="#schedule-window" aria-label="Schedule an entry">+</Button>
+  </ButtonGroup>}
+  {id === 'uiable-button-group-dropdown' && <ButtonGroup class="w-fit max-w-full" label="Thread actions">
+    <Button size="sm" data-buffer="follow" aria-pressed="false">Follow</Button>
+    <Menu label="More" items={[{label:'Mark as read',href:'#run-now'},{label:'Review thread',href:'#dry-run'},{label:'Schedule review',href:'#schedule-window'}]} />
+  </ButtonGroup>}
+  {(id === 'uiable-button-group-input-group' || id === 'uiable-button-group-nested') && <div class="tui-inline-flow items-center">
+    <ButtonGroup class="w-fit" label="Add a note"><Button size="sm" aria-label="Focus note" data-focus-note>+</Button></ButtonGroup>
+    <ButtonGroup class="max-w-full min-w-0" label="Note composer">
+      <InputGroup>
+        <Input data-note aria-label="Message" placeholder="Draft a note" size="sm" />
+        {id === 'uiable-button-group-input-group'
+          ? <Button slot="after" variant="quiet" size="sm" aria-pressed="false" data-voice>Voice mode</Button>
+          : <span slot="after" class="tui-type-meta" title="Voice mode unavailable in this preview">VOICE</span>}
+      </InputGroup>
+    </ButtonGroup>
+  </div>}
+  {id === 'uiable-button-group-popover' && <div class="tui-inline-flow items-center">
+    <ButtonGroup class="w-fit" label="Task shortcut"><Button size="sm" href="#run-now">Tasks</Button></ButtonGroup>
+    <Popover label="New task" panel>
+      <div class="tui-flow">
+        <Label for="study-task-description">Task description</Label>
+        <Textarea id="study-task-description" rows={2} placeholder="Describe the task" size="sm" />
+      </div>
+    </Popover>
+  </div>}
+  {id === 'uiable-button-group-select' && <form class="tui-flow" action="#uiable-button-group-select">
+    <Label for="study-transfer-amount">Transfer amount</Label>
+    <ButtonGroup class="max-w-full min-w-0" label="Sample transfer">
+      <Select aria-label="Currency" name="currency"><option>USD</option><option>EUR</option><option>GBP</option></Select>
+      <Input id="study-transfer-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="10.00" required size="sm" class="min-w-0" />
+      <Button type="submit" size="sm" aria-label="Preview transfer">→</Button>
+    </ButtonGroup>
+  </form>}
+  {id === 'uiable-button-group-social' && <ButtonGroup class="w-fit max-w-full" label="Thread reactions">
+    <Button size="sm" variant="quiet" data-like aria-pressed="false"><span aria-hidden="true">+</span> Like</Button><Separator vertical />
+    <Button size="sm" variant="quiet" href="#run-now">25 comments</Button>
+  </ButtonGroup>}
+  {id === 'uiable-button-group-toolbar' && <div class="tui-flow">
+    <div class="tui-inline-flow">
+      <Select aria-label="Preview spacing" data-typeface><option value="mono">Mono</option><option value="system">System</option></Select>
+      <ButtonGroup class="w-fit" label="Text formatting">
+        {['Bold','Italic','Underline'].map(label=><Button size="sm" aria-label={label} variant="outline" aria-pressed="false" data-format={label.toLowerCase()}>{label[0]}</Button>)}
+      </ButtonGroup>
+    </div>
+    <p class="tui-frame tui-cell-inset" data-format-sample>Inspect preview text</p>
+  </div>}
+  {['orientation','qty-select','input','icon','separator','dropdown','input-group','select','social'].some(k=>id === 'uiable-button-group-'+k) && <p class="tui-type-meta" role="status" data-uiable-feedback>{id === 'uiable-button-group-orientation' ? 'Zoom: 100%' : 'Local sample; no external changes.'}</p>}
+</tui-uiable-actions>
+<script>
+  class TuiUiableActions extends HTMLElement {
+    connectedCallback() {
+      const result = this.querySelector<HTMLElement>('[data-uiable-feedback]');
+      const quantity = this.querySelector<HTMLInputElement>('input[type=number]');
+      const search = this.querySelector<HTMLInputElement>('input[type=search]');
+      const note = this.querySelector<HTMLInputElement>('[data-note]');
+      const sample = this.querySelector<HTMLElement>('[data-format-sample]');
+      const font = this.querySelector<HTMLSelectElement>('[data-typeface]');
+      if (font && sample) font.onchange = () => sample.classList.toggle('font-sans', font.value === 'system');
+      let zoom = 100;
+      let buffer = '';
+      this.onclick = (event) => {
+        const button = event.target instanceof HTMLElement ? event.target.closest('button') : null;
+        if (!button) return;
+        const toggle = () => {
+          const on = button.getAttribute('aria-pressed') !== 'true';
+          button.setAttribute('aria-pressed', String(on));
+          return on;
+        };
+        if (button.hasAttribute('data-focus-note')) {
+          note?.focus();
+          return;
+        }
+        if (button.dataset.format && sample) {
+          const styles: Record<string,string> = {bold:'font-bold',italic:'italic',underline:'underline'};
+          const style = styles[button.dataset.format];
+          if (style) sample.classList.toggle(style, toggle());
+          return;
+        }
+        if (!result) return;
+        if (button.hasAttribute('data-like')) {
+          result.textContent = toggle() ? 'Liked: 1,501.' : 'Likes: 1,500.';
+        } else if (button.dataset.buffer === 'follow') {
+          result.textContent = toggle() ? 'Following the sample thread.' : 'Sample thread unfollowed.';
+        } else if (button.hasAttribute('data-voice') && note) {
+          const voice = toggle();
+          note.disabled = voice;
+          note.placeholder = voice ? 'Voice mode selected' : 'Draft a note';
+          result.textContent = voice ? 'Voice mode preview. No microphone access.' : 'Text mode.';
+        } else if (button.dataset.delta && quantity) {
+          const current = Number.isFinite(quantity.valueAsNumber) ? quantity.valueAsNumber : 1;
+          quantity.valueAsNumber = Math.max(1, Math.min(99, Math.round(current) + Number(button.dataset.delta)));
+          result.textContent = `Seats: ${quantity.value}.`;
+        } else if (button.dataset.layout) {
+          this.querySelectorAll('[data-layout]').forEach(control => control.setAttribute('aria-pressed', String(control === button)));
+          result.textContent = `Layout: ${button.getAttribute('aria-label')}.`;
+        } else if (button.dataset.level) {
+          zoom = Math.max(50, Math.min(200, zoom + Number(button.dataset.level) * 10));
+          result.textContent = `Zoom: ${zoom}%`;
+          this.querySelectorAll<HTMLButtonElement>('[data-level]').forEach((control) => {
+            control.disabled = control.dataset.level === '1' ? zoom === 200 : zoom === 50;
+          });
+        } else if (button.dataset.buffer === 'copy') {
+          buffer = 'RUN-07';
+          result.textContent = 'Copied RUN-07 to the example buffer.';
+        } else if (button.dataset.buffer === 'paste') {
+          result.textContent = buffer ? `Example buffer: ${buffer}` : 'The example buffer is empty.';
+        }
+      };
+      const transfer = this.querySelector<HTMLInputElement>('[name=amount]')?.form;
+      if (transfer && result) transfer.onsubmit = (event) => {
+        event.preventDefault();
+        const values = new FormData(transfer);
+        result.textContent = `Sample transfer: ${values.get('amount')} ${values.get('currency')}. Nothing was sent.`;
+      };
+      if (search?.form && result) search.form.onsubmit = (event) => {
+        event.preventDefault();
+        const term = search.value.trim().toLowerCase();
+        const matches = ['Index', 'Cache', 'Gateway'].filter((name) => name.toLowerCase().includes(term));
+        result.textContent = term && matches.length ? matches.join(' · ') : 'No matching services.';
+      };
+    }
+  }
+  if (!customElements.get('tui-uiable-actions')) customElements.define('tui-uiable-actions', TuiUiableActions);
+</script>
+<style is:global>
+  tui-uiable-actions .uiable-quantity {
+    display:inline-grid;
+    grid-template-columns:auto minmax(4ch,9ch) auto;
+    inline-size:fit-content;
+    max-inline-size:100%;
+  }
+  tui-uiable-actions .uiable-search-actions {
+    display:grid; grid-template-columns:minmax(0,1fr) auto;
+    inline-size:min(24ch,100%);
+  }
+  tui-uiable-actions :is(.uiable-quantity,.uiable-search-actions) > input { min-inline-size:0; inline-size:100%; }
+
+  [data-layout][aria-pressed="true"] { color: var(--tui-accent); background: var(--tui-raised); }
+</style>

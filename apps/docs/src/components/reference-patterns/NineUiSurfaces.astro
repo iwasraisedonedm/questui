@@ -1,0 +1,166 @@
+---
+import { AspectRatio, Avatar, Button, Card, Drawer, EmojiPicker, Input, Label, Popover, PreviewCard, Select, Textarea, Toolbar } from 'questui';
+import CalendarReferenceStudy from './CalendarReferenceStudy.astro';
+import CommandStudy from './CommandStudy.astro';
+import MenuReferenceStudy from './MenuReferenceStudy.astro';
+import StudyMenu from './StudyMenu.astro';
+interface Props { id: string }
+const { id } = Astro.props;
+const stem='surface-'+id;
+const calendar={'calendar-demo':0,'calendar-single-demo':0,'calendar-range-demo':1,'calendar-multiple-demo':3,'calendar-disabled-demo':2} as const;
+const index=calendar[id as keyof typeof calendar];
+const menu = {'context-menu-demo':'context-menu','menubar-demo':'menubar','navigation-menu-demo':'navigation-menu'} as const;
+const menuFamily=menu[id as keyof typeof menu];
+const panel = id.startsWith('sheet-') || id==='drawer-demo';
+const sides=id==='sheet-sides-demo'?['top','left','right','bottom'] as const:id==='sheet-demo'?['right'] as const:['bottom'] as const;
+const emoji = id.startsWith('emoji-picker');
+const EmojiShell = id==='emoji-picker-popover-demo'?'details':'div';
+const symbols=[{value:'✓',label:'Check'},{value:'◇',label:'Diamond'},{value:'✦',label:'Star'},{value:'↻',label:'Refresh'},{value:'△',label:'Triangle'}];
+const items=[
+  {label:'Actions',heading:true},{label:'New note',key:'Ctrl N'},
+  {label:'Export',children:[{label:'Plain text'},{label:'Markdown'}]},
+  {label:'View',heading:true},{label:'Show grid',checked:true},{label:'Show owner',checked:false},
+  {label:'Compact',radio:'spacing',checked:true},{label:'Comfortable',radio:'spacing',checked:false},
+];
+---
+<tui-nine-surfaces class="tui-flow" data-surface-example={id}>
+  {index!==undefined && <CalendarReferenceStudy id={stem} family="calendar" {index} outsideDays={id==='calendar-demo'} minDate={id==='calendar-disabled-demo'?'2026-12-12':undefined} />}
+  {menuFamily && <MenuReferenceStudy id={stem} index={menuFamily==='navigation-menu'?1:0} family={menuFamily} nine />}
+  {id.startsWith('command-') && <CommandStudy id={stem} index={id==='command-dialog-demo'?1:0} nine />}
+  {id==='dropdown-menu-demo' && <StudyMenu id={stem} label="Workspace actions" {items} />}
+  {panel && <div class="tui-inline-flow">
+    {sides.map(side => <Drawer
+      id={stem+'-'+side}
+      side={side==='top'?'bottom':side}
+      class={side==='top'?'nine-top-sheet':undefined}
+      title={id==='drawer-demo'?'Review the workspace':'Feedback panel'}
+      trigger={id==='sheet-sides-demo'?('Open '+side):id==='sheet-demo'?'Open sheet':'Open drawer'}
+    >
+      <form method="dialog" class="tui-flow">
+        {id==='drawer-demo' && <fieldset class="tui-inline-flow">
+          <legend class="tui-label">Rating</legend>
+          {[1,2,3,4,5].map(n=><label><input type="radio" name={stem+'-rating'} value={n} /> {n}</label>)}
+        </fieldset>}
+        <Label for={stem+'-text-'+side}>Sample feedback</Label>
+        <Textarea id={stem+'-text-'+side} rows={3} size="sm" placeholder="No feedback is sent" />
+        <div class="tui-inline-flow">
+          <Button type="submit" size="sm" value="cancel" variant="quiet">Close</Button>
+          <Button type="submit" size="sm" value="review">Done</Button>
+        </div>
+      </form>
+    </Drawer>)}
+  </div>}
+  {emoji && <EmojiShell class="tui-flow">
+    {id==='emoji-picker-popover-demo' && <summary class="tui-action-contract tui-frame tui-cell-inset">Choose a symbol</summary>}
+    <EmojiPicker name={stem} label="Search symbols" options={symbols} searchable />
+    <p role="status" class="tui-type-meta" data-nine-surface-status>No symbol selected.</p>
+  </EmojiShell>}
+  {id==='popover-demo' && <Popover label="Share workspace" panel>
+    <div class="tui-flow">
+      <Label for={stem+'-link'}>Sample URL</Label>
+      <Input id={stem+'-link'} value="https://example.invalid/workspace" readonly />
+      <Button size="sm" data-surface-clipboard={stem+'-link'} hidden>Copy URL</Button>
+      <p role="status" class="tui-type-meta" data-nine-surface-status>Select the URL to copy it manually.</p>
+    </div>
+  </Popover>}
+  {id==='preview-card-demo' && <div class="tui-flow">
+    <span>Read the terminal design notes and inspect the project.</span>
+    <PreviewCard label="Preview quesTUI">
+      <p class="tui-type-meta">Compact components for Astro, built with semantic tokens and native controls.</p>
+      <a href="/catalog/" class="underline">Open catalog</a>
+    </PreviewCard>
+  </div>}
+  {id==='card-demo' && <Card title="Invite operators">
+    <div class="tui-flow">
+      <p class="tui-type-meta">Prepare a sample invitation and review existing roles.</p>
+      <form method="dialog" class="tui-flow" data-surface-local>
+        <Label for={stem+'-email'}>Sample operator email</Label>
+        <div class="tui-inline-flow">
+          <Input id={stem+'-email'} type="email" placeholder="operator@example.invalid" required size="sm" />
+          <Button size="sm" type="submit" hidden>Preview invite</Button>
+        </div>
+      </form>
+      <ul class="tui-flow">
+        <li class="tui-inline-flow items-center"><Avatar initials="RK" size="sm" aria-hidden="true" /> Riley Kim · Maintainer</li>
+        <li class="tui-inline-flow items-center"><Avatar initials="LC" size="sm" aria-hidden="true" /> Lee Chen · Viewer</li>
+      </ul>
+      <Button size="sm" variant="outline" href="#schedule-window">Review invitation policy</Button>
+      <p role="status" class="tui-type-meta" data-nine-surface-status>No invitation has been sent.</p>
+    </div>
+  </Card>}
+  {id==='card-with-image-demo' && <Card title="Terminal field notes">
+    <div class="tui-flow">
+      <AspectRatio ratio={16/9} class="tui-frame bg-terminal-bg">
+        <svg viewBox="0 0 128 72" class="size-full" role="img" aria-label="Three aligned terminal tasks">
+          <path d="M19 15h90v42H19z M19 26h90 M29 36h44 M29 42h64 M29 48h35" stroke="var(--tui-accent)" fill="none"/>
+        </svg>
+      </AspectRatio>
+      <p class="tui-type-meta">A compact workspace uses connected rules and visible state.</p>
+      <Button href="/catalog/" size="sm" variant="outline">Browse components</Button>
+    </div>
+  </Card>}
+  {id==='toolbar-demo' && <form method="dialog" class="tui-flow" data-surface-local>
+    <Label for={stem+'-prompt'}>Sample workspace brief</Label>
+    <Textarea id={stem+'-prompt'} rows={2} size="sm" placeholder="Draft a local request" required />
+    <Toolbar label="Brief options" compact>
+      <Popover label="Mode" panel><Select label="Detail"><option>Concise</option><option>Detailed</option></Select></Popover>
+      <Button size="sm" type="submit" hidden>Preview brief</Button>
+    </Toolbar>
+    <p role="status" class="tui-type-meta" data-nine-surface-status>No request has been sent.</p>
+  </form>}
+  {id==='toolbar-file-explorer-demo' && <div class="tui-flow">
+    <Toolbar label="File actions" compact>
+      <Input type="search" aria-label="Filter files" placeholder="Filter files" size="sm" data-file-filter />
+      <Button size="sm" variant="outline" data-file-layout="row" aria-label="List layout" aria-pressed="true">≡</Button>
+      <Button size="sm" variant="outline" data-file-layout="grid" aria-label="Grid layout" aria-pressed="false">▦</Button>
+      <StudyMenu label="More" id={stem+'-more'} items={[{label:'Share preview'},{label:'New folder'}]} />
+    </Toolbar>
+    <ul class="tui-flow" aria-label="Sample files" data-file-list>{['readme.md','tokens.css','inventory.csv','roster.json'].map(name=><li class="tui-frame tui-cell-inset">{name}</li>)}</ul>
+    <p role="status" class="tui-type-meta" data-nine-surface-status>4 files.</p>
+  </div>}
+</tui-nine-surfaces>
+<script>
+  class TuiNineSurfaces extends HTMLElement {
+    connectedCallback() {
+      const result=this.querySelector<HTMLElement>('[data-nine-surface-status]');
+      const form=this.querySelector<HTMLFormElement>('[data-surface-local]');
+      const copy=this.querySelector<HTMLButtonElement>('[data-surface-clipboard]');
+      const filter=this.querySelector<HTMLInputElement>('[data-file-filter]');
+      const files=this.querySelector<HTMLElement>('[data-file-list]');
+      if(!result)return;
+      if(form){
+        const btn=form.querySelector<HTMLButtonElement>('button[type=submit]');if(btn)btn.hidden=false;
+        form.onsubmit=event=>{event.preventDefault();result.textContent='Local preview prepared. Nothing was sent.';};
+      }
+      if(copy&&navigator.clipboard){
+        copy.hidden=false; copy.onclick=async()=>{
+          const src=document.getElementById(copy.dataset.surfaceClipboard??'');
+          if(!(src instanceof HTMLInputElement))return;
+          try{await navigator.clipboard.writeText(src.value); result.textContent='Sample URL copied.';}
+          catch{result.textContent='Copy unavailable. Select the URL manually.';}
+        };
+      }
+      if(filter&&files){
+        filter.oninput=()=>{
+          const value=filter.value.trim().toLowerCase();let count=0;
+          for (const row of files.querySelectorAll('li')) {row.hidden=!row.textContent.toLowerCase().includes(value); if(!row.hidden)count+=1;}
+          result.textContent=count+' matching files.';
+        };
+        const toggles=this.querySelectorAll<HTMLButtonElement>('[data-file-layout]');
+        for(const btn of toggles)btn.onclick=()=>{
+          files.classList.toggle('nine-file-grid',btn.dataset.fileLayout==='grid');
+          toggles.forEach(control=>control.setAttribute('aria-pressed',String(control===btn)));
+        };
+      }
+      if(this.dataset.surfaceExample?.startsWith('emoji-'))this.onchange = event=>{
+        if(event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement && event.target.type==='hidden')
+          result.textContent=event.target.value?'Selected: '+event.target.value:'No symbol selected.';
+      };
+    }
+  }
+  if(!customElements.get('tui-nine-surfaces'))customElements.define('tui-nine-surfaces',TuiNineSurfaces);
+</script>
+<style is:global>
+  .nine-top-sheet[open] { inset-block-start:0; inset-block-end:auto; animation:none; }
+  .nine-file-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tui-space-2);overflow-wrap:anywhere; }
+</style>

@@ -1,4 +1,5 @@
 ---
+import Avatar from '../../../../../packages/ui/src/components/Avatar.astro';
 import Alert from '../../../../../packages/ui/src/components/Alert.astro';
 import Button from '../../../../../packages/ui/src/components/Button.astro';
 import Dialog from '../../../../../packages/ui/src/components/Dialog.astro';
@@ -26,13 +27,19 @@ const alert = alertVariants[id as keyof typeof alertVariants];
 {id === 'button-sizes' && <div class="tui-inline-flow items-center">
   {(['sm','md','lg'] as const).map((size) => <Button href="#dry-run" variant="secondary" size={size}>{size.toUpperCase()} / Dry run</Button>)}
 </div>}
+{id === 'button-icon-only' && <Button href="#schedule-window" variant="outline" aria-label="Edit schedule"><span aria-hidden="true">✎</span></Button>}
 {id === 'button-leading-icon' && <Button href="#schedule-window"><span aria-hidden="true">▦</span>Schedule window</Button>}
 {id === 'button-inline-link' && <a href="#dry-run" class="text-terminal-accent underline">Open dry run details</a>}
 {id === 'button-pending' && <Button disabled aria-busy="true" variant="secondary"><Spinner size="sm" aria-hidden="true" />Generating report</Button>}
 {alert && <Alert tone={alert.tone}><strong>{alert.heading}</strong><p>{alert.body}</p></Alert>}
 {id === 'dialog-details' && (
   <Dialog id="study-dialog-details" title="Review run" trigger="Review run" description="Inspect the configuration before starting.">
-    <dl class="grid grid-cols-2 gap-2"><dt>Window</dt><dd>Next quiet period</dd><dt>Retry budget</dt><dd>1 attempt</dd></dl>
+    <div class="tui-flow max-h-40 overflow-auto focus-visible:outline" tabindex="0" aria-label="Policy details" role="region">
+      <p><strong>Scope.</strong> This local run examines inventory records and calculates a proposed change.</p>
+      <p><strong>Scheduling.</strong> The sample starts during the next quiet period. Other runs remain in their original order.</p>
+      <p><strong>Retries.</strong> The run retries once. A second failure goes to review rather than reentering the queue.</p>
+      <p><strong>Output.</strong> The sample reports what would change. It does not send or store any external data.</p>
+    </div>
     <form method="dialog"><Button type="submit" variant="secondary">Done</Button></form>
   </Dialog>
 )}
@@ -41,3 +48,50 @@ const alert = alertVariants[id as keyof typeof alertVariants];
     <form slot="action" method="dialog"><Button type="submit" value="discard" variant="danger">Discard draft</Button></form>
   </Dialog>
 )}
+
+{id === 'alert-with-action' && (
+  <tui-reference-retry class="tui-flow">
+    <Alert class="tui-inline-flow items-center justify-between">
+      <strong><span aria-hidden="true">[!]</span> Connection unavailable</strong>
+      <Button type="button" size="sm" variant="outline" data-reference-retry hidden>Retry check</Button>
+    </Alert>
+    <p class="tui-type-meta" role="status" data-retry-result>Sample connection check.</p>
+  </tui-reference-retry>
+)}
+{id === 'dialog-nested' && (
+  <Dialog id="study-profile" title="Operator profile" trigger="View profile" description="Review the operator's workspace profile." closeLabel="Close profile">
+    <div class="tui-flow">
+      <div class="tui-inline-flow items-center">
+        <Avatar initials="RK" aria-hidden="true" /> <strong>Riley Kim</strong>
+      </div>
+      <Dialog id="study-profile-edit" title="Edit profile" trigger="Edit profile" description="Review the display name used in this example. This preview does not write to an account." closeLabel="Close profile editor">
+        <div class="tui-flow">
+          <p>Display name: <strong>Riley Kim</strong></p>
+          <form method="dialog" class="tui-inline-flow">
+            <Button type="submit" size="sm" value="cancel" variant="quiet">Cancel</Button>
+            <Button type="submit" size="sm" value="save">Save</Button>
+          </form>
+        </div>
+      </Dialog>
+    </div>
+  </Dialog>
+)}
+
+<script>
+  class TuiReferenceRetry extends HTMLElement {
+    connectedCallback() {
+      const trigger = this.querySelector<HTMLButtonElement>('[data-reference-retry]');
+      const result = this.querySelector<HTMLElement>('[data-retry-result]');
+      if (!trigger || !result) return;
+      let attempts = 0;
+      trigger.hidden = false;
+      trigger.onclick = () => {
+        attempts += 1;
+        result.textContent = `Sample check ${attempts}: connection still unavailable.`;
+      };
+    }
+  }
+  if (!customElements.get('tui-reference-retry')) {
+    customElements.define('tui-reference-retry', TuiReferenceRetry);
+  }
+</script>

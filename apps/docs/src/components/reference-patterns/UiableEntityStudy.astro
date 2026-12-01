@@ -1,0 +1,94 @@
+---
+import { AspectRatio, Avatar, Badge, Button, Checkbox, Select, Separator, Switch, Tooltip } from 'questui';
+import StudyMenu from './StudyMenu.astro';
+interface Props {id:string;family:string}
+const {id,family}=Astro.props, v=id.startsWith(family+'-')?id.slice(family.length+1):id, stem='ui3-'+id;
+const avatar=family==='avatar';
+const img=['/images/reference-operator.svg','/images/reference-operator-2.svg','/images/reference-operator-3.svg'];
+const people=[['Riley Kim','RK'],['Lee Chen','LC'],['Ari Dean','AD'],['Eden Cole','EC']];
+const items:Record<string,{title:string;detail:string}[]>={
+  avatar:[{title:'Riley Kim',detail:'Maintainer'},{title:'Lee Chen',detail:'Viewer'}],
+  background:[{title:'Starter',detail:'Personal work'},{title:'Pro',detail:'Team workspace'},{title:'Enterprise',detail:'Managed deployment'}],
+  checkbox:[{title:'Service brief.md',detail:'Updated today · 48 KB'},{title:'Status palette.svg',detail:'Updated yesterday · 65 KB'}],
+  dropdown:[{title:'Workspace owner',detail:'Choose a sample person'}],
+  group:[{title:'Registry',detail:'Current releases'},{title:'Tokens',detail:'Semantic values'},{title:'Docs',detail:'Installation and usage'}],
+  header:[{title:'Scan runner',detail:'Uses the lightweight local profile'},{title:'Deep review',detail:'Inspects full evidence'},{title:'Compare snapshots',detail:'Shows differences over time'}],
+  icon:[{title:'Access update',detail:'Review the latest workspace policy'}],
+  image:[{title:'Terminal frame study',detail:'Three coordinated data panels'},{title:'Signal field',detail:'Pattern study'},{title:'Grid map',detail:'Layout study'}],
+  link:[{title:'Read the catalog',detail:'See use and install details'}],
+  separator:[{title:'New notice',detail:'A design review is ready'},{title:'Team invitation',detail:'An operator joined the sample'}],
+  size:[{title:'Standard size',detail:'Default density'},{title:'Small size',detail:'Compact rows'},{title:'Extra small',detail:'Metadata only'}],
+  switch:[{title:'Inverse sample',detail:'Change preview contrast'},{title:'Notifications',detail:'Show local updates'}],
+  variant:[{title:'Default',detail:'Main list item'},{title:'Outline',detail:'Framed row'},{title:'Muted',detail:'Secondary content'}],
+ 'muted-item-group':[{title:'Staged',detail:'Ready to review'},{title:'Archived',detail:'Read-only'}],
+ 'outline-item-group':[{title:'Build overview',detail:'Review the latest run'},{title:'Export history',detail:'Open captured reports'}],
+};
+const rows=items[v]??[];
+---
+<tui-entity-study class="tui-flow" data-ui3-entity={v}>
+  {avatar&&v==='basic'&&<Avatar src={img[0]} initials="RK" alt="Riley Kim" />}
+  {avatar&&v==='fallback'&&<div class="tui-inline-flow">{people.map(([name,initials])=><Avatar {initials} aria-label={name} />)}</div>}
+  {avatar&&v==='placeholder-icon'&&<span class="ui3-avatar-placeholder tui-frame" role="img" aria-label="No profile portrait"><span aria-hidden="true">◇</span></span>}
+  {avatar&&v==='size'&&<div class="tui-inline-flow items-center">{(['sm','md','lg'] as const).map(size=><Avatar src={img[0]} initials="RK" alt={'Riley Kim, '+size} {size}/>)}</div>}
+  {avatar&&v==='border-radius'&&<div class="tui-inline-flow items-center">{people.map(([name,initials],i)=><span class:list={['tui-frame','ui3-avatar-frame-'+i]}><Avatar src={img[i%3]} {initials} alt={name}/></span>)}</div>}
+  {avatar&&['badge','badge-icon'].includes(v)&&<div class="tui-inline-flow items-end">
+    <Avatar src={img[0]} initials="RK" alt="Riley Kim" /><Badge tone="success">{v==='badge'?'ONLINE':'[✓] Verified'}</Badge>
+  </div>}
+  {avatar&&v==='counter-indicator'&&<ul class="tui-inline-flow" aria-label="Operators with unread messages">
+    {people.slice(0,3).map(([name,initials],i)=><li class="tui-inline-flow items-end"><Avatar src={img[i]} {initials} alt={name}/><Badge tone="warning">{i+2} unread</Badge></li>)}
+  </ul>}
+  {avatar&&v.startsWith('group')&&<div class="tui-flow">
+    <ul class:list={['tui-inline-flow items-center','ui3-avatar-group']} aria-label="Sample team">
+      {people.slice(0,v==='group-tooltip'?4:3).map(([name,initials],i)=><li>
+        {v==='group-tooltip'?<Tooltip content={name}><Avatar src={img[i%3]} {initials} alt={name}/></Tooltip>:<Avatar src={img[i%3]} {initials} alt={name}/>}
+      </li>)}
+      {['group-count','group-count-icon'].includes(v)&&<li><Button size="sm" variant="outline" aria-expanded="false" aria-controls={stem+'-more'} data-ui3-more>{v==='group-count'?'+1':'[+] More'}</Button></li>}
+    </ul>
+    {['group-count','group-count-icon'].includes(v)&&<p id={stem+'-more'} hidden>Eden Cole · Viewer</p>}
+  </div>}
+  {avatar&&v==='dropdown'&&<div class="tui-inline-flow items-center">
+    <Avatar src={img[0]} initials="RK" alt="Riley Kim"/>
+    <StudyMenu id={stem+'-menu'} label="Account" items={[{label:'Profile'},{label:'Billing preview'},{label:'Settings'},{label:'Exit sample',danger:true}]} />
+  </div>}
+
+  {!avatar&&v==='header'&&<p class="tui-type-label">Operator tools</p>}
+  {!avatar&&v==='checkbox'&&<p class="tui-type-meta" role="status" data-ui3-entity-result>0 files selected.</p>}
+  {!avatar&&<ul class:list={['tui-flow',v==='image'&&'ui3-entity-grid']} aria-label="Sample entries">
+    {rows.map(({title,detail},i)=><li class:list={['tui-flow tui-cell-inset','ui3-entity-row',['outline-item-group','image','avatar','variant','icon','link'].includes(v)&&'tui-frame',v==='background'&&'bg-terminal-raised',v==='muted-item-group'&&'bg-terminal-panel',v==='size'&&'ui3-item-size-'+i]}>
+      {v==='avatar'&&<div class="tui-inline-flow items-center"><Avatar src={img[i]} initials={people[i][1]} alt=""/><strong>{title}</strong></div>}
+      {v==='checkbox'?<Checkbox label={title} data-ui3-entity-check aria-describedby={stem+'-detail-'+i}/>
+        :v==='switch'?<Switch label={title} aria-describedby={stem+'-detail-'+i}/>
+        :v==='link'?<a class="underline" href="/catalog/">{title} ↗</a>
+        :v==='image'?<><AspectRatio ratio={16/9} class="tui-frame bg-terminal-bg"><svg viewBox="0 0 100 56" class="w-full" role="img" aria-label={title}>
+          <path stroke="var(--tui-accent)" fill="none" d={['M10 8h80v40H10z M10 18h80 M48 18v30','M12 45L24 20l12 16 12-24 12 18 12-7 16 18','M10 8h80v40H10z M30 8v40M50 8v40M70 8v40M10 28h80'][i]}/></svg></AspectRatio><strong>{title}</strong></>
+        :v!=='avatar'?<strong>{v==='icon'&&<span aria-hidden="true">[!] </span>}{title}</strong>:null}
+      <p class="tui-type-meta" id={stem+'-detail-'+i}>{detail}</p>
+      {v==='icon'&&<Button variant="outline" href="#run-now" size="sm">Review</Button>}
+      {v==='avatar'&&i===0&&<Button size="sm" variant="outline" href="#schedule-window">Review invite policy</Button>}
+      {v==='dropdown'&&<Select label="Assign operator"><option>Unassigned</option>{people.map(([name])=><option>{name}</option>)}</Select>}
+      {v==='muted-item-group'&&i===0&&<Button size="sm" variant="quiet" href="#dry-run">Review</Button>}
+      {v==='separator'&&i<rows.length-1&&<Separator />}
+    </li>)}
+  </ul>}
+</tui-entity-study>
+<script>
+  class TuiEntityStudy extends HTMLElement{
+    connectedCallback(){
+      const more=this.querySelector<HTMLButtonElement>('[data-ui3-more]');
+      if(more)more.onclick=()=>{
+        const panel=document.getElementById(more.getAttribute('aria-controls')??'');
+        if(panel){panel.hidden=!panel.hidden;more.setAttribute('aria-expanded',String(!panel.hidden));}
+      };
+      const out=this.querySelector('[data-ui3-entity-result]');
+      if(out)this.onchange=()=>out.textContent=this.querySelectorAll('[data-ui3-entity-check]:checked').length+' files selected.';
+    }
+  }
+  if(!customElements.get('tui-entity-study'))customElements.define('tui-entity-study',TuiEntityStudy);
+</script>
+<style is:global>
+  .ui3-avatar-placeholder { display:grid;place-items:center;inline-size:var(--tui-space-8);block-size:var(--tui-space-8); }
+  .ui3-avatar-frame-0 { padding:var(--tui-space-1); }.ui3-avatar-frame-1 { border:0; }.ui3-avatar-frame-2 { border-color:var(--tui-accent); }.ui3-avatar-frame-3 { border-color:var(--tui-muted); }
+  .ui3-entity-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,14ch),1fr)); }
+  .ui3-entity-row { overflow-wrap:anywhere; }
+  .ui3-item-size-1 { padding-block:var(--tui-space-1); }.ui3-item-size-2 { padding-block:0; }
+</style>

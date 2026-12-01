@@ -1,0 +1,90 @@
+---
+import { Button } from 'questui';
+import StudyMenu from './StudyMenu.astro';
+interface Props{id:string;index:number;family:'context-menu'|'menubar'|'navigation-menu'; nine?:boolean}
+type MenuEntry={label:string;mark?:string;key?:string;detail?:string;disabled?:boolean;danger?:boolean;checked?:boolean;radio?:string;heading?:boolean;children?:MenuEntry[]};
+const {id,index,family,nine}=Astro.props;const n=index+1;
+const names=['Back','Forward','Reload'];
+const simple=names.map(label=>({label}));
+const branch:MenuEntry={label:'More tools',children:[{label:'Save page'},{label:'Create shortcut'},{label:'Inspect'}]};
+const choices:MenuEntry[][]=[
+ simple,[{label:'Copy',mark:'▣'},{label:'Paste',mark:'↧'},{label:'Inspect',mark:'⌕'}],
+ [{label:'Back',key:'⌘ ['},{label:'Forward',key:'⌘ ]'},{label:'Reload',key:'⌘ R'}],
+ [...simple,branch],[{label:'Navigation',heading:true},...simple,{label:'Workspace',heading:true},{label:'Inspect'}],
+ [{label:'Show bookmarks',checked:true},{label:'Show inspector',checked:false},{label:'Show console',checked:false}],
+ [{label:'Viewer',radio:'role',checked:true},{label:'Editor',radio:'role',checked:false},{label:'Owner',radio:'role',checked:false}],
+ [{label:'Duplicate'},{label:'Rename'},{label:'Delete preview',danger:true}],
+ simple,[{label:'Copy note',mark:'▣'},{label:'Paste fixture',mark:'↧'},branch],
+];
+const convention:MenuEntry[]=[{label:'Navigation',heading:true},{label:'Back',key:'Alt ←'},{label:'Forward',key:'Alt →'},branch,
+ {label:'View',heading:true},{label:'Show grid',checked:true},{label:'Show rulers',checked:false},
+ {label:'Compact',radio:'spacing',checked:true},{label:'Comfortable',radio:'spacing',checked:false}];
+const menuSets:Array<[string,MenuEntry[]]>=nine?[
+ ['File',[{label:'Save',key:'Ctrl S'},{label:'Open recent',children:[{label:'inventory.md'},{label:'run.json'}]}]],
+ ['Edit',[{label:'Undo',key:'Ctrl Z'},{label:'Redo',key:'Ctrl Y'}]],
+ ['View',convention.slice(4)],
+]:n===5?[
+ ['Format',[{label:'Bold',checked:false,key:'⌘ B'},{label:'Italic',checked:false,key:'⌘ I'},{label:'Alignment',children:[{label:'Left',radio:'alignment',checked:true},{label:'Center',radio:'alignment',checked:false}]}]],
+ ['Media',[{label:'Insert image',mark:'▧'},{label:'Insert audio',mark:'▶'},{label:'Insert table',mark:'▦'}]],
+]:[
+ ['File',[{label:'New file',mark:n===4?'+':undefined,key:'⌘ N'},n===2?{label:'Open recent',children:[{label:'workspace.ts'},{label:'config.json'}]}:{label:'Open…',mark:n===4?'▤':undefined,key:'⌘ O'},{label:'Save',key:'⌘ S'}]],
+ ['Edit',[{label:'Undo',mark:n===4?'↶':undefined,key:'⌘ Z'},{label:'Redo',key:'⇧⌘ Z'},{label:'Copy',key:'⌘ C'}]],
+ ['View',n===3?[{label:'Show grid',checked:true},{label:'Show rulers',checked:false},{label:'Compact',radio:'spacing',checked:true},{label:'Comfortable',radio:'spacing',checked:false}]:[{label:'Zoom in',mark:n===4?'+':undefined},{label:'Zoom out',mark:n===4?'−':undefined},{label:'Fit view',key:'⌘ 0'}]],
+];
+const Nav=[['Overview','Workspace overview','/'],['Components','Find a control for your project','/catalog/'],['Patterns','Explore complete examples','/reference-patterns/'],['Reference gallery','Browse the matching examples','/reference-variants/']];
+---
+{family==='navigation-menu'?<nav aria-label="Product navigation" class="nav-menu-fixture">
+ <details class="tui-frame p-2"><summary>{n===2?'Explore resources':'Getting started'}</summary>
+  <ul class:list={['nav-menu-links',n===2&&'nav-menu-links--grid']}>{Nav.slice(0,n===2?4:3).map(([label,detail,href],i)=><li><a href={href}>{n===3&&<span aria-hidden="true">{['⌂ ','▦ ','≡ '][i]}</span>}{label}</a><small>{detail}</small></li>)}</ul>
+ </details>
+ {n===4&&<Button href="/reference-patterns/" variant="outline" size="sm">Learn more →</Button>}
+</nav>:family==='menubar'?<div class="tui-inline-flow menu-bar-ref" role="menubar" aria-label="Application menu" data-menubar-study>
+ {menuSets.map(([label,items],i)=><StudyMenu id={id+'-'+i} {label} {items} />)}
+</div>:<div class="tui-flow" data-context-study>
+ {n===10&&<Button size="sm" variant="outline" data-context-dialog-open>Open dialog</Button>}
+ {n===10?<dialog class="tui-frame p-3 popup-context-dialog" aria-label="Editor preview"><form method="dialog"><Button type="submit" size="sm" variant="quiet">Close dialog</Button></form><div class="tui-frame p-2 tui-flow" data-context-surface tabindex="0">Right-click for editor actions.<StudyMenu id={id+'-context'} label="Editor actions" items={nine?convention:choices[index]??simple}/></div></dialog>
+ :<div class="tui-frame p-2 tui-flow" data-context-surface tabindex="0">Right-click or press Shift+F10.
+  <div class="tui-inline-flow">{(n===9?(['top','right','bottom','left'] as const):(['bottom'] as const)).map(placement=><StudyMenu id={id+'-'+placement} label={n===9?placement:'Open context menu'} side={placement} items={nine?convention:choices[index]??simple}/>)}</div>
+ </div>}
+</div>}
+<style>
+ .nav-menu-fixture,.nav-menu-links{display:grid;gap:var(--tui-space-2);min-inline-size:0;}
+ .nav-menu-links{margin-block-start:var(--tui-space-2);}
+ .nav-menu-links--grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,14ch),1fr));}
+ .nav-menu-links li{border-block-start:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-1);}
+ .nav-menu-links a{display:block;text-decoration:underline;}
+ .nav-menu-links small{display:block;color:var(--tui-muted);}
+ .popup-context-dialog{margin:auto;color:var(--tui-fg);background:var(--tui-panel);max-inline-size:calc(100vw - 2rem);}
+ .popup-context-dialog::backdrop{background:var(--tui-bg);opacity:.8;}
+</style>
+<script>
+ function menuBarMount(){
+  for(const root of document.querySelectorAll<HTMLElement>('[data-menubar-study]')){
+   if(root.dataset.ready)continue;root.dataset.ready='1';
+   const buttons=[...root.querySelectorAll<HTMLButtonElement>('[data-menu-trigger]')];
+   for(const [i,b] of buttons.entries()){b.setAttribute('role','menuitem');b.tabIndex=i===0?0:-1;b.parentElement?.setAttribute('role','none');}
+   root.addEventListener('keydown',e=>{
+    if(!(e.target instanceof HTMLButtonElement)||!buttons.includes(e.target))return;
+    const index=buttons.indexOf(e.target),next=e.key==='ArrowRight'?(index+1)%buttons.length:e.key==='ArrowLeft'?(index+buttons.length-1)%buttons.length:e.key==='Home'?0:e.key==='End'?buttons.length-1:-1;
+    if(next<0)return;e.preventDefault();for(const [i,b] of buttons.entries())b.tabIndex=i===next?0:-1;buttons[next]?.focus();
+   });
+  }
+ }
+ document.addEventListener('contextmenu',e=>{
+  const surface=e.target instanceof Element?e.target.closest<HTMLElement>('[data-context-surface]'):null;
+  if(!surface)return;e.preventDefault();
+  surface.querySelector('[data-study-menu]')?.dispatchEvent(new CustomEvent('study-context',{detail:{x:e.clientX,y:e.clientY,returnTo:surface}}));
+ });
+ document.addEventListener('keydown',e=>{
+  const surface=e.target instanceof Element?e.target.closest<HTMLElement>('[data-context-surface]'):null;
+  if(surface&&(e.key==='ContextMenu'||e.key==='F10'&&e.shiftKey)){
+   e.preventDefault();surface.querySelector('[data-study-menu]')?.dispatchEvent(new CustomEvent('study-context',{detail:{returnTo:surface}}));
+  }
+ });
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('[data-context-dialog-open]'):null;
+  const d=b?.closest('[data-context-study]')?.querySelector('dialog');
+  if(d){d.showModal();d.addEventListener('close',()=>b?.focus(),{once:true});}
+ });
+ menuBarMount();document.addEventListener('astro:page-load',menuBarMount);
+</script>

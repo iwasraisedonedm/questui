@@ -1,0 +1,141 @@
+---
+import { Button } from 'questui';
+import Items from './StudyMenuItems.astro';
+type Item = { label:string; mark?:string; key?:string; detail?:string; disabled?:boolean; danger?:boolean; checked?:boolean; radio?:string; heading?:boolean; children?:Item[] };
+interface Props { id:string; label:string; name?:string; items:Item[]; side?:'top'|'bottom'|'left'|'right'; replace?:boolean; count?:boolean }
+const {id,label,name=label,items,side='bottom',replace=false,count=false}=Astro.props;
+---
+<div data-study-menu data-side={side} data-replace={String(replace)} data-menu-count={count?"":undefined} class="study-menu-host">
+  <Button variant="outline" size="sm" aria-label={label!==name?name:undefined} aria-haspopup="menu" aria-expanded="false" aria-controls={id} data-menu-trigger><span data-menu-trigger-label>{label}</span>{count&&<span data-menu-counter hidden></span>}<span aria-hidden="true">⌄</span></Button>
+  <div id={id} popover="manual" role="menu" aria-label={name} class="study-menu-popup">
+    <Items {items} {id} />
+  </div>
+  <span role="status" class="sr-only" data-menu-status></span>
+</div>
+<style is:global>
+  .study-menu-host { display:inline-flex; min-inline-size:0; }
+  .study-menu-popup {
+    position:fixed; inset:auto; margin:0; inline-size:max-content; min-inline-size:10rem; max-inline-size:calc(100vw - var(--tui-space-4)); max-block-size:min(24rem,calc(100dvh - var(--tui-space-4))); overflow:auto;
+    background:var(--tui-panel); color:var(--tui-fg);
+    border:var(--tui-geometry-border) solid var(--tui-control-line); padding:var(--tui-space-1);
+  }
+  .study-menu-popup[data-fallback-open] { z-index:12; }
+  .study-menu-popup { display:none; }
+  .study-menu-popup:popover-open { display:block; }
+  .study-menu-popup[data-fallback-open] { display:block; }
+  .study-menu-item { display:flex; gap:var(--tui-space-2); align-items:center; text-align:start; inline-size:100%; min-block-size:var(--tui-control-sm); padding-inline:var(--tui-space-2); }
+  .study-menu-item:focus,.study-menu-item:hover { background:var(--tui-raised); }
+  .study-menu-item[aria-disabled="true"] { opacity:.65; }
+  .study-menu-item kbd { margin-inline-start:auto; white-space:nowrap; }
+  .study-menu-heading { color:var(--tui-muted); border-block-end:var(--tui-geometry-border) solid var(--tui-control-line); padding:var(--tui-space-1) var(--tui-space-2); }
+  .study-menu-sub { margin-inline-start:var(--tui-space-2); border-inline-start:var(--tui-geometry-border) solid var(--tui-control-line); }
+  .study-menu-state { inline-size:1ch; }
+  .study-menu-state::before { content:"·"; }
+  [aria-checked="true"] > .study-menu-state::before { content:"×"; }
+</style>
+<script>
+  function setupMenus(){
+    for(const root of document.querySelectorAll<HTMLElement>('[data-study-menu]')){
+      if(root.dataset.ready)continue;
+      const trigger=root.querySelector<HTMLButtonElement>('[data-menu-trigger]'), popup=root.querySelector<HTMLElement>('.study-menu-popup');
+      if(!trigger||!popup)continue;
+      root.dataset.ready='true';
+      const native=typeof popup.showPopover==='function';
+      if(!native)popup.hidden=true;
+      const buttons=(menu:HTMLElement)=>Array.from(menu.querySelectorAll<HTMLButtonElement>(':scope > [role="none"] > button'));
+      const open=()=>trigger.getAttribute('aria-expanded')==='true';
+      const collapse=(menu:HTMLElement)=>{ for(const sub of menu.querySelectorAll<HTMLElement>('[data-submenu]')){sub.hidden=true;document.querySelector('[aria-controls="'+sub.id+'"]')?.setAttribute('aria-expanded','false');} };
+      let contextPoint:{x:number;y:number}|undefined,returnTo:HTMLElement|undefined;
+      const position=()=>{
+        const t=trigger.getBoundingClientRect(), p=popup.getBoundingClientRect(), side=root.dataset.side;
+        const x=side==='left'?t.left-p.width-4:side==='right'?t.right+4:t.left;
+        const below=t.bottom+4; const y=side==='left'||side==='right'?t.top:side==='top'||below+p.height>innerHeight?t.top-p.height-4:below;
+        popup.style.left=Math.max(4,Math.min(contextPoint?.x??x,innerWidth-p.width-4))+'px';
+        popup.style.top=Math.max(4,Math.min(contextPoint?.y??y,innerHeight-p.height-4))+'px';
+      };
+      const dismiss=(focus:boolean)=>{
+        if(!open())return;
+        collapse(popup);
+        if(native)popup.hidePopover();else {popup.hidden=true;delete popup.dataset.fallbackOpen;}
+        trigger.setAttribute('aria-expanded','false');
+        if(focus)(returnTo??trigger).focus({preventScroll:true});
+        returnTo=undefined;contextPoint=undefined;
+      };
+      const present=(last=false)=>{
+        if(open())return;
+        for(const other of document.querySelectorAll<HTMLButtonElement>('[data-menu-trigger][aria-expanded="true"]'))if(other!==trigger)other.closest('[data-study-menu]')?.dispatchEvent(new Event('study-dismiss'));
+        trigger.setAttribute('aria-expanded','true');
+        if(native)popup.showPopover();else{popup.hidden=false;popup.dataset.fallbackOpen='';}
+        position();
+        const controls=buttons(popup); (last?controls.at(-1):controls[0])?.focus({preventScroll:true});
+      };
+      const expand=(button:HTMLButtonElement)=>{
+        const id=button.getAttribute('aria-controls'); const sub=id&&document.getElementById(id); if(!sub)return;
+        const menu=button.closest<HTMLElement>('[role="menu"]');
+        if(menu)collapse(menu);
+        sub.hidden=false;button.setAttribute('aria-expanded','true');buttons(sub)[0]?.focus({preventScroll:true});
+      };
+      root.addEventListener('study-context',e=>{
+        if(open())dismiss(false);
+        const detail=(e as CustomEvent<{x?:number;y?:number;returnTo?:HTMLElement}>).detail;
+        returnTo=detail.returnTo;if(detail.x!==undefined&&detail.y!==undefined&&(detail.x||detail.y))contextPoint={x:detail.x,y:detail.y};
+        present();
+      });
+      root.addEventListener('study-dismiss',()=>dismiss(false));
+      trigger.addEventListener('click',()=>open()?dismiss(true):present());
+      trigger.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();present(e.key==='ArrowUp');}});
+      popup.addEventListener('click',e=>{
+        const button=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null;
+        if(!button||button.getAttribute('aria-disabled')==='true')return;
+        if(button.getAttribute('aria-haspopup')==='menu'){expand(button);return;}
+        const pressed=button.getAttribute('aria-checked')==='true';
+        if(button.getAttribute('role')==='menuitemcheckbox'){
+          button.setAttribute('aria-checked',String(!pressed));
+          const counter=root.querySelector<HTMLElement>('[data-menu-counter]');
+          if(counter){
+            const selected=popup.querySelectorAll('[role="menuitemcheckbox"][aria-checked="true"]').length;
+            counter.textContent=String(selected);counter.hidden=selected===0;
+            trigger.setAttribute('aria-label',(popup.getAttribute('aria-label')??'Filter')+', '+selected+' selected');
+            const live=root.querySelector('[data-menu-status]');if(live)live.textContent=selected+' selected.';
+          }
+          return;
+        }
+        const radio=button.dataset.radio;
+        if(radio){
+          for(const item of popup.querySelectorAll<HTMLElement>('[data-radio]'))if(item.dataset.radio===radio)item.setAttribute('aria-checked',String(item===button));
+        }
+        const label=button.querySelector('.break-words')?.childNodes[0]?.textContent?.trim()??button.textContent?.trim();
+        if(root.dataset.replace==='true'){const target=trigger.querySelector('[data-menu-trigger-label]');if(target&&label)target.textContent=label;}
+        const status=root.querySelector('[data-menu-status]');if(status)status.textContent=label+' selected in this preview.';
+        root.dispatchEvent(new CustomEvent('study-selection',{bubbles:true,detail:{label}}));
+        dismiss(true);
+      });
+      popup.addEventListener('keydown',e=>{
+        if(!(e.target instanceof HTMLButtonElement))return;
+        const current=e.target; const menu=current.closest<HTMLElement>('[role="menu"]');if(!menu)return;
+        const choices=buttons(menu), i=choices.indexOf(current);
+        const rtl=getComputedStyle(menu).direction==='rtl';
+        const forward=rtl?'ArrowLeft':'ArrowRight',back=rtl?'ArrowRight':'ArrowLeft';
+        if(e.key==='Tab'){dismiss(true);return;}
+        if(e.key==='Escape'||e.key===back){
+          if(menu!==popup){const parent=root.querySelector<HTMLButtonElement>('[aria-controls="'+menu.id+'"]');menu.hidden=true;parent?.setAttribute('aria-expanded','false');parent?.focus({preventScroll:true});}
+          else if(e.key==='Escape')dismiss(true);else return;
+          e.preventDefault();return;
+        }
+        if(e.key===forward&&current.hasAttribute('aria-haspopup')){e.preventDefault();expand(current);return;}
+        const byKey:Record<string,number>={ArrowDown:(i+1)%choices.length,ArrowUp:(i-1+choices.length)%choices.length,Home:0,End:choices.length-1};
+        if(e.key in byKey){e.preventDefault();choices[byKey[e.key]]?.focus({preventScroll:true});}
+        else if(e.key.length===1&&/\p{L}/u.test(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+          const sequence=[...choices.slice(i+1),...choices.slice(0,i+1)];
+          sequence.find(b=>b.querySelector('.break-words')?.textContent?.trim().toLocaleLowerCase().startsWith(e.key.toLocaleLowerCase()))?.focus({preventScroll:true});
+        }
+      });
+      root.addEventListener('focusout',()=>setTimeout(()=>{if(open()&&!root.contains(document.activeElement))dismiss(false);},0));
+    }
+  }
+  document.addEventListener('pointerdown',e=>{if(!(e.target instanceof Element))return;
+    for(const trigger of document.querySelectorAll<HTMLButtonElement>('[data-menu-trigger][aria-expanded="true"]'))if(!trigger.closest('[data-study-menu]')?.contains(e.target))trigger.closest('[data-study-menu]')?.dispatchEvent(new Event('study-dismiss'));
+  });
+  addEventListener('resize',()=>{for(const trigger of document.querySelectorAll<HTMLButtonElement>('[data-menu-trigger][aria-expanded="true"]'))trigger.closest('[data-study-menu]')?.dispatchEvent(new Event('study-dismiss'));});
+  setupMenus(); document.addEventListener('astro:page-load',setupMenus);
+</script>
