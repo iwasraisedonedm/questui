@@ -1,10 +1,11 @@
 ---
 import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, FormField, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
 
-import { referenceChoiceVariant, referenceFoundationVariant, referenceFormField } from '../../lib/catalog/reference-production.mjs';
+import { referenceChoiceVariant, referenceFoundationVariant, referenceFormField, referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const foundation = referenceFoundationVariant('nine-'+id);
+const selection = referenceNativeSelection('nine-'+id);
 const productionChoice = referenceChoiceVariant('nine-'+id);
 const badge = {
   'badge-demo': ['neutral', 'Queued'],
@@ -98,7 +99,7 @@ const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'
 {id === 'collapsible-demo' && <Accordion title="Show sample recovery codes">
   <ul class="tui-flow"><li><code>DEMO-SET-A</code></li><li><code>DEMO-SET-B</code></li><li><code>DEMO-SET-C</code></li></ul>
 </Accordion>}
-{id.startsWith('radio-group-') && <Radio name={fieldId} legend={disabled ? 'Notification channel (unavailable)' : 'Workspace plan'} options={radioOptions} disabled={disabled} />}
+{id.startsWith('radio-group-') && <Radio name={fieldId} legend={disabled ? 'Notification channel (unavailable)' : 'Workspace plan'} options={radioOptions} {...(selection?.exportName==='Radio'?selection.props:{})} />}
 {id === 'checkbox-group-demo' && <tui-nine-foundation class="tui-flow">
   <div data-nine-select-all hidden><Checkbox label="Select all alerts" data-nine-master /></div>
   <fieldset class="tui-selection-group">

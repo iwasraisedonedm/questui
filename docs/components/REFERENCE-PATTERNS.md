@@ -38,8 +38,9 @@ not as new standalone exports.
 | Native Checkbox and Switch recipes | 11 |
 | 9ui Badge, Meter, AspectRatio and SegmentedControl recipes | 9 |
 | Native FormField compositions with Input and Textarea | 16 |
-| **Total** | **160 of 600** |
+| Native Radio, CheckboxGroup, and Select recipes | 13 |
+| **Total** | **173 of 600** |
 
-The remaining 440 source matches are not production variants. Continue with
+The remaining 427 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.

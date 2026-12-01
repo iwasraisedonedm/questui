@@ -1,12 +1,13 @@
 ---
 import { Badge, Button, Checkbox, CheckboxGroup, FormField, Label, Progress, Radio, Select, Switch, Table, Textarea } from 'questui';
-import { referenceChoiceVariant, referenceFormField } from '../../lib/catalog/reference-production.mjs';
+import { referenceChoiceVariant, referenceFormField, referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family: string }
 const { id, family } = Astro.props;
 const stem='ui2-'+id;
 const variant=id.slice(family.length+1);
 const opts=(values:string[])=>values.map(label=>({value:label.toLowerCase().replaceAll(' ','-'),label}));
 const nativeTextarea=family==='textarea'?referenceFormField('uiable-'+id):undefined;
+const selection=referenceNativeSelection('uiable-'+id);
 const productionChoice=referenceChoiceVariant('uiable-'+id);
 const check=family==='checkbox',radio=family==='radio-group',sw=family==='switch';
 const toggle=family==='toggle',group=family==='toggle-group',textarea=family==='textarea',native=family==='native-select';
@@ -33,7 +34,7 @@ const statusField=textarea?variant==='feedback'||variant==='button'||variant==='
 {check&&variant==='size'&&<fieldset class="tui-inline-flow"><legend class="tui-label">Choice sizes</legend>
   {sizes.map((label,i)=><Checkbox {label} class={'ui2-choice-size-'+i}/>)}
 </fieldset>}
-{check&&variant==='group'&&<CheckboxGroup name={stem} legend="Show devices on desktop" options={opts(['Hard drives','External disks','Optical media','Connected servers'])} />}
+{check&&variant==='group'&&<CheckboxGroup {...(selection?.exportName==='CheckboxGroup'?selection.props:{})} name={stem} legend="Show devices on desktop" options={opts(['Hard drives','External disks','Optical media','Connected servers'])} />}
 {check&&variant==='list'&&<ul class="tui-flow">{['Apple','Banana','Blueberry','Grapes','Pineapple'].map(label=><li class="tui-frame tui-cell-inset"><Checkbox {label}/></li>)}</ul>}
 {check&&variant==='indeterminate'&&<div class="tui-flow">
   <Checkbox label="Select all channels" data-ui2-master/><div class="tui-frame tui-cell-inset tui-flow"><Checkbox label="Deployments" data-ui2-child/><Checkbox label="Incidents" data-ui2-child/></div>
@@ -48,22 +49,16 @@ const statusField=textarea?variant==='feedback'||variant==='button'||variant==='
   <ul class="tui-flow" data-choice-tasks>{tasks.map(label=><li><Checkbox {label} data-ui2-child/></li>)}</ul>
   <Button size="sm" variant="outline" data-choice-clear>Clear completed</Button>
 </div>}
-{radio&&['box','choice-card','description','list'].includes(variant)&&<fieldset class="tui-flow">
-  <legend class="tui-label">{variant==='list'?'Visibility':variant==='description'?'Density':variant==='box'?'Storage location':'Select a plan'}</legend>
-  {radioOptions[variant].map((label,i)=><label class:list={['ui2-radio-card tui-cell-inset',variant==='list'?'ui2-radio-list':'tui-frame']}>
-    <input type="radio" name={stem} value={label} checked={i===0} /><span><strong>{label}</strong><small>{explanations[variant][i]}</small></span>
-  </label>)}
+{radio&&selection?.exportName==='Radio'&&<Radio {...selection.props} id={stem} name={stem}
+  legend={variant==='list'?'Visibility':variant==='description'?'Density':variant==='box'?'Storage location':variant==='choice-card'?'Select a plan':variant==='sizes'?'Target size':variant==='disabled'?'Feature availability':variant==='invalid'?'Notification preference':'Subscription plan'}
+  options={opts(radioOptions[variant]).map((option,i)=>({...option,description:explanations[variant]?.[i]}))}
+  value={explanations[variant]?opts(radioOptions[variant])[0].value:undefined}
+  error={variant==='invalid'?'Choose a sample notification preference.':undefined}
+/>}
+{radio&&variant==='colors'&&<fieldset class="tui-inline-flow">
+  <legend class="tui-label">Accent preference</legend>
+  {radioOptions.colors.map((label,i)=><label class={'tui-frame px-2 ui2-accent-'+i}><input type="radio" name={stem} value={label} checked={i===0}/> {label}</label>)}
 </fieldset>}
-{radio&&['invalid','colors','fieldset','disabled','sizes'].includes(variant)&&<div class="tui-flow">
-  {variant==='colors'?<fieldset class="tui-inline-flow">
-    <legend class="tui-label">Accent preference</legend>
-    {radioOptions.colors.map((label,i)=><label class={'tui-frame px-2 ui2-accent-'+i}><input type="radio" name={stem} value={label} checked={i===0}/> {label}</label>)}
-  </fieldset>:variant==='invalid'?<fieldset class="tui-flow" aria-describedby={stem+'-error'}>
-    <legend class="tui-label">Notification preference</legend>
-    {radioOptions.invalid.map(label=><label><input type="radio" name={stem} aria-invalid="true" /> {label}</label>)}
-  </fieldset>:<Radio name={stem} legend={variant==='sizes'?'Target size':variant==='disabled'?'Feature availability':'Subscription plan'} options={opts(radioOptions[variant])} disabled={variant==='disabled'} orientation={variant==='sizes'?'horizontal':'vertical'}/>}
-  {variant==='invalid'&&<p class="tui-type-meta text-terminal-danger" id={stem+'-error'}>Choose a sample notification preference.</p>}
-</div>}
 {sw&&<fieldset class:list={['tui-flow',variant==='choice-card'&&'tui-frame tui-cell-inset','ui2-switch-'+variant]}>
   <legend class="tui-label">{variant.includes('theme')?'Appearance':'Workspace settings'}</legend>
   {swPairs[variant].map((label,i)=><Switch {label} data-ui2-switch data-tone={i} disabled={variant==='disabled'} aria-invalid={variant==='invalid'||undefined}
@@ -87,7 +82,7 @@ const statusField=textarea?variant==='feedback'||variant==='button'||variant==='
   {variant==='font-weight-selector'&&<p class="tui-frame tui-cell-inset" data-choice-weight>Weight preview · Aa</p>}
 </fieldset>}
 {native&&<div class="tui-flow">
-  <Select label="Region" disabled={variant==='disabled'} aria-invalid={variant==='invalid'||undefined} aria-describedby={variant==='invalid'?stem+'-help':undefined}>
+  <Select {...(selection?.exportName==='Select'?selection.props:{})} label="Region" aria-invalid={variant==='invalid'||undefined} aria-describedby={variant==='invalid'?stem+'-help':undefined}>
     <option value="">Choose region</option>
     {variant==='groups'? <><optgroup label="Americas"><option>US</option><option>Canada</option></optgroup><optgroup label="Europe"><option>Finland</option><option>Türkiye</option></optgroup></>
     :<><option>US</option><option>Canada</option></>}
@@ -160,10 +155,6 @@ const statusField=textarea?variant==='feedback'||variant==='button'||variant==='
 </script>
 <style is:global>
   .ui2-choice-vertical { flex-direction:column; align-items:flex-start; }
-  .ui2-radio-card { display:flex;align-items:flex-start;gap:var(--tui-space-2); }
-  .ui2-radio-card:has(input:checked) { background:var(--tui-raised); }
-  .ui2-radio-card small { display:block;color:var(--tui-muted); }
-  .ui2-radio-list { border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
   .ui2-choice-size-0 { inline-size:var(--tui-space-3);block-size:var(--tui-space-3); }
   .ui2-choice-size-2 { inline-size:var(--tui-space-5);block-size:var(--tui-space-5); }
   .ui2-accent-0 { accent-color:var(--tui-success); }.ui2-accent-1 { accent-color:var(--tui-danger); }.ui2-accent-2 { accent-color:var(--tui-warning); }.ui2-accent-3 { accent-color:var(--tui-accent); }

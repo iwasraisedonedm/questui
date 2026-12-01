@@ -150,6 +150,12 @@ Pass `aria-invalid={true}` only after actual validation. A `Switch` supports
 `hideLabel` when the visible label is redundant. Still provide its descriptive
 `label`. The underlying inputs submit their real values in native forms.
 
+For a `Radio` group, supply a stable field name, legend, and options, each
+with its own value and label. Use `appearance="card"` or `"list"` to show
+optional per-choice `description` text. Link validation copy by supplying a
+stable group `id` and the actual `error`. Horizontal groups retain native
+radio keys, and only the selected value is submitted.
+
 ### Native input and textarea compositions
 
 Use `FormField appearance="flow"` with a real label and matching `forId` and
