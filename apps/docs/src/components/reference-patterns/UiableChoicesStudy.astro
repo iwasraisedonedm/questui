@@ -1,6 +1,7 @@
 ---
 import { Badge, Button, Checkbox, CheckboxGroup, FormField, Label, Progress, Radio, Select, Switch, Table, Textarea } from 'questui';
 import { referenceChoiceVariant, referenceFormField, referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
+import { referencePressedButton } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family: string }
 const { id, family } = Astro.props;
 const stem='ui2-'+id;
@@ -22,6 +23,7 @@ const toggleOptions:Record<string,string[]>={animated:['Like','Upvote'],disabled
 const layoutLabels:Record<string,string[]>={'animated-toolbar':['Select','Hand','Pen','Shapes','Text','Eraser'],disabled:['Bold','Italic','Strike'], 'filled-icon':['Bookmark','Favorite','Star','Pin','Notify'],'font-weight-selector':['Light','Normal','Medium','Bold'],outline:['All','Missed'], sizes:['Top','Bottom','Left','Right'],spacing:['Top','Bottom','Left','Right'],vertical:['Bold','Italic','Underline']};
 const glyphs=['◇','▦','▣','±','◐','×'];
 const statusField=textarea?variant==='feedback'||variant==='button'||variant==='character-count':check&&variant==='todo-list'||group||sw&&variant.includes('theme');
+const pressed=referencePressedButton('uiable-'+id);
 ---
 <tui-uiable-choices class="tui-flow" data-kind={family} data-choice-case={variant}>
 {check && ['basic','description','disabled','invalid'].includes(variant) && <div class="tui-flow">
@@ -67,7 +69,7 @@ const statusField=textarea?variant==='feedback'||variant==='button'||variant==='
   {variant.includes('theme')&&<span class="tui-frame tui-cell-inset ui2-switch-preview">Appearance sample</span>}
 </fieldset>}
 {toggle&&<div class="tui-inline-flow">
-  {toggleOptions[variant].map((label,i)=><Button size={variant==='sizes'?(['sm','md','lg'] as const)[i]:'sm'}
+  {toggleOptions[variant].map((label,i)=><Button pressedStyle={pressed?.props.pressedStyle} size={variant==='sizes'?(['sm','md','lg'] as const)[i]:'sm'}
     variant={variant==='outline'||i===1&&variant==='disabled'?'outline':'quiet'}
     disabled={variant==='disabled'} aria-pressed="false" aria-label={variant==='icon'?label:undefined} data-choice-toggle
   >{variant==='icon'?glyphs[i]:label}</Button>)}
@@ -158,7 +160,7 @@ const statusField=textarea?variant==='feedback'||variant==='button'||variant==='
   .ui2-choice-size-0 { inline-size:var(--tui-space-3);block-size:var(--tui-space-3); }
   .ui2-choice-size-2 { inline-size:var(--tui-space-5);block-size:var(--tui-space-5); }
   .ui2-accent-0 { accent-color:var(--tui-success); }.ui2-accent-1 { accent-color:var(--tui-danger); }.ui2-accent-2 { accent-color:var(--tui-warning); }.ui2-accent-3 { accent-color:var(--tui-accent); }
-  tui-uiable-choices [aria-pressed=true] { color:var(--tui-accent);background:var(--tui-raised); }
+  tui-uiable-choices [aria-pressed=true]:not([data-button-pressed-style]) { color:var(--tui-accent);background:var(--tui-raised); }
   tui-uiable-choices [data-preview-dark] { color:var(--tui-bg);background:var(--tui-fg); }
   tui-uiable-choices [data-weight=light] {font-weight:300;} tui-uiable-choices [data-weight=medium] {font-weight:500;} tui-uiable-choices [data-weight=bold] {font-weight:700;}
   tui-uiable-choices .ui2-switch-outline .tui-toggle__track, tui-uiable-choices .ui2-switch-square .tui-toggle__track { border-color:var(--tui-accent); }

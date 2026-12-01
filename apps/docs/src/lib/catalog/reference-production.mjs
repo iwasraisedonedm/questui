@@ -455,6 +455,30 @@ export function referenceNativeContent(id) {
   return undefined;
 }
 
+const pressedButtonCases = /** @type {const} */ ({
+  'nine-toggle-demo': { variant: 'quiet', size: 'md' },
+  'nine-toggle-disabled-demo': { variant: 'quiet', size: 'md', disabled: true },
+  'nine-toggle-outline-demo': { variant: 'outline', size: 'md' },
+  'nine-toggle-sizes-demo': { variant: 'quiet' },
+  'uiable-toggle-disabled': { variant: 'quiet', size: 'sm', disabled: true },
+  'uiable-toggle-icon': { variant: 'quiet', size: 'sm' },
+  'uiable-toggle-outline': { variant: 'outline', size: 'sm' },
+  'uiable-toggle-sizes': { variant: 'quiet' },
+  'uiable-toggle-text': { variant: 'quiet', size: 'sm' },
+});
+
+/** @param {string} id */
+export function referencePressedButton(id) {
+  if (!Object.hasOwn(pressedButtonCases,id)) return undefined;
+  return {
+    exportName: 'Button', registry: '/r/button.json',
+    props: { ...pressedButtonCases[/** @type {keyof typeof pressedButtonCases} */ (id)], pressedStyle: /** @type {const} */ ('accent') },
+    contentNote: 'Use a stable accessible name and set aria-pressed from the real host state. The app handles activation. '
+      + (id.endsWith('icon') || id.startsWith('nine-') ? 'Label any icon-only button and hide decorative glyphs from assistive technology. ' : '')
+      + (id.includes('sizes') ? 'Use appropriate sizes sm, md or lg.' : id==='uiable-toggle-disabled' ? 'The matching disabled companion may use variant outline.' : ''),
+  };
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
@@ -473,6 +497,8 @@ export function referenceProduction(id) {
   if (field) return field;
   const selection = referenceNativeSelection(id);
   if (selection) return selection;
+  const pressed = referencePressedButton(id);
+  if (pressed) return pressed;
   const content = referenceNativeContent(id);
   if (content) return content;
   const measured = referenceMeasuredState(id);

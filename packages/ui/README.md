@@ -264,3 +264,7 @@ See [Contributing](../../CONTRIBUTING.md) and the [component authoring guide](..
 ## Universal design contract
 
 Import the package styles once. Scope the interface with data-tui-contract, data-tui-theme and data-tui-density (compact, standard or comfortable). Shared tokens are exported at questui/design-tokens.json. See the repository CONCEPT.md and design/DESIGN.md. Existing API is preserved; legacy visual migration is tracked separately.
+
+### App-controlled pressed buttons
+
+On a native `Button`, use `pressedStyle="accent"` with `aria-pressed` to style the state. Keep the accessible label stable and set the state after the host's actual action. The component does not commit domain changes or register input handlers.
