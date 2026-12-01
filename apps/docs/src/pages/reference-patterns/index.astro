@@ -78,11 +78,11 @@ const choices = [
           <div class="tui-widget-body tui-flow">
             {description && <p>{description}</p>}
             <div data-pattern-frame={id} class="tui-frame tui-cell-inset bg-terminal-bg">
-              {id === 'accordion-independent' && questions.map(([title, body]) => <Accordion title={title} open><p>{body}</p></Accordion>)}
-              {id === 'accordion-exclusive' && <>
+              {id === 'accordion-independent' && <div role="group" aria-label="Independent run policy">{questions.map(([title, body]) => <Accordion title={title} open><p>{body}</p></Accordion>)}</div>}
+              {id === 'accordion-exclusive' && <div role="group" aria-label="Single-open run policy">
                 {questions.map(([title, body], index) => <Accordion title={title} name="reference-run-policy" open={index === 0}><p>{body}</p></Accordion>)}
                 <Accordion title="Emergency override" disabled disabledLabel="Policy locked" />
-              </>}
+              </div>}
               {id === 'accordion-disabled' && (
                 <><Accordion title="Run window" open><p>The worker is ready for a dry run.</p></Accordion><Accordion title="Retry budget" disabled disabledLabel="Policy locked" /></>
               )}
