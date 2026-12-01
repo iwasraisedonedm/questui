@@ -1,6 +1,6 @@
 ---
 import { Badge, Button, Heading, Input, InputGroup, Spinner, Table, TypographyBlock } from 'questui';
-import { referenceHeadingVariant, referenceMeasuredState, referenceSpinnerVariant, referenceTypography } from '../../lib/catalog/reference-production.mjs';
+import { referenceHeadingVariant, referenceMeasuredState, referenceSpinnerVariant, referenceTypography, referenceNativeFieldOrLoading } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string;family:string}
 const {id,family}=Astro.props,variant=id.slice(family.length+1);
 const text=family==='typography';
@@ -9,6 +9,7 @@ const heading=referenceHeadingVariant('uiable-'+id);
 const spinner=referenceSpinnerVariant('uiable-'+id);
 const measured=referenceMeasuredState('uiable-'+id);
 const glyph=measured?.exportName==='Spinner' ? measured.props : {};
+const loadingRecipe=referenceNativeFieldOrLoading('uiable-'+id);
 const typeRecipe=referenceTypography('uiable-'+id);
 ---
 <tui-uiable-type class="tui-flow" data-ui3-type={variant}>
@@ -31,13 +32,13 @@ const typeRecipe=referenceTypography('uiable-'+id);
   <Button size="sm" variant="outline" data-ui3-type-replay>Replay sample</Button>
 </div>}
 {spinner&&<Spinner {...spinner} label="Loading sample" />}
-{!text&&variant==='badge'&&<div class="tui-inline-flow">{['Syncing','Updating','Processing'].map(label=><Badge class="gap-1"><Spinner size="sm" aria-hidden="true"/>{label}</Badge>)}</div>}
+{!text&&variant==='badge'&&<div class="tui-inline-flow">{['Syncing','Updating','Processing'].map(label=><Badge class="gap-1"><Spinner {...(loadingRecipe?.exportName==='Spinner'?loadingRecipe.props:{})}/>{label}</Badge>)}</div>}
 {!text&&variant==='button'&&<div class="tui-inline-flow"><Button size="sm" disabled aria-busy="true"><Spinner size="sm" aria-hidden="true"/>Checking</Button><Button size="sm" variant="outline" disabled aria-busy="true">Preparing <Spinner size="sm" aria-hidden="true"/></Button></div>}
 {!text&&variant==='empty'&&<div class="tui-frame tui-cell-inset tui-flow"><Spinner variant="square" size="lg" label="Processing sample"/><strong>Processing your example</strong><p data-ui3-processing class="tui-type-meta" role="status">Local preview is pending.</p><Button size="sm" variant="outline" data-load-cancel>Cancel sample</Button></div>}
 {!text&&variant==='input-group'&&<div class="tui-flow"><InputGroup label="Draft message"><Input aria-label="Sample message" disabled placeholder="Preparing input…" /><Spinner slot="after" variant="dots" size="sm" label="Preparing input"/></InputGroup><p class="tui-type-meta">Waiting for a sample input.</p></div>}
 {!text&&['custom','size','size-custom','size-small'].includes(variant)&&<div class="tui-inline-flow items-center">
   {variant==='custom'?<Spinner {...glyph} label="Loading local queue"/>
-   :variant==='size-small'?<Spinner size="sm" label="Small loading indicator"/>
+   :variant==='size-small'?<Spinner {...(loadingRecipe?.exportName==='Spinner'?loadingRecipe.props:{})} label="Small loading indicator"/>
    :variant==='size-custom'?<><Spinner {...glyph} label="Large cross indicator"/><Spinner size="md" variant="square" label="Medium square indicator"/></>
    :(['sm','md','lg'] as const).map((size,i)=><Spinner {size} variant={i===1?'square':'circle'} label={size+' loading indicator'} />)}
 </div>}
