@@ -1,6 +1,7 @@
 ---
-import { AspectRatio, Avatar, Badge, Button, Checkbox, Select, Separator, Switch, Tooltip } from 'questui';
+import { ActionList, AspectRatio, Avatar, Badge, Button, Checkbox, Select, Separator, Switch, Tooltip } from 'questui';
 import StudyMenu from './StudyMenu.astro';
+import { referenceItem } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string;family:string}
 const {id,family}=Astro.props, v=id.startsWith(family+'-')?id.slice(family.length+1):id, stem='ui3-'+id;
 const avatar=family==='avatar';
@@ -18,12 +19,13 @@ const items:Record<string,{title:string;detail:string}[]>={
   link:[{title:'Read the catalog',detail:'See use and install details'}],
   separator:[{title:'New notice',detail:'A design review is ready'},{title:'Team invitation',detail:'An operator joined the sample'}],
   size:[{title:'Standard size',detail:'Default density'},{title:'Small size',detail:'Compact rows'},{title:'Extra small',detail:'Metadata only'}],
-  switch:[{title:'Inverse sample',detail:'Change preview contrast'},{title:'Notifications',detail:'Show local updates'}],
+  switch:[{title:'High contrast preference',detail:'Selected when the operator wants stronger contrast'},{title:'Notifications',detail:'Selected when the operator wants updates'}],
   variant:[{title:'Default',detail:'Main list item'},{title:'Outline',detail:'Framed row'},{title:'Muted',detail:'Secondary content'}],
  'muted-item-group':[{title:'Staged',detail:'Ready to review'},{title:'Archived',detail:'Read-only'}],
  'outline-item-group':[{title:'Build overview',detail:'Review the latest run'},{title:'Export history',detail:'Open captured reports'}],
 };
 const rows=items[v]??[];
+const recipe=referenceItem('uiable-'+id);
 ---
 <tui-entity-study class="tui-flow" data-ui3-entity={v}>
   {avatar&&v==='basic'&&<Avatar src={img[0]} initials="RK" alt="Riley Kim" />}
@@ -53,23 +55,23 @@ const rows=items[v]??[];
 
   {!avatar&&v==='header'&&<p class="tui-type-label">Operator tools</p>}
   {!avatar&&v==='checkbox'&&<p class="tui-type-meta" role="status" data-ui3-entity-result>0 files selected.</p>}
-  {!avatar&&<ul class:list={['tui-flow',v==='image'&&'ui3-entity-grid']} aria-label="Sample entries">
-    {rows.map(({title,detail},i)=><li class:list={['tui-flow tui-cell-inset','ui3-entity-row',['outline-item-group','image','avatar','variant','icon','link'].includes(v)&&'tui-frame',v==='background'&&'bg-terminal-raised',v==='muted-item-group'&&'bg-terminal-panel',v==='size'&&'ui3-item-size-'+i]}>
+  {!avatar&&<ActionList {...recipe?.props} aria-label="Sample entries">
+    {rows.map(({title,detail},i)=><li class:list={[recipe?.rowClass,recipe?.densityClasses?.[i]]}>
       {v==='avatar'&&<div class="tui-inline-flow items-center"><Avatar src={img[i]} initials={people[i][1]} alt=""/><strong>{title}</strong></div>}
-      {v==='checkbox'?<Checkbox label={title} data-ui3-entity-check aria-describedby={stem+'-detail-'+i}/>
-        :v==='switch'?<Switch label={title} aria-describedby={stem+'-detail-'+i}/>
+      {v==='checkbox'?<Checkbox label={title} name="selected-files" value={title} data-ui3-entity-check aria-describedby={stem+'-detail-'+i}/>
+        :v==='switch'?<Switch label={title} name={stem+"-"+i} value="enabled" aria-describedby={stem+'-detail-'+i}/>
         :v==='link'?<a class="underline" href="/catalog/">{title} ↗</a>
         :v==='image'?<><AspectRatio ratio={16/9} class="tui-frame bg-terminal-bg"><svg viewBox="0 0 100 56" class="w-full" role="img" aria-label={title}>
           <path stroke="var(--tui-accent)" fill="none" d={['M10 8h80v40H10z M10 18h80 M48 18v30','M12 45L24 20l12 16 12-24 12 18 12-7 16 18','M10 8h80v40H10z M30 8v40M50 8v40M70 8v40M10 28h80'][i]}/></svg></AspectRatio><strong>{title}</strong></>
         :v!=='avatar'?<strong>{v==='icon'&&<span aria-hidden="true">[!] </span>}{title}</strong>:null}
       <p class="tui-type-meta" id={stem+'-detail-'+i}>{detail}</p>
-      {v==='icon'&&<Button variant="outline" href="#run-now" size="sm">Review</Button>}
-      {v==='avatar'&&i===0&&<Button size="sm" variant="outline" href="#schedule-window">Review invite policy</Button>}
-      {v==='dropdown'&&<Select label="Assign operator"><option>Unassigned</option>{people.map(([name])=><option>{name}</option>)}</Select>}
-      {v==='muted-item-group'&&i===0&&<Button size="sm" variant="quiet" href="#dry-run">Review</Button>}
+      {v==='icon'&&<Button variant="outline" href="/catalog/" size="sm">Review</Button>}
+      {v==='avatar'&&i===0&&<Button size="sm" variant="outline" href="/catalog/">Review invite policy</Button>}
+      {v==='dropdown'&&<Select label="Assign operator" name="owner"><option value="">Unassigned</option>{people.map(([name])=><option value={name}>{name}</option>)}</Select>}
+      {v==='muted-item-group'&&i===0&&<Button size="sm" variant="quiet" href="/catalog/">Review</Button>}
       {v==='separator'&&i<rows.length-1&&<Separator />}
     </li>)}
-  </ul>}
+  </ActionList>}
 </tui-entity-study>
 <script>
   class TuiEntityStudy extends HTMLElement{
@@ -88,7 +90,4 @@ const rows=items[v]??[];
 <style is:global>
   .ui3-avatar-placeholder { display:grid;place-items:center;inline-size:var(--tui-space-8);block-size:var(--tui-space-8); }
   .ui3-avatar-frame-0 { padding:var(--tui-space-1); }.ui3-avatar-frame-1 { border:0; }.ui3-avatar-frame-2 { border-color:var(--tui-accent); }.ui3-avatar-frame-3 { border-color:var(--tui-muted); }
-  .ui3-entity-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,14ch),1fr)); }
-  .ui3-entity-row { overflow-wrap:anywhere; }
-  .ui3-item-size-1 { padding-block:var(--tui-space-1); }.ui3-item-size-2 { padding-block:0; }
 </style>

@@ -519,6 +519,44 @@ export function referenceTypography(id) {
   };
 }
 
+const entityFrame = 'tui-frame';
+const itemRow = 'tui-flow tui-cell-inset wrap-anywhere';
+const itemGrid = 'grid-cols-[repeat(auto-fit,minmax(min(100%,14ch),1fr))]';
+const itemDensities = Object.freeze(['','py-(--tui-space-1)','py-0']);
+
+const itemCompositions = /** @type {const} */ ({
+  'uiable-item-avatar': [entityFrame, ['Avatar','Button'], 'Use a tui-inline-flow items-center heading with decorative Avatar next to the visible name, a real detail and an optional outline size sm Button link.'],
+  'uiable-item-background': ['bg-terminal-raised', [], 'Use raised surfaces behind the caller’s labeled entries and details.'],
+  'uiable-item-checkbox': ['', ['Checkbox'], 'Use a named Checkbox with actual values per row, associate details with aria-describedby, and derive any selected-count status from checked inputs.'],
+  'uiable-item-dropdown': ['', ['Select'], 'Use the actual labeled, named Select with caller-owned options and current selection in each row.'],
+  'uiable-item-group': ['', [], 'Render each grouped entry once, with a strong title and its actual descriptive text.'],
+  'uiable-item-header': ['', [], 'Place the contextual tui-type-label heading before the list and render real titles and descriptions inside.'],
+  'uiable-item-icon': [entityFrame, ['Button'], 'Place a decorative aria-hidden icon before visible title text and a size sm outline Button with the actual review destination.'],
+  'uiable-item-image': [entityFrame, ['AspectRatio'], 'Use responsive list columns, 16:9 AspectRatio with tui-frame bg-terminal-bg, caller-owned images, visible titles and actual details. Name an informative image or mark a redundant one decorative.'],
+  'uiable-item-link': [entityFrame, [], 'Render an underlined native link with its real destination and visibly distinct detail.'],
+  'uiable-item-separator': ['', ['Separator'], 'Place the horizontal Separator after every row except the last.'],
+  'uiable-item-size': ['', [], 'Use standard inset, then py-(--tui-space-1) for compact and py-0 for metadata-only density.'],
+  'uiable-item-switch': ['', ['Switch'], 'Render a labeled named Switch per setting, with actual checked state and details linked via aria-describedby.'],
+  'uiable-item-variant': [entityFrame, [], 'Place the visible labels and descriptions for each caller-owned option in individually framed rows.'],
+  'uiable-muted-item-group': ['bg-terminal-panel', ['Button'], 'Use muted panel backgrounds and an optional size sm quiet Button link with an actual review URL.'],
+  'uiable-outline-item-group': [entityFrame, [], 'Use individually outlined list rows with caller titles and details.'],
+});
+const itemSlugs = { Avatar:'avatar', Button:'button', Checkbox:'checkbox', Select:'select', AspectRatio:'aspect-ratio', Separator:'separator', Switch:'switch' };
+
+/** @param {string} id */
+export function referenceItem(id) {
+  if (!Object.hasOwn(itemCompositions,id)) return undefined;
+  const [rowTone, parts, note] = itemCompositions[/** @type {keyof typeof itemCompositions} */(id)];
+  const isImage = id==='uiable-item-image';
+  const className = 'tui-flow' + (isImage?' '+itemGrid:'');
+  return {
+    exportName:'ActionList', registry:'/r/action-list.json', props:{appearance:/** @type {const} */('plain'),class:className,role:/** @type {const} */('list')},
+    parts:parts.map(part=>({exportName:part,registry:'/r/'+itemSlugs[part]+'.json',props:{}})),
+    rowClass:[itemRow,rowTone].filter(Boolean).join(' '), densityClasses:id==='uiable-item-size'?itemDensities:undefined,
+    contentNote:'Supply an aria-label and render real list items with class '+[itemRow,rowTone].filter(Boolean).join(' ')+'. Put supporting copy in tui-type-meta. '+note,
+  };
+}
+
 const nativeFieldsAndLoading = /** @type {const} */ ({
   'nine-phone-input-demo': ['PhoneInput','phone-input',{}, 'Provide a named telephone field and caller-owned callingCode label, name and options. Each value submits natively.'],
   'nine-phone-input-default-country-demo': ['PhoneInput','phone-input',{}, 'Pass the actual initial region as callingCode.value, using one of your callingCode.options.'],
@@ -715,6 +753,8 @@ export function referenceProduction(id) {
   if (composition) return composition;
   const chart = referenceChart(id);
   if (chart) return chart;
+  const item = referenceItem(id);
+  if (item) return item;
   const nativeFieldOrLoading = referenceNativeFieldOrLoading(id);
   if (nativeFieldOrLoading) return nativeFieldOrLoading;
   const otp = referenceOtp(id);
