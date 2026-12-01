@@ -190,7 +190,7 @@ if (mode === 'registry' || mode === 'all') {
   const publishedVariants = referencePatterns.filter(({ production }) => production);
   for (const { id, sourceId, production } of publishedVariants) {
     assert.ok(sourceId, `A production recipe must map to a specific reference: ${id}`);
-    for (const recipe of [production, ...(production.control ? [production.control] : [])]) {
+    for (const recipe of [production, ...(production.control ? [production.control] : []), ...(production.parts ?? [])]) {
       const item = items.find(({ name }) => recipe.registry === `/r/${name}.json`);
       assert.ok(item, `Missing install target for variant: ${id}`);
       assert.equal(item.title, recipe.exportName, `Install target does not match its export: ${id}`);
