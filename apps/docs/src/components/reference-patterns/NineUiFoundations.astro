@@ -1,11 +1,12 @@
 ---
 import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, CheckboxGroup, FormField, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, ScrollView, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
 
-import { referenceBadgeComposition, referenceChoiceVariant, referenceFoundationVariant, referenceFormField, referenceLayout, referenceNativeSelection, referenceWayfinding } from '../../lib/catalog/reference-production.mjs';
+import { referenceBadgeComposition, referenceChoiceVariant, referenceFoundationVariant, referenceFormField, referenceLayout, referenceNativeSelection, referenceNativeFormComposition, referenceWayfinding } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const badgeComposition = referenceBadgeComposition('nine-'+id);
 const foundation = referenceFoundationVariant('nine-'+id);
+const nativeForm = referenceNativeFormComposition('nine-'+id);
 const wayfinding = referenceWayfinding('nine-'+id);
 const layout = referenceLayout('nine-'+id);
 const selection = referenceNativeSelection('nine-'+id);
@@ -58,7 +59,7 @@ const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'
   <Label for={fieldId}>Demonstration passphrase</Label>
   <InputGroup>
     <span slot="before" aria-hidden="true">#</span>
-    <Input id={fieldId} type="password" data-nine-password autocomplete="off" value="sample-only" />
+    <Input {...nativeForm?.props} id={fieldId} name="passphrase" data-nine-password autocomplete="off" value="sample-only" />
     <Button slot="after" type="button" variant="quiet" size="sm" aria-controls={fieldId} data-nine-visibility hidden>Show</Button>
   </InputGroup>
 </tui-nine-foundation>}

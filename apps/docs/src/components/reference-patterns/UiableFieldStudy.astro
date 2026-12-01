@@ -1,7 +1,7 @@
 ---
 import { Badge, Button, FormField, Input, InputGroup, KeyChord, Label, Menu, OTPInput, PhoneInput, Select, Slider, Spinner, Textarea, Tooltip } from 'questui';
 import StudyMenu from './StudyMenu.astro';
-import { referenceFormField, referenceInputGroup, referenceOtp } from '../../lib/catalog/reference-production.mjs';
+import { referenceFormField, referenceInputGroup, referenceNativeFormComposition, referenceOtp } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family:string }
 const { id, family } = Astro.props;
 const variant=id.slice(family.length+1);
@@ -12,6 +12,7 @@ const initial=otp?(variant==='filled'?'123456':variant==='controlled'?'12':varia
 const otpRecipe=otp?referenceOtp('uiable-'+id):undefined;
 const inForm=field&&['fieldgroup','form'].includes(variant);
 const search=field&&['inline','button-group'].includes(variant);
+const nativeForm=field?referenceNativeFormComposition('uiable-'+id):undefined;
 const common=field?referenceFormField('uiable-'+id):undefined;
 const fieldCopy=variant==='invalid'?'Check the supplied format.':variant==='disabled'?'This field is unavailable.':variant==='required'?'A value is required.':'Choose a local sample name.';
 const groupVariants:Record<string,{label:string,before?:string,after?:string,type?:'password'|'text'|'search'|'email'|'number',tall?:boolean}[]>={
@@ -43,6 +44,7 @@ const models=groupVariants[variant]??[];
 const actions=new Set(['Copy','Search','Post','Preview','Run preview','Default','Outline','Secondary']);
 const layout=variant==='block-start';
 const realPreview=group&&['block-end','custom','in-card','textarea','textarea-examples'].includes(variant);
+const DataFields=variant==='fieldgroup'?'fieldset':'div';
 const GroupShell=variant==='in-card'?'section':'div';
 const OtpShell=variant==='form'?'form':'div';
 ---
@@ -58,31 +60,34 @@ const OtpShell=variant==='form'?'form':'div';
 {field&&variant==='input-group'&&<div class="tui-flow"><Label for={stem}>Website URL</Label><InputGroup><span id={stem+'-scheme'} slot="before">https://</span><Input id={stem} name="site-host" aria-describedby={stem+'-scheme'} placeholder="example.invalid"/></InputGroup></div>}
 {field&&variant==='select'&&<PhoneInput id={stem} name="phone" label="Sample phone" callingCode={{label:'Dial code',name:'region',options:[{label:'US +1',value:'+1'},{label:'UK +44',value:'+44'}]}} />}
 {field&&variant==='file'&&<div class="tui-flow"><Label for={stem}>Pick a local image</Label><Input id={stem} type="file" name="attachment" accept="image/*" data-file-local aria-describedby={stem+'-hint'}/><p id={stem+'-hint'} class="tui-type-meta">No file will be uploaded.</p></div>}
-{field&&variant==='grid'&&<div class="ui2-input-grid">
-  <div class="tui-flow"><Label for={stem+'-first'}>First name</Label><Input id={stem+'-first'} placeholder="Riley"/></div>
-  <div class="tui-flow"><Label for={stem+'-last'}>Last name</Label><Input id={stem+'-last'} placeholder="Kim"/></div>
+{field&&variant==='grid'&&<div class={nativeForm?.layoutClass}>
+  <div class="tui-flow"><Label for={stem+'-first'}>First name</Label><Input id={stem+'-first'} name="given-name" autocomplete="given-name" placeholder="Riley"/></div>
+  <div class="tui-flow"><Label for={stem+'-last'}>Last name</Label><Input id={stem+'-last'} name="family-name" autocomplete="family-name" placeholder="Kim"/></div>
 </div>}
-{search&&<form method="dialog" class="tui-flow" data-ui2-local-form>
-  <Label for={stem}>Search sample inventory</Label><div class:list={['ui2-input-actions',variant==='button-group'&&'tui-frame']}>
-    <Input id={stem} type="search" placeholder="Index, gateway, cache" required data-local-search /><Button size="sm" type="submit">Search</Button>
+{search&&<search><form method="get" action="/reference-patterns/" class="tui-flow" data-ui2-local-form>
+  <Label for={stem}>Search sample inventory</Label><div class={nativeForm?.layoutClass}>
+    <Input {...nativeForm?.props} id={stem} name="q" placeholder="Index, gateway, cache" data-local-search /><Button size="sm" type="submit">Search</Button>
   </div>
-</form>}
+</form></search>}
 {inForm&&<form method="dialog" class="tui-flow" data-ui2-local-form>
+  <DataFields class="tui-flow">
+  {variant==='fieldgroup'&&<legend class="tui-label">Contact details</legend>}
   <Label for={stem+'-name'}>Operator name</Label><Input id={stem+'-name'} name="name" required placeholder="Riley Kim"/>
   <Label for={stem+'-email'}>Sample email</Label><Input id={stem+'-email'} name="email" required type="email" placeholder="operator@example.invalid"/>
   {variant==='form'&&<>
     <Label for={stem+'-phone'}>Phone</Label><Input id={stem+'-phone'} name="phone" type="tel" placeholder="Sample number" />
     <Select label="Country" name="country"><option>United States</option><option>United Kingdom</option><option>Canada</option></Select>
   </>}
+  </DataFields>
   <div class="tui-inline-flow"><Button type="reset" size="sm" variant="quiet">Reset</Button><Button size="sm" type="submit">Check sample</Button></div>
 </form>}
 {field&&variant==='range'&&<div class="tui-flow">
-  <Label for={stem}>Budget limit</Label><Input id={stem} data-ui2-number type="number" value="50" min={0} max={100}/>
-  <Slider id={stem+'-slider'} label="Adjust budget limit" data-ui2-slider value={50} />
+  <Label for={stem}>Budget limit</Label><Input {...nativeForm?.props} id={stem} name="budget" data-ui2-number value="50" min={0} max={100} step={1}/>
+  <div data-range-enhancement hidden><Slider id={stem+'-slider'} label="Adjust budget limit" data-ui2-slider value={50} min={0} max={100} step={1} showValue={false} /></div>
 </div>}
 {field&&variant==='validation'&&<div class="tui-flow">
-  <Label for={stem}>Sample passphrase</Label><Input id={stem} type="password" data-ui2-validator aria-describedby={stem+'-rules'} />
-  <Button size="sm" variant="quiet" data-ui2-show={stem} aria-controls={stem}>Show</Button>
+  <Label for={stem}>Sample passphrase</Label><Input {...nativeForm?.props} id={stem} name="passphrase" required pattern="(?=.*[A-Z])(?=.*[0-9]).{8,}" autocomplete="new-password" data-ui2-validator aria-describedby={stem+'-rules'} />
+  <Button type="button" size="sm" variant="quiet" data-ui2-show={stem} aria-controls={stem}>Show</Button>
   <ul class="tui-flow" id={stem+'-rules'}>{['At least 8 characters','At least one uppercase letter','At least one digit'].map((s,i)=><li><span data-rule={i}>[ ]</span> {s}</li>)}</ul>
 </div>}
 {group&&<GroupShell class:list={['tui-flow',variant==='in-card'&&'tui-frame tui-cell-inset']}>
@@ -144,7 +149,10 @@ const OtpShell=variant==='form'?'form':'div';
             const q=search.value.trim().toLowerCase();
             const matches=['Index','Gateway','Cache'].filter(s=>q&&s.toLowerCase().includes(q));
             update(matches.length?matches.join(' · '):'No matching sample entries.');
-          }else update('Sample data is valid. Nothing was sent.');
+          }else {
+            const count=[...new FormData(form).values()].filter(Boolean).length;
+            update(count+' populated fields passed native validation. Nothing was sent.');
+          }
         };
         form.onreset=()=>update('Sample fields cleared.');
       }
@@ -157,8 +165,10 @@ const OtpShell=variant==='form'?'form':'div';
       const numeric=this.querySelector<HTMLInputElement>('[data-ui2-number]');
       const slider=this.querySelector<HTMLInputElement>('[data-ui2-slider]');
       if(numeric&&slider){
-        numeric.oninput=()=>{if(Number.isFinite(numeric.valueAsNumber))slider.value=String(Math.min(100,Math.max(0,numeric.valueAsNumber)));};
-        slider.oninput=()=>{numeric.value=slider.value;};
+        numeric.oninput=()=>{if(numeric.value!==''&&numeric.validity.valid)slider.value=numeric.value;};
+        slider.oninput=()=>{numeric.value=slider.value;numeric.dispatchEvent(new Event('input',{bubbles:true}));};
+        numeric.form?.addEventListener('reset',()=>setTimeout(()=>{slider.value=numeric.value;},0));
+        slider.closest('[data-range-enhancement]')?.removeAttribute('hidden');
       }
       const otp=this.querySelector<HTMLInputElement>('[data-ui2-otp]');
       if(otp){
@@ -203,6 +213,4 @@ const OtpShell=variant==='form'?'form':'div';
     inset-inline-start:auto; inset-inline-end:0; transform:translateY(.2rem);
     max-inline-size:min(15rem,calc(100vw - 3rem));white-space:normal;
   }
-  .ui2-input-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10ch),1fr));gap:var(--tui-space-2); }
-  .ui2-input-actions { display:grid;grid-template-columns:minmax(0,1fr) auto; }
 </style>
