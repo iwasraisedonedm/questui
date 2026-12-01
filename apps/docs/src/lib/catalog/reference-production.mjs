@@ -255,6 +255,13 @@ export function referenceNativeSelection(id) {
 }
 
 const inputGroupCases = /** @type {const} */ ({
+  'uiable-input-group-block-end': { props: { stackAfter: true }, parts: ['Input', 'Textarea', 'Button'], note: 'Put the applicable currency unit or real form submit action in after. Label the field and associate its unit as a description. The after slot sits below the field without reordering Tab.' },
+  'uiable-input-group-custom': { parts: ['Textarea', 'Button'], note: 'Put a named autosize Textarea in the default slot and a type=button preview action in after. Bind it to render the actual value as text.' },
+  'uiable-input-group-dropdown': { parts: ['Input', 'Menu', 'Select'], note: 'Supply a labeled filename Input with a Menu in after using class tui-input-group-menu and actual navigation destinations. For the scoped search row, put a labeled named Select in before and a named search Input in the default slot.' },
+  'uiable-input-group-in-card': { parts: ['Input', 'Textarea', 'Button'], note: 'Use a titled section with tui-frame tui-cell-inset tui-flow, a real email field, an optional URL scheme prefix linked to the input, and a labeled notes field with a host preview action.' },
+  'uiable-input-group-inline-end': { parts: ['Input', 'Button'], note: 'Put a password Input in the default slot and a type=button toggle in after. Set aria-controls to the unique input ID and use a real handler to switch password/text and update the Show/Hide label. Keep the password masked initially.' },
+  'uiable-input-group-textarea': { parts: ['Textarea', 'Button'], note: 'Put a labeled, named Textarea in the default slot and a type=button preview action in after. Render the actual input as text, never execute it as code.' },
+  'uiable-input-group-textarea-examples': { parts: ['Textarea', 'Button'], note: 'Compose editable, server-invalid, disabled and read-only Textarea rows. Link the invalid row to persistent error text; on editable rows wire after to preview the real value.' },
   'uiable-input-group-basic': { parts: ['Input'], note: 'Use size sm on each Input. Set disabled on unavailable controls and link aria-invalid controls to error text via aria-describedby.' },
   'uiable-input-group-block-start': { parts: ['Input', 'Textarea'], note: 'In a tui-flow stack place a Label, then instructions in tui-frame tui-cell-inset, then InputGroup containing a size sm Input or Textarea. Link the control and instructions with aria-describedby.' },
   'uiable-input-group-inline-start': { parts: ['Input'], note: 'Use a search Input and a decorative glyph in before.' },
@@ -266,14 +273,15 @@ const inputGroupCases = /** @type {const} */ ({
   'uiable-input-group-with-kbd': { parts: ['Input', 'KeyChord'], note: 'Place the app’s shortcut in after and its search or text control in the default slot.' },
 });
 
-const groupPartSlugs = /** @type {const} */ ({ Input: 'input', Textarea: 'textarea', KeyChord: 'key-chord', Spinner: 'spinner' });
+const groupPartSlugs = /** @type {const} */ ({ Input: 'input', Textarea: 'textarea', KeyChord: 'key-chord', Spinner: 'spinner', Button: 'button', Menu: 'menu', Select: 'select' });
 
 /** @param {string} id */
 export function referenceInputGroup(id) {
   if (!Object.hasOwn(inputGroupCases, id)) return undefined;
-  const { parts, note } = inputGroupCases[/** @type {keyof typeof inputGroupCases} */ (id)];
+  const row = inputGroupCases[/** @type {keyof typeof inputGroupCases} */ (id)];
+  const { parts, note } = row;
   return {
-    exportName: 'InputGroup', registry: '/r/input-group.json', props: {},
+    exportName: 'InputGroup', registry: '/r/input-group.json', props: 'props' in row ? row.props : {},
     parts: parts.map((exportName) => ({ exportName, registry: '/r/' + groupPartSlugs[exportName] + '.json', props: {} })),
     slots: ['before', 'after'],
     contentNote: 'Supply your named control and its label. ' + note,

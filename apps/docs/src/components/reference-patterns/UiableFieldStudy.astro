@@ -1,5 +1,5 @@
 ---
-import { Badge, Button, FormField, Input, InputGroup, KeyChord, Label, OTPInput, PhoneInput, Select, Slider, Spinner, Textarea, Tooltip } from 'questui';
+import { Badge, Button, FormField, Input, InputGroup, KeyChord, Label, Menu, OTPInput, PhoneInput, Select, Slider, Spinner, Textarea, Tooltip } from 'questui';
 import StudyMenu from './StudyMenu.astro';
 import { referenceFormField, referenceInputGroup, referenceOtp } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family:string }
@@ -41,7 +41,8 @@ const groupVariants:Record<string,{label:string,before?:string,after?:string,typ
 const groupRecipe=group?referenceInputGroup('uiable-'+id):undefined;
 const models=groupVariants[variant]??[];
 const actions=new Set(['Copy','Search','Post','Preview','Run preview','Default','Outline','Secondary']);
-const layout=variant==='block-start'||variant==='block-end';
+const layout=variant==='block-start';
+const realPreview=group&&['block-end','custom','in-card','textarea','textarea-examples'].includes(variant);
 const GroupShell=variant==='in-card'?'section':'div';
 const OtpShell=variant==='form'?'form':'div';
 ---
@@ -89,24 +90,25 @@ const OtpShell=variant==='form'?'form':'div';
   {models.map(({label,before,after,type,tall},i)=>{
     const code=stem+'-'+i;
     const disabled=label.startsWith('Unavailable'),invalid=label.startsWith('Invalid');
-    const description=invalid?code+'-error':layout&&before?code+'-instruction':undefined;
+    const unitId=variant==='block-end'&&after==='USD'?code+'-unit':undefined;
+    const description=invalid?code+'-error':layout&&before?code+'-instruction':unitId;
     return <div class="tui-flow">
       <Label for={code}>{label}</Label>
       {layout&&before&&<p class="tui-frame tui-cell-inset" id={code+'-instruction'}>{before}</p>}
       <InputGroup {...groupRecipe?.props} label={label+' controls'}>
         {before&&!layout&&(before==='Attach'?<label slot="before" class="tui-control">Attach <input type="file" class="max-w-28" data-file-local aria-label="Choose local attachment"/></label>
-          :before==='Scope'?<Select slot="before" aria-label="Search scope"><option>Docs</option><option>Log</option><option>Changelog</option></Select>
+          :before==='Scope'?<Select slot="before" name="scope" aria-label="Search scope"><option>Docs</option><option>Log</option><option>Changelog</option></Select>
           :<span slot="before" class="tui-type-meta" aria-hidden={variant==='icon'||variant==='inline-start'?true:undefined}>{before}</span>)}
         {tall?<Textarea id={code} name={code} aria-describedby={description} placeholder="Enter sample text" rows={3} size="sm" autosize={variant==='custom'} {disabled} readonly={label==='Code excerpt'} value={label==='Code excerpt'?'status --sample':undefined} aria-invalid={invalid||undefined}/>
           :<Input id={code} name={code} aria-describedby={description} placeholder={type==='password'?'Sample passphrase':'Enter sample value'} type={type??'text'} {disabled} aria-invalid={invalid||undefined} size="sm"/>}
         {after&&!layout&&(after==='Show'?<Button slot="after" size="sm" variant="quiet" data-ui2-show={code} aria-controls={code}>Show</Button>
-          :actions.has(after)?<Button slot="after" size="sm" variant={after==='Default'?'primary':after==='Secondary'?'secondary':'outline'} data-ui2-field-action={after} data-ui2-target={code}>{after}</Button>
-          :after==='More'?<StudyMenu slot="after" id={code+'-menu'} label="More" items={[{label:'Settings'},{label:'Inspect local path'},{label:'Open directory'}]} />
+          :actions.has(after)?<Button slot="after" size="sm" variant={after==='Default'?'primary':after==='Secondary'?'secondary':'outline'} type="button" data-ui2-field-action={realPreview?'Render text':after} data-ui2-target={code}>{realPreview&&after==='Post'?'Preview comment':after}</Button>
+          :after==='More'?(variant==='dropdown'?<Menu slot="after" label="More" class="tui-input-group-menu" items={[{label:'Component library',href:'/components/'},{label:'Design system',href:'/design-system/'}]} />:<StudyMenu slot="after" id={code+'-menu'} label="More" items={[{label:'Settings'},{label:'Inspect local path'},{label:'Open directory'}]} />)
           :after==='Details'?<details slot="after"><summary>Details</summary><p>Local sample only.</p></details>
           :after==='Info'||after==='Help'?<Tooltip slot="after" class="ui2-input-help" content="This field is a local sample"><Button variant="quiet" size="sm">{after}</Button></Tooltip>
           :variant==='spinner'?<Spinner slot="after" size="sm" label={after}/>
           :variant.includes('kbd')?<KeyChord slot="after" keys={after.split(' ')} />
-          :<span slot="after" class="tui-type-meta">{after}</span>)}
+          :<span slot="after" id={unitId} class="tui-type-meta">{after}</span>)}
       </InputGroup>
       {layout&&after&&(actions.has(after)?<Button size="sm" variant="outline" data-ui2-field-action={after} data-ui2-target={code}>{after}</Button>
         :<span class="tui-frame tui-cell-inset">{after}</span>)}
@@ -124,6 +126,7 @@ const OtpShell=variant==='form'?'form':'div';
   </OTPInput>
   {variant==='form'&&<div class="tui-inline-flow"><Button type="submit" size="sm">Check sample format</Button><Button type="reset" size="sm" variant="quiet">Clear code</Button></div>}
 </OtpShell>}
+{realPreview&&<pre class="tui-frame tui-cell-inset whitespace-pre-wrap break-words" data-ui2-field-preview hidden></pre>}
 <p role="status" class="tui-type-meta" data-ui2-field-result>{otp?'No code leaves this preview.':'Local sample. Nothing is sent.'}</p>
 </tui-uiable-field>
 <script>
@@ -180,11 +183,15 @@ const OtpShell=variant==='form'?'form':'div';
         }
         if(!control.dataset.ui2FieldAction)return;
         const target=document.getElementById(control.dataset.ui2Target??'');
-        const value=target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement?target.value.trim():'';
+        const raw=target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement?target.value:'';
+        const value=raw.trim();
         if(!value){update('Enter a sample value.');target?.focus();return;}
         if(control.dataset.ui2FieldAction==='Copy'){
           try{await navigator.clipboard.writeText(value);update('Sample value copied.');}
           catch{update('Copy unavailable. Select the value manually.');}
+        }else if(control.dataset.ui2FieldAction==='Render text'){
+          const output=this.querySelector('[data-ui2-field-preview]');
+          if(output){output.textContent=raw;output.removeAttribute('hidden');update('Preview updated. Nothing was sent.');}
         }else update(control.dataset.ui2FieldAction+' completed as a local preview.');
       };
     }
