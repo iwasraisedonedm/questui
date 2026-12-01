@@ -10,6 +10,8 @@ type Props = HTMLAttributes<'button'> & {
   size?: Size;
   tone?: Tone;
   treatment?: Treatment;
+  /** Opt-in appearance for an app-controlled native button with aria-pressed. */
+  pressedStyle?: 'accent';
   href?: string;
   target?: string;
   rel?: string;
@@ -21,6 +23,7 @@ const {
   tone = 'primary',
   size = treatment === 'icon' ? 'sm' : 'md',
   href,
+  pressedStyle,
   target,
   rel,
   class: className,
@@ -61,6 +64,7 @@ const sizes: Record<Size, string> = {
   <button
     {...attributes}
     type={type}
+    data-button-pressed-style={pressedStyle}
     data-button-treatment={treatment}
     data-button-tone={treatment ? tone : undefined}
     class:list={[
@@ -73,6 +77,11 @@ const sizes: Record<Size, string> = {
 )}
 
 <style>
+  button[data-button-pressed-style="accent"][aria-pressed="true"] {
+    color: var(--tui-accent);
+    background: var(--tui-raised);
+  }
+
   [data-button-treatment] {
     --button-color: var(--tui-accent);
     border-color: var(--button-color);
