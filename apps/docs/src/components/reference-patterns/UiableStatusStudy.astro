@@ -1,10 +1,12 @@
 ---
 import { Badge, Button, Checkbox, Input, KeyChord, Label, MultiProgress, Progress, ProgressCircle, Slider } from 'questui';
-import { referenceMeasuredState, referenceProgressVariant } from '../../lib/catalog/reference-production.mjs';
+import { referenceMeasuredState, referenceNativeContent, referenceProgressVariant } from '../../lib/catalog/reference-production.mjs';
 interface Props{id:string;family:string}
 const {id,family}=Astro.props, key=id.slice(family.length+1), stem='ui2-'+id;
 const progressVariant=referenceProgressVariant('uiable-'+id);
 const measured=referenceMeasuredState('uiable-'+id);
+const content=referenceNativeContent('uiable-'+id);
+const labelProps=content?.exportName==='Label'?content.props:{};
 const progress=family==='progress', label=family==='label', kbd=family==='kbd';
 const toned=key.startsWith('solid-')?key.slice(6):'primary';
 const values:Record<string,number>={danger:100,dark:85,info:60,primary:75,secondary:50,success:25,warning:40};
@@ -58,11 +60,11 @@ const keysets:Record<string,string[][]>={
     <Checkbox id={stem} aria-describedby={stem+'-help'} /><p id={stem+'-help'} class="tui-type-meta">This toggle is a preview. No account setting changes.</p>
   </div>}
   {label&&key==='disabled'&&<div class="tui-flow">
-    <Label for={stem+'-name'} class="text-terminal-muted">Username</Label><Input id={stem+'-name'} placeholder="Unavailable" disabled />
-    <Label for={stem+'-org'} class="text-terminal-muted">Organization ID · Locked</Label><Input id={stem+'-org'} value="ORG-SAMPLE" disabled />
+    <Label for={stem+'-name'} {...labelProps}>Username</Label><Input id={stem+'-name'} placeholder="Unavailable" disabled />
+    <Label for={stem+'-org'} {...labelProps}>Organization ID · Locked</Label><Input id={stem+'-org'} value="ORG-SAMPLE" disabled />
   </div>}
   {label&&key==='required'&&<div class="tui-flow">
-    <div class="tui-inline-flow"><Label for={stem} required>Sample work email</Label><a class="underline" href="#dry-run">Help</a></div>
+    <div class="tui-inline-flow"><Label for={stem} {...labelProps}>Sample work email</Label><a class="underline" href="/catalog/">Help</a></div>
     <Input id={stem} required type="email" placeholder="operator@example.invalid"/>
   </div>}
   {kbd&&keysets[key]&&<div class="tui-inline-flow">
