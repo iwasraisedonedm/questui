@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'> & {label:string;initial?:number;min?:number;max?:number;persistKey?:string};
-const {label,initial=40,min=20,max=80,persistKey,class:className,style,...attributes}=Astro.props;
+type Props = HTMLAttributes<'div'> & {label:string;initial?:number;min?:number;max?:number;persistKey?:string;axis?:'inline'|'block';withHandle?:boolean};
+const {label,initial=40,min=20,max=80,persistKey,axis='inline',withHandle=false,class:className,style,...attributes}=Astro.props;
 const clamp=(value:number,fallback:number)=>Number.isFinite(value)?Math.min(95,Math.max(5,Math.round(value))):fallback;
 const lower=Math.min(clamp(min,20),clamp(max,80));
 const upper=Math.max(clamp(min,20),clamp(max,80));
@@ -10,14 +10,17 @@ const key=typeof persistKey==='string'&&/^[a-zA-Z0-9_-][a-zA-Z0-9_.:-]{0,63}$/.t
   ? 'tui-pane:v1:'+persistKey : undefined;
 ---
 <tui-resizable-pane data-pane-key={key} data-pane-initial={start}>
-  <div {...attributes} style={'--tui-pane-size:'+start+'%;'+(style??'')} class:list={['tui-resizable-pane',className]}>
-    <div class="tui-resizable-pane__controls">
+  <div {...attributes} data-pane-axis={axis} style={`--tui-pane-size:${start}%;--tui-pane-start:${start}fr;--tui-pane-end:${100-start}fr;${style??''}`} class:list={['tui-resizable-pane',className]}>
+    <div class="tui-resizable-pane__controls" hidden>
       <label>{label}<input data-pane-range type="range" min={lower} max={upper} value={start} step="1" /></label>
       <output data-pane-output>{start}%</output>
       {key&&<button type="button" class="tui-contract-control" data-pane-reset disabled>Reset pane size</button>}
     </div>
     <div class="tui-resizable-pane__layout">
-      <div class="tui-resizable-pane__primary"><slot name="primary" /></div>
+      <div class="tui-resizable-pane__primary">
+        <slot name="primary" />
+        {withHandle && <div class="tui-resizable-pane__handle" data-pane-handle aria-hidden="true" hidden />}
+      </div>
       <div class="tui-resizable-pane__secondary"><slot /></div>
     </div>
   </div>
@@ -27,16 +30,22 @@ const key=typeof persistKey==='string'&&/^[a-zA-Z0-9_-][a-zA-Z0-9_.:-]{0,63}$/.t
     private controller?:AbortController;
     connectedCallback(){
       if(this.controller)return;
-      const input=this.querySelector<HTMLInputElement>('[data-pane-range]');
-      const panel=this.querySelector<HTMLElement>('.tui-resizable-pane');
-      const output=this.querySelector<HTMLOutputElement>('[data-pane-output]');
-      const reset=this.querySelector<HTMLButtonElement>('[data-pane-reset]');
-      if(!input||!panel||!output)return;
+      const panel=this.querySelector<HTMLElement>(':scope > .tui-resizable-pane');
+      const controls=panel?.querySelector<HTMLElement>(':scope > .tui-resizable-pane__controls');
+      const layout=panel?.querySelector<HTMLElement>(':scope > .tui-resizable-pane__layout');
+      const input=controls?.querySelector<HTMLInputElement>('[data-pane-range]');
+      const output=controls?.querySelector<HTMLOutputElement>('[data-pane-output]');
+      const reset=controls?.querySelector<HTMLButtonElement>('[data-pane-reset]');
+      if(!panel||!controls||!layout||!input||!output)return;
       const signal=(this.controller=new AbortController()).signal;
       const key=this.dataset.paneKey;
       const start=this.dataset.paneInitial??input.value;
       const sync=()=>{
         panel.style.setProperty('--tui-pane-size',input.value+'%');
+        if(panel.dataset.paneAxis==='block'){
+          panel.style.setProperty('--tui-pane-start',input.value+'fr');
+          panel.style.setProperty('--tui-pane-end',(100-input.valueAsNumber)+'fr');
+        }
         output.value=input.value+'%';
       };
       if(key)try{
@@ -47,7 +56,50 @@ const key=typeof persistKey==='string'&&/^[a-zA-Z0-9_-][a-zA-Z0-9_.:-]{0,63}$/.t
         }
       }catch{/* Restricted storage does not disable the layout. */}
       input.addEventListener('input',sync,{signal});
-      input.addEventListener('change',()=>{if(key)try{localStorage.setItem(key,input.value);}catch{/* Storage is optional. */}},{signal});
+      const save=()=>{if(key)try{localStorage.setItem(key,input.value);}catch{/* Storage is optional. */}};
+      input.addEventListener('change',save,{signal});
+      const handle=layout.querySelector<HTMLElement>(':scope > .tui-resizable-pane__primary > [data-pane-handle]');
+      if(handle&&input.min!==input.max){
+        let drag:{id:number;position:number;initial:number;scale:number;useY:boolean}|undefined;
+        handle.addEventListener('pointerdown',(event)=>{
+          if(!event.isPrimary||event.button!==0||drag)return;
+          const {direction,writingMode}=getComputedStyle(layout);
+          const block=panel.dataset.paneAxis==='block';
+          const vertical=!writingMode.startsWith('horizontal');
+          const useY=block!==vertical;
+          const rect=layout.getBoundingClientRect();
+          const extent=useY?rect.height:rect.width;
+          if(!extent)return;
+          const backwards=block?vertical&&writingMode.endsWith('-rl'):direction==='rtl';
+          handle.setPointerCapture(event.pointerId);
+          drag={id:event.pointerId,position:useY?event.clientY:event.clientX,initial:input.valueAsNumber,
+            scale:(backwards?-100:100)/extent,useY};
+        },{signal});
+        const move=(event:PointerEvent)=>{
+          if(!drag||drag.id!==event.pointerId)return;
+          const position=drag.useY?event.clientY:event.clientX;
+          const value=Math.round(drag.initial+(position-drag.position)*drag.scale);
+          const next=Math.min(Number(input.max),Math.max(Number(input.min),value));
+          if(input.valueAsNumber===next)return;
+          input.valueAsNumber=next;
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+        };
+        handle.addEventListener('pointermove',move,{signal});
+        handle.addEventListener('pointerup',(event)=>{
+          if(drag?.id!==event.pointerId)return;
+          move(event);
+          const changed=input.valueAsNumber!==drag.initial;
+          drag=undefined;
+          if(changed)input.dispatchEvent(new Event('change',{bubbles:true}));
+        },{signal});
+        handle.addEventListener('lostpointercapture',(event)=>{
+          if(drag?.id!==event.pointerId)return;
+          input.valueAsNumber=drag.initial;
+          drag=undefined;
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+        },{signal});
+        handle.hidden=false;
+      }
       if(reset){
         reset.disabled=false;
         reset.addEventListener('click',()=>{
@@ -57,6 +109,7 @@ const key=typeof persistKey==='string'&&/^[a-zA-Z0-9_-][a-zA-Z0-9_.:-]{0,63}$/.t
         },{signal});
       }
       sync();
+      controls.hidden=false;
     }
     disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
   }

@@ -1,6 +1,32 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'details'> & { title: string; name?: string; open?: boolean; animated?: boolean };
-const { title, name, open = false, animated = false, class: className, ...attributes } = Astro.props;
+
+type Props = HTMLAttributes<'details'> & {
+  title: string;
+  name?: string;
+  open?: boolean;
+  animated?: boolean;
+  disabled?: boolean;
+  disabledLabel?: string;
+};
+const {
+  title,
+  name,
+  open = false,
+  animated = false,
+  disabled = false,
+  disabledLabel = 'Unavailable',
+  class: className,
+  ...attributes
+} = Astro.props;
 ---
-<details {...attributes} name={name} open={open} class:list={['tui-accordion', animated && 'tui-panel-motion', className]}><summary>{title}<span aria-hidden="true">[+]</span></summary><div class="tui-accordion__content"><slot /></div></details>
+{disabled ? (
+  <div {...attributes} class:list={['tui-accordion', className]}>
+    <p class="tui-accordion__unavailable"><span>{title}</span><span>{disabledLabel}</span></p>
+  </div>
+) : (
+  <details {...attributes} name={name} open={open} class:list={['tui-accordion', animated && 'tui-panel-motion', className]}>
+    <summary>{title}<span aria-hidden="true">[+]</span></summary>
+    <div class="tui-accordion__content"><slot /></div>
+  </details>
+)}

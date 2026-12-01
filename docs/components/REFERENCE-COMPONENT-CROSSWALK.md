@@ -88,3 +88,31 @@ The [9ui catalog](https://www.9ui.dev/docs/components/accordion) and [UIAble cat
 Pick exports and data first, then connect them in a genuine workflow. An intake block can combine `Questionnaire`, `PhoneInput`, and field primitives; a log viewer can combine `ButtonGroup`, `MessageScroller`, and `ToastStack`. Blocks should own layout, not duplicate those behaviors. Use the [component API](API.md) to pick stable props and slots, and the [registry workflow](CONSUMER-WORKFLOW.md) to install only the needed parts.
 
 For larger workbenches use the [normative contract](../../CONCEPT.md): 6px double workspace frame (2px / 2px / 2px), 1.5px region and 1px seams. Individual components use square 1px shared rules, semantic tokens, and no decorative radius or shadows.
+
+## Browser specimens from the reference expansion
+
+The [reference patterns page](/reference-patterns/) adds three 9ui disclosure
+states (independent, exclusive, unavailable) and the five publicly described
+UIAble Button Group patterns (horizontal, vertical, named icon controls,
+single selection and split action). It also covers nine button specimens, five
+alerts, and two dialog patterns from 9ui. These are 24 live specimens, not
+24 new exports. Each has a screenshot and stable preview fragment in
+[`reference-patterns.json`](/reference-patterns.json).
+
+The disabled Accordion branch renders a noninteractive status row and no
+hidden slot content. A direct-child Menu now joins a ButtonGroup seam while
+keeping its native disclosure and link behavior. The UIAble public category
+advertises 15 examples; these five do not certify parity for its other ten.
+
+### 9ui Resizable
+
+[Reference](https://www.9ui.dev/docs/components/resizable) · [Canonical registry](/r/resizable-pane.json)
+
+| Pattern | quesTUI preview | Implementation |
+| --- | --- | --- |
+| Existing inline split | [Horizontal range](/reference-patterns/#panes-inline) | Original default retained; responsive stack. |
+| Vertical example | [Block-axis split](/reference-patterns/#panes-block) | One canonical component, opt-in block axis; tracks grow to preserve content minimums. |
+| Nested overview | [Nested split](/reference-patterns/#panes-nested) | Independent controls and store keys; each instance owns its range and handle. |
+| With handle | [Sidebar grip](/reference-patterns/#panes-handle) | Optional pointer capture on the grip; the labeled native range provides keyboard and single-click/tap alternatives. |
+
+Without script the initial panes are still visible and the inactive controls are not shown. Use distinct `persistKey` values when independently saving nested pane positions.
