@@ -1,6 +1,7 @@
 ---
-import { Badge, Button, Input, InputGroup, KeyChord, Label, OTPInput, PhoneInput, Select, Slider, Spinner, Textarea, Tooltip } from 'questui';
+import { Badge, Button, FormField, Input, InputGroup, KeyChord, Label, OTPInput, PhoneInput, Select, Slider, Spinner, Textarea, Tooltip } from 'questui';
 import StudyMenu from './StudyMenu.astro';
+import { referenceFormField } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family:string }
 const { id, family } = Astro.props;
 const variant=id.slice(family.length+1);
@@ -12,7 +13,8 @@ const segmented=['alphanumeric','disabled','form','invalid','separator'].include
 const separated=segmented?[length/2,length/2]:[length];
 const inForm=field&&['fieldgroup','form'].includes(variant);
 const search=field&&['inline','button-group'].includes(variant);
-const common=field&&['field','disabled','required','invalid','basic'].includes(variant);
+const common=field?referenceFormField('uiable-'+id):undefined;
+const fieldCopy=variant==='invalid'?'Check the supplied format.':variant==='disabled'?'This field is unavailable.':variant==='required'?'A value is required.':'Choose a local sample name.';
 const groupVariants:Record<string,{label:string,before?:string,after?:string,type?:'password'|'text'|'search'|'email'|'number',tall?:boolean}[]>={
  'basic':[{label:'Sample input'},{label:'Unavailable field'},{label:'Invalid field'}],
  'block-end':[{label:'Invoice amount',after:'USD',type:'number'},{label:'Comment',after:'Post',tall:true}],
@@ -44,14 +46,11 @@ const GroupShell=variant==='in-card'?'section':'div';
 const OtpShell=variant==='form'?'form':'div';
 ---
 <tui-uiable-field class="tui-flow" data-ui2-field-kind={family} data-ui2-field-case={variant}>
-{common&&<div class="tui-flow">
-  <Label for={stem} required={variant==='required'}>{variant==='disabled'?'Email':variant==='field'?'Username':'Sample input'}</Label>
-  <Input id={stem} type={variant==='disabled'?'email':'text'} disabled={variant==='disabled'} required={variant==='required'} aria-invalid={variant==='invalid'||undefined}
-    aria-describedby={variant!=='basic'?stem+'-hint':undefined} placeholder={variant==='disabled'?'unavailable@example.invalid':'Enter sample text'} />
-  {variant!=='basic'&&<p id={stem+'-hint'} class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']}>
-    {variant==='invalid'?'Check the supplied format.':variant==='disabled'?'This field is unavailable.':variant==='required'?'A value is required.':'Choose a local sample name.'}
-  </p>}
-</div>}
+{common&&<FormField {...common.props} label={variant==='disabled'?'Email':variant==='field'?'Username':'Sample input'} forId={stem}
+  description={common.message==='description'?fieldCopy:undefined} error={common.message==='error'?fieldCopy:undefined}>
+  <Input {...common.control.props} id={stem} placeholder={variant==='disabled'?'unavailable@example.invalid':'Enter sample text'}
+    aria-describedby={common.control.describedBySuffix?stem+common.control.describedBySuffix:undefined}/>
+</FormField>}
 {field&&variant==='badge'&&<div class="tui-flow">
   <div class="tui-inline-flow"><Label for={stem}>Webhook URL</Label><Badge tone="accent">BETA</Badge></div><Input id={stem} type="url" placeholder="https://example.invalid/hook"/>
 </div>}

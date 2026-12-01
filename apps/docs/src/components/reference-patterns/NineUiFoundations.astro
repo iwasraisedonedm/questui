@@ -1,7 +1,7 @@
 ---
-import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
+import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, FormField, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
 
-import { referenceChoiceVariant, referenceFoundationVariant } from '../../lib/catalog/reference-production.mjs';
+import { referenceChoiceVariant, referenceFoundationVariant, referenceFormField } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const foundation = referenceFoundationVariant('nine-'+id);
@@ -17,7 +17,10 @@ const badge = {
 } as const;
 const badgeProps = badge[id as keyof typeof badge];
 const fieldId = `nine-${id}-field`;
-const errorId = fieldId + '-error';
+const field = referenceFormField('nine-'+id);
+const FieldControl = field?.control.exportName === 'Textarea' ? Textarea : Input;
+const fieldLabel = field?.control.exportName === 'Textarea' ? 'Operator notes' : 'Operator name';
+const fieldMessage = field?.control.exportName === 'Textarea' ? 'Enter a note before submitting.' : 'Enter the operator name.';
 const invalid = id.endsWith('-error-demo');
 const disabled = id.endsWith('-disabled-demo');
 const portrait = '/images/reference-operator.svg';
@@ -43,16 +46,10 @@ const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'
   <Checkbox id={fieldId} />
 </div>}
 {id.startsWith('switch-') && <Switch {...productionChoice?.props} label={id === 'switch-with-label-demo' ? 'Use reduced bandwidth' : 'Enable local notifications'} />}
-{id.startsWith('textarea-') && <div class="tui-flow">
-  <Label for={fieldId}>Operator notes</Label>
-  <Textarea id={fieldId} size="sm" rows={2} placeholder="Add your notes" disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} />
-  {invalid && <p id={errorId} class="tui-type-meta text-terminal-danger">Enter a note before submitting.</p>}
-</div>}
-{id.startsWith('input-') && id !== 'input-with-icons-demo' && <div class="tui-flow">
-  <Label for={fieldId}>Operator name</Label>
-  <Input id={fieldId} placeholder="Name" disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} />
-  {invalid && <p id={errorId} class="tui-type-meta text-terminal-danger">Enter the operator name.</p>}
-</div>}
+{field && <FormField {...field.props} label={fieldLabel} forId={fieldId} error={field.message === 'error' ? fieldMessage : undefined}>
+  <FieldControl {...field.control.props} id={fieldId} placeholder={field.control.exportName === 'Textarea' ? 'Add your notes' : 'Name'}
+    aria-describedby={field.control.describedBySuffix ? fieldId + field.control.describedBySuffix : undefined} />
+</FormField>}
 {id === 'input-with-icons-demo' && <tui-nine-foundation class="tui-flow">
   <Label for={fieldId}>Demonstration passphrase</Label>
   <InputGroup>

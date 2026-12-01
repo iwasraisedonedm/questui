@@ -190,10 +190,13 @@ if (mode === 'registry' || mode === 'all') {
   const publishedVariants = referencePatterns.filter(({ production }) => production);
   for (const { id, sourceId, production } of publishedVariants) {
     assert.ok(sourceId, `A production recipe must map to a specific reference: ${id}`);
-    const item = items.find(({ name }) => production.registry === `/r/${name}.json`);
-    assert.ok(item, `Missing install target for variant: ${id}`);
-    const payload = await readJson('apps/docs/dist' + production.registry);
-    assert.ok(payload.files?.some(({ content }) => content), `Empty install payload for variant: ${id}`);
+    for (const recipe of [production, ...(production.control ? [production.control] : [])]) {
+      const item = items.find(({ name }) => recipe.registry === `/r/${name}.json`);
+      assert.ok(item, `Missing install target for variant: ${id}`);
+      assert.equal(item.title, recipe.exportName, `Install target does not match its export: ${id}`);
+      const payload = await readJson('apps/docs/dist' + recipe.registry);
+      assert.ok(payload.files?.some(({ content }) => content), `Empty install payload for variant: ${id}`);
+    }
   }
 
   const blockItems = items.filter((item) => item.type === 'registry:block');

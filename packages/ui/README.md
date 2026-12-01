@@ -150,6 +150,20 @@ Pass `aria-invalid={true}` only after actual validation. A `Switch` supports
 `hideLabel` when the visible label is redundant. Still provide its descriptive
 `label`. The underlying inputs submit their real values in native forms.
 
+### Native input and textarea compositions
+
+Use `FormField appearance="flow"` with a real label and matching `forId` and
+control `id`. The control remains responsible for form submission and native
+attributes. Set `required` on the control as well as the visual label, and
+supply real help or validation copy. `description` and `error` produce IDs
+ending in `-description` and `-error` respectively.
+
+```astro
+<FormField appearance="flow" label="Delivery notes" forId="delivery" description="Include access details.">
+  <Textarea id="delivery" name="delivery" size="sm" rows={3} aria-describedby="delivery-description" />
+</FormField>
+```
+
 ## Shared design system
 
 Use data-tui-contract on the application scope and compose with the existing frame, widget, density and state recipes. The [implementation guide](../../design/DESIGN.md#20--design-system-coverage-and-authoring) covers the design families, custom palette validation and legacy exceptions. The canonical manifest and CSS exports are unchanged.

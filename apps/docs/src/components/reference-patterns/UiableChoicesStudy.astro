@@ -1,11 +1,12 @@
 ---
-import { Badge, Button, Checkbox, CheckboxGroup, Label, Progress, Radio, Select, Switch, Table, Textarea } from 'questui';
-import { referenceChoiceVariant } from '../../lib/catalog/reference-production.mjs';
+import { Badge, Button, Checkbox, CheckboxGroup, FormField, Label, Progress, Radio, Select, Switch, Table, Textarea } from 'questui';
+import { referenceChoiceVariant, referenceFormField } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family: string }
 const { id, family } = Astro.props;
 const stem='ui2-'+id;
 const variant=id.slice(family.length+1);
 const opts=(values:string[])=>values.map(label=>({value:label.toLowerCase().replaceAll(' ','-'),label}));
+const nativeTextarea=family==='textarea'?referenceFormField('uiable-'+id):undefined;
 const productionChoice=referenceChoiceVariant('uiable-'+id);
 const check=family==='checkbox',radio=family==='radio-group',sw=family==='switch';
 const toggle=family==='toggle',group=family==='toggle-group',textarea=family==='textarea',native=family==='native-select';
@@ -93,7 +94,14 @@ const statusField=textarea?variant==='feedback'||variant==='button'||variant==='
   </Select>
   {variant==='invalid'&&<p id={stem+'-help'} class="tui-type-meta text-terminal-danger">Choose a supported region.</p>}
 </div>}
-{textarea&&<div class="tui-flow">
+{nativeTextarea&&<FormField {...nativeTextarea.props} label={variant==='readonly'?'Configuration summary':'Message'} forId={stem}
+  description={nativeTextarea.message==='description'?(variant==='readonly'?'This example is read-only.':'Use sample text; no information is sent.'):undefined}
+  error={nativeTextarea.message==='error'?'Enter a message.':undefined}>
+  <Textarea {...nativeTextarea.control.props} id={stem} placeholder="Sample input only"
+    value={variant==='readonly'?'FORMAT: static\nTHEME: Tokyo Night':undefined}
+    aria-describedby={nativeTextarea.control.describedBySuffix?stem+nativeTextarea.control.describedBySuffix:undefined}/>
+</FormField>}
+{textarea&&!nativeTextarea&&<div class="tui-flow">
   <Label for={stem}>{variant==='character-count'?'Operator biography':variant==='feedback'?'Sample feedback':variant==='readonly'?'Configuration summary':'Message'}</Label>
   <Textarea id={stem} rows={variant==='feedback'?4:3} size="sm" placeholder="Sample input only" maxlength={variant==='character-count'?180:undefined}
     value={variant==='readonly'?'FORMAT: static\nTHEME: Tokyo Night':undefined} readonly={variant==='readonly'} disabled={variant==='disabled'} data-choice-text
