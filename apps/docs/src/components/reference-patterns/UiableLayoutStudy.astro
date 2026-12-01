@@ -1,6 +1,6 @@
 ---
 import { AspectRatio, Avatar, Badge, Button, EmptyState, Input, Label, Separator, Skeleton, Table, Timeline } from 'questui';
-import { referenceLayout } from '../../lib/catalog/reference-production.mjs';
+import { placeholderHeights, placeholderSurface, referenceLayout } from '../../lib/catalog/reference-production.mjs';
 interface Props{id:string;family:string}
 const {id,family}=Astro.props,v=id.slice(family.length+1),stem='ui3-'+id;
 const sep=family==='separator', loading=family==='skeleton', time=family==='timeline', empty=family==='empty', marker=family==='marker', aspect=family==='aspect-ratio';
@@ -26,15 +26,15 @@ const separator = recipe?.exportName === 'Separator' ? recipe.props : {};
 {sep&&v==='with-text'&&<div class="tui-flow"><Separator {...separator} label="Continue with"/><Separator label="Section break" line="dashed"/><Separator label="Updated today" align="end"/></div>}
 
 {loading&&<div class="tui-frame tui-cell-inset tui-flow" aria-label="Loading sample" aria-busy="true">
-  {v==='avatar'&&<div class="tui-inline-flow items-center"><span class="ui3-placeholder-avatar" aria-hidden="true"></span><Skeleton lines={2} class="min-w-28" label="Loading account name"/></div>}
-  {v==='profile'&&<><span class="ui3-placeholder-banner" aria-hidden="true"></span><div class="tui-inline-flow"><span class="ui3-placeholder-avatar" aria-hidden="true"></span><Skeleton lines={2} class="min-w-28" label="Loading profile"/></div></>}
+  {v==='avatar'&&<div class="tui-inline-flow items-center"><span class:list={[placeholderSurface,"size-(--tui-space-8)"]} aria-hidden="true"></span><Skeleton lines={2} class="min-w-28" label="Loading account name"/></div>}
+  {v==='profile'&&<><span class:list={[placeholderSurface,"h-(--tui-space-12)"]} aria-hidden="true"></span><div class="tui-inline-flow"><span class:list={[placeholderSurface,"size-(--tui-space-8)"]} aria-hidden="true"></span><Skeleton lines={2} class="min-w-28" label="Loading profile"/></div></>}
   {v==='text'&&<Skeleton {...(recipe?.exportName === 'Skeleton' ? recipe.props : {})} label="Loading details"/>}
-  {v==='card'&&<><span class="ui3-placeholder-banner" aria-hidden="true"></span><Skeleton lines={3} label="Loading card"/></>}
-  {v==='chart'&&<><Skeleton lines={1} label="Loading chart title"/><div class="ui3-placeholder-bars" aria-hidden="true">{[2,4,3,5,4,6].map(n=><i class={'ui3-skeleton-bar-'+n}></i>)}</div></>}
-  {v==='form'&&<><Skeleton lines={1} class="w-1/2" label="Loading form label"/><span class="ui3-placeholder-field" aria-hidden="true"></span><Skeleton lines={1} class="w-1/2" label="Loading label"/><span class="ui3-placeholder-field" aria-hidden="true"></span></>}
-  {v==='list'&&<ul class="tui-flow">{Array.from({length:4},(_,i)=><li class="tui-inline-flow items-center"><span class="ui3-placeholder-avatar" aria-hidden="true"></span><Skeleton lines={2} label={'Loading record '+(i+1)} class="min-w-28"/></li>)}</ul>}
+  {v==='card'&&<><span class:list={[placeholderSurface,"h-(--tui-space-12)"]} aria-hidden="true"></span><Skeleton lines={3} label="Loading card"/></>}
+  {v==='chart'&&<><Skeleton lines={1} label="Loading chart title"/><div class="flex min-h-(--tui-space-12) items-end gap-(--tui-space-2)" aria-hidden="true">{placeholderHeights.map(height=><i class:list={[placeholderSurface,"flex-1",height]}></i>)}</div></>}
+  {v==='form'&&<><Skeleton lines={1} class="w-1/2" label="Loading form label"/><span class:list={[placeholderSurface,"h-(--tui-density-control)"]} aria-hidden="true"></span><Skeleton lines={1} class="w-1/2" label="Loading label"/><span class:list={[placeholderSurface,"h-(--tui-density-control)"]} aria-hidden="true"></span></>}
+  {v==='list'&&<ul class="tui-flow">{Array.from({length:4},(_,i)=><li class="tui-inline-flow items-center"><span class:list={[placeholderSurface,"size-(--tui-space-8)"]} aria-hidden="true"></span><Skeleton lines={2} label={'Loading record '+(i+1)} class="min-w-28"/></li>)}</ul>}
   {v==='table'&&<Table caption="Loading inventory table" compact><thead><tr><th scope="col">Node</th><th scope="col">Status</th><th scope="col">Owner</th></tr></thead><tbody>
-   {Array.from({length:3},()=> <tr>{Array.from({length:3},()=> <td><span class="ui3-placeholder-cell" aria-hidden="true"></span></td>)}</tr>)}
+   {Array.from({length:3},()=> <tr>{Array.from({length:3},()=> <td><span class:list={[placeholderSurface,"h-(--tui-space-2)"]} aria-hidden="true"></span></td>)}</tr>)}
   </tbody></Table>}
 </div>}
 
@@ -98,14 +98,6 @@ const separator = recipe?.exportName === 'Separator' ? recipe.props : {};
 </script>
 <style is:global>
   .ui3-stat-strip { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11ch),1fr));gap:var(--tui-space-2); }
-  .ui3-placeholder-avatar,.ui3-placeholder-banner,.ui3-placeholder-field,.ui3-placeholder-cell,.ui3-placeholder-bars i { display:block;background:var(--tui-raised);border:var(--tui-geometry-border) solid var(--tui-line); }
-  .ui3-placeholder-avatar { inline-size:var(--tui-space-8);block-size:var(--tui-space-8); }
-  .ui3-placeholder-banner { block-size:var(--tui-space-12); }
-  .ui3-placeholder-field { block-size:var(--tui-density-control); }.ui3-placeholder-cell{block-size:var(--tui-space-2);}
-  .ui3-placeholder-bars { display:flex;align-items:end;gap:var(--tui-space-2);min-block-size:var(--tui-space-12); }
-  .ui3-placeholder-bars i { flex:1; }
-  .ui3-skeleton-bar-2{block-size:var(--tui-space-2);}.ui3-skeleton-bar-3{block-size:var(--tui-space-3);}
-  .ui3-skeleton-bar-4{block-size:var(--tui-space-4);}.ui3-skeleton-bar-5{block-size:var(--tui-space-5);}.ui3-skeleton-bar-6{block-size:var(--tui-space-6);}
   .ui3-timeline-horizontal { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12ch),1fr));gap:var(--tui-geometry-border); }
   .ui3-marker-pulse { animation:ui3-marker-enter .5s ease both; }
   .ui3-empty-large>[aria-hidden=true] { font-size:var(--tui-type-xl); }

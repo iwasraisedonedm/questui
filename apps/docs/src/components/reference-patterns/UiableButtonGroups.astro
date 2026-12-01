@@ -1,7 +1,9 @@
 ---
 import { Button, ButtonGroup, Input, InputGroup, Label, Menu, Popover, Select, Separator, Textarea } from 'questui';
+import { referenceGroupedAction } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
+const grouped=referenceGroupedAction(id);
 const layout = [{value:'rows',label:'Rows',icon:'☰'}, {value:'grid',label:'Grid',icon:'▦'}, {value:'tiles',label:'Tiles',icon:'⊞'}];
 ---
 <tui-uiable-actions class="tui-flow">
@@ -24,12 +26,12 @@ const layout = [{value:'rows',label:'Rows',icon:'☰'}, {value:'grid',label:'Gri
   </div>}
   {id === 'uiable-button-group-input' && <form class="tui-flow" action="#uiable-button-group-input">
     <Label for="study-group-query">Find a service</Label>
-    <ButtonGroup class="uiable-search-actions" label="Service search">
-      <Input id="study-group-query" type="search" placeholder="Index, cache, or gateway" size="sm" required />
+    <ButtonGroup {...grouped?.props} label="Service search">
+      <Input id="study-group-query" name="query" class="min-w-0" type="search" placeholder="Index, cache, or gateway" size="sm" required />
       <Button type="submit" size="sm" variant="outline" aria-label="Search services">[?]</Button>
     </ButtonGroup>
   </form>}
-  {id === 'uiable-button-group-size' && (['sm','md','lg'] as const).map((size) => <ButtonGroup class="w-fit max-w-full" label={`${size} actions`}>
+  {id === 'uiable-button-group-size' && (['sm','md','lg'] as const).map((size) => <ButtonGroup {...grouped?.props} label={`${size} actions`}>
     <Button size={size} href="#run-now">Run</Button>
     <Button size={size} href="#dry-run">Test</Button>
     <Button size={size} href="#schedule-window" aria-label="Schedule window">+</Button>
@@ -72,7 +74,7 @@ const layout = [{value:'rows',label:'Rows',icon:'☰'}, {value:'grid',label:'Gri
   </div>}
   {id === 'uiable-button-group-select' && <form class="tui-flow" action="#uiable-button-group-select">
     <Label for="study-transfer-amount">Transfer amount</Label>
-    <ButtonGroup class="max-w-full min-w-0" label="Sample transfer">
+    <ButtonGroup {...grouped?.props} label="Sample transfer">
       <Select aria-label="Currency" name="currency"><option>USD</option><option>EUR</option><option>GBP</option></Select>
       <Input id="study-transfer-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="10.00" required size="sm" class="min-w-0" />
       <Button type="submit" size="sm" aria-label="Preview transfer">→</Button>
@@ -176,11 +178,7 @@ const layout = [{value:'rows',label:'Rows',icon:'☰'}, {value:'grid',label:'Gri
     inline-size:fit-content;
     max-inline-size:100%;
   }
-  tui-uiable-actions .uiable-search-actions {
-    display:grid; grid-template-columns:minmax(0,1fr) auto;
-    inline-size:min(24ch,100%);
-  }
-  tui-uiable-actions :is(.uiable-quantity,.uiable-search-actions) > input { min-inline-size:0; inline-size:100%; }
+  tui-uiable-actions .uiable-quantity > input { min-inline-size:0; inline-size:100%; }
 
   [data-layout][aria-pressed="true"] { color: var(--tui-accent); background: var(--tui-raised); }
 </style>

@@ -114,6 +114,10 @@ const choiceCases = /** @type {const} */ ({
   'uiable-checkbox-description': { exportName: 'Checkbox', props: {}, contentNote: 'Supply id, label and hint to link the explanation.' },
   'uiable-checkbox-disabled': { exportName: 'Checkbox', props: { disabled: true }, contentNote: 'Supply the visible label.' },
   'uiable-checkbox-invalid': { exportName: 'Checkbox', props: { 'aria-invalid': true }, contentNote: 'Supply id, label and the actual error as hint.' },
+  'uiable-switch-choice-card': { exportName: 'Switch', props: {}, contentNote: 'Put two or more individually labeled Switch controls with actual names and values in a fieldset with tui-flow tui-frame tui-cell-inset and a legend with tui-label.' },
+  'uiable-switch-description': { exportName: 'Switch', props: {}, contentNote: 'Put the named Switch under a fieldset legend. Associate persistent explanation via aria-describedby on the Switch.' },
+  'uiable-switch-disabled': { exportName: 'Switch', props: { disabled: true }, contentNote: 'Supply the visible label for the unavailable setting. Native disabled controls are not submitted.' },
+  'uiable-switch-invalid': { exportName: 'Switch', props: { 'aria-invalid': true }, contentNote: 'Supply the actual validation message and associate it via aria-describedby. Clear the invalid state once corrected.' },
   'nine-switch-demo': { exportName: 'Switch', props: { hideLabel: true }, contentNote: 'Supply a descriptive label; it remains accessible.' },
   'nine-switch-with-label-demo': { exportName: 'Switch', props: {}, contentNote: 'Supply the visible label.' },
   'nine-switch-disabled-demo': { exportName: 'Switch', props: { hideLabel: true, disabled: true }, contentNote: 'Supply a descriptive label; it remains accessible.' },
@@ -515,6 +519,48 @@ export function referenceTypography(id) {
   };
 }
 
+const groupedActionCases = /** @type {const} */ ({
+  'uiable-button-group-input': [{ class:'grid w-full max-w-[24ch] grid-cols-[minmax(0,1fr)_auto]' }, ['Label', 'Input', 'Button'], 'Use a search form with a real GET action, a Label linked to a required named search Input of size sm with class min-w-0, and a size sm outline submit Button with a meaningful name.'],
+  'uiable-button-group-select': [{ class:'max-w-full min-w-0' }, ['Label', 'Select', 'Input', 'Button'], 'Use a named currency Select before a named number Input of size sm and class min-w-0 with the appropriate minimum and step, followed by a size sm submit Button. Provide an actual form destination, with POST for mutations.'],
+  'uiable-button-group-size': [{ class:'w-fit max-w-full' }, ['Button'], 'Render the same adjacent destination links using Button in one size (sm, md or lg) per group. Name any icon-only destination.'],
+});
+
+const groupedActionSlugs = { Label:'label', Input:'input', Button:'button', Select:'select' };
+
+/** @param {string} id */
+export function referenceGroupedAction(id) {
+  if (!Object.hasOwn(groupedActionCases,id)) return undefined;
+  const [props, parts, contentNote] = groupedActionCases[/** @type {keyof typeof groupedActionCases} */(id)];
+  return {
+    exportName: 'ButtonGroup', registry: '/r/button-group.json', props, contentNote,
+    parts: parts.map((part) => ({ exportName:part, registry:'/r/'+groupedActionSlugs[part]+'.json', props:{} })),
+  };
+}
+
+export const placeholderSurface = 'block border border-terminal-line bg-terminal-raised';
+export const placeholderHeights = Object.freeze(['h-(--tui-space-2)','h-(--tui-space-4)','h-(--tui-space-3)','h-(--tui-space-5)','h-(--tui-space-4)','h-(--tui-space-6)']);
+
+const skeletonCompositions = /** @type {const} */ ({
+  'uiable-skeleton-avatar': [2, 'Place a decorative square using size-(--tui-space-8) beside Skeleton with class min-w-28 in a tui-inline-flow items-center row.'],
+  'uiable-skeleton-profile': [2, 'Place a decorative h-(--tui-space-12) banner before a tui-inline-flow row with a size-(--tui-space-8) square and a min-w-28 Skeleton.'],
+  'uiable-skeleton-card': [3, 'Place a decorative h-(--tui-space-12) banner before the Skeleton.'],
+  'uiable-skeleton-chart': [1, 'Below Skeleton, place an aria-hidden flex items-end gap-(--tui-space-2) min-h-(--tui-space-12) bar row. Each bar uses flex-1 and these heights in order: '+placeholderHeights.join(', ')+'.'],
+  'uiable-skeleton-form': [1, 'Alternate a w-1/2 Skeleton and aria-hidden h-(--tui-density-control) field placeholder for each pending field. Do not render a fake input.'],
+  'uiable-skeleton-list': [2, 'Use a native tui-flow list with one tui-inline-flow items-center row per pending record; add an aria-hidden size-(--tui-space-8) square and a min-w-28 Skeleton.'],
+  'uiable-skeleton-table': [0, 'Use a compact Table with caller-owned column headers in a thead, a loading caption and repeated tbody rows containing aria-hidden decorative h-(--tui-space-2) blocks.'],
+});
+
+/** @param {string} id */
+function referenceSkeletonComposition(id) {
+  if (!Object.hasOwn(skeletonCompositions,id)) return undefined;
+  const [lines, recipe] = skeletonCompositions[/** @type {keyof typeof skeletonCompositions} */(id)];
+  const contentNote = 'Use a tui-frame tui-cell-inset tui-flow region with aria-busy while loading. '
+    + recipe + ' Decorative surfaces use '+placeholderSurface+' and aria-hidden. Supply meaningful loading text and replace placeholders with the actual content when available.';
+  return lines
+    ? { exportName:'Skeleton', registry:'/r/skeleton.json', props:{lines}, contentNote }
+    : { exportName:'Table', registry:'/r/table.json', props:{compact:true}, contentNote };
+}
+
 const badgeCompositions = /** @type {const} */ ({
   'nine-badge-outline-demo': [{ class: 'bg-transparent' }, 'Render a visible short label.'],
   'nine-badge-secondary-demo': [{ class: 'bg-terminal-panel text-terminal-muted' }, 'Render a visible secondary status label.'],
@@ -601,7 +647,9 @@ export function referenceProduction(id) {
   if (composition) return composition;
   const chart = referenceChart(id);
   if (chart) return chart;
-  const layout = referenceLayout(id);
+  const grouped = referenceGroupedAction(id);
+  if (grouped) return grouped;
+  const layout = referenceSkeletonComposition(id) ?? referenceLayout(id);
   if (layout) return layout;
   const avatar = referenceAvatar(id);
   if (avatar) return avatar;

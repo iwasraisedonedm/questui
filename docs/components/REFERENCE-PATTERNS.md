@@ -50,9 +50,10 @@ not as new standalone exports.
 | Semantic TypographyBlock and compact table recipes | 11 |
 | Native structured fields and grouped input compositions | 14 |
 | Badge compositions and named native selects | 14 |
-| **Total** | **286 of 600** |
+| Loading layouts, native Switch recipes, and connected ButtonGroup actions | 14 |
+| **Total** | **300 of 600** |
 
-The remaining 314 source matches are not production variants. Continue with
+The remaining 300 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 

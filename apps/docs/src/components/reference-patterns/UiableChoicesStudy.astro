@@ -63,7 +63,7 @@ const pressed=referencePressedButton('uiable-'+id);
 </fieldset>}
 {sw&&<fieldset class:list={['tui-flow',variant==='choice-card'&&'tui-frame tui-cell-inset','ui2-switch-'+variant]}>
   <legend class="tui-label">{variant.includes('theme')?'Appearance':'Workspace settings'}</legend>
-  {swPairs[variant].map((label,i)=><Switch {label} data-ui2-switch data-tone={i} disabled={variant==='disabled'} aria-invalid={variant==='invalid'||undefined}
+  {swPairs[variant].map((label,i)=><Switch {label} {...(productionChoice?.exportName==='Switch'?productionChoice.props:{})} name={stem} value={String(i)} data-ui2-switch data-tone={i}
     aria-describedby={['description','invalid'].includes(variant)?stem+'-help':undefined}/>)}
   {['description','invalid'].includes(variant)&&<p id={stem+'-help'} class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']}>{variant==='invalid'?'Review the policy first.':'Your sample setting follows your local profile.'}</p>}
   {variant.includes('theme')&&<span class="tui-frame tui-cell-inset ui2-switch-preview">Appearance sample</span>}
