@@ -1,19 +1,47 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
+type Tone = 'primary' | 'secondary' | 'info' | 'danger' | 'warning' | 'success' | 'inverse';
+type Size = 'sm' | 'md' | 'lg';
 type Props = HTMLAttributes<'progress'> & {
   value?: number;
   max?: number;
   label?: string;
   animated?: boolean;
+  tone?: Tone;
+  size?: Size;
 };
-const { value, max = 100, label = 'Progress', animated = false, class: className, ...attributes } = Astro.props;
+const { value, max = 100, label = 'Progress', animated = false, tone, size, class: className, ...attributes } = Astro.props;
 ---
 
 <progress
   {...attributes}
+  data-progress-signal={tone}
+  data-progress-size={size}
   value={value}
   max={max}
   aria-label={label}
   class:list={['tui-progress', animated && 'tui-value-motion', className]}
 ></progress>
+
+<style>
+  [data-progress-signal] {
+    --signal-color: var(--tui-accent);
+    appearance: none;
+    accent-color: var(--signal-color);
+  }
+  [data-progress-signal="secondary"] { --signal-color: var(--tui-muted); }
+  [data-progress-signal="info"] { --signal-color: var(--tui-control-line); }
+  [data-progress-signal="danger"] { --signal-color: var(--tui-danger); }
+  [data-progress-signal="success"] { --signal-color: var(--tui-success); }
+  [data-progress-signal="warning"] { --signal-color: var(--tui-warning); }
+  [data-progress-signal="inverse"] { --signal-color: var(--tui-fg); }
+  [data-progress-signal]::-webkit-progress-value { background-color: var(--signal-color); }
+  [data-progress-signal]::-moz-progress-bar { background-color: var(--signal-color); }
+  [data-progress-size="sm"] { block-size: var(--tui-space-1); }
+  [data-progress-size="md"] { block-size: var(--tui-space-2); }
+  [data-progress-size="lg"] { block-size: var(--tui-space-3); }
+  @media (forced-colors: active) {
+    [data-progress-signal] { --signal-color: Highlight; }
+  }
+</style>

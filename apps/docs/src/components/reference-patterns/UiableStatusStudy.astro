@@ -1,7 +1,9 @@
 ---
 import { Badge, Button, Checkbox, Input, KeyChord, Label, MultiProgress, Progress, ProgressCircle, Slider } from 'questui';
+import { referenceProgressVariant } from '../../lib/catalog/reference-production.mjs';
 interface Props{id:string;family:string}
 const {id,family}=Astro.props, key=id.slice(family.length+1), stem='ui2-'+id;
+const progressVariant=referenceProgressVariant('uiable-'+id);
 const progress=family==='progress', label=family==='label', kbd=family==='kbd';
 const toned=key.startsWith('solid-')?key.slice(6):'primary';
 const values:Record<string,number>={danger:100,dark:85,info:60,primary:75,secondary:50,success:25,warning:40};
@@ -15,12 +17,12 @@ const keysets:Record<string,string[][]>={
 };
 ---
 <tui-uiable-status class="tui-flow" data-ui2-status-case={key}>
-  {progress&&simple&&<div class="tui-flow" data-ui2-progress-surface data-tone={toned}>
+  {progress&&simple&&<div class="tui-flow" >
     <div class="tui-inline-flow items-baseline justify-between">
       <span class="tui-type-label">{key==='label'?'Upload preview':key==='gradient'?'Read / verify':key==='animated-primary'?'Processing sample':'Progress'}</span>
       {['with-value','label','gradient'].includes(key)&&<span data-ui2-progress-label>{amount}%</span>}
     </div>
-    <Progress label={key==='label'?'Upload preview progress':'Completion'} value={amount} animated={key==='animated-primary'} data-ui2-progress/>
+    <Progress {...progressVariant} label={key==='label'?'Upload preview progress':'Completion'} value={amount} animated={key==='animated-primary'} data-ui2-progress/>
     {key==='animated-primary'&&<Button size="sm" variant="outline" data-ui2-run-progress>Replay</Button>}
   </div>}
   {progress&&key==='circular'&&<ProgressCircle label="Verification progress" value={64} size="sm" />}
@@ -31,7 +33,7 @@ const keysets:Record<string,string[][]>={
   </div>}
   {progress&&key==='multiple'&&<MultiProgress label="Job progress" tasks={[{label:'Fetch'},{label:'Validate',value:50},{label:'Index',value:75},{label:'Export',value:100}]} />}
   {progress&&key==='height'&&<div class="tui-flow">
-    {[0,1,2].map(i=><Progress label={'Progress scale '+(i+1)} value={25} class={'ui2-progress-height-'+i} />)}
+    {(['sm','md','lg'] as const).map((size,i)=><Progress label={'Progress scale '+(i+1)} value={25} {size} />)}
   </div>}
   {progress&&key==='striped-primary'&&<div class="tui-flow">
     <span class="sr-only" role="progressbar" aria-label="Index progress" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></span>
@@ -96,17 +98,3 @@ const keysets:Record<string,string[][]>={
   }
   if(!customElements.get('tui-uiable-status'))customElements.define('tui-uiable-status',TuiUiableStatus);
 </script>
-<style is:global>
-  tui-uiable-status [data-ui2-progress-surface] { --ui2-progress-fill:var(--tui-accent); }
-  tui-uiable-status [data-tone=success] { --ui2-progress-fill:var(--tui-success); }
-  tui-uiable-status [data-tone=danger] { --ui2-progress-fill:var(--tui-danger); }
-  tui-uiable-status [data-tone=warning] { --ui2-progress-fill:var(--tui-warning); }
-  tui-uiable-status [data-tone=secondary] { --ui2-progress-fill:var(--tui-muted); }
-  tui-uiable-status [data-tone=dark] { --ui2-progress-fill:var(--tui-fg); }
-  tui-uiable-status [data-tone=info] { --ui2-progress-fill:var(--tui-control-line); }
-  tui-uiable-status [data-ui2-progress-surface] progress::-webkit-progress-value { background:var(--ui2-progress-fill); }
-  tui-uiable-status [data-ui2-progress-surface] progress::-moz-progress-bar { background:var(--ui2-progress-fill); }
-  .ui2-progress-height-0 { block-size:var(--tui-space-1); }
-  .ui2-progress-height-1 { block-size:var(--tui-space-2); }
-  .ui2-progress-height-2 { block-size:var(--tui-space-3); }
-</style>

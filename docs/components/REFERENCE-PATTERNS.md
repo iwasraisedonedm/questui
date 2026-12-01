@@ -23,6 +23,17 @@ domain actions to the consumer. Verify a standalone consumer before changing
 the count. Gallery previews and screenshots stay available for discovery.
 
 The reference index exposes the exact install recipe in `production`, or
-`null` for entries that have not passed this gate. The first production family
-is the 28 tone × treatment variations of `Button`. These share one Astro
-export and one registry item instead of duplicating 28 components.
+`null` when the entry is not installable. Count source-matched variants once,
+not as new standalone exports.
+
+| Package API | Installed reference variants |
+| --- | ---: |
+| `Button` tone and treatment | 28 |
+| `Alert` tone, treatment, and optional icon slot | 30 |
+| `Badge` tone and treatment | 28 |
+| `Progress` tone | 7 |
+| **Total** | **93 of 600** |
+
+The remaining 507 source matches are not production variants. Continue with
+typed props or registry-owned compositions, rather than exposing gallery
+components or merely renaming their install links.

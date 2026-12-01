@@ -31,7 +31,7 @@ import ButtonGroup from '../../../../../packages/ui/src/components/ButtonGroup.a
 import Menu from '../../../../../packages/ui/src/components/Menu.astro';
 import SegmentedControl from '../../../../../packages/ui/src/components/SegmentedControl.astro';
 import { patterns, patternAssetRoot } from '../../lib/catalog/reference-patterns.mjs';
-import { referenceButtonVariant } from '../../lib/catalog/reference-button-variants.mjs';
+import { referenceProduction } from '../../lib/catalog/reference-production.mjs';
 const carouselCases = { 'carousel-demo': 0, 'carousel-vertical-demo': 1, 'carousel-multiple-demo': 2, 'carousel-looped-demo': 0, 'carousel-thumbnail-demo': 8 } as const;
 const carouselIndex = (id: string) => carouselCases[id as keyof typeof carouselCases];
 const uiableCommandIndex: Record<string,number> = {
@@ -66,7 +66,7 @@ const choices = [
     </nav>
     <div class="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
       {patterns.map(({ id, title, description, registry, reference, family }) => {
-        const production = referenceButtonVariant(id);
+        const production = referenceProduction(id);
         return (
         <section id={id} class="tui-widget min-w-0 scroll-mt-4" aria-labelledby={id + '-title'}>
           <header class="tui-widget-header"><h2 id={id + '-title'}>{title}</h2></header>
@@ -131,7 +131,7 @@ const choices = [
           <footer class="tui-widget-footer tui-inline-flow">
             <a class="underline" href={patternAssetRoot + id + '.webp'} aria-label={'Screenshot of ' + title}>Screenshot</a>
             {reference && <a class="underline" href={reference}>Source reference</a>}
-            {production && <span>Use <a class="underline" href={production.registry}>Button</a> <code>{'treatment="' + production.props.treatment + '" tone="' + production.props.tone + '"'}</code></span>}
+            {production && <span>Use <a class="underline" href={production.registry}>{production.exportName}</a> <code>{Object.entries(production.props).map(([key, value]) => key + '="' + value + '"').join(' ')}</code>{'slots' in production && <span> · slot: <code>{production.slots?.join(', ')}</code></span>}</span>}
             {registry.map((slug) => <a class="underline" href={'/r/' + slug + '.json'}>{slug}.json</a>)}
           </footer>
         </section>

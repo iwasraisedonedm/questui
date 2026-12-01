@@ -1,4 +1,4 @@
-import { referenceButtonVariant } from '../lib/catalog/reference-button-variants.mjs';
+import { referenceProduction } from '../lib/catalog/reference-production.mjs';
 import { patterns, patternAssetRoot } from '../lib/catalog/reference-patterns.mjs';
 
 export const prerender = true;
@@ -11,7 +11,7 @@ export function GET() {
       ...pattern,
       preview: '/reference-patterns/#' + id,
       screenshot: patternAssetRoot + id + '.webp',
-      production: referenceButtonVariant(id) ?? null,
+      production: referenceProduction(id) ?? null,
       registry: registry.map((slug) => '/r/' + slug + '.json'),
     })),
   });
