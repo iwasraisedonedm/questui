@@ -1,25 +1,19 @@
 ---
 import { Button, Spinner } from 'questui';
+import { referenceButtonVariant } from '../../lib/catalog/reference-button-variants.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
-const format = /^(icon|light|outline|solid)-(danger|dark|info|primary|secondary|success|warning)$/.exec(id);
-const tone = format?.[2];
-const family = format?.[1];
-type Tones = 'danger'|'dark'|'info'|'primary'|'secondary'|'success'|'warning';
-const glyph = { danger:'×', dark:'◐', info:'i', primary:'→', secondary:'◇', success:'✓', warning:'!' };
-const label = { danger:'Review failure', dark:'Use inverse', info:'View details', primary:'Continue', secondary:'Review option', success:'Confirm', warning:'Review risk' };
-const name = tone ? label[tone as Tones] : '';
+const variant = referenceButtonVariant('uiable-button-' + id)?.props;
+const glyph = { danger:'×', inverse:'◐', info:'i', primary:'→', secondary:'◇', success:'✓', warning:'!' };
+const label = { danger:'Review failure', inverse:'Use inverse', info:'View details', primary:'Continue', secondary:'Review option', success:'Confirm', warning:'Review risk' };
+const name = variant ? label[variant.tone] : '';
 ---
-{format && <Button
-  href={tone === 'danger' ? '#alert-dialog-destructive' : '#run-now'}
-  variant="outline"
-  class="uiable-tone"
-  data-tone={tone}
-  data-treatment={family}
-  size={family === 'icon' ? 'sm' : 'md'}
-  aria-label={family === 'icon' ? name : undefined}
+{variant && <Button
+  {...variant}
+  href={variant.tone === 'danger' ? '#alert-dialog-destructive' : '#run-now'}
+  aria-label={variant.treatment === 'icon' ? name : undefined}
 >
-  {family === 'icon' ? <span aria-hidden="true">{glyph[tone as Tones]}</span> : name}
+  {variant.treatment === 'icon' ? <span aria-hidden="true">{glyph[variant.tone]}</span> : name}
 </Button>}
 {id === 'copy' && <tui-uiable-copy class="tui-flow">
   <div class="tui-inline-flow items-center">
@@ -56,28 +50,3 @@ const name = tone ? label[tone as Tones] : '';
   }
   if (!customElements.get('tui-uiable-copy')) customElements.define('tui-uiable-copy', TuiUiableCopy);
 </script>
-<style is:global>
-  .uiable-tone { --study-tone: var(--tui-accent); --study-on-tone: var(--tui-bg); }
-  .uiable-tone[data-tone="danger"] { --study-tone: var(--tui-danger); }
-  .uiable-tone[data-tone="dark"] { --study-tone: var(--tui-fg); }
-  .uiable-tone[data-tone="info"] { --study-tone: var(--tui-control-line); }
-  .uiable-tone[data-tone="secondary"] { --study-tone: var(--tui-muted); }
-  .uiable-tone[data-tone="success"] { --study-tone: var(--tui-success); }
-  .uiable-tone[data-tone="warning"] { --study-tone: var(--tui-warning); }
-  .tui-action-contract.uiable-tone[data-treatment="outline"] {
-    border-color: var(--study-tone);
-    background: transparent;
-    color: var(--tui-fg);
-  }
-  .tui-action-contract.uiable-tone:is([data-treatment="light"],[data-treatment="icon"]) {
-    border-color: var(--study-tone);
-    background: color-mix(in srgb, var(--study-tone), var(--tui-panel) 82%);
-    color: var(--tui-fg);
-  }
-  .tui-action-contract.uiable-tone[data-treatment="solid"] {
-    border-color: var(--study-tone);
-    background: var(--study-tone);
-    color: var(--study-on-tone);
-  }
-  .tui-action-contract.uiable-tone:hover { text-decoration: underline; text-underline-offset: .2em; }
-</style>
