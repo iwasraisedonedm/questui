@@ -57,10 +57,60 @@ export function referenceSpinnerVariant(id) {
   };
 }
 
+const nativeButtons = /** @type {const} */ ({
+  'button-default': 'primary',
+  'button-secondary': 'secondary',
+  'button-outline': 'outline',
+  'button-quiet': 'quiet',
+  'button-danger': 'danger',
+  'button-icon-only': 'outline',
+  'uiable-button-default': 'primary',
+  'uiable-button-secondary': 'secondary',
+  'uiable-button-outline': 'outline',
+  'uiable-button-ghost': 'quiet',
+  'uiable-button-destructive': 'danger',
+  'uiable-button-icon': 'outline',
+  'uiable-button-render': 'primary',
+});
+
+const nativeAlerts = /** @type {const} */ ({
+  'alert-default': 'info',
+  'alert-info': 'info',
+  'alert-success': 'success',
+  'alert-warning': 'warning',
+  'alert-danger': 'danger',
+});
+
+/** @param {string} id */
+export function referenceNativeButton(id) {
+  if (!Object.hasOwn(nativeButtons, id)) return undefined;
+  const variant = nativeButtons[/** @type {keyof typeof nativeButtons} */ (id)];
+  const icon = id === 'button-icon-only' || id === 'uiable-button-icon';
+  return {
+    exportName: 'Button',
+    registry: '/r/button.json',
+    props: { variant },
+    ...(icon ? { contentNote: 'Provide a decorative icon and a descriptive aria-label.' } : {}),
+  };
+}
+
+/** @param {string} id */
+export function referenceNativeAlert(id) {
+  if (!Object.hasOwn(nativeAlerts, id)) return undefined;
+  const tone = nativeAlerts[/** @type {keyof typeof nativeAlerts} */ (id)];
+  return {
+    exportName: 'Alert',
+    registry: '/r/alert.json',
+    props: { tone, announcement: /** @type {const} */ ('off') },
+  };
+}
+
 /** @param {string} id */
 export function referenceProduction(id) {
   const button = referenceButtonVariant(id);
   if (button) return button;
+  const native = referenceNativeButton(id) ?? referenceNativeAlert(id);
+  if (native) return native;
   const badge = referenceBadgeVariant(id);
   if (badge) return { exportName: 'Badge', registry: '/r/badge.json', props: badge };
   const alert = referenceAlertVariant(id);

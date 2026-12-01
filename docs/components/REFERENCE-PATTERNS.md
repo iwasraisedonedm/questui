@@ -34,8 +34,9 @@ not as new standalone exports.
 | `Progress` tone | 7 |
 | `Heading` compact visual levels | 6 |
 | `Spinner` caller-labeled loading modes | 7 |
-| **Total** | **106 of 600** |
+| Native Button and static Alert recipes | 18 |
+| **Total** | **124 of 600** |
 
-The remaining 494 source matches are not production variants. Continue with
+The remaining 476 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
