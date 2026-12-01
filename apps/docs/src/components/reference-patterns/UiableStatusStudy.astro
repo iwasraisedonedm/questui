@@ -9,6 +9,7 @@ const toned=key.startsWith('solid-')?key.slice(6):'primary';
 const values:Record<string,number>={danger:100,dark:85,info:60,primary:75,secondary:50,success:25,warning:40};
 const simple=key.startsWith('solid-')||['with-value','label','animated-primary','gradient'].includes(key);
 const amount=key==='with-value'?45:key==='label'?64:key==='animated-primary'?70:key==='gradient'?85:values[toned];
+const chordLinks = [{href:'/catalog/',label:'Open the catalog'},{href:'/reference-patterns.json',label:'Open the reference index'}];
 const keysets:Record<string,string[][]>={
   'arrow-keys':[['Alt','←'],['Alt','→'],['↑'],['↓']],
   'button':[['Ctrl','Enter'],['Esc']],
@@ -64,7 +65,7 @@ const keysets:Record<string,string[][]>={
     <Input id={stem} required type="email" placeholder="operator@example.invalid"/>
   </div>}
   {kbd&&keysets[key]&&<div class="tui-inline-flow">
-    {keysets[key].map(keys=>key==='button'?<Button variant="outline" size="sm" href="#run-now"><KeyChord {keys} /></Button>:<KeyChord {keys} />)}
+    {keysets[key].map((keys,i)=>key==='button'?<Button variant="outline" size="sm" href={chordLinks[i].href} aria-label={chordLinks[i].label}><KeyChord {keys} /></Button>:<KeyChord {keys} />)}
   </div>}
 </tui-uiable-status>
 <script>

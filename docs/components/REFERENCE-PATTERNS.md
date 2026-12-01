@@ -43,9 +43,10 @@ not as new standalone exports.
 | Native Avatar portraits, fallbacks, sizes, and group compositions | 14 |
 | AspectRatio, Separator, and Skeleton compositions | 9 |
 | Native data-driven chart recipes | 5 |
-| **Total** | **208 of 600** |
+| KeyChord compositions, native Accordion, and Timeline | 10 |
+| **Total** | **218 of 600** |
 
-The remaining 392 source matches are not production variants. Continue with
+The remaining 382 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 

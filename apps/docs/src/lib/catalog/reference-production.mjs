@@ -345,6 +345,44 @@ export function referenceChart(id) {
   return Object.hasOwn(chartCases,id) ? chartCases[/** @type {keyof typeof chartCases} */ (id)] : undefined;
 }
 
+const keyboardNotes = /** @type {const} */ ({
+  'nine-kbd-demo': 'Pass the ordered key labels as keys and place the chord beside the name of the action.',
+  'uiable-kbd-arrow-keys': 'Use one KeyChord per directional shortcut and group the chords in a wrapping row.',
+  'uiable-kbd-function-keys': 'Pass the function key and any modifier as an ordered array for each shortcut.',
+  'uiable-kbd-group': 'Render a wrapping group of KeyChord elements; each receives its own ordered keys array.',
+  'uiable-kbd-shortcut-keys': 'Use a description list of action names and KeyChord elements with the real assigned keys.',
+});
+
+const keyboardButton = { exportName: 'Button', registry: '/r/button.json', props: { variant: 'outline', size: 'sm' } };
+const keyChord = { exportName: 'KeyChord', registry: '/r/key-chord.json', props: {} };
+
+/** @param {string} id */
+export function referenceComposition(id) {
+  if (Object.hasOwn(keyboardNotes,id)) return {
+    ...keyChord, contentNote: keyboardNotes[/** @type {keyof typeof keyboardNotes} */ (id)] + ' Keycaps describe the action; they do not register shortcuts.',
+  };
+  if (id === 'uiable-kbd-button') return {
+    ...keyboardButton, parts: [keyChord],
+    contentNote: 'Place a KeyChord with the correct key labels inside the Button. Supply an accessible action name and the actual href or native form action; the keycaps are only a hint.',
+  };
+  if (id === 'uiable-kbd-input-group') return {
+    exportName: 'InputGroup', registry: '/r/input-group.json', props: {}, slots: ['after'],
+    parts: [{ exportName: 'Input', registry: '/r/input.json', props: { type: 'search' } }, keyChord],
+    contentNote: 'Put a labeled, named search Input in the default slot and your actual shortcut hint in after. Register the shortcut separately in your app if needed.',
+  };
+  if (id === 'accordion-independent' || id === 'accordion-exclusive') return {
+    exportName: 'Accordion', registry: '/r/accordion.json', props: {},
+    contentNote: id === 'accordion-independent'
+      ? 'Set a title and supply the content of each disclosure in its default slot. Omit name to let multiple disclosures open; set open on any that should start open.'
+      : 'Set a title and supply content for each item. Share one page-unique group name across the active disclosures; set open on no more than one. An unavailable row uses disabled with a visible disabledLabel. On older browsers the items still open independently.',
+  };
+  if (id === 'uiable-timeline-basic') return {
+    exportName: 'Timeline', registry: '/r/timeline.json', props: {},
+    contentNote: 'Supply a label and ordered events with title, optional valid date/time, optional detail, and optional complete, active or pending state.',
+  };
+  return undefined;
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
@@ -363,6 +401,8 @@ export function referenceProduction(id) {
   if (field) return field;
   const selection = referenceNativeSelection(id);
   if (selection) return selection;
+  const composition = referenceComposition(id);
+  if (composition) return composition;
   const chart = referenceChart(id);
   if (chart) return chart;
   const layout = referenceLayout(id);
