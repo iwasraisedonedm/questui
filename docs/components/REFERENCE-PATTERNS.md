@@ -51,9 +51,10 @@ not as new standalone exports.
 | Native structured fields and grouped input compositions | 14 |
 | Badge compositions and named native selects | 14 |
 | Loading layouts, native Switch recipes, and connected ButtonGroup actions | 14 |
-| **Total** | **300 of 600** |
+| Tab appearances and native select / slider choices | 9 |
+| **Total** | **309 of 600** |
 
-The remaining 300 source matches are not production variants. Continue with
+The remaining 291 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
