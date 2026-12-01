@@ -32,8 +32,10 @@ not as new standalone exports.
 | `Alert` tone, treatment, and optional icon slot | 30 |
 | `Badge` tone and treatment | 28 |
 | `Progress` tone | 7 |
-| **Total** | **93 of 600** |
+| `Heading` compact visual levels | 6 |
+| `Spinner` caller-labeled loading modes | 7 |
+| **Total** | **106 of 600** |
 
-The remaining 507 source matches are not production variants. Continue with
+The remaining 494 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.

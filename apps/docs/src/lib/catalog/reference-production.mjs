@@ -41,6 +41,23 @@ export function referenceProgressVariant(id) {
 }
 
 /** @param {string} id */
+export function referenceHeadingVariant(id) {
+  const match = /^uiable-typography-h([1-6])$/.exec(id);
+  if (!match) return undefined;
+  return { scale: /** @type {const} */ ('compact'), visualLevel: /** @type {1|2|3|4|5|6} */ (Number(match[1])) };
+}
+
+/** @param {string} id */
+export function referenceSpinnerVariant(id) {
+  const match = /^uiable-spinner-(bars-scale|wave-helix|dots-pulse|segmented-aperture|capsule-track|growing|border)$/.exec(id);
+  if (!match) return undefined;
+  return {
+    mode: /** @type {'bars-scale'|'wave-helix'|'dots-pulse'|'segmented-aperture'|'capsule-track'|'growing'|'border'} */ (match[1]),
+    showLabel: true,
+  };
+}
+
+/** @param {string} id */
 export function referenceProduction(id) {
   const button = referenceButtonVariant(id);
   if (button) return button;
@@ -50,5 +67,9 @@ export function referenceProduction(id) {
   if (alert) return { exportName: 'Alert', registry: '/r/alert.json', props: alert.props, ...(alert.icon ? { slots: ['icon'] } : {}) };
   const progress = referenceProgressVariant(id);
   if (progress) return { exportName: 'Progress', registry: '/r/progress.json', props: progress };
+  const heading = referenceHeadingVariant(id);
+  if (heading) return { exportName: 'Heading', registry: '/r/heading.json', props: heading };
+  const spinner = referenceSpinnerVariant(id);
+  if (spinner) return { exportName: 'Spinner', registry: '/r/spinner.json', props: spinner };
   return undefined;
 }
