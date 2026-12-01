@@ -1,21 +1,23 @@
 ---
 import type {HTMLAttributes} from 'astro/types';
-type Own={label:string;forId:string;description?:string;error?:string;required?:boolean;appearance?:'stacked'|'inset'};
+type Own={label:string;forId:string;description?:string;error?:string;required?:boolean;appearance?:'stacked'|'inset'|'flow'};
 type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
 const {label,forId,description,error,required=false,appearance='stacked',class:className,...attributes}=Astro.props;
 ---
-<div {...attributes} class:list={['grid min-w-0 gap-1',className]}>
+<div {...attributes} class:list={[appearance==='flow' ? 'tui-flow min-w-0' : 'grid min-w-0 gap-1',className]}>
   {appearance==='inset' ? (
     <div class="tui-form-field__well">
       <label for={forId} class="tui-label">{label}{required&&<span> *</span>}</label>
       <slot />
     </div>
   ) : <>
-    <label for={forId} class="tui-label">{label}{required&&<span> *</span>}</label>
+    <label for={forId} class="tui-label">{label}{required&&(appearance==='flow'
+      ? <span aria-hidden="true" class="tui-required">*</span>
+      : <span> *</span>)}</label>
     <slot />
   </>}
-  {description&&<p id={forId+'-description'} class="text-xs text-terminal-muted">{description}</p>}
-  {error&&<p id={forId+'-error'} class="text-xs text-terminal-danger">{error}</p>}
+  {description&&<p id={forId+'-description'} class={appearance==='flow' ? 'tui-type-meta' : 'text-xs text-terminal-muted'}>{description}</p>}
+  {error&&<p id={forId+'-error'} class={appearance==='flow' ? 'tui-type-meta text-terminal-danger' : 'text-xs text-terminal-danger'}>{error}</p>}
 </div>
 <style>
   .tui-form-field__well {

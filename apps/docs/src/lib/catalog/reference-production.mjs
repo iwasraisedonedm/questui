@@ -144,6 +144,47 @@ export function referenceFoundationVariant(id) {
   return foundations[/** @type {keyof typeof foundations} */ (id)];
 }
 
+const inputFields = /** @type {const} */ ({
+  'nine-input-demo': { control: 'Input', props: {} },
+  'nine-input-disabled-demo': { control: 'Input', props: { disabled: true } },
+  'nine-input-error-demo': { control: 'Input', props: { 'aria-invalid': true }, message: 'error' },
+  'nine-textarea-demo': { control: 'Textarea', props: { size: 'sm', rows: 2 } },
+  'nine-textarea-disabled-demo': { control: 'Textarea', props: { size: 'sm', rows: 2, disabled: true } },
+  'nine-textarea-error-demo': { control: 'Textarea', props: { size: 'sm', rows: 2, 'aria-invalid': true }, message: 'error' },
+  'uiable-input-basic': { control: 'Input', props: { type: 'text' } },
+  'uiable-input-disabled': { control: 'Input', props: { type: 'email', disabled: true }, message: 'description' },
+  'uiable-input-field': { control: 'Input', props: { type: 'text' }, message: 'description' },
+  'uiable-input-invalid': { control: 'Input', props: { type: 'text', 'aria-invalid': true }, message: 'error' },
+  'uiable-input-required': { control: 'Input', props: { type: 'text', required: true }, message: 'description', requiredLabel: true },
+  'uiable-textarea-disabled': { control: 'Textarea', props: { size: 'sm', rows: 3, disabled: true } },
+  'uiable-textarea-field': { control: 'Textarea', props: { size: 'sm', rows: 3 }, message: 'description' },
+  'uiable-textarea-helper-text': { control: 'Textarea', props: { size: 'sm', rows: 3 }, message: 'description' },
+  'uiable-textarea-invalid': { control: 'Textarea', props: { size: 'sm', rows: 3, 'aria-invalid': true }, message: 'error' },
+  'uiable-textarea-readonly': { control: 'Textarea', props: { size: 'sm', rows: 3, readonly: true }, message: 'description' },
+});
+
+/** @param {string} id */
+export function referenceFormField(id) {
+  if (!Object.hasOwn(inputFields, id)) return undefined;
+  const item = inputFields[/** @type {keyof typeof inputFields} */ (id)];
+  const message = 'message' in item ? item.message : undefined;
+  return {
+    exportName: 'FormField',
+    registry: '/r/form-field.json',
+    props: { appearance: /** @type {const} */ ('flow'), ...('requiredLabel' in item ? { required: true } : {}) },
+    control: {
+      exportName: item.control,
+      registry: '/r/' + item.control.toLowerCase() + '.json',
+      props: item.props,
+      ...(message ? { describedBySuffix: '-' + message } : {}),
+    },
+    ...(message ? { message } : {}),
+    contentNote: message
+      ? 'Supply your label, matching forId and control id, and actual ' + message + ' text. Link the control with aria-describedby using the documented ID suffix.'
+      : 'Supply your label, matching forId and control id, and control name.',
+  };
+}
+
 /** @param {string} id */
 export function referenceProduction(id) {
   const button = referenceButtonVariant(id);
@@ -154,6 +195,8 @@ export function referenceProduction(id) {
   if (choice) return choice;
   const foundation = referenceFoundationVariant(id);
   if (foundation) return foundation;
+  const field = referenceFormField(id);
+  if (field) return field;
   const badge = referenceBadgeVariant(id);
   if (badge) return { exportName: 'Badge', registry: '/r/badge.json', props: badge };
   const alert = referenceAlertVariant(id);

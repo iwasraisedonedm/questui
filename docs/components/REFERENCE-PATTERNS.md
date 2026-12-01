@@ -37,8 +37,9 @@ not as new standalone exports.
 | Native Button and static Alert recipes | 18 |
 | Native Checkbox and Switch recipes | 11 |
 | 9ui Badge, Meter, AspectRatio and SegmentedControl recipes | 9 |
-| **Total** | **144 of 600** |
+| Native FormField compositions with Input and Textarea | 16 |
+| **Total** | **160 of 600** |
 
-The remaining 456 source matches are not production variants. Continue with
+The remaining 440 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
