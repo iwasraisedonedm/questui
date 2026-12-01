@@ -3,9 +3,13 @@ import type { HTMLAttributes } from 'astro/types';
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'quiet' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
+type Tone = 'primary' | 'secondary' | 'info' | 'danger' | 'warning' | 'success' | 'inverse';
+type Treatment = 'solid' | 'light' | 'outline' | 'icon';
 type Props = HTMLAttributes<'button'> & {
   variant?: Variant;
   size?: Size;
+  tone?: Tone;
+  treatment?: Treatment;
   href?: string;
   target?: string;
   rel?: string;
@@ -13,7 +17,9 @@ type Props = HTMLAttributes<'button'> & {
 
 const {
   variant = 'primary',
-  size = 'md',
+  treatment,
+  tone = 'primary',
+  size = treatment === 'icon' ? 'sm' : 'md',
   href,
   target,
   rel,
@@ -42,9 +48,11 @@ const sizes: Record<Size, string> = {
     href={href}
     target={target}
     rel={rel}
+    data-button-treatment={treatment}
+    data-button-tone={treatment ? tone : undefined}
     class:list={[
       'inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract',
-      variants[variant],
+      !treatment && variants[variant],
       sizes[size],
       className,
     ]}
@@ -53,11 +61,47 @@ const sizes: Record<Size, string> = {
   <button
     {...attributes}
     type={type}
+    data-button-treatment={treatment}
+    data-button-tone={treatment ? tone : undefined}
     class:list={[
       'inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none',
-      variants[variant],
+      !treatment && variants[variant],
       sizes[size],
       className,
     ]}
   ><slot /></button>
 )}
+
+<style>
+  [data-button-treatment] {
+    --button-color: var(--tui-accent);
+    border-color: var(--button-color);
+    color: var(--tui-fg);
+    background: transparent;
+  }
+  [data-button-tone="secondary"] { --button-color: var(--tui-muted); }
+  [data-button-tone="info"] { --button-color: var(--tui-control-line); }
+  [data-button-tone="danger"] { --button-color: var(--tui-danger); }
+  [data-button-tone="warning"] { --button-color: var(--tui-warning); }
+  [data-button-tone="success"] { --button-color: var(--tui-success); }
+  [data-button-tone="inverse"] { --button-color: var(--tui-fg); }
+  [data-button-treatment="solid"] {
+    background: var(--button-color);
+    color: var(--tui-bg);
+  }
+  [data-button-treatment="solid"][data-button-tone="info"] {
+    background: var(--tui-raised);
+    color: var(--tui-fg);
+  }
+  [data-button-treatment="light"],
+  [data-button-treatment="icon"] {
+    background: color-mix(in srgb, var(--button-color) 18%, var(--tui-panel));
+  }
+  [data-button-treatment]:hover:not(:disabled) {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  @media (forced-colors: active) {
+    [data-button-treatment] { border-color: currentColor; }
+  }
+</style>

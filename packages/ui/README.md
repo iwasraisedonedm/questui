@@ -70,6 +70,26 @@ import 'questui/styles.css';
 </main>
 ```
 
+### Button treatments
+
+Use `treatment="solid"`, `"light"`, `"outline"`, or `"icon"` with a semantic
+`tone` (`primary`, `secondary`, `info`, `danger`, `warning`, `success`, or
+`inverse`). Omitting `treatment` preserves the existing `variant` API. Use
+`href` for navigation; use a native button for an action. Supply a visible label
+or, for an icon-only control, `aria-label` and a decorative glyph:
+
+```astro
+---
+import { Button } from 'questui';
+---
+<Button treatment="outline" tone="warning">Review risk</Button>
+<Button href="/reports/" treatment="icon" tone="info" aria-label="Reports">
+  <span aria-hidden="true">→</span>
+</Button>
+```
+
+The same API is available in the `button` registry item.
+
 ## Shared design system
 
 Use data-tui-contract on the application scope and compose with the existing frame, widget, density and state recipes. The [implementation guide](../../design/DESIGN.md#20--design-system-coverage-and-authoring) covers the design families, custom palette validation and legacy exceptions. The canonical manifest and CSS exports are unchanged.

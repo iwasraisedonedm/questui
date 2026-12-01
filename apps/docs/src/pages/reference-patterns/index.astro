@@ -31,6 +31,7 @@ import ButtonGroup from '../../../../../packages/ui/src/components/ButtonGroup.a
 import Menu from '../../../../../packages/ui/src/components/Menu.astro';
 import SegmentedControl from '../../../../../packages/ui/src/components/SegmentedControl.astro';
 import { patterns, patternAssetRoot } from '../../lib/catalog/reference-patterns.mjs';
+import { referenceButtonVariant } from '../../lib/catalog/reference-button-variants.mjs';
 const carouselCases = { 'carousel-demo': 0, 'carousel-vertical-demo': 1, 'carousel-multiple-demo': 2, 'carousel-looped-demo': 0, 'carousel-thumbnail-demo': 8 } as const;
 const carouselIndex = (id: string) => carouselCases[id as keyof typeof carouselCases];
 const uiableCommandIndex: Record<string,number> = {
@@ -52,7 +53,7 @@ const choices = [
     <header class="tui-frame tui-frame--workspace tui-cell-inset tui-flow">
       <p class="tui-type-label text-terminal-accent">quesTUI / STUDIES 01–03</p>
       <h1 class="tui-type-page">Reference patterns</h1>
-      <p>Original terminal patterns. Try each live specimen, inspect the exact registry items, or open its captured state.</p>
+      <p>Original terminal patterns. Installable variants show the exact package props and registry file. Other entries are reference previews awaiting production integration.</p>
     </header>
     <nav class="tui-inline-flow" aria-label="Pattern sources">
       <a class="underline" href="https://www.9ui.dev/docs/components/accordion">9ui accordion reference</a>
@@ -64,7 +65,9 @@ const choices = [
       <a class="underline" href="https://uiable.com/components/button-group">UIAble button group reference</a>
     </nav>
     <div class="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
-      {patterns.map(({ id, title, description, registry, reference, family }) => (
+      {patterns.map(({ id, title, description, registry, reference, family }) => {
+        const production = referenceButtonVariant(id);
+        return (
         <section id={id} class="tui-widget min-w-0 scroll-mt-4" aria-labelledby={id + '-title'}>
           <header class="tui-widget-header"><h2 id={id + '-title'}>{title}</h2></header>
           <div class="tui-widget-body tui-flow">
@@ -127,11 +130,12 @@ const choices = [
           </div>
           <footer class="tui-widget-footer tui-inline-flow">
             <a class="underline" href={patternAssetRoot + id + '.webp'} aria-label={'Screenshot of ' + title}>Screenshot</a>
-            {reference && <a class="underline" href={reference}>Source demo</a>}
+            {reference && <a class="underline" href={reference}>Source reference</a>}
+            {production && <span>Use <a class="underline" href={production.registry}>Button</a> <code>{'treatment="' + production.props.treatment + '" tone="' + production.props.tone + '"'}</code></span>}
             {registry.map((slug) => <a class="underline" href={'/r/' + slug + '.json'}>{slug}.json</a>)}
           </footer>
         </section>
-      ))}
+      ); })}
     </div>
     <section class="tui-widget" aria-labelledby="outcomes">
       <header class="tui-widget-header"><h2 id="outcomes">Local action destinations</h2></header>

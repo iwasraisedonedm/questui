@@ -186,6 +186,16 @@ if (mode === 'registry' || mode === 'all') {
     }
   }
 
+  const { patterns: referencePatterns } = await readJson('apps/docs/dist/reference-patterns.json');
+  const publishedVariants = referencePatterns.filter(({ production }) => production);
+  for (const { id, sourceId, production } of publishedVariants) {
+    assert.ok(sourceId, `A production recipe must map to a specific reference: ${id}`);
+    const item = items.find(({ name }) => production.registry === `/r/${name}.json`);
+    assert.ok(item, `Missing install target for variant: ${id}`);
+    const payload = await readJson('apps/docs/dist' + production.registry);
+    assert.ok(payload.files?.some(({ content }) => content), `Empty install payload for variant: ${id}`);
+  }
+
   const blockItems = items.filter((item) => item.type === 'registry:block');
   equalSets(
     blockItems.map(({ name }) => name),
