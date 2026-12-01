@@ -52,9 +52,10 @@ not as new standalone exports.
 | Badge compositions and named native selects | 14 |
 | Loading layouts, native Switch recipes, and connected ButtonGroup actions | 14 |
 | Tab appearances and native select / slider choices | 9 |
-| **Total** | **309 of 600** |
+| Single-field OTP with installable decorative mirrors | 11 |
+| **Total** | **320 of 600** |
 
-The remaining 291 source matches are not production variants. Continue with
+The remaining 280 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 

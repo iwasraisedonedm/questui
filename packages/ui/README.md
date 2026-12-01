@@ -182,6 +182,8 @@ DataGrid accepts groupBy with a known column key, and bulkSelect to offer visibl
 
 `Tabs` accepts `appearance="boxed"` for connected borders and an underlined selection. The default is `"underline"`. Set `disabled` per tab. Give tabs stable IDs that match named slots; without JavaScript, enabled panels remain readable as headed sections.
 
+OTPInput offers optional `mirror="joined"`, `mirror="split"` and `mirror="outlined"` previews. One editable input owns autocomplete, paste, native validation and the submitted value. The optional hint slot belongs before the field; use aria-describedby to link it. When setting a value from client code, dispatch an input event to update the mirror. The mirror is decorative and omitted when scripting is unavailable. Use a named field, a POST form and host-side verification for real codes. Never embed reusable credentials in the install examples.
+
 ## Components
 
 The package exports these Astro components:

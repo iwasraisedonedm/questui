@@ -519,6 +519,31 @@ export function referenceTypography(id) {
   };
 }
 
+const otpCases = /** @type {const} */ ({
+  'nine-input-otp-demo': [{ mirror:'split' }, 'Use a six-digit code with two visual groups.'],
+  'uiable-input-otp-alphanumeric': [{ mirror:'split', inputmode:'text', pattern:'[A-Za-z0-9]{6}' }, 'Use the application’s six-character letters-and-digits policy and visible format instructions.'],
+  'uiable-input-otp-controlled': [{ mirror:'joined' }, 'Supply current value without overriding native editing. When updating the input property in client code, dispatch input so the mirror follows.'],
+  'uiable-input-otp-disabled': [{ mirror:'split', disabled:true }, 'Set disabled on the native input and provide an explanation when useful. Disabled controls do not submit.'],
+  'uiable-input-otp-filled': [{ mirror:'joined' }, 'Supply a caller-owned initial value where appropriate; do not embed live or reusable credentials in generated pages.'],
+  'uiable-input-otp-form': [{ mirror:'split', required:true }, 'Use an actual POST verification form with a submit button and optional type=reset Button. The server performs verification; native constraints only check format.'],
+  'uiable-input-otp-four-digits': [{ mirror:'joined', length:4 }, 'Use when the actual code policy is four digits.'],
+  'uiable-input-otp-invalid': [{ mirror:'split', 'aria-invalid':true }, 'Associate actual error text via aria-describedby and clear the invalid state when resolved.'],
+  'uiable-input-otp-outlined': [{ mirror:'outlined' }, 'Use the outlined presentation with one editable field.'],
+  'uiable-input-otp-pattern': [{ mirror:'joined', pattern:'[0-9]{6}' }, 'Use the explicit native constraint for a six-digit identifier and describe the required format.'],
+  'uiable-input-otp-separator': [{ mirror:'split' }, 'Use two visual groups without splitting the field, label, or submitted code.'],
+});
+
+/** @param {string} id */
+export function referenceOtp(id) {
+  if (!Object.hasOwn(otpCases,id)) return undefined;
+  const [props, note] = otpCases[/** @type {keyof typeof otpCases} */(id)];
+  return {
+    exportName:'OTPInput', registry:'/r/otp-input.json', props, slots:['hint'],
+    contentNote:'Provide label, name and actual format instructions in hint linked via aria-describedby. '+note,
+    ...(id==='uiable-input-otp-form' ? {parts:[{exportName:'Button',registry:'/r/button.json',props:{size:'sm'}}]} : {}),
+  };
+}
+
 const overviewChoices = /** @type {const} */ ({
   'nine-tabs-demo': ['Tabs', 'tabs', { appearance:'boxed' }, 'Supply caller-owned tab IDs, labels and corresponding named panel slots.'],
   'nine-tabs-disabled-demo': ['Tabs', 'tabs', { appearance:'boxed' }, 'Supply actual tab IDs and labels. Set disabled on an unavailable tab and provide the reason outside the tablist where useful.'],
@@ -666,6 +691,8 @@ export function referenceProduction(id) {
   if (composition) return composition;
   const chart = referenceChart(id);
   if (chart) return chart;
+  const otp = referenceOtp(id);
+  if (otp) return otp;
   const overview = referenceOverviewChoice(id);
   if (overview) return overview;
   const grouped = referenceGroupedAction(id);
