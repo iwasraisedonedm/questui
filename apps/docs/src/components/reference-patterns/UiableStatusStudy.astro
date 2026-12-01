@@ -1,0 +1,112 @@
+---
+import { Badge, Button, Checkbox, Input, KeyChord, Label, MultiProgress, Progress, ProgressCircle, Slider } from 'questui';
+interface Props{id:string;family:string}
+const {id,family}=Astro.props, key=id.slice(family.length+1), stem='ui2-'+id;
+const progress=family==='progress', label=family==='label', kbd=family==='kbd';
+const toned=key.startsWith('solid-')?key.slice(6):'primary';
+const values:Record<string,number>={danger:100,dark:85,info:60,primary:75,secondary:50,success:25,warning:40};
+const simple=key.startsWith('solid-')||['with-value','label','animated-primary','gradient'].includes(key);
+const amount=key==='with-value'?45:key==='label'?64:key==='animated-primary'?70:key==='gradient'?85:values[toned];
+const keysets:Record<string,string[][]>={
+  'arrow-keys':[['Alt','←'],['Alt','→'],['↑'],['↓']],
+  'button':[['Ctrl','Enter'],['Esc']],
+  'function-keys':[['Fn','F2'],['Fn','F8'],['Fn','F12']],
+  'group':[['Ctrl','Shift','P'],['Ctrl','K']],
+};
+---
+<tui-uiable-status class="tui-flow" data-ui2-status-case={key}>
+  {progress&&simple&&<div class="tui-flow" data-ui2-progress-surface data-tone={toned}>
+    <div class="tui-inline-flow items-baseline justify-between">
+      <span class="tui-type-label">{key==='label'?'Upload preview':key==='gradient'?'Read / verify':key==='animated-primary'?'Processing sample':'Progress'}</span>
+      {['with-value','label','gradient'].includes(key)&&<span data-ui2-progress-label>{amount}%</span>}
+    </div>
+    <Progress label={key==='label'?'Upload preview progress':'Completion'} value={amount} animated={key==='animated-primary'} data-ui2-progress/>
+    {key==='animated-primary'&&<Button size="sm" variant="outline" data-ui2-run-progress>Replay</Button>}
+  </div>}
+  {progress&&key==='circular'&&<ProgressCircle label="Verification progress" value={64} size="sm" />}
+  {progress&&key==='circular-with-label'&&<div class="tui-inline-flow items-center"><ProgressCircle label="Archive scan" value={72} size="md" /><p class="tui-type-meta">72 of 100 files checked.</p></div>}
+  {progress&&key==='controlled'&&<div class="tui-flow">
+    <Progress label="Controlled progress" value={45} data-ui2-progress />
+    <Slider label="Set progress" value={45} data-ui2-set-progress unit="%" />
+  </div>}
+  {progress&&key==='multiple'&&<MultiProgress label="Job progress" tasks={[{label:'Fetch'},{label:'Validate',value:50},{label:'Index',value:75},{label:'Export',value:100}]} />}
+  {progress&&key==='height'&&<div class="tui-flow">
+    {[0,1,2].map(i=><Progress label={'Progress scale '+(i+1)} value={25} class={'ui2-progress-height-'+i} />)}
+  </div>}
+  {progress&&key==='striped-primary'&&<div class="tui-flow">
+    <span class="sr-only" role="progressbar" aria-label="Index progress" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></span>
+    <svg aria-hidden="true" class="w-full" viewBox="0 0 200 12" preserveAspectRatio="none">
+      <defs><pattern id={stem+'-stripe'} width="6" height="12" patternUnits="userSpaceOnUse"><path d="M-6 12L6 0 M0 12L12 0" stroke="var(--tui-accent)" stroke-width="2"/></pattern></defs>
+      <rect x="0.5" y="0.5" width="199" height="11" stroke="var(--tui-line)" fill="var(--tui-raised)"/><rect width="50" height="12" fill={'url(#'+stem+'-stripe)'} />
+    </svg>
+    <span class="tui-type-meta">Index: 25%</span>
+  </div>}
+  {progress&&key==='with-steps'&&<div class="tui-flow">
+    <Progress label="Workflow progress" value={1} max={4} data-ui2-progress/>
+    <ol class="tui-inline-flow" aria-label="Workflow steps">
+      {['Queued','Validate','Review','Done'].map((name,i)=><li><Button variant="outline" size="sm" data-ui2-stage={i+1} aria-current={i===0?'step':undefined}>{name}</Button></li>)}
+    </ol>
+    <p class="tui-type-meta" role="status" data-ui2-progress-label>Step 1 of 4.</p>
+  </div>}
+  {label&&key==='basic'&&<div class="tui-inline-flow items-center"><Label for={stem}>Accept sample policy</Label><Checkbox id={stem}/></div>}
+  {label&&key==='card'&&<div class="tui-frame tui-cell-inset tui-flow">
+    <div class="tui-inline-flow items-center"><Label for={stem}>Two-factor authentication</Label><Badge tone="accent">Recommended</Badge></div>
+    <Checkbox id={stem} aria-describedby={stem+'-help'} /><p id={stem+'-help'} class="tui-type-meta">This toggle is a preview. No account setting changes.</p>
+  </div>}
+  {label&&key==='disabled'&&<div class="tui-flow">
+    <Label for={stem+'-name'} class="text-terminal-muted">Username</Label><Input id={stem+'-name'} placeholder="Unavailable" disabled />
+    <Label for={stem+'-org'} class="text-terminal-muted">Organization ID · Locked</Label><Input id={stem+'-org'} value="ORG-SAMPLE" disabled />
+  </div>}
+  {label&&key==='required'&&<div class="tui-flow">
+    <div class="tui-inline-flow"><Label for={stem} required>Sample work email</Label><a class="underline" href="#dry-run">Help</a></div>
+    <Input id={stem} required type="email" placeholder="operator@example.invalid"/>
+  </div>}
+  {kbd&&keysets[key]&&<div class="tui-inline-flow">
+    {keysets[key].map(keys=>key==='button'?<Button variant="outline" size="sm" href="#run-now"><KeyChord {keys} /></Button>:<KeyChord {keys} />)}
+  </div>}
+</tui-uiable-status>
+<script>
+  class TuiUiableStatus extends HTMLElement {
+    connectedCallback(){
+      const progress=this.querySelector<HTMLProgressElement>('[data-ui2-progress]');
+      if(!progress)return;
+      const control=this.querySelector<HTMLInputElement>('[data-ui2-set-progress]');
+      const result=this.querySelector<HTMLElement>('[data-ui2-progress-label]');
+      if(control)control.oninput=()=>{progress.value=control.valueAsNumber;};
+      const run=this.querySelector<HTMLButtonElement>('[data-ui2-run-progress]');
+      if(run)run.onclick=()=>{
+        if(run.getAttribute('aria-disabled')==='true')return;
+        run.setAttribute('aria-disabled','true');progress.value=0;
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const step=()=>{
+          progress.value=reduced?70:Math.min(70,progress.value+10);
+          if(this.isConnected&&progress.value<70)setTimeout(step,85);
+          else run.removeAttribute('aria-disabled');
+        };
+        step();
+      };
+      const stages=this.querySelectorAll<HTMLButtonElement>('[data-ui2-stage]');
+      for(const button of stages)button.onclick=()=>{
+        const n=Number(button.dataset.ui2Stage);
+        progress.value=n;
+        stages.forEach(x=>x.setAttribute('aria-current',x===button?'step':'false'));
+        if(result)result.textContent='Step '+n+' of '+stages.length+'.';
+      };
+    }
+  }
+  if(!customElements.get('tui-uiable-status'))customElements.define('tui-uiable-status',TuiUiableStatus);
+</script>
+<style is:global>
+  tui-uiable-status [data-ui2-progress-surface] { --ui2-progress-fill:var(--tui-accent); }
+  tui-uiable-status [data-tone=success] { --ui2-progress-fill:var(--tui-success); }
+  tui-uiable-status [data-tone=danger] { --ui2-progress-fill:var(--tui-danger); }
+  tui-uiable-status [data-tone=warning] { --ui2-progress-fill:var(--tui-warning); }
+  tui-uiable-status [data-tone=secondary] { --ui2-progress-fill:var(--tui-muted); }
+  tui-uiable-status [data-tone=dark] { --ui2-progress-fill:var(--tui-fg); }
+  tui-uiable-status [data-tone=info] { --ui2-progress-fill:var(--tui-control-line); }
+  tui-uiable-status [data-ui2-progress-surface] progress::-webkit-progress-value { background:var(--ui2-progress-fill); }
+  tui-uiable-status [data-ui2-progress-surface] progress::-moz-progress-bar { background:var(--ui2-progress-fill); }
+  .ui2-progress-height-0 { block-size:var(--tui-space-1); }
+  .ui2-progress-height-1 { block-size:var(--tui-space-2); }
+  .ui2-progress-height-2 { block-size:var(--tui-space-3); }
+</style>

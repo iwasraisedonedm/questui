@@ -1,0 +1,209 @@
+---
+import { Badge, Button, Input, InputGroup, KeyChord, Label, OTPInput, PhoneInput, Select, Slider, Spinner, Textarea, Tooltip } from 'questui';
+import StudyMenu from './StudyMenu.astro';
+interface Props { id: string; family:string }
+const { id, family } = Astro.props;
+const variant=id.slice(family.length+1);
+const stem='ui2-'+id;
+const field=family==='input', group=family==='input-group', otp=family==='input-otp';
+const length=variant==='four-digits'?4:6;
+const initial=otp?(variant==='filled'?'123456':variant==='controlled'?'12':variant==='invalid'?'54':undefined):undefined;
+const segmented=['alphanumeric','disabled','form','invalid','separator'].includes(variant);
+const separated=segmented?[length/2,length/2]:[length];
+const inForm=field&&['fieldgroup','form'].includes(variant);
+const search=field&&['inline','button-group'].includes(variant);
+const common=field&&['field','disabled','required','invalid','basic'].includes(variant);
+const groupVariants:Record<string,{label:string,before?:string,after?:string,type?:'password'|'text'|'search'|'email'|'number',tall?:boolean}[]>={
+ 'basic':[{label:'Sample input'},{label:'Unavailable field'},{label:'Invalid field'}],
+ 'block-end':[{label:'Invoice amount',after:'USD',type:'number'},{label:'Comment',after:'Post',tall:true}],
+ 'block-start':[{label:'Full name',before:'Full name'},{label:'Command sample',before:'Read-only code example',tall:true}],
+ 'button':[{label:'Sample link',after:'Copy'},{label:'Search notes',after:'Search',type:'search'}],
+ 'chat-message':[{label:'Message',before:'Attach',after:'Preview',tall:true}],
+ 'custom':[{label:'Resizable note',after:'Preview',tall:true}],
+ 'dropdown':[{label:'File name',after:'More'},{label:'Search query',before:'Scope',type:'search'}],
+ 'icon':[{label:'Search',before:'[?]',type:'search'},{label:'Email',before:'@',type:'email'},{label:'Card number (sample)',before:'[#]'}],
+ 'in-card':[{label:'Email',before:'@',type:'email'},{label:'Website',before:'https://'},{label:'Notes',tall:true,after:'Preview'}],
+ 'inline-end':[{label:'Sample password',after:'Show',type:'password'}],
+ 'inline-start':[{label:'Search',before:'[?]',type:'search'}],
+ 'kbd':[{label:'Search docs',type:'search',after:'Ctrl K'}],
+ 'label':[{label:'Email',before:'Email',after:'Help',type:'email'}],
+ 'spinner':[{label:'Search',after:'Searching'},{label:'Calculation',after:'Processing'},{label:'Draft',after:'Saving'},{label:'Report',after:'Refreshing'}],
+ 'text':[{label:'Amount',after:'USD',type:'number'},{label:'Destination',before:'https://'},{label:'Handle',before:'@'},{label:'Message',after:'Optional',tall:true}],
+ 'textarea':[{label:'Command example',after:'Run preview',tall:true}],
+ 'textarea-examples':[{label:'Draft',tall:true,after:'Preview'},{label:'Invalid note',tall:true},{label:'Unavailable note',tall:true},{label:'Code excerpt',tall:true,before:'READ ONLY'}],
+ 'tooltip':[{label:'Sample password',type:'password',after:'Info'},{label:'Email',type:'email',after:'Help'},{label:'API token (sample)',after:'Info'}],
+ 'with-addons':[{label:'Workspace name',before:'Name'},{label:'Description',before:'[?]',after:'Optional'},{label:'Sample label',after:'Optional'}],
+ 'with-buttons':[{label:'Run mode',after:'Default'},{label:'Schedule',after:'Outline'},{label:'Alternate mode',after:'Secondary'}],
+ 'with-kbd':[{label:'App search',type:'search',after:'Ctrl K'},{label:'Draft query',after:'Tab'},{label:'Username',after:'Ctrl Enter'}],
+ 'with-tooltip':[{label:'Tooltip metadata',after:'Info'},{label:'Menu metadata',after:'More'},{label:'Popover metadata',after:'Details'}],
+};
+const models=groupVariants[variant]??[];
+const actions=new Set(['Copy','Search','Post','Preview','Run preview','Default','Outline','Secondary']);
+const layout=variant==='block-start'||variant==='block-end';
+const GroupShell=variant==='in-card'?'section':'div';
+const OtpShell=variant==='form'?'form':'div';
+---
+<tui-uiable-field class="tui-flow" data-ui2-field-kind={family} data-ui2-field-case={variant}>
+{common&&<div class="tui-flow">
+  <Label for={stem} required={variant==='required'}>{variant==='disabled'?'Email':variant==='field'?'Username':'Sample input'}</Label>
+  <Input id={stem} type={variant==='disabled'?'email':'text'} disabled={variant==='disabled'} required={variant==='required'} aria-invalid={variant==='invalid'||undefined}
+    aria-describedby={variant!=='basic'?stem+'-hint':undefined} placeholder={variant==='disabled'?'unavailable@example.invalid':'Enter sample text'} />
+  {variant!=='basic'&&<p id={stem+'-hint'} class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']}>
+    {variant==='invalid'?'Check the supplied format.':variant==='disabled'?'This field is unavailable.':variant==='required'?'A value is required.':'Choose a local sample name.'}
+  </p>}
+</div>}
+{field&&variant==='badge'&&<div class="tui-flow">
+  <div class="tui-inline-flow"><Label for={stem}>Webhook URL</Label><Badge tone="accent">BETA</Badge></div><Input id={stem} type="url" placeholder="https://example.invalid/hook"/>
+</div>}
+{field&&variant==='input-group'&&<div class="tui-flow"><Label for={stem}>Website URL</Label><InputGroup><span slot="before">https://</span><Input id={stem} placeholder="example.invalid"/></InputGroup></div>}
+{field&&variant==='select'&&<PhoneInput id={stem} label="Sample phone" callingCode={{label:'Dial code',name:'region',options:[{label:'US +1',value:'+1'},{label:'UK +44',value:'+44'}]}} />}
+{field&&variant==='file'&&<div class="tui-flow"><Label for={stem}>Pick a local image</Label><Input id={stem} type="file" accept="image/*" data-file-local aria-describedby={stem+'-hint'}/><p id={stem+'-hint'} class="tui-type-meta">No file will be uploaded.</p></div>}
+{field&&variant==='grid'&&<div class="ui2-input-grid">
+  <div class="tui-flow"><Label for={stem+'-first'}>First name</Label><Input id={stem+'-first'} placeholder="Riley"/></div>
+  <div class="tui-flow"><Label for={stem+'-last'}>Last name</Label><Input id={stem+'-last'} placeholder="Kim"/></div>
+</div>}
+{search&&<form method="dialog" class="tui-flow" data-ui2-local-form>
+  <Label for={stem}>Search sample inventory</Label><div class:list={['ui2-input-actions',variant==='button-group'&&'tui-frame']}>
+    <Input id={stem} type="search" placeholder="Index, gateway, cache" required data-local-search /><Button size="sm" type="submit">Search</Button>
+  </div>
+</form>}
+{inForm&&<form method="dialog" class="tui-flow" data-ui2-local-form>
+  <Label for={stem+'-name'}>Operator name</Label><Input id={stem+'-name'} name="name" required placeholder="Riley Kim"/>
+  <Label for={stem+'-email'}>Sample email</Label><Input id={stem+'-email'} name="email" required type="email" placeholder="operator@example.invalid"/>
+  {variant==='form'&&<>
+    <Label for={stem+'-phone'}>Phone</Label><Input id={stem+'-phone'} name="phone" type="tel" placeholder="Sample number" />
+    <Select label="Country" name="country"><option>United States</option><option>United Kingdom</option><option>Canada</option></Select>
+  </>}
+  <div class="tui-inline-flow"><Button type="reset" size="sm" variant="quiet">Reset</Button><Button size="sm" type="submit">Check sample</Button></div>
+</form>}
+{field&&variant==='range'&&<div class="tui-flow">
+  <Label for={stem}>Budget limit</Label><Input id={stem} data-ui2-number type="number" value="50" min={0} max={100}/>
+  <Slider id={stem+'-slider'} label="Adjust budget limit" data-ui2-slider value={50} />
+</div>}
+{field&&variant==='validation'&&<div class="tui-flow">
+  <Label for={stem}>Sample passphrase</Label><Input id={stem} type="password" data-ui2-validator aria-describedby={stem+'-rules'} />
+  <Button size="sm" variant="quiet" data-ui2-show={stem} aria-controls={stem}>Show</Button>
+  <ul class="tui-flow" id={stem+'-rules'}>{['At least 8 characters','At least one uppercase letter','At least one digit'].map((s,i)=><li><span data-rule={i}>[ ]</span> {s}</li>)}</ul>
+</div>}
+{group&&<GroupShell class:list={['tui-flow',variant==='in-card'&&'tui-frame tui-cell-inset']}>
+  {variant==='in-card'&&<p class="tui-type-label">Sample contact card</p>}
+  {models.map(({label,before,after,type,tall},i)=>{
+    const code=stem+'-'+i;
+    const disabled=label.startsWith('Unavailable'),invalid=label.startsWith('Invalid');
+    return <div class="tui-flow">
+      <Label for={code}>{label}</Label>
+      {layout&&before&&<p class="tui-frame tui-cell-inset">{before}</p>}
+      <InputGroup label={label+' controls'}>
+        {before&&!layout&&(before==='Attach'?<label slot="before" class="tui-control">Attach <input type="file" class="max-w-28" data-file-local aria-label="Choose local attachment"/></label>
+          :before==='Scope'?<Select slot="before" aria-label="Search scope"><option>Docs</option><option>Log</option><option>Changelog</option></Select>
+          :<span slot="before" class="tui-type-meta">{before}</span>)}
+        {tall?<Textarea id={code} placeholder="Enter sample text" rows={3} size="sm" autosize={variant==='custom'} {disabled} readonly={label==='Code excerpt'} value={label==='Code excerpt'?'status --sample':undefined} aria-invalid={invalid||undefined}/>
+          :<Input id={code} placeholder={type==='password'?'Sample passphrase':'Enter sample value'} type={type??'text'} {disabled} aria-invalid={invalid||undefined} size="sm"/>}
+        {after&&!layout&&(after==='Show'?<Button slot="after" size="sm" variant="quiet" data-ui2-show={code} aria-controls={code}>Show</Button>
+          :actions.has(after)?<Button slot="after" size="sm" variant={after==='Default'?'primary':after==='Secondary'?'secondary':'outline'} data-ui2-field-action={after} data-ui2-target={code}>{after}</Button>
+          :after==='More'?<StudyMenu slot="after" id={code+'-menu'} label="More" items={[{label:'Settings'},{label:'Inspect local path'},{label:'Open directory'}]} />
+          :after==='Details'?<details slot="after"><summary>Details</summary><p>Local sample only.</p></details>
+          :after==='Info'||after==='Help'?<Tooltip slot="after" class="ui2-input-help" content="This field is a local sample"><Button variant="quiet" size="sm">{after}</Button></Tooltip>
+          :variant==='spinner'?<span slot="after" class="tui-inline-flow items-center"><Spinner size="sm" aria-hidden="true"/><span class="sr-only">{after}</span></span>
+          :variant.includes('kbd')?<KeyChord slot="after" keys={after.split(' ')} />
+          :<span slot="after" class="tui-type-meta">{after}</span>)}
+      </InputGroup>
+      {layout&&after&&(actions.has(after)?<Button size="sm" variant="outline" data-ui2-field-action={after} data-ui2-target={code}>{after}</Button>
+        :<span class="tui-frame tui-cell-inset">{after}</span>)}
+      {invalid&&<p class="tui-type-meta text-terminal-danger">Enter a valid sample value.</p>}
+    </div>;
+  })}
+</GroupShell>}
+{otp&&<OtpShell method={variant==='form'?'dialog':undefined} class:list={['tui-flow',variant==='form'&&'tui-frame tui-cell-inset']} data-ui2-otp-form={variant==='form'?'':undefined}>
+  {variant==='form'&&<p class="tui-type-label">Verify sample access</p>}
+  <OTPInput id={stem} label={variant==='pattern'?'Digits only':'Sample verification code'} {length} value={initial}
+    disabled={variant==='disabled'} aria-invalid={variant==='invalid'||undefined} pattern={variant==='alphanumeric'?'[A-Za-z0-9]{6}':undefined}
+    inputmode={variant==='alphanumeric'?'text':'numeric'} data-ui2-otp required={variant==='form'} aria-describedby={stem+'-help'}/>
+  <div class="tui-inline-flow ui2-otp-display" aria-hidden="true">
+    {separated.map((size,row)=><span class:list={['inline-flex',variant==='outlined'&&'ui2-otp-outline']}>{Array.from({length:size},(_,i)=><span class="tui-frame px-1" data-ui2-digit={row*size+i}>{initial?.[row*size+i]??'·'}</span>)}</span>)}
+  </div>
+  <p class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']} id={stem+'-help'}>
+    {variant==='invalid'?'Sample code incomplete.':variant==='alphanumeric'?'Use letters or numbers.':'Enter '+length+' sample digits.'}
+  </p>
+  {variant==='form'&&<div class="tui-inline-flow"><Button type="submit" size="sm">Verify locally</Button><Button size="sm" variant="quiet" data-ui2-reset-otp>Clear code</Button></div>}
+</OtpShell>}
+<p role="status" class="tui-type-meta" data-ui2-field-result>{otp?'No code leaves this preview.':'Local sample. Nothing is sent.'}</p>
+</tui-uiable-field>
+<script>
+  class TuiUiableField extends HTMLElement {
+    connectedCallback(){
+      const result=this.querySelector<HTMLElement>('[data-ui2-field-result]');
+      if(!result)return;
+      const update=(s:string)=>{result.textContent=s;};
+      const variant=this.dataset.ui2FieldCase;
+      const search=this.querySelector<HTMLInputElement>('[data-local-search]');
+      const form=this.querySelector<HTMLFormElement>('[data-ui2-local-form]');
+      if(form){
+        form.onsubmit=e=>{
+          e.preventDefault();
+          if(search){
+            const q=search.value.trim().toLowerCase();
+            const matches=['Index','Gateway','Cache'].filter(s=>q&&s.toLowerCase().includes(q));
+            update(matches.length?matches.join(' · '):'No matching sample entries.');
+          }else update('Sample data is valid. Nothing was sent.');
+        };
+        form.onreset=()=>update('Sample fields cleared.');
+      }
+      const check=this.querySelector<HTMLInputElement>('[data-ui2-validator]');
+      if(check)check.oninput=()=>{
+        const conditions=[check.value.length>=8,/[A-Z]/.test(check.value),/[0-9]/.test(check.value)];
+        this.querySelectorAll('[data-rule]').forEach((mark,i)=>mark.textContent=conditions[i]?'[✓]':'[ ]');
+        update(conditions.every(Boolean)?'All sample rules met.':conditions.filter(Boolean).length+' of 3 rules met.');
+      };
+      const numeric=this.querySelector<HTMLInputElement>('[data-ui2-number]');
+      const slider=this.querySelector<HTMLInputElement>('[data-ui2-slider]');
+      if(numeric&&slider){
+        numeric.oninput=()=>{if(Number.isFinite(numeric.valueAsNumber))slider.value=String(Math.min(100,Math.max(0,numeric.valueAsNumber)));};
+        slider.oninput=()=>{numeric.value=slider.value;};
+      }
+      const otp=this.querySelector<HTMLInputElement>('[data-ui2-otp]');
+      if(otp){
+        const updateOtp=()=>{
+          otp.value=otp.value.replace(variant==='alphanumeric'?/[^A-Za-z0-9]/g:/[^0-9]/g,'').slice(0,otp.maxLength);
+          for(const cell of this.querySelectorAll<HTMLElement>('[data-ui2-digit]'))cell.textContent=otp.value[Number(cell.dataset.ui2Digit)]??'·';
+          update(`${otp.value.length} / ${otp.maxLength} characters.`);
+        };
+        otp.oninput=updateOtp;
+        this.querySelector('[data-ui2-reset-otp]')?.addEventListener('click',()=>{otp.value='';updateOtp();otp.focus();});
+        const f=this.querySelector<HTMLFormElement>('form[data-ui2-otp-form]');
+        if(f)f.onsubmit=e=>{e.preventDefault();update('Sample code format verified. Nothing was sent.');};
+      }
+      for(const field of this.querySelectorAll<HTMLInputElement>('[data-file-local]'))field.onchange=()=>{
+        const n=field.files?.length??0;update(n?n+' local file selected. No upload.':'No local file selected.');
+      };
+      this.onclick=async event=>{
+        const control=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button'):null;
+        if(!control)return;
+        if(control.dataset.ui2Show){
+          const target=document.getElementById(control.dataset.ui2Show);
+          if(target instanceof HTMLInputElement){const show=target.type==='password';target.type=show?'text':'password';control.textContent=show?'Hide':'Show';}
+          return;
+        }
+        if(!control.dataset.ui2FieldAction)return;
+        const target=document.getElementById(control.dataset.ui2Target??'');
+        const value=target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement?target.value.trim():'';
+        if(!value){update('Enter a sample value.');target?.focus();return;}
+        if(control.dataset.ui2FieldAction==='Copy'){
+          try{await navigator.clipboard.writeText(value);update('Sample value copied.');}
+          catch{update('Copy unavailable. Select the value manually.');}
+        }else update(control.dataset.ui2FieldAction+' completed as a local preview.');
+      };
+    }
+  }
+  if(!customElements.get('tui-uiable-field'))customElements.define('tui-uiable-field',TuiUiableField);
+</script>
+<style>
+  :global(tui-uiable-field .ui2-input-help .tui-tooltip__content) {
+    inset-inline-start:auto; inset-inline-end:0; transform:translateY(.2rem);
+    max-inline-size:min(15rem,calc(100vw - 3rem));white-space:normal;
+  }
+  .ui2-input-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10ch),1fr));gap:var(--tui-space-2); }
+  .ui2-input-actions { display:grid;grid-template-columns:minmax(0,1fr) auto; }
+  .ui2-otp-display [data-ui2-digit] + [data-ui2-digit] { border-inline-start:0; }
+  .ui2-otp-outline { outline:var(--tui-geometry-border) solid var(--tui-accent); }
+</style>

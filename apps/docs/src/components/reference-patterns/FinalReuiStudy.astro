@@ -1,0 +1,141 @@
+---
+import {AreaChart,Button,DonutChart,GanttChart,PieChart,RadarChart} from 'questui';
+interface Props{id:string;index:number;family:'stepper'|'carousel'|'chart'|'gantt'; carouselMode?:'bounded'|'loop'}
+const {id,index,family,carouselMode}=Astro.props,n=index+1;
+const heading=family==='gantt'?'Working days':family==='stepper'?'Workflow preview':family==='carousel'?'Terminal art gallery':'Operations data';
+const vertical=[13,14,15,26,29,39,40,41,42,43,44].includes(n);
+const descriptors=['Scope verified','Configuration reviewed','Ready to publish','Preview complete'];
+const steps=(n>=16&&n<=19?['Received','Packed','In transit','Delivered']:n===20?['Purchase order','Approval','Fulfillment']:n===21?['Identity','Security checks','Decision']:n>=25&&n<=30?['Order placed','Dispatch','Transit','Delivered']:n>=36?['Preparing','On route','Delivery','Complete']:['Account','Configuration','Review','Finish']);
+const active=n===2?2:n===3?1:n===4?1:[16,20,26,27,30,36,38].includes(n)?2:0;
+const rail=[25,40,42].includes(n);
+const compact=[28,29,41,42].includes(n);
+const arrows=[27,31,32,33,34,35,36].includes(n);const cards=[19,20,21,24,31,37,39,40].includes(n);
+const data=[{label:'Mon',value:38},{label:'Tue',value:62},{label:'Wed',value:49},{label:'Thu',value:83},{label:'Fri',value:70}];
+const total=data.reduce((s,v)=>s+v.value,0);
+const thumbnails=[9,10].includes(n);
+const art=[['[01]','.. ░▒▓█','▒▓█ ..'],['[02]','╭───╮','│ ▦ │'],['[03]','◁ ── ▷','── ▫ ──'],['[04]','╱╲╱╲╱╲','▁▂▃▅▆▇'],['[05]','░░ ██','██ ░░']];
+const captions=['Signal array','Terminal node','Route map','Frequency spectrum','Pixel field'];
+---
+<div class="tui-flow" data-final-reui data-case={n} data-family={family}>
+ {family==='stepper'&&<div class:list={['tui-flow final-steps',vertical&&'final-steps--vertical',cards&&'final-steps--cards',n===12&&'final-steps--segments',n===22&&'final-steps--bottom',n===23&&'final-steps--top',n===17&&'final-steps--dotted',n===5&&'final-steps--below',n===6&&'final-steps--start',rail&&'final-steps--rail',compact&&'final-steps--compact',arrows&&'final-steps--arrows',n===33&&'final-steps--filled',n===34&&'final-steps--outline',n===35&&'final-steps--flat',n===44&&'final-steps--end']} data-active={active}>
+  <nav aria-label={heading}><ol class="final-step-items">
+   {steps.map((label,i)=><li class="min-w-0" aria-current={i===active?'step':undefined} data-step-li>
+    <button type="button" class="final-step-button" data-set-step={i} aria-label={'Go to '+label}>
+     <span class="final-step-mark" aria-hidden="true">{i<active?'✓':[7,19,24,27,31,40].includes(n)?['▣','⚙','▤','✓'][i]:String(i+1).padStart(2,'0')}</span>
+     {n!==12&&<span>{label}</span>}{arrows&&i<steps.length-1&&<span aria-hidden="true">›</span>}
+    </button>
+    {n===7&&i<active&&<span class="text-terminal-success">Done</span>}{[8,10,13,18,20,21,26,37,38,39,43,44].includes(n)&&<small class="text-terminal-muted">{n===26?'09:'+String(i*15).padStart(2,'0'):descriptors[i]}</small>}
+    {[43,44].includes(n)&&<details><summary>Sub-steps</summary><ul><li>Verify fixture</li><li>Record result</li></ul></details>}
+   </li>)}
+  </ol></nav>
+  {[11,16,25,30,36,38].includes(n)&&<progress max={steps.length} value={active+1} data-step-progress aria-label="Workflow progress"></progress>}
+  <p data-final-output role="status" class="tui-type-meta">{n===3?'Processing fixture…':'Step '+(active+1)+' of '+steps.length+': '+steps[active]}</p>
+  <div class="tui-inline-flow"><Button size="sm" variant="outline" disabled={active===0} data-step-delta="-1">Back</Button><Button size="sm" data-step-delta="1">Continue</Button></div>
+ </div>}
+ {family==='carousel'&&<section class="tui-frame p-2 tui-flow min-w-0" aria-label={heading} data-carousel-study data-carousel-mode={carouselMode} data-slide="0">
+  <div class:list={['final-carousel',n===2&&'final-carousel--vertical',n===3&&'final-carousel--multiple',n===4&&'final-carousel--responsive',n===6&&'final-carousel--center',n===7&&'final-carousel--spacing']} tabindex="0" aria-label="Slides" data-slide-track>
+   {art.map((lines,i)=><figure class:list={['final-slide tui-frame',n===8&&'final-slide--overlay']} aria-label={captions[i]} data-slide-item>
+    <pre aria-hidden="true">{lines.join('\n')}</pre><figcaption>{captions[i]}</figcaption>
+   </figure>)}
+  </div>
+  <div class="tui-inline-flow"><Button size="sm" variant="outline" aria-label="Previous slide" data-slide-delta="-1">‹</Button><Button size="sm" variant="outline" aria-label="Next slide" data-slide-delta="1">›</Button>{n===5&&<Button size="sm" variant="outline" data-slide-play aria-pressed="false">Play</Button>}<span class="tui-type-meta" data-slide-count>1 / 5</span></div>
+  {(thumbnails||n===11)&&<div class="tui-inline-flow">{captions.map((c,i)=><Button size="sm" variant="outline" data-slide-goto={i} aria-label={'Show '+c} aria-pressed={i===0}>{thumbnails?art[i]?.[0]:'·'}</Button>)}</div>}
+ </section>}
+ {family==='chart'&&<figure class="tui-frame p-2 tui-flow min-w-0">
+  <figcaption class="tui-type-label">{heading}</figcaption>
+  {n<=12?<svg viewBox="0 0 260 118" role="img" aria-label={n===12?'Horizontal bars for weekdays':'Operations volume for weekdays'} class:list={['w-full',n===11&&'final-chart--rise']}>
+   <defs><pattern id={id+'-stripe'} width={n===5?7:5} height={n===5?7:5} patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="var(--tui-bg)" stroke-width="1"/></pattern><pattern id={id+'-dot'} width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="var(--tui-bg)"/></pattern></defs>
+   {data.map((row,i)=>{
+    const horizontal=n===12,x=horizontal?35:22+i*47,y=horizontal?5+i*22:102-row.value,w=horizontal?row.value*2.45:22,h=horizontal?11:row.value;
+    return <g><title>{row.label}: {row.value}</title><rect {x} {y} width={w} height={h} fill={(n===10&&i%2||n===5&&i<2)?'var(--tui-success)':'var(--tui-accent)'}/>
+      {[3,4,5,9].includes(n)&&<rect {x} {y} width={w} height={h} fill={'url(#'+id+([4,9].includes(n)?'-dot':'-stripe')+')'}/>}
+      {[6,7,8].includes(n)&&<path d={`M${x} ${y} l5 -5 h${w} l-5 5z`} fill="var(--tui-success)"/>}
+      {n===2&&<rect x={x+w+3} y={y+h*.26} width="11" height={h*.74} fill="var(--tui-success)"/>}
+      <text x={horizontal?2:x} y={horizontal?y+9:115} fill="var(--tui-muted)" font-size="9">{row.label}</text>
+    </g>;
+   })}
+  </svg>:n<=18?<AreaChart label={n===17?'Actual and forecast':'Five-day volume'} {data} texture={n===14||n===18?'hatched':n===15?'stepped':n===16?'dither':'solid'}/>
+    :[19,20,22].includes(n)?<div class="tui-flow"><DonutChart label="Volume share" {data}/>{[19,20].includes(n)&&<p>{n===20?'Total / five observations: ':'Total: '}{total}</p>}{n===22&&<fieldset class="tui-inline-flow"><legend>Highlight segment</legend>{data.map((r,i)=><label><input type="radio" name={id+'-segment'} value={r.label+': '+r.value} checked={i===0} data-chart-radio/> {r.label}</label>)}</fieldset>}</div>
+    :n===21?<PieChart label="Striped share" {data} texture="hatched"/>
+    :n<=24?<RadarChart label="Capacity by weekday" {data} texture={n===23?'hatched':'dither'}/>
+    :<div class="tui-flow">{data.map(r=><meter min="0" max="100" value={r.value} aria-label={r.label+': '+r.value}></meter>)}</div>}
+  {n===17&&<p class="tui-type-meta">Forecast · Sat 75, Sun 79</p>}
+  <details><summary>View values</summary><ul>{data.map(r=><li>{r.label} · {r.value}</li>)}</ul></details>
+  {n===22&&<output data-final-output>Mon: 38</output>}
+ </figure>}
+ {family==='gantt'&&<div class="tui-flow"><GanttChart label={heading} tasks={[{label:'Design',start:'2026-12-01',end:'2026-12-04',progress:100},{label:'Build',start:'2026-12-07',end:'2026-12-11',dependencies:['Design'],progress:60},{label:'Verify',start:'2026-12-14',end:'2026-12-16',dependencies:['Build'],progress:20}]}/>
+  <div class="tui-inline-flow">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((day,i)=><label><input type="checkbox" checked={i<5} value={day} data-workday/> {day}</label>)}</div><output data-final-output>5 working days per week</output></div>}
+</div>
+<style>
+ .final-step-items{display:flex;flex-wrap:wrap;gap:var(--tui-space-1);min-inline-size:0;}
+ .final-step-items>li{flex:1 1 9ch;padding:var(--tui-space-1);border-block-end:var(--tui-geometry-border) solid var(--tui-line);}
+ .final-step-button{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tui-space-1);min-block-size:var(--tui-control-sm);text-align:start;}
+ .final-step-mark{color:var(--tui-accent);}
+ .final-step-items li[aria-current]{border-color:var(--tui-accent);background:var(--tui-raised);}
+ .final-steps--vertical .final-step-items{display:grid;}
+ .final-steps--cards .final-step-items>li{border:var(--tui-geometry-border) solid var(--tui-line);}
+ .final-steps--top .final-step-items>li{border-block-start:var(--tui-geometry-emphasis) solid var(--tui-line);}
+ .final-steps--bottom .final-step-items>li{border-block-end-width:var(--tui-geometry-emphasis);}
+ .final-steps--segments .final-step-items>li{background:var(--tui-panel);}
+ .final-steps--below .final-step-button{display:grid;justify-items:center;}
+ .final-steps--start .final-step-button{justify-content:start;}
+ .final-steps--rail li{border-block-end:0;border-inline-start:var(--tui-geometry-emphasis) solid var(--tui-line);}
+ .final-steps--compact .final-step-items>li{padding:0 var(--tui-space-1);}
+ .final-steps--arrows .final-step-button{justify-content:space-between;inline-size:100%;}
+ .final-steps--filled .final-step-items>li{background:var(--tui-raised);}
+ .final-steps--outline .final-step-items>li{border:var(--tui-geometry-border) solid var(--tui-line);}
+ .final-steps--flat .final-step-items>li{border-color:transparent;}
+ .final-steps--end .final-step-items details{text-align:end;}
+ @media(prefers-reduced-motion:no-preference){.final-chart--rise g rect{transform-origin:bottom;animation:final-bar-enter var(--tui-motion-slow) ease-out both;}}
+ @keyframes final-bar-enter{from{opacity:.5;transform:scaleY(.5);}}
+ .final-steps--dotted .final-step-items>li{border-block-end-style:dotted;}
+ .final-carousel{display:flex;overflow:auto;max-inline-size:100%;min-inline-size:0;scroll-snap-type:x mandatory;gap:var(--tui-space-1);}
+ .final-slide{flex:0 0 100%;scroll-snap-align:start;min-inline-size:0;padding:var(--tui-space-2);background:var(--tui-panel);}
+ .final-slide pre{display:grid;place-content:center;min-block-size:5rem;color:var(--tui-accent);margin:0;}
+ .final-slide figcaption{border-block-start:var(--tui-geometry-border) solid var(--tui-line);padding-block-start:var(--tui-space-1);}
+ .final-carousel--multiple .final-slide,.final-carousel--responsive .final-slide{flex-basis:48%;}
+ .final-carousel--vertical{display:grid;max-block-size:9rem;scroll-snap-type:y mandatory;}
+ .final-carousel--center .final-slide{flex-basis:85%;scroll-snap-align:center;}
+ .final-carousel--spacing{gap:var(--tui-space-4);}
+ .final-slide--overlay figcaption{background:var(--tui-bg);padding:var(--tui-space-1);}
+</style>
+<script>
+ const finalPlay=new WeakMap<HTMLElement,number>();
+ function chooseStep(root:HTMLElement,target:number){
+  const rows=[...root.querySelectorAll<HTMLElement>('[data-step-li]')],current=Math.max(0,Math.min(rows.length-1,target));root.dataset.active=String(current);
+  for(const [i,li] of rows.entries()){if(i===current)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');
+   const m=li.querySelector<HTMLElement>('.final-step-mark');if(m){m.dataset.initial??=m.textContent??'';m.textContent=i<current?'✓':m.dataset.initial;}}
+  const p=root.querySelector('progress');if(p)p.value=current+1;
+  const out=root.querySelector('[data-final-output]'),label=rows[current]?.querySelector('button')?.getAttribute('aria-label')?.replace('Go to ','');
+  if(out)out.textContent='Step '+(current+1)+' of '+rows.length+': '+label;
+  const back=root.querySelector<HTMLButtonElement>('[data-step-delta="-1"]'),next=root.querySelector<HTMLButtonElement>('[data-step-delta="1"]');
+  if(back)back.disabled=current===0;if(next)next.disabled=current===rows.length-1;
+ }
+ function chooseSlide(root:HTMLElement,target:number){
+  const slides=[...root.querySelectorAll<HTMLElement>('[data-slide-item]')],track=root.querySelector<HTMLElement>('[data-slide-track]');if(!track||!slides.length)return;
+  const i=root.dataset.carouselMode==='bounded'?Math.min(slides.length-1,Math.max(0,target)):(target+slides.length)%slides.length,slide=slides[i];if(!slide)return;
+  root.dataset.slide=String(i);
+  if(track.classList.contains('final-carousel--vertical'))track.scrollTop+=slide.getBoundingClientRect().top-track.getBoundingClientRect().top;
+  else track.scrollLeft+=slide.getBoundingClientRect().left-track.getBoundingClientRect().left-(track.classList.contains('final-carousel--center')?(track.clientWidth-slide.offsetWidth)/2:0);
+  const out=root.querySelector('[data-slide-count]');if(out)out.textContent=(i+1)+' / '+slides.length;
+  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-slide-goto]'))button.setAttribute('aria-pressed',String(Number(button.dataset.slideGoto)===i));
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null;
+  if(!b)return;const steps=b.closest<HTMLElement>('[data-active]'),slides=b.closest<HTMLElement>('[data-carousel-study]');
+  if(steps&&b.dataset.setStep!==undefined)chooseStep(steps,Number(b.dataset.setStep));
+  if(steps&&b.dataset.stepDelta)chooseStep(steps,Number(steps.dataset.active)+Number(b.dataset.stepDelta));
+  if(slides&&b.dataset.slideDelta)chooseSlide(slides,Number(slides.dataset.slide)+Number(b.dataset.slideDelta));
+  if(slides&&b.dataset.slideGoto!==undefined)chooseSlide(slides,Number(b.dataset.slideGoto));
+  if(slides&&b.hasAttribute('data-slide-play')){
+   const timer=finalPlay.get(slides);
+   if(timer){clearInterval(timer);finalPlay.delete(slides);b.textContent='Play';b.setAttribute('aria-pressed','false');}
+   else{b.textContent='Pause';b.setAttribute('aria-pressed','true');finalPlay.set(slides,window.setInterval(()=>chooseSlide(slides,Number(slides.dataset.slide)+1),1600));}
+  }
+ });
+ document.addEventListener('change',e=>{
+  const f=e.target;if(!(f instanceof HTMLInputElement))return;const root=f.closest('[data-final-reui]'),out=root?.querySelector('[data-final-output]');if(!root||!out)return;
+  if(f.hasAttribute('data-workday'))out.textContent=root.querySelectorAll('[data-workday]:checked').length+' working days per week';
+  if(f.hasAttribute('data-chart-radio'))out.textContent=f.value;
+ });
+</script>

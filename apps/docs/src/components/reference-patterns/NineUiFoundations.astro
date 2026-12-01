@@ -1,0 +1,165 @@
+---
+import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
+
+interface Props { id: string }
+const { id } = Astro.props;
+const badge = {
+  'badge-demo': ['neutral', 'Queued'],
+  'badge-outline-demo': ['neutral', 'Scheduled'],
+  'badge-secondary-demo': ['neutral', 'Draft'],
+  'badge-success-demo': ['success', 'Passed'],
+  'badge-warning-demo': ['warning', 'Needs review'],
+  'badge-info-demo': ['accent', 'Info'],
+  'badge-danger-demo': ['danger', 'Failed'],
+} as const;
+const badgeProps = badge[id as keyof typeof badge];
+const fieldId = `nine-${id}-field`;
+const errorId = fieldId + '-error';
+const invalid = id.endsWith('-error-demo');
+const disabled = id.endsWith('-disabled-demo');
+const portrait = '/images/reference-operator.svg';
+const radioOptions = disabled
+  ? [{value:'email',label:'Email'}, {value:'sms',label:'SMS'}, {value:'both',label:'Email and SMS'}]
+  : [{value:'basic',label:'Basic'}, {value:'standard',label:'Standard'}, {value:'premium',label:'Premium'}];
+const tools = ['Index', 'Gateway', 'Cache', 'Scheduler', 'Queue', 'Monitor', 'Ledger', 'Archive'];
+const alignOptions = [{value:'left',label:'Left'}, {value:'center',label:'Center'}, {value:'right',label:'Right'}];
+const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'}, {value:'underline',label:'Underline'}];
+---
+{badgeProps && <Badge tone={badgeProps[0]} class:list={[id === 'badge-outline-demo' && 'bg-transparent', id === 'badge-secondary-demo' && 'bg-terminal-panel text-terminal-muted']}>{badgeProps[1]}</Badge>}
+{id.startsWith('checkbox-') && id !== 'checkbox-group-demo' && <div class="tui-flow">
+  <Checkbox
+    label={id === 'checkbox-with-label-demo' ? 'Accept workspace rules' : undefined}
+    aria-label={id !== 'checkbox-with-label-demo' ? 'Accept workspace rules' : undefined}
+    disabled={disabled}
+    aria-invalid={invalid || undefined}
+    aria-describedby={invalid ? errorId : undefined}
+  />
+  {invalid && <p id={errorId} class="tui-type-meta text-terminal-danger">Confirm the workspace rules before continuing.</p>}
+</div>}
+{id === 'label-demo' && <div class="tui-inline-flow items-center">
+  <Label for={fieldId}>Accept the usage policy</Label>
+  <Checkbox id={fieldId} />
+</div>}
+{id.startsWith('switch-') && <Switch label={id === 'switch-with-label-demo' ? 'Use reduced bandwidth' : 'Enable local notifications'} class:list={[id !== 'switch-with-label-demo' && '[&>span:last-child]:sr-only']} disabled={disabled} />}
+{id.startsWith('textarea-') && <div class="tui-flow">
+  <Label for={fieldId}>Operator notes</Label>
+  <Textarea id={fieldId} size="sm" rows={2} placeholder="Add your notes" disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} />
+  {invalid && <p id={errorId} class="tui-type-meta text-terminal-danger">Enter a note before submitting.</p>}
+</div>}
+{id.startsWith('input-') && id !== 'input-with-icons-demo' && <div class="tui-flow">
+  <Label for={fieldId}>Operator name</Label>
+  <Input id={fieldId} placeholder="Name" disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} />
+  {invalid && <p id={errorId} class="tui-type-meta text-terminal-danger">Enter the operator name.</p>}
+</div>}
+{id === 'input-with-icons-demo' && <tui-nine-foundation class="tui-flow">
+  <Label for={fieldId}>Demonstration passphrase</Label>
+  <InputGroup>
+    <span slot="before" aria-hidden="true">#</span>
+    <Input id={fieldId} type="password" data-nine-password autocomplete="off" value="sample-only" />
+    <Button slot="after" type="button" variant="quiet" size="sm" aria-controls={fieldId} data-nine-visibility hidden>Show</Button>
+  </InputGroup>
+</tui-nine-foundation>}
+{id === 'kbd-demo' && <p class="tui-inline-flow items-center"><KeyChord keys={['Ctrl', 'K']} /> <span>Open commands</span></p>}
+{id === 'meter-demo' && <Meter label="Tasks complete" value={4} max={5} />}
+{id === 'separator-demo' && <div class="tui-flow">
+  <p>Workspace resources</p>
+  <Separator />
+  <div class="tui-inline-flow items-stretch"><span>Docs</span><Separator vertical /><span>Registry</span><Separator vertical /><span>Support</span></div>
+</div>}
+{id === 'toggle-group-demo' && <SegmentedControl name={fieldId} legend="Text alignment" options={alignOptions} value="left" />}
+{id === 'toggle-group-multiple-demo' && <SegmentedControl name={fieldId} legend="Text emphasis" options={typeOptions} multiple value={['bold']} />}
+{id.startsWith('progress-') && <tui-nine-foundation class="tui-flow">
+  <div class="tui-inline-flow items-baseline justify-between">
+    <span class="tui-type-label">Sample index</span>{id === 'progress-with-value-demo' && <output data-nine-progress-value aria-live="off">0%</output>}
+  </div>
+  <Progress label="Sample indexing progress" value={0} data-nine-progress />
+  <Button type="button" variant="outline" size="sm" data-nine-start hidden>Run sample</Button>
+</tui-nine-foundation>}
+{id === 'aspect-ratio-demo' && <AspectRatio ratio={16 / 9} class="tui-frame bg-terminal-panel">
+  <span class="grid size-full place-items-center">[ 16 : 9 ]</span>
+</AspectRatio>}
+{id === 'avatar-demo' && <Avatar src={portrait} alt="Operator portrait" initials="RK" />}
+{id === 'avatar-with-fallback-demo' && <Avatar initials="RK" aria-label="Riley Kim" />}
+{id === 'avatar-sizes-demo' && <div class="tui-inline-flow items-center">
+  {(['sm','md','lg'] as const).map(size => <Avatar src={portrait} alt={`Operator portrait, ${size}`} initials="RK" size={size} />)}
+</div>}
+{id === 'avatar-group-demo' && <ul class="flex items-center gap-0.5" aria-label="On-call operators">
+  {['Riley Kim','Lee Chen','Ari Dean'].map((name,i) => <li><Avatar src={`/images/reference-operator${i ? '-' + (i+1) : ''}.svg`} alt={name} initials={name.split(' ').map(n=>n[0]).join('')} /></li>)}
+</ul>}
+{id === 'skeleton-demo' && <div class="tui-frame tui-cell-inset tui-flow">
+  <AspectRatio ratio={16 / 9} class="tui-frame bg-terminal-raised" aria-hidden="true" />
+  <Skeleton lines={4} label="Loading overview illustration and details" />
+</div>}
+{id === 'scroll-area-demo' && <div class="tui-frame tui-cell-inset max-h-40 overflow-y-auto focus-visible:outline" tabindex="0" role="region" aria-label="Service list">
+  <ul class="tui-flow">{tools.map(tool=><li class="tui-frame tui-cell-inset">{tool}</li>)}</ul>
+</div>}
+{id === 'scroll-area-horizontal-demo' && <div class="tui-frame tui-cell-inset overflow-x-auto focus-visible:outline" tabindex="0" role="region" aria-label="Service strip">
+  <ul class="flex w-max gap-2">{tools.map(tool=><li class="tui-frame tui-cell-inset">{tool}</li>)}</ul>
+</div>}
+{id === 'collapsible-demo' && <Accordion title="Show sample recovery codes">
+  <ul class="tui-flow"><li><code>DEMO-SET-A</code></li><li><code>DEMO-SET-B</code></li><li><code>DEMO-SET-C</code></li></ul>
+</Accordion>}
+{id.startsWith('radio-group-') && <Radio name={fieldId} legend={disabled ? 'Notification channel (unavailable)' : 'Workspace plan'} options={radioOptions} disabled={disabled} />}
+{id === 'checkbox-group-demo' && <tui-nine-foundation class="tui-flow">
+  <div data-nine-select-all hidden><Checkbox label="Select all alerts" data-nine-master /></div>
+  <fieldset class="tui-selection-group">
+    <legend class="tui-label">Alert channels</legend>
+    <div class="tui-flow">
+      {['Builds','Deployments','Incidents','Reports'].map(channel => <Checkbox label={channel} data-nine-option />)}
+    </div>
+  </fieldset>
+</tui-nine-foundation>}
+<script>
+  class TuiNineFoundation extends HTMLElement {
+    connectedCallback() {
+      const master = this.querySelector<HTMLInputElement>('[data-nine-master]');
+      const selectAll = this.querySelector<HTMLElement>('[data-nine-select-all]');
+      const options = [...this.querySelectorAll<HTMLInputElement>('[data-nine-option]')];
+      if (master && selectAll && options.length) {
+        selectAll.hidden = false;
+        const update = () => {
+          const count = options.filter(option => option.checked).length;
+          master.checked = count === options.length;
+          master.indeterminate = count > 0 && count < options.length;
+        };
+        master.onchange = () => {
+          for (const option of options) option.checked = master.checked;
+          update();
+        };
+        for (const option of options) option.onchange = update;
+        update();
+      }
+      const password = this.querySelector<HTMLInputElement>('[data-nine-password]');
+      const visibility = this.querySelector<HTMLButtonElement>('[data-nine-visibility]');
+      if (password && visibility) {
+        visibility.hidden = false;
+        visibility.onclick = () => {
+          const reveal = password.type === 'password';
+          password.type = reveal ? 'text' : 'password';
+          visibility.textContent = reveal ? 'Hide' : 'Show';
+        };
+      }
+
+      const progress = this.querySelector<HTMLProgressElement>('[data-nine-progress]');
+      const output = this.querySelector<HTMLOutputElement>('[data-nine-progress-value]');
+      const start = this.querySelector<HTMLButtonElement>('[data-nine-start]');
+      if (progress && start) {
+        start.hidden = false;
+        start.onclick = () => {
+          start.disabled = true;
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          let step = 0;
+          const update = () => {
+            step = reduced ? 100 : Math.min(step + 10, 100);
+            progress.value = step;
+            if (output) output.value = `${step}%`;
+            if (step < 100 && this.isConnected) setTimeout(update, 120);
+            else start.disabled = false;
+          };
+          update();
+        };
+      }
+    }
+  }
+  if (!customElements.get('tui-nine-foundation')) customElements.define('tui-nine-foundation', TuiNineFoundation);
+</script>

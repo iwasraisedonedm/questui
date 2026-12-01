@@ -1,0 +1,93 @@
+---
+import { Avatar, Input, Label, MultiSelect, Select, Slider, Tabs } from 'questui';
+interface Props { id: string }
+const { id } = Astro.props;
+const fruits = ['Apple','Banana','Cherry'];
+const roots = ['Carrot','Potato','Turnip'];
+const users = ['Riley Kim','Lee Chen','Ari Dean'];
+const disabledTab = id === 'tabs-disabled-demo';
+const viewId = 'study-' + id;
+---
+{id === 'select-demo' && <Select label="Select a fruit">
+  <option value="" selected disabled>Select an option</option>
+  {fruits.map(item=><option>{item}</option>)}
+</Select>}
+{id === 'select-with-groups-demo' && <Select label="Choose a grocery">
+  <option value="" selected disabled>Choose a grocery</option>
+  <optgroup label="Fruits">{fruits.map(item=><option>{item}</option>)}</optgroup>
+  <optgroup label="Vegetables">{roots.map(item=><option>{item}</option>)}</optgroup>
+</Select>}
+{id === 'select-multiple-demo' && <MultiSelect label="Choose multiple groceries" options={[...fruits,...roots].map(item=>({value:item.toLowerCase(),label:item}))} />}
+{id === 'select-with-custom-value-demo' && <tui-nine-choices class="tui-flow">
+  <Select label="Assign owner" data-nine-assignee>
+    <option value="">Unassigned</option>
+    {users.map((person,i)=><option value={String(i)}>{person}</option>)}
+  </Select>
+  <div data-nine-assignee-result class="tui-flow">
+    <p class="tui-type-meta" role="status" data-nine-selected>No owner selected.</p>
+    {users.map((person,i)=><span data-nine-person={i} hidden>
+      <Avatar src={`/images/reference-operator${i ? '-' + (i+1) : ''}.svg`} alt="" aria-hidden="true" initials={person.split(' ').map(n=>n[0]).join('')} />
+    </span>)}
+  </div>
+</tui-nine-choices>}
+{id.startsWith('slider-') && id !== 'slider-range-demo' && <Slider label="Output level" value={50} disabled={id === 'slider-disabled-demo'} showValue={id === 'slider-with-value-demo'} unit="%" />}
+{id === 'slider-range-demo' && <tui-nine-choices class="tui-flow">
+  <fieldset class="tui-flow">
+    <legend class="tui-label">Working range</legend>
+    <Slider label="Minimum" value={20} data-nine-lower unit="%" />
+    <Slider label="Maximum" value={80} data-nine-upper unit="%" />
+  </fieldset>
+</tui-nine-choices>}
+{id.startsWith('tabs-') && <div class="tui-flow">
+  <Tabs
+    label="Account mode" class={id === 'tabs-underline-demo' ? undefined : 'nine-tab-boxes'}
+    tabs={[{id:'signin',label:'Sign in',content:''},{id:'enroll',label:'Enroll',content:'',disabled:disabledTab}]}
+  >
+    <div slot="signin" class="tui-frame tui-cell-inset tui-flow">
+      <Label for={viewId+'-email'}>Email</Label>
+      <Input id={viewId+'-email'} type="email" placeholder="operator@example.invalid" autocomplete="off" />
+      <Label for={viewId+'-password'}>Access phrase</Label>
+      <Input id={viewId+'-password'} type="password" placeholder="Local demo only" autocomplete="off" />
+      <p class="tui-type-meta">This preview does not submit your details.</p>
+    </div>
+    {!disabledTab && <div slot="enroll" class="tui-frame tui-cell-inset tui-flow">
+      <Label for={viewId+'-new-email'}>New account email</Label>
+      <Input id={viewId+'-new-email'} type="email" placeholder="operator@example.invalid" autocomplete="off" />
+      <Label for={viewId+'-new-password'}>Choose an access phrase</Label>
+      <Input id={viewId+'-new-password'} type="password" placeholder="Local demo only" autocomplete="off" />
+      <p class="tui-type-meta">Enrollment is not connected to a service.</p>
+    </div>}
+  </Tabs>
+  {disabledTab && <p class="tui-type-meta">Enrollment is reserved for workspace administrators.</p>}
+</div>}
+<script>
+  class TuiNineChoices extends HTMLElement {
+    connectedCallback() {
+      const select = this.querySelector<HTMLSelectElement>('[data-nine-assignee]');
+      const display = this.querySelector<HTMLElement>('[data-nine-selected]');
+      if (select && display) select.onchange = () => {
+        display.textContent = select.value ? 'Owner: '+select.selectedOptions[0]?.textContent : 'No owner selected.';
+        for (const portrait of this.querySelectorAll<HTMLElement>('[data-nine-person]')) portrait.hidden = portrait.dataset.ninePerson !== select.value;
+      };
+      const lower = this.querySelector<HTMLInputElement>('[data-nine-lower]');
+      const upper = this.querySelector<HTMLInputElement>('[data-nine-upper]');
+      if (lower && upper) {
+        this.oninput = event => {
+          if (event.target === lower && lower.valueAsNumber > upper.valueAsNumber) lower.value = upper.value;
+          if (event.target === upper && upper.valueAsNumber < lower.valueAsNumber) upper.value = lower.value;
+        };
+      }
+    }
+  }
+  if (!customElements.get('tui-nine-choices')) customElements.define('tui-nine-choices', TuiNineChoices);
+</script>
+<style is:global>
+  .nine-tab-boxes .tui-tabs__list button { border: var(--tui-geometry-border) solid var(--tui-line); }
+  .nine-tab-boxes .tui-tabs__list button + button { border-inline-start: 0; }
+  .nine-tab-boxes .tui-tabs__list button[aria-selected="true"] {
+    background: var(--tui-raised);
+    color: var(--tui-fg);
+    text-decoration: underline;
+    text-underline-offset: var(--tui-space-1);
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+import { Button, DatePicker, Input, Label, OTPInput, Pagination, Table } from 'questui';
+interface Props { id: string }
+const { id } = Astro.props;
+const rows = [
+  ['API gateway', '2024', '99.9%'], ['Log capture', '2024', '99.8%'], ['Job queue', '2023', '99.7%'],
+  ['Cache service', '2024', '99.6%'], ['Snapshot vault', '2024', '99.6%'], ['Archive index', '2023', '99.5%'],
+  ['Event ledger', '2022', '99.3%'], ['Metrics bridge', '2023', '99.2%'], ['Task router', '2022', '99.0%'], ['Mock relay', '2021', '98.9%'],
+];
+const pages = ['System inventory','Service ownership','Verification cadence','Recovery notes','Access policy','Archived records'];
+---
+{ id === 'date-picker-demo' && <DatePicker label="Review date" name="review-date" /> }
+{ id === 'form-demo' && <tui-nine-task class="tui-flow">
+  <form method="dialog" class="tui-flow" data-nine-form>
+    <div class="tui-flow">
+      <Label for="nine-display-name" required>Display name</Label>
+      <Input id="nine-display-name" name="displayName" minlength={3} required aria-describedby="nine-display-hint nine-display-error" placeholder="Local sample only" />
+      <p id="nine-display-hint" class="tui-type-meta">Use at least three characters.</p>
+      <p id="nine-display-error" data-nine-error class="tui-type-meta text-terminal-danger"></p>
+    </div>
+    <div class="tui-flow">
+      <Label for="nine-form-email" required>Email</Label>
+      <Input id="nine-form-email" name="email" type="email" required aria-describedby="nine-email-hint nine-email-error" placeholder="operator@example.invalid" />
+      <p id="nine-email-hint" class="tui-type-meta">Use a sample address. This demo sends nothing.</p>
+      <p id="nine-email-error" data-nine-error class="tui-type-meta text-terminal-danger"></p>
+    </div>
+    <Button type="submit" size="sm" hidden data-nine-form-submit>Check details</Button>
+  </form>
+  <p role="status" class="tui-type-meta" data-nine-task-status>Ready for a sample.</p>
+</tui-nine-task> }
+{ id === 'input-otp-demo' && <tui-nine-task class="tui-flow nine-code">
+  <OTPInput label="Six-digit sample code" length={6} id="nine-code" aria-describedby="nine-otp-hint" data-nine-otp />
+  <div class="tui-inline-flow" aria-hidden="true">
+    {[0,1].map(group=><span class="inline-flex">{[0,1,2].map(cell=><span class="tui-frame px-1" data-nine-digit={group*3+cell}>·</span>)}</span>)}
+  </div>
+  <p id="nine-otp-hint" class="tui-type-meta">Type or paste six sample digits. The two groups mirror the single input.</p>
+</tui-nine-task> }
+{ id === 'table-demo' && <Table caption="Ranked sample services" compact>
+  <thead><tr><th scope="col">Service</th><th scope="col">Since</th><th scope="col" class="text-right">Uptime</th></tr></thead>
+  <tbody>{rows.map(([name,year,rate])=><tr><th scope="row">{name}</th><td>{year}</td><td class="text-right tabular-nums">{rate}</td></tr>)}</tbody>
+</Table> }
+{ id === 'pagination-demo' && <tui-nine-task class="tui-flow">
+  {pages.map((page,i)=><div class="tui-flow" data-nine-page={i}>
+    <Pagination page={i+1} totalPages={pages.length} hrefForPage={page=>`#nine-page-${page}`} label="Inventory pages" />
+    <p class="tui-type-meta scroll-mt-4" id={`nine-page-${i+1}`}>Page {i+1} of {pages.length} · {page}</p>
+  </div>)}
+</tui-nine-task> }
+{ id === 'number-field-demo' && <tui-nine-task class="tui-flow">
+  <Label for="nine-number-field">Retry limit</Label>
+  <Input id="nine-number-field" type="number" min={0} max={100} step={1} value="5" data-nine-number />
+  <p class="tui-type-meta" data-nine-scrub hidden><span aria-hidden="true">↔</span> Drag here to adjust. Or use arrow keys in the number field.</p>
+</tui-nine-task> }
+<script>
+  class TuiNineTask extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector<HTMLFormElement>('[data-nine-form]');
+      const submit = this.querySelector<HTMLButtonElement>('[data-nine-form-submit]');
+      const result = this.querySelector<HTMLElement>('[data-nine-task-status]');
+      if (form && submit && result) {
+        submit.hidden = false;
+        form.noValidate = true;
+        const fields = Array.from(form.querySelectorAll('input'));
+        const check = (field: HTMLInputElement) => {
+          const feedback = field.parentElement?.querySelector('[data-nine-error]');
+          const okay = field.validity.valid && (field.name !== 'displayName' || field.value.trim().length >= 3);
+          field.setAttribute('aria-invalid', String(!okay));
+          if (feedback) feedback.textContent = okay ? '' : field.name === 'email' ? 'Enter a complete sample email address.' : 'Enter at least three characters.';
+          return okay;
+        };
+        form.oninput = event => {
+          if (event.target instanceof HTMLInputElement && event.target.hasAttribute('aria-invalid')) check(event.target);
+        };
+        form.onsubmit = event => {
+          event.preventDefault();
+          const invalid = fields.filter(field => !check(field));
+          result.textContent = invalid.length ? 'Check the highlighted fields.' : 'Sample details are valid. Nothing was submitted.';
+          invalid[0]?.focus();
+        };
+      }
+      const otp = this.querySelector<HTMLInputElement>('[data-nine-otp]');
+      const digits = this.querySelectorAll<HTMLElement>('[data-nine-digit]');
+      if (otp) otp.oninput = () => {
+        otp.value = otp.value.replace(/[^0-9]/g,'').slice(0,6);
+        digits.forEach((slot,i) => slot.textContent = otp.value[i] ?? '·');
+      };
+      const pages = [...this.querySelectorAll<HTMLElement>('[data-nine-page]')];
+      if (pages.length) pages.forEach((page,i) => page.hidden = i!==1);
+      if (pages.length) this.onclick = event => {
+        const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#nine-page-"]') : null;
+        if (!link) return;
+        const index = Number(link.hash.split('-').at(-1))-1;
+        if (!pages[index]) return;
+        event.preventDefault();
+        pages.forEach((p,i)=>p.hidden=i!==index);
+        pages[index].querySelector<HTMLAnchorElement>('a')?.focus();
+      };
+      const field = this.querySelector<HTMLInputElement>('[data-nine-number]');
+      const scrub = this.querySelector<HTMLElement>('[data-nine-scrub]');
+      if (field && scrub) {
+        scrub.hidden = false;
+        let start = 0;
+        let initial = 0;
+        scrub.onpointerdown = event => {
+          if (!event.isPrimary || event.button !== 0) return;
+          scrub.setPointerCapture(event.pointerId);
+          start = event.clientX;
+          initial = field.valueAsNumber || 0;
+        };
+        scrub.onpointermove = event => {
+          if (!scrub.hasPointerCapture(event.pointerId)) return;
+          field.valueAsNumber = Math.max(0,Math.min(100,initial+Math.round((event.clientX-start)/6)));
+        };
+      }
+    }
+  }
+  if (!customElements.get('tui-nine-task')) customElements.define('tui-nine-task', TuiNineTask);
+</script>
+<style>
+  [data-nine-digit] + [data-nine-digit] { border-inline-start: 0; }
+  [data-nine-scrub] { cursor: ew-resize; touch-action: pan-y; }
+  [data-nine-error]:empty { display: none; }
+</style>

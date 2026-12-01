@@ -1,0 +1,130 @@
+---
+import { Avatar,Button } from 'questui';
+interface Props {id:string;index:number; nine?:boolean; uiable?:string}
+type Result=[label:string,mark:string,key?:string,detail?:string,disabled?:boolean];
+type Bucket={label:string;items:Result[]};
+const {id,index,nine,uiable}=Astro.props;
+const settings:Bucket={label:'Settings',items:[['Profile','@','⌘P'],['Billing','$','⌘B'],['Settings','⚙','⌘S']]};
+const suggestions:Bucket={label:'Suggestions',items:[['Calendar','▤'],['Search emoji','⌕'],['Calculator','#',undefined,undefined,index===0]]};
+const config:{trigger:string;placeholder:string;empty:string;groups:Bucket[]}[]=[
+ {trigger:'Commands',placeholder:'Type a command or search…',empty:'No results found.',groups:[suggestions,settings]},
+ {trigger:'Open command',placeholder:'Type a command or search…',empty:'No results found.',groups:[settings]},
+ {trigger:'Open command',placeholder:'Type a command or search…',empty:'No results found.',groups:[suggestions,settings]},
+ {trigger:'Open command',placeholder:'Type a command or search…',empty:'No results found.',groups:[
+  {label:'Navigation',items:[['Home','⌂','⌘H'],['Inbox','✉','⌘I'],['Dashboard','▦','⌘D'],['Search','⌕','⌘F']]},
+  {label:'Actions',items:[['New file','+','⌘N'],['New folder','▤','⇧⌘N'],['Copy','▣','⌘C'],['Cut','×','⌘X'],['Paste','↓','⌘V'],['Delete','−','⌫']]},
+  {label:'View',items:[['Grid view','▦'],['List view','≡'],['Zoom in','+','⌘+'],['Zoom out','−','⌘−']]},
+  {label:'Account',items:[['Profile','@'],['Settings','⚙'],['Log out','↪']]},
+ ]},
+ {trigger:'Search files…',placeholder:'Search files by name…',empty:'No files found.',groups:[{label:'Files',items:[
+  ['README.md','▤',undefined,'docs/README.md'],['layout.astro','▤',undefined,'src/layouts/layout.astro'],['Button.astro','▤',undefined,'src/components/Button.astro'],['theme.css','▤',undefined,'src/styles/theme.css'],['package.json','▤',undefined,'package.json'],
+ ]}]},
+ {trigger:'Search users',placeholder:'Search by name or email…',empty:'No users found.',groups:[{label:'Team members',items:[
+  ['Alex Johnson','AJ',undefined,'alex@example.test'],['Casey Liu','CL',undefined,'casey@example.test'],['Sam Rivera','SR',undefined,'sam@example.test'],['Jamie Morgan','JM',undefined,'jamie@example.test'],
+ ]}]},
+ {trigger:'Quick actions',placeholder:'What do you need?',empty:'No actions found.',groups:[
+  {label:'Create',items:[['New project','+','⌘N'],['New folder','▤','⌘⇧N'],['Invite teammate','@','⌘I']]},
+  {label:'Navigate',items:[['Dashboard','▦','⌘D'],['Activity','≡','⌘⇧I']]},
+  {label:'System',items:[['Toggle theme','◐','⌘⇧D'],['Quit workspace','↪','⌘Q']]},
+ ]},
+ {trigger:'Search everything',placeholder:'Search or jump to…',empty:'No results found.',groups:[
+  {label:'Favorites',items:[['Team dashboard','☆'],['Design guide','☆']]},
+  {label:'Recent',items:[['Last deployment','◷'],['Settings','◷'],['Runbook','◷'],['Release notes','◷']]},
+  {label:'Quick links',items:[['Documentation','→'],['Support','→'],['Keyboard shortcuts','→']]},
+ ]},
+];
+const uiableCases:Record<string,{trigger:string;placeholder:string;empty:string;groups:Bucket[]}>={
+  'developer-actions':{trigger:'Developer actions',placeholder:'Filter local commands',empty:'No commands match.',groups:[{label:'Repository',items:[['Run preview build','↻'],['Review branch','┬'],['Inspect failing checks','!'],['Open local stack','▣']]}]},
+  'search-filter':{trigger:'Find a resource',placeholder:'Search by resource name',empty:'No resources match.',groups:[
+    {label:'Design',items:[['Design contract','◇'],['Token catalog','▦']]},{label:'Documentation',items:[['Build guide','▤'],['Layout notes','≡']]},{label:'Product',items:[['Service inventory','▣'],['Roadmap','↗']]}]},
+  'with-description':{trigger:'Find an operator',placeholder:'Search the sample directory',empty:'No operators match.',groups:[{label:'Operators',items:[['Riley Kim','RK',undefined,'Engineer · riley@example.invalid'],['Ari Dean','AD',undefined,'Design lead · ari@example.invalid']]}]},
+};
+const fixture=uiable&&uiableCases[uiable]?uiableCases[uiable]:nine?{trigger:'Open commands',placeholder:'Search workspace commands',empty:'No matching commands.',groups:[
+ {label:'Actions',items:[['New project','+','Ctrl N'],['Invite operator','@','Ctrl I']]},
+ {label:'Navigate',items:[['Dashboard','▦'],['Directory','≡'],['Activity','→']]}
+ ] as Bucket[]}:config[index];
+const modal=uiable?['dialog','invite-members'].includes(uiable):index!==0;
+const Shell=modal?'dialog':'div';
+---
+{fixture&&<div data-study-command data-empty={fixture.empty} class="tui-flow">
+  {modal&&<Button variant="outline" size="sm" aria-controls={id+'-command'} aria-haspopup="dialog" data-command-open>{fixture.trigger}{index===4&&<kbd>⌘K</kbd>}</Button>}
+  <Shell id={id+'-command'} aria-labelledby={id+'-command-title'} class:list={['tui-frame tui-cell-inset study-command', modal&&'study-command-modal']}>
+    <header class="flex items-center justify-between gap-2"><h5 class="tui-type-label" id={id+'-command-title'}>{fixture.trigger}</h5>{modal&&<Button size="sm" variant="quiet" aria-label="Close command search" data-command-close>×</Button>}</header>
+    <input type="search" class="tui-control study-command-input" aria-label="Search commands" placeholder={fixture.placeholder} autocomplete="off" data-command-query />
+    <div data-command-results class="study-command-results" tabindex="-1">
+     {fixture.groups.map((group,i)=><section aria-labelledby={id+'-cmd-group-'+i} data-command-group>
+       <h6 class="tui-type-label text-terminal-muted border-b border-terminal-line" id={id+'-cmd-group-'+i}>{group.label}</h6>
+       <ul>
+        {group.items.map(([label,mark,key,detail,disabled])=><li data-command-entry data-search={[label,key,detail].join(' ').toLowerCase()}>
+         <button type="button" class="study-command-option" disabled={disabled} data-command-option={label}>
+          {index===5?<Avatar initials={mark} size="sm" aria-hidden="true" />:<span aria-hidden="true">{mark}</span>}
+          <span>{label}{detail&&<small class="block text-terminal-muted break-words">{detail}</small>}</span>{key&&<kbd>{key}</kbd>}
+         </button>
+        </li>)}
+       </ul>
+     </section>)}
+    </div>
+    <p role="status" class="tui-type-meta" data-command-status></p>
+  </Shell>
+  {modal&&<p role="status" class="tui-type-meta" data-command-commit></p>}
+</div>}
+<style>
+ .study-command { display:grid; gap:var(--tui-space-2); min-inline-size:0; }
+ .study-command-modal { position:fixed; margin:auto; inline-size:min(34rem,calc(100vw - 2rem)); max-block-size:calc(100dvh - 2rem); color:var(--tui-fg); background:var(--tui-panel); }
+ dialog.study-command-modal:not([open]){display:none}
+ .study-command-modal::backdrop { background:var(--tui-bg); opacity:.8; }
+ .study-command-input { min-inline-size:0; inline-size:100%; }
+ .study-command-results { max-block-size:18rem; overflow:auto; }
+ .study-command-option { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:var(--tui-space-2); inline-size:100%; text-align:start; min-block-size:var(--tui-control-sm); padding-inline:var(--tui-space-1); overflow-wrap:anywhere; }
+ .study-command-option:is(:hover,:focus-visible) { background:var(--tui-raised); }
+ .study-command-option:disabled { opacity:.6; }
+ .study-command-option kbd { white-space:nowrap; }
+</style>
+<script>
+  function setupCommandStudies(){
+    for(const root of document.querySelectorAll<HTMLElement>('[data-study-command]')){
+      if(root.dataset.ready)continue;
+      const query=root.querySelector<HTMLInputElement>('[data-command-query]');
+      const status=root.querySelector<HTMLElement>('[data-command-status]');
+      if(!query||!status)continue;
+      root.dataset.ready='true';
+      const dialog=root.querySelector('dialog'), trigger=root.querySelector<HTMLButtonElement>('[data-command-open]');
+      const entries=Array.from(root.querySelectorAll<HTMLElement>('[data-command-entry]'));
+      const groups=Array.from(root.querySelectorAll<HTMLElement>('[data-command-group]'));
+      const options=()=>entries.flatMap(row=>row.hidden?[]:Array.from(row.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')));
+      const filter=()=>{
+        const terms=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        for(const row of entries)row.hidden=!terms.every(t=>row.dataset.search?.includes(t));
+        for(const group of groups)group.hidden=!group.querySelector('[data-command-entry]:not([hidden])');
+        status.textContent=entries.some(row=>!row.hidden)?'':root.dataset.empty??'No results found.';
+      };
+      const open=()=>{if(!dialog||dialog.open)return;query.value='';filter();dialog.showModal();query.focus();};
+      trigger?.addEventListener('click',open);
+      root.querySelector('[data-command-close]')?.addEventListener('click',()=>dialog?.close());
+      dialog?.addEventListener('close',()=>trigger?.focus());
+      trigger?.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();open();}});
+      root.addEventListener('input',filter);
+      root.addEventListener('click',event=>{
+        const button=event.target instanceof Element?event.target.closest<HTMLButtonElement>('[data-command-option]'):null;
+        if(!button)return;
+        const output=root.querySelector('[data-command-commit]')??status;
+        output.textContent=button.dataset.commandOption+' selected in this preview.';
+        dialog?.close();
+      });
+      root.addEventListener('keydown',event=>{
+        if(event.isComposing||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+        const available=options(), active=document.activeElement;
+        const i=available.indexOf(active as HTMLButtonElement);
+        if(active!==query&&i<0)return;
+        if(active===query&&event.key==='Escape'&&dialog?.open){event.preventDefault();dialog.close();return;}
+        if(active===query&&event.key==='Enter'&&available.length){event.preventDefault();available[0]?.click();return;}
+        if(!available.length)return;
+        const last=available.length-1;
+        const j=event.key==='ArrowDown'?(i+1)%available.length:event.key==='ArrowUp'?(i<=0?last:i-1):
+          i>=0&&event.key==='Home'?0:i>=0&&event.key==='End'?last:-1;
+        if(j>=0){event.preventDefault();available[j]?.focus();}
+      });
+    }
+  }
+  setupCommandStudies();document.addEventListener('astro:page-load',setupCommandStudies);
+</script>

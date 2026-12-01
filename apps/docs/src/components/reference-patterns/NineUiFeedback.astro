@@ -1,0 +1,122 @@
+---
+import { Button, Menu, Toast, Tooltip } from 'questui';
+interface Props { id: string }
+const { id } = Astro.props;
+const toast = id.startsWith('toast') || id.startsWith('sonner');
+const secondary = id.startsWith('sonner');
+const rich = id.includes('rich-colors');
+const asyncState = id.includes('promise');
+const actionable = id.includes('action');
+const separator = id.includes('custom-separator') ? '/' : '›';
+const anchors = [{label:'Docs',href:'#dry-run'},{label:'Themes',href:'#schedule-window'}];
+const tones = ['info','success','warning','danger'] as const;
+---
+<tui-nine-feedback class="tui-flow" data-feedback-case={id}>
+  {toast && <>
+    <div class="tui-inline-flow">
+      {rich ? tones.map(tone=><Button size="sm" variant="outline" data-feedback-kind={tone}>{tone}</Button>)
+        : <Button size="sm" data-feedback-kind="info">{asyncState?'Run sample request':actionable?'Queue sample message':'Show notice'}</Button>}
+    </div>
+    <p class="tui-type-meta" role="status" data-feedback-live>No notices yet.</p>
+    <div class:list={['tui-flow',secondary&&'nine-sonner-position']} aria-label="Preview notifications">
+      {tones.map(tone=><div hidden data-feedback-panel={tone}>
+        <Toast {tone} dismissible={false}>
+          <div class="tui-flow">
+            <strong data-feedback-message>Sample event</strong>
+            <div class="tui-inline-flow">
+              {actionable && <Button size="sm" variant="outline" data-feedback-undo hidden>Undo sample</Button>}
+              <Button size="sm" variant="quiet" data-feedback-dismiss>Dismiss</Button>
+            </div>
+          </div>
+        </Toast>
+      </div>)}
+    </div>
+  </>}
+  {id.startsWith('toggle-') && <>
+    <div class="tui-inline-flow">
+      {(id.includes('sizes')?['sm','md','lg'] as const:['md'] as const).map(size=><Button
+        {size} variant={id.includes('outline')?'outline':'quiet'} aria-label={`Pin sample${id.includes('sizes')?' '+size:''}`}
+        aria-pressed="false" disabled={id.includes('disabled')} data-feedback-pin
+      ><span data-pin-mark aria-hidden="true">◇</span></Button>)}
+    </div>
+    {id.includes('custom-control')&&<p role="status" class="tui-type-meta" data-feedback-live>Sample is not pinned.</p>}
+  </>}
+  {id.startsWith('breadcrumbs-') && <nav aria-label="Sample breadcrumb">
+    <ol class="tui-inline-flow items-center">
+      <li><a href="/" class="underline">Home</a></li><li aria-hidden="true">{separator}</li>
+      <li><Menu label="More levels" items={anchors} /></li><li aria-hidden="true">{separator}</li>
+      <li><a href="/catalog/" class="underline">Catalog</a></li><li aria-hidden="true">{separator}</li>
+      <li aria-current="page">Reference</li>
+    </ol>
+  </nav>}
+  {id === 'tooltip-demo' && <div class="tui-inline-flow">
+    <Tooltip content="Read the current queue status"><Button href="#run-now" size="sm" variant="quiet" aria-label="Queue status">[?]</Button></Tooltip>
+  </div>}
+  {id === 'tooltip-custom-position-demo' && <div class="nine-tooltip-stages tui-cell-inset">
+    {(['top','left','right','bottom'] as const).map(position=><Tooltip
+      content={position+' side'} placement={position==='bottom'?'bottom':'top'} data-study-placement={position}
+    ><Button size="sm" variant="outline" aria-label={position+' tooltip'}>{position}</Button></Tooltip>)}
+  </div>}
+</tui-nine-feedback>
+<script>
+  class TuiNineFeedback extends HTMLElement {
+    connectedCallback() {
+      const status=this.querySelector<HTMLElement>('[data-feedback-live]');
+      const kind=this.dataset.feedbackCase??'';
+      const panels=[...this.querySelectorAll<HTMLElement>('[data-feedback-panel]')];
+      let last:HTMLButtonElement|null = null;
+      let ticket=0;
+      const show=(tone:string,message:string,undo=false)=>{
+        for(const panel of panels){
+          panel.hidden=panel.dataset.feedbackPanel!==tone;
+          if(!panel.hidden){
+            const title=panel.querySelector('[data-feedback-message]');if(title)title.textContent=message;
+            const action=panel.querySelector<HTMLButtonElement>('[data-feedback-undo]');if(action) action.hidden=!undo;
+          }
+        }
+        if(status)status.textContent=message;
+      };
+      this.onclick=event=>{
+        const btn=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button'):null;
+        if(!btn)return;
+        if(btn.hasAttribute('data-feedback-pin')){
+          const enabled=btn.getAttribute('aria-pressed')!=='true'; btn.setAttribute('aria-pressed',String(enabled));
+          const glyph=btn.querySelector('[data-pin-mark]');if(glyph)glyph.textContent=enabled?'◆':'◇';
+          if(status)status.textContent=enabled?'Sample is pinned.':'Sample is not pinned.';
+          return;
+        }
+        if(btn.hasAttribute('data-feedback-dismiss')){
+          ticket+=1; panels.forEach(panel=>panel.hidden=true); if(status)status.textContent='Notice dismissed.';last?.focus();return;
+        }
+        if(btn.hasAttribute('data-feedback-undo')){
+          show('success','Sample message removed from the queue.');last?.focus();return;
+        }
+        if(!btn.dataset.feedbackKind)return;
+        last=btn;
+        if(kind.includes('promise')){
+          const current=++ticket;
+          show('info','Running the local sample…');
+          setTimeout(()=>{if(current===ticket&&this.isConnected)show('success','Local sample complete.');},700);
+        }else if(kind.includes('rich-colors')){
+          const labels:Record<string,string>={info:'Info: sample received.',success:'Success: sample checked.',warning:'Warning: retry limit reached.',danger:'Error: sample could not run.'};
+          show(btn.dataset.feedbackKind,labels[btn.dataset.feedbackKind]??'Sample notice.');
+        }else show('info',kind.includes('action')?'Sample message queued.':'Sample request recorded locally.',kind.includes('action'));
+      };
+    }
+  }
+  if(!customElements.get('tui-nine-feedback'))customElements.define('tui-nine-feedback',TuiNineFeedback);
+</script>
+<style is:global>
+  tui-nine-feedback [data-feedback-pin][aria-pressed="true"] { color: var(--tui-accent); background:var(--tui-raised); }
+  .nine-sonner-position { justify-self:end; max-inline-size:100%; }
+  .nine-tooltip-stages { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:var(--tui-space-3); }
+  .nine-tooltip-stages .tui-tooltip { justify-self:center; }
+  .nine-tooltip-stages :is([data-study-placement="left"],[data-study-placement="right"]) .tui-tooltip__content { inset-block-start:50%; inset-block-end:auto; transform:translateY(-50%); }
+  .nine-tooltip-stages [data-study-placement="left"] .tui-tooltip__content { inset-inline-start:auto; inset-inline-end:100%; }
+  .nine-tooltip-stages [data-study-placement="right"] .tui-tooltip__content { inset-inline-start:100%; inset-inline-end:auto; }
+  @media(max-width: 40rem) {
+    .nine-tooltip-stages :is([data-study-placement="left"],[data-study-placement="right"]) .tui-tooltip__content {
+      inset-block-start:100%; inset-inline-start:50%; inset-inline-end:auto; transform:translateX(-50%);
+    }
+  }
+</style>

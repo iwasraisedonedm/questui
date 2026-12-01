@@ -1,0 +1,257 @@
+---
+import { Button, Input, Label } from 'questui';
+interface Props { id: string; uiable?:boolean }
+const { id, uiable } = Astro.props;
+const stem = 'nine-search-' + id;
+const combo = id.startsWith('combobox');
+const popup = id.includes('inside-popup') || uiable && id.endsWith('-popup');
+const multi = id.includes('multiple') || id.includes('creatable') || uiable && id.endsWith('with-checkbox');
+const topics = popup ? 'Search countries' : uiable ?
+  id.endsWith('-groups') || id.endsWith('-input-group') ? 'Search time zones'
+  : id.endsWith('-user') ? 'Search operators' : id.endsWith('-custom') ? 'Search countries' : 'Search frameworks'
+  : combo ? (multi ? 'Search labels' : 'Search fruits') : 'Search records';
+const Shell = popup ? 'details' : 'div';
+---
+<tui-nine-search class="tui-flow" data-search-case={id} data-search-uiable={uiable?'':undefined}>
+  <Shell class="tui-flow">
+    {popup && <summary class="tui-action-contract tui-frame tui-cell-inset" data-search-trigger>Country: Canada</summary>}
+    <Label for={stem}>{topics}</Label>
+    {multi && <ul class="tui-inline-flow" aria-label="Selected labels" data-search-chips></ul>}
+    <div class:list={['tui-flow',uiable&&id.endsWith('-input-group')&&'tui-frame tui-cell-inset']}>
+      <Input id={stem} type="search" autocomplete="off" placeholder="Type to search" data-search-input
+        disabled={uiable&&id.endsWith('-disabled')} aria-invalid={uiable&&id.endsWith('-invalid')||undefined}
+        aria-describedby={uiable&&id.endsWith('-invalid')?stem+'-invalid':undefined} />
+      {uiable&&id.endsWith('-clear')&&<Button size="sm" variant="quiet" data-search-clear hidden>Clear choice</Button>}
+      {uiable&&id.endsWith('-invalid')&&<p class="tui-type-meta text-terminal-danger" id={stem+'-invalid'}>Choose one of the supported frameworks.</p>}
+    </div>
+    <p class="tui-type-meta" role="status" data-search-status>Type or use Down Arrow to browse.</p>
+    <div id={stem+'-list'} role="listbox" aria-label="Matches" aria-multiselectable={multi || undefined} class="nine-result-list tui-frame" data-search-list hidden></div>
+  </Shell>
+  {id.includes('creatable') && <Button size="sm" variant="outline" data-search-create hidden>Create a label</Button>}
+  {id.includes('creatable') && <dialog class="tui-dialog" aria-labelledby={stem+'-create-title'} data-search-dialog>
+    <div class="tui-dialog__body tui-flow">
+      <h4 id={stem+'-create-title'}>Create a sample label</h4>
+      <form class="tui-flow" method="dialog">
+        <Label for={stem+'-new'}>Label name</Label>
+        <Input id={stem+'-new'} required maxlength={48} data-search-new-label />
+        <p role="status" class="tui-type-meta" data-search-create-status>Use an unused label.</p>
+        <div class="tui-inline-flow"><Button type="submit" value="cancel" variant="quiet" formnovalidate>Cancel</Button><Button type="submit" value="create">Create</Button></div>
+      </form>
+    </div>
+  </dialog>}
+</tui-nine-search>
+<script>
+  type Row = { label:string; group?:string; mark?:string };
+  const dataset = (names:string[], group?:string): Row[] => names.map(label => ({label,group}));
+  const tags = dataset(['Build','Branch','Browser','Cache','Chart','Check','Compare','Configure','Deploy','Diagram','Documentation','Filter','Index','Layout','Monitor','Preview','Release','Test','Token','Workbench']);
+  const symbols = [
+    ['▦','Grid'], ['◇','Diamond'], ['△','Triangle'], ['▣','Terminal'], ['⊞','Stack'], ['○','Circle'],
+    ['☰','List'], ['↳','Branch'], ['↻','Refresh'], ['✓','Check'], ['·','Point'], ['!','Alert'],
+  ].map(([mark,label],i)=>({ label,mark,group:i<6?'Shapes':'Signals' }));
+  const countries = dataset(['Canada','Finland','Japan','Mexico','New Zealand','Portugal','Türkiye','United States']);
+  const labels = dataset(['Accessibility','Build','Design','Docs','Ops','Release','Test','Tokens']);
+  const matchesInOrder = (text:string, query:string) => {
+    let index = 0;
+    for (const char of text) if (char === query[index]) index += 1;
+    return index === query.length;
+  };
+  class TuiNineSearch extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector<HTMLInputElement>('[data-search-input]');
+      const list = this.querySelector<HTMLElement>('[data-search-list]');
+      const status = this.querySelector<HTMLElement>('[data-search-status]');
+      if (!input || !list || !status) return;
+      const kind = this.dataset.searchCase ?? '';
+      const has = (key:string) => kind.includes(key);
+      const uiable=this.hasAttribute('data-search-uiable');
+      const virtual = has('virtualized'), rowLayout=has('-row-'), inline=has('-inline-')||uiable&&has('-autocomplete'), asyncMode=has('-async-');
+      const multi = has('multiple') || has('creatable') || uiable&&has('with-checkbox');
+      const popup = this.querySelector<HTMLDetailsElement>('details');
+      const trigger = this.querySelector<HTMLElement>('[data-search-trigger]');
+      const chips = this.querySelector<HTMLElement>('[data-search-chips]');
+      const create = this.querySelector<HTMLButtonElement>('[data-search-create]');
+      const dialog = this.querySelector<HTMLDialogElement>('[data-search-dialog]');
+      const newLabel = dialog?.querySelector<HTMLInputElement>('[data-search-new-label]');
+      const uiableLibrary=uiable&&(has('popup')||has('custom'))?countries
+        :uiable&&(has('-groups')||has('-input-group'))?[...dataset(['Chicago','Los Angeles','Toronto'],'Americas'),...dataset(['Helsinki','London','Paris'],'Europe')]
+        :uiable&&has('-user')?dataset(['Ari Dean','Eden Cole','Lee Chen','Riley Kim'])
+        :uiable?dataset(['Astro','Eleventy','Hugo','SvelteKit','Vue','Web Components']):null;
+      const library = uiableLibrary ?? (virtual ? Array.from({length:10_000},(_,i)=>({label:`Record ${String(i+1).padStart(5,'0')}`}))
+        : rowLayout ? symbols :
+        has('inside-popup') ? countries :
+        multi ? [...labels] :
+        has('combobox') ? dataset(['Apple','Banana','Cherry','Fig','Lime','Pear']) :
+        has('groupped') ? [...dataset(['Index','Monitor','Release'],'Operations'),...dataset(['Chart','Layout','Typography'],'Design')] :
+        asyncMode ? dataset(['Accessible Systems','Engineering Handbook','Terminal Field Notes','Visual Display Guide']) :
+        has('fuzzy') ? dataset(['Web Accessibility','Astro Components','Design Tokens','Performance Budget','Responsive Layouts','JavaScript Patterns']) : tags);
+      if (virtual) list.dataset.virtual='';
+      if (rowLayout) list.dataset.rowLayout='';
+      input.setAttribute('role','combobox');
+      input.setAttribute('aria-controls',list.id);
+      input.setAttribute('aria-autocomplete',inline?'both':'list');
+      input.setAttribute('aria-expanded','false');
+      let result: Row[] = [], index = -1, request = 0, committed = popup ? 'Canada' : '';
+      const selected = new Set<string>();
+      const trimDisplay = 6;
+
+      const showChips = () => {
+        if (!chips) return;
+        chips.replaceChildren();
+        for (const label of selected) {
+          const li = document.createElement('li');
+          const remove = document.createElement('button');
+          remove.type='button'; remove.className='tui-action-contract tui-frame px-2';
+          remove.textContent = label+' ×'; remove.setAttribute('aria-label','Remove '+label);
+          remove.onclick = () => { selected.delete(label); showChips(); input.focus(); status.textContent = label+' removed.'; };
+          li.append(remove); chips.append(li);
+        }
+      };
+
+      const option = (row:Row, i:number) => {
+        const item=document.createElement('div');
+        item.id=list.id+'-choice-'+i;
+        item.dataset.index=String(i);
+        item.setAttribute('role','option');
+        item.setAttribute('aria-selected',String(multi ? selected.has(row.label) : i===index));
+        if (i===index) item.dataset.active='';
+        if (row.mark) { item.textContent=row.mark; item.setAttribute('aria-label',row.label); }
+        else item.textContent=row.label;
+        if (virtual) {item.setAttribute('aria-posinset',String(i+1));item.setAttribute('aria-setsize',String(result.length));}
+        return item;
+      };
+      const rowHeight = () => Number.parseFloat(getComputedStyle(list).fontSize)*2.5;
+      const updateOptions = () => {
+        list.replaceChildren();
+        if (virtual) {
+          const height = rowHeight();
+          const start = Math.max(0,Math.floor(list.scrollTop/height)-2);
+          const end = Math.min(result.length,start+11);
+          const before=document.createElement('div'); before.setAttribute('role','presentation'); before.style.blockSize=`${start * height}px`;
+          const after=document.createElement('div'); after.setAttribute('role','presentation'); after.style.blockSize=`${Math.max(0,result.length-end) * height}px`;
+          list.append(before,...result.slice(start,end).map((row,i)=>option(row,start+i)),after);
+        } else {
+          let container: HTMLElement=list;
+          let prior: string|undefined;
+          result.forEach((row,i) => {
+            if (row.group && row.group!==prior) {
+              container=document.createElement('div');
+              container.setAttribute('role','group');
+              container.setAttribute('aria-label',row.group);
+              const label=document.createElement('span');
+              label.className='tui-type-meta nine-search-group';
+              label.textContent=row.group; label.setAttribute('aria-hidden','true'); container.append(label);
+              list.append(container);
+            }
+            prior=row.group;
+            container.append(option(row,i));
+          });
+        }
+        const active=document.getElementById(list.id+'-choice-'+index);
+        if (active) input.setAttribute('aria-activedescendant',active.id);
+        else input.removeAttribute('aria-activedescendant');
+      };
+      const updateActive = () => {
+        if (virtual && index>=0) {
+          const h=rowHeight(), y=index*h;
+          if (y<list.scrollTop) list.scrollTop=y;
+          else if (y+h>list.scrollTop+list.clientHeight) list.scrollTop=y+h-list.clientHeight;
+        }
+        updateOptions();
+        if (!virtual && index>=0) document.getElementById(list.id+'-choice-'+index)?.scrollIntoView({block:'nearest'});
+      };
+      const close = () => {
+        request += 1;
+        list.hidden=true;list.removeAttribute('aria-busy');
+        input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');
+      };
+      const run = (text:string, type=false) => {
+        const q=text.trim().toLowerCase();
+        const ticket=++request;
+        const resolve = () => {
+          if (ticket!==request) return;
+          const found=library.filter(row=> has('fuzzy') ? matchesInOrder(row.label.toLowerCase(),q) : row.label.toLowerCase().includes(q));
+          result=has('limit-results') ? found.slice(0,trimDisplay) : found;
+          index=(has('autohighlight')||has('auto-highlight')) && result.length ? 0 : -1;
+          list.removeAttribute('aria-busy');
+          list.hidden=result.length===0; input.setAttribute('aria-expanded',String(result.length>0));
+          list.scrollTop=0; updateOptions();
+          status.textContent=result.length===0 ? (uiable&&has('-error')?'No supported frameworks match this search.':'No matches.') : has('limit-results') ? `Showing ${result.length} of ${found.length} matches.` : `${result.length} matches.`;
+          if (inline && type && text && result[0]?.label.toLowerCase().startsWith(q) && text.length < result[0].label.length) {
+            const prefix=text.length;
+            input.value=result[0].label;
+            input.setSelectionRange(prefix,input.value.length);
+          }
+        };
+        if (asyncMode) {
+          list.hidden = true; input.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant');
+          list.setAttribute('aria-busy','true'); status.textContent='Searching sample index…';
+          setTimeout(resolve,300);
+        } else resolve();
+      };
+      const choose = (i:number) => {
+        const row=result[i];if(!row)return;
+        if (multi) {
+          if (selected.has(row.label)) selected.delete(row.label); else selected.add(row.label);
+          input.value='';showChips();
+        } else {
+          input.value=row.label;committed=row.label;
+          if(popup&&trigger) { trigger.textContent='Country: '+row.label;popup.open=false;trigger.focus(); }
+        }
+        status.textContent=multi?`${selected.size} selected.`:`${row.label} selected.`;
+        close();
+      };
+      input.oninput=event=>run(input.value,event instanceof InputEvent && event.inputType==='insertText' && !event.isComposing);
+      input.onkeydown=event=>{
+        if(event.isComposing)return;
+        if(event.key==='Escape' && (input.getAttribute('aria-expanded')==='true'||list.hasAttribute('aria-busy'))) {event.preventDefault();input.value=committed;close();return;}
+        if (event.key==='Escape' && popup?.open) { event.preventDefault(); popup.open=false; trigger?.focus(); return; }
+        if(event.key==='ArrowDown'||event.key==='ArrowUp'||rowLayout&&(event.key==='ArrowLeft'||event.key==='ArrowRight')&&input.getAttribute('aria-expanded')==='true'&&index>=0){
+          event.preventDefault();
+          if(input.getAttribute('aria-expanded')!=='true') run(input.value);
+          if(!result.length||list.hidden)return;
+          const step=event.key==='ArrowDown'?(rowLayout&&index>=0?3:1):event.key==='ArrowUp'?(rowLayout?-3:-1):event.key==='ArrowRight'?1:-1;
+          index=Math.max(0,Math.min(result.length-1,index<0&&step<0?result.length-1:index+step));updateActive();return;
+        }
+        if(event.key==='Enter'&&index>=0&&!list.hidden){event.preventDefault();choose(index);}
+      };
+      input.onblur=close;
+      list.onmousedown=event=>event.preventDefault();
+      list.onclick=event=>{
+        const item=event.target instanceof Element?event.target.closest<HTMLElement>('[data-index]'):null;
+        if(item) choose(Number(item.dataset.index));
+      };
+      const clear=this.querySelector<HTMLButtonElement>('[data-search-clear]');
+      if(clear){clear.hidden=false;clear.onclick=()=>{committed='';input.value='';close();input.focus();status.textContent='Choice cleared.';};}
+      if(virtual) list.onscroll=updateOptions;
+      if(popup) popup.ontoggle=()=>{if(popup.open) { input.focus(); run(''); } else close();};
+      if(create&&dialog&&newLabel){
+        create.hidden=false;
+        create.onclick=()=>{close();newLabel.value=input.value;dialog.showModal();newLabel.focus();};
+        const form=dialog.querySelector('form');
+        if(form)form.onsubmit=event=>{
+          if(event.submitter instanceof HTMLButtonElement&&event.submitter.value==='cancel')return;
+          event.preventDefault();
+          const value=newLabel.value.trim();
+          const error=dialog.querySelector('[data-search-create-status]');
+          if(!value||library.some(item=>item.label.toLowerCase()===value.toLowerCase())){
+            if(error)error.textContent='Enter a new, nonempty label.';
+            newLabel.focus();
+            return;
+          }
+          library.push({label:value});selected.add(value);showChips();input.value='';status.textContent=value+' added.';dialog.close();
+        };
+        dialog.onclose=()=>create.focus();
+      }
+    }
+  }
+  if(!customElements.get('tui-nine-search'))customElements.define('tui-nine-search',TuiNineSearch);
+</script>
+<style is:global>
+  .nine-result-list { max-block-size:12.5em; overflow:auto; }
+  .nine-result-list [role="option"] { display:flex; align-items:center; padding-inline:var(--tui-space-2); min-block-size:2.5em; overflow-wrap:anywhere; cursor:default; }
+  .nine-result-list[data-virtual] [role="option"] { block-size:2.5em; }
+  .nine-result-list [role="option"]:hover,.nine-result-list [role="option"][data-active] { background:var(--tui-raised); outline:var(--tui-geometry-border) solid var(--tui-accent); outline-offset:calc(-1 * var(--tui-geometry-border)); }
+  .nine-result-list [aria-selected="true"]::after { content:' ✓'; margin-inline-start:var(--tui-space-2); }
+  .nine-result-list[data-row-layout] [role="group"] { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .nine-search-group { display:block; padding:var(--tui-space-1) var(--tui-space-2); grid-column:1/-1; background:var(--tui-panel); }
+</style>

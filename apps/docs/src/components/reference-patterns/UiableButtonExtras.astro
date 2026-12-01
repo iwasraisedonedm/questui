@@ -1,0 +1,90 @@
+---
+import { Badge, Button, Separator } from 'questui';
+interface Props { id: string }
+const { id } = Astro.props;
+const basic = {
+  default:['primary','Inspect queue','run-now'],
+  secondary:['secondary','Inspect policy','dry-run'],
+  destructive:['danger','Review removal','alert-dialog-destructive'],
+  outline:['outline','Review schedule','schedule-window'],
+  ghost:['quiet','View details','run-now'],
+  icon:['outline','Upload preview','run-now'],
+  render:['primary','Sign in example','run-now'],
+} as const;
+const config=basic[id as keyof typeof basic];
+const animated=['animated','animated-border','animated-gradient'].includes(id);
+---
+<tui-uiable-button-extra class="tui-flow">
+  {config && <Button variant={config[0]} href={'#'+config[2]} aria-label={id==='icon'?config[1]:undefined}>{id==='icon'?<span aria-hidden="true">↑</span>:config[1]}</Button>}
+  {id==='link' && <a class="text-terminal-accent underline" href="#schedule-window">Inspect sample schedule</a>}
+  {animated && <Button href="#run-now" variant="outline" class:list={['ui2-motion','ui2-motion--'+id]}>
+    <span>{id==='animated'?'Inspect activity':id==='animated-border'?'Open workspace':'Read field notes'}</span><span class="ui2-motion-mark" aria-hidden="true">→</span>
+  </Button>}
+  {id==='rounded' && <div class="tui-inline-flow">
+    <Button href="#run-now">Get started</Button><Button href="#schedule-window" aria-label="Return to schedule"><span aria-hidden="true">↑</span></Button>
+  </div>}
+  {id==='size' && <div class="tui-flow">
+    {(['sm','md','lg'] as const).map((size,i)=><div class="tui-inline-flow"><Button {size} href="#run-now">{['Compact','Standard','Large'][i]}</Button>
+      <Button {size} variant="outline" href="#schedule-window" aria-label={`${size} schedule`}><span aria-hidden="true">↗</span></Button>
+    </div>)}
+  </div>}
+  {id==='social' && <div class="tui-inline-flow items-stretch">
+    <Button href="/catalog/" size="sm" variant="quiet" aria-label="Search catalog">[?]</Button><Separator vertical />
+    <Button href="https://github.com/iwasraisedonedm/quesTUI" size="sm" variant="quiet" aria-label="Project repository">[git]</Button>
+  </div>}
+  {id==='toggle' && <div class="tui-flow" data-theme-example>
+    <Button size="sm" variant="outline" data-button-theme aria-pressed="false"><span aria-hidden="true">◐</span> Contrast</Button>
+    <p class="tui-frame tui-cell-inset ui2-theme-sample">Local preview</p>
+  </div>}
+  {id==='with-badge' && <div class="tui-flow">
+    <Button size="sm" variant="outline" aria-label="Open three unread notifications" aria-expanded="false" aria-controls="ui2-notice-list" data-button-badge>Inbox <Badge tone="danger">3</Badge></Button>
+    <ul id="ui2-notice-list" hidden class="tui-flow"><li>Build complete</li><li>Review requested</li><li>Queue updated</li></ul>
+  </div>}
+  {(id==='ai'||id==='contextual-feedback') && <div class="tui-flow">
+    <Button size="sm" variant="outline" data-button-job={id}>
+      <span aria-hidden="true">{id==='ai'?'✦':'↻'}</span>
+      <span data-button-job-label>{id==='ai'?'Generate sample':'Refresh activity'}</span>
+    </Button>
+    <p class="tui-type-meta" role="status" data-button-job-status>Ready.</p>
+  </div>}
+</tui-uiable-button-extra>
+<script>
+  class TuiUiableButtonExtra extends HTMLElement {
+    connectedCallback() {
+      const theme=this.querySelector<HTMLButtonElement>('[data-button-theme]');
+      if(theme)theme.onclick=()=>{const active=theme.getAttribute('aria-pressed')!=='true';theme.setAttribute('aria-pressed',String(active));theme.parentElement?.toggleAttribute('data-inverse',active);};
+      const badge=this.querySelector<HTMLButtonElement>('[data-button-badge]');
+      if(badge)badge.onclick=()=>{
+        const panel=document.getElementById(badge.getAttribute('aria-controls')??'');
+        if(!panel)return;panel.hidden=!panel.hidden;badge.setAttribute('aria-expanded',String(!panel.hidden));
+      };
+      const job=this.querySelector<HTMLButtonElement>('[data-button-job]');
+      const label=job?.querySelector('[data-button-job-label]');
+      const status=this.querySelector('[data-button-job-status]');
+      if(job&&label&&status) {
+        const initial=label.textContent??'Run sample';
+        job.onclick=()=>{
+          if(job.getAttribute('aria-disabled')==='true')return;
+          job.setAttribute('aria-disabled','true');job.setAttribute('aria-busy','true');label.textContent='Working…';status.textContent='Running a local sample.';
+          setTimeout(()=>{
+            if(!this.isConnected)return;
+            label.textContent=initial;job.removeAttribute('aria-busy');job.removeAttribute('aria-disabled');
+            status.textContent=job.dataset.buttonJob==='ai'?'Sample queued: review the latest changes. No AI request sent.':'Sample activity refreshed.';
+          },650);
+        };
+      }
+    }
+  }
+  if(!customElements.get('tui-uiable-button-extra'))customElements.define('tui-uiable-button-extra',TuiUiableButtonExtra);
+</script>
+<style is:global>
+  tui-uiable-button-extra .ui2-motion { justify-self:start; }
+  tui-uiable-button-extra .ui2-motion-mark { transition:transform var(--tui-motion-fast,120ms) ease; }
+  tui-uiable-button-extra .ui2-motion:is(:hover,:focus-visible) .ui2-motion-mark { transform:translateX(.2em); }
+  tui-uiable-button-extra .ui2-motion--animated-border:is(:hover,:focus-visible) { border-color:var(--tui-accent); }
+  tui-uiable-button-extra .ui2-motion--animated-gradient:is(:hover,:focus-visible) { color:var(--tui-accent);background:var(--tui-raised); }
+  tui-uiable-button-extra [data-inverse] .ui2-theme-sample { color:var(--tui-bg);background:var(--tui-fg); }
+  @media(prefers-reduced-motion:reduce) {
+    tui-uiable-button-extra .ui2-motion-mark { transition:none;transform:none!important; }
+  }
+</style>

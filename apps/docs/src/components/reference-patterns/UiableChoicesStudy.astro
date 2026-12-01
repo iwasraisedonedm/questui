@@ -1,0 +1,168 @@
+---
+import { Badge, Button, Checkbox, CheckboxGroup, Label, Progress, Radio, Select, Switch, Table, Textarea } from 'questui';
+interface Props { id: string; family: string }
+const { id, family } = Astro.props;
+const stem='ui2-'+id;
+const variant=id.slice(family.length+1);
+const opts=(values:string[])=>values.map(label=>({value:label.toLowerCase().replaceAll(' ','-'),label}));
+const check=family==='checkbox',radio=family==='radio-group',sw=family==='switch';
+const toggle=family==='toggle',group=family==='toggle-group',textarea=family==='textarea',native=family==='native-select';
+const colors=['Success','Info','Warning','Danger'];
+const sizes=['Small','Standard','Large'];
+const names=['Riley Kim','Lee Chen','Ari Dean','Eden Cole'];
+const tasks=['Check build','Confirm screenshots','Review registry links'];
+const radioOptions:Record<string,string[]>={box:['Local','Cloud','Server'],'choice-card':['Plus','Pro','Enterprise'],colors:['Neutral','Danger','Warning','Success','Info','Accent'],description:['Standard','Comfortable','Compact'],disabled:['Available','Unavailable'],fieldset:['Starter','Team','Enterprise'],invalid:['Email only','SMS only'],list:['Public','Team only','Private'],sizes:['XS','SM','MD','LG','XL']};
+const explanations:Record<string,string[]>={box:['Stored on this device','Synced across devices','Dedicated host'],'choice-card':['For personal work','For teams','For large deployments'],description:['Default spacing','More breathing room','Higher information density'],list:['Anyone can view','Workspace members only','Only you can view']};
+const swPairs:Record<string,string[]>={'choice-card':['Share across devices','Enable notifications'],description:['Share across devices'],disabled:['Unavailable setting'],invalid:['Accept rules before enabling'],sizes:['Compact','Standard'],square:['Cell','Desk','Surface'],outline:colors,'color-options':colors,'animated-stretch':['Stretch example'],'animated-theme':['Celestial theme','Stretchy theme'],'toggle-theme':['Night view']};
+const toggleOptions:Record<string,string[]>={animated:['Like','Upvote'],disabled:['Unavailable','Unavailable outline'],icon:['Playback','Mute','Microphone','Visibility','Lock'],outline:['Italic','Bold'],sizes, text:['Italic']};
+const layoutLabels:Record<string,string[]>={'animated-toolbar':['Select','Hand','Pen','Shapes','Text','Eraser'],disabled:['Bold','Italic','Strike'], 'filled-icon':['Bookmark','Favorite','Star','Pin','Notify'],'font-weight-selector':['Light','Normal','Medium','Bold'],outline:['All','Missed'], sizes:['Top','Bottom','Left','Right'],spacing:['Top','Bottom','Left','Right'],vertical:['Bold','Italic','Underline']};
+const glyphs=['◇','▦','▣','±','◐','×'];
+const statusField=textarea?variant==='feedback'||variant==='button'||variant==='character-count':check&&variant==='todo-list'||group||sw&&variant.includes('theme');
+---
+<tui-uiable-choices class="tui-flow" data-kind={family} data-choice-case={variant}>
+{check && ['basic','description','disabled','invalid'].includes(variant) && <div class="tui-flow">
+  <Checkbox label={variant==='disabled'?'Enable notifications':'Accept sample policy'} disabled={variant==='disabled'} aria-invalid={variant==='invalid'||undefined}
+    aria-describedby={variant==='description'||variant==='invalid'?stem+'-hint':undefined}/>
+  {(variant==='description'||variant==='invalid')&&<p id={stem+'-hint'} class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']}>{variant==='invalid'?'Confirmation is required.':'The local preview never sends or stores this choice.'}</p>}
+</div>}
+{check&&variant==='colors'&&<fieldset class="tui-inline-flow">
+  <legend class="tui-label">Status tones</legend>{colors.map((label,i)=><Checkbox {label} checked class={'ui2-accent-'+i} />)}
+</fieldset>}
+{check&&variant==='size'&&<fieldset class="tui-inline-flow"><legend class="tui-label">Choice sizes</legend>
+  {sizes.map((label,i)=><Checkbox {label} class={'ui2-choice-size-'+i}/>)}
+</fieldset>}
+{check&&variant==='group'&&<CheckboxGroup name={stem} legend="Show devices on desktop" options={opts(['Hard drives','External disks','Optical media','Connected servers'])} />}
+{check&&variant==='list'&&<ul class="tui-flow">{['Apple','Banana','Blueberry','Grapes','Pineapple'].map(label=><li class="tui-frame tui-cell-inset"><Checkbox {label}/></li>)}</ul>}
+{check&&variant==='indeterminate'&&<div class="tui-flow">
+  <Checkbox label="Select all channels" data-ui2-master/><div class="tui-frame tui-cell-inset tui-flow"><Checkbox label="Deployments" data-ui2-child/><Checkbox label="Incidents" data-ui2-child/></div>
+</div>}
+{check&&variant==='table'&&<Table caption="Operators" compact>
+  <thead><tr><th scope="col"><Checkbox aria-label="Select all operators" data-ui2-master/></th><th scope="col">Name</th><th scope="col">Role</th></tr></thead>
+  <tbody>{names.map((name,i)=><tr><td><Checkbox aria-label={'Select '+name} data-ui2-child/></td><th scope="row">{name}</th><td>{i===0?'Maintainer':'Viewer'}</td></tr>)}</tbody>
+</Table>}
+{check&&variant==='todo-list'&&<div class="tui-flow">
+  <div class="tui-inline-flow items-center"><strong>Task checklist</strong><Badge data-choice-count>0 / 3</Badge></div>
+  <Progress label="Completed tasks" value={0} max={3} data-choice-progress/>
+  <ul class="tui-flow" data-choice-tasks>{tasks.map(label=><li><Checkbox {label} data-ui2-child/></li>)}</ul>
+  <Button size="sm" variant="outline" data-choice-clear>Clear completed</Button>
+</div>}
+{radio&&['box','choice-card','description','list'].includes(variant)&&<fieldset class="tui-flow">
+  <legend class="tui-label">{variant==='list'?'Visibility':variant==='description'?'Density':variant==='box'?'Storage location':'Select a plan'}</legend>
+  {radioOptions[variant].map((label,i)=><label class:list={['ui2-radio-card tui-cell-inset',variant==='list'?'ui2-radio-list':'tui-frame']}>
+    <input type="radio" name={stem} value={label} checked={i===0} /><span><strong>{label}</strong><small>{explanations[variant][i]}</small></span>
+  </label>)}
+</fieldset>}
+{radio&&['invalid','colors','fieldset','disabled','sizes'].includes(variant)&&<div class="tui-flow">
+  {variant==='colors'?<fieldset class="tui-inline-flow">
+    <legend class="tui-label">Accent preference</legend>
+    {radioOptions.colors.map((label,i)=><label class={'tui-frame px-2 ui2-accent-'+i}><input type="radio" name={stem} value={label} checked={i===0}/> {label}</label>)}
+  </fieldset>:variant==='invalid'?<fieldset class="tui-flow" aria-describedby={stem+'-error'}>
+    <legend class="tui-label">Notification preference</legend>
+    {radioOptions.invalid.map(label=><label><input type="radio" name={stem} aria-invalid="true" /> {label}</label>)}
+  </fieldset>:<Radio name={stem} legend={variant==='sizes'?'Target size':variant==='disabled'?'Feature availability':'Subscription plan'} options={opts(radioOptions[variant])} disabled={variant==='disabled'} orientation={variant==='sizes'?'horizontal':'vertical'}/>}
+  {variant==='invalid'&&<p class="tui-type-meta text-terminal-danger" id={stem+'-error'}>Choose a sample notification preference.</p>}
+</div>}
+{sw&&<fieldset class:list={['tui-flow',variant==='choice-card'&&'tui-frame tui-cell-inset','ui2-switch-'+variant]}>
+  <legend class="tui-label">{variant.includes('theme')?'Appearance':'Workspace settings'}</legend>
+  {swPairs[variant].map((label,i)=><Switch {label} data-ui2-switch data-tone={i} disabled={variant==='disabled'} aria-invalid={variant==='invalid'||undefined}
+    aria-describedby={['description','invalid'].includes(variant)?stem+'-help':undefined}/>)}
+  {['description','invalid'].includes(variant)&&<p id={stem+'-help'} class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']}>{variant==='invalid'?'Review the policy first.':'Your sample setting follows your local profile.'}</p>}
+  {variant.includes('theme')&&<span class="tui-frame tui-cell-inset ui2-switch-preview">Appearance sample</span>}
+</fieldset>}
+{toggle&&<div class="tui-inline-flow">
+  {toggleOptions[variant].map((label,i)=><Button size={variant==='sizes'?(['sm','md','lg'] as const)[i]:'sm'}
+    variant={variant==='outline'||i===1&&variant==='disabled'?'outline':'quiet'}
+    disabled={variant==='disabled'} aria-pressed="false" aria-label={variant==='icon'?label:undefined} data-choice-toggle
+  >{variant==='icon'?glyphs[i]:label}</Button>)}
+</div>}
+{group&&<fieldset class="tui-flow">
+  <legend class="tui-label">{variant==='font-weight-selector'?'Font weight':'Available tools'}</legend>
+  <div class:list={['tui-inline-flow',variant==='vertical'&&'ui2-choice-vertical',variant==='spacing'&&'gap-3']} data-choice-options>
+    {layoutLabels[variant].map((label,i)=><Button size={variant==='sizes'?(['sm','sm','md','lg'] as const)[i]:'sm'} variant={variant==='outline'?'outline':'secondary'}
+      disabled={variant==='disabled'&&i===1} aria-pressed="false" aria-label={variant==='filled-icon'?label:undefined} data-choice-toggle data-choice-label={label}
+    >{variant==='filled-icon'?glyphs[i]:label}</Button>)}
+  </div>
+  {variant==='font-weight-selector'&&<p class="tui-frame tui-cell-inset" data-choice-weight>Weight preview · Aa</p>}
+</fieldset>}
+{native&&<div class="tui-flow">
+  <Select label="Region" disabled={variant==='disabled'} aria-invalid={variant==='invalid'||undefined} aria-describedby={variant==='invalid'?stem+'-help':undefined}>
+    <option value="">Choose region</option>
+    {variant==='groups'? <><optgroup label="Americas"><option>US</option><option>Canada</option></optgroup><optgroup label="Europe"><option>Finland</option><option>Türkiye</option></optgroup></>
+    :<><option>US</option><option>Canada</option></>}
+  </Select>
+  {variant==='invalid'&&<p id={stem+'-help'} class="tui-type-meta text-terminal-danger">Choose a supported region.</p>}
+</div>}
+{textarea&&<div class="tui-flow">
+  <Label for={stem}>{variant==='character-count'?'Operator biography':variant==='feedback'?'Sample feedback':variant==='readonly'?'Configuration summary':'Message'}</Label>
+  <Textarea id={stem} rows={variant==='feedback'?4:3} size="sm" placeholder="Sample input only" maxlength={variant==='character-count'?180:undefined}
+    value={variant==='readonly'?'FORMAT: static\nTHEME: Tokyo Night':undefined} readonly={variant==='readonly'} disabled={variant==='disabled'} data-choice-text
+    aria-invalid={variant==='invalid'||undefined} aria-describedby={['field','helper-text','invalid','readonly'].includes(variant)?stem+'-info':undefined}/>
+  {['field','helper-text','invalid','readonly'].includes(variant)&&<p id={stem+'-info'} class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']}>{variant==='invalid'?'Enter a message.':variant==='readonly'?'This example is read-only.':'Use sample text; no information is sent.'}</p>}
+  {(variant==='button'||variant==='feedback')&&<Button size="sm" data-choice-send>{variant==='feedback'?'Preview feedback':'Preview message'}</Button>}
+</div>}
+{statusField&&<p role="status" class="tui-type-meta" data-ui2-feedback>{textarea&&variant==='character-count'?'0 / 180 characters':check?'No tasks completed.':'Ready.'}</p>}
+</tui-uiable-choices>
+<script>
+  class TuiUiableChoice extends HTMLElement{
+    connectedCallback(){
+      const formType=this.dataset.kind,variant=this.dataset.choiceCase;
+      const level=this.querySelector<HTMLElement>('[data-ui2-feedback]');
+      const master=this.querySelector<HTMLInputElement>('[data-ui2-master]');
+      const rows=()=>Array.from(this.querySelectorAll<HTMLInputElement>('[data-ui2-child]'));
+      const progress=this.querySelector<HTMLProgressElement>('[data-choice-progress]');
+      const count=this.querySelector<HTMLElement>('[data-choice-count]');
+      const field=this.querySelector<HTMLTextAreaElement>('[data-choice-text]');
+      const update=()=>{
+        const values=rows(),active=values.filter(x=>x.checked).length;
+        if(master){master.checked=values.length>0&&active===values.length;master.indeterminate=active>0&&active<values.length;}
+        if(progress){progress.max=Math.max(1,values.length);progress.value=active;}
+        if(count)count.textContent=`${active} / ${values.length}`;
+        if(count&&level)level.textContent=values.length?`${active} completed.`:'No tasks remaining.';
+      };
+      if(master)master.onchange=()=>{for(const row of rows())row.checked=master.checked;update();};
+      for(const row of rows())row.onchange=update;
+      this.querySelector<HTMLButtonElement>('[data-choice-clear]')?.addEventListener('click',()=>{for(const row of rows())if(row.checked)row.closest('li')?.remove();update();});
+      if(field&&level&&variant==='character-count')field.oninput=()=>{level.textContent=`${Array.from(field.value).length} / 180 characters`;};
+      this.querySelector<HTMLButtonElement>('[data-choice-send]')?.addEventListener('click',()=>{
+        if(!level||!field)return;
+        level.textContent=field.value.trim()?'Local preview ready. Nothing was sent.':'Enter a sample message.';
+        if(!field.value.trim())field.focus();
+      });
+      for(const control of this.querySelectorAll<HTMLButtonElement>('[data-choice-toggle]'))control.onclick=()=>{
+        const on=control.getAttribute('aria-pressed')!=='true';
+        if(formType==='toggle-group'&&['animated-toolbar','font-weight-selector','outline'].includes(variant??''))
+          this.querySelectorAll('[data-choice-toggle]').forEach(other=>other.setAttribute('aria-pressed','false'));
+        control.setAttribute('aria-pressed',String(on));
+        const selected=[...this.querySelectorAll<HTMLButtonElement>('[data-choice-toggle][aria-pressed=true]')].map(b=>b.dataset.choiceLabel||b.textContent?.trim()).filter(Boolean);
+        if(level)level.textContent=selected.length?'Selected: '+selected.join(', '):'None selected.';
+        const sample=this.querySelector<HTMLElement>('[data-choice-weight]');
+        if(sample)sample.dataset.weight=on?(control.dataset.choiceLabel??'').toLowerCase():'normal';
+      };
+      if(formType==='switch'&&variant?.includes('theme')){
+        const preview=this.querySelector<HTMLElement>('.ui2-switch-preview');
+        this.onchange=()=>{
+          const active=!!this.querySelector('[data-ui2-switch]:checked');preview?.toggleAttribute('data-preview-dark',active);
+          if(level)level.textContent=active?'Inverse preview active.':'Default preview active.';
+        };
+      }
+    }
+  }
+  if(!customElements.get('tui-uiable-choices'))customElements.define('tui-uiable-choices',TuiUiableChoice);
+</script>
+<style is:global>
+  .ui2-choice-vertical { flex-direction:column; align-items:flex-start; }
+  .ui2-radio-card { display:flex;align-items:flex-start;gap:var(--tui-space-2); }
+  .ui2-radio-card:has(input:checked) { background:var(--tui-raised); }
+  .ui2-radio-card small { display:block;color:var(--tui-muted); }
+  .ui2-radio-list { border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+  .ui2-choice-size-0 { inline-size:var(--tui-space-3);block-size:var(--tui-space-3); }
+  .ui2-choice-size-2 { inline-size:var(--tui-space-5);block-size:var(--tui-space-5); }
+  .ui2-accent-0 { accent-color:var(--tui-success); }.ui2-accent-1 { accent-color:var(--tui-danger); }.ui2-accent-2 { accent-color:var(--tui-warning); }.ui2-accent-3 { accent-color:var(--tui-accent); }
+  tui-uiable-choices [aria-pressed=true] { color:var(--tui-accent);background:var(--tui-raised); }
+  tui-uiable-choices [data-preview-dark] { color:var(--tui-bg);background:var(--tui-fg); }
+  tui-uiable-choices [data-weight=light] {font-weight:300;} tui-uiable-choices [data-weight=medium] {font-weight:500;} tui-uiable-choices [data-weight=bold] {font-weight:700;}
+  tui-uiable-choices .ui2-switch-outline .tui-toggle__track, tui-uiable-choices .ui2-switch-square .tui-toggle__track { border-color:var(--tui-accent); }
+  tui-uiable-choices .ui2-switch-color-options [data-tone="0"]+.tui-toggle__track { border-color:var(--tui-success); }
+  tui-uiable-choices .ui2-switch-color-options [data-tone="2"]+.tui-toggle__track { border-color:var(--tui-warning); }
+  tui-uiable-choices .ui2-switch-color-options [data-tone="3"]+.tui-toggle__track { border-color:var(--tui-danger); }
+</style>
