@@ -44,9 +44,10 @@ not as new standalone exports.
 | AspectRatio, Separator, and Skeleton compositions | 9 |
 | Native data-driven chart recipes | 5 |
 | KeyChord compositions, native Accordion, and Timeline | 10 |
-| **Total** | **218 of 600** |
+| Measured Progress and pending Spinner compositions | 10 |
+| **Total** | **228 of 600** |
 
-The remaining 382 source matches are not production variants. Continue with
+The remaining 372 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 

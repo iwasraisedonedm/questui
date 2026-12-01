@@ -1,12 +1,14 @@
 ---
 import { Badge, Button, Heading, Input, InputGroup, Spinner, Table } from 'questui';
-import { referenceHeadingVariant, referenceSpinnerVariant } from '../../lib/catalog/reference-production.mjs';
+import { referenceHeadingVariant, referenceMeasuredState, referenceSpinnerVariant } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string;family:string}
 const {id,family}=Astro.props,variant=id.slice(family.length+1);
 const text=family==='typography';
 const headings=['Operations index','Workspace health','Snapshot inventory','Verification log','Run ledger','Notes and evidence'];
 const heading=referenceHeadingVariant('uiable-'+id);
 const spinner=referenceSpinnerVariant('uiable-'+id);
+const measured=referenceMeasuredState('uiable-'+id);
+const glyph=measured?.exportName==='Spinner' ? measured.props : {};
 ---
 <tui-uiable-type class="tui-flow" data-ui3-type={variant}>
 {heading&&<Heading {...heading} level={3}>{headings[heading.visualLevel-1]}</Heading>}
@@ -31,9 +33,9 @@ const spinner=referenceSpinnerVariant('uiable-'+id);
 {!text&&variant==='empty'&&<div class="tui-frame tui-cell-inset tui-flow"><Spinner variant="square" size="lg" label="Processing sample"/><strong>Processing your example</strong><p data-ui3-processing class="tui-type-meta" role="status">Local preview is pending.</p><Button size="sm" variant="outline" data-load-cancel>Cancel sample</Button></div>}
 {!text&&variant==='input-group'&&<div class="tui-flow"><InputGroup label="Draft message"><Input aria-label="Sample message" disabled placeholder="Preparing input…" /><Spinner slot="after" variant="dots" size="sm" label="Preparing input"/></InputGroup><p class="tui-type-meta">Waiting for a sample input.</p></div>}
 {!text&&['custom','size','size-custom','size-small'].includes(variant)&&<div class="tui-inline-flow items-center">
-  {variant==='custom'?<Spinner variant="half" size="md" label="Loading local queue"/>
+  {variant==='custom'?<Spinner {...glyph} label="Loading local queue"/>
    :variant==='size-small'?<Spinner size="sm" label="Small loading indicator"/>
-   :variant==='size-custom'?<><Spinner size="lg" variant="cross" label="Large cross indicator"/><Spinner size="md" variant="square" label="Medium square indicator"/></>
+   :variant==='size-custom'?<><Spinner {...glyph} label="Large cross indicator"/><Spinner size="md" variant="square" label="Medium square indicator"/></>
    :(['sm','md','lg'] as const).map((size,i)=><Spinner {size} variant={i===1?'square':'circle'} label={size+' loading indicator'} />)}
 </div>}
 </tui-uiable-type>
