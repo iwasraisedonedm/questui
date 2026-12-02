@@ -1,16 +1,17 @@
 ---
 import { AspectRatio, Badge, Separator, Skeleton, Table, Timeline } from 'questui';
 import UiableEmptyState from './UiableEmptyState.astro';
-import { placeholderHeights, placeholderSurface, referenceLayout } from '../../lib/catalog/reference-production.mjs';
+import { placeholderHeights, placeholderSurface, referenceLayout, referenceTimeline } from '../../lib/catalog/reference-production.mjs';
 interface Props{id:string;family:string}
 const {id,family}=Astro.props,v=id.slice(family.length+1);
 const sep=family==='separator', loading=family==='skeleton', time=family==='timeline', empty=family==='empty', marker=family==='marker', aspect=family==='aspect-ratio';
 const events=[
-  {date:'09:00',title:'Workspace initialized',detail:'Local catalog opened.',state:'complete'},
+  {date:'09:00',open:true,title:'Workspace initialized',detail:'Local catalog opened.',state:'complete'},
   {date:'09:15',title:'Design contract checked',detail:'Tokens and borders match.',state:'complete'},
   {date:'09:30',title:'Build verification',detail:'Inspect the generated assets.',state:'active'},
   {date:'10:00',title:'Release review',detail:'Wait for an approved run.',state:'pending'},
 ] as const;
+const timeline = time ? referenceTimeline('uiable-'+id) : undefined;
 const recipe = referenceLayout('uiable-'+id);
 const separator = recipe?.exportName === 'Separator' ? recipe.props : {};
 ---
@@ -36,13 +37,10 @@ const separator = recipe?.exportName === 'Separator' ? recipe.props : {};
   </tbody></Table>}
 </div>}
 
-{time&&v==='basic'&&<Timeline label="Workspace timeline" events={[...events]}/>}
-{time&&v==='collapsible'&&<ol class="tui-flow">{events.map(entry=><li><details class="tui-frame tui-cell-inset"><summary>{entry.date} · {entry.title}</summary><p>{entry.detail}</p></details></li>)}</ol>}
-{time&&v==='horizontal'&&<ol class="ui3-timeline-horizontal" aria-label="Release milestones">{events.map(entry=><li class="tui-frame tui-cell-inset tui-flow">
-  <time>{entry.date}</time><strong>{entry.title}</strong><Badge tone={entry.state==='complete'?'success':entry.state==='active'?'accent':'neutral'}>{entry.state}</Badge></li>)}</ol>}
-{time&&v==='status'&&<ol class="tui-flow" aria-label="Check status">{events.map((entry,i)=><li class="tui-frame tui-cell-inset tui-flow">
-  <div class="tui-inline-flow"><strong>{entry.title}</strong><Badge tone={i===2?'warning':entry.state==='complete'?'success':'neutral'}>{i===2?'Attention':entry.state}</Badge></div><p>{entry.detail}</p>
-</li>)}</ol>}
+{timeline&&<Timeline {...timeline.props}
+  label={timeline.variant==='status'?'Check status':timeline.variant==='horizontal'?'Release milestones':'Workspace timeline'}
+  events={events.map((entry,i)=>timeline.variant==='status'&&i===2?{...entry,state:'warning',stateLabel:'Needs review',
+    action:{label:'Review build evidence',href:'/operations-guide/'}}:entry)} />}
 
 {empty&&<UiableEmptyState {id}/>}
 
@@ -68,7 +66,6 @@ const separator = recipe?.exportName === 'Separator' ? recipe.props : {};
 </div>
 <style is:global>
   .ui3-stat-strip { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11ch),1fr));gap:var(--tui-space-2); }
-  .ui3-timeline-horizontal { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12ch),1fr));gap:var(--tui-geometry-border); }
   .ui3-marker-pulse { animation:ui3-marker-enter .5s ease both; }
   @keyframes ui3-marker-enter { from{opacity:.55;} to{opacity:1;} }
   @media(prefers-reduced-motion:reduce){.ui3-marker-pulse{animation:none;}}

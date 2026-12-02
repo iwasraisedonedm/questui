@@ -1,8 +1,85 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Own={label?:string;events:{title:string;date?:string;detail?:string;state?:'complete'|'active'|'pending'}[]};
-type Props=Omit<HTMLAttributes<'section'>,keyof Own> & Own;
-const {label='Timeline',events,class:className,...attributes}=Astro.props;
+import Badge from './Badge.astro';
+import Button from './Button.astro';
 
+type State = 'complete'|'active'|'pending'|'warning'|'error';
+type Action = {label:string; href:string} | {label:string; form:string; name:string; value:string};
+type Event = {title:string; date?:string; dateTime?:string; detail?:string; state?:State; stateLabel?:string; open?:boolean; action?:Action};
+type Own = {label?:string; events:readonly Event[]; layout?:'vertical'|'horizontal'; collapsible?:boolean; showStatus?:boolean; emptyText?:string; scrollLabel?:string};
+type Props = Omit<HTMLAttributes<'section'>,keyof Own> & Own;
+const {label='Timeline',events,layout='vertical',collapsible=false,showStatus=false,emptyText='No events.',scrollLabel=label+' milestones',class:className,...attributes}=Astro.props;
+const horizontal=layout==='horizontal';
+const tone = {complete:'success',active:'accent',pending:'neutral',warning:'warning',error:'danger'} as const;
+const current=events.findIndex(e=>e.state==='active');
 ---
-<section {...attributes} class:list={['border border-terminal-line bg-terminal-panel p-3 text-xs',className]}><h3 class="mb-3 font-semibold">{label}</h3><ol class="tui-visual-timeline">{events.map(e=><li><div class="flex flex-wrap justify-between gap-2"><strong>{e.title}</strong>{e.date&&<time datetime={e.date} class="text-terminal-muted">{e.date}</time>}</div>{e.state&&<span class="text-terminal-muted">[{e.state.toUpperCase()}]</span>}{e.detail&&<p class="break-words">{e.detail}</p>}</li>)}</ol>{!events.length&&<p>No events.</p>}</section>
+<section {...attributes} class:list={['tui-timeline border border-terminal-line bg-terminal-panel p-3 text-xs',className]}>
+  <h3 class="mb-3 font-semibold">{label}</h3>
+  {events.length>0 ? <div class:list={['timeline-events',horizontal&&'timeline-scroll']}
+    tabindex={horizontal?0:undefined} role={horizontal?'region':undefined} aria-label={horizontal?scrollLabel:undefined}>
+    <ol class:list={['timeline-list',horizontal?'timeline-rail':'tui-visual-timeline']} role="list">
+      {events.map((entry,index)=>{
+        const expandable=collapsible&&Boolean(entry.detail||entry.action);
+        const stateText=entry.stateLabel ?? entry.state;
+        const action=entry.action;
+        return <li aria-current={index===current?'step':undefined}>
+          {expandable?<details class="timeline-disclosure" open={entry.open}>
+            <summary>
+              <strong>{entry.title}</strong>
+              {entry.date&&<time datetime={entry.dateTime ?? entry.date} class="text-terminal-muted">{entry.date}</time>}
+              {entry.state&&stateText&&(showStatus?<Badge size="xs" tone={tone[entry.state]}>{entry.state==='active'&&<i class="timeline-active-mark" aria-hidden="true"></i>}{stateText}</Badge>:<span class="text-terminal-muted">[{stateText.toUpperCase()}]</span>)}
+            </summary>
+            <div class="timeline-detail">
+              {entry.detail&&<p>{entry.detail}</p>}
+              {action&&('href' in action ? <Button href={action.href} variant="outline" size="sm">{action.label}</Button> :
+                <Button type="submit" form={action.form} name={action.name} value={action.value} variant="outline" size="sm">{action.label}</Button>)}
+            </div>
+          </details>:<>
+            <div class="timeline-heading">
+              <strong>{entry.title}</strong>
+              {entry.date&&<time datetime={entry.dateTime ?? entry.date} class="text-terminal-muted">{entry.date}</time>}
+            </div>
+            {entry.state&&stateText&&(showStatus?<Badge size="xs" tone={tone[entry.state]}>{entry.state==='active'&&<i class="timeline-active-mark" aria-hidden="true"></i>}{stateText}</Badge>:<span class="text-terminal-muted">[{stateText.toUpperCase()}]</span>)}
+            {(entry.detail||action)&&<div class="timeline-detail">
+              {entry.detail&&<p>{entry.detail}</p>}
+              {action&&('href' in action ? <Button href={action.href} variant="outline" size="sm">{action.label}</Button> :
+                <Button type="submit" form={action.form} name={action.name} value={action.value} variant="outline" size="sm">{action.label}</Button>)}
+            </div>}
+          </>}
+        </li>;
+      })}
+    </ol>
+  </div> : <p>{emptyText}</p>}
+</section>
+<style>
+  .tui-timeline, .timeline-events, .timeline-list > li { min-inline-size:0; overflow-wrap:anywhere; }
+  .timeline-heading { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--tui-space-2); }
+  .timeline-detail { display:grid; justify-items:start; gap:var(--tui-space-1); }
+  .timeline-active-mark { inline-size:var(--tui-space-1); block-size:var(--tui-space-1); margin-inline-end:var(--tui-space-1); background:currentColor; }
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    .timeline-active-mark { animation:timeline-signal var(--tui-motion-slow) var(--tui-motion-ease) both; }
+    @keyframes timeline-signal { from { opacity:.45; } to { opacity:1; } }
+  }
+  @media (forced-colors:active) { .timeline-active-mark { background:CanvasText; } }
+  summary { cursor:pointer; }
+  summary > * { margin-inline-end:var(--tui-space-2); }
+  summary:focus-visible,.timeline-scroll:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:-2px; }
+  .timeline-disclosure[open] > .timeline-detail { padding-block-start:var(--tui-space-2); }
+  .timeline-scroll { overflow:auto; }
+  .timeline-rail {
+    display:grid; grid-auto-flow:column; grid-auto-columns:minmax(14ch,1fr);
+    padding:0; margin:0; list-style:none; column-gap:var(--tui-space-2);
+  }
+  .timeline-rail > li { position:relative; padding-block-start:var(--tui-space-4); padding-block-end:var(--tui-space-2); }
+  .timeline-rail > li::before {
+    content:""; position:absolute; inset-block-start:var(--tui-space-1);
+    inset-inline:0 calc(-1 * var(--tui-space-2)); border-block-start:var(--tui-geometry-border) solid var(--tui-control-line);
+  }
+  .timeline-rail > li:last-child::before { inset-inline-end:0; }
+  .timeline-rail > li::after {
+    content:""; position:absolute; inset-block-start:calc(var(--tui-space-1) / 2); inset-inline-start:0;
+    inline-size:var(--tui-space-2); block-size:var(--tui-space-2); border:var(--tui-geometry-border) solid var(--tui-accent); background:var(--tui-bg);
+  }
+  .timeline-rail > li[aria-current]::after { background:var(--tui-accent); }
+  .timeline-rail .timeline-heading { display:grid; gap:var(--tui-space-1); }
+</style>

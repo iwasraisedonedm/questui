@@ -238,6 +238,10 @@ Range keeps its existing single-slider API. Set `mode="band"` to set two values 
 
 Pass `maxlength` and `showCount` to display a running count that follows the browser’s length rule (UTF-16 code units). Without JavaScript the limit is still visible and enforced. Set `limitText` to localize the persistent limit description. For submission, put the named Textarea and a submit Button in a form pointing to your own endpoint.
 
+### Timeline variants
+
+Supply events in reading order, using `dateTime` for a machine-readable timestamp when the visible `date` is formatted for people. Set `layout="horizontal"` for a shared, keyboard-scrollable rail or `collapsible` for independently expandable details. `showStatus` adds a labeled badge; `stateLabel` can override its text. An event action is either a real link or a native submit button bound to a caller-owned form. The caller updates the event after the real result.
+
 ## Components
 
 The package exports these Astro components:
