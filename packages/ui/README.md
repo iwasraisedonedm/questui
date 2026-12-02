@@ -204,6 +204,8 @@ DatePicker supports inline or popup calendars, split or end-aligned navigation, 
 
 RangeCalendar can opt into in-place month navigation through interactiveNavigation. Host previousHref and nextHref override the matching navigation button. Named date fields remain usable without script. Validate range order and availability on the server; configured unavailable dates restrict endpoints rather than every day inside the range.
 
+ComboBox option.group creates named groups in both the enhanced list and native select. Opt in to inlineCompletion for selected prefix completion with explicit commit, and controlAppearance=framed for the grouped field treatment. The visible completion alone is never submitted.
+
 ## Components
 
 The package exports these Astro components:
