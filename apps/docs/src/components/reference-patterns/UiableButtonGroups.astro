@@ -4,17 +4,20 @@ import { referenceGroupedAction } from '../../lib/catalog/reference-production.m
 interface Props { id: string }
 const { id } = Astro.props;
 const grouped=referenceGroupedAction(id);
-const layout = [{value:'rows',label:'Rows',icon:'☰'}, {value:'grid',label:'Grid',icon:'▦'}, {value:'tiles',label:'Tiles',icon:'⊞'}];
+const destinations = [
+  { label:'Component grid', icon:'▦', href:'/catalog/?category=component' },
+  { label:'Pattern index', icon:'☰', href:'/terminal-patterns/' },
+  { label:'Operations guide', icon:'⌘', href:'/operations-guide/' },
+];
 ---
 <tui-uiable-actions class="tui-flow">
-  {id === 'uiable-button-group-icon' && <ButtonGroup class="w-fit max-w-full" label="Inventory layout">
-    {layout.map(({value,label,icon}) => <Button
-      size="sm" variant="outline" aria-label={label} aria-pressed={value === 'grid'} data-layout={value}
+  {id === 'uiable-button-group-icon' && <ButtonGroup {...grouped?.props} label="Browse reference areas">
+    {destinations.map(({href,label,icon}) => <Button
+      href={href} size="sm" variant="outline" aria-label={label} class="min-w-8"
     ><span aria-hidden="true">{icon}</span></Button>)}
   </ButtonGroup>}
-  {id === 'uiable-button-group-orientation' && <ButtonGroup class="w-fit max-w-full" label="Zoom controls" orientation="vertical">
-    <Button size="sm" variant="outline" data-level={1} aria-label="Increase zoom">+</Button>
-    <Button size="sm" variant="outline" data-level={-1} aria-label="Decrease zoom">−</Button>
+  {id === 'uiable-button-group-orientation' && <ButtonGroup {...grouped?.props} label="Documentation sections">
+    {destinations.map(({href,label}) => <Button href={href} size="sm" variant="outline">{label}</Button>)}
   </ButtonGroup>}
   {id === 'uiable-button-group-qty-select' && <div class="tui-flow">
     <Label for="study-qty" id="study-qty-label">Seats</Label>
@@ -43,10 +46,9 @@ const layout = [{value:'rows',label:'Rows',icon:'☰'}, {value:'grid',label:'Gri
       <Button size="sm" data-buffer="paste">Paste</Button>
     </ButtonGroup>
   </div>}
-  {id === 'uiable-button-group-split' && <ButtonGroup class="w-fit max-w-full" label="Queue actions">
-    <Button size="sm" variant="secondary" href="#run-now">Review queue</Button>
-    <Separator vertical />
-    <Button size="sm" variant="secondary" href="#schedule-window" aria-label="Schedule an entry">+</Button>
+  {id === 'uiable-button-group-split' && <ButtonGroup {...grouped?.props} label="Browse components">
+    <Button size="sm" variant="secondary" href="/catalog/">Open catalog</Button>
+    <Menu label="Other views" items={destinations.slice(1)} />
   </ButtonGroup>}
   {id === 'uiable-button-group-dropdown' && <ButtonGroup class="w-fit max-w-full" label="Thread actions">
     <Button size="sm" data-buffer="follow" aria-pressed="false">Follow</Button>
@@ -93,7 +95,7 @@ const layout = [{value:'rows',label:'Rows',icon:'☰'}, {value:'grid',label:'Gri
     </div>
     <p class="tui-frame tui-cell-inset" data-format-sample>Inspect preview text</p>
   </div>}
-  {['orientation','qty-select','input','icon','separator','dropdown','input-group','select','social'].some(k=>id === 'uiable-button-group-'+k) && <p class="tui-type-meta" role="status" data-uiable-feedback>{id === 'uiable-button-group-orientation' ? 'Zoom: 100%' : 'Local sample; no external changes.'}</p>}
+  {['qty-select','input','separator','dropdown','input-group','select','social'].some(k=>id === 'uiable-button-group-'+k) && <p class="tui-type-meta" role="status" data-uiable-feedback>Local sample; no external changes.</p>}
 </tui-uiable-actions>
 <script>
   class TuiUiableActions extends HTMLElement {
@@ -105,7 +107,6 @@ const layout = [{value:'rows',label:'Rows',icon:'☰'}, {value:'grid',label:'Gri
       const sample = this.querySelector<HTMLElement>('[data-format-sample]');
       const font = this.querySelector<HTMLSelectElement>('[data-typeface]');
       if (font && sample) font.onchange = () => sample.classList.toggle('font-sans', font.value === 'system');
-      let zoom = 100;
       let buffer = '';
       this.onclick = (event) => {
         const button = event.target instanceof HTMLElement ? event.target.closest('button') : null;
@@ -139,15 +140,6 @@ const layout = [{value:'rows',label:'Rows',icon:'☰'}, {value:'grid',label:'Gri
           const current = Number.isFinite(quantity.valueAsNumber) ? quantity.valueAsNumber : 1;
           quantity.valueAsNumber = Math.max(1, Math.min(99, Math.round(current) + Number(button.dataset.delta)));
           result.textContent = `Seats: ${quantity.value}.`;
-        } else if (button.dataset.layout) {
-          this.querySelectorAll('[data-layout]').forEach(control => control.setAttribute('aria-pressed', String(control === button)));
-          result.textContent = `Layout: ${button.getAttribute('aria-label')}.`;
-        } else if (button.dataset.level) {
-          zoom = Math.max(50, Math.min(200, zoom + Number(button.dataset.level) * 10));
-          result.textContent = `Zoom: ${zoom}%`;
-          this.querySelectorAll<HTMLButtonElement>('[data-level]').forEach((control) => {
-            control.disabled = control.dataset.level === '1' ? zoom === 200 : zoom === 50;
-          });
         } else if (button.dataset.buffer === 'copy') {
           buffer = 'RUN-07';
           result.textContent = 'Copied RUN-07 to the example buffer.';
@@ -180,5 +172,4 @@ const layout = [{value:'rows',label:'Rows',icon:'☰'}, {value:'grid',label:'Gri
   }
   tui-uiable-actions .uiable-quantity > input { min-inline-size:0; inline-size:100%; }
 
-  [data-layout][aria-pressed="true"] { color: var(--tui-accent); background: var(--tui-raised); }
 </style>

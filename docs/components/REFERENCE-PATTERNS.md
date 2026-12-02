@@ -77,9 +77,10 @@ not as new standalone exports.
 | Selectable tables and task checklists | 2 |
 | Native collapsible, horizontal and status timelines | 3 |
 | Separator link groups and responsive metric strips | 2 |
-| **Total** | **469 of 600** |
+| ButtonGroup icon actions, stacked navigation, and split disclosure | 3 |
+| **Total** | **472 of 600** |
 
-The remaining 131 source matches are not production variants. Continue with
+The remaining 128 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -220,3 +221,11 @@ native links. Set `current` on the current destination. Use
 `presentation="stats"` with real labeled metric values. The same component
 renders a definition list that switches divider orientation based on its
 available width. Both compositions work without JavaScript.
+
+### Icon, stacked, and split ButtonGroup recipes
+
+Give each group a descriptive label. For icon-only controls, hide the glyph
+and name the action on the Button itself. Use vertical orientation to stack
+related controls in the same DOM order. For a split action, place the primary
+Button and a distinctly named native Menu disclosure side by side. Supply actual
+alternative destinations, not links that simply point back to the example.

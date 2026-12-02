@@ -246,6 +246,8 @@ Supply events in reading order, using `dateTime` for a machine-readable timestam
 
 The default rule API is unchanged. For link groups, use `presentation="menu"` with a navigation label and real destinations. For a metric strip, use `presentation="stats"` with actual labels and numeric or formatted values. Dividers in both layouts are decorative, and the layouts work without JavaScript.
 
+For related links or actions, give ButtonGroup a meaningful label. Set orientation="vertical" to stack the controls, and give icon-only Buttons individual accessible names. For a split action, put the main Button next to Menu with a separate disclosure label and real alternative links. The native disclosure and links work without JavaScript.
+
 ## Components
 
 The package exports these Astro components:
