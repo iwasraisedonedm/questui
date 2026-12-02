@@ -79,9 +79,10 @@ not as new standalone exports.
 | Separator link groups and responsive metric strips | 2 |
 | ButtonGroup icon actions, stacked navigation, and split disclosure | 3 |
 | Connected QuantityInput field and ButtonGroup reaction row | 2 |
-| **Total** | **474 of 600** |
+| NumberInput with step buttons and scrub grip | 1 |
+| **Total** | **475 of 600** |
 
-The remaining 126 source matches are not production variants. Continue with
+The remaining 125 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -238,3 +239,9 @@ and caller-owned value, limits and step. The enhanced plus/minus controls
 step the native field; the field remains submittable without JavaScript.
 For a social row, submit a real reaction action and record ID, render the
 actual pressed state and count, and link to the actual comments.
+
+### Numeric stepping and scrubbing
+
+Opt in to NumberInput split controls and scrubbing with a named field,
+caller-owned value, and real limits. Dragging is optional; native entry,
+keyboard stepping and the plus/minus buttons offer the same adjustment.

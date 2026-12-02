@@ -777,6 +777,11 @@ const labelCases = /** @type {const} */ ({
 
 /** @param {string} id */
 export function referenceNativeContent(id) {
+  if (id === 'nine-number-field-demo') return {
+    exportName:'NumberInput', registry:'/r/number-input.json',
+    props:{controls:/** @type {const} */ ('split'),scrub:true},
+    contentNote:'Supply a visible label, name, current value and valid step and bounds. The optional drag grip and increment/decrement buttons update the same native number input; typing and arrow keys remain available. The host form owns validation and submission.',
+  };
   if (Object.hasOwn(contentCases,id)) return contentCases[/** @type {keyof typeof contentCases} */ (id)];
   if (Object.hasOwn(labelCases,id)) {
     const row = labelCases[/** @type {keyof typeof labelCases} */ (id)];
