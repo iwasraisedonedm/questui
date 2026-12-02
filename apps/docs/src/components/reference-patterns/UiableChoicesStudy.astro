@@ -1,5 +1,5 @@
 ---
-import { Badge, Button, Checkbox, CheckboxGroup, FormField, Label, Progress, Radio, Select, SegmentedControl, Switch, Table, Textarea } from 'questui';
+import { Button, Checkbox, CheckboxGroup, FormField, Label, Radio, Select, SegmentedControl, Switch, Textarea } from 'questui';
 import { referenceCheckboxCollection, referenceChoiceVariant, referenceFormField, referenceNativeSelection, referenceSwitchTreatment, referenceTextareaComposition, referenceToggleGroup } from '../../lib/catalog/reference-production.mjs';
 import { referencePressedButton } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family: string }
@@ -20,13 +20,15 @@ const colors=['Success','Info','Warning','Danger'];
 const sizes=['Small','Standard','Large'];
 const names=['Riley Kim','Lee Chen','Ari Dean','Eden Cole'];
 const tasks=['Check build','Confirm screenshots','Review registry links'];
+const taskOptions=opts(tasks);
+const operatorOptions=opts(names).map((option,i)=>({...option,detail:i===0?'Maintainer':i===3?'Away':'Reviewer',disabled:i===3}));
 const radioOptions:Record<string,string[]>={box:['Local','Cloud','Server'],'choice-card':['Plus','Pro','Enterprise'],colors:['Neutral','Danger','Warning','Success','Info','Accent'],description:['Standard','Comfortable','Compact'],disabled:['Available','Unavailable'],fieldset:['Starter','Team','Enterprise'],invalid:['Email only','SMS only'],list:['Public','Team only','Private'],sizes:['XS','SM','MD','LG','XL']};
 const explanations:Record<string,string[]>={box:['Stored on this device','Synced across devices','Dedicated host'],'choice-card':['For personal work','For teams','For large deployments'],description:['Default spacing','More breathing room','Higher information density'],list:['Anyone can view','Workspace members only','Only you can view']};
 const swPairs:Record<string,string[]>={'choice-card':['Share across devices','Enable notifications'],description:['Share across devices'],disabled:['Unavailable setting'],invalid:['Accept rules before enabling'],sizes:['Compact alerts','Daily summary','Priority alerts'],square:['Publish summaries','Sync settings','Share reports'],outline:['Enable notice queue'],'color-options':colors,'animated-stretch':['Enable activity alerts'],'animated-theme':['Celestial theme','Stretchy theme'],'toggle-theme':['Night view']};
 const toggleOptions:Record<string,string[]>={animated:['Like','Upvote'],disabled:['Unavailable','Unavailable outline'],icon:['Playback','Mute','Microphone','Visibility','Lock'],outline:['Italic','Bold'],sizes, text:['Italic']};
 const layoutLabels:Record<string,string[]>={'animated-toolbar':['Select','Hand','Pen','Shapes','Text','Eraser'],disabled:['Bold','Italic','Strike'], 'filled-icon':['Bookmark','Favorite','Star','Pin','Notify'],'font-weight-selector':['Light','Normal','Medium','Bold'],outline:['All','Missed'], sizes:['Top','Bottom','Left','Right'],spacing:['Top','Bottom','Left','Right'],vertical:['Bold','Italic','Underline']};
 const glyphs=['◇','▦','▣','±','◐','×'];
-const statusField=check&&variant==='todo-list'||group&&!toggleGroup||sw&&variant.includes('theme');
+const statusField=group&&!toggleGroup||sw&&variant.includes('theme');
 const pressed=referencePressedButton('uiable-'+id);
 ---
 <tui-uiable-choices class="tui-flow" data-kind={family} data-choice-case={variant}>
@@ -47,16 +49,15 @@ const pressed=referencePressedButton('uiable-'+id);
   name={stem} legend="Channels" selectAllLabel="Select all channels"
   options={opts(['Deployments','Incidents'])} values={['deployments']}
 />}
-{check&&variant==='table'&&<Table caption="Operators" compact>
-  <thead><tr><th scope="col"><Checkbox aria-label="Select all operators" data-ui2-master/></th><th scope="col">Name</th><th scope="col">Role</th></tr></thead>
-  <tbody>{names.map((name,i)=><tr><td><Checkbox aria-label={'Select '+name} data-ui2-child/></td><th scope="row">{name}</th><td>{i===0?'Maintainer':'Viewer'}</td></tr>)}</tbody>
-</Table>}
-{check&&variant==='todo-list'&&<div class="tui-flow">
-  <div class="tui-inline-flow items-center"><strong>Task checklist</strong><Badge data-choice-count>0 / 3</Badge></div>
-  <Progress label="Completed tasks" value={0} max={3} data-choice-progress/>
-  <ul class="tui-flow" data-choice-tasks>{tasks.map(label=><li><Checkbox {label} data-ui2-child/></li>)}</ul>
-  <Button size="sm" variant="outline" data-choice-clear>Clear completed</Button>
-</div>}
+{check&&collection?.variant==='table'&&<CheckboxGroup layout="table" name="operators" legend="Operator selection" options={operatorOptions}
+  values={[operatorOptions[0].value]} selectAllLabel="Select all operators"
+  tableLabels={{caption:'Operators',selection:'Select',item:'Name',detail:'Role'}} />}
+{check&&collection?.variant==='tasks'&&<form class="tui-flow" action="/reference-patterns/" method="post" data-tasks-preview>
+  <CheckboxGroup disabled data-tasks-activation layout="tasks" name="completed" legend="Task checklist" options={taskOptions} values={[]}
+    clearCompleted={{label:'Clear completed',name:'intent',value:'clear-completed'}}/>
+  <noscript><p class="tui-type-meta">The local checklist preview requires JavaScript.</p></noscript>
+  <p role="status" class="tui-type-meta" data-tasks-status>Local checklist. Nothing is sent or saved.</p>
+</form>}
 {radio&&selection?.exportName==='Radio'&&<Radio {...selection.props} id={stem} name={stem}
   legend={variant==='list'?'Visibility':variant==='description'?'Density':variant==='box'?'Storage location':variant==='choice-card'?'Select a plan':variant==='sizes'?'Target size':variant==='disabled'?'Feature availability':variant==='invalid'?'Notification preference':'Subscription plan'}
   options={opts(radioOptions[variant]).map((option,i)=>({...option,description:explanations[variant]?.[i]}))}
@@ -129,17 +130,26 @@ const pressed=referencePressedButton('uiable-'+id);
   <noscript><p class="tui-type-meta">Local preview requires JavaScript.</p></noscript>
   <p class="tui-type-body whitespace-pre-wrap break-all" data-text-preview-output hidden></p>
 </form>}
-{statusField&&<p role="status" class="tui-type-meta" data-ui2-feedback>{check?'No tasks completed.':'Ready.'}</p>}
+{statusField&&<p role="status" class="tui-type-meta" data-ui2-feedback>Ready.</p>}
 </tui-uiable-choices>
 <script>
   class TuiUiableChoice extends HTMLElement{
     connectedCallback(){
       const formType=this.dataset.kind,variant=this.dataset.choiceCase;
       const level=this.querySelector<HTMLElement>('[data-ui2-feedback]');
-      const master=this.querySelector<HTMLInputElement>('[data-ui2-master]');
-      const rows=()=>Array.from(this.querySelectorAll<HTMLInputElement>('[data-ui2-child]'));
-      const progress=this.querySelector<HTMLProgressElement>('[data-choice-progress]');
-      const count=this.querySelector<HTMLElement>('[data-choice-count]');
+      const tasksForm=this.querySelector<HTMLFormElement>('[data-tasks-preview]');
+      const activation=tasksForm?.querySelector<HTMLFieldSetElement>('[data-tasks-activation]');
+      const tasksStatus=tasksForm?.querySelector<HTMLElement>('[data-tasks-status]');
+      if(tasksForm&&activation&&tasksStatus){
+        tasksForm.onsubmit=event=>{
+          event.preventDefault();
+          if(!(event.submitter instanceof HTMLButtonElement) || event.submitter.value!=='clear-completed')return;
+          const selected=[...tasksForm.querySelectorAll<HTMLInputElement>('input[name="completed"]:checked:enabled')];
+          for(const item of selected)item.closest('li')?.remove();
+          tasksStatus.textContent=selected.length ? selected.length+' completed tasks cleared locally.' : 'No completed tasks to clear.';
+        };
+        activation.disabled=false;
+      }
       const previewForm=this.querySelector<HTMLFormElement>('[data-text-preview]');
       const previewSubmit=previewForm?.querySelector<HTMLButtonElement>('[data-text-preview-submit]');
       const previewStatus=previewForm?.querySelector<HTMLElement>('[data-text-preview-status]');
@@ -153,16 +163,6 @@ const pressed=referencePressedButton('uiable-'+id);
         };
         previewSubmit.disabled=false;
       }
-      const update=()=>{
-        const values=rows(),active=values.filter(x=>x.checked).length;
-        if(master){master.checked=values.length>0&&active===values.length;master.indeterminate=active>0&&active<values.length;}
-        if(progress){progress.max=Math.max(1,values.length);progress.value=active;}
-        if(count)count.textContent=`${active} / ${values.length}`;
-        if(count&&level)level.textContent=values.length?`${active} completed.`:'No tasks remaining.';
-      };
-      if(master)master.onchange=()=>{for(const row of rows())row.checked=master.checked;update();};
-      for(const row of rows())row.onchange=update;
-      this.querySelector<HTMLButtonElement>('[data-choice-clear]')?.addEventListener('click',()=>{for(const row of rows())if(row.checked)row.closest('li')?.remove();update();});
       for(const control of this.querySelectorAll<HTMLButtonElement>('[data-choice-toggle]'))control.onclick=()=>{
         const on=control.getAttribute('aria-pressed')!=='true';
         if(formType==='toggle-group'&&['animated-toolbar','font-weight-selector','outline'].includes(variant??''))
