@@ -194,7 +194,7 @@ All require a visible label, forward native input attributes and consumer classe
 | Export | API |
 |---|---|
 | `CommandPalette` | Native modal link launcher with token search, arrow navigation, focus return and optional Ctrl+K / Command+K. See [CommandPalette keyboard behavior](#commandpalette-keyboard-behavior). |
-| `Pagination` | Compact link-based page navigation with current page, bounded neighboring links, ellipses and disabled endpoints. Application provides URL generation and data. |
+| `Pagination` | Compact link-based page navigation with current page, bounded neighboring links, ellipses and disabled endpoints. Application provides URL generation and data. Set `showLastPage={false}` to omit a separate last-page shortcut outside the active window, and `showDirectionLabels` for visible Previous and Next labels. |
 | `Stepper` | Ordered workflow indicator with visible state text, current-step semantics and optional links. Horizontal or vertical composition; application owns state transitions. |
 | `Sidebar` | Standalone aside with optional framed heading and footer slots; composes inside SidebarLayout. No drawer, collapse or routing behavior. |
 | `NavigationRail` | Compact vertical navigation with optional glyph-only mode, accessible link names and current-page state. |

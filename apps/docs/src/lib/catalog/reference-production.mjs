@@ -1171,6 +1171,11 @@ export function referenceProduction(id) {
   if (otp) return otp;
   const overview = referenceOverviewChoice(id);
   if (overview) return overview;
+  if (id === 'nine-pagination-demo') return {
+    exportName:'Pagination', registry:'/r/pagination.json',
+    props:{siblings:1,showLastPage:false,showDirectionLabels:true},
+    contentNote:'Supply the current page, total count, and a function returning real page URLs. Show the first and neighboring numbers, a trailing ellipsis when additional pages are omitted, and named Previous and Next controls. Render the authoritative page number; no client-side router is required.',
+  };
   if (id === 'nine-tooltip-custom-position-demo') return {
     exportName:'Tooltip', registry:'/r/tooltip.json', props:{},
     parts:[{exportName:'Button', registry:'/r/button.json', props:{size:'sm',variant:'outline'}}],
