@@ -4,7 +4,7 @@ type Props = HTMLAttributes<'span'> & { content: string; placement?: 'top' | 'bo
 const { content, placement = 'top', class: className, ...attributes } = Astro.props;
 const tooltipId = `tui-tooltip-${crypto.randomUUID()}`;
 ---
-<span {...attributes} tabindex={attributes.tabindex ?? 0} class:list={['tui-tooltip', `tui-tooltip--${placement}`, className]} aria-describedby={tooltipId} data-tui-tooltip><slot /><span role="tooltip" id={tooltipId} class="tui-tooltip__content">{content}</span></span>
+<span {...attributes} tabindex={attributes.tabindex ?? 0} class:list={['tui-tooltip', `tui-tooltip--${placement}`, className]} aria-describedby={tooltipId} data-tui-tooltip><slot /><span role="tooltip" id={tooltipId} class="tui-tooltip__content"><slot name="content">{content}</slot></span></span>
 <script>
   for (const tooltip of document.querySelectorAll<HTMLElement>('[data-tui-tooltip]')) {
     const description=tooltip.querySelector<HTMLElement>(':scope > [role="tooltip"]');

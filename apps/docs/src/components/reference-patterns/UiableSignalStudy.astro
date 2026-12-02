@@ -51,9 +51,11 @@ const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
     {author.map(([name,initials,img])=><Badge {...badgeComposition?.props}><Avatar src={'/images/'+img} {initials} size="sm" aria-hidden="true"/>{name}</Badge>)}
   </div>}
   {!isAlert&&v==='closable'&&<div class="tui-flow">
-    <ul class="tui-inline-flow" aria-label="Technology tags">
-      {['Astro','TypeScript','Tailwind','HTML'].map(tag=><li><Badge>{tag}<Button size="sm" variant="quiet" aria-label={'Remove '+tag} data-ui3-tag={tag}>×</Button></Badge></li>)}
-    </ul>
+    <form method="dialog" data-ui3-tag-form>
+      <ul class="tui-inline-flow" aria-label="Technology tags">
+        {['Astro','TypeScript','Tailwind','HTML'].map(tag=><li><Badge dismiss={{ label:'Remove '+tag, name:'remove', value:tag }}>{tag}</Badge></li>)}
+      </ul>
+    </form>
     <Button variant="outline" size="sm" data-ui3-reset-tags>Restore tags</Button>
   </div>}
   {!isAlert&&v==='colors'&&<div class="tui-inline-flow">
@@ -93,14 +95,22 @@ const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
         inverse.setAttribute('aria-pressed',String(active));alert.dataset.alertTreatment=active?'solid':'light';alert.dataset.alertSignal=active?'inverse':'primary';
         report.textContent=active?'Inverse contrast is on for this sample.':'Default sample contrast restored.';
       };
-      const tags=[...this.querySelectorAll<HTMLButtonElement>('[data-ui3-tag]')];
+      const tags=[...this.querySelectorAll<HTMLButtonElement>('[data-badge-dismiss]')];
       const reset=this.querySelector<HTMLButtonElement>('[data-ui3-reset-tags]');
-      for(const tag of tags)tag.onclick=()=>{
-        tag.closest('li')?.setAttribute('hidden','');const remaining=tags.filter(btn=>!btn.closest('li')?.hidden);
+      this.querySelector<HTMLFormElement>('[data-ui3-tag-form]')?.addEventListener('submit',event=>{
+        event.preventDefault();
+        const tag=event.submitter;
+        if (!(tag instanceof HTMLButtonElement) || !tags.includes(tag)) return;
+        tag.closest('li')?.setAttribute('hidden','');
+        const remaining=tags.filter(btn=>!btn.closest('li')?.hidden);
         report.textContent=remaining.length+' tags remaining.';
         (remaining[0]??reset)?.focus();
+      });
+      if(reset)reset.onclick=()=>{
+        for(const tag of tags)tag.closest('li')?.removeAttribute('hidden');
+        report.textContent=tags.length+' tags restored.';
+        tags[0]?.focus();
       };
-      if(reset)reset.onclick=()=>{for(const tag of tags)tag.closest('li')?.removeAttribute('hidden');report.textContent=tags.length+' tags restored.';};
     }
   }
   if(!customElements.get('tui-uiable-signal'))customElements.define('tui-uiable-signal',TuiUiableSignal);
