@@ -1,14 +1,41 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Option = { value: string; label: string; disabled?: boolean };
-type Common = HTMLAttributes<'fieldset'> & { name: string; legend: string; options: Option[]; form?: string };
+type Option = { value: string; label: string; disabled?: boolean; glyph?: string; controlSize?: 'sm'|'md'|'lg' };
+type Common = HTMLAttributes<'fieldset'> & { name: string; legend: string; options: Option[]; form?: string; appearance?: 'joined'|'outline'|'filled-icon'; orientation?: 'horizontal'|'vertical'; spacing?: 'joined'|'separated' };
 type Props = Common & (
   | { multiple?: false; value?: string; required?: boolean }
   | { multiple: true; value?: string[]; required?: never }
 );
-const { name, legend, options, value, multiple = false, required = false, form, class: className, ...attributes } = Astro.props;
+const { name, legend, options, value, multiple = false, required = false, form, appearance='joined', orientation='horizontal', spacing='joined', class: className, ...attributes } = Astro.props;
 ---
 <fieldset {...attributes} form={form} class:list={['tui-selection-group', className]}>
   <legend class="tui-label">{legend}</legend>
-  <div class="tui-segmented-control">{options.map(option => <label><input type={multiple ? 'checkbox' : 'radio'} name={name} form={form} value={option.value} checked={Array.isArray(value) ? value.includes(option.value) : option.value === value} required={!multiple && required} disabled={option.disabled} /><span>{option.label}</span></label>)}</div>
+  <div class="tui-segmented-control" data-appearance={appearance==='joined'?undefined:appearance}
+    data-orientation={orientation==='vertical'?orientation:undefined} data-spacing={spacing==='separated'?spacing:undefined}>
+    {options.map(option => <label data-segment-size={option.controlSize}><input type={multiple ? 'checkbox' : 'radio'} name={name} form={form} value={option.value} checked={Array.isArray(value) ? value.includes(option.value) : option.value === value} required={!multiple && required} disabled={option.disabled} aria-label={appearance==='filled-icon'&&option.glyph?option.label:undefined} /><span>
+      {appearance==='filled-icon'&&option.glyph?<i aria-hidden="true">{option.glyph}</i>:option.label}
+    </span></label>)}
+  </div>
 </fieldset>
+<style>
+  [data-orientation=vertical] { flex-direction:column; }
+  [data-spacing=separated] { gap:var(--tui-space-3); background:transparent; padding:0; }
+  [data-spacing=separated] label > span, [data-appearance] label > span { border:var(--tui-geometry-border) solid var(--tui-control-line); }
+  [data-appearance] { background:transparent; }
+  [data-appearance=outline] label > span { background:transparent; }
+  [data-appearance] input:checked + span, [data-spacing=separated] input:checked + span {
+    box-shadow:none;
+    border-color:var(--tui-accent);
+    text-decoration:underline;
+  }
+  [data-appearance=filled-icon] label { flex:0 1 auto; }
+  [data-appearance=filled-icon] label > span { min-inline-size:var(--tui-control-sm); background:var(--tui-raised); }
+  [data-appearance=filled-icon] i { font-style:normal; }
+  [data-appearance=filled-icon] input:checked + span { background:var(--tui-accent-strong); }
+  [data-segment-size=sm] > span { min-block-size:var(--tui-control-sm); }
+  [data-segment-size=md] > span { min-block-size:var(--tui-control-md); }
+  [data-segment-size=lg] > span { min-block-size:var(--tui-control-lg); }
+  @media (forced-colors:active) {
+    [data-appearance] input:checked + span, [data-spacing=separated] input:checked + span { border-color:Highlight; }
+  }
+</style>

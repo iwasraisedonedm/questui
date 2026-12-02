@@ -150,6 +150,27 @@ export function referenceChoiceVariant(id) {
   return { ...item, registry: '/r/' + item.exportName.toLowerCase() + '.json' };
 }
 
+/** @param {string} id */
+export function referenceToggleGroup(id) {
+  const cases=/** @type {const} */ ({
+    'uiable-toggle-group-disabled': {variant:'disabled', props:{multiple:true}},
+    'uiable-toggle-group-filled-icon': {variant:'icons', props:{multiple:true,appearance:'filled-icon'}},
+    'uiable-toggle-group-outline': {variant:'outline', props:{multiple:false,appearance:'outline'}},
+    'uiable-toggle-group-sizes': {variant:'sizes', props:{multiple:true,spacing:'separated'},sizes:['sm','md','lg']},
+    'uiable-toggle-group-spacing': {variant:'spacing', props:{multiple:true,spacing:'separated'}},
+    'uiable-toggle-group-vertical': {variant:'vertical', props:{multiple:true,orientation:'vertical'}},
+  });
+  if(!Object.hasOwn(cases,id))return undefined;
+  const recipe=cases[/** @type {keyof typeof cases} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('SegmentedControl'), registry:'/r/segmented-control.json', ...recipe,
+    contentNote:'Pass a legend, native name and actual option labels and stable values. Use native radio behavior for a single choice or repeated checkbox values for multiple choices.'
+      +(recipe.variant==='disabled'?' Mark unavailable options disabled; those values are not submitted.':
+        recipe.variant==='icons'?' Put a decorative glyph on each option and preserve its real accessible label.':
+        recipe.variant==='sizes'?' Use option.controlSize for actual size differences.':''),
+  };
+}
+
 const foundations = /** @type {const} */ ({
   'nine-badge-demo': { exportName: 'Badge', registry: '/r/badge.json', props: { tone: 'neutral' } },
   'nine-badge-success-demo': { exportName: 'Badge', registry: '/r/badge.json', props: { tone: 'success' } },
@@ -948,7 +969,7 @@ export function referenceProduction(id) {
   if (native) return native;
   const choice = referenceSwitchTreatment(id) ?? referenceChoiceVariant(id);
   if (choice) return choice;
-  const foundation = referenceFoundationVariant(id);
+  const foundation = referenceToggleGroup(id) ?? referenceFoundationVariant(id);
   if (foundation) return foundation;
   const field = referenceFormField(id);
   if (field) return field;

@@ -208,6 +208,8 @@ ComboBox option.group creates named groups in both the enhanced list and native 
 
 Switch accepts outline and square appearances, controlSize, semantic tone, and opt-in stretch motion. Use a stable label and real native checkbox name/value/checked props. Motion respects reduced-motion and forced-colors preferences.
 
+SegmentedControl supports outline and filled-icon treatments, an optional vertical stack or separated layout, and per-option sizes. Supply real labels even when the visual option is a glyph. Use a single string in single mode or an array for multiple selected values.
+
 ## Components
 
 The package exports these Astro components:

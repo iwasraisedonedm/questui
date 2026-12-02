@@ -1,6 +1,6 @@
 ---
-import { Badge, Button, Checkbox, CheckboxGroup, FormField, Label, Progress, Radio, Select, Switch, Table, Textarea } from 'questui';
-import { referenceCheckboxCollection, referenceChoiceVariant, referenceFormField, referenceNativeSelection, referenceSwitchTreatment } from '../../lib/catalog/reference-production.mjs';
+import { Badge, Button, Checkbox, CheckboxGroup, FormField, Label, Progress, Radio, Select, SegmentedControl, Switch, Table, Textarea } from 'questui';
+import { referenceCheckboxCollection, referenceChoiceVariant, referenceFormField, referenceNativeSelection, referenceSwitchTreatment, referenceToggleGroup } from '../../lib/catalog/reference-production.mjs';
 import { referencePressedButton } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family: string }
 const { id, family } = Astro.props;
@@ -10,6 +10,7 @@ const opts=(values:string[])=>values.map(label=>({value:label.toLowerCase().repl
 const nativeTextarea=family==='textarea'?referenceFormField('uiable-'+id):undefined;
 const selection=referenceNativeSelection('uiable-'+id);
 const collection=referenceCheckboxCollection('uiable-'+id);
+const toggleGroup=referenceToggleGroup('uiable-'+id);
 const switchTreatment=referenceSwitchTreatment('uiable-'+id);
 const productionChoice=referenceChoiceVariant('uiable-'+id);
 const check=family==='checkbox',radio=family==='radio-group',sw=family==='switch';
@@ -24,7 +25,7 @@ const swPairs:Record<string,string[]>={'choice-card':['Share across devices','En
 const toggleOptions:Record<string,string[]>={animated:['Like','Upvote'],disabled:['Unavailable','Unavailable outline'],icon:['Playback','Mute','Microphone','Visibility','Lock'],outline:['Italic','Bold'],sizes, text:['Italic']};
 const layoutLabels:Record<string,string[]>={'animated-toolbar':['Select','Hand','Pen','Shapes','Text','Eraser'],disabled:['Bold','Italic','Strike'], 'filled-icon':['Bookmark','Favorite','Star','Pin','Notify'],'font-weight-selector':['Light','Normal','Medium','Bold'],outline:['All','Missed'], sizes:['Top','Bottom','Left','Right'],spacing:['Top','Bottom','Left','Right'],vertical:['Bold','Italic','Underline']};
 const glyphs=['◇','▦','▣','±','◐','×'];
-const statusField=textarea?variant==='feedback'||variant==='button'||variant==='character-count':check&&variant==='todo-list'||group||sw&&variant.includes('theme');
+const statusField=textarea?variant==='feedback'||variant==='button'||variant==='character-count':check&&variant==='todo-list'||group&&!toggleGroup||sw&&variant.includes('theme');
 const pressed=referencePressedButton('uiable-'+id);
 ---
 <tui-uiable-choices class="tui-flow" data-kind={family} data-choice-case={variant}>
@@ -81,7 +82,11 @@ const pressed=referencePressedButton('uiable-'+id);
     disabled={variant==='disabled'} aria-pressed="false" aria-label={variant==='icon'?label:undefined} data-choice-toggle
   >{variant==='icon'?glyphs[i]:label}</Button>)}
 </div>}
-{group&&<fieldset class="tui-flow">
+{group&&toggleGroup&&<SegmentedControl {...toggleGroup.props} name={stem} legend="Available tools"
+  options={layoutLabels[variant].map((label,i)=>({label,value:label.toLowerCase(),disabled:variant==='disabled'&&i===1,
+    glyph:variant==='filled-icon'?glyphs[i]:undefined,
+    controlSize:toggleGroup.variant==='sizes'?toggleGroup.sizes[i%toggleGroup.sizes.length]:undefined}))}/>}
+{group&&!toggleGroup&&<fieldset class="tui-flow">
   <legend class="tui-label">{variant==='font-weight-selector'?'Font weight':'Available tools'}</legend>
   <div class:list={['tui-inline-flow',variant==='vertical'&&'ui2-choice-vertical',variant==='spacing'&&'gap-3']} data-choice-options>
     {layoutLabels[variant].map((label,i)=><Button size={variant==='sizes'?(['sm','sm','md','lg'] as const)[i]:'sm'} variant={variant==='outline'?'outline':'secondary'}
