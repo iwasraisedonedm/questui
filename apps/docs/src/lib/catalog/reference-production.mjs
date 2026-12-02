@@ -590,6 +590,9 @@ export function referenceLayout(id) {
 }
 
 const chartCases = /** @type {const} */ ({
+  'nine-chart-bar-demo': { exportName:'SeriesChart', registry:'/r/series-chart.json', props:{presentation:'grouped-bar'}, contentNote:'Pass your series keys/labels and category rows. Bars share one zero baseline and scale; missing values do not become zero.' },
+  'nine-chart-radar-demo': { exportName:'RadarChart', registry:'/r/radar-chart.json', props:{}, contentNote:'Provide at least three caller-named axes, a common maximum, and primaryLabel/comparisonLabel. Set row.value and comparisonValue for each axis. An incomplete comparison stays in the data table without an invented polygon.' },
+  'nine-chart-radial-bar-demo': { exportName:'DonutChart', registry:'/r/donut-chart.json', props:{mode:'independent'}, contentNote:'Give each ring a real label and measured value with a shared positive max and optional unit. Independent rings are not additive shares.' },
   'nine-chart-demo': { exportName: 'BarChart', registry: '/r/bar-chart.json', props: { orientation: 'vertical', showScale: true }, contentNote: 'Supply a descriptive label and your category/value rows. The numeric scale is shown.' },
   'nine-chart-area-demo': { exportName: 'AreaChart', registry: '/r/area-chart.json', props: {}, contentNote: 'Supply a label and your ordered label/value samples. The chart also provides a native data table.' },
   'nine-chart-line-demo': { exportName: 'SeriesChart', registry: '/r/series-chart.json', props: { inspect: true }, contentNote: 'Supply your series keys/labels and ordered sample rows keyed by series. Inspection works with the arrow keys.' },

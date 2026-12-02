@@ -216,6 +216,8 @@ CommandPalette supports inline or modal navigation, optional command groups and 
 
 InputGroup slots can contain action buttons, a Label linked to the actual field, or supplemental help. Keep labels and persistent descriptions on the named fields. Use native submit buttons for actions that send values and a real multipart form when files are sent.
 
+SeriesChart can show grouped bars on a shared zero baseline. RadarChart supports a named second series from comparisonValue per axis. DonutChart mode=independent compares each ring to a caller-supplied max rather than to the sum. Keep labels and numeric data meaningful.
+
 ## Components
 
 The package exports these Astro components:
