@@ -1171,6 +1171,11 @@ export function referenceProduction(id) {
   if (otp) return otp;
   const overview = referenceOverviewChoice(id);
   if (overview) return overview;
+  if (id === 'nine-tooltip-custom-position-demo') return {
+    exportName:'Tooltip', registry:'/r/tooltip.json', props:{},
+    parts:[{exportName:'Button', registry:'/r/button.json', props:{size:'sm',variant:'outline'}}],
+    contentNote:'Use one Tooltip with placement top, right, bottom, or left for each control. Keep the content descriptive and noninteractive. Supply one actual focusable trigger in the default slot. Side placements flip or wrap near viewport edges when needed.',
+  };
   if (id === 'nine-popover-demo') return {
     exportName:'Popover', registry:'/r/popover.json', props:{}, slots:['trigger'],
     parts:[{exportName:'Clipboard', registry:'/r/clipboard.json', props:{layout:'field'}}],

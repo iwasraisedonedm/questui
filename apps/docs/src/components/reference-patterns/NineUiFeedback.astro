@@ -51,8 +51,8 @@ const tones = ['info','success','warning','danger'] as const;
     <Tooltip content="Read the current queue status"><Button href="#run-now" size="sm" variant="quiet" aria-label="Queue status">[?]</Button></Tooltip>
   </div>}
   {id === 'tooltip-custom-position-demo' && <div class="nine-tooltip-stages tui-cell-inset">
-    {(['top','left','right','bottom'] as const).map(position=><Tooltip
-      content={position+' side'} placement={position==='bottom'?'bottom':'top'} data-study-placement={position}
+    {(['top','right','bottom','left'] as const).map(position=><Tooltip
+      content={`Description on the ${position}.`} placement={position}
     ><Button size="sm" variant="outline" aria-label={position+' tooltip'}>{position}</Button></Tooltip>)}
   </div>}
 </tui-nine-feedback>
@@ -109,12 +109,4 @@ const tones = ['info','success','warning','danger'] as const;
   .nine-sonner-position { justify-self:end; max-inline-size:100%; }
   .nine-tooltip-stages { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:var(--tui-space-3); }
   .nine-tooltip-stages .tui-tooltip { justify-self:center; }
-  .nine-tooltip-stages :is([data-study-placement="left"],[data-study-placement="right"]) .tui-tooltip__content { inset-block-start:50%; inset-block-end:auto; transform:translateY(-50%); }
-  .nine-tooltip-stages [data-study-placement="left"] .tui-tooltip__content { inset-inline-start:auto; inset-inline-end:100%; }
-  .nine-tooltip-stages [data-study-placement="right"] .tui-tooltip__content { inset-inline-start:100%; inset-inline-end:auto; }
-  @media(max-width: 40rem) {
-    .nine-tooltip-stages :is([data-study-placement="left"],[data-study-placement="right"]) .tui-tooltip__content {
-      inset-block-start:100%; inset-inline-start:50%; inset-inline-end:auto; transform:translateX(-50%);
-    }
-  }
 </style>

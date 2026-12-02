@@ -82,9 +82,10 @@ not as new standalone exports.
 | NumberInput with step buttons and scrub grip | 1 |
 | Form-owned dismissible badge and keyboard hint tooltip | 2 |
 | Native share popover with a selectable clipboard field | 1 |
-| **Total** | **478 of 600** |
+| Directional tooltip with four placements | 1 |
+| **Total** | **479 of 600** |
 
-The remaining 122 source matches are not production variants. Continue with
+The remaining 121 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
