@@ -985,12 +985,19 @@ const groupedActionCases = /** @type {const} */ ({
   'uiable-button-group-icon': [{ class:'w-fit max-w-full' }, ['Button'], 'Group native icon-only Buttons of equal size. Supply a distinct accessible name for each action and hide its glyph from assistive technology. For linked views, use real URLs and aria-current on the active view; for toggles, the caller owns aria-pressed and the corresponding state.'],
   'uiable-button-group-orientation': [{ orientation:'vertical', class:'w-fit max-w-full' }, ['Button'], 'Stack the same related native actions using orientation="vertical". Keep a descriptive group name and visible or accessible names for each button. Use real destinations or bind actions to caller state.'],
   'uiable-button-group-split': [{ class:'w-fit max-w-full' }, ['Button', 'Menu'], 'Place the main native Button first and the native Menu disclosure next to it. Give the primary control a real destination or submit action. Give the disclosure its own name, and supply real links for the alternative destinations. Keep both controls in normal tab order.'],
+  'uiable-button-group-social': [{ class:'w-fit max-w-full' }, ['Button', 'Separator'], 'Pair a pressed-style submit Button and a genuine comments destination separated by a decorative vertical Separator. Supply the reaction state, count, and record ID from the caller and a POST action that toggles that record. Set aria-pressed from actual state, not a local optimistic counter.'],
 });
 
-const groupedActionSlugs = { Label:'label', Input:'input', Button:'button', Select:'select', Menu:'menu' };
+const groupedActionSlugs = { Label:'label', Input:'input', Button:'button', Select:'select', Menu:'menu', Separator:'separator' };
 
 /** @param {string} id */
 export function referenceGroupedAction(id) {
+  if (id === 'uiable-button-group-qty-select') {
+    return {
+      exportName:'QuantityInput', registry:'/r/quantity-input.json', props:{presentation:'connected'},
+      contentNote:'Provide one named native number field with the current quantity, real limits, and a valid positive step. Place it in a caller-owned form. The connected controls step that field, while typing, native validation and form submission still work without JavaScript.',
+    };
+  }
   if (!Object.hasOwn(groupedActionCases,id)) return undefined;
   const [props, parts, contentNote] = groupedActionCases[/** @type {keyof typeof groupedActionCases} */(id)];
   return {

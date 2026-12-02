@@ -248,6 +248,8 @@ The default rule API is unchanged. For link groups, use `presentation="menu"` wi
 
 For related links or actions, give ButtonGroup a meaningful label. Set orientation="vertical" to stack the controls, and give icon-only Buttons individual accessible names. For a split action, put the main Button next to Menu with a separate disclosure label and real alternative links. The native disclosure and links work without JavaScript.
 
+QuantityInput presentation="connected" puts the native number field between its step buttons. Pass a field name, current value and valid min/max/step. Only the native field submits a value; the step buttons load as optional JavaScript enhancements. For reaction rows, let the host form submit the record and render the actual pressed state; use a link for comments.
+
 ## Components
 
 The package exports these Astro components:

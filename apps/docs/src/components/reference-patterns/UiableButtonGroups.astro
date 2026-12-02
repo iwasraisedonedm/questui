@@ -1,5 +1,5 @@
 ---
-import { Button, ButtonGroup, Input, InputGroup, Label, Menu, Popover, Select, Separator, Textarea } from 'questui';
+import { Button, ButtonGroup, Input, InputGroup, Label, Menu, Popover, QuantityInput, Select, Separator, Textarea } from 'questui';
 import { referenceGroupedAction } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
@@ -19,14 +19,7 @@ const destinations = [
   {id === 'uiable-button-group-orientation' && <ButtonGroup {...grouped?.props} label="Documentation sections">
     {destinations.map(({href,label}) => <Button href={href} size="sm" variant="outline">{label}</Button>)}
   </ButtonGroup>}
-  {id === 'uiable-button-group-qty-select' && <div class="tui-flow">
-    <Label for="study-qty" id="study-qty-label">Seats</Label>
-    <ButtonGroup class="uiable-quantity" label="Seat quantity">
-      <Button size="sm" variant="outline" data-delta={-1} aria-label="Remove one seat">−</Button>
-      <Input type="number" min={1} max={99} value="1" class="max-w-24" id="study-qty" size="sm" />
-      <Button size="sm" variant="outline" data-delta={1} aria-label="Add one seat">+</Button>
-    </ButtonGroup>
-  </div>}
+  {id === 'uiable-button-group-qty-select' && <QuantityInput presentation="connected" name="seats" label="Seats" min={1} max={99} value={1} required />}
   {id === 'uiable-button-group-input' && <form class="tui-flow" action="#uiable-button-group-input">
     <Label for="study-group-query">Find a service</Label>
     <ButtonGroup {...grouped?.props} label="Service search">
@@ -83,8 +76,8 @@ const destinations = [
     </ButtonGroup>
   </form>}
   {id === 'uiable-button-group-social' && <ButtonGroup class="w-fit max-w-full" label="Thread reactions">
-    <Button size="sm" variant="quiet" data-like aria-pressed="false"><span aria-hidden="true">+</span> Like</Button><Separator vertical />
-    <Button size="sm" variant="quiet" href="#run-now">25 comments</Button>
+    <Button size="sm" variant="secondary" pressedStyle="accent" data-like aria-pressed="false"><span aria-hidden="true">+</span> Like</Button><Separator vertical aria-hidden="true" />
+    <Button size="sm" variant="secondary" href="/terminal-patterns/">Related patterns</Button>
   </ButtonGroup>}
   {id === 'uiable-button-group-toolbar' && <div class="tui-flow">
     <div class="tui-inline-flow">
@@ -95,13 +88,12 @@ const destinations = [
     </div>
     <p class="tui-frame tui-cell-inset" data-format-sample>Inspect preview text</p>
   </div>}
-  {['qty-select','input','separator','dropdown','input-group','select','social'].some(k=>id === 'uiable-button-group-'+k) && <p class="tui-type-meta" role="status" data-uiable-feedback>Local sample; no external changes.</p>}
+  {['input','separator','dropdown','input-group','select','social'].some(k=>id === 'uiable-button-group-'+k) && <p class="tui-type-meta" role="status" data-uiable-feedback>Local sample; no external changes.</p>}
 </tui-uiable-actions>
 <script>
   class TuiUiableActions extends HTMLElement {
     connectedCallback() {
       const result = this.querySelector<HTMLElement>('[data-uiable-feedback]');
-      const quantity = this.querySelector<HTMLInputElement>('input[type=number]');
       const search = this.querySelector<HTMLInputElement>('input[type=search]');
       const note = this.querySelector<HTMLInputElement>('[data-note]');
       const sample = this.querySelector<HTMLElement>('[data-format-sample]');
@@ -136,10 +128,6 @@ const destinations = [
           note.disabled = voice;
           note.placeholder = voice ? 'Voice mode selected' : 'Draft a note';
           result.textContent = voice ? 'Voice mode preview. No microphone access.' : 'Text mode.';
-        } else if (button.dataset.delta && quantity) {
-          const current = Number.isFinite(quantity.valueAsNumber) ? quantity.valueAsNumber : 1;
-          quantity.valueAsNumber = Math.max(1, Math.min(99, Math.round(current) + Number(button.dataset.delta)));
-          result.textContent = `Seats: ${quantity.value}.`;
         } else if (button.dataset.buffer === 'copy') {
           buffer = 'RUN-07';
           result.textContent = 'Copied RUN-07 to the example buffer.';
@@ -163,13 +151,3 @@ const destinations = [
   }
   if (!customElements.get('tui-uiable-actions')) customElements.define('tui-uiable-actions', TuiUiableActions);
 </script>
-<style is:global>
-  tui-uiable-actions .uiable-quantity {
-    display:inline-grid;
-    grid-template-columns:auto minmax(4ch,9ch) auto;
-    inline-size:fit-content;
-    max-inline-size:100%;
-  }
-  tui-uiable-actions .uiable-quantity > input { min-inline-size:0; inline-size:100%; }
-
-</style>
