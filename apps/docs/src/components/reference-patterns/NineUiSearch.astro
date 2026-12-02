@@ -12,10 +12,15 @@ const topics = popup ? 'Search countries' : uiable ?
   : id.endsWith('-user') ? 'Search operators' : id.endsWith('-custom') ? 'Search countries' : 'Search frameworks'
   : combo ? (multi ? 'Search labels' : 'Search fruits') : 'Search records';
 const production=referenceComboBox((uiable?'uiable-':'nine-')+id);
-const boxOptions = (uiable?['Astro','Eleventy','Hugo','SvelteKit','Vue','Web Components']:['Apple','Banana','Cherry','Fig','Lime','Pear']).map((label)=>({label,value:label.toLowerCase().replaceAll(' ','-')}));
+const grouped=production?.variant==='groups'||production?.variant==='framed-groups';
+const timeZones=[
+  ['Chicago','America/Chicago','Americas'],['Los Angeles','America/Los_Angeles','Americas'],['Toronto','America/Toronto','Americas'],
+  ['Helsinki','Europe/Helsinki','Europe'],['London','Europe/London','Europe'],['Paris','Europe/Paris','Europe'],
+].map(([label,value,group])=>({label,value,group}));
+const boxOptions = grouped ? timeZones : (uiable?['Astro','Eleventy','Hugo','SvelteKit','Vue','Web Components']:['Apple','Banana','Cherry','Fig','Lime','Pear']).map((label)=>({label,value:label.toLowerCase().replaceAll(' ','-')}));
 const Shell = popup ? 'details' : 'div';
 ---
-{production ? <ComboBox {...production.props} id={stem} name={uiable?'framework':'fruit'} label={topics} options={boxOptions}
+{production ? <ComboBox {...production.props} id={stem} name={grouped?'time_zone':uiable?'framework':'fruit'} label={topics} options={boxOptions}
   placeholder="Type to search" value={production.variant==='clear'?'astro':undefined}
   clearLabel={production.variant==='clear'?'Clear choice':undefined}
   emptyMessage={production.variant==='no-match'?'No supported frameworks match this search.':undefined}

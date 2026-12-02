@@ -63,9 +63,10 @@ not as new standalone exports.
 | EmptyState media, surfaces, search, and native file recipes | 8 |
 | Native date selections, inline calendars, and named time controls | 11 |
 | Date range calendars and native paired date inputs | 3 |
-| **Total** | **411 of 600** |
+| Grouped and inline-completion ComboBox recipes | 3 |
+| **Total** | **414 of 600** |
 
-The remaining 189 source matches are not production variants. Continue with
+The remaining 186 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -112,3 +113,13 @@ paired-field layout without the inline grid. Native controls remain usable
 without script; always validate ordering, bounds, and business availability
 on the server. Unavailable days in RangeCalendar are disallowed endpoints;
 whether a range may span an unavailable day is up to the host.
+
+
+### Grouped and inline ComboBox composition
+
+Give each option a stable submitted value and, when needed, a real group
+name. The enhanced list uses named ARIA groups and omits groups with no
+matches. The native select keeps the same optgroups. Inline completion
+selects only the matching suffix; browsing or leaving the field does not
+commit a value. Enter or picking a suggestion commits it. This local
+prefix pattern does not claim async, free-text, or multiple selection.

@@ -262,6 +262,9 @@ const comboCases = /** @type {const} */ ({
   'uiable-combobox-disabled': {labelMode:'disabled',autoHighlight:false,disabled:true},
   'uiable-combobox-error': {labelMode:'no-match',autoHighlight:false},
   'uiable-combobox-invalid': {labelMode:'invalid',autoHighlight:false,required:true},
+  'uiable-combobox-autocomplete': {labelMode:'inline',autoHighlight:true,inlineCompletion:true},
+  'uiable-combobox-groups': {labelMode:'groups',autoHighlight:false},
+  'uiable-combobox-input-group': {labelMode:'framed-groups',autoHighlight:false,controlAppearance:'framed'},
 });
 
 /** @param {string} id */
@@ -274,6 +277,8 @@ export function referenceComboBox(id) {
       +(labelMode==='clear'?' Pass clearLabel to enable a native button that resets the choice.':
         labelMode==='no-match'?' Supply emptyMessage relevant to the caller dataset.':
         labelMode==='invalid'?' Pass the actual host validation error via error; it is shown and associated with the control. Clear it after host revalidation.':
+        labelMode==='inline'?' Typing a prefix selects the suggested suffix inline. Enter or choosing an option commits the stable value; blur does not commit.':
+        labelMode==='groups'||labelMode==='framed-groups'?' Put actual category names on option.group. The list announces groups, and the native select preserves them.':
         labelMode==='highlight'?' The first matching enabled option is highlighted, but nothing is submitted until committed.':''),
   };
 }
