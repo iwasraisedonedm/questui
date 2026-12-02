@@ -218,6 +218,8 @@ InputGroup slots can contain action buttons, a Label linked to the actual field,
 
 SeriesChart can show grouped bars on a shared zero baseline. RadarChart supports a named second series from comparisonValue per axis. DonutChart mode=independent compares each ring to a caller-supplied max rather than to the sum. Keep labels and numeric data meaningful.
 
+Slider can add an exact numeric input with numberLabel and accessible rating labels through valueLabels. The native slider remains the submitted field. The rating scale remains readable without scripts.
+
 ## Components
 
 The package exports these Astro components:
