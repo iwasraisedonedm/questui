@@ -171,6 +171,18 @@ export function referenceToggleGroup(id) {
   };
 }
 
+/** @param {string} id */
+export function referenceInteractiveSlider(id) {
+  if(id==='uiable-slider-controlled')return {
+    exportName:'Slider',registry:'/r/slider.json',variant:'numeric-companion',props:{},
+    contentNote:'Supply the actual unit, label, native name, bounds, step and value. Set numberLabel to enable an optional exact-value input. The named Slider is the only submitted field; it works without JS.',
+  };
+  if(id==='uiable-slider-emoji-rating')return {
+    exportName:'Slider',registry:'/r/slider.json',variant:'rating',props:{min:1,max:5,step:1},
+    contentNote:'Supply caller-owned valueLabels with value, label and optional decorative glyph. Keep labels distinct and real. The enhanced control exposes meaningful value text; an ordinary numbered scale remains visible without JavaScript.',
+  };
+}
+
 const foundations = /** @type {const} */ ({
   'nine-badge-demo': { exportName: 'Badge', registry: '/r/badge.json', props: { tone: 'neutral' } },
   'nine-badge-success-demo': { exportName: 'Badge', registry: '/r/badge.json', props: { tone: 'success' } },
@@ -1025,6 +1037,8 @@ export function referenceProduction(id) {
   if (native) return native;
   const choice = referenceSwitchTreatment(id) ?? referenceChoiceVariant(id);
   if (choice) return choice;
+  const interactiveSlider = referenceInteractiveSlider(id);
+  if (interactiveSlider) return interactiveSlider;
   const foundation = referenceToggleGroup(id) ?? referenceFoundationVariant(id);
   if (foundation) return foundation;
   const field = referenceFormField(id);

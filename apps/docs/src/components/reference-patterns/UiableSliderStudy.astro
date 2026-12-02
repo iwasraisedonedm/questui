@@ -1,36 +1,42 @@
 ---
-import { Button, Input, Label, Slider } from 'questui';
-import { referenceNativeFieldOrLoading } from '../../lib/catalog/reference-production.mjs';
+import { Button, Slider } from 'questui';
+import { referenceNativeFieldOrLoading, referenceInteractiveSlider } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string}
 const {id}=Astro.props, variant=id.slice('slider-'.length), stem='ui2-'+id;
+const production=referenceInteractiveSlider('uiable-'+id);
+const ratings=[
+  {value:1,label:'Very dissatisfied',glyph:'☹'},
+  {value:2,label:'Dissatisfied',glyph:'－'},
+  {value:3,label:'Neutral',glyph:'◐'},
+  {value:4,label:'Satisfied',glyph:'☺'},
+  {value:5,label:'Very satisfied',glyph:'★'},
+];
 const recipe=referenceNativeFieldOrLoading('uiable-'+id);
 const tones=['success','warning','danger'] as const;
 const dual=['range','price-range'].includes(variant);
 const limit=variant==='price-range'?500:100;
 const colored=variant==='color-options';
-const choices=colored?['Success','Warning','Danger']:variant==='multiple'?['Volume','Balance','Drive']:variant==='emoji-rating'?['Satisfaction']:variant==='controlled'?['Temperature']:['Level'];
+const choices=colored?['Success','Warning','Danger']:variant==='multiple'?['Volume','Balance','Drive']:['Level'];
 ---
-<tui-uiable-slider class="tui-flow" data-ui2-slider-case={variant}>
+{production?.variant==='rating'&&<Slider {...production.props} label="Satisfaction" name="satisfaction" value={3} valueLabels={ratings}/>}
+{production?.variant==='numeric-companion'&&<Slider {...production.props} label="Temperature" name="temperature" numberLabel="Exact temperature (°C)" value={45} unit=" °C"/>}
+{!production&&<tui-uiable-slider class="tui-flow" data-ui2-slider-case={variant}>
   {dual?<fieldset class="tui-flow">
     <legend class="tui-label">{variant==='price-range'?'Sample budget':'Set bounds'}</legend>
     <Slider id={stem+'-min'} label="Minimum" max={limit} value={variant==='price-range'?50:20} unit={variant==='price-range'?' USD':'%'} data-ui2-min/>
     <Slider id={stem+'-max'} label="Maximum" max={limit} value={variant==='price-range'?250:80} unit={variant==='price-range'?' USD':'%'} data-ui2-max/>
     {variant==='price-range'&&<div class="tui-inline-flow">{['All','Budget','Midrange','High'].map((text,i)=><Button variant="outline" size="sm" data-price-preset={i}>{text}</Button>)}</div>}
-  </fieldset>:choices.map((label,i)=><Slider id={stem+i} {label} min={variant==='emoji-rating'?1:0} max={variant==='emoji-rating'?5:100}
-    value={variant==='emoji-rating'?3:45+i*12} unit={variant==='controlled'?'°C':''}
+  </fieldset>:choices.map((label,i)=><Slider id={stem+i} {label} min={0} max={100}
+    value={45+i*12}
     {...(recipe?.exportName==='Slider'?recipe.props:{})} name={stem+i} tone={colored?tones[i]:undefined} data-ui2-value />)}
-  {variant==='controlled'&&<div class="tui-flow">
-    <Label for={stem+'-control'}>Manual temperature</Label><Input id={stem+'-control'} type="number" min={0} max={100} value="45" data-ui2-slider-number />
-  </div>}
-  {(variant==='emoji-rating'||dual)&&<p role="status" class="tui-type-meta" data-ui2-slider-status>
-    {variant==='emoji-rating'?'[=] Neutral':variant==='price-range'?'Range: 50–250 USD':'Range: 20–80%'}
+  {dual&&<p role="status" class="tui-type-meta" data-ui2-slider-status>
+    {variant==='price-range'?'Range: 50–250 USD':'Range: 20–80%'}
   </p>}
-</tui-uiable-slider>
+</tui-uiable-slider>}
 <script>
   class TuiUiableSlider extends HTMLElement{
     connectedCallback(){
       const a=this.querySelector<HTMLInputElement>('[data-ui2-min]'),b=this.querySelector<HTMLInputElement>('[data-ui2-max]');
-      const read=this.querySelector<HTMLInputElement>('[data-ui2-value]'),manual=this.querySelector<HTMLInputElement>('[data-ui2-slider-number]');
       const out=this.querySelector<HTMLElement>('[data-ui2-slider-status]');
       const kind=this.dataset.ui2SliderCase;
       const range=()=>{
@@ -44,14 +50,7 @@ const choices=colored?['Success','Warning','Danger']:variant==='multiple'?['Volu
           if(pair){a.value=String(pair[0]);b.value=String(pair[1]);a.dispatchEvent(new Event('input',{bubbles:true}));b.dispatchEvent(new Event('input',{bubbles:true}));}
         };
       }
-      if(read&&manual){
-        read.oninput=()=>manual.value=read.value;
-        manual.oninput=()=>{if(Number.isFinite(manual.valueAsNumber)){read.value=String(Math.min(100,Math.max(0,manual.valueAsNumber)));read.dispatchEvent(new Event('input',{bubbles:true}));}};
-      }
-      if(read&&out&&kind==='emoji-rating')read.oninput=()=>{
-        const text=['[×] Very poor','[-] Poor','[=] Neutral','[+] Good','[✓] Excellent'][read.valueAsNumber-1];
-        out.textContent=text??'[=] Neutral';
-      };
+
     }
   }
   if(!customElements.get('tui-uiable-slider'))customElements.define('tui-uiable-slider',TuiUiableSlider);

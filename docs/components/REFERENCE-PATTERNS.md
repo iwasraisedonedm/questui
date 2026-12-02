@@ -70,9 +70,10 @@ not as new standalone exports.
 | Command palettes with live link results, dialogs, groups, and bounded scroll | 7 |
 | InputGroup copy, messages, integrated labels, submit intents and help | 6 |
 | Grouped bar, comparative radar, and independently scaled radial bars | 3 |
-| **Total** | **448 of 600** |
+| Native Slider rating and exact-value companion | 2 |
+| **Total** | **450 of 600** |
 
-The remaining 152 source matches are not production variants. Continue with
+The remaining 150 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -185,3 +186,12 @@ and draws the comparison only when every axis has data. DonutChart’s
 independent mode displays one ring per measured value against a common
 maximum; it does not convert independent data to shares. The underlying
 table or legend lists the actual caller values.
+
+
+### Interactive native sliders
+
+Give the slider a native form name and real bounds. A numberLabel
+adds a separate exact-value input: a valid change updates the slider,
+and only the slider is submitted. Rating labels and decorative glyphs
+come from the caller. Without JavaScript the native slider and rating
+scale remain available.
