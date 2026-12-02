@@ -1,10 +1,11 @@
 ---
-import { Avatar, Input, Label, MultiSelect, Select, Slider, Tabs } from 'questui';
-import { referenceOverviewChoice } from '../../lib/catalog/reference-production.mjs';
+import { Input, Label, MultiSelect, Select, Slider, Tabs } from 'questui';
+import { referenceEnhancedSelect, referenceOverviewChoice } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const fruits = ['Apple','Banana','Cherry'];
 const roots = ['Carrot','Potato','Turnip'];
+const enhanced=referenceEnhancedSelect('nine-'+id);
 const users = ['Riley Kim','Lee Chen','Ari Dean'];
 const recipe = referenceOverviewChoice('nine-' + id);
 const disabledTab = id === 'tabs-disabled-demo';
@@ -20,18 +21,8 @@ const viewId = 'study-' + id;
   <optgroup label="Vegetables">{roots.map(item=><option>{item}</option>)}</optgroup>
 </Select>}
 {id === 'select-multiple-demo' && <MultiSelect label="Choose multiple groceries" name="groceries" options={[...fruits,...roots].map(item=>({value:item.toLowerCase(),label:item}))} />}
-{id === 'select-with-custom-value-demo' && <tui-nine-choices class="tui-flow">
-  <Select label="Assign owner" data-nine-assignee>
-    <option value="">Unassigned</option>
-    {users.map((person,i)=><option value={String(i)}>{person}</option>)}
-  </Select>
-  <div data-nine-assignee-result class="tui-flow">
-    <p class="tui-type-meta" role="status" data-nine-selected>No owner selected.</p>
-    {users.map((person,i)=><span data-nine-person={i} hidden>
-      <Avatar src={`/images/reference-operator${i ? '-' + (i+1) : ''}.svg`} alt="" aria-hidden="true" initials={person.split(' ').map(n=>n[0]).join('')} />
-    </span>)}
-  </div>
-</tui-nine-choices>}
+{enhanced?.variant==='portrait'&&<Select {...enhanced.props} label="Assign owner" name="assignee"
+  richOptions={[{value:'',label:'Unassigned'},...users.map((person,i)=>({label:person,value:'operator-'+(i+1),image:`/images/reference-operator${i?'-'+(i+1):''}.svg`}))]}/>}
 {id.startsWith('slider-') && id !== 'slider-range-demo' && <Slider label="Output level" name="output" value={50} {...(recipe?.exportName==='Slider'?recipe.props:{})} />}
 {id === 'slider-range-demo' && <tui-nine-choices class="tui-flow">
   <fieldset class="tui-flow">
@@ -65,12 +56,6 @@ const viewId = 'study-' + id;
 <script>
   class TuiNineChoices extends HTMLElement {
     connectedCallback() {
-      const select = this.querySelector<HTMLSelectElement>('[data-nine-assignee]');
-      const display = this.querySelector<HTMLElement>('[data-nine-selected]');
-      if (select && display) select.onchange = () => {
-        display.textContent = select.value ? 'Owner: '+select.selectedOptions[0]?.textContent : 'No owner selected.';
-        for (const portrait of this.querySelectorAll<HTMLElement>('[data-nine-person]')) portrait.hidden = portrait.dataset.ninePerson !== select.value;
-      };
       const lower = this.querySelector<HTMLInputElement>('[data-nine-lower]');
       const upper = this.querySelector<HTMLInputElement>('[data-nine-upper]');
       if (lower && upper) {

@@ -401,6 +401,29 @@ const radioCases = /** @type {const} */ ({
   'uiable-radio-group-invalid': { invalid: true },
   'uiable-radio-group-sizes': { orientation: 'horizontal' },
 });
+/** @param {string} id */
+export function referenceEnhancedSelect(id) {
+  const cases=/** @type {const} */ ({
+    'nine-select-with-custom-value-demo': 'portrait',
+    'uiable-select-clearable': 'clearable',
+    'uiable-select-multi': 'tags',
+    'uiable-select-with-icons': 'icons',
+    'uiable-select-with-status': 'status',
+    'uiable-select-with-users': 'users',
+  });
+  if(!Object.hasOwn(cases,id))return undefined;
+  const variant=cases[/** @type {keyof typeof cases} */ (id)];
+  if(variant==='tags')return {
+    exportName: /** @type {const} */ ('MultiSelect'), registry:'/r/multi-select.json', variant, props:{removableTags:true},
+    contentNote:'Supply actual named options and selected values. The native list submits repeated values; removable tags reflect its real selection. Use the native list without JavaScript.',
+  };
+  return {
+    exportName: /** @type {const} */ ('Select'), registry:'/r/select.json', variant, props:{},
+    contentNote:variant==='clearable'?'Supply a named optional select with an enabled empty option and a descriptive clearLabel. The clear action updates the native value and returns focus.':
+      'Supply caller-owned richOptions with readable labels, stable values and decorative images, glyphs or status markers. The native picker mirrors selected content on supporting browsers and falls back to native text options.',
+  };
+}
+
 const selectCases = /** @type {const} */ ({
   'uiable-native-select-disabled': { disabled: true },
   'uiable-native-select-invalid': { 'aria-invalid': true },
@@ -1055,7 +1078,7 @@ export function referenceProduction(id) {
   if (nativeForm) return nativeForm;
   const structured = referenceStructuredField(id);
   if (structured) return structured;
-  const selection = referenceNativeSelection(id);
+  const selection = referenceEnhancedSelect(id) ?? referenceNativeSelection(id);
   if (selection) return selection;
   const checkboxCollection = referenceCheckboxCollection(id);
   if (checkboxCollection) return checkboxCollection;
