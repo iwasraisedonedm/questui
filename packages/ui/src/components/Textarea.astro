@@ -1,13 +1,20 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'textarea'> & { size?: 'sm' | 'md' | 'lg'; autosize?: boolean };
-const { class: className, rows = 4, value, autosize = false, size = 'md', ...attributes } = Astro.props;
+type Props = HTMLAttributes<'textarea'> & { size?: 'sm' | 'md' | 'lg'; autosize?: boolean; showCount?: boolean; limitText?: string };
+const { class: className, rows = 4, value, autosize = false, size = 'md', showCount = false, limitText, id, maxlength, 'aria-describedby': describedBy, ...attributes } = Astro.props;
+const hasCount = showCount && typeof maxlength === 'number' && Number.isInteger(maxlength) && maxlength >= 0;
+const fieldId = id ?? (hasCount ? 'tui-textarea-'+crypto.randomUUID() : undefined);
+const limitId = hasCount ? fieldId + '-limit' : undefined;
+const description = [describedBy,limitId].filter(Boolean).join(' ') || undefined;
 const sizes = { sm: 'min-h-16 px-2 py-1 text-xs', md: 'min-h-24 px-3 py-2 text-sm', lg: 'min-h-32 px-4 py-3 text-base' };
 ---
 
 <textarea
   {...attributes}
+  id={fieldId}
+  {maxlength}
+  aria-describedby={description}
   rows={rows}
   class:list={[
     'w-full resize-y border border-terminal-control-line bg-terminal-bg text-terminal-fg placeholder:text-terminal-muted tui-native-field',
@@ -16,3 +23,40 @@ const sizes = { sm: 'min-h-16 px-2 py-1 text-xs', md: 'min-h-24 px-3 py-2 text-s
     className,
   ]}
 >{value}</textarea>
+
+{hasCount && <tui-textarea-count class="tui-type-meta textarea-counter" data-for={fieldId}>
+  <span id={limitId}>{limitText ?? 'Maximum '+maxlength+' characters.'}</span>
+  <span data-count hidden></span>
+</tui-textarea-count>}
+<script>
+  class TuiTextareaCount extends HTMLElement {
+    #listener?: AbortController;
+    connectedCallback() {
+      if (this.#listener || !this.dataset.for) return;
+      const field = this.getRootNode();
+      if (!(field instanceof Document || field instanceof ShadowRoot)) return;
+      const input = field.getElementById(this.dataset.for);
+      const count = this.querySelector<HTMLElement>('[data-count]');
+      if (!(input instanceof HTMLTextAreaElement) || !count) return;
+      this.#listener = new AbortController();
+      const options = {signal:this.#listener.signal};
+      const sync = () => {
+        count.textContent = input.value.length + ' / ' + input.maxLength;
+      };
+      sync();
+      count.hidden = false;
+      input.addEventListener('input',sync,options);
+      input.addEventListener('change',sync,options);
+      input.form?.addEventListener('reset',()=>window.setTimeout(sync,0),options);
+    }
+    disconnectedCallback() {
+      this.#listener?.abort();
+      this.#listener = undefined;
+    }
+  }
+  if (!customElements.get('tui-textarea-count')) customElements.define('tui-textarea-count',TuiTextareaCount);
+</script>
+<style>
+  .textarea-counter { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--tui-space-1) var(--tui-space-2); }
+  .textarea-counter [data-count] { font-variant-numeric:tabular-nums; }
+</style>

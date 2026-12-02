@@ -1,6 +1,6 @@
 ---
 import { Badge, Button, Checkbox, CheckboxGroup, FormField, Label, Progress, Radio, Select, SegmentedControl, Switch, Table, Textarea } from 'questui';
-import { referenceCheckboxCollection, referenceChoiceVariant, referenceFormField, referenceNativeSelection, referenceSwitchTreatment, referenceToggleGroup } from '../../lib/catalog/reference-production.mjs';
+import { referenceCheckboxCollection, referenceChoiceVariant, referenceFormField, referenceNativeSelection, referenceSwitchTreatment, referenceTextareaComposition, referenceToggleGroup } from '../../lib/catalog/reference-production.mjs';
 import { referencePressedButton } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family: string }
 const { id, family } = Astro.props;
@@ -8,13 +8,14 @@ const stem='ui2-'+id;
 const variant=id.slice(family.length+1);
 const opts=(values:string[])=>values.map(label=>({value:label.toLowerCase().replaceAll(' ','-'),label}));
 const nativeTextarea=family==='textarea'?referenceFormField('uiable-'+id):undefined;
+const composedTextarea=family==='textarea'?referenceTextareaComposition('uiable-'+id):undefined;
 const selection=referenceNativeSelection('uiable-'+id);
 const collection=referenceCheckboxCollection('uiable-'+id);
 const toggleGroup=referenceToggleGroup('uiable-'+id);
 const switchTreatment=referenceSwitchTreatment('uiable-'+id);
 const productionChoice=referenceChoiceVariant('uiable-'+id);
 const check=family==='checkbox',radio=family==='radio-group',sw=family==='switch';
-const toggle=family==='toggle',group=family==='toggle-group',textarea=family==='textarea',native=family==='native-select';
+const toggle=family==='toggle',group=family==='toggle-group',native=family==='native-select';
 const colors=['Success','Info','Warning','Danger'];
 const sizes=['Small','Standard','Large'];
 const names=['Riley Kim','Lee Chen','Ari Dean','Eden Cole'];
@@ -25,7 +26,7 @@ const swPairs:Record<string,string[]>={'choice-card':['Share across devices','En
 const toggleOptions:Record<string,string[]>={animated:['Like','Upvote'],disabled:['Unavailable','Unavailable outline'],icon:['Playback','Mute','Microphone','Visibility','Lock'],outline:['Italic','Bold'],sizes, text:['Italic']};
 const layoutLabels:Record<string,string[]>={'animated-toolbar':['Select','Hand','Pen','Shapes','Text','Eraser'],disabled:['Bold','Italic','Strike'], 'filled-icon':['Bookmark','Favorite','Star','Pin','Notify'],'font-weight-selector':['Light','Normal','Medium','Bold'],outline:['All','Missed'], sizes:['Top','Bottom','Left','Right'],spacing:['Top','Bottom','Left','Right'],vertical:['Bold','Italic','Underline']};
 const glyphs=['◇','▦','▣','±','◐','×'];
-const statusField=textarea?variant==='feedback'||variant==='button'||variant==='character-count':check&&variant==='todo-list'||group&&!toggleGroup||sw&&variant.includes('theme');
+const statusField=check&&variant==='todo-list'||group&&!toggleGroup||sw&&variant.includes('theme');
 const pressed=referencePressedButton('uiable-'+id);
 ---
 <tui-uiable-choices class="tui-flow" data-kind={family} data-choice-case={variant}>
@@ -110,15 +111,25 @@ const pressed=referencePressedButton('uiable-'+id);
     value={variant==='readonly'?'FORMAT: static\nTHEME: Tokyo Night':undefined}
     aria-describedby={nativeTextarea.control.describedBySuffix?stem+nativeTextarea.control.describedBySuffix:undefined}/>
 </FormField>}
-{textarea&&!nativeTextarea&&<div class="tui-flow">
-  <Label for={stem}>{variant==='character-count'?'Operator biography':variant==='feedback'?'Sample feedback':variant==='readonly'?'Configuration summary':'Message'}</Label>
-  <Textarea id={stem} rows={variant==='feedback'?4:3} size="sm" placeholder="Sample input only" maxlength={variant==='character-count'?180:undefined}
-    value={variant==='readonly'?'FORMAT: static\nTHEME: Tokyo Night':undefined} readonly={variant==='readonly'} disabled={variant==='disabled'} data-choice-text
-    aria-invalid={variant==='invalid'||undefined} aria-describedby={['field','helper-text','invalid','readonly'].includes(variant)?stem+'-info':undefined}/>
-  {['field','helper-text','invalid','readonly'].includes(variant)&&<p id={stem+'-info'} class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']}>{variant==='invalid'?'Enter a message.':variant==='readonly'?'This example is read-only.':'Use sample text; no information is sent.'}</p>}
-  {(variant==='button'||variant==='feedback')&&<Button size="sm" data-choice-send>{variant==='feedback'?'Preview feedback':'Preview message'}</Button>}
+{composedTextarea?.variant==='count'&&<div class="tui-flow">
+  <Label for={stem}>Operator biography</Label>
+  <Textarea {...composedTextarea.props} id={stem} name="biography" maxlength={180} size="sm"/>
 </div>}
-{statusField&&<p role="status" class="tui-type-meta" data-ui2-feedback>{textarea&&variant==='character-count'?'0 / 180 characters':check?'No tasks completed.':'Ready.'}</p>}
+{composedTextarea&&composedTextarea.variant!=='count'&&<form class="tui-flow" method="post" action="/reference-patterns/" aria-labelledby={stem+'-title'} data-text-preview>
+  <p id={stem+'-title'} class="tui-type-meta">{composedTextarea.variant==='feedback'?'Feedback form':'Message composer'}</p>
+  {composedTextarea.variant==='feedback'?<FormField label="Sample feedback" forId={stem} required
+    description="Describe one improvement. This sample stays in your browser.">
+    <Textarea {...composedTextarea.props} id={stem} name="message" maxlength={300} aria-describedby={stem+'-description'} size="sm"/>
+  </FormField>:<div class="tui-flow">
+    <Label for={stem}>Message</Label>
+    <Textarea {...composedTextarea.props} id={stem} name="message" required maxlength={180} size="sm"/>
+  </div>}
+  <div class="tui-inline-flow"><Button type="submit" size="sm" disabled data-text-preview-submit>Preview locally</Button></div>
+  <p role="status" class="tui-type-meta" data-text-preview-status>Nothing is sent or saved.</p>
+  <noscript><p class="tui-type-meta">Local preview requires JavaScript.</p></noscript>
+  <p class="tui-type-body whitespace-pre-wrap break-all" data-text-preview-output hidden></p>
+</form>}
+{statusField&&<p role="status" class="tui-type-meta" data-ui2-feedback>{check?'No tasks completed.':'Ready.'}</p>}
 </tui-uiable-choices>
 <script>
   class TuiUiableChoice extends HTMLElement{
@@ -129,7 +140,19 @@ const pressed=referencePressedButton('uiable-'+id);
       const rows=()=>Array.from(this.querySelectorAll<HTMLInputElement>('[data-ui2-child]'));
       const progress=this.querySelector<HTMLProgressElement>('[data-choice-progress]');
       const count=this.querySelector<HTMLElement>('[data-choice-count]');
-      const field=this.querySelector<HTMLTextAreaElement>('[data-choice-text]');
+      const previewForm=this.querySelector<HTMLFormElement>('[data-text-preview]');
+      const previewSubmit=previewForm?.querySelector<HTMLButtonElement>('[data-text-preview-submit]');
+      const previewStatus=previewForm?.querySelector<HTMLElement>('[data-text-preview-status]');
+      const previewOutput=previewForm?.querySelector<HTMLElement>('[data-text-preview-output]');
+      if(previewForm&&previewSubmit&&previewStatus&&previewOutput){
+        previewForm.onsubmit=event=>{
+          event.preventDefault();
+          previewOutput.textContent=String(new FormData(previewForm).get('message')??'');
+          previewOutput.hidden=false;
+          previewStatus.textContent='Local preview updated. Nothing was sent.';
+        };
+        previewSubmit.disabled=false;
+      }
       const update=()=>{
         const values=rows(),active=values.filter(x=>x.checked).length;
         if(master){master.checked=values.length>0&&active===values.length;master.indeterminate=active>0&&active<values.length;}
@@ -140,12 +163,6 @@ const pressed=referencePressedButton('uiable-'+id);
       if(master)master.onchange=()=>{for(const row of rows())row.checked=master.checked;update();};
       for(const row of rows())row.onchange=update;
       this.querySelector<HTMLButtonElement>('[data-choice-clear]')?.addEventListener('click',()=>{for(const row of rows())if(row.checked)row.closest('li')?.remove();update();});
-      if(field&&level&&variant==='character-count')field.oninput=()=>{level.textContent=`${Array.from(field.value).length} / 180 characters`;};
-      this.querySelector<HTMLButtonElement>('[data-choice-send]')?.addEventListener('click',()=>{
-        if(!level||!field)return;
-        level.textContent=field.value.trim()?'Local preview ready. Nothing was sent.':'Enter a sample message.';
-        if(!field.value.trim())field.focus();
-      });
       for(const control of this.querySelectorAll<HTMLButtonElement>('[data-choice-toggle]'))control.onclick=()=>{
         const on=control.getAttribute('aria-pressed')!=='true';
         if(formType==='toggle-group'&&['animated-toolbar','font-weight-selector','outline'].includes(variant??''))

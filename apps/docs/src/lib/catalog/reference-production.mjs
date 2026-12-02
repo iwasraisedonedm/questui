@@ -1054,6 +1054,21 @@ function referenceStructuredField(id) {
   };
 }
 
+/** @param {string} id */
+export function referenceTextareaComposition(id) {
+  const cases = /** @type {const} */ ({
+    'uiable-textarea-button': {variant:'action', props:{rows:3}, note:'Place the named Textarea inside your own form and supply the actual action URL. Pair with a real submit Button; plain Enter remains a newline.'},
+    'uiable-textarea-character-count': {variant:'count', props:{rows:3,showCount:true}, note:'Set maxlength to your actual native limit. Supply a visible label and field name; showCount matches the native limit, updates on edits and reset, and does not speak on every keystroke.'},
+    'uiable-textarea-feedback': {variant:'feedback', props:{rows:4,showCount:true,required:true}, note:'Use a named POST form at your own feedback endpoint, a visible FormField label and real guidance. Supply the maximum, set the native field name, and return server errors or results in your application. Link help and a current error via aria-describedby; set aria-invalid only for a current error.'},
+  });
+  if (!Object.hasOwn(cases,id)) return;
+  const {variant,props,note} = cases[/** @type {keyof typeof cases} */(id)];
+  return {exportName:'Textarea',registry:'/r/textarea.json',variant,props,contentNote:note,
+    parts:variant==='feedback'?[{exportName:'FormField',registry:'/r/form-field.json',props:{}},{exportName:'Button',registry:'/r/button.json',props:{type:'submit'}}]:
+      [{exportName:'Label',registry:'/r/label.json',props:{}},...(variant==='action'?[{exportName:'Button',registry:'/r/button.json',props:{type:'submit'}}]:[])],
+  };
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
@@ -1070,7 +1085,7 @@ export function referenceProduction(id) {
   if (interactiveSlider) return interactiveSlider;
   const foundation = referenceToggleGroup(id) ?? referenceFoundationVariant(id);
   if (foundation) return foundation;
-  const field = referenceFormField(id);
+  const field = referenceTextareaComposition(id) ?? referenceFormField(id);
   if (field) return field;
   const command = referenceCommandPalette(id);
   if (command) return command;

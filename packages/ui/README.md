@@ -232,6 +232,10 @@ Range keeps its existing single-slider API. Set `mode="band"` to set two values 
   presets={[{label:'Any price',values:[0,500]}]} />
 ```
 
+### Textarea with a character limit
+
+Pass `maxlength` and `showCount` to display a running count that follows the browser’s length rule (UTF-16 code units). Without JavaScript the limit is still visible and enforced. Set `limitText` to localize the persistent limit description. For submission, put the named Textarea and a submit Button in a form pointing to your own endpoint.
+
 ## Components
 
 The package exports these Astro components:
