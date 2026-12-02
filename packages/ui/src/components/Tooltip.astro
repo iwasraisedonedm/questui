@@ -1,10 +1,11 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'span'> & { content: string; placement?: 'top' | 'bottom' };
+type Props = HTMLAttributes<'span'> & { content: string; placement?: 'top' | 'bottom' | 'left' | 'right' };
 const { content, placement = 'top', class: className, ...attributes } = Astro.props;
+const horizontal = placement === 'left' || placement === 'right' ? placement : undefined;
 const tooltipId = `tui-tooltip-${crypto.randomUUID()}`;
 ---
-<span {...attributes} tabindex={attributes.tabindex ?? 0} class:list={['tui-tooltip', `tui-tooltip--${placement}`, className]} aria-describedby={tooltipId} data-tui-tooltip><slot /><span role="tooltip" id={tooltipId} class="tui-tooltip__content"><slot name="content">{content}</slot></span></span>
+<span {...attributes} tabindex={attributes.tabindex ?? 0} class:list={['tui-tooltip', `tui-tooltip--${placement}`, className]} aria-describedby={tooltipId} data-tui-tooltip data-tui-tooltip-side={horizontal} data-tui-tooltip-resolved={horizontal}><slot /><span role="tooltip" id={tooltipId} class="tui-tooltip__content"><slot name="content">{content}</slot></span></span>
 <script>
   for (const tooltip of document.querySelectorAll<HTMLElement>('[data-tui-tooltip]')) {
     const description=tooltip.querySelector<HTMLElement>(':scope > [role="tooltip"]');
@@ -26,6 +27,38 @@ const tooltipId = `tui-tooltip-${crypto.randomUUID()}`;
       tooltip.dataset.tuiTooltipDismissed='';
       event.preventDefault();
     });
+    const side=tooltip.dataset.tuiTooltipSide;
+    if(side==='left'||side==='right') {
+      const position=()=>{
+        const viewport=document.documentElement.clientWidth;
+        const anchor=tooltip.getBoundingClientRect();
+        const parsed=getComputedStyle(tooltip).getPropertyValue('--tui-tooltip-gap');
+        const raw=Number.parseFloat(parsed)||4;
+        const gap=parsed.trim().endsWith('rem')?raw*Number.parseFloat(getComputedStyle(document.documentElement).fontSize):raw;
+        const room={left:Math.max(0,anchor.left-gap*2),right:Math.max(0,viewport-anchor.right-gap*2)};
+        description.style.removeProperty('--tui-tooltip-width');
+        const width=description.getBoundingClientRect().width;
+        const opposite=side==='left'?'right':'left';
+        const choice=room[side]>=width?side:room[opposite]>=width?opposite:room[side]>=room[opposite]?side:opposite;
+        if(room[choice]<64) {
+          const center=anchor.left+anchor.width/2;
+          const ideal=center-width/2;
+          const clamped=Math.max(gap,Math.min(ideal,viewport-width-gap));
+          description.style.setProperty('--tui-tooltip-shift',`${clamped-ideal}px`);
+          tooltip.dataset.tuiTooltipResolved=anchor.bottom+description.offsetHeight+gap<=window.innerHeight?'bottom':'top';
+        } else {
+          tooltip.dataset.tuiTooltipResolved=choice;
+          description.style.setProperty('--tui-tooltip-width',`${room[choice]}px`);
+          const height=description.offsetHeight;
+          const ideal=anchor.top+(anchor.height-height)/2;
+          const clamped=Math.max(gap,Math.min(ideal,window.innerHeight-height-gap));
+          description.style.setProperty('--tui-tooltip-cross-shift',`${clamped-ideal}px`);
+        }
+      };
+      tooltip.addEventListener('pointerenter',position);
+      tooltip.addEventListener('focusin',position);
+      window.addEventListener('resize',()=>{if(tooltip.matches(':hover,:focus-within'))position();},{passive:true});
+    }
     const reset=()=>{if(!tooltip.matches(':hover,:focus-within')) delete tooltip.dataset.tuiTooltipDismissed;};
     tooltip.addEventListener('pointerleave',()=>requestAnimationFrame(reset));
     tooltip.addEventListener('focusout',()=>requestAnimationFrame(reset));
@@ -58,4 +91,30 @@ const tooltipId = `tui-tooltip-${crypto.randomUUID()}`;
   }
   [data-tui-tooltip].tui-tooltip--top > .tui-tooltip__content::before { inset-block-start:100%; }
   [data-tui-tooltip].tui-tooltip--bottom > .tui-tooltip__content::before { inset-block-end:100%; }
+  [data-tui-tooltip-side] { --tui-tooltip-gap: var(--tui-space-1); }
+  [data-tui-tooltip-side] > .tui-tooltip__content {
+    left:auto;
+    max-inline-size:min(16rem, calc(100vw - var(--tui-space-3)), var(--tui-tooltip-width, 16rem));
+    overflow-wrap:anywhere;
+    white-space:normal;
+    transform:none;
+  }
+  [data-tui-tooltip-resolved="left"] > .tui-tooltip__content,
+  [data-tui-tooltip-resolved="right"] > .tui-tooltip__content { top:50%; transform:translateY(calc(-50% + var(--tui-tooltip-cross-shift, 0px))); }
+  [data-tui-tooltip-resolved="left"] > .tui-tooltip__content { right:calc(100% + var(--tui-tooltip-gap)); }
+  [data-tui-tooltip-resolved="right"] > .tui-tooltip__content { left:calc(100% + var(--tui-tooltip-gap)); }
+  [data-tui-tooltip-resolved="left"] > .tui-tooltip__content::before,
+  [data-tui-tooltip-resolved="right"] > .tui-tooltip__content::before {
+    inset-inline-start:auto; top:0; width:var(--tui-tooltip-gap); height:100%;
+  }
+  [data-tui-tooltip-resolved="left"] > .tui-tooltip__content::before { left:100%; }
+  [data-tui-tooltip-resolved="right"] > .tui-tooltip__content::before { right:100%; }
+  [data-tui-tooltip-resolved="top"] > .tui-tooltip__content,
+  [data-tui-tooltip-resolved="bottom"] > .tui-tooltip__content {
+    left:50%; transform:translateX(calc(-50% + var(--tui-tooltip-shift, 0px)));
+  }
+  [data-tui-tooltip-resolved="top"] > .tui-tooltip__content { bottom:calc(100% + var(--tui-tooltip-gap)); }
+  [data-tui-tooltip-resolved="bottom"] > .tui-tooltip__content { top:calc(100% + var(--tui-tooltip-gap)); }
+  [data-tui-tooltip-resolved="top"] > .tui-tooltip__content::before { top:100%; }
+  [data-tui-tooltip-resolved="bottom"] > .tui-tooltip__content::before { bottom:100%; }
 </style>
