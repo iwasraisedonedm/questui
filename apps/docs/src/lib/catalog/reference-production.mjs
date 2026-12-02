@@ -665,6 +665,19 @@ const keyboardButton = { exportName: 'Button', registry: '/r/button.json', props
 const keyChord = { exportName: 'KeyChord', registry: '/r/key-chord.json', props: {} };
 
 /** @param {string} id */
+export function referenceTimeline(id) {
+  const cases = /** @type {const} */ ({
+    'uiable-timeline-basic': {variant:'basic',props:{},note:'Supply a label and events in chronological order, with real titles, timestamps and details.'},
+    'uiable-timeline-collapsible': {variant:'collapsible',props:{collapsible:true},note:'Supply actual event details and set open on entries that should start expanded. Each native disclosure can open independently without script.'},
+    'uiable-timeline-horizontal': {variant:'horizontal',props:{layout: /** @type {const} */ ('horizontal'), showStatus:true},note:'Supply ordered milestones and meaningful date labels and datetime values. The single horizontal rail scrolls on small screens and stays in chronological reading order.'},
+    'uiable-timeline-status': {variant:'status',props:{showStatus:true},note:'Supply real event states and optionally human-readable state labels. For retry, supply a named native submit action linked to a caller-owned form. The host changes state only after the operation outcome.'},
+  });
+  if (!Object.hasOwn(cases,id)) return;
+  const {variant,props,note}=cases[/** @type {keyof typeof cases} */(id)];
+  return {exportName: /** @type {const} */ ('Timeline'),registry:'/r/timeline.json',variant,props,contentNote:note};
+}
+
+/** @param {string} id */
 export function referenceComposition(id) {
   if (Object.hasOwn(keyboardNotes,id)) return {
     ...keyChord, contentNote: keyboardNotes[/** @type {keyof typeof keyboardNotes} */ (id)] + ' Keycaps describe the action; they do not register shortcuts.',
@@ -684,10 +697,8 @@ export function referenceComposition(id) {
       ? 'Set a title and supply the content of each disclosure in its default slot. Omit name to let multiple disclosures open; set open on any that should start open.'
       : 'Set a title and supply content for each item. Share one page-unique group name across the active disclosures; set open on no more than one. An unavailable row uses disabled with a visible disabledLabel. On older browsers the items still open independently.',
   };
-  if (id === 'uiable-timeline-basic') return {
-    exportName: 'Timeline', registry: '/r/timeline.json', props: {},
-    contentNote: 'Supply a label and ordered events with title, optional valid date/time, optional detail, and optional complete, active or pending state.',
-  };
+  const timeline = referenceTimeline(id);
+  if (timeline) return timeline;
   return undefined;
 }
 
