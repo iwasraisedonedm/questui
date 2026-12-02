@@ -1,6 +1,10 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Option = { value: string; label: string; disabled?: boolean };
+import Table from './Table.astro';
+import Progress from './Progress.astro';
+import Button from './Button.astro';
+
+type Option = { value: string; label: string; disabled?: boolean; detail?: string };
 type Props = HTMLAttributes<'fieldset'> & {
   name: string;
   legend: string;
@@ -10,15 +14,52 @@ type Props = HTMLAttributes<'fieldset'> & {
   form?: string;
   selectAllLabel?: string;
   framedOptions?: boolean;
+  layout?: 'choices' | 'table' | 'tasks';
+  tableLabels?: { caption?: string; selection: string; item: string; detail: string };
+  progressLabel?: string;
+  emptyText?: string;
+  clearCompleted?: { label: string; name: string; value: string };
 };
-const { name, legend, options, values = [], orientation = 'vertical', form, selectAllLabel, framedOptions, class: className, ...attributes } = Astro.props;
+const { name, legend, options, values = [], orientation = 'vertical', form, selectAllLabel, framedOptions, layout='choices', tableLabels, progressLabel='Tasks completed', emptyText='No tasks remaining.', clearCompleted, class: className, ...attributes } = Astro.props;
+const field = (option: Option) => ({
+  type:'checkbox' as const, name, form, value:option.value, checked:values.includes(option.value), disabled:option.disabled,
+  'data-tui-check-option':selectAllLabel||layout==='tasks' ? '' : undefined,
+});
+const completed=options.filter(option=>values.includes(option.value)).length;
 ---
-<fieldset {...attributes} form={form} class:list={['tui-selection-group', `tui-selection-group--${orientation}`, className]}>
+<fieldset {...attributes} form={form} class:list={['tui-selection-group', `tui-selection-group--${orientation}`, layout!=='choices'&&'tui-collection-group', className]}>
   <legend class="tui-label">{legend}</legend>
-  {selectAllLabel && <tui-check-all hidden>
-    <label class="tui-selection-choice"><input type="checkbox" /><span>{selectAllLabel}</span></label>
-  </tui-check-all>}
-  {framedOptions ? <div class="tui-frame tui-cell-inset tui-flow">{options.map(option => <label class="tui-selection-choice"><input type="checkbox" name={name} form={form} value={option.value} checked={values.includes(option.value)} disabled={option.disabled} data-tui-check-option={selectAllLabel ? '' : undefined} /><span>{option.label}</span></label>)}</div> : options.map(option => <label class="tui-selection-choice"><input type="checkbox" name={name} form={form} value={option.value} checked={values.includes(option.value)} disabled={option.disabled} data-tui-check-option={selectAllLabel ? '' : undefined} /><span>{option.label}</span></label>)}
+  {layout==='table'?<Table caption={tableLabels?.caption ?? legend} compact>
+    <thead><tr><th scope="col">
+      {tableLabels?.selection ?? 'Select'}
+      {selectAllLabel&&<tui-check-all hidden>
+        <label class="tui-selection-choice"><input type="checkbox" data-tui-check-master/><span class="sr-only">{selectAllLabel}</span></label>
+      </tui-check-all>}
+    </th><th scope="col">{tableLabels?.item ?? 'Item'}</th><th scope="col">{tableLabels?.detail ?? 'Details'}</th></tr></thead>
+    <tbody>{options.map(option=><tr>
+      <td><label class="tui-selection-choice"><input {...field(option)} /><span class="sr-only">{'Select '+option.label}</span></label></td>
+      <th scope="row">{option.label}</th><td>{option.detail}</td>
+    </tr>)}</tbody>
+  </Table>:<>
+    {(selectAllLabel||layout==='tasks')&&<tui-check-all hidden>
+      {selectAllLabel&&<label class="tui-selection-choice"><input type="checkbox" data-tui-check-master/><span>{selectAllLabel}</span></label>}
+      {layout==='tasks'&&<div class="tui-task-progress">
+        <Progress label={progressLabel} value={completed} max={Math.max(1,options.length)} data-tui-task-progress/>
+        <span class="tui-type-meta" data-tui-task-count>{completed+' / '+options.length}</span>
+      </div>}
+    </tui-check-all>}
+    {layout==='tasks'?<>
+      <ul class="tui-task-list" role="list" data-tui-task-list>
+        {options.map(option=><li><label class="tui-selection-choice"><input {...field(option)} /><span>{option.label}</span></label></li>)}
+      </ul>
+      <p class="tui-type-meta" hidden={options.length>0} data-tui-task-empty>{emptyText}</p>
+      {clearCompleted&&<div class="tui-inline-flow">
+        <Button type="submit" size="sm" variant="outline" name={clearCompleted.name} value={clearCompleted.value} form={form}>{clearCompleted.label}</Button>
+      </div>}
+    </>:framedOptions?<div class="tui-frame tui-cell-inset tui-flow">
+      {options.map(option=><label class="tui-selection-choice"><input {...field(option)} /><span>{option.label}</span></label>)}
+    </div>:options.map(option=><label class="tui-selection-choice"><input {...field(option)} /><span>{option.label}</span></label>)}
+  </>}
 </fieldset>
 <script>
   class TuiCheckAll extends HTMLElement {
@@ -26,37 +67,62 @@ const { name, legend, options, values = [], orientation = 'vertical', form, sele
 
     connectedCallback() {
       this.#listeners?.abort();
-      const fieldset = this.parentElement;
-      const master = this.querySelector('input');
-      if (!fieldset || !master) return;
-      const options = [...fieldset.querySelectorAll<HTMLInputElement>('[data-tui-check-option]')];
+      const fieldset = this.closest('fieldset');
+      const master = this.querySelector<HTMLInputElement>('[data-tui-check-master]');
+      const progress = this.querySelector<HTMLProgressElement>('[data-tui-task-progress]');
+      const count = this.querySelector<HTMLElement>('[data-tui-task-count]');
+      const empty = fieldset?.querySelector<HTMLElement>('[data-tui-task-empty]');
+      if (!fieldset || (!master&&!progress)) return;
+      const options = () => [...fieldset.querySelectorAll<HTMLInputElement>('[data-tui-check-option]')]
+        .filter(option=>option.closest('fieldset')===fieldset);
       const listeners = new AbortController();
       this.#listeners = listeners;
       const eventOptions = { signal: listeners.signal };
-      const enabledOptions = () => options.filter(option => !option.matches(':disabled'));
+      const enabledOptions = (all: HTMLInputElement[]) => all.filter(option => !option.matches(':disabled'));
+      let broadcasting = false;
       const sync = () => {
-        const enabled = enabledOptions();
-        const checked = enabled.filter(option => option.checked).length;
-        master.disabled = enabled.length === 0;
-        master.checked = enabled.length > 0 && checked === enabled.length;
-        master.indeterminate = checked > 0 && checked < enabled.length;
+        const all=options();
+        if(master){
+          const enabled = enabledOptions(all);
+          const checked = enabled.filter(option => option.checked).length;
+          const disabled=enabled.length===0;
+          if(master.disabled!==disabled) master.disabled=disabled;
+          master.checked = enabled.length > 0 && checked === enabled.length;
+          master.indeterminate = checked > 0 && checked < enabled.length;
+        }
+        if(progress&&count){
+          const done=all.filter(option=>option.checked).length;
+          progress.max=Math.max(1,all.length);
+          progress.value=done;
+          const summary=done+' / '+all.length;
+          if(count.textContent!==summary) count.textContent=summary;
+          if(empty) empty.hidden=all.length>0;
+        }
       };
-      master.addEventListener('change', () => {
-        const changed = enabledOptions().filter(option => option.checked !== master.checked);
+      master?.addEventListener('change', () => {
+        const changed = enabledOptions(options()).filter(option => option.checked !== master.checked);
         for (const option of changed) option.checked = master.checked;
         sync();
-        for (const option of changed) {
-          option.dispatchEvent(new Event('input', { bubbles: true }));
-          option.dispatchEvent(new Event('change', { bubbles: true }));
+        broadcasting = true;
+        try {
+          for (const option of changed) {
+            option.dispatchEvent(new Event('input', { bubbles: true }));
+            option.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        } finally {
+          broadcasting = false;
+          sync();
         }
       }, eventOptions);
-      for (const option of options) option.addEventListener('change', sync, eventOptions);
-      options[0]?.form?.addEventListener('reset', () => setTimeout(sync, 0), eventOptions);
+      fieldset.addEventListener('change', event=>{
+        if(!broadcasting && event.target instanceof HTMLInputElement && event.target.matches('[data-tui-check-option]') && event.target.closest('fieldset')===fieldset) sync();
+      }, eventOptions);
+      const outlet=options()[0]?.form ?? (fieldset instanceof HTMLFieldSetElement ? fieldset.form : undefined);
+      outlet?.addEventListener('reset', () => setTimeout(sync, 0), eventOptions);
       window.addEventListener('pageshow', sync, eventOptions);
       const observer = new MutationObserver(sync);
-      // Observe only state owners: the option itself and any ancestor fieldsets.
-      for (const option of options) observer.observe(option, { attributeFilter: ['disabled'] });
-      for (let parent: HTMLElement | null = fieldset; parent; parent = parent.parentElement) {
+      observer.observe(fieldset,{childList:true,subtree:true,attributeFilter:['disabled']});
+      for (let parent = fieldset.parentElement; parent; parent = parent.parentElement) {
         if (parent instanceof HTMLFieldSetElement) observer.observe(parent, { attributeFilter: ['disabled'] });
       }
       listeners.signal.addEventListener('abort', () => observer.disconnect(), { once: true });
@@ -70,3 +136,12 @@ const { name, legend, options, values = [], orientation = 'vertical', form, sele
   }
   if (!customElements.get('tui-check-all')) customElements.define('tui-check-all', TuiCheckAll);
 </script>
+<style>
+  .tui-collection-group { min-inline-size:0; overflow-wrap:anywhere; }
+  .tui-collection-group [data-tui-check-option], .tui-collection-group [data-tui-check-master] { accent-color:var(--tui-accent); }
+  .tui-collection-group :global(.tui-table) { min-inline-size:0; }
+  .tui-task-list { display:grid; gap:var(--tui-space-1); margin:0; padding:0; }
+  .tui-task-progress { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:var(--tui-space-2); }
+  .tui-task-progress span { font-variant-numeric:tabular-nums; }
+  .tui-task-progress :global(progress) { inline-size:100%; }
+</style>

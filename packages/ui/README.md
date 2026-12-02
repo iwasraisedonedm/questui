@@ -192,6 +192,8 @@ Alert can show an optional dismissLabel button without creating a modal or autom
 
 Checkbox accepts tone and controlSize for native color and box size; meaningful state still needs a real label and value. CheckboxGroup accepts selectAllLabel to add an optional native master and framedOptions for a framed choice region. Pass unique option values, a form name and the initial values. The unnamed master reflects only enabled options, leaves disabled values untouched, and matches native form reset. Without JavaScript each choice still works independently. If host code changes a choice programmatically, dispatch a change event to sync the master.
 
+Use `layout="table"` for selectable rows with a caption and column headers. For a checklist, use `layout="tasks"` and supply task values and initial completion. Optional `clearCompleted` renders a native submit button with the action name and value you provide. Your app handles that action and verifies each submitted task ID before modifying data.
+
 BreadCrumbs accepts a named overflow slot and zero-based overflowAfter index to insert a native disclosure between visible ancestors. Provide actual hierarchy links, label the disclosure and mark the current page separately. ScrollView takes a named axis, row budget and region label and leaves scrolling to the browser.
 
 InputGroup supports stackAfter to put the after slot on a full-width row without changing keyboard order. Use a named, labeled native field. To right-align a disclosure in the after slot, pass class tui-input-group-menu to Menu and supply real links. Domain actions and data submission remain caller-owned.

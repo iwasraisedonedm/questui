@@ -448,6 +448,13 @@ const checkboxCollections = /** @type {const} */ ({
 
 /** @param {string} id */
 export function referenceCheckboxCollection(id) {
+  if (id==='uiable-checkbox-table' || id==='uiable-checkbox-todo-list') {
+    const layout=id==='uiable-checkbox-table' ? /** @type {const} */ ('table') : /** @type {const} */ ('tasks');
+    return {exportName: /** @type {const} */ ('CheckboxGroup'), registry:'/r/checkbox-group.json', variant:layout, props:{layout},
+      contentNote:layout==='table'
+        ? 'Supply named stable row values and actual row labels and details. Use tableLabels for real headers, and an optional selectAllLabel for the native mixed selection control. Disabled rows stay unchanged.'
+        : 'Supply stable task values and actual completion states. The enhanced native progress reflects checked rows. For clear-completed, supply clearCompleted with your real submit intent and handle the selected values at your own endpoint. Individual checkboxes submit without JavaScript.'};
+  }
   if (!Object.hasOwn(checkboxCollections, id)) return undefined;
   const { note, ...recipe } = checkboxCollections[/** @type {keyof typeof checkboxCollections} */ (id)];
   return { ...recipe, exportName: /** @type {const} */ ('Checkbox'), registry: '/r/checkbox.json', props: {}, contentNote: note };
