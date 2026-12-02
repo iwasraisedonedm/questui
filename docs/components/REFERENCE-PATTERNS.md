@@ -66,9 +66,10 @@ not as new standalone exports.
 | Grouped and inline-completion ComboBox recipes | 3 |
 | Native Switch appearance, sizes, tones, and motion | 5 |
 | Native toggle group outlines, icons, sizes, spacing, orientation, and disabled options | 6 |
-| **Total** | **425 of 600** |
+| Native measured Progress, visible values, fills, and steps | 7 |
+| **Total** | **432 of 600** |
 
-The remaining 175 source matches are not production variants. Continue with
+The remaining 168 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -142,3 +143,12 @@ Use SegmentedControl for native single or multiple form values. Icon
 options still require real labels. Orientation and separation change the
 layout without changing the native radio/checkbox behavior. Set a size
 per option when a composition actually uses different control sizes.
+
+
+### Native Progress compositions
+
+Use the actual measurement and maximum; omit value for indeterminate
+work. Optional visible percentages and ordered completion steps follow
+updates to the native progress value/max. For step progress, omit max to
+use the number of steps. Gradient and stripes change appearance only.
+Do not use a timer to imply real completion.

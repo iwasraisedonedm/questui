@@ -10,19 +10,77 @@ type Props = HTMLAttributes<'progress'> & {
   animated?: boolean;
   tone?: Tone;
   size?: Size;
+  fill?: 'solid' | 'gradient' | 'striped';
+  showValue?: boolean;
+  steps?: string[];
+
 };
-const { value, max = 100, label = 'Progress', animated = false, tone, size, class: className, ...attributes } = Astro.props;
+const { value, max, label = 'Progress', animated = false, tone, size, fill='solid', showValue=false, steps=[], class: className, id, ...attributes } = Astro.props;
+const limit = typeof max==='number'&&Number.isFinite(max)&&max>0 ? max : steps.length||100;
+const measured = typeof value==='number'&&Number.isFinite(value) ? Math.min(limit,Math.max(0,value)) : undefined;
+const progressId=id??((showValue||steps.length)?'tui-progress-'+crypto.randomUUID():undefined);
+const completed=measured===undefined?0:Math.floor(measured/limit*steps.length);
 ---
 
+{showValue&&<span class="tui-progress-value" aria-hidden="true" data-visible-progress={progressId}>{measured===undefined?'—':Math.round(measured/limit*100)+'%'}</span>}
 <progress
   {...attributes}
+  id={progressId}
   data-progress-signal={tone}
   data-progress-size={size}
-  value={value}
-  max={max}
+  data-progress-fill={fill==='solid'?undefined:fill}
+  value={measured}
+  max={limit}
   aria-label={label}
   class:list={['tui-progress', animated && 'tui-value-motion', className]}
 ></progress>
+{steps.length>0&&<ol class="tui-progress-steps" role="list" aria-label={label+' steps'} data-progress-steps={progressId}>
+  {steps.map((step,index)=>{
+    const current=measured!==undefined&&index===completed;
+    const state=index<completed?'complete':current?'active':'pending';
+    return <li data-step-state={state} aria-current={current?'step':undefined}>
+      <span aria-hidden="true" data-step-mark>{state==='complete'?'✓':state==='active'?'▶':'·'}</span>
+      <span>{step}</span>
+      <span class="sr-only" data-step-status>{state==='complete'?' completed':state==='active'?' current':' pending'}</span>
+    </li>;
+  })}
+</ol>}
+<script>
+  const observers=new Map<HTMLProgressElement,MutationObserver>();
+  function connectProgress(){
+    for(const [meter,observer] of observers)if(!meter.isConnected){observer.disconnect();observers.delete(meter);}
+    for(const meter of document.querySelectorAll<HTMLProgressElement>('progress.tui-progress[id]')){
+      if(observers.has(meter))continue;
+      const target=CSS.escape(meter.id);
+      const value=document.querySelector<HTMLElement>(`[data-visible-progress="${target}"]`);
+      const list=document.querySelector<HTMLOListElement>(`[data-progress-steps="${target}"]`);
+      if(!value&&!list)continue;
+      const sync=()=>{
+        const measured=meter.position>=0,fraction=measured?meter.position:0;
+        if(value)value.textContent=measured?Math.round(fraction*100)+'%':'—';
+        if(list){
+          const items=[...list.children] as HTMLElement[];
+          const complete=Math.floor(fraction*items.length);
+          for(const [idx,item] of items.entries()){
+            const current=measured&&idx===complete;
+            const state=idx<complete?'complete':current?'active':'pending';
+            if(current)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');
+            item.dataset.stepState=state;
+            const mark=item.querySelector('[data-step-mark]'),label=item.querySelector('[data-step-status]');
+            if(mark)mark.textContent=state==='complete'?'✓':state==='active'?'▶':'·';
+            if(label)label.textContent=state==='complete'?' completed':state==='active'?' current':' pending';
+          }
+        }
+      };
+      const observer=new MutationObserver(sync);
+      observer.observe(meter,{attributes:true,attributeFilter:['value','max']});
+      observers.set(meter,observer);
+      sync();
+    }
+  }
+  connectProgress();
+  document.addEventListener('astro:page-load',connectProgress);
+</script>
 
 <style>
   [data-progress-signal] {
@@ -41,7 +99,18 @@ const { value, max = 100, label = 'Progress', animated = false, tone, size, clas
   [data-progress-size="sm"] { block-size: var(--tui-space-1); }
   [data-progress-size="md"] { block-size: var(--tui-space-2); }
   [data-progress-size="lg"] { block-size: var(--tui-space-3); }
+  [data-progress-fill="gradient"]::-webkit-progress-value { background-image:linear-gradient(90deg,var(--tui-accent),var(--tui-success)); }
+  [data-progress-fill="gradient"]::-moz-progress-bar { background-image:linear-gradient(90deg,var(--tui-accent),var(--tui-success)); }
+  [data-progress-fill="striped"]::-webkit-progress-value { background-image:repeating-linear-gradient(135deg,var(--tui-accent),var(--tui-accent) var(--tui-space-1),var(--tui-accent-strong) var(--tui-space-1),var(--tui-accent-strong) var(--tui-space-2)); }
+  [data-progress-fill="striped"]::-moz-progress-bar { background-image:repeating-linear-gradient(135deg,var(--tui-accent),var(--tui-accent) var(--tui-space-1),var(--tui-accent-strong) var(--tui-space-1),var(--tui-accent-strong) var(--tui-space-2)); }
+  .tui-progress-value { justify-self:end; font-variant-numeric:tabular-nums; }
+  .tui-progress-steps { display:flex; flex-wrap:wrap; gap:var(--tui-space-2); margin:0; padding:0; list-style:none; font-size:var(--tui-type-xs); }
+  .tui-progress-steps li { display:flex; gap:var(--tui-space-1); align-items:baseline; }
+  [data-step-state=active] { font-weight:700; }
+  [data-step-mark] { color:var(--tui-accent); }
   @media (forced-colors: active) {
+    [data-progress-fill]::-webkit-progress-value { background-image:none; background-color:Highlight; }
+    [data-progress-fill]::-moz-progress-bar { background-image:none; background-color:Highlight; }
     [data-progress-signal] { --signal-color: Highlight; }
   }
 </style>

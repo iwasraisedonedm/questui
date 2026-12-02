@@ -210,6 +210,8 @@ Switch accepts outline and square appearances, controlSize, semantic tone, and o
 
 SegmentedControl supports outline and filled-icon treatments, an optional vertical stack or separated layout, and per-option sizes. Supply real labels even when the visual option is a glyph. Use a single string in single mode or an array for multiple selected values.
 
+Progress accepts showValue, striped or gradient fill, and ordered steps. Use actual measurements, omit value when indeterminate, and update the native value/max properties as work proceeds. Omit max for step progress when each step counts equally.
+
 ## Components
 
 The package exports these Astro components:

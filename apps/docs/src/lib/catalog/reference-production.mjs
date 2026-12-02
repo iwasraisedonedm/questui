@@ -610,6 +610,29 @@ export function referenceComposition(id) {
   return undefined;
 }
 
+/** @param {string} id */
+export function referenceProgressTreatment(id) {
+  const cases=/** @type {const} */ ({
+    'nine-progress-demo': {variant:'measured',props:{}},
+    'nine-progress-with-value-demo': {variant:'visible-value',props:{showValue:true}},
+    'uiable-progress-animated-primary': {variant:'animated',props:{tone:'primary',animated:true}},
+    'uiable-progress-controlled': {variant:'controlled',props:{showValue:true}},
+    'uiable-progress-gradient': {variant:'gradient',props:{tone:'primary',fill:'gradient',showValue:true}},
+    'uiable-progress-striped-primary': {variant:'striped',props:{tone:'primary',fill:'striped',showValue:true}},
+    'uiable-progress-with-steps': {variant:'steps',props:{}},
+  });
+  if(!Object.hasOwn(cases,id))return undefined;
+  const recipe=cases[/** @type {keyof typeof cases} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('Progress'), registry:'/r/progress.json', ...recipe,
+    ...(recipe.variant==='controlled'?{parts:[{exportName:'Slider',registry:'/r/slider.json',props:{}}]}:{}),
+    contentNote:'Provide a label and real measured value and max. Omit value while completion is unknown. When the host learns the actual value, update the native progress value property.'
+      +(recipe.variant==='steps'?' Supply ordered labels through steps, with value equal to the number of completed steps. The next step is current.':
+        recipe.variant==='controlled'?' Connect an independently labeled Slider only if people can set this value. Use the same limits and write its actual value to Progress on input.':
+        recipe.variant==='animated'?' Animation follows changes in real measurements and respects reduced motion.':''),
+  };
+}
+
 const measuredProgress = /** @type {const} */ ({
   'uiable-progress-with-value': { exportName: 'Progress', registry: '/r/progress.json', props: {}, contentNote: 'Pass the actual measured value, max, and accessible label. Derive the adjacent visible percentage from those same values.' },
   'uiable-progress-label': { exportName: 'Progress', registry: '/r/progress.json', props: {}, contentNote: 'Place the actual operation name and computed percentage above the native progress bar; pass the same name, value, and max to Progress.' },
@@ -995,7 +1018,7 @@ export function referenceProduction(id) {
   if (pressed) return pressed;
   const content = referenceNativeContent(id);
   if (content) return content;
-  const measured = referenceMeasuredState(id);
+  const measured = referenceProgressTreatment(id) ?? referenceMeasuredState(id);
   if (measured) return measured;
   const composition = referenceComposition(id);
   if (composition) return composition;
