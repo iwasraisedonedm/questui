@@ -62,9 +62,10 @@ not as new standalone exports.
 | Editable ComboBox selection, highlight, clear and error recipes | 7 |
 | EmptyState media, surfaces, search, and native file recipes | 8 |
 | Native date selections, inline calendars, and named time controls | 11 |
-| **Total** | **408 of 600** |
+| Date range calendars and native paired date inputs | 3 |
+| **Total** | **411 of 600** |
 
-The remaining 192 source matches are not production variants. Continue with
+The remaining 189 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -99,3 +100,15 @@ caller. Disabled dates cannot be chosen in the grid. A manually entered
 blocked date is rejected when scripting is available; always repeat validation
 on the server, especially for native fallback requests. Named TimePicker
 fields carry wall-clock times separately from ISO calendar dates.
+
+
+### Date range composition
+
+RangeCalendar accepts an initial month, caller-provided date constraints,
+and separate native start and end field names. Opt into month navigation to
+choose endpoints across months. Existing host-provided month links take
+precedence for their respective directions. DateRangePicker exposes a
+paired-field layout without the inline grid. Native controls remain usable
+without script; always validate ordering, bounds, and business availability
+on the server. Unavailable days in RangeCalendar are disallowed endpoints;
+whether a range may span an unavailable day is up to the host.
