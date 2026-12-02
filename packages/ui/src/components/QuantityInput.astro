@@ -1,9 +1,95 @@
 ---
-type Props={name:string;label?:string;value?:number;min?:number;max?:number;step?:number};
-const {name,label='Quantity',value=1,min=0,max,step=1}=Astro.props;
+import Button from './Button.astro';
+import ButtonGroup from './ButtonGroup.astro';
+import Input from './Input.astro';
+
+type Props = {
+  name: string;
+  label?: string;
+  id?: string;
+  value?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  required?: boolean;
+  disabled?: boolean;
+  readonly?: boolean;
+  presentation?: 'stacked' | 'connected';
+};
+const {
+  name, label = 'Quantity', id = `tui-quantity-${crypto.randomUUID()}`, value = 1,
+  min = 0, max, step = 1, required, disabled, readonly, presentation = 'stacked',
+} = Astro.props;
+const input = { id, name, value, min, max, step:Number.isFinite(step) && step > 0 ? step : 1, required, disabled, readonly };
 ---
-<tui-quantity class="block"><label class="grid gap-1 text-xs">{label}<input type="number" class="tui-control w-full" name={name} value={value} min={min} max={max} step={step>0?step:1}/></label><div class="mt-1 flex gap-1"><button type="button" class="tui-dev-button" data-step="-1" aria-label="Decrease quantity">−</button><button type="button" class="tui-dev-button" data-step="1" aria-label="Increase quantity">+</button></div></tui-quantity>
+<tui-quantity class="block">
+  {presentation === 'connected' ? (
+    <div class="tui-flow">
+      <label class="tui-label" for={id}>{label}</label>
+      <ButtonGroup label={`${label} controls`} class="tui-quantity-connected">
+        <Button size="sm" variant="outline" hidden data-step="-1" aria-label={`Decrease ${label}`} aria-controls={id}><span aria-hidden="true">−</span></Button>
+        <Input {...input} type="number" size="sm" />
+        <Button size="sm" variant="outline" hidden data-step="1" aria-label={`Increase ${label}`} aria-controls={id}><span aria-hidden="true">+</span></Button>
+      </ButtonGroup>
+    </div>
+  ) : (
+    <div>
+      <label class="grid gap-1 text-xs" for={id}>{label}<input {...input} type="number" class="tui-control w-full"/></label>
+      <div class="mt-1 flex gap-1" hidden data-step-row>
+        <button type="button" class="tui-dev-button" data-step="-1" aria-label={`Decrease ${label}`}>−</button>
+        <button type="button" class="tui-dev-button" data-step="1" aria-label={`Increase ${label}`}>+</button>
+      </div>
+    </div>
+  )}
+</tui-quantity>
 <script>
-class TuiQuantity extends HTMLElement{connectedCallback(){if(this.dataset.ready)return;this.dataset.ready='true';this.addEventListener('click',event=>{const t=event.target;if(!(t instanceof Element))return;const b=t.closest<HTMLButtonElement>('[data-step]');const input=this.querySelector('input');if(!b||!input||input.disabled||input.readOnly)return;if(b.dataset.step==='1')input.stepUp();else input.stepDown();input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));});}}
-if(!customElements.get('tui-quantity'))customElements.define('tui-quantity',TuiQuantity);
+  class TuiQuantity extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      const input = this.querySelector<HTMLInputElement>('input[type=number]');
+      if (!input) return;
+      const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>('button[data-step]'));
+      const { signal } = this.controller = new AbortController();
+      const sync = () => {
+        for (const button of buttons) {
+          // Probe detached native stepping so bounds, step alignment, empty input and
+          // decimal precision match the same control without changing its value.
+          const probe = input.cloneNode() as HTMLInputElement;
+          probe.value = input.value;
+          if (button.dataset.step === '1') probe.stepUp(); else probe.stepDown();
+          const locked = input.matches(':disabled') || input.readOnly;
+          button.disabled = input.disabled || input.readOnly;
+          button.setAttribute('aria-disabled', String(locked || probe.value === input.value));
+        }
+      };
+      this.querySelector<HTMLElement>('[data-step-row]')?.removeAttribute('hidden');
+      buttons.forEach(button => { button.hidden = false; });
+      sync();
+      input.addEventListener('input', sync, { signal });
+      input.addEventListener('change', sync, { signal });
+      input.form?.addEventListener('reset', () => setTimeout(sync, 0), { signal });
+      this.addEventListener('click', event => {
+        const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-step]') : null;
+        if (!button || !buttons.includes(button) || input.matches(':disabled') || input.readOnly) return;
+        const before = input.value;
+        if (button.dataset.step === '1') input.stepUp(); else input.stepDown();
+        if (input.value === before) return;
+        input.dispatchEvent(new Event('input', { bubbles:true }));
+        input.dispatchEvent(new Event('change', { bubbles:true }));
+      }, { signal });
+    }
+    disconnectedCallback() { this.controller?.abort(); }
+  }
+  if (!customElements.get('tui-quantity')) customElements.define('tui-quantity', TuiQuantity);
 </script>
+<style is:global>
+  tui-quantity .tui-quantity-connected { display:inline-grid; grid-template-columns:auto minmax(4ch,9ch) auto; }
+  tui-quantity .tui-quantity-connected > input { grid-column:2; min-inline-size:0; inline-size:100%; }
+  tui-quantity .tui-quantity-connected > :is(button,input) { grid-row:1; }
+  tui-quantity .tui-quantity-connected > button:first-child { grid-column:1; }
+  tui-quantity .tui-quantity-connected > button:last-child { grid-column:3; }
+  tui-quantity .tui-quantity-connected:not(:has(button:not([hidden]))) { display:inline-flex; inline-size:min(12ch, 100%); }
+  tui-quantity [hidden] { display:none !important; }
+  tui-quantity button[aria-disabled="true"] { color:var(--tui-muted); cursor:default; }
+</style>

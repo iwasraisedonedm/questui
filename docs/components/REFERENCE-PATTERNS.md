@@ -78,9 +78,10 @@ not as new standalone exports.
 | Native collapsible, horizontal and status timelines | 3 |
 | Separator link groups and responsive metric strips | 2 |
 | ButtonGroup icon actions, stacked navigation, and split disclosure | 3 |
-| **Total** | **472 of 600** |
+| Connected QuantityInput field and ButtonGroup reaction row | 2 |
+| **Total** | **474 of 600** |
 
-The remaining 128 source matches are not production variants. Continue with
+The remaining 126 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -229,3 +230,11 @@ and name the action on the Button itself. Use vertical orientation to stack
 related controls in the same DOM order. For a split action, place the primary
 Button and a distinctly named native Menu disclosure side by side. Supply actual
 alternative destinations, not links that simply point back to the example.
+
+### Quantity and reaction controls
+
+Use QuantityInput with connected presentation, one name, a visible label,
+and caller-owned value, limits and step. The enhanced plus/minus controls
+step the native field; the field remains submittable without JavaScript.
+For a social row, submit a real reaction action and record ID, render the
+actual pressed state and count, and link to the actual comments.
