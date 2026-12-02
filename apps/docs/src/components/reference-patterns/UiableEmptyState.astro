@@ -1,0 +1,47 @@
+---
+import { Avatar, Button, DotPattern, EmptyState, Input, InputGroup, Label } from 'questui';
+import { referenceEmptyState } from '../../lib/catalog/reference-production.mjs';
+interface Props { id: string }
+const {id}=Astro.props;
+const recipe=referenceEmptyState('uiable-'+id);
+const variant=recipe?.variant;
+const props=recipe?.props??{};
+const inventory='/flagships/infrastructure/services/';
+const people=[['Riley Kim','RK'],['Lee Chen','LC'],['Ari Dean','AD']];
+const fieldId='empty-'+id+'-field';
+---
+{variant==='avatar'&&<EmptyState {...props} label="Operator offline" description="Review available incident resources while the operator is away.">
+  <Avatar slot="media" initials="RK" src="/images/reference-operator.svg" alt="Riley Kim"/>
+  <Button slot="actions" size="sm" variant="outline" href="/operations-guide/">Open incident guidance</Button>
+</EmptyState>}
+{variant==='avatar-group'&&<EmptyState {...props} label="No team members" description="Choose a service before assigning its operators.">
+  <ul slot="media" class="flex flex-wrap justify-center gap-1" role="list" aria-label="Illustrative team roster">
+    {people.map(([name,initials])=><li><Avatar {initials} aria-label={name}/></li>)}
+  </ul>
+  <Button slot="actions" size="sm" variant="outline" href={inventory}>Browse services</Button>
+</EmptyState>}
+{variant==='background'&&<DotPattern class="bg-terminal-raised p-2"><EmptyState {...props} label="No notifications" description="Open the inventory to check current service states.">
+  <Button slot="actions" size="sm" variant="outline" href={inventory}>View service status</Button>
+</EmptyState></DotPattern>}
+{variant==='card'&&<EmptyState {...props} label="No projects yet" description="Browse starter projects or open the workbench.">
+  <Button slot="actions" size="sm" href="/starters/">Browse starters</Button>
+  <Button slot="actions" size="sm" variant="outline" href="/operations/">Open workbench</Button>
+</EmptyState>}
+{variant==='input-group'&&<EmptyState {...props} label="Find a service" description="Search the service inventory by name or tag.">
+  <form slot="actions" method="get" action={inventory} role="search" aria-label="Service inventory" class="tui-flow min-w-0 w-full text-start">
+    <Label for={fieldId}>Service query</Label>
+    <InputGroup>
+      <Input id={fieldId} name="q" type="search" required maxlength={80}/>
+      <Button slot="after" type="submit" size="sm">Find</Button>
+    </InputGroup>
+  </form>
+</EmptyState>}
+{variant==='no-search-result'&&<EmptyState {...props} label="No matching results" description="Open the unfiltered inventory to see all services.">
+  <Button slot="actions" size="sm" variant="outline" href={inventory}>Clear filter</Button>
+</EmptyState>}
+{(variant==='outline'||variant==='with-large-icon')&&<EmptyState {...props} label={variant==='outline'?'No attachments':'No files available'} description="Choose a local file. This page does not upload it." glyph={variant==='outline'?'[▣]':'[▧]'}>
+  <div slot="actions" class="tui-flow min-w-0 w-full text-start">
+    <Label for={fieldId}>Choose a file</Label>
+    <Input id={fieldId} type="file" name="attachment"/>
+  </div>
+</EmptyState>}

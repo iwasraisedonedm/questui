@@ -198,6 +198,8 @@ InputGroup supports stackAfter to put the after slot on a full-width row without
 
 ComboBox uses a native select without JavaScript. Pass autoHighlight=false to wait for arrow navigation before highlighting, clearLabel for an optional clear button, and emptyMessage for dataset-specific empty results. When the host returns a validation error, pass error to describe it next to the field and remove it on revalidation. Input text is not a committed value.
 
+EmptyState supports background, card, and outline appearances, a large media size, and an optional heading level that matches the host outline. Its media slot replaces the decorative fallback glyph. Put caller-owned links and real forms in actions. Provide accessible text for meaningful media; hide decorative media from assistive technology.
+
 ## Components
 
 The package exports these Astro components:

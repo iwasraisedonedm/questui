@@ -60,9 +60,10 @@ not as new standalone exports.
 | Native breadcrumb trails and scroll regions | 4 |
 | Native input layouts, validation, search and form compositions | 8 |
 | Editable ComboBox selection, highlight, clear and error recipes | 7 |
-| **Total** | **389 of 600** |
+| EmptyState media, surfaces, search, and native file recipes | 8 |
+| **Total** | **397 of 600** |
 
-The remaining 211 source matches are not production variants. Continue with
+The remaining 203 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -75,3 +76,14 @@ placeholder and an accessible name on Avatar. For groups, use one `Avatar`
 per list item. For an overflow disclosure, put remaining people in native
 `details`; the summary shows the real number of additional people. Use
 `Badge` next to Avatar for caller-owned status or unread counts.
+
+
+### Empty state composition
+
+Render EmptyState only when caller data requires it. The media slot replaces
+the decorative glyph and accepts named portraits or a decorative illustration.
+Use headingLevel to fit the host document outline. The actions slot contains
+real links or forms: a named GET search sends the query to your search route,
+clear returns to the unfiltered result set, and an explicitly labeled native
+file field is usable without script. Only promise an upload if the caller
+supplies a multipart endpoint and submit action.
