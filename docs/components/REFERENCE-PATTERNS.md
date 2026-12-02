@@ -64,9 +64,10 @@ not as new standalone exports.
 | Native date selections, inline calendars, and named time controls | 11 |
 | Date range calendars and native paired date inputs | 3 |
 | Grouped and inline-completion ComboBox recipes | 3 |
-| **Total** | **414 of 600** |
+| Native Switch appearance, sizes, tones, and motion | 5 |
+| **Total** | **419 of 600** |
 
-The remaining 186 source matches are not production variants. Continue with
+The remaining 181 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -123,3 +124,12 @@ matches. The native select keeps the same optgroups. Inline completion
 selects only the matching suffix; browsing or leaving the field does not
 commit a value. Enter or picking a suggestion commits it. This local
 prefix pattern does not claim async, free-text, or multiple selection.
+
+
+### Native Switch treatments
+
+Apply appearance, tone, controlSize and optional stretch motion to actual
+named settings. Use stable labels, and show checked and unchecked states
+without relying on color alone. The controls remain native checkboxes
+exposed as switches and work without JavaScript. Theme-changing behavior is
+not included in these five recipes.

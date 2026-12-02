@@ -1,6 +1,6 @@
 ---
 import { Badge, Button, Checkbox, CheckboxGroup, FormField, Label, Progress, Radio, Select, Switch, Table, Textarea } from 'questui';
-import { referenceCheckboxCollection, referenceChoiceVariant, referenceFormField, referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
+import { referenceCheckboxCollection, referenceChoiceVariant, referenceFormField, referenceNativeSelection, referenceSwitchTreatment } from '../../lib/catalog/reference-production.mjs';
 import { referencePressedButton } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family: string }
 const { id, family } = Astro.props;
@@ -10,6 +10,7 @@ const opts=(values:string[])=>values.map(label=>({value:label.toLowerCase().repl
 const nativeTextarea=family==='textarea'?referenceFormField('uiable-'+id):undefined;
 const selection=referenceNativeSelection('uiable-'+id);
 const collection=referenceCheckboxCollection('uiable-'+id);
+const switchTreatment=referenceSwitchTreatment('uiable-'+id);
 const productionChoice=referenceChoiceVariant('uiable-'+id);
 const check=family==='checkbox',radio=family==='radio-group',sw=family==='switch';
 const toggle=family==='toggle',group=family==='toggle-group',textarea=family==='textarea',native=family==='native-select';
@@ -19,7 +20,7 @@ const names=['Riley Kim','Lee Chen','Ari Dean','Eden Cole'];
 const tasks=['Check build','Confirm screenshots','Review registry links'];
 const radioOptions:Record<string,string[]>={box:['Local','Cloud','Server'],'choice-card':['Plus','Pro','Enterprise'],colors:['Neutral','Danger','Warning','Success','Info','Accent'],description:['Standard','Comfortable','Compact'],disabled:['Available','Unavailable'],fieldset:['Starter','Team','Enterprise'],invalid:['Email only','SMS only'],list:['Public','Team only','Private'],sizes:['XS','SM','MD','LG','XL']};
 const explanations:Record<string,string[]>={box:['Stored on this device','Synced across devices','Dedicated host'],'choice-card':['For personal work','For teams','For large deployments'],description:['Default spacing','More breathing room','Higher information density'],list:['Anyone can view','Workspace members only','Only you can view']};
-const swPairs:Record<string,string[]>={'choice-card':['Share across devices','Enable notifications'],description:['Share across devices'],disabled:['Unavailable setting'],invalid:['Accept rules before enabling'],sizes:['Compact','Standard'],square:['Cell','Desk','Surface'],outline:colors,'color-options':colors,'animated-stretch':['Stretch example'],'animated-theme':['Celestial theme','Stretchy theme'],'toggle-theme':['Night view']};
+const swPairs:Record<string,string[]>={'choice-card':['Share across devices','Enable notifications'],description:['Share across devices'],disabled:['Unavailable setting'],invalid:['Accept rules before enabling'],sizes:['Compact alerts','Daily summary','Priority alerts'],square:['Publish summaries','Sync settings','Share reports'],outline:['Enable notice queue'],'color-options':colors,'animated-stretch':['Enable activity alerts'],'animated-theme':['Celestial theme','Stretchy theme'],'toggle-theme':['Night view']};
 const toggleOptions:Record<string,string[]>={animated:['Like','Upvote'],disabled:['Unavailable','Unavailable outline'],icon:['Playback','Mute','Microphone','Visibility','Lock'],outline:['Italic','Bold'],sizes, text:['Italic']};
 const layoutLabels:Record<string,string[]>={'animated-toolbar':['Select','Hand','Pen','Shapes','Text','Eraser'],disabled:['Bold','Italic','Strike'], 'filled-icon':['Bookmark','Favorite','Star','Pin','Notify'],'font-weight-selector':['Light','Normal','Medium','Bold'],outline:['All','Missed'], sizes:['Top','Bottom','Left','Right'],spacing:['Top','Bottom','Left','Right'],vertical:['Bold','Italic','Underline']};
 const glyphs=['◇','▦','▣','±','◐','×'];
@@ -66,7 +67,10 @@ const pressed=referencePressedButton('uiable-'+id);
 </fieldset>}
 {sw&&<fieldset class:list={['tui-flow',variant==='choice-card'&&'tui-frame tui-cell-inset','ui2-switch-'+variant]}>
   <legend class="tui-label">{variant.includes('theme')?'Appearance':'Workspace settings'}</legend>
-  {swPairs[variant].map((label,i)=><Switch {label} {...(productionChoice?.exportName==='Switch'?productionChoice.props:{})} name={stem} value={String(i)} data-ui2-switch data-tone={i}
+  {swPairs[variant].map((label,i)=><Switch {label} {...(productionChoice?.exportName==='Switch'?productionChoice.props:{})} {...switchTreatment?.props}
+    tone={switchTreatment&&'tones' in switchTreatment?switchTreatment.tones[i]:undefined}
+    controlSize={switchTreatment&&'sizes' in switchTreatment?switchTreatment.sizes[i]:undefined}
+    name={stem+'-'+i} value="enabled" checked={switchTreatment?.variant==='tones'||switchTreatment?.variant==='square'&&i===0} data-ui2-switch
     aria-describedby={['description','invalid'].includes(variant)?stem+'-help':undefined}/>)}
   {['description','invalid'].includes(variant)&&<p id={stem+'-help'} class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']}>{variant==='invalid'?'Review the policy first.':'Your sample setting follows your local profile.'}</p>}
   {variant.includes('theme')&&<span class="tui-frame tui-cell-inset ui2-switch-preview">Appearance sample</span>}
@@ -164,8 +168,4 @@ const pressed=referencePressedButton('uiable-'+id);
   tui-uiable-choices [aria-pressed=true]:not([data-button-pressed-style]) { color:var(--tui-accent);background:var(--tui-raised); }
   tui-uiable-choices [data-preview-dark] { color:var(--tui-bg);background:var(--tui-fg); }
   tui-uiable-choices [data-weight=light] {font-weight:300;} tui-uiable-choices [data-weight=medium] {font-weight:500;} tui-uiable-choices [data-weight=bold] {font-weight:700;}
-  tui-uiable-choices .ui2-switch-outline .tui-toggle__track, tui-uiable-choices .ui2-switch-square .tui-toggle__track { border-color:var(--tui-accent); }
-  tui-uiable-choices .ui2-switch-color-options [data-tone="0"]+.tui-toggle__track { border-color:var(--tui-success); }
-  tui-uiable-choices .ui2-switch-color-options [data-tone="2"]+.tui-toggle__track { border-color:var(--tui-warning); }
-  tui-uiable-choices .ui2-switch-color-options [data-tone="3"]+.tui-toggle__track { border-color:var(--tui-danger); }
 </style>
