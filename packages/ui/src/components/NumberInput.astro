@@ -1,15 +1,110 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = Omit<HTMLAttributes<'input'>, 'type' | 'size'> & { label: string; unit?: string; size?: 'sm' | 'md' | 'lg' };
-const { label, id, size = 'md', class: className, unit, step = 1, ...attributes } = Astro.props;
-const inputId = id ?? `tui-number-input-${crypto.randomUUID()}`;
-
+type Props = Omit<HTMLAttributes<'input'>, 'type' | 'size'> & {
+  label: string;
+  unit?: string;
+  size?: 'sm' | 'md' | 'lg';
+  controls?: 'split' | 'end' | 'stacked';
+  scrub?: boolean;
+};
+const { label, id, size = 'md', class: className, unit, step = 1, controls, scrub = false, ...attributes } = Astro.props;
+const inputId = id ?? 'tui-number-input-' + crypto.randomUUID();
+const enhance = !!controls && step !== 'any';
+const Root = enhance ? 'tui-number-control' : 'div';
+const locked = attributes.disabled || attributes.readonly;
+const stepButton = (direction: number) => (direction > 0 ? 'Increase ' : 'Decrease ') + label;
 ---
-<div class="tui-advanced-input">
-  <label class="tui-label" for={inputId}>{label}</label>
-  <div class="tui-advanced-input__row">
-    <input {...attributes} type="number" id={inputId} step={step} class:list={['tui-advanced-input__control', `tui-advanced-input__control--${size}`, className]} />
-    {unit && <span class="tui-advanced-input__suffix" aria-hidden="true">{unit}</span>}
+<Root class="tui-advanced-input" data-number-layout={enhance ? controls : undefined}>
+  <div class="tui-number-control__label">
+    <label class="tui-label" for={inputId}>{label}</label>
+    {enhance && scrub && !locked && <span data-number-grip aria-hidden="true" hidden>↔</span>}
   </div>
-  
-</div>
+  <div class="tui-advanced-input__row">
+    {enhance && controls === 'split' && <button type="button" class="tui-advanced-input__button" data-number-step="-1" aria-label={stepButton(-1)} disabled={locked} hidden>−</button>}
+    <input {...attributes} type="number" id={inputId} step={step} class:list={['tui-advanced-input__control', 'tui-advanced-input__control--'+size, className]} />
+    {unit && <span class="tui-advanced-input__suffix" aria-hidden="true">{unit}</span>}
+    {enhance && controls === 'split' && <button type="button" class="tui-advanced-input__button" data-number-step="1" aria-label={stepButton(1)} disabled={locked} hidden>+</button>}
+    {enhance && controls !== 'split' && (
+      <div class="tui-number-control__buttons" hidden>
+        {(controls === 'stacked' ? [1,-1] : [-1,1]).map(n => (
+          <button type="button" class="tui-advanced-input__button" data-number-step={n} aria-label={stepButton(n)} disabled={locked}>{n > 0 ? '+' : '−'}</button>
+        ))}
+      </div>
+    )}
+  </div>
+</Root>
+<script>
+  class TuiNumberControl extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      if (this.controller) return;
+      const input = this.querySelector<HTMLInputElement>('input[type="number"]');
+      if (!input) return;
+      const signal = (this.controller = new AbortController()).signal;
+      const emit = (type: 'input'|'change') => input.dispatchEvent(new Event(type, {bubbles:true}));
+      const available = () => !input.readOnly && !input.matches(':disabled') && input.step !== 'any';
+      const advance = (amount: number) => {
+        if (amount > 0) input.stepUp(amount);
+        if (amount < 0) input.stepDown(-amount);
+      };
+      this.addEventListener('click', event => {
+        if (!(event.target instanceof HTMLElement) || !event.target.matches('[data-number-step]') || !available()) return;
+        const previous = input.value;
+        advance(Number(event.target.dataset.numberStep));
+        if (input.value !== previous) { emit('input'); emit('change'); }
+      }, {signal});
+      const grip = this.querySelector<HTMLElement>('[data-number-grip]');
+      if (grip) {
+        let drag: {id:number; x:number; start:string; sign:number}|undefined;
+        grip.addEventListener('pointerdown', event => {
+          if (event.button !== 0 || !event.isPrimary || drag || !available()) return;
+          grip.setPointerCapture(event.pointerId);
+          drag = {id:event.pointerId,x:event.clientX,start:input.value,sign:getComputedStyle(grip).direction==='rtl'?-1:1};
+        }, {signal});
+        const move = (event: PointerEvent) => {
+          if (drag?.id !== event.pointerId || !available()) return;
+          const count = Math.trunc((event.clientX-drag.x)*drag.sign/8);
+          const previous = input.value;
+          input.value = drag.start;
+          advance(count);
+          if (input.value !== previous) emit('input');
+        };
+        grip.addEventListener('pointermove', move, {signal});
+        grip.addEventListener('pointerup', event => {
+          if (drag?.id !== event.pointerId) return;
+          move(event);
+          const changed = input.value !== drag.start;
+          drag = undefined;
+          if (changed) emit('change');
+        }, {signal});
+        grip.addEventListener('lostpointercapture', event => {
+          if (drag?.id !== event.pointerId) return;
+          if (input.value !== drag.start) { input.value = drag.start; emit('input'); }
+          drag = undefined;
+        }, {signal});
+      }
+      this.querySelectorAll<HTMLElement>('[data-number-step], [data-number-grip], .tui-number-control__buttons').forEach(element => {element.hidden = false;});
+    }
+    disconnectedCallback() { this.controller?.abort(); this.controller = undefined; }
+  }
+  if (!customElements.get('tui-number-control')) customElements.define('tui-number-control', TuiNumberControl);
+</script>
+
+<style>
+  [data-number-layout] [hidden] { display: none !important; }
+  .tui-number-control__label { display:flex; align-items:center; flex-wrap:wrap; gap:var(--tui-space-2); }
+  [data-number-grip] {
+    display:inline-grid; place-items:center; cursor:ew-resize; touch-action:pan-y; user-select:none;
+    min-inline-size:var(--tui-density-control); min-block-size:var(--tui-density-control);
+    color:var(--tui-muted); border:var(--tui-geometry-border) solid var(--tui-control-line);
+  }
+  [data-number-grip]:hover { background:var(--tui-raised); color:var(--tui-fg); }
+  .tui-number-control__buttons { display:flex; }
+  [data-number-layout="stacked"] .tui-number-control__buttons { flex-direction:column; }
+  [data-number-layout="stacked"] .tui-number-control__buttons > :last-child { border-block-start:0; }
+  [data-number-layout="split"] [data-number-step="-1"] {
+    border-inline-start:var(--tui-geometry-border) solid var(--tui-control-line); border-inline-end:0;
+  }
+  [data-number-layout] .tui-advanced-input__button { justify-content:center; }
+  [data-number-layout] .tui-advanced-input__button:focus-visible { outline-offset:calc(-1 * var(--tui-geometry-border)); }
+</style>

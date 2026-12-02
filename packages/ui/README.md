@@ -250,6 +250,8 @@ For related links or actions, give ButtonGroup a meaningful label. Set orientati
 
 QuantityInput presentation="connected" puts the native number field between its step buttons. Pass a field name, current value and valid min/max/step. Only the native field submits a value; the step buttons load as optional JavaScript enhancements. For reaction rows, let the host form submit the record and render the actual pressed state; use a link for comments.
 
+NumberInput supports optional split, end or stacked step buttons. Set scrub with a step-button layout to enable the optional pointer grip; the same value remains adjustable through native typing and arrow keys. Only the named number input submits a value.
+
 ## Components
 
 The package exports these Astro components:

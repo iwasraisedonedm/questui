@@ -1,5 +1,5 @@
 ---
-import { Button, DatePicker, Input, Label, OTPInput, Pagination, Table } from 'questui';
+import { Button, DatePicker, Input, Label, NumberInput, OTPInput, Pagination, Table } from 'questui';
 import { referenceNativeContent, referenceOtp } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
@@ -44,11 +44,11 @@ const pages = ['System inventory','Service ownership','Verification cadence','Re
     <p class="tui-type-meta scroll-mt-4" id={`nine-page-${i+1}`}>Page {i+1} of {pages.length} · {page}</p>
   </div>)}
 </tui-nine-task> }
-{ id === 'number-field-demo' && <tui-nine-task class="tui-flow">
-  <Label for="nine-number-field">Retry limit</Label>
-  <Input id="nine-number-field" type="number" min={0} max={100} step={1} value="5" data-nine-number />
-  <p class="tui-type-meta" data-nine-scrub hidden><span aria-hidden="true">↔</span> Drag here to adjust. Or use arrow keys in the number field.</p>
-</tui-nine-task> }
+{ id === 'number-field-demo' && <div class="tui-flow max-w-64">
+  <NumberInput id="nine-number-field" label="Retry limit" name="retries" min={0} max={100} step={1} value={5}
+    {...(content?.exportName==='NumberInput'?content.props:{})} aria-describedby="nine-number-hint" />
+  <p id="nine-number-hint" class="tui-type-meta">Type a value or use the arrow keys. Drag the handle to adjust when available.</p>
+</div> }
 <script>
   class TuiNineTask extends HTMLElement {
     connectedCallback() {
@@ -87,28 +87,11 @@ const pages = ['System inventory','Service ownership','Verification cadence','Re
         pages.forEach((p,i)=>p.hidden=i!==index);
         pages[index].querySelector<HTMLAnchorElement>('a')?.focus();
       };
-      const field = this.querySelector<HTMLInputElement>('[data-nine-number]');
-      const scrub = this.querySelector<HTMLElement>('[data-nine-scrub]');
-      if (field && scrub) {
-        scrub.hidden = false;
-        let start = 0;
-        let initial = 0;
-        scrub.onpointerdown = event => {
-          if (!event.isPrimary || event.button !== 0) return;
-          scrub.setPointerCapture(event.pointerId);
-          start = event.clientX;
-          initial = field.valueAsNumber || 0;
-        };
-        scrub.onpointermove = event => {
-          if (!scrub.hasPointerCapture(event.pointerId)) return;
-          field.valueAsNumber = Math.max(0,Math.min(100,initial+Math.round((event.clientX-start)/6)));
-        };
-      }
+
     }
   }
   if (!customElements.get('tui-nine-task')) customElements.define('tui-nine-task', TuiNineTask);
 </script>
 <style>
-  [data-nine-scrub] { cursor: ew-resize; touch-action: pan-y; }
   [data-nine-error]:empty { display: none; }
 </style>
