@@ -1,5 +1,7 @@
 ---
 import { Button, DatePicker, DateRangePicker, Dialog, Input, Label, Select, TimePicker } from 'questui';
+import ReferenceDateSelection from './ReferenceDateSelection.astro';
+import { referenceDateSelection } from '../../lib/catalog/reference-production.mjs';
 import UiablePersianCalendar from './UiablePersianCalendar.astro';
 import CalendarReferenceStudy from './CalendarReferenceStudy.astro';
 interface Props { id:string; family:string }
@@ -10,29 +12,31 @@ const cal=family==='calendar';
 const calendarCases:Record<string,number>={basic:0,'booked-dates':2,caption:7,'custom-days':1,hijri:0,multiple:3,presets:14,range:1,'right-navigation':6,time:0,'week-numbers':9};
 const index=calendarCases[variant]??0;
 const referenceDate='2026-12-01';
+const production=referenceDateSelection('uiable-'+id);
 const isoDates=['2026-12-02','2026-12-06','2026-12-08'];
 
 ---
 <tui-uiable-date class="tui-flow" data-ui2-date-kind={variant}>
-  {cal&&variant==='dialog'&&<Dialog id={stem} title="Schedule a local consultation" trigger="Pick appointment date" description="Only a sample date is selected. No booking is created.">
+  {production&&<ReferenceDateSelection recipe={production} id={stem}/>}
+  {!production&&cal&&variant==='dialog'&&<Dialog id={stem} title="Schedule a local consultation" trigger="Pick appointment date" description="Only a sample date is selected. No booking is created.">
     <DatePicker label="Appointment date" id={stem+'-date'} />
     <form method="dialog"><Button size="sm" type="submit">Done</Button></form>
   </Dialog>}
-  {cal&&variant==='hijri'&&<UiablePersianCalendar />}
-  {cal&&!['dialog','hijri'].includes(variant)&&<>
+  {!production&&cal&&variant==='hijri'&&<UiablePersianCalendar />}
+  {!production&&cal&&!['dialog','hijri'].includes(variant)&&<>
     <CalendarReferenceStudy id={stem} family="calendar" {index} outsideDays={variant==='basic'}
       unavailableDates={variant==='booked-dates'?isoDates:undefined} rateDisplay={variant==='custom-days'} />
     {variant==='custom-days'&&<p class="tui-type-meta">Per-day sample rates in USD.</p>}
     {variant==='time'&&<div class="tui-inline-flow"><TimePicker label="Start time" value="10:30" /><TimePicker label="End time" value="12:30" /></div>}
   </>}
-  {!cal&&variant==='range'&&<DateRangePicker label="Sample booking dates" start="2026-12-02" end="2026-12-08" />}
-  {!cal&&variant==='natural-language'&&<form class="tui-flow" method="dialog" data-ui2-natural-date>
+  {!production&&!cal&&variant==='range'&&<DateRangePicker label="Sample booking dates" start="2026-12-02" end="2026-12-08" />}
+  {!production&&!cal&&variant==='natural-language'&&<form class="tui-flow" method="dialog" data-ui2-natural-date>
     <Label for={stem}>Schedule date</Label><Input id={stem} data-date-phrase placeholder="Tomorrow or next week" autocomplete="off" />
     <p class="tui-type-meta">Sample base: Dec 1, 2026. Supports today, tomorrow, in N days, next week, or YYYY-MM-DD.</p>
     <Button type="submit" size="sm">Resolve sample date</Button>
     <p role="status" class="tui-type-meta" data-ui2-date-result>No date selected.</p>
   </form>}
-  {!cal&&!['range','natural-language'].includes(variant)&&<div class:list={['tui-flow',variant==='neutral'&&'tui-frame tui-cell-inset']}>
+  {!production&&!cal&&!['range','natural-language'].includes(variant)&&<div class:list={['tui-flow',variant==='neutral'&&'tui-frame tui-cell-inset']}>
     {variant==='dob'&&
       <div class="tui-inline-flow">
         <Select label="Birth year" data-ui2-birth-year>

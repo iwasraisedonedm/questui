@@ -200,6 +200,8 @@ ComboBox uses a native select without JavaScript. Pass autoHighlight=false to wa
 
 EmptyState supports background, card, and outline appearances, a large media size, and an optional heading level that matches the host outline. Its media slot replaces the decorative fallback glyph. Put caller-owned links and real forms in actions. Provide accessible text for meaningful media; hide decorative media from assistive technology.
 
+DatePicker supports inline or popup calendars, split or end-aligned navigation, and optional outside days. Set min, max, and unavailableDates from caller data, and supply a name for native form submission. Always revalidate unavailable dates at the receiving endpoint. Without JavaScript the native date input remains.
+
 ## Components
 
 The package exports these Astro components:

@@ -1,34 +1,56 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = Omit<HTMLAttributes<'input'>, 'type' | 'class'> & { label?: string; class?: string };
-const { label = 'Date', min, max, value, required, disabled, id, class: className, ...attributes } = Astro.props;
+type Own = {
+  label?: string;
+  class?: string;
+  presentation?: 'popup' | 'inline';
+  navigation?: 'split' | 'end';
+  showOutsideDays?: boolean;
+  unavailableDates?: string[];
+};
+type Props = Omit<HTMLAttributes<'input'>, 'type' | keyof Own> & Own;
+const { label = 'Date', min, max, value, required, disabled, id, class: className, presentation = 'popup', navigation = 'split', showOutsideDays = true, unavailableDates = [], ...attributes } = Astro.props;
 const inputId = id ?? `tui-date-${crypto.randomUUID()}`;
 const calendarId = `${inputId}-calendar`;
+const unavailable = unavailableDates.filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date));
 const titleId = `${calendarId}-title`;
 ---
-<div class:list={['tui-date-picker', className]} data-tui-date-picker>
+<div class:list={['tui-date-picker', className]} data-tui-date-picker data-inline={presentation==='inline'?'true':undefined}
+  data-outside-days={showOutsideDays?'true':undefined} data-unavailable={JSON.stringify(unavailable)}>
   <label for={inputId} class="tui-label">{label}</label>
   <div class="tui-date-picker__field">
-    <input {...attributes} id={inputId} class="tui-control tui-date" type="date" name={attributes.name} min={min} max={max} value={value} required={required} disabled={disabled} data-tui-date-input />
-    <button type="button" class="tui-date-picker__trigger" aria-label={`Choose ${label.toLowerCase()}`} aria-haspopup="dialog" aria-expanded="false" aria-controls={calendarId} data-tui-date-open disabled={disabled}>▦</button>
+    <input {...attributes} id={inputId} class="tui-control tui-date" type="date" name={attributes.name} min={min} max={max} value={value} required={required} disabled={disabled} aria-describedby={[attributes['aria-describedby'], unavailable.length?calendarId+'-availability':undefined].filter(Boolean).join(' ')||undefined} data-tui-date-input />
+    {presentation==='popup'&&<button hidden type="button" class="tui-date-picker__trigger" aria-label={`Choose ${label.toLowerCase()}`} aria-haspopup="dialog" aria-expanded="false" aria-controls={calendarId} data-tui-date-open disabled={disabled}>▦</button>}
   </div>
-  <section id={calendarId} role="dialog" aria-labelledby={titleId} aria-describedby={`${calendarId}-status`} tabindex="-1" class="tui-date-calendar" data-tui-date-calendar hidden>
-    <header><button type="button" aria-label="Previous month" data-tui-date-nav="-1">‹</button><h2 id={titleId} data-tui-date-title></h2><button type="button" aria-label="Next month" data-tui-date-nav="1">›</button></header>
+  {unavailable.length>0&&<p id={calendarId+'-availability'} class="tui-type-meta" role="status" data-tui-date-availability></p>}
+  <section id={calendarId} role={presentation==='popup'?'dialog':undefined} aria-labelledby={titleId} tabindex="-1" class="tui-date-calendar" data-tui-date-calendar hidden>
+    <header data-navigation={navigation}>
+      {navigation==='split'&&<button type="button" aria-label="Previous month" data-tui-date-nav="-1">‹</button>}
+      <h2 id={titleId} data-tui-date-title aria-live="polite"></h2>
+      {navigation==='end'&&<button type="button" aria-label="Previous month" data-tui-date-nav="-1">‹</button>}
+      <button type="button" aria-label="Next month" data-tui-date-nav="1">›</button>
+    </header>
     <p id={`${calendarId}-status`} class="tui-date-calendar__status" role="status" aria-live="polite" data-tui-date-status></p>
     <div class="tui-date-calendar__week" aria-hidden="true">{['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => <span>{day}</span>)}</div>
     <div class="tui-date-calendar__days" role="grid" aria-label="Choose a day" data-tui-date-days></div>
   </section>
 </div>
 <script>
-  const isoDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  const dateFromIso = (value: string) => new Date(`${value}T12:00:00`);
+  const makeDate = (year:number, month:number, day:number) => {
+    const date = new Date(0);
+    date.setUTCFullYear(year, month, day);
+    return date;
+  };
+  const isoDate = (date: Date) => `${String(date.getUTCFullYear()).padStart(4, '0')}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+  const dateFromIso = (value: string) => new Date(`${value}T00:00:00Z`);
+  const todayDate = () => { const now = new Date(); return makeDate(now.getFullYear(), now.getMonth(), now.getDate()); };
   const openingMonth = (input: HTMLInputElement) => {
-    const today = new Date();
+    const today = todayDate();
     const value = input.value || isoDate(today);
     if (input.min && input.max && input.min > input.max) return today;
     if (input.min && value < input.min) return dateFromIso(input.min);
     if (input.max && value > input.max) return dateFromIso(input.max);
-    return input.value ? dateFromIso(value) : today;
+    return input.value ? dateFromIso(input.value) : today;
   };
   const moveDayFocus = (day: HTMLButtonElement) => {
     day.closest('[data-tui-date-days]')?.querySelectorAll<HTMLButtonElement>('[data-tui-date-value][tabindex="0"]').forEach((previous) => { previous.tabIndex = -1; });
@@ -40,7 +62,7 @@ const titleId = `${calendarId}-title`;
       ?? calendar.querySelector<HTMLButtonElement>('[data-tui-date-nav]:not(:disabled)')
       ?? calendar).focus();
   };
-  const renderDateCalendar = (root: HTMLElement, month: Date) => {
+  const renderDateCalendar = (root: HTMLElement, month: Date, unavailable: ReadonlySet<string>) => {
     const title = root.querySelector<HTMLElement>('[data-tui-date-title]');
     const days = root.querySelector<HTMLElement>('[data-tui-date-days]');
     const input = root.querySelector<HTMLInputElement>('[data-tui-date-input]');
@@ -48,46 +70,50 @@ const titleId = `${calendarId}-title`;
     const previous = root.querySelector<HTMLButtonElement>('[data-tui-date-nav="-1"]');
     const next = root.querySelector<HTMLButtonElement>('[data-tui-date-nav="1"]');
     if (!title || !days || !input || !previous || !next) return;
-    const year = month.getFullYear();
-    const monthIndex = month.getMonth();
+    const year = month.getUTCFullYear();
+    const monthIndex = month.getUTCMonth();
     root.dataset.month = `${year}-${monthIndex}`;
-    title.textContent = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(month);
-    const monthStart = isoDate(new Date(year, monthIndex, 1));
+    title.textContent = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone:'UTC', calendar:'gregory' }).format(month);
+    const monthStart = isoDate(makeDate(year, monthIndex, 1));
     const invalidBounds = Boolean(input.min && input.max && input.min > input.max);
     const monthKey = monthStart.slice(0, 7);
-    previous.disabled = invalidBounds || Boolean(input.min && monthKey <= input.min.slice(0, 7));
-    next.disabled = invalidBounds || Boolean(input.max && monthKey >= input.max.slice(0, 7));
+    previous.disabled = input.matches(':disabled') || invalidBounds || monthKey === '0001-01' || Boolean(input.min && monthKey <= input.min.slice(0, 7));
+    next.disabled = input.matches(':disabled') || invalidBounds || monthKey === '9999-12' || Boolean(input.max && monthKey >= input.max.slice(0, 7));
     if (status) status.textContent = invalidBounds ? 'No dates are available because the minimum date is after the maximum date.' : '';
     const monthRows = document.createDocumentFragment();
-    const dayFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' });
-    const first = new Date(year, monthIndex, 1);
-    const start = new Date(year, monthIndex, 1 - first.getDay());
+    const dayFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeZone:'UTC', calendar:'gregory' });
+    const first = makeDate(year, monthIndex, 1);
+    const start = makeDate(year, monthIndex, 1 - first.getUTCDay());
     const selected = input.value;
     let row: HTMLDivElement | undefined;
+    const today = isoDate(todayDate());
     for (let index = 0; index < 42; index += 1) {
       if (index % 7 === 0) {
         row = document.createElement('div');
         row.setAttribute('role', 'row');
         monthRows.append(row);
       }
-      const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
+      const date = makeDate(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + index);
       const iso = isoDate(date);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = String(date.getDate());
-      button.dataset.tuiDateValue = iso;
-      button.setAttribute('aria-label', dayFormat.format(date));
-      button.tabIndex = -1;
-      if (date.getMonth() !== monthIndex) button.dataset.outside = 'true';
-      button.disabled = Boolean((input.min && iso < input.min) || (input.max && iso > input.max));
       const cell = document.createElement('div');
       cell.setAttribute('role', 'gridcell');
-      if (iso === selected) cell.setAttribute('aria-selected', 'true');
-      cell.append(button);
+      const outside = date.getUTCMonth() !== monthIndex;
+      if (date.getUTCFullYear() >= 1 && date.getUTCFullYear() <= 9999 && (!outside || root.dataset.outsideDays)) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = String(date.getUTCDate());
+        button.dataset.tuiDateValue = iso;
+        button.setAttribute('aria-label', dayFormat.format(date));
+        button.tabIndex = -1;
+        if (outside) button.dataset.outside = 'true';
+        if (iso === today) button.setAttribute('aria-current','date');
+        button.disabled = input.matches(':disabled') || invalidBounds || unavailable.has(iso) || Boolean((input.min && iso < input.min) || (input.max && iso > input.max));
+        cell.setAttribute('aria-selected', String(iso === selected));
+        cell.append(button);
+      } else cell.setAttribute('aria-disabled','true');
       row?.append(cell);
     }
     const enabled = [...monthRows.querySelectorAll<HTMLButtonElement>('[data-tui-date-value]:not(:disabled):not([data-outside="true"])')];
-    const today = isoDate(new Date());
     const entry = enabled.find((day) => day.dataset.tuiDateValue === selected)
       ?? enabled.find((day) => day.dataset.tuiDateValue === today)
       ?? enabled[0];
@@ -98,53 +124,86 @@ const titleId = `${calendarId}-title`;
     const input = root.querySelector<HTMLInputElement>('[data-tui-date-input]');
     const trigger = root.querySelector<HTMLButtonElement>('[data-tui-date-open]');
     const calendar = root.querySelector<HTMLElement>('[data-tui-date-calendar]');
-    if (!input || !trigger || !calendar) return;
-    const close = () => { calendar.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
-    trigger.addEventListener('click', () => {
-      renderDateCalendar(root, openingMonth(input));
+    if (!input || !calendar) return;
+    const inline = root.dataset.inline === 'true';
+    const unavailable = new Set<string>(JSON.parse(root.dataset.unavailable??'[]'));
+    const availability = root.querySelector<HTMLElement>('[data-tui-date-availability]');
+    const blockedMessage = 'That date is unavailable. Choose another date.';
+    let ownsError = false;
+    let previousInvalid: string | null = null;
+    const checkAvailability = () => {
+      if (!availability) return;
+      const blocked = unavailable.has(input.value);
+      const message = blocked ? blockedMessage : '';
+      if(availability.textContent !== message) availability.textContent = message;
+      if(ownsError && input.validationMessage!==blockedMessage) ownsError=false;
+      if(blocked && !input.validity.customError){
+        previousInvalid=input.getAttribute('aria-invalid');
+        input.setCustomValidity(blockedMessage);
+        input.setAttribute('aria-invalid','true');
+        ownsError=true;
+      } else if(!blocked && ownsError){
+        input.setCustomValidity('');
+        if(previousInvalid===null)input.removeAttribute('aria-invalid');
+        else input.setAttribute('aria-invalid',previousInvalid);
+        ownsError=false;
+      }
+    };
+    checkAvailability();
+    if (inline) { renderDateCalendar(root, openingMonth(input), unavailable); calendar.hidden = false; }
+    if (trigger) trigger.hidden = false;
+    const close = () => { if(inline)return; calendar.hidden = true; trigger?.setAttribute('aria-expanded', 'false'); };
+    trigger?.addEventListener('click', () => {
+      if(!calendar.hidden){close();return;}
+      renderDateCalendar(root, openingMonth(input), unavailable);
       calendar.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
       focusCalendar(calendar);
     });
     calendar.addEventListener('click', (event) => {
       const target = event.target;
-      if (!(target instanceof HTMLButtonElement)) return;
+      if (!(target instanceof HTMLButtonElement) || target.disabled || input.matches(':disabled')) return;
       if (target.matches('[data-tui-date-nav]')) {
         const [year, monthIndex] = (root.dataset.month ?? '').split('-').map(Number);
-        const month = Number.isFinite(year) && Number.isFinite(monthIndex) ? new Date(year, monthIndex, 1) : new Date();
-        month.setMonth(month.getMonth() + Number(target.dataset.tuiDateNav));
-        renderDateCalendar(root, month);
-        focusCalendar(calendar);
+        const month = Number.isFinite(year) && Number.isFinite(monthIndex) ? makeDate(year, monthIndex, 1) : todayDate();
+        month.setUTCMonth(month.getUTCMonth() + Number(target.dataset.tuiDateNav));
+        renderDateCalendar(root, month, unavailable);
+        if (!inline || target.disabled) focusCalendar(calendar);
       } else if (target.dataset.tuiDateValue) {
         input.value = target.dataset.tuiDateValue;
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
-        close();
-        trigger.focus();
+        if (inline) focusCalendar(calendar);
+        else { close(); trigger?.focus(); }
       }
     });
     calendar.addEventListener('keydown', (event) => {
       if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (event.key === 'Escape') { event.preventDefault(); close(); trigger.focus(); return; }
+      if (event.key === 'Escape' && !inline) { event.preventDefault(); close(); trigger?.focus(); return; }
       const target = event.target;
       if (!(target instanceof HTMLButtonElement) || !target.hasAttribute('data-tui-date-value')) return;
-      const buttons = [...calendar.querySelectorAll<HTMLButtonElement>('[data-tui-date-value]')];
+      const cells = [...calendar.querySelectorAll('[role=gridcell]')];
+      const buttons = cells.map(cell=>cell.querySelector<HTMLButtonElement>('button'));
       const index = buttons.indexOf(target);
-      const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key as 'ArrowLeft'];
+      const rtl = getComputedStyle(calendar).direction==='rtl';
+      const delta = { ArrowLeft: rtl?1:-1, ArrowRight: rtl?-1:1, ArrowUp: -7, ArrowDown: 7 }[event.key as 'ArrowLeft'];
       if (delta === undefined && event.key !== 'Home' && event.key !== 'End') return;
       if (!buttons.length || index < 0) return;
       event.preventDefault();
-      let nextIndex = event.key === 'Home' ? index - (index % 7) : event.key === 'End' ? index + (6 - (index % 7)) : Math.max(0, Math.min(buttons.length - 1, index + delta!));
+      const start = index - index % 7, end = start + 6;
+      let nextIndex = event.key === 'Home' ? start : event.key === 'End' ? end : index + delta!;
       const direction = event.key === 'Home' ? 1 : event.key === 'End' ? -1 : Math.sign(delta!);
-      while (nextIndex >= 0 && nextIndex < buttons.length && buttons[nextIndex].disabled) nextIndex += direction;
-      if (nextIndex >= 0 && nextIndex < buttons.length) moveDayFocus(buttons[nextIndex]);
+      const min = event.key==='Home'||event.key==='End'?start:0, max = event.key==='Home'||event.key==='End'?end:buttons.length-1;
+      while(nextIndex>=min&&nextIndex<=max){ const button=buttons[nextIndex]; if(button&&!button.disabled){moveDayFocus(button);break;} nextIndex+=direction; }
     });
+    input.addEventListener('input', checkAvailability);
     input.addEventListener('change', () => {
-      if (!calendar.hidden) renderDateCalendar(root, openingMonth(input));
+      checkAvailability();
+      if (!calendar.hidden) renderDateCalendar(root, openingMonth(input), unavailable);
     });
     document.addEventListener('reset', (event) => {
       if (!(event.target instanceof HTMLFormElement) || input.form !== event.target) return;
-      window.setTimeout(close, 0);
+      window.setTimeout(() => { checkAvailability(); if(inline)renderDateCalendar(root, openingMonth(input), unavailable); else close(); }, 0);
     });
     root.addEventListener('focusout', (event) => {
       if (event.relatedTarget instanceof Node && !root.contains(event.relatedTarget)) close();
@@ -152,3 +211,12 @@ const titleId = `${calendarId}-title`;
     document.addEventListener('click', (event) => { if (event.target instanceof Node && !root.contains(event.target)) close(); });
   });
 </script>
+<style>
+  .tui-date-picker, .tui-date-picker__field, .tui-date-picker__field input { min-inline-size:0; }
+  .tui-date-picker__trigger[hidden] { display:none; }
+  .tui-date-calendar { inline-size:min(100%,20rem); box-shadow:none; }
+  [data-inline] .tui-date-calendar { position:static; inline-size:100%; }
+  .tui-date-calendar > header[data-navigation=end] { grid-template-columns:minmax(0,1fr) auto auto; }
+  .tui-date-calendar > header[data-navigation=end] h2 { text-align:start; }
+  .tui-date-calendar button[data-outside] { opacity:1; }
+</style>

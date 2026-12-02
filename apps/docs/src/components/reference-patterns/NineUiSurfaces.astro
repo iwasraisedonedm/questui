@@ -1,5 +1,7 @@
 ---
 import { AspectRatio, Avatar, Button, Card, Drawer, EmojiPicker, Input, Label, Popover, PreviewCard, Select, Textarea, Toolbar } from 'questui';
+import ReferenceDateSelection from './ReferenceDateSelection.astro';
+import { referenceDateSelection } from '../../lib/catalog/reference-production.mjs';
 import CalendarReferenceStudy from './CalendarReferenceStudy.astro';
 import CommandStudy from './CommandStudy.astro';
 import MenuReferenceStudy from './MenuReferenceStudy.astro';
@@ -8,6 +10,7 @@ interface Props { id: string }
 const { id } = Astro.props;
 const stem='surface-'+id;
 const calendar={'calendar-demo':0,'calendar-single-demo':0,'calendar-range-demo':1,'calendar-multiple-demo':3,'calendar-disabled-demo':2} as const;
+const productionDate=referenceDateSelection('nine-'+id);
 const index=calendar[id as keyof typeof calendar];
 const menu = {'context-menu-demo':'context-menu','menubar-demo':'menubar','navigation-menu-demo':'navigation-menu'} as const;
 const menuFamily=menu[id as keyof typeof menu];
@@ -24,7 +27,8 @@ const items=[
 ];
 ---
 <tui-nine-surfaces class="tui-flow" data-surface-example={id}>
-  {index!==undefined && <CalendarReferenceStudy id={stem} family="calendar" {index} outsideDays={id==='calendar-demo'} minDate={id==='calendar-disabled-demo'?'2026-12-12':undefined} />}
+  {productionDate&&<ReferenceDateSelection recipe={productionDate} id={stem}/>}
+  {!productionDate&&index!==undefined && <CalendarReferenceStudy id={stem} family="calendar" {index} outsideDays={id==='calendar-demo'} minDate={id==='calendar-disabled-demo'?'2026-12-12':undefined} />}
   {menuFamily && <MenuReferenceStudy id={stem} index={menuFamily==='navigation-menu'?1:0} family={menuFamily} nine />}
   {id.startsWith('command-') && <CommandStudy id={stem} index={id==='command-dialog-demo'?1:0} nine />}
   {id==='dropdown-menu-demo' && <StudyMenu id={stem} label="Workspace actions" {items} />}

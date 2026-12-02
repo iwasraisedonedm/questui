@@ -1,0 +1,20 @@
+---
+import { DatePicker, TimePicker } from 'questui';
+import type { referenceDateSelection } from '../../lib/catalog/reference-production.mjs';
+interface Props { recipe: NonNullable<ReturnType<typeof referenceDateSelection>>; id: string; }
+const {recipe,id}=Astro.props;
+const {variant,props,layoutClass}=recipe;
+const inline='presentation' in props;
+const demoDate='2026-12-01';
+---
+<div class={layoutClass??'tui-flow'}>
+  <DatePicker {...props} id={id+'-date'} name="service_date" label={inline?'Service date':'Select a date'}
+    value={variant==='bounded'?'2026-12-14':inline||variant==='input'?demoDate:undefined}
+    min={variant==='bounded'?'2026-12-12':undefined}
+    unavailableDates={variant==='booked'?['2026-12-02','2026-12-06','2026-12-08']:undefined}/>
+  {variant==='time-range'&&<div class="tui-inline-flow">
+    <TimePicker label="Start time" name="start_time" value="10:30"/>
+    <TimePicker label="End time" name="end_time" value="12:30"/>
+  </div>}
+  {(variant==='time'||variant==='neutral')&&<TimePicker name="service_time" label="Service time" value="09:00"/>}
+</div>
