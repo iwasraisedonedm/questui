@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'details'> & { label: string; placement?: 'start' | 'end'; panel?: boolean };
 const { label, placement = 'start', panel = false, class: className, ...attributes } = Astro.props;
 ---
-<details {...attributes} class:list={['tui-popover', `tui-popover--${placement}`, panel && 'tui-popover--panel', className]}><summary>{label}</summary><div class="tui-popover__content"><slot /></div></details>
+<details {...attributes} class:list={['tui-popover', `tui-popover--${placement}`, panel && 'tui-popover--panel', className]}><summary aria-label={Astro.slots.has('trigger') ? label : undefined}><slot name="trigger">{label}</slot></summary><div class="tui-popover__content"><slot /></div></details>
 <script>
   document.addEventListener('click', (event) => {
     const target = event.target;

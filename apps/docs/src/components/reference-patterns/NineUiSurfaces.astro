@@ -1,5 +1,5 @@
 ---
-import { AspectRatio, Avatar, Button, Card, Drawer, EmojiPicker, Input, Label, Popover, PreviewCard, Select, Textarea, Toolbar } from 'questui';
+import { AspectRatio, Avatar, Button, Card, Clipboard, Drawer, EmojiPicker, Input, Label, Popover, PreviewCard, Select, Textarea, Toolbar } from 'questui';
 import ReferenceDateRangeSelection from './ReferenceDateRangeSelection.astro';
 import ReferenceDateSelection from './ReferenceDateSelection.astro';
 import { referenceDateRangeSelection, referenceDateSelection } from '../../lib/catalog/reference-production.mjs';
@@ -62,12 +62,11 @@ const items=[
     <EmojiPicker name={stem} label="Search symbols" options={symbols} searchable />
     <p role="status" class="tui-type-meta" data-nine-surface-status>No symbol selected.</p>
   </EmojiShell>}
-  {id==='popover-demo' && <Popover label="Share workspace" panel>
+  {id==='popover-demo' && <Popover label="Share quesTUI" class="w-fit">
+    <span slot="trigger" aria-hidden="true">↗</span>
     <div class="tui-flow">
-      <Label for={stem+'-link'}>Sample URL</Label>
-      <Input id={stem+'-link'} value="https://example.invalid/workspace" readonly />
-      <Button size="sm" data-surface-clipboard={stem+'-link'} hidden>Copy URL</Button>
-      <p role="status" class="tui-type-meta" data-nine-surface-status>Select the URL to copy it manually.</p>
+      <p class="tui-type-meta">Share the quesTUI component catalog.</p>
+      <Clipboard layout="field" label="Component catalog URL" value="https://questui-git-main-questiclessss.vercel.app/catalog/" />
     </div>
   </Popover>}
   {id==='preview-card-demo' && <div class="tui-flow">
@@ -131,21 +130,12 @@ const items=[
     connectedCallback() {
       const result=this.querySelector<HTMLElement>('[data-nine-surface-status]');
       const form=this.querySelector<HTMLFormElement>('[data-surface-local]');
-      const copy=this.querySelector<HTMLButtonElement>('[data-surface-clipboard]');
       const filter=this.querySelector<HTMLInputElement>('[data-file-filter]');
       const files=this.querySelector<HTMLElement>('[data-file-list]');
       if(!result)return;
       if(form){
         const btn=form.querySelector<HTMLButtonElement>('button[type=submit]');if(btn)btn.hidden=false;
         form.onsubmit=event=>{event.preventDefault();result.textContent='Local preview prepared. Nothing was sent.';};
-      }
-      if(copy&&navigator.clipboard){
-        copy.hidden=false; copy.onclick=async()=>{
-          const src=document.getElementById(copy.dataset.surfaceClipboard??'');
-          if(!(src instanceof HTMLInputElement))return;
-          try{await navigator.clipboard.writeText(src.value); result.textContent='Sample URL copied.';}
-          catch{result.textContent='Copy unavailable. Select the URL manually.';}
-        };
       }
       if(filter&&files){
         filter.oninput=()=>{
