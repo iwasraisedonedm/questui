@@ -189,6 +189,27 @@ export function referenceFormField(id) {
   };
 }
 
+const emptyCases = /** @type {const} */ ({
+  'uiable-empty-avatar': ['avatar', {}, ['Avatar','Button'], ['media','actions'], 'Supply the actual person and give informative portraits a name. Link to your contact or operator details route.'],
+  'uiable-empty-avatar-group': ['avatar-group', {}, ['Avatar','Button'], ['media','actions'], 'Supply your real people or decorative placeholders. Name meaningful portraits or hide decorative ones as a group. Link to your members or invitation screen.'],
+  'uiable-empty-background': ['background', {appearance:'background'}, ['DotPattern','Button'], ['actions'], 'Wrap the raised state in a decorative DotPattern with inset spacing so the texture remains visible. Link to notification settings or use a caller-wired refresh action.'],
+  'uiable-empty-card': ['card', {appearance:'card'}, ['Button'], ['actions'], 'Supply real create and import destinations; keep their action labels distinct.'],
+  'uiable-empty-input-group': ['input-group', {}, ['InputGroup','Input','Label','Button'], ['actions'], 'Slot a separately labeled named search control and native submit button. Set the GET form action to the real search endpoint.'],
+  'uiable-empty-no-search-result': ['no-search-result', {}, ['Button'], ['actions'], 'Render only when the actual result set is empty. Clear filters with a link to the unfiltered results or the real host callback.'],
+  'uiable-empty-outline': ['outline', {appearance:'outline'}, ['Input','Label'], ['actions'], 'Supply a labeled named native file field. To upload, associate it with a real multipart form and explicit submit action.'],
+  'uiable-empty-with-large-icon': ['with-large-icon', {mediaSize:'large'}, ['Input','Label'], ['actions'], 'Supply a large decorative glyph or media slot and a labeled named file field. Use a real multipart form and submit action if uploading.'],
+});
+const emptySlugs = /** @type {const} */ ({Avatar:'avatar',Button:'button',DotPattern:'dot-pattern',InputGroup:'input-group',Input:'input',Label:'label'});
+/** @param {string} id */
+export function referenceEmptyState(id) {
+  if (!Object.hasOwn(emptyCases,id)) return undefined;
+  const [variant,props,parts,slots,contentNote] = emptyCases[/** @type {keyof typeof emptyCases} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('EmptyState'), registry:'/r/empty-state.json', variant, props, slots, contentNote,
+    parts: parts.map(exportName=>({exportName,registry:'/r/'+emptySlugs[exportName]+'.json',props:{}})),
+  };
+}
+
 const comboCases = /** @type {const} */ ({
   'nine-combobox-demo': {labelMode:'normal',autoHighlight:false},
   'uiable-combobox-basic': {labelMode:'normal',autoHighlight:false},
@@ -862,6 +883,8 @@ export function referenceProduction(id) {
   if (foundation) return foundation;
   const field = referenceFormField(id);
   if (field) return field;
+  const empty = referenceEmptyState(id);
+  if (empty) return empty;
   const comboBox = referenceComboBox(id);
   if (comboBox) return comboBox;
   const nativeForm = referenceNativeFormComposition(id);

@@ -1,8 +1,28 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props=HTMLAttributes<'section'> & {label:string; description?:string; glyph?:string};
-const {label,description,glyph='[ ∅ ]',class:className,...attributes}=Astro.props;
-
+type Own = {
+  label: string;
+  description?: string;
+  glyph?: string;
+  appearance?: 'default' | 'background' | 'card' | 'outline';
+  mediaSize?: 'default' | 'large';
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+};
+type Props = Omit<HTMLAttributes<'section'>, keyof Own> & Own;
+const {label, description, glyph='[ ∅ ]', appearance='default', mediaSize='default', headingLevel=3, class:className, ...attributes} = Astro.props;
+const Heading = `h${headingLevel}` as const;
+const surfaces = {
+  default: 'border border-dashed border-terminal-line bg-terminal-panel',
+  background: 'border border-terminal-line bg-terminal-raised',
+  card: 'tui-frame bg-terminal-panel',
+  outline: 'border border-terminal-control-line bg-transparent',
+};
 ---
-<section {...attributes} class:list={['min-w-0 border border-dashed border-terminal-line bg-terminal-panel p-4 text-center',className]}><span aria-hidden="true" class="block text-lg text-terminal-muted">{glyph}</span><h3 class="my-2 text-sm font-semibold">{label}</h3>{description&&<p class="text-xs text-terminal-muted break-words">{description}</p>}{Astro.slots.has('actions')&&<div class="mt-3 flex flex-wrap justify-center gap-2"><slot name="actions"/></div>}</section>
-
+<section {...attributes} class:list={['min-w-0 p-4 text-center',surfaces[appearance],className]}>
+  <div class:list={['flex flex-wrap justify-center gap-1',mediaSize==='large'?'text-3xl':'text-lg']}>
+    {Astro.slots.has('media')?<slot name="media"/>:<span aria-hidden="true" class="text-terminal-muted">{glyph}</span>}
+  </div>
+  <Heading class="my-2 text-sm font-semibold break-words">{label}</Heading>
+  {description&&<p class="text-xs text-terminal-muted break-words">{description}</p>}
+  {Astro.slots.has('actions')&&<div class="mt-3 flex flex-wrap justify-center gap-2"><slot name="actions"/></div>}
+</section>

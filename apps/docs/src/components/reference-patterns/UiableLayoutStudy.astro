@@ -1,22 +1,20 @@
 ---
-import { AspectRatio, Avatar, Badge, Button, EmptyState, Input, Label, Separator, Skeleton, Table, Timeline } from 'questui';
+import { AspectRatio, Badge, Separator, Skeleton, Table, Timeline } from 'questui';
+import UiableEmptyState from './UiableEmptyState.astro';
 import { placeholderHeights, placeholderSurface, referenceLayout } from '../../lib/catalog/reference-production.mjs';
 interface Props{id:string;family:string}
-const {id,family}=Astro.props,v=id.slice(family.length+1),stem='ui3-'+id;
+const {id,family}=Astro.props,v=id.slice(family.length+1);
 const sep=family==='separator', loading=family==='skeleton', time=family==='timeline', empty=family==='empty', marker=family==='marker', aspect=family==='aspect-ratio';
-const people=[['Riley Kim','RK'],['Lee Chen','LC'],['Ari Dean','AD']];
 const events=[
   {date:'09:00',title:'Workspace initialized',detail:'Local catalog opened.',state:'complete'},
   {date:'09:15',title:'Design contract checked',detail:'Tokens and borders match.',state:'complete'},
   {date:'09:30',title:'Build verification',detail:'Inspect the generated assets.',state:'active'},
   {date:'10:00',title:'Release review',detail:'Wait for an approved run.',state:'pending'},
 ] as const;
-const emptyTitles:Record<string,string>={avatar:'Operator offline','avatar-group':'No team members',background:'No notifications',card:'No projects yet','input-group':'Find a sample resource','no-search-result':'No matching results',outline:'Cloud sample is empty','with-large-icon':'No files available'};
-const emptyActions:Record<string,string>={avatar:'Draft local message','avatar-group':'Preview invite',background:'Refresh',card:'Start sample project','input-group':'Search sample index','no-search-result':'Clear filter',outline:'Choose a local file','with-large-icon':'Choose a file'};
 const recipe = referenceLayout('uiable-'+id);
 const separator = recipe?.exportName === 'Separator' ? recipe.props : {};
 ---
-<tui-uiable-layout class="tui-flow" data-ui3-layout={v}>
+<div class="tui-flow">
 {sep&&v==='list'&&<ul class="tui-flow">{['Service registry','Render fixtures','Token reference'].map((label,i)=><li class="tui-flow">{i>0&&<Separator {...separator}/>}{label}</li>)}</ul>}
 {sep&&v==='menu'&&<nav aria-label="Secondary actions" class="tui-flow tui-frame tui-cell-inset"><strong>Settings</strong><p class="tui-type-meta">Manage the local profile</p><Separator/><a href="#run-now" class="underline">Account preview</a><a href="#dry-run" class="underline">Help</a></nav>}
 {sep&&v==='stats'&&<dl class="ui3-stat-strip">
@@ -46,17 +44,7 @@ const separator = recipe?.exportName === 'Separator' ? recipe.props : {};
   <div class="tui-inline-flow"><strong>{entry.title}</strong><Badge tone={i===2?'warning':entry.state==='complete'?'success':'neutral'}>{i===2?'Attention':entry.state}</Badge></div><p>{entry.detail}</p>
 </li>)}</ol>}
 
-{empty&&<div class:list={['tui-flow',v==='card'&&'tui-frame tui-cell-inset',v==='background'&&'bg-terminal-raised']}>
-  {v==='avatar'&&<Avatar initials="RK" src="/images/reference-operator.svg" alt="Riley Kim"/>}
-  {v==='avatar-group'&&<div class="tui-inline-flow">{people.map(([name,initials])=><Avatar {initials} aria-label={name}/>)}</div>}
-  <EmptyState label={emptyTitles[v]} description={v==='no-search-result'?'Remove the active filter to show the sample records.':'This demo uses local sample data only.'}
-    glyph={v==='with-large-icon'?'[▧]':v==='background'?'[!]':v==='outline'?'[▣]':'[∅]'} class={v==='with-large-icon'?'ui3-empty-large':undefined}/>
-  {v==='input-group'&&<div class="tui-flow"><Label for={stem+'-query'}>Search sample pages</Label><Input id={stem+'-query'} type="search" placeholder="Type a sample search"/></div>}
-  {v==='no-search-result'&&<div class="tui-flow"><Label for={stem+'-query'}>Active filter</Label><Input id={stem+'-query'} value="Archived only"/></div>}
-  {['outline','with-large-icon'].includes(v)?<Label class="tui-flow">{emptyActions[v]} <Input type="file" data-ui3-local-file /></Label>:
-    <div class="tui-inline-flow"><Button size="sm" variant="outline" data-ui3-empty-action>{emptyActions[v]}</Button>{v==='card'&&<Button size="sm" variant="quiet" href="#dry-run">Import sample</Button>}</div>}
-  <p class="tui-type-meta" role="status" data-ui3-empty-result>Ready for local preview.</p>
-</div>}
+{empty&&<UiableEmptyState {id}/>}
 
 {marker&&<ol class="tui-flow" aria-label="Event markers">
   {v==='separator'||v==='variants'?<li><Separator label="Today"/></li>:null}
@@ -77,30 +65,11 @@ const separator = recipe?.exportName === 'Separator' ? recipe.props : {};
   </AspectRatio>
   <figcaption class="tui-type-meta">{v==='cinematic'?'21:9 · Cinema':v==='portrait'?'3:4 · Portrait':'1:1 · Square'}</figcaption>
 </figure>}
-</tui-uiable-layout>
-<script>
-  class TuiUiableLayout extends HTMLElement{
-    connectedCallback(){
-      const out=this.querySelector('[data-ui3-empty-result]');
-      const action=this.querySelector<HTMLButtonElement>('[data-ui3-empty-action]');
-      const input=this.querySelector<HTMLInputElement>('input:not([type=file])');
-      const file=this.querySelector<HTMLInputElement>('[data-ui3-local-file]');
-      if(!out)return;
-      if(action)action.onclick=()=>{
-        if(this.dataset.ui3Layout==='no-search-result'&&input){input.value='';out.textContent='Filter cleared. Sample records are visible in the inventory.';}
-        else if(this.dataset.ui3Layout==='input-group'&&input){out.textContent=input.value.trim()?'No sample pages match.':'Enter a sample query.';}
-        else out.textContent='Local preview updated. No external change.';
-      };
-      if(file)file.onchange=()=>out.textContent=`${file.files?.length??0} local files selected. Nothing was uploaded.`;
-    }
-  }
-  if(!customElements.get('tui-uiable-layout'))customElements.define('tui-uiable-layout',TuiUiableLayout);
-</script>
+</div>
 <style is:global>
   .ui3-stat-strip { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11ch),1fr));gap:var(--tui-space-2); }
   .ui3-timeline-horizontal { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12ch),1fr));gap:var(--tui-geometry-border); }
   .ui3-marker-pulse { animation:ui3-marker-enter .5s ease both; }
-  .ui3-empty-large>[aria-hidden=true] { font-size:var(--tui-type-xl); }
   @keyframes ui3-marker-enter { from{opacity:.55;} to{opacity:1;} }
   @media(prefers-reduced-motion:reduce){.ui3-marker-pulse{animation:none;}}
 </style>
