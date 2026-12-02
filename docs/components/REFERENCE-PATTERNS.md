@@ -61,9 +61,10 @@ not as new standalone exports.
 | Native input layouts, validation, search and form compositions | 8 |
 | Editable ComboBox selection, highlight, clear and error recipes | 7 |
 | EmptyState media, surfaces, search, and native file recipes | 8 |
-| **Total** | **397 of 600** |
+| Native date selections, inline calendars, and named time controls | 11 |
+| **Total** | **408 of 600** |
 
-The remaining 203 source matches are not production variants. Continue with
+The remaining 192 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -87,3 +88,14 @@ real links or forms: a named GET search sends the query to your search route,
 clear returns to the unfiltered result set, and an explicitly labeled native
 file field is usable without script. Only promise an upload if the caller
 supplies a multipart endpoint and submit action.
+
+
+### Date selection composition
+
+DatePicker uses a labeled native date input as the submitted value. Inline
+presentation keeps the enhanced grid visible; outside days and right-aligned
+navigation are configurable. Keep real date bounds and availability in the
+caller. Disabled dates cannot be chosen in the grid. A manually entered
+blocked date is rejected when scripting is available; always repeat validation
+on the server, especially for native fallback requests. Named TimePicker
+fields carry wall-clock times separately from ISO calendar dates.

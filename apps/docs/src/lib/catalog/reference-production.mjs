@@ -189,6 +189,37 @@ export function referenceFormField(id) {
   };
 }
 
+const dateCases = /** @type {const} */ ({
+  'nine-calendar-single-demo': ['single', {presentation:'inline',showOutsideDays:false}],
+  'nine-calendar-disabled-demo': ['bounded', {presentation:'inline',showOutsideDays:false}],
+  'uiable-calendar-basic': ['outside', {presentation:'inline',showOutsideDays:true}],
+  'uiable-calendar-booked-dates': ['booked', {presentation:'inline',showOutsideDays:false}],
+  'uiable-calendar-right-navigation': ['end-navigation', {presentation:'inline',navigation:'end',showOutsideDays:false}],
+  'uiable-calendar-time': ['time-range', {presentation:'inline',showOutsideDays:false}],
+  'uiable-date-picker-basic': ['basic', {}],
+  'uiable-date-picker-disabled': ['disabled', {disabled:true}],
+  'uiable-date-picker-input': ['input', {}],
+  'uiable-date-picker-neutral': ['neutral', {}],
+  'uiable-date-picker-time': ['time', {}],
+});
+/** @param {string} id */
+export function referenceDateSelection(id) {
+  if (!Object.hasOwn(dateCases,id)) return undefined;
+  const [variant,props] = dateCases[/** @type {keyof typeof dateCases} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('DatePicker'), registry:'/r/date-picker.json', variant, props,
+    ...(variant==='neutral'?{layoutClass:'tui-frame tui-cell-inset tui-flow'}:{}),
+    ...(['time-range','time','neutral'].includes(variant)?{parts:[{exportName:'TimePicker',registry:'/r/time-picker.json',props:{}}]}:{}),
+    contentNote:'Pass a label and native name, and use real YYYY-MM-DD values. Keep the native field as the submitted value. Validate date constraints on the server.'
+      +(variant==='bounded'?' Pass the host min and/or max dates.':
+        variant==='booked'?' Supply actual unavailableDates and reject unavailable dates on the server, including no-JavaScript requests.':
+        variant==='time-range'?' Supply independently labeled and named start and end times, and validate their order on submit.':
+        variant==='time'||variant==='neutral'?' Supply separately labeled and named TimePicker alongside DatePicker.':
+        variant==='input'?' Supply the editable field’s actual initial value.':
+        variant==='disabled'?' Disabled controls are not submitted.':''),
+  };
+}
+
 const emptyCases = /** @type {const} */ ({
   'uiable-empty-avatar': ['avatar', {}, ['Avatar','Button'], ['media','actions'], 'Supply the actual person and give informative portraits a name. Link to your contact or operator details route.'],
   'uiable-empty-avatar-group': ['avatar-group', {}, ['Avatar','Button'], ['media','actions'], 'Supply your real people or decorative placeholders. Name meaningful portraits or hide decorative ones as a group. Link to your members or invitation screen.'],
@@ -883,6 +914,8 @@ export function referenceProduction(id) {
   if (foundation) return foundation;
   const field = referenceFormField(id);
   if (field) return field;
+  const date = referenceDateSelection(id);
+  if (date) return date;
   const empty = referenceEmptyState(id);
   if (empty) return empty;
   const comboBox = referenceComboBox(id);
