@@ -1,24 +1,42 @@
 ---
-type Command = { label: string; href: string; keywords?: string; description?: string; shortcut?: string; disabled?: boolean };
-type Props = { commands: Command[]; label?: string; trigger?: string; id?: string; class?: string; hotkey?: boolean };
-const { commands, label = 'Command palette', trigger = 'Open commands', id, hotkey = false, class: className } = Astro.props;
+type Command = { label: string; href: string; keywords?: string; description?: string; shortcut?: string; disabled?: boolean; group?: string };
+type Props = { commands: Command[]; label?: string; trigger?: string; id?: string; class?: string; hotkey?: boolean; presentation?: 'dialog'|'inline'; resultsSize?: 'standard'|'compact'; placeholder?: string; emptyMessage?: string };
+const { commands, label = 'Command palette', trigger = 'Open commands', id, hotkey = false, presentation='dialog', resultsSize='standard',placeholder='Search commands…',emptyMessage='No matching commands', class: className } = Astro.props;
 const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
+const Shell=presentation==='inline'?'section':'dialog';
+const buckets=new Map<string,Command[]>();
+for(const command of commands){
+  const name=command.group?.trim()??'';
+  const rows=buckets.get(name)??[];
+  rows.push(command);
+  buckets.set(name,rows);
+}
 ---
-<tui-command-palette class:list={['tui-command-palette', className]}>
-  <button type="button" class="tui-nav-trigger" data-open aria-haspopup="dialog" aria-controls={dialogId} aria-keyshortcuts={hotkey ? 'Control+K Meta+K' : undefined}><span>{trigger}</span>{hotkey && <kbd aria-hidden="true">Ctrl/⌘ K</kbd>}</button>
-  <dialog id={dialogId} aria-labelledby={dialogId + '-title'} class="tui-command-palette__dialog">
-    <header><h2 id={dialogId + '-title'}>{label}</h2><button type="button" data-close aria-label="Close command palette">×</button></header>
-    <input type="search" data-query class="tui-control" aria-label="Search commands" placeholder="Search commands..." autocomplete="off" />
-    <ul class="tui-command-palette__results" data-results>
-      {commands.map(({ label, href, keywords, description, shortcut, disabled }) => (
-        <li data-command data-search={[label, keywords, description, shortcut].filter(Boolean).join(' ')}>
-          {disabled ? <span aria-disabled="true"><span>{label}{description && <small>{description}</small>}</span><small>Unavailable</small></span> :
-            <a href={href}><span>{label}{description && <small>{description}</small>}</span>{shortcut && <kbd>{shortcut}</kbd>}</a>}
-        </li>
-      ))}
-    </ul>
+<tui-command-palette class:list={['tui-command-palette', className]} data-command-empty={emptyMessage}>
+  {presentation==='dialog'&&<button hidden type="button" class="tui-nav-trigger" data-open aria-haspopup="dialog" aria-controls={dialogId} aria-keyshortcuts={hotkey ? 'Control+K Meta+K' : undefined}><span>{trigger}</span>{hotkey && <kbd aria-hidden="true">Ctrl/⌘ K</kbd>}</button>}
+  <Shell id={dialogId} aria-labelledby={dialogId + '-title'} class="tui-command-palette__dialog" data-inline={presentation==='inline'?true:undefined}>
+    <header><h2 id={dialogId + '-title'}>{label}</h2>{presentation==='dialog'&&<button type="button" data-close aria-label="Close command palette">×</button>}</header>
+    <input hidden type="search" data-query class="tui-control" aria-label="Search commands" {placeholder} autocomplete="off" />
+    <div class="tui-command-palette__results" data-results data-results-size={resultsSize}>
+      {[...buckets].map(([group,entries],index)=><div data-command-group>
+        {group&&<p class="tui-command-group-label" id={dialogId+'-group-'+index}>{group}</p>}
+        <ul role="list" aria-labelledby={group?dialogId+'-group-'+index:undefined}>
+          {entries.map(({ label, href, keywords, description, shortcut, disabled }) => (
+            <li data-command data-search={[label, keywords, description, shortcut, group].filter(Boolean).join(' ')}>
+              {disabled ? <span aria-disabled="true"><span>{label}{description && <small>{description}</small>}</span><small>Unavailable</small></span> :
+                <a href={href}><span>{label}{description && <small>{description}</small>}</span>{shortcut && <kbd>{shortcut}</kbd>}</a>}
+            </li>
+          ))}
+        </ul>
+      </div>)}
+    </div>
     <p role="status" data-status class="tui-nav-muted"></p>
-  </dialog>
+  </Shell>
+  {presentation==='dialog'&&<noscript>
+    <nav aria-label={label}><ul class="tui-command-fallback" role="list">
+      {commands.filter(command=>!command.disabled).map(command=><li><a href={command.href}>{command.label}</a></li>)}
+    </ul></nav>
+  </noscript>}
 </tui-command-palette>
 <script>
   class TuiCommandPalette extends HTMLElement {
@@ -29,9 +47,13 @@ const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
       const trigger = this.querySelector<HTMLButtonElement>('[data-open]');
       const query = this.querySelector<HTMLInputElement>('[data-query]');
       const status = this.querySelector<HTMLElement>('[data-status]');
-      if (!dialog || !trigger || !query || !status) return;
+      const surface=this.querySelector<HTMLElement>('.tui-command-palette__dialog');
+      if (!surface || !query || !status || (dialog&&typeof dialog.showModal!=='function')) return;
+      query.hidden=false;
+      if(trigger)trigger.hidden=false;
       const controller = new AbortController(); this.cleanup = controller; const signal = controller.signal;
       const rows = Array.from(this.querySelectorAll<HTMLElement>('[data-command]'));
+      const groups=[...this.querySelectorAll<HTMLElement>('[data-command-group]')].map(el=>({el,rows:[...el.querySelectorAll<HTMLElement>('[data-command]')]}));
       let opener: HTMLElement | undefined;
       const links = () => rows.filter(row => !row.hidden).flatMap(row => Array.from(row.querySelectorAll<HTMLAnchorElement>('a[href]')));
       const filter = () => {
@@ -40,20 +62,21 @@ const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
           const text = (row.dataset.search ?? '').toLocaleLowerCase();
           row.hidden = !terms.every(term => text.includes(term));
         });
+        for(const {el,rows} of groups)el.hidden=rows.every(row=>row.hidden);
         const count = links().length;
         status.textContent = count ? count + (count === 1 ? ' command available' : ' commands available') :
-          rows.some(row => !row.hidden) ? 'No available commands' : 'No matching commands';
+          rows.some(row => !row.hidden) ? 'No available commands' : this.dataset.commandEmpty??'No matching commands';
       };
       const open = (from?: HTMLElement) => {
-        if (dialog.open) return;
+        if (!dialog || dialog.open) return;
         opener = from;
         query.value = '';
         filter();
         dialog.showModal();
         query.focus();
       };
-      trigger.addEventListener('click', () => open(trigger), { signal });
-      if (trigger.hasAttribute('aria-keyshortcuts')) {
+      trigger?.addEventListener('click', () => open(trigger), { signal });
+      if (trigger?.hasAttribute('aria-keyshortcuts')) {
         document.addEventListener('keydown', event => {
           if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat ||
             event.altKey || event.shiftKey || event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 'k' ||
@@ -66,21 +89,22 @@ const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
           open(active instanceof HTMLElement && active !== document.body ? active : trigger);
         }, { signal });
       }
-      this.querySelector('[data-close]')?.addEventListener('click', () => dialog.close(), { signal });
-      dialog.addEventListener('close', () => {
+      this.querySelector('[data-close]')?.addEventListener('click', () => dialog?.close(), { signal });
+      dialog?.addEventListener('close', () => {
         const focused = document.activeElement;
-        if (!focused || focused === document.body || dialog.contains(focused)) (opener?.isConnected ? opener : trigger).focus();
+        if (!focused || focused === document.body || dialog.contains(focused)) (opener?.isConnected ? opener : trigger)?.focus();
         opener = undefined;
       }, { signal });
       query.addEventListener('input', filter, { signal });
-      dialog.addEventListener('click', event => {
+      dialog?.addEventListener('click', event => {
         if (!event.defaultPrevented && event.target instanceof Element && event.target.closest('[data-command] a')) dialog.close();
       }, { signal });
-      dialog.addEventListener('keydown', event => {
+      surface.addEventListener('keydown', event => {
         if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
         const active = document.activeElement;
         const options = links();
         if (!options.length || (active !== query && !options.includes(active as HTMLAnchorElement))) return;
+        if (event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
         if (active === query && ['Home','End'].includes(event.key)) return;
         event.preventDefault();
         const index = options.indexOf(active as HTMLAnchorElement);
@@ -89,7 +113,7 @@ const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
       }, { signal });
       query.addEventListener('keydown', event => {
         if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && dialog) {
           // Native search may consume Escape to clear text without closing the modal.
           event.preventDefault();
           dialog.close();
@@ -103,3 +127,12 @@ const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
   }
   if (!customElements.get('tui-command-palette')) customElements.define('tui-command-palette', TuiCommandPalette);
 </script>
+<style>
+  tui-command-palette { display:block; min-inline-size:0; }
+  [hidden] { display:none; }
+  [data-inline] { position:static; inline-size:100%; max-block-size:none; margin:0; }
+  [data-results] ul, .tui-command-fallback { margin:0; padding:0; list-style:none; }
+  [data-results-size=compact] { max-block-size:8lh; }
+  .tui-command-group-label { padding:var(--tui-space-1) var(--tui-space-2); color:var(--tui-muted); font-size:var(--tui-type-xs); border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+  .tui-command-fallback a { display:block; padding:var(--tui-space-1) var(--tui-space-2); text-decoration:underline; }
+</style>

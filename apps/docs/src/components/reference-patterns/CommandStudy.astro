@@ -1,5 +1,6 @@
 ---
-import { Avatar,Button } from 'questui';
+import { Avatar,Button,CommandPalette } from 'questui';
+import { referenceCommandPalette } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string;index:number; nine?:boolean; uiable?:string}
 type Result=[label:string,mark:string,key?:string,detail?:string,disabled?:boolean];
 type Bucket={label:string;items:Result[]};
@@ -43,10 +44,23 @@ const fixture=uiable&&uiableCases[uiable]?uiableCases[uiable]:nine?{trigger:'Ope
  {label:'Actions',items:[['New project','+','Ctrl N'],['Invite operator','@','Ctrl I']]},
  {label:'Navigate',items:[['Dashboard','▦'],['Directory','≡'],['Activity','→']]}
  ] as Bucket[]}:config[index];
+const production=referenceCommandPalette(nine?(index===1?'nine-command-dialog-demo':'nine-command-demo'):'uiable-command-'+uiable);
+const destinations=[
+  {label:'Component catalog',href:'/catalog/',group:'Library',keywords:'inventory interfaces',description:'Browse installable components and examples.'},
+  {label:'Design tokens',href:'/design-system/',group:'Library',keywords:'color palette spacing theme',description:'Inspect the tokens used by the package.'},
+  {label:'Reference patterns',href:'/reference-patterns/',group:'Library',keywords:'upstream variants',description:'Compare source layouts and production recipes.'},
+  {label:'Service inventory',href:'/flagships/infrastructure/services/',group:'Operations',keywords:'monitor service status',description:'Inspect service status, schedules and tracks.'},
+  {label:'Operating guide',href:'/operations-guide/',group:'Operations',keywords:'help runtime runbook',description:'Read workflows for the operations dashboard.'},
+  {label:'Starter templates',href:'/starters/',group:'Operations',keywords:'examples create prototype',description:'Open reusable starting points.'},
+  {label:'Component registry index',href:'/ui-catalog.json',group:'Operations',keywords:'download JSON',description:'Read the machine-readable component inventory.'},
+];
+const links=production?.variant==='basic'?destinations.slice(0,3).map(({group,description,...link})=>link):destinations.map(({description,...link})=>production?.variant==='description'?{...link,description}:link);
 const modal=uiable?['dialog','invite-members'].includes(uiable):index!==0;
 const Shell=modal?'dialog':'div';
 ---
-{fixture&&<div data-study-command data-empty={fixture.empty} class="tui-flow">
+{production&&<CommandPalette {...production.props} id={id+'-production-command'} commands={links} label="Workspace commands"
+  trigger="Open workspace commands" placeholder="Search labels and keywords" emptyMessage="No workspace resources match."/>}
+{!production&&fixture&&<div data-study-command data-empty={fixture.empty} class="tui-flow">
   {modal&&<Button variant="outline" size="sm" aria-controls={id+'-command'} aria-haspopup="dialog" data-command-open>{fixture.trigger}{index===4&&<kbd>⌘K</kbd>}</Button>}
   <Shell id={id+'-command'} aria-labelledby={id+'-command-title'} class:list={['tui-frame tui-cell-inset study-command', modal&&'study-command-modal']}>
     <header class="flex items-center justify-between gap-2"><h5 class="tui-type-label" id={id+'-command-title'}>{fixture.trigger}</h5>{modal&&<Button size="sm" variant="quiet" aria-label="Close command search" data-command-close>×</Button>}</header>
