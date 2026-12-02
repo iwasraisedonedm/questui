@@ -443,6 +443,12 @@ export function referenceNativeSelection(id) {
 }
 
 const inputGroupCases = /** @type {const} */ ({
+  'uiable-input-group-button': { variant:'copy-search', parts:['Input','Label','Button'], note:'Use a labeled read-only Input and an explicit Copy button wired to the actual value. Announce clipboard success only after writing; offer manual selection on failure. Use native GET for the separate search row.' },
+  'uiable-input-group-chat-message': { variant:'message', props:{stackAfter:true}, parts:['Textarea','Input','Label','Button'], note:'Place a titled, named message body in the field, with a labeled native file input in before and an explicit submit in after. Host a real multipart POST destination for sending; a local preview must not imply delivery.' },
+  'uiable-input-group-label': { variant:'integrated-label', parts:['Input','Label','Tooltip'], note:'Place the actual Label in before, with for matching the named Input id. Keep necessary instructions in persistent text linked by aria-describedby; tooltip copy is supplemental.' },
+  'uiable-input-group-tooltip': { variant:'tooltips', parts:['Input','Label','Tooltip'], note:'Use typed, labeled controls and a focusable Tooltip add-on after each field. Tooltip help is supplemental to persistent linked instructions. Keep Escape dismissal available.' },
+  'uiable-input-group-with-buttons': { variant:'submit-intents', parts:['Input','Label','Button'], note:'Compose real form actions with type=submit and distinct name/value submitter intents. Style primary, outline or secondary without changing native submit behavior.' },
+  'uiable-input-group-with-tooltip': { variant:'metadata', parts:['Input','Label','Tooltip','Menu'], note:'Use a focusable Tooltip for supplemental help, a native Menu with real destinations, and a disclosure for longer details. Link persistent help to each named control.' },
   'uiable-input-group-block-end': { props: { stackAfter: true }, parts: ['Input', 'Textarea', 'Button'], note: 'Put the applicable currency unit or real form submit action in after. Label the field and associate its unit as a description. The after slot sits below the field without reordering Tab.' },
   'uiable-input-group-custom': { parts: ['Textarea', 'Button'], note: 'Put a named autosize Textarea in the default slot and a type=button preview action in after. Bind it to render the actual value as text.' },
   'uiable-input-group-dropdown': { parts: ['Input', 'Menu', 'Select'], note: 'Supply a labeled filename Input with a Menu in after using class tui-input-group-menu and actual navigation destinations. For the scoped search row, put a labeled named Select in before and a named search Input in the default slot.' },
@@ -461,7 +467,7 @@ const inputGroupCases = /** @type {const} */ ({
   'uiable-input-group-with-kbd': { parts: ['Input', 'KeyChord'], note: 'Place the app’s shortcut in after and its search or text control in the default slot.' },
 });
 
-const groupPartSlugs = /** @type {const} */ ({ Input: 'input', Textarea: 'textarea', KeyChord: 'key-chord', Spinner: 'spinner', Button: 'button', Menu: 'menu', Select: 'select' });
+const groupPartSlugs = /** @type {const} */ ({ Input: 'input', Textarea: 'textarea', KeyChord: 'key-chord', Spinner: 'spinner', Button: 'button', Menu: 'menu', Select: 'select', Label:'label', Tooltip:'tooltip' });
 
 /** @param {string} id */
 export function referenceInputGroup(id) {
@@ -472,6 +478,7 @@ export function referenceInputGroup(id) {
     exportName: 'InputGroup', registry: '/r/input-group.json', props: 'props' in row ? row.props : {},
     parts: parts.map((exportName) => ({ exportName, registry: '/r/' + groupPartSlugs[exportName] + '.json', props: {} })),
     slots: ['before', 'after'],
+    ...('variant' in row ? {variant:row.variant}:{}),
     contentNote: 'Supply your named control and its label. ' + note,
   };
 }

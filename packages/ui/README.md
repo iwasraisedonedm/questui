@@ -214,6 +214,8 @@ Progress accepts showValue, striped or gradient fill, and ordered steps. Use act
 
 CommandPalette supports inline or modal navigation, optional command groups and descriptions, filtering, and a compact scrollable results region. Supply actual navigation URLs. Modal mode provides links without scripts; enable the global opener on at most one visible palette per page. Row shortcut text does not register a shortcut.
 
+InputGroup slots can contain action buttons, a Label linked to the actual field, or supplemental help. Keep labels and persistent descriptions on the named fields. Use native submit buttons for actions that send values and a real multipart form when files are sent.
+
 ## Components
 
 The package exports these Astro components:

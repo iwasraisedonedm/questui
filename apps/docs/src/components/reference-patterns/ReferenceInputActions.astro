@@ -1,0 +1,120 @@
+---
+import { Button, Input, InputGroup, Label, Menu, Textarea, Tooltip } from 'questui';
+import { referenceInputGroup } from '../../lib/catalog/reference-production.mjs';
+interface Props { id:string; variant:NonNullable<ReturnType<typeof referenceInputGroup>>['variant']; }
+const {id,variant}=Astro.props;
+const routes='/flagships/infrastructure/services/';
+const target=Astro.site?new URL('/catalog/',Astro.site).href:'/catalog/';
+const slots=(suffix:string)=>id+'-'+suffix;
+const variantId='uiable-input-group-'+({
+  'copy-search':'button','message':'chat-message','integrated-label':'label','tooltips':'tooltip','submit-intents':'with-buttons','metadata':'with-tooltip',
+} as const)[variant!];
+const recipe=referenceInputGroup(variantId);
+---
+<tui-reference-input-actions class="tui-flow">
+{variant==='copy-search'&&<>
+  <Label for={slots('url')}>Component catalog path</Label>
+  <InputGroup {...recipe?.props}>
+    <Input id={slots('url')} name="catalog_url" value={target} readonly data-copy-value size="sm"/>
+    <Button slot="after" type="button" size="sm" variant="outline" data-copy-field hidden>Copy</Button>
+  </InputGroup>
+  <p class="tui-type-meta" role="status" data-copy-result>Copy or select this path manually.</p>
+  <form action={routes} method="get" class="tui-flow" role="search" aria-label="Service lookup">
+    <Label for={slots('query')}>Search services</Label>
+    <InputGroup {...recipe?.props}>
+      <Input id={slots('query')} name="q" type="search" required size="sm"/>
+      <Button slot="after" type="submit" size="sm">Search</Button>
+    </InputGroup>
+  </form>
+</>}
+{variant==='message'&&<>
+  <Label for={slots('message')}>Message draft</Label>
+  <InputGroup {...recipe?.props}>
+    <Label slot="before" for={slots('file')} class="tui-flow">Attachment
+      <Input type="file" id={slots('file')} name="attachment" class="min-w-0 max-w-28" size="sm"/>
+    </Label>
+    <Textarea id={slots('message')} name="message" rows={3} data-message-draft/>
+    <Button slot="after" type="button" size="sm" variant="outline" data-preview-message hidden>Preview draft</Button>
+  </InputGroup>
+  <p class="tui-type-meta">This preview does not send or upload anything.</p>
+  <output class="tui-frame tui-cell-inset whitespace-pre-wrap break-words" data-message-result hidden></output>
+</>}
+{variant==='integrated-label'&&<>
+  <InputGroup {...recipe?.props}>
+    <Label slot="before" for={slots('email')}>Email</Label>
+    <Input id={slots('email')} name="email" type="email" size="sm" aria-describedby={slots('help')}/>
+    <Tooltip slot="after" placement="bottom" class="reference-input-help" content="Use a work inbox you can access.">Help</Tooltip>
+  </InputGroup>
+  <p id={slots('help')} class="tui-type-meta">Enter the inbox for service updates.</p>
+</>}
+{variant==='tooltips'&&[
+  {name:'passphrase',label:'Passphrase format',type:'password' as const, description:'Never enter an actual password here.', help:'Check your app’s password policy.'},
+  {name:'email',label:'Reply address',type:'email' as const, description:'Enter an address that can receive replies.',help:'Use a monitored mailbox.'},
+  {name:'tag',label:'Service tag',type:'text' as const, description:'Use a tag from the service inventory.',help:'Tags help find a group of services.'},
+].map(row=><div class="tui-flow">
+  <Label for={slots(row.name)}>{row.label}</Label>
+  <InputGroup {...recipe?.props}>
+    <Input id={slots(row.name)} name={row.name} type={row.type} size="sm" aria-describedby={slots(row.name+'-help')}/>
+    <Tooltip slot="after" placement="bottom" class="reference-input-help" content={row.help}>Help</Tooltip>
+  </InputGroup>
+  <p id={slots(row.name+'-help')} class="tui-type-meta">{row.description}</p>
+</div>)}
+{variant==='submit-intents'&&[
+  {variant:'primary' as const,heading:'Find a matching service',action:'Find'},
+  {variant:'outline' as const,heading:'Filter the service index',action:'Filter'},
+  {variant:'secondary' as const,heading:'Look up a service tag',action:'Look up'},
+].map((row,index)=><form action={routes} method="get" class="tui-flow">
+  <Label for={slots('search-'+index)}>{row.heading}</Label>
+  <InputGroup {...recipe?.props}>
+    <Input id={slots('search-'+index)} type="search" name="q" required size="sm"/>
+    <Button slot="after" type="submit" size="sm" variant={row.variant}>{row.action}</Button>
+  </InputGroup>
+</form>)}
+{variant==='metadata'&&<>
+  <Label for={slots('tag')}>Service tag</Label>
+  <InputGroup {...recipe?.props}>
+    <Input id={slots('tag')} name="tag" aria-describedby={slots('tag-hint')} size="sm"/>
+    <Tooltip slot="after" placement="bottom" class="reference-input-help" content="Tags are visible to workspace operators.">Info</Tooltip>
+  </InputGroup>
+  <p id={slots('tag-hint')} class="tui-type-meta">Use a short descriptive tag.</p>
+  <Label for={slots('service')}>Service name</Label>
+  <InputGroup {...recipe?.props}>
+    <Input id={slots('service')} name="service" size="sm"/>
+    <Menu slot="after" label="Resources" class="tui-input-group-menu" items={[{label:'Service inventory',href:routes},{label:'Operating guide',href:'/operations-guide/'}]}/>
+  </InputGroup>
+  <Label for={slots('prefix')}>Identifier prefix</Label>
+  <InputGroup {...recipe?.props}>
+    <Input id={slots('prefix')} name="prefix" size="sm"/>
+    <details slot="after"><summary>Details</summary><p>Separate identifier segments with hyphens.</p></details>
+  </InputGroup>
+</>}
+</tui-reference-input-actions>
+<script>
+  class TuiReferenceInputActions extends HTMLElement {
+    connectedCallback(){
+      const copy=this.querySelector<HTMLButtonElement>('[data-copy-field]');
+      const value=this.querySelector<HTMLInputElement>('[data-copy-value]');
+      const status=this.querySelector<HTMLElement>('[data-copy-result]');
+      if(copy&&value&&status&&navigator.clipboard?.writeText){
+        copy.hidden=false;
+        copy.onclick=async()=>{
+          try{await navigator.clipboard.writeText(value.value);status.textContent='Catalog path copied.';}
+          catch{value.focus();value.select();status.textContent='Copy unavailable. The path is selected for manual copying.';}
+        };
+      }
+      const preview=this.querySelector<HTMLButtonElement>('[data-preview-message]');
+      const draft=this.querySelector<HTMLTextAreaElement>('[data-message-draft]');
+      const result=this.querySelector<HTMLOutputElement>('[data-message-result]');
+      if(preview&&draft&&result){
+        preview.hidden=false;
+        preview.onclick=()=>{result.textContent=draft.value||'No message entered.';result.hidden=false;};
+      }
+    }
+  }
+  if(!customElements.get('tui-reference-input-actions'))customElements.define('tui-reference-input-actions',TuiReferenceInputActions);
+</script>
+<style>
+  tui-reference-input-actions { display:grid; min-inline-size:0; }
+  [hidden] { display:none; }
+  .reference-input-help :global(.tui-tooltip__content) { inset-inline-start:auto; inset-inline-end:0; transform:translateY(.2rem); max-inline-size:min(14rem,calc(100vw - 3rem)); white-space:normal; }
+</style>

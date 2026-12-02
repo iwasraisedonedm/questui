@@ -1,5 +1,6 @@
 ---
-import { Badge, Button, FormField, Input, InputGroup, KeyChord, Label, Menu, OTPInput, PhoneInput, Select, Slider, Spinner, Textarea, Tooltip } from 'questui';
+import { Badge, Button, FormField, Input, InputGroup, KeyChord, Label, Menu, OTPInput, PhoneInput, Select, Slider, Spinner, Textarea } from 'questui';
+import ReferenceInputActions from './ReferenceInputActions.astro';
 import StudyMenu from './StudyMenu.astro';
 import { referenceFormField, referenceInputGroup, referenceNativeFormComposition, referenceOtp } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; family:string }
@@ -19,8 +20,6 @@ const groupVariants:Record<string,{label:string,before?:string,after?:string,typ
  'basic':[{label:'Sample input'},{label:'Unavailable field'},{label:'Invalid field'}],
  'block-end':[{label:'Invoice amount',after:'USD',type:'number'},{label:'Comment',after:'Post',tall:true}],
  'block-start':[{label:'Full name',before:'Full name'},{label:'Command sample',before:'Read-only code example',tall:true}],
- 'button':[{label:'Sample link',after:'Copy'},{label:'Search notes',after:'Search',type:'search'}],
- 'chat-message':[{label:'Message',before:'Attach',after:'Preview',tall:true}],
  'custom':[{label:'Resizable note',after:'Preview',tall:true}],
  'dropdown':[{label:'File name',after:'More'},{label:'Search query',before:'Scope',type:'search'}],
  'icon':[{label:'Search',before:'[?]',type:'search'},{label:'Email',before:'@',type:'email'},{label:'Card number (sample)',before:'[#]'}],
@@ -28,20 +27,17 @@ const groupVariants:Record<string,{label:string,before?:string,after?:string,typ
  'inline-end':[{label:'Sample password',after:'Show',type:'password'}],
  'inline-start':[{label:'Search',before:'[?]',type:'search'}],
  'kbd':[{label:'Search docs',type:'search',after:'Ctrl K'}],
- 'label':[{label:'Email',before:'Email',after:'Help',type:'email'}],
  'spinner':[{label:'Search',after:'Searching'},{label:'Calculation',after:'Processing'},{label:'Draft',after:'Saving'},{label:'Report',after:'Refreshing'}],
  'text':[{label:'Amount',after:'USD',type:'number'},{label:'Destination',before:'https://'},{label:'Handle',before:'@'},{label:'Message',after:'Optional',tall:true}],
  'textarea':[{label:'Command example',after:'Run preview',tall:true}],
  'textarea-examples':[{label:'Draft',tall:true,after:'Preview'},{label:'Invalid note',tall:true},{label:'Unavailable note',tall:true},{label:'Code excerpt',tall:true,before:'READ ONLY'}],
- 'tooltip':[{label:'Sample password',type:'password',after:'Info'},{label:'Email',type:'email',after:'Help'},{label:'API token (sample)',after:'Info'}],
  'with-addons':[{label:'Workspace name',before:'Name'},{label:'Description',before:'[?]',after:'Optional'},{label:'Sample label',after:'Optional'}],
- 'with-buttons':[{label:'Run mode',after:'Default'},{label:'Schedule',after:'Outline'},{label:'Alternate mode',after:'Secondary'}],
  'with-kbd':[{label:'App search',type:'search',after:'Ctrl K'},{label:'Draft query',after:'Tab'},{label:'Username',after:'Ctrl Enter'}],
- 'with-tooltip':[{label:'Tooltip metadata',after:'Info'},{label:'Menu metadata',after:'More'},{label:'Popover metadata',after:'Details'}],
 };
 const groupRecipe=group?referenceInputGroup('uiable-'+id):undefined;
+const actionGroup=groupRecipe?.variant;
 const models=groupVariants[variant]??[];
-const actions=new Set(['Copy','Search','Post','Preview','Run preview','Default','Outline','Secondary']);
+const actions=new Set(['Post','Preview','Run preview']);
 const layout=variant==='block-start';
 const realPreview=group&&['block-end','custom','in-card','textarea','textarea-examples'].includes(variant);
 const DataFields=variant==='fieldgroup'?'fieldset':'div';
@@ -90,7 +86,8 @@ const OtpShell=variant==='form'?'form':'div';
   <Button type="button" size="sm" variant="quiet" data-ui2-show={stem} aria-controls={stem}>Show</Button>
   <ul class="tui-flow" id={stem+'-rules'}>{['At least 8 characters','At least one uppercase letter','At least one digit'].map((s,i)=><li><span data-rule={i}>[ ]</span> {s}</li>)}</ul>
 </div>}
-{group&&<GroupShell class:list={['tui-flow',variant==='in-card'&&'tui-frame tui-cell-inset']}>
+{actionGroup&&<ReferenceInputActions variant={actionGroup} id={stem}/>}
+{group&&!actionGroup&&<GroupShell class:list={['tui-flow',variant==='in-card'&&'tui-frame tui-cell-inset']}>
   {variant==='in-card'&&<p class="tui-type-label">Sample contact card</p>}
   {models.map(({label,before,after,type,tall},i)=>{
     const code=stem+'-'+i;
@@ -101,16 +98,13 @@ const OtpShell=variant==='form'?'form':'div';
       <Label for={code}>{label}</Label>
       {layout&&before&&<p class="tui-frame tui-cell-inset" id={code+'-instruction'}>{before}</p>}
       <InputGroup {...groupRecipe?.props} label={label+' controls'}>
-        {before&&!layout&&(before==='Attach'?<label slot="before" class="tui-control">Attach <input type="file" class="max-w-28" data-file-local aria-label="Choose local attachment"/></label>
-          :before==='Scope'?<Select slot="before" name="scope" aria-label="Search scope"><option>Docs</option><option>Log</option><option>Changelog</option></Select>
+        {before&&!layout&&(before==='Scope'?<Select slot="before" name="scope" aria-label="Search scope"><option>Docs</option><option>Log</option><option>Changelog</option></Select>
           :<span slot="before" class="tui-type-meta" aria-hidden={variant==='icon'||variant==='inline-start'?true:undefined}>{before}</span>)}
         {tall?<Textarea id={code} name={code} aria-describedby={description} placeholder="Enter sample text" rows={3} size="sm" autosize={variant==='custom'} {disabled} readonly={label==='Code excerpt'} value={label==='Code excerpt'?'status --sample':undefined} aria-invalid={invalid||undefined}/>
           :<Input id={code} name={code} aria-describedby={description} placeholder={type==='password'?'Sample passphrase':'Enter sample value'} type={type??'text'} {disabled} aria-invalid={invalid||undefined} size="sm"/>}
         {after&&!layout&&(after==='Show'?<Button slot="after" size="sm" variant="quiet" data-ui2-show={code} aria-controls={code}>Show</Button>
-          :actions.has(after)?<Button slot="after" size="sm" variant={after==='Default'?'primary':after==='Secondary'?'secondary':'outline'} type="button" data-ui2-field-action={realPreview?'Render text':after} data-ui2-target={code}>{realPreview&&after==='Post'?'Preview comment':after}</Button>
+          :actions.has(after)?<Button slot="after" size="sm" variant="outline" type="button" data-ui2-field-action={realPreview?'Render text':after} data-ui2-target={code}>{realPreview&&after==='Post'?'Preview comment':after}</Button>
           :after==='More'?(variant==='dropdown'?<Menu slot="after" label="More" class="tui-input-group-menu" items={[{label:'Component library',href:'/components/'},{label:'Design system',href:'/design-system/'}]} />:<StudyMenu slot="after" id={code+'-menu'} label="More" items={[{label:'Settings'},{label:'Inspect local path'},{label:'Open directory'}]} />)
-          :after==='Details'?<details slot="after"><summary>Details</summary><p>Local sample only.</p></details>
-          :after==='Info'||after==='Help'?<Tooltip slot="after" class="ui2-input-help" content="This field is a local sample"><Button variant="quiet" size="sm">{after}</Button></Tooltip>
           :variant==='spinner'?<Spinner slot="after" size="sm" label={after}/>
           :variant.includes('kbd')?<KeyChord slot="after" keys={after.split(' ')} />
           :<span slot="after" id={unitId} class="tui-type-meta">{after}</span>)}
@@ -132,7 +126,7 @@ const OtpShell=variant==='form'?'form':'div';
   {variant==='form'&&<div class="tui-inline-flow"><Button type="submit" size="sm">Check sample format</Button><Button type="reset" size="sm" variant="quiet">Clear code</Button></div>}
 </OtpShell>}
 {realPreview&&<pre class="tui-frame tui-cell-inset whitespace-pre-wrap break-words" data-ui2-field-preview hidden></pre>}
-<p role="status" class="tui-type-meta" data-ui2-field-result>{otp?'No code leaves this preview.':'Local sample. Nothing is sent.'}</p>
+{!actionGroup&&<p role="status" class="tui-type-meta" data-ui2-field-result>{otp?'No code leaves this preview.':'Local sample. Nothing is sent.'}</p>}
 </tui-uiable-field>
 <script>
   class TuiUiableField extends HTMLElement {
@@ -183,7 +177,7 @@ const OtpShell=variant==='form'?'form':'div';
       for(const field of this.querySelectorAll<HTMLInputElement>('[data-file-local]'))field.onchange=()=>{
         const n=field.files?.length??0;update(n?n+' local file selected. No upload.':'No local file selected.');
       };
-      this.onclick=async event=>{
+      this.onclick=event=>{
         const control=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button'):null;
         if(!control)return;
         if(control.dataset.ui2Show){
@@ -196,10 +190,7 @@ const OtpShell=variant==='form'?'form':'div';
         const raw=target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement?target.value:'';
         const value=raw.trim();
         if(!value){update('Enter a sample value.');target?.focus();return;}
-        if(control.dataset.ui2FieldAction==='Copy'){
-          try{await navigator.clipboard.writeText(value);update('Sample value copied.');}
-          catch{update('Copy unavailable. Select the value manually.');}
-        }else if(control.dataset.ui2FieldAction==='Render text'){
+        if(control.dataset.ui2FieldAction==='Render text'){
           const output=this.querySelector('[data-ui2-field-preview]');
           if(output){output.textContent=raw;output.removeAttribute('hidden');update('Preview updated. Nothing was sent.');}
         }else update(control.dataset.ui2FieldAction+' completed as a local preview.');
@@ -208,9 +199,3 @@ const OtpShell=variant==='form'?'form':'div';
   }
   if(!customElements.get('tui-uiable-field'))customElements.define('tui-uiable-field',TuiUiableField);
 </script>
-<style>
-  :global(tui-uiable-field .ui2-input-help .tui-tooltip__content) {
-    inset-inline-start:auto; inset-inline-end:0; transform:translateY(.2rem);
-    max-inline-size:min(15rem,calc(100vw - 3rem));white-space:normal;
-  }
-</style>
