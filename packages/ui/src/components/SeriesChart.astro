@@ -7,9 +7,9 @@ type Series = { key:string; label:string };
 type Sample = { label:string; values:Record<string, number | null | undefined> };
 type Props = HTMLAttributes<'figure'> & {
   label:string; series:Series[]; data:Sample[]; unitLabel?:string;
-  baseline?:number; inspect?:boolean;
+  baseline?:number; inspect?:boolean; presentation?:'line'|'grouped-bar';
 };
-const {label,series,data,unitLabel,baseline,inspect=false,class:className,...attributes}=Astro.props;
+const {label,series,data,unitLabel,baseline,inspect=false,presentation='line',class:className,...attributes}=Astro.props;
 const unique=[...new Map(series.filter(s=>s.key && s.label).map(s=>[s.key,s])).values()];
 const values=data.map(row=>unique.map(s=>{
   const value=row.values[s.key];
@@ -17,11 +17,15 @@ const values=data.map(row=>unique.map(s=>{
 }));
 const available=values.flatMap(row=>row.filter((v):v is number=>v!==null));
 const reference=Number.isFinite(baseline) ? baseline : undefined;
-const {lo,hi}=extent(reference===undefined ? available : [...available,reference]);
-const x=(i:number)=>data.length===1 ? 160 : 16+i*288/Math.max(1,data.length-1);
+const bars=presentation==='grouped-bar';
+const {lo,hi}=extent(reference===undefined ? available : [...available,reference],bars);
+const barWidth=Math.min(30,288/Math.max(1,data.length)/(unique.length+1));
+const col=(i:number)=>16+(i+.5)*288/Math.max(1,data.length);
+const x=(i:number)=>bars?col(i):data.length===1 ? 160 : 16+i*288/Math.max(1,data.length-1);
 const y=(v:number)=>108-92*unit(v,lo,hi);
 const dash=['','6 3','2 2','8 2 2 2','3 2 1 2'];
 const tracks=unique.map((s,j)=>{
+  if(bars)return {...s,path:'',markers:[],color:palette[j%palette.length],dash:dash[j%dash.length]};
   let active=false;
   let path='';
   const markers: {x:number;y:number}[]=[];
@@ -46,7 +50,11 @@ const id='series-'+crypto.randomUUID();
     <svg viewBox="0 0 320 124" class="tui-chart__svg" aria-hidden="true">
       <path d="M16 16H304 M16 62H304 M16 108H304" fill="none" stroke="var(--tui-line)" vector-effect="non-scaling-stroke"/>
       {reference!==undefined && <path d={`M16 ${y(reference)}H304`} stroke="var(--tui-muted)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>}
-      {tracks.map(track=><g><path d={track.path.trim()} fill="none" stroke={track.color} stroke-width="1.5" stroke-dasharray={track.dash||undefined} vector-effect="non-scaling-stroke"/>
+      {bars&&<path d={`M16 ${y(0)}H304`} fill="none" stroke="var(--tui-fg)" vector-effect="non-scaling-stroke"/>}
+      {bars?values.map((cells,i)=><g>{cells.map((v,j)=>v===null?null:<rect data-series-bar={tracks[j].key}
+        x={col(i)+(j-unique.length/2)*barWidth} y={Math.min(y(v),y(0))} width={Math.max(0,barWidth*.85)}
+        height={Math.abs(y(0)-y(v))} fill={tracks[j].color} fill-opacity={j===0?1:.28}
+        stroke={tracks[j].color} stroke-dasharray={tracks[j].dash||undefined} vector-effect="non-scaling-stroke"/>)}</g>):tracks.map(track=><g><path d={track.path.trim()} fill="none" stroke={track.color} stroke-width="1.5" stroke-dasharray={track.dash||undefined} vector-effect="non-scaling-stroke"/>
         {track.markers.map(mark=><rect x={mark.x-1.5} y={mark.y-1.5} width="3" height="3" fill={track.color}/>)}</g>)}
       {inspect && <path data-chart-cursor="14V110" d={`M${x(0)} 14V110`} stroke="var(--tui-fg)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke" visibility="hidden"/>}
     </svg>
