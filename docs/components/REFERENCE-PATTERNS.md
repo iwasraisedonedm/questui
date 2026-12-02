@@ -80,9 +80,10 @@ not as new standalone exports.
 | ButtonGroup icon actions, stacked navigation, and split disclosure | 3 |
 | Connected QuantityInput field and ButtonGroup reaction row | 2 |
 | NumberInput with step buttons and scrub grip | 1 |
-| **Total** | **475 of 600** |
+| Form-owned dismissible badge and keyboard hint tooltip | 2 |
+| **Total** | **477 of 600** |
 
-The remaining 125 source matches are not production variants. Continue with
+The remaining 123 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -245,3 +246,10 @@ actual pressed state and count, and link to the actual comments.
 Opt in to NumberInput split controls and scrubbing with a named field,
 caller-owned value, and real limits. Dragging is optional; native entry,
 keyboard stepping and the plus/minus buttons offer the same adjustment.
+
+### Dismissible badges and shortcut hints
+
+Pass the action label and native submit name/value in Badge dismiss. Use a
+real caller form and render the authoritative updated state. Tooltip can
+render non-interactive KeyChord content in its named content slot. Provide
+a real trigger action and describe only keys that work in that context.

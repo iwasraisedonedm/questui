@@ -688,6 +688,11 @@ export function referenceComposition(id) {
     ...keyboardButton, parts: [keyChord],
     contentNote: 'Place a KeyChord with the correct key labels inside the Button. Supply an accessible action name and the actual href or native form action; the keycaps are only a hint.',
   };
+  if (id === 'uiable-kbd-tooltip') return {
+    exportName:'Tooltip', registry:'/r/tooltip.json', props:{}, slots:['content'],
+    parts:[keyboardButton,keyChord],
+    contentNote:'Put an actual named action or destination in the trigger slot. Put concise explanatory text and a non-interactive KeyChord using the real key labels in the content slot. Supply matching plain fallback text. Keycaps do not register a shortcut.',
+  };
   if (id === 'uiable-kbd-input-group') return {
     exportName: 'InputGroup', registry: '/r/input-group.json', props: {}, slots: ['after'],
     parts: [{ exportName: 'Input', registry: '/r/input.json', props: { type: 'search' } }, keyChord],
@@ -1049,6 +1054,10 @@ const badgeCompositions = /** @type {const} */ ({
 
 /** @param {string} id */
 export function referenceBadgeComposition(id) {
+  if (id === 'uiable-badge-closable') return {
+    exportName:'Badge', registry:'/r/badge.json', props:{},
+    contentNote:'Pass dismiss with a meaningful action label and the native submit name and value for this item. Place the badge in the caller-owned form or pass its form ID. For persisted mutations use POST and have the host render the actual updated state; for local filters handle the native submit event.',
+  };
   if (!Object.hasOwn(badgeCompositions,id)) return undefined;
   const [props, contentNote] = badgeCompositions[/** @type {keyof typeof badgeCompositions} */ (id)];
   return {

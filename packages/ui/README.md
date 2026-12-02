@@ -252,6 +252,8 @@ QuantityInput presentation="connected" puts the native number field between its 
 
 NumberInput supports optional split, end or stacked step buttons. Set scrub with a step-button layout to enable the optional pointer grip; the same value remains adjustable through native typing and arrow keys. Only the named number input submits a value.
 
+Badge dismiss takes a label, submit name/value, and optional form ID. The host form owns the removal and its resulting state. Tooltip accepts optional non-interactive content in its content slot, including KeyChord; describe an actual key and register any application shortcut separately.
+
 ## Components
 
 The package exports these Astro components:

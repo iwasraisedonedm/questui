@@ -5,8 +5,9 @@ type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
 type SignalTone = 'primary' | 'secondary' | 'info' | 'danger' | 'warning' | 'success' | 'inverse';
 type Treatment = 'light' | 'outline' | 'solid' | 'marked';
 type Size = 'xs' | 'sm' | 'md' | 'lg';
-type Props = HTMLAttributes<'span'> & { tone?: Tone; signalTone?: SignalTone; treatment?: Treatment; size?: Size };
-const { tone = 'neutral', signalTone = 'primary', treatment, size = 'sm', class: className, ...attributes } = Astro.props;
+type Dismiss = { label: string; name: string; value: string; form?: string };
+type Props = HTMLAttributes<'span'> & { tone?: Tone; signalTone?: SignalTone; treatment?: Treatment; size?: Size; dismiss?: Dismiss };
+const { tone = 'neutral', signalTone = 'primary', treatment, size = 'sm', dismiss, class: className, ...attributes } = Astro.props;
 
 const tones: Record<Tone, string> = {
   neutral: 'border-terminal-line bg-terminal-raised text-terminal-fg',
@@ -22,6 +23,7 @@ const tones: Record<Tone, string> = {
   data-badge-treatment={treatment}
   data-badge-signal={treatment ? signalTone : undefined}
   data-badge-size={size}
+  data-badge-dismissible={dismiss ? "" : undefined}
   class:list={[
     'inline-flex min-h-6 items-center border px-2 tui-type-label uppercase',
     !treatment && tones[tone],
@@ -29,9 +31,20 @@ const tones: Record<Tone, string> = {
   ]}
 >
   <slot />
+  {dismiss && <button type="submit" name={dismiss.name} value={dismiss.value} form={dismiss.form} aria-label={dismiss.label} data-badge-dismiss>
+    <span aria-hidden="true">×</span>
+  </button>}
 </span>
 
 <style>
+  [data-badge-dismissible] { gap:var(--tui-space-2); padding-inline-end:0; overflow-wrap:anywhere; }
+  [data-badge-dismiss] {
+    align-self:stretch; flex:none; min-inline-size:var(--tui-density-control); min-block-size:var(--tui-density-control);
+    border-inline-start:var(--tui-geometry-border) solid currentColor; color:inherit; cursor:pointer;
+  }
+  [data-badge-dismiss]:hover { background:var(--tui-raised); color:var(--tui-fg); }
+  [data-badge-dismiss]:focus-visible { outline:var(--tui-geometry-emphasis) solid currentColor; outline-offset:calc(-1 * var(--tui-geometry-border)); }
+
   [data-badge-treatment] {
     --signal-color: var(--tui-accent);
     border-color: var(--signal-color);
