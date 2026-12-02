@@ -72,9 +72,14 @@ not as new standalone exports.
 | Grouped bar, comparative radar, and independently scaled radial bars | 3 |
 | Native Slider rating and exact-value companion | 2 |
 | Rich native Select options, clear actions, and removable selection tags | 6 |
-| **Total** | **456 of 600** |
+| Shared-track native Range and price distribution | 3 |
+| Native Textarea submission, count and feedback | 3 |
+| Selectable tables and task checklists | 2 |
+| Native collapsible, horizontal and status timelines | 3 |
+| Separator link groups and responsive metric strips | 2 |
+| **Total** | **469 of 600** |
 
-The remaining 144 source matches are not production variants. Continue with
+The remaining 131 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -206,3 +211,12 @@ or status marks in both the picker and the selected value. Other browsers
 keep the native text picker. A clear action needs a selectable empty option.
 MultiSelect removableTags mirrors the native form controls and leaves them
 usable without script; the tags do not submit a second value.
+
+
+### Separator compositions
+
+Use `presentation="menu"` with a descriptive label and actual groups of
+native links. Set `current` on the current destination. Use
+`presentation="stats"` with real labeled metric values. The same component
+renders a definition list that switches divider orientation based on its
+available width. Both compositions work without JavaScript.

@@ -606,6 +606,8 @@ const ratioCases = /** @type {const} */ ({
 
 const separatorCases = /** @type {const} */ ({
   'nine-separator-demo': { props: {}, note: 'Use a horizontal Separator between rows and vertical Separator elements between inline items.' },
+  'uiable-separator-menu': { props: {presentation:'menu'}, note: 'Supply actual menu groups with optional headings and native links. Mark the current destination with current true; decorative dividers are excluded from the accessibility tree.' },
+  'uiable-separator-stats': { props: {presentation:'stats'}, note: 'Supply a visible surrounding heading or accessible label plus actual metric labels and values. The native definition list preserves reading order; decorative dividers switch orientation as the container narrows.' },
   'uiable-separator-list': { props: {}, note: 'In a labeled list, insert a horizontal Separator before every item after the first.' },
   'uiable-separator-vertical': { props: { vertical: true }, note: 'Place the rule between inline siblings in a wrapping flex row with stretched items.' },
   'uiable-separator-with-text': { props: {}, note: 'Provide meaningful label text. To vary the rule, pass line="dashed" or align="end".' },
