@@ -1,10 +1,11 @@
 ---
 import { Accordion, AspectRatio, Avatar, Badge, Button, Checkbox, CheckboxGroup, FormField, Input, InputGroup, KeyChord, Label, Meter, Progress, Radio, ScrollView, SegmentedControl, Separator, Skeleton, Switch, Textarea } from 'questui';
 
-import { referenceBadgeComposition, referenceChoiceVariant, referenceFoundationVariant, referenceFormField, referenceLayout, referenceNativeSelection, referenceNativeFormComposition, referenceWayfinding } from '../../lib/catalog/reference-production.mjs';
+import { referenceBadgeComposition, referenceChoiceVariant, referenceFoundationVariant, referenceFormField, referenceLayout, referenceNativeSelection, referenceNativeFormComposition, referenceWayfinding, referenceProgressTreatment } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const badgeComposition = referenceBadgeComposition('nine-'+id);
+const progressTreatment = referenceProgressTreatment('nine-'+id);
 const foundation = referenceFoundationVariant('nine-'+id);
 const nativeForm = referenceNativeFormComposition('nine-'+id);
 const wayfinding = referenceWayfinding('nine-'+id);
@@ -72,12 +73,13 @@ const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'
 </div>}
 {id === 'toggle-group-demo' && <SegmentedControl name={fieldId} legend="Text alignment" options={alignOptions} multiple={foundation?.exportName === 'SegmentedControl' && foundation.props.multiple === false ? foundation.props.multiple : false} value="left" />}
 {id === 'toggle-group-multiple-demo' && <SegmentedControl name={fieldId} legend="Text emphasis" options={typeOptions} multiple={foundation?.exportName === 'SegmentedControl' && foundation.props.multiple === true ? foundation.props.multiple : true} value={['bold']} />}
-{id.startsWith('progress-') && <tui-nine-foundation class="tui-flow">
-  <div class="tui-inline-flow items-baseline justify-between">
-    <span class="tui-type-label">Sample index</span>{id === 'progress-with-value-demo' && <output data-nine-progress-value aria-live="off">0%</output>}
-  </div>
-  <Progress label="Sample indexing progress" value={0} data-nine-progress />
-  <Button type="button" variant="outline" size="sm" data-nine-start hidden>Run sample</Button>
+{progressTreatment && <tui-nine-foundation class="tui-flow">
+  <span class="tui-type-label">Release checklist</span>
+  <Progress {...progressTreatment.props} label="Release checks completed" value={1} max={3} data-nine-progress />
+  <fieldset class="tui-flow">
+    <legend class="tui-label">Completed checks</legend>
+    {['Build','Review','Publish'].map((name,index)=><Checkbox label={name} checked={index===0} data-nine-check/>)}
+  </fieldset>
 </tui-nine-foundation>}
 {id === 'aspect-ratio-demo' && <AspectRatio {...(foundation?.exportName === 'AspectRatio' ? foundation.props : {})}>
   <span class="grid size-full place-items-center">[ 16 : 9 ]</span>
@@ -124,23 +126,9 @@ const typeOptions = [{value:'bold',label:'Bold'}, {value:'italic',label:'Italic'
       }
 
       const progress = this.querySelector<HTMLProgressElement>('[data-nine-progress]');
-      const output = this.querySelector<HTMLOutputElement>('[data-nine-progress-value]');
-      const start = this.querySelector<HTMLButtonElement>('[data-nine-start]');
-      if (progress && start) {
-        start.hidden = false;
-        start.onclick = () => {
-          start.disabled = true;
-          const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          let step = 0;
-          const update = () => {
-            step = reduced ? 100 : Math.min(step + 10, 100);
-            progress.value = step;
-            if (output) output.value = `${step}%`;
-            if (step < 100 && this.isConnected) setTimeout(update, 120);
-            else start.disabled = false;
-          };
-          update();
-        };
+      if(progress){
+        const checks=[...this.querySelectorAll<HTMLInputElement>('[data-nine-check]')];
+        for(const field of checks) field.onchange=()=>{progress.value=checks.filter(check=>check.checked).length;};
       }
     }
   }
