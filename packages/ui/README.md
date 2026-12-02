@@ -212,6 +212,8 @@ SegmentedControl supports outline and filled-icon treatments, an optional vertic
 
 Progress accepts showValue, striped or gradient fill, and ordered steps. Use actual measurements, omit value when indeterminate, and update the native value/max properties as work proceeds. Omit max for step progress when each step counts equally.
 
+CommandPalette supports inline or modal navigation, optional command groups and descriptions, filtering, and a compact scrollable results region. Supply actual navigation URLs. Modal mode provides links without scripts; enable the global opener on at most one visible palette per page. Row shortcut text does not register a shortcut.
+
 ## Components
 
 The package exports these Astro components:

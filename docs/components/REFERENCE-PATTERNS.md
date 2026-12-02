@@ -67,9 +67,10 @@ not as new standalone exports.
 | Native Switch appearance, sizes, tones, and motion | 5 |
 | Native toggle group outlines, icons, sizes, spacing, orientation, and disabled options | 6 |
 | Native measured Progress, visible values, fills, and steps | 7 |
-| **Total** | **432 of 600** |
+| Command palettes with live link results, dialogs, groups, and bounded scroll | 7 |
+| **Total** | **439 of 600** |
 
-The remaining 168 source matches are not production variants. Continue with
+The remaining 161 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -152,3 +153,13 @@ work. Optional visible percentages and ordered completion steps follow
 updates to the native progress value/max. For step progress, omit max to
 use the number of steps. Gradient and stripes change appearance only.
 Do not use a timer to imply real completion.
+
+
+### Native command palette composition
+
+Use real destinations for commands. Inline presentation shows links
+immediately and enables local filtering after enhancement. The modal
+presentation handles focus and has a no-script navigation fallback.
+Use groups, descriptions, and keywords from caller data. Only enable
+the global opener for one palette per page. Per-row shortcut text is
+a hint, not a registered keyboard action.

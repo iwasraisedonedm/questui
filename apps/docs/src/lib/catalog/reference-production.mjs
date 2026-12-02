@@ -243,6 +243,29 @@ export function referenceDateRangeSelection(id) {
   };
 }
 
+/** @param {string} id */
+export function referenceCommandPalette(id) {
+  const cases=/** @type {const} */ ({
+    'nine-command-demo': {variant:'inline',props:{presentation:'inline'}},
+    'nine-command-dialog-demo': {variant:'global-dialog',props:{presentation:'dialog',hotkey:true}},
+    'uiable-command-basic': {variant:'basic',props:{presentation:'inline'}},
+    'uiable-command-dialog': {variant:'dialog',props:{presentation:'dialog'}},
+    'uiable-command-groups': {variant:'groups',props:{presentation:'inline'}},
+    'uiable-command-scrollable': {variant:'scrollable',props:{presentation:'inline',resultsSize:'compact'}},
+    'uiable-command-with-description': {variant:'description',props:{presentation:'inline'}},
+  });
+  if(!Object.hasOwn(cases,id))return undefined;
+  const recipe=cases[/** @type {keyof typeof cases} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('CommandPalette'), registry:'/r/command-palette.json', ...recipe,
+    contentNote:'Supply actual navigation labels and destinations from the host. Search uses labels, keywords, descriptions, shortcuts and group names. Disabled commands cannot be triggered.'
+      +(recipe.variant==='scrollable'?' A compact results area scrolls long lists.':
+        recipe.variant==='description'?' Include real destination descriptions.':
+        recipe.variant==='groups'?' Put meaningful categories in command.group.':
+        recipe.variant==='global-dialog'?' Enable the global opener only on one visible palette per page. Row shortcut labels are hints, not event bindings.':''),
+  };
+}
+
 const dateCases = /** @type {const} */ ({
   'nine-calendar-single-demo': ['single', {presentation:'inline',showOutsideDays:false}],
   'nine-calendar-disabled-demo': ['bounded', {presentation:'inline',showOutsideDays:false}],
@@ -996,6 +1019,8 @@ export function referenceProduction(id) {
   if (foundation) return foundation;
   const field = referenceFormField(id);
   if (field) return field;
+  const command = referenceCommandPalette(id);
+  if (command) return command;
   const date = referenceDateRangeSelection(id) ?? referenceDateSelection(id);
   if (date) return date;
   const empty = referenceEmptyState(id);
