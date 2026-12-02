@@ -242,6 +242,10 @@ Pass `maxlength` and `showCount` to display a running count that follows the bro
 
 Supply events in reading order, using `dateTime` for a machine-readable timestamp when the visible `date` is formatted for people. Set `layout="horizontal"` for a shared, keyboard-scrollable rail or `collapsible` for independently expandable details. `showStatus` adds a labeled badge; `stateLabel` can override its text. An event action is either a real link or a native submit button bound to a caller-owned form. The caller updates the event after the real result.
 
+### Separator compositions
+
+The default rule API is unchanged. For link groups, use `presentation="menu"` with a navigation label and real destinations. For a metric strip, use `presentation="stats"` with actual labels and numeric or formatted values. Dividers in both layouts are decorative, and the layouts work without JavaScript.
+
 ## Components
 
 The package exports these Astro components:

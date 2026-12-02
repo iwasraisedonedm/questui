@@ -1,11 +1,35 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'hr'> & { label?: string; vertical?: boolean; line?: 'quiet' | 'strong' | 'dashed'; align?: 'start' | 'center' | 'end' };
-const { label, vertical = false, line = 'quiet', align = 'center', class: className, ...attributes } = Astro.props;
+type RuleProps = HTMLAttributes<'hr'> & { presentation?: 'rule'; label?: string; vertical?: boolean; line?: 'quiet' | 'strong' | 'dashed'; align?: 'start' | 'center' | 'end' };
+type MenuProps = HTMLAttributes<'nav'> & { presentation: 'menu'; label: string; groups: readonly { label?: string; links: readonly { label: string; href: string; current?: boolean }[] }[] };
+type StatsProps = HTMLAttributes<'div'> & { presentation: 'stats'; label: string; metrics: readonly { label: string; value: string | number }[] };
+type Props = RuleProps | MenuProps | StatsProps;
+const props = Astro.props;
+const menu = props.presentation==='menu' ? props : undefined;
+const stats = props.presentation==='stats' ? props : undefined;
+const rule = props.presentation!=='menu' && props.presentation!=='stats' ? props : undefined;
+const {presentation:_menuPresentation,groups = [],label:menuLabel,class:menuClass,...menuAttributes}=menu ?? {};
+const {presentation:_statsPresentation,metrics = [],label:statsLabel,class:statsClass,...statsAttributes}=stats ?? {};
+const visibleGroups=groups.filter(group=>group.links.length>0);
+const { presentation:_rulePresentation, label, vertical = false, line = 'quiet', align = 'center', class: className, ...attributes } = rule ?? {};
 const classes = ['tui-separator', vertical && 'tui-separator--vertical', `tui-separator--${line}`, `tui-separator--align-${align}`, className];
 ---
-{label || vertical ? (
+{menu?<nav {...menuAttributes} aria-label={menuLabel} class:list={['tui-separator-menu tui-frame tui-cell-inset tui-flow',menuClass]}>
+  {visibleGroups.map((group,index)=><div class="separator-link-group">
+    {index>0&&<hr class="tui-separator tui-separator--quiet" aria-hidden="true"/>}
+    {group.label&&<p class="tui-type-meta">{group.label}</p>}
+    <ul role="list">
+      {group.links.map(link=><li><a href={link.href} aria-current={link.current?'page':undefined}>{link.label}</a></li>)}
+    </ul>
+  </div>)}
+</nav>:stats?<div {...statsAttributes} class:list={['tui-separator-stats tui-frame',statsClass]}>
+  <dl aria-label={statsLabel} class="separator-metrics">
+    {metrics.map(metric=><div>
+      <dt class="tui-type-meta">{metric.label}</dt><dd>{metric.value}</dd>
+    </div>)}
+  </dl>
+</div>:(label || vertical ? (
   <div {...attributes} role="separator" aria-orientation={vertical ? 'vertical' : 'horizontal'} class:list={[...classes, 'tui-separator--composed']}>
     <span class="tui-separator__rule" aria-hidden="true"></span>
     {label && <span class="tui-separator__label">{label}</span>}
@@ -13,4 +37,27 @@ const classes = ['tui-separator', vertical && 'tui-separator--vertical', `tui-se
   </div>
 ) : (
   <hr {...attributes} class:list={classes} />
-)}
+))}
+
+<style>
+  .tui-separator-menu, .tui-separator-stats, .separator-metrics > div { min-inline-size:0; overflow-wrap:anywhere; }
+  .separator-link-group { display:grid; gap:var(--tui-space-1); }
+  .separator-link-group ul { display:grid; gap:var(--tui-space-1); list-style:none; margin:0; padding:0; }
+  .separator-link-group a {
+    display:flex; align-items:center; min-block-size:var(--tui-density-control);
+    padding-inline:var(--tui-space-1); text-decoration:underline; text-underline-offset:.2em;
+  }
+  .separator-link-group a[aria-current="page"] { font-weight:700; }
+  .separator-link-group a:focus-visible {
+    outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:calc(-1 * var(--tui-geometry-emphasis));
+  }
+  .tui-separator-stats { container:separator-stats / inline-size; }
+  .separator-metrics { display:flex; flex-direction:column; margin:0; }
+  .separator-metrics > div { flex:1 1 0; padding:var(--tui-space-2); }
+  .separator-metrics > div + div { border-block-start:var(--tui-geometry-border) solid var(--tui-line); }
+  .separator-metrics dd { margin:0; font-variant-numeric:tabular-nums; font-weight:700; }
+  @container separator-stats (inline-size >= 40ch) {
+    .separator-metrics { flex-direction:row; }
+    .separator-metrics > div + div { border-block-start:0; border-inline-start:var(--tui-geometry-border) solid var(--tui-line); }
+  }
+</style>

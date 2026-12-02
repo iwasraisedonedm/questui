@@ -13,14 +13,17 @@ const events=[
 ] as const;
 const timeline = time ? referenceTimeline('uiable-'+id) : undefined;
 const recipe = referenceLayout('uiable-'+id);
-const separator = recipe?.exportName === 'Separator' ? recipe.props : {};
+const separator = recipe?.exportName === 'Separator' && !('presentation' in recipe.props) ? recipe.props : {};
 ---
 <div class="tui-flow">
 {sep&&v==='list'&&<ul class="tui-flow">{['Service registry','Render fixtures','Token reference'].map((label,i)=><li class="tui-flow">{i>0&&<Separator {...separator}/>}{label}</li>)}</ul>}
-{sep&&v==='menu'&&<nav aria-label="Secondary actions" class="tui-flow tui-frame tui-cell-inset"><strong>Settings</strong><p class="tui-type-meta">Manage the local profile</p><Separator/><a href="#run-now" class="underline">Account preview</a><a href="#dry-run" class="underline">Help</a></nav>}
-{sep&&v==='stats'&&<dl class="ui3-stat-strip">
-  {([['Processed','2,504'],['Ready','236'],['Passed','96%']]).map(([label,value],i)=><div class="tui-flow">{i>0&&<Separator/>}<dt>{label}</dt><dd class="font-semibold tabular-nums">{value}</dd></div>)}
-</dl>}
+{sep&&v==='menu'&&<Separator presentation="menu" label="Secondary actions" groups={[
+  {label:'Workspace',links:[{label:'Operating guide',href:'/operations-guide/'}]},
+  {label:'Resources',links:[{label:'Component catalog',href:'/catalog/'},{label:'Instruments',href:'/instruments/'}]},
+]}/>}
+{sep&&v==='stats'&&<Separator presentation="stats" label="Queue statistics" metrics={[
+  {label:'Processed',value:'2,504'},{label:'Ready',value:236},{label:'Passed',value:'96%'},
+]}/>}
 {sep&&v==='vertical'&&<div class="tui-inline-flow items-stretch"><span>Overview</span><Separator {...separator}/><span>Docs</span><Separator {...separator}/><span>Registry</span></div>}
 {sep&&v==='with-text'&&<div class="tui-flow"><Separator {...separator} label="Continue with"/><Separator label="Section break" line="dashed"/><Separator label="Updated today" align="end"/></div>}
 
@@ -65,7 +68,6 @@ const separator = recipe?.exportName === 'Separator' ? recipe.props : {};
 </figure>}
 </div>
 <style is:global>
-  .ui3-stat-strip { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11ch),1fr));gap:var(--tui-space-2); }
   .ui3-marker-pulse { animation:ui3-marker-enter .5s ease both; }
   @keyframes ui3-marker-enter { from{opacity:.55;} to{opacity:1;} }
   @media(prefers-reduced-motion:reduce){.ui3-marker-pulse{animation:none;}}
