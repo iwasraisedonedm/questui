@@ -20,6 +20,8 @@ pnpm dev
 
 The development command builds the framework stylesheet and starts the showcase. To check the production output, run `pnpm build`.
 
+The [reference install guide](docs/components/REFERENCE-PATTERNS.md) includes a share popover with a real caller URL and selectable fallback.
+
 ## Components
 
 The package exports Astro components across typography, actions and status, forms, layout and navigation, overlays, and data display. Tokyo Night Night is the project default. The twenty scoped presets include all Tokyo Night, Catppuccin and Rosé Pine variants, with the former green palette still available as `dark`. Browse by family at `/components/browse/` or open every rendered example at `/components/`, review the props in [`docs/components/API.md`](docs/components/API.md), and see the source-backed reference inventory in [`docs/references/TUI-COMPONENT-REGISTRY.md`](docs/references/TUI-COMPONENT-REGISTRY.md).

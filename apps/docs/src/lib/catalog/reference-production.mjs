@@ -1171,6 +1171,11 @@ export function referenceProduction(id) {
   if (otp) return otp;
   const overview = referenceOverviewChoice(id);
   if (overview) return overview;
+  if (id === 'nine-popover-demo') return {
+    exportName:'Popover', registry:'/r/popover.json', props:{}, slots:['trigger'],
+    parts:[{exportName:'Clipboard', registry:'/r/clipboard.json', props:{layout:'field'}}],
+    contentNote:'Give the native disclosure a meaningful label; the optional trigger slot is for a decorative glyph, never a nested Button. Provide the actual share URL and its label to Clipboard in the default content slot. Copy uses the Clipboard API only on request; the read-only URL remains selectable if copy is not available.',
+  };
   const grouped = referenceGroupedAction(id);
   if (grouped) return grouped;
   const layout = referenceSkeletonComposition(id) ?? referenceLayout(id);

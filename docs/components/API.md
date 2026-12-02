@@ -66,7 +66,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Box` | `variant`: `square`, `rounded`, `double`; `shear`: `none`, `top`, `bottom`, `both` | Default slot; theme-aware composable frame. |
 | `Divider` | `label`, `vertical` (default `false`), `character` (default `─`) | Decorative separator with an optional label. |
 | `Separator` | `label` | Native horizontal rule or labelled separator. |
-| `Accordion` | `title`, `name` (to group exclusive disclosures), `open` | Default slot; native `<details>` disclosure. |
+| `Accordion` | `title`, `name` (to group exclusive disclosures), `open` | Default slot; native `<details>` disclosure. The optional `trigger` slot takes decorative or plain text content, not a nested control; `label` supplies its accessible name. |
 | `Tabs` | `tabs` (`{ id, label, content, disabled? }[]`), `label` (default `Tabs`) | First enabled tab is selected initially; when all are disabled, no tab is falsely marked selected and the first panel remains visible. Optional named slots match each tab `id`; otherwise uses its text `content`. Arrow Left/Right and Home/End move and activate enabled tabs. |
 | `SidebarLayout` | `sidebarWidth` (default `16rem`) | `sidebar` named slot plus default main content slot. |
 | `Navigation` | `items` (`{ href, label, current? }[]`), `label`, `orientation`: `horizontal`, `vertical` | Renders a labelled navigation landmark. |
@@ -570,7 +570,7 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 | `KanbanBoard` | Caller-owned lanes and cards. Drag or use each card’s native selector; tui-card-move emits the latest card and lane. No persistence. Use readOnly for a status snapshot with no move controls, drag handles, or submitted lane values. |
 | `IconTile` | Square semantic glyph tile. Use a glyph or SVG slot; provide a meaningful label unless decorative. |
 | `PaletteField` | Named native radio palette of labeled six-digit hex colors; visible labels keep color from being the only cue. |
-| `Clipboard` | Accessible copy control for plain text. Copy needs the Clipboard API and an explicit gesture; the value remains selectable. Use layout="inline" to put the value and Copy action on one row. |
+| `Clipboard` | Accessible copy control for plain text. Copy needs the Clipboard API and an explicit gesture; the value remains selectable. Use layout="inline" to put the value and Copy action on one row, or layout="field" for a labeled read-only text input beside Copy. |
 | `PeriodField` | Native date, time, date-time, week, month, or year field. An optional end field submits a distinct value. The caller validates range order. |
 | `PeriodCalendar` | Month, ISO week, or year selector using a named native radio grid; optional end select submits separately. Caller validates range order. |
 | `ScheduleBoard` | Compose canonical day, week, month, or agenda views. View links, event routing, and calendar state belong to the host. |
