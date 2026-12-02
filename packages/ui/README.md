@@ -206,6 +206,8 @@ RangeCalendar can opt into in-place month navigation through interactiveNavigati
 
 ComboBox option.group creates named groups in both the enhanced list and native select. Opt in to inlineCompletion for selected prefix completion with explicit commit, and controlAppearance=framed for the grouped field treatment. The visible completion alone is never submitted.
 
+Switch accepts outline and square appearances, controlSize, semantic tone, and opt-in stretch motion. Use a stable label and real native checkbox name/value/checked props. Motion respects reduced-motion and forced-colors preferences.
+
 ## Components
 
 The package exports these Astro components:

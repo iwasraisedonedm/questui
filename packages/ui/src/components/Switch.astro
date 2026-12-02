@@ -1,6 +1,41 @@
 ---
 import type { ComponentProps } from 'astro/types';
 import Toggle from './Toggle.astro';
-type Props = ComponentProps<typeof Toggle>;
+type Props = ComponentProps<typeof Toggle> & {
+  appearance?: 'default' | 'outline' | 'square';
+  controlSize?: 'sm' | 'md' | 'lg';
+  tone?: 'accent' | 'success' | 'info' | 'warning' | 'danger';
+  motion?: 'stretch';
+};
+const {appearance,controlSize,tone,motion,...props}=Astro.props;
 ---
-<Toggle {...Astro.props} />
+<Toggle {...props} data-tui-switch-appearance={appearance} data-tui-switch-size={controlSize}
+  data-tui-switch-tone={tone} data-tui-switch-motion={motion} />
+<style is:global>
+  .tui-toggle:has(> [data-tui-switch-size=sm]) { min-block-size:var(--tui-control-sm); }
+  .tui-toggle:has(> [data-tui-switch-size=lg]) { min-block-size:var(--tui-control-lg); }
+  .tui-toggle > [data-tui-switch-size=sm] + .tui-toggle__track { padding-inline:var(--tui-space-1); min-block-size:var(--tui-control-sm); }
+  .tui-toggle > [data-tui-switch-size=md] + .tui-toggle__track { padding-inline:var(--tui-space-2); min-block-size:var(--tui-control-md); }
+  .tui-toggle > [data-tui-switch-size=lg] + .tui-toggle__track { padding-inline:var(--tui-space-3); min-block-size:var(--tui-control-lg); }
+  .tui-toggle > input[data-tui-switch-appearance=outline] + .tui-toggle__track { background:transparent; border-width:var(--tui-semantic-border-region); }
+  .tui-toggle > input[data-tui-switch-appearance=square] + .tui-toggle__track { min-inline-size:0; inline-size:var(--tui-control-sm); block-size:var(--tui-control-sm); padding:0; text-align:center; }
+  .tui-toggle > input[data-tui-switch-appearance=square] + .tui-toggle__track span { display:grid; place-items:center; }
+  .tui-toggle > input[data-tui-switch-appearance=square] + .tui-toggle__track span::before { content:'−'; }
+  .tui-toggle > input[data-tui-switch-appearance=square]:checked + .tui-toggle__track span::before { content:'✓'; }
+  .tui-toggle > input[data-tui-switch-appearance=square] + .tui-toggle__track span::after { content:none; }
+  [data-tui-switch-tone=success] + .tui-toggle__track { --tui-switch-accent:var(--tui-success); }
+  [data-tui-switch-tone=info] + .tui-toggle__track { --tui-switch-accent:var(--tui-accent); }
+  [data-tui-switch-tone=warning] + .tui-toggle__track { --tui-switch-accent:var(--tui-warning); }
+  [data-tui-switch-tone=danger] + .tui-toggle__track { --tui-switch-accent:var(--tui-danger); }
+  .tui-toggle > [data-tui-switch-tone]:checked + .tui-toggle__track { border-color:var(--tui-switch-accent,var(--tui-accent)); }
+  .tui-toggle > [data-tui-switch-tone]:checked + .tui-toggle__track span::before { color:var(--tui-switch-accent,var(--tui-accent)); }
+  .tui-toggle > [data-tui-switch-tone]:checked + .tui-toggle__track span::after { background:var(--tui-switch-accent,var(--tui-accent)); }
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    .tui-toggle > [data-tui-switch-motion=stretch] + .tui-toggle__track span::after { transition:transform var(--tui-motion-normal) var(--tui-motion-ease); transform-origin:center; transform:scaleX(.7); }
+    .tui-toggle > [data-tui-switch-motion=stretch]:checked + .tui-toggle__track span::after { transform:scaleX(1.35); }
+  }
+  @media (forced-colors:active) {
+    .tui-toggle > input:is([data-tui-switch-appearance],[data-tui-switch-tone],[data-tui-switch-motion],[data-tui-switch-size]):checked + .tui-toggle__track { outline:var(--tui-geometry-border) solid Highlight; outline-offset:calc(-1 * var(--tui-geometry-border)); }
+    .tui-toggle > input:is([data-tui-switch-appearance],[data-tui-switch-tone],[data-tui-switch-motion],[data-tui-switch-size]):focus-visible + .tui-toggle__track { outline:var(--tui-geometry-emphasis) solid Highlight; outline-offset:var(--tui-geometry-border); }
+  }
+</style>

@@ -105,6 +105,26 @@ export function referenceNativeAlert(id) {
   };
 }
 
+/** @param {string} id */
+export function referenceSwitchTreatment(id) {
+  const cases = /** @type {const} */ ({
+    'uiable-switch-animated-stretch': { props:{motion:'stretch'}, variant:'stretch' },
+    'uiable-switch-color-options': { props:{}, tones:['success','info','warning','danger'], variant:'tones' },
+    'uiable-switch-outline': { props:{appearance:'outline'}, variant:'outline' },
+    'uiable-switch-sizes': { props:{}, sizes:['sm','md','lg'], variant:'sizes' },
+    'uiable-switch-square': { props:{appearance:'square'}, variant:'square' },
+  });
+  if(!Object.hasOwn(cases,id))return undefined;
+  const recipe=cases[/** @type {keyof typeof cases} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('Switch'), registry:'/r/switch.json', ...recipe,
+    contentNote:'Give every setting a stable label, a native name and value, and an actual checked state. Unchecked settings are omitted from form data.'
+      +(recipe.variant==='tones'?' Pass one tone per state as a visual cue, not the only indication.':
+        recipe.variant==='sizes'?' Pass controlSize per switch to use the appropriate control density.':
+        recipe.variant==='stretch'?' Stretch motion is disabled when reduced motion or forced colors is requested.':''),
+  };
+}
+
 const choiceCases = /** @type {const} */ ({
   'nine-checkbox-demo': { exportName: 'Checkbox', props: {}, contentNote: 'Provide the accessible name with aria-label.' },
   'nine-checkbox-with-label-demo': { exportName: 'Checkbox', props: {}, contentNote: 'Supply the visible label.' },
@@ -926,7 +946,7 @@ export function referenceProduction(id) {
   if (button) return button;
   const native = referenceNativeButton(id) ?? referenceNativeAlert(id);
   if (native) return native;
-  const choice = referenceChoiceVariant(id);
+  const choice = referenceSwitchTreatment(id) ?? referenceChoiceVariant(id);
   if (choice) return choice;
   const foundation = referenceFoundationVariant(id);
   if (foundation) return foundation;
