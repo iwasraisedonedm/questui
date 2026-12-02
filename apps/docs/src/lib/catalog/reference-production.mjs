@@ -982,9 +982,12 @@ const groupedActionCases = /** @type {const} */ ({
   'uiable-button-group-input': [{ class:'grid w-full max-w-[24ch] grid-cols-[minmax(0,1fr)_auto]' }, ['Label', 'Input', 'Button'], 'Use a search form with a real GET action, a Label linked to a required named search Input of size sm with class min-w-0, and a size sm outline submit Button with a meaningful name.'],
   'uiable-button-group-select': [{ class:'max-w-full min-w-0' }, ['Label', 'Select', 'Input', 'Button'], 'Use a named currency Select before a named number Input of size sm and class min-w-0 with the appropriate minimum and step, followed by a size sm submit Button. Provide an actual form destination, with POST for mutations.'],
   'uiable-button-group-size': [{ class:'w-fit max-w-full' }, ['Button'], 'Render the same adjacent destination links using Button in one size (sm, md or lg) per group. Name any icon-only destination.'],
+  'uiable-button-group-icon': [{ class:'w-fit max-w-full' }, ['Button'], 'Group native icon-only Buttons of equal size. Supply a distinct accessible name for each action and hide its glyph from assistive technology. For linked views, use real URLs and aria-current on the active view; for toggles, the caller owns aria-pressed and the corresponding state.'],
+  'uiable-button-group-orientation': [{ orientation:'vertical', class:'w-fit max-w-full' }, ['Button'], 'Stack the same related native actions using orientation="vertical". Keep a descriptive group name and visible or accessible names for each button. Use real destinations or bind actions to caller state.'],
+  'uiable-button-group-split': [{ class:'w-fit max-w-full' }, ['Button', 'Menu'], 'Place the main native Button first and the native Menu disclosure next to it. Give the primary control a real destination or submit action. Give the disclosure its own name, and supply real links for the alternative destinations. Keep both controls in normal tab order.'],
 });
 
-const groupedActionSlugs = { Label:'label', Input:'input', Button:'button', Select:'select' };
+const groupedActionSlugs = { Label:'label', Input:'input', Button:'button', Select:'select', Menu:'menu' };
 
 /** @param {string} id */
 export function referenceGroupedAction(id) {
