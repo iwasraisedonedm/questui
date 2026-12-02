@@ -202,6 +202,8 @@ EmptyState supports background, card, and outline appearances, a large media siz
 
 DatePicker supports inline or popup calendars, split or end-aligned navigation, and optional outside days. Set min, max, and unavailableDates from caller data, and supply a name for native form submission. Always revalidate unavailable dates at the receiving endpoint. Without JavaScript the native date input remains.
 
+RangeCalendar can opt into in-place month navigation through interactiveNavigation. Host previousHref and nextHref override the matching navigation button. Named date fields remain usable without script. Validate range order and availability on the server; configured unavailable dates restrict endpoints rather than every day inside the range.
+
 ## Components
 
 The package exports these Astro components:

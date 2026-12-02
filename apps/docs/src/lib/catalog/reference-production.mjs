@@ -189,6 +189,19 @@ export function referenceFormField(id) {
   };
 }
 
+/** @param {string} id */
+export function referenceDateRangeSelection(id) {
+  if(id==='uiable-date-picker-range')return {
+    exportName: /** @type {const} */ ('DateRangePicker'), registry:'/r/date-range-picker.json', variant:'date-fields', props:{required:true},
+    contentNote:'Supply an actual label, starting values, optional date bounds, and separate startName and endName. Both are native date controls; check ordering and business rules on submission.',
+  };
+  if(id==='nine-calendar-range-demo'||id==='uiable-calendar-range')return {
+    exportName: /** @type {const} */ ('RangeCalendar'), registry:'/r/range-calendar.json', variant:'range-calendar',
+    props:{interactiveNavigation:true,firstDay:/** @type {const} */ (0)},
+    contentNote:'Supply the initial month (YYYY-MM), optional existing start/end values and caller-specific field names, bounds and unavailable endpoints. Choose dates across months without replacing form values. Validate real range constraints server-side.',
+  };
+}
+
 const dateCases = /** @type {const} */ ({
   'nine-calendar-single-demo': ['single', {presentation:'inline',showOutsideDays:false}],
   'nine-calendar-disabled-demo': ['bounded', {presentation:'inline',showOutsideDays:false}],
@@ -914,7 +927,7 @@ export function referenceProduction(id) {
   if (foundation) return foundation;
   const field = referenceFormField(id);
   if (field) return field;
-  const date = referenceDateSelection(id);
+  const date = referenceDateRangeSelection(id) ?? referenceDateSelection(id);
   if (date) return date;
   const empty = referenceEmptyState(id);
   if (empty) return empty;
