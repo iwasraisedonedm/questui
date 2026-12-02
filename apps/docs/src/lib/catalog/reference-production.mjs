@@ -173,6 +173,12 @@ export function referenceToggleGroup(id) {
 
 /** @param {string} id */
 export function referenceInteractiveSlider(id) {
+  if (['nine-slider-range-demo','uiable-slider-range','uiable-slider-price-range'].includes(id)) return {
+    exportName:'Range', registry:'/r/range.json', variant:id.includes('price')?'price-distribution':'band',
+    props:{mode: /** @type {const} */ ('band')},
+    contentNote:'Give the endpoints distinct names and labels, plus ordered initial values and shared bounds. Both endpoints submit natively; check ordering on the server when JavaScript is off.'
+      +(id.includes('price')?' Supply real distribution buckets in ascending order at equal-width intervals across the bounds. Pass optional preset labels and pairs from your own filter.':''),
+  };
   if(id==='uiable-slider-controlled')return {
     exportName:'Slider',registry:'/r/slider.json',variant:'numeric-companion',props:{},
     contentNote:'Supply the actual unit, label, native name, bounds, step and value. Set numberLabel to enable an optional exact-value input. The named Slider is the only submitted field; it works without JS.',
