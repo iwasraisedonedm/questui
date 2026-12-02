@@ -1,5 +1,5 @@
 ---
-import { Button, Slider } from 'questui';
+import { Range, Slider } from 'questui';
 import { referenceNativeFieldOrLoading, referenceInteractiveSlider } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string}
 const {id}=Astro.props, variant=id.slice('slider-'.length), stem='ui2-'+id;
@@ -13,45 +13,18 @@ const ratings=[
 ];
 const recipe=referenceNativeFieldOrLoading('uiable-'+id);
 const tones=['success','warning','danger'] as const;
-const dual=['range','price-range'].includes(variant);
-const limit=variant==='price-range'?500:100;
+const distribution={label:'Sample inventory by price',bins:[22,34,48,61,53,42,31,23,19,13].map((count,i)=>({label:'$'+i*50+'–$'+(i+1)*50,count}))};
 const colored=variant==='color-options';
 const choices=colored?['Success','Warning','Danger']:variant==='multiple'?['Volume','Balance','Drive']:['Level'];
 ---
 {production?.variant==='rating'&&<Slider {...production.props} label="Satisfaction" name="satisfaction" value={3} valueLabels={ratings}/>}
 {production?.variant==='numeric-companion'&&<Slider {...production.props} label="Temperature" name="temperature" numberLabel="Exact temperature (°C)" value={45} unit=" °C"/>}
-{!production&&<tui-uiable-slider class="tui-flow" data-ui2-slider-case={variant}>
-  {dual?<fieldset class="tui-flow">
-    <legend class="tui-label">{variant==='price-range'?'Sample budget':'Set bounds'}</legend>
-    <Slider id={stem+'-min'} label="Minimum" max={limit} value={variant==='price-range'?50:20} unit={variant==='price-range'?' USD':'%'} data-ui2-min/>
-    <Slider id={stem+'-max'} label="Maximum" max={limit} value={variant==='price-range'?250:80} unit={variant==='price-range'?' USD':'%'} data-ui2-max/>
-    {variant==='price-range'&&<div class="tui-inline-flow">{['All','Budget','Midrange','High'].map((text,i)=><Button variant="outline" size="sm" data-price-preset={i}>{text}</Button>)}</div>}
-  </fieldset>:choices.map((label,i)=><Slider id={stem+i} {label} min={0} max={100}
+{production?.variant==='band'&&<Range mode="band" label="Set bounds" names={['band-min','band-max']} values={[20,80]} unit="%" />}
+{production?.variant==='price-distribution'&&<Range mode="band" label="Sample inventory budget" names={['price-min','price-max']} values={[50,250]}
+  min={0} max={500} step={5} unit=" USD" {distribution}
+  presets={[{label:'Any price',values:[0,500]},{label:'Budget',values:[0,100]},{label:'Midrange',values:[100,300]},{label:'High',values:[300,500]}]} />}
+{!production&&<div class="tui-flow">
+  {choices.map((label,i)=><Slider id={stem+i} {label} min={0} max={100}
     value={45+i*12}
-    {...(recipe?.exportName==='Slider'?recipe.props:{})} name={stem+i} tone={colored?tones[i]:undefined} data-ui2-value />)}
-  {dual&&<p role="status" class="tui-type-meta" data-ui2-slider-status>
-    {variant==='price-range'?'Range: 50–250 USD':'Range: 20–80%'}
-  </p>}
-</tui-uiable-slider>}
-<script>
-  class TuiUiableSlider extends HTMLElement{
-    connectedCallback(){
-      const a=this.querySelector<HTMLInputElement>('[data-ui2-min]'),b=this.querySelector<HTMLInputElement>('[data-ui2-max]');
-      const out=this.querySelector<HTMLElement>('[data-ui2-slider-status]');
-      const kind=this.dataset.ui2SliderCase;
-      const range=()=>{
-        if(a&&b&&out)out.textContent='Range: '+a.value+'–'+b.value+(kind==='price-range'?' USD':'%');
-      };
-      if(a&&b){
-        a.oninput=()=>{if(a.valueAsNumber>b.valueAsNumber)a.value=b.value;range();};
-        b.oninput=()=>{if(b.valueAsNumber<a.valueAsNumber)b.value=a.value;range();};
-        for(const button of this.querySelectorAll<HTMLButtonElement>('[data-price-preset]'))button.onclick=()=>{
-          const pair=[[0,500],[0,100],[100,300],[300,500]][Number(button.dataset.pricePreset)];
-          if(pair){a.value=String(pair[0]);b.value=String(pair[1]);a.dispatchEvent(new Event('input',{bubbles:true}));b.dispatchEvent(new Event('input',{bubbles:true}));}
-        };
-      }
-
-    }
-  }
-  if(!customElements.get('tui-uiable-slider'))customElements.define('tui-uiable-slider',TuiUiableSlider);
-</script>
+    {...(recipe?.exportName==='Slider'?recipe.props:{})} name={stem+i} tone={colored?tones[i]:undefined} />)}
+</div>}

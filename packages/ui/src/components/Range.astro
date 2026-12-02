@@ -1,6 +1,204 @@
 ---
 import type { ComponentProps } from 'astro/types';
 import Slider from './Slider.astro';
-type Props = ComponentProps<typeof Slider>;
+
+type Pair = readonly [number, number];
+type BandProps = {
+  mode: 'band';
+  label: string;
+  names: readonly [string, string];
+  labels?: readonly [string, string];
+  values: Pair;
+  min?: number;
+  max?: number;
+  step?: number;
+  unit?: string;
+  form?: string;
+  disabled?: boolean;
+  id?: string;
+  class?: string;
+  presets?: readonly {label: string; values: Pair}[];
+  distribution?: {label: string; bins: readonly {label: string; count: number}[]};
+};
+type SingleProps = ComponentProps<typeof Slider> & {mode?: 'single'};
+type Props = BandProps | SingleProps;
+const props = Astro.props;
+const band = props.mode === 'band' ? props : undefined;
+const single = props.mode === 'band' ? undefined : props;
+const min = Number.isFinite(band?.min) ? band!.min! : 0;
+const requestedMax = Number.isFinite(band?.max) ? band!.max! : 100;
+const max = requestedMax > min ? requestedMax : Math.max(100, min + 100);
+const step = band?.step && band.step > 0 && Number.isFinite(band.step) ? band.step : 1;
+const id = band?.id ?? 'tui-band-' + crypto.randomUUID();
+function ordered(pair: Pair): Pair {
+  const bound = (value: number, fallback: number) => Number.isFinite(value) ? Math.max(min,Math.min(max,value)) : fallback;
+  const low = bound(pair[0], min), high = bound(pair[1], max);
+  return low <= high ? [low,high] : [high,low];
+}
+const values = band ? ordered(band.values) : [min,max];
+const labels = band?.labels ?? ['Minimum', 'Maximum'];
+const bins = band?.distribution?.bins ?? [];
+const peak = bins.reduce((n, bin) => Math.max(n, bin.count), 1);
 ---
-<Slider {...Astro.props} />
+{single && <Slider {...single} />}
+{band && <tui-range-band class:list={['tui-range-band',band.class]} data-unit={band.unit}>
+  <fieldset id={id} disabled={band.disabled} class="band-fields">
+    <legend class="tui-label">{band.label}</legend>
+    <div class="band-labels">
+      {labels.map((label,i)=><div><label for={id+'-'+i} class="tui-label">{label}</label>
+        {' '}<span data-readout hidden></span>
+      </div>)}
+    </div>
+    {bins.length>0&&<div class="band-bars" aria-hidden="true" data-decoration>
+      {bins.map((bin,i)=><span data-bin={i} style={'--bin-height:'+Math.max(0,bin.count)/peak*100+'%'}></span>)}
+    </div>}
+    <div class="band-track">
+      <div class="band-rail" aria-hidden="true" data-decoration></div>
+      {band.names.map((name,i)=><input id={id+'-'+i} type="range" {name} {min} {max} {step}
+        value={values[i]} form={band.form} data-endpoint={i}/>)}
+    </div>
+    {Boolean(band.presets?.length)&&<div class="band-presets" data-presets hidden>
+      {band.presets?.map(preset=><button type="button" class="tui-button tui-button-outline" data-pair={JSON.stringify(ordered(preset.values))}>{preset.label}</button>)}
+    </div>}
+    {bins.length>0&&<details><summary>{band.distribution?.label}</summary>
+      <ul>{bins.map(bin=><li>{bin.label}: {bin.count}</li>)}</ul>
+    </details>}
+  </fieldset>
+</tui-range-band>}
+<script>
+  class TuiRangeBand extends HTMLElement {
+    #controller?: AbortController;
+    connectedCallback() {
+      if (this.#controller) return;
+      const [low, high] = this.querySelectorAll<HTMLInputElement>('[data-endpoint]');
+      const track = this.querySelector<HTMLElement>('.band-track');
+      if (!low || !high || !track) return;
+      this.#controller = new AbortController();
+      const options = {signal:this.#controller.signal};
+      const inputs = [low,high];
+      const readouts = this.querySelectorAll<HTMLElement>('[data-readout]');
+      const bins = [...this.querySelectorAll<HTMLElement>('[data-bin]')];
+      const presets = this.querySelector<HTMLElement>('[data-presets]');
+      const unit = this.dataset.unit ?? '';
+      const min = Number(low.min), max = Number(low.max);
+      const fraction = (n: number) => (n - min)/(max-min);
+      const render = () => {
+        const a = fraction(low.valueAsNumber), b = fraction(high.valueAsNumber);
+        low.setAttribute('aria-valuemax', high.value);
+        high.setAttribute('aria-valuemin', low.value);
+        track.style.setProperty('--band-low', a*100+'%');
+        track.style.setProperty('--band-high', b*100+'%');
+        for (const [i, input] of inputs.entries()) {
+          const text = input.value + unit;
+          if (unit) input.setAttribute('aria-valuetext',text);
+          readouts[i].textContent = text;
+          readouts[i].hidden = false;
+        }
+        for (const [i, bin] of bins.entries()) {
+          bin.toggleAttribute('data-active', a <= (i+0.5)/bins.length && (i+0.5)/bins.length <= b);
+        }
+      };
+      // Keep the two native scales identical so pixel positions and step rounding agree.
+      const sync = (changed?: EventTarget | null) => {
+        if (low.valueAsNumber > high.valueAsNumber) {
+          if (changed === low) low.value = high.value;
+          else high.value = low.value;
+        }
+        render();
+      };
+      const emit = (changed: HTMLInputElement[]) => {
+        render();
+        for (const input of changed) input.dispatchEvent(new Event('input',{bubbles:true}));
+        for (const input of changed) input.dispatchEvent(new Event('change',{bubbles:true}));
+      };
+      this.addEventListener('input', e=>sync(e.target), options);
+      this.addEventListener('change', e=>sync(e.target), options);
+      low.form?.addEventListener('reset', () => window.setTimeout(()=>sync(), 0), options);
+      this.addEventListener('click', e=>{
+        if (!(e.target instanceof HTMLElement) || low.matches(':disabled') || high.matches(':disabled')) return;
+        const preset = e.target.closest<HTMLButtonElement>('[data-pair]');
+        const before = inputs.map(input=>input.value);
+        if (preset?.dataset.pair) {
+          const [a,b]: [number,number] = JSON.parse(preset.dataset.pair);
+          low.valueAsNumber = a;
+          high.valueAsNumber = b;
+        } else if (e.target === track || e.target.matches('.band-rail')) {
+          if (!matchMedia('(forced-colors: none)').matches) return;
+          const rect = track.getBoundingClientRect();
+          const thumbWidth = parseFloat(getComputedStyle(track).getPropertyValue('--band-thumb'));
+          if (rect.width <= thumbWidth) return;
+          const position = (e.clientX - rect.left - thumbWidth/2)/(rect.width-thumbWidth);
+          const offset = getComputedStyle(track).direction === 'rtl' ? 1-position : position;
+          const value = Math.max(min,Math.min(max,min+offset*(max-min)));
+          const a = low.valueAsNumber, b = high.valueAsNumber;
+          const input = Math.abs(value-a) < Math.abs(value-b) || a===b && value<a ? low : high;
+          if (input === low) input.valueAsNumber = Math.min(value,b);
+          else input.valueAsNumber = Math.max(value,a);
+          input.focus();
+        } else return;
+        emit(inputs.filter((input,i)=>input.value!==before[i]));
+      },options);
+      sync();
+      if (presets) presets.hidden = false;
+      this.dataset.ready = '';
+    }
+    disconnectedCallback() {
+      this.#controller?.abort();
+      this.#controller = undefined;
+      delete this.dataset.ready;
+    }
+  }
+  if (!customElements.get('tui-range-band')) customElements.define('tui-range-band', TuiRangeBand);
+</script>
+<style>
+  .tui-range-band, .band-track { display:grid; min-inline-size:0; }
+  .band-fields { border:0; margin:0; padding:0; min-inline-size:0; }
+  .band-labels, .band-presets:not([hidden]) {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--tui-space-2); overflow-wrap:anywhere;
+  }
+  .band-labels span { font-variant-numeric:tabular-nums; color:var(--tui-muted); }
+  .band-track { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--tui-space-2); }
+  .band-track input { margin:0; inline-size:100%; accent-color:var(--tui-accent); }
+  [data-decoration] { display:none; }
+  .band-presets button { white-space:normal; }
+  @media (forced-colors:none) {
+    .tui-range-band[data-ready] .band-track {
+      --band-thumb:24px;
+      --band-direction:to right;
+      position:relative; grid-template-columns:minmax(0,1fr); min-block-size:var(--band-thumb);
+      cursor:pointer; isolation:isolate;
+    }
+    .tui-range-band[data-ready] .band-track:dir(rtl) { --band-direction:to left; }
+    .tui-range-band[data-ready] .band-rail {
+      display:block; position:absolute; inset-inline:calc(var(--band-thumb)/2); inset-block-start:50%;
+      block-size:var(--tui-geometry-border-inner, 1.5px); pointer-events:none;
+      background:linear-gradient(var(--band-direction), var(--tui-muted) 0 var(--band-low),
+        var(--tui-accent) var(--band-low) var(--band-high), var(--tui-muted) var(--band-high) 100%);
+    }
+    .tui-range-band[data-ready] .band-track input {
+      grid-area:1/1; position:relative; appearance:none; border:0; padding:0; background:transparent;
+      block-size:var(--band-thumb); pointer-events:none;
+    }
+    .tui-range-band[data-ready] .band-track input:focus-visible {
+      z-index:1; outline:2px solid var(--tui-accent); outline-offset:2px;
+    }
+    .tui-range-band[data-ready] input::-webkit-slider-runnable-track { block-size:var(--band-thumb); }
+    .tui-range-band[data-ready] input::-moz-range-track { block-size:var(--band-thumb); }
+    .tui-range-band[data-ready] input::-webkit-slider-thumb {
+      appearance:none; inline-size:var(--band-thumb); block-size:var(--band-thumb); border-radius:0;
+      border:2px solid var(--tui-accent); background:var(--tui-bg); pointer-events:auto; cursor:grab;
+    }
+    .tui-range-band[data-ready] input::-moz-range-thumb {
+      box-sizing:border-box; inline-size:var(--band-thumb); block-size:var(--band-thumb); border-radius:0;
+      border:2px solid var(--tui-accent); background:var(--tui-bg); pointer-events:auto; cursor:grab;
+    }
+    .tui-range-band[data-ready] input:focus-visible::-webkit-slider-thumb { background:var(--tui-accent); }
+    .tui-range-band[data-ready] input:focus-visible::-moz-range-thumb { background:var(--tui-accent); }
+    .tui-range-band[data-ready] .band-bars {
+      display:flex; align-items:end; block-size:2rem; margin-inline:12px; gap:var(--tui-space-1);
+    }
+    .band-bars span { flex:1; min-inline-size:0; block-size:var(--bin-height); background:var(--tui-muted); }
+    .band-bars [data-active] { background:var(--tui-accent); }
+    .band-fields:disabled .band-track { opacity:.55; cursor:default; }
+  }
+</style>

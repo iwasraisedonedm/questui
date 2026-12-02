@@ -222,6 +222,16 @@ Slider can add an exact numeric input with numberLabel and accessible rating lab
 
 Select supports clearLabel with an explicit selectable empty option, and richOptions with ordinary readable labels and optional images, glyphs or status cues. Native text works without customizable select support. MultiSelect removableTags reflects and changes actual native selections.
 
+### Range with two endpoints
+
+Range keeps its existing single-slider API. Set `mode="band"` to set two values on one rail. Supply two distinct field names, endpoint labels if needed, initial `values`, bounds and a numeric step. Prices can include caller-supplied presets and equal-width distribution buckets. Without JavaScript or in forced colors the inputs remain individually visible. Always validate bounds and endpoint ordering on your server.
+
+```astro
+<Range mode="band" label="Budget" names={['priceMin','priceMax']} values={[50,250]}
+  min={0} max={500} step={5} unit=" USD"
+  presets={[{label:'Any price',values:[0,500]}]} />
+```
+
 ## Components
 
 The package exports these Astro components:

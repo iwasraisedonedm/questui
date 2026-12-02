@@ -1,6 +1,6 @@
 ---
-import { Input, Label, MultiSelect, Select, Slider, Tabs } from 'questui';
-import { referenceEnhancedSelect, referenceOverviewChoice } from '../../lib/catalog/reference-production.mjs';
+import { Input, Label, MultiSelect, Range, Select, Slider, Tabs } from 'questui';
+import { referenceEnhancedSelect, referenceInteractiveSlider, referenceOverviewChoice } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const fruits = ['Apple','Banana','Cherry'];
@@ -8,6 +8,7 @@ const roots = ['Carrot','Potato','Turnip'];
 const enhanced=referenceEnhancedSelect('nine-'+id);
 const users = ['Riley Kim','Lee Chen','Ari Dean'];
 const recipe = referenceOverviewChoice('nine-' + id);
+const band = referenceInteractiveSlider('nine-' + id);
 const disabledTab = id === 'tabs-disabled-demo';
 const viewId = 'study-' + id;
 ---
@@ -24,13 +25,7 @@ const viewId = 'study-' + id;
 {enhanced?.variant==='portrait'&&<Select {...enhanced.props} label="Assign owner" name="assignee"
   richOptions={[{value:'',label:'Unassigned'},...users.map((person,i)=>({label:person,value:'operator-'+(i+1),image:`/images/reference-operator${i?'-'+(i+1):''}.svg`}))]}/>}
 {id.startsWith('slider-') && id !== 'slider-range-demo' && <Slider label="Output level" name="output" value={50} {...(recipe?.exportName==='Slider'?recipe.props:{})} />}
-{id === 'slider-range-demo' && <tui-nine-choices class="tui-flow">
-  <fieldset class="tui-flow">
-    <legend class="tui-label">Working range</legend>
-    <Slider label="Minimum" value={20} data-nine-lower unit="%" />
-    <Slider label="Maximum" value={80} data-nine-upper unit="%" />
-  </fieldset>
-</tui-nine-choices>}
+{band?.variant==='band'&&<Range mode="band" label="Working range" names={['output-min','output-max']} values={[20,80]} unit="%" />}
 {id.startsWith('tabs-') && <div class="tui-flow">
   <Tabs
     label="Account mode" {...(recipe?.exportName==='Tabs'?recipe.props:{})}
@@ -53,18 +48,3 @@ const viewId = 'study-' + id;
   </Tabs>
   {disabledTab && <p class="tui-type-meta">Enrollment is reserved for workspace administrators.</p>}
 </div>}
-<script>
-  class TuiNineChoices extends HTMLElement {
-    connectedCallback() {
-      const lower = this.querySelector<HTMLInputElement>('[data-nine-lower]');
-      const upper = this.querySelector<HTMLInputElement>('[data-nine-upper]');
-      if (lower && upper) {
-        this.oninput = event => {
-          if (event.target === lower && lower.valueAsNumber > upper.valueAsNumber) lower.value = upper.value;
-          if (event.target === upper && upper.valueAsNumber < lower.valueAsNumber) upper.value = lower.value;
-        };
-      }
-    }
-  }
-  if (!customElements.get('tui-nine-choices')) customElements.define('tui-nine-choices', TuiNineChoices);
-</script>
