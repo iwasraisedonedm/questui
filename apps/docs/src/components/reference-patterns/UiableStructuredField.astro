@@ -1,20 +1,19 @@
 ---
-import { Avatar, Badge, Button, CheckboxGroup, Input, InputGroup, KeyChord, Label, MultiSelect, OTPInput, Radio, Select, Slider, Switch, Textarea, Tooltip } from 'questui';
-import { referenceNativeSelection } from '../../lib/catalog/reference-production.mjs';
+import { Button, CheckboxGroup, Input, InputGroup, KeyChord, Label, MultiSelect, OTPInput, Radio, Select, Slider, Switch, Textarea, Tooltip } from 'questui';
+import { referenceNativeSelection, referenceEnhancedSelect } from '../../lib/catalog/reference-production.mjs';
 interface Props{id:string;family:string}
 const {id,family}=Astro.props, v=id.slice(family.length+1), stem='ui3-'+id;
 const field=family==='field';
 const select=family==='select';
+const richSelect=referenceEnhancedSelect('uiable-'+id);
 const selectRecipe=referenceNativeSelection('uiable-'+id);
 const fruits=['Apple','Banana','Blueberry','Grapes','Pineapple'];
 const categories=['Engineering','Design','Product','Marketing','Support'];
 const roles=['Starter','Team','Enterprise'];
-const seconds=['Backlog','In progress','Under review','Completed','Cancelled'];
 const users=['Riley Kim','Lee Chen','Ari Dean','Eden Cole'];
 const options=(names:string[])=>names.map(label=>({value:label,label}));
 const regions=Intl.supportedValuesOf('timeZone').slice(0,48);
-const commonItems=v==='clearable'?categories:v==='scrollable'?regions:v==='with-icons'?['Credit card','Wallet','Bank transfer']:v==='with-status'?seconds:v==='with-users'?users:fruits;
-const tagged=v==='with-icons'||v==='with-status'||v==='with-users';
+const commonItems=v==='scrollable'?regions:fruits;
 ---
 <tui-uiable-structure class="tui-flow" data-ui3-structure={v}>
 {field&&v==='checkbox'&&<CheckboxGroup name={stem} legend="Show these devices" options={options(['Hard drives','External drives','Connected servers'])}/>}
@@ -50,27 +49,30 @@ const tagged=v==='with-icons'||v==='with-status'||v==='with-users';
 {field&&v==='switch'&&<div class="tui-flow"><Switch label="Multi-factor authentication" name="two-factor" aria-describedby={stem+'-info'}/><p id={stem+'-info'} class="tui-type-meta">Local only. No security settings change.</p></div>}
 {field&&v==='textarea'&&<div class="tui-flow"><Label for={stem}>Feedback</Label><Textarea id={stem} name="feedback" rows={3} placeholder="Leave sample feedback…" aria-describedby={stem+'-help'}/><p class="tui-type-meta" id={stem+'-help'}>Use a short local example.</p></div>}
 
-{select&&v==='multi'&&<MultiSelect label="Tools" options={options(['Astro','TypeScript','Tailwind','SQLite','Shell','Node','Python'])} values={['Astro','Shell']} data-ui3-select size={4} />}
+{select&&richSelect?.exportName==='MultiSelect'&&<MultiSelect {...richSelect.props} label="Tools" name="tools" options={options(['Astro','TypeScript','Tailwind','SQLite','Shell','Node','Python'])} values={['Astro','Shell']} size={4}/>}
+{select&&richSelect?.variant==='clearable'&&<Select {...richSelect.props} label="Department" name="department" clearLabel="Clear department">
+  <option value="">Choose a department</option>{categories.map((name,i)=><option value={name.toLowerCase()} selected={i===0}>{name}</option>)}
+</Select>}
+{select&&richSelect?.variant==='icons'&&<Select {...richSelect.props} label="Payment preference" name="payment_preference"
+  richOptions={['Credit card','Wallet','Bank transfer'].map((label,i)=>({value:['card','wallet','transfer'][i],label,glyph:['▣','◇','↔'][i]}))}/>}
+{select&&richSelect?.variant==='status'&&<Select {...richSelect.props} label="Run status" name="run_status"
+  richOptions={[{value:'ready',label:'Ready',status:'ready'},{value:'pending',label:'Pending',status:'pending'},{value:'unavailable',label:'Unavailable',status:'unavailable'}]}/>}
+{select&&richSelect?.variant==='users'&&<Select {...richSelect.props} label="Assign operator" name="operator"
+  richOptions={users.map((label,i)=>({value:'operator-'+(i+1),label,image:'/images/reference-operator'+(i%3?'-'+(i%3+1):'')+'.svg'}))}/>}
 {select&&v==='align-item'&&<div class="tui-flow">
   <Select label="Fruit" data-ui3-select><option value="">Pick a fruit</option>{fruits.map(label=><option>{label}</option>)}</Select>
   <Switch label="Align selected item in the preview" data-ui3-switch-align/>
   <p role="status" class="tui-type-meta" data-select-status>No fruit selected.</p>
 </div>}
-{select&&v!=='multi'&&v!=='align-item'&&<div class="tui-flow">
-  <Select label={v==='clearable'?'Department':v==='scrollable'?'Time zone':v==='with-users'?'Assign operator':v==='with-icons'?'Payment method (sample)':v==='with-status'?'Run status':'Choose a fruit'}
+{select&&!richSelect&&v!=='align-item'&&<div class="tui-flow">
+  <Select label={v==='scrollable'?'Time zone':'Choose a fruit'}
     {...(selectRecipe?.exportName==='Select'?selectRecipe.props:{})} name={id} aria-describedby={v==='invalid'?stem+'-error':undefined} data-ui3-select>
     <option value="">{v==='invalid'?'No choice':'Choose one'}</option>
     {v==='groups'?<><optgroup label="Fruit">{fruits.slice(0,3).map(label=><option>{label}</option>)}</optgroup><optgroup label="Vegetables"><option>Carrot</option><option>Broccoli</option><option>Spinach</option></optgroup></>
-      :commonItems.map((label,i)=><option value={tagged?String(i):label}>{label}</option>)}
+      :commonItems.map(label=><option value={label}>{label}</option>)}
   </Select>
-  {v==='clearable'&&<Button size="sm" variant="outline" data-clear-ui3-select>Clear selection</Button>}
   {v==='invalid'&&<p id={stem+'-error'} class="tui-type-meta text-terminal-danger">Choose a valid fruit.</p>}
-  {tagged&&<div class="tui-inline-flow items-center" aria-label="Current choice">
-    {v==='with-users'&&users.map((user,i)=><span data-ui3-person={i} hidden><Avatar src={'/images/reference-operator'+(i%3?'-'+(i%3+1):'')+'.svg'} initials={(user.split(' ').map(x=>x[0]).join(''))} aria-hidden="true" size="sm"/></span>)}
-    {v==='with-icons'&&<span data-ui3-icon aria-hidden="true">◇</span>}
-    {v==='with-status'&&<Badge data-ui3-status>UNSET</Badge>}
-    <span role="status" class="tui-type-meta" data-select-status>Waiting for a selection.</span>
-  </div>}
+
 </div>}
 {family==='radio'&&<div class="tui-flow">
   <Radio legend="Subscription plan" name={stem+'-plan'} options={options(roles)} value="Starter"/>
@@ -95,18 +97,11 @@ const tagged=v==='with-icons'||v==='with-status'||v==='with-users';
       const select=this.querySelector<HTMLSelectElement>('[data-ui3-select]');
       if(select){
         const output=this.querySelector<HTMLElement>('[data-select-status]');
-        const mark=this.querySelector('[data-ui3-icon]');
-        const badge=this.querySelector('[data-ui3-status]');
         const update=()=>{
           const chosen=select.selectedOptions[0]?.textContent?.trim()??'';
           if(output)output.textContent=select.value?'Selected: '+chosen:'No selection.';
-          for(const image of this.querySelectorAll<HTMLElement>('[data-ui3-person]'))image.hidden=image.dataset.ui3Person!==select.value;
-          if(mark)mark.textContent=['▤','◇','↔'][Number(select.value)]??'◇';
-          if(badge)badge.textContent=select.value?chosen:'UNSET';
         };
         select.onchange=update;
-        const clear=this.querySelector<HTMLButtonElement>('[data-clear-ui3-select]');
-        if(clear)clear.onclick=()=>{select.value='';update();select.focus();};
         const aligned=this.querySelector<HTMLInputElement>('[data-ui3-switch-align]');
         if(aligned)aligned.onchange=()=>output?.toggleAttribute('data-selected-aligned',aligned.checked);
       }

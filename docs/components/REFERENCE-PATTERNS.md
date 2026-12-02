@@ -71,9 +71,10 @@ not as new standalone exports.
 | InputGroup copy, messages, integrated labels, submit intents and help | 6 |
 | Grouped bar, comparative radar, and independently scaled radial bars | 3 |
 | Native Slider rating and exact-value companion | 2 |
-| **Total** | **450 of 600** |
+| Rich native Select options, clear actions, and removable selection tags | 6 |
+| **Total** | **456 of 600** |
 
-The remaining 150 source matches are not production variants. Continue with
+The remaining 144 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -195,3 +196,13 @@ adds a separate exact-value input: a valid change updates the slider,
 and only the slider is submitted. Rating labels and decorative glyphs
 come from the caller. Without JavaScript the native slider and rating
 scale remain available.
+
+
+### Rich native choices
+
+Select richOptions keeps ordinary text names and native values. Browsers
+that support customizable select show optional decorative imagery, glyphs
+or status marks in both the picker and the selected value. Other browsers
+keep the native text picker. A clear action needs a selectable empty option.
+MultiSelect removableTags mirrors the native form controls and leaves them
+usable without script; the tags do not submit a second value.

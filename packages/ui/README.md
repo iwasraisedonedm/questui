@@ -220,6 +220,8 @@ SeriesChart can show grouped bars on a shared zero baseline. RadarChart supports
 
 Slider can add an exact numeric input with numberLabel and accessible rating labels through valueLabels. The native slider remains the submitted field. The rating scale remains readable without scripts.
 
+Select supports clearLabel with an explicit selectable empty option, and richOptions with ordinary readable labels and optional images, glyphs or status cues. Native text works without customizable select support. MultiSelect removableTags reflects and changes actual native selections.
+
 ## Components
 
 The package exports these Astro components:

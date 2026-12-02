@@ -1,7 +1,76 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'select'> & { label?: string; visibleRows?: number };
-const { label, visibleRows, class: className, ...attributes } = Astro.props;
+type RichOption={value:string;label:string;image?:string;glyph?:string;status?:'ready'|'pending'|'unavailable';disabled?:boolean};
+type Props = HTMLAttributes<'select'> & { label?: string; visibleRows?: number; richOptions?:RichOption[]; selectedValue?:string; clearLabel?:string };
+const {label,visibleRows,richOptions,selectedValue,clearLabel,class:className,id,...attributes}=Astro.props;
 const listSize=typeof visibleRows==='number'&&Number.isFinite(visibleRows) ? Math.max(2,Math.min(20,Math.trunc(visibleRows))) : attributes.size;
+const rich=Boolean(richOptions&&!attributes.multiple&&!(Number(listSize)>1));
+const extended=rich||Boolean(clearLabel);
+const inputId=id??(extended?'tui-select-'+crypto.randomUUID():undefined);
+const Field=extended?'div':'label';
 ---
-<label class="tui-field">{label && <span class="tui-label">{label}</span>}<select {...attributes} size={listSize} class:list={['tui-control', 'tui-select', (attributes.multiple||Number(listSize)>1)&&'tui-selection-list', className]}><slot /></select></label>
+<Field class="tui-field" data-tui-enhanced-select={extended?true:undefined}>
+  {label&&(extended?<label for={inputId} class="tui-label">{label}</label>:<span class="tui-label">{label}</span>)}
+  <select {...attributes} id={inputId} size={listSize}
+    class:list={['tui-control','tui-select',rich&&'tui-select-rich',(attributes.multiple||Number(listSize)>1)&&'tui-selection-list',className]}>
+    {rich?<><button type="button"><selectedcontent></selectedcontent></button>
+      {richOptions?.map(option=><option value={option.value} selected={option.value===selectedValue} disabled={option.disabled}>
+        {option.image&&<img src={option.image} alt="" width="20" height="20" class="tui-select-option-image"/>}
+        {option.glyph&&<span aria-hidden="true" class="tui-select-option-glyph">{option.glyph}</span>}
+        {option.status&&<span aria-hidden="true" class="tui-select-option-status" data-tone={option.status}></span>}
+        <span class="tui-select-option-label">{option.label}</span>
+      </option>)}
+    </>:<slot />}
+  </select>
+  {clearLabel&&<button hidden type="button" class="tui-control" data-tui-select-clear>{clearLabel}</button>}
+</Field>
+<script>
+  const mounted=new WeakSet<Element>();
+  function mountClearableSelects(){
+    for(const root of document.querySelectorAll('[data-tui-enhanced-select]')){
+      if(mounted.has(root))continue;
+      const select=root.querySelector('select'),clear=root.querySelector<HTMLButtonElement>('[data-tui-select-clear]');
+      if(!select||!clear||select.multiple)continue;
+      const empty=[...select.options].find(option=>option.value===''&&!option.disabled);
+      if(!empty)continue;
+      mounted.add(root);
+      clear.hidden=false;
+      const sync=()=>{clear.disabled=select.matches(':disabled')||select.value==='';};
+      sync();
+      select.addEventListener('change',sync);
+      select.form?.addEventListener('reset',()=>window.setTimeout(sync,0));
+      clear.addEventListener('click',()=>{
+        if(clear.disabled)return;
+        select.value='';
+        select.focus();
+        select.dispatchEvent(new Event('input',{bubbles:true}));
+        select.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+    }
+  }
+  mountClearableSelects();
+  document.addEventListener('astro:page-load',mountClearableSelects);
+</script>
+<style>
+  [data-tui-select-clear][hidden] { display:none; }
+  @supports (appearance: base-select) {
+    .tui-select-rich, .tui-select-rich::picker(select) { appearance:base-select; }
+    .tui-select-rich { min-inline-size:0; inline-size:100%; background:var(--tui-bg); }
+    .tui-select-rich::picker(select) { inline-size:anchor-size(width); max-inline-size:calc(100vw - var(--tui-space-4)); border:var(--tui-geometry-border) solid var(--tui-control-line); background:var(--tui-panel); color:var(--tui-fg); }
+    .tui-select-rich option, .tui-select-rich :global(selectedcontent) { display:flex; gap:var(--tui-space-2); align-items:center; min-inline-size:0; }
+    .tui-select-rich option { min-block-size:var(--tui-control-sm); padding:var(--tui-space-1) var(--tui-space-2); }
+    .tui-select-rich option:checked { background:var(--tui-accent-strong); }
+    .tui-select-rich option:checked .tui-select-option-label { font-weight:700; }
+    .tui-select-rich option:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:calc(-1 * var(--tui-geometry-border)); }
+    .tui-select-option-image { flex:none; object-fit:cover; }
+    .tui-select-option-label { min-inline-size:0; overflow-wrap:anywhere; }
+    .tui-select-option-status { inline-size:var(--tui-space-2); block-size:var(--tui-space-2); background:var(--tui-muted); flex:none; }
+    .tui-select-option-status[data-tone=ready] { background:var(--tui-success); }
+    .tui-select-option-status[data-tone=pending] { background:var(--tui-warning); }
+    .tui-select-option-status[data-tone=unavailable] { background:var(--tui-danger); }
+    @media (forced-colors:active) {
+      .tui-select-rich option:checked { outline:var(--tui-geometry-border) dashed Highlight; outline-offset:calc(-1 * var(--tui-geometry-border)); }
+      .tui-select-option-status { border:var(--tui-geometry-border) solid CanvasText; }
+    }
+  }
+</style>
