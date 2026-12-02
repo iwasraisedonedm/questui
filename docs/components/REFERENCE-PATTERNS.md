@@ -68,9 +68,10 @@ not as new standalone exports.
 | Native toggle group outlines, icons, sizes, spacing, orientation, and disabled options | 6 |
 | Native measured Progress, visible values, fills, and steps | 7 |
 | Command palettes with live link results, dialogs, groups, and bounded scroll | 7 |
-| **Total** | **439 of 600** |
+| InputGroup copy, messages, integrated labels, submit intents and help | 6 |
+| **Total** | **445 of 600** |
 
-The remaining 161 source matches are not production variants. Continue with
+The remaining 155 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -163,3 +164,13 @@ presentation handles focus and has a no-script navigation fallback.
 Use groups, descriptions, and keywords from caller data. Only enable
 the global opener for one palette per page. Per-row shortcut text is
 a hint, not a registered keyboard action.
+
+
+### InputGroup actions and help
+
+Use a unique field ID, label and name. Copy should read the actual value
+and report success only after it is written. Native submit controls send
+their own name/value with the containing form. Attachments need a labeled
+native file field and a real multipart endpoint. Tooltips supplement
+persistent help; disclosures provide longer details without hiding the
+field or its label.
