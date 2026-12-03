@@ -1,8 +1,9 @@
 ---
 import { Button, DatePicker, Dialog, Input, Label, Select, TimePicker } from 'questui';
 import ReferenceDateRangeSelection from './ReferenceDateRangeSelection.astro';
+import ReferenceCompactCalendar from './ReferenceCompactCalendar.astro';
 import ReferenceDateSelection from './ReferenceDateSelection.astro';
-import { referenceDateRangeSelection, referenceDateSelection } from '../../lib/catalog/reference-production.mjs';
+import { referenceDateRangeSelection, referenceDateSelection, referenceCompactCalendar } from '../../lib/catalog/reference-production.mjs';
 import UiablePersianCalendar from './UiablePersianCalendar.astro';
 import CalendarReferenceStudy from './CalendarReferenceStudy.astro';
 interface Props { id:string; family:string }
@@ -13,14 +14,16 @@ const cal=family==='calendar';
 const calendarCases:Record<string,number>={basic:0,'booked-dates':2,caption:7,'custom-days':1,hijri:0,multiple:3,presets:14,range:1,'right-navigation':6,time:0,'week-numbers':9};
 const index=calendarCases[variant]??0;
 const referenceDate='2026-12-01';
+const compact=referenceCompactCalendar('uiable-'+id);
 const selection=referenceDateSelection('uiable-'+id);
 const range=referenceDateRangeSelection('uiable-'+id);
-const production=selection??range;
+const production=selection??range??compact;
 const isoDates=['2026-12-02','2026-12-06','2026-12-08'];
 
 ---
 <tui-uiable-date class="tui-flow" data-ui2-date-kind={variant}>
   {selection&&<ReferenceDateSelection recipe={selection} id={stem}/>}
+  {compact&&<ReferenceCompactCalendar recipe={compact}/>}
   {range&&<ReferenceDateRangeSelection recipe={range}/>}
   {!production&&cal&&variant==='dialog'&&<Dialog id={stem} title="Schedule a local consultation" trigger="Pick appointment date" description="Only a sample date is selected. No booking is created.">
     <DatePicker label="Appointment date" id={stem+'-date'} />

@@ -1,8 +1,8 @@
 /** @type {[string, string, string, string[]][]} */
 const nine = [
-  ["calendar-demo", "Calendar", "https://www.9ui.dev/docs/components/calendar", ["calendar", "button"]],
+  ["calendar-demo", "Calendar", "https://www.9ui.dev/docs/components/calendar", ["calendar"]],
   ["calendar-disabled-demo", "Calendar disabled", "https://www.9ui.dev/docs/components/calendar", ["calendar", "button"]],
-  ["calendar-multiple-demo", "Calendar multiple", "https://www.9ui.dev/docs/components/calendar", ["calendar", "button"]],
+  ["calendar-multiple-demo", "Calendar multiple", "https://www.9ui.dev/docs/components/calendar", ["calendar"]],
   ["calendar-range-demo", "Calendar range", "https://www.9ui.dev/docs/components/calendar", ["calendar", "button"]],
   ["calendar-single-demo", "Calendar single", "https://www.9ui.dev/docs/components/calendar", ["calendar", "button"]],
   ["command-demo", "Command", "https://www.9ui.dev/docs/components/command", ["button"]],
