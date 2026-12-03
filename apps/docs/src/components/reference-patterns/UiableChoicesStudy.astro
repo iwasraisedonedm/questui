@@ -24,11 +24,12 @@ const taskOptions=opts(tasks);
 const operatorOptions=opts(names).map((option,i)=>({...option,detail:i===0?'Maintainer':i===3?'Away':'Reviewer',disabled:i===3}));
 const radioOptions:Record<string,string[]>={box:['Local','Cloud','Server'],'choice-card':['Plus','Pro','Enterprise'],colors:['Neutral','Danger','Warning','Success','Info','Accent'],description:['Standard','Comfortable','Compact'],disabled:['Available','Unavailable'],fieldset:['Starter','Team','Enterprise'],invalid:['Email only','SMS only'],list:['Public','Team only','Private'],sizes:['XS','SM','MD','LG','XL']};
 const explanations:Record<string,string[]>={box:['Stored on this device','Synced across devices','Dedicated host'],'choice-card':['For personal work','For teams','For large deployments'],description:['Default spacing','More breathing room','Higher information density'],list:['Anyone can view','Workspace members only','Only you can view']};
-const swPairs:Record<string,string[]>={'choice-card':['Share across devices','Enable notifications'],description:['Share across devices'],disabled:['Unavailable setting'],invalid:['Accept rules before enabling'],sizes:['Compact alerts','Daily summary','Priority alerts'],square:['Publish summaries','Sync settings','Share reports'],outline:['Enable notice queue'],'color-options':colors,'animated-stretch':['Enable activity alerts'],'animated-theme':['Celestial theme','Stretchy theme'],'toggle-theme':['Night view']};
+const swPairs:Record<string,string[]>={'choice-card':['Share across devices','Enable notifications'],description:['Share across devices'],disabled:['Unavailable setting'],invalid:['Accept rules before enabling'],sizes:['Compact alerts','Daily summary','Priority alerts'],square:['Publish summaries','Sync settings','Share reports'],outline:['Enable notice queue'],'color-options':colors,'animated-stretch':['Enable activity alerts']};
 const toggleOptions:Record<string,string[]>={animated:['Like','Upvote'],disabled:['Unavailable','Unavailable outline'],icon:['Playback','Mute','Microphone','Visibility','Lock'],outline:['Italic','Bold'],sizes, text:['Italic']};
 const layoutLabels:Record<string,string[]>={'animated-toolbar':['Select','Hand','Pen','Shapes','Text','Eraser'],disabled:['Bold','Italic','Strike'], 'filled-icon':['Bookmark','Favorite','Star','Pin','Notify'],'font-weight-selector':['Light','Normal','Medium','Bold'],outline:['All','Missed'], sizes:['Top','Bottom','Left','Right'],spacing:['Top','Bottom','Left','Right'],vertical:['Bold','Italic','Underline']};
 const glyphs=['◇','▦','▣','±','◐','×'];
-const statusField=group&&!toggleGroup||sw&&variant.includes('theme');
+const statusField=group&&!toggleGroup;
+const themedSwitch=sw&&(switchTreatment?.variant==='animated-theme'||switchTreatment?.variant==='toggle-theme');
 const pressed=referencePressedButton('uiable-'+id);
 ---
 <tui-uiable-choices class="tui-flow" data-kind={family} data-choice-case={variant}>
@@ -68,15 +69,32 @@ const pressed=referencePressedButton('uiable-'+id);
   <legend class="tui-label">Accent preference</legend>
   {radioOptions.colors.map((label,i)=><label class={'tui-frame px-2 ui2-accent-'+i}><input type="radio" name={stem} value={label} checked={i===0}/> {label}</label>)}
 </fieldset>}
-{sw&&<fieldset class:list={['tui-flow',variant==='choice-card'&&'tui-frame tui-cell-inset','ui2-switch-'+variant]}>
-  <legend class="tui-label">{variant.includes('theme')?'Appearance':'Workspace settings'}</legend>
+{themedSwitch&&<div class="tui-flow">
+  {variant==='animated-theme'?<>
+    <section id={stem+'-sky'} data-tui-theme="tokyo-night-light" class="tui-frame tui-cell-inset bg-terminal-panel tui-flow" aria-label="Routing panel">
+      <div class="tui-type-meta">ROUTING PANEL</div>
+      <Switch {...switchTreatment?.props} themeTarget={stem+'-sky'} label="Dark mode for routing" />
+      <div class="tui-type-body">Throughput · 18 runs</div>
+    </section>
+    <section id={stem+'-stretch'} data-tui-theme="tokyo-night-dark" class="tui-frame tui-cell-inset bg-terminal-panel tui-flow" aria-label="Capacity panel">
+      <div class="tui-type-meta">CAPACITY PANEL</div>
+      <Switch themeStyle="stretch" themeTarget={stem+'-stretch'} label="Dark mode for capacity" checked />
+      <div class="tui-type-body">Available · 8 workers</div>
+    </section>
+  </>:<section id={stem+'-modes'} data-tui-theme="tokyo-night-dark" class="tui-frame tui-cell-inset bg-terminal-panel tui-flow" aria-label="Dispatch settings">
+    <div class="tui-type-meta">DISPLAY PREFERENCE</div>
+    <Switch {...switchTreatment?.props} themeTarget={stem+'-modes'} label="Dark mode for dispatch" hideLabel checked />
+    <div class="tui-type-body">Dispatch · tools workspace</div>
+  </section>}
+</div>}
+{sw&&!themedSwitch&&<fieldset class:list={['tui-flow',variant==='choice-card'&&'tui-frame tui-cell-inset','ui2-switch-'+variant]}>
+  <legend class="tui-label">Workspace settings</legend>
   {swPairs[variant].map((label,i)=><Switch {label} {...(productionChoice?.exportName==='Switch'?productionChoice.props:{})} {...switchTreatment?.props}
     tone={switchTreatment&&'tones' in switchTreatment?switchTreatment.tones[i]:undefined}
     controlSize={switchTreatment&&'sizes' in switchTreatment?switchTreatment.sizes[i]:undefined}
-    name={stem+'-'+i} value="enabled" checked={switchTreatment?.variant==='tones'||switchTreatment?.variant==='square'&&i===0} data-ui2-switch
+    name={stem+'-'+i} value="enabled" checked={switchTreatment?.variant==='tones'||switchTreatment?.variant==='square'&&i===0}
     aria-describedby={['description','invalid'].includes(variant)?stem+'-help':undefined}/>)}
   {['description','invalid'].includes(variant)&&<p id={stem+'-help'} class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']}>{variant==='invalid'?'Review the policy first.':'Your sample setting follows your local profile.'}</p>}
-  {variant.includes('theme')&&<span class="tui-frame tui-cell-inset ui2-switch-preview">Appearance sample</span>}
 </fieldset>}
 {toggle&&<div class="tui-inline-flow">
   {toggleOptions[variant].map((label,i)=><Button pressedStyle={pressed?.props.pressedStyle} size={variant==='sizes'?(['sm','md','lg'] as const)[i]:'sm'}
@@ -173,13 +191,7 @@ const pressed=referencePressedButton('uiable-'+id);
         const sample=this.querySelector<HTMLElement>('[data-choice-weight]');
         if(sample)sample.dataset.weight=on?(control.dataset.choiceLabel??'').toLowerCase():'normal';
       };
-      if(formType==='switch'&&variant?.includes('theme')){
-        const preview=this.querySelector<HTMLElement>('.ui2-switch-preview');
-        this.onchange=()=>{
-          const active=!!this.querySelector('[data-ui2-switch]:checked');preview?.toggleAttribute('data-preview-dark',active);
-          if(level)level.textContent=active?'Inverse preview active.':'Default preview active.';
-        };
-      }
+
     }
   }
   if(!customElements.get('tui-uiable-choices'))customElements.define('tui-uiable-choices',TuiUiableChoice);
@@ -188,6 +200,5 @@ const pressed=referencePressedButton('uiable-'+id);
   .ui2-choice-vertical { flex-direction:column; align-items:flex-start; }
   .ui2-accent-0 { accent-color:var(--tui-success); }.ui2-accent-1 { accent-color:var(--tui-danger); }.ui2-accent-2 { accent-color:var(--tui-warning); }.ui2-accent-3 { accent-color:var(--tui-accent); }
   tui-uiable-choices [aria-pressed=true]:not([data-button-pressed-style]) { color:var(--tui-accent);background:var(--tui-raised); }
-  tui-uiable-choices [data-preview-dark] { color:var(--tui-bg);background:var(--tui-fg); }
   tui-uiable-choices [data-weight=light] {font-weight:300;} tui-uiable-choices [data-weight=medium] {font-weight:500;} tui-uiable-choices [data-weight=bold] {font-weight:700;}
 </style>

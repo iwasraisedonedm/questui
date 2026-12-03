@@ -131,6 +131,16 @@ export function referenceNativeAlert(id) {
 
 /** @param {string} id */
 export function referenceSwitchTreatment(id) {
+  const themed = /** @type {const} */ ({
+    'uiable-switch-animated-theme': { props:{themeStyle:'celestial'}, variant:'animated-theme',
+      contentNote:'Set themeTarget to the real caller-owned element ID. Its data-tui-theme changes between dayTheme and nightTheme. Use themeStyle="stretch" for the companion stretch treatment. Motion is optional and no setting is stored by the component.' },
+    'uiable-switch-toggle-theme': { props:{themeStyle:'icons'}, variant:'toggle-theme',
+      contentNote:'Set themeTarget to the real caller-owned element ID. The switch and labeled Light mode / Dark mode shortcuts stay in sync with that target. For a global preference explicitly target the document root and manage persistence in the host.' },
+  });
+  if (Object.hasOwn(themed,id)) return {
+    exportName: /** @type {const} */ ('Switch'), registry:'/r/switch.json',
+    ...themed[/** @type {keyof typeof themed} */ (id)],
+  };
   const cases = /** @type {const} */ ({
     'uiable-switch-animated-stretch': { props:{motion:'stretch'}, variant:'stretch' },
     'uiable-switch-color-options': { props:{}, tones:['success','info','warning','danger'], variant:'tones' },
