@@ -11,14 +11,21 @@ type Props = Omit<HTMLAttributes<'select'>, 'multiple' | 'value'> & {
   searchPlaceholder?: string;
   emptyMessage?: string;
   removeLabel?: string;
+  creatable?: boolean;
+  createdValuePrefix?: string;
+  createLabels?: { action?:string; title?:string; name?:string; confirm?:string; cancel?:string; conflict?:string };
 };
 const {
   label, options, values = [], removableTags=false, searchable=false, optionIndicator='check',
   searchPlaceholder='Filter options…', emptyMessage='No matching options.', removeLabel='Remove',
-  size = 4, class: className, id, ...attributes
+  creatable=false, createdValuePrefix='', createLabels={}, size = 4, class: className, id, ...attributes
 } = Astro.props;
 const inputId = id ?? `tui-multi-select-${crypto.randomUUID()}`;
 const searchId = inputId+'-search', listId=inputId+'-list';
+const adding = searchable && creatable;
+const addAction = createLabels.action ?? 'Create';
+const addTitle = createLabels.title ?? 'Create a new label';
+
 ---
 <div class="tui-selection-field" data-tui-multi-tags={searchable || removableTags ? true : undefined} data-remove-label={searchable || removableTags ? removeLabel : undefined}>
   <label class="tui-label" id={inputId+'-label'} for={inputId}>{label}</label>
@@ -38,9 +45,29 @@ const searchId = inputId+'-search', listId=inputId+'-list';
         aria-disabled={option.disabled || undefined} data-multi-row={index}>
         <span class="tui-multi-mark" aria-hidden="true"></span><span>{option.label}</span>
       </li>)}
+      {adding&&<li id={listId+'-create'} role="option" aria-haspopup="dialog" aria-selected="false" data-tui-multi-create hidden>
+        <span class="tui-multi-mark" aria-hidden="true">+</span><span data-tui-multi-create-label>{addAction}</span>
+      </li>}
     </ul>
     <p class="tui-combobox__empty" data-tui-multi-empty hidden>{emptyMessage}</p>
     <span class="sr-only" aria-live="polite" data-tui-multi-status></span>
+    {adding&&<>
+      <template data-tui-multi-row-template><li role="option" aria-selected="false">
+        <span class="tui-multi-mark" aria-hidden="true"></span><span></span>
+      </li></template>
+      <dialog class="tui-dialog tui-multi-create-dialog" aria-labelledby={inputId+'-create-title'} data-tui-multi-dialog
+        data-prefix={createdValuePrefix} data-action={addAction} data-conflict={createLabels.conflict ?? 'That value already belongs to another option. Choose a different label.'}>
+        <div class="tui-dialog__header"><h2 id={inputId+'-create-title'}>{addTitle}</h2></div>
+        <div class="tui-dialog__body tui-flow">
+          <label class="tui-label" for={inputId+'-new-value'}>{createLabels.name ?? 'Label name'}</label>
+          <input class="tui-control" id={inputId+'-new-value'} type="text" autocomplete="off" maxlength="96" required disabled autofocus data-tui-multi-draft />
+          <div class="tui-inline-flow">
+            <button class="tui-control" type="button" data-tui-multi-cancel>{createLabels.cancel ?? 'Cancel'}</button>
+            <button class="tui-control" type="button" data-tui-multi-confirm>{createLabels.confirm ?? 'Add label'}</button>
+          </div>
+        </div>
+      </dialog>
+    </>}
   </div>}
 </div>
 
@@ -58,16 +85,26 @@ const searchId = inputId+'-search', listId=inputId+'-list';
       const empty=search?.querySelector<HTMLElement>('[data-tui-multi-empty]');
       const status=search?.querySelector<HTMLElement>('[data-tui-multi-status]');
       const error=search?.querySelector<HTMLElement>('[data-tui-multi-invalid]');
+      const dialog=search?.querySelector<HTMLDialogElement>('[data-tui-multi-dialog]');
+      const draft=dialog?.querySelector<HTMLInputElement>('[data-tui-multi-draft]');
+      const template=search?.querySelector<HTMLTemplateElement>('[data-tui-multi-row-template]');
+      const createRow=results?.querySelector<HTMLElement>('[data-tui-multi-create]');
+      const createLabel=createRow?.querySelector<HTMLElement>('[data-tui-multi-create-label]');
+      const canCreate=Boolean(dialog&&draft&&template&&createRow&&typeof dialog.showModal==='function');
       const options=[...select.options];
+      const initialCount=options.length;
       const rows=results?[...results.querySelectorAll<HTMLElement>('[data-multi-row]')]:[];
       const description=select.getAttribute('aria-describedby')??'';
       const initialInvalid=select.getAttribute('aria-invalid');
       const disabledAt=()=>select.matches(':disabled');
-      let activeRow=-1;
+      const keyOf=(name:string)=>name.normalize('NFKC').trim().toLocaleLowerCase();
+      const exactOption=(name:string)=>options.findIndex(option=>keyOf(option.label)===keyOf(name));
+      let activeRow=-1, previousQuery='';
       const activate=(index=-1)=>{
         activeRow=index;
         for(const [i,row] of rows.entries())row.toggleAttribute('data-active',i===index);
-        const node=rows[index];
+        createRow?.toggleAttribute('data-active',index===rows.length);
+        const node=index===rows.length?createRow:rows[index];
         if(query&&node&&results) {
           query.setAttribute('aria-activedescendant',node.id);
           const panel=results.getBoundingClientRect(), item=node.getBoundingClientRect();
@@ -77,15 +114,19 @@ const searchId = inputId+'-search', listId=inputId+'-list';
       };
       const filter=(open:boolean)=>{
         if(!query||!results||!empty)return;
-        const term=query.value.normalize('NFKC').trim().toLocaleLowerCase();
+        const typed=query.value.trim();
+        const term=keyOf(typed);
         if(!open)query.value='';
         for(const [i,row] of rows.entries())
-          row.hidden=open&&!options[i].label.normalize('NFKC').toLocaleLowerCase().includes(term);
-        const hasMatches=rows.some(row=>!row.hidden);
+          row.hidden=open&&!keyOf(options[i].label).includes(term);
+        const offerCreate=canCreate&&open&&Boolean(term)&&exactOption(typed)<0;
+        if(createRow)createRow.hidden=!offerCreate;
+        if(offerCreate&&createLabel)createLabel.textContent=(dialog?.dataset.action??'Create')+' “'+typed+'”';
+        const hasMatches=offerCreate||rows.some(row=>!row.hidden);
         results.hidden=!open||!hasMatches;
         empty.hidden=!open||hasMatches;
         query.setAttribute('aria-expanded',String(!results.hidden));
-        if(!open||rows[activeRow]?.hidden)activate();
+        if(!open||(activeRow===rows.length?!offerCreate:rows[activeRow]?.hidden))activate();
         if(open&&status)status.textContent=hasMatches?'':empty.textContent;
       };
       const reflectValidity=(reset=false)=>{
@@ -124,7 +165,69 @@ const searchId = inputId+'-search', listId=inputId+'-list';
         select.dispatchEvent(new Event('input',{bubbles:true}));
         select.dispatchEvent(new Event('change',{bubbles:true}));
       };
+      const openCreate=()=>{
+        if(!canCreate||!query||!dialog||!draft||dialog.open||disabledAt()||createRow?.hidden)return;
+        previousQuery=query.value;
+        draft.value=previousQuery.trim().slice(0,96);
+        draft.disabled=false;
+        draft.setCustomValidity('');
+        dialog.returnValue='';
+        dialog.showModal();
+      };
+      const confirmCreate=()=>{
+        if(!dialog?.open||!draft||!template||!results||!createRow||disabledAt())return;
+        const text=draft.value.trim();
+        const match=exactOption(text);
+        if(match>=0&&!options[match].matches(':disabled')){
+          options[match].selected=true;
+          changed();
+          dialog.close('commit');
+          return;
+        }
+        const value=(dialog.dataset.prefix??'')+text;
+        if(!text||text.length>96){
+          draft.value=text;
+          draft.reportValidity();
+          return;
+        }
+        if(match>=0||options.some(option=>keyOf(option.value)===keyOf(value))){
+          draft.setCustomValidity(dialog.dataset.conflict??'Choose a different label.');
+          draft.reportValidity();
+          return;
+        }
+        const row=template.content.firstElementChild?.cloneNode(true);
+        if(!(row instanceof HTMLElement)||!row.lastElementChild)return;
+        const option=new Option(text,value,false,true);
+        row.id=results.id+'-'+rows.length;
+        row.dataset.multiRow=String(rows.length);
+        row.lastElementChild.textContent=text;
+        activate();
+        select.add(option);
+        options.push(option);
+        results.insertBefore(row,createRow);
+        rows.push(row);
+        changed();
+        dialog.close('commit');
+      };
+      if(canCreate&&dialog&&draft) {
+        dialog.querySelector('[data-tui-multi-cancel]')?.addEventListener('click',()=>dialog.close('cancel'));
+        dialog.querySelector('[data-tui-multi-confirm]')?.addEventListener('click',confirmCreate);
+        draft.addEventListener('input',()=>draft.setCustomValidity(''));
+        draft.addEventListener('keydown',event=>{
+          if(event.key==='Enter'&&!event.isComposing){event.preventDefault();confirmCreate();}
+        });
+        dialog.addEventListener('close',()=>{
+          draft.disabled=true;
+          draft.setCustomValidity('');
+          if(!query||dialog.returnValue==='reset')return;
+          const preserve=dialog.returnValue!=='commit';
+          if(document.activeElement!==query)query.focus();
+          query.value=preserve?previousQuery:'';
+          filter(preserve);
+        });
+      }
       const choose=(i:number)=>{
+        if(i===rows.length){openCreate();return;}
         const option=options[i];
         if(!query||!option||disabledAt()||option.matches(':disabled')||rows[i].hidden)return;
         option.selected=!option.selected;
@@ -157,6 +260,7 @@ const searchId = inputId+'-search', listId=inputId+'-list';
             event.preventDefault();
             if(results.hidden)filter(true);
             const available=rows.map((row,i)=>!row.hidden&&!options[i].matches(':disabled')?i:-1).filter(i=>i>=0);
+            if(createRow&&!createRow.hidden)available.push(rows.length);
             if(!available.length)return;
             const i=available.indexOf(activeRow);
             const step=event.key==='ArrowDown'?1:-1;
@@ -164,7 +268,16 @@ const searchId = inputId+'-search', listId=inputId+'-list';
             activate(available[next]);
           } else if(event.key==='Enter'&&!results.hidden) {
             event.preventDefault();
-            choose(activeRow);
+            if(activeRow>=0)choose(activeRow);
+            else if(canCreate&&query.value.trim()) {
+              const match=exactOption(query.value);
+              if(match>=0&&!options[match].matches(':disabled')){
+                options[match].selected=true;
+                changed();
+                query.value='';
+                filter(false);
+              } else openCreate();
+            }
           } else if(event.key==='Escape'&&(!results.hidden||!empty?.hidden)) {
             event.preventDefault();
             filter(false);
@@ -173,6 +286,7 @@ const searchId = inputId+'-search', listId=inputId+'-list';
         results.addEventListener('mousedown',event=>event.preventDefault());
         results.addEventListener('click',event=>{
           if(event.target instanceof Element) {
+            if(createRow?.contains(event.target)){openCreate();return;}
             const row=event.target.closest<HTMLElement>('[data-multi-row]');
             if(row&&results.contains(row)&&row.dataset.multiRow!==undefined)choose(Number(row.dataset.multiRow));
           }
@@ -193,6 +307,10 @@ const searchId = inputId+'-search', listId=inputId+'-list';
       select.addEventListener('change',sync);
       select.form?.addEventListener('reset',event=>window.setTimeout(()=>{
         if(event.defaultPrevented||!select.isConnected)return;
+        if(dialog?.open)dialog.close('reset');
+        if(draft)draft.disabled=true;
+        for(const row of rows.splice(initialCount))row.remove();
+        for(const option of options.splice(initialCount))option.remove();
         filter(false);
         sync();
         reflectValidity(true);
@@ -219,4 +337,7 @@ const searchId = inputId+'-search', listId=inputId+'-list';
   [aria-selected="true"]>.tui-multi-mark::before{content:'✓'}
   [data-active]{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:calc(-1 * var(--tui-geometry-emphasis))}
   @media(forced-colors:active){[data-active]{outline-color:Highlight}.tui-multi-mark{color:CanvasText}}
+  .tui-multi-create-dialog:modal{overflow:auto;overscroll-behavior:contain}
+  .tui-multi-create-dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
+  .tui-multi-create-dialog input{inline-size:100%;min-inline-size:0}
 </style>

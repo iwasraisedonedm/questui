@@ -698,3 +698,16 @@ Tab moves on, and form reset restores initial selections. Read the native
 repeated values with `FormData.getAll(name)`. Without JavaScript the field
 stays a named native multiple select. As with all form inputs, validate
 submitted IDs on the server.
+
+
+For caller workflows that accept new labels, add `creatable` to
+`MultiSelect searchable`. An unmatched nonempty query offers a Create option;
+choosing it or pressing Enter opens a native confirmation dialog. Cancel or
+Escape leaves the selection unchanged. An existing exact label reuses its
+stable option value. A new confirmed label adds a selected option to the named
+native select. Its submitted value is the trimmed text, optionally preceded
+by `createdValuePrefix` (for example, `"new:"`), with collisions rejected.
+The host must validate new text and separately decide whether to persist it.
+Form reset removes locally added options. Without JavaScript, the native
+multiple select still works for existing options; creation requires script.
+Use `createLabels` to localize the dialog labels and conflict message.
