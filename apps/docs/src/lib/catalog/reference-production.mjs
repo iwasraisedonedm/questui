@@ -447,6 +447,24 @@ export function referenceComboBox(id) {
   };
 }
 
+const searchableMultiCases = /** @type {const} */ ({
+  'nine-combobox-multiple-demo': ['searchable-languages','check'],
+  'uiable-combobox-multiple': ['searchable-frameworks','check'],
+  'uiable-combobox-with-checkbox': ['searchable-checklist','box'],
+});
+
+/** @param {string} id */
+export function referenceSearchableMultiSelect(id) {
+  if (!Object.hasOwn(searchableMultiCases,id)) return undefined;
+  const [variant,optionIndicator]=searchableMultiCases[/** @type {keyof typeof searchableMultiCases} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('MultiSelect'), registry:'/r/multi-select.json', variant,
+    props:{searchable:true,optionIndicator},
+    contentNote:'Pass a named field, real options with unique stable values and optional selected values. Filtering does not change selection. Choose or remove values independently; the named native select submits repeated values and also works without scripts.'
+      +(optionIndicator==='box'?' Checkbox marks reflect listbox selection without nesting controls.':''),
+  };
+}
+
 const formCompositions = /** @type {const} */ ({
   'nine-input-with-icons-demo': ['password-icons', ['InputGroup', 'Label', 'Button'], 'Put a decorative glyph in before and a type=button reveal action in after. Connect aria-controls to the named password Input and toggle its native type and Show/Hide text.'],
   'uiable-input-button-group': ['search-framed', ['Label','Button'], 'Use a named search field and an explicit submit button in a framed inline row. Put them in a search form with a real GET destination.'],
@@ -1297,7 +1315,7 @@ export function referenceProduction(id) {
   if (date) return date;
   const empty = referenceEmptyState(id);
   if (empty) return empty;
-  const comboBox = referenceTextAutocomplete(id) ?? referenceComboBox(id);
+  const comboBox = referenceTextAutocomplete(id) ?? referenceComboBox(id) ?? referenceSearchableMultiSelect(id);
   if (comboBox) return comboBox;
   const nativeForm = referenceNativeFormComposition(id);
   if (nativeForm) return nativeForm;
