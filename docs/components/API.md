@@ -362,7 +362,7 @@ Charts accept bounded dashboard datasets, filter invalid values and provide exac
 | `Rating` | Keyboard-native numeric rating radio group. Use `presentation="star"` for decorative star glyphs and `allowClear` for an explicit empty-value option when not required. |
 | `QuantityInput` | Native bounded number input with increment and decrement buttons. |
 | `CurrencyInput` | Decimal currency amount input with explicit currency code; server should parse decimal amounts exactly. |
-| `Autocomplete` | Native datalist suggestions allowing free text; not a restricted combobox. |
+| `Autocomplete` | Native datalist by default; optional free-text list/inline enhancement with grouped, limited or fuzzy suggestions. See below. |
 | `Hero` | Marketing hero with heading, supporting copy, CTA and custom slot. |
 | `FeatureGrid` | Responsive numbered feature cards with links. |
 | `PricingTable` | Plan comparison cards with feature lists and optional selection links. |
@@ -590,3 +590,12 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 | `TagGroup` | Render labeled tags. Provide removeName only when a real form needs to receive the requested removal. |
 | `ScrollSpy` | Token-styled AnchorNav that tracks same-page sections and sets aria-current=location. Links work without scripts. |
 | `ColorSwatch` | Displays a labeled six-digit hex color; decorative is available when accompanying text already conveys the value. |
+
+
+### Autocomplete
+
+`name` and `label` identify a normal text field. Use `inputId` for a specific control ID, plus `value`, `required`, `placeholder` or `emptyText` as needed. Pass `options` as strings or `{ value, description? }`; pass `groups` as `{ label, options }` arrays. The form submits the actual text, including values not in the suggestions. Use ComboBox when the user must choose from a controlled inventory instead.
+
+- `mode="native"` (default) uses a browser datalist. `mode="list"` adds a keyboard-operable list, and `mode="inline"` also offers a selected suffix while typing. Without scripts both enhanced modes fall back to the datalist and ordinary free-text submission.
+- `autoHighlight` marks the first match without changing the typed value. Enter accepts the active option; Escape closes the list without accepting it. Inline mode also accepts a completion with the forward arrow; blur and unaccepted form submission keep the typed text.
+- `limit` caps the displayed matches and reports how many are omitted. `match="fuzzy"` searches titles and descriptions, ignores case and accents and matches ordered abbreviations; descriptions stay display-only. No request is made for suggestions.
