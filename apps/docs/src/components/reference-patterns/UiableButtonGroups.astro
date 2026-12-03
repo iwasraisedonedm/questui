@@ -107,15 +107,20 @@ const destinations = [
     <Button size="sm" variant="secondary" pressedStyle="accent" data-like aria-pressed="false"><span aria-hidden="true">+</span> Like</Button><Separator vertical aria-hidden="true" />
     <Button size="sm" variant="secondary" href="/terminal-patterns/">Related patterns</Button>
   </ButtonGroup>}
-  {id === 'uiable-button-group-toolbar' && <div class="tui-flow">
-    <div class="tui-inline-flow">
-      <Select aria-label="Preview spacing" data-typeface><option value="mono">Mono</option><option value="system">System</option></Select>
-      <ButtonGroup class="w-fit" label="Text formatting">
-        {['Bold','Italic','Underline'].map(label=><Button size="sm" aria-label={label} variant="outline" aria-pressed="false" data-format={label.toLowerCase()}>{label[0]}</Button>)}
-      </ButtonGroup>
-    </div>
-    <p class="tui-frame tui-cell-inset" data-format-sample>Inspect preview text</p>
-  </div>}
+  {id === 'uiable-button-group-toolbar' && <form class="tui-flow" data-format-settings>
+    <button type="submit" hidden disabled>Settings are local to this preview</button>
+    <ButtonGroup {...grouped?.props} label="Text formatting">
+      <Select aria-label="Font family" name="fontFamily">
+        <option value="mono">Monospace</option><option value="sans">System Sans</option><option value="serif">Serif</option>
+      </Select>
+      {Object.entries({bold:'Bold',italic:'Italic',underline:'Underline'}).map(([key,label])=><label data-group-toggle title={label}>
+        <input type="checkbox" name={key} aria-label={label} value="1" />
+        <span aria-hidden="true" class={key==='bold'?'font-bold':key}>{label[0]}</span>
+      </label>)}
+    </ButtonGroup>
+    <p class="tui-frame tui-cell-inset" data-format-sample>North dock is ready for dispatch.</p>
+    <div><Button type="reset" size="sm" variant="outline">Reset formatting</Button></div>
+  </form>}
   {['input','dropdown','popover','select','social'].some(k=>id === 'uiable-button-group-'+k) && <p class="tui-type-meta" role="status" data-uiable-feedback>Local sample; no external changes.</p>}
 </tui-uiable-actions>
 <script>
@@ -148,9 +153,6 @@ const destinations = [
           setTimeout(()=>URL.revokeObjectURL(url),1000);
         });
       }
-      const sample = this.querySelector<HTMLElement>('[data-format-sample]');
-      const font = this.querySelector<HTMLSelectElement>('[data-typeface]');
-      if (font && sample) font.onchange = () => sample.classList.toggle('font-sans', font.value === 'system');
       this.onclick = (event) => {
         const button = event.target instanceof HTMLElement ? event.target.closest('button') : null;
         if (!button) return;
@@ -159,12 +161,6 @@ const destinations = [
           button.setAttribute('aria-pressed', String(on));
           return on;
         };
-        if (button.dataset.format && sample) {
-          const styles: Record<string,string> = {bold:'font-bold',italic:'italic',underline:'underline'};
-          const style = styles[button.dataset.format];
-          if (style) sample.classList.toggle(style, toggle());
-          return;
-        }
         if (!result) return;
         if (button.hasAttribute('data-like')) {
           result.textContent = toggle() ? 'Liked: 1,501.' : 'Likes: 1,500.';
@@ -194,4 +190,9 @@ const destinations = [
 <style>
   [data-download-draft][hidden] { display:none; }
   [data-draft-files] { overflow-wrap:anywhere; }
+  [data-format-settings]:has(select option[value="sans"]:checked) [data-format-sample] { font-family:system-ui,sans-serif; }
+  [data-format-settings]:has(select option[value="serif"]:checked) [data-format-sample] { font-family:ui-serif,serif; }
+  [data-format-settings]:has(input[name="bold"]:checked) [data-format-sample] { font-weight:700; }
+  [data-format-settings]:has(input[name="italic"]:checked) [data-format-sample] { font-style:italic; }
+  [data-format-settings]:has(input[name="underline"]:checked) [data-format-sample] { text-decoration:underline; }
 </style>
