@@ -1171,6 +1171,17 @@ export function referenceProduction(id) {
   if (otp) return otp;
   const overview = referenceOverviewChoice(id);
   if (overview) return overview;
+  if (id === 'nine-card-demo') return {
+    exportName:'Card', registry:'/r/card.json', props:{class:'max-w-96'}, slots:['footer'],
+    parts:[
+      {exportName:'Input',registry:'/r/input.json',props:{type:'email',size:'sm',required:true}},
+      {exportName:'Label',registry:'/r/label.json',props:{}},
+      {exportName:'Button',registry:'/r/button.json',props:{type:'submit',size:'sm'}},
+      {exportName:'Avatar',registry:'/r/avatar.json',props:{size:'sm'}},
+      {exportName:'Clipboard',registry:'/r/clipboard.json',props:{layout:'field',buttonLabel:'Copy link'}},
+    ],
+    contentNote:'Use a real POST action with a named, visibly labeled email input and submit action. Render caller-owned quota and invited members with optional avatars, including empty or exhausted states. Put Clipboard in the footer with a caller-issued join URL; omit it when link sharing is unavailable. Keep invite authorization and quota enforcement on the server.',
+  };
   if (id === 'nine-pagination-demo') return {
     exportName:'Pagination', registry:'/r/pagination.json',
     props:{siblings:1,showLastPage:false,showDirectionLabels:true},

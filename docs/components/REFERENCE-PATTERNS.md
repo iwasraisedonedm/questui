@@ -84,9 +84,10 @@ not as new standalone exports.
 | Native share popover with a selectable clipboard field | 1 |
 | Directional tooltip with four placements | 1 |
 | Compact page navigation with labeled directions and an ellipsis | 1 |
-| **Total** | **480 of 600** |
+| Invite card with member list, named form, and share link | 1 |
+| **Total** | **481 of 600** |
 
-The remaining 120 source matches are not production variants. Continue with
+The remaining 119 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
