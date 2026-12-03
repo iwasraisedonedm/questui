@@ -1013,6 +1013,8 @@ export function referenceOverviewChoice(id) {
 }
 
 const groupedActionCases = /** @type {const} */ ({
+  'uiable-button-group-dropdown': [{ popupAlign:'group-start' }, ['Button','Menu'], 'Put a real Follow submitter and a separately named chevron Menu in the group. Supply stable command values and associate submit items with the real host POST form, including its thread identifier. Link navigational options to actual destinations and place destructive actions behind a host confirmation.'],
+  'uiable-button-group-popover': [{ popupAlign:'group-start' }, ['Button','Popover','Textarea','Label'], 'Place a real task destination and a separately named chevron Popover next to it. Render a named form in the disclosure with a visible label and a required named task field. Submit only on an explicit POST to the host; closing the disclosure does not save.'],
   'uiable-button-group-input': [{ class:'grid w-full max-w-[24ch] grid-cols-[minmax(0,1fr)_auto]' }, ['Label', 'Input', 'Button'], 'Use a search form with a real GET action, a Label linked to a required named search Input of size sm with class min-w-0, and a size sm outline submit Button with a meaningful name.'],
   'uiable-button-group-select': [{ class:'max-w-full min-w-0' }, ['Label', 'Select', 'Input', 'Button'], 'Use a named currency Select before a named number Input of size sm and class min-w-0 with the appropriate minimum and step, followed by a size sm submit Button. Provide an actual form destination, with POST for mutations.'],
   'uiable-button-group-size': [{ class:'w-fit max-w-full' }, ['Button'], 'Render the same adjacent destination links using Button in one size (sm, md or lg) per group. Name any icon-only destination.'],
@@ -1022,10 +1024,14 @@ const groupedActionCases = /** @type {const} */ ({
   'uiable-button-group-social': [{ class:'w-fit max-w-full' }, ['Button', 'Separator'], 'Pair a pressed-style submit Button and a genuine comments destination separated by a decorative vertical Separator. Supply the reaction state, count, and record ID from the caller and a POST action that toggles that record. Set aria-pressed from actual state, not a local optimistic counter.'],
 });
 
-const groupedActionSlugs = { Label:'label', Input:'input', Button:'button', Select:'select', Menu:'menu', Separator:'separator' };
+const groupedActionSlugs = { Label:'label', Input:'input', Button:'button', Select:'select', Menu:'menu', Separator:'separator',Popover:'popover',Textarea:'textarea' };
 
 /** @param {string} id */
 export function referenceGroupedAction(id) {
+  if (id === 'uiable-button-group-separator') return {
+    exportName:'Clipboard', registry:'/r/clipboard.json', variant:'paired-clipboard', props:{layout:'paired'},
+    contentNote:'Supply the actual source text, field label and optional form field name. The paired Copy/Paste controls share a decorative separator. Paste requires an explicit user gesture and writes only to the editable field; keyboard/device clipboard commands are the fallback.',
+  };
   if (id === 'uiable-button-group-qty-select') {
     return {
       exportName:'QuantityInput', registry:'/r/quantity-input.json', props:{presentation:'connected'},

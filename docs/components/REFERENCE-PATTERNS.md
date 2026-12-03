@@ -61,6 +61,7 @@ not as new standalone exports.
 | Native input layouts, validation, search and form compositions | 8 |
 | Editable ComboBox selection, highlight, clear and error recipes | 7 |
 | EmptyState media, surfaces, search, and native file recipes | 8 |
+| Connected conversation commands, task popover, and real clipboard actions | 3 |
 | Choice cards, verification, and responsive profile fields | 3 |
 | Compact display and selection calendars | 6 |
 | Native date selections, inline calendars, and named time controls | 11 |
@@ -90,9 +91,9 @@ not as new standalone exports.
 | Profile form with two named fields, hints, and errors | 1 |
 | Feedback sheet and four-sided native modal placements | 2 |
 | Bottom feedback drawer with clearable star rating and review | 1 |
-| **Total** | **494 of 600** |
+| **Total** | **497 of 600** |
 
-The remaining 106 source matches are not production variants. Continue with
+The remaining 103 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -128,6 +129,20 @@ blocked date is rejected when scripting is available; always repeat validation
 on the server, especially for native fallback requests. Named TimePicker
 fields carry wall-clock times separately from ISO calendar dates.
 
+
+### Connected disclosures and clipboard actions
+
+Use a named native disclosure next to a separate primary action. A Menu
+may contain real links and submit items from a caller-owned form. Supply
+the record ID and any anti-CSRF fields in that POST form. Keep destructive
+commands behind a separate confirmation screen. A task Popover can hold its
+own labeled form; opening or dismissing it never submits. Use
+`popupAlign="group-start"` to anchor either disclosure to the group.
+
+Clipboard's `layout="paired"` connects Copy and Paste around a single
+separator and one editable text field. Writes and reads require a user
+gesture, browser support, and permissions. The input remains usable with
+ordinary device Copy and Paste if programmatic access fails.
 
 ### Choice cards, verification, and responsive fields
 

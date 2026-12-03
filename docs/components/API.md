@@ -71,7 +71,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Tabs` | `tabs` (`{ id, label, content, disabled? }[]`), `label` (default `Tabs`) | First enabled tab is selected initially; when all are disabled, no tab is falsely marked selected and the first panel remains visible. Optional named slots match each tab `id`; otherwise uses its text `content`. Arrow Left/Right and Home/End move and activate enabled tabs. |
 | `SidebarLayout` | `sidebarWidth` (default `16rem`) | `sidebar` named slot plus default main content slot. |
 | `Navigation` | `items` (`{ href, label, current? }[]`), `label`, `orientation`: `horizontal`, `vertical` | Renders a labelled navigation landmark. |
-| `Menu` | `label` (default `Open menu`), `items` (`{ href, label, disabled? }[]`) | Native disclosure containing links; Escape closes the menu and returns focus to the summary. Disabled items render as non-interactive text. Default slot follows the item list for custom content. |
+| `Menu` | `label` (default `Open menu`), `items` (`{ href, label, disabled? }[]`) | Native disclosure with links or `{ label, submit: { name, value, form? } }` entries. Optional `divided` adds a boundary before an item; `tone="danger"` highlights a destructive choice. Named `trigger` slot renders custom summary content. Escape closes and returns focus; disabled actions cannot submit. Default slot follows the item list. |
 | `BreadCrumbs` | `items` (`{ href?, label, current? }[]`), `label`, `separator` (default `/`) | Renders an ordered breadcrumb navigation landmark. |
 | `View` | `columns` in `ch`, `rows` in `lh`, `tabindex` (defaults to `0`) | Default slot; sets character-cell dimensions and can receive keyboard focus for native overflow scrolling. Set `tabindex={-1}` to remove it from sequential focus. |
 
@@ -552,7 +552,7 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 
 | Component | API |
 | --- | --- |
-| `ButtonGroup` | Required label; horizontal or vertical orientation. Pass direct buttons or links; each retains native focus. |
+| `ButtonGroup` | Required label; horizontal or vertical orientation. Pass direct buttons or links; each retains native focus. `popupAlign="group-start"` anchors an adjacent Menu or Popover to the group. |
 | `ToastStack` | Dispatch tui-toast on the stack root with detail { message, heading?, tone? }. Notices dismiss explicitly; the application owns outcomes. |
 | `InputGroup` | The default slot is the named field; before and after slots accept addons. Give interactive children their own accessible names. |
 | `PhoneInput` | Native telephone autofill. When supplied, the callingCode select submits its own named value. No inferred country or automatic normalization. |
@@ -571,7 +571,7 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 | `KanbanBoard` | Caller-owned lanes and cards. Drag or use each card’s native selector; tui-card-move emits the latest card and lane. No persistence. Use readOnly for a status snapshot with no move controls, drag handles, or submitted lane values. |
 | `IconTile` | Square semantic glyph tile. Use a glyph or SVG slot; provide a meaningful label unless decorative. |
 | `PaletteField` | Named native radio palette of labeled six-digit hex colors; visible labels keep color from being the only cue. |
-| `Clipboard` | Accessible copy control for plain text. Copy needs the Clipboard API and an explicit gesture; the value remains selectable. Use layout="inline" to put the value and Copy action on one row, or layout="field" for a labeled read-only text input beside Copy. |
+| `Clipboard` | Accessible copy control for plain text. Copy needs the Clipboard API and an explicit gesture; the value remains selectable. Use layout="inline" to put the value and Copy action on one row, or layout="field" for a labeled read-only text input beside Copy. `layout="paired"` connects Copy and Paste around an editable field with optional `name`; paste requires browser permission. |
 | `PeriodField` | Native date, time, date-time, week, month, or year field. An optional end field submits a distinct value. The caller validates range order. |
 | `PeriodCalendar` | Month, ISO week, or year selector using a named native radio grid; optional end select submits separately. Caller validates range order. |
 | `ScheduleBoard` | Compose canonical day, week, month, or agenda views. View links, event routing, and calendar state belong to the host. |

@@ -1,14 +1,26 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 import Button from './Button.astro';
-type Props=HTMLAttributes<'div'>&{value:string;label?:string;buttonLabel?:string; layout?:'stacked'|'inline'|'field'};
-const {value,label='Copy value',buttonLabel='Copy',layout='stacked',class:className,...attributes}=Astro.props;
+import ButtonGroup from './ButtonGroup.astro';
+import Separator from './Separator.astro';
+type Props=HTMLAttributes<'div'>&{value:string;label?:string;buttonLabel?:string; pasteLabel?:string; name?:string; layout?:'stacked'|'inline'|'field'|'paired'};
+const {value,label='Copy value',buttonLabel='Copy',pasteLabel='Paste',name,layout='stacked',class:className,...attributes}=Astro.props;
 ---
 <tui-clipboard class="tui-catalog-control">
-  <div {...attributes} role="group" aria-label={label} class:list={['tui-catalog-frame',layout!=='stacked'&&'tui-clipboard--inline',className]}>
+  <div {...attributes} role="group" aria-label={label} class:list={['tui-catalog-frame',(layout==='inline'||layout==='field')&&'tui-clipboard--inline',className]}>
+    {layout==='paired' ? <div class="tui-flow min-w-0">
+      <input class="w-full border border-terminal-control-line bg-terminal-bg text-terminal-fg tui-native-field tui-size-sm px-2 py-1 text-xs" aria-label={label} {name} {value} data-copy-value />
+      <div data-copy-actions hidden><ButtonGroup label={label+' clipboard actions'}>
+        <Button size="sm" variant="secondary" data-copy-button>{buttonLabel}</Button>
+        <Separator vertical aria-hidden="true" />
+        <Button size="sm" variant="secondary" data-paste-button hidden>{pasteLabel}</Button>
+      </ButtonGroup></div>
+      <p class="tui-type-meta" role="status" data-copy-result>Copy or paste this text with your device controls.</p>
+    </div> : <>
     {layout==='field' ? <input class="w-full border border-terminal-control-line bg-terminal-bg text-terminal-fg tui-native-field tui-size-sm px-2 py-1 text-xs" aria-label={label} {value} readonly data-copy-value /> : <code data-copy-value>{value}</code>}
     <div class="tui-catalog-actions" data-copy-actions hidden><Button size="sm" variant="secondary" data-copy-button>{buttonLabel}</Button></div>
     <p class="tui-type-meta" role="status" data-copy-result>Select the value to copy manually.</p>
+    </>}
   </div>
 </tui-clipboard>
 <script>
@@ -16,15 +28,31 @@ const {value,label='Copy value',buttonLabel='Copy',layout='stacked',class:classN
     private controller?:AbortController;
     connectedCallback(){
       const button=this.querySelector<HTMLButtonElement>('[data-copy-button]');
+      const paste=this.querySelector<HTMLButtonElement>('[data-paste-button]');
       const actions=this.querySelector<HTMLElement>('[data-copy-actions]');
       const value=this.querySelector<HTMLElement>('[data-copy-value]');
       const status=this.querySelector<HTMLElement>('[data-copy-result]');
-      if(this.controller||!button||!actions||!value||!status||!navigator.clipboard?.writeText)return;
+      if(this.controller||!button||!actions||!value||!status||!navigator.clipboard)return;
       this.controller=new AbortController();
-      actions.hidden=false;
+      const canCopy=typeof navigator.clipboard.writeText==='function';
+      const canPaste=!!paste&&value instanceof HTMLInputElement&&typeof navigator.clipboard.readText==='function';
+      actions.hidden=!canCopy&&!canPaste;
+      button.hidden=!canCopy;
+      if(paste)paste.hidden=!canPaste;
       button.addEventListener('click',async()=>{
         try{await navigator.clipboard.writeText(value instanceof HTMLInputElement ? value.value : (value.textContent??''));status.textContent='Copied.';}
-        catch{status.textContent='Copy unavailable. Select the value to copy manually.';}
+        catch{status.textContent='Copy unavailable. Select the value to copy manually.';if(paste&&value instanceof HTMLInputElement){value.focus();value.select();}}
+      },{signal:this.controller.signal});
+      if(canPaste&&paste&&value instanceof HTMLInputElement)paste.addEventListener('click',async()=>{
+        try{
+          value.value=await navigator.clipboard.readText();
+          value.dispatchEvent(new Event('input',{bubbles:true}));
+          value.dispatchEvent(new Event('change',{bubbles:true}));
+          status.textContent='Pasted.';
+        }catch{
+          status.textContent='Paste unavailable. Use your device’s paste command in the field.';
+          value.focus();
+        }
       },{signal:this.controller.signal});
     }
     disconnectedCallback(){this.controller?.abort();this.controller=undefined;}

@@ -1,5 +1,5 @@
 ---
-import { Button, ButtonGroup, Input, InputGroup, Label, Menu, Popover, QuantityInput, Select, Separator, Textarea } from 'questui';
+import { Button, ButtonGroup, Clipboard, Input, InputGroup, Label, Menu, Popover, QuantityInput, Select, Separator, Textarea } from 'questui';
 import { referenceGroupedAction } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
@@ -32,21 +32,25 @@ const destinations = [
     <Button size={size} href="#dry-run">Test</Button>
     <Button size={size} href="#schedule-window" aria-label="Schedule window">+</Button>
   </ButtonGroup>)}
-  {id === 'uiable-button-group-separator' && <div class="tui-inline-flow items-stretch">
-    <ButtonGroup class="w-fit max-w-full" label="Sample buffer">
-      <Button size="sm" data-buffer="copy">Copy</Button>
-      <Separator vertical />
-      <Button size="sm" data-buffer="paste">Paste</Button>
-    </ButtonGroup>
-  </div>}
+  {id === 'uiable-button-group-separator' && <Clipboard layout="paired" label="Runbook text" name="note" value="RUN-07: North dock" class="max-w-sm" />}
   {id === 'uiable-button-group-split' && <ButtonGroup {...grouped?.props} label="Browse components">
     <Button size="sm" variant="secondary" href="/catalog/">Open catalog</Button>
     <Menu label="Other views" items={destinations.slice(1)} />
   </ButtonGroup>}
-  {id === 'uiable-button-group-dropdown' && <ButtonGroup class="w-fit max-w-full" label="Thread actions">
-    <Button size="sm" data-buffer="follow" aria-pressed="false">Follow</Button>
-    <Menu label="More" items={[{label:'Mark as read',href:'#run-now'},{label:'Review thread',href:'#dry-run'},{label:'Schedule review',href:'#schedule-window'}]} />
-  </ButtonGroup>}
+  {id === 'uiable-button-group-dropdown' && <form method="dialog" data-group-disclosure-form>
+    <ButtonGroup popupAlign="group-start" label="Conversation actions">
+      <Button size="sm" type="submit" name="intent" value="follow">Follow</Button>
+      <Menu label="More conversation actions" items={[
+        {label:'Mute conversation',submit:{name:'intent',value:'mute'}},
+        {label:'Mark as read',submit:{name:'intent',value:'mark-read'}},
+        {label:'Report conversation',href:'/operations-guide/'},
+        {label:'Share conversation',href:'/reference-patterns/#nine-popover-demo'},
+        {label:'Review deletion',href:'/reference-patterns/#alert-dialog-destructive',tone:'danger',divided:true}
+      ]}>
+        <span slot="trigger" aria-hidden="true">▾</span>
+      </Menu>
+    </ButtonGroup>
+  </form>}
   {(id === 'uiable-button-group-input-group' || id === 'uiable-button-group-nested') && <div class="tui-inline-flow items-center">
     <ButtonGroup class="w-fit" label="Add a note"><Button size="sm" aria-label="Focus note" data-focus-note>+</Button></ButtonGroup>
     <ButtonGroup class="max-w-full min-w-0" label="Note composer">
@@ -58,14 +62,20 @@ const destinations = [
       </InputGroup>
     </ButtonGroup>
   </div>}
-  {id === 'uiable-button-group-popover' && <div class="tui-inline-flow items-center">
-    <ButtonGroup class="w-fit" label="Task shortcut"><Button size="sm" href="#run-now">Tasks</Button></ButtonGroup>
-    <Popover label="New task" panel>
-      <div class="tui-flow">
-        <Label for="study-task-description">Task description</Label>
-        <Textarea id="study-task-description" rows={2} placeholder="Describe the task" size="sm" />
-      </div>
-    </Popover>
+  {id === 'uiable-button-group-popover' && <div>
+    <ButtonGroup popupAlign="group-start" label="Task actions">
+      <Button size="sm" href="/operations-guide/">Tasks</Button>
+      <Popover label="New task">
+        <span slot="trigger" aria-hidden="true">▾</span>
+        <form method="dialog" class="tui-flow" aria-labelledby="study-new-task-title" data-group-disclosure-form>
+          <strong id="study-new-task-title">Start a task</strong>
+          <p class="tui-type-meta" id="study-task-hint">Describe the work. This preview does not create a task.</p>
+          <Label for="study-task-description">Task description</Label>
+          <Textarea id="study-task-description" name="task" aria-describedby="study-task-hint" rows={3} placeholder="Describe the task" size="sm" required />
+          <Button type="submit" size="sm">Save task</Button>
+        </form>
+      </Popover>
+    </ButtonGroup>
   </div>}
   {id === 'uiable-button-group-select' && <form class="tui-flow" action="#uiable-button-group-select">
     <Label for="study-transfer-amount">Transfer amount</Label>
@@ -88,7 +98,7 @@ const destinations = [
     </div>
     <p class="tui-frame tui-cell-inset" data-format-sample>Inspect preview text</p>
   </div>}
-  {['input','separator','dropdown','input-group','select','social'].some(k=>id === 'uiable-button-group-'+k) && <p class="tui-type-meta" role="status" data-uiable-feedback>Local sample; no external changes.</p>}
+  {['input','dropdown','input-group','popover','select','social'].some(k=>id === 'uiable-button-group-'+k) && <p class="tui-type-meta" role="status" data-uiable-feedback>Local sample; no external changes.</p>}
 </tui-uiable-actions>
 <script>
   class TuiUiableActions extends HTMLElement {
@@ -99,7 +109,6 @@ const destinations = [
       const sample = this.querySelector<HTMLElement>('[data-format-sample]');
       const font = this.querySelector<HTMLSelectElement>('[data-typeface]');
       if (font && sample) font.onchange = () => sample.classList.toggle('font-sans', font.value === 'system');
-      let buffer = '';
       this.onclick = (event) => {
         const button = event.target instanceof HTMLElement ? event.target.closest('button') : null;
         if (!button) return;
@@ -121,19 +130,17 @@ const destinations = [
         if (!result) return;
         if (button.hasAttribute('data-like')) {
           result.textContent = toggle() ? 'Liked: 1,501.' : 'Likes: 1,500.';
-        } else if (button.dataset.buffer === 'follow') {
-          result.textContent = toggle() ? 'Following the sample thread.' : 'Sample thread unfollowed.';
         } else if (button.hasAttribute('data-voice') && note) {
           const voice = toggle();
           note.disabled = voice;
           note.placeholder = voice ? 'Voice mode selected' : 'Draft a note';
           result.textContent = voice ? 'Voice mode preview. No microphone access.' : 'Text mode.';
-        } else if (button.dataset.buffer === 'copy') {
-          buffer = 'RUN-07';
-          result.textContent = 'Copied RUN-07 to the example buffer.';
-        } else if (button.dataset.buffer === 'paste') {
-          result.textContent = buffer ? `Example buffer: ${buffer}` : 'The example buffer is empty.';
         }
+      };
+      const detailsForm=this.querySelector<HTMLFormElement>('[data-group-disclosure-form]');
+      if(detailsForm&&result)detailsForm.onsubmit=event=>{
+        event.preventDefault();
+        result.textContent='Preview only. No changes were sent.';
       };
       const transfer = this.querySelector<HTMLInputElement>('[name=amount]')?.form;
       if (transfer && result) transfer.onsubmit = (event) => {
