@@ -99,7 +99,7 @@ not as new standalone exports.
 | Event markers with borders, dividers, icons, native actions and status | 7 |
 | **Total** | **522 of 600** |
 
-The remaining 94 source matches are not production variants. Continue with
+Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
