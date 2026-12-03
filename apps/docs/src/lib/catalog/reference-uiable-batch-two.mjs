@@ -143,7 +143,7 @@ const rows = [
   ["command-groups", "Command Groups", "https://uiable.com/components/command", "command", ["button"]],
   ["command-invite-members", "Command Invite Members", "https://uiable.com/components/command", "command", ["button"]],
   ["command-scrollable", "Command Scrollable", "https://uiable.com/components/command", "command", ["button"]],
-  ["command-search-filter", "Command Search Filter", "https://uiable.com/components/command", "command", ["button"]],
+  ["command-search-filter", "Command Search Filter", "https://uiable.com/components/command", "command", ["command-palette"]],
   ["command-shortcuts", "Command Shortcuts", "https://uiable.com/components/command", "command", ["command-palette"]],
   ["command-with-description", "Command With Description", "https://uiable.com/components/command", "command", ["button"]],
   ["date-picker-basic", "Date Picker Basic", "https://uiable.com/components/date-picker", "date-picker", ["date-picker"]],

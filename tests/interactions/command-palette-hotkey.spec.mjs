@@ -93,3 +93,37 @@ test('result shortcuts are scoped to visible results and never claim search keys
   await theme.press('Alt+Shift+t');
   await expect(page).toHaveURL(/\/design-system\/$/);
 });
+
+test('category and rank independently narrow actual links and preserve radio behavior', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/reference-patterns/');
+  const root = page.locator('[data-pattern-frame="uiable-command-search-filter"]');
+  const trigger = root.getByRole('button', { name: 'Search and filter' });
+  await trigger.click();
+  const dialog = root.getByRole('dialog', { name: 'Search and filter' });
+  const matches = dialog.getByRole('link');
+  const search = dialog.getByRole('searchbox');
+  const category = dialog.getByRole('group', { name: 'Category' });
+  const sort = dialog.getByRole('group', { name: 'Sort by' });
+  await expect(category.getByRole('radio', { name: 'All', exact: true })).toBeChecked();
+  await expect(matches.first()).toContainText('Design tokens');
+  await category.getByRole('radio', { name: 'Design', exact: true }).check();
+  await expect(matches).toHaveCount(2);
+  await sort.getByRole('radio', { name: 'Name A–Z' }).check();
+  await expect(matches.first()).toContainText('Design tokens');
+  await sort.getByRole('radio', { name: 'Name A–Z' }).press('ArrowRight');
+  await expect(sort.getByRole('radio', { name: 'Shortest title' })).toBeChecked();
+  await expect(category.getByRole('radio', { name: 'Design', exact: true })).toBeChecked();
+  await category.getByRole('radio', { name: 'Documentation' }).check();
+  await expect(matches.first()).toContainText('Operating guide');
+  await search.fill('download');
+  await expect(matches).toHaveCount(1);
+  await search.press('Escape');
+  await expect(trigger).toBeFocused();
+  await trigger.press('Enter');
+  await expect(search).toHaveValue('');
+  await expect(category.getByRole('radio', { name: 'Documentation' })).toBeChecked();
+  await expect(sort.getByRole('radio', { name: 'Shortest title' })).toBeChecked();
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/operations-guide\/$/);
+});
