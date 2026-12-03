@@ -136,7 +136,7 @@ const nine = [
 
 /** @type {[string, string, string, string[]][]} */
 const uiable = [
-  ["button-copy", "Button Copy", "https://uiable.com/components/button", ["button"]],
+  ["button-copy", "Button Copy", "https://uiable.com/components/button", ["clipboard"]],
   ["button-spinner", "Button Spinner", "https://uiable.com/components/button", ["button", "spinner"]],
   ["button-with-icon", "Button With Icon", "https://uiable.com/components/button", ["button"]],
   ["button-icon-danger", "Button Icon Danger", "https://uiable.com/components/button", ["button"]],

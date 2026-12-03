@@ -3,12 +3,20 @@ import type { HTMLAttributes } from 'astro/types';
 import Button from './Button.astro';
 import ButtonGroup from './ButtonGroup.astro';
 import Separator from './Separator.astro';
-type Props=HTMLAttributes<'div'>&{value:string;label?:string;buttonLabel?:string; pasteLabel?:string; name?:string; layout?:'stacked'|'inline'|'field'|'paired'};
+type Props=HTMLAttributes<'div'>&{value:string;label?:string;buttonLabel?:string; pasteLabel?:string; name?:string; layout?:'stacked'|'inline'|'field'|'paired'|'icon'};
 const {value,label='Copy value',buttonLabel='Copy',pasteLabel='Paste',name,layout='stacked',class:className,...attributes}=Astro.props;
 ---
 <tui-clipboard class="tui-catalog-control">
-  <div {...attributes} role="group" aria-label={label} class:list={['tui-catalog-frame',(layout==='inline'||layout==='field')&&'tui-clipboard--inline',className]}>
-    {layout==='paired' ? <div class="tui-flow min-w-0">
+  <div {...attributes} role="group" aria-label={label} class:list={[layout==='icon'?'tui-inline-flow':'tui-catalog-frame',(layout==='inline'||layout==='field')&&'tui-clipboard--inline',className]}>
+    {layout==='icon' ? <>
+      <code data-copy-value data-icon-value>{value}</code>
+      <div data-copy-actions hidden>
+        <Button size="sm" variant="quiet" iconOnly aria-label={buttonLabel} data-copy-button data-icon-copy>
+          <span aria-hidden="true" data-copy-mark>▣</span><span aria-hidden="true" data-copy-done hidden>✓</span>
+        </Button>
+      </div>
+      <p class="sr-only" role="status" data-copy-result>Select the value to copy manually.</p>
+    </> : layout==='paired' ? <div class="tui-flow min-w-0">
       <input class="w-full border border-terminal-control-line bg-terminal-bg text-terminal-fg tui-native-field tui-size-sm px-2 py-1 text-xs" aria-label={label} {name} {value} data-copy-value />
       <div data-copy-actions hidden><ButtonGroup label={label+' clipboard actions'}>
         <Button size="sm" variant="secondary" data-copy-button>{buttonLabel}</Button>
@@ -23,14 +31,22 @@ const {value,label='Copy value',buttonLabel='Copy',pasteLabel='Paste',name,layou
     </>}
   </div>
 </tui-clipboard>
+<style>
+  [data-icon-value] { overflow-wrap:anywhere; }
+  [data-icon-copy] [data-copy-done] { color:var(--tui-success); }
+</style>
 <script>
   class TuiClipboard extends HTMLElement {
     private controller?:AbortController;
+    private timer?:number;
     connectedCallback(){
       const button=this.querySelector<HTMLButtonElement>('[data-copy-button]');
       const paste=this.querySelector<HTMLButtonElement>('[data-paste-button]');
       const actions=this.querySelector<HTMLElement>('[data-copy-actions]');
       const value=this.querySelector<HTMLElement>('[data-copy-value]');
+      const mark=button?.querySelector<HTMLElement>('[data-copy-mark]');
+      const done=button?.querySelector<HTMLElement>('[data-copy-done]');
+      const isIcon=Boolean(mark&&done);
       const status=this.querySelector<HTMLElement>('[data-copy-result]');
       if(this.controller||!button||!actions||!value||!status||!navigator.clipboard)return;
       this.controller=new AbortController();
@@ -38,10 +54,28 @@ const {value,label='Copy value',buttonLabel='Copy',pasteLabel='Paste',name,layou
       const canPaste=!!paste&&value instanceof HTMLInputElement&&typeof navigator.clipboard.readText==='function';
       actions.hidden=!canCopy&&!canPaste;
       button.hidden=!canCopy;
+      if(isIcon)value.hidden=canCopy;
       if(paste)paste.hidden=!canPaste;
       button.addEventListener('click',async()=>{
-        try{await navigator.clipboard.writeText(value instanceof HTMLInputElement ? value.value : (value.textContent??''));status.textContent='Copied.';}
-        catch{status.textContent='Copy unavailable. Select the value to copy manually.';if(paste&&value instanceof HTMLInputElement){value.focus();value.select();}}
+        try{
+          await navigator.clipboard.writeText(value instanceof HTMLInputElement ? value.value : (value.textContent??''));
+          status.textContent='Copied.';
+          if(mark&&done){
+            status.classList.add('sr-only');
+            mark.hidden=true;done.hidden=false;
+            window.clearTimeout(this.timer);
+            this.timer=window.setTimeout(()=>{mark.hidden=false;done.hidden=true;},2000);
+          }
+        }catch{
+          if(mark&&done){
+            value.hidden=false;mark.hidden=false;done.hidden=true;
+            window.clearTimeout(this.timer);
+            status.classList.remove('sr-only');
+            status.classList.add('tui-type-meta');
+          }
+          status.textContent='Copy unavailable. Select the value to copy manually.';
+          if(paste&&value instanceof HTMLInputElement){value.focus();value.select();}
+        }
       },{signal:this.controller.signal});
       if(canPaste&&paste&&value instanceof HTMLInputElement)paste.addEventListener('click',async()=>{
         try{
@@ -55,7 +89,7 @@ const {value,label='Copy value',buttonLabel='Copy',pasteLabel='Paste',name,layou
         }
       },{signal:this.controller.signal});
     }
-    disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;window.clearTimeout(this.timer);}
   }
   if(!customElements.get('tui-clipboard'))customElements.define('tui-clipboard',TuiClipboard);
 </script>

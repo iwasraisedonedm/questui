@@ -1,8 +1,8 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Variant = 'primary' | 'secondary' | 'outline' | 'quiet' | 'danger';
-type Size = 'sm' | 'md' | 'lg';
+type Variant = 'primary' | 'secondary' | 'outline' | 'quiet' | 'danger' | 'link';
+type Size = 'xs' | 'sm' | 'md' | 'lg';
 type Tone = 'primary' | 'secondary' | 'info' | 'danger' | 'warning' | 'success' | 'inverse';
 type Treatment = 'solid' | 'light' | 'outline' | 'icon';
 type Props = HTMLAttributes<'button'> & {
@@ -12,6 +12,9 @@ type Props = HTMLAttributes<'button'> & {
   treatment?: Treatment;
   /** Opt-in appearance for an app-controlled native button with aria-pressed. */
   pressedStyle?: 'accent';
+  pending?: boolean;
+  iconOnly?: boolean;
+  attention?: boolean;
   href?: string;
   target?: string;
   rel?: string;
@@ -24,6 +27,9 @@ const {
   size = treatment === 'icon' ? 'sm' : 'md',
   href,
   pressedStyle,
+  pending = false,
+  iconOnly = false,
+  attention = false,
   target,
   rel,
   class: className,
@@ -36,13 +42,16 @@ const variants: Record<Variant, string> = {
   secondary: 'border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised',
   outline: 'border-terminal-control-line bg-transparent text-terminal-fg hover:bg-terminal-raised',
   quiet: 'border-transparent bg-transparent text-terminal-fg hover:bg-terminal-raised',
+  link: 'border-transparent bg-transparent text-terminal-accent underline underline-offset-4',
   danger: 'border-terminal-danger bg-terminal-danger text-terminal-bg hover:brightness-110',
 };
 const sizes: Record<Size, string> = {
+  xs: 'px-2 text-xs',
   sm: 'tui-size-sm px-2.5 text-xs',
   md: 'tui-size-md px-3 text-sm',
   lg: 'tui-size-lg px-4 text-base',
 };
+const actionClasses = [!treatment && variants[variant], sizes[size], className];
 ---
 
 {href ? (
@@ -51,32 +60,58 @@ const sizes: Record<Size, string> = {
     href={href}
     target={target}
     rel={rel}
+    data-button-size={size}
+    data-button-icon={iconOnly?'true':undefined}
+    data-button-link={variant==='link'&&!treatment?'true':undefined}
+    data-button-attention={attention?'true':undefined}
     data-button-treatment={treatment}
     data-button-tone={treatment ? tone : undefined}
     class:list={[
       'inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract',
-      !treatment && variants[variant],
-      sizes[size],
-      className,
+      ...actionClasses,
     ]}
   ><slot /></a>
 ) : (
   <button
     {...attributes}
     type={type}
+    disabled={pending || attributes.disabled}
+    aria-busy={pending ? 'true' : attributes['aria-busy']}
     data-button-pressed-style={pressedStyle}
+    data-button-size={size}
+    data-button-icon={iconOnly?'true':undefined}
+    data-button-link={variant==='link'&&!treatment?'true':undefined}
+    data-button-attention={attention?'true':undefined}
     data-button-treatment={treatment}
     data-button-tone={treatment ? tone : undefined}
     class:list={[
       'inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none',
-      !treatment && variants[variant],
-      sizes[size],
-      className,
+      ...actionClasses,
     ]}
   ><slot /></button>
 )}
 
 <style>
+  [data-button-size="xs"] { min-block-size:var(--tui-space-6); }
+  [data-button-icon] {
+    inline-size:var(--tui-control-md); min-inline-size:var(--tui-control-md); min-block-size:var(--tui-control-md);
+    padding:0; flex:none;
+  }
+  [data-button-size="xs"][data-button-icon] { inline-size:var(--tui-space-6); min-inline-size:var(--tui-space-6); min-block-size:var(--tui-space-6); }
+  [data-button-size="sm"][data-button-icon] { inline-size:var(--tui-control-sm); min-inline-size:var(--tui-control-sm); min-block-size:var(--tui-control-sm); }
+  [data-button-size="lg"][data-button-icon] { inline-size:var(--tui-control-lg); min-inline-size:var(--tui-control-lg); min-block-size:var(--tui-control-lg); }
+  [data-button-link]:not([data-button-icon]) { padding-inline:0; }
+  a[data-button-link]:not([data-button-icon]) { display:inline; min-block-size:0; border-width:0; }
+  [data-button-link]:hover { text-decoration-thickness:var(--tui-geometry-emphasis); }
+  [data-button-attention] { position:relative; }
+  [data-button-attention]::after {
+    content:""; position:absolute; inset-block-start:var(--tui-space-1); inset-inline-end:var(--tui-space-1);
+    inline-size:var(--tui-space-1); block-size:var(--tui-space-1); background:var(--tui-danger);
+  }
+  @media (forced-colors: active) {
+    [data-button-attention]::after { background:ButtonText; border:var(--tui-geometry-border) solid ButtonText; }
+  }
+
   button[data-button-pressed-style="accent"][aria-pressed="true"] {
     color: var(--tui-accent);
     background: var(--tui-raised);

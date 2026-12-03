@@ -1,5 +1,5 @@
 ---
-import { Button, Spinner } from 'questui';
+import { Button, Clipboard, Spinner } from 'questui';
 import { referenceButtonVariant } from '../../lib/catalog/reference-button-variants.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
@@ -15,38 +15,14 @@ const name = variant ? label[variant.tone] : '';
 >
   {variant.treatment === 'icon' ? <span aria-hidden="true">{glyph[variant.tone]}</span> : name}
 </Button>}
-{id === 'copy' && <tui-uiable-copy class="tui-flow">
-  <div class="tui-inline-flow items-center">
-    <code data-uiable-copy-text>RUN-205</code>
-    <Button size="sm" variant="quiet" aria-label="Copy sample ID" data-uiable-copy-button hidden><span aria-hidden="true">▣</span></Button>
-  </div>
-  <p role="status" class="tui-type-meta" data-uiable-copy-status>Sample ID can be selected manually.</p>
-</tui-uiable-copy>}
+{id === 'copy' && <div class="tui-inline-flow"><span>Pattern address</span>
+  <Clipboard layout="icon" label="Pattern address" buttonLabel="Copy pattern address" value="/reference-patterns/#uiable-button-copy" />
+</div>}
 {id === 'spinner' && <div class="tui-inline-flow">
-  <Button disabled aria-busy="true"><Spinner size="sm" aria-hidden="true" /> Generating</Button>
-  <Button variant="secondary" disabled aria-busy="true">Downloading <Spinner size="sm" aria-hidden="true" /></Button>
+  <Button pending><Spinner size="sm" aria-hidden="true" /> Generating</Button>
+  <Button variant="secondary" pending>Downloading <Spinner size="sm" aria-hidden="true" /></Button>
 </div>}
 {id === 'with-icon' && <div class="tui-inline-flow">
-  <Button href="#run-now"><span aria-hidden="true">┬</span> Branch</Button>
-  <Button variant="secondary" href="#dry-run">Fork <span aria-hidden="true">├</span></Button>
+  <Button href="/terminal-patterns/"><span aria-hidden="true">┬</span> Browse patterns</Button>
+  <Button variant="secondary" href="/catalog/">Inspect components <span aria-hidden="true">├</span></Button>
 </div>}
-<script>
-  class TuiUiableCopy extends HTMLElement {
-    connectedCallback() {
-      const trigger = this.querySelector<HTMLButtonElement>('[data-uiable-copy-button]');
-      const code = this.querySelector<HTMLElement>('[data-uiable-copy-text]');
-      const output = this.querySelector<HTMLElement>('[data-uiable-copy-status]');
-      if (!trigger || !code || !output || !navigator.clipboard) return;
-      trigger.hidden = false;
-      trigger.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(code.textContent ?? '');
-          output.textContent = 'Sample ID copied.';
-        } catch {
-          output.textContent = 'Copy unavailable. Select the sample ID manually.';
-        }
-      };
-    }
-  }
-  if (!customElements.get('tui-uiable-copy')) customElements.define('tui-uiable-copy', TuiUiableCopy);
-</script>

@@ -4,7 +4,7 @@ import Alert from '../../../../../packages/ui/src/components/Alert.astro';
 import Button from '../../../../../packages/ui/src/components/Button.astro';
 import Dialog from '../../../../../packages/ui/src/components/Dialog.astro';
 import Spinner from '../../../../../packages/ui/src/components/Spinner.astro';
-import { referenceNativeAlert, referenceNativeButton } from '../../lib/catalog/reference-production.mjs';
+import { referenceNativeAlert, referenceNativeButton, referenceButtonEssential } from '../../lib/catalog/reference-production.mjs';
 import { referenceNotice } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
@@ -25,16 +25,19 @@ const alertVariants = {
 const button = buttonVariants[id as keyof typeof buttonVariants];
 const alert = alertVariants[id as keyof typeof alertVariants];
 const buttonRecipe = referenceNativeButton(id);
+const essential = referenceButtonEssential(id);
 const alertRecipe = referenceNativeAlert(id);
 ---
 {button && <Button {...buttonRecipe?.props} href={button.href}>{button.label}</Button>}
-{id === 'button-sizes' && <div class="tui-inline-flow items-center">
-  {(['sm','md','lg'] as const).map((size) => <Button href="#dry-run" variant="secondary" size={size}>{size.toUpperCase()} / Dry run</Button>)}
+{essential?.variant==='basic-sizes' && <div class="tui-inline-flow items-center">
+  <Button href="/operations-guide/" size="sm">Guide</Button>
+  <Button href="/catalog/" size="md">Catalog</Button>
+  <Button href="/terminal-patterns/" size="lg">Patterns</Button>
 </div>}
 {id === 'button-icon-only' && <Button {...buttonRecipe?.props} href="#schedule-window" aria-label="Edit schedule"><span aria-hidden="true">✎</span></Button>}
 {id === 'button-leading-icon' && <Button href="#schedule-window"><span aria-hidden="true">▦</span>Schedule window</Button>}
-{id === 'button-inline-link' && <a href="#dry-run" class="text-terminal-accent underline">Open dry run details</a>}
-{id === 'button-pending' && <Button disabled aria-busy="true" variant="secondary"><Spinner size="sm" aria-hidden="true" />Generating report</Button>}
+{essential?.variant==='action-link' && <p>Before starting, <Button variant="link" href="/operations-guide/">read the run guide</Button>.</p>}
+{essential?.variant==='one-pending' && <Button pending variant="secondary"><Spinner size="sm" aria-hidden="true" />Generating report</Button>}
 {alert && <Alert {...alertRecipe?.props}><strong>{alert.heading}</strong><p>{alert.body}</p></Alert>}
 {id === 'dialog-details' && (
   <Dialog id="study-dialog-details" title="Review run" trigger="Review run" description="Inspect the configuration before starting.">

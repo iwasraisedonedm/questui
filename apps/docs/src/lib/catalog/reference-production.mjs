@@ -94,6 +94,30 @@ export function referenceNativeButton(id) {
   };
 }
 
+const buttonEssentials = /** @type {const} */ ({
+  'button-sizes': ['basic-sizes', {}, ['sm','md','lg'], 'Choose the small, default medium, or large Button based on the product action and space. Use an actual destination or native action.'],
+  'button-inline-link': ['action-link', {variant:'link'}, [], 'Pass href for actual navigation. A Button without href retains native button semantics for actions.'],
+  'button-pending': ['one-pending', {pending:true}, [], 'When a real host action is in progress, use pending and visible progress text with a decorative Spinner. While pending, the button is disabled and cannot resubmit.'],
+  'uiable-button-link': ['link-button', {variant:'link'}, [], 'Use link appearance without href for a real action; add href only when navigating. Use meaningful link text or a named form intent.'],
+  'uiable-button-spinner': ['positioned-pending', {pending:true}, [], 'Use Button pending with visible progress text and a decorative small Spinner before or after it. Keep the primary and secondary styling distinct; the host sets and clears pending from actual work.'],
+  'uiable-button-size': ['paired-sizes', {}, ['xs','sm','md','lg'], 'Pair text and icon-only actions at each size with iconOnly. Supply a real destination or action, an accessible name for the icon-only control, and an aria-hidden decorative glyph.'],
+  'uiable-button-with-icon': ['positioned-icons', {}, [], 'Place a decorative aria-hidden glyph before or after visible action text; use the actual action or destination. No icon package is required.'],
+  'uiable-button-with-badge': ['unread-indicator', {variant:'outline',iconOnly:true,attention:true}, [], 'Use actual unread state to show or clear attention. Give the icon-only Button a label including the count or unread state and send the user to a real notification inbox. The square is a nonanimated decorative indicator.'],
+});
+/** @param {string} id */
+export function referenceButtonEssential(id) {
+  if(id==='uiable-button-copy') return {
+    exportName:'Clipboard', registry:'/r/clipboard.json', variant:'icon-copy', props:{layout:'icon'},
+    contentNote:'Supply the actual copyable value and a specific buttonLabel. Success is indicated only after a browser write resolves; the value remains selectable when clipboard permission or scripting is unavailable.',
+  };
+  if(!Object.hasOwn(buttonEssentials,id))return undefined;
+  const [variant,props,sizes,contentNote]=buttonEssentials[/** @type {keyof typeof buttonEssentials} */(id)];
+  return {exportName:'Button',registry:'/r/button.json',variant,props,contentNote,
+    ...(sizes.length?{sizes}:{}),
+    ...(variant==='one-pending'||variant==='positioned-pending'?{parts:[{exportName:'Spinner',registry:'/r/spinner.json',props:{size:'sm','aria-hidden':true}}]}:{}),
+  };
+}
+
 /** @param {string} id */
 export function referenceNativeAlert(id) {
   if (!Object.hasOwn(nativeAlerts, id)) return undefined;
@@ -1168,7 +1192,7 @@ export function referenceFieldComposition(id) {
  * @returns {(ComponentRecipe & {control?: ComponentRecipe, parts?: ComponentRecipe[], contentNote?: string, slots?: readonly string[], message?: string}) | undefined}
  */
 export function referenceProduction(id) {
-  const button = referenceButtonVariant(id);
+  const button = referenceButtonEssential(id) ?? referenceButtonVariant(id);
   if (button) return button;
   const native = referenceNativeButton(id) ?? referenceNativeAlert(id);
   if (native) return native;
