@@ -86,9 +86,10 @@ not as new standalone exports.
 | Compact page navigation with labeled directions and an ellipsis | 1 |
 | Invite card with member list, named form, and share link | 1 |
 | Profile form with two named fields, hints, and errors | 1 |
-| **Total** | **482 of 600** |
+| Feedback sheet and four-sided native modal placements | 2 |
+| **Total** | **484 of 600** |
 
-The remaining 118 source matches are not production variants. Continue with
+The remaining 116 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
