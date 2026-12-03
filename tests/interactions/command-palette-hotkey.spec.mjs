@@ -69,3 +69,27 @@ test('hotkey respects another modal and IME Enter does not activate an available
   await search.press('Enter');
   await expect(page.locator('#command-input')).toBeFocused();
 });
+
+test('result shortcuts are scoped to visible results and never claim search keystrokes', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/reference-patterns/');
+  const root = page.locator('[data-pattern-frame="uiable-command-shortcuts"]');
+  await root.getByRole('button', { name: 'Open settings shortcuts' }).click();
+  const dialog = root.getByRole('dialog', { name: 'Settings shortcuts' });
+  const search = dialog.getByRole('searchbox');
+  const theme = dialog.getByRole('link', { name: 'Theme and design tokens' });
+  await expect(theme).toHaveAttribute('aria-keyshortcuts', 'Alt+Shift+T');
+  await search.press('Alt+Shift+t');
+  await expect(search).toBeFocused();
+  await search.fill('inventory');
+  await search.press('ArrowDown');
+  const registry = dialog.getByRole('link', { name: 'Component registry index' });
+  await expect(registry).toBeFocused();
+  await registry.press('Alt+Shift+t');
+  await expect(registry).toBeFocused();
+  await search.fill('');
+  await search.press('ArrowDown');
+  await expect(theme).toBeFocused();
+  await theme.press('Alt+Shift+t');
+  await expect(page).toHaveURL(/\/design-system\/$/);
+});

@@ -539,7 +539,9 @@ The bubbling `tui-grid-before-edit` event is cancelable for synchronous caller v
 
 The palette takes caller-supplied links. Commands can include a visible `description`, searchable `keywords`, a display-only `shortcut` hint, or `disabled`. A query matches when each space-separated term occurs in the label, description, keywords or hint. Arrow keys move among available results, Enter activates a result (or the first result from search), and Escape closes the modal and returns to the opener. A same-page link can target a focusable element with an ID; for example, `TerminalOutput` accepts `filterId` on its optional search field.
 
-Set `hotkey` on **one visible palette per page** to register Ctrl+K / Command+K. It does not claim keys in native or ARIA text editing controls, IME composition, open dialogs, or events already claimed by another control. The trigger remains available if a browser reserves the chord. Commands are links, not shell commands or callbacks; result shortcut hints do not register their own keys.
+Set `hotkey` on **one visible palette per page** to register Ctrl+K / Command+K. It does not claim keys in native or ARIA text editing controls, IME composition, open dialogs, or events already claimed by another control. The trigger remains available if a browser reserves the chord. Commands take actual caller-supplied links, not shell commands or callbacks. Send users to the host workflow or confirmation page. Use an optional decorative text `marker` for grouped workflow rows.
+
+Set `scopedShortcuts` to opt in to per-command navigation. Use a unique single ASCII letter in `binding`, which is shown and exposed as Alt+Shift+letter. A shortcut only runs while a visible, enabled result in that palette has focus. It does not intercept search typing, other palettes or filtered-out results. Duplicate bindings are not registered. Plain `shortcut` values remain display-only. Links still work with Tab and Enter, including the no-JavaScript fallback.
 
 ## StagedForm
 

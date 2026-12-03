@@ -310,6 +310,8 @@ export function referenceCommandPalette(id) {
     'uiable-command-dialog': {variant:'dialog',props:{presentation:'dialog'}},
     'uiable-command-groups': {variant:'groups',props:{presentation:'inline'}},
     'uiable-command-scrollable': {variant:'scrollable',props:{presentation:'inline',resultsSize:'compact'}},
+    'uiable-command-developer-actions': {variant:'developer-actions',props:{presentation:'dialog'}},
+    'uiable-command-shortcuts': {variant:'shortcuts',props:{presentation:'dialog',scopedShortcuts:true}},
     'uiable-command-with-description': {variant:'description',props:{presentation:'inline'}},
   });
   if(!Object.hasOwn(cases,id))return undefined;
@@ -317,7 +319,9 @@ export function referenceCommandPalette(id) {
   return {
     exportName: /** @type {const} */ ('CommandPalette'), registry:'/r/command-palette.json', ...recipe,
     contentNote:'Supply actual navigation labels and destinations from the host. Search uses labels, keywords, descriptions, shortcuts and group names. Disabled commands cannot be triggered.'
-      +(recipe.variant==='scrollable'?' A compact results area scrolls long lists.':
+      +(recipe.variant==='developer-actions'?' Group real workflow destinations and quick links; add an optional marker and use each real workflow’s host route, not automatic execution on selection.':
+        recipe.variant==='shortcuts'?' Set binding to a unique letter per row for Alt+Shift activation from a visible, focused result. Editing and hidden results are excluded.':
+        recipe.variant==='scrollable'?' A compact results area scrolls long lists.':
         recipe.variant==='description'?' Include real destination descriptions.':
         recipe.variant==='groups'?' Put meaningful categories in command.group.':
         recipe.variant==='global-dialog'?' Enable the global opener only on one visible palette per page. Row shortcut labels are hints, not event bindings.':''),
