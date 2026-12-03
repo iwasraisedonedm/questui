@@ -541,6 +541,12 @@ The cell's Edit button opens a single editor. Enter or **Save** validates and re
 The bubbling `tui-grid-before-edit` event is cancelable for synchronous caller validation. The bubbling `tui-grid-edit` event fires only for a changed, accepted value with `{ rowId, columnKey, previousValue, value }`. There is no fetch, persistence or backend write. To roll back or synchronize a caller-owned, already validated value, use `setCellValue(rowId, columnKey, value)` on the custom element (set the DataGrid `id` to target an instance). This updates the display, active sort and filter without dispatching edit events. It returns false when no eligible cell is found or an edit is open. See the [Infrastructure Console example](../../apps/docs/src/components/flagships/ServiceConfiguration.astro) for staging and apply/discard.
 
 
+## Avatar account actions and profile name hints
+
+Use `Menu appearance="portrait"` with a non-interactive decorative Avatar in its `trigger` slot. The menu label names the account, not the image. Use `align="end"` where the trigger sits near the inline end of its header. Supply real destinations; use a host-owned POST form for sign-out, with any confirmation on a real host page when appropriate. The native disclosure and its links work without JavaScript.
+
+In a labeled avatar list, link each named Avatar to its actual profile or detail. Use `Tooltip visualOnly placement="bottom" align="start"` only when the displayed tooltip repeats the link's accessible name. This keeps one Tab stop per item and avoids a duplicated spoken description. For additional, nonessential information, continue using the default described tooltip.
+
 ## Tool and weight choices in SegmentedControl
 
 Supply actual tool IDs, names and decorative glyphs, a native field name and the current tool as `value`. Set `appearance="filled-icon"` for icon choices and optionally `slideIndicator` for a scoped decorative underline in single-choice mode. It moves without animation under reduced motion and falls back to the static selection mark without anchor positioning. Read the element's native change event to activate tools in the host, or submit the value in a form. There are no global hotkeys.
