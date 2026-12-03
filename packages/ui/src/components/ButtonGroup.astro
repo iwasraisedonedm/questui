@@ -1,8 +1,28 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'> & { label: string; orientation?: 'horizontal' | 'vertical' };
-const { label, orientation = 'horizontal', class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'div'> & { label: string; orientation?: 'horizontal' | 'vertical'; popupAlign?: 'group-start' };
+const { label, orientation = 'horizontal', popupAlign, class: className, ...attributes } = Astro.props;
 ---
-<div {...attributes} role="group" aria-label={label} class:list={['tui-command-group', orientation === 'vertical' && 'tui-command-group--vertical', className]}>
+<div {...attributes} role="group" aria-label={label} data-popup-align={popupAlign} class:list={['tui-command-group', orientation === 'vertical' && 'tui-command-group--vertical', className]}>
   <slot />
 </div>
+<style>
+  [data-popup-align="group-start"] { position: relative; }
+  [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover)) {
+    display: flex; position: static; min-inline-size: 0;
+  }
+  [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover) > summary) {
+    display: flex; align-items: center; justify-content: center; flex: 1; min-inline-size: 1.5rem;
+    background: var(--tui-panel); color: var(--tui-fg); list-style: none;
+  }
+  [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover) > summary::-webkit-details-marker) { display: none; }
+  [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover) > summary:focus-visible) {
+    outline-offset: calc(-1 * var(--tui-geometry-emphasis));
+  }
+  [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover)[open] > summary) { background: var(--tui-raised); }
+  [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover)[open] > :is(ul,.tui-popover__content)) {
+    inset-inline: 0 auto; min-inline-size: 0; inline-size: min(17rem, calc(100vw - 5rem));
+    max-block-size: 65dvh; overflow: auto;
+  }
+  [data-popup-align="group-start"] > :global(.tui-menu[open] > ul) { display: grid; gap: 0; }
+</style>

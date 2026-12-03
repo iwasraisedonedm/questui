@@ -170,7 +170,7 @@ const uiable = [
   ["button-group-dropdown", "Button Group Dropdown", "https://uiable.com/components/button-group", ["button-group", "button", "menu"]],
   ["button-group-input-group", "Button Group Input Group", "https://uiable.com/components/button-group", ["button-group", "button", "input-group", "input"]],
   ["button-group-nested", "Button Group Nested", "https://uiable.com/components/button-group", ["button-group", "button", "input-group", "input"]],
-  ["button-group-popover", "Button Group Popover", "https://uiable.com/components/button-group", ["button-group", "button", "popover", "textarea"]],
+  ["button-group-popover", "Button Group Popover", "https://uiable.com/components/button-group", ["button-group", "button", "popover", "textarea", "label"]],
   ["button-group-select", "Button Group Select", "https://uiable.com/components/button-group", ["button-group", "button", "select", "input"]],
   ["button-group-social", "Button Group Social", "https://uiable.com/components/button-group", ["button-group", "button", "separator"]],
   ["button-group-toolbar", "Button Group Toolbar", "https://uiable.com/components/button-group", ["button-group", "button", "select"]],
@@ -178,7 +178,7 @@ const uiable = [
   ["button-group-input", "Button Group Input", "https://uiable.com/components/button-group", ["button-group", "button", "input"]],
   ["button-group-orientation", "Button Group Orientation", "https://uiable.com/components/button-group", ["button-group", "button"]],
   ["button-group-qty-select", "Button Group Qty Select", "https://uiable.com/components/button-group", ["button-group", "button", "input"]],
-  ["button-group-separator", "Button Group Separator", "https://uiable.com/components/button-group", ["button-group", "button", "separator"]],
+  ["button-group-separator", "Button Group Separator", "https://uiable.com/components/button-group", ["clipboard"]],
   ["button-group-size", "Button Group Size", "https://uiable.com/components/button-group", ["button-group", "button"]],
   ["button-group-split", "Button Group Split", "https://uiable.com/components/button-group", ["button-group", "button", "separator"]],
 ];
