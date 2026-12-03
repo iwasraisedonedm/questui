@@ -541,6 +541,10 @@ The cell's Edit button opens a single editor. Enter or **Save** validates and re
 The bubbling `tui-grid-before-edit` event is cancelable for synchronous caller validation. The bubbling `tui-grid-edit` event fires only for a changed, accepted value with `{ rowId, columnKey, previousValue, value }`. There is no fetch, persistence or backend write. To roll back or synchronize a caller-owned, already validated value, use `setCellValue(rowId, columnKey, value)` on the custom element (set the DataGrid `id` to target an instance). This updates the display, active sort and filter without dispatching edit events. It returns false when no eligible cell is found or an edit is open. See the [Infrastructure Console example](../../apps/docs/src/components/flagships/ServiceConfiguration.astro) for staging and apply/discard.
 
 
+## Font and style controls in ButtonGroup
+
+Use a named native Select for fonts, then direct `<label data-group-toggle>` children. Each label contains a native `input type="checkbox"` with a meaningful accessible name and a decorative glyph marked `aria-hidden="true"`. If using an icon alone, give the label a matching `title` as a pointer hint. These are ordinary form controls, not an ARIA toolbar: each is reachable with Tab, the select keeps its native keyboard behavior, and Space toggles checkboxes. Provide defaults from the edited record, a real host form action, and stable field values. Treat omitted checkbox values as false. Apply styles from the host state or use scoped `:has()` rules for live visual updates; the group itself does not change content or persist it.
+
 ## Nested composer groups
 
 Set ButtonGroup `layout="cluster"` for distinct nested control groups without a second shared outline. Add `data-group-fill` to the nested group that should grow and wrap. Put your labeled, named, full-width text control in InputGroup and attach a native named file control through a separate labeled disclosure.

@@ -7,6 +7,40 @@ const { label, orientation = 'horizontal', popupAlign, layout='joined', class: c
   <slot />
 </div>
 <style>
+  .tui-command-group > :global([data-group-toggle]) {
+    display:grid; place-items:center; position:relative; cursor:pointer; user-select:none;
+    min-inline-size:max(1.75rem,24px); min-block-size:max(var(--tui-control-sm),24px);
+    background:var(--tui-panel); color:var(--tui-fg);
+  }
+  .tui-command-group > :global([data-group-toggle] > input[type="checkbox"]) {
+    position:absolute; inset:0; inline-size:100%; block-size:100%; margin:0; opacity:0; cursor:inherit;
+  }
+  .tui-command-group > :global([data-group-toggle]:has(> input:checked)) {
+    color:var(--tui-accent); background:var(--tui-raised);
+  }
+  .tui-command-group > :global([data-group-toggle]:has(> input:checked)::after) {
+    content:""; position:absolute; pointer-events:none; inset-block-end:var(--tui-space-1);
+    inline-size:0.65em; border-block-end:var(--tui-geometry-emphasis) solid currentColor;
+  }
+  .tui-command-group > :global([data-group-toggle]:has(> input:focus-visible)) {
+    outline:var(--tui-geometry-emphasis) solid var(--tui-accent);
+    outline-offset:calc(-1 * var(--tui-geometry-emphasis)); z-index:1;
+  }
+  .tui-command-group > :global([data-group-toggle]:has(> input:disabled)) {
+    color:var(--tui-muted); cursor:not-allowed;
+  }
+  @media (forced-colors:active) {
+    .tui-command-group > :global([data-group-toggle]:has(> input:checked)),
+    .tui-command-group > :global([data-group-toggle]:has(> input:focus-visible)) {
+      color:Highlight; outline-color:Highlight;
+    }
+  }
+  @supports not selector(label:has(> input:checked)) {
+    .tui-command-group > :global([data-group-toggle]) { grid-auto-flow:column; gap:var(--tui-space-1); }
+    .tui-command-group > :global([data-group-toggle] > input[type="checkbox"]) {
+      position:static; inline-size:auto; block-size:auto; opacity:1;
+    }
+  }
   [data-group-layout="cluster"] { align-items:start; gap:var(--tui-space-2); padding:0; background:transparent; }
   [data-group-layout="cluster"] > :global(*) { min-inline-size:0; max-inline-size:100%; }
   [data-group-layout="cluster"] > :global([data-group-fill]) { flex:1 1 18ch; }
