@@ -187,6 +187,8 @@ export function referenceChoiceVariant(id) {
 /** @param {string} id */
 export function referenceToggleGroup(id) {
   const cases=/** @type {const} */ ({
+    'uiable-toggle-group-animated-toolbar': {variant:'animated-tools', props:{multiple:false,appearance:'filled-icon',slideIndicator:true,required:true}},
+    'uiable-toggle-group-font-weight-selector': {variant:'weight-samples', props:{multiple:false,appearance:'type-sample',spacing:'separated',required:true}},
     'uiable-toggle-group-disabled': {variant:'disabled', props:{multiple:true}},
     'uiable-toggle-group-filled-icon': {variant:'icons', props:{multiple:true,appearance:'filled-icon'}},
     'uiable-toggle-group-outline': {variant:'outline', props:{multiple:false,appearance:'outline'}},
@@ -199,7 +201,9 @@ export function referenceToggleGroup(id) {
   return {
     exportName: /** @type {const} */ ('SegmentedControl'), registry:'/r/segmented-control.json', ...recipe,
     contentNote:'Pass a legend, native name and actual option labels and stable values. Use native radio behavior for a single choice or repeated checkbox values for multiple choices.'
-      +(recipe.variant==='disabled'?' Mark unavailable options disabled; those values are not submitted.':
+      +(recipe.variant==='animated-tools'?' Supply real tool keys, labels and glyphs with the active tool as value. Handle native change on the host to choose a tool or submit through the host form. The sliding underline is optional decoration with a static selected state.':
+        recipe.variant==='weight-samples'?' Give each font-weight option its displayed label, real stable value, and sampleWeight (300, 400, 500, or 700). Use the caller’s stored weight as value and submit to the real settings form.':
+        recipe.variant==='disabled'?' Mark unavailable options disabled; those values are not submitted.':
         recipe.variant==='icons'?' Put a decorative glyph on each option and preserve its real accessible label.':
         recipe.variant==='sizes'?' Use option.controlSize for actual size differences.':''),
   };

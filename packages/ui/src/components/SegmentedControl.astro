@@ -1,19 +1,19 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Option = { value: string; label: string; disabled?: boolean; glyph?: string; controlSize?: 'sm'|'md'|'lg' };
-type Common = HTMLAttributes<'fieldset'> & { name: string; legend: string; options: Option[]; form?: string; appearance?: 'joined'|'outline'|'filled-icon'; orientation?: 'horizontal'|'vertical'; spacing?: 'joined'|'separated' };
+type Option = { value: string; label: string; disabled?: boolean; glyph?: string; controlSize?: 'sm'|'md'|'lg'; sampleWeight?: 300|400|500|700 };
+type Common = HTMLAttributes<'fieldset'> & { name: string; legend: string; options: Option[]; form?: string; appearance?: 'joined'|'outline'|'filled-icon'|'type-sample'; slideIndicator?: boolean; orientation?: 'horizontal'|'vertical'; spacing?: 'joined'|'separated' };
 type Props = Common & (
   | { multiple?: false; value?: string; required?: boolean }
   | { multiple: true; value?: string[]; required?: never }
 );
-const { name, legend, options, value, multiple = false, required = false, form, appearance='joined', orientation='horizontal', spacing='joined', class: className, ...attributes } = Astro.props;
+const { name, legend, options, value, multiple = false, required = false, form, appearance='joined', slideIndicator=false, orientation='horizontal', spacing='joined', class: className, ...attributes } = Astro.props;
 ---
 <fieldset {...attributes} form={form} class:list={['tui-selection-group', className]}>
   <legend class="tui-label">{legend}</legend>
   <div class="tui-segmented-control" data-appearance={appearance==='joined'?undefined:appearance}
-    data-orientation={orientation==='vertical'?orientation:undefined} data-spacing={spacing==='separated'?spacing:undefined}>
-    {options.map(option => <label data-segment-size={option.controlSize}><input type={multiple ? 'checkbox' : 'radio'} name={name} form={form} value={option.value} checked={Array.isArray(value) ? value.includes(option.value) : option.value === value} required={!multiple && required} disabled={option.disabled} aria-label={appearance==='filled-icon'&&option.glyph?option.label:undefined} /><span>
-      {appearance==='filled-icon'&&option.glyph?<i aria-hidden="true">{option.glyph}</i>:option.label}
+    data-slide-indicator={slideIndicator&&!multiple?true:undefined} data-orientation={orientation==='vertical'?orientation:undefined} data-spacing={spacing==='separated'?spacing:undefined}>
+    {options.map(option => <label data-segment-size={option.controlSize} title={appearance==='filled-icon'&&option.glyph?option.label:undefined}><input type={multiple ? 'checkbox' : 'radio'} name={name} form={form} value={option.value} checked={Array.isArray(value) ? value.includes(option.value) : option.value === value} required={!multiple && required} disabled={option.disabled} aria-label={appearance==='filled-icon'&&option.glyph?option.label:undefined} /><span>
+      {appearance==='filled-icon'&&option.glyph?<i aria-hidden="true">{option.glyph}</i>:<>{appearance==='type-sample'&&option.sampleWeight&&<b aria-hidden="true" data-sample-weight={option.sampleWeight}>Aa</b>}{option.label}</>}
     </span></label>)}
   </div>
 </fieldset>
@@ -35,7 +35,27 @@ const { name, legend, options, value, multiple = false, required = false, form, 
   [data-segment-size=sm] > span { min-block-size:var(--tui-control-sm); }
   [data-segment-size=md] > span { min-block-size:var(--tui-control-md); }
   [data-segment-size=lg] > span { min-block-size:var(--tui-control-lg); }
+  [data-appearance=type-sample] label > span { min-block-size:var(--tui-control-lg); gap:var(--tui-space-1); }
+  [data-sample-weight] { font-family:system-ui,sans-serif; font-size:var(--tui-type-lg); line-height:1; text-decoration:none; }
+  [data-sample-weight="300"] { font-weight:300; }
+  [data-sample-weight="400"] { font-weight:400; }
+  [data-sample-weight="500"] { font-weight:500; }
+  [data-sample-weight="700"] { font-weight:700; }
+  @supports (anchor-scope: --tui-selected-segment) and (inset-inline-start: anchor(self-start)) {
+    [data-slide-indicator] { position:relative; anchor-scope:--tui-selected-segment; gap:var(--tui-space-1); }
+    [data-slide-indicator] label:has(input:checked) { anchor-name:--tui-selected-segment; }
+    [data-slide-indicator]:has(input:checked)::after {
+      content:""; position:absolute; position-anchor:--tui-selected-segment; pointer-events:none;
+      inset-inline-start:anchor(self-start); inset-inline-end:anchor(self-end);
+      inset-block-start:calc(anchor(self-end) - var(--tui-geometry-emphasis));
+      border-block-end:var(--tui-geometry-emphasis) solid var(--tui-accent); z-index:1;
+    }
+    @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+      [data-slide-indicator]::after { transition:inset var(--tui-motion-normal) var(--tui-motion-ease); }
+    }
+  }
   @media (forced-colors:active) {
+    [data-slide-indicator]::after { border-color:Highlight; }
     [data-appearance] input:checked + span, [data-spacing=separated] input:checked + span { border-color:Highlight; }
   }
 </style>

@@ -106,7 +106,8 @@ not as new standalone exports.
 | ResizablePane vertical, nested two-axis, and marked-grip compositions | 3 |
 | Nested ButtonGroup composers with native attachments and alternate drafts | 2 |
 | ButtonGroup formatting row with named font and style controls | 1 |
-| **Total** | **554 of 600** |
+| SegmentedControl tool palette with optional motion and font-weight samples | 2 |
+| **Total** | **556 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
