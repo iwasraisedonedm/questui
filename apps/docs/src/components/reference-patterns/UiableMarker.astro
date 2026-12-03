@@ -1,0 +1,30 @@
+---
+import { Marker, Spinner } from 'questui';
+import { referenceMarker } from '../../lib/catalog/reference-production.mjs';
+interface Props {id:string}
+const {id}=Astro.props;
+const recipe=referenceMarker('uiable-'+id);
+const variant=recipe?.variant;
+const events=[
+  {icon:'├',text:'Switched to release branch'},
+  {icon:'⌕',text:'Reviewed the changed files'},
+  {icon:'▤',text:'Opened implementation notes'},
+];
+---
+{recipe&&<div class="tui-flow">
+  {variant==='bordered'&&events.map(event=><Marker appearance="border"><span slot="icon">{event.icon}</span>{event.text}</Marker>)}
+  {variant==='native-actions'&&<>
+    <Marker as="a" href="/operations-guide/"><span slot="icon">├</span>View the operating guide</Marker>
+    <form class="tui-flow" aria-label="Review severity filter">
+      <label class="tui-field"><span class="tui-label">Review severity</span><select class="tui-control" name="severity">
+        <option value="all">All severities</option><option value="blocking">Blocking only</option>
+      </select></label>
+      <Marker as="button" type="reset"><span slot="icon">↶</span>Reset review filter</Marker>
+    </form>
+  </>}
+  {variant==='separator'&&['Today','Review window: 42 sec','Run summary available'].map(text=><Marker appearance="separator">{text}</Marker>)}
+  {variant==='sweep'&&<><Marker announce emphasis="sweep">Assembling a review summary</Marker><Marker appearance="separator" announce emphasis="sweep">Reading four source files</Marker></>}
+  {variant==='status'&&<><Marker announce><Spinner slot="icon" variant="square" size="sm" aria-hidden="true" />Queue verification running</Marker><Marker appearance="separator" announce><Spinner slot="icon" variant="square" size="sm" aria-hidden="true" />Checking package installs</Marker></>}
+  {variant==='appearances'&&<><Marker>Inline event</Marker><Marker appearance="separator">Next review window</Marker><Marker appearance="border">A framed event</Marker></>}
+  {variant==='icons'&&<><Marker><span slot="icon">├</span>Switched to the release branch</Marker><Marker appearance="separator"><span slot="icon">⌕</span>Inspected the changed files</Marker><Marker layout="stacked"><span slot="icon">✓</span>Sync complete</Marker></>}
+</div>}

@@ -210,6 +210,7 @@ All require a visible label, forward native input attributes and consumer classe
 | `MultiProgress` | Concurrent native progress bars with task labels, clamped determinate values and indeterminate tasks. Caller supplies updates. |
 | `ProgressCircle` | Determinate SVG progress ring with textual percentage, accessible progressbar values, bounded numeric input and three sizes. No animation required. |
 | `Skeleton` | Decorative line placeholders with accessible loading label, bounded line count and optional reduced-motion-aware animation. |
+| `Marker` | Event note, labeled divider, native action or live status with an optional decorative icon. |
 | `StatusMessage` | Compact inline feedback with explicit visible status label. Optional live announcement; danger uses alert only when requested. |
 | `Toast` | Dismissible inline notification with optional live announcement and cancelable tui-dismiss event. Host application owns positioning, queueing and focus restoration; no auto-expiry. |
 | `NotificationCenter` | Native notification disclosure with local read/unread management, count, mark-all and per-item controls, and read events. Persistence and server synchronization are consumer-owned. |
@@ -614,3 +615,8 @@ Pass `dayDetails` as ISO-date keys mapped to `{ text, label? }`. For a rate, use
 ### Calendar Persian Solar Hijri
 
 `<Calendar mode="compact" calendarSystem="persian" date="2025-06-12" name="visit" />` renders a Saturday-first, RTL Persian Solar Hijri grid. This is Jalali, not the lunar Hijri calendar. Pass Gregorian ISO day keys for `date`, `value`, `min`, `max`, and `today`. The one labeled native date field owns the submitted value and supports `form` and `required`; it still works without script or Persian calendar support. Arrow keys follow RTL visual direction, Page Up or Page Down changes Solar Hijri month, and Enter or Space picks the focused day. Out-of-month dates are muted, read-only context; set `showOutsideDays={false}` to hide them.
+
+
+### Marker
+
+Use `<Marker>Index refreshed</Marker>` for a compact activity note, `appearance="separator"` to mark a section in a sequence, or `appearance="border"` for a framed row. Supply a decorative, noninteractive `icon` slot; use `layout="stacked"` to place it above the text. For user actions, `as="a"` requires a real `href`, and `as="button"` supports native form attributes and defaults to `type="button"`. Only static markers accept `announce`, which exposes a polite status when the host updates the actual text. Optional `emphasis="sweep"` is a brief decorative highlight without motion under reduced-motion or forced-colors settings.

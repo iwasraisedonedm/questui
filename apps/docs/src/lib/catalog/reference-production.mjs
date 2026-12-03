@@ -1219,12 +1219,32 @@ export function referenceTextAutocomplete(id) {
   return {exportName:'Autocomplete', registry:'/r/autocomplete.json', variant, props, contentNote};
 }
 
+const markerRecipes = /** @type {const} */ ({
+  'uiable-marker-bordered':['bordered',{appearance:'border'},['icon'],'Supply an actual event label and optional decorative icon. Use multiple rows for distinct recorded events.'],
+  'uiable-marker-links':['native-actions',{},['icon'],'Render as="a" with a real href, or as="button" for a caller action. Use a native named form submit/reset or a host handler, with no simulated success.'],
+  'uiable-marker-separator':['separator',{appearance:'separator'},[],'Use readable date, elapsed-time or event text between the decorative rules. Add an actual heading separately when it should structure navigation.'],
+  'uiable-marker-shimmer':['sweep',{announce:true,emphasis:'sweep'},[],'Use real current status text. The optional once-only sweep is decorative, never obscures text, and is absent with reduced motion or forced colors. Also works with appearance="separator".'],
+  'uiable-marker-status':['status',{announce:true},['icon'],'Provide the real host status and an optional decorative Spinner. Use appearance="separator" when a status also separates activity. Replace the text when the work finishes.'],
+  'uiable-marker-variants':['appearances',{},[],'Choose appearance="plain", "separator" or "border" without changing the label’s meaning. The default is an inline event cue.'],
+  'uiable-marker-with-icon':['icons',{},['icon'],'Slot a noninteractive decorative icon. Place it beside the text with layout="inline" or above with layout="stacked". Apply optional separator appearance without hiding the text.'],
+});
+
+/** @param {string} id */
+export function referenceMarker(id) {
+  if(!Object.hasOwn(markerRecipes,id))return undefined;
+  const [variant,props,slots,contentNote]=markerRecipes[/** @type {keyof typeof markerRecipes} */ (id)];
+  return {exportName:'Marker',registry:'/r/marker.json',variant,props,slots,contentNote,
+    ...(variant==='status'?{parts:[{exportName:'Spinner',registry:'/r/spinner.json',props:{variant:'square',size:'sm','aria-hidden':true}}]}:{})};
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
  * @returns {(ComponentRecipe & {control?: ComponentRecipe, parts?: ComponentRecipe[], contentNote?: string, slots?: readonly string[], message?: string}) | undefined}
  */
 export function referenceProduction(id) {
+  const marker = referenceMarker(id);
+  if(marker)return marker;
   const button = referenceButtonEssential(id) ?? referenceButtonVariant(id);
   if (button) return button;
   const native = referenceNativeButton(id) ?? referenceNativeAlert(id);

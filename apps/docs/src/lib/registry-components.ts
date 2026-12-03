@@ -117,6 +117,7 @@ export const registryComponents = [
   { name: 'multi-progress', exportName: 'MultiProgress' },
   { name: 'progress-circle', exportName: 'ProgressCircle' },
   { name: 'skeleton', exportName: 'Skeleton' },
+  { name: 'marker', exportName: 'Marker' },
   { name: 'status-message', exportName: 'StatusMessage' },
   { name: 'toast', exportName: 'Toast' },
   { name: 'notification-center', exportName: 'NotificationCenter' },
