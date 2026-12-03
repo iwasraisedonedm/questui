@@ -70,7 +70,7 @@ const nine = [
   ["chart-radial-bar-demo", "Chart radial bar", "https://www.9ui.dev/docs/components/chart", []],
   ["chart-scatter-demo", "Chart scatter", "https://www.9ui.dev/docs/components/chart", ["scatter-plot"]],
   ["date-picker-demo", "Date picker", "https://www.9ui.dev/docs/components/date-picker", ["date-picker"]],
-  ["form-demo", "Form", "https://www.9ui.dev/docs/components/form", ["input", "label", "button"]],
+  ["form-demo", "Form", "https://www.9ui.dev/docs/components/form", ["form-field", "input", "button"]],
   ["input-otp-demo", "Input otp", "https://www.9ui.dev/docs/components/input-otp", ["otp-input"]],
   ["table-demo", "Table", "https://www.9ui.dev/docs/components/table", ["table"]],
   ["pagination-demo", "Pagination", "https://www.9ui.dev/docs/components/pagination", ["pagination"]],
