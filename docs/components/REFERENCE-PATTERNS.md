@@ -97,7 +97,8 @@ not as new standalone exports.
 | Native appointment calendar dialog with confirmed draft and date-field fallback | 1 |
 | Persian Solar Hijri calendar with native ISO date field | 1 |
 | Event markers with borders, dividers, icons, native actions and status | 7 |
-| **Total** | **522 of 600** |
+| Bounded, looped, two-up, thumbnail, and vertical scroll carousels | 5 |
+| **Total** | **527 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

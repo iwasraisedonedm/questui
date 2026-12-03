@@ -1237,12 +1237,29 @@ export function referenceMarker(id) {
     ...(variant==='status'?{parts:[{exportName:'Spinner',registry:'/r/spinner.json',props:{variant:'square',size:'sm','aria-hidden':true}}]}:{})};
 }
 
+const carouselRecipes = /** @type {const} */ ({
+  'nine-carousel-demo':['bounded',{perView:1},'Supply ordered images with meaningful alt text and optional captions. Previous and next stop at the edges.'],
+  'nine-carousel-looped-demo':['looped',{perView:1,loop:true},'Use at least three caller-owned images. Previous and next wrap without auto-rotation or duplicate slide markup.'],
+  'nine-carousel-multiple-demo':['multiple',{perView:2},'Show two adjacent images and advance one image at a time. Stops with the last full pair.'],
+  'nine-carousel-thumbnail-demo':['thumbnails',{perView:1,navigation:'thumbnails'},'Supply images with meaningful alt text and optional thumbnail URLs. Each labeled thumbnail jumps to its image and tracks native scrolling.'],
+  'nine-carousel-vertical-demo':['vertical',{orientation:'vertical',loop:true,perView:1},'Use at least three items in a vertical native scroll track. Labeled up/down controls wrap through the sequence.'],
+});
+
+/** @param {string} id */
+export function referenceCarousel(id) {
+  if (!Object.hasOwn(carouselRecipes, id)) return undefined;
+  const [variant, props, contentNote] = carouselRecipes[/** @type {keyof typeof carouselRecipes} */ (id)];
+  return {exportName:'Carousel', registry:'/r/carousel.json', variant, props, contentNote};
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
  * @returns {(ComponentRecipe & {control?: ComponentRecipe, parts?: ComponentRecipe[], contentNote?: string, slots?: readonly string[], message?: string}) | undefined}
  */
 export function referenceProduction(id) {
+  const carousel = referenceCarousel(id);
+  if (carousel) return carousel;
   const marker = referenceMarker(id);
   if(marker)return marker;
   const button = referenceButtonEssential(id) ?? referenceButtonVariant(id);

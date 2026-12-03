@@ -87,6 +87,7 @@ for (const [name, value] of [
     '<p class="tui-combobox__empty" role="status" aria-live="polite" data-tui-combobox-empty hidden></p>',
   ],
   ['Autocomplete.astro', '<span class="sr-only" data-suggest-status role="status"></span>'],
+  ['Carousel.astro', '<span class="tui-carousel-announcement" role="status" data-status></span>'],
   ['CommandPalette.astro', '<p role="status" data-status class="tui-nav-muted"></p>'],
   ['DateRangePicker.astro', '<p data-range-status role="status" class="mt-1 text-xs text-terminal-danger"></p>'],
   ['Dropzone.astro', '<p role="status" class="mt-2 text-xs text-terminal-muted"></p>'],
