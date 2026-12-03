@@ -541,6 +541,12 @@ The cell's Edit button opens a single editor. Enter or **Save** validates and re
 The bubbling `tui-grid-before-edit` event is cancelable for synchronous caller validation. The bubbling `tui-grid-edit` event fires only for a changed, accepted value with `{ rowId, columnKey, previousValue, value }`. There is no fetch, persistence or backend write. To roll back or synchronize a caller-owned, already validated value, use `setCellValue(rowId, columnKey, value)` on the custom element (set the DataGrid `id` to target an instance). This updates the display, active sort and filter without dispatching edit events. It returns false when no eligible cell is found or an edit is open. See the [Infrastructure Console example](../../apps/docs/src/components/flagships/ServiceConfiguration.astro) for staging and apply/discard.
 
 
+## Nested composer groups
+
+Set ButtonGroup `layout="cluster"` for distinct nested control groups without a second shared outline. Add `data-group-fill` to the nested group that should grow and wrap. Put your labeled, named, full-width text control in InputGroup and attach a native named file control through a separate labeled disclosure.
+
+For an alternate audio draft, set InputGroup `alternateDraft` and add a labeled, named audio file input in the `alternate` slot and a hidden `type="button"` with `data-input-mode` and a stable accessible name in the `after` slot. On enhancement the switch exposes `aria-pressed` and disables the inactive controls for validation and submission. Draft values survive a mode change; native reset clears values and returns to text. Without JavaScript both drafts are available and the switch is hidden. This is a file choice, not a recorder or an upload. Use a real host multipart form to save the draft and validate allowed types, sizes, and conflicting modes server-side.
+
 ## CommandPalette keyboard behavior
 
 The palette takes caller-supplied links. Commands can include a visible `description`, searchable `keywords`, a display-only `shortcut` hint, or `disabled`. A query matches when each space-separated term occurs in the label, description, keywords or hint. Arrow keys move among available results, Enter activates a result (or the first result from search), and Escape closes the modal and returns to the opener. A same-page link can target a focusable element with an ID; for example, `TerminalOutput` accepts `filterId` on its optional search field.

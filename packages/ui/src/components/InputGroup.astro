@@ -1,14 +1,52 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'> & { label?: string; stackAfter?: boolean };
-const { label, stackAfter = false, class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'div'> & { label?: string; stackAfter?: boolean; alternateDraft?: boolean };
+const { label, stackAfter = false, alternateDraft=false, class: className, ...attributes } = Astro.props;
+const hasAlternate=alternateDraft&&Astro.slots.has('alternate');
 ---
-<div {...attributes} role={label ? 'group' : undefined} aria-label={label} class:list={['tui-input-group', stackAfter && 'tui-input-group--stack-after', className]}>
+<div {...attributes} data-input-alternate={hasAlternate?true:undefined} role={label ? 'group' : undefined} aria-label={label} class:list={['tui-input-group', stackAfter && 'tui-input-group--stack-after', className]}>
   {Astro.slots.has('before') && <div class="tui-input-group__addon"><slot name="before" /></div>}
-  <div class="tui-input-group__field"><slot /></div>
+  <div class="tui-input-group__field" data-input-primary={hasAlternate?true:undefined}><slot /></div>
+  {hasAlternate&&<div class="tui-input-group__field" data-input-secondary><slot name="alternate" /></div>}
   {Astro.slots.has('after') && <div class="tui-input-group__addon tui-input-group__addon--after"><slot name="after" /></div>}
 </div>
+<script>
+  function setupAlternateFields() {
+    for(const root of document.querySelectorAll<HTMLElement>('[data-input-alternate]')) {
+      const primary=root.querySelector<HTMLElement>(':scope > [data-input-primary]');
+      const secondary=root.querySelector<HTMLElement>(':scope > [data-input-secondary]');
+      const mode=root.querySelector<HTMLButtonElement>(':scope > .tui-input-group__addon--after > button[data-input-mode]');
+      if(!primary||!secondary||!mode||root.dataset.alternateReady)continue;
+      root.dataset.alternateReady='true';
+      let active=false;
+      const controlList=(node:HTMLElement)=>[...node.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement|HTMLButtonElement>('input,textarea,select,button')];
+      const rows=[{wrapper:primary,controls:controlList(primary)},{wrapper:secondary,controls:controlList(secondary)}];
+      const initiallyDisabled=new Map(rows.flatMap(row=>row.controls.map(control=>[control,control.disabled] as const)));
+      const setMode=(alternate:boolean)=>{
+        active=alternate;
+        for(const [i,{wrapper,controls}] of rows.entries()){
+          const hidden=alternate !== (i===1);
+          wrapper.hidden=hidden;
+          for(const control of controls)control.disabled=hidden||initiallyDisabled.get(control)===true;
+        }
+        mode.setAttribute('aria-pressed',String(alternate));
+      };
+      mode.addEventListener('click',()=>setMode(!active));
+      mode.form?.addEventListener('reset',event=>queueMicrotask(()=>{if(!event.defaultPrevented&&root.isConnected)setMode(false);}));
+      setMode(false);
+      mode.hidden=false;
+    }
+  }
+  setupAlternateFields();
+  document.addEventListener('astro:page-load',setupAlternateFields);
+</script>
 <style>
+  [data-input-alternate] > [hidden], [data-input-alternate] :global([data-input-mode][hidden]) { display:none; }
+  [data-input-alternate] > [data-input-secondary] :global(input[type="file"]) { inline-size:100%; min-inline-size:0; }
+  [data-input-alternate] > [data-input-secondary] :global(input[type="file"]::file-selector-button) {
+    background:var(--tui-panel); color:var(--tui-fg); border:var(--tui-geometry-border) solid var(--tui-line);
+    padding:var(--tui-space-1);
+  }
   .tui-input-group--stack-after > .tui-input-group__addon--after { flex: 0 0 100%; justify-content: end; }
   .tui-input-group__addon--after > :global(.tui-input-group-menu[open] > ul) {
     left: auto;
