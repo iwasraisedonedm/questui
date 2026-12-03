@@ -665,3 +665,20 @@ palette so native reset returns to the same mode. The component does not
 store or alter a site-wide preference on its own; the host owns persistence
 and system/default controls. Without JavaScript the palette stays as rendered
 by the host; ordinary non-theme switches still work and submit natively.
+
+### ComboBox popup and rich options
+
+Install `/r/combo-box.json` or use the package export. Use
+`placement="popup"` to show the committed option on a trigger and place a
+separate search field inside a native nonmodal popover. Type to filter,
+navigate with Up/Down, commit with Enter or a click, or press Escape to return
+to the trigger without choosing. Closing without choosing retains the last
+committed value. The named native select remains available without JavaScript
+or where the popover API is unavailable. Render `value` for the initial
+choice; form reset restores it.
+
+For inline or popup search, `optionLayout="details"` displays searchable
+`description` below each label. `optionLayout="portrait"` also renders a
+decorative `image` with an `initials` fallback. Use unique stable `value`
+strings for actual records. Labels and descriptions stay readable; portraits
+cannot replace text names.
