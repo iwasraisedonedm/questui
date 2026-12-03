@@ -1,0 +1,114 @@
+---
+import {Avatar,Badge,BreadCrumbs,Button,Calendar,Card,CommandPalette,EmptyState,GridList,Input,Meter,MeterGroup,MultiProgress,OTPInput,QrCode,Radio,Slider,StackedBarChart,Tabs,Table,Toolbar,TreeSelect} from 'questui';
+import StudyMenu from './StudyMenu.astro';
+import HamurFormsStudy from './HamurFormsStudy.astro';
+import HamurMediaStudy from './HamurMediaStudy.astro';
+import PickerReferenceStudy from './PickerReferenceStudy.astro';
+import OverlayReferenceStudy from './OverlayReferenceStudy.astro';
+import MenuReferenceStudy from './MenuReferenceStudy.astro';
+import FinalReuiStudy from './FinalReuiStudy.astro';
+import GridBatchStudy from './GridBatchStudy.astro';
+import ControlsBatchStudy from './ControlsBatchStudy.astro';
+import InspectBatchStudy from './InspectBatchStudy.astro';
+import SignatureBatchStudy from './SignatureBatchStudy.astro';
+import NavViewsStudy from './NavViewsStudy.astro';
+import RatingReferenceStudy from './RatingReferenceStudy.astro';
+import TooltipReferenceStudy from './TooltipReferenceStudy.astro';
+import ToggleGroupStudy from './ToggleGroupStudy.astro';
+import ToastReferenceStudy from './ToastReferenceStudy.astro';
+import FilesReferenceStudy from './FilesReferenceStudy.astro';
+interface Props{id:string;family:string;upstream:string}
+const {id,family,upstream}=Astro.props;
+const forms=['checkbox','checkbox-group','clipboard','currency-input','date-field','date-picker','date-range-picker','date-time-field','editable','field','form','input','listbox','masked-input','month-calendar','month-field','month-picker','month-range-calendar','month-range-picker','number-field','password-input','range-calendar','search-field','segment-group','switch','tag-group','tags-input','textarea','textarea-autosize','time-field','week-calendar','week-picker','year-calendar','year-field','year-picker','year-range-calendar','year-range-picker','color-swatch'];
+const media=['angle-slider','floating-panel','focus-trap','image-cropper','media-player','marquee','mention-input','scheduler','timer','tour','transfer-list'];
+const nodes=[{label:'Projects',children:[{label:'Design',value:'design'},{label:'Operations',value:'ops'}]},{label:'Documents',children:[{label:'Reports',value:'reports'}]}];
+const fruit=['Apple','Banana','Blueberry','Peach','Pineapple'];
+const pair=[{label:'Apps',value:43,max:100,unit:' GB'},{label:'Photos',value:28,max:100,unit:' GB'},{label:'System',value:17,max:100,unit:' GB'}];
+const overlay={'alert-dialog':0,'dialog':0,'drawer':0,'sheet':upstream.endsWith('-side')?2:0,'popover':2} as const;
+const pick={'cascader':0,'combobox':0,'select':0} as const;
+const menus={'context-menu':3,'menubar':2,'navigation-menu':1} as const;
+const outline=upstream.endsWith('-checkboxes')?[{label:'Layout',heading:true},{label:'Status bar',checked:true},{label:'Activity bar',checked:false},{label:'Panel',checked:false,disabled:true}]
+ :upstream.endsWith('-radio-group')?['Top','Bottom','Right'].map((label,i)=>({label,radio:'position',checked:i===0}))
+ :[{label:'My account',heading:true},{label:'Profile',key:'⇧⌘P'},{label:'Billing',key:'⌘B'},{label:'More',children:[{label:'Invite'},{label:'Settings'}]},{label:'Sign out',danger:true}];
+const matrix = ["1111111000011010001111111","1000001001100110101000001","1011101000001010001011101","1011101010001100101011101","1011101011000100101011101","1000001000011010001000001","1111111010101010101111111","0000000000110011100000000","1100011101010000000011000","1000100111001111110111110","1011001010100111100101011","0110010001001100101101001","1110011111011101101100001","1100000110000001100100010","1001111100111001001111011","1011100100010000011101101","1000111110110000111110100","0000000010001110100010000","1111111010010000101010001","1000001011101101100010010","1011101001101011111110101","1011101000100010111000011","1011101001011001000001101","1000001011010011110110001","1111111010100110101001001"];
+---
+<div class="tui-flow hamur-final" data-hamur-final data-hamur-source={upstream}>
+ {forms.includes(family)?<HamurFormsStudy {id} {family} {upstream}/>
+ :media.includes(family)?<HamurMediaStudy {id} {family} {upstream}/>
+ :family in overlay?<OverlayReferenceStudy {id} family={family as keyof typeof overlay} index={overlay[family as keyof typeof overlay]}/>
+ :family in pick?<PickerReferenceStudy {id} family={family as keyof typeof pick} index={pick[family as keyof typeof pick]}/>
+ :family in menus?<MenuReferenceStudy {id} family={family as keyof typeof menus} index={menus[family as keyof typeof menus]}/>
+ :family==='avatar'?<div class="tui-inline-flow">{['AJ','EW','CL','JR'].map((initials,i)=><Avatar {initials} size={i===0?'lg':i===1?'md':'sm'}/>)}</div>
+ :family==='breadcrumb'?<BreadCrumbs items={[{label:'Home',href:'/'},{label:'Library',href:'/catalog/'},{label:'Components',href:'/reference-variants/'},{label:'Breadcrumb',current:true}]}/>
+ :family==='button'?<div class="tui-inline-flow">{upstream.endsWith('-sizes')?
+   <><Button size="sm" class="hamur-xs">XS</Button><Button size="sm">Small</Button><Button>Default</Button><Button size="lg">Large</Button></>
+   :(['primary','secondary','outline','quiet','danger'] as const).map(variant=><Button {variant} size="sm" data-hamur-action={variant}>{variant}</Button>)}</div>
+ :family==='button-group'?<div class="hamur-join">{['Overview','Activity','Settings'].map((x,i)=><Button size="sm" variant={i===0?'primary':'outline'} aria-pressed={i===0} data-hamur-joined>{x}</Button>)}</div>
+ :family==='calendar'?<div class="min-w-0 overflow-auto"><Calendar date="2026-12-01" label="Monthly calendar"/></div>
+ :family==='card'?<Card title="Workspace"><p class="tui-type-meta">Local preview and its settings.</p><p>Teams and artifacts stay organized here.</p><Button size="sm" data-hamur-action="Opened settings">Open settings</Button></Card>
+ :family==='carousel'?<FinalReuiStudy {id} index={0} family="carousel"/>
+ :family==='chart'?<StackedBarChart label="Requests by channel" series={[{key:'web',label:'Web'},{key:'api',label:'API'}]} data={[{label:'Mon',values:{web:30,api:16}},{label:'Tue',values:{web:38,api:11}},{label:'Wed',values:{web:26,api:27}}]}/>
+ :family==='color-picker'?<ControlsBatchStudy {id} index={10} family="color-picker" rgba/>
+ :family==='command'?<CommandPalette label="Search workspace actions" commands={[{label:'Open overview',href:'/'},{label:'Inspect components',href:'/catalog/'},{label:'Browse patterns',href:'/reference-patterns/'}]}/>
+ :family==='data-table'?<GridBatchStudy {id} family="data-grid" index={10} payments/>
+ :family==='dropdown-menu'?<StudyMenu id={id+'-menu'} label="Open account menu" items={outline}/>
+ :family==='empty'?<EmptyState label="No messages" description="Messages will appear here when the inbox is active."><Button slot="actions" size="sm" data-hamur-action="Opened inbox preview">Open preview</Button></EmptyState>
+ :family==='file-upload'?<FilesReferenceStudy {id} index={3} family="file-upload"/>
+ :family==='grid-list'?<><GridList label="Files" layout="rows" selection={{mode:'single',name:id+'-selected',values:['report']}} items={[{title:'Report.md',detail:'Markdown · 8 KiB',value:'report'},{title:'Notes.txt',detail:'Plain text · 2 KiB',value:'notes'}]}/><Button size="sm" variant="outline" data-hamur-action="Shared only in this preview">Share</Button></>
+ :family==='hover-card'?<InspectBatchStudy {id} family="hover-card" index={2}/>
+ :family==='input-group'?<div class="hamur-join"><span aria-hidden="true">⌕</span><Input type="search" aria-label="Search components" placeholder="Search…"/><Button size="sm" data-hamur-action="Search preview">Search</Button></div>
+ :family==='input-otp'?<div class="tui-flow"><OTPInput label="Verification code" id={id+'-otp'} length={6}/><span class="tui-type-meta">000 · 000</span></div>
+ :family==='item'?<article class="tui-frame p-2 tui-flow"><strong>Export report</strong><p class="tui-type-meta">Download a local fixture report.</p><Button size="sm" variant="outline" data-hamur-action="Opened fixture report">Open</Button></article>
+ :family==='kbd'?<span aria-label="Command K"><kbd>⌘</kbd> <kbd>K</kbd></span>
+ :family==='meter'?<Meter label="Storage used" value={72} max={100} unit=" GB"/>
+ :family==='meter-group'?<MeterGroup label="88 GB total storage" items={pair}/>
+ :family==='native-select'?<label class="tui-flow">Country <select class="tui-control"><option>United States</option><option>Canada</option><option>Germany</option><option>Japan</option></select></label>
+ :family==='pagination'?<NavViewsStudy {id} family="pagination" index={9}/>
+ :family==='progress-group'?<MultiProgress label="Upload stages" tasks={[{label:'Prepare',value:100},{label:'Transfer',value:72},{label:'Verify',value:20}]}/>
+ :family==='qr-code'?<div class="tui-flow" data-final-qr><QrCode label="Preview link" {matrix} value="https://example.com" href="https://example.com"/><Button size="sm" variant="outline" data-qr-png>Download PNG</Button></div>
+ :family==='radio-group'?<Radio legend="Display density" name={id+'-density'} value="default" options={['Default','Compact','Comfortable'].map(x=>({label:x,value:x.toLowerCase()}))}/>
+ :family==='rating'?<RatingReferenceStudy {id} index={6}/>
+ :family==='scroll-area'?<div class:list={['hamur-scroll tui-frame p-2',upstream.endsWith('-scrolling')&&'hamur-scroll--across']} tabindex="0" aria-label="Scrollable tags"><ul>{Array.from({length:upstream.endsWith('-scrolling')?10:50},(_,i)=><li><Badge>Tag {i+1}</Badge></li>)}</ul></div>
+ :family==='sidebar'?<InspectBatchStudy {id} family="sidebar" index={0}/>
+ :family==='signature-pad'?<SignatureBatchStudy {id} index={1}/>
+ :family==='slider'?<Slider label="Level" id={id+'-level'} value={50}/>
+ :family==='sortable-list'?<ol class="tui-flow" data-hamur-sort>{fruit.map(x=><li class="tui-frame p-2 tui-inline-flow" draggable="true"><span aria-hidden="true">≡</span>{x}<Button size="sm" variant="quiet" aria-label={'Move '+x+' up'} data-hamur-sort-step="-1">↑</Button><Button size="sm" variant="quiet" aria-label={'Move '+x+' down'} data-hamur-sort-step="1">↓</Button></li>)}</ol>
+ :family==='stepper'?<FinalReuiStudy {id} family="stepper" index={upstream.endsWith('-vertical')?13:1}/>
+ :family==='table'?<div class="min-w-0 overflow-auto"><Table caption="Recent files"><thead><tr><th scope="col">File</th><th scope="col">Size</th></tr></thead><tbody><tr><th scope="row">Notes.md</th><td>4 KiB</td></tr><tr><th scope="row">Summary.txt</th><td>9 KiB</td></tr></tbody></Table></div>
+ :family==='tabs'?<Tabs label="Account settings" tabs={[{id:'account',label:'Account',content:'Manage your profile.'},{id:'password',label:'Password',content:'Change your local password settings.'}]}/>
+ :family==='toast'?<ToastReferenceStudy {id} index={0}/>
+ :family==='toggle-group'?<ToggleGroupStudy index={0}/>
+ :family==='toolbar'?<Toolbar label="Formatting"><ToggleGroupStudy index={0}/><div class="tui-inline-flow"><Button size="sm" variant="outline" data-hamur-action="Undo preview">Undo</Button><Button size="sm" variant="outline" data-hamur-action="Redo preview">Redo</Button><a href="/reference-patterns/" class="underline">Formatting help</a></div></Toolbar>
+ :family==='tooltip'?<TooltipReferenceStudy {id} index={upstream.endsWith('-side')?1:0}/>
+ :family==='tree'?<InspectBatchStudy {id} family="tree" index={4}/>
+ :family==='tree-select'?<TreeSelect name={id+'-node'} legend="Choose a folder" {nodes} value="ops"/>
+ :null}
+ <p class="tui-type-meta" data-hamur-output role="status"></p>
+</div>
+<style>
+ .hamur-final{min-inline-size:0;grid-template-columns:minmax(0,1fr);}
+ .hamur-join{display:flex;flex-wrap:wrap;gap:var(--tui-geometry-border);align-items:center;}
+ .hamur-join :global(input){flex:1 1 12ch;min-inline-size:0;}
+ .hamur-xs{font-size:var(--tui-type-xs);}
+ .hamur-scroll{max-block-size:9rem;overflow:auto;max-inline-size:100%;}
+ .hamur-scroll ul{display:grid;gap:var(--tui-space-1);}
+ .hamur-scroll--across ul{display:flex;inline-size:max-content;}
+</style>
+<script>
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null,root=b?.closest('[data-hamur-final]');if(!b||!root)return;
+  const out=root.querySelector('[data-hamur-output]');
+  if(b.dataset.hamurAction&&out)out.textContent=b.dataset.hamurAction+'. Local preview only.';
+  if(b.hasAttribute('data-hamur-joined')){for(const c of root.querySelectorAll('[data-hamur-joined]'))c.setAttribute('aria-pressed',String(c===b));if(out)out.textContent=b.textContent+' selected.';}
+  if(b.dataset.hamurSortStep){const row=b.closest('li'),target=b.dataset.hamurSortStep==='-1'?row?.previousElementSibling:row?.nextElementSibling;if(row&&target){row.parentElement?.insertBefore(row,b.dataset.hamurSortStep==='-1'?target:target.nextElementSibling);b.focus();}}
+  if(b.hasAttribute('data-qr-png')){
+   const svg=root.querySelector('svg');if(!svg)return;const clone=svg.cloneNode(true) as SVGSVGElement;clone.setAttribute('width','256');clone.setAttribute('height','256');
+   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml'}));
+   const image=new Image();image.onload=()=>{const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');if(ctx){ctx.fillStyle='white';ctx.fillRect(0,0,256,256);ctx.drawImage(image,0,0);}const a=document.createElement('a');a.href=c.toDataURL();a.download='questui-qr.png';a.click();URL.revokeObjectURL(url);};image.onerror=()=>URL.revokeObjectURL(url);image.src=url;
+  }
+ });
+ document.addEventListener('input',e=>{
+  const f=e.target;if(!(f instanceof HTMLInputElement)||!f.hasAttribute('data-hamur-email'))return;
+  for(const row of f.closest('[data-hamur-final]')?.querySelectorAll<HTMLElement>('[data-grid-row]')??[])row.hidden=!row.textContent?.toLowerCase().includes(f.value.toLowerCase());
+ });
+</script>

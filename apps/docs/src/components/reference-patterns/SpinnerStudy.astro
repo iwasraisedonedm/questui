@@ -1,0 +1,31 @@
+---
+import { Badge, Button, Input, InputGroup, Spinner } from 'questui';
+interface Props {source:string;index:number}
+const {source,index}=Astro.props;
+---
+{source==='hamur' ? <p class="tui-inline-flow"><Spinner label="Loading" aria-hidden="true" /> Loading archive…</p>
+: index===0 ? <div class="tui-inline-flow"><Spinner size="sm" /><Spinner /><Spinner size="lg" /></div>
+: index===1||index===5 ? <div class="tui-inline-flow">
+  <Button size="sm" disabled><Spinner size="sm" aria-hidden="true" />{index===5?'Submitting…':'Loading'}</Button>
+  <Button size="sm" disabled variant="outline"><Spinner variant="vertical-bars" size="sm" aria-hidden="true" />{index===5?'Saving…':'Processing'}</Button>
+</div> : index===2 ? <div class="tui-inline-flow">
+  <Badge tone="accent" class="gap-1"><Spinner size="sm" aria-hidden="true" /> Syncing</Badge>
+  <Badge tone="warning" class="gap-1"><Spinner size="sm" variant="dots" aria-hidden="true" /> Waiting</Badge>
+</div> : index===3 ? <InputGroup><Input aria-label="Search disabled while indexing" placeholder="Indexing…" disabled /><Spinner slot="after" size="sm" label="Indexing" /></InputGroup>
+: index===4 ? <div class="tui-frame tui-cell-inset tui-flow text-center"><Spinner class="mx-auto" aria-hidden="true" /><p>Loading results</p><small>Results will appear here after indexing.</small></div>
+: index===6||index===10 ? <div class:list={['tui-frame tui-cell-inset relative min-h-24',index===10&&'bg-terminal-panel']}>
+  {index===10&&<><strong>Workspace statistics</strong><p class="tui-type-meta">Summary and run counts.</p></>}
+  <div class="parity-spin-scrim tui-inline-flow absolute inset-0 flex items-center justify-center gap-2">
+    <Spinner aria-hidden="true" /><span role="status">Refreshing workspace…</span>
+  </div>
+</div>
+: index===7 ? <section class="tui-frame tui-cell-inset grid min-h-32 place-content-center text-center" aria-label="Workspace loading state"><Spinner size="lg" class="mx-auto" aria-hidden="true" /><p role="status">Opening workspace…</p></section>
+: index===8 ? <p class="tui-inline-flow">Loading inventory <Spinner size="sm" aria-hidden="true" /></p>
+: index===9 ? <p class="tui-inline-flow"><Spinner size="lg" variant="dots" aria-hidden="true" /> Waiting for connection</p>
+: <div class="tui-flow">
+  {([['Working','var(--tui-accent)'],['Passing','var(--tui-success)'],['Paused','var(--tui-warning)'],['Retrying','var(--tui-danger)']] as const).map(([label,color])=><p class="tui-inline-flow"><Spinner size="sm" class="parity-tinted-spinner" style={'--parity-spin-tone:'+color} aria-hidden="true"/>{label}</p>)}
+</div>}
+<style is:global>
+  .parity-spin-scrim { background:color-mix(in srgb,var(--tui-bg) 84%,transparent); }
+  .parity-tinted-spinner .tui-spinner { border-block-start-color:var(--parity-spin-tone); }
+</style>

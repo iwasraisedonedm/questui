@@ -1,0 +1,78 @@
+---
+import { Button,Input } from 'questui';
+interface Props{id:string;index:number}
+const {id,index}=Astro.props,n=index+1;
+const labels=['Sign preview','Undo or redo','Validate signature','Signing workspace','Export signature','Draw or type','Agreement','Sign in dialog','Stylus mode','Initial this clause','Proof of delivery','Signature file'];
+const Shell=n===8?'dialog':'div';
+---
+<div class="tui-flow" data-signature-study>
+ {n===8&&<Button size="sm" variant="outline" data-sign-open>Open signature dialog</Button>}
+ <Shell class="tui-flow tui-frame p-2 sign-study-shell" aria-label={labels[index]} data-sign-shell>
+  <p class="tui-type-label">{labels[index]}</p>
+  {n===7&&<p>Review: this is a local fixture and creates no agreement.</p>}
+  {n===10&&<p>Clause: use this preview in a local test.</p>}
+  {n===11&&<p>Sample delivery · order NX-1042</p>}
+  <label class="tui-flow" for={id+'-type'}>{n===10?'Type initials':'Type a preview name'}<Input id={id+'-type'} size="sm" maxlength={n===10?4:35} data-sign-type /></label>
+  {n===9&&<p class="tui-type-meta">Pointer or pen supported. A keyboard can use the name field.</p>}
+  <svg class="sign-surface" viewBox="0 0 400 120" role="img" aria-label="Draw signature here with pointer; typing is available above" data-sign-surface></svg>
+  <div class="tui-inline-flow">
+   <Button size="sm" variant="outline" data-sign-action="undo" disabled>Undo</Button>
+   {n===2&&<Button size="sm" variant="outline" data-sign-action="redo" disabled>Redo</Button>}
+   <Button size="sm" variant="outline" data-sign-action="clear">Clear</Button>
+   {n===5&&<><Button size="sm" variant="outline" data-sign-action="svg">Save SVG</Button><Button size="sm" variant="outline" data-sign-action="png">Save PNG</Button></>}
+   {[3,4,6,7,10,11].includes(n)&&<Button size="sm" data-sign-action="valid">Check fixture</Button>}
+   {n===8&&<Button size="sm" variant="outline" data-sign-action="close">Close</Button>}
+  </div>
+  {n===12&&<label class="tui-flow">Choose signature image <input type="file" class="tui-control" accept="image/png,image/jpeg,image/webp" data-sign-upload/></label>}
+  <p class="tui-type-meta" data-sign-result role="status">No signature entered.</p>
+ </Shell>
+</div>
+<style>
+ .sign-study-shell{min-inline-size:0;}
+ dialog.sign-study-shell{margin:auto;inline-size:min(28rem,calc(100vw - 2rem));background:var(--tui-panel);color:var(--tui-fg);}
+ dialog.sign-study-shell:not([open]){display:none;}
+ dialog.sign-study-shell::backdrop{background:var(--tui-bg);opacity:.8;}
+ .sign-surface{display:block;inline-size:100%;block-size:auto;min-block-size:3rem;background:var(--tui-bg);border:var(--tui-geometry-border) solid var(--tui-line);color:var(--tui-fg);touch-action:none;}
+</style>
+<script>
+ const NS='http://www.w3.org/2000/svg';
+ for(const root of document.querySelectorAll<HTMLElement>('[data-signature-study]')){
+  const svg=root.querySelector<SVGSVGElement>('[data-sign-surface]');if(!svg)continue;
+  const type=root.querySelector<HTMLInputElement>('[data-sign-type]'),out=root.querySelector('[data-sign-result]');
+  const written:string[]=[],removed:string[]=[];
+  let pointer:number|null=null,next='';
+  const report=(copy:string)=>{if(out)out.textContent=copy;};
+  const display=()=>{
+   svg.replaceChildren();
+   for(const text of next?[...written,next]:written){const path=document.createElementNS(NS,'path');path.setAttribute('d',text);path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','2.4');path.setAttribute('stroke-linecap','round');path.setAttribute('fill','none');svg.append(path);}
+   if(!written.length&&!next&&type?.value){const caption=document.createElementNS(NS,'text');caption.setAttribute('x','24');caption.setAttribute('y','75');caption.setAttribute('fill','currentColor');caption.setAttribute('font-size','24');caption.textContent=type.value;svg.append(caption);}
+   const undo=root.querySelector<HTMLButtonElement>('[data-sign-action=undo]'),redo=root.querySelector<HTMLButtonElement>('[data-sign-action=redo]');if(undo)undo.disabled=!written.length;if(redo)redo.disabled=!removed.length;
+  };
+  const coords=(e:PointerEvent)=>{const matrix=svg.getScreenCTM();if(!matrix)return '';const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());return Math.max(0,Math.min(400,p.x)).toFixed(1)+' '+Math.max(0,Math.min(120,p.y)).toFixed(1);};
+  svg.addEventListener('pointerdown',e=>{if(pointer!==null||e.button!==0)return;pointer=e.pointerId;next='M'+coords(e);svg.setPointerCapture(pointer);display();});
+  svg.addEventListener('pointermove',e=>{if(pointer===e.pointerId){next+=' L'+coords(e);display();}});
+  const finish=(e:PointerEvent)=>{if(pointer!==e.pointerId)return;if(next.includes('L')){written.push(next);removed.length=0;report('Stroke added locally.');}pointer=null;next='';display();};
+  svg.addEventListener('pointerup',finish);svg.addEventListener('pointercancel',finish);
+  type?.addEventListener('input',display);
+  root.querySelector<HTMLInputElement>('[data-sign-upload]')?.addEventListener('change',e=>{const f=e.target;if(f instanceof HTMLInputElement&&f.files?.[0])report('Selected '+f.files[0].name+' locally. No upload.');});
+  root.addEventListener('click',e=>{
+   const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null;if(!b)return;
+   const dialog=root.querySelector('dialog');
+   if(b.hasAttribute('data-sign-open')){dialog?.showModal();dialog?.addEventListener('close',()=>b.focus(),{once:true});}
+   const action=b.dataset.signAction;
+   if(action==='close')dialog?.close();
+   if(action==='undo'){const a=written.pop();if(a)removed.push(a);display();report('Stroke undone.');}
+   if(action==='redo'){const a=removed.pop();if(a)written.push(a);display();report('Stroke restored.');}
+   if(action==='clear'){written.length=0;removed.length=0;if(type)type.value='';display();report('Preview cleared.');}
+   if(action==='valid')report(written.length||type?.value.trim()?'Fixture signature present. Nothing was sent.':'Type a name or add a stroke.');
+   if(action==='svg'||action==='png'){
+    if(!written.length&&!type?.value.trim()){report('Add a preview signature before exporting.');return;}
+    const copy=svg.cloneNode(true) as SVGSVGElement;copy.setAttribute('color','black');copy.setAttribute('width','400');copy.setAttribute('height','120');
+    const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));
+    const download=(href:string)=>{const a=document.createElement('a');a.href=href;a.download='local-signature.'+action;a.click();};
+    if(action==='svg'){download(url);setTimeout(()=>URL.revokeObjectURL(url),500);}
+    else{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=400;canvas.height=120;canvas.getContext('2d')?.drawImage(img,0,0);download(canvas.toDataURL('image/png'));URL.revokeObjectURL(url);};img.onerror=()=>URL.revokeObjectURL(url);img.src=url;}
+   }
+  });
+ }
+</script>

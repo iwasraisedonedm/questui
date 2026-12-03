@@ -1,0 +1,107 @@
+---
+import { FileUpload } from 'questui';
+interface Props{id:string;index:number;family:'file-type'|'file-upload'}
+const {id,index,family}=Astro.props;
+const n=index+1;
+const formats=[
+ ['readme.md','MD','4 KiB'],['report.pdf','PDF','126 KiB'],['design.png','PNG','340 KiB'],['app.ts','TS','12 KiB'],['assets.zip','ZIP','2 MiB'],
+ ['events.json','JSON','44 KiB'],['data.csv','CSV','8 KiB'],['demo.mp4','MP4','12 MiB'],['notes.txt','TXT','2 KiB'],['script.sh','SH','3 KiB'],
+];
+const selectedFormats:Record<number,string[][]>={
+ 4:[['document','▤','Document'],['image','▧','Image'],['video','▷','Media'],['package','▣','Archive'],['settings','⚙','Config']],
+ 9:[['forecast.csv','CSV','Detected'],['settings.json','JSON','Detected'],['script.sh','SH','Detected']],
+ 10:[['release-notes.md','NOTES','User label'],['worker.ts','WORKER','User label']],
+ 13:[['secrets.example','LOCK','Read-only'],['release.md','STAR','Pinned']],
+ 14:[['data.csv','DATA','Typed alias'],['map.png','MAP','Typed alias']],
+ 15:[['.gitignore','GIT','Source'],['Dockerfile','DOCK','Build'],['Makefile','MAKE','Build'],['.env.example','ENV','Config']],
+};
+const entries=selectedFormats[n]??formats.slice(0,n===5?10:n===1?5:n===6?5:3);
+const uploads=['Upload image file','Choose an avatar','Drop files here','Upload images to gallery','Upload your files','Upload table files','Choose product images','Choose images to reorder','Choose preview cards','Upload cover image'];
+---
+{family==='file-type'?<div class="tui-flow" data-file-type-study>
+ {(n===9||n===12)&&<label class="tui-flow">{n===9?'Resolve from file name':'Format picker'}{n===9?<input class="tui-control" value="forecast.csv" data-file-format-input/>:<select class="tui-control" data-file-format-input>{formats.map(([name])=><option value={name}>{name}</option>)}</select>}</label>}
+ <ul class:list={['file-type-list',[1,2,3,4,5,10,11,12,14,15].includes(n)&&'file-type-list--chips']}>
+  {entries.map(([name,ext,size],i)=><li class="min-w-0">
+   <span class:list={['file-type-chip',n===3&&['file-type-sm','file-type-md','file-type-lg'][i],n===11&&['text-terminal-success','text-terminal-warning','text-terminal-danger'][i],n===2&&i===1&&'file-type--quiet']} title={name}>{ext}</span>
+   {[6,7,8,9,13,15].includes(n)&&<><strong class="break-all">{name}</strong><small class="text-terminal-muted">{size}</small></>}
+   {n===8&&<progress aria-label={name+' upload progress'} value={30+i*25} max="100"></progress>}
+  </li>)}
+ </ul>
+ {(n===9||n===12)&&<output class="tui-type-meta" data-file-format-result>{n===9?'Detected format: CSV':'Detected format: MD'}</output>}
+</div>:<div class:list={['tui-flow',n===3&&'file-drop-reference']} data-local-upload data-upload-layout={n}>
+ <FileUpload name={id+'-file'} label={uploads[index]} multiple={[3,4,5,6,7,8,9].includes(n)} accept={[1,2,4,7,8,9,10].includes(n)?'image/*':undefined}>
+  {n===10&&<p class="tui-type-meta">Cover image guidelines: use a wide image and a simple focal point.</p>}
+ </FileUpload>
+ {n===6&&<p class="tui-type-label border-b border-terminal-line">Name / Type / Size / Actions</p>}
+ <ul class:list={['tui-flow',n===4||n===7||n===8||n===9?'file-preview-grid':'']} data-upload-list></ul>
+ <p role="status" data-upload-status class="tui-type-meta">No local files selected.</p>
+</div>}
+<style>
+ .file-type-list{display:grid;gap:var(--tui-space-1);min-inline-size:0;}
+ .file-type-list li{display:flex;align-items:center;flex-wrap:wrap;gap:var(--tui-space-1) var(--tui-space-2);}
+ .file-type-list--chips{display:flex;flex-wrap:wrap;}
+ .file-type-chip{padding:var(--tui-space-1);border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel);font-weight:600;color:var(--tui-accent);}
+ .file-type--quiet{color:var(--tui-muted);background:transparent;}
+ .file-type-sm{font-size:var(--tui-type-xs);}.file-type-lg{font-size:var(--tui-type-lg);}
+ .file-preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14ch),1fr));}
+ .file-drop-reference{border:var(--tui-geometry-border) dashed var(--tui-control-line);padding:var(--tui-space-1);}
+ .file-drop-reference[data-file-over]{border-color:var(--tui-accent);background:var(--tui-raised);}
+ [data-local-upload] :global(input[type=file]){min-inline-size:0;max-inline-size:100%;}
+ [data-local-upload] :global(img){inline-size:100%;max-block-size:8rem;object-fit:cover;}
+ [data-local-upload=""] :global(button){min-block-size:var(--tui-control-sm);}
+</style>
+<script>
+ const queues=new WeakMap<HTMLElement,File[]>();
+ const liveUrls=new WeakMap<HTMLElement,string[]>();
+ function renderUpload(root:HTMLElement){
+  const files=queues.get(root)??[],list=root.querySelector('[data-upload-list]'),status=root.querySelector('[data-upload-status]');
+  if(!list||!status)return;
+  for(const url of liveUrls.get(root)??[])URL.revokeObjectURL(url);
+  liveUrls.set(root,[]);list.replaceChildren();
+  const layout=Number(root.dataset.uploadLayout);
+  for(const [i,file] of files.entries()){
+   const li=document.createElement('li');li.className='tui-frame p-2 tui-flow min-w-0 break-all';
+   if([2,4,7,8,9,10].includes(layout)&&['image/png','image/jpeg','image/webp','image/gif','image/avif'].includes(file.type)){
+    const preview=document.createElement('img'),url=URL.createObjectURL(file);liveUrls.get(root)?.push(url);preview.src=url;preview.alt='Preview of '+file.name;li.append(preview);
+   }
+   const name=document.createElement('strong');name.textContent=file.name;li.append(name);
+   const meta=document.createElement('small');meta.textContent=(file.type||'File')+' · '+file.size+' B';li.append(meta);
+   if(layout===5){const p=document.createElement('progress');p.value=100;p.max=100;p.setAttribute('aria-label',file.name+' prepared locally');li.append(p);}
+   const make=(label:string,action:string)=>{const b=document.createElement('button');b.type='button';b.className='tui-nav-trigger';b.textContent=label;b.dataset.uploadAction=action;b.dataset.fileIndex=String(i);li.append(b);};
+   make('Remove','remove');
+   if(layout===8){if(i>0)make('Move up','up');if(i<files.length-1)make('Move down','down');}
+   list.append(li);
+  }
+  status.textContent=files.length?files.length+' file'+(files.length===1?'':'s')+' prepared locally. Nothing was uploaded.':'No local files selected.';
+ }
+ function add(root:HTMLElement,files:FileList|null){
+  const actual=Array.from(files??[]);if(!actual.length)return;
+  const input=root.querySelector('input[type=file]');
+  const multiple=input instanceof HTMLInputElement&&input.multiple;
+  queues.set(root,multiple?[...(queues.get(root)??[]),...actual]:actual.slice(0,1));renderUpload(root);
+ }
+ document.addEventListener('change',e=>{
+  const field=e.target;if(!(field instanceof HTMLInputElement||field instanceof HTMLSelectElement))return;
+  const root=field.closest<HTMLElement>('[data-local-upload]');
+  if(root&&field instanceof HTMLInputElement&&field.type==='file'){add(root,field.files);field.value='';return;}
+  if(field.hasAttribute('data-file-format-input')){
+   const out=field.closest('[data-file-type-study]')?.querySelector('[data-file-format-result]');
+   const ext=field.value.split('.').length>1?field.value.split('.').at(-1)?.toUpperCase():null;
+   if(out)out.textContent='Detected format: '+(ext||'UNKNOWN');
+  }
+ });
+ document.addEventListener('input',e=>{const target=e.target;if(target instanceof HTMLInputElement&&target.hasAttribute('data-file-format-input'))target.dispatchEvent(new Event('change',{bubbles:true}));});
+ for(const drop of document.querySelectorAll<HTMLElement>('[data-upload-layout="3"]')){
+  drop.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();drop.dataset.fileOver='';}});
+  drop.addEventListener('dragleave',()=>delete drop.dataset.fileOver);
+  drop.addEventListener('drop',e=>{e.preventDefault();delete drop.dataset.fileOver;add(drop,e.dataTransfer?.files??null);});
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('[data-upload-action]'):null;
+  const root=b?.closest<HTMLElement>('[data-local-upload]');if(!b||!root)return;
+  const list=queues.get(root)??[],i=Number(b.dataset.fileIndex);if(!list[i])return;
+  if(b.dataset.uploadAction==='remove')list.splice(i,1);
+  else{const j=i+(b.dataset.uploadAction==='up'?-1:1); const other=list[j],current=list[i];if(other&&current){list[j]=current;list[i]=other;}}
+  renderUpload(root);root.querySelector<HTMLInputElement>('input[type=file]')?.focus();
+ });
+</script>

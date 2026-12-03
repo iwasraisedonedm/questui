@@ -1,0 +1,77 @@
+---
+import { AttachmentList, Button, FileUpload, Progress, Textarea } from 'questui';
+import AspectStudy from './AspectStudy.astro';
+interface Props{id:string;source:string;index:number}
+const {id,source,index}=Astro.props;
+const hamur=source==='hamur';
+const items=[
+  {name:'release-report.pdf',href:'#'+id+'-report',size:'84 KB',type:'PDF'},
+  {name:'schedule.csv',href:'#'+id+'-report',size:'12 KB',type:'CSV'},
+  {name:'artifacts.json',href:'#'+id+'-report',size:'8 KB',type:'JSON'},
+];
+const rowFiles=hamur?['Build report.pdf','Preview.png']:index===1?['Release notes.pdf','Run list.csv']:['Workspace report.pdf','Candidate image.png','Queued settings.json'];
+---
+<tui-parity-attachment class="tui-flow">
+  {!hamur&&index===0 ? <><p>Workspace assistant attached the release report for review.</p><AttachmentList items={items.slice(0,1)} /></>
+  : !hamur&&index===2 ? <div class="grid grid-cols-2 gap-2">
+    {['Run overview','Queue readout','Signal trace'].map((label,i)=><details class="tui-frame tui-cell-inset">
+      <summary>{label}</summary><AspectStudy index={i} />
+    </details>)}
+  </div>
+  : !hamur&&index===3 ? <div class="tui-flow"><AttachmentList label="Full-size report" items={items.slice(0,1)} /><AttachmentList class="text-xs" label="Compact table files" items={items.slice(1)} /><AttachmentList class="tui-cell-inset" label="Inline record" items={items.slice(2)} /></div>
+  : !hamur&&index===5 ? <div class="tui-flow"><FileUpload name={id+'-upload'} label="Choose local demo files" multiple data-parity-file-picker /><ul data-parity-files role="list" class="tui-flow"></ul></div>
+  : <>
+    {!hamur&&index===1&&<Textarea aria-label="Draft response" placeholder="Write a response…" rows={2} size="sm" />}
+    <ul role="list" class="tui-flow">
+      {rowFiles.map((label,i)=><li class="tui-frame tui-cell-inset tui-flow" data-file-row>
+        <div class="tui-inline-flow"><strong class="[overflow-wrap:anywhere]">{label}</strong><span data-row-state>{hamur?i===0?'Uploading':'Ready':index===4?['Uploading','Failed','Queued'][i]:'Attached'}</span></div>
+        {(hamur&&i===0||index===4&&i===0)&&<Progress label={label+' upload state'} value={42}/>}
+        <div class="tui-inline-flow">
+          {!hamur&&index===4&&i===1&&<Button variant="outline" size="sm" hidden data-file-retry>Retry</Button>}
+          <Button variant="quiet" size="sm" hidden data-file-remove aria-label={'Remove '+label}>Remove</Button>
+        </div>
+      </li>)}
+    </ul>
+    {index===1&&!hamur&&<Button size="sm" data-file-send hidden>Send demo reply</Button>}
+    <Button variant="outline" size="sm" hidden data-file-reset>Restore attachments</Button>
+  </>}
+  {(index===0||index===3)&&!hamur&&<p id={id+'-report'}>Local reference metadata. No file fetched or uploaded.</p>}
+  <output role="status" class="tui-type-meta" data-file-status></output>
+</tui-parity-attachment>
+<script>
+  class TuiParityAttachment extends HTMLElement {
+    connectedCallback(){
+      const status=this.querySelector<HTMLOutputElement>('[data-file-status]');
+      if(!status)return;
+      const reset=this.querySelector<HTMLButtonElement>('[data-file-reset]');
+      const rows=[...this.querySelectorAll<HTMLElement>('[data-file-row]')];
+      for(const row of rows){
+        const remove=row.querySelector<HTMLButtonElement>('[data-file-remove]');
+        const retry=row.querySelector<HTMLButtonElement>('[data-file-retry]');
+        const state=row.querySelector<HTMLElement>('[data-row-state]');
+        if(remove){remove.hidden=false;remove.onclick=()=>{row.hidden=true;status.value='Attachment removed.';if(reset){reset.hidden=false;reset.focus();}};}
+        if(retry&&state){retry.hidden=false;retry.onclick=()=>{state.textContent='Queued';retry.hidden=true;remove?.focus();status.value='Sample attachment requeued.';};}
+      }
+      if(reset)reset.onclick=()=>{for(const row of rows)row.hidden=false;reset.hidden=true;rows[0]?.querySelector<HTMLButtonElement>('button:not([hidden])')?.focus();status.value='Attachments restored.';};
+      const send=this.querySelector<HTMLButtonElement>('[data-file-send]');
+      if(send){send.hidden=false;send.onclick=()=>{status.value='Local demo only. No message sent.';};}
+      const input=this.querySelector<HTMLInputElement>('input[type="file"]');
+      const list=this.querySelector<HTMLUListElement>('[data-parity-files]');
+      if(!input||!list)return;
+      let files:File[]=[];
+      const paint=()=>{
+        list.replaceChildren();
+        for(const file of files){
+          const item=document.createElement('li');item.className='tui-frame tui-cell-inset tui-inline-flow';
+          const name=document.createElement('span');name.textContent=file.name;
+          const button=document.createElement('button');button.type='button';button.className='tui-contract-control';button.textContent='Remove';button.setAttribute('aria-label','Remove '+file.name);
+          button.onclick=()=>{files=files.filter(x=>x!==file);paint();input.focus();status.value='Removed '+file.name+'.';};
+          item.append(name,button);list.append(item);
+        }
+      };
+      input.onchange=()=>{files.push(...Array.from(input.files??[]));input.value='';paint();status.value=files.length+' local files selected. Nothing uploaded.';};
+    }
+  }
+  if(!customElements.get('tui-parity-attachment'))customElements.define('tui-parity-attachment',TuiParityAttachment);
+</script>
+<style is:global>tui-parity-attachment {display:grid;overflow-wrap:anywhere;} tui-parity-attachment [hidden]{display:none;}</style>

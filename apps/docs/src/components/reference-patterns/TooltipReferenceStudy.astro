@@ -1,0 +1,89 @@
+---
+import { Avatar, Badge, Button } from 'questui';
+interface Props{id:string;index:number}
+type Hint={label:string;body:string;mark?:string;key?:string;detail?:string;kind?:'badge'|'avatar'|'disabled'; side?:'top'|'bottom'|'left'|'right'};
+const {id,index}=Astro.props;
+const n=index+1;
+const basic={label:'Add to library',body:'Save this item to your catalog.'};
+const groups:Hint[][]=[
+ [basic],(['top','right','bottom','left'] as const).map(side=>({...basic,label:side,side})),
+ [{label:'More information',mark:'?',body:'Extra context for this setting.'}],
+ [{label:'Save',mark:'▣',body:'Save changes',key:'⌘ S'}],
+ [{label:'Notifications',mark:'!',body:'3 recent notifications',detail:'Sarah commented · Build #421 passed · Teammate joined'}],
+ [{label:'API',kind:'badge',body:'Gateway is healthy'},{label:'Database',kind:'badge',body:'Replica lag: 12 ms'},{label:'CDN',kind:'badge',body:'Updated 2 minutes ago'}],
+ [{label:'Verified domain',mark:'✓',body:'Domain ownership has been confirmed.'}],
+ [{label:'Bold',mark:'B',body:'Bold',key:'⌘ B'},{label:'Italic',mark:'I',body:'Italic',key:'⌘ I'},{label:'Underline',mark:'U',body:'Underline',key:'⌘ U'},{label:'Image',mark:'▤',body:'Insert image'}],
+ [{label:'Warning',mark:'!',body:'Usage is near the plan limit.'}],
+ [{label:'Advanced analytics',body:'Pro feature',detail:'Upgrade to unlock advanced analytics.'}],
+ [{label:'Emma Wilson',kind:'avatar',body:'emma@example.test',detail:'Workspace owner'}],
+ [{label:'Delete project',kind:'disabled',body:'You need admin access to delete projects.'}],
+ [{label:'James Davis',kind:'avatar',body:'Online now',detail:'Joined the workspace recently'}],
+ [{label:'report-q4.pdf',mark:'▤',body:'PDF document',detail:'124 KiB · updated today'}],
+ [{label:'Labels',kind:'badge',body:'3 labels',detail:'Important · Review · Inbox'}],
+ [{label:'Notifications',mark:'!',body:'3 new notifications'}],
+];
+const hints=groups[index]??[];
+---
+<div class="tui-inline-flow" data-hint-set>
+ {hints.map((hint,i)=>{
+  const tip=id+'-hint-'+i;
+  return <span class="hint-host" tabindex={hint.kind==='disabled'?0:undefined} aria-describedby={hint.kind==='disabled'?tip:undefined} data-hint-host data-side={hint.side??'top'}>
+   {hint.kind==='disabled'?<Button size="sm" disabled variant="outline">{hint.label}</Button>
+   :<Button size="sm" variant="outline" aria-label={hint.mark||hint.kind==='avatar'?hint.label:undefined} aria-describedby={tip} data-hint-trigger>
+    {hint.kind==='avatar'?<Avatar size="sm" initials={hint.label.split(' ').map(t=>t[0]).join('')} aria-hidden="true"/>
+    :hint.kind==='badge'?<Badge>{hint.label}</Badge>
+    :hint.mark?<span aria-hidden="true">{hint.mark}</span>:hint.label}
+    {[5,16].includes(n)&&<Badge tone="danger">3</Badge>}
+    {n===7&&<span>Domain</span>}
+    {n===14&&<span>{hint.label}</span>}
+   </Button>}
+   <span id={tip} role="tooltip" class="hint-box" hidden>{hint.body}{hint.key&&<kbd class="ms-1">{hint.key}</kbd>}{hint.detail&&<small class="block text-terminal-muted">{hint.detail}</small>}</span>
+  </span>;
+ })}
+</div>
+<style>
+ .hint-host{display:inline-flex;position:relative;max-inline-size:100%;}
+ .hint-host :global(button){max-inline-size:100%;overflow-wrap:anywhere;}
+ .hint-host :global(button:disabled){pointer-events:none;}
+ .hint-box{
+  position:fixed;inset:auto;z-index:15;margin:0;max-inline-size:min(24ch,calc(100vw - 1rem));overflow-wrap:anywhere;
+  background:var(--tui-panel);color:var(--tui-fg);padding:var(--tui-space-1) var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-control-line);
+ }
+</style>
+<script>
+ function initHints(){
+  for(const host of document.querySelectorAll<HTMLElement>('[data-hint-host]')){
+   if(host.dataset.ready)continue;host.dataset.ready='1';
+   const tip=host.querySelector<HTMLElement>('[role=tooltip]');
+   if(!tip)continue;
+   const native=typeof tip.showPopover==='function';
+   if(native)tip.setAttribute('popover','manual');
+   let hovered=false,focused=false,dismissed=false,shown=false,delay:number|undefined;
+   const place=()=>{
+    const h=host.getBoundingClientRect(), b=tip.getBoundingClientRect(),side=host.dataset.side;
+    const centerX=h.left+(h.width-b.width)/2,centerY=h.top+(h.height-b.height)/2;
+    let x=side==='left'?h.left-b.width:side==='right'?h.right:centerX;
+    let y=side==='top'?h.top-b.height:side==='bottom'?h.bottom:centerY;
+    if(y<4&&side==='top')y=h.bottom;
+    if(y+b.height>innerHeight-4&&side==='bottom')y=h.top-b.height;
+    if(x<4&&side==='left')x=h.right;
+    if(x+b.width>innerWidth-4&&side==='right')x=h.left-b.width;
+    tip.style.left=Math.max(4,Math.min(x,innerWidth-b.width-4))+'px';
+    tip.style.top=Math.max(4,Math.min(y,innerHeight-b.height-4))+'px';
+   };
+   const show=()=>{window.clearTimeout(delay);if(shown||dismissed)return;tip.hidden=false;if(native)tip.showPopover();shown=true;place();};
+   const hide=()=>{window.clearTimeout(delay);if(!shown)return;if(native)tip.hidePopover();tip.hidden=true;shown=false;};
+   const maybeHide=()=>{delay=window.setTimeout(()=>{if(!hovered&&!focused){hide();dismissed=false;}},100);};
+   host.addEventListener('pointerenter',()=>{hovered=true;show();});
+   host.addEventListener('pointerleave',e=>{if(e.relatedTarget instanceof Node&&tip.contains(e.relatedTarget))return;hovered=false;maybeHide();});
+   tip.addEventListener('pointerenter',()=>{hovered=true;window.clearTimeout(delay);});
+   tip.addEventListener('pointerleave',e=>{hovered=e.relatedTarget instanceof Node&&host.contains(e.relatedTarget)&&!tip.contains(e.relatedTarget);maybeHide();});
+   host.addEventListener('focusin',()=>{focused=true;show();});
+   host.addEventListener('focusout',()=>{focused=false;maybeHide();});
+   host.addEventListener('keydown',e=>{if(e.key==='Escape'&&shown){e.preventDefault();dismissed=true;hide();}});
+   addEventListener('scroll',()=>{if(shown)place();},{passive:true});
+   addEventListener('resize',()=>{if(shown)place();});
+  }
+ }
+ initHints();document.addEventListener('astro:page-load',initHints);
+</script>

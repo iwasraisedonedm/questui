@@ -1,0 +1,120 @@
+---
+import { Badge, Button, Checkbox, Input, Slider, Switch } from 'questui';
+interface Props {id:string;index:number;family:'field'|'native-select'|'slider'|'textarea'}
+const {id,index,family}=Astro.props;
+const n=index+1;
+type Spec=[label:string,kind:string,options?:string[]];
+const forms:Spec[][]=[
+ [['Full name','text'],['Username','text'],['Email address','email']],
+ [['Subject','text'],['Message','textarea']],
+ [['Subscription plan','select',['Free','Pro','Enterprise']],['Billing cycle','select',['Monthly','Yearly']]],
+ [['Email notifications','checks',['Product updates','Security alerts']],['Profile privacy','radio',['Public','Private']]],
+ [['High performance mode','switch'],['CPU allocation','range']],
+ [['Email address','email'],['Security code','otp']],
+ [['Display name','text'],['URL slug','text'],['Bio','textarea'],['Email notifications','switch']],
+ [['Access permissions','checks',['Read','Write','Delete','Admin']]],
+ [['First name','text'],['Last name','text'],['Email','email'],['Role','select',['Admin','Member','Viewer']]],
+ [['Notification channels','checks',['Push notifications','Email digest','SMS alerts']],['Notify me about','radio',['Comments','Mentions','Projects']]],
+ [['Email','email'],['Password','password'],['Confirm password','password']],
+];
+const selectOptions=[['Apple','Banana','Blueberry','Pineapple'],['Apple','Banana','Blueberry','Carrot','Broccoli','Spinach'],['Option 1','Option 2'],['United States','United Kingdom','Canada'],['Option 1'],['Option 1','Option 2']];
+const rangeLabels=['Volume','Unavailable volume','Color channels','Vertical level','Controlled value','Price range','Level with number input','Color temperature','Storage','Duration (months)','Volume','Rate your experience'];
+const areaLabels=['Message','Invalid message','Your message','Feedback','Message (disabled)','Bio'];
+const multi=[3,5,6].includes(n)?(n===3?[10,40,80]:n===5?[0.3,0.7]:[25,75]):[];
+const entries=forms[index]??[];
+const sel=selectOptions[index]??[];
+---
+<div class="tui-flow" data-entry-study data-entry-family={family} data-entry-number={n}>
+ {family==='native-select'&&<div class="tui-flow">
+   <label for={id+'-select'} class="tui-type-label">{['Select a fruit','Select a food','Small select','Country','Disabled select','Invalid select'][index]}</label>
+   <select class:list={['tui-control',n===3&&'entry-compact']} id={id+'-select'} disabled={n===5} aria-invalid={n===6?'true':undefined} aria-describedby={n===6?id+'-error':undefined}>
+    {n===2?<><optgroup label="Fruits">{sel.slice(0,3).map(x=><option>{x}</option>)}</optgroup><optgroup label="Vegetables">{sel.slice(3).map(x=><option>{x}</option>)}</optgroup></>:sel.map(x=><option>{x}</option>)}
+   </select>
+   {n===6&&<small class="text-terminal-danger" id={id+'-error'}>Select a valid option.</small>}
+  </div>}
+ {family==='textarea'&&<div class="tui-flow">
+   <label class="tui-type-label" for={id+'-area'}>{areaLabels[index]}</label>
+   <textarea id={id+'-area'} class:list={['tui-control',n===6&&'entry-growing']} rows="3" placeholder={n===6?'Tell us about yourself…':'Type your message here…'} disabled={n===5} aria-invalid={n===2?'true':undefined} aria-describedby={[2,4].includes(n)?id+'-detail':undefined} maxlength={n===6?160:undefined} data-area-count={n===6?'160':undefined}></textarea>
+   {[2,4].includes(n)&&<p id={id+'-detail'} class:list={['tui-type-meta',n===2&&'text-terminal-danger']}>{n===2?'A message is required.':'Tell us what worked and what could be better.'}</p>}
+   {n===6&&<output for={id+'-area'} class="tui-type-meta" data-entry-output>0 / 160</output>}
+ </div>}
+ {family==='slider'&&<div class:list={['tui-flow',n===4&&'entry-vertical',n===7&&'entry-paired']}>
+   {multi.length?<fieldset class="tui-flow" data-multi-range>
+    <legend class="tui-type-label">{n===3?'Three thresholds':n===5?'Controlled probability range':'Price range'}</legend>
+    <div class="entry-range-rail">
+    {multi.map((value,i)=><input type="range" id={id+'-thumb-'+i} aria-label={i===0?'Minimum':i===multi.length-1?'Maximum':'Middle'} min="0" max={n===5?1:100} step={n===5?0.1:n===3?10:5} value={value} data-slider-thumb/>)}
+    </div>
+    <output data-multi-values class="tui-type-meta">{multi.join(' · ')}</output>
+   </fieldset>
+   :<Slider label={rangeLabels[index]??'Level'} id={id+'-range'} value={n===8?4200:n===9?20:n===10?6:n===12?3:40} disabled={n===2} min={n===8?2200:n===9?5:n===10||n===12?1:0} max={n===8?6500:n===9?35:n===10?12:n===12?5:100} step={n===8?100:n===9?5:1} unit={n===8?' K':n===9?' GB':n===10?' mo':n===12?' / 5':'%'} data-local-range/>}
+   {n===7&&<label class="tui-flow">Level <Input type="number" min="0" max="100" value="40" data-range-number /></label>}
+   {n===8&&<p class="flex justify-between tui-type-meta"><span>Warm</span><span>Cool</span></p>}
+   {n===9&&<p class="flex justify-between tui-type-meta"><span>5 GB</span><span>20 GB</span><span>35 GB</span></p>}
+   {n===10&&<div class="entry-ticks tui-type-meta" aria-hidden="true">{[1,2,3,4,5,6,7,8,9,10,11,12].map(x=><span>{x}</span>)}</div>}
+   {n===11&&<output data-entry-output aria-label="Volume tooltip" class="entry-range-tip">40%</output>}
+   {n===12&&<p class="flex justify-between tui-type-meta"><span>Low</span><span>Excellent</span></p>}
+ </div>}
+ {family==='field'&&<form class:list={['tui-flow',n===9&&'entry-form-grid']} data-entry-form>
+   {entries.map(([label,kind,options],i)=>{
+    const fid=id+'-'+i;
+    return <div class="tui-flow min-w-0">
+     {kind==='checks'||kind==='radio'?<fieldset><legend class="tui-type-label">{label}</legend><div class="tui-flow">{options?.map((option,j)=>kind==='checks'?<Checkbox label={option} checked={j===0}/>:<label class="tui-choice"><input type="radio" name={fid} value={option} checked={j===0}/> {option}</label>)}</div></fieldset>
+     :kind==='switch'?<Switch label={label} checked />
+     :kind==='range'?<Slider {label} value={60} unit="%" />
+     :<><label class="tui-type-label" for={fid}>{label}{n===11&&<Badge tone="danger" class="ms-1">Required</Badge>}</label>
+       {kind==='select'?<select class="tui-control" id={fid}>{options?.map((option,j)=><option selected={j===1}>{option}</option>)}</select>
+       :kind==='textarea'?<textarea class="tui-control" id={fid} rows="3" maxlength={n===2?500:160} data-area-count={n===2?'500':'160'}></textarea>
+       :<Input id={fid} type={kind==='otp'?'text':kind==='email'?'email':kind==='password'?'password':'text'} inputmode={kind==='otp'?'numeric':undefined} maxlength={kind==='otp'?6:undefined} pattern={kind==='otp'?'[0-9]{6}':undefined} placeholder={label} required={n===11} value={n===11&&i===0?'invalid-email':undefined} aria-invalid={n===11?'true':undefined} aria-describedby={n===11?fid+'-error':undefined} />}
+       {kind==='textarea'&&<output class="tui-type-meta" for={fid} data-entry-output>0 / {n===2?500:160}</output>}
+       {n===11&&<small class="text-terminal-danger" id={fid+'-error'}>{['Enter a valid email.','Use a longer password.','Match the password above.'][i]}</small>}
+     </>}
+    </div>;
+   })}
+   {[7,9,10,11].includes(n)&&<Button size="sm" type="submit">{n===11?'Create account':'Save preview'}</Button>}
+   <p role="status" class="sr-only" data-entry-status></p>
+ </form>}
+</div>
+<style>
+ .entry-range-rail{display:grid;align-items:center;min-block-size:var(--tui-control-sm);position:relative;}
+ .entry-range-rail::before{content:"";grid-area:1/1;block-size:var(--tui-geometry-emphasis);background:var(--tui-control-line);}
+ .entry-range-rail input{grid-area:1/1;margin:0;inline-size:100%;background:transparent;appearance:none;pointer-events:none;}
+ .entry-range-rail input::-webkit-slider-thumb{appearance:none;inline-size:.85rem;block-size:1.25rem;background:var(--tui-accent);border:var(--tui-geometry-border) solid var(--tui-bg);pointer-events:auto;}
+ .entry-range-rail input::-moz-range-thumb{inline-size:.85rem;block-size:1.25rem;background:var(--tui-accent);border:var(--tui-geometry-border) solid var(--tui-bg);pointer-events:auto;border-radius:0;}
+ .entry-range-rail input:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);z-index:1;}
+ .entry-compact{inline-size:max-content;max-inline-size:100%;}
+ .entry-growing{field-sizing:content;min-block-size:4rem;max-block-size:14rem;}
+ .entry-paired{display:grid;grid-template-columns:minmax(0,1fr) minmax(7ch,auto);}
+ .entry-paired label:last-child{max-inline-size:12ch;}
+ .entry-vertical :global(input[type=range]){writing-mode:vertical-lr;direction:rtl;inline-size:6rem;block-size:2rem;}
+ .entry-ticks{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--tui-space-1);}
+ .entry-range-tip{justify-self:end;border:var(--tui-geometry-border) solid var(--tui-control-line);padding:var(--tui-space-1);}
+ .entry-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17ch),1fr));}
+</style>
+<script>
+ document.addEventListener('input',e=>{
+  const field=e.target;if(!(field instanceof HTMLInputElement||field instanceof HTMLTextAreaElement))return;
+  const root=field.closest('[data-entry-study]');if(!root)return;
+  if(field instanceof HTMLTextAreaElement&&field.dataset.areaCount){
+   const out=field.parentElement?.querySelector('output[data-entry-output]');
+   if(out)out.textContent=field.value.length+' / '+field.dataset.areaCount;
+  }
+  if(field instanceof HTMLInputElement&&field.hasAttribute('data-slider-thumb')){
+   const all=[...root.querySelectorAll<HTMLInputElement>('[data-slider-thumb]')],i=all.indexOf(field);
+   const left=all[i-1]?.valueAsNumber??Number(field.min),right=all[i+1]?.valueAsNumber??Number(field.max);
+   field.value=String(Math.max(left,Math.min(right,field.valueAsNumber)));
+   const out=root.querySelector('[data-multi-values]');if(out)out.textContent=all.map(f=>f.value).join(' · ');
+  }
+  if(field instanceof HTMLInputElement&&field.hasAttribute('data-local-range')){
+   const pair=root.querySelector<HTMLInputElement>('[data-range-number]');if(pair)pair.value=field.value;
+   const out=root.querySelector('[data-entry-output]');if(out)out.textContent=field.value+'%';
+  }
+  if(field instanceof HTMLInputElement&&field.hasAttribute('data-range-number')){
+   const slider=root.querySelector<HTMLInputElement>('[data-local-range]');
+   if(slider&&Number.isFinite(field.valueAsNumber)){slider.value=String(Math.max(0,Math.min(100,field.valueAsNumber)));slider.dispatchEvent(new Event('input',{bubbles:true}));}
+  }
+ });
+ document.addEventListener('submit',e=>{
+  const form=e.target;
+  if(form instanceof HTMLFormElement&&form.hasAttribute('data-entry-form')){e.preventDefault();const out=form.querySelector('[data-entry-status]');if(out)out.textContent='Local form checked. Nothing was sent.';}
+ });
+</script>

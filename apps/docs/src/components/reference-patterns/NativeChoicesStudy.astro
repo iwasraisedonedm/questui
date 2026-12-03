@@ -1,0 +1,164 @@
+---
+import { Avatar, Badge, Button, Checkbox, Switch, Tooltip } from 'questui';
+interface Props { id:string; index:number; family:'checkbox'|'radio-group'|'switch' }
+type Choice=[label:string,detail?:string,mark?:string,tag?:string];
+type Fixture={title:string; options:Choice[]; detail?:string; mode?:'inline'|'tiles'|'rows'|'table'|'separated'; checked?:number[]; disabled?:number[]; tone?:boolean; hint?:'start'|'end'; mixed?:boolean; invalid?:boolean; confirm?:boolean; small?:boolean};
+const {id,index,family}=Astro.props;
+function c(title:string,options:(string|Choice)[],cfg:Partial<Fixture>={}):Fixture {
+ return {title,options:options.map(o=>typeof o==='string'?[o]:o),...cfg};
+}
+const notify:Choice[]=[['Push notifications','On this device','◈'],['Email notifications','Delivered to your inbox','✉'],['SMS notifications','Sent to your phone','▣']];
+const density:Choice[]=[['Default','Balanced spacing'],['Comfortable','More space between elements'],['Compact','More rows in less space']];
+const users:Choice[]=[['Emma Wilson','@emmawilson','EW'],['John Doe','@johndoe','JD']];
+const payment:Choice[]=[['Visa ending in 4242','Expires 04/28','▤'],['Mastercard ending in 0184','Expires 11/29','▥']];
+const check=[
+ c('Basic selection',['Basic checkbox']),c('Unavailable',['Disabled checkbox'],{disabled:[0]}),
+ c('Invalid selection',['Invalid checkbox'],{invalid:true}),
+ c('Selection summary',['Select all'],{mixed:true}),
+ c('Agreement',[['Accept terms and conditions','Required before continuing.']]),
+ c('Accent colors',['Blue checkbox','Green checkbox','Yellow checkbox'],{checked:[0,1,2],mode:'inline',tone:true}),
+ c('To-do',['Review release notes','Approve change','Archive draft'],{checked:[0],mode:'rows'}),
+ c('Notification settings',notify,{checked:[0]}),
+ c('Settings card',[['Enable notifications','Receive updates about your workspace.']],{mode:'tiles'}),
+ c('Notification settings',notify,{checked:[0,1],mode:'separated'}),
+ c('Delivery preferences',notify.map(([a,b])=>[a,b]),{mode:'rows',checked:[1]}),
+ c('Delivery channels',notify,{mode:'rows',checked:[0,1]}),
+ c('Finance access',[['Billing','Manage subscription','▣'],['Payments','Review transactions','$'],['Invoices','View documents','≡']],{mode:'tiles',checked:[0]}),
+ c('Modules',[['Analytics','Report and review','▥'],['Users','Manage members','@'],['Inventory','Track assets','▤'],['Settings','Workspace configuration','⚙']],{mode:'tiles',checked:[0,2]}),
+ c('Team member',[users[0]],{mode:'tiles',checked:[0]}),
+ c('Nested permissions',[['Read','Inspect resources'],['Write','Change resources'],['Delete','Remove resources']],{mixed:true,checked:[0,1],mode:'rows'}),
+ c('Payment method',payment,{mode:'rows',checked:[0]}),
+ c('Security',['Enable two-step verification'],{hint:'start'}),
+ c('Feature access',[['Release feed',undefined,undefined,'STABLE'],['Workspace audit',undefined,undefined,'BETA'],['Agent mode',undefined,undefined,'NEW']],{checked:[0]}),
+ c('Privacy',['Send diagnostic data'],{hint:'end'}),
+ c('Contact methods',['Email','SMS','Push'],{mode:'inline',checked:[0]}),
+ c('Experiments',[['AI-powered suggestions',undefined,undefined,'NEW'],['Beta feature access',undefined,undefined,'BETA']],{checked:[0],mode:'rows'}),
+];
+const radio=[
+ c('Display density',density.map(([a])=>a),{checked:[1]}),c('Disabled density',density.map(([a])=>a),{checked:[1],disabled:[0,1,2]}),
+ c('Display density',density,{checked:[1]}),c('Preferred channel',['Email only','SMS only'],{checked:[0],invalid:true}),
+ c('Accent color',['Blue','Green','Yellow'],{checked:[0],tone:true,mode:'inline'}),
+ c('Battery level',['High','Medium','Low'],{detail:'Choose the default warning threshold.',checked:[1]}),
+ c('Plan',[['Starter','For personal use.'],['Plus','For small teams.'],['Pro','For growing businesses.']],{mode:'tiles',checked:[1]}),
+ c('Shipping',[['Standard shipping','3–5 days'],['Express shipping','1–2 days'],['Overnight shipping','Next day']],{mode:'separated',checked:[0]}),
+ c('Delivery channel',notify,{mode:'rows',checked:[1]}),
+ c('Language',['English','Spanish','French','German'],{mode:'separated',checked:[0]}),
+ c('Modules',[['Billing',undefined,'$'],['Payments',undefined,'▣'],['Invoices',undefined,'▤'],['Reports',undefined,'▥']],{mode:'tiles',checked:[1]}),
+ c('Assignee',users,{mode:'rows',checked:[0]}),
+ c('Payment method',payment,{mode:'rows',checked:[0]}),
+ c('Visibility',['Public','Private'],{hint:'end',checked:[0]}),
+ c('Release channel',[['Stable',undefined,undefined,'DEFAULT'],['Beta',undefined,undefined,'PREVIEW'],['Canary',undefined,undefined,'EXPERIMENTAL']],{checked:[0]}),
+ c('Access role',['Viewer','Editor','Admin'],{mode:'inline',checked:[0]}),
+ c('Pricing tier',[['Starter','$0 / month',undefined,'FREE'],['Pro','$29 / month',undefined,'POPULAR'],['Enterprise','Contact sales']],{mode:'tiles',checked:[1]}),
+];
+const switches=[
+ c('Connection',['Airplane mode']),c('Sync',[['Share across devices','Keep preferences in sync across signed-in devices.']],{checked:[0]}),
+ c('Unavailable',['Disabled (unchecked)','Disabled (checked)'],{checked:[1],disabled:[0,1]}),c('Control sizes',['Small switch','Default switch'],{checked:[1],small:true}),
+ c('Notification settings',notify,{checked:[0]}),c('Delivery channels',notify,{mode:'separated',checked:[0,1]}),
+ c('Notification channels',notify,{mode:'tiles',checked:[0,1]}),
+ c('Privacy settings',['Profile visibility','Show online status','Allow data collection'],{mode:'separated',checked:[0,1]}),
+ c('Exposure',['Make profile discoverable'],{hint:'end'}),c('Assistant',[['AI Copilot','Smart suggestions',undefined,'BETA']],{mode:'rows',checked:[0]}),
+ c('Accent switches',['Blue','Green','Yellow'],{checked:[0,1,2],tone:true,mode:'inline'}),
+ c('Destructive confirmation',[['Allow deletion','Requires confirmation before changing.','!']],{confirm:true,mode:'rows'}),
+ c('Editor preferences',[['Line numbers','Show gutter markers'],['Word wrap','Wrap long lines'],['Minimap','Show document outline']],{mode:'table',checked:[0,1]}),
+ c('Workspace switches',[['Analytics','Show activity','▥'],['Identity','Allow SSO','@'],['Reports','Daily digest','▤'],['Logs','Retain locally','≡']],{mode:'tiles',checked:[0,2]}),
+];
+const permissionGroups=[{label:'User management',choices:['View users','Create users','Edit users'],selected:[0,1]},{label:'Role management',choices:['View roles','Assign roles'],selected:[0]}];
+const nested=family==='checkbox'&&index===15;
+const fixture=(family==='checkbox'?check:family==='radio-group'?radio:switches)[index];
+---
+{fixture&&<div data-native-study data-confirm={fixture.confirm?'':undefined} class="tui-flow">
+ <fieldset class:list={['choice-study', 'choice-study--'+(fixture.mode??'basic'),family==='checkbox'&&index===6&&'choice-study--todo', (fixture.mode==='tiles'||fixture.mode==='separated')&&'tui-frame']} aria-invalid={fixture.invalid?'true':undefined} aria-describedby={fixture.invalid?id+'-error':undefined}>
+  <legend class="tui-type-label px-1">{fixture.title}</legend>
+  {fixture.detail&&<p class="tui-type-meta">{fixture.detail}</p>}
+  {nested&&<div class="tui-flow" data-permissions-tree>
+   <Checkbox label="Administration" data-permission-master />
+   {permissionGroups.map(group=><fieldset class="permission-group tui-flow"><legend class="sr-only">{group.label}</legend><Checkbox label={group.label} data-permission-branch />
+    <ul>{group.choices.map((label,i)=><li><Checkbox {label} checked={group.selected.includes(i)} data-permission-leaf /></li>)}</ul>
+   </fieldset>)}
+  </div>}
+  {!nested&&fixture.options.map(([label,detail,mark,tag],i)=>{
+    const key=id+'-'+i;
+    const hint=fixture.hint&&i===0;
+    return <div class:list={['choice-row',fixture.tone&&['tone-info','tone-success','tone-warning'][i],fixture.small&&i===0&&'choice-small']}>
+      {hint&&fixture.hint==='start'&&<Tooltip class="choice-study-hint" content={'Controls access for '+label.toLowerCase()+'.'}><span aria-label="Help">[?]</span></Tooltip>}
+      {mark&&mark.length===2&&/^[A-Z]+$/.test(mark)?<Avatar size="sm" initials={mark} aria-hidden="true"/>:mark&&<span aria-hidden="true" class="text-terminal-accent">{mark}</span>}
+      {family==='switch'?<Switch id={key} label={label} checked={fixture.checked?.includes(i)} disabled={fixture.disabled?.includes(i)} aria-describedby={detail?key+'-desc':undefined}/>
+      :family==='radio-group'?<label class="tui-choice"><input type="radio" id={key} name={id} value={String(i)} checked={fixture.checked?.includes(i)} disabled={fixture.disabled?.includes(i)} aria-describedby={detail?key+'-desc':undefined}/><span>{label}</span></label>
+      :<Checkbox id={key} label={label} checked={fixture.checked?.includes(i)} disabled={fixture.disabled?.includes(i)} aria-invalid={fixture.invalid?'true':undefined} aria-describedby={detail?key+'-desc':undefined} data-choice-child data-select-all={fixture.mixed&&fixture.options.length===1?'':undefined}/>}
+      {detail&&<small class="text-terminal-muted choice-detail" id={key+'-desc'}>{detail}</small>}
+      {tag&&<Badge tone="accent">{tag}</Badge>}
+      {hint&&fixture.hint==='end'&&<Tooltip class="choice-study-hint" content={'Controls access for '+label.toLowerCase()+'.'}><span aria-label="Help">[?]</span></Tooltip>}
+    </div>;
+  })}
+ </fieldset>
+ {fixture.invalid&&<p id={id+'-error'} class="tui-type-meta text-terminal-danger">This option requires review.</p>}
+ {fixture.confirm&&<dialog class="tui-frame p-3" aria-labelledby={id+'-confirm'}><form method="dialog" class="tui-flow"><h5 id={id+'-confirm'}>Enable deletion?</h5><p>This only changes the local preview.</p><div class="tui-inline-flow"><Button autofocus type="submit" value="cancel" variant="outline" size="sm">Cancel</Button><Button type="submit" value="apply" size="sm">Confirm</Button></div></form></dialog>}
+</div>}
+<style>
+ .choice-study{min-inline-size:0;display:grid;gap:var(--tui-space-1);padding:var(--tui-space-1);}
+ .choice-study--tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,13ch),1fr));padding:var(--tui-space-2);}
+ .choice-study--inline{display:flex;flex-wrap:wrap;gap:var(--tui-space-2);}
+ .choice-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tui-space-1) var(--tui-space-2);min-inline-size:0;}
+ .choice-detail{flex-basis:100%;padding-inline-start:var(--tui-space-2);}
+ .choice-study--tiles .choice-row,.choice-study--rows .choice-row{border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel);padding:var(--tui-space-2);}
+ .choice-study--separated .choice-row,.choice-study--table .choice-row{border-block-end:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-1);}
+ .choice-study--table .choice-detail{flex-basis:auto;margin-inline-start:auto;}
+ .permission-group{padding-inline-start:var(--tui-space-2);margin-inline-start:var(--tui-space-2);border-inline-start:var(--tui-geometry-border) solid var(--tui-line);}
+ .permission-group ul{padding-inline-start:var(--tui-space-2);}
+ .choice-study--todo .choice-row:has(input:checked) :global(label span){text-decoration:line-through;color:var(--tui-muted);}
+ .choice-small :global(.tui-toggle__track){min-inline-size:2.25rem;}
+ .tone-info{--tui-accent:var(--tui-info,var(--tui-fg));}
+ .tone-success{--tui-accent:var(--tui-success);}
+ .tone-warning{--tui-accent:var(--tui-warning);}
+ :global(.choice-study-hint .tui-tooltip__content){max-inline-size:17ch;}
+ @media(max-width:480px){
+  :global(.choice-study-hint .tui-tooltip__content){position:fixed;inset:auto 1rem 1rem;max-inline-size:calc(100vw - 2rem);transform:none;}
+ }
+ fieldset[aria-invalid="true"]{border:var(--tui-geometry-border) solid var(--tui-danger);}
+ dialog{background:var(--tui-panel);color:var(--tui-fg);margin:auto;max-inline-size:calc(100vw - 2rem);}
+ dialog::backdrop{background:var(--tui-bg);opacity:.8;}
+</style>
+<script>
+ function bindNativeChoices(){
+  for(const root of document.querySelectorAll<HTMLElement>('[data-native-study]')){
+   if(root.dataset.ready)continue;root.dataset.ready='1';
+   const tree=root.querySelector('[data-permissions-tree]'),overall=tree?.querySelector<HTMLInputElement>('[data-permission-master]');
+   if(tree&&overall){
+    const branches=[...tree.querySelectorAll<HTMLFieldSetElement>('.permission-group')];
+    const leaves=(parent:Element)=>[...parent.querySelectorAll<HTMLInputElement>('[data-permission-leaf]')];
+    const sync=(box:HTMLInputElement,children:HTMLInputElement[])=>{
+     const count=children.filter(child=>child.checked).length;
+     box.checked=count===children.length;box.indeterminate=count>0&&count<children.length;
+    };
+    const refresh=()=>{
+     for(const branch of branches){const box=branch.querySelector<HTMLInputElement>('[data-permission-branch]');if(box)sync(box,leaves(branch));}
+     sync(overall,leaves(tree));
+    };
+    tree.addEventListener('change',e=>{
+     const box=e.target;if(!(box instanceof HTMLInputElement))return;
+     if(box===overall)for(const leaf of leaves(tree))leaf.checked=box.checked;
+     else if(box.hasAttribute('data-permission-branch')){const branch=box.closest('fieldset');if(branch)for(const leaf of leaves(branch))leaf.checked=box.checked;}
+     refresh();
+    });
+    refresh();
+   }
+   const master=root.querySelector<HTMLInputElement>('[data-select-all]');
+   if(master){
+    const children=[...root.querySelectorAll<HTMLInputElement>('[data-choice-child]')].filter(child=>child!==master);
+    const update=()=>{const n=children.filter(child=>child.checked).length;master.indeterminate=n>0&&n<children.length;master.checked=n===children.length;};
+    if(!children.length)master.indeterminate=true;
+    else{
+     update();master.addEventListener('change',()=>{for(const child of children)child.checked=master.checked; update();});
+     for(const child of children)child.addEventListener('change',update);
+    }
+   }
+   const dialog=root.querySelector('dialog'),toggle=root.querySelector<HTMLInputElement>('[role=switch]');
+   if(dialog&&toggle){
+    toggle.addEventListener('change',()=>{if(toggle.checked){toggle.checked=false;dialog.returnValue='';dialog.showModal();}});
+    dialog.addEventListener('close',()=>{toggle.checked=dialog.returnValue==='apply';toggle.focus();});
+   }
+  }
+ }
+ bindNativeChoices();document.addEventListener('astro:page-load',bindNativeChoices);
+</script>

@@ -1,0 +1,74 @@
+---
+import { Button, Progress, Slider, Stepper } from 'questui';
+interface Props { index: number; source: string }
+const { index,source } = Astro.props;
+const hamur=source==='hamur';
+const queue=[
+  ['manifest.txt',45,'2m 30s'],['release.pdf',78,'45s'],['events.ndjson',12,'5m 12s'],['index.csv',100,'Complete']
+] as const;
+const tone=['accent','success','warning','danger','muted'];
+---
+{!hamur&&index<=2&&<div class="tui-flow"><div class="flex flex-wrap justify-between gap-1"><span>{['Artifact upload','Compact progress','Large progress'][index]}</span><span>{[56,30,70][index]}%</span></div>
+  <Progress label={['Artifact upload','Compact progress','Large progress'][index]} value={[56,30,70][index]} class:list={[index===1?'parity-progress--sm':index===2?'parity-progress--lg':'']} />
+</div>}
+{(hamur||index===3||index===7)&&<tui-parity-progress class="tui-flow" data-demo={hamur?'hamur':index===7?'tones':'status'}>
+  {(hamur||index===3) ? <Progress label={hamur?'Transfer completion':'Workspace setup'} value={hamur?13:0} /> : <div class="tui-flow">{tone.map((t)=>
+    <div class="tui-flow"><span class="capitalize">{t}</span><Progress label={t+' style'} value={45} class={'parity-progress--'+t} /></div>
+  )}</div>}
+  <p data-state role="status">{hamur?'13% complete':index===7?'45% complete':'Ready to configure workspace'}</p>
+  <Button data-start hidden variant="outline" size="sm">{hamur?'Advance example':index===7?'Advance all':'Run setup demo'}</Button>
+</tui-parity-progress>}
+{!hamur&&index===4&&<ul class="tui-flow" role="list">{queue.map(([label,value,status])=>
+  <li class="tui-flow"><div class="flex flex-wrap justify-between gap-1"><span class="[overflow-wrap:anywhere]">{label}</span><span>{status}</span></div>
+    <Progress {label} {value} class={value===100?'parity-progress--success':undefined} /><span class="tui-type-meta">{value}%</span>
+  </li>
+)}</ul>}
+{!hamur&&index===5&&<tui-parity-progress class="tui-flow"><Progress label="Manual transfer progress" value={50} /><Slider value={50} label="Set progress" unit="%" /></tui-parity-progress>}
+{!hamur&&index===6&&<div class="tui-flow">
+  <Progress label="Setup steps completed" value={2} max={4} /><p>2 of 4 complete</p>
+  <Stepper orientation="vertical" label="Artifact workflow" steps={[{label:'Select inputs',state:'complete'},{label:'Validate',state:'complete'},{label:'Stage output',state:'current'},{label:'Confirm',state:'pending'}]} />
+</div>}
+<script>
+  class TuiParityProgress extends HTMLElement {
+    private timer = 0;
+    connectedCallback() {
+      const bars = Array.from(this.querySelectorAll('progress'));
+      const slider = this.querySelector<HTMLInputElement>('input[type="range"]');
+      if (slider) slider.oninput = () => { for (const bar of bars) bar.value = slider.valueAsNumber; };
+      const start = this.querySelector<HTMLButtonElement>('[data-start]');
+      const state = this.querySelector('[data-state]');
+      if (!start || !state) return;
+      start.hidden = false;
+      start.onclick = () => {
+        window.clearInterval(this.timer);
+        const mode=this.dataset.demo;
+        const stages=mode==='hamur'?[[66,'66% complete']]:mode==='tones'?[[75,'75% complete']]:
+          [[20,'Reading configuration'],[45,'Indexing packages'],[70,'Validating dependencies'],[100,'Workspace ready']];
+        let index=0;
+        const tick=()=>{
+          const item=stages[index++];
+          if(!item)return;
+          for(const bar of bars)bar.value=Number(item[0]);
+          state.textContent=String(item[1]);
+          if(index===stages.length)window.clearInterval(this.timer);
+        };
+        tick();
+        if(stages.length>1)this.timer=window.setInterval(tick,600);
+      };
+    }
+    disconnectedCallback(){window.clearInterval(this.timer);}
+  }
+  if(!customElements.get('tui-parity-progress'))customElements.define('tui-parity-progress',TuiParityProgress);
+</script>
+<style is:global>
+  .parity-progress--sm { block-size: var(--tui-space-1); }
+  .parity-progress--lg { block-size: var(--tui-space-4); }
+  .parity-progress--success { --parity-fill: var(--tui-success); }
+  .parity-progress--warning { --parity-fill: var(--tui-warning); }
+  .parity-progress--danger { --parity-fill: var(--tui-danger); }
+  .parity-progress--muted { --parity-fill: var(--tui-muted); }
+  progress[class*="parity-progress--"]::-moz-progress-bar { background: var(--parity-fill, var(--tui-accent)); }
+  progress[class*="parity-progress--"]::-webkit-progress-value { background: var(--parity-fill, var(--tui-accent)); }
+  tui-parity-progress { display: grid; }
+  tui-parity-progress [hidden] { display: none; }
+</style>

@@ -1,0 +1,69 @@
+---
+import { Avatar, Badge, Button } from 'questui';
+interface Props { id:string; index:number; source:string }
+const {id,index,source}=Astro.props;
+const tones=['accent','neutral','danger','success','info','warning','neutral','accent','danger','info','success','warning','accent','danger','success','info','warning'] as const;
+const labels=['Primary','Secondary','Failed','Verified','Information','Warning','Neutral','Primary','Failed','Information','Verified','Warning','Primary','Failed','Verified','Information','Warning'];
+const style=index<6?'solid':index<12?'outline':'light';
+const styleName='parity-badge--'+style;
+const note=id+'-note';
+---
+{source==='hamur' ? <div class="tui-inline-flow">
+  <Badge data-parity-tone="accent" class="parity-badge--solid">Default</Badge>
+  <Badge>Secondary</Badge>
+  <Badge class="parity-badge--outline">Outline</Badge>
+  <Badge data-parity-tone="danger" class="parity-badge--solid">Destructive</Badge>
+</div> :
+index<=16 ? <Badge data-parity-tone={tones[index]} class={styleName}>{labels[index]}</Badge> :
+index===17 ? <div class="tui-inline-flow"><Badge class="parity-badge-sm">Small</Badge><Badge>Standard</Badge><Badge class="parity-badge-lg">Large</Badge></div> :
+index===18 ? <div class="tui-flow">
+  <div class="tui-inline-flow"><Badge class="parity-badge-sm parity-badge-capped">01</Badge><Badge class="parity-badge-capped">02</Badge><Badge class="parity-badge-lg parity-badge-capped">03</Badge></div>
+  <div class="tui-inline-flow"><Badge class="parity-badge-sm parity-badge-capped">New</Badge><Badge class="parity-badge-capped">New</Badge><Badge class="parity-badge-lg parity-badge-capped">New</Badge></div>
+  <p class="tui-type-meta">Flat caps replace rounded ends.</p>
+</div> :
+index===19 ? <Badge class="parity-badge--outline"><span class="me-1" aria-hidden="true">▣</span> Console</Badge> :
+index===20||index===23 ? <tui-parity-badge class="tui-flow">
+  <Badge class="parity-badge--outline gap-1" data-example-chip>
+    {index===23&&<Avatar initials="AR" size="sm" aria-hidden="true" />}<span>{index===23?'Ari Rivera':'Staging'}</span>
+    <Button size="sm" variant="quiet" hidden data-remove-chip aria-label={index===23?'Remove Ari Rivera':'Remove staging label'}>×</Button>
+  </Badge>
+  <Button size="sm" variant="outline" data-restore-chip hidden>Restore badge</Button>
+  <output class="sr-only" data-chip-status aria-live="polite"></output>
+</tui-parity-badge> :
+index===21 ? <Badge data-parity-tone="info" class="parity-badge--light gap-1"><span class="parity-badge-dot" aria-hidden="true"></span> Active</Badge> :
+index===22 ? <div class="tui-flow">
+  <a href={'#'+note} class="tui-action-contract inline-flex w-fit underline"><Badge class="parity-badge--outline">Registry notes ↗</Badge></a>
+  <p id={note} tabindex="-1" class="tui-type-meta">Registry note: this variant uses a real link, not a button.</p>
+</div> :
+<Badge class="parity-badge--outline gap-1"><span aria-hidden="true">🇺🇸</span> US English</Badge>}
+<script>
+  class TuiParityBadge extends HTMLElement{
+    connectedCallback(){
+      const chip=this.querySelector<HTMLElement>('[data-example-chip]');
+      const remove=this.querySelector<HTMLButtonElement>('[data-remove-chip]');
+      const restore=this.querySelector<HTMLButtonElement>('[data-restore-chip]');
+      const status=this.querySelector<HTMLOutputElement>('[data-chip-status]');
+      if(!chip||!remove||!restore||!status)return;
+      remove.hidden=false;
+      remove.onclick=()=>{chip.hidden=true;restore.hidden=false;restore.focus();status.value='Badge removed.';};
+      restore.onclick=()=>{chip.hidden=false;restore.hidden=true;remove.focus();status.value='Badge restored.';};
+    }
+  }
+  if(!customElements.get('tui-parity-badge'))customElements.define('tui-parity-badge',TuiParityBadge);
+</script>
+<style is:global>
+  [data-parity-tone="accent"] { --parity-badge-tone:var(--tui-accent); }
+  [data-parity-tone="success"] { --parity-badge-tone:var(--tui-success); }
+  [data-parity-tone="warning"] { --parity-badge-tone:var(--tui-warning); }
+  [data-parity-tone="danger"] { --parity-badge-tone:var(--tui-danger); }
+  [data-parity-tone="info"] { --parity-badge-tone:var(--tui-info,var(--tui-accent)); }
+  .parity-badge--solid[data-parity-tone]:not([data-parity-tone="neutral"]) { background:var(--parity-badge-tone); border-color:var(--parity-badge-tone); color:var(--tui-bg); }
+  .parity-badge--outline { background:transparent; border-color:var(--parity-badge-tone,var(--tui-control-line));color:var(--parity-badge-tone,var(--tui-fg)); }
+  .parity-badge--light { color:var(--tui-fg); background:color-mix(in srgb,var(--parity-badge-tone) 16%,var(--tui-panel)); border-color:var(--parity-badge-tone); }
+  .parity-badge-sm { min-block-size:var(--tui-space-4); font-size:var(--tui-type-meta); }
+  .parity-badge-lg { min-block-size:var(--tui-size-md); font-size:var(--tui-type-base); }
+  .parity-badge-capped { border-inline-width:var(--tui-geometry-emphasis); }
+  .parity-badge-dot { inline-size:.55em; block-size:.55em; background:var(--parity-badge-tone); }
+  tui-parity-badge { display:grid; justify-items:start; }
+  tui-parity-badge [hidden] { display:none; }
+</style>

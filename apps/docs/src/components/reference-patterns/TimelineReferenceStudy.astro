@@ -1,0 +1,46 @@
+---
+import { Avatar, Badge, Timeline } from 'questui';
+interface Props{id:string;index:number}
+type State='complete'|'active'|'pending';
+type Entry=[title:string,date:string,state?:State,detail?:string,marker?:string];
+const {id,index}=Astro.props;
+const n=index+1;
+const groups:Entry[][]=[
+ [['Project initialized','2024-03','complete'],['Beta release','2024-04','complete'],['Official launch','2024-06','active']],
+ [['Foundation','2026-01','complete','Core modules shipped'],['Public preview','2026-02','active','Early users onboarded'],['General release','2026-04','pending','Awaiting validation']],
+ [['Order confirmed','2026-10-02','complete','Payment received'],['Packed','2026-10-03','complete','Ready for carrier'],['Out for delivery','2026-10-04','active','Arriving today'],['Delivered','2026-10-05','pending']],
+ [['fix: refine focus order','2026-11-21','complete','a03c4f2 · main','↳'],['feat: add palette shortcuts','2026-11-22','complete','6c9f001 · feature/palette','+'],['Merge preview branch','2026-11-24','active','23a90ed · pull request','⊕']],
+ [['Planning','2026-02','complete'],['Prototype','2026-04','complete'],['Pilot','2026-07','active'],['Review','2026-09','pending']],
+ [['Validate','2026-11-16','complete','Input schema accepted'],['Compile','2026-11-16','complete','Compiled successfully'],['Verify','2026-11-16','active','18 of 24 checks'],['Release','2026-11-17','pending']],
+ [['Completed','2026-04','complete','Documentation refresh'],['Initiated','2026-05','active','Offline workspace'],['Started','2026-06','pending','Shared analytics']],
+ [['Scope','2026-09','complete'],['Build','2026-10','complete'],['QA','2026-11','active'],['Ship','2026-12','pending']],
+ [['08:00 · Open','2026-11-20','complete','Applying environment policy'],['08:10 · Index','2026-11-20','complete','Loaded 42 events'],['08:20 · Review','2026-11-20','active','Awaiting operator']],
+ [['Build #421','2026-11-26','complete','Compiled in 20 s'],['Deploy preview','2026-11-26','complete','Ready for review'],['Promote to production','2026-11-26','active','Rollout at 40%']],
+ [['Emma Wilson','2026-11-24','complete','Updated the deployment guide','EW'],['Alex Johnson','2026-11-25','complete','Reviewed the latest changes','AJ'],['Casey Liu','2026-11-26','active','Opened a follow-up','CL']],
+ [['Kickoff','2026-11-21','complete'],['Build','2026-11-23','complete'],['Review','2026-11-25','active'],['Launch','2026-11-27','pending']],
+];
+const events=groups[index]??[];
+const labels=['Project timeline','Roadmap','Order status','Git activity','Milestones','Build pipeline','Roadmap items','Release phases','Operator log','Deployment log','Team activity','Compact milestones'];
+const custom=[4,7,8,9,10,11,12].includes(n);
+---
+{custom?<section class:list={['timeline-study',n===12&&'timeline-study--compact']} aria-labelledby={id+'-label'}>
+ <h5 class="tui-type-label" id={id+'-label'}>{labels[index]}</h5>
+ <ol class:list={['timeline-study-list',n===8&&'timeline-study--horizontal',n===9&&'timeline-study--leading']}>
+  {events.map(([title,date,state,detail,marker])=><li class="timeline-study-row" data-state={state}>
+    <time datetime={date} class="text-terminal-muted">{date}</time>
+    {marker&&/^[A-Z]{2}$/.test(marker)?<Avatar initials={marker} size="sm" aria-hidden="true"/>:<span class="timeline-study-glyph" aria-hidden="true">{marker??(state==='complete'?'✓':state==='active'?'▪':'·')}</span>}
+    <div><strong>{title}</strong>{detail&&<p class="text-terminal-muted">{detail}</p>}</div>
+    {n===7?<Badge tone={state==='active'?'accent':state==='complete'?'success':'neutral'}>{state}</Badge>:<small class="text-terminal-muted">{state}</small>}
+  </li>)}
+ </ol>
+</section>:<Timeline label={labels[index]} events={events.map(([title,date,state,detail])=>({title,date,state,detail}))}/>}
+<style>
+ .timeline-study{min-inline-size:0;display:grid;gap:var(--tui-space-2);}
+ .timeline-study-row{display:flex;align-items:center;flex-wrap:wrap;gap:var(--tui-space-1) var(--tui-space-2);padding:var(--tui-space-2);border-block-start:var(--tui-geometry-border) solid var(--tui-line);}
+ .timeline-study-glyph{color:var(--tui-accent);min-inline-size:1ch;}
+ .timeline-study--leading strong{font-weight:600;}
+ .timeline-study--compact .timeline-study-row{padding:var(--tui-space-1);}
+ .timeline-study--horizontal{display:grid;gap:var(--tui-geometry-border);grid-template-columns:repeat(auto-fit,minmax(min(100%,14ch),1fr));}
+ .timeline-study--horizontal .timeline-study-row{display:grid;border:var(--tui-geometry-border) solid var(--tui-line);}
+ .timeline-study-row[data-state=active]{border-color:var(--tui-accent);}
+</style>

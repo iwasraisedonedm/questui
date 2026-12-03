@@ -1,0 +1,43 @@
+---
+import StudyMenu from './StudyMenu.astro';
+interface Props { id:string; index:number }
+const {id,index}=Astro.props;
+const n=index+1;
+const h=(label:string)=>({label,heading:true});
+const a=(...items:string[])=>items.map(label=>({label}));
+const icons=(...items:[string,string,string?][])=>items.map(([label,mark,key])=>({label,mark,key}));
+const sub=(label:string,...options:string[])=>({label,children:a(...options)});
+const checks=(...items:[string,boolean][])=>items.map(([label,checked])=>({label,checked}));
+const radios=(radio:string,choices:string[],initial:number,unavailable=-1)=>choices.map((label,i)=>({label,radio,checked:i===initial,disabled:i===unavailable}));
+const account=a('Profile','Billing','Settings');
+const notifications=[
+ {label:'Deployment complete',detail:'Production · 2 minutes ago',mark:'▪'},
+ {label:'New team mention',detail:'Operations · 15 minutes ago',mark:'@'},
+ {label:'Report generated',detail:'Analytics · Today',mark:'▤'},
+];
+const sample=[
+ {label:'Open',items:[h('My account'),...account,...a('GitHub','Support'),{label:'API',disabled:true}]},
+ {label:'Position',items:account},
+ {label:'Options',items:[...icons(['Profile','@'],['Billing','$'],['Settings','⚙']),{label:'Log out',mark:'↪',danger:true}]},
+ {label:'Shortcuts',items:[h('My account'),...icons(['Profile','@','⇧⌘P'],['Billing','$','⌘B'],['Settings','⚙','⌘S'],['Log out','↪','⇧⌘Q'])]},
+ {label:'With submenu',items:[...a('Team'),sub('Invite users','Email','Message','More…'),...a('New team')]},
+ {label:'Checkboxes',items:[h('Appearance'),...checks(['Status bar',true],['Activity bar',false],['Panel',false])]},
+ {label:'Radio group',items:[h('Panel position'),...radios('panel',['Top','Bottom','Right'],1,2)]},
+ {label:'Complex menu',items:[h('File'),...icons(['New file','+','⌘N']),sub('Open recent','Project Alpha','Project Beta','Browse…'),h('Appearance'),{label:'Theme',children:radios('theme',['Light','Dark','System'],2)},...checks(['Show status bar',true],['Show activity bar',false]),{label:'Delete file',danger:true}]},
+ {label:'[AJ] Alex Johnson',items:[h('Alex Johnson'),...account,h('Team'),...a('Team','Invite members','Support','Documentation'),{label:'Log out',danger:true}]},
+ {label:'Nexus Workspace',items:[h('Workspaces'),...radios('workspace',['Nexus Workspace','Personal Workspace','Operations Lab'],0),...a('Create workspace','Manage workspaces')],replace:true},
+ {label:'Notifications [3]',items:[h('Notifications'),...a('Mark all as read'),...notifications,...a('View all notifications')]},
+ {label:'⋯',name:'Record actions',items:[h('Actions'),...icons(['Edit','✎'],['Duplicate','▣']),sub('Move to','Projects','Archive','Favorites'),...a('Share','Copy link'),{label:'Delete',danger:true}]},
+ {label:'Share',items:[h('Share via'),...a('Email','Message','Copy link'),h('Export as'),...a('PDF','CSV','PNG','Print')]},
+ {label:'Account',items:[...a('Your companies','Your numbers'),{label:'Theme',children:radios('theme',['Day','Night','System'],1)},{label:'Status',children:radios('status',['Available','Away','Busy'],0)},...a('Settings','Help center'),{label:'Log out',danger:true}]},
+ {label:'New',items:[h('Create'),...a('New customer','New order','New invoice','Import data')]},
+ {label:'⋯',name:'Quick actions',items:[...icons(['Settings','⚙'],['Share','↗']),{label:'Remove',danger:true}]},
+ {label:'Notifications',items:[h('Notifications'),...notifications]},
+ {label:'Select model',items:[h('Model'),...icons(['GPT-5','▦'],['Claude Sonnet','◇'],['Gemini Pro','✦'],['DeepSeek','▰'])],replace:true},
+][index];
+---
+{sample&&<div class="tui-inline-flow">
+ {n===2?(['top','right','bottom','left'] as const).map(side=><StudyMenu id={id+'-'+side} label={side} {side} items={sample.items} />)
+ : <StudyMenu id={id+'-menu'} label={sample.label} name={sample.name} items={sample.items} replace={sample.replace} />}
+ {n===15&&<StudyMenu id={id+'-account'} label="[AJ] Account" items={[h('Alex Johnson'),...account,{label:'Sign out',danger:true}]} />}
+</div>}

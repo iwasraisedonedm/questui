@@ -1,0 +1,162 @@
+---
+import { Avatar, Badge, Button, Cascader, ComboBox, Input } from 'questui';
+interface Props {id:string;index:number;family:'select'|'combobox'|'autocomplete'|'cascader'}
+const {id,index,family}=Astro.props; const n=index+1;
+type Option={value:string;label:string;description?:string;disabled?:boolean;group?:string;mark?:string};
+const mk=(labels:string[],group?:string):Option[]=>labels.map(label=>({value:label.toLowerCase().replace(/[^a-z0-9]+/g,'-'),label,group}));
+const fruits=mk(['Apple','Banana','Blueberry','Pineapple']);
+const optionsByTitle:Record<string,string[]>={
+ 'Plan':['Free','Pro','Enterprise'],'Access':['Owner','Editor','Viewer'],'Status':['Active','Pending','Paused','Archived'],
+ 'Assignee':['Emma Wilson','Liam Thompson','Casey Liu'],'Priority':['Urgent','High','Normal','Low'],'Timezone':['UTC+00 London','UTC−08 Los Angeles','UTC+09 Tokyo'],
+ 'Font':['System mono','JetBrains Mono','Geist Mono'],'Category':['Workspace','Billing','Security'],'Size':['Extra small','Small','Medium','Large'],
+ 'Country':['United States','Canada','United Kingdom','Japan','Germany'],'Framework':['Astro','React','Svelte','Vue'],'Label':['Bug','Feature','Review','Draft'],'Team':['Operations','Product','Support'],
+ 'Date':['Today','Tomorrow','Next week'],'Lead':['North Works','Mercury','Field Office'],
+};
+const selectKinds:Record<number,string>={6:'Plan',16:'Access',17:'Status',18:'Assignee',19:'Status',23:'Status',25:'Country',26:'Status',27:'Plan',28:'Timezone',29:'Team',30:'Priority',31:'Font',32:'Category',33:'Size'};
+const comboKinds:Record<number,string>={10:'Country',19:'Assignee',20:'Assignee',21:'Status',22:'Priority',23:'Lead',24:'Assignee',25:'Date',26:'Label',27:'Team',28:'Assignee'};
+const category=family==='select'?selectKinds[n]:family==='combobox'?comboKinds[n]:undefined;
+const label=category??(family==='autocomplete'?'Search suggestions':family==='combobox'?'Choose a framework':'Choose a fruit');
+const multi=(family==='select'&&n===12)||(family==='combobox'&&n>=12&&n<=16)||(family==='combobox'&&[19,20,26,28].includes(n));
+const disabled=family==='select'&&n===10||family==='combobox'&&[2,13].includes(n)||family==='autocomplete'&&n===2;
+const invalid=family==='select'&&n===9||family==='combobox'&&[3,14].includes(n);
+const modal=family==='select'&&n===11||family==='combobox'&&n===17;
+const grouped=family==='select'&&[3,24].includes(n)||family==='combobox'&&[6,7].includes(n)||family==='autocomplete'&&n===8;
+const large=family==='select'&&n===4||family==='combobox'&&n===8;
+const clear=family==='select'&&n===21||family==='combobox'&&n===4||family==='autocomplete'&&[5,7].includes(n);
+const icons=family==='select'&&[2,17,18,22,23,25,29,30,32].includes(n);
+const options=large?mk(Array.from({length:80},(_,i)=>'Workspace '+String(i+1).padStart(2,'0')))
+ :grouped?[...mk(['Apple','Banana','Blueberry'],'Fruit'),...mk(['Carrot','Peas','Spinach'],'Vegetables')]
+ :category?mk(optionsByTitle[category]??[]):family==='combobox'?mk(optionsByTitle.Framework):family==='autocomplete'?mk(['Apple','Apricot','Avocado','Banana','Blueberry','Mango','Peach']):fruits;
+const plotted=options.map((x,i)=>({...x,disabled:family==='select'&&n===7&&i===1,description:family==='select'&&[6,27].includes(n)?['Starter workspace','Team collaboration','Advanced controls'][i]:undefined,mark:icons?['▪','◇','▤','✓'][i%4]:undefined}));
+const branches=[
+ {label:n===10?'Europa':'Europe',children:[{label:'Germany',children:[{label:'Berlin',value:'berlin'},{label:'Munich',value:'munich'}]},{label:'France',children:[{label:'Paris',value:'paris'},{label:'Lyon',value:'lyon'}]}]},
+ {label:n===10?'Amerika':'Americas',children:[{label:'United States',children:[{label:'California',value:'california'},{label:'New York',value:'new-york'}]},{label:'Canada',children:[{label:'Ontario',value:'ontario'}]}]},
+ {label:'Asia',children:[{label:'Japan',children:[{label:'Tokyo',value:'tokyo'},{label:'Osaka',value:'osaka'}]}]},
+];
+const leaves=branches.flatMap(region=>region.children.flatMap(country=>country.children.map(city=>({...city,label:region.label+' / '+country.label+' / '+city.label}))));
+const cascadeMulti=family==='cascader'&&[2,17,18].includes(n);
+const Shell=modal?'dialog':'div';
+---
+{family==='cascader'?<div class="tui-flow" data-picker-study data-picker-mode={family} data-limit={n===2?2:undefined}>
+ {n===15&&<Button size="sm" variant="outline" data-lazy-path>Load regions</Button>}
+ <div class:list={['tui-flow',n===7&&'tui-frame p-2']} data-cascade-panel hidden={n===15}>
+ {cascadeMulti?<fieldset class="tui-frame p-2 tui-flow">
+  <legend class="tui-type-label">Choose destinations{n===2?' (up to two)':''}</legend>
+  {branches.map(region=><details open={n===18}><summary>{region.label}</summary><div class="tui-flow ps-2">
+   {leaves.filter(x=>x.label.startsWith(region.label+' / ')).map(city=><label><input type="checkbox" data-multi-pick value={city.label} /> {city.label.split(' / ').at(-1)}</label>)}
+  </div></details>)}
+ </fieldset>
+ :n===16?<div class="tui-flow" data-market-window>
+  <label class="tui-flow">Find a market <Input type="search" data-market-search/></label>
+  <ol class="tui-frame p-2 tui-flow" data-market-list aria-label="Markets">{Array.from({length:12},(_,i)=><li><Button size="sm" variant="quiet" data-pick-tree={'Europe / Market '+String(i+1).padStart(3,'0')}>Europe / Market {String(i+1).padStart(3,'0')}</Button></li>)}</ol>
+  <div class="tui-inline-flow"><Button size="sm" variant="outline" data-market-page="-1" disabled>Previous</Button><output data-market-summary>1–12 of 180 markets</output><Button size="sm" variant="outline" data-market-page="1">Next</Button></div>
+ </div>
+ :[3,8,21].includes(n)?<ComboBox id={id+'-locations'} label="Search destinations" options={leaves} />
+ :n===14?<fieldset class="tui-frame p-2"><legend>Locations</legend>{branches.map(region=><details><summary>{region.label}</summary>{region.children.map(country=><details class="ms-2"><summary>{country.label}</summary>{country.children.map(city=><Button size="sm" variant="quiet" data-pick-tree={city.label}>{city.label}</Button>)}</details>)}</details>)}</fieldset>
+ :n===12?<form class="tui-flow" data-picker-form><Cascader label="Delivery location" name="destination" nodes={branches} required/><Button size="sm" type="submit">Use location</Button></form>
+ :<Cascader label={n===1?'Destination attributes':'Destination path'} name={id+'-path'} nodes={branches} value={n===9?'berlin':undefined}/>}
+ {n===4&&<Button size="sm" variant="outline" data-pick-tree="Destination path">Apply selection</Button>}
+ {n===5&&<div class="tui-inline-flow"><Avatar initials="EU" size="sm"/><Avatar initials="NA" size="sm"/><Avatar initials="AS" size="sm"/></div>}
+ {[19,20].includes(n)&&<span class="tui-inline-flow"><Badge tone="accent">▪ Europe</Badge><Badge tone="success">▪ Americas</Badge><Badge tone="warning">▪ Asia</Badge></span>}
+ </div>
+ {cascadeMulti&&<div class="tui-inline-flow" data-picker-chips></div>}
+ <p class="tui-type-meta" role="status" data-picker-result></p>
+</div>:<div class="tui-flow" data-picker-study data-picker-mode={family}>
+ {modal&&<Button size="sm" variant="outline" aria-haspopup="dialog" data-open-picker>Open picker dialog</Button>}
+ <Shell class:list={['tui-flow',modal&&'picker-modal tui-frame p-3']} aria-label={modal?'Choose an option':undefined}>
+  {modal&&<form method="dialog"><Button size="sm" variant="quiet" aria-label="Close picker dialog">×</Button></form>}
+  <form class="tui-flow" data-picker-form>
+   {family==='combobox'&&!multi?<div aria-invalid={invalid?'true':undefined}><ComboBox label={label} id={id+'-combo'} {disabled} options={plotted} name="choice" /></div>
+   :family==='autocomplete'?<div class="tui-flow">
+    <label class="tui-type-label" for={id+'-auto'}>{label}</label>
+    <div class="tui-inline-flow"><Input id={id+'-auto'} type="text" list={id+'-choices'} autocomplete="off" placeholder="Type a fruit…" {disabled} size={n===10?'sm':n===11?'lg':'md'} name="suggestion" data-auto-entry/>
+     {[6,7].includes(n)&&<Button size="sm" variant="outline" data-auto-list>Show suggestions</Button>}</div>
+    <datalist id={id+'-choices'}>{plotted.map(x=><option value={x.label} label={x.group?x.group+' / '+x.label:undefined}/>)}</datalist>
+    {n===9&&<ul class="tui-flow" data-auto-results>{plotted.map(x=><li><Button size="sm" variant="quiet" data-auto-choice={x.label}>{x.label}</Button></li>)}</ul>}
+    </div>
+   :multi?<fieldset aria-invalid={invalid?'true':undefined} {disabled} class="tui-frame p-2 tui-flow"><legend class="tui-type-label">{label}</legend>
+    {plotted.map((x,i)=><label><input type="checkbox" data-multi-pick value={x.label} checked={i===0} disabled={n===15&&i===0} /> {x.label}</label>)}
+   </fieldset>
+   :<div class="tui-flow">
+    <label class="tui-type-label" for={id+'-selection'}>{label}</label>
+    <div class="tui-inline-flow">
+     <select id={id+'-selection'} class:list={['tui-control',n===5&&'picker-select-small']} data-pick-select {disabled} aria-invalid={invalid?'true':undefined} name="choice">
+      <option value="">Select…</option>
+      {grouped?[...new Set(plotted.map(x=>x.group))].map(group=><optgroup label={group??'Options'}>{plotted.filter(x=>x.group===group).map(x=><option value={x.value} disabled={x.disabled}>{x.label}</option>)}</optgroup>)
+      :plotted.map(x=><option value={x.value} disabled={x.disabled}>{x.mark?x.mark+' ':''}{x.label}{x.description?' — '+x.description:''}</option>)}
+     </select>
+     {n===13&&<Input size="sm" aria-label="Add a label" placeholder="Add a label…"/>}
+     {n===14&&<Button size="sm" type="submit">Apply</Button>}
+    </div>
+   </div>}
+   {clear&&<Button size="sm" variant="outline" data-clear-picker>Clear selection</Button>}
+   {invalid&&<small class="text-terminal-danger">Choose a valid option.</small>}
+   {multi&&n!==20&&<div class="tui-inline-flow" data-picker-chips></div>}
+   {(family==='autocomplete'&&n===12||family==='combobox'&&n===11)&&<Button size="sm" type="submit">Save preview</Button>}
+  </form>
+  <p class="tui-type-meta" role="status" data-picker-result></p>
+ </Shell>
+</div>}
+<style>
+ .picker-modal{margin:auto;min-inline-size:min(25rem,calc(100vw - 2rem));max-inline-size:calc(100vw - 2rem);max-block-size:calc(100dvh - 2rem);overflow:auto;background:var(--tui-panel);color:var(--tui-fg);}
+ .picker-modal::backdrop{background:var(--tui-bg);opacity:.8;}
+ .picker-select-small{max-inline-size:16ch;}
+ [data-picker-study]{min-inline-size:0;}
+ [data-picker-study] select{max-inline-size:100%;}
+ [data-picker-study] :global(.tui-combobox__list){max-block-size:14rem;overflow:auto;max-inline-size:100%;}
+</style>
+<script>
+ const marketRows=Array.from({length:180},(_,i)=>['Europe','Americas','Asia'][Math.floor(i/60)]+' / Market '+String(i+1).padStart(3,'0'));
+ function markets(root:HTMLElement,page:number){
+  const list=root.querySelector('[data-market-list]'),term=root.querySelector<HTMLInputElement>('[data-market-search]')?.value.trim().toLowerCase()??'';
+  const filtered=marketRows.filter(row=>row.toLowerCase().includes(term));
+  const current=Math.max(0,Math.min(page,Math.ceil(filtered.length/12)-1));
+  if(!list)return;
+  root.dataset.marketPage=String(current);list.replaceChildren();
+  for(const label of filtered.slice(current*12,current*12+12)){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='tui-nav-trigger';b.dataset.pickTree=label;b.textContent=label;li.append(b);list.append(li);}
+  const out=root.querySelector('[data-market-summary]');if(out)out.textContent=filtered.length?(current*12+1)+'–'+Math.min(filtered.length,(current+1)*12)+' of '+filtered.length+' markets':'No matching markets';
+  const back=root.querySelector<HTMLButtonElement>('[data-market-page="-1"]'),next=root.querySelector<HTMLButtonElement>('[data-market-page="1"]');
+  if(back)back.disabled=current===0;if(next)next.disabled=(current+1)*12>=filtered.length;
+ }
+ function pickerRoot(element:Element){return element.closest<HTMLElement>('[data-picker-study]');}
+ function message(root:Element,text:string){const output=root.querySelector('[data-picker-result]');if(output)output.textContent=text;}
+ function chips(root:HTMLElement){
+  const output=root.querySelector('[data-picker-chips]');if(!output)return;output.replaceChildren();
+  for(const input of root.querySelectorAll<HTMLInputElement>('[data-multi-pick]:checked')){
+   const chip=document.createElement(input.disabled?'span':'button');chip.className='tui-nav-trigger';chip.textContent=input.value+(input.disabled?'':' ×');
+   if(chip instanceof HTMLButtonElement){chip.type='button';chip.dataset.removePick=input.value;chip.setAttribute('aria-label','Remove '+input.value);}
+   output.append(chip);
+  }
+ }
+ document.addEventListener('change',e=>{
+  const f=e.target;if(!(f instanceof HTMLInputElement||f instanceof HTMLSelectElement))return;const root=pickerRoot(f);if(!root)return;
+  if(f instanceof HTMLInputElement&&f.hasAttribute('data-multi-pick')){
+   const selected=root.querySelectorAll('[data-multi-pick]:checked'),max=Number(root.dataset.limit);
+   if(max&&selected.length>max){f.checked=false;message(root,'Choose no more than '+max+' destinations.');return;}
+   chips(root);message(root,selected.length+' selected.');
+  }else if(f instanceof HTMLSelectElement||f.hasAttribute('data-auto-entry'))message(root,f.value?'Selected: '+(f instanceof HTMLSelectElement?f.selectedOptions[0]?.textContent?.trim():f.value)+'.':'Selection cleared.');
+ });
+ document.addEventListener('input',e=>{
+  const input=e.target;if(!(input instanceof HTMLInputElement))return;
+  const window=input.closest<HTMLElement>('[data-market-window]');if(window&&input.hasAttribute('data-market-search'))markets(window,0);
+  if(!input.hasAttribute('data-auto-entry'))return;
+  const root=pickerRoot(input),out=root?.querySelector('[data-auto-results]');
+  if(out)for(const li of out.querySelectorAll<HTMLElement>('li'))li.hidden=!li.textContent?.toLowerCase().includes(input.value.toLowerCase());
+ });
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null;const root=b&&pickerRoot(b);if(!root||!b)return;
+  if(b.hasAttribute('data-open-picker')){const d=root.querySelector('dialog');d?.showModal();d?.addEventListener('close',()=>b.focus(),{once:true});}
+  if(b.hasAttribute('data-lazy-path')){const panel=root.querySelector<HTMLElement>('[data-cascade-panel]');b.disabled=true;message(root,'Loading fixture regions…');window.setTimeout(()=>{if(panel)panel.hidden=false;message(root,'Regions loaded locally.');},300);}
+  const market=b.closest<HTMLElement>('[data-market-window]');if(market&&b.dataset.marketPage)markets(market,Number(market.dataset.marketPage??0)+Number(b.dataset.marketPage));
+  if(b.dataset.pickTree)message(root,'Selected: '+b.dataset.pickTree+'.');
+  if(b.hasAttribute('data-clear-picker')){root.querySelector<HTMLFormElement>('[data-picker-form]')?.reset();message(root,'Selection cleared.');}
+  if(b.hasAttribute('data-auto-list')){const f=root.querySelector<HTMLInputElement>('[data-auto-entry]');f?.focus();try{f?.showPicker?.();}catch{message(root,'Type to see suggestions.');}}
+  if(b.dataset.autoChoice){const f=root.querySelector<HTMLInputElement>('[data-auto-entry]');if(f){f.value=b.dataset.autoChoice;f.focus();message(root,'Selected: '+f.value+'.');}}
+  if(b.dataset.removePick){const choices=[...root.querySelectorAll<HTMLInputElement>('[data-multi-pick]')];const f=choices.find(x=>x.value===b.dataset.removePick);if(f){f.checked=false;chips(root);f.focus();message(root,'Removed '+f.value+'.');}}
+ });
+ document.addEventListener('submit',e=>{
+  const f=e.target;if(!(f instanceof HTMLFormElement)||!f.hasAttribute('data-picker-form'))return;
+  e.preventDefault();const root=pickerRoot(f);if(root)message(root,'Selection applied to this preview only.');
+ });
+ for(const root of document.querySelectorAll<HTMLElement>('[data-picker-study]'))chips(root);
+</script>

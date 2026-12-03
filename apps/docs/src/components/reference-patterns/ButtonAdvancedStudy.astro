@@ -1,0 +1,96 @@
+---
+import { Avatar, Badge, Button, Spinner } from 'questui';
+interface Props { id:string; index:number }
+const { id,index } = Astro.props;
+const n=index+1;
+const providers=[['Google','G'],['Facebook','f'],['X','𝕏'],['GitHub','GH'],['LinkedIn','in'],['Instagram','IG']];
+const counts:Record<number,[string,string,number]>={37:['Like','+1',456],38:['Star','☆',589],39:['Inbox','✉',8],45:['Messages','≡',12],48:['Notifications','!',8]};
+const counted=counts[n];
+---
+<div class="tui-flow" data-button-advanced>
+  {n===35 ? <details><summary class="tui-nav-trigger"><span class="when-closed">⌄ More</span><span class="when-open">⌃ Less</span></summary><p class="tui-type-meta">Additional action details.</p></details>
+  : [36,59,60].includes(n) ? <div class:list={[n===59?'grid gap-1':'tui-inline-flow']}>
+    {providers.slice(0,n===36?6:4).map(([name,mark])=><Button size="sm" variant="outline" aria-label={'Continue with '+name} data-button-action={'Continue with '+name}><span class="text-terminal-accent" aria-hidden="true">{mark}</span>{n===59&&'Continue with '+name}</Button>)}
+  </div>
+  : counted ? <Button variant={n===37?'primary':'outline'} size="sm" aria-pressed={n===37||n===38?'false':undefined} aria-label={n===48?'Notifications, 8 unread':undefined} data-button-count={n===37||n===38?counted[2]:undefined} data-button-action={n===37||n===38?undefined:counted[0]}><span aria-hidden="true">{counted[1]}</span>{n!==48&&counted[0]}<span data-count class="border-s border-current ps-2">{counted[2]}</span></Button>
+  : n===40 ? <Button variant="outline" data-button-action="Search"><span aria-hidden="true">⌕</span>Search <kbd>⌘ K</kbd></Button>
+  : n===41||n===42 ? <Button variant="outline" aria-label="Copy preview link" title={n===42?'Copy preview link':undefined} data-button-copy><span aria-hidden="true">▣</span>{n===41&&<span data-copy-label>Copy</span>}</Button>
+  : n===43 ? <details class="tui-flow"><summary class="tui-nav-trigger" aria-label="Navigation menu"><span aria-hidden="true" class="when-closed terminal-shift">≡</span><span aria-hidden="true" class="when-open terminal-shift">×</span></summary><nav aria-label="Preview links" class="tui-inline-flow"><a href="/">Home</a><a href="/catalog/">Catalog</a></nav></details>
+  : n===44 ? <Button data-button-async><span data-async-idle>Save</span><span data-async-wait hidden><Spinner variant="square" size="sm" aria-hidden="true" /> Saving…</span><span data-async-done hidden>✓ Saved locally</span></Button>
+  : n===46 ? <Button variant="outline" data-button-action="Live status" aria-label="Live, ready">Live <span aria-hidden="true" class="text-terminal-success">▪</span></Button>
+  : n===47 ? <Button variant="quiet" data-button-action="Updates">Updates <Badge tone="success">New</Badge></Button>
+  : n===49||n===50 ? <Button href="/reference-variants/" variant="quiet" class="underline"><span class:list={[n===50&&'terminal-back']} aria-hidden="true">←</span>Go back</Button>
+  : n===51 ? <Button data-button-action="Create new" aria-label="Create new" class="terminal-expand"><span aria-hidden="true">+</span><span class="terminal-expand-label">Create new</span></Button>
+  : n===52 ? <Button variant="outline" size="lg" data-button-action="Credit card"><span aria-hidden="true">▤</span><span class="grid text-start leading-snug">Credit card <small>Pay securely with Visa or Mastercard</small></span></Button>
+  : n===53 ? <Button data-button-action="Get started">Get started <span class="terminal-forward" aria-hidden="true">→</span></Button>
+  : n===54 ? <Button variant="outline" aria-label="Search" aria-describedby={id+'-tip'} data-button-action="Search" class="terminal-tip"><span aria-hidden="true">⌕</span></Button>
+  : n>=55&&n<=58 ? <Button size={n>=57?'sm':'md'} variant={n%2===0?'outline':'primary'} data-button-action="Open profile"><Avatar size="sm" initials="CH" aria-hidden="true"/> Open profile</Button>
+  : n===61 ? <div class="tui-frame tui-cell-inset tui-flow" data-local-theme="day" data-tui-theme="tokyo-night-light"><Button size="sm" variant="outline" aria-label="Switch preview to Night" data-button-theme><span aria-hidden="true">☾</span></Button><p>Tokyo Night / <span data-theme-name>Day</span></p></div>
+  : null}
+  {n===54&&<span id={id+'-tip'} role="tooltip" class="shortcut-tip tui-frame tui-cell-inset">Search <kbd>⌘ K</kbd></span>}
+  <p class="tui-type-meta" data-button-status role="status"></p>
+</div>
+<style>
+  .when-open, details[open] .when-closed { display:none; }
+  details[open] .when-open { display:inline; }
+  .terminal-shift { display:inline-block; }
+  .terminal-expand-label { max-inline-size:0; overflow:hidden; white-space:nowrap; }
+  :global(.terminal-expand:is(:hover,:focus-visible)) .terminal-expand-label { max-inline-size:12ch; }
+  .terminal-forward { opacity:0; }
+  :global(button:is(:hover,:focus-visible)) .terminal-forward { opacity:1; }
+  .shortcut-tip { display:none; inline-size:max-content; max-inline-size:100%; }
+  :global(.terminal-tip:is(:hover,:focus-visible)) ~ .shortcut-tip { display:block; }
+  [data-local-theme="day" data-tui-theme="tokyo-night-light"] { background:var(--tui-fg); color:var(--tui-bg); }
+  [data-local-theme="night"] { background:var(--tui-bg); color:var(--tui-fg); }
+  @media(prefers-reduced-motion:no-preference) {
+    .terminal-forward,.terminal-back,.terminal-expand-label { transition:transform var(--tui-semantic-motion-feedback), opacity var(--tui-semantic-motion-feedback), max-inline-size var(--tui-semantic-motion-feedback); }
+    :global(a:is(:hover,:focus-visible)) .terminal-back { transform:translateX(-.25ch); }
+    :global(button:is(:hover,:focus-visible)) .terminal-forward { transform:translateX(.25ch); }
+    details[open] .terminal-shift { animation:shift var(--tui-semantic-motion-feedback) ease-out; }
+  }
+  @keyframes shift { from { transform:rotate(-20deg); opacity:.4; } }
+</style>
+<script>
+  document.addEventListener('click', async (event) => {
+    const button=event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button') : null;
+    const root=button?.closest<HTMLElement>('[data-button-advanced]');
+    if (!button || !root) return;
+    const status=root.querySelector<HTMLElement>('[data-button-status]');
+    if (!status) return;
+    if (button.hasAttribute('data-button-copy')) {
+      try {
+        await navigator.clipboard.writeText(location.origin + '/reference-variants/');
+        status.textContent='Preview link copied.';
+        const label=button.querySelector('[data-copy-label]');
+        if(label) label.textContent='Copied';
+      } catch { status.textContent='Copy unavailable. Copy the address from your browser.'; }
+    } else if (button.dataset.buttonCount) {
+      const selected=button.getAttribute('aria-pressed')==='true';
+      button.setAttribute('aria-pressed',String(!selected));
+      const output=button.querySelector('[data-count]');
+      if(output) output.textContent=String(Number(button.dataset.buttonCount)+(selected?0:1));
+    } else if (button.hasAttribute('data-button-async')) {
+      if (button.getAttribute('aria-busy')==='true') return;
+      const idle=button.querySelector<HTMLElement>('[data-async-idle]'), wait=button.querySelector<HTMLElement>('[data-async-wait]'), done=button.querySelector<HTMLElement>('[data-async-done]');
+      if(!idle||!wait||!done)return;
+      idle.hidden=true;done.hidden=true;wait.hidden=false;
+      button.setAttribute('aria-busy','true');button.setAttribute('aria-disabled','true');
+      window.setTimeout(() => {
+        wait.hidden=true;done.hidden=false;button.removeAttribute('aria-busy');button.removeAttribute('aria-disabled');
+        status.textContent='Saved in this preview only.';
+      },450);
+    } else if (button.hasAttribute('data-button-theme')) {
+      const preview=button.closest<HTMLElement>('[data-local-theme]');
+      if (!preview) return;
+      const next=preview.dataset.localTheme==='day'?'night':'day';
+      preview.dataset.localTheme=next;
+      preview.dataset.tuiTheme=next==='day'?'tokyo-night-light':'tokyo-night-dark';
+      button.setAttribute('aria-label','Switch preview to '+(next==='day'?'Night':'Day'));
+      const mark=button.querySelector('span'), name=preview.querySelector('[data-theme-name]');
+      if(mark)mark.textContent=next==='day'?'☾':'☀';
+      if(name)name.textContent=next==='day'?'Day':'Night';
+    } else if (button.dataset.buttonAction) {
+      status.textContent=button.dataset.buttonAction+': preview action only.';
+    }
+  });
+</script>

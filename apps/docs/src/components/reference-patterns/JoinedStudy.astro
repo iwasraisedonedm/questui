@@ -1,0 +1,130 @@
+---
+import { Avatar,Badge,Button,ButtonGroup,InputGroup,Spinner } from 'questui';
+import StudyMenu from './StudyMenu.astro';
+import { buttonGroups,inputGroups,type Unit } from '../../lib/catalog/joined-studies';
+interface Props { id:string; index:number; family:'button-group'|'input-group' }
+const {id,index,family}=Astro.props;
+const conditionalClear=family==='input-group'&&index>=36&&index<=38;
+const config=(family==='button-group'?buttonGroups:inputGroups)[index];
+const rows=config?.rows??[];
+const actionAttrs=(unit:Unit)=>({'data-join-action':unit.label,'data-join-value':unit.value,'data-join-kind':unit.kind,'aria-pressed':unit.kind==='choice'||unit.kind==='toggle'||unit.kind==='reveal'?Boolean(unit.on):undefined});
+---
+{config&&<div class="tui-flow" data-join-study data-conditional-clear={conditionalClear?'':undefined}>
+ {config.caption&&<p class="tui-type-meta">{config.caption}</p>}
+ {rows.map((row,rowIndex)=>{
+   const Group=family==='input-group'&&!config.vertical?InputGroup:ButtonGroup;
+   const rid=id+'-'+rowIndex;
+   return <Group label={config.label+' '+(rowIndex+1)} orientation={config.vertical?'vertical':undefined} class:list={['joined-study',config.separate&&'joined-study--separate']}>
+    {family==='input-group'&&index===19&&<label class="joined-addon" for={rid+'-1'}>Search components</label>}
+    <div class:list={['joined-row',config.vertical&&'joined-row--vertical']}>
+    {row.map((unit,i)=>{
+      if(family==='input-group'&&index===19&&i===0)return null;
+      const uid=rid+'-'+i;
+      return unit.kind==='field' ? <input id={uid} class="tui-control joined-input" type={unit.type??'text'} aria-label={family==='input-group'&&index===19?undefined:unit.label} placeholder={unit.label} value={unit.value} disabled={unit.disabled} readonly={unit.readonly} aria-invalid={unit.invalid?'true':undefined} aria-describedby={unit.invalid?id+'-error':undefined} data-join-field />
+      : unit.kind==='textarea' ? <textarea id={uid} class="tui-control joined-input" aria-label={unit.label} placeholder={unit.label} rows="3" maxlength={unit.max} data-join-field>{unit.value??''}</textarea>
+      : unit.kind==='menu' ? <StudyMenu id={uid} label={unit.mark??unit.label} name={unit.label} replace={unit.replace} count={unit.count} items={unit.items??[]} />
+      : unit.kind==='select' ? <select aria-label={unit.label} class="tui-control" data-join-select>{unit.items?.map(({label})=><option selected={label===unit.value}>{label}</option>)}</select>
+      : unit.kind==='text' ? <span class="joined-addon" aria-hidden={unit.decorative?'true':undefined}>{unit.label}</span>
+      : unit.kind==='badge' ? <Badge tone={unit.tone??'neutral'}>{unit.label}</Badge>
+      : unit.kind==='avatar' ? <Avatar initials={unit.value??unit.label} size="sm" aria-label={unit.label} />
+      : unit.kind==='spinner' ? <Spinner size="sm" variant="square" label={unit.label} />
+      : unit.kind==='key' ? <kbd class="joined-addon">{unit.label}</kbd>
+      : unit.kind==='output' ? <output data-join-output={unit.value??'text'} data-base={unit.label} class="joined-addon" aria-label={unit.label}>{unit.label}</output>
+      : unit.kind==='file' ? <label class="tui-nav-trigger joined-file">{unit.label}<input class="sr-only" type="file" multiple data-join-file /></label>
+      : unit.kind==='link' ? <Button href={unit.value??'/reference-variants/'} size="sm" variant="quiet">{unit.label}</Button>
+      : <Button size="sm" variant={unit.primary?'primary':'outline'} class:list={[unit.kind==='tooltip'&&'joined-tip']} title={unit.kind==='tooltip'?unit.label:undefined} aria-label={unit.mark?unit.label:undefined} disabled={unit.disabled} hidden={conditionalClear&&unit.kind==='clear'?true:undefined} {...actionAttrs(unit)}><span data-join-button-label>{unit.mark??unit.label}</span></Button>;
+    })}
+    </div>
+   </Group>;
+ })}
+ {config.error&&<p class="tui-type-meta text-terminal-danger" id={id+'-error'}>{config.error}</p>}
+ <p class="tui-type-meta" role="status" data-join-status></p>
+</div>}
+<style>
+ .joined-row { display:flex; flex:1 1 0; flex-wrap:wrap; gap:var(--tui-geometry-border); align-items:stretch; min-inline-size:0; max-inline-size:100%; }
+ .joined-row--vertical { flex-direction:column; align-items:stretch; }
+ :global(.joined-study--separate) .joined-row { gap:var(--tui-space-2); }
+ .joined-input { min-inline-size:0; inline-size:10ch; flex:1 1 12ch; }
+ textarea.joined-input { flex-basis:100%; inline-size:100%; resize:vertical; }
+ .joined-input[aria-invalid="true"]{ outline:1px solid var(--tui-danger); outline-offset:-1px; }
+ .joined-addon { display:inline-flex; align-items:center; padding-inline:var(--tui-space-1); white-space:normal; overflow-wrap:anywhere; color:var(--tui-muted); background:var(--tui-bg); }
+ .joined-row :global(button[aria-pressed="true"]) { color:var(--tui-bg); background:var(--tui-accent); }
+ .joined-row :global(button[aria-pressed="true"])::before { content:"×"; }
+ .joined-row :global(button[aria-pressed="false"])::before { content:"·"; }
+ .joined-file:focus-within { outline:2px solid var(--tui-accent); outline-offset:-2px; }
+ :global(.joined-study) { max-inline-size:100%; min-inline-size:0; background:transparent; padding:0; }
+ :global(.tui-command-group.joined-study) { inline-size:fit-content; }
+ :global(.joined-study .study-menu-host > button) { min-block-size:100%; }
+ :global(.joined-study--separate) .joined-addon { background:transparent; }
+</style>
+<script>
+  function setupJoinedStudies(){
+    for(const root of document.querySelectorAll<HTMLElement>('[data-join-study]')){
+      if(root.dataset.ready)continue;
+      root.dataset.ready='true';
+      const status=root.querySelector<HTMLElement>('[data-join-status]');
+      const fields=Array.from(root.querySelectorAll<HTMLInputElement|HTMLTextAreaElement>('[data-join-field]'));
+      const outs=Array.from(root.querySelectorAll<HTMLOutputElement>('[data-join-output]'));
+      const primary=fields[0];
+      const announce=(message:string)=>{if(status)status.textContent=message;};
+      const setOut=(value:string)=>{for(const out of outs)if(out.dataset.joinOutput==='value')out.value=value;};
+      const sync=()=>{
+        if(root.hasAttribute('data-conditional-clear')){const control=root.querySelector<HTMLElement>('[data-join-kind=clear]');if(control)control.hidden=!primary?.value;}
+        for(const out of outs){
+        const value=primary?.value??'';
+        if(out.dataset.joinOutput==='chars')out.value=value.length+' / '+(primary?.maxLength??0);
+        if(out.dataset.joinOutput==='results'){
+          const count=['gateway','worker','cache','error','database'].filter(v=>v.includes(value.trim().toLowerCase())).length;
+          out.value=count+' result'+(count===1?'':'s');
+        }
+      }};
+      root.addEventListener('input',sync);
+      root.addEventListener('change',event=>{
+        const field=event.target;
+        if(field instanceof HTMLSelectElement)announce(field.value+' selected.');
+        else if(field instanceof HTMLInputElement&&field.type==='file')announce(Array.from(field.files??[]).map(f=>f.name).join(', '));
+      });
+      root.addEventListener('study-selection',event=>{
+        const label=(event as CustomEvent<{label:string}>).detail.label;
+        announce(label+' selected in this preview.');
+      });
+      root.addEventListener('click',async event=>{
+        const button=event.target instanceof Element?event.target.closest<HTMLButtonElement>('[data-join-action]'):null;
+        if(!button)return;
+        const {joinAction:label,joinValue:value,joinKind:kind}=button.dataset;
+        if(!label)return;
+        if(kind==='clear'){if(primary){primary.value='';sync();primary.focus();}announce('Search cleared.');}
+        else if(kind==='copy'){
+          try{await navigator.clipboard.writeText(primary?.value??(value||location.href));announce('Copied.');}catch{announce('Clipboard unavailable.');}
+        }else if(kind==='reveal'&&primary instanceof HTMLInputElement){
+          primary.type=primary.type==='password'?'text':'password';button.setAttribute('aria-pressed',String(primary.type==='text'));button.setAttribute('aria-label',primary.type==='text'?'Hide password':'Show password');
+        }else if(kind==='choice'){
+          for(const b of button.closest('.joined-row')?.querySelectorAll<HTMLButtonElement>('[data-join-kind="choice"]')??[])b.setAttribute('aria-pressed',String(b===button));
+          setOut(value??label);announce(label+' selected.');
+        }else if(kind==='toggle'){
+          const next=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(next));
+          const numeric=outs.find(out=>out.dataset.joinOutput==='value');
+          if(numeric&&value&&Number.isFinite(Number(value)))numeric.value=String(Number(value)+(next?1:0));
+          announce(label+(next?' on.':' off.'));
+        }else if(kind==='step'){
+          const out=outs.find(el=>el.dataset.joinOutput==='value');
+          if(out){
+            const current=Number.parseInt(out.value,10)||0;
+            const suffix=out.value.endsWith('%')?'%':'';
+            const pageChoices=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-join-kind=choice]')).filter(choice=>/^\d+$/.test(choice.dataset.joinAction??''));
+            const next=Math.min(suffix?100:pageChoices.length||99,Math.max(suffix?0:1,current+Number(value??'1')));
+            out.value=next+suffix;
+            if(pageChoices.length)for(const page of pageChoices)page.setAttribute('aria-pressed',String(Number(page.dataset.joinAction)===next));
+            announce(out.value);
+          }
+        }else if(kind==='download'){
+          const url=URL.createObjectURL(new Blob(['quesTUI reference preview\n'],{type:'text/plain'}));
+          const link=document.createElement('a');link.href=url;link.download=value??'questui-preview.txt';link.click();
+          setTimeout(()=>URL.revokeObjectURL(url),1000);announce('Preview file prepared.');
+        }else announce(label+(primary?.value?' · '+primary.value:'')+' (preview only).');
+      });
+      sync();
+    }
+  }
+  setupJoinedStudies();document.addEventListener('astro:page-load',setupJoinedStudies);
+</script>

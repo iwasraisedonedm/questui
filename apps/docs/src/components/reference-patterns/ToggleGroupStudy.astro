@@ -1,0 +1,136 @@
+---
+import { Badge, Button, ButtonGroup } from 'questui';
+
+interface Props { index: number }
+type Choice = [name: string, mark?: string];
+type Group = {
+  name: string;
+  choices: Choice[];
+  initial?: number[];
+  multiple?: boolean;
+  vertical?: boolean;
+  gap?: 'gap-1' | 'gap-2';
+  quiet?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+};
+const { index } = Astro.props;
+const typography: Choice[] = [['Bold','B'], ['Italic','I'], ['Underline','U']];
+const groups: Group[][] = [
+  [{name:'Formatting', choices:typography, multiple:true, gap:'gap-1', quiet:true}],
+  [{name:'Call filter', choices:[['All'],['Missed']], initial:[0]}],
+  [
+    {name:'Compact position', choices:[['Top'],['Bottom']], initial:[0], size:'sm'},
+    {name:'Default position', choices:[['Top'],['Bottom']], initial:[0]},
+  ],
+  [{name:'Calendar interval', choices:[['Day'],['Week'],['Month']], initial:[1], gap:'gap-2'}],
+  [{name:'Task filter', choices:[['All'],['Active'],['Completed'],['Archived']], initial:[1], size:'sm'}],
+  [{name:'Vertical formatting', choices:typography, multiple:true, vertical:true, gap:'gap-1'}],
+  [{name:'Text alignment', choices:[['Align left','|≡'],['Align center','≡'],['Align right','≡|'],['Justify','▤']], initial:[0], gap:'gap-1', quiet:true}],
+  [{name:'View mode', choices:[['List view','≡'],['Grid view','▦'],['Kanban view','▥']], initial:[0]}],
+  [{name:'Connections', choices:[['Wi-Fi'],['Bluetooth'],['Airplane Mode'],['Location']], initial:[0,1], multiple:true, vertical:true, gap:'gap-1', quiet:true}],
+  [{name:'Theme choice', choices:[['Light'],['Dark'],['System']], initial:[0]}],
+  [{name:'Font size', choices:[['S'],['M'],['L'],['XL']], initial:[1], size:'sm'}],
+  [{name:'Time interval', choices:[['1H'],['6H'],['24H'],['7D'],['30D'],['All']], initial:[2], size:'sm'}],
+  [{name:'Notification channels', choices:[['Email'],['SMS'],['Push'],['Slack']], initial:[0,2], multiple:true, gap:'gap-1'}],
+  [{name:'Layout columns', choices:[['1 column','▏'],['2 columns','▏▏'],['3 columns','▏▏▏'],['4 columns','▏▏▏▏']], initial:[1]}],
+  [{name:'Sort direction', choices:[['Ascending'],['Descending']], initial:[0], size:'sm'}],
+  [{name:'Billing interval', choices:[['Monthly'],['Yearly']], initial:[0], size:'lg'}],
+];
+---
+<div class="tui-flow">
+  {groups[index]?.map((group) => {
+    const entry = group.initial?.[0] ?? 0;
+    return (
+      <div class="min-w-0">
+        <ButtonGroup
+          label={group.name}
+          orientation={group.vertical ? 'vertical' : 'horizontal'}
+          class:list={['reference-press-group', group.gap && ['reference-press-group--spaced', group.gap]]}
+          data-reference-press-group
+          data-multiple={group.multiple ? 'true' : 'false'}
+          data-vertical={group.vertical ? 'true' : 'false'}
+        >
+          {group.choices.map(([name, mark], i) => (
+            <Button
+              aria-pressed={group.initial?.includes(i) ?? false}
+              aria-label={mark ? name : undefined}
+              data-entry={entry === i ? '' : undefined}
+              size={group.size}
+              variant={group.quiet ? 'quiet' : 'outline'}
+              class="reference-press"
+            >
+              <span class="reference-press-mark" aria-hidden="true"></span>
+              {mark ? <span aria-hidden="true">{mark}</span> : name}
+              {index === 15 && i === 1 && <Badge>Save 20%</Badge>}
+            </Button>
+          ))}
+        </ButtonGroup>
+      </div>
+    );
+  })}
+</div>
+<style>
+  .reference-press-group :global(.reference-press) {
+    min-inline-size: 2em;
+    column-gap: var(--tui-space-1);
+    background: var(--tui-bg);
+  }
+  .reference-press-group :global(.reference-press:hover) { background: var(--tui-raised); }
+  .reference-press-group :global(.reference-press[aria-pressed="true"]) {
+    color: var(--tui-fg);
+    background: var(--tui-raised);
+  }
+  .reference-press-group--spaced { background: transparent; padding: 0; }
+  .reference-press-mark { inline-size: 1ch; color: var(--tui-accent); }
+  .reference-press-mark::before { content: "·"; }
+  :global(.reference-press[aria-pressed="true"]) .reference-press-mark::before { content: "×"; }
+  @media (forced-colors: active) {
+    :global(.reference-press[aria-pressed="true"]) .reference-press-mark { color: Highlight; }
+  }
+</style>
+<script>
+  const getButtons = (node: Element) => Array.from(node.querySelectorAll<HTMLButtonElement>('button[aria-pressed]'));
+  function focusEntry(buttons: HTMLButtonElement[], entry: HTMLButtonElement) {
+    for (const item of buttons) item.tabIndex = item === entry ? 0 : -1;
+  }
+  function initializeGroups() {
+    for (const node of document.querySelectorAll<HTMLElement>('[data-reference-press-group]')) {
+      if (node.dataset.pressReady) continue;
+      const buttons = getButtons(node);
+      const entry = buttons.find(item => item.hasAttribute('data-entry'));
+      if (!entry) continue;
+      node.dataset.pressReady = 'true';
+      focusEntry(buttons, entry);
+      node.addEventListener('focusin', (event) => {
+        if (event.target instanceof HTMLButtonElement && buttons.includes(event.target)) focusEntry(buttons, event.target);
+      });
+      node.addEventListener('click', (event) => {
+        const button = event.target instanceof Element ? event.target.closest('button') : null;
+        if (!button || !buttons.includes(button)) return;
+        const pressed = button.getAttribute('aria-pressed') === 'true';
+        if (node.dataset.multiple !== 'true') {
+          for (const item of buttons) item.setAttribute('aria-pressed', String(item === button && !pressed));
+        } else {
+          button.setAttribute('aria-pressed', String(!pressed));
+        }
+      });
+      node.addEventListener('keydown', (event) => {
+        if (!(event.target instanceof HTMLButtonElement) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const from = buttons.indexOf(event.target);
+        if (from < 0) return;
+        const vertical = node.dataset.vertical === 'true';
+        const rtl = !vertical && getComputedStyle(node).direction === 'rtl';
+        const previous = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
+        const next = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+        const index = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 :
+          event.key === previous ? (from + buttons.length - 1) % buttons.length :
+          event.key === next ? (from + 1) % buttons.length : -1;
+        if (index < 0) return;
+        event.preventDefault();
+        buttons[index]?.focus();
+      });
+    }
+  }
+  initializeGroups();
+  document.addEventListener('astro:page-load', initializeGroups);
+</script>

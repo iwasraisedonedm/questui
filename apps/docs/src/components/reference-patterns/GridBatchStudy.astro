@@ -1,0 +1,115 @@
+---
+import { Avatar,Badge,Button,Input } from 'questui';
+interface Props{id:string;index:number;family:'data-grid'|'filters'; payments?:boolean}
+const {index,family,payments}=Astro.props,n=index+1,filter=family==='filters';
+const people=['Emma Wilson','Liam Thompson','Casey Liu','Alex Johnson','Taylor Chen','Jules Park','Morgan Reed','Noah Scott','Iris King'];
+const rows=people.map((name,i)=>({name:payments?name.toLowerCase().replace(' ','.')+'@example.test':name,status:['Active','Pending','Paused'][i%3],score:12+(i*19)%88,city:['London','Tokyo','Toronto'][i%3]}));
+const paged=payments||filter&&n===4||!filter&&[1,27,28,32,34].includes(n),sortable=payments||!filter&&[11,12,13].includes(n),move=!filter&&[12,13].includes(n);
+const marks=payments||!filter&&[7,14,29,30].includes(n),expand=!filter&&[8,9,30].includes(n),footer=!filter&&[24,25,26].includes(n),edit=!filter&&[22,23,31].includes(n);
+const labels=payments?['Email','Status','Amount','Region']:n===33&&!filter?['Nombre','Estado','Puntos','Ciudad']:['Name','Status','Points','City'];
+---
+<div class:list={['tui-flow grid-batch',payments&&'payments-grid',!filter&&[19,23].includes(n)&&'tui-frame p-2']} data-grid-batch data-grid-n={n} data-grid-paged={paged?'':undefined}>
+ {payments&&<label class="tui-flow">Filter emails <Input type="search" data-grid-query placeholder="Filter emails"/></label>}
+ {filter&&<fieldset class="tui-flow tui-frame p-2" aria-label="Fixture filters">
+ {n===2&&<label>Attribute <select class="tui-control"><optgroup label="Person"><option>Name</option><option>City</option></optgroup><optgroup label="Record"><option>Status</option><option>Points</option></optgroup></select></label>}
+ {n===5&&<div class="tui-inline-flow"><label>From <input type="date" class="tui-control" data-filter-from/></label><label>Until <input type="date" class="tui-control" data-filter-until/></label></div>}
+ {n===6&&<label>Minimum points <input type="range" min="0" max="100" value="0" data-filter-min/></label>}
+ {n===10&&<details><summary>Build filter</summary><label>Value <input class="tui-control" data-grid-query placeholder="Search rows"/></label></details>}
+ {n!==10&&n!==5&&n!==6&&<label>Find {n===12?'personas':'records'} <Input type={n===9?'number':'search'} size="sm" data-grid-query/></label>}
+ {n===8?<div class="tui-inline-flow">{['Active','Pending','Paused'].map(s=><label><input type="checkbox" value={s} data-filter-check/> {s}</label>)}</div>
+ :<label>Status <select class="tui-control" data-grid-status><option value="">Any status</option>{['Active','Pending','Paused'].map(s=><option>{s}</option>)}</select></label>}
+ <Button size="sm" variant="outline" data-grid-reset>Reset filters</Button>
+ </fieldset>}
+ {!filter&&([18,20,32].includes(n)||payments)&&<details><summary>Columns</summary><div class="tui-inline-flow">{labels.slice(1).map((label,i)=><label><input type="checkbox" checked value={i+1} data-grid-col/> {label}</label>)}</div></details>}
+ {!filter&&n===15&&<label>Adjust first column <input type="range" min="80" max="260" value="145" data-grid-width/></label>}
+ {!filter&&n===21&&<div data-grid-load class="tui-flow"><p role="status">Loading sample records</p>{[1,2,3].map(()=><span class="grid-placeholder" aria-hidden="true"></span>)}<Button size="sm" data-load-rows>Show table</Button></div>}
+ {!filter&&edit&&n!==31&&<Button size="sm" variant="outline" data-add-row>Add local row</Button>}
+ <div class:list={['grid-batch-scroll',!filter&&n===17&&'grid-batch-sticky']} tabindex="0" aria-label="Scrollable fixture table" data-grid-scroll hidden={!filter&&n===21}>
+ <table class:list={['grid-batch-table',!filter&&n===2&&'grid-cells',!filter&&n===3&&'grid-dense',!filter&&n===4&&'grid-borderless',!filter&&n===5&&'grid-striped',!filter&&n===16&&'grid-pinned']}>
+ <caption class="sr-only">Workspace records</caption>
+ <thead><tr>{labels.map((label,i)=><th scope="col" data-grid-column={i} draggable={move&&n===13?true:undefined}>{sortable?<button type="button" data-sort-col={i}>{label} ↕</button>:<span>{!filter&&n===10?['@ ','▪ ','# ','⌂ '][i]:''}{label}</span>}{move&&i>0&&<button type="button" aria-label={'Move '+label+' left'} data-move-col={i}>←</button>}</th>)}{(marks||expand||edit)&&<th scope="col">Controls</th>}</tr></thead>
+ <tbody>{rows.map((r,i)=><tr data-grid-row data-status={r.status} data-score={r.score} data-date={'2026-12-'+String(i+1).padStart(2,'0')} hidden={paged&&i>=4} draggable={!filter&&n===14?true:undefined}>
+  <th scope="row" data-grid-column="0">{filter&&n===4&&<Avatar size="sm" initials={r.name.split(' ').map(s=>s[0]).join('')} aria-hidden="true"/>}{r.name}</th>
+  <td data-grid-column="1">{filter&&n!==3?r.status:<Badge tone={r.status==='Active'?'success':r.status==='Pending'?'warning':'neutral'}>{r.status}</Badge>}</td>
+  <td data-grid-column="2">{edit?<input type="number" class="tui-control" aria-label={'Points for '+r.name} min="0" max="100" value={r.score} data-grid-score/>:r.score}</td>
+  <td data-grid-column="3">{r.city}</td>
+  {(marks||expand||edit)&&<td>{marks&&<input type="checkbox" aria-label={'Select '+r.name} data-grid-row-check/>}{expand&&<details><summary>Details</summary>{n===9?<table><tbody><tr><th scope="row">Points</th><td>{r.score}</td></tr></tbody></table>:<small>{r.name} / {r.city}</small>}</details>}{edit&&n!==31&&<button type="button" data-remove-row aria-label={'Remove '+r.name}>×</button>}{!filter&&n===14&&<button type="button" data-row-up aria-label={'Move '+r.name+' up'}>↑</button>}</td>}
+ </tr>)}</tbody>
+ {footer&&<tfoot><tr><th scope="row" colspan="2">{n===24?'Totals':n===25?'Average points':'Maximum points'}</th><td colspan="2" data-grid-total>{n===24?rows.reduce((s,r)=>s+r.score,0):n===25?Math.round(rows.reduce((s,r)=>s+r.score,0)/rows.length):Math.max(...rows.map(r=>r.score))}</td></tr></tfoot>}
+ </table>
+ </div>
+ {paged&&<div class="tui-inline-flow"><Button size="sm" variant="outline" data-grid-page="-1" disabled>Previous</Button><Button size="sm" variant="outline" data-grid-page="1">{[27,28].includes(n)&&!filter?'Load rows':'Next'}</Button></div>}
+ <p class="tui-type-meta" role="status" data-grid-summary>{paged?'Showing 4 of 9 records.':'9 local records.'}</p>
+</div>
+<style>
+ .payments-grid{min-inline-size:0;grid-template-columns:minmax(0,1fr);}
+ .grid-batch-scroll{min-inline-size:0;max-inline-size:100%;overflow:auto;border:var(--tui-geometry-border) solid var(--tui-line);}
+ .grid-batch-table{min-inline-size:28ch;inline-size:100%;border-collapse:collapse;text-align:start;}
+ .grid-batch-table th,.grid-batch-table td{border-block-end:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-1);vertical-align:top;text-align:start;}
+ .grid-batch-table th{background:var(--tui-panel);}
+ .grid-batch-table input[type=number]{inline-size:7ch;}
+ .grid-batch-table button,.grid-batch-table summary{min-block-size:var(--tui-control-sm);}
+ .grid-cells td,.grid-cells th{border:var(--tui-geometry-border) solid var(--tui-line);}
+ .grid-borderless th,.grid-borderless td{border:0;}
+ .grid-striped tr:nth-child(even) td{background:var(--tui-raised);}
+ .grid-dense th,.grid-dense td{padding-block:0;}
+ .grid-pinned tr>:first-child{position:sticky;inset-inline-start:0;background:var(--tui-panel);}
+ .grid-batch-sticky{max-block-size:11rem;}
+ .grid-batch-sticky thead{position:sticky;inset-block-start:0;}
+ .grid-placeholder{min-block-size:1em;background:var(--tui-raised);}
+</style>
+<script>
+ const find=(root:Element,sel:string)=>root.querySelector<HTMLInputElement>(sel);
+ const setSummary=(root:Element,v:string)=>{const s=root.querySelector('[data-grid-summary]');if(s)s.textContent=v;};
+ function gridRefresh(root:HTMLElement){
+  const rows=[...root.querySelectorAll<HTMLTableRowElement>('[data-grid-row]')],q=find(root,'[data-grid-query]')?.value.toLowerCase()??'',s=find(root,'[data-grid-status]')?.value??'',min=Number(find(root,'[data-filter-min]')?.value??0);
+  const a=find(root,'[data-filter-from]')?.value??'',b=find(root,'[data-filter-until]')?.value??'';
+  const checks=[...root.querySelectorAll<HTMLInputElement>('[data-filter-check]:checked')].map(x=>x.value);
+  const items=rows.filter(r=>(!q||r.textContent?.toLowerCase().includes(q))&&(!s||r.dataset.status===s)&&(!checks.length||checks.includes(r.dataset.status??''))&&Number(r.dataset.score)>=min&&(!a||(r.dataset.date??'')>=a)&&(!b||(r.dataset.date??'')<=b));
+  const page=Math.min(Math.max(0,Number(root.dataset.page??0)),Math.max(0,Math.ceil(items.length/4)-1));root.dataset.page=String(page);
+  const infinite=root.dataset.gridN==='27'||root.dataset.gridN==='28';
+  const visible=root.hasAttribute('data-grid-paged')?items.slice(infinite?0:page*4,(page+1)*4):items;
+  for(const row of rows)row.hidden=!visible.includes(row);
+  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-grid-page]'))button.disabled=Number(button.dataset.gridPage)<0?page===0:(page+1)*4>=items.length;
+  const checked=root.querySelectorAll('[data-grid-row-check]:checked').length;
+  setSummary(root,'Showing '+visible.length+' of '+items.length+' records.'+(checked?' '+checked+' selected.':''));
+ }
+ function moveColumn(root:Element,from:number,to:number){
+  for(const row of root.querySelectorAll<HTMLTableRowElement>('thead tr, tbody tr')){
+   const cells=[...row.children],col=cells[from],target=cells[to];if(col&&target)row.insertBefore(col,from<to?target.nextElementSibling:target);
+  }
+ }
+ document.addEventListener('input',e=>{
+  const x=e.target;if(!(x instanceof HTMLInputElement||x instanceof HTMLSelectElement))return;
+  const root=x.closest<HTMLElement>('[data-grid-batch]');if(!root)return;
+  if(x instanceof HTMLInputElement&&x.hasAttribute('data-grid-col'))for(const cell of root.querySelectorAll<HTMLElement>('[data-grid-column="'+x.value+'"]'))cell.hidden=!x.checked;
+  if(x.hasAttribute('data-grid-width'))for(const cell of root.querySelectorAll<HTMLElement>('[data-grid-column="0"]'))cell.style.minInlineSize=Number(x.value)+'px';
+  if(x.hasAttribute('data-grid-score')){const row=x.closest<HTMLTableRowElement>('tr');if(row)row.dataset.score=x.value;}
+  if(x.hasAttribute('data-grid-row-check')&&root.dataset.gridN==='29'&&x instanceof HTMLInputElement&&x.checked){const row=x.closest('tr');if(row)row.parentElement?.prepend(row);}
+  root.dataset.page='0';gridRefresh(root);
+ });
+ document.addEventListener('click',e=>{
+  const x=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null,root=x?.closest<HTMLElement>('[data-grid-batch]');if(!x||!root)return;
+  if(x.dataset.gridPage)root.dataset.page=String(Number(root.dataset.page??0)+Number(x.dataset.gridPage));
+  else if(x.hasAttribute('data-grid-reset')){for(const f of root.querySelectorAll<HTMLInputElement|HTMLSelectElement>('fieldset input,fieldset select')){if(f instanceof HTMLInputElement&&f.type==='checkbox')f.checked=false;else f.value=f instanceof HTMLInputElement&&f.type==='range'?'0':'';}root.dataset.page='0';}
+  else if(x.hasAttribute('data-load-rows')){const pane=root.querySelector<HTMLElement>('[data-grid-load]'),scroll=root.querySelector<HTMLElement>('[data-grid-scroll]');if(pane)pane.hidden=true;if(scroll){scroll.hidden=false;scroll.focus();}}
+  else if(x.dataset.sortCol){const head=x.closest('th');const col=Number(x.dataset.sortCol),desc=head?.getAttribute('aria-sort')==='ascending';
+   for(const h of root.querySelectorAll('[aria-sort]'))h.removeAttribute('aria-sort');head?.setAttribute('aria-sort',desc?'descending':'ascending');
+   const rows=[...root.querySelectorAll<HTMLTableRowElement>('[data-grid-row]')];
+   rows.sort((a,b)=>(desc?-1:1)*(col===2?Number(a.dataset.score)-Number(b.dataset.score):(a.querySelector('[data-grid-column="'+col+'"]')?.textContent??'').localeCompare(b.querySelector('[data-grid-column="'+col+'"]')?.textContent??'')));root.querySelector('tbody')?.append(...rows);
+  }else if(x.hasAttribute('data-move-col')){const th=x.closest<HTMLTableCellElement>('th');if(th&&th.cellIndex>0)moveColumn(root,th.cellIndex,th.cellIndex-1);}
+  else if(x.hasAttribute('data-row-up')){const row=x.closest('tr'),before=row?.previousElementSibling;if(row&&before)row.parentElement?.insertBefore(row,before);}
+  else if(x.hasAttribute('data-remove-row'))x.closest('tr')?.remove();
+  else if(x.hasAttribute('data-add-row')){const tbody=root.querySelector('tbody');const copy=tbody?.lastElementChild?.cloneNode(true);if(copy instanceof HTMLTableRowElement){const first=copy.querySelector('th');if(first)first.textContent='New local record';tbody?.append(copy);}}
+  else return;
+  gridRefresh(root);
+ });
+ let dragged:HTMLTableCellElement|HTMLTableRowElement|null=null;
+ document.addEventListener('dragstart',e=>{const cell=e.target instanceof Element?e.target.closest('th[draggable=true],tr[draggable=true]'):null;if(cell instanceof HTMLTableCellElement||cell instanceof HTMLTableRowElement){dragged=cell;e.dataTransfer?.setData('text/plain','local record');}});
+ document.addEventListener('dragover',e=>{const hit=e.target instanceof Element?e.target.closest('[data-grid-batch]'):null;if(dragged&&hit===dragged.closest('[data-grid-batch]'))e.preventDefault();});
+ document.addEventListener('drop',e=>{const target=e.target instanceof Element?e.target:null,root=target?.closest('[data-grid-batch]');if(!dragged||!root||root!==dragged.closest('[data-grid-batch]'))return;e.preventDefault();
+  if(dragged instanceof HTMLTableCellElement){const cell=target?.closest('th');if(cell)moveColumn(root,dragged.cellIndex,cell.cellIndex);}
+  else{const row=target?.closest('tr');if(row&&row!==dragged&&row.parentElement===dragged.parentElement)row.parentElement?.insertBefore(dragged,row);}
+  dragged=null;
+ });document.addEventListener('dragend',()=>{dragged=null;});
+</script>

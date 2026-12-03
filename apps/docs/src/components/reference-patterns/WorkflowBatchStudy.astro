@@ -1,0 +1,110 @@
+---
+import { Button,Calendar,GanttChart,KanbanBoard,Questionnaire } from 'questui';
+import StudyMenu from './StudyMenu.astro';
+interface Props{id:string;index:number;family:'event-calendar'|'gantt'|'kanban'|'sortable'|'questionnaire'}
+const {id,index,family}=Astro.props,n=index+1;
+const events=[{id:'design',date:'2026-12-08',title:'Design review'},{id:'room',date:'2026-12-08',title:'Room 2 · Team check-in'},{id:'release',date:'2026-12-10',title:'Release rehearsal'}];
+const tasks=[
+ {label:n===3?'Discovery':'Plan',start:'2026-12-01',end:'2026-12-05',progress:100},
+ {label:n===4?'Capacity · Core':'Build',start:'2026-12-05',end:'2026-12-14',progress:64,dependencies:['Plan']},
+ {label:n===7?'◆ Release milestone':'Verify',start:'2026-12-15',end:n===7?'2026-12-15':'2026-12-20',progress:20,dependencies:['Build']},
+];
+const items=['README.md','Design notes','Report', 'Launch checklist'];
+const listLabels=[items,['One','Two','Three','Four'],['Phase A','Phase B','Phase C'],['First mix','Second mix','Encore'],['Security','Notifications','Billing'],['Overview','Operations','Account'],['Northern range','Night transit','Coastal view'],items][index]??items;
+const questionSet=[
+ {type:'single' as const,name:'role',label:'How will you use the workspace?',options:[{value:'solo',label:'Solo'},{value:'team',label:'With a team'}],value:'solo'},
+ {type:'multiple' as const,name:'areas',label:'Which areas matter?',options:[{value:'alerts',label:'Alerts'},{value:'reports',label:'Reports'},{value:'ops',label:'Operations'}]},
+ {type:'text' as const,name:'notes',label:n===3?'Write your own answer':'Additional notes',description:n===5?'Optional: leave this empty to skip.':undefined,required:n===3},
+];
+const lanes=[{id:'todo',label:'To do',items:[{id:'audit',title:'Review access',detail:'Local audit'},{id:'docs',title:'Document launch',detail:'Draft'}]},{id:'doing',label:'In progress',items:[{id:'test',title:'Test preview',detail:n===5?'Feature roadmap':'Chromium'}]},{id:'done',label:'Done',items:[{id:'plan',title:'Confirm scope'}]}];
+---
+<div class="tui-flow" data-workflow-batch data-workflow-kind={family} data-workflow-n={n}>
+ {family==='event-calendar'&&<>
+  {n===1&&<div class="tui-inline-flow" aria-label="Calendar views">{['month','week','day'].map((view,i)=><Button size="sm" variant="outline" data-event-mode={view} aria-pressed={i===0}>{view}</Button>)}</div>}
+  {n===3&&<Button size="sm" variant="outline" data-event-dialog>New event</Button>}
+  {n===5&&<div class="tui-inline-flow" data-booking-target>{['09:00','09:30','10:00','10:30'].map(slot=><Button size="sm" variant="outline" data-book-slot={slot} draggable="true">{slot}</Button>)}</div>}
+  {(['month','week','day'] as const).slice(0,n===1?3:1).map((mode,i)=><div data-event-calendar={mode} hidden={i>0}><Calendar date="2026-12-08" today="2026-12-08" events={events} {mode} label={n===2?'Room bookings':'December schedule'}/></div>)}
+  {n===4&&<div class="tui-inline-flow"><span class="tui-frame px-1 text-terminal-accent">▪ Design</span><span class="tui-frame px-1 text-terminal-success">✓ Confirmed</span></div>}
+  {n===3&&<dialog class="tui-frame p-3 workflow-dialog" aria-label="Add calendar event"><form method="dialog" class="tui-flow" data-event-form><label>Event title <input class="tui-control" name="title" required/></label><label>Date <input class="tui-control" type="date" name="day" value="2026-12-08" required/></label><Button size="sm" type="submit">Add local event</Button><Button size="sm" type="button" variant="outline" data-event-cancel>Cancel</Button></form></dialog>}
+  <ul data-event-added class="tui-flow"></ul>
+ </>}
+ {family==='gantt'&&<>
+  {n===1&&<StudyMenu id={id+'-settings'} label="Timeline settings" items={[{label:'Show dependencies',checked:true},{label:'Show task progress',checked:true}]}/>}
+  <GanttChart label={n===3?'Quarter roadmap':n===4?'Capacity board':n===6?'Baseline comparison':'Release sequence'} tasks={tasks}/>
+  {n===2&&<ol class="tui-flow" data-workflow-sort>{tasks.map(t=><li class="tui-frame p-2" draggable="true">{t.label} <Button size="sm" data-sort-up aria-label={'Move '+t.label+' up'}>↑</Button></li>)}</ol>}
+  {n===4&&<meter aria-label="Capacity used" min="0" max="100" value="64">64%</meter>}
+  {n===5&&<table class="workflow-task-table"><thead><tr><th>Task</th><th>Start</th><th>End</th></tr></thead><tbody>{tasks.map(t=><tr><th scope="row">{t.label}</th><td>{t.start}</td><td>{t.end}</td></tr>)}</tbody></table>}
+  {n===6&&<p class="tui-type-meta">Baseline: 2026-12-17 · Current forecast: 2026-12-20</p>}
+  {n===7&&<p class="tui-type-meta">Plan → Build → ◆ Verify milestone</p>}
+ </>}
+ {family==='kanban'&&<div class:list={['workflow-kanban',n===4&&'workflow-kanban--stack',n===3&&'tui-frame p-2']}>
+  {n===1&&<p class="tui-type-meta">Drag or use the lane selector to move work.</p>}
+  {n===2&&<output data-board-move aria-live="polite"></output>}
+  <KanbanBoard label={n===5?'Feature roadmap':'Workspace lanes'} {lanes}/>
+  {n===6&&<Button size="sm" variant="outline" data-save-board>Save local lane order</Button>}
+ </div>}
+ {family==='sortable'&&<ol class:list={['tui-flow',n===2||n===7?'workflow-sort-grid':'']} data-workflow-sort data-restore-sort={n===8?id:undefined}>
+  {listLabels.map((label,i)=><li class="tui-frame p-2 workflow-sort-row" draggable="true" data-item={i}>
+   <span>{n===7&&<span class="text-terminal-accent" aria-hidden="true">[▧] </span>}{label}</span>
+   <div class="tui-inline-flow"><Button size="sm" variant="quiet" data-sort-up aria-label={'Move '+label+' up'}>↑</Button><Button size="sm" variant="quiet" data-sort-down aria-label={'Move '+label+' down'}>↓</Button></div>
+   {n===3&&<ol class="tui-flow ps-2" data-workflow-sort><li draggable="true">Design <Button size="sm" data-sort-down>↓</Button></li><li draggable="true">Review <Button size="sm" data-sort-up>↑</Button></li></ol>}
+  </li>)}
+ </ol>}
+ {family==='questionnaire'&&<>
+  {n===4&&<div aria-hidden="true" class="text-terminal-accent">[■]─[□]─[□]</div>}
+  {n===7&&<label>Profile <select class="tui-control" data-branch-setup><option value="solo">Solo</option><option value="team">Team</option></select></label>}
+  <Questionnaire questions={n===2?[questionSet[1]!]:n===3?[questionSet[2]!]:questionSet} layout={n===6?'all':'guided'} submitLabel="Finish preview" data-workflow-question/>
+  {n===7&&<label data-branch-team hidden>Team name <input class="tui-control" placeholder="Team name"/></label>}
+ </>}
+ <p role="status" data-workflow-result class="tui-type-meta"></p>
+</div>
+<style>
+ [data-workflow-batch]{min-inline-size:0;grid-template-columns:minmax(0,1fr);}
+ [data-event-calendar]{min-inline-size:0;max-inline-size:100%;overflow:auto;}
+ .workflow-dialog{margin:auto;background:var(--tui-panel);color:var(--tui-fg);}
+ .workflow-dialog::backdrop{background:var(--tui-bg);opacity:.8;}
+ .workflow-task-table td,.workflow-task-table th{padding:var(--tui-space-1);overflow-wrap:anywhere;}
+ .workflow-task-table{inline-size:100%;table-layout:fixed;}
+ .workflow-sort-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14ch),1fr));}
+ .workflow-sort-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--tui-space-1);}
+ .workflow-kanban--stack :global(.tui-kanban-grid){grid-template-columns:minmax(0,1fr);}
+</style>
+<script>
+ function status(root:Element,copy:string){const o=root.querySelector('[data-workflow-result]');if(o)o.textContent=copy;}
+ function saveSort(list:HTMLElement){const key=list.dataset.restoreSort;if(key)try{localStorage.setItem(key,JSON.stringify([...list.children].map(li=>(li as HTMLElement).dataset.item)));}catch{}}
+ for(const list of document.querySelectorAll<HTMLElement>('[data-restore-sort]'))try{
+  const persisted=JSON.parse(localStorage.getItem(list.dataset.restoreSort??'')??'[]') as string[];
+  for(const key of persisted){const li=[...list.children].find(x=>(x as HTMLElement).dataset.item===key);if(li)list.append(li);}
+ }catch{}
+ document.addEventListener('change',e=>{
+  const f=e.target;if(!(f instanceof HTMLSelectElement))return;const root=f.closest('[data-workflow-batch]');if(!root)return;
+  if(f.hasAttribute('data-branch-setup')){const branch=root.querySelector<HTMLElement>('[data-branch-team]');if(branch)branch.hidden=f.value!=='team';}
+  const board=root.querySelector('[data-board-move]');if(board&&f.closest('tui-kanban-board'))board.textContent='Moved to '+(f.selectedOptions[0]?.textContent??'lane')+'.';
+ });
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null,root=b?.closest<HTMLElement>('[data-workflow-batch]');if(!b||!root)return;
+  if(b.dataset.eventMode){for(const p of root.querySelectorAll<HTMLElement>('[data-event-calendar]'))p.hidden=p.dataset.eventCalendar!==b.dataset.eventMode;for(const v of root.querySelectorAll('[data-event-mode]'))v.setAttribute('aria-pressed',String(v===b));}
+  if(b.hasAttribute('data-event-dialog')){const d=root.querySelector('dialog');d?.showModal();d?.addEventListener('close',()=>b.focus(),{once:true});}
+  if(b.hasAttribute('data-event-cancel'))root.querySelector('dialog')?.close();
+  if(b.dataset.bookSlot)status(root,'Reserved preview slot '+b.dataset.bookSlot+'. Nothing was booked.');
+  if(b.hasAttribute('data-save-board')){try{localStorage.setItem('questui-kanban-demo',JSON.stringify([...root.querySelectorAll('[data-lane]')].map(l=>[l.getAttribute('data-lane'),[...l.querySelectorAll('[data-card]')].map(x=>x.getAttribute('data-card'))])));status(root,'Lane order saved in this browser.');}catch{status(root,'Browser storage unavailable.');}}
+  if(b.hasAttribute('data-sort-up')||b.hasAttribute('data-sort-down')){
+   const row=b.closest('li'),list=row?.parentElement;if(!row||!list)return;const neighbor=b.hasAttribute('data-sort-up')?row.previousElementSibling:row.nextElementSibling;
+   if(neighbor){list.insertBefore(row,b.hasAttribute('data-sort-up')?neighbor:neighbor.nextElementSibling);saveSort(list);b.focus();status(root,'Moved one position.');}
+  }
+ });
+ document.addEventListener('submit',e=>{
+  const f=e.target;if(!(f instanceof HTMLFormElement))return;
+  const root=f.closest('[data-workflow-batch]');if(!root)return;
+  if(f.hasAttribute('data-event-form')){e.preventDefault();const data=new FormData(f),li=document.createElement('li');li.textContent=String(data.get('day'))+' · '+String(data.get('title'));root.querySelector('[data-event-added]')?.append(li);root.querySelector('dialog')?.close();status(root,'Local event added.');}
+  if(f.hasAttribute('data-workflow-question')){e.preventDefault();if(root instanceof HTMLElement&&root.dataset.workflowN==='6'&&f.querySelector('input[value=team]:checked')&&!f.querySelector('input[name=areas]:checked')){status(root,'Choose an area when using the workspace with a team.');return;}status(root,'Preview answers recorded locally.');}
+ });
+ let dragged:HTMLElement|null=null;
+ document.addEventListener('dragstart',e=>{const f=e.target instanceof Element?e.target.closest<HTMLElement>('[data-workflow-sort]>li[draggable=true],[data-book-slot]'):null;if(f){dragged=f;e.dataTransfer?.setData('text/plain','preview item');}});
+ document.addEventListener('dragover',e=>{if(dragged&&e.target instanceof Element&&e.target.closest('[data-workflow-sort],[data-booking-target]'))e.preventDefault();});
+ document.addEventListener('drop',e=>{if(!dragged||!(e.target instanceof Element))return;const row=e.target.closest('li'),slot=e.target.closest<HTMLElement>('[data-book-slot]');
+  if(row&&row!==dragged&&row.parentElement===dragged.parentElement&&row.parentElement?.hasAttribute('data-workflow-sort')){e.preventDefault();row.parentElement.insertBefore(dragged,row);saveSort(row.parentElement);}
+  if(slot?.dataset.bookSlot&&dragged.hasAttribute('data-book-slot')){const root=slot.closest('[data-workflow-batch]');if(root)status(root,'Reserved preview slot '+slot.dataset.bookSlot+'. Nothing was booked.');}
+  dragged=null;
+ });document.addEventListener('dragend',()=>dragged=null);
+</script>

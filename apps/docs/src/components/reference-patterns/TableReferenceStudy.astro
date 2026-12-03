@@ -1,0 +1,56 @@
+---
+import { Badge, Table } from 'questui';
+import StudyMenu from './StudyMenu.astro';
+interface Props{id:string;index:number}
+const {id,index}=Astro.props;
+const n=index+1;
+const tables=[
+ ['Invoices','Invoice|Status|Method|Amount','INV-001|Paid|Card|$250','INV-002|Pending|ACH|$180','INV-003|Unpaid|Card|$325'],
+ ['Invoice totals','Invoice|Status|Amount','INV-021|Paid|$100','INV-022|Paid|$200','INV-023|Pending|$300'],
+ ['Status check','Service|State|Uptime','Gateway|Active|99.98%','Database|Degraded|99.70%','Queue|Offline|87.00%'],
+ ['Workspace roles','Name|Role|Status','Emma Wilson|Owner|Active','James Davis|Member|Active','Taylor Chen|Viewer|Pending'],
+ ['Records','Record|Owner|Status','Access report|Operations|Ready','Audit log|Security|Active','Policy draft|Core|Pending'],
+ ['Team members','Name|Role|Status','Liam Thompson|Engineering|Active','Emma Wilson|Operations|Active','Casey Liu|Design|Away'],
+ ['Orders','Order|Customer|State|Amount','OR-306|North Works|Shipped|$180','OR-307|Lab Supply|Pending|$420','OR-308|Field Office|Cancelled|$75'],
+ ['Projects','Project|Lead|Stage|Budget','Atlas|Casey Liu|Active|$82K','Beacon|James Davis|Planning|$44K','Orion|Emma Wilson|Complete|$91K'],
+ ['Activity log','Time|Actor|Event','09:18:00|ops-bot|Deploy started','09:25:41|acct.emma|Policy updated','09:34:20|ops-bot|Checks passed'],
+ ['Subscriptions','Plan|Period|State|MRR','Starter|Monthly|Active|$19','Teams|Yearly|Trial|$49','Enterprise|Yearly|Past due|$199'],
+ ['Inventory','SKU|Item|In stock|State','NX-003|Adapter|42|Available','NX-004|Terminal|7|Low stock','NX-005|Dock|0|Unavailable'],
+ ['API keys','Name|Scope|Last used|State','Service CI|Read only|Today|Active','Reports jobs|Write|Yesterday|Active','Legacy test|Read only|Never|Revoked'],
+ ['File manager','Name|Type|Size|Modified','README.md|Markdown|4 KiB|Nov 20','endpoint.ts|TypeScript|12 KiB|Nov 22','capture.webp|Image|118 KiB|Nov 23'],
+ ['Issues','Issue|Priority|Assignee|State','Q-132|High|Emma Wilson|Open','Q-137|Medium|Casey Liu|In progress','Q-141|Low|Liam Thompson|Done'],
+ ['Leaderboard','Rank|Player|Score|Change','01|North|9,431|+21','02|Core|8,744|+17','03|Field|8,102|−4'],
+ ['Employee profile','Employee|Department|Role|State','Emma Wilson|Operations|Lead|Active','Taylor Chen|Design|Lead|Away','James Davis|Engineering|Member|Active'],
+ ['Server config','Property|Current|Default|State','max_clients|256|128|Modified','timeout_ms|5000|5000|Default','worker_count|12|4|Modified'],
+];
+const [caption,heads,...rows]=tables[index]??[];
+const headers=heads?.split('|')??[];
+const badgeRows=[3,4,5,6,7,8,10,11,12,14,16,17].includes(n);
+const action=[4,12,13,14].includes(n);
+const stateCell=(value:string)=>/^(active|degraded|offline|ready|pending|away|shipped|cancelled|planning|complete|trial|past due|available|low stock|unavailable|revoked|open|in progress|done|modified|default)$/i.test(value);
+const ok=(value:string)=>/^(active|ready|shipped|complete|available|done)$/i.test(value);
+---
+<div class="tui-flow table-reference">
+ <Table {caption} compact>
+  <thead><tr>{headers.map(h=><th scope="col">{h}</th>)}{action&&<th scope="col">Actions</th>}</tr></thead>
+  <tbody>{rows.map((row,i)=><tr data-table-ref-row>
+   {row.split('|').map((value,j)=>j===0?<th scope="row">{n===5?<button type="button" class="underline" data-record-name={value}>{value}</button>:value}</th>:<td>{badgeRows&&stateCell(value)?<Badge tone={ok(value)?'success':/offline|cancelled|revoked|unavailable/i.test(value)?'danger':'neutral'}>{value}</Badge>:value}</td>)}
+   {action&&<td><StudyMenu id={id+'-menu-'+i} label="⋯" name={'Actions for '+(row.split('|')[0]??'row')} items={[{label:'Inspect'},{label:'Copy reference'},{label:n===12?'Revoke':'Archive',danger:true}]}/></td>}
+  </tr>)}</tbody>
+  {n===2&&<tfoot><tr><th scope="row" colspan="2">Total</th><td>$600</td></tr></tfoot>}
+ </Table>
+ {n===5&&<p class="tui-type-meta" data-selected-record role="status">Choose a record to inspect.</p>}
+</div>
+<style>
+ .table-reference{min-inline-size:0;}
+ .table-reference :global(.tui-table-wrap){overflow:auto;max-inline-size:100%;}
+ .table-reference tr[data-selected]{background:var(--tui-raised);}
+</style>
+<script>
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLElement>('[data-record-name]'):null;
+  const root=b?.closest('.table-reference');if(!b||!root)return;
+  for(const row of root.querySelectorAll('[data-table-ref-row]'))row.toggleAttribute('data-selected',row.contains(b));
+  const out=root.querySelector('[data-selected-record]');if(out)out.textContent='Selected: '+b.dataset.recordName+'.';
+ });
+</script>

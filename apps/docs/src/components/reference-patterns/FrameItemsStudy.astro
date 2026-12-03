@@ -1,0 +1,77 @@
+---
+import { Avatar, Badge, Button } from 'questui';
+import StudyMenu from './StudyMenu.astro';
+interface Props{id:string;index:number;family:'frame'|'item'}
+const {id,index,family}=Astro.props;
+const n=index+1;
+const titles=['Variants','Icon & actions','User follow','Navigation links','Status badges','File rows','Keyboard shortcuts','Small counts','Team roles','Header & footer','Integrations','Activity feed'];
+const rows=[
+ [['Default','A standard workspace record.','▪'],['Outline','A visible boundary.','□'],['Muted','Secondary information.','·']],
+ [['System inventory','Monitor services and resources.','▥']],
+ [['Emma Wilson','@emmawilson','EW']],
+ [['Overview','Workspace summary','⌂'],['Projects','Shared projects','▣'],['Settings','Manage preferences','⚙']],
+ [['API gateway','North America','▪','Operational'],['Worker pool','Europe','▪','Degraded'],['Report index','Global','▪','Offline']],
+ [['readme.md','Markdown · 4 KiB','▤'],['config.ts','TypeScript · 21 KiB','▧']],
+ [['Command palette','Quickly open a workspace action.','⌘','⌘ K'],['Save document','Write the current changes.','▣','⌘ S']],
+ [['Inbox','New conversations','✉','8'],['Review','Pending requests','□','3']],
+ [['Emma Wilson','Operations','EW','Owner'],['Casey Liu','Design','CL','Editor'],['Liam Thompson','Engineering','LT','Member']],
+ [['Workspace audit','Tracks local configuration and changes.','≡']],
+ [['GitHub','Repository connections','GH','Connected'],['Slack','Team messaging','SL','Not connected'],['Linear','Issue tracking','LI','Available']],
+ [['Pipeline completed','Alex · 2 min ago','✓'],['New member added','Emma · 1 hour ago','+'],['Settings updated','Casey · Yesterday','⚙']],
+];
+const frameLabels=['Workspace frame','Separated panels','Stacked panels','Dense stack','Collapsible panels','Quiet frame','Dense layout','Stacked rows','Extra-small spacing','Small spacing','Default spacing','Large spacing','Small radius → square','Medium radius → square','Large radius → square','Default radius → square','Extra-large radius → square','Content-only panels','Stacked content-only'];
+const stacking=[3,4,8,19].includes(n);
+const panes=n===1?['Overview']:n===7?['System','Network','Storage','Queue']:n===8?['Identity','Access','Usage']:['Projects','Activity'];
+---
+{family==='frame'?<section class:list={['frame-reference', ![6,18,19].includes(n)&&'tui-frame',n===1&&'tui-frame--workspace', stacking&&'frame-reference--stacked',[4,7,9].includes(n)&&'frame-reference--dense',n===10&&'frame-reference--small',n===12&&'frame-reference--large']} aria-labelledby={id+'-frame'}>
+ <h5 id={id+'-frame'} class="tui-type-label">{frameLabels[index]}</h5>
+ <div class="frame-ref-panels">
+ {panes.map((pane,i)=>n===5?<details open={i===0} class="tui-frame p-2"><summary>{pane}</summary><p class="tui-type-meta">{i===0?'03 fixtures · 02 active':'No recent failures.'}</p></details>
+ :<section class:list={['frame-ref-panel',![6,18,19].includes(n)&&'tui-frame',n===2&&'frame-ref-separated']}>
+  {![18,19].includes(n)&&<strong class="tui-type-label">{pane}</strong>}
+  <p class="tui-type-meta">{i===0?'03 fixtures · 02 active':i===1?'No recent failures.':'Ready.'}</p>
+ </section>)}
+ </div>
+</section>:<section class="tui-flow" data-item-ref>
+ {n===10&&<header class="tui-type-label border-b border-terminal-line">Recent activity</header>}
+ <ul class="tui-flow" aria-label={titles[index]}>
+ {rows[index]?.map(([title,detail,mark,tag],i)=><li class:list={['item-ref-row',n!==1||i!==0?'tui-frame':'',n===1&&i===2&&'item-ref-muted']}>
+  {mark?.length===2?<Avatar size="sm" initials={mark} aria-hidden="true" />:<span aria-hidden="true" class="text-terminal-accent">{mark}</span>}
+  <div class="item-ref-text">{n===4?<a class="underline" href={i===0?'/':i===1?'/catalog/':'/reference-patterns/'}>{title}</a>:<strong>{title}</strong>}<small class="block text-terminal-muted">{detail}</small></div>
+  {tag&&(n===7?<kbd>{tag}</kbd>:<Badge tone={tag==='Offline'?'danger':tag==='Operational'||tag==='Connected'?'success':'neutral'}>{tag}</Badge>)}
+  {n===2&&<StudyMenu id={id+'-actions'} label="Actions" items={[{label:'Inspect'},{label:'Pin'},{label:'Archive'}]}/>}
+  {n===3&&<Button type="button" size="sm" variant="outline" aria-pressed="false" data-follow-tw>Follow</Button>}
+  {n===6&&<Button size="sm" variant="outline" data-item-download={title}>Download</Button>}
+  {n===11&&<Button size="sm" variant="outline" data-item-event={title}>{i===0?'Manage':'Connect'}</Button>}
+ </li>)}
+ </ul>
+ {n===10&&<footer class="tui-type-meta border-t border-terminal-line">1 item · just updated</footer>}
+ <p role="status" class="tui-type-meta" data-item-result></p>
+</section>}
+<style>
+ .frame-reference{min-inline-size:0;display:grid;gap:var(--tui-space-2);padding:var(--tui-space-2);}
+ .frame-ref-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14ch),1fr));gap:var(--tui-space-1);}
+ .frame-reference--stacked .frame-ref-panels{grid-template-columns:minmax(0,1fr);}
+ .frame-ref-panel{min-inline-size:0;padding:var(--tui-space-2);}
+ .frame-ref-separated{margin-block:var(--tui-space-1);}
+ .frame-reference--dense,.frame-reference--dense .frame-ref-panel{padding:var(--tui-space-1);gap:var(--tui-geometry-border);}
+ .frame-reference--small,.frame-reference--small .frame-ref-panel{padding:var(--tui-space-1);}
+ .frame-reference--large,.frame-reference--large .frame-ref-panel{padding:var(--tui-space-4);}
+ .item-ref-row{display:flex;min-inline-size:0;flex-wrap:wrap;align-items:center;gap:var(--tui-space-2);padding:var(--tui-space-2);}
+ .item-ref-text{flex:1 1 10ch;min-inline-size:0;overflow-wrap:anywhere;}
+ .item-ref-muted{background:var(--tui-panel);color:var(--tui-muted);}
+</style>
+<script>
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('[data-follow-tw],[data-item-download],[data-item-event]'):null;
+  const s=b?.closest('[data-item-ref]')?.querySelector('[data-item-result]');
+  if(!b||!s)return;
+  if(b.hasAttribute('data-follow-tw')){
+   const active=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(active));b.textContent=active?'Following':'Follow';
+   s.textContent=active?'Following in this preview.':'Unfollowed in this preview.';
+  }else if(b.dataset.itemDownload){
+   const link=document.createElement('a'),url=URL.createObjectURL(new Blob(['quesTUI fixture'],{type:'text/plain'}));
+   link.href=url;link.download=b.dataset.itemDownload;link.click();setTimeout(()=>URL.revokeObjectURL(url),500);s.textContent='Fixture downloaded.';
+  }else s.textContent='Opened '+b.dataset.itemEvent+' controls in this preview.';
+ });
+</script>
