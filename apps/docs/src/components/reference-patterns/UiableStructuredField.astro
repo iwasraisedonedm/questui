@@ -1,8 +1,9 @@
 ---
-import { Button, CheckboxGroup, Input, InputGroup, KeyChord, Label, MultiSelect, OTPInput, Radio, Select, Slider, Switch, Textarea, Tooltip } from 'questui';
-import { referenceNativeSelection, referenceEnhancedSelect } from '../../lib/catalog/reference-production.mjs';
+import { Button, CheckboxGroup, FormField, Input, InputGroup, KeyChord, Label, MultiSelect, OTPInput, Radio, Select, Slider, Switch, Textarea, Tooltip } from 'questui';
+import { referenceNativeSelection, referenceEnhancedSelect, referenceFieldComposition } from '../../lib/catalog/reference-production.mjs';
 interface Props{id:string;family:string}
 const {id,family}=Astro.props, v=id.slice(family.length+1), stem='ui3-'+id;
+const composition=referenceFieldComposition('uiable-'+id);
 const field=family==='field';
 const select=family==='select';
 const richSelect=referenceEnhancedSelect('uiable-'+id);
@@ -17,10 +18,12 @@ const commonItems=v==='scrollable'?regions:fruits;
 ---
 <tui-uiable-structure class="tui-flow" data-ui3-structure={v}>
 {field&&v==='checkbox'&&<CheckboxGroup name={stem} legend="Show these devices" options={options(['Hard drives','External drives','Connected servers'])}/>}
-{field&&v==='choice-card'&&<fieldset class="tui-flow">
-  <legend class="tui-label">Compute environment</legend>
-  {['Containers','Virtual machine'].map((name,i)=><label class="tui-frame tui-cell-inset tui-inline-flow"><input type="radio" name={stem} checked={i===0}/><span>{name}</span></label>)}
-</fieldset>}
+{composition?.variant==='field-choice-card'&&<Radio class="max-w-xs" appearance="card" indicator="end" name={stem} legend="Compute environment"
+  description="Select the compute environment for your cluster." value="kubernetes"
+  options={[
+    {value:'kubernetes',label:'Kubernetes',description:'Run GPU workloads on a K8s cluster.'},
+    {value:'vm',label:'Virtual machine',description:'Access a cluster to run GPU workloads.'}
+  ]}/>}
 {field&&v==='fieldset'&&<fieldset class="tui-flow tui-frame tui-cell-inset">
   <legend class="tui-label">Address</legend>
   {['Street','City','Postal code'].map((name,i)=><div class="tui-flow"><Label for={stem+i}>{name}</Label><Input id={stem+i} name={['street','city','postal-code'][i]} autocomplete={['street-address','address-level2','postal-code'][i]} placeholder={['12 Example Lane','Sample City','00000'][i]}/></div>)}
@@ -33,16 +36,31 @@ const commonItems=v==='scrollable'?regions:fruits;
   <Label for={stem+'-name'}>Username</Label><Input id={stem+'-name'} name="username" autocomplete="username" placeholder="operator"/>
   <Label for={stem+'-secret'}>Sample passphrase</Label><Input id={stem+'-secret'} name="password" type="password" autocomplete="new-password" />
 </div>}
-{field&&v==='one-time-password-form'&&<form method="dialog" class="tui-flow" data-structure-form>
-  <OTPInput label="Verification code" length={6} required/>
-  <p class="tui-type-meta">No one-time code is transmitted.</p>
-  <div class="tui-inline-flow"><Button size="sm" type="submit">Verify sample code</Button><Button size="sm" variant="quiet" data-local-resend>Reset example</Button></div>
-</form>}
+{composition?.variant==='field-otp-form'&&<div class="tui-flow max-w-sm">
+  <form method="dialog" aria-labelledby={stem+'-title'} class="tui-flow" data-structure-form>
+    <div class="tui-inline-flow justify-between">
+      <strong id={stem+'-title'}>Verification code</strong>
+      <small class="tui-type-meta">Expires <time datetime="2026-12-03T10:35:00-08:00">10:35 AM PT</time></small>
+    </div>
+    <p id={stem+'-hint'} class="tui-type-meta">Enter the six-digit code from your authentication app or phone. Preview only; do not enter a real code.</p>
+    <OTPInput id={stem} name="verification_code" label="Security code" length={6} mirror="split" required aria-describedby={stem+'-hint'} />
+    <Button size="sm" type="submit" class="w-full">Verify security code</Button>
+  </form>
+  <form method="dialog" aria-label="Resend sample code" class="tui-inline-flow" data-structure-resend>
+    <span class="tui-type-meta">Didn’t get the code?</span>
+    <Button size="sm" type="submit" variant="quiet">Resend code</Button>
+  </form>
+</div>}
 {field&&v==='radio'&&<Radio name={stem} legend="Subscription plan" options={options(roles)} value="Starter"/>}
-{field&&v==='responsive'&&<form method="dialog" class="tui-flow tui-frame tui-cell-inset" data-structure-form>
-  <strong>Profile</strong><div class="ui3-responsive-field"><Label for={stem}>Name</Label><Input id={stem} placeholder="Riley Kim" required aria-describedby={stem+'-hint'}/></div>
-  <p id={stem+'-hint'} class="tui-type-meta">Name used in this local example.</p>
-  <div class="tui-inline-flow"><Button size="sm" type="submit">Check profile</Button><Button size="sm" type="reset" variant="quiet">Clear</Button></div>
+{composition?.variant==='field-responsive'&&<form method="dialog" class="tui-flow tui-frame tui-cell-inset max-w-lg" data-structure-form>
+  <fieldset class="tui-flow min-w-0">
+    <legend class="tui-label">Profile</legend>
+    <p class="tui-type-meta">Fill in your profile information.</p>
+    <FormField appearance="responsive" label="Name" forId={stem} required description="Provide your full name for identification.">
+      <Input id={stem} name="full_name" placeholder="Riley Kim" autocomplete="name" required aria-describedby={stem+'-description'}/>
+    </FormField>
+    <div class="tui-inline-flow"><Button size="sm" type="submit">Save profile</Button><Button size="sm" href="/reference-patterns/#uiable-field-responsive" variant="outline">Cancel</Button></div>
+  </fieldset>
 </form>}
 {field&&v==='select'&&<Select label="Department" name="department"><option value="">Choose a department</option>{categories.map(label=><option value={label.toLowerCase()}>{label}</option>)}</Select>}
 {field&&v==='slider'&&<Slider label="Price limit" name="price-limit" value={80} max={500} unit=" USD" />}
@@ -97,9 +115,9 @@ const commonItems=v==='scrollable'?regions:fruits;
     connectedCallback(){
       const f=this.querySelector<HTMLFormElement>('[data-structure-form]');
       const result=this.querySelector('[data-ui3-structure-result]');
-      const reset=this.querySelector<HTMLButtonElement>('[data-local-resend]');
+      const resend=this.querySelector<HTMLFormElement>('[data-structure-resend]');
       if(f&&result)f.onsubmit=e=>{e.preventDefault();result.textContent='Local sample valid. Nothing was sent.';};
-      if(f&&reset)reset.onclick=()=>{f.reset();if(result)result.textContent='Sample cleared. No code was sent.';};
+      if(resend&&result)resend.onsubmit=e=>{e.preventDefault();result.textContent='This preview does not send a code.';};
       const select=this.querySelector<HTMLSelectElement>('[data-ui3-select]');
       if(select){
         const output=this.querySelector<HTMLElement>('[data-select-status]');
@@ -116,7 +134,6 @@ const commonItems=v==='scrollable'?regions:fruits;
   if(!customElements.get('tui-uiable-structure'))customElements.define('tui-uiable-structure',TuiUiableStructure);
 </script>
 <style>
-  .ui3-responsive-field { display:grid;gap:var(--tui-space-2);grid-template-columns:repeat(auto-fit,minmax(min(100%,12ch),1fr));align-items:center; }
   .ui3-kbd-tooltips :global(.tui-tooltip__content) { max-inline-size:13ch; white-space:normal; overflow-wrap:anywhere; }
   [data-selected-aligned] { text-align:end; }
 </style>

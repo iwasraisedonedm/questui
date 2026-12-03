@@ -5,6 +5,8 @@ type Props = {
   options: Option[];
   value?: string;
   legend?: string;
+  description?: string;
+  indicator?: 'start' | 'end';
   required?: boolean;
   disabled?: boolean;
   orientation?: 'vertical' | 'horizontal';
@@ -14,14 +16,17 @@ type Props = {
   invalid?: boolean;
   class?: string;
 };
-const { name, options, value, legend, required = false, disabled = false, orientation = 'vertical',
+const { name, options, value, legend, description, indicator = 'start', required = false, disabled = false, orientation = 'vertical',
   appearance = 'default', id, error, invalid = !!error, class: className } = Astro.props;
-const errorId = error && id ? id + '-error' : undefined;
+const groupId = id ?? (description || error ? `tui-radio-${crypto.randomUUID()}` : undefined);
+const descriptionId = description ? groupId + '-description' : undefined;
+const errorId = error ? groupId + '-error' : undefined;
 ---
-<fieldset {id} class:list={['tui-radio-group', `tui-radio-group--${orientation}`, className]} {disabled} aria-describedby={errorId}>
+<fieldset id={groupId} class:list={['tui-radio-group', `tui-radio-group--${orientation}`, className]} {disabled} aria-describedby={[descriptionId, errorId].filter(Boolean).join(' ') || undefined}>
   {legend && <legend class="tui-label">{legend}</legend>}
+  {description&&<p id={descriptionId} class="tui-type-meta">{description}</p>}
   {options.map((option) => (
-    <label class:list={['tui-choice', appearance !== 'default' && 'radio-detail tui-cell-inset', appearance === 'card' && 'tui-frame', appearance === 'list' && 'radio-divider']}>
+    <label data-indicator={indicator==='end'?indicator:undefined} class:list={['tui-choice', appearance !== 'default' && 'radio-detail tui-cell-inset', appearance === 'card' && 'tui-frame', appearance === 'list' && 'radio-divider']}>
       <input type="radio" {name} value={option.value} checked={value === option.value} disabled={option.disabled} {required} aria-invalid={invalid || undefined} />
       {option.description
         ? <span><strong>{option.label}</strong><small>{option.description}</small></span>
@@ -32,6 +37,10 @@ const errorId = error && id ? id + '-error' : undefined;
 {error && <p id={errorId} class="tui-type-meta text-terminal-danger">{error}</p>}
 <style>
   .radio-detail { align-items: flex-start; }
+  [data-indicator="end"] { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--tui-space-2); }
+  [data-indicator="end"] > input { grid-area:1 / 2; }
+  [data-indicator="end"] > span { grid-area:1 / 1; min-inline-size:0; overflow-wrap:anywhere; }
+  [data-indicator="end"]:focus-within { border-color:var(--tui-accent); }
   .radio-detail:has(input:checked) { background: var(--tui-raised); }
   .radio-divider { border-block-end: var(--tui-geometry-border) solid var(--tui-line); }
   small { display: block; color: var(--tui-muted); }

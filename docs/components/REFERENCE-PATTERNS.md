@@ -61,6 +61,7 @@ not as new standalone exports.
 | Native input layouts, validation, search and form compositions | 8 |
 | Editable ComboBox selection, highlight, clear and error recipes | 7 |
 | EmptyState media, surfaces, search, and native file recipes | 8 |
+| Choice cards, verification, and responsive profile fields | 3 |
 | Compact display and selection calendars | 6 |
 | Native date selections, inline calendars, and named time controls | 11 |
 | Date range calendars and native paired date inputs | 3 |
@@ -89,9 +90,9 @@ not as new standalone exports.
 | Profile form with two named fields, hints, and errors | 1 |
 | Feedback sheet and four-sided native modal placements | 2 |
 | Bottom feedback drawer with clearable star rating and review | 1 |
-| **Total** | **491 of 600** |
+| **Total** | **494 of 600** |
 
-The remaining 109 source matches are not production variants. Continue with
+The remaining 106 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -127,6 +128,18 @@ blocked date is rejected when scripting is available; always repeat validation
 on the server, especially for native fallback requests. Named TimePicker
 fields carry wall-clock times separately from ISO calendar dates.
 
+
+### Choice cards, verification, and responsive fields
+
+Give radio cards one group legend, an optional group description and a stable
+value per option. The label covers the card and keyboard behavior is native.
+For verification, one named six-digit input accepts pasting and autocomplete.
+Show the host's actual expiration time. Submit verification and resend in
+separate POST forms so that requesting a new code never sends the old input.
+The host determines code validity and expiration. A responsive FormField
+stacks caption, help and control in narrow panes, then uses side-by-side
+columns above 24rem of field width. Attach the helper and error IDs to the
+control and give Cancel a real navigation destination.
 
 ### Compact month calendars
 
