@@ -98,7 +98,8 @@ not as new standalone exports.
 | Persian Solar Hijri calendar with native ISO date field | 1 |
 | Event markers with borders, dividers, icons, native actions and status | 7 |
 | Bounded, looped, two-up, thumbnail, and vertical scroll carousels | 5 |
-| **Total** | **527 of 600** |
+| Scoped theme switches: animated treatments and direct light/dark shortcuts | 2 |
+| **Total** | **529 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -212,8 +213,10 @@ prefix pattern does not claim async, free-text, or multiple selection.
 Apply appearance, tone, controlSize and optional stretch motion to actual
 named settings. Use stable labels, and show checked and unchecked states
 without relying on color alone. The controls remain native checkboxes
-exposed as switches and work without JavaScript. Theme-changing behavior is
-not included in these five recipes.
+exposed as switches and work without JavaScript. The two separate theme
+recipes explicitly target a caller-owned element and change its real
+`data-tui-theme` value. Without JavaScript the themed region retains its
+server-rendered palette and theme-only controls are not shown.
 
 
 ### Native Toggle Group compositions

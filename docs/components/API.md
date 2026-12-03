@@ -639,3 +639,29 @@ arrow keys scroll the track while focused, and Enter or Space activate controls
 without moving focus away. A polite status announces the settled position.
 Localize the controls and status via `previousLabel`, `nextLabel`, `slidesLabel`,
 `thumbnailsLabel`, `emptyLabel`, and `positionLabel(first, last, total)` (one-based).
+
+### Switch theme controls
+
+`Switch` normally renders a named native checkbox with an accessible switch
+role. Its `checked`, `disabled`, `name`, and `value` behave like a checkbox.
+To control a real palette, set `themeTarget` to the ID of a caller-owned
+element with `data-tui-theme`. Paint that element with a theme-backed
+surface, such as `bg-terminal-panel`. The switch defaults to
+`tokyo-night-light` and `tokyo-night-dark`; override these with `dayTheme`
+and `nightTheme`. Use `themeStyle="celestial"` or `themeStyle="stretch"`
+for optional motion, or `themeStyle="icons"` for labeled direct Light/Dark
+buttons. Localize with `label`, `dayLabel`, `nightLabel`, `onLabel`, and `offLabel`.
+
+```astro
+<section id="workbench" data-tui-theme="tokyo-night-light" class="bg-terminal-panel">
+  <Switch themeTarget="workbench" themeStyle="icons" label="Dark mode for the workbench" />
+</section>
+```
+
+The target palette initializes the switch. A host can subsequently change its
+`data-tui-theme` to either configured value and connected switches follow it.
+For switches owned by a form, render `checked` consistently with the default
+palette so native reset returns to the same mode. The component does not
+store or alter a site-wide preference on its own; the host owns persistence
+and system/default controls. Without JavaScript the palette stays as rendered
+by the host; ordinary non-theme switches still work and submit natively.
