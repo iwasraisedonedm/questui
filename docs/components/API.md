@@ -543,6 +543,8 @@ Set `hotkey` on **one visible palette per page** to register Ctrl+K / Command+K.
 
 Set `scopedShortcuts` to opt in to per-command navigation. Use a unique single ASCII letter in `binding`, which is shown and exposed as Alt+Shift+letter. A shortcut only runs while a visible, enabled result in that palette has focus. It does not intercept search typing, other palettes or filtered-out results. Duplicate bindings are not registered. Plain `shortcut` values remain display-only. Links still work with Tab and Enter, including the no-JavaScript fallback.
 
+For the filter-and-sort dialog set `filters`. Categories come from each link's `group`; `All` also includes ungrouped links. Supply `sortOptions: {key,label}[]` and per-command `ranks: Record<string,number>`. Higher finite ranks sort first, equal ranks keep caller order, and missing ranks sort last. For example, use Unix timestamps for Newest or Recently Updated and an actual usage metric for Most Popular. Sorts without ranked data are hidden; Recommended always uses caller order. Category and sorting work independently with text search. They stay selected on reopen while search text clears. Native radio keys are unchanged and the unfiltered links remain available without JavaScript.
+
 ## StagedForm
 
 Use `StagedForm` to collect named text, number and select fields and review an explicit before/after diff before changing the local baseline. Supply a label, a unique optional instance `id`, and fields with unique nonempty names. Set initial values with `value`; each field can have `required` and `description`. Text supports `maxLength`; number supports `min`, `max` and `step`; select takes `options: { value, label }[]` with nonempty option values.

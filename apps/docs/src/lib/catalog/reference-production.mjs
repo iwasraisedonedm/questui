@@ -311,6 +311,7 @@ export function referenceCommandPalette(id) {
     'uiable-command-groups': {variant:'groups',props:{presentation:'inline'}},
     'uiable-command-scrollable': {variant:'scrollable',props:{presentation:'inline',resultsSize:'compact'}},
     'uiable-command-developer-actions': {variant:'developer-actions',props:{presentation:'dialog'}},
+    'uiable-command-search-filter': {variant:'search-filter',props:{presentation:'dialog',filters:true}},
     'uiable-command-shortcuts': {variant:'shortcuts',props:{presentation:'dialog',scopedShortcuts:true}},
     'uiable-command-with-description': {variant:'description',props:{presentation:'inline'}},
   });
@@ -320,6 +321,7 @@ export function referenceCommandPalette(id) {
     exportName: /** @type {const} */ ('CommandPalette'), registry:'/r/command-palette.json', ...recipe,
     contentNote:'Supply actual navigation labels and destinations from the host. Search uses labels, keywords, descriptions, shortcuts and group names. Disabled commands cannot be triggered.'
       +(recipe.variant==='developer-actions'?' Group real workflow destinations and quick links; add an optional marker and use each real workflow’s host route, not automatic execution on selection.':
+        recipe.variant==='search-filter'?' Supply actual category names in group. Supply sortOptions and numeric ranks from the host (e.g., creation and update timestamps or actual popularity). Recommended keeps input order; independent native radio controls filter and reorder actual links.':
         recipe.variant==='shortcuts'?' Set binding to a unique letter per row for Alt+Shift activation from a visible, focused result. Editing and hidden results are excluded.':
         recipe.variant==='scrollable'?' A compact results area scrolls long lists.':
         recipe.variant==='description'?' Include real destination descriptions.':

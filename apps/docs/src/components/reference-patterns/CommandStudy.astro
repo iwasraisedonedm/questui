@@ -56,6 +56,7 @@ const destinations=[
 ];
 const developer = production?.variant==='developer-actions';
 const shortcuts = production?.variant==='shortcuts';
+const filtered = production?.variant==='search-filter';
 const flowLinks = [
   {label:'Open starter templates',href:'/starters/',group:'Flow shortcuts',marker:'▤',description:'Start with an installable project layout.',keywords:'local setup',shortcut:'SETUP'},
   {label:'Open shared components',href:'/catalog/',group:'Flow shortcuts',marker:'▣',description:'Browse package interfaces and registry links.',keywords:'library',shortcut:'UI'},
@@ -67,12 +68,23 @@ const settingsLinks = [
   {label:'Component registry index',href:'/ui-catalog.json',group:'Settings',binding:'r',keywords:'machine-readable inventory'},
   {label:'Reference pattern index',href:'/reference-patterns/',group:'Settings',binding:'p',keywords:'upstream comparison'},
 ];
-const links=developer?flowLinks:shortcuts?settingsLinks:production?.variant==='basic'?destinations.slice(0,3).map(({group,description,...link})=>link):destinations.map(({description,...link})=>production?.variant==='description'?{...link,description}:link);
+const resourceLinks = [
+  {...destinations[1],group:'Design'},
+  {...destinations[4],group:'Documentation'},
+  {...destinations[0],group:'Product'},
+  {...destinations[2],group:'Design'},
+  {...destinations[6],group:'Documentation'},
+  {...destinations[5],group:'Product'},
+];
+const labels = resourceLinks.map(link=>link.label).sort((a,b)=>a.localeCompare(b,'en'));
+const rankedLinks = resourceLinks.map(link=>({...link,ranks:{name:-labels.indexOf(link.label),short:-link.label.length}}));
+const links=developer?flowLinks:shortcuts?settingsLinks:filtered?rankedLinks:production?.variant==='basic'?destinations.slice(0,3).map(({group,description,...link})=>link):destinations.map(({description,...link})=>production?.variant==='description'?{...link,description}:link);
 const modal=uiable?['dialog','invite-members'].includes(uiable):index!==0;
 const Shell=modal?'dialog':'div';
 ---
-{production&&<CommandPalette {...production.props} id={id+'-production-command'} commands={links} label={developer?'Developer actions':shortcuts?'Settings shortcuts':'Workspace commands'}
-  trigger={developer?'Open developer actions':shortcuts?'Open settings shortcuts':'Open workspace commands'}
+{production&&<CommandPalette {...production.props} id={id+'-production-command'} commands={links} label={developer?'Developer actions':shortcuts?'Settings shortcuts':filtered?'Search and filter':'Workspace commands'}
+  trigger={developer?'Open developer actions':shortcuts?'Open settings shortcuts':filtered?'Search and filter':'Open workspace commands'}
+  sortOptions={filtered?[{key:'name',label:'Name A–Z'},{key:'short',label:'Shortest title'}]:undefined}
   placeholder={developer?'Search workflows…':'Search labels and keywords'} emptyMessage="No workspace resources match."/>}
 {!production&&fixture&&<div data-study-command data-empty={fixture.empty} class="tui-flow">
   {modal&&<Button variant="outline" size="sm" aria-controls={id+'-command'} aria-haspopup="dialog" data-command-open>{fixture.trigger}{index===4&&<kbd>⌘K</kbd>}</Button>}
