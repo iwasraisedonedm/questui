@@ -87,9 +87,10 @@ not as new standalone exports.
 | Invite card with member list, named form, and share link | 1 |
 | Profile form with two named fields, hints, and errors | 1 |
 | Feedback sheet and four-sided native modal placements | 2 |
-| **Total** | **484 of 600** |
+| Bottom feedback drawer with clearable star rating and review | 1 |
+| **Total** | **485 of 600** |
 
-The remaining 116 source matches are not production variants. Continue with
+The remaining 115 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 

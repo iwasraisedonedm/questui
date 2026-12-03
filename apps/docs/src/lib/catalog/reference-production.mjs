@@ -1171,6 +1171,11 @@ export function referenceProduction(id) {
   if (otp) return otp;
   const overview = referenceOverviewChoice(id);
   if (overview) return overview;
+  if (id === 'nine-drawer-demo') return {
+    exportName:'Drawer', registry:'/r/drawer.json', props:{side:'bottom'},
+    parts:[{exportName:'Rating',registry:'/r/rating.json',props:{presentation:'star',allowClear:true}},{exportName:'Label',registry:'/r/label.json',props:{}},{exportName:'Textarea',registry:'/r/textarea.json',props:{rows:3}},{exportName:'Button',registry:'/r/button.json',props:{type:'submit',size:'sm'}}],
+    contentNote:'Compose a bottom Drawer with a five-star named Rating and review Textarea in the caller’s POST form. No rating is represented by an empty field value and is explicitly keyboard selectable. Use a separate formmethod=dialog, formnovalidate cancel submitter that never sends the review. Caller validates and persists feedback; background scale is intentionally omitted to keep the native modal and reduced-motion contract.',
+  };
   if (id === 'nine-sheet-demo' || id === 'nine-sheet-sides-demo') return {
     exportName:'Drawer', registry:'/r/drawer.json', props:id==='nine-sheet-demo'?{side:'right'}:{},
     parts:[{exportName:'Label',registry:'/r/label.json',props:{}},{exportName:'Textarea',registry:'/r/textarea.json',props:{rows:3,required:true}},{exportName:'Button',registry:'/r/button.json',props:{type:'submit',size:'sm'}}],
