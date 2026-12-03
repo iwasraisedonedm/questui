@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'> & {label:string;initial?:number;min?:number;max?:number;persistKey?:string;axis?:'inline'|'block';withHandle?:boolean};
-const {label,initial=40,min=20,max=80,persistKey,axis='inline',withHandle=false,class:className,style,...attributes}=Astro.props;
+type Props = HTMLAttributes<'div'> & {label:string;initial?:number;min?:number;max?:number;persistKey?:string;axis?:'inline'|'block';withHandle?:boolean;draggable?:boolean};
+const {label,initial=40,min=20,max=80,persistKey,axis='inline',withHandle=false,draggable=false,class:className,style,...attributes}=Astro.props;
 const clamp=(value:number,fallback:number)=>Number.isFinite(value)?Math.min(95,Math.max(5,Math.round(value))):fallback;
 const lower=Math.min(clamp(min,20),clamp(max,80));
 const upper=Math.max(clamp(min,20),clamp(max,80));
@@ -19,7 +19,7 @@ const key=typeof persistKey==='string'&&/^[a-zA-Z0-9_-][a-zA-Z0-9_.:-]{0,63}$/.t
     <div class="tui-resizable-pane__layout">
       <div class="tui-resizable-pane__primary">
         <slot name="primary" />
-        {withHandle && <div class="tui-resizable-pane__handle" data-pane-handle aria-hidden="true" hidden />}
+        {(withHandle || draggable) && <div class="tui-resizable-pane__handle" data-pane-handle data-pane-seam={!withHandle?true:undefined} aria-hidden="true" hidden />}
       </div>
       <div class="tui-resizable-pane__secondary"><slot /></div>
     </div>
@@ -115,3 +115,11 @@ const key=typeof persistKey==='string'&&/^[a-zA-Z0-9_-][a-zA-Z0-9_.:-]{0,63}$/.t
   }
   if(!customElements.get('tui-resizable-pane'))customElements.define('tui-resizable-pane',TuiResizablePane);
 </script>
+
+<style>
+  [data-pane-seam]:not([hidden]) { block-size:100%; inset-block-start:0; }
+  [data-pane-axis=block] > .tui-resizable-pane__layout > .tui-resizable-pane__primary > [data-pane-seam]:not([hidden]) {
+    block-size:24px; inline-size:100%; inset-inline-start:0; inset-block-start:auto;
+  }
+  [data-pane-seam]::before { display:none; }
+</style>

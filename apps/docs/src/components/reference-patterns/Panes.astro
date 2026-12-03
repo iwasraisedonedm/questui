@@ -1,8 +1,11 @@
 ---
 import { ResizablePane } from 'questui';
+import { referenceResizablePane } from '../../lib/catalog/reference-production.mjs';
 
 interface Props { id: string }
 const { id } = Astro.props;
+const production = referenceResizablePane(id);
+const nested = production?.parts?.[0]?.props;
 ---
 {id === 'panes-inline' && (
   <ResizablePane label="Service list width" initial={40}>
@@ -11,22 +14,22 @@ const { id } = Astro.props;
   </ResizablePane>
 )}
 {id === 'panes-block' && (
-  <ResizablePane label="Summary height" axis="block" initial={25} min={20} max={75} withHandle>
+  <ResizablePane label="Summary height" {...production?.props}>
     <div slot="primary"><strong>Run summary</strong><p>Job #0048 · Ready</p></div>
     <div><strong>Execution output</strong><p>Artifacts indexed and ready for inspection.</p></div>
   </ResizablePane>
 )}
 {id === 'panes-nested' && (
-  <ResizablePane label="Service index width" initial={45} withHandle>
+  <ResizablePane label="Service index width" {...production?.props}>
     <div slot="primary"><strong>Service index</strong><p>Compiler / Store / Worker</p></div>
-    <ResizablePane label="Queue summary height" axis="block" initial={35} min={20} max={75} withHandle persistKey="reference.nested.queue">
+    <ResizablePane label="Queue summary height" {...nested}>
       <div slot="primary"><strong>Queue summary</strong><p>02 jobs ready</p></div>
       <div><strong>Selected job</strong><p>Snapshot #0093</p></div>
     </ResizablePane>
   </ResizablePane>
 )}
 {id === 'panes-handle' && (
-  <ResizablePane label="Workspace rail width" initial={30} min={20} max={65} withHandle>
+  <ResizablePane label="Workspace rail width" {...production?.props}>
     <div slot="primary"><strong>Workspace</strong><p>Logs<br />Readouts<br />History</p></div>
     <div><strong>Live readout</strong><p>Drag the seam or select a percentage on the labeled range.</p></div>
   </ResizablePane>
