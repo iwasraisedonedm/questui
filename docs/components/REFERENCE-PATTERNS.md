@@ -108,7 +108,8 @@ not as new standalone exports.
 | ButtonGroup formatting row with named font and style controls | 1 |
 | SegmentedControl tool palette with optional motion and font-weight samples | 2 |
 | Portrait account disclosure and linked avatar row with keyboard name hints | 2 |
-| **Total** | **558 of 600** |
+| Native color swatches and nine independent radio field configurations | 2 |
+| **Total** | **560 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

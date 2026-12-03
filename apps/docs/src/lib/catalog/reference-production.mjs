@@ -573,6 +573,15 @@ export function referenceCheckboxCollection(id) {
 
 /** @param {string} id */
 export function referenceNativeSelection(id) {
+  if(id==='uiable-radio-group-colors')return {
+    exportName:/** @type {const} */ ('Radio'), registry:'/r/radio.json', variant:'tone-swatches',
+    props:{appearance:/** @type {const} */ ('swatch'),orientation:/** @type {const} */ ('horizontal')},
+    contentNote:'Use one labeled, named native Radio group. Provide actual theme color choices with stable values, visible labels and semantic tone keys. The checked marker is not color-dependent. The app owns applying and storing the selected value.',
+  };
+  if(id==='uiable-radio-fields')return {
+    exportName:/** @type {const} */ ('Radio'),registry:'/r/radio.json',variant:'field-compositions',props:{},
+    contentNote:'Compose independently named native Radio fieldsets for simple and descriptive choices, long full-row labels (appearance card), server-invalid choices with persistent error, disabled settings, per-option tone and controlSize, and a group with optional animated change. Supply actual option values, labels, stored selections and applicable validation from the host; only enabled selections submit.',
+  };
   if (Object.hasOwn(radioCases,id)) {
     return {
       exportName: 'Radio', registry: '/r/radio.json',

@@ -541,6 +541,10 @@ The cell's Edit button opens a single editor. Enter or **Save** validates and re
 The bubbling `tui-grid-before-edit` event is cancelable for synchronous caller validation. The bubbling `tui-grid-edit` event fires only for a changed, accepted value with `{ rowId, columnKey, previousValue, value }`. There is no fetch, persistence or backend write. To roll back or synchronize a caller-owned, already validated value, use `setCellValue(rowId, columnKey, value)` on the custom element (set the DataGrid `id` to target an instance). This updates the display, active sort and filter without dispatching edit events. It returns false when no eligible cell is found or an edit is open. See the [Infrastructure Console example](../../apps/docs/src/components/flagships/ServiceConfiguration.astro) for staging and apply/discard.
 
 
+## Radio colors and independent fieldsets
+
+Use a unique `name` and a useful `legend` per fieldset. `option.tone` accepts neutral, accent, success, warning, danger, info, foreground, or raised. `appearance="swatch"` shows labeled square color samples with a noncolor check, but still uses one native radio group. `option.controlSize` changes the native mark, not the layout's label target. `animated` adds short optional feedback when selecting and respects reduced motion and forced colors. Link group help and persistent server errors through `description` and `error`; clear error after the host corrects it. Submit actual choice values through the host form. Disabled selections never submit.
+
 ## Avatar account actions and profile name hints
 
 Use `Menu appearance="portrait"` with a non-interactive decorative Avatar in its `trigger` slot. The menu label names the account, not the image. Use `align="end"` where the trigger sits near the inline end of its header. Supply real destinations; use a host-owned POST form for sign-out, with any confirmation on a real host page when appropriate. The native disclosure and its links work without JavaScript.

@@ -67,16 +67,19 @@ const pressed=referencePressedButton('uiable-'+id);
   <noscript><p class="tui-type-meta">The local checklist preview requires JavaScript.</p></noscript>
   <p role="status" class="tui-type-meta" data-tasks-status>Local checklist. Nothing is sent or saved.</p>
 </form>}
-{radio&&selection?.exportName==='Radio'&&<Radio {...selection.props} id={stem} name={stem}
+{radio&&selection?.exportName==='Radio'&&(!('variant' in selection)||selection.variant!=='tone-swatches')&&<Radio {...selection.props} id={stem} name={stem}
   legend={variant==='list'?'Visibility':variant==='description'?'Density':variant==='box'?'Storage location':variant==='choice-card'?'Select a plan':variant==='sizes'?'Target size':variant==='disabled'?'Feature availability':variant==='invalid'?'Notification preference':'Subscription plan'}
   options={opts(radioOptions[variant]).map((option,i)=>({...option,description:explanations[variant]?.[i]}))}
   value={explanations[variant]?opts(radioOptions[variant])[0].value:undefined}
   error={variant==='invalid'?'Choose a sample notification preference.':undefined}
 />}
-{radio&&variant==='colors'&&<fieldset class="tui-inline-flow">
-  <legend class="tui-label">Accent preference</legend>
-  {radioOptions.colors.map((label,i)=><label class={'tui-frame px-2 ui2-accent-'+i}><input type="radio" name={stem} value={label} checked={i===0}/> {label}</label>)}
-</fieldset>}
+{radio&&variant==='colors'&&selection?.exportName==='Radio'&&<div class="tui-flow" data-tone-preview>
+  <Radio {...selection.props} name={stem} legend="Accent preference" value="accent" options={[
+    ['neutral','Muted'],['danger','Danger'],['warning','Warning'],['success','Success'],
+    ['info','Signal'],['accent','Accent'],['foreground','Text'],['raised','Panel'],
+  ].map(([value,label])=>({value,label,tone:value as 'neutral'|'danger'|'warning'|'success'|'info'|'accent'|'foreground'|'raised'}))}/>
+  <output class="tui-type-meta" data-tone-selection hidden></output>
+</div>}
 {themedSwitch&&<div class="tui-flow">
   {variant==='animated-theme'?<>
     <section id={stem+'-sky'} data-tui-theme="tokyo-night-light" class="tui-frame tui-cell-inset bg-terminal-panel tui-flow" aria-label="Routing panel">
@@ -161,6 +164,17 @@ const pressed=referencePressedButton('uiable-'+id);
 <script>
   class TuiUiableChoice extends HTMLElement{
     connectedCallback(){
+      const tone=this.querySelector<HTMLElement>('[data-tone-preview]');
+      const current=tone?.querySelector<HTMLOutputElement>('[data-tone-selection]');
+      if(tone&&current){
+        const sync=()=>{
+          const label=tone.querySelector<HTMLInputElement>('input:checked')?.labels?.[0];
+          const name=label?.querySelector('.radio-swatch-copy > span:last-child')?.textContent?.trim();
+          current.value=name?'Selected: '+name:'No accent selected.';
+          current.hidden=false;
+        };
+        tone.addEventListener('change',sync);sync();
+      }
       const tasksForm=this.querySelector<HTMLFormElement>('[data-tasks-preview]');
       const activation=tasksForm?.querySelector<HTMLFieldSetElement>('[data-tasks-activation]');
       const tasksStatus=tasksForm?.querySelector<HTMLElement>('[data-tasks-status]');
@@ -208,6 +222,5 @@ const pressed=referencePressedButton('uiable-'+id);
   [data-font-weight-choice]:has(input[value="300"]:checked) [data-current-weight] { font-weight:300; }
   [data-font-weight-choice]:has(input[value="500"]:checked) [data-current-weight] { font-weight:500; }
   [data-font-weight-choice]:has(input[value="700"]:checked) [data-current-weight] { font-weight:700; }
-  .ui2-accent-0 { accent-color:var(--tui-success); }.ui2-accent-1 { accent-color:var(--tui-danger); }.ui2-accent-2 { accent-color:var(--tui-warning); }.ui2-accent-3 { accent-color:var(--tui-accent); }
   tui-uiable-choices [aria-pressed=true]:not([data-button-pressed-style]) { color:var(--tui-accent);background:var(--tui-raised); }
 </style>
