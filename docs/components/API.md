@@ -358,7 +358,7 @@ Charts accept bounded dashboard datasets, filter invalid values and provide exac
 | `StagedForm` | Validated text, number and select fields with an explicit diff, local apply and discard. |
 | `FileUpload` | Native file picker; form encoding and server validation are caller responsibilities. |
 | `Dropzone` | Native file input with drag/drop enhancement and selection status; accept is a picker hint, server must validate. |
-| `Rating` | Keyboard-native numeric rating radio group. |
+| `Rating` | Keyboard-native numeric rating radio group. Use `presentation="star"` for decorative star glyphs and `allowClear` for an explicit empty-value option when not required. |
 | `QuantityInput` | Native bounded number input with increment and decrement buttons. |
 | `CurrencyInput` | Decimal currency amount input with explicit currency code; server should parse decimal amounts exactly. |
 | `Autocomplete` | Native datalist suggestions allowing free text; not a restricted combobox. |

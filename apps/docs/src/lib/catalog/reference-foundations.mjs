@@ -13,7 +13,7 @@ const nine = [
   ["dropdown-menu-demo", "Dropdown menu", "https://www.9ui.dev/docs/components/dropdown-menu", ["button"]],
   ["sheet-demo", "Sheet", "https://www.9ui.dev/docs/components/sheet", ["drawer", "textarea", "button", "label"]],
   ["sheet-sides-demo", "Sheet sides", "https://www.9ui.dev/docs/components/sheet", ["drawer", "textarea", "button", "label"]],
-  ["drawer-demo", "Drawer", "https://www.9ui.dev/docs/components/drawer", ["drawer", "textarea", "button"]],
+  ["drawer-demo", "Drawer", "https://www.9ui.dev/docs/components/drawer", ["drawer", "textarea", "button", "label", "rating"]],
   ["emoji-picker-demo", "Emoji picker", "https://www.9ui.dev/docs/components/emoji-picker", ["emoji-picker"]],
   ["emoji-picker-popover-demo", "Emoji picker popover", "https://www.9ui.dev/docs/components/emoji-picker", ["emoji-picker"]],
   ["popover-demo", "Popover", "https://www.9ui.dev/docs/components/popover", ["popover", "clipboard"]],

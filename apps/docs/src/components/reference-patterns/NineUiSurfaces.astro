@@ -1,5 +1,5 @@
 ---
-import { AspectRatio, Avatar, Button, Card, Clipboard, Drawer, EmojiPicker, Input, Label, Popover, PreviewCard, Select, Textarea, Toolbar } from 'questui';
+import { AspectRatio, Avatar, Button, Card, Clipboard, Drawer, EmojiPicker, Input, Label, Popover, PreviewCard, Rating, Select, Textarea, Toolbar } from 'questui';
 import ReferenceDateRangeSelection from './ReferenceDateRangeSelection.astro';
 import ReferenceDateSelection from './ReferenceDateSelection.astro';
 import { referenceDateRangeSelection, referenceDateSelection } from '../../lib/catalog/reference-production.mjs';
@@ -42,17 +42,14 @@ const items=[
     {sides.map(side => <Drawer
       id={stem+'-'+side}
       {side}
-      description={id.startsWith('sheet-')?'Preview a feedback form. This example sends nothing.':undefined}
+      description={id==='drawer-demo'?'Rate the workspace, then add a review. This preview sends nothing.':'Preview a feedback form. This example sends nothing.'}
       title={id==='drawer-demo'?'Review the workspace':'Feedback panel'}
       trigger={id==='sheet-sides-demo'?('Open '+side):id==='sheet-demo'?'Open sheet':'Open drawer'}
     >
       <form method="dialog" class="tui-flow">
-        {id==='drawer-demo' && <fieldset class="tui-inline-flow">
-          <legend class="tui-label">Rating</legend>
-          {[1,2,3,4,5].map(n=><label><input type="radio" name={stem+'-rating'} value={n} /> {n}</label>)}
-        </fieldset>}
+        {id==='drawer-demo' && <Rating name="rating" label="Workspace rating" presentation="star" allowClear />}
         <Label for={stem+'-text-'+side}>Sample feedback</Label>
-        <Textarea id={stem+'-text-'+side} name="feedback" required={id.startsWith('sheet-')} rows={3} size="sm" placeholder="No feedback is sent" />
+        <Textarea id={stem+'-text-'+side} name={id==='drawer-demo'?'review':'feedback'} required={id.startsWith('sheet-')} rows={3} size="sm" placeholder="No feedback is sent" />
         <div class="tui-inline-flow">
           <Button type="submit" formnovalidate size="sm" value="cancel" variant="quiet">Close</Button>
           <Button type="submit" size="sm" value="review">Done</Button>
