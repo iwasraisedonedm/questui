@@ -102,7 +102,8 @@ not as new standalone exports.
 | ComboBox popup search, detailed options, and operator portraits | 4 |
 | Searchable MultiSelect with removable chips and optional checkbox indicators | 3 |
 | Searchable MultiSelect with native dialog confirmation for new labels | 1 |
-| **Total** | **537 of 600** |
+| Inline and end-aligned ToastStack: status, action, promise and semantic color | 8 |
+| **Total** | **545 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

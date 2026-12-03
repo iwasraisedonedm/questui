@@ -1,0 +1,93 @@
+---
+import { Button, ToastStack } from 'questui';
+import { referenceToastStack } from '../../lib/catalog/reference-production.mjs';
+
+interface Props { id:string }
+const {id}=Astro.props;
+const recipe=referenceToastStack('nine-'+id);
+const kind=recipe?.variant;
+const compact=recipe?.props.alignment==='end';
+---
+{recipe&&<tui-reference-notices class="tui-flow" data-notice-kind={kind} data-notice-density={compact?'compact':'wide'}>
+  <p class="tui-type-meta">{compact?'Workstation notices':'Operation feedback'}</p>
+  {kind==='action'&&<div class="tui-frame tui-cell-inset">
+    <p class="tui-type-meta">Local queue</p>
+    <p data-queue-count>No reports queued.</p>
+  </div>}
+  <div class="tui-inline-flow">
+    {kind==='tones'?<>
+      <Button size="sm" variant="outline" data-tone="success" disabled>Success</Button>
+      <Button size="sm" variant="outline" data-tone="danger" disabled>Error</Button>
+      <Button size="sm" variant="outline" data-tone="warning" disabled>Warning</Button>
+      <Button size="sm" variant="outline" data-tone="info" disabled>Info</Button>
+    </>:<Button size="sm" data-notice-trigger disabled>{kind==='task'?'Check registry recipe':kind==='action'?'Queue review report':'Read current mode'}</Button>}
+    {kind==='action'&&<Button size="sm" variant="outline" data-queue-remove disabled>Remove report</Button>}
+  </div>
+  <ToastStack {...recipe.props} label="Reference notifications" />
+  <noscript><p class="tui-type-meta">Live local notices require JavaScript.</p></noscript>
+</tui-reference-notices>}
+<script>
+  class TuiReferenceNotices extends HTMLElement {
+    connectedCallback() {
+      const stack=this.querySelector('tui-toast-stack');
+      if(!stack)return;
+      const trigger=this.querySelector<HTMLButtonElement>('[data-notice-trigger]');
+      const removal=this.querySelector<HTMLButtonElement>('[data-queue-remove]');
+      const count=this.querySelector<HTMLElement>('[data-queue-count]');
+      let queued=false;
+      const dispatch=(event:string,detail:unknown)=>stack.dispatchEvent(new CustomEvent(event,{detail}));
+      const remove=()=>{
+        if(!queued)return;
+        queued=false;
+        if(count)count.textContent='No reports queued.';
+        if(removal)removal.disabled=true;
+        dispatch('tui-toast',{heading:'Report removed',message:'The local queue is empty.',tone:'success'});
+      };
+      if(removal)removal.onclick=remove;
+      if(trigger){
+        trigger.disabled=false;
+        trigger.onclick=()=>{
+          if(trigger.getAttribute('aria-disabled')==='true')return;
+          if(this.dataset.noticeKind==='action'){
+            if(queued)return;
+            queued=true;
+            if(count)count.textContent='1 report queued.';
+            if(removal)removal.disabled=false;
+            dispatch('tui-toast',{heading:'Report queued locally',message:'Review report is ready for your next step.',
+              action:{label:'Undo queue',run:remove,dismissOnResolve:true}});
+          }else if(this.dataset.noticeKind==='task'){
+            trigger.setAttribute('aria-disabled','true');
+            const task=fetch('/r/toast-stack.json').then(async response=>{
+              if(!response.ok)throw new Error('The registry recipe could not be read.');
+              const recipe=await response.json();
+              if(!Array.isArray(recipe.files))throw new Error('The registry recipe is incomplete.');
+              return recipe.files.length;
+            }).finally(()=>trigger.removeAttribute('aria-disabled'));
+            dispatch('tui-toast-task',{task,
+              pending:{heading:'Checking recipe',message:'Reading the ToastStack registry payload.'},
+              success:(lines:number)=>({heading:'Recipe read',message:lines+' install files in this recipe.'}),
+              error:{heading:'Read failed',message:'The registry recipe could not be read.'},
+            });
+          }else dispatch('tui-toast',{heading:'Inspect mode',message:'This reference workspace is read-only.'});
+        };
+      }
+      const notices={
+        success:{heading:'Success',message:'The reference viewer is active.'},
+        danger:{heading:'Error',message:'No external sender is configured in this viewer.'},
+        warning:{heading:'Warning',message:'Notifications remain until you dismiss them.'},
+        info:{heading:'Info',message:'This preview runs locally in your browser.'},
+      };
+      for(const button of this.querySelectorAll<HTMLButtonElement>('[data-tone]')){
+        button.disabled=false;
+        button.onclick=()=>{
+          const tone=button.dataset.tone as keyof typeof notices;
+          dispatch('tui-toast',{...notices[tone],tone});
+        };
+      }
+    }
+  }
+  if(!customElements.get('tui-reference-notices'))customElements.define('tui-reference-notices',TuiReferenceNotices);
+</script>
+<style>
+  [data-notice-density="compact"] :global([data-toast-stack-items]>tui-toast){inline-size:min(92%,28rem)}
+</style>

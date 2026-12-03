@@ -1288,12 +1288,38 @@ export function referenceCarousel(id) {
   return {exportName:'Carousel', registry:'/r/carousel.json', variant, props, contentNote};
 }
 
+const toastCases = /** @type {const} */ ({
+  'nine-toast-demo':['status','stretch','line'],
+  'nine-toast-action-demo':['action','stretch','line'],
+  'nine-toast-promise-demo':['task','stretch','line'],
+  'nine-toast-rich-colors-demo':['tones','stretch','tinted'],
+  'nine-sonner-demo':['status','end','line'],
+  'nine-sonner-action-demo':['action','end','line'],
+  'nine-sonner-promise-demo':['task','end','line'],
+  'nine-sonner-rich-colors-demo':['tones','end','tinted'],
+});
+
+/** @param {string} id */
+export function referenceToastStack(id) {
+  if(!Object.hasOwn(toastCases,id))return undefined;
+  const [variant,alignment,appearance]=toastCases[/** @type {keyof typeof toastCases} */ (id)];
+  const contentNotes={
+    status:'Dispatch tui-toast with a real status message and optional heading. The stack stays in the document and never takes focus when a notice arrives.',
+    action:'Dispatch tui-toast with action.label and a caller-provided run callback. Keep the action accessible outside the notice; the host owns the outcome.',
+    task:'Dispatch tui-toast-task with the real caller promise and pending, success and error messages. The notice updates on settlement; dismissing it does not cancel the operation.',
+    tones:'Use semantic info, success, warning and danger only for the actual state. Supply text that identifies the outcome without relying on color.',
+  };
+  return {exportName:'ToastStack',registry:'/r/toast-stack.json',variant,props:{alignment,appearance},contentNote:contentNotes[variant]};
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
  * @returns {(ComponentRecipe & {control?: ComponentRecipe, parts?: ComponentRecipe[], contentNote?: string, slots?: readonly string[], message?: string}) | undefined}
  */
 export function referenceProduction(id) {
+  const toastStack = referenceToastStack(id);
+  if (toastStack) return toastStack;
   const carousel = referenceCarousel(id);
   if (carousel) return carousel;
   const marker = referenceMarker(id);
