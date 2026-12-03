@@ -18,7 +18,7 @@ const nine = [
   ["emoji-picker-popover-demo", "Emoji picker popover", "https://www.9ui.dev/docs/components/emoji-picker", ["emoji-picker"]],
   ["popover-demo", "Popover", "https://www.9ui.dev/docs/components/popover", ["popover", "clipboard"]],
   ["preview-card-demo", "Preview card", "https://www.9ui.dev/docs/components/preview-card", ["preview-card"]],
-  ["card-demo", "Card", "https://www.9ui.dev/docs/components/card", ["card", "avatar", "button"]],
+  ["card-demo", "Card", "https://www.9ui.dev/docs/components/card", ["card", "avatar", "button", "input", "label", "clipboard"]],
   ["card-with-image-demo", "Card with image", "https://www.9ui.dev/docs/components/card", ["card", "avatar", "button"]],
   ["toolbar-demo", "Toolbar", "https://www.9ui.dev/docs/components/toolbar", ["toolbar", "input", "button"]],
   ["toolbar-file-explorer-demo", "Toolbar file explorer", "https://www.9ui.dev/docs/components/toolbar", ["toolbar", "input", "button"]],

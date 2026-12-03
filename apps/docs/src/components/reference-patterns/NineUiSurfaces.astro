@@ -9,6 +9,9 @@ import MenuReferenceStudy from './MenuReferenceStudy.astro';
 import StudyMenu from './StudyMenu.astro';
 interface Props { id: string }
 const { id } = Astro.props;
+const invited = [{name:'Riley Kim',email:'riley@example.invalid',initials:'RK'},{name:'Lee Chen',email:'lee@example.invalid',initials:'LC'}];
+const invitesRemaining = Math.max(0,10-invited.length);
+
 const stem='surface-'+id;
 const calendar={'calendar-demo':0,'calendar-single-demo':0,'calendar-range-demo':1,'calendar-multiple-demo':3,'calendar-disabled-demo':2} as const;
 const dateRange=referenceDateRangeSelection('nine-'+id);
@@ -76,23 +79,27 @@ const items=[
       <a href="/catalog/" class="underline">Open catalog</a>
     </PreviewCard>
   </div>}
-  {id==='card-demo' && <Card title="Invite operators">
+  {id==='card-demo' && <Card title="Invite operators" class="max-w-96">
     <div class="tui-flow">
-      <p class="tui-type-meta">Prepare a sample invitation and review existing roles.</p>
+      <p class="tui-type-meta">Preview an invitation and review invited operators.</p>
       <form method="dialog" class="tui-flow" data-surface-local>
-        <Label for={stem+'-email'}>Sample operator email</Label>
-        <div class="tui-inline-flow">
-          <Input id={stem+'-email'} type="email" placeholder="operator@example.invalid" required size="sm" />
-          <Button size="sm" type="submit" hidden>Preview invite</Button>
+        <Label for={stem+'-email'}>Operator email</Label>
+        <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+          <Input id={stem+'-email'} type="email" name="invitee" placeholder="operator@example.invalid" required size="sm" class="min-w-0" aria-describedby={stem+'-quota'} />
+          <Button size="sm" type="submit" aria-label="Preview invite" hidden><span aria-hidden="true">↗</span></Button>
         </div>
       </form>
+      <p id={stem+'-quota'} class="tui-type-meta">{invitesRemaining} sample invites remaining.</p>
+      <h3 class="tui-type-meta font-bold">Invited operators</h3>
       <ul class="tui-flow">
-        <li class="tui-inline-flow items-center"><Avatar initials="RK" size="sm" aria-hidden="true" /> Riley Kim · Maintainer</li>
-        <li class="tui-inline-flow items-center"><Avatar initials="LC" size="sm" aria-hidden="true" /> Lee Chen · Viewer</li>
+        {invited.map(({name,email,initials})=><li class="tui-inline-flow items-center">
+          <Avatar {initials} size="sm" aria-hidden="true" />
+          <div class="min-w-0 break-all"><p>{name}</p><p class="tui-type-meta">{email}</p></div>
+        </li>)}
       </ul>
-      <Button size="sm" variant="outline" href="#schedule-window">Review invitation policy</Button>
       <p role="status" class="tui-type-meta" data-nine-surface-status>No invitation has been sent.</p>
     </div>
+    <Clipboard slot="footer" layout="field" label="Example invite URL" buttonLabel="Copy link" value="https://example.invalid/join/demo" />
   </Card>}
   {id==='card-with-image-demo' && <Card title="Terminal field notes">
     <div class="tui-flow">

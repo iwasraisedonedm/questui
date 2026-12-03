@@ -59,7 +59,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 
 | Component | Component props | Content |
 |---|---|---|
-| `Card` | `title` | Default slot. |
+| `Card` | `title` | Default body slot and optional `footer` slot for independent actions or status. |
 | `CardDouble` | `title`, `eyebrow` | Default slot. |
 | `Grid` | `columns` (positive integer or `auto`, default `2`), `gap` (default `1`), optional `rowGap`, `columnGap` | Default slot. Gaps use character units and clamp to zero; separate gap props override `gap`. |
 | `GridItem` | `span` (optional positive integer column count) | Default slot; child for `Grid`. |
