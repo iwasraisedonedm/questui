@@ -1,8 +1,205 @@
 ---
-import type {HTMLAttributes} from 'astro/types';
-type Own={items:{src:string;alt:string;caption?:string}[];label?:string};
-type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
-const {items,label='Carousel',class:className,...attributes}=Astro.props;
+import type { HTMLAttributes } from 'astro/types';
 
+interface Slide {
+  src: string;
+  alt: string;
+  caption?: string;
+  thumbnail?: string;
+}
+interface Own {
+  items: Slide[];
+  label?: string;
+  orientation?: 'horizontal' | 'vertical';
+  perView?: 1 | 2;
+  loop?: boolean;
+  navigation?: 'arrows' | 'thumbnails' | 'none';
+  previousLabel?: string;
+  nextLabel?: string;
+  slidesLabel?: string;
+  thumbnailsLabel?: string;
+  emptyLabel?: string;
+  positionLabel?: (first: number, last: number, total: number) => string;
+}
+type Props = Omit<HTMLAttributes<'section'>, keyof Own> & Own;
+
+const {
+  items, label = 'Carousel', orientation = 'horizontal', perView,
+  loop = false, navigation = 'arrows', previousLabel = 'Previous slide',
+  nextLabel = 'Next slide', slidesLabel = 'Slides', thumbnailsLabel = 'Choose a slide',
+  emptyLabel = 'No slides', positionLabel = (first, last, total) =>
+    first === last ? `Slide ${first} of ${total}` : `Slides ${first}–${last} of ${total}`,
+  class: className, ...attributes
+} = Astro.props;
+const count = items.length;
+const view = orientation === 'vertical' ? 1 : Math.min(perView ?? 1, Math.max(1, count));
+const lastIndex = count - view;
+const thumbnails = navigation === 'thumbnails' && view === 1;
+const canLoop = loop && view === 1 && count >= 3 && !thumbnails;
 ---
-<section {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><div class="flex justify-between gap-2"><h3 class="text-sm font-semibold">{label}</h3><span class="text-xs text-terminal-muted">{items.length} ITEMS</span></div><div class="tui-b15-carousel" tabindex="0" role="region" aria-label={label+' slides'}>{items.map((item,i)=><figure class="tui-b15-slide"><img src={item.src} alt={item.alt} loading="lazy" decoding="async" class="tui-b15-image"/><figcaption class="p-2 text-xs">{i+1}/{items.length} {item.caption}</figcaption></figure>)}</div><p class="text-xs text-terminal-muted">Scroll to browse slides.</p></section>
+<section aria-label={label} aria-roledescription="carousel" {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3', className]}>
+  <h3 class="tui-carousel-name text-sm font-semibold">{label}</h3>
+  {count ? (
+    <tui-scroll-carousel data-axis={orientation} data-per-view={view} data-peek={!perView && orientation === 'horizontal' && !canLoop && !thumbnails && count > 1 ? '' : undefined} data-loop={canLoop ? '' : undefined}>
+      {lastIndex > 0 && navigation !== 'none' && (
+        <div class="tui-carousel-actions" data-carousel-controls hidden>
+          {thumbnails ? (
+            <div role="group" aria-label={thumbnailsLabel} class="tui-carousel-thumbnails">
+              {items.map((item, i) => (
+                <button class="tui-carousel-button tui-carousel-thumb" type="button" aria-label={item.caption ? `${positionLabel(i + 1, i + 1, count)}: ${item.caption}` : positionLabel(i + 1, i + 1, count)} aria-current={i === 0 ? 'true' : undefined} data-carousel-target={i}>
+                  <img src={item.thumbnail ?? item.src} alt="" loading="lazy" decoding="async" />
+                  <span aria-hidden="true">{i + 1}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div class="tui-carousel-arrows">
+              <button class="tui-carousel-button" type="button" data-carousel-prev aria-label={previousLabel} aria-disabled={canLoop ? undefined : 'true'}>
+                <span aria-hidden="true">{orientation === 'vertical' ? '↑' : '‹'}</span>
+              </button>
+              <button class="tui-carousel-button" type="button" data-carousel-next aria-label={nextLabel}>
+                <span aria-hidden="true">{orientation === 'vertical' ? '↓' : '›'}</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      <div class="tui-b15-carousel tui-carousel-track" data-carousel-track tabindex={lastIndex > 0 ? 0 : undefined} role="group" aria-label={slidesLabel}>
+        {items.map((item, i) => (
+          <div class="tui-b15-slide tui-carousel-slide" data-carousel-slide data-position={positionLabel(i + 1, Math.min(i + view, count), count)} role="group" aria-roledescription="slide" aria-label={positionLabel(i + 1, i + 1, count)}>
+            <figure>
+              <img src={item.src} alt={item.alt} loading={i < view ? 'eager' : 'lazy'} decoding="async" class="tui-b15-image" />
+              {item.caption && <figcaption>{item.caption}</figcaption>}
+            </figure>
+          </div>
+        ))}
+      </div>
+      <p class="tui-carousel-position text-xs text-terminal-muted" data-carousel-position hidden></p>
+      <span class="tui-carousel-announcement" role="status" data-status></span>
+    </tui-scroll-carousel>
+  ) : <p class="text-xs text-terminal-muted">{emptyLabel}</p>}
+</section>
+
+<style>
+  .tui-carousel-name{overflow-wrap:anywhere;margin-block-end:var(--tui-space-2)}
+  tui-scroll-carousel{display:grid;grid-template-columns:minmax(0,1fr);min-inline-size:0;gap:var(--tui-space-2)}
+  [data-carousel-controls][hidden],.tui-carousel-position[hidden]{display:none}
+  .tui-carousel-actions{grid-row:2}
+  .tui-carousel-track{grid-row:1;margin:0;gap:var(--tui-space-2);min-inline-size:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:inline mandatory;overflow-anchor:none}
+  .tui-carousel-slide{flex:0 0 100%;overflow-wrap:anywhere;box-sizing:border-box;scroll-snap-align:start}
+  .tui-carousel-slide figure{margin:0}
+  .tui-carousel-slide figcaption{border-block-start:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-2);font-size:var(--tui-type-xs)}
+  [data-per-view="2"] .tui-carousel-slide{flex-basis:calc((100% - var(--tui-space-2))/2)}
+  [data-peek] .tui-carousel-slide{flex-basis:85%}
+  [data-axis="vertical"] .tui-carousel-track{flex-direction:column;block-size:12rem;overflow-x:hidden;overflow-y:auto;overscroll-behavior-x:auto;overscroll-behavior-y:contain;scroll-snap-type:block proximity}
+  [data-axis="vertical"] .tui-carousel-slide{flex-basis:auto;min-block-size:100%}
+  .tui-carousel-arrows,.tui-carousel-thumbnails{display:flex;flex-wrap:wrap;gap:var(--tui-space-2)}
+  .tui-carousel-button{display:grid;place-items:center;min-inline-size:var(--tui-control-sm);min-block-size:var(--tui-control-sm);border:var(--tui-geometry-border) solid var(--tui-control-line);border-radius:var(--tui-geometry-radius);background:var(--tui-panel);color:var(--tui-fg);font:inherit;line-height:1;touch-action:manipulation}
+  .tui-carousel-button:hover:not([aria-disabled="true"]){border-color:var(--tui-accent);background:var(--tui-raised)}
+  .tui-carousel-button[aria-disabled="true"]{color:var(--tui-muted);border-color:var(--tui-line)}
+  [data-axis="horizontal"]:dir(rtl) .tui-carousel-arrows span{transform:scaleX(-1)}
+  .tui-carousel-thumb{grid-template-rows:auto auto;padding:var(--tui-space-1);gap:var(--tui-space-1);font-size:var(--tui-type-xs)}
+  .tui-carousel-thumb img{display:block;inline-size:2rem;block-size:1.5rem;object-fit:contain}
+  .tui-carousel-button[aria-current="true"]{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:calc(-1 * var(--tui-geometry-emphasis));font-weight:700;text-decoration:underline}
+  .tui-carousel-track:focus-visible,.tui-carousel-button:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:2px}
+  .tui-carousel-announcement{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  @media(pointer:coarse){.tui-carousel-button{min-inline-size:44px;min-block-size:44px}}
+  @media(forced-colors:active){.tui-carousel-button[aria-current="true"],.tui-carousel-track:focus-visible,.tui-carousel-button:focus-visible{outline-color:Highlight}}
+</style>
+
+<script>
+  class TuiScrollCarousel extends HTMLElement {
+    private connection?: AbortController;
+
+    connectedCallback() {
+      const track = this.querySelector<HTMLElement>('[data-carousel-track]');
+      const slides = [...this.querySelectorAll<HTMLElement>('[data-carousel-slide]')];
+      const position = this.querySelector<HTMLElement>('[data-carousel-position]');
+      const status = this.querySelector<HTMLElement>('[data-status]');
+      if (!track || !position || !status || !slides.length || this.connection) return;
+      const previous = this.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+      const next = this.querySelector<HTMLButtonElement>('[data-carousel-next]');
+      const thumbnails = [...this.querySelectorAll<HTMLButtonElement>('[data-carousel-target]')];
+      const vertical = this.dataset.axis === 'vertical';
+      const last = slides.length - Number(this.dataset.perView);
+      const loop = this.hasAttribute('data-loop');
+      const { signal } = this.connection = new AbortController();
+      const rtl = !vertical && getComputedStyle(track).direction === 'rtl';
+      let current = -1, timer = 0, parking = '';
+      const leading = (element: HTMLElement) => {
+        const bounds = element.getBoundingClientRect();
+        return vertical ? bounds.top : rtl ? bounds.right : bounds.left;
+      };
+      const offset = (slide: HTMLElement) => leading(slide) - leading(track);
+      const scroll = (delta: number) => track.scrollBy(vertical ? {top:delta,behavior:'instant'} : {left:delta,behavior:'instant'});
+      const nearest = () => {
+        // A peeking final slide may hit the edge before reaching the alignment line.
+        const remaining = vertical ? track.scrollHeight - track.clientHeight - track.scrollTop
+          : track.scrollWidth - track.clientWidth - Math.abs(track.scrollLeft);
+        const length = vertical ? track.scrollHeight - track.clientHeight : track.scrollWidth - track.clientWidth;
+        if (!loop && remaining <= 1 && length > 1) return last;
+        let found = 0, distance = Infinity;
+        for (let i = 0; i <= last; i++) {
+          const gap = Math.abs(offset(slides[i]));
+          if (gap < distance) { found = i; distance = gap; }
+        }
+        return found;
+      };
+      const park = (index: number) => {
+        if (!loop) return;
+        // Move an end slide in visual order only; never duplicate accessible content.
+        const buffer = slides.length === 3 ? 0 : 1;
+        const nextParking = index <= buffer ? 'trailing-first' : index >= last - buffer ? 'leading-last' : '';
+        if (nextParking === parking) return;
+        const before = offset(slides[index]);
+        track.style.scrollSnapType = 'none';
+        slides[0].style.order = nextParking === 'leading-last' ? '1' : '';
+        slides[last].style.order = nextParking === 'trailing-first' ? '-1' : '';
+        scroll(offset(slides[index]) - before);
+        track.style.removeProperty('scroll-snap-type');
+        parking = nextParking;
+      };
+      const mark = (index: number, announce: boolean) => {
+        if (current === index) return;
+        current = index;
+        const text = slides[index].dataset.position ?? '';
+        position.textContent = text;
+        if (announce) status.textContent = text;
+        previous?.setAttribute('aria-disabled', String(!loop && index === 0));
+        next?.setAttribute('aria-disabled', String(!loop && index === last));
+        thumbnails.forEach((button, n) => n === index
+          ? button.setAttribute('aria-current','true') : button.removeAttribute('aria-current'));
+        park(index);
+      };
+      const move = (index: number) => {
+        const target = loop ? (index + slides.length) % slides.length : Math.min(last, Math.max(0, index));
+        const delta = offset(slides[target]);
+        if (Math.abs(delta) > 1) scroll(delta);
+        mark(target, true);
+      };
+      if (last > 0) {
+        const settle = () => mark(nearest(), true);
+        if (Reflect.has(track, 'onscrollend')) track.addEventListener('scrollend', settle, {signal});
+        else track.addEventListener('scroll', () => {
+          window.clearTimeout(timer);
+          timer = window.setTimeout(settle, 140);
+        }, {passive:true, signal});
+        signal.addEventListener('abort', () => window.clearTimeout(timer));
+        previous?.addEventListener('click', () => move(nearest() - 1), {signal});
+        next?.addEventListener('click', () => move(nearest() + 1), {signal});
+        thumbnails.forEach((button, index) => button.addEventListener('click', () => move(index), {signal}));
+        const controls = this.querySelector<HTMLElement>('[data-carousel-controls]');
+        if (controls) controls.hidden = false;
+      }
+      mark(nearest(), false);
+      position.hidden = false;
+    }
+
+    disconnectedCallback() {
+      this.connection?.abort();
+      this.connection = undefined;
+    }
+  }
+
+  if (!customElements.get('tui-scroll-carousel')) customElements.define('tui-scroll-carousel', TuiScrollCarousel);
+</script>

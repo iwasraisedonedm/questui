@@ -1,5 +1,5 @@
 ---
-import FinalReuiStudy from '../../components/reference-patterns/FinalReuiStudy.astro';
+import NineCarousel from '../../components/reference-patterns/NineCarousel.astro';
 import NineUiSurfaces from '../../components/reference-patterns/NineUiSurfaces.astro';
 import NineUiFeedback from '../../components/reference-patterns/NineUiFeedback.astro';
 import NineUiPhoneStudy from '../../components/reference-patterns/NineUiPhoneStudy.astro';
@@ -37,8 +37,6 @@ import { referenceAvatar, referenceProduction } from '../../lib/catalog/referenc
 const formatProps = (props: Record<string, string | number | boolean>) => Object.entries(props)
   .map(([key, value]) => key + '=' + (typeof value === 'string' ? JSON.stringify(value) : '{' + JSON.stringify(value) + '}'))
   .join(' ');
-const carouselCases = { 'carousel-demo': 0, 'carousel-vertical-demo': 1, 'carousel-multiple-demo': 2, 'carousel-looped-demo': 0, 'carousel-thumbnail-demo': 8 } as const;
-const carouselIndex = (id: string) => carouselCases[id as keyof typeof carouselCases];
 const uiableCommandIndex: Record<string,number> = {
   'uiable-command-basic':0, 'uiable-command-dialog':2, 'uiable-command-groups':2, 'uiable-command-invite-members':5,
   'uiable-command-scrollable':3, 'uiable-command-shortcuts':1,
@@ -105,7 +103,7 @@ const choices = [
               )}
               {avatarRecipe ? <AvatarPatterns variant={avatarRecipe.variant} />
                 : id.startsWith('panes-') ? <Panes id={id} />
-                : id.startsWith('nine-carousel-') ? <FinalReuiStudy id={id} family="carousel" index={carouselIndex(id.slice(5))} carouselMode={id === 'nine-carousel-looped-demo' || id === 'nine-carousel-vertical-demo' ? 'loop' : 'bounded'} />
+                : id.startsWith('nine-carousel-') ? <NineCarousel {id} />
                 : ['select','slider','tabs'].some(family => id.startsWith('nine-'+family+'-')) ? <NineUiChoices id={id.slice(5)} />
                 : ['nine-date-picker-demo','nine-form-demo','nine-input-otp-demo','nine-table-demo','nine-pagination-demo','nine-number-field-demo'].includes(id) ? <NineUiTasks id={id.slice(5)} />
                 : id.startsWith('nine-chart-') ? <NineUiChartStudy id={id.slice(5)} />

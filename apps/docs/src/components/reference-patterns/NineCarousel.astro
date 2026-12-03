@@ -1,0 +1,23 @@
+---
+import { Carousel } from 'questui';
+import { referenceCarousel } from '../../lib/catalog/reference-production.mjs';
+
+interface Props { id: string }
+const { id } = Astro.props;
+const recipe = referenceCarousel(id);
+const slides = [
+  { src:'/images/compare-before.svg', alt:'A direct link from intake to delivery', caption:'01 / Direct routing' },
+  { src:'/images/compare-after.svg', alt:'Intake passes through review before delivery', caption:'02 / Review gate' },
+  { src:'/images/reference-operator.svg', alt:'An operator represented by a square pixel portrait', caption:'03 / Shift lead' },
+  { src:'/images/reference-operator-2.svg', alt:'A second operator represented by a pixel portrait', caption:'04 / Dispatch' },
+  { src:'/images/reference-operator-3.svg', alt:'A third operator represented by a pixel portrait', caption:'05 / Handoff' },
+];
+const labels = {
+  'bounded':'Routing sequence',
+  'looped':'Dispatch rotation',
+  'multiple':'Compare adjacent steps',
+  'thumbnails':'Select a reference image',
+  'vertical':'Vertical runbook',
+} as const;
+---
+{recipe && <Carousel items={slides} label={labels[recipe.variant]} {...recipe.props} />}

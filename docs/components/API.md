@@ -348,7 +348,7 @@ Charts accept bounded dashboard datasets, filter invalid values and provide exac
 |---|---|
 | `Image` | Responsive image with explicit alternative text and optional caption. |
 | `ImageGallery` | Responsive linked image grid with captions; links open original assets. |
-| `Carousel` | Native scroll-snap carousel with keyboard-scrollable region and no autoplay. |
+| `Carousel` | Native scroll gallery with bounded, looped, vertical and thumbnail navigation. No autoplay. |
 | `Lightbox` | Native modal dialog image viewer with Escape and close controls. |
 | `VideoPlayer` | Native video controls, optional caption track and transcript slot; caller supplies media. |
 | `AudioPlayer` | Native audio playback with transcript slot; caller supplies media. |
@@ -620,3 +620,22 @@ Pass `dayDetails` as ISO-date keys mapped to `{ text, label? }`. For a rate, use
 ### Marker
 
 Use `<Marker>Index refreshed</Marker>` for a compact activity note, `appearance="separator"` to mark a section in a sequence, or `appearance="border"` for a framed row. Supply a decorative, noninteractive `icon` slot; use `layout="stacked"` to place it above the text. For user actions, `as="a"` requires a real `href`, and `as="button"` supports native form attributes and defaults to `type="button"`. Only static markers accept `announce`, which exposes a polite status when the host updates the actual text. Optional `emphasis="sweep"` is a brief decorative highlight without motion under reduced-motion or forced-colors settings.
+
+### Carousel
+
+Install [`/r/carousel.json`](/r/carousel.json) or import `Carousel` from `questui`.
+Pass `items: {src, alt, caption?, thumbnail?}[]` and a descriptive `label`.
+The default horizontal layout shows a glimpse of the next slide. Use `perView={1}`
+for full-width slides or `perView={2}` for adjacent pairs. The vertical track
+always shows one slide at a time. `loop` wraps the arrow controls and native
+scroll position with at least three single-view slides. `navigation="thumbnails"`
+in single-view mode uses bounded direct selection instead. Omit controls with
+`navigation="none"`; all images and captions remain natively scrollable without
+script. Nothing advances on its own.
+
+This uses the [APG carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)
+without rotation. Tab reaches the named scroll area and navigation controls; native
+arrow keys scroll the track while focused, and Enter or Space activate controls
+without moving focus away. A polite status announces the settled position.
+Localize the controls and status via `previousLabel`, `nextLabel`, `slidesLabel`,
+`thumbnailsLabel`, `emptyLabel`, and `positionLabel(first, last, total)` (one-based).
