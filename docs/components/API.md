@@ -711,3 +711,26 @@ The host must validate new text and separately decide whether to persist it.
 Form reset removes locally added options. Without JavaScript, the native
 multiple select still works for existing options; creation requires script.
 Use `createLabels` to localize the dialog labels and conflict message.
+
+
+### ToastStack actions and promises
+
+Use `ToastStack` for persistent supplemental notices. Set `alignment="end"`
+for a compact end-aligned lane or `appearance="tinted"` to tint notice
+surfaces. Use the visible message to explain state without relying on color.
+Notices are inline, never steal focus when they arrive, and do not expire
+automatically. Keep important outcomes and actions available elsewhere.
+
+Dispatch `tui-toast` on the stack element with
+`{message, heading?, tone?, action?}`. Optional `action: {label, run,
+dismissOnResolve?}` calls a host function only on actual activation. The
+stack does not interpret a successful callback as a domain-specific outcome.
+If it throws or rejects, the notice stays visible and emits
+`tui-toast-action-error` with `detail.error`; the host decides what to show.
+
+For a real pending operation dispatch `tui-toast-task` with
+`{task, pending, success, error}`. `task` is the caller’s already-started
+promise. Messages can be strings or notice objects; `success` and `error`
+may also map the resolved value or rejection to a notice. A single notice
+updates on settlement. Dismissing it does not cancel the operation or cause
+it to reappear later. Slotted initial notices remain readable without script.

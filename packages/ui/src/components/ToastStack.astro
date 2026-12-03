@@ -1,15 +1,65 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 import Toast from './Toast.astro';
-type Props = HTMLAttributes<'div'> & { label?: string };
-const { label = 'Notifications', class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'div'> & {
+  label?: string;
+  alignment?: 'stretch' | 'end';
+  appearance?: 'line' | 'tinted';
+  actionsAnnouncement?: string;
+};
+const { label = 'Notifications', alignment='stretch', appearance='line',
+  actionsAnnouncement='Action available.', class: className, ...attributes } = Astro.props;
 ---
-<tui-toast-stack {...attributes} class:list={['tui-toast-stack', className]}>
+<tui-toast-stack {...attributes} class:list={['tui-toast-stack', className]} data-toast-alignment={alignment} data-toast-appearance={appearance} data-actions-announcement={actionsAnnouncement}>
   <div role="region" aria-label={label} data-toast-stack-items><slot /></div>
   <p role="status" class="sr-only" data-toast-stack-status></p>
-  <template data-toast-stack-template><Toast><strong data-toast-heading></strong><span data-toast-message></span></Toast></template>
+  <template data-toast-stack-template>
+    <Toast>
+      <strong class="block" data-toast-heading></strong>
+      <span data-toast-message></span>
+      <button type="button" class="tui-feedback-button tui-toast-action" data-toast-action hidden></button>
+    </Toast>
+  </template>
 </tui-toast-stack>
+<style is:global>
+  .tui-toast-stack[data-toast-alignment="end"] [data-toast-stack-items]{justify-items:end}
+  .tui-toast-stack[data-toast-alignment="end"] [data-toast-stack-items]>tui-toast{inline-size:min(100%,28rem)}
+  .tui-toast-stack[data-toast-appearance="tinted"] [data-toast-panel]{
+    background:color-mix(in srgb,var(--tui-feedback-tone) 9%,var(--tui-panel));
+  }
+  .tui-toast-stack [data-toast-message]{overflow-wrap:anywhere}
+  .tui-toast-stack :is([data-toast-action],[data-toast-heading])[hidden]{display:none}
+  .tui-toast-stack [data-toast-action]:not([hidden]){
+    display:block;margin-block-start:var(--tui-space-2);inline-size:fit-content;max-inline-size:100%;
+    white-space:normal;overflow-wrap:anywhere;
+  }
+  .tui-toast-stack [data-toast-action][aria-disabled="true"]{cursor:wait;color:var(--tui-muted)}
+  @media(forced-colors:active){
+    .tui-toast-stack[data-toast-appearance="tinted"] [data-toast-panel]{background:Canvas;color:CanvasText}
+  }
+</style>
 <script>
+  type Tone = 'info' | 'success' | 'warning' | 'danger';
+  type Notice = {
+    message: string;
+    heading?: string;
+    tone?: Tone;
+    action?: { label:string; run:()=>unknown; dismissOnResolve?:boolean };
+  };
+  type Copy = Notice | string;
+  type TaskNotice = {
+    task: PromiseLike<unknown>;
+    pending: Copy;
+    success: Copy | ((value:unknown)=>Copy);
+    error: Copy | ((reason:unknown)=>Copy);
+  };
+  const tones=['info','success','warning','danger'] as const;
+  const asNotice=(copy:unknown,tone:Tone='info'):Notice|undefined=>{
+    const notice=typeof copy==='string'?{message:copy}:copy as Partial<Notice>|undefined;
+    if(!notice||typeof notice.message!=='string'||!notice.message.trim())return;
+    return {...notice,message:notice.message,tone:notice.tone&&tones.includes(notice.tone)?notice.tone:tone};
+  };
+
   class TuiToastStack extends HTMLElement {
     private controller?: AbortController;
 
@@ -21,45 +71,87 @@ const { label = 'Notifications', class: className, ...attributes } = Astro.props
       this.controller = new AbortController();
       const { signal } = this.controller;
       const invokers = new WeakMap<Element, HTMLElement>();
-      this.addEventListener('tui-toast', (event) => {
-        if (!(event instanceof CustomEvent) || event.target !== this) return;
-        const { heading, message, tone } = event.detail ?? {};
-        if (typeof message !== 'string' || !message.trim()) return;
-        const node = template.content.firstElementChild?.cloneNode(true);
-        if (!(node instanceof HTMLElement)) return;
-        const title = node.querySelector<HTMLElement>('[data-toast-heading]');
-        const body = node.querySelector<HTMLElement>('[data-toast-message]');
-        const panel = node.querySelector<HTMLElement>('[data-toast-panel]');
-        if (!title || !body || !panel) return;
-        if (typeof heading === 'string' && heading.trim()) title.textContent = heading;
-        else title.remove();
-        body.textContent = message;
-        if (tone === 'success' || tone === 'warning' || tone === 'danger') {
-          panel.classList.remove('tui-feedback--info');
-          panel.classList.add(`tui-feedback--${tone}`);
-        }
-        if (document.activeElement instanceof HTMLElement) invokers.set(node, document.activeElement);
+
+      const paint=(node:HTMLElement,notice:Notice,pending=false)=>{
+        const title=node.querySelector<HTMLElement>('[data-toast-heading]');
+        const body=node.querySelector<HTMLElement>('[data-toast-message]');
+        const panel=node.querySelector<HTMLElement>('[data-toast-panel]');
+        const action=node.querySelector<HTMLButtonElement>('[data-toast-action]');
+        if(!title||!body||!panel||!action)return;
+        title.textContent=typeof notice.heading==='string'?notice.heading.trim():'';
+        title.hidden=!title.textContent;
+        body.textContent=notice.message;
+        panel.classList.remove(...tones.map(tone=>'tui-feedback--'+tone));
+        panel.classList.add('tui-feedback--'+(notice.tone??'info'));
+        node.toggleAttribute('data-toast-pending',pending);
+        const command=notice.action;
+        const canAct=Boolean(command&&typeof command.label==='string'&&command.label.trim()&&typeof command.run==='function');
+        action.hidden=!canAct;
+        action.removeAttribute('aria-disabled');
+        action.textContent=canAct&&command?command.label:'';
+        action.onclick=canAct&&command?async()=>{
+          if(action.getAttribute('aria-disabled')==='true')return;
+          action.setAttribute('aria-disabled','true');
+          try{
+            await command.run();
+            if(!signal.aborted&&!node.hidden&&node.isConnected&&command.dismissOnResolve)
+              node.querySelector<HTMLButtonElement>('[data-toast-dismiss]')?.click();
+          }catch(error){
+            if(!signal.aborted)node.dispatchEvent(new CustomEvent('tui-toast-action-error',{detail:{error},bubbles:true}));
+          }finally{
+            action.removeAttribute('aria-disabled');
+          }
+        }:null;
+        status.textContent=[title.textContent,notice.message,canAct?this.dataset.actionsAnnouncement:''].filter(Boolean).join(' ');
+      };
+      const create=(notice:Notice,pending=false)=>{
+        const node=template.content.firstElementChild?.cloneNode(true);
+        if(!(node instanceof HTMLElement))return;
+        if(document.activeElement instanceof HTMLElement)invokers.set(node,document.activeElement);
         items.append(node);
-        status.textContent = [title.textContent, message].filter(Boolean).join(': ');
-      }, { signal });
-      items.addEventListener('tui-dismiss', (event) => {
-        const toast = event.target;
-        if (!(toast instanceof HTMLElement) || toast.tagName !== 'TUI-TOAST' || !items.contains(toast)) return;
-        if (event.defaultPrevented) return;
-        const ownedFocus = toast.contains(document.activeElement);
-        queueMicrotask(() => {
-          if (event.defaultPrevented || !toast.hidden) return;
-          const invoker = invokers.get(toast);
-          if (ownedFocus && (toast.contains(document.activeElement) || document.activeElement === document.body)) {
-            if (invoker?.isConnected) invoker.focus();
+        paint(node,notice,pending);
+        return node;
+      };
+      this.addEventListener('tui-toast',event=>{
+        if(!(event instanceof CustomEvent)||event.target!==this)return;
+        const notice=asNotice(event.detail);
+        if(notice)create(notice);
+      },{signal});
+      this.addEventListener('tui-toast-task',event=>{
+        if(!(event instanceof CustomEvent)||event.target!==this)return;
+        const request=event.detail as TaskNotice|undefined, pending=asNotice(request?.pending);
+        if(!request||!pending||!request.task||typeof request.task.then!=='function')return;
+        const node=create(pending,true);
+        if(!node)return;
+        const settle=(copy:TaskNotice['success'],value:unknown,tone:Tone)=>{
+          if(signal.aborted||node.hidden||!items.contains(node))return;
+          let notice:Notice|undefined;
+          try{notice=asNotice(typeof copy==='function'?copy(value):copy,tone);}
+          catch{ /* A formatting error does not tell us the caller operation's outcome. */ }
+          paint(node,notice??{message:'The result could not be displayed.',tone:'warning'});
+        };
+        void Promise.resolve(request.task).then(
+          value=>settle(request.success,value,'success'),
+          error=>settle(request.error,error,'danger'),
+        );
+      },{signal});
+      items.addEventListener('tui-dismiss',(event)=>{
+        const toast=event.target;
+        if(!(toast instanceof HTMLElement)||toast.tagName!=='TUI-TOAST'||!items.contains(toast)||event.defaultPrevented)return;
+        const ownedFocus=toast.contains(document.activeElement);
+        queueMicrotask(()=>{
+          if(event.defaultPrevented||!toast.hidden)return;
+          const invoker=invokers.get(toast);
+          if(ownedFocus&&(toast.contains(document.activeElement)||document.activeElement===document.body)){
+            if(invoker?.isConnected)invoker.focus();
             else items.querySelector<HTMLButtonElement>('tui-toast:not([hidden]) [data-toast-dismiss]')?.focus();
           }
           toast.remove();
         });
-      }, { signal });
+      },{signal});
     }
 
-    disconnectedCallback() { this.controller?.abort(); this.controller = undefined; }
+    disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
   }
-  if (!customElements.get('tui-toast-stack')) customElements.define('tui-toast-stack', TuiToastStack);
+  if(!customElements.get('tui-toast-stack'))customElements.define('tui-toast-stack',TuiToastStack);
 </script>
