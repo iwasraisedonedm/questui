@@ -92,9 +92,24 @@ const commonItems=v==='scrollable'?regions:fruits;
   {v==='invalid'&&<p id={stem+'-error'} class="tui-type-meta text-terminal-danger">Choose a valid fruit.</p>}
 
 </div>}
-{family==='radio'&&<div class="tui-flow">
+{family==='radio'&&selectRecipe?.exportName==='Radio'&&<div class="uiable-radio-grid">
   <Radio legend="Subscription plan" name={stem+'-plan'} options={options(roles)} value="Starter"/>
-  <Radio legend="Battery level" name={stem+'-battery'} options={options(['High','Medium','Low'])} orientation="horizontal" value="Medium"/>
+  <Radio legend="Battery level" name={stem+'-battery'} description="Choose when backup power should be reserved." options={options(['High','Medium','Low'])} value="Medium"/>
+  <Radio legend="Unlock methods" name={stem+'-unlock'} appearance="list" value="Key"
+    options={[{value:'Key',label:'Security key',description:'Use a registered device.'},{value:'Both',label:'Security key and recovery approval',description:'Require a key and a second operator for sensitive changes.'}]}/>
+  <Radio legend="Review policy" name={stem+'-review'} appearance="card" value="Peer"
+    options={[{value:'Peer',label:'Peer review',description:'Require one reviewer.'},{value:'Two',label:'Any change to protected dispatch procedures must have two approvals',description:'Both reviewers must approve before release.'}]}/>
+  <div class="tui-flow"><Radio legend="Archived destinations" name={stem+'-route'} error="The stored route was retired. Select an available route."
+    required options={[{value:'new',label:'New terminal'},{value:'relay',label:'West relay'}]}/></div>
+  <Radio legend="Managed by your organization" name={stem+'-managed'} disabled
+    value="central" options={[{value:'central',label:'Central billing'},{value:'local',label:'Local billing'}]}/>
+  <Radio legend="Alert tone" name={stem+'-tone'} value="normal"
+    options={[{value:'urgent',label:'Urgent',tone:'danger'},{value:'normal',label:'Normal',tone:'success'},{value:'attention',label:'Attention',tone:'warning'}]}/>
+  <Radio legend="Indicator size" name={stem+'-size'} value="md"
+    options={[{value:'sm',label:'Small',controlSize:'sm'},{value:'md',label:'Standard',controlSize:'md'},{value:'lg',label:'Large',controlSize:'lg'}]}/>
+  <Radio legend="Document layout" name={stem+'-layout'} animated value="summary" options={[
+    {value:'summary',label:'Summary'},{value:'full',label:'Full report'},{value:'density',label:'Compact rows'},
+  ]}/>
 </div>}
 {family==='kbd'&&v==='input-group'&&<InputGroup label="Search docs"><Input type="search" name="query" aria-label="Search docs" placeholder="Search…"/><KeyChord keys={['Ctrl','K']} slot="after"/></InputGroup>}
 {family==='kbd'&&v==='shortcut-keys'&&<dl class="tui-flow">{[['Copy','Ctrl','C'],['Paste','Ctrl','V'],['Search','Ctrl','K'],['Delete','Del']].map(([name,...keys])=><div class="tui-inline-flow"><dt>{name}</dt><dd><KeyChord {keys}/></dd></div>)}</dl>}
@@ -136,4 +151,11 @@ const commonItems=v==='scrollable'?regions:fruits;
 <style>
   .ui3-kbd-tooltips :global(.tui-tooltip__content) { max-inline-size:13ch; white-space:normal; overflow-wrap:anywhere; }
   [data-selected-aligned] { text-align:end; }
+</style>
+
+<style>
+  .uiable-radio-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,23ch),1fr));
+    gap:var(--tui-space-4); align-items:start;
+  }
 </style>
