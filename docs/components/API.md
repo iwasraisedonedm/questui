@@ -134,7 +134,13 @@ Tokyo Night Night is the default (`tokyo-night-dark`). Set `data-tui-theme` on a
 | `PanelGroup` | orientation selects horizontal or vertical grouping; horizontal panels wrap at narrow container sizes. Each direct child is a panel. |
 | `CrosshairDivider` | mark defaults to +; unlabeled decoration is hidden from assistive technology. |
 | `CharacterGrid` | cellWidth defaults to 12ch; gap defaults to 1ch. Cells wrap without stretching and preserve DOM order. |
-| `ResizablePane` | label is required. initial, min and max are percentage values. Native range keyboard and pointer controls resize the primary slot; panes stack in narrow containers. |
+| `ResizablePane` | label is required. initial, min and max are percentage values. A native range resizes the primary slot. Set draggable for an unmarked seam or withHandle for a visible grip. Inline panes stack in narrow containers. See [ResizablePane compositions](#resizablepane-compositions). |
+
+### ResizablePane compositions
+
+Use `label` to name the native range controlling the primary region. Its keyboard, tap and click behavior work without dragging. `axis="block"` adjusts height; `axis="inline"` adjusts width and stacks when its own container is narrow. `draggable` enables an unmarked pointer seam, and `withHandle` enables the marked grip. Pointer drag changes the same clamped value as the range. Use `initial`, `min` and `max` for percentage bounds.
+
+Place host content in the `primary` slot and the second region in the default slot. A second ResizablePane in the default slot can use a different axis, label and optional `persistKey` with its own bounds. Omit the key when changes should not survive a reload. Without scripting both regions stay readable and the enhanced controls remain hidden.
 
 ## Layout primitives — batch 05
 

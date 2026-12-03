@@ -1318,12 +1318,34 @@ export function referenceToastStack(id) {
   return {exportName:'ToastStack',registry:'/r/toast-stack.json',variant,props:{alignment,appearance},contentNote:contentNotes[variant]};
 }
 
+const nestedPane = {exportName:'ResizablePane', registry:'/r/resizable-pane.json', props:{axis:/** @type {const} */ ('block'),initial:25,min:20,max:75,draggable:true}};
+
+/** @param {string} id */
+export function referenceResizablePane(id) {
+  const cases = /** @type {const} */ ({
+    'panes-block': ['vertical',{axis:'block',initial:25,min:20,max:75,draggable:true}],
+    'panes-nested': ['nested-split',{axis:'inline',initial:50,min:20,max:80,draggable:true}],
+    'panes-handle': ['marked-handle',{axis:'inline',initial:25,min:20,max:75,withHandle:true}],
+  });
+  if(!Object.hasOwn(cases,id))return undefined;
+  const [variant,props]=cases[/** @type {keyof typeof cases} */(id)];
+  return {exportName:'ResizablePane',registry:'/r/resizable-pane.json',variant,props,slots:['primary','default'],
+    ...(variant==='nested-split'?{parts:[nestedPane]}:{}),
+    contentNote:'Render actual host regions in primary and default. The native labeled range operates the same bounds as dragging. Regions remain readable without scripting.'
+      +(variant==='nested-split'?' Render a second independent block-axis ResizablePane in the outer default slot. Use unique optional persistKeys and separate labels. The outer inline pane stacks when narrow.':
+        variant==='marked-handle'?' withHandle exposes a visible grip and keeps native range access.':
+        ' The compact block layout uses draggable for an unmarked seam.'),
+  };
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
  * @returns {(ComponentRecipe & {control?: ComponentRecipe, parts?: ComponentRecipe[], contentNote?: string, slots?: readonly string[], message?: string}) | undefined}
  */
 export function referenceProduction(id) {
+  const panes = referenceResizablePane(id);
+  if (panes) return panes;
   const toastStack = referenceToastStack(id);
   if (toastStack) return toastStack;
   const carousel = referenceCarousel(id);

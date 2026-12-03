@@ -10,7 +10,7 @@ The 9ui inventory is pinned to `ae5f53d181b0fd0a63198b8f52adfd621f317361`. UIAbl
 
 Run `pnpm build` and open the Astro docs preview. Compare the `/reference-patterns.json` endpoint with the ledger, confirm each affected screenshot and registry URL, and check changed keyboard interactions and responsive layouts. Preserve existing demo anchors.
 
-Deliver updates through a checked pull request to the canonical GitHub repository. A downloadable copy should use the repository paths as written here, not be the only location of the changes. GitHub's source archive provides the same project tree as the verified commit.
+Deliver updates through a checked pull request to the canonical GitHub repository. Commit the production implementation, supporting assets and one rendered screenshot per converted source ID at the ledger's repository paths. A ZIP does not substitute for committed assets.
 
 ## Production variant gate
 
@@ -103,7 +103,8 @@ not as new standalone exports.
 | Searchable MultiSelect with removable chips and optional checkbox indicators | 3 |
 | Searchable MultiSelect with native dialog confirmation for new labels | 1 |
 | Inline and end-aligned ToastStack: status, action, promise and semantic color | 8 |
-| **Total** | **548 of 600** |
+| ResizablePane vertical, nested two-axis, and marked-grip compositions | 3 |
+| **Total** | **551 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
