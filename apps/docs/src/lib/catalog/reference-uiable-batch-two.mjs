@@ -17,7 +17,7 @@ const rows = [
   ["button-size", "Button Size", "https://uiable.com/components/button", "button", ["button"]],
   ["button-social", "Button Social", "https://uiable.com/components/button", "button", ["button"]],
   ["button-toggle", "Button Toggle", "https://uiable.com/components/button", "button", ["button"]],
-  ["button-with-badge", "Button With Badge", "https://uiable.com/components/button", "button", ["button", "badge"]],
+  ["button-with-badge", "Button With Badge", "https://uiable.com/components/button", "button", ["button"]],
   ["checkbox-basic", "Checkbox Basic", "https://uiable.com/components/checkbox", "checkbox", ["checkbox"]],
   ["checkbox-colors", "Checkbox Colors", "https://uiable.com/components/checkbox", "checkbox", ["checkbox"]],
   ["checkbox-description", "Checkbox Description", "https://uiable.com/components/checkbox", "checkbox", ["checkbox"]],

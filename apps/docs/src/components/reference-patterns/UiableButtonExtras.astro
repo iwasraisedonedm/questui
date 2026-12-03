@@ -1,5 +1,5 @@
 ---
-import { Badge, Button, Separator } from 'questui';
+import { Button, Separator } from 'questui';
 import { referenceNativeButton } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
@@ -18,7 +18,7 @@ const animated=['animated','animated-border','animated-gradient'].includes(id);
 ---
 <tui-uiable-button-extra class="tui-flow">
   {config && <Button {...recipe?.props} href={'#'+config[1]} aria-label={id==='icon'?config[0]:undefined}>{id==='icon'?<span aria-hidden="true">↑</span>:config[0]}</Button>}
-  {id==='link' && <a class="text-terminal-accent underline" href="#schedule-window">Inspect sample schedule</a>}
+  {id==='link' && <Button variant="link" href="/operations-guide/">Read the operations guide</Button>}
   {animated && <Button href="#run-now" variant="outline" class:list={['ui2-motion','ui2-motion--'+id]}>
     <span>{id==='animated'?'Inspect activity':id==='animated-border'?'Open workspace':'Read field notes'}</span><span class="ui2-motion-mark" aria-hidden="true">→</span>
   </Button>}
@@ -26,8 +26,9 @@ const animated=['animated','animated-border','animated-gradient'].includes(id);
     <Button href="#run-now">Get started</Button><Button href="#schedule-window" aria-label="Return to schedule"><span aria-hidden="true">↑</span></Button>
   </div>}
   {id==='size' && <div class="tui-flow">
-    {(['sm','md','lg'] as const).map((size,i)=><div class="tui-inline-flow"><Button {size} href="#run-now">{['Compact','Standard','Large'][i]}</Button>
-      <Button {size} variant="outline" href="#schedule-window" aria-label={`${size} schedule`}><span aria-hidden="true">↗</span></Button>
+    {(['xs','sm','md','lg'] as const).map((size,i)=><div class="tui-inline-flow">
+      <Button {size} href="/catalog/">{['Extra small','Small','Default','Large'][i]} catalog</Button>
+      <Button {size} iconOnly variant="outline" href="/operations-guide/" aria-label={`Open guide, ${size} icon`}><span aria-hidden="true">↗</span></Button>
     </div>)}
   </div>}
   {id==='social' && <div class="tui-inline-flow items-stretch">
@@ -38,9 +39,14 @@ const animated=['animated','animated-border','animated-gradient'].includes(id);
     <Button size="sm" variant="outline" data-button-theme aria-pressed="false"><span aria-hidden="true">◐</span> Contrast</Button>
     <p class="tui-frame tui-cell-inset ui2-theme-sample">Local preview</p>
   </div>}
-  {id==='with-badge' && <div class="tui-flow">
-    <Button size="sm" variant="outline" aria-label="Open three unread notifications" aria-expanded="false" aria-controls="ui2-notice-list" data-button-badge>Inbox <Badge tone="danger">3</Badge></Button>
-    <ul id="ui2-notice-list" hidden class="tui-flow"><li>Build complete</li><li>Review requested</li><li>Queue updated</li></ul>
+  {id==='with-badge' && <Button size="sm" iconOnly attention variant="outline" aria-label="Open inbox, 3 unread" href="/reference-patterns/#reference-unread-notifications">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M3 11h10l-1.5-2V6a3.5 3.5 0 0 0-7 0v3L3 11zm4 2h2"/>
+    </svg>
+  </Button>}
+  {id==='with-badge' && <div id="reference-unread-notifications" class="tui-flow">
+    <p class="tui-type-meta">Sample inbox · 3 unread</p>
+    <ul><li>Build complete</li><li>Review requested</li><li>Queue updated</li></ul>
   </div>}
   {(id==='ai'||id==='contextual-feedback') && <div class="tui-flow">
     <Button size="sm" variant="outline" data-button-job={id}>
@@ -55,11 +61,6 @@ const animated=['animated','animated-border','animated-gradient'].includes(id);
     connectedCallback() {
       const theme=this.querySelector<HTMLButtonElement>('[data-button-theme]');
       if(theme)theme.onclick=()=>{const active=theme.getAttribute('aria-pressed')!=='true';theme.setAttribute('aria-pressed',String(active));theme.parentElement?.toggleAttribute('data-inverse',active);};
-      const badge=this.querySelector<HTMLButtonElement>('[data-button-badge]');
-      if(badge)badge.onclick=()=>{
-        const panel=document.getElementById(badge.getAttribute('aria-controls')??'');
-        if(!panel)return;panel.hidden=!panel.hidden;badge.setAttribute('aria-expanded',String(!panel.hidden));
-      };
       const job=this.querySelector<HTMLButtonElement>('[data-button-job]');
       const label=job?.querySelector('[data-button-job-label]');
       const status=this.querySelector('[data-button-job-status]');

@@ -61,6 +61,7 @@ not as new standalone exports.
 | Native input layouts, validation, search and form compositions | 8 |
 | Editable ComboBox selection, highlight, clear and error recipes | 7 |
 | EmptyState media, surfaces, search, and native file recipes | 8 |
+| Button sizes, icons, link actions, pending, unread and copy | 9 |
 | Connected conversation commands, task popover, and real clipboard actions | 3 |
 | Choice cards, verification, and responsive profile fields | 3 |
 | Compact display and selection calendars | 6 |
@@ -91,9 +92,9 @@ not as new standalone exports.
 | Profile form with two named fields, hints, and errors | 1 |
 | Feedback sheet and four-sided native modal placements | 2 |
 | Bottom feedback drawer with clearable star rating and review | 1 |
-| **Total** | **497 of 600** |
+| **Total** | **506 of 600** |
 
-The remaining 103 source matches are not production variants. Continue with
+The remaining 94 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -129,6 +130,17 @@ blocked date is rejected when scripting is available; always repeat validation
 on the server, especially for native fallback requests. Named TimePicker
 fields carry wall-clock times separately from ISO calendar dates.
 
+
+### Essential button recipes
+
+Use link styling for a native Button action or a genuine href; appearance
+does not choose the element's semantics. Text and icon-only Buttons share
+the same size scale, from xs through lg. Name icon-only controls. Bind
+pending to real host work, show progress text, and omit duplicate status
+announcements from decorative spinners. Bind attention to actual unread
+state and expose that state in the notification button's name. For a copy
+icon, provide the actual value and an accessible action label; the check
+appears only when the browser confirms the write.
 
 ### Connected disclosures and clipboard actions
 
