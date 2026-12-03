@@ -61,6 +61,7 @@ not as new standalone exports.
 | Native input layouts, validation, search and form compositions | 8 |
 | Editable ComboBox selection, highlight, clear and error recipes | 7 |
 | EmptyState media, surfaces, search, and native file recipes | 8 |
+| Compact display and selection calendars | 6 |
 | Native date selections, inline calendars, and named time controls | 11 |
 | Date range calendars and native paired date inputs | 3 |
 | Grouped and inline-completion ComboBox recipes | 3 |
@@ -88,9 +89,9 @@ not as new standalone exports.
 | Profile form with two named fields, hints, and errors | 1 |
 | Feedback sheet and four-sided native modal placements | 2 |
 | Bottom feedback drawer with clearable star rating and review | 1 |
-| **Total** | **485 of 600** |
+| **Total** | **491 of 600** |
 
-The remaining 115 source matches are not production variants. Continue with
+The remaining 109 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -126,6 +127,17 @@ blocked date is rejected when scripting is available; always repeat validation
 on the server, especially for native fallback requests. Named TimePicker
 fields carry wall-clock times separately from ISO calendar dates.
 
+
+### Compact month calendars
+
+Opt into `Calendar mode="compact"` for a month display or a single/multiple
+selection grid. Display dates are not controls. Selection uses a named native
+radio or checkbox; multiple values are repeated fields. The initial month is
+usable without script. With script, month navigation preserves selections,
+including those no longer visible. Supply real ISO dates, an actual form action,
+and validate the request server-side. The dropdown caption navigates without
+changing a value; labeled presets select an explicit caller-provided date.
+Week numbers use Sunday weeks by default, or ISO numbering with `firstDay={1}`.
 
 ### Date range composition
 

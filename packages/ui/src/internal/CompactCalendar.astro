@@ -1,0 +1,268 @@
+---
+import {parseDate,isoDate,shiftDate,monthStart,weekStart,dateLabel,calendarWeekNumber} from './calendar';
+type Preset={label:string; date:string};
+interface Props {
+  date:string;
+  label?:string;
+  today?:string;
+  firstDay?:0|1;
+  class?:string;
+  showOutsideDays?:boolean;
+  weekNumbers?:boolean;
+  caption?:'label'|'dropdown';
+  min?:string;
+  max?:string;
+  name?:string;
+  selection?:'display'|'single'|'multiple';
+  values?:string[];
+  presets?:Preset[];
+}
+const {date,label='Calendar',today,firstDay=0,class:className,showOutsideDays=false,weekNumbers=false,caption='label',min,max,name,selection='display',values=[],presets=[]}=Astro.props;
+const valid=(value?:string)=>Boolean(value&&value>='0001-01-01'&&parseDate(value));
+const lower=valid(min)?min!:'0001-01-01';
+const upper=valid(max)?max!:'9999-12-31';
+const anchor=valid(date)?monthStart(parseDate(date<lower?lower:date>upper?upper:date)!):null;
+const allowed=(key:string)=>valid(key)&&key>=lower&&key<=upper;
+const inputType=name&&selection!=='display'?selection==='multiple'?'checkbox':'radio':undefined;
+const selected=inputType?[...new Set(values.filter(allowed))].slice(0,inputType==='radio'?1:undefined):[];
+const shortcuts=inputType==='radio'?presets.filter(p=>p.label.trim()&&allowed(p.date)):[];
+const year=anchor?.getUTCFullYear()??2000;
+const firstYear=Math.max(Number(lower.slice(0,4)),year-5);
+const lastYear=Math.min(Number(upper.slice(0,4)),year+5);
+const headingId='tui-compact-calendar-'+crypto.randomUUID();
+const days=anchor?Array.from({length:42},(_,i)=>shiftDate(weekStart(anchor,firstDay),i)):[];
+const rows=Array.from({length:6},(_,i)=>days.slice(i*7,i*7+7));
+const visible=(d:Date)=>d.getUTCFullYear()>=1&&d.getUTCFullYear()<=9999&&(showOutsideDays||d.getUTCMonth()===anchor?.getUTCMonth());
+const shown=new Set(days.filter(visible).map(isoDate));
+const offscreenSelected=selected.filter(key=>!shown.has(key));
+---
+<tui-compact-calendar class:list={['compact-calendar',className]} role="group" aria-label={label}
+  data-month={anchor?isoDate(anchor):undefined} data-week={weekNumbers?'1':undefined} data-first={firstDay}
+  data-outside={showOutsideDays?'1':undefined} data-today={today} data-min={lower} data-max={upper}
+  data-name={name} data-input={inputType} data-values={JSON.stringify(selected)}>
+  {anchor&&lower<=upper?<>
+  <header>
+    <button type="button" aria-label="Previous month" data-month-step="-1" hidden>‹</button>
+    <strong id={headingId} data-month-label aria-live="polite">{dateLabel(anchor,{month:'long',year:'numeric'})}</strong>
+    {caption==='dropdown'&&<div data-calendar-caption hidden>
+      <select aria-label="Month" data-calendar-month>{Array.from({length:12},(_,i)=>{
+        const month=new Date(anchor);month.setUTCMonth(i);
+        return <option value={i} selected={i===anchor.getUTCMonth()}>{dateLabel(month,{month:'short'})}</option>;
+      })}</select>
+      <select aria-label="Year" data-calendar-year>{Array.from({length:lastYear-firstYear+1},(_,i)=>firstYear+i).map(y=><option value={y} selected={y===year}>{y}</option>)}</select>
+    </div>}
+    <button type="button" aria-label="Next month" data-month-step="1" hidden>›</button>
+  </header>
+  <table aria-labelledby={headingId}>
+    <thead><tr>
+      {weekNumbers&&<th scope="col" abbr={firstDay===1?"ISO week number":"Week number"}>Wk</th>}
+      {days.slice(0,7).map(day=><th scope="col" abbr={dateLabel(day,{weekday:'long'})}>{dateLabel(day,{weekday:'short'})}</th>)}
+    </tr></thead>
+    <tbody>{rows.map(row=><tr>
+      {weekNumbers&&<th scope="row"><span class="sr-only">Week </span>{calendarWeekNumber(row[0]!,firstDay)}</th>}
+      {row.map(day=>{
+        const key=isoDate(day),outside=day.getUTCMonth()!==anchor.getUTCMonth();
+        return <td data-outside={outside?'true':undefined}>
+          {visible(day)&&(inputType?<label>
+            <input type={inputType} name={name} value={key} checked={selected.includes(key)} disabled={!allowed(key)} aria-label={dateLabel(day)} aria-current={key===today?'date':undefined}/>
+            <span aria-hidden="true">{day.getUTCDate()}</span>
+          </label>:<time datetime={key} aria-current={key===today?'date':undefined}>{day.getUTCDate()}</time>)}
+        </td>;
+      })}
+    </tr>)}</tbody>
+  </table>
+  <div data-calendar-offscreen hidden={inputType!=='radio'||offscreenSelected.length===0}>
+    {offscreenSelected.map(key=>inputType==='radio'
+      ? <label>Selected outside this month: <input type="radio" name={name} value={key} checked /> {dateLabel(parseDate(key)!)}</label>
+      : <input type="hidden" name={name} value={key}/>)}
+  </div>
+  {shortcuts.length>0&&<footer data-calendar-presets hidden>{shortcuts.map(p=><button type="button" data-preset-date={p.date}>{p.label}</button>)}</footer>}
+  </>:<p>Calendar dates are unavailable.</p>}
+</tui-compact-calendar>
+<style is:global>
+  .compact-calendar{display:block;inline-size:min(100%,21rem);border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel);font-family:var(--tui-font-mono);font-size:var(--tui-type-xs)}
+  .compact-calendar [hidden]{display:none}
+  .compact-calendar header{display:flex;align-items:center;justify-content:space-between;gap:var(--tui-space-1);min-block-size:2rem;padding:var(--tui-space-1);border-block-end:1px solid var(--tui-line)}
+  .compact-calendar header strong{flex:1;text-align:center}
+  .compact-calendar[data-dropdown] header strong{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .compact-calendar [data-calendar-caption]{display:flex;gap:var(--tui-space-1)}
+  .compact-calendar [data-calendar-caption][hidden]{display:none}
+  .compact-calendar table{table-layout:fixed;inline-size:100%;border-collapse:collapse;text-align:center}
+  .compact-calendar th,.compact-calendar td{block-size:1.75rem;padding:0}
+  .compact-calendar th,.compact-calendar td[data-outside]{color:var(--tui-muted)}
+  .compact-calendar td>label,.compact-calendar td>time{position:relative;display:grid;place-items:center;block-size:1.75rem}
+  .compact-calendar td>label:has(input:disabled){color:var(--tui-muted);text-decoration:line-through}
+  .compact-calendar td>label input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .compact-calendar td>label input:disabled{cursor:not-allowed}
+  .compact-calendar td>label>span{display:grid;place-items:center;inline-size:100%;block-size:100%;pointer-events:none}
+  .compact-calendar [aria-current=date],.compact-calendar input[aria-current=date]+span{text-decoration:underline}
+  .compact-calendar input:not(:disabled,:checked):hover+span{background:var(--tui-raised)}
+  .compact-calendar input:checked+span::after{content:"";position:absolute;inset-inline-end:2px;inset-block-start:2px;inline-size:3px;block-size:3px;background:currentColor}
+  .compact-calendar input:checked+span{background:var(--tui-accent);color:var(--tui-accent-strong)}
+  .compact-calendar input:focus-visible+span,.compact-calendar :is(button,select):focus-visible{outline:2px solid var(--tui-accent);outline-offset:-2px}
+  .compact-calendar input:checked:focus-visible+span{outline-color:var(--tui-accent-strong)}
+  .compact-calendar footer{display:flex;flex-wrap:wrap;gap:var(--tui-space-1);padding:var(--tui-space-1);border-block-start:1px solid var(--tui-line)}
+  .compact-calendar :is(button,select){min-block-size:1.5rem;min-inline-size:1.5rem;padding-inline:var(--tui-space-1);border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-panel);color:var(--tui-fg);font:inherit}
+  .compact-calendar button:disabled{opacity:var(--tui-semantic-state-disabled-opacity);cursor:not-allowed}
+  .compact-calendar button:not(:disabled){cursor:pointer}
+  .compact-calendar select{max-inline-size:6rem}
+  @media(forced-colors:active){.compact-calendar input:checked+span{forced-color-adjust:none;background:Highlight;color:HighlightText}.compact-calendar input:focus-visible+span,.compact-calendar :is(button,select):focus-visible{outline-color:CanvasText}.compact-calendar input:checked:focus-visible+span{outline-color:HighlightText}}
+</style>
+<script>
+  import {parseDate,isoDate,shiftDate,weekStart,dateLabel,calendarWeekNumber} from './calendar';
+  class TuiCompactCalendar extends HTMLElement {
+    private lifetime?:AbortController;
+    connectedCallback(){
+      if(this.lifetime)return;
+      const initialMonth=parseDate(this.dataset.month??'');
+      const body=this.querySelector('tbody');
+      const heading=this.querySelector('[data-month-label]');
+      const offscreen=this.querySelector<HTMLElement>('[data-calendar-offscreen]');
+      const previous=this.querySelector<HTMLButtonElement>('[data-month-step="-1"]');
+      const next=this.querySelector<HTMLButtonElement>('[data-month-step="1"]');
+      if(!initialMonth||!body||!heading||!offscreen||!previous||!next)return;
+      this.lifetime=new AbortController();
+      const {signal}=this.lifetime;
+      const caption=this.querySelector<HTMLElement>('[data-calendar-caption]');
+      const monthSelect=caption?.querySelector<HTMLSelectElement>('[data-calendar-month]');
+      const yearSelect=caption?.querySelector<HTMLSelectElement>('[data-calendar-year]');
+      const min=this.dataset.min??'0001-01-01',max=this.dataset.max??'9999-12-31';
+      const minMonth=min.slice(0,7),maxMonth=max.slice(0,7);
+      const firstYear=yearSelect?.options[0]?.value,lastYear=yearSelect?.options[yearSelect.options.length-1]?.value;
+      const week=Boolean(this.dataset.week);
+      const firstDay=this.dataset.first==='1'?1:0;
+      const inputType=this.dataset.input;
+      const name=this.dataset.name;
+      const initial:string[]=JSON.parse(this.dataset.values??'[]');
+      let selected=new Set(initial);
+      const controls=()=>Array.from(body.querySelectorAll('input'));
+      let activeMonth=initialMonth;
+      const hiddenValues=()=>{
+        offscreen.hidden=true;
+        const visible=new Set(controls().map(input=>input.value));
+        offscreen.replaceChildren(...[...selected].filter(key=>!visible.has(key)).map(key=>{
+          const input=document.createElement('input');
+          input.type='hidden';input.name=name??'';input.value=key;
+          return input;
+        }));
+      };
+      const monthAt=(base:Date,year:number,month:number)=>{
+        const result=new Date(base);
+        result.setUTCFullYear(year,month,1);
+        return result;
+      };
+      const delta=(offset:number)=>monthAt(activeMonth,activeMonth.getUTCFullYear(),activeMonth.getUTCMonth()+offset);
+      const monthEnabled=(d:Date)=>{
+        const year=d.getUTCFullYear();
+        if(year<1||year>9999||(firstYear&&year<Number(firstYear))||(lastYear&&year>Number(lastYear)))return false;
+        const key=isoDate(d).slice(0,7);
+        return key>=minMonth&&key<=maxMonth;
+      };
+      const syncNavigation=()=>{
+        previous.disabled=!monthEnabled(delta(-1));
+        next.disabled=!monthEnabled(delta(1));
+        if(monthSelect){
+          Array.from(monthSelect.options).forEach((option,i)=>{option.disabled=!monthEnabled(monthAt(activeMonth,activeMonth.getUTCFullYear(),i));});
+          monthSelect.value=String(activeMonth.getUTCMonth());
+        }
+        if(yearSelect)yearSelect.value=String(activeMonth.getUTCFullYear());
+      };
+      const render=(month:Date)=>{
+        if(!monthEnabled(month))return;
+        activeMonth=month;
+        heading.textContent=dateLabel(month,{month:'long',year:'numeric'});
+        const first=weekStart(month,firstDay);
+        const fragment=document.createDocumentFragment();
+        for(let row=0;row<6;row++){
+          const tr=document.createElement('tr');
+          const monday=shiftDate(first,row*7);
+          if(week){
+            const th=document.createElement('th');
+            const sr=document.createElement('span');sr.className='sr-only';sr.textContent='Week ';
+            th.scope='row';th.append(sr,String(calendarWeekNumber(monday,firstDay)));
+            tr.append(th);
+          }
+          for(let column=0;column<7;column++){
+            const day=shiftDate(monday,column);
+            const cell=document.createElement('td');
+            const outside=day.getUTCMonth()!==month.getUTCMonth();
+            if(outside)cell.dataset.outside='true';
+            if(day.getUTCFullYear()>=1&&day.getUTCFullYear()<=9999&&(!outside||this.dataset.outside)){
+              const key=isoDate(day);
+              const today=key===this.dataset.today;
+              if(inputType&&name){
+                const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span');
+                input.type=inputType;input.name=name;input.value=key;input.defaultChecked=initial.includes(key);
+                input.checked=selected.has(key);
+                input.disabled=key<min||key>max;
+                input.setAttribute('aria-label',dateLabel(day));
+                if(today)input.setAttribute('aria-current','date');
+                text.textContent=String(day.getUTCDate());text.setAttribute('aria-hidden','true');
+                label.append(input,text);cell.append(label);
+              }else{
+                const time=document.createElement('time');
+                time.dateTime=key;time.textContent=String(day.getUTCDate());
+                if(today)time.setAttribute('aria-current','date');
+                cell.append(time);
+              }
+            }
+            tr.append(cell);
+          }
+          fragment.append(tr);
+        }
+        body.replaceChildren(fragment);
+        hiddenValues();
+        syncNavigation();
+      };
+      body.addEventListener('change',event=>{
+        const input=event.target;
+        if(!(input instanceof HTMLInputElement))return;
+        if(inputType==='radio')selected.clear();
+        if(input.checked)selected.add(input.value);
+        else selected.delete(input.value);
+        hiddenValues();
+      },{signal});
+      const navigate=(offset:number,trigger:HTMLButtonElement)=>{
+        render(delta(offset));
+        if(trigger.disabled)(offset>0?previous:next).focus();
+      };
+      previous.addEventListener('click',()=>navigate(-1,previous),{signal});
+      next.addEventListener('click',()=>navigate(1,next),{signal});
+      monthSelect?.addEventListener('change',()=>render(monthAt(activeMonth,activeMonth.getUTCFullYear(),Number(monthSelect.value))),{signal});
+      yearSelect?.addEventListener('change',()=>{
+        const yr=Number(yearSelect.value);
+        const target=monthAt(activeMonth,yr,activeMonth.getUTCMonth());
+        const candidates=Array.from({length:12},(_,i)=>monthAt(activeMonth,yr,i)).filter(monthEnabled);
+        const nearest=candidates.sort((a,b)=>Math.abs(+a-+target)-Math.abs(+b-+target))[0];
+        if(nearest)render(nearest);
+      },{signal});
+      const shortcuts=this.querySelector<HTMLElement>('[data-calendar-presets]');
+      shortcuts?.querySelectorAll<HTMLButtonElement>('button').forEach(button=>button.addEventListener('click',()=>{
+        const key=button.dataset.presetDate??'';
+        const date=parseDate(key);
+        if(!date||key<min||key>max)return;
+        const month=monthAt(date,date.getUTCFullYear(),date.getUTCMonth());
+        if(!monthEnabled(month))return;
+        selected=new Set([key]);
+        render(month);
+        const input=controls().find(option=>option.value===key);
+        input?.dispatchEvent(new Event('input',{bubbles:true}));
+        input?.dispatchEvent(new Event('change',{bubbles:true}));
+      },{signal}));
+      this.closest('form')?.addEventListener('reset',event=>{
+        queueMicrotask(()=>{
+          if(event.defaultPrevented)return;
+          selected=new Set(initial);
+          render(initialMonth);
+        });
+      },{signal});
+      hiddenValues();
+      syncNavigation();
+      previous.hidden=next.hidden=false;
+      if(caption){caption.hidden=false;this.dataset.dropdown='';}
+      if(shortcuts)shortcuts.hidden=false;
+    }
+    disconnectedCallback(){this.lifetime?.abort();this.lifetime=undefined;}
+  }
+  if(!customElements.get('tui-compact-calendar'))customElements.define('tui-compact-calendar',TuiCompactCalendar);
+</script>

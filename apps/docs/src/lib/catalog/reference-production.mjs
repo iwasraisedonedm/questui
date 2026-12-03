@@ -315,6 +315,30 @@ export function referenceDateSelection(id) {
   };
 }
 
+const compactCalendars = /** @type {const} */ ({
+  'nine-calendar-demo': ['compact-display',{selection:'display',showOutsideDays:true},false],
+  'nine-calendar-multiple-demo': ['compact-multiple-outside',{selection:'multiple',showOutsideDays:true},false],
+  'uiable-calendar-caption': ['compact-caption',{selection:'single',caption:'dropdown'},false],
+  'uiable-calendar-multiple': ['compact-multiple-card',{selection:'multiple'},true],
+  'uiable-calendar-presets': ['compact-presets',{selection:'single'},true],
+  'uiable-calendar-week-numbers': ['compact-week-numbers',{selection:'single',weekNumbers:true},true],
+});
+
+/** @param {string} id */
+export function referenceCompactCalendar(id) {
+  if (!Object.hasOwn(compactCalendars,id)) return undefined;
+  const [variant,props,card]=compactCalendars[/** @type {keyof typeof compactCalendars} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('Calendar'), registry:'/r/calendar.json', variant, props:{mode:/** @type {const} */ ('compact'),...props},
+    ...(card?{parts:[{exportName:'Card',registry:'/r/card.json',props:{}}]}:{}),
+    contentNote:(props.selection==='display'?'Pass a real YYYY-MM-DD date to show its month and adjacent dates. No selections are taken.':'Pass a real YYYY-MM-DD month anchor, a unique field name, optional initial values and date limits. The surrounding form owns the action; validate dates on the server.')
+      +(props.selection==='multiple'?' Read the repeated field with FormData.getAll(name).':'')
+      +(variant==='compact-caption'?' Month and year dropdowns navigate without making a selection.':'')
+      +(variant==='compact-presets'?' Supply labeled preset dates computed from the host’s calendar; each shortcut selects that date and shows its month.':'')
+      +(variant==='compact-week-numbers'?' Week numbers follow US Sunday weeks by default; firstDay={1} opts into ISO Monday weeks.':''),
+  };
+}
+
 const emptyCases = /** @type {const} */ ({
   'uiable-empty-avatar': ['avatar', {}, ['Avatar','Button'], ['media','actions'], 'Supply the actual person and give informative portraits a name. Link to your contact or operator details route.'],
   'uiable-empty-avatar-group': ['avatar-group', {}, ['Avatar','Button'], ['media','actions'], 'Supply your real people or decorative placeholders. Name meaningful portraits or hide decorative ones as a group. Link to your members or invitation screen.'],
@@ -1133,7 +1157,7 @@ export function referenceProduction(id) {
   if (field) return field;
   const command = referenceCommandPalette(id);
   if (command) return command;
-  const date = referenceDateRangeSelection(id) ?? referenceDateSelection(id);
+  const date = referenceDateRangeSelection(id) ?? referenceDateSelection(id) ?? referenceCompactCalendar(id);
   if (date) return date;
   const empty = referenceEmptyState(id);
   if (empty) return empty;
