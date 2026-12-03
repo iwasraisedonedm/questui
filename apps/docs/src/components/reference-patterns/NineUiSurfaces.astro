@@ -20,7 +20,7 @@ const index=calendar[id as keyof typeof calendar];
 const menu = {'context-menu-demo':'context-menu','menubar-demo':'menubar','navigation-menu-demo':'navigation-menu'} as const;
 const menuFamily=menu[id as keyof typeof menu];
 const panel = id.startsWith('sheet-') || id==='drawer-demo';
-const sides=id==='sheet-sides-demo'?['top','left','right','bottom'] as const:id==='sheet-demo'?['right'] as const:['bottom'] as const;
+const sides=id==='sheet-sides-demo'?['top','right','bottom','left'] as const:id==='sheet-demo'?['right'] as const:['bottom'] as const;
 const emoji = id.startsWith('emoji-picker');
 const EmojiShell = id==='emoji-picker-popover-demo'?'details':'div';
 const symbols=[{value:'✓',label:'Check'},{value:'◇',label:'Diamond'},{value:'✦',label:'Star'},{value:'↻',label:'Refresh'},{value:'△',label:'Triangle'}];
@@ -41,8 +41,8 @@ const items=[
   {panel && <div class="tui-inline-flow">
     {sides.map(side => <Drawer
       id={stem+'-'+side}
-      side={side==='top'?'bottom':side}
-      class={side==='top'?'nine-top-sheet':undefined}
+      {side}
+      description={id.startsWith('sheet-')?'Preview a feedback form. This example sends nothing.':undefined}
       title={id==='drawer-demo'?'Review the workspace':'Feedback panel'}
       trigger={id==='sheet-sides-demo'?('Open '+side):id==='sheet-demo'?'Open sheet':'Open drawer'}
     >
@@ -52,9 +52,9 @@ const items=[
           {[1,2,3,4,5].map(n=><label><input type="radio" name={stem+'-rating'} value={n} /> {n}</label>)}
         </fieldset>}
         <Label for={stem+'-text-'+side}>Sample feedback</Label>
-        <Textarea id={stem+'-text-'+side} rows={3} size="sm" placeholder="No feedback is sent" />
+        <Textarea id={stem+'-text-'+side} name="feedback" required={id.startsWith('sheet-')} rows={3} size="sm" placeholder="No feedback is sent" />
         <div class="tui-inline-flow">
-          <Button type="submit" size="sm" value="cancel" variant="quiet">Close</Button>
+          <Button type="submit" formnovalidate size="sm" value="cancel" variant="quiet">Close</Button>
           <Button type="submit" size="sm" value="review">Done</Button>
         </div>
       </form>
@@ -165,6 +165,5 @@ const items=[
   if(!customElements.get('tui-nine-surfaces'))customElements.define('tui-nine-surfaces',TuiNineSurfaces);
 </script>
 <style is:global>
-  .nine-top-sheet[open] { inset-block-start:0; inset-block-end:auto; animation:none; }
   .nine-file-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tui-space-2);overflow-wrap:anywhere; }
 </style>

@@ -1,23 +1,41 @@
 ---
-type Props = { title: string; trigger?: string; id?: string; side?: 'left' | 'right' | 'bottom'; class?: string };
-const { title, trigger = 'Open panel', id, side = 'right', class: className } = Astro.props;
+type Props = { title: string; description?: string; trigger?: string; id?: string; side?: 'top' | 'left' | 'right' | 'bottom'; class?: string };
+const { title, description, trigger = 'Open panel', id, side = 'right', class: className } = Astro.props;
 const drawerId = id ?? `tui-drawer-${crypto.randomUUID()}`;
 ---
-<button type="button" class="tui-dialog-trigger" data-tui-dialog-open={drawerId}>{trigger}</button>
-<dialog id={drawerId} aria-labelledby={`${drawerId}-title`} class:list={['tui-drawer', `tui-drawer--${side}`, className]}>
+<button type="button" class="tui-dialog-trigger" commandfor={drawerId} command="show-modal" data-tui-drawer-open={drawerId}>{trigger}</button>
+<dialog id={drawerId} aria-labelledby={`${drawerId}-title`} aria-describedby={description ? `${drawerId}-description` : undefined} class:list={['tui-drawer', `tui-drawer--${side}`, className]}>
   <header class="tui-dialog__header"><h2 id={`${drawerId}-title`}>{title}</h2><form method="dialog"><button type="submit" aria-label="Close panel">×</button></form></header>
-  <div class="tui-dialog__body"><slot /></div>
+  <div class="tui-dialog__body">{description && <p id={`${drawerId}-description`} class="tui-type-meta mb-2">{description}</p>}<slot /></div>
 </dialog>
 <script>
   document.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const openButton = target.closest<HTMLButtonElement>('[data-tui-dialog-open]');
-    const dialog = openButton ? document.getElementById(openButton.dataset.tuiDialogOpen ?? '') : null;
-    if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+    const openButton = target.closest<HTMLButtonElement>('[data-tui-drawer-open], [data-tui-dialog-open]');
+    const dialog = openButton ? document.getElementById(openButton.dataset.tuiDrawerOpen ?? openButton.dataset.tuiDialogOpen ?? '') : null;
+    const hasNativeCommand = openButton?.hasAttribute('commandfor') && 'commandForElement' in openButton;
+    if (dialog instanceof HTMLDialogElement && dialog.classList.contains('tui-drawer') && !dialog.open && !hasNativeCommand && !event.defaultPrevented) dialog.showModal();
     else if (target instanceof HTMLDialogElement && target.classList.contains('tui-drawer') && target.open) {
       const rect = target.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) target.close();
     }
   });
 </script>
+
+<style>
+  .tui-drawer--top {
+    inset: 0 0 auto;
+    margin: 0 0 auto;
+    width: 100%;
+    height: min(70dvh, 34rem);
+    border-inline: 0;
+    border-block: var(--tui-geometry-border) solid var(--tui-accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tui-drawer--top[open] { animation: tui-sheet-from-top 140ms ease-out; }
+    .tui-drawer--bottom[open] { animation: tui-sheet-from-bottom 140ms ease-out; }
+    @keyframes tui-sheet-from-top { from { opacity:.4; transform:translateY(-1rem); } }
+    @keyframes tui-sheet-from-bottom { from { opacity:.4; transform:translateY(1rem); } }
+  }
+</style>

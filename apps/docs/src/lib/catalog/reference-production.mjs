@@ -1171,6 +1171,11 @@ export function referenceProduction(id) {
   if (otp) return otp;
   const overview = referenceOverviewChoice(id);
   if (overview) return overview;
+  if (id === 'nine-sheet-demo' || id === 'nine-sheet-sides-demo') return {
+    exportName:'Drawer', registry:'/r/drawer.json', props:id==='nine-sheet-demo'?{side:'right'}:{},
+    parts:[{exportName:'Label',registry:'/r/label.json',props:{}},{exportName:'Textarea',registry:'/r/textarea.json',props:{rows:3,required:true}},{exportName:'Button',registry:'/r/button.json',props:{type:'submit',size:'sm'}}],
+    contentNote:(id==='nine-sheet-demo'?'Place the sheet at the right. ':'Use separate titled Drawer instances with side top, right, bottom and left and unique IDs. ')+'Give each panel an accessible title and description. Put a visibly labeled named Textarea in a caller-owned POST form. Use a native submitter for sending and a separate formmethod=dialog, formnovalidate button to close without sending or validating.',
+  };
   if (id === 'nine-form-demo') return {
     exportName:'FormField', registry:'/r/form-field.json', props:{appearance:'flow',required:true},
     parts:[{exportName:'Input',registry:'/r/input.json',props:{required:true}},{exportName:'Button',registry:'/r/button.json',props:{type:'submit'}}],
