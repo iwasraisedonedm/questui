@@ -274,6 +274,12 @@ export function referenceFormField(id) {
 
 /** @param {string} id */
 export function referenceDateRangeSelection(id) {
+  if(id==='uiable-calendar-custom-days')return {
+    exportName: /** @type {const} */ ('RangeCalendar'), registry:'/r/range-calendar.json', variant:'range-with-details',
+    props:{interactiveNavigation:true,firstDay:/** @type {const} */ (0),caption:/** @type {const} */ ('dropdown')},
+    parts:[{exportName:'Card',registry:'/r/card.json',props:{}}],
+    contentNote:'Provide dayDetails keyed by actual ISO dates: {text, label?}. Render each daily amount, availability note or status below the date, and use label for expanded speech (e.g. USD 120 per day). Set initial and permitted dates and submit through the host’s form; the server validates the actual range and recalculates any price.',
+  };
   if(id==='uiable-date-picker-range')return {
     exportName: /** @type {const} */ ('DateRangePicker'), registry:'/r/date-range-picker.json', variant:'date-fields', props:{required:true},
     contentNote:'Supply an actual label, starting values, optional date bounds, and separate startName and endName. Both are native date controls; check ordering and business rules on submission.',
@@ -350,6 +356,12 @@ const compactCalendars = /** @type {const} */ ({
 
 /** @param {string} id */
 export function referenceCompactCalendar(id) {
+  if(id==='uiable-calendar-dialog')return {
+    exportName: /** @type {const} */ ('Calendar'), registry:'/r/calendar.json', variant:'compact-dialog',
+    props:{mode:/** @type {const} */ ('compact'),presentation:/** @type {const} */ ('dialog')},
+    parts:[{exportName:'Card',registry:'/r/card.json',props:{}}],
+    contentNote:'Render outside the host form and pass its form ID. Supply the actual field name, default value and bounds. Confirm commits the draft to the one native named date input; Escape or Cancel leaves the prior value intact, and Clear resets the draft. With no scripts, type or pick the date directly in the native field.',
+  };
   if (!Object.hasOwn(compactCalendars,id)) return undefined;
   const [variant,props,card]=compactCalendars[/** @type {keyof typeof compactCalendars} */ (id)];
   return {

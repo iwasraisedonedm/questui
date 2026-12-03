@@ -214,6 +214,14 @@ const offscreenSelected=selected.filter(key=>!shown.has(key));
         hiddenValues();
         syncNavigation();
       };
+      this.addEventListener('questui:calendar-draft',event=>{
+        if(inputType!=='radio'||!(event instanceof CustomEvent)||typeof event.detail!=='string')return;
+        const key=event.detail;
+        const next=key>=min&&key<=max?parseDate(key):null;
+        selected=next?new Set([key]):new Set();
+        const month=next?monthAt(next,next.getUTCFullYear(),next.getUTCMonth()):activeMonth;
+        render(monthEnabled(month)?month:activeMonth);
+      },{signal});
       body.addEventListener('change',event=>{
         const input=event.target;
         if(!(input instanceof HTMLInputElement))return;

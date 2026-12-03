@@ -1,11 +1,13 @@
 ---
+import CalendarDialog from '../internal/CalendarDialog.astro';
 import CompactCalendar from '../internal/CompactCalendar.astro';
 import type { ComponentProps } from 'astro/types';
 import CalendarSurface from '../internal/CalendarSurface.astro';
 import type {CalendarEvent} from '../internal/calendar';
 type Schedule={date:string;events?:CalendarEvent[];firstDay?:0|1;today?:string;hrefForDate?:(date:string)=>string;previousHref?:string;nextHref?:string;label?:string;class?:string;mode?:'month'|'week'|'day'};
-type Compact=ComponentProps<typeof CompactCalendar> & {mode:'compact'};
-type Props=Schedule | Compact;
+type Compact=ComponentProps<typeof CompactCalendar> & {mode:'compact';presentation?:'inline'};
+type Appointment=ComponentProps<typeof CalendarDialog> & {mode:'compact';presentation:'dialog'};
+type Props=Schedule | Compact | Appointment;
 const props=Astro.props;
 ---
-{props.mode==='compact'?<CompactCalendar {...props}/>:<CalendarSurface {...props} mode={props.mode??'month'}/>}
+{props.mode==='compact'?(props.presentation==='dialog'?<CalendarDialog {...props}/>:<CompactCalendar {...props}/>):<CalendarSurface {...props} mode={props.mode??'month'}/>}
