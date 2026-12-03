@@ -1171,6 +1171,11 @@ export function referenceProduction(id) {
   if (otp) return otp;
   const overview = referenceOverviewChoice(id);
   if (overview) return overview;
+  if (id === 'nine-form-demo') return {
+    exportName:'FormField', registry:'/r/form-field.json', props:{appearance:'flow',required:true},
+    parts:[{exportName:'Input',registry:'/r/input.json',props:{required:true}},{exportName:'Button',registry:'/r/button.json',props:{type:'submit'}}],
+    contentNote:'In a native form use two FormField compositions for displayName and email, each with a unique forId matching the named Input id. Require a display name of at least three characters and a valid email. Link each input to its description and any server error by id, setting aria-invalid only when an error is present. Provide a real POST action and validate on the server; use native constraints without requiring a client form framework.',
+  };
   if (id === 'nine-card-demo') return {
     exportName:'Card', registry:'/r/card.json', props:{class:'max-w-96'}, slots:['footer'],
     parts:[
