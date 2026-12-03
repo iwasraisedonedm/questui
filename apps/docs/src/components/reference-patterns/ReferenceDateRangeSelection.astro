@@ -1,9 +1,19 @@
 ---
-import { DateRangePicker, RangeCalendar } from 'questui';
+import { Card, DateRangePicker, RangeCalendar } from 'questui';
 import type { referenceDateRangeSelection } from '../../lib/catalog/reference-production.mjs';
 interface Props { recipe: NonNullable<ReturnType<typeof referenceDateRangeSelection>>; }
 const {recipe}=Astro.props;
+const dayDetails=Object.fromEntries(Array.from({length:31},(_,i)=>{
+  const day=i+1;
+  const weekday=new Date(Date.UTC(2026,11,day)).getUTCDay();
+  const amount=weekday===0||weekday===6?120:100;
+  return ['2026-12-'+String(day).padStart(2,'0'),{text:'$'+amount,label:amount+' US dollars per day'}];
+}));
 ---
-{recipe.exportName==='RangeCalendar'
+{recipe.variant==='range-with-details' ? <Card class="max-w-sm">
+  <RangeCalendar {...recipe.props} month="2026-12" min="2026-11-01" max="2027-02-28"
+    label="Service dates and daily rates" startName="service_start" endName="service_end"
+    start="2026-12-08" end="2026-12-18" {dayDetails}/>
+</Card> : recipe.exportName==='RangeCalendar'
   ? <RangeCalendar {...recipe.props} month="2026-12" label="Service window" startName="service_start" endName="service_end"/>
   : <DateRangePicker {...recipe.props} label="Service window" startName="service_start" endName="service_end" start="2026-12-02" end="2026-12-08"/>}

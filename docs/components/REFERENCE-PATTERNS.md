@@ -93,7 +93,9 @@ not as new standalone exports.
 | Feedback sheet and four-sided native modal placements | 2 |
 | Bottom feedback drawer with clearable star rating and review | 1 |
 | Free-text Autocomplete: suggestions, groups, result caps, highlight, inline completion and fuzzy matching | 6 |
-| **Total** | **512 of 600** |
+| Range calendar with caller-owned daily details and month/year caption | 1 |
+| Native appointment calendar dialog with confirmed draft and date-field fallback | 1 |
+| **Total** | **514 of 600** |
 
 The remaining 94 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

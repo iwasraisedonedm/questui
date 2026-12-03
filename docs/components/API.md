@@ -599,3 +599,13 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 - `mode="native"` (default) uses a browser datalist. `mode="list"` adds a keyboard-operable list, and `mode="inline"` also offers a selected suffix while typing. Without scripts both enhanced modes fall back to the datalist and ordinary free-text submission.
 - `autoHighlight` marks the first match without changing the typed value. Enter accepts the active option; Escape closes the list without accepting it. Inline mode also accepts a completion with the forward arrow; blur and unaccepted form submission keep the typed text.
 - `limit` caps the displayed matches and reports how many are omitted. `match="fuzzy"` searches titles and descriptions, ignores case and accents and matches ordered abbreviations; descriptions stay display-only. No request is made for suggestions.
+
+
+### RangeCalendar daily details
+
+Pass `dayDetails` as ISO-date keys mapped to `{ text, label? }`. For a rate, use the formatted display amount for `text` and the spoken currency and unit for `label` (for example, `{ text: '$120', label: '120 US dollars per day' }`). Details are display-only; they do not affect availability, permitted endpoints, or what the native date fields submit. Treat rates and availability as host data and verify them again on the server. `interactiveNavigation` with `caption="dropdown"` adds bounded month and year selectors while preserving the chosen dates.
+
+
+### Calendar appointment dialog
+
+`<Calendar mode="compact" presentation="dialog" date="2026-12-01" name="appointment" form="booking" />` pairs a named native date field with a modal date grid. Render it **outside** the host's form and pass that form element's ID, so the modal's draft form stays separate. Optional `value`, `min`, `max` and `required` constrain the native field; use `title`, `label` and `description` for the host's appointment language. Confirm copies the draft to the native field and emits input/change events without submitting the host form. Cancel or Escape discards the draft, and Clear lets the user choose a different date. Without scripting the native field still works.
