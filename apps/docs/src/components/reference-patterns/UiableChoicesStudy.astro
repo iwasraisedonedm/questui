@@ -28,7 +28,15 @@ const swPairs:Record<string,string[]>={'choice-card':['Share across devices','En
 const toggleOptions:Record<string,string[]>={animated:['Like','Upvote'],disabled:['Unavailable','Unavailable outline'],icon:['Playback','Mute','Microphone','Visibility','Lock'],outline:['Italic','Bold'],sizes, text:['Italic']};
 const layoutLabels:Record<string,string[]>={'animated-toolbar':['Select','Hand','Pen','Shapes','Text','Eraser'],disabled:['Bold','Italic','Strike'], 'filled-icon':['Bookmark','Favorite','Star','Pin','Notify'],'font-weight-selector':['Light','Normal','Medium','Bold'],outline:['All','Missed'], sizes:['Top','Bottom','Left','Right'],spacing:['Top','Bottom','Left','Right'],vertical:['Bold','Italic','Underline']};
 const glyphs=['◇','▦','▣','±','◐','×'];
-const statusField=group&&!toggleGroup;
+const toolSet=[
+  {value:'select',label:'Select',glyph:'◇'},{value:'pan',label:'Hand',glyph:'✥'},
+  {value:'draw',label:'Pen',glyph:'╱'},{value:'shape',label:'Shapes',glyph:'□'},
+  {value:'text',label:'Text',glyph:'T'},{value:'erase',label:'Eraser',glyph:'×'},
+];
+const weights=[
+  {value:'300',label:'Light',sampleWeight:300},{value:'400',label:'Normal',sampleWeight:400},
+  {value:'500',label:'Medium',sampleWeight:500},{value:'700',label:'Bold',sampleWeight:700},
+] as const;
 const themedSwitch=sw&&(switchTreatment?.variant==='animated-theme'||switchTreatment?.variant==='toggle-theme');
 const pressed=referencePressedButton('uiable-'+id);
 ---
@@ -102,19 +110,20 @@ const pressed=referencePressedButton('uiable-'+id);
     disabled={variant==='disabled'} aria-pressed="false" aria-label={variant==='icon'?label:undefined} data-choice-toggle
   >{variant==='icon'?glyphs[i]:label}</Button>)}
 </div>}
-{group&&toggleGroup&&<SegmentedControl {...toggleGroup.props} name={stem} legend="Available tools"
+{group&&toggleGroup?.variant==='animated-tools'&&<div class="tui-flow" data-tool-choice>
+  <SegmentedControl {...toggleGroup.props} name={stem} legend="Drawing tool" options={toolSet} value="select" />
+  <div class="tui-frame tui-cell-inset tui-type-meta">
+    {toolSet.map(({value,label})=><span data-current-tool={value}>Active tool: {label}</span>)}
+  </div>
+</div>}
+{group&&toggleGroup?.variant==='weight-samples'&&<div class="tui-flow" data-font-weight-choice>
+  <SegmentedControl {...toggleGroup.props} name={stem} legend="Font weight" options={[...weights]} value="400" />
+  <p class="tui-frame tui-cell-inset" data-current-weight>Manifest reviewed before dispatch.</p>
+</div>}
+{group&&toggleGroup&&toggleGroup.variant!=='animated-tools'&&toggleGroup.variant!=='weight-samples'&&<SegmentedControl {...toggleGroup.props} name={stem} legend="Available tools"
   options={layoutLabels[variant].map((label,i)=>({label,value:label.toLowerCase(),disabled:variant==='disabled'&&i===1,
     glyph:variant==='filled-icon'?glyphs[i]:undefined,
     controlSize:toggleGroup.variant==='sizes'?toggleGroup.sizes[i%toggleGroup.sizes.length]:undefined}))}/>}
-{group&&!toggleGroup&&<fieldset class="tui-flow">
-  <legend class="tui-label">{variant==='font-weight-selector'?'Font weight':'Available tools'}</legend>
-  <div class:list={['tui-inline-flow',variant==='vertical'&&'ui2-choice-vertical',variant==='spacing'&&'gap-3']} data-choice-options>
-    {layoutLabels[variant].map((label,i)=><Button size={variant==='sizes'?(['sm','sm','md','lg'] as const)[i]:'sm'} variant={variant==='outline'?'outline':'secondary'}
-      disabled={variant==='disabled'&&i===1} aria-pressed="false" aria-label={variant==='filled-icon'?label:undefined} data-choice-toggle data-choice-label={label}
-    >{variant==='filled-icon'?glyphs[i]:label}</Button>)}
-  </div>
-  {variant==='font-weight-selector'&&<p class="tui-frame tui-cell-inset" data-choice-weight>Weight preview · Aa</p>}
-</fieldset>}
 {native&&<div class="tui-flow">
   <Select {...(selection?.exportName==='Select'?selection.props:{})} label="Region" name="region" aria-describedby={variant==='invalid'?stem+'-help':undefined}>
     <option value="">Choose region</option>
@@ -148,13 +157,10 @@ const pressed=referencePressedButton('uiable-'+id);
   <noscript><p class="tui-type-meta">Local preview requires JavaScript.</p></noscript>
   <p class="tui-type-body whitespace-pre-wrap break-all" data-text-preview-output hidden></p>
 </form>}
-{statusField&&<p role="status" class="tui-type-meta" data-ui2-feedback>Ready.</p>}
 </tui-uiable-choices>
 <script>
   class TuiUiableChoice extends HTMLElement{
     connectedCallback(){
-      const formType=this.dataset.kind,variant=this.dataset.choiceCase;
-      const level=this.querySelector<HTMLElement>('[data-ui2-feedback]');
       const tasksForm=this.querySelector<HTMLFormElement>('[data-tasks-preview]');
       const activation=tasksForm?.querySelector<HTMLFieldSetElement>('[data-tasks-activation]');
       const tasksStatus=tasksForm?.querySelector<HTMLElement>('[data-tasks-status]');
@@ -183,13 +189,7 @@ const pressed=referencePressedButton('uiable-'+id);
       }
       for(const control of this.querySelectorAll<HTMLButtonElement>('[data-choice-toggle]'))control.onclick=()=>{
         const on=control.getAttribute('aria-pressed')!=='true';
-        if(formType==='toggle-group'&&['animated-toolbar','font-weight-selector','outline'].includes(variant??''))
-          this.querySelectorAll('[data-choice-toggle]').forEach(other=>other.setAttribute('aria-pressed','false'));
         control.setAttribute('aria-pressed',String(on));
-        const selected=[...this.querySelectorAll<HTMLButtonElement>('[data-choice-toggle][aria-pressed=true]')].map(b=>b.dataset.choiceLabel||b.textContent?.trim()).filter(Boolean);
-        if(level)level.textContent=selected.length?'Selected: '+selected.join(', '):'None selected.';
-        const sample=this.querySelector<HTMLElement>('[data-choice-weight]');
-        if(sample)sample.dataset.weight=on?(control.dataset.choiceLabel??'').toLowerCase():'normal';
       };
 
     }
@@ -197,8 +197,17 @@ const pressed=referencePressedButton('uiable-'+id);
   if(!customElements.get('tui-uiable-choices'))customElements.define('tui-uiable-choices',TuiUiableChoice);
 </script>
 <style is:global>
-  .ui2-choice-vertical { flex-direction:column; align-items:flex-start; }
+  [data-tool-choice] [data-current-tool] { display:none; }
+  [data-tool-choice]:has(input[value=select]:checked) [data-current-tool=select],
+  [data-tool-choice]:has(input[value=pan]:checked) [data-current-tool=pan],
+  [data-tool-choice]:has(input[value=draw]:checked) [data-current-tool=draw],
+  [data-tool-choice]:has(input[value=shape]:checked) [data-current-tool=shape],
+  [data-tool-choice]:has(input[value=text]:checked) [data-current-tool=text],
+  [data-tool-choice]:has(input[value=erase]:checked) [data-current-tool=erase] { display:inline; }
+  [data-current-weight] { font-family:system-ui,sans-serif; font-weight:400; }
+  [data-font-weight-choice]:has(input[value="300"]:checked) [data-current-weight] { font-weight:300; }
+  [data-font-weight-choice]:has(input[value="500"]:checked) [data-current-weight] { font-weight:500; }
+  [data-font-weight-choice]:has(input[value="700"]:checked) [data-current-weight] { font-weight:700; }
   .ui2-accent-0 { accent-color:var(--tui-success); }.ui2-accent-1 { accent-color:var(--tui-danger); }.ui2-accent-2 { accent-color:var(--tui-warning); }.ui2-accent-3 { accent-color:var(--tui-accent); }
   tui-uiable-choices [aria-pressed=true]:not([data-button-pressed-style]) { color:var(--tui-accent);background:var(--tui-raised); }
-  tui-uiable-choices [data-weight=light] {font-weight:300;} tui-uiable-choices [data-weight=medium] {font-weight:500;} tui-uiable-choices [data-weight=bold] {font-weight:700;}
 </style>
