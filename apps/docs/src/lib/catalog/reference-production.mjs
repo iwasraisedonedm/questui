@@ -1186,6 +1186,22 @@ export function referenceFieldComposition(id) {
   };
 }
 
+const textSuggestions = /** @type {const} */ ({
+  'nine-autocomplete-demo': ['basic', {mode:'list'}, 'Pass local options and a real field name. Typed values not in the suggestions remain valid.'],
+  'nine-autocomplete-autohighlight-demo': ['highlight', {mode:'list',autoHighlight:true}, 'Highlight the first matching suggestion for Enter; leaving the field never silently accepts a suggestion.'],
+  'nine-autocomplete-groupped-demo': ['groups', {mode:'list'}, 'Pass groups of {label, options}. Empty groups are hidden; only the chosen or typed text is submitted.'],
+  'nine-autocomplete-limit-results-demo': ['limited', {mode:'list',limit:8}, 'Limit the visible options with limit. The hidden-result count is recomputed after filtering, not from the original data length.'],
+  'nine-autocomplete-inline-demo': ['inline', {mode:'inline'}, 'Offer a selected suffix and the matching options. Enter or the forward arrow accepts the marked completion; Escape or leaving the field keeps the typed text.'],
+  'nine-autocomplete-fuzzy-matcher-demo': ['fuzzy', {mode:'list',match:'fuzzy'}, 'Pass objects with value and description. Find case- and accent-insensitive matches, including ordered abbreviations. Literal matches are marked in rows; the submitted value is the title.'],
+});
+
+/** @param {string} id */
+export function referenceTextAutocomplete(id) {
+  if (!Object.hasOwn(textSuggestions, id)) return undefined;
+  const [variant, props, contentNote] = textSuggestions[/** @type {keyof typeof textSuggestions} */ (id)];
+  return {exportName:'Autocomplete', registry:'/r/autocomplete.json', variant, props, contentNote};
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
@@ -1210,7 +1226,7 @@ export function referenceProduction(id) {
   if (date) return date;
   const empty = referenceEmptyState(id);
   if (empty) return empty;
-  const comboBox = referenceComboBox(id);
+  const comboBox = referenceTextAutocomplete(id) ?? referenceComboBox(id);
   if (comboBox) return comboBox;
   const nativeForm = referenceNativeFormComposition(id);
   if (nativeForm) return nativeForm;

@@ -92,7 +92,8 @@ not as new standalone exports.
 | Profile form with two named fields, hints, and errors | 1 |
 | Feedback sheet and four-sided native modal placements | 2 |
 | Bottom feedback drawer with clearable star rating and review | 1 |
-| **Total** | **506 of 600** |
+| Free-text Autocomplete: suggestions, groups, result caps, highlight, inline completion and fuzzy matching | 6 |
+| **Total** | **512 of 600** |
 
 The remaining 94 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

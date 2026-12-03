@@ -1,0 +1,29 @@
+---
+import Autocomplete from '../../../../../packages/ui/src/components/Autocomplete.astro';
+import { referenceTextAutocomplete } from '../../lib/catalog/reference-production.mjs';
+
+const {id} = Astro.props as {id:string};
+const recipe = referenceTextAutocomplete(id);
+const variant = recipe?.variant;
+const tags = ['feature', 'fix', 'bug', 'docs', 'mobile', 'component: alert', 'component: avatar',
+  'component: button', 'component: calendar', 'component: drawer', 'component: meter',
+  'component: select', 'component: spinner', 'component: switch', 'component: tooltip'];
+const groups = [
+  {label:'Frontend', options:['Astro','Vue','Svelte','React']},
+  {label:'Runtime', options:['Node.js','Deno','Bun']},
+  {label:'Server', options:['Fastify','Hono']},
+];
+const docs = [
+  {value:'Terminal frames',description:'Compose square frames, headers and shared borders.'},
+  {value:'Keyboard shortcuts',description:'Assign keys and provide hints without taking text focus.'},
+  {value:'Calendar selection',description:'Choose a date, or show a date range in the terminal.'},
+  {value:'Accessible forms',description:'Connect hints, errors and required fields.'},
+];
+const label = variant === 'groups' ? 'Find a technology' : variant === 'fuzzy' ? 'Search developer docs'
+  : variant === 'limited' ? 'Search tags (up to 8)' : variant === 'inline' ? 'Complete a tag' : 'Search tags';
+---
+{recipe && <Autocomplete {...recipe.props} inputId={id+'-query'} name="q" {label}
+  options={variant === 'groups' ? undefined : variant === 'fuzzy' ? docs : tags}
+  groups={variant === 'groups' ? groups : undefined}
+  emptyText={variant === 'groups' ? 'No technologies match.' : variant === 'fuzzy' ? 'No documents match.' : 'No tags match.'}
+  placeholder={variant === 'groups' ? 'Astro, runtime…' : variant === 'fuzzy' ? 'Keyboard, forms…' : 'Feature, fix, bug…'} />}
