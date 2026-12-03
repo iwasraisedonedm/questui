@@ -71,7 +71,7 @@ not as new standalone exports.
 | Native Switch appearance, sizes, tones, and motion | 5 |
 | Native toggle group outlines, icons, sizes, spacing, orientation, and disabled options | 6 |
 | Native measured Progress, visible values, fills, and steps | 7 |
-| Command palettes with live link results, dialogs, groups, and bounded scroll | 7 |
+| Command palettes with live link results, dialogs, groups, bounded scroll, developer routes and scoped shortcuts | 9 |
 | InputGroup copy, messages, integrated labels, submit intents and help | 6 |
 | Grouped bar, comparative radar, and independently scaled radial bars | 3 |
 | Native Slider rating and exact-value companion | 2 |
@@ -103,7 +103,7 @@ not as new standalone exports.
 | Searchable MultiSelect with removable chips and optional checkbox indicators | 3 |
 | Searchable MultiSelect with native dialog confirmation for new labels | 1 |
 | Inline and end-aligned ToastStack: status, action, promise and semantic color | 8 |
-| **Total** | **545 of 600** |
+| **Total** | **547 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

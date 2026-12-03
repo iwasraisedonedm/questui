@@ -1,9 +1,16 @@
 ---
-type Command = { label: string; href: string; keywords?: string; description?: string; shortcut?: string; disabled?: boolean; group?: string };
-type Props = { commands: Command[]; label?: string; trigger?: string; id?: string; class?: string; hotkey?: boolean; presentation?: 'dialog'|'inline'; resultsSize?: 'standard'|'compact'; placeholder?: string; emptyMessage?: string };
-const { commands, label = 'Command palette', trigger = 'Open commands', id, hotkey = false, presentation='dialog', resultsSize='standard',placeholder='Search commands…',emptyMessage='No matching commands', class: className } = Astro.props;
+type Command = { label: string; href: string; keywords?: string; description?: string; shortcut?: string; binding?: string; marker?: string; disabled?: boolean; group?: string };
+type Props = { commands: Command[]; label?: string; trigger?: string; id?: string; class?: string; hotkey?: boolean; presentation?: 'dialog'|'inline'; resultsSize?: 'standard'|'compact'; scopedShortcuts?: boolean; placeholder?: string; emptyMessage?: string };
+const { commands, label = 'Command palette', trigger = 'Open commands', id, hotkey = false, presentation='dialog', resultsSize='standard',scopedShortcuts=false,placeholder='Search commands…',emptyMessage='No matching commands', class: className } = Astro.props;
 const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
 const Shell=presentation==='inline'?'section':'dialog';
+const bindingFor = (command: Command) => scopedShortcuts && !command.disabled && /^[a-z]$/i.test(command.binding ?? '') ? command.binding?.toLowerCase() : undefined;
+const bindingCounts = new Map<string,number>();
+for (const command of commands) {
+  const key = bindingFor(command);
+  if (key) bindingCounts.set(key,(bindingCounts.get(key) ?? 0)+1);
+}
+const hasBindings = [...bindingCounts.values()].some(count=>count===1);
 const buckets=new Map<string,Command[]>();
 for(const command of commands){
   const name=command.group?.trim()??'';
@@ -17,16 +24,25 @@ for(const command of commands){
   <Shell id={dialogId} aria-labelledby={dialogId + '-title'} class="tui-command-palette__dialog" data-inline={presentation==='inline'?true:undefined}>
     <header><h2 id={dialogId + '-title'}>{label}</h2>{presentation==='dialog'&&<button type="button" data-close aria-label="Close command palette">×</button>}</header>
     <input hidden type="search" data-query class="tui-control" aria-label="Search commands" {placeholder} autocomplete="off" />
+    {hasBindings&&<p hidden data-shortcut-help class="tui-nav-muted">From a result, press its shown Alt + Shift shortcut.</p>}
     <div class="tui-command-palette__results" data-results data-results-size={resultsSize}>
       {[...buckets].map(([group,entries],index)=><div data-command-group>
         {group&&<p class="tui-command-group-label" id={dialogId+'-group-'+index}>{group}</p>}
         <ul role="list" aria-labelledby={group?dialogId+'-group-'+index:undefined}>
-          {entries.map(({ label, href, keywords, description, shortcut, disabled }) => (
-            <li data-command data-search={[label, keywords, description, shortcut, group].filter(Boolean).join(' ')}>
+          {entries.map(command => {
+            const { label, href, keywords, description, shortcut, disabled, marker } = command;
+            const key = bindingFor(command);
+            const binding = key && bindingCounts.get(key) === 1 ? key : undefined;
+            const hint = binding ? 'Alt+Shift+'+binding.toUpperCase() : shortcut;
+            return <li data-command data-search={[label, keywords, description, hint, group].filter(Boolean).join(' ')}>
               {disabled ? <span aria-disabled="true"><span>{label}{description && <small>{description}</small>}</span><small>Unavailable</small></span> :
-                <a href={href}><span>{label}{description && <small>{description}</small>}</span>{shortcut && <kbd>{shortcut}</kbd>}</a>}
-            </li>
-          ))}
+                <a href={href} data-binding={binding} aria-keyshortcuts={binding?hint:undefined}>
+                  <span class="tui-command-title">{marker&&<span class="tui-command-marker" aria-hidden="true">{marker}</span>}
+                    <span>{label}{description && <small>{description}</small>}</span>
+                  </span>{hint && <kbd aria-hidden={binding?'true':undefined}>{hint}</kbd>}
+                </a>}
+            </li>;
+          })}
         </ul>
       </div>)}
     </div>
@@ -50,6 +66,8 @@ for(const command of commands){
       const surface=this.querySelector<HTMLElement>('.tui-command-palette__dialog');
       if (!surface || !query || !status || (dialog&&typeof dialog.showModal!=='function')) return;
       query.hidden=false;
+      const help=this.querySelector<HTMLElement>('[data-shortcut-help]');
+      if(help)help.hidden=false;
       if(trigger)trigger.hidden=false;
       const controller = new AbortController(); this.cleanup = controller; const signal = controller.signal;
       const rows = Array.from(this.querySelectorAll<HTMLElement>('[data-command]'));
@@ -100,9 +118,14 @@ for(const command of commands){
         if (!event.defaultPrevented && event.target instanceof Element && event.target.closest('[data-command] a')) dialog.close();
       }, { signal });
       surface.addEventListener('keydown', event => {
-        if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
+        if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
         const active = document.activeElement;
         const options = links();
+        if (help && event.altKey && event.shiftKey && !event.getModifierState('AltGraph') && !event.ctrlKey && !event.metaKey && !event.repeat && options.includes(active as HTMLAnchorElement)) {
+          const command = options.find(option=>option.dataset.binding===event.key.toLowerCase());
+          if (command) { event.preventDefault(); command.click(); return; }
+        }
+        if (!['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
         if (!options.length || (active !== query && !options.includes(active as HTMLAnchorElement))) return;
         if (event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
         if (active === query && ['Home','End'].includes(event.key)) return;
@@ -134,5 +157,8 @@ for(const command of commands){
   [data-results] ul, .tui-command-fallback { margin:0; padding:0; list-style:none; }
   [data-results-size=compact] { max-block-size:8lh; }
   .tui-command-group-label { padding:var(--tui-space-1) var(--tui-space-2); color:var(--tui-muted); font-size:var(--tui-type-xs); border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+  .tui-command-title { display:flex; min-inline-size:0; align-items:baseline; gap:var(--tui-space-2); }
+  .tui-command-marker { color:var(--tui-muted); min-inline-size:1.5ch; flex:none; }
+  [data-binding] kbd { flex:none; }
   .tui-command-fallback a { display:block; padding:var(--tui-space-1) var(--tui-space-2); text-decoration:underline; }
 </style>
