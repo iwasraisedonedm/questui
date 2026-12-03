@@ -652,6 +652,8 @@ const avatarCases = /** @type {const} */ ({
   'uiable-avatar-basic': 'image',
   'uiable-avatar-counter-indicator': 'counter',
   'uiable-avatar-fallback': 'fallback',
+  'uiable-avatar-dropdown': 'account-dropdown',
+  'uiable-avatar-group-tooltip': 'group-tooltip',
   'uiable-avatar-group': 'group',
   'uiable-avatar-group-count': 'group-count',
   'uiable-avatar-group-count-icon': 'group-count-icon',
@@ -664,6 +666,8 @@ const avatarNotes = /** @type {const} */ ({
   fallback: 'Omit src and supply initials plus a full aria-label for each person.',
   sizes: 'Render the same named portrait with size sm, md, or lg.',
   group: 'Render caller-owned people in a labeled list with one Avatar per list item.',
+  'account-dropdown': 'Slot one decorative, non-interactive caller Avatar into Menu trigger. Give Menu a stable accessible account name, real Profile/Billing/Settings destinations and a separate sign-out action secured by a real host POST form, or link to a real confirmation screen. Choose the Menu alignment for the surrounding header.',
+  'group-tooltip': 'Render a labeled list of actual member profile destinations. Each linked Avatar gets the real member name and portrait or initials. Wrap each in a visual-only Tooltip with the same name, placement bottom and align start. The optional name label is not a second tab stop or a duplicate spoken description.',
   'group-count': 'Render the visible people in a labeled list. Put remaining people in native details, with the real overflow count in summary.',
   'group-count-icon': 'Render the visible people in a labeled list. Use a decorative icon and actual overflow count in a native details summary; put the remaining people inside it.',
   badge: 'Place a success Badge next to Avatar with the caller’s real status.',
@@ -682,6 +686,8 @@ export function referenceAvatar(id) {
     variant,
     contentNote: avatarNotes[variant],
     ...(variant === 'placeholder' ? { slots: ['fallback'] } : {}),
+    ...(variant === 'account-dropdown' ? { parts: [{ exportName:'Menu',registry:'/r/menu.json',props:{appearance:'portrait'},slots:['trigger'] }] } : {}),
+    ...(variant === 'group-tooltip' ? { parts: [{ exportName:'Tooltip',registry:'/r/tooltip.json',props:{visualOnly:true,placement:'bottom',align:'start'} }] } : {}),
     ...(['badge', 'badge-icon', 'counter'].includes(variant) ? { parts: [{ exportName: 'Badge', registry: '/r/badge.json', props: { tone } }] } : {}),
   };
 }
