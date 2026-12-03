@@ -101,7 +101,8 @@ not as new standalone exports.
 | Scoped theme switches: animated treatments and direct light/dark shortcuts | 2 |
 | ComboBox popup search, detailed options, and operator portraits | 4 |
 | Searchable MultiSelect with removable chips and optional checkbox indicators | 3 |
-| **Total** | **536 of 600** |
+| Searchable MultiSelect with native dialog confirmation for new labels | 1 |
+| **Total** | **537 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

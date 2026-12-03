@@ -6,7 +6,7 @@ const { id, uiable } = Astro.props;
 const stem = 'nine-search-' + id;
 const combo = id.startsWith('combobox');
 const popup = id.includes('inside-popup') || uiable && id.endsWith('-popup');
-const multi = id.includes('multiple') || id.includes('creatable') || uiable && id.endsWith('with-checkbox');
+const multi = id.includes('multiple') || uiable && id.endsWith('with-checkbox');
 const topics = popup ? 'Destination country' : uiable ?
   id.endsWith('-groups') || id.endsWith('-input-group') ? 'Search time zones'
   : id.endsWith('-user') ? 'Search operators' : id.endsWith('-custom') ? 'Search countries' : 'Search frameworks'
@@ -16,6 +16,10 @@ const multiRecipe=referenceSearchableMultiSelect((uiable?'uiable-':'nine-')+id);
 const languageOptions=[
   {label:'JavaScript',value:'js'}, {label:'TypeScript',value:'ts'}, {label:'Go',value:'go'},
   {label:'Python',value:'py'}, {label:'Rust',value:'rs'}, {label:'Ruby',value:'rb'},
+];
+const labelOptions=[
+  {label:'Accessibility',value:'a11y'}, {label:'Build',value:'build'}, {label:'Design',value:'design'},
+  {label:'Documentation',value:'docs'}, {label:'Performance',value:'perf'}, {label:'Release',value:'release'},
 ];
 const frameworkOptions=[
   {label:'Astro',value:'astro'}, {label:'Eleventy',value:'11ty'}, {label:'SvelteKit',value:'sveltekit'},
@@ -46,11 +50,11 @@ const boxOptions = grouped ? timeZones : popup||production?.variant==='detailed-
 const Shell = popup ? 'details' : 'div';
 ---
 {multiRecipe ? <MultiSelect {...multiRecipe.props}
-  label={multiRecipe.variant==='searchable-languages'?'Build languages':multiRecipe.variant==='searchable-checklist'?'Runtime checklist':'Frameworks'}
-  name={multiRecipe.variant==='searchable-languages'?'language':'framework'}
-  options={multiRecipe.variant==='searchable-languages'?languageOptions:frameworkOptions}
-  values={multiRecipe.variant==='searchable-languages'?['ts','rs']:multiRecipe.variant==='searchable-checklist'?['astro','vue']:['11ty']}
-  searchPlaceholder={multiRecipe.variant==='searchable-languages'?'Search languages…':'Search frameworks…'}
+  label={multiRecipe.variant==='searchable-languages'?'Build languages':multiRecipe.variant==='searchable-checklist'?'Runtime checklist':multiRecipe.variant==='creatable-labels'?'Issue labels':'Frameworks'}
+  name={multiRecipe.variant==='searchable-languages'?'language':multiRecipe.variant==='creatable-labels'?'issue_label':'framework'}
+  options={multiRecipe.variant==='searchable-languages'?languageOptions:multiRecipe.variant==='creatable-labels'?labelOptions:frameworkOptions}
+  values={multiRecipe.variant==='searchable-languages'?['ts','rs']:multiRecipe.variant==='searchable-checklist'?['astro','vue']:multiRecipe.variant==='creatable-labels'?['a11y']:['11ty']}
+  searchPlaceholder={multiRecipe.variant==='searchable-languages'?'Search languages…':multiRecipe.variant==='creatable-labels'?'Find or create a label…':'Search frameworks…'}
 /> : production ? <ComboBox {...production.props} id={stem} name={grouped?'time_zone':popup||production.variant==='detailed-options'?'country':production.variant==='operator-options'?'operator':uiable?'framework':'fruit'} label={topics} options={boxOptions}
   placeholder={popup?'Search countries':"Type to search"} value={production.variant==='clear'?'astro':popup?(uiable?'jp':'ca'):production.variant==='operator-options'?'riley':undefined}
   clearLabel={production.variant==='clear'?'Clear choice':undefined}
@@ -71,18 +75,6 @@ const Shell = popup ? 'details' : 'div';
     <p class="tui-type-meta" role="status" data-search-status>Type or use Down Arrow to browse.</p>
     <div id={stem+'-list'} role="listbox" aria-label="Matches" aria-multiselectable={multi || undefined} class="nine-result-list tui-frame" data-search-list hidden></div>
   </Shell>
-  {id.includes('creatable') && <Button size="sm" variant="outline" data-search-create hidden>Create a label</Button>}
-  {id.includes('creatable') && <dialog class="tui-dialog" aria-labelledby={stem+'-create-title'} data-search-dialog>
-    <div class="tui-dialog__body tui-flow">
-      <h4 id={stem+'-create-title'}>Create a sample label</h4>
-      <form class="tui-flow" method="dialog">
-        <Label for={stem+'-new'}>Label name</Label>
-        <Input id={stem+'-new'} required maxlength={48} data-search-new-label />
-        <p role="status" class="tui-type-meta" data-search-create-status>Use an unused label.</p>
-        <div class="tui-inline-flow"><Button type="submit" value="cancel" variant="quiet" formnovalidate>Cancel</Button><Button type="submit" value="create">Create</Button></div>
-      </form>
-    </div>
-  </dialog>}
 </tui-nine-search>}
 <script>
   type Row = { label:string; group?:string; mark?:string };
@@ -109,13 +101,10 @@ const Shell = popup ? 'details' : 'div';
       const has = (key:string) => kind.includes(key);
       const uiable=this.hasAttribute('data-search-uiable');
       const virtual = has('virtualized'), rowLayout=has('-row-'), inline=has('-inline-')||uiable&&has('-autocomplete'), asyncMode=has('-async-');
-      const multi = has('multiple') || has('creatable') || uiable&&has('with-checkbox');
+      const multi = has('multiple') || uiable&&has('with-checkbox');
       const popup = this.querySelector<HTMLDetailsElement>('details');
       const trigger = this.querySelector<HTMLElement>('[data-search-trigger]');
       const chips = this.querySelector<HTMLElement>('[data-search-chips]');
-      const create = this.querySelector<HTMLButtonElement>('[data-search-create]');
-      const dialog = this.querySelector<HTMLDialogElement>('[data-search-dialog]');
-      const newLabel = dialog?.querySelector<HTMLInputElement>('[data-search-new-label]');
       const uiableLibrary=uiable&&(has('popup')||has('custom'))?countries
         :uiable&&(has('-groups')||has('-input-group'))?[...dataset(['Chicago','Los Angeles','Toronto'],'Americas'),...dataset(['Helsinki','London','Paris'],'Europe')]
         :uiable&&has('-user')?dataset(['Ari Dean','Eden Cole','Lee Chen','Riley Kim'])
@@ -268,24 +257,7 @@ const Shell = popup ? 'details' : 'div';
       if(clear){clear.hidden=false;clear.onclick=()=>{committed='';input.value='';close();input.focus();status.textContent='Choice cleared.';};}
       if(virtual) list.onscroll=updateOptions;
       if(popup) popup.ontoggle=()=>{if(popup.open) { input.focus(); run(''); } else close();};
-      if(create&&dialog&&newLabel){
-        create.hidden=false;
-        create.onclick=()=>{close();newLabel.value=input.value;dialog.showModal();newLabel.focus();};
-        const form=dialog.querySelector('form');
-        if(form)form.onsubmit=event=>{
-          if(event.submitter instanceof HTMLButtonElement&&event.submitter.value==='cancel')return;
-          event.preventDefault();
-          const value=newLabel.value.trim();
-          const error=dialog.querySelector('[data-search-create-status]');
-          if(!value||library.some(item=>item.label.toLowerCase()===value.toLowerCase())){
-            if(error)error.textContent='Enter a new, nonempty label.';
-            newLabel.focus();
-            return;
-          }
-          library.push({label:value});selected.add(value);showChips();input.value='';status.textContent=value+' added.';dialog.close();
-        };
-        dialog.onclose=()=>create.focus();
-      }
+
     }
   }
   if(!customElements.get('tui-nine-search'))customElements.define('tui-nine-search',TuiNineSearch);

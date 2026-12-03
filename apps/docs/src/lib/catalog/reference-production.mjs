@@ -449,6 +449,7 @@ export function referenceComboBox(id) {
 
 const searchableMultiCases = /** @type {const} */ ({
   'nine-combobox-multiple-demo': ['searchable-languages','check'],
+  'nine-combobox-creatable-demo': ['creatable-labels','check'],
   'uiable-combobox-multiple': ['searchable-frameworks','check'],
   'uiable-combobox-with-checkbox': ['searchable-checklist','box'],
 });
@@ -459,9 +460,9 @@ export function referenceSearchableMultiSelect(id) {
   const [variant,optionIndicator]=searchableMultiCases[/** @type {keyof typeof searchableMultiCases} */ (id)];
   return {
     exportName: /** @type {const} */ ('MultiSelect'), registry:'/r/multi-select.json', variant,
-    props:{searchable:true,optionIndicator},
+    props:{searchable:true,optionIndicator,...(variant==='creatable-labels'?{creatable:true,createdValuePrefix:'new:'}:{})},
     contentNote:'Pass a named field, real options with unique stable values and optional selected values. Filtering does not change selection. Choose or remove values independently; the named native select submits repeated values and also works without scripts.'
-      +(optionIndicator==='box'?' Checkbox marks reflect listbox selection without nesting controls.':''),
+      +(optionIndicator==='box'?' Checkbox marks reflect listbox selection without nesting controls.':variant==='creatable-labels'?' Confirm a new draft in the native dialog. The confirmed string joins the native options and submits with the caller-supplied prefix. The host determines whether it is saved.':''),
   };
 }
 
