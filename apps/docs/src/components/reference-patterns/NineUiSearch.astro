@@ -1,6 +1,6 @@
 ---
-import { Button, ComboBox, Input, Label } from 'questui';
-import { referenceComboBox } from '../../lib/catalog/reference-production.mjs';
+import { Button, ComboBox, Input, Label, MultiSelect } from 'questui';
+import { referenceComboBox, referenceSearchableMultiSelect } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string; uiable?:boolean }
 const { id, uiable } = Astro.props;
 const stem = 'nine-search-' + id;
@@ -12,6 +12,15 @@ const topics = popup ? 'Destination country' : uiable ?
   : id.endsWith('-user') ? 'Search operators' : id.endsWith('-custom') ? 'Search countries' : 'Search frameworks'
   : combo ? (multi ? 'Search labels' : 'Search fruits') : 'Search records';
 const production=referenceComboBox((uiable?'uiable-':'nine-')+id);
+const multiRecipe=referenceSearchableMultiSelect((uiable?'uiable-':'nine-')+id);
+const languageOptions=[
+  {label:'JavaScript',value:'js'}, {label:'TypeScript',value:'ts'}, {label:'Go',value:'go'},
+  {label:'Python',value:'py'}, {label:'Rust',value:'rs'}, {label:'Ruby',value:'rb'},
+];
+const frameworkOptions=[
+  {label:'Astro',value:'astro'}, {label:'Eleventy',value:'11ty'}, {label:'SvelteKit',value:'sveltekit'},
+  {label:'Vue',value:'vue'}, {label:'React',value:'react'}, {label:'Legacy UI',value:'legacy',disabled:true},
+];
 const grouped=production?.variant==='groups'||production?.variant==='framed-groups';
 const timeZones=[
   ['Chicago','America/Chicago','Americas'],['Los Angeles','America/Los_Angeles','Americas'],['Toronto','America/Toronto','Americas'],
@@ -36,7 +45,13 @@ const boxOptions = grouped ? timeZones : popup||production?.variant==='detailed-
   (uiable?['Astro','Eleventy','Hugo','SvelteKit','Vue','Web Components']:['Apple','Banana','Cherry','Fig','Lime','Pear']).map((label)=>({label,value:label.toLowerCase().replaceAll(' ','-')}));
 const Shell = popup ? 'details' : 'div';
 ---
-{production ? <ComboBox {...production.props} id={stem} name={grouped?'time_zone':popup||production.variant==='detailed-options'?'country':production.variant==='operator-options'?'operator':uiable?'framework':'fruit'} label={topics} options={boxOptions}
+{multiRecipe ? <MultiSelect {...multiRecipe.props}
+  label={multiRecipe.variant==='searchable-languages'?'Build languages':multiRecipe.variant==='searchable-checklist'?'Runtime checklist':'Frameworks'}
+  name={multiRecipe.variant==='searchable-languages'?'language':'framework'}
+  options={multiRecipe.variant==='searchable-languages'?languageOptions:frameworkOptions}
+  values={multiRecipe.variant==='searchable-languages'?['ts','rs']:multiRecipe.variant==='searchable-checklist'?['astro','vue']:['11ty']}
+  searchPlaceholder={multiRecipe.variant==='searchable-languages'?'Search languages…':'Search frameworks…'}
+/> : production ? <ComboBox {...production.props} id={stem} name={grouped?'time_zone':popup||production.variant==='detailed-options'?'country':production.variant==='operator-options'?'operator':uiable?'framework':'fruit'} label={topics} options={boxOptions}
   placeholder={popup?'Search countries':"Type to search"} value={production.variant==='clear'?'astro':popup?(uiable?'jp':'ca'):production.variant==='operator-options'?'riley':undefined}
   clearLabel={production.variant==='clear'?'Clear choice':undefined}
   emptyMessage={production.variant==='no-match'?'No supported frameworks match this search.':undefined}

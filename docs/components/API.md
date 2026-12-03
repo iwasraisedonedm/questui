@@ -682,3 +682,19 @@ For inline or popup search, `optionLayout="details"` displays searchable
 decorative `image` with an `initials` fallback. Use unique stable `value`
 strings for actual records. Labels and descriptions stay readable; portraits
 cannot replace text names.
+
+### Searchable MultiSelect
+
+Use `MultiSelect searchable` to filter an independently selectable set of
+caller-owned options. Supply `name`, `label`, options with unique stable
+`value` strings, and optional initial `values`. Selection remains intact
+when a filter hides an option. `optionIndicator="box"` gives list rows
+checkbox-shaped indicators; the list uses `aria-selected` with no nested
+checkbox controls. Each selected value has its own real remove button.
+
+While the input is focused, Up/Down navigates results and Enter toggles the
+active value. Space and Home/End edit the query. Escape dismisses the results,
+Tab moves on, and form reset restores initial selections. Read the native
+repeated values with `FormData.getAll(name)`. Without JavaScript the field
+stays a named native multiple select. As with all form inputs, validate
+submitted IDs on the server.
