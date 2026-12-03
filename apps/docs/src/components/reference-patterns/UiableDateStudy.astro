@@ -23,13 +23,12 @@ const isoDates=['2026-12-02','2026-12-06','2026-12-08'];
 ---
 <tui-uiable-date class="tui-flow" data-ui2-date-kind={variant}>
   {selection&&<ReferenceDateSelection recipe={selection} id={stem}/>}
-  {compact&&<ReferenceCompactCalendar recipe={compact}/>}
+  {compact&&(compact.variant==='compact-persian'?<UiablePersianCalendar />:<ReferenceCompactCalendar recipe={compact}/>)}
   {range&&<ReferenceDateRangeSelection recipe={range}/>}
   {!production&&cal&&variant==='dialog'&&<Dialog id={stem} title="Schedule a local consultation" trigger="Pick appointment date" description="Only a sample date is selected. No booking is created.">
     <DatePicker label="Appointment date" id={stem+'-date'} />
     <form method="dialog"><Button size="sm" type="submit">Done</Button></form>
   </Dialog>}
-  {!production&&cal&&variant==='hijri'&&<UiablePersianCalendar />}
   {!production&&cal&&!['dialog','hijri'].includes(variant)&&<>
     <CalendarReferenceStudy id={stem} family="calendar" {index} outsideDays={variant==='basic'}
       unavailableDates={variant==='booked-dates'?isoDates:undefined} rateDisplay={variant==='custom-days'} />

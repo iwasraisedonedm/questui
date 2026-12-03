@@ -356,6 +356,11 @@ const compactCalendars = /** @type {const} */ ({
 
 /** @param {string} id */
 export function referenceCompactCalendar(id) {
+  if(id==='uiable-calendar-hijri')return {
+    exportName: /** @type {const} */ ('Calendar'), registry:'/r/calendar.json', variant:'compact-persian',
+    props:{mode:/** @type {const} */ ('compact'),calendarSystem:/** @type {const} */ ('persian')},
+    contentNote:'The original ID is Hijri, but its source uses the Persian Solar Hijri (Jalali) calendar, not lunar Hijri. Supply the actual ISO date, native name and optional limits. The RTL Persian grid and its digits only change the presentation; the native date value remains Gregorian YYYY-MM-DD with or without scripts.',
+  };
   if(id==='uiable-calendar-dialog')return {
     exportName: /** @type {const} */ ('Calendar'), registry:'/r/calendar.json', variant:'compact-dialog',
     props:{mode:/** @type {const} */ ('compact'),presentation:/** @type {const} */ ('dialog')},

@@ -609,3 +609,8 @@ Pass `dayDetails` as ISO-date keys mapped to `{ text, label? }`. For a rate, use
 ### Calendar appointment dialog
 
 `<Calendar mode="compact" presentation="dialog" date="2026-12-01" name="appointment" form="booking" />` pairs a named native date field with a modal date grid. Render it **outside** the host's form and pass that form element's ID, so the modal's draft form stays separate. Optional `value`, `min`, `max` and `required` constrain the native field; use `title`, `label` and `description` for the host's appointment language. Confirm copies the draft to the native field and emits input/change events without submitting the host form. Cancel or Escape discards the draft, and Clear lets the user choose a different date. Without scripting the native field still works.
+
+
+### Calendar Persian Solar Hijri
+
+`<Calendar mode="compact" calendarSystem="persian" date="2025-06-12" name="visit" />` renders a Saturday-first, RTL Persian Solar Hijri grid. This is Jalali, not the lunar Hijri calendar. Pass Gregorian ISO day keys for `date`, `value`, `min`, `max`, and `today`. The one labeled native date field owns the submitted value and supports `form` and `required`; it still works without script or Persian calendar support. Arrow keys follow RTL visual direction, Page Up or Page Down changes Solar Hijri month, and Enter or Space picks the focused day. Out-of-month dates are muted, read-only context; set `showOutsideDays={false}` to hide them.
