@@ -99,7 +99,8 @@ not as new standalone exports.
 | Event markers with borders, dividers, icons, native actions and status | 7 |
 | Bounded, looped, two-up, thumbnail, and vertical scroll carousels | 5 |
 | Scoped theme switches: animated treatments and direct light/dark shortcuts | 2 |
-| **Total** | **529 of 600** |
+| ComboBox popup search, detailed options, and operator portraits | 4 |
+| **Total** | **533 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

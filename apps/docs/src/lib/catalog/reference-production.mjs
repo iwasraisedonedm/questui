@@ -413,6 +413,10 @@ export function referenceEmptyState(id) {
 
 const comboCases = /** @type {const} */ ({
   'nine-combobox-demo': {labelMode:'normal',autoHighlight:false},
+  'nine-combobox-input-inside-popup-demo': {labelMode:'popup-input',placement:'popup',autoHighlight:false},
+  'uiable-combobox-popup': {labelMode:'popup-input',placement:'popup',autoHighlight:false},
+  'uiable-combobox-custom': {labelMode:'detailed-options',optionLayout:'details',autoHighlight:false},
+  'uiable-combobox-user': {labelMode:'operator-options',optionLayout:'portrait',autoHighlight:false},
   'uiable-combobox-basic': {labelMode:'normal',autoHighlight:false},
   'uiable-combobox-auto-highlight': {labelMode:'highlight',autoHighlight:true},
   'uiable-combobox-clear': {labelMode:'clear',autoHighlight:false},
@@ -436,7 +440,10 @@ export function referenceComboBox(id) {
         labelMode==='invalid'?' Pass the actual host validation error via error; it is shown and associated with the control. Clear it after host revalidation.':
         labelMode==='inline'?' Typing a prefix selects the suggested suffix inline. Enter or choosing an option commits the stable value; blur does not commit.':
         labelMode==='groups'||labelMode==='framed-groups'?' Put actual category names on option.group. The list announces groups, and the native select preserves them.':
-        labelMode==='highlight'?' The first matching enabled option is highlighted, but nothing is submitted until committed.':''),
+        labelMode==='highlight'?' The first matching enabled option is highlighted, but nothing is submitted until committed.':
+        labelMode==='popup-input'?' The trigger displays the committed option; an accessible popover contains a separate search field. Closing it without choosing preserves the committed value.':
+        labelMode==='detailed-options'?' Give each option a real label and description, such as continent and ISO code. Both are searchable; submit the stable caller value.':
+        labelMode==='operator-options'?' Set option.image and option.initials for a decorative portrait with a fallback. Use option.label for the name and option.description for the role.':''),
   };
 }
 

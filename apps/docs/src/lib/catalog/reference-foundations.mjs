@@ -59,7 +59,7 @@ const nine = [
   ["autocomplete-virtualized-demo", "Autocomplete virtualized", "https://www.9ui.dev/docs/components/autocomplete", ["input", "label"]],
   ["combobox-creatable-demo", "Combobox creatable", "https://www.9ui.dev/docs/components/combobox", ["input", "label"]],
   ["combobox-demo", "Combobox", "https://www.9ui.dev/docs/components/combobox", ["input", "label"]],
-  ["combobox-input-inside-popup-demo", "Combobox input inside popup", "https://www.9ui.dev/docs/components/combobox", ["input", "label"]],
+  ["combobox-input-inside-popup-demo", "Combobox input inside popup", "https://www.9ui.dev/docs/components/combobox", ["combo-box"]],
   ["combobox-multiple-demo", "Combobox multiple", "https://www.9ui.dev/docs/components/combobox", ["input", "label"]],
   ["chart-demo", "Chart", "https://www.9ui.dev/docs/components/chart", ["bar-chart"]],
   ["chart-area-demo", "Chart area", "https://www.9ui.dev/docs/components/chart", ["area-chart"]],
