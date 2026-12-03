@@ -96,7 +96,8 @@ not as new standalone exports.
 | Range calendar with caller-owned daily details and month/year caption | 1 |
 | Native appointment calendar dialog with confirmed draft and date-field fallback | 1 |
 | Persian Solar Hijri calendar with native ISO date field | 1 |
-| **Total** | **515 of 600** |
+| Event markers with borders, dividers, icons, native actions and status | 7 |
+| **Total** | **522 of 600** |
 
 The remaining 94 source matches are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

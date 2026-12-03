@@ -109,6 +109,7 @@ export { default as Banner } from './components/Banner.astro';
 export { default as MultiProgress } from './components/MultiProgress.astro';
 export { default as ProgressCircle } from './components/ProgressCircle.astro';
 export { default as Skeleton } from './components/Skeleton.astro';
+export { default as Marker } from './components/Marker.astro';
 export { default as StatusMessage } from './components/StatusMessage.astro';
 export { default as Toast } from './components/Toast.astro';
 export { default as NotificationCenter } from './components/NotificationCenter.astro';

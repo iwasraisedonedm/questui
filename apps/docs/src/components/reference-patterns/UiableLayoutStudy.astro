@@ -1,5 +1,6 @@
 ---
-import { AspectRatio, Badge, Separator, Skeleton, Table, Timeline } from 'questui';
+import { AspectRatio, Separator, Skeleton, Table, Timeline } from 'questui';
+import UiableMarker from './UiableMarker.astro';
 import UiableEmptyState from './UiableEmptyState.astro';
 import { placeholderHeights, placeholderSurface, referenceLayout, referenceTimeline } from '../../lib/catalog/reference-production.mjs';
 interface Props{id:string;family:string}
@@ -47,16 +48,7 @@ const separator = recipe?.exportName === 'Separator' && !('presentation' in reci
 
 {empty&&<UiableEmptyState {id}/>}
 
-{marker&&<ol class="tui-flow" aria-label="Event markers">
-  {v==='separator'||v==='variants'?<li><Separator label="Today"/></li>:null}
-  <li class:list={['tui-inline-flow items-center',v==='bordered'&&'tui-frame tui-cell-inset',v==='shimmer'&&'ui3-marker-pulse']}>
-    <span aria-hidden="true">{v==='with-icon'?'┬':v==='status'?'↻':'·'}</span>
-    <span>{v==='links'?'Local revision reviewed':v==='status'?'Running checks':v==='separator'?'Snapshot saved':v==='shimmer'?'Reading sample ledger':'Switched to sample branch'}</span>
-    {v==='status'&&<Badge tone="accent">Active</Badge>}
-    {v==='links'&&<><a class="underline" href="#dry-run">Review notes</a><a class="underline" href="#schedule-window">Back to queue</a></>}
-  </li>
-  {['variants','with-icon','bordered','status'].includes(v)&&<li class="tui-inline-flow items-center"><span aria-hidden="true">✓</span><span>Local sync complete</span>{v==='status'&&<Badge tone="success">Done</Badge>}</li>}
-</ol>}
+{marker&&<UiableMarker {id}/>}
 
 {aspect&&recipe?.exportName==='AspectRatio'&&<figure class="tui-flow">
   <AspectRatio {...recipe.props}>
@@ -67,8 +59,3 @@ const separator = recipe?.exportName === 'Separator' && !('presentation' in reci
   <figcaption class="tui-type-meta">{v==='cinematic'?'21:9 · Cinema':v==='portrait'?'3:4 · Portrait':'1:1 · Square'}</figcaption>
 </figure>}
 </div>
-<style is:global>
-  .ui3-marker-pulse { animation:ui3-marker-enter .5s ease both; }
-  @keyframes ui3-marker-enter { from{opacity:.55;} to{opacity:1;} }
-  @media(prefers-reduced-motion:reduce){.ui3-marker-pulse{animation:none;}}
-</style>
