@@ -104,7 +104,8 @@ not as new standalone exports.
 | Searchable MultiSelect with native dialog confirmation for new labels | 1 |
 | Inline and end-aligned ToastStack: status, action, promise and semantic color | 8 |
 | ResizablePane vertical, nested two-axis, and marked-grip compositions | 3 |
-| **Total** | **551 of 600** |
+| Nested ButtonGroup composers with native attachments and alternate drafts | 2 |
+| **Total** | **553 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

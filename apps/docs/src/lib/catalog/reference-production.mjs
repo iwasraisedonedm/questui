@@ -1107,24 +1107,35 @@ const groupedActionCases = /** @type {const} */ ({
   'uiable-button-group-social': [{ class:'w-fit max-w-full' }, ['Button', 'Separator'], 'Pair a pressed-style submit Button and a genuine comments destination separated by a decorative vertical Separator. Supply the reaction state, count, and record ID from the caller and a POST action that toggles that record. Set aria-pressed from actual state, not a local optimistic counter.'],
 });
 
-const groupedActionSlugs = { Label:'label', Input:'input', Button:'button', Select:'select', Menu:'menu', Separator:'separator',Popover:'popover',Textarea:'textarea' };
+const groupedActionSlugs = { InputGroup:'input-group', ButtonGroup:'button-group', Label:'label', Input:'input', Button:'button', Select:'select', Menu:'menu', Separator:'separator',Popover:'popover',Textarea:'textarea' };
 
 /** @param {string} id */
 export function referenceGroupedAction(id) {
   if (id === 'uiable-button-group-separator') return {
-    exportName:'Clipboard', registry:'/r/clipboard.json', variant:'paired-clipboard', props:{layout:'paired'},
+    exportName:/** @type {const} */ ('Clipboard'), registry:'/r/clipboard.json', variant:'paired-clipboard', props:{layout:'paired'},
     contentNote:'Supply the actual source text, field label and optional form field name. The paired Copy/Paste controls share a decorative separator. Paste requires an explicit user gesture and writes only to the editable field; keyboard/device clipboard commands are the fallback.',
   };
   if (id === 'uiable-button-group-qty-select') {
     return {
-      exportName:'QuantityInput', registry:'/r/quantity-input.json', props:{presentation:'connected'},
+      exportName:/** @type {const} */ ('QuantityInput'), registry:'/r/quantity-input.json', props:{presentation:'connected'},
       contentNote:'Provide one named native number field with the current quantity, real limits, and a valid positive step. Place it in a caller-owned form. The connected controls step that field, while typing, native validation and form submission still work without JavaScript.',
+    };
+  }
+  if(id==='uiable-button-group-input-group'||id==='uiable-button-group-nested'){
+    const alternate=id==='uiable-button-group-input-group';
+    return {exportName:/** @type {const} */ ('ButtonGroup'),registry:'/r/button-group.json',variant:alternate?'alternate-composer':'nested-composer',
+      props:{layout:/** @type {const} */ ('cluster')},
+      parts:['ButtonGroup','InputGroup','Input','Button','Popover'].map(part=>({exportName:part,registry:'/r/'+
+        groupedActionSlugs[/** @type {keyof typeof groupedActionSlugs} */ (part)]+'.json',props:{}})),
+      contentNote:'Compose an attach disclosure with a named file input in the first nested ButtonGroup. Put a labeled, named full-width text Input in InputGroup inside the second nested group (data-group-fill). Use a real host multipart form to submit attachments.'
+        +(alternate?' Set alternateDraft on InputGroup, place a named audio file field in alternate, and a hidden type=button with data-input-mode in after. Only the active draft mode submits after enhancement; no recording or upload happens on selection.':
+          ' Use after for a non-interactive audio attachment hint. Both named text and attached file remain native fields.'),
     };
   }
   if (!Object.hasOwn(groupedActionCases,id)) return undefined;
   const [props, parts, contentNote] = groupedActionCases[/** @type {keyof typeof groupedActionCases} */(id)];
   return {
-    exportName: 'ButtonGroup', registry: '/r/button-group.json', props, contentNote,
+    exportName:/** @type {const} */ ('ButtonGroup'), registry: '/r/button-group.json', props, contentNote,
     parts: parts.map((part) => ({ exportName:part, registry:'/r/'+groupedActionSlugs[part]+'.json', props:{} })),
   };
 }

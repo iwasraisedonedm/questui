@@ -1,12 +1,17 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'> & { label: string; orientation?: 'horizontal' | 'vertical'; popupAlign?: 'group-start' };
-const { label, orientation = 'horizontal', popupAlign, class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'div'> & { label: string; orientation?: 'horizontal' | 'vertical'; popupAlign?: 'group-start'; layout?: 'joined'|'cluster' };
+const { label, orientation = 'horizontal', popupAlign, layout='joined', class: className, ...attributes } = Astro.props;
 ---
-<div {...attributes} role="group" aria-label={label} data-popup-align={popupAlign} class:list={['tui-command-group', orientation === 'vertical' && 'tui-command-group--vertical', className]}>
+<div {...attributes} role="group" aria-label={label} data-popup-align={popupAlign} data-group-layout={layout==='cluster'?layout:undefined} class:list={['tui-command-group', orientation === 'vertical' && 'tui-command-group--vertical', className]}>
   <slot />
 </div>
 <style>
+  [data-group-layout="cluster"] { align-items:start; gap:var(--tui-space-2); padding:0; background:transparent; }
+  [data-group-layout="cluster"] > :global(*) { min-inline-size:0; max-inline-size:100%; }
+  [data-group-layout="cluster"] > :global([data-group-fill]) { flex:1 1 18ch; }
+  [data-group-layout="cluster"] > :global(.tui-command-group > .tui-input-group) { inline-size:100%; }
+  [data-group-layout="cluster"] > :global([data-group-fill] > .tui-input-group > .tui-input-group__field > :is(input,textarea):only-child) { flex:1 1 0; }
   [data-popup-align="group-start"] { position: relative; }
   [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover)) {
     display: flex; position: static; min-inline-size: 0;
