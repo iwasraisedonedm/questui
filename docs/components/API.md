@@ -47,7 +47,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Textarea` | `size`: `sm`, `md`, `lg` (default `md`), `rows` (default `4`) | Native textarea attributes. `value` is emitted as native initial text. `autosize` enables CSS field sizing where supported; rows and manual resize remain the fallback. |
 | `Select` | `label` | Default slot contains native `<option>` elements; other select attributes are forwarded. Set visibleRows from 2 to 20 for a visible native list, optionally with multiple. |
 | `Checkbox` | `label` (optional) | Native checkbox; default slot can provide rich label content. |
-| `Radio` | `name`, `options` (`{ value, label, disabled? }[]`), `value`, `legend`, `required`, `disabled`, `orientation`: `vertical`, `horizontal` | Options render as one native radio group. |
+| `Radio` | `name`, `options` (`{ value, label, description?, disabled? }[]`), `value`, `legend`, `required`, `disabled`, `orientation`: `vertical`, `horizontal`, `description`, `indicator`: `start`, `end` | Options render as one native radio group. Group description is optional and announced with the fieldset. The indicator can sit at inline end in an option card. |
 | `Toggle` | `label`, `onLabel` (default `ON`), `offLabel` (default `OFF`) | Native checkbox with switch semantics and native form value. |
 | `Switch` | Same props as `Toggle` | Equivalent exported name for switch-style controls. |
 | `Slider` | `label`, `value` (default `50`), `min` (default `0`), `max` (default `100`), `step` (default `1`), `showValue` (default `true`) | Native range input; the displayed output follows input changes and form reset, including controls associated with a form by the `form` attribute. Supply a `unit` suffix such as ° for angle values; display updates without changing the submitted number. |
@@ -353,7 +353,7 @@ Charts accept bounded dashboard datasets, filter invalid values and provide exac
 | `AudioPlayer` | Native audio playback with transcript slot; caller supplies media. |
 | `FilePreview` | File metadata and escaped plain-text preview, never executes file contents. |
 | `MediaFrame` | Aspect-ratio media presentation frame with header and caption. |
-| `FormField` | Label, description and error IDs; caller connects slotted control aria-describedby and aria-invalid. Set appearance to inset for an always-visible in-field label around a single directly slotted control. |
+| `FormField` | Label, description and error IDs; caller connects slotted control aria-describedby and aria-invalid. Set appearance to inset for an always-visible in-field label around a single directly slotted control. Responsive appearance stacks the label and input until the field reaches 24rem, then places the caption alongside the input. |
 | `FormGroup` | Native fieldset and legend with disabled inheritance. |
 | `FormError` | Error summary with optional links to invalid controls. |
 | `StagedForm` | Validated text, number and select fields with an explicit diff, local apply and discard. |

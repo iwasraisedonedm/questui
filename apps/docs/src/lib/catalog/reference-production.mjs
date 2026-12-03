@@ -1137,6 +1137,25 @@ export function referenceTextareaComposition(id) {
   };
 }
 
+/** @param {string} id */
+export function referenceFieldComposition(id) {
+  if(id==='uiable-field-choice-card') return {
+    exportName:'Radio', registry:'/r/radio.json', variant:'field-choice-card', props:{appearance:'card',indicator:'end'},
+    contentNote:'Pass your real group legend, group description, unique form name, option objects with stable values and per-option descriptions, and the initial selection. The complete card is a native radio label.',
+  };
+  if(id==='uiable-field-one-time-password-form') return {
+    exportName:'OTPInput', registry:'/r/otp-input.json', variant:'field-otp-form', props:{length:6,mirror:'split',required:true},
+    parts:[{exportName:'Button',registry:'/r/button.json',props:{type:'submit'}}],
+    contentNote:'Label the single named code input and link delivery instructions with aria-describedby. POST to the host verification action. Show the actual expiration with time[datetime] and a localized label; verify expiry and the code on the server. If allowed, render Resend in a separate named POST form so it never sends the typed code. Supply any host-required anti-CSRF/challenge fields. Do not use verification codes in previews, logs or URLs.',
+  };
+  if(id==='uiable-field-responsive') return {
+    exportName:'FormField', registry:'/r/form-field.json', variant:'field-responsive', props:{appearance:'responsive',required:true},
+    control:{exportName:'Input',registry:'/r/input.json',props:{type:'text',autocomplete:'name',required:true},describedBySuffix:'-description'},
+    parts:[{exportName:'Button',registry:'/r/button.json',props:{}}],
+    contentNote:'Use a Profile fieldset with a visible legend and a named input with matching forId, helper text and any host error linked by ID. Submit with a real POST and use a genuine cancel destination that does not send the form. Wrap the actions independently so they stack or wrap with available space.',
+  };
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
@@ -1153,7 +1172,7 @@ export function referenceProduction(id) {
   if (interactiveSlider) return interactiveSlider;
   const foundation = referenceToggleGroup(id) ?? referenceFoundationVariant(id);
   if (foundation) return foundation;
-  const field = referenceTextareaComposition(id) ?? referenceFormField(id);
+  const field = referenceFieldComposition(id) ?? referenceTextareaComposition(id) ?? referenceFormField(id);
   if (field) return field;
   const command = referenceCommandPalette(id);
   if (command) return command;

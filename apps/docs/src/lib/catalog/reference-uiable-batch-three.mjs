@@ -146,7 +146,7 @@ const rows = [
   ["field-input", "Field Input", "https://uiable.com/components/field", "field", ["input", "label"]],
   ["field-one-time-password-form", "Field One Time Password Form", "https://uiable.com/components/field", "field", ["otp-input", "button"]],
   ["field-radio", "Field Radio", "https://uiable.com/components/field", "field", ["radio"]],
-  ["field-responsive", "Field Responsive", "https://uiable.com/components/field", "field", ["input", "label", "button"]],
+  ["field-responsive", "Field Responsive", "https://uiable.com/components/field", "field", ["form-field", "input", "button"]],
   ["field-select", "Field Select", "https://uiable.com/components/field", "field", ["select"]],
   ["field-slider", "Field Slider", "https://uiable.com/components/field", "field", ["slider"]],
   ["field-switch", "Field Switch", "https://uiable.com/components/field", "field", ["switch"]],
