@@ -159,7 +159,7 @@ const rows = [
   ["calendar-caption", "Calendar Caption", "https://uiable.com/components/calendar", "calendar", ["calendar"]],
   ["calendar-custom-days", "Calendar Custom Days", "https://uiable.com/components/calendar", "calendar", ["range-calendar", "card"]],
   ["calendar-dialog", "Calendar Dialog", "https://uiable.com/components/calendar", "calendar", ["calendar", "card"]],
-  ["calendar-hijri", "Calendar Hijri", "https://uiable.com/components/calendar", "calendar", ["calendar", "button"]],
+  ["calendar-hijri", "Persian Solar Hijri Calendar", "https://uiable.com/components/calendar", "calendar", ["calendar"]],
   ["calendar-multiple", "Calendar Multiple", "https://uiable.com/components/calendar", "calendar", ["calendar","card"]],
   ["calendar-presets", "Calendar Presets", "https://uiable.com/components/calendar", "calendar", ["calendar","card"]],
   ["calendar-range", "Calendar Range", "https://uiable.com/components/calendar", "calendar", ["calendar", "button"]],
