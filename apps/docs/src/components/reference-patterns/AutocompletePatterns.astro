@@ -1,5 +1,6 @@
 ---
 import Autocomplete from '../../../../../packages/ui/src/components/Autocomplete.astro';
+import { patterns } from '../../lib/catalog/reference-patterns.mjs';
 import { referenceTextAutocomplete } from '../../lib/catalog/reference-production.mjs';
 
 const {id} = Astro.props as {id:string};
@@ -19,14 +20,15 @@ const docs = [
   {value:'Calendar selection',description:'Choose a date, or show a date range in the terminal.'},
   {value:'Accessible forms',description:'Connect hints, errors and required fields.'},
 ];
-const label = variant === 'async' ? 'Search published references' : variant === 'groups' ? 'Find a technology' : variant === 'fuzzy' ? 'Search developer docs'
+const inventory=variant==='virtualized'?patterns.filter(p=>p.sourceId).map(p=>({value:p.title,description:p.family??p.source})):undefined;
+const label = variant==='virtualized'?'Search '+inventory?.length+' published references':variant === 'async' ? 'Search published references' : variant === 'groups' ? 'Find a technology' : variant === 'fuzzy' ? 'Search developer docs'
   : variant === 'limited' ? 'Search tags (up to 8)' : variant === 'inline' ? 'Complete a tag' : 'Search tags';
 ---
 {recipe && <Autocomplete {...recipe.props} data-reference-query={variant==='async'?'':undefined} inputId={id+'-query'} name="q" {label}
-  options={variant === 'groups' ? undefined : variant === 'fuzzy' ? docs : variant==='async'?['Accordion','Avatar','Button','ComboBox','Text input']:tags}
+  options={variant === 'virtualized' ? inventory : variant === 'groups' ? undefined : variant === 'fuzzy' ? docs : variant==='async'?['Accordion','Avatar','Button','ComboBox','Text input']:tags}
   groups={variant === 'groups' ? groups : undefined}
-  emptyText={variant==='async'?'No published references match.' : variant === 'groups' ? 'No technologies match.' : variant === 'fuzzy' ? 'No documents match.' : 'No tags match.'}
-  placeholder={variant==='async'?'Type two or more characters…' : variant === 'groups' ? 'Astro, runtime…' : variant === 'fuzzy' ? 'Keyboard, forms…' : 'Feature, fix, bug…'} />}
+  emptyText={(variant==='async'||variant==='virtualized')?'No published references match.' : variant === 'groups' ? 'No technologies match.' : variant === 'fuzzy' ? 'No documents match.' : 'No tags match.'}
+  placeholder={variant==='virtualized'?'Type to filter the full index…':variant==='async'?'Type two or more characters…' : variant === 'groups' ? 'Astro, runtime…' : variant === 'fuzzy' ? 'Keyboard, forms…' : 'Feature, fix, bug…'} />}
 
 <script>
   for(const root of document.querySelectorAll('[data-reference-query]')){
