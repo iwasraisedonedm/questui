@@ -10,6 +10,7 @@ interface Props {
   showOutsideDays?:boolean;
   weekNumbers?:boolean;
   caption?:'label'|'dropdown';
+  captionYears?:'nearby'|'bounded';
   min?:string;
   max?:string;
   name?:string;
@@ -17,7 +18,7 @@ interface Props {
   values?:string[];
   presets?:Preset[];
 }
-const {date,label='Calendar',today,firstDay=0,class:className,showOutsideDays=false,weekNumbers=false,caption='label',min,max,name,selection='display',values=[],presets=[]}=Astro.props;
+const {date,label='Calendar',today,firstDay=0,class:className,showOutsideDays=false,weekNumbers=false,caption='label',captionYears='nearby',min,max,name,selection='display',values=[],presets=[]}=Astro.props;
 const valid=(value?:string)=>Boolean(value&&value>='0001-01-01'&&parseDate(value));
 const lower=valid(min)?min!:'0001-01-01';
 const upper=valid(max)?max!:'9999-12-31';
@@ -27,8 +28,10 @@ const inputType=name&&selection!=='display'?selection==='multiple'?'checkbox':'r
 const selected=inputType?[...new Set(values.filter(allowed))].slice(0,inputType==='radio'?1:undefined):[];
 const shortcuts=inputType==='radio'?presets.filter(p=>p.label.trim()&&allowed(p.date)):[];
 const year=anchor?.getUTCFullYear()??2000;
-const firstYear=Math.max(Number(lower.slice(0,4)),year-5);
-const lastYear=Math.min(Number(upper.slice(0,4)),year+5);
+const minYear=Number(lower.slice(0,4)),maxYear=Number(upper.slice(0,4));
+const fullYears=captionYears==='bounded'&&valid(min)&&valid(max)&&lower<=upper&&maxYear-minYear<=150;
+const firstYear=fullYears?minYear:Math.max(minYear,year-5);
+const lastYear=fullYears?maxYear:Math.min(maxYear,year+5);
 const headingId='tui-compact-calendar-'+crypto.randomUUID();
 const days=anchor?Array.from({length:42},(_,i)=>shiftDate(weekStart(anchor,firstDay),i)):[];
 const rows=Array.from({length:6},(_,i)=>days.slice(i*7,i*7+7));

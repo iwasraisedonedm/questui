@@ -4,6 +4,7 @@ import type {referenceCompactCalendar} from '../../lib/catalog/reference-product
 interface Props{recipe:NonNullable<ReturnType<typeof referenceCompactCalendar>>}
 const {recipe}=Astro.props;
 const props=recipe.props;
+const dialogProps='presentation' in props&&props.presentation==='dialog'?props:{mode:'compact' as const,presentation:'dialog' as const};
 const display=recipe.variant==='compact-display';
 const multi='selection' in props&&props.selection==='multiple';
 const month=recipe.variant==='compact-week-numbers'?'2027-01-01':'2026-12-01';
@@ -14,7 +15,13 @@ const presets=recipe.variant==='compact-presets'?[
 ]:[];
 const common={...('selection' in props?props:{mode:'compact' as const}),date:month,today:recipe.variant==='compact-presets'?'2026-12-28':'2026-12-03',label:display?'December schedule':multi?'Available days':'Appointment date',name:display?undefined:'appointment',values,presets};
 ---
-{recipe.variant==='compact-dialog' ? <Card class="max-w-sm">
+{recipe.variant==='compact-dob' ? <Calendar {...dialogProps} title="Choose your date of birth"
+  description="Use Month and Year to jump to a date, then select the day." label="Date of birth"
+  date="2000-01-01" today="2026-12-04" min="1900-01-01" max="2026-12-04" name="birthDate"/>
+: recipe.variant==='compact-phrase' ? <Calendar {...dialogProps} title="Choose a schedule date" label="Schedule date"
+  date="2026-12-01" today="2026-12-04" phraseReference="2026-12-04"
+  min="2026-12-01" max="2027-12-04" name="scheduleDate"/>
+: recipe.variant==='compact-dialog' ? <Card class="max-w-sm">
   <Calendar mode="compact" presentation="dialog" title="Select consultation date"
     description="Select a preferred date for your session." label="Consultation date"
     date="2026-12-01" value="2026-12-15" min="2026-12-03" max="2027-02-28" name="consultation"/>
