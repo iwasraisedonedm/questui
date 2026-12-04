@@ -3,12 +3,11 @@ import { AspectRatio, Avatar, Button, Card, Clipboard, Drawer, EmojiPicker, Inpu
 import ReferenceDateRangeSelection from './ReferenceDateRangeSelection.astro';
 import ReferenceCompactCalendar from './ReferenceCompactCalendar.astro';
 import ReferenceDateSelection from './ReferenceDateSelection.astro';
-import { referenceDateRangeSelection, referenceDateSelection, referenceCompactCalendar, referenceWayfinding, referenceEmojiGrid, referenceToolbar } from '../../lib/catalog/reference-production.mjs';
+import { referenceDateRangeSelection, referenceDateSelection, referenceCompactCalendar, referenceWayfinding, referenceEmojiGrid, referenceToolbar, referenceApplicationMenus } from '../../lib/catalog/reference-production.mjs';
 import CalendarReferenceStudy from './CalendarReferenceStudy.astro';
 import CommandStudy from './CommandStudy.astro';
-import MenuReferenceStudy from './MenuReferenceStudy.astro';
 import ReferenceToolbars from './ReferenceToolbars.astro';
-import StudyMenu from './StudyMenu.astro';
+import ReferenceActionMenus from './ReferenceActionMenus.astro';
 interface Props { id: string }
 const { id } = Astro.props;
 const invited = [{name:'Riley Kim',email:'riley@example.invalid',initials:'RK'},{name:'Lee Chen',email:'lee@example.invalid',initials:'LC'}];
@@ -20,7 +19,7 @@ const compact=referenceCompactCalendar('nine-'+id);
 const dateRange=referenceDateRangeSelection('nine-'+id);
 const productionDate=referenceDateSelection('nine-'+id);
 const index=calendar[id as keyof typeof calendar];
-const menu = {'context-menu-demo':'context-menu','menubar-demo':'menubar'} as const;
+const appMenu=referenceApplicationMenus('nine-'+id);
 const navigation=referenceWayfinding('nine-'+id);
 const navSections=[
   {label:'Start here',items:[
@@ -34,7 +33,6 @@ const navSections=[
     {href:'/reference-patterns/',label:'Reference patterns',description:'Compare installed production variations.',current:true},
   ]},
 ];
-const menuFamily=menu[id as keyof typeof menu];
 const panel = id.startsWith('sheet-') || id==='drawer-demo';
 const sides=id==='sheet-sides-demo'?['top','right','bottom','left'] as const:id==='sheet-demo'?['right'] as const:['bottom'] as const;
 const emoji=referenceEmojiGrid('nine-'+id);
@@ -56,23 +54,17 @@ const symbols=[
   {value:'👍',label:'Thumbs up',keywords:'like approve',group:'Reactions'},
   {value:'✅',label:'Check mark button',keywords:'yes done complete',group:'Reactions'},
 ];
-const items=[
-  {label:'Actions',heading:true},{label:'New note',key:'Ctrl N'},
-  {label:'Export',children:[{label:'Plain text'},{label:'Markdown'}]},
-  {label:'View',heading:true},{label:'Show grid',checked:true},{label:'Show owner',checked:false},
-  {label:'Compact',radio:'spacing',checked:true},{label:'Comfortable',radio:'spacing',checked:false},
-];
+
 ---
 <tui-nine-surfaces class="tui-flow" data-surface-example={id}>
   {productionDate&&<ReferenceDateSelection recipe={productionDate} id={stem}/>}
   {compact&&<ReferenceCompactCalendar recipe={compact}/>}
   {dateRange&&<ReferenceDateRangeSelection recipe={dateRange}/>}
   {!dateRange&&!productionDate&&!compact&&index!==undefined && <CalendarReferenceStudy id={stem} family="calendar" {index} outsideDays={id==='calendar-demo'} minDate={id==='calendar-disabled-demo'?'2026-12-12':undefined} />}
-  {menuFamily && <MenuReferenceStudy id={stem} index={0} family={menuFamily} nine />}
+  {appMenu&&<ReferenceActionMenus recipe={appMenu} id={stem}/>}
   {navigation?.exportName==='Navigation'&&<Navigation {...navigation.props} label="Library navigation" sections={navSections}
     items={[{href:'https://github.com/iwasraisedonedm/quesTUI',label:'Source code'}]} />}
   {id.startsWith('command-') && <CommandStudy id={stem} index={id==='command-dialog-demo'?1:0} nine />}
-  {id==='dropdown-menu-demo' && <StudyMenu id={stem} label="Workspace actions" {items} />}
   {panel && <div class="tui-inline-flow">
     {sides.map(side => <Drawer
       id={stem+'-'+side}

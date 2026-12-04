@@ -1,11 +1,13 @@
 ---
+import ActionMenus from '../internal/ActionMenus.astro';
+import type {MenuAction} from '../internal/action-menu';
 type Item = { label: string; disabled?: boolean; divided?: boolean; tone?: 'default' | 'danger' } & (
   { href: string; submit?: never } | { href?: never; submit: { form?: string; name: string; value: string } }
 );
-type Props = { label?: string; items: Item[]; class?: string; appearance?: 'portrait'; align?: 'start' | 'end' };
-const { label = 'Open menu', items, appearance, align='start', class: className } = Astro.props;
+type Props = { label?: string; items?: Item[]; actions?: MenuAction[]; class?: string; appearance?: 'portrait'; align?: 'start' | 'end' };
+const { label = 'Open menu', items=[], actions, appearance, align='start', class: className } = Astro.props;
 ---
-<details class:list={['tui-menu', className]} data-menu-portrait={appearance==='portrait'?true:undefined} data-menu-align={appearance==='portrait'?align:undefined}>
+{actions?<ActionMenus {label} groups={[{label,items:actions}]} class={className}/>:<details class:list={['tui-menu', className]} data-menu-portrait={appearance==='portrait'?true:undefined} data-menu-align={appearance==='portrait'?align:undefined}>
   <summary aria-label={Astro.slots.has('trigger')?label:undefined}><slot name="trigger">{label}</slot></summary>
   <ul>{items.map((item) => <li data-divided={item.divided?'true':undefined} data-menu-tone={item.tone}>
     {item.submit
@@ -13,7 +15,7 @@ const { label = 'Open menu', items, appearance, align='start', class: className 
       : item.disabled ? <span aria-disabled="true">{item.label}</span> : <a href={item.href}>{item.label}</a>}
   </li>)}</ul>
   <slot />
-</details>
+</details>}
 <style>
   [data-menu-portrait] > summary { display:grid; place-items:center; padding:0; border:0; }
   [data-menu-portrait] > summary :global(.tui-avatar) { border-color:var(--tui-control-line); }

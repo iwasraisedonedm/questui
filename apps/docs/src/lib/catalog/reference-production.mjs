@@ -792,6 +792,24 @@ export function referenceEmojiGrid(id) {
 }
 
 /** @param {string} id */
+export function referenceApplicationMenus(id) {
+  const cases=/** @type {const} */ ({
+    'nine-context-menu-demo':['ContextMenu','context-menu','context-actions'],
+    'nine-menubar-demo':['MenuBar','menu-bar','editor-menubar'],
+    'nine-dropdown-menu-demo':['Menu','menu','media-menu'],
+  });
+  if(!Object.hasOwn(cases,id))return undefined;
+  const [exportName,slug,variant]=cases[/** @type {keyof typeof cases} */ (id)];
+  return {
+    exportName,registry:'/r/'+slug+'.json',variant,props:{},
+    contentNote:variant==='editor-menubar'
+      ? 'Pass actionGroups for local File, Edit, View and Help commands. Menu links and named form submits stay native; the host handles questui:menu-action. Changes affect only the editor and view they control.'
+      : 'Pass actions with stable keys, actual destinations or native form intents. Handle questui:menu-action with caller-owned state. '
+        +(variant==='media-menu'?'Use actual media, sorting and playlist state.':'Place the context target in the default slot. Use right-click, Shift+F10 or the visible menu button.'),
+  };
+}
+
+/** @param {string} id */
 export function referenceToolbar(id) {
   if(id!=='nine-toolbar-demo'&&id!=='nine-toolbar-file-explorer-demo')return undefined;
   const explorer=id==='nine-toolbar-file-explorer-demo';
@@ -1607,7 +1625,7 @@ export function referenceProduction(id) {
   if (selection) return selection;
   const checkboxCollection = referenceCheckboxCollection(id);
   if (checkboxCollection) return checkboxCollection;
-  const wayfinding = referenceToolbar(id) ?? referenceEmojiGrid(id) ?? referenceWayfinding(id);
+  const wayfinding = referenceApplicationMenus(id) ?? referenceToolbar(id) ?? referenceEmojiGrid(id) ?? referenceWayfinding(id);
   if (wayfinding) return wayfinding;
   const type = referenceTypography(id);
   if (type) return type;
