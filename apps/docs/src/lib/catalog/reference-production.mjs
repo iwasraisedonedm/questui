@@ -1120,6 +1120,17 @@ export function referenceItem(id) {
   };
 }
 
+/** @param {string} id */
+export function referenceLoadingEmpty(id){
+  if(id!=='uiable-spinner-empty')return undefined;
+  return {
+    exportName:/** @type {const} */ ('EmptyState'),registry:'/r/empty-state.json',variant:'cancellable-loading',
+    props:{appearance:/** @type {const} */ ('outline')},slots:['media','actions'],
+    parts:[{exportName:'Spinner',registry:'/r/spinner.json',props:{variant:'square','aria-hidden':true}},{exportName:'Button',registry:'/r/button.json',props:{type:'button',variant:'outline'}}],
+    contentNote:'Use a decorative Spinner in media only while real caller work is active. Expose a clear text state, and make the Cancel Button abort or withdraw the actual request. Keep results and failures in a separate status region. Do not claim that client cancellation rolls back a server mutation.',
+  };
+}
+
 const phoneSampleError='Enter a complete number that fits the selected region format.';
 const phoneRecipes=/** @type {const} */ ({
   'nine-phone-input-form-demo':['form',{required:true,format:'national',formatError:phoneSampleError},
@@ -1172,6 +1183,7 @@ export function referenceNativeFieldOrLoading(id) {
 
 const otpCases = /** @type {const} */ ({
   'nine-input-otp-demo': [{ mirror:'split' }, 'Use a six-digit code with two visual groups.'],
+  'uiable-input-otp-animated': [{ mirror:'joined', entryFeedback:true }, 'Use an actual named one-time-code field with entryFeedback to mark filled cells and show how many characters remain. Keep the native field and host verification; Code entered does not imply authentication. The short cell transition is decorative and suppressed in reduced motion and forced colors.'],
   'uiable-input-otp-alphanumeric': [{ mirror:'split', inputmode:'text', pattern:'[A-Za-z0-9]{6}' }, 'Use the application’s six-character letters-and-digits policy and visible format instructions.'],
   'uiable-input-otp-controlled': [{ mirror:'joined' }, 'Supply current value without overriding native editing. When updating the input property in client code, dispatch input so the mirror follows.'],
   'uiable-input-otp-disabled': [{ mirror:'split', disabled:true }, 'Set disabled on the native input and provide an explanation when useful. Disabled controls do not submit.'],
@@ -1531,7 +1543,7 @@ export function referenceProduction(id) {
   if (notice) return notice;
   const item = referenceItem(id);
   if (item) return item;
-  const nativeFieldOrLoading = referencePhonePresentation(id) ?? referenceNativeFieldOrLoading(id);
+  const nativeFieldOrLoading = referencePhonePresentation(id) ?? referenceLoadingEmpty(id) ?? referenceNativeFieldOrLoading(id);
   if (nativeFieldOrLoading) return nativeFieldOrLoading;
   const otp = referenceOtp(id);
   if (otp) return otp;

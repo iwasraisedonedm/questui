@@ -114,7 +114,8 @@ not as new standalone exports.
 | Replayable Typewriter heading and paired-signal Badges | 2 |
 | PhoneInput regional format, readouts, validation, and native form recipes | 6 |
 | Scrollable, nested, and safe destructive Dialog compositions | 3 |
-| **Total** | **578 of 600** |
+| OTP entry feedback and cancellable Spinner empty state | 2 |
+| **Total** | **580 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -378,3 +379,12 @@ openers. Saving uses the host's real editable values; Cancel and Escape only
 close the current dialog. For a destructive alert, label the object and
 effect, focus Cancel first, and put the explicit host POST in the action slot.
 Confirming the catalog specimen affects only its local draft.
+
+### Entry feedback and cancellable loading recipes
+
+Use OTPInput entry feedback to show typed cells and remaining characters
+without mistaking entry for verification. The host receives the same native
+field and verifies the code. For pending work, put a decorative Spinner in
+EmptyState media and a native Cancel action in its actions slot. Tie both to
+the actual caller request; canceling a client request does not promise to
+undo server work.
