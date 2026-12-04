@@ -786,6 +786,22 @@ export function referenceEmojiGrid(id) {
 }
 
 /** @param {string} id */
+export function referenceToolbar(id) {
+  if(id!=='nine-toolbar-demo'&&id!=='nine-toolbar-file-explorer-demo')return undefined;
+  const explorer=id==='nine-toolbar-file-explorer-demo';
+  return {
+    exportName: /** @type {const} */ ('Toolbar'),registry:'/r/toolbar.json',variant:explorer?'file-explorer-toolbar':'brief-toolbar',
+    props:{compact:true,navigation:/** @type {const} */ ('roving')},
+    parts:(explorer?['Button','Clipboard','Input','Label','Menu','Popover']:['Button','Label','Popover','SegmentedControl','Select','Textarea']).map(exportName=>({
+      exportName,registry:'/r/'+exportName.replace(/([a-z])([A-Z])/g,'$1-$2').toLowerCase()+'.json',props:{},
+    })),
+    contentNote:explorer
+      ? 'Use a command toolbar for grid/list, and keep editable search outside the roving group. Supply actual files, named file actions, a shareable location and real open destinations. The catalog creates drafts locally only; production apps provide their own persistence.'
+      : 'Supply independent named modes, real output choices and a host-owned template. Save is explicit. Keep editable controls outside the roving command group so editing keys remain native; connect your real form action on the host.',
+  };
+}
+
+/** @param {string} id */
 export function referenceWayfinding(id) {
   if(id==='nine-navigation-menu-demo')return {
     exportName:/** @type {const} */ ('Navigation'),registry:'/r/navigation.json',variant:'section-cards',
@@ -1585,7 +1601,7 @@ export function referenceProduction(id) {
   if (selection) return selection;
   const checkboxCollection = referenceCheckboxCollection(id);
   if (checkboxCollection) return checkboxCollection;
-  const wayfinding = referenceEmojiGrid(id) ?? referenceWayfinding(id);
+  const wayfinding = referenceToolbar(id) ?? referenceEmojiGrid(id) ?? referenceWayfinding(id);
   if (wayfinding) return wayfinding;
   const type = referenceTypography(id);
   if (type) return type;
