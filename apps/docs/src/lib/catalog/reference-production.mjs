@@ -106,6 +106,24 @@ const buttonEssentials = /** @type {const} */ ({
 });
 /** @param {string} id */
 export function referenceButtonEssential(id) {
+  const motion = /** @type {const} */ ({
+    'uiable-button-animated':'wipe',
+    'uiable-button-animated-border':'trace',
+    'uiable-button-animated-gradient':'stepped-wipe',
+  });
+  if(Object.hasOwn(motion,id)){
+    const treatment=motion[/** @type {keyof typeof motion} */ (id)];
+    return {exportName:/** @type {const} */ ('Button'),registry:'/r/button.json',variant:'motion-'+treatment,
+      props:{variant:/** @type {const} */ ('outline'),motion:treatment},
+      contentNote:'Supply the real href, native action or form intent. Motion is decorative hover and focus feedback, not a status. '
+        +(treatment==='stepped-wipe'?'The original gradient is a hard-stop accent sweep across flat semantic raised and panel surfaces to preserve quesTUI’s design contract.':
+        treatment==='trace'?'A square perimeter highlight traces once, with a static border when motion is reduced.':'A flat square surface wipes in with a static interaction state under reduced motion.')};
+  }
+  if(id==='uiable-button-social')return {
+    exportName:/** @type {const} */ ('Button'),registry:'/r/button.json',variant:'social-links',props:{variant:/** @type {const} */ ('quiet'),iconOnly:true,size:/** @type {const} */ ('sm')},
+    parts:[{exportName:'Separator',registry:'/r/separator.json',props:{vertical:true}}],
+    contentNote:'Render a labeled navigation group with a real search destination, actual social/community or repository links, and decorative named icons. Insert vertical aria-hidden Separators between items. Use a contrasting Button variant for the priority destination. Links that have no configured destination are omitted.',
+  };
   if(id==='uiable-button-copy') return {
     exportName:'Clipboard', registry:'/r/clipboard.json', variant:'icon-copy', props:{layout:'icon'},
     contentNote:'Supply the actual copyable value and a specific buttonLabel. Success is indicated only after a browser write resolves; the value remains selectable when clipboard permission or scripting is unavailable.',

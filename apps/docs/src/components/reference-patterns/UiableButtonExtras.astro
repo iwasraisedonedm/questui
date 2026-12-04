@@ -1,6 +1,6 @@
 ---
 import { Button, Separator } from 'questui';
-import { referenceNativeButton } from '../../lib/catalog/reference-production.mjs';
+import { referenceButtonEssential, referenceNativeButton } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
 const basic = {
@@ -14,14 +14,24 @@ const basic = {
 } as const;
 const config=basic[id as keyof typeof basic];
 const recipe=referenceNativeButton('uiable-button-'+id);
-const animated=['animated','animated-border','animated-gradient'].includes(id);
+const motionRecipe=referenceButtonEssential('uiable-button-'+id);
+const motion=motionRecipe&&'motion' in motionRecipe.props?motionRecipe.props.motion:undefined;
+const motionDestinations={animated:['Inspect activity','/catalog/?category=component'],'animated-border':['Open workspace','/terminal-patterns/'],'animated-gradient':['Read the operations guide','/operations-guide/']} as const;
+const destination=motionDestinations[id as keyof typeof motionDestinations];
+const social=[
+  {label:'Search the catalog',href:'/catalog/',icon:'search'},
+  {label:'Read terminal patterns',href:'/terminal-patterns/',icon:'terminal'},
+  {label:'Read the operations guide',href:'/operations-guide/',icon:'guide'},
+  {label:'Open the quesTUI repository',href:'https://github.com/iwasraisedonedm/quesTUI',icon:'repo'},
+] as const;
+const symbols={search:'M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2zm4 9 4 4',terminal:'m2 4 4 4-4 4m6 0h6',guide:'M3 2h10v12H3zm2 4h6M5 9h6',repo:'M3 4l5-2 5 2v8l-5 2-5-2zm0 0 5 2 5-2M8 6v8'};
 ---
 <tui-uiable-button-extra class="tui-flow">
   {config && <Button {...recipe?.props} href={'#'+config[1]} aria-label={id==='icon'?config[0]:undefined}>{id==='icon'?<span aria-hidden="true">↑</span>:config[0]}</Button>}
   {id==='link' && <Button variant="link" href="/operations-guide/">Read the operations guide</Button>}
-  {animated && <Button href="#run-now" variant="outline" class:list={['ui2-motion','ui2-motion--'+id]}>
-    <span>{id==='animated'?'Inspect activity':id==='animated-border'?'Open workspace':'Read field notes'}</span><span class="ui2-motion-mark" aria-hidden="true">→</span>
-  </Button>}
+  {motion&&destination&&<div class="tui-inline-flow"><Button href={destination[1]} variant="outline" {motion}>
+    {destination[0]}{motion==='stepped-wipe'&&<span aria-hidden="true"> →</span>}
+  </Button></div>}
   {id==='rounded' && <div class="tui-inline-flow">
     <Button href="#run-now">Get started</Button><Button href="#schedule-window" aria-label="Return to schedule"><span aria-hidden="true">↑</span></Button>
   </div>}
@@ -31,10 +41,14 @@ const animated=['animated','animated-border','animated-gradient'].includes(id);
       <Button {size} iconOnly variant="outline" href="/operations-guide/" aria-label={`Open guide, ${size} icon`}><span aria-hidden="true">↗</span></Button>
     </div>)}
   </div>}
-  {id==='social' && <div class="tui-inline-flow items-stretch">
-    <Button href="/catalog/" size="sm" variant="quiet" aria-label="Search catalog">[?]</Button><Separator vertical />
-    <Button href="https://github.com/iwasraisedonedm/quesTUI" size="sm" variant="quiet" aria-label="Project repository">[git]</Button>
-  </div>}
+  {id==='social' && <nav class="tui-inline-flow items-stretch" aria-label="Search and project links">
+    {social.map(({label,href,icon},index)=><>
+      {index>0&&<Separator vertical aria-hidden="true" />}
+      <Button {href} size="sm" iconOnly variant={icon==='repo'?'outline':'quiet'} aria-label={label}>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d={symbols[icon]}/></svg>
+      </Button>
+    </>)}
+  </nav>}
   {id==='toggle' && <div class="tui-flow" data-theme-example>
     <Button size="sm" variant="outline" data-button-theme aria-pressed="false"><span aria-hidden="true">◐</span> Contrast</Button>
     <p class="tui-frame tui-cell-inset ui2-theme-sample">Local preview</p>
@@ -81,13 +95,5 @@ const animated=['animated','animated-border','animated-gradient'].includes(id);
   if(!customElements.get('tui-uiable-button-extra'))customElements.define('tui-uiable-button-extra',TuiUiableButtonExtra);
 </script>
 <style is:global>
-  tui-uiable-button-extra .ui2-motion { justify-self:start; }
-  tui-uiable-button-extra .ui2-motion-mark { transition:transform var(--tui-motion-fast,120ms) ease; }
-  tui-uiable-button-extra .ui2-motion:is(:hover,:focus-visible) .ui2-motion-mark { transform:translateX(.2em); }
-  tui-uiable-button-extra .ui2-motion--animated-border:is(:hover,:focus-visible) { border-color:var(--tui-accent); }
-  tui-uiable-button-extra .ui2-motion--animated-gradient:is(:hover,:focus-visible) { color:var(--tui-accent);background:var(--tui-raised); }
   tui-uiable-button-extra [data-inverse] .ui2-theme-sample { color:var(--tui-bg);background:var(--tui-fg); }
-  @media(prefers-reduced-motion:reduce) {
-    tui-uiable-button-extra .ui2-motion-mark { transition:none;transform:none!important; }
-  }
 </style>
