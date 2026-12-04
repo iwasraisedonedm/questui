@@ -135,10 +135,10 @@ const pressed=referencePressedButton('uiable-'+id);
   </Select>
   {variant==='invalid'&&<p id={stem+'-help'} class="tui-type-meta text-terminal-danger">Choose a supported region.</p>}
 </div>}
-{nativeTextarea&&<FormField {...nativeTextarea.props} label={variant==='readonly'?'Configuration summary':'Message'} forId={stem}
-  description={nativeTextarea.message==='description'?(variant==='readonly'?'This example is read-only.':'Use sample text; no information is sent.'):undefined}
+{nativeTextarea&&<FormField {...nativeTextarea.props} label={variant==='readonly'?'Configuration summary':variant==='helper-text'?'Project description':'Message'} forId={stem}
+  description={nativeTextarea.message==='description'?(variant==='readonly'?'This example is read-only.':variant==='field'?'Describe the issue before sharing a message.':variant==='helper-text'?'Include the goal and what your team needs to know.':'Use sample text; no information is sent.'):undefined}
   error={nativeTextarea.message==='error'?'Enter a message.':undefined}>
-  <Textarea {...nativeTextarea.control.props} id={stem} placeholder="Sample input only"
+  <Textarea {...nativeTextarea.control.props} id={stem} placeholder={variant==='field'?'Write a message':variant==='helper-text'?'Summarize the work':'Sample input only'}
     value={variant==='readonly'?'FORMAT: static\nTHEME: Tokyo Night':undefined}
     aria-describedby={nativeTextarea.control.describedBySuffix?stem+nativeTextarea.control.describedBySuffix:undefined}/>
 </FormField>}

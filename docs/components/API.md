@@ -360,7 +360,7 @@ Charts accept bounded dashboard datasets, filter invalid values and provide exac
 | `AudioPlayer` | Native audio playback with transcript slot; caller supplies media. |
 | `FilePreview` | File metadata and escaped plain-text preview, never executes file contents. |
 | `MediaFrame` | Aspect-ratio media presentation frame with header and caption. |
-| `FormField` | Label, description and error IDs; caller connects slotted control aria-describedby and aria-invalid. Set appearance to inset for an always-visible in-field label around a single directly slotted control. Responsive appearance stacks the label and input until the field reaches 24rem, then places the caption alongside the input. |
+| `FormField` | Label, description and error IDs; caller connects slotted control aria-describedby and aria-invalid. Set appearance to inset for an always-visible in-field label around a single directly slotted control. Flow appearance accepts `descriptionPosition="before"` to read instructions before the control (default: after). Responsive appearance stacks the label and input until the field reaches 24rem, then places the caption alongside the input. |
 | `FormGroup` | Native fieldset and legend with disabled inheritance. |
 | `FormError` | Error summary with optional links to invalid controls. |
 | `StagedForm` | Validated text, number and select fields with an explicit diff, local apply and discard. |

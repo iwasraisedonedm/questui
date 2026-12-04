@@ -26,3 +26,21 @@ test('responsive profile field responds to its own pane while keeping help and C
   await expect(panel.getByRole('textbox', { name: 'Name' })).toHaveAccessibleDescription('Provide your full name for identification.');
   await expect(panel.getByRole('link', { name: 'Cancel' })).toBeVisible();
 });
+
+test('textarea instructions may precede or follow the control without losing the accessible description', async ({ page }) => {
+  await page.goto('/reference-patterns/');
+  const examples = [
+    ['field', 'Message', 'Describe the issue before sharing a message.', true],
+    ['helper-text', 'Project description', 'Include the goal and what your team needs to know.', false],
+  ];
+  for (const [id, name, text, before] of examples) {
+    const box = page.locator('[data-pattern-frame="uiable-textarea-' + id + '"]').getByRole('textbox', { name });
+    await expect(box).toHaveAccessibleDescription(text);
+    expect(await box.evaluate(el => {
+      const help = document.getElementById(el.getAttribute('aria-describedby'));
+      return !!(help.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+    })).toBe(before);
+    await box.focus();
+    await expect(box).toBeFocused();
+  }
+});
