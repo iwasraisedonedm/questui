@@ -1048,6 +1048,27 @@ const noticeCases = /** @type {const} */ ({
 });
 
 /** @param {string} id */
+export function referenceDialog(id) {
+  if(id==='dialog-details')return {
+    exportName:'Dialog',registry:'/r/dialog.json',variant:'reader',
+    props:{initialFocus:/** @type {const} */ ('heading')},
+    parts:[{exportName:'Button',registry:'/r/button.json',props:{type:'submit',variant:'secondary'}}],
+    contentNote:'Use a titled native modal with a labeled, keyboard-scrollable content region and an explicit Done button using a native method=dialog form. Start at the heading so a long document is not skipped and preserve a separate ordinary destination for older no-script browsers where needed.',
+  };
+  if(id==='dialog-nested')return {
+    exportName:'Dialog',registry:'/r/dialog.json',variant:'nested-profile',props:{},
+    parts:[{exportName:'Avatar',registry:'/r/avatar.json',props:{}},{exportName:'Button',registry:'/r/button.json',props:{type:'submit'}},{exportName:'Input',registry:'/r/input.json',props:{required:true}}],
+    contentNote:'Compose a titled child modal inside the parent’s body with unique IDs and a separate open button. Give the editor an actual named input. For persisted data submit to a caller-owned POST form. Cancel bypasses unsatisfied fields and closes only the child; Escape never commits. Closing returns focus to the actual opener at each level.',
+  };
+  if(id==='alert-dialog-destructive')return {
+    exportName:'Dialog',registry:'/r/dialog.json',variant:'destructive-confirmation',
+    props:{variant:/** @type {const} */ ('alert')},slots:['action'],
+    parts:[{exportName:'Button',registry:'/r/button.json',props:{type:'submit',variant:'danger'}}],
+    contentNote:'Name the actual item and state the effect. Start focus on the safe Cancel button; a backdrop click cannot confirm or dismiss. Put the explicit caller-owned POST in the action slot. Closing the dialog or pressing Escape must never send the destructive form.',
+  };
+}
+
+/** @param {string} id */
 export function referenceNotice(id) {
   const dismiss=/^uiable-alert-dismissible-(danger|dark|info|primary|secondary|success|warning)$/.exec(id);
   if(dismiss) return {
@@ -1504,6 +1525,8 @@ export function referenceProduction(id) {
   if (composition) return composition;
   const chart = referenceChart(id);
   if (chart) return chart;
+  const dialog = referenceDialog(id);
+  if (dialog) return dialog;
   const notice = referenceNotice(id);
   if (notice) return notice;
   const item = referenceItem(id);
