@@ -3,8 +3,10 @@ import Avatar from '../../../../../packages/ui/src/components/Avatar.astro';
 import Alert from '../../../../../packages/ui/src/components/Alert.astro';
 import Button from '../../../../../packages/ui/src/components/Button.astro';
 import Dialog from '../../../../../packages/ui/src/components/Dialog.astro';
+import Input from '../../../../../packages/ui/src/components/Input.astro';
+import Label from '../../../../../packages/ui/src/components/Label.astro';
 import Spinner from '../../../../../packages/ui/src/components/Spinner.astro';
-import { referenceNativeAlert, referenceNativeButton, referenceButtonEssential } from '../../lib/catalog/reference-production.mjs';
+import { referenceNativeAlert, referenceNativeButton, referenceButtonEssential, referenceDialog } from '../../lib/catalog/reference-production.mjs';
 import { referenceNotice } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
@@ -27,6 +29,7 @@ const alert = alertVariants[id as keyof typeof alertVariants];
 const buttonRecipe = referenceNativeButton(id);
 const essential = referenceButtonEssential(id);
 const alertRecipe = referenceNativeAlert(id);
+const dialogRecipe = referenceDialog(id);
 ---
 {button && <Button {...buttonRecipe?.props} href={button.href}>{button.label}</Button>}
 {essential?.variant==='basic-sizes' && <div class="tui-inline-flow items-center">
@@ -39,21 +42,26 @@ const alertRecipe = referenceNativeAlert(id);
 {essential?.variant==='action-link' && <p>Before starting, <Button variant="link" href="/operations-guide/">read the run guide</Button>.</p>}
 {essential?.variant==='one-pending' && <Button pending variant="secondary"><Spinner size="sm" aria-hidden="true" />Generating report</Button>}
 {alert && <Alert {...alertRecipe?.props}><strong>{alert.heading}</strong><p>{alert.body}</p></Alert>}
-{id === 'dialog-details' && (
-  <Dialog id="study-dialog-details" title="Review run" trigger="Review run" description="Inspect the configuration before starting.">
-    <div class="tui-flow max-h-40 overflow-auto focus-visible:outline" tabindex="0" aria-label="Policy details" role="region">
-      <p><strong>Scope.</strong> This local run examines inventory records and calculates a proposed change.</p>
-      <p><strong>Scheduling.</strong> The sample starts during the next quiet period. Other runs remain in their original order.</p>
-      <p><strong>Retries.</strong> The run retries once. A second failure goes to review rather than reentering the queue.</p>
-      <p><strong>Output.</strong> The sample reports what would change. It does not send or store any external data.</p>
+{dialogRecipe?.variant==='reader' && (
+  <Dialog {...dialogRecipe.props} id="study-dialog-details" title="Review run policy" trigger="Review run policy" description="Read the run policy before scheduling any changes.">
+    <div class="tui-flow tui-cell-inset max-h-40 overflow-auto focus-visible:outline" tabindex="0" aria-label="Policy details" role="region">
+      <p><strong>Scope.</strong> Review inventory records and calculate a proposed change before reserving a run window.</p>
+      <p><strong>Scheduling.</strong> The run starts in the next quiet period. Other jobs remain in their original order.</p>
+      <p><strong>Retries.</strong> Retry once. A second failure goes to review rather than reentering the queue.</p>
+      <p><strong>Output.</strong> Record what would change before any operator applies it. This local document sends nothing.</p>
     </div>
     <form method="dialog"><Button type="submit" variant="secondary">Done</Button></form>
   </Dialog>
 )}
-{id === 'alert-dialog-destructive' && (
-  <Dialog id="study-alert-dialog" variant="alert" title="Discard draft?" trigger="Discard draft" description="This would remove the queued draft in a real host. The specimen only closes the confirmation.">
-    <form slot="action" method="dialog"><Button type="submit" value="discard" variant="danger">Discard draft</Button></form>
-  </Dialog>
+{dialogRecipe?.variant==='destructive-confirmation' && (
+  <tui-dialog-discard class="tui-flow">
+    <p data-discard-draft><strong>Draft:</strong> Saturday inventory checklist</p>
+    <Dialog {...dialogRecipe.props} id="study-alert-dialog" title="Discard Saturday inventory checklist?" trigger="Discard draft" description="This removes the local draft. Cancel leaves the draft in place. No account or workspace data is affected.">
+      <form slot="action" method="dialog"><Button type="submit" value="discard" variant="danger">Discard draft</Button></form>
+    </Dialog>
+    <Button type="button" variant="outline" data-reset-draft hidden>Restore sample draft</Button>
+    <p class="tui-type-meta" role="status" data-discard-status>Draft is available locally.</p>
+  </tui-dialog-discard>
 )}
 
 {id === 'alert-with-action' && (
@@ -65,26 +73,78 @@ const alertRecipe = referenceNativeAlert(id);
     <p class="tui-type-meta" role="status" data-retry-result>Sample connection check.</p>
   </tui-reference-retry>
 )}
-{id === 'dialog-nested' && (
-  <Dialog id="study-profile" title="Operator profile" trigger="View profile" description="Review the operator's workspace profile." closeLabel="Close profile">
-    <div class="tui-flow">
-      <div class="tui-inline-flow items-center">
-        <Avatar initials="RK" aria-hidden="true" /> <strong>Riley Kim</strong>
-      </div>
-      <Dialog id="study-profile-edit" title="Edit profile" trigger="Edit profile" description="Review the display name used in this example. This preview does not write to an account." closeLabel="Close profile editor">
-        <div class="tui-flow">
-          <p>Display name: <strong>Riley Kim</strong></p>
-          <form method="dialog" class="tui-inline-flow">
-            <Button type="submit" size="sm" value="cancel" variant="quiet">Cancel</Button>
-            <Button type="submit" size="sm" value="save">Save</Button>
-          </form>
+{dialogRecipe?.variant==='nested-profile' && (
+  <tui-dialog-profile>
+    <Dialog {...dialogRecipe.props} id="study-profile" title="Operator profile" trigger="View profile" description="Review the operator's local workspace profile." closeLabel="Close profile">
+      <div class="tui-flow">
+        <div class="tui-inline-flow items-center">
+          <Avatar initials="RK" aria-hidden="true" /> <strong data-profile-name>Riley Kim</strong>
         </div>
-      </Dialog>
-    </div>
-  </Dialog>
+        <Dialog id="study-profile-edit" title="Edit profile" trigger="Edit profile" description="Change the name in this local preview. Nothing is written to an account." closeLabel="Close profile editor">
+          <form method="dialog" class="tui-flow" data-profile-form>
+            <Label for="study-profile-name">Display name</Label>
+            <Input id="study-profile-name" name="display_name" value="Riley Kim" required pattern=".*\S.*" maxlength={60} autofocus />
+            <div class="tui-inline-flow">
+              <Button type="submit" size="sm" value="cancel" formnovalidate variant="quiet">Cancel</Button>
+              <Button type="submit" size="sm" value="save">Save</Button>
+            </div>
+          </form>
+        </Dialog>
+        <p class="tui-type-meta" role="status" data-profile-status>Changes stay in this preview.</p>
+      </div>
+    </Dialog>
+  </tui-dialog-profile>
 )}
 
 <script>
+  class TuiDialogProfile extends HTMLElement {
+    connectedCallback() {
+      const child=this.querySelector<HTMLDialogElement>('#study-profile-edit');
+      const field=child?.querySelector<HTMLInputElement>('[name=display_name]');
+      const form=child?.querySelector<HTMLFormElement>('[data-profile-form]');
+      const output=this.querySelector('[data-profile-name]');
+      const status=this.querySelector('[data-profile-status]');
+      if(!child||!field||!form||!output||!status)return;
+      child.addEventListener('close',()=>{
+        if(child.returnValue==='save'){
+          const value=new FormData(form).get('display_name');
+          if(typeof value==='string'&&value.trim()){
+            output.textContent=value.trim();
+            field.defaultValue=value.trim();
+            status.textContent='Local profile updated.';
+          }
+        }
+        form.reset();
+      });
+    }
+  }
+  class TuiDialogDiscard extends HTMLElement {
+    connectedCallback() {
+      const dialog=this.querySelector<HTMLDialogElement>('#study-alert-dialog');
+      const trigger=this.querySelector<HTMLButtonElement>('[data-tui-dialog-open]');
+      const reset=this.querySelector<HTMLButtonElement>('[data-reset-draft]');
+      const draft=this.querySelector<HTMLElement>('[data-discard-draft]');
+      const status=this.querySelector('[data-discard-status]');
+      if(!dialog||!trigger||!reset||!draft||!status)return;
+      dialog.addEventListener('close',()=>{
+        if(dialog.returnValue!=='discard')return;
+        draft.hidden=true;
+        trigger.hidden=true;
+        reset.hidden=false;
+        reset.focus();
+        status.textContent='Local draft discarded.';
+      });
+      reset.onclick=()=>{
+        draft.hidden=false;
+        trigger.hidden=false;
+        trigger.focus();
+        reset.hidden=true;
+        status.textContent='Sample draft restored.';
+      };
+    }
+  }
+  if(!customElements.get('tui-dialog-profile'))customElements.define('tui-dialog-profile',TuiDialogProfile);
+  if(!customElements.get('tui-dialog-discard'))customElements.define('tui-dialog-discard',TuiDialogDiscard);
   class TuiReferenceRetry extends HTMLElement {
     connectedCallback() {
       const trigger = this.querySelector<HTMLButtonElement>('[data-reference-retry]');

@@ -113,7 +113,8 @@ not as new standalone exports.
 | Button generation, sync feedback and scoped theme toggle | 3 |
 | Replayable Typewriter heading and paired-signal Badges | 2 |
 | PhoneInput regional format, readouts, validation, and native form recipes | 6 |
-| **Total** | **575 of 600** |
+| Scrollable, nested, and safe destructive Dialog compositions | 3 |
+| **Total** | **578 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -368,3 +369,12 @@ None verifies a subscriber or contacts a carrier. Both fields retain native
 submission and work without JavaScript; the host validates and normalizes
 submitted data on its server. The catalog's local callback check sends no
 phone data.
+
+### Native dialog recipes
+
+Read-only dialogs can focus the title first and offer a keyboard-scrollable
+content region and explicit Done. Nested dialogs have distinct titles and
+openers. Saving uses the host's real editable values; Cancel and Escape only
+close the current dialog. For a destructive alert, label the object and
+effect, focus Cancel first, and put the explicit host POST in the action slot.
+Confirming the catalog specimen affects only its local draft.
