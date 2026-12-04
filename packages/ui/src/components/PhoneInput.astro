@@ -3,21 +3,37 @@ import type { HTMLAttributes } from 'astro/types';
 import Input from './Input.astro';
 import InputGroup from './InputGroup.astro';
 import Label from './Label.astro';
+import { phoneFormats } from './internal/phone-format';
+import type { PhoneFormat, PhoneRule } from './internal/phone-format';
 
-type CallingCode = { value: string; label: string };
+type CallingCode = { value: string; label: string; rule?: PhoneRule };
 type Props = Omit<HTMLAttributes<'input'>, 'type' | 'size'> & {
   label: string;
   callingCode?: { name: string; label: string; options: CallingCode[]; value?: string };
+  format?: PhoneFormat;
+  initialValueFormat?: PhoneFormat;
+  showFormats?: boolean;
+  formatError?: string;
+  formatLabels?: { national:string; international:string; code:string };
 };
 const {
   label, callingCode, id = 'tui-phone-' + crypto.randomUUID(), class: className,
-  disabled, form, autocomplete, ...attributes
+  disabled, form, autocomplete, format, initialValueFormat, showFormats = false,
+  formatError, formatLabels = { national:'National', international:'International', code:'Calling code' },
+  value, ...attributes
 } = Astro.props;
 const codes = callingCode?.options ?? [];
-const field = { ...attributes, id, type: 'tel' as const, form, disabled };
+const rules = Object.fromEntries(codes.flatMap(({value,rule})=>rule?[[value,rule]]:[]));
+const enhanced = !!((format || initialValueFormat || showFormats || formatError)&&Object.keys(rules).length);
+const selected = codes.find(code=>code.value===callingCode?.value)?.value ?? codes[0]?.value ?? '';
+const seeded = enhanced && typeof value==='string' ? phoneFormats(value,selected,rules) : undefined;
+const display = initialValueFormat ?? format;
+const field = { ...attributes, id, type: 'tel' as const, form, disabled,
+  value: seeded&&display ? seeded[display] : value, 'data-phone-field':'' };
 const useCallingCode = Boolean(callingCode && codes.length);
 ---
-<div class:list={['tui-field', className]}>
+
+<tui-phone-field class:list={['tui-field',className]} data-phone-rules={enhanced?JSON.stringify(rules):undefined} data-phone-format={format}>
   <Label for={id}>{label}</Label>
   {callingCode && useCallingCode ? (
     <InputGroup>
@@ -29,10 +45,95 @@ const useCallingCode = Boolean(callingCode && codes.length);
         disabled={disabled}
         autocomplete="tel-country-code"
         class="tui-control tui-select"
+        data-phone-region
       >
-        {codes.map(code => <option value={code.value} selected={code.value === callingCode.value}>{code.label}</option>)}
+        {codes.map(code => <option value={code.value} selected={code.value === (seeded?.code??selected)}>{code.label}</option>)}
       </select>
-      <Input {...field} autocomplete={autocomplete ?? 'tel-national'} />
+      <Input {...field} autocomplete={autocomplete ?? (format==='international'?'tel':'tel-national')} />
     </InputGroup>
   ) : <Input {...field} autocomplete={autocomplete ?? 'tel'} />}
-</div>
+  {enhanced&&showFormats&&<dl class="tui-type-meta tui-phone-formats">
+    <div><dt>{formatLabels.national}</dt><dd data-phone-national>{seeded?.national??'—'}</dd></div>
+    <div><dt>{formatLabels.international}</dt><dd data-phone-international>{seeded?.international??'—'}</dd></div>
+    <div><dt>{formatLabels.code}</dt><dd data-phone-code>{seeded?.code??selected}</dd></div>
+  </dl>}
+  {enhanced&&formatError&&<p id={id+'-format-error'} class="tui-type-meta text-terminal-danger" data-phone-error={formatError} role="status"></p>}
+</tui-phone-field>
+
+<script>
+  import { phoneFormats } from './internal/phone-format';
+  import type { PhoneRule } from './internal/phone-format';
+  class TuiPhoneField extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      if(!this.dataset.phoneRules)return;
+      this.controller?.abort();
+      this.controller=new AbortController();
+      const options={signal:this.controller.signal};
+      const field=this.querySelector<HTMLInputElement>('[data-phone-field]');
+      const region=this.querySelector<HTMLSelectElement>('[data-phone-region]');
+      if(!field||!region)return;
+      const config:Record<string,PhoneRule>=JSON.parse(this.dataset.phoneRules);
+      const error=this.querySelector<HTMLElement>('[data-phone-error]');
+      const originalInvalid=field.getAttribute('aria-invalid');
+      const format=this.dataset.phoneFormat;
+      const outputs=[this.querySelector('[data-phone-national]'),this.querySelector('[data-phone-international]'),this.querySelector('[data-phone-code]')];
+      let interacted=false;
+      const show=(message:string)=>{
+        if(!error)return;
+        error.textContent=message;
+        field.setCustomValidity(message);
+        const tokens=(field.getAttribute('aria-describedby')??'').split(/\s+/).filter(id=>id&&id!==error.id);
+        if(message)tokens.push(error.id);
+        const description=tokens.join(' ');
+        if(description)field.setAttribute('aria-describedby',description);
+        else field.removeAttribute('aria-describedby');
+        if(message)field.setAttribute('aria-invalid','true');
+        else if(originalInvalid!==null)field.setAttribute('aria-invalid',originalInvalid);
+        else field.removeAttribute('aria-invalid');
+      };
+      const refresh=(commit=false,validate=false)=>{
+        const summary=phoneFormats(field.value,region.value,config);
+        if(commit&&summary){
+          region.value=summary.code;
+          if(format==='national'||format==='international')field.value=summary[format];
+        }
+        const text=[summary?.national??'—',summary?.international??'—',summary?.code??region.value];
+        outputs.forEach((output,i)=>{if(output)output.textContent=text[i];});
+        if(validate&&error)show(field.value.trim()&&!summary?(error.dataset.phoneError??''):'');
+        return summary;
+      };
+      field.addEventListener('input',event=>{
+        if((event as InputEvent).isComposing)return;
+        interacted=true;
+        if(refresh()&&error?.textContent)show('');
+      },options);
+      field.addEventListener('blur',()=>refresh(true,interacted),options);
+      region.addEventListener('change',()=>{interacted=true;refresh(true,!!field.value);},options);
+      field.addEventListener('invalid',()=>refresh(false,true),options);
+      field.form?.addEventListener('submit',event=>{
+        const submitter=(event as SubmitEvent).submitter;
+        if(field.disabled||field.readOnly||field.form?.noValidate||
+          ((submitter instanceof HTMLButtonElement||submitter instanceof HTMLInputElement)&&submitter.formNoValidate))return;
+        refresh(true,true);
+        if(error&&!field.checkValidity()){
+          event.preventDefault();
+          field.reportValidity();
+        }
+      },options);
+      field.form?.addEventListener('reset',event=>queueMicrotask(()=>{
+        if(event.defaultPrevented)return;
+        interacted=false;show('');refresh();
+      }),options);
+      refresh();
+    }
+    disconnectedCallback(){ this.controller?.abort(); }
+  }
+  if(!customElements.get('tui-phone-field'))customElements.define('tui-phone-field',TuiPhoneField);
+</script>
+<style>
+  .tui-phone-formats { display:grid; gap:var(--tui-space-1); overflow-wrap:anywhere; }
+  .tui-phone-formats > div { display:flex; flex-wrap:wrap; gap:0 var(--tui-space-2); }
+  .tui-phone-formats dt { font-weight:600; }
+  [data-phone-error]:empty { margin:0; }
+</style>

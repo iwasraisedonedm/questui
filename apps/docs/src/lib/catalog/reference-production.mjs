@@ -1099,6 +1099,32 @@ export function referenceItem(id) {
   };
 }
 
+const phoneSampleError='Enter a complete number that fits the selected region format.';
+const phoneRecipes=/** @type {const} */ ({
+  'nine-phone-input-form-demo':['form',{required:true,format:'national',formatError:phoneSampleError},
+    'Use a named PhoneInput and dialing select in the host’s native POST form with a visible submit Button. Require a callback number; validate and normalize both fields on the server. The documentation checks FormData locally without transmitting a number.'],
+  'nine-phone-input-formatting-value-demo':['readouts',{showFormats:true},
+    'Show the live national, international and calling code readouts with showFormats. Use formatLabels for localized captions. The native field is not rewritten by the readouts.'],
+  'nine-phone-input-initial-value-format-demo':['initial',{initialValueFormat:'national'},
+    'Supply an actual caller-owned initial value. Render that value in national format on the server, without forcing formatting on subsequent edits.'],
+  'nine-phone-input-international-demo':['international',{format:'international'},
+    'Use international format and an appropriate initial region. Paste or enter a complete number and commit it on blur or submission; native editing is otherwise unchanged.'],
+  'nine-phone-input-national-demo':['national',{format:'national'},
+    'Use national format with the caller’s regional groups and optional trunk prefix. The selected country dialing code remains a separately named native value.'],
+  'nine-phone-input-with-validation-demo':['validation',{formatError:phoneSampleError},
+    'Provide a localized formatError and caller-owned region rules. An incomplete or incompatible entry receives inline feedback once the user leaves the field or submits. This checks only format, not service or ownership.'],
+});
+/** @param {string} id */
+export function referencePhonePresentation(id) {
+  if(!Object.hasOwn(phoneRecipes,id))return undefined;
+  const [variant,props,contentNote]=phoneRecipes[/** @type {keyof typeof phoneRecipes} */ (id)];
+  return {
+    exportName:/** @type {const} */ ('PhoneInput'),registry:'/r/phone-input.json',variant,props,
+    contentNote:contentNote+' Supply callingCode options with the grouping metadata you support; unsupported regions and the server remain caller responsibilities.',
+    ...(variant==='form'?{parts:[{exportName:'Button',registry:'/r/button.json',props:{type:'submit'}}]}:{}),
+  };
+}
+
 const nativeFieldsAndLoading = /** @type {const} */ ({
   'nine-phone-input-demo': ['PhoneInput','phone-input',{}, 'Provide a named telephone field and caller-owned callingCode label, name and options. Each value submits natively.'],
   'nine-phone-input-default-country-demo': ['PhoneInput','phone-input',{}, 'Pass the actual initial region as callingCode.value, using one of your callingCode.options.'],
@@ -1482,7 +1508,7 @@ export function referenceProduction(id) {
   if (notice) return notice;
   const item = referenceItem(id);
   if (item) return item;
-  const nativeFieldOrLoading = referenceNativeFieldOrLoading(id);
+  const nativeFieldOrLoading = referencePhonePresentation(id) ?? referenceNativeFieldOrLoading(id);
   if (nativeFieldOrLoading) return nativeFieldOrLoading;
   const otp = referenceOtp(id);
   if (otp) return otp;

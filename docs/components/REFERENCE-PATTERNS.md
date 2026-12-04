@@ -112,7 +112,8 @@ not as new standalone exports.
 | Button interaction wipes, square border trace, and social links with separators | 4 |
 | Button generation, sync feedback and scoped theme toggle | 3 |
 | Replayable Typewriter heading and paired-signal Badges | 2 |
-| **Total** | **569 of 600** |
+| PhoneInput regional format, readouts, validation, and native form recipes | 6 |
+| **Total** | **575 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -355,3 +356,15 @@ The caret is square, decorative and nonblinking. Paired Badges keep the
 meaning in their visible labels and replace continuous gradients with two
 adjacent semantic cells on a flat surface. Forced colors retains the badge and
 text without the decorative cells.
+
+### PhoneInput regional formats and host forms
+
+Supply labeled dialing options and the explicit digit groups supported by the
+app. The format prop sets the display format of committed values; initialValueFormat
+can instead format the initial value on the server without enforcing later
+edits. The showFormats prop adds noninteractive national, international, and dialing
+code readouts. The formatError prop opts into local format checks after interaction.
+None verifies a subscriber or contacts a carrier. Both fields retain native
+submission and work without JavaScript; the host validates and normalizes
+submitted data on its server. The catalog's local callback check sends no
+phone data.
