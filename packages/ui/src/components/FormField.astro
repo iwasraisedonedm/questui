@@ -1,8 +1,9 @@
 ---
 import type {HTMLAttributes} from 'astro/types';
-type Own={label:string;forId:string;description?:string;error?:string;required?:boolean;appearance?:'stacked'|'inset'|'flow'|'responsive'};
+type Own={label:string;forId:string;description?:string;descriptionPosition?:'before'|'after';error?:string;required?:boolean;appearance?:'stacked'|'inset'|'flow'|'responsive'};
 type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
-const {label,forId,description,error,required=false,appearance='stacked',class:className,...attributes}=Astro.props;
+const {label,forId,description,descriptionPosition='after',error,required=false,appearance='stacked',class:className,...attributes}=Astro.props;
+const descriptionBefore=appearance==='flow'&&descriptionPosition==='before';
 ---
 {appearance==='responsive' ? <div {...attributes} class:list={['tui-form-field--responsive',className]}>
   <div class="tui-form-field__row">
@@ -25,9 +26,10 @@ const {label,forId,description,error,required=false,appearance='stacked',class:c
     <label for={forId} class="tui-label">{label}{required&&(appearance==='flow'
       ? <span aria-hidden="true" class="tui-required">*</span>
       : <span> *</span>)}</label>
+    {description&&descriptionBefore&&<p id={forId+'-description'} class="tui-type-meta">{description}</p>}
     <slot />
   </>}
-  {description&&<p id={forId+'-description'} class={appearance==='flow' ? 'tui-type-meta' : 'text-xs text-terminal-muted'}>{description}</p>}
+  {description&&!descriptionBefore&&<p id={forId+'-description'} class={appearance==='flow' ? 'tui-type-meta' : 'text-xs text-terminal-muted'}>{description}</p>}
   {error&&<p id={forId+'-error'} class={appearance==='flow' ? 'tui-type-meta text-terminal-danger' : 'text-xs text-terminal-danger'}>{error}</p>}
 </div>}
 <style>

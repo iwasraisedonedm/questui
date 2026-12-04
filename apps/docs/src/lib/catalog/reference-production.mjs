@@ -314,10 +314,12 @@ export function referenceFormField(id) {
   if (!Object.hasOwn(inputFields, id)) return undefined;
   const item = inputFields[/** @type {keyof typeof inputFields} */ (id)];
   const message = 'message' in item ? item.message : undefined;
+  /** @type {"before"|"after"|undefined} */
+  const position = id==='uiable-textarea-field'?'before':id==='uiable-textarea-helper-text'?'after':undefined;
   return {
     exportName: 'FormField',
     registry: '/r/form-field.json',
-    props: { appearance: /** @type {const} */ ('flow'), ...('requiredLabel' in item ? { required: true } : {}) },
+    props: { appearance: /** @type {const} */ ('flow'), ...('requiredLabel' in item ? { required: true } : {}), ...(position?{descriptionPosition:position}:{}) },
     control: {
       exportName: item.control,
       registry: '/r/' + item.control.toLowerCase() + '.json',
@@ -326,7 +328,7 @@ export function referenceFormField(id) {
     },
     ...(message ? { message } : {}),
     contentNote: message
-      ? 'Supply your label, matching forId and control id, and actual ' + message + ' text. Link the control with aria-describedby using the documented ID suffix.'
+      ? 'Supply your label, matching forId and control id, and actual ' + message + ' text. Link the control with aria-describedby using the documented ID suffix.'+(position?' Place the helper '+position+' the textarea.':'')
       : 'Supply your label, matching forId and control id, and control name.',
   };
 }
