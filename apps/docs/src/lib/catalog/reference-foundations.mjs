@@ -55,7 +55,7 @@ const nine = [
   ["autocomplete-groupped-demo", "Autocomplete grouped", "https://www.9ui.dev/docs/components/autocomplete", ["autocomplete"]],
   ["autocomplete-inline-demo", "Autocomplete inline", "https://www.9ui.dev/docs/components/autocomplete", ["autocomplete"]],
   ["autocomplete-limit-results-demo", "Autocomplete limit results", "https://www.9ui.dev/docs/components/autocomplete", ["autocomplete"]],
-  ["autocomplete-row-demo", "Autocomplete row", "https://www.9ui.dev/docs/components/autocomplete", ["input", "label"]],
+  ["autocomplete-row-demo", "Autocomplete row", "https://www.9ui.dev/docs/components/autocomplete", ["emoji-picker"]],
   ["autocomplete-virtualized-demo", "Autocomplete virtualized", "https://www.9ui.dev/docs/components/autocomplete", ["input", "label"]],
   ["combobox-creatable-demo", "Combobox creatable", "https://www.9ui.dev/docs/components/combobox", ["multi-select"]],
   ["combobox-demo", "Combobox", "https://www.9ui.dev/docs/components/combobox", ["input", "label"]],

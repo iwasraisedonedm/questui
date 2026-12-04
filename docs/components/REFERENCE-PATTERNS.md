@@ -121,7 +121,8 @@ not as new standalone exports.
 | Date-of-birth picker with bounded month/year navigation and relative phrase date entry | 2 |
 | Native Select with selected-row alignment | 1 |
 | Searchable emoji grids, inline and in a popover | 2 |
-| **Total** | **591 of 600** |
+| Avatar autocomplete combobox with a grouped grid popup | 1 |
+| **Total** | **592 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -419,3 +420,8 @@ without changing its value; select a glyph to update the native named field.
 The popover closes on selection and returns focus to the trigger. Keep the
 host's regular form submission and server validation. The labeled select
 works without JavaScript or when the browser lacks the Popover API.
+
+For the avatar autocomplete, use `navigation="combobox"` and
+`triggerAppearance="square-glyph"` in the popover composition. Search stays
+focused while spatial arrow movement changes the current grid suggestion.
+Only activation changes the committed glyph.
