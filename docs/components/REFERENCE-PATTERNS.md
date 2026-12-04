@@ -120,7 +120,8 @@ not as new standalone exports.
 | Site disclosures, linked tooltip, controlled pin and animated reactions | 4 |
 | Date-of-birth picker with bounded month/year navigation and relative phrase date entry | 2 |
 | Native Select with selected-row alignment | 1 |
-| **Total** | **589 of 600** |
+| Searchable emoji grids, inline and in a popover | 2 |
+| **Total** | **591 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -408,3 +409,13 @@ field and verifies the code. For pending work, put a decorative Spinner in
 EmptyState media and a native Cancel action in its actions slot. Tie both to
 the actual caller request; canceling a client request does not promise to
 undo server work.
+
+### Emoji grid
+
+Use `EmojiPicker layout="grid"` with host-owned glyph values, readable names,
+optional category groups and search keywords. Choose inline display or
+`presentation="popover"`. The arrow keys move focus through the visual grid
+without changing its value; select a glyph to update the native named field.
+The popover closes on selection and returns focus to the trigger. Keep the
+host's regular form submission and server validation. The labeled select
+works without JavaScript or when the browser lacks the Popover API.

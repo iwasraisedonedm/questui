@@ -768,6 +768,18 @@ export function referenceAvatar(id) {
 }
 
 /** @param {string} id */
+export function referenceEmojiGrid(id) {
+  if(id!=='nine-emoji-picker-demo'&&id!=='nine-emoji-picker-popover-demo')return undefined;
+  const popup=id==='nine-emoji-picker-popover-demo';
+  return {
+    exportName: /** @type {const} */ ('EmojiPicker'),registry:'/r/emoji-picker.json',variant:popup?'grid-popover':'grid-inline',
+    props:{layout:/** @type {const} */ ('grid'),presentation:popup?/** @type {const} */ ('popover'):/** @type {const} */ ('inline')},
+    contentNote:'Supply labeled glyphs, optional category names and search keywords, and a native field name. The search and arrow-key grid choose the actual glyph; the native select stays available without script or popover support.'
+      +(popup?' Choosing a glyph closes the picker and updates the trigger; Escape leaves the value unchanged.':' Selection updates the current value without submitting the form.'),
+  };
+}
+
+/** @param {string} id */
 export function referenceWayfinding(id) {
   if(id==='nine-navigation-menu-demo')return {
     exportName:/** @type {const} */ ('Navigation'),registry:'/r/navigation.json',variant:'section-cards',
@@ -1567,7 +1579,7 @@ export function referenceProduction(id) {
   if (selection) return selection;
   const checkboxCollection = referenceCheckboxCollection(id);
   if (checkboxCollection) return checkboxCollection;
-  const wayfinding = referenceWayfinding(id);
+  const wayfinding = referenceEmojiGrid(id) ?? referenceWayfinding(id);
   if (wayfinding) return wayfinding;
   const type = referenceTypography(id);
   if (type) return type;

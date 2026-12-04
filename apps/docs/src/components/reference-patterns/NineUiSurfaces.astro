@@ -3,7 +3,7 @@ import { AspectRatio, Avatar, Button, Card, Clipboard, Drawer, EmojiPicker, Inpu
 import ReferenceDateRangeSelection from './ReferenceDateRangeSelection.astro';
 import ReferenceCompactCalendar from './ReferenceCompactCalendar.astro';
 import ReferenceDateSelection from './ReferenceDateSelection.astro';
-import { referenceDateRangeSelection, referenceDateSelection, referenceCompactCalendar, referenceWayfinding } from '../../lib/catalog/reference-production.mjs';
+import { referenceDateRangeSelection, referenceDateSelection, referenceCompactCalendar, referenceWayfinding, referenceEmojiGrid } from '../../lib/catalog/reference-production.mjs';
 import CalendarReferenceStudy from './CalendarReferenceStudy.astro';
 import CommandStudy from './CommandStudy.astro';
 import MenuReferenceStudy from './MenuReferenceStudy.astro';
@@ -36,9 +36,24 @@ const navSections=[
 const menuFamily=menu[id as keyof typeof menu];
 const panel = id.startsWith('sheet-') || id==='drawer-demo';
 const sides=id==='sheet-sides-demo'?['top','right','bottom','left'] as const:id==='sheet-demo'?['right'] as const:['bottom'] as const;
-const emoji = id.startsWith('emoji-picker');
-const EmojiShell = id==='emoji-picker-popover-demo'?'details':'div';
-const symbols=[{value:'✓',label:'Check'},{value:'◇',label:'Diamond'},{value:'✦',label:'Star'},{value:'↻',label:'Refresh'},{value:'△',label:'Triangle'}];
+const emoji=referenceEmojiGrid('nine-'+id);
+const symbols=[
+  {value:'😀',label:'Grinning face',keywords:'smile happy',group:'Faces'},
+  {value:'🙂',label:'Slightly smiling face',keywords:'smile happy',group:'Faces'},
+  {value:'😊',label:'Smiling face with smiling eyes',keywords:'smile blush happy',group:'Faces'},
+  {value:'🤔',label:'Thinking face',keywords:'think question',group:'Faces'},
+  {value:'😎',label:'Smiling face with sunglasses',keywords:'smile cool',group:'Faces'},
+  {value:'🥳',label:'Partying face',keywords:'party celebration',group:'Faces'},
+  {value:'🙃',label:'Upside-down face',keywords:'smile silly',group:'Faces'},
+  {value:'😂',label:'Face with tears of joy',keywords:'laugh joy',group:'Faces'},
+  {value:'✨',label:'Sparkles',keywords:'star magic',group:'Reactions'},
+  {value:'🎉',label:'Party popper',keywords:'party celebration',group:'Reactions'},
+  {value:'🔥',label:'Fire',keywords:'hot flame',group:'Reactions'},
+  {value:'💡',label:'Light bulb',keywords:'idea bright',group:'Reactions'},
+  {value:'🚀',label:'Rocket',keywords:'launch deploy',group:'Reactions'},
+  {value:'👍',label:'Thumbs up',keywords:'like approve',group:'Reactions'},
+  {value:'✅',label:'Check mark button',keywords:'yes done complete',group:'Reactions'},
+];
 const items=[
   {label:'Actions',heading:true},{label:'New note',key:'Ctrl N'},
   {label:'Export',children:[{label:'Plain text'},{label:'Markdown'}]},
@@ -75,11 +90,7 @@ const items=[
       </form>
     </Drawer>)}
   </div>}
-  {emoji && <EmojiShell class="tui-flow">
-    {id==='emoji-picker-popover-demo' && <summary class="tui-action-contract tui-frame tui-cell-inset">Choose a symbol</summary>}
-    <EmojiPicker name={stem} label="Search symbols" options={symbols} searchable />
-    <p role="status" class="tui-type-meta" data-nine-surface-status>No symbol selected.</p>
-  </EmojiShell>}
+  {emoji&&<EmojiPicker {...emoji.props} name="reaction" label="Emoji choices" options={symbols} trigger="Choose a reaction" />}
   {id==='popover-demo' && <Popover label="Share quesTUI" class="w-fit">
     <span slot="trigger" aria-hidden="true">↗</span>
     <div class="tui-flow">
@@ -171,10 +182,7 @@ const items=[
           toggles.forEach(control=>control.setAttribute('aria-pressed',String(control===btn)));
         };
       }
-      if(this.dataset.surfaceExample?.startsWith('emoji-'))this.onchange = event=>{
-        if(event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement && event.target.type==='hidden')
-          result.textContent=event.target.value?'Selected: '+event.target.value:'No symbol selected.';
-      };
+
     }
   }
   if(!customElements.get('tui-nine-surfaces'))customElements.define('tui-nine-surfaces',TuiNineSurfaces);
