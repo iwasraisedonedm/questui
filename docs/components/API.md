@@ -31,7 +31,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Button` | `variant`: `primary`, `secondary`, `outline`, `quiet`, `danger`, `link`; `size`: `xs`, `sm`, `md`, `lg`; `href`, `target`, `rel`, `iconOnly`, `pending`, `attention` | Default slot; renders a button or link according to `href`. `iconOnly` makes the button square; provide an accessible name. `variant="link"` changes appearance, not native semantics. A native button with `pending` is busy and disabled; `attention` renders a nonanimated corner indicator. |
 | `ActionButton` | `variant`: `primary`, `secondary`; `hotkey` (printed hint only) | Default slot; optional named `icon` slot. The hint does not register a keyboard shortcut. |
 | `ActionBar` | `label` (default `Actions`), `align`: `start`, `center`, `end`, `between` | Default slot. |
-| `Badge` | `tone`: `neutral`, `accent`, `success`, `warning`, `danger` | Default slot. |
+| `Badge` | `tone`: `neutral`, `accent`, `success`, `warning`, `danger`; `treatment="paired"` uses `signalTone` and `pairedTone` for adjacent decorative cells. | Default slot, with visible text for meaning. |
 | `Avatar` | `initials`, optional `src`, `alt`, `size`: `sm`, `md`, `lg`, `href` | Initials fallback when no image is provided or the image fails. A linked fallback is named by its visible initials; a linked image uses its `alt` text. Provide a meaningful `alt` with `src`. |
 | `Alert` | `tone`: `info`, `success`, `warning`, `danger` | Default slot; exposes status/alert semantics. |
 | `Message` | `author`, `time`, `tone`: `default`, `system`, `accent` | Default slot. |
@@ -785,3 +785,9 @@ promise. Messages can be strings or notice objects; `success` and `error`
 may also map the resolved value or rejection to a notice. A single notice
 updates on settlement. Dismissing it does not cancel the operation or cause
 it to reappear later. Slotted initial notices remain readable without script.
+
+
+`Typewriter` accepts `caret` for a nonblinking decorative bar. Its `text`
+remains the accessible text before, during and after motion. Use `active` to
+run on mount or the existing `tui-play` event on the component's motion
+element for an explicit replay; use a semantic Heading when it is a title.

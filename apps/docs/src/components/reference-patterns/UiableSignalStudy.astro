@@ -1,6 +1,6 @@
 ---
 import { Alert, Avatar, Badge, Button, Spinner } from 'questui';
-import { referenceAlertVariant, referenceBadgeVariant, referenceBadgeComposition, referenceNotice } from '../../lib/catalog/reference-production.mjs';
+import { referenceAlertVariant, referenceBadgeVariant, referenceBadgeComposition, referenceNotice, referencePairedBadge } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string;family:string}
 const {id,family}=Astro.props;
 const v=id.slice(family.length+1);
@@ -22,6 +22,7 @@ const restoreId='restore-'+id;
 const alertVariant=referenceAlertVariant('uiable-'+id);
 const badgeComposition=referenceBadgeComposition('uiable-'+id);
 const badgeVariant=referenceBadgeVariant('uiable-'+id);
+const paired=referencePairedBadge('uiable-'+id);
 const author=[['Riley Kim','RK','reference-operator.svg'],['Lee Chen','LC','reference-operator-2.svg'],['Ari Dean','AD','reference-operator-3.svg']];
 const action=v==='action', dismiss=treatment==='dismissible', isAlert=family==='alert';
 const noticeTitle=v==='action'?'Inverse contrast available':v==='destructive'?'Sample payment failed':v==='colors'?'Subscription sample expires soon':item[0];
@@ -61,9 +62,9 @@ const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
   {!isAlert&&v==='colors'&&<div class="tui-inline-flow">
     {(['accent','success','neutral','warning','danger'] as const).map((value,i)=><Badge tone={value}>{['Index','Ready','Draft','Paused','Failed'][i]}</Badge>)}
   </div>}
-  {!isAlert&&v==='gradient'&&<div class="tui-inline-flow">
-    {['Spectrum','Ocean','Twilight','Field','Low contrast'].map((label,i)=><Badge class="ui3-badge-stripe gap-1" data-ui3-stripe={i}>
-      <span aria-hidden="true"><i></i><i></i></span>{label}
+  {paired&&<div class="tui-inline-flow">
+    {paired.pairs.map(([signalTone,pairedTone],i)=><Badge {...paired.props} {signalTone} {pairedTone}>
+      {['Review queue','Remote sync','Escalated','Healthy','Deferred'][i]}
     </Badge>)}
   </div>}
   {!isAlert&&v==='icon'&&<div class="tui-inline-flow"><Badge tone="success"><span aria-hidden="true">[✓]</span> Verified</Badge><Badge tone="accent"><span aria-hidden="true">[◇]</span> Bookmarked</Badge></div>}
@@ -116,9 +117,4 @@ const state=isAlert&&(action||dismiss)||family==='badge'&&v==='closable';
   if(!customElements.get('tui-uiable-signal'))customElements.define('tui-uiable-signal',TuiUiableSignal);
 </script>
 <style is:global>
-  .ui3-badge-stripe span { display:inline-flex; }
-  .ui3-badge-stripe i { display:inline-block;inline-size:var(--tui-space-1);block-size:var(--tui-space-3);background:var(--tui-accent); }
-  .ui3-badge-stripe i+i { background:var(--tui-warning); }.ui3-badge-stripe[data-ui3-stripe="1"] i+i { background:var(--tui-success); }
-  .ui3-badge-stripe[data-ui3-stripe="2"] i { background:var(--tui-danger); }.ui3-badge-stripe[data-ui3-stripe="3"] i { background:var(--tui-success); }
-  .ui3-badge-stripe[data-ui3-stripe="4"] i+i { background:var(--tui-muted); }
 </style>

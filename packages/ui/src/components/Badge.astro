@@ -3,11 +3,11 @@ import type { HTMLAttributes } from 'astro/types';
 
 type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
 type SignalTone = 'primary' | 'secondary' | 'info' | 'danger' | 'warning' | 'success' | 'inverse';
-type Treatment = 'light' | 'outline' | 'solid' | 'marked';
+type Treatment = 'light' | 'outline' | 'solid' | 'marked' | 'paired';
 type Size = 'xs' | 'sm' | 'md' | 'lg';
 type Dismiss = { label: string; name: string; value: string; form?: string };
-type Props = HTMLAttributes<'span'> & { tone?: Tone; signalTone?: SignalTone; treatment?: Treatment; size?: Size; dismiss?: Dismiss };
-const { tone = 'neutral', signalTone = 'primary', treatment, size = 'sm', dismiss, class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'span'> & { tone?: Tone; signalTone?: SignalTone; pairedTone?: SignalTone; treatment?: Treatment; size?: Size; dismiss?: Dismiss };
+const { tone = 'neutral', signalTone = 'primary', pairedTone = 'secondary', treatment, size = 'sm', dismiss, class: className, ...attributes } = Astro.props;
 
 const tones: Record<Tone, string> = {
   neutral: 'border-terminal-line bg-terminal-raised text-terminal-fg',
@@ -30,6 +30,7 @@ const tones: Record<Tone, string> = {
     className,
   ]}
 >
+  {treatment==='paired'&&<span class="tui-badge-pair" aria-hidden="true"><i></i><i data-badge-signal={pairedTone}></i></span>}
   <slot />
   {dismiss && <button type="submit" name={dismiss.name} value={dismiss.value} form={dismiss.form} aria-label={dismiss.label} data-badge-dismiss>
     <span aria-hidden="true">×</span>
@@ -66,11 +67,16 @@ const tones: Record<Tone, string> = {
     border-inline-start-width: var(--tui-geometry-emphasis);
     padding-inline: var(--tui-space-3);
   }
+  [data-badge-treatment="paired"] { gap:var(--tui-space-2); background:var(--tui-panel); border-color:var(--tui-control-line); }
+  .tui-badge-pair { flex:none; display:inline-flex; }
+  .tui-badge-pair i { inline-size:var(--tui-space-1); block-size:var(--tui-space-3); background:var(--signal-color); }
+  .tui-badge-pair [data-badge-signal="primary"] { --signal-color:var(--tui-accent); }
   [data-badge-size="xs"] { padding-inline: var(--tui-space-1); }
   [data-badge-size="md"] { padding-inline: var(--tui-space-3); }
   [data-badge-size="lg"] { padding-inline: var(--tui-space-4); min-block-size: var(--tui-density-control); }
   @media (forced-colors: active) {
     [data-badge-treatment] { border-color: currentColor; }
+    .tui-badge-pair { display:none; }
     [data-badge-treatment="marked"] { border-inline-start-width: var(--tui-geometry-emphasis); }
   }
 </style>

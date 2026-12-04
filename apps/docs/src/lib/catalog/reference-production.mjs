@@ -24,6 +24,19 @@ export function referenceBadgeVariant(id) {
 }
 
 /** @param {string} id */
+export function referencePairedBadge(id) {
+  if(id!=='uiable-badge-gradient')return undefined;
+  return {
+    exportName:'Badge',registry:'/r/badge.json',variant:'paired-signals',
+    props:{treatment:/** @type {const} */ ('paired')},
+    pairs:/** @type {const} */ ([
+      ['primary','warning'],['info','primary'],['warning','danger'],['success','info'],['secondary','primary'],
+    ]),
+    contentNote:'Render text labels with two adjacent solid semantic cells via signalTone and pairedTone. This replaces continuous gradients and glass with square tokenized accents. Cells are decorative, and the visible label remains the source of meaning.',
+  };
+}
+
+/** @param {string} id */
 export function referenceAlertVariant(id) {
   const match = alert.exec(id);
   if (!match) return undefined;
@@ -1006,6 +1019,12 @@ const typographyNotes = /** @type {const} */ ({
 
 /** @param {string} id */
 export function referenceTypography(id) {
+  if(id==='uiable-typography-typewriter')return {
+    exportName:/** @type {const} */ ('Typewriter'),registry:'/r/typewriter.json',variant:'heading-typewriter',
+    props:{duration:1450,caret:true},
+    parts:[{exportName:'Heading',registry:'/r/heading.json',props:{level:3}}],
+    contentNote:'Place Typewriter with the caller’s full text inside an appropriately leveled Heading. Play once with active or dispatch tui-play from a host-controlled replay Button. The complete text is always semantically available and visible without JavaScript, with reduced motion or in forced colors. The square caret is decorative and does not blink.',
+  };
   if (id==='uiable-typography-table') return {
     exportName: /** @type {const} */ ('Table'), registry: '/r/table.json', props: { compact: true },
     contentNote: 'Provide a caption, scoped column and row headers, and actual data rows. Use this compact table as part of readable content.',
@@ -1516,7 +1535,7 @@ export function referenceProduction(id) {
   if (avatar) return avatar;
   const group = referenceInputGroup(id);
   if (group) return group;
-  const badgeComposition = referenceBadgeComposition(id);
+  const badgeComposition = referencePairedBadge(id) ?? referenceBadgeComposition(id);
   if (badgeComposition) return badgeComposition;
   const badge = referenceBadgeVariant(id);
   if (badge) return { exportName: 'Badge', registry: '/r/badge.json', props: badge };

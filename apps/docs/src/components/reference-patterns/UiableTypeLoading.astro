@@ -1,5 +1,5 @@
 ---
-import { Badge, Button, Heading, Input, InputGroup, Spinner, Table, TypographyBlock } from 'questui';
+import { Badge, Button, Heading, Input, InputGroup, Spinner, Table, Typewriter, TypographyBlock } from 'questui';
 import { referenceHeadingVariant, referenceMeasuredState, referenceSpinnerVariant, referenceTypography, referenceNativeFieldOrLoading } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string;family:string}
 const {id,family}=Astro.props,variant=id.slice(family.length+1);
@@ -27,9 +27,9 @@ const typeRecipe=referenceTypography('uiable-'+id);
 {variant==='small'&&<div class="tui-flow"><span class="tui-type-meta">Operator contact</span><p>operator@example.invalid</p></div>}
 </TypographyBlock>}
 {text&&variant==='table'&&<Table {...(typeRecipe?.exportName==='Table'?typeRecipe.props:{})} caption="Readout before and after"><thead><tr><th scope="col">Queue</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody><tr><th scope="row">Review</th><td>12</td><td>4</td></tr><tr><th scope="row">Verify</th><td>8</td><td>5</td></tr></tbody></Table>}
-{text&&variant==='typewriter'&&<div class="tui-flow">
-  <p data-ui3-typewriter aria-hidden="true">Local workspace ready.</p><span class="sr-only">Local workspace ready.</span>
-  <Button size="sm" variant="outline" data-ui3-type-replay>Replay sample</Button>
+{typeRecipe?.exportName==='Typewriter'&&<div class="tui-flow">
+  <Heading level={3} data-ui3-typewriter><Typewriter {...typeRecipe.props} text="Workspace ready for reconciliation."/></Heading>
+  <Button size="sm" variant="outline" data-ui3-type-replay>Replay heading</Button>
 </div>}
 {spinner&&<Spinner {...spinner} label="Loading sample" />}
 {!text&&variant==='badge'&&<div class="tui-inline-flow">{['Syncing','Updating','Processing'].map(label=><Badge class="gap-1"><Spinner {...(loadingRecipe?.exportName==='Spinner'?loadingRecipe.props:{})}/>{label}</Badge>)}</div>}
@@ -48,17 +48,10 @@ const typeRecipe=referenceTypography('uiable-'+id);
     connectedCallback(){
       const replay=this.querySelector<HTMLButtonElement>('[data-ui3-type-replay]');
       const line=this.querySelector('[data-ui3-typewriter]');
-      if(replay&&line){
-        const sample=line.textContent??'Local workspace ready.';
-        let ticket=0;
-        replay.onclick=()=>{
-          const current=++ticket;
-          if(matchMedia('(prefers-reduced-motion: reduce)').matches){line.textContent=sample;return;}
-          line.textContent='';
-          let n=0;
-          const step=()=>{if(current!==ticket||!this.isConnected)return;line.textContent=sample.slice(0,++n);if(n<sample.length)setTimeout(step,32);};
-          step();
-        };
+      const motion=line?.querySelector('tui-text-motion');
+      if(replay&&motion){
+        replay.dataset.ready='';
+        replay.onclick=()=>motion.dispatchEvent(new Event('tui-play'));
       }
       const cancel=this.querySelector<HTMLButtonElement>('[data-load-cancel]');
       const state=this.querySelector('[data-ui3-processing]');
@@ -73,5 +66,5 @@ const typeRecipe=referenceTypography('uiable-'+id);
   if(!customElements.get('tui-uiable-type'))customElements.define('tui-uiable-type',TuiUiableType);
 </script>
 <style is:global>
-  [data-ui3-typewriter] { min-block-size: 1lh; }
+  [data-ui3-type-replay]:not([data-ready]) { display:none; }
 </style>
