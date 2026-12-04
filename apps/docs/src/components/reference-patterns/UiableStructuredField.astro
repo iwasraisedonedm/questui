@@ -77,14 +77,16 @@ const commonItems=v==='scrollable'?regions:fruits;
   richOptions={[{value:'ready',label:'Ready',status:'ready'},{value:'pending',label:'Pending',status:'pending'},{value:'unavailable',label:'Unavailable',status:'unavailable'}]}/>}
 {select&&richSelect?.variant==='users'&&<Select {...richSelect.props} label="Assign operator" name="operator"
   richOptions={users.map((label,i)=>({value:'operator-'+(i+1),label,image:'/images/reference-operator'+(i%3?'-'+(i%3+1):'')+'.svg'}))}/>}
-{select&&v==='align-item'&&<div class="tui-flow">
-  <Select label="Fruit" data-ui3-select><option value="">Pick a fruit</option>{fruits.map(label=><option>{label}</option>)}</Select>
-  <Switch label="Align selected item in the preview" data-ui3-switch-align/>
-  <p role="status" class="tui-type-meta" data-select-status>No fruit selected.</p>
+{select&&richSelect?.variant==='selected-row-alignment'&&<div class="tui-flow" data-select-alignment-example>
+  <div data-select-alignment-switch>
+    <Switch id={stem+'-switch'} aria-controls={stem+'-select'} label="Align selected item with trigger" checked/>
+  </div>
+  <Select {...richSelect.props} id={stem+'-select'} label="Fruit" name="fruit" selectedValue="banana"
+    alignmentControl={stem+'-switch'} richOptions={fruits.map(label=>({label,value:label.toLowerCase()}))}/>
 </div>}
-{select&&!richSelect&&v!=='align-item'&&<div class="tui-flow">
+{select&&!richSelect&&<div class="tui-flow">
   <Select label={v==='scrollable'?'Time zone':'Choose a fruit'}
-    {...(selectRecipe?.exportName==='Select'?selectRecipe.props:{})} name={id} aria-describedby={v==='invalid'?stem+'-error':undefined} data-ui3-select>
+    {...(selectRecipe?.exportName==='Select'?selectRecipe.props:{})} name={id} aria-describedby={v==='invalid'?stem+'-error':undefined}>
     <option value="">{v==='invalid'?'No choice':'Choose one'}</option>
     {v==='groups'?<><optgroup label="Fruit">{fruits.slice(0,3).map(label=><option>{label}</option>)}</optgroup><optgroup label="Vegetables"><option>Carrot</option><option>Broccoli</option><option>Spinach</option></optgroup></>
       :commonItems.map(label=><option value={label}>{label}</option>)}
@@ -133,24 +135,17 @@ const commonItems=v==='scrollable'?regions:fruits;
       const resend=this.querySelector<HTMLFormElement>('[data-structure-resend]');
       if(f&&result)f.onsubmit=e=>{e.preventDefault();result.textContent='Local sample valid. Nothing was sent.';};
       if(resend&&result)resend.onsubmit=e=>{e.preventDefault();result.textContent='This preview does not send a code.';};
-      const select=this.querySelector<HTMLSelectElement>('[data-ui3-select]');
-      if(select){
-        const output=this.querySelector<HTMLElement>('[data-select-status]');
-        const update=()=>{
-          const chosen=select.selectedOptions[0]?.textContent?.trim()??'';
-          if(output)output.textContent=select.value?'Selected: '+chosen:'No selection.';
-        };
-        select.onchange=update;
-        const aligned=this.querySelector<HTMLInputElement>('[data-ui3-switch-align]');
-        if(aligned)aligned.onchange=()=>output?.toggleAttribute('data-selected-aligned',aligned.checked);
-      }
+
     }
   }
   if(!customElements.get('tui-uiable-structure'))customElements.define('tui-uiable-structure',TuiUiableStructure);
 </script>
 <style>
   .ui3-kbd-tooltips :global(.tui-tooltip__content) { max-inline-size:13ch; white-space:normal; overflow-wrap:anywhere; }
-  [data-selected-aligned] { text-align:end; }
+  [data-select-alignment-switch] { display:none; }
+  @media (min-height:26rem) {
+    [data-select-alignment-example]:has(:global([data-picker-align-capable])) [data-select-alignment-switch] { display:block; }
+  }
 </style>
 
 <style>

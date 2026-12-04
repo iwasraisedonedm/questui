@@ -204,6 +204,8 @@ EmptyState supports background, card, and outline appearances, a large media siz
 
 DatePicker supports inline or popup calendars, split or end-aligned navigation, and optional outside days. Set min, max, and unavailableDates from caller data, and supply a name for native form submission. Always revalidate unavailable dates at the receiving endpoint. Without JavaScript the native date input remains.
 
+For short flat `Select` lists with two to eight `richOptions`, pass `pickerAlignment="selected"` to center the selected row opposite the trigger where space allows. `alignmentControl` optionally names a checkbox or Switch by DOM ID. The preference affects placement only; unsupported browsers, no-script visits and short viewports still use an ordinary picker and the same native field.
+
 `Calendar mode="compact" presentation="dialog"` keeps a named native date field. Render it outside the host form and pass its ID using `form`. Use `caption="dropdown" captionYears="bounded"` with both date limits for a year menu spanning up to 150 years. For English relative date entry, pass the host's ISO `phraseReference`; allowed phrases are today, tomorrow, yesterday, next week (+7 days), in 0–999 days/weeks, and strict YYYY-MM-DD. Without JavaScript users can still use the native ISO date field. Validate dates on the host.
 
 RangeCalendar can opt into in-place month navigation through interactiveNavigation. Host previousHref and nextHref override the matching navigation button. Named date fields remain usable without script. Validate range order and availability on the server; configured unavailable dates restrict endpoints rather than every day inside the range.

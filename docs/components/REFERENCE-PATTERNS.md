@@ -119,7 +119,8 @@ not as new standalone exports.
 | Virtualized Autocomplete with full-source filtering | 1 |
 | Site disclosures, linked tooltip, controlled pin and animated reactions | 4 |
 | Date-of-birth picker with bounded month/year navigation and relative phrase date entry | 2 |
-| **Total** | **588 of 600** |
+| Native Select with selected-row alignment | 1 |
+| **Total** | **589 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -311,6 +312,11 @@ Select richOptions keeps ordinary text names and native values. Browsers
 that support customizable select show optional decorative imagery, glyphs
 or status marks in both the picker and the selected value. Other browsers
 keep the native text picker. A clear action needs a selectable empty option.
+Use `pickerAlignment="selected"` with two to eight short rich options. Optionally
+pass `alignmentControl` as the ID of a native checkbox or Switch. It changes
+picker placement only, not the named field's value. The picker aligns the current
+row with the trigger when room permits and clamps to the viewport. Without browser
+support, script, or room in a short viewport, the ordinary placement still works.
 MultiSelect removableTags mirrors the native form controls and leaves them
 usable without script; the tags do not submit a second value.
 
