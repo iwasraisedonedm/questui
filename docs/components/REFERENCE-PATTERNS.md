@@ -117,7 +117,8 @@ not as new standalone exports.
 | OTP entry feedback and cancellable Spinner empty state | 2 |
 | Caller-driven asynchronous Autocomplete | 1 |
 | Virtualized Autocomplete with full-source filtering | 1 |
-| **Total** | **582 of 600** |
+| Site disclosures, linked tooltip, controlled pin and animated reactions | 4 |
+| **Total** | **586 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

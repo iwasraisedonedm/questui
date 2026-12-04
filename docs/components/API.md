@@ -816,3 +816,13 @@ affect only the initial render. The phone input and dialing code preserve
 their individual native names. An explicit supported international prefix
 selects its matching region when the value is committed. Lightweight checks do not verify service,
 allocation, or ownership; validate and canonicalize again on the host server.
+
+Navigation can render optional sections of named links with descriptions and
+retain standalone items. Mark a link current using the real current route.
+Sections use native details disclosures; on narrow screens they stay in the
+normal layout. The enhanced keyboard behavior closes the open panel on Escape
+without intercepting normal Tab navigation.
+
+For host-controlled toggles, Button pressedStyle="signal" adds a square
+pressed rail with one short motion where allowed. The caller owns
+aria-pressed, the actual action, stable control names and any counts.
