@@ -123,7 +123,8 @@ not as new standalone exports.
 | Searchable emoji grids, inline and in a popover | 2 |
 | Avatar autocomplete combobox with a grouped grid popup | 1 |
 | Composed brief and file-explorer toolbars | 2 |
-| **Total** | **594 of 600** |
+| Collaborative command palette with role and status | 1 |
+| **Total** | **595 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -436,3 +437,12 @@ menu or popover contents outside that group so their native keys still work.
 The brief composition applies actual modes, a format and a saved template.
 The explorer uses real links, filename search, a layout setting, shareable
 URL, and host-owned file commands. Local catalog drafts do not write files.
+
+### Collaboration commands
+
+CommandPalette accepts an optional dialog description, a portrait and a
+text-based status on each command. Invite-member rows link to the caller's
+review destinations. Search includes the actual name, role, status and
+keywords. Keep invitations, permissions and onboarding delivery behind a
+separate, deliberate host action. Native links remain available without
+JavaScript.

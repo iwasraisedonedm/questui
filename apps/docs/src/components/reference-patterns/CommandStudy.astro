@@ -1,5 +1,6 @@
 ---
 import { Avatar,Button,CommandPalette } from 'questui';
+import ReferenceInviteCommands from './ReferenceInviteCommands.astro';
 import { referenceCommandPalette } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string;index:number; nine?:boolean; uiable?:string}
 type Result=[label:string,mark:string,key?:string,detail?:string,disabled?:boolean];
@@ -82,7 +83,8 @@ const links=developer?flowLinks:shortcuts?settingsLinks:filtered?rankedLinks:pro
 const modal=uiable?['dialog','invite-members'].includes(uiable):index!==0;
 const Shell=modal?'dialog':'div';
 ---
-{production&&<CommandPalette {...production.props} id={id+'-production-command'} commands={links} label={developer?'Developer actions':shortcuts?'Settings shortcuts':filtered?'Search and filter':'Workspace commands'}
+{production?.variant==='invite-members'&&<ReferenceInviteCommands {id} recipe={production} />}
+{production&&production.variant!=='invite-members'&&<CommandPalette {...production.props} id={id+'-production-command'} commands={links} label={developer?'Developer actions':shortcuts?'Settings shortcuts':filtered?'Search and filter':'Workspace commands'}
   trigger={developer?'Open developer actions':shortcuts?'Open settings shortcuts':filtered?'Search and filter':'Open workspace commands'}
   sortOptions={filtered?[{key:'name',label:'Name A–Z'},{key:'short',label:'Shortest title'}]:undefined}
   placeholder={developer?'Search workflows…':'Search labels and keywords'} emptyMessage="No workspace resources match."/>}

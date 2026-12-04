@@ -141,7 +141,7 @@ const rows = [
   ["command-developer-actions", "Command Developer Actions", "https://uiable.com/components/command", "command", ["command-palette"]],
   ["command-dialog", "Command Dialog", "https://uiable.com/components/command", "command", ["button"]],
   ["command-groups", "Command Groups", "https://uiable.com/components/command", "command", ["button"]],
-  ["command-invite-members", "Command Invite Members", "https://uiable.com/components/command", "command", ["button"]],
+  ["command-invite-members", "Command Invite Members", "https://uiable.com/components/command", "command", ["command-palette"]],
   ["command-scrollable", "Command Scrollable", "https://uiable.com/components/command", "command", ["button"]],
   ["command-search-filter", "Command Search Filter", "https://uiable.com/components/command", "command", ["command-palette"]],
   ["command-shortcuts", "Command Shortcuts", "https://uiable.com/components/command", "command", ["command-palette"]],
