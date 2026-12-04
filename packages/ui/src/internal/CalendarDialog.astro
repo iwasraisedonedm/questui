@@ -6,18 +6,30 @@ interface Props {
   date:string; name:string; label?:string; title?:string; description?:string;
   value?:string; today?:string; min?:string; max?:string;
   firstDay?:0|1; form?:string; required?:boolean; class?:string;
+  caption?:'label'|'dropdown'; captionYears?:'nearby'|'bounded';
+  autocomplete?:'bday'|'off'; phraseReference?:string;
 }
 const {
   date, name, label='Appointment date', title='Select appointment date', description,
-  value, today, min, max, firstDay=0, form, required=false, class:className,
+  value, today, min, max, firstDay=0, form, required=false, caption, captionYears, autocomplete, phraseReference, class:className,
 }=Astro.props;
 const initial = value&&parseDate(value)&&(!min||value>=min)&&(!max||value<=max)?value:undefined;
 const id = 'tui-calendar-dialog-' + crypto.randomUUID();
+const phraseBase=phraseReference&&parseDate(phraseReference)&&phraseReference>='0001-01-01'?phraseReference:undefined;
 ---
-<tui-calendar-dialog class:list={['tui-calendar-chooser tui-flow',className]}>
+<tui-calendar-dialog class:list={['tui-calendar-chooser tui-flow',className]} data-phrase-base={phraseBase}>
+  {phraseBase&&<div class="tui-flow" data-date-phrase-group hidden>
+    <label class="tui-field">
+      <span class="tui-label">Describe a date</span>
+      <input type="text" class="tui-control" {form} autocomplete="off" maxlength="40" aria-keyshortcuts="ArrowDown"
+        aria-describedby={id+'-phrase-help '+id+'-phrase-result'} data-date-phrase placeholder="Tomorrow or in 2 weeks"/>
+    </label>
+    <p id={id+'-phrase-help'} class="tui-type-meta">Try today, tomorrow, yesterday, next week, in 3 days, in 2 weeks, or YYYY-MM-DD.</p>
+    <p id={id+'-phrase-result'} class="tui-type-meta" role="status" data-date-phrase-result></p>
+  </div>}
   <label class="tui-field">
     <span class="tui-label">{label}</span>
-    <input type="date" class="tui-control" {name} value={initial} {min} {max} {form} {required} data-calendar-value/>
+    <input type="date" class="tui-control" {name} value={initial} {min} {max} {form} {required} {autocomplete} data-calendar-value/>
   </label>
   <button type="button" class="tui-feedback-button" aria-haspopup="dialog" aria-controls={id} data-calendar-open hidden>
     <span aria-hidden="true">▦ </span><span data-calendar-open-text>Choose on calendar</span>
@@ -29,7 +41,7 @@ const id = 'tui-calendar-dialog-' + crypto.randomUUID();
     <div class="tui-dialog__body tui-flow">
       {description&&<p id={id+'-description'}>{description}</p>}
       <form method="dialog" class="tui-flow" data-calendar-draft>
-        <CompactCalendar date={initial??date} {today} {min} {max} {firstDay} label={label+" options"} name="draft" selection="single" values={initial?[initial]:[]} />
+        <CompactCalendar date={initial??date} {today} {min} {max} {firstDay} {caption} {captionYears} label={label+" options"} name="draft" selection="single" values={initial?[initial]:[]} />
         <div class="tui-inline-flow tui-calendar-chooser-actions">
           <button class="tui-feedback-button" type="button" data-calendar-clear>Clear</button>
           <button class="tui-feedback-button" type="submit" data-calendar-confirm>Confirm date</button>
@@ -40,7 +52,15 @@ const id = 'tui-calendar-dialog-' + crypto.randomUUID();
 </tui-calendar-dialog>
 
 <script>
-  import { dateLabel, parseDate } from './calendar';
+  import { dateLabel, isoDate, parseDate, shiftDate } from './calendar';
+  function resolvePhrase(text:string,base:Date){
+    const query=text.trim().toLowerCase().replace(/\s+/g,' ');
+    const relative=/^in (\d{1,3}) (day|week)s?$/.exec(query);
+    const days=query==='today'?0:query==='yesterday'?-1:query==='tomorrow'?1:query==='next week'?7:
+      relative?Number(relative[1])*(relative[2]==='week'?7:1):undefined;
+    const date=days===undefined?parseDate(query):shiftDate(base,days);
+    return date&&date.getUTCFullYear()>=1&&date.getUTCFullYear()<=9999?isoDate(date):'';
+  }
   class TuiCalendarDialog extends HTMLElement {
     #lifetime?:AbortController;
     connectedCallback(){
@@ -67,14 +87,17 @@ const id = 'tui-calendar-dialog-' + crypto.randomUUID();
         calendar.dispatchEvent(new CustomEvent('questui:calendar-draft',{detail:value}));
         syncDraft();
       };
-      opener.addEventListener('click',()=>{
+      let invoker:HTMLElement=opener;
+      const open=(trigger:HTMLElement)=>{
         if(dialog.open)return;
+        invoker=trigger;
         seed(field.validity.valid?field.value:'');
         dialog.showModal();
         const selected=calendar.querySelector<HTMLInputElement>('tbody input:checked');
         const first=calendar.querySelector<HTMLInputElement>('tbody input:not(:disabled)');
         (selected??first??cancel).focus();
-      },{signal});
+      };
+      opener.addEventListener('click',()=>open(opener),{signal});
       clear.addEventListener('click',()=>{
         seed('');
         calendar.querySelector<HTMLInputElement>('tbody input:not(:disabled)')?.focus();
@@ -91,11 +114,62 @@ const id = 'tui-calendar-dialog-' + crypto.randomUUID();
         dialog.close();
       },{signal});
       dialog.addEventListener('close',()=>{
-        if(!document.activeElement||document.activeElement===document.body||dialog.contains(document.activeElement))opener.focus();
+        if(!document.activeElement||document.activeElement===document.body||dialog.contains(document.activeElement))invoker.focus();
       },{signal});
       field.addEventListener('input',update,{signal});
       field.addEventListener('change',update,{signal});
       field.form?.addEventListener('reset',()=>queueMicrotask(()=>{if(!signal.aborted)update();}),{signal});
+      const phraseGroup=this.querySelector<HTMLElement>('[data-date-phrase-group]');
+      const phrase=phraseGroup?.querySelector<HTMLInputElement>('[data-date-phrase]');
+      const result=phraseGroup?.querySelector<HTMLElement>('[data-date-phrase-result]');
+      const base=parseDate(this.dataset.phraseBase??'');
+      if(phraseGroup&&phrase&&result&&base){
+        let fromPhrase=false, message='';
+        const clearPhrase=()=>{
+          if(fromPhrase)return;
+          phrase.value=''; message=''; phrase.setCustomValidity('');
+          phrase.removeAttribute('aria-invalid');result.textContent='';
+        };
+        const showError=()=>{
+          if(!message)return;
+          phrase.setAttribute('aria-invalid','true');
+          result.textContent=message;
+        };
+        phrase.addEventListener('input',()=>{
+          const entered=Boolean(phrase.value.trim());
+          const key=resolvePhrase(phrase.value,base);
+          const inBounds=key&&(!field.min||key>=field.min)&&(!field.max||key<=field.max);
+          message=!entered?'':!key?'Enter a supported phrase or a date in YYYY-MM-DD format.':
+            !inBounds?'That date is outside the allowed range.':'';
+          phrase.setCustomValidity(message);
+          if(!message)phrase.removeAttribute('aria-invalid');
+          if(!message||!phrase.hasAttribute('aria-invalid')){
+            const date=inBounds?parseDate(key):null;
+            result.textContent=date?'Interpreted date: '+dateLabel(date):'';
+          }else showError();
+          const next=inBounds?key:'';
+          if(field.value!==next){
+            field.value=next;
+            fromPhrase=true;
+            field.dispatchEvent(new Event('input',{bubbles:true}));
+            field.dispatchEvent(new Event('change',{bubbles:true}));
+            fromPhrase=false;
+          }
+        },{signal});
+        phrase.addEventListener('blur',showError,{signal});
+        phrase.addEventListener('invalid',showError,{signal});
+        phrase.addEventListener('keydown',event=>{
+          if(event.key==='ArrowDown'){
+            event.preventDefault();
+            open(phrase);
+          }
+        },{signal});
+        field.addEventListener('input',clearPhrase,{signal});
+        field.addEventListener('change',clearPhrase,{signal});
+        field.form?.addEventListener('reset',event=>queueMicrotask(()=>{if(!signal.aborted&&!event.defaultPrevented)clearPhrase();}),{signal});
+        phraseGroup.hidden=false;
+        signal.addEventListener('abort',()=>{phraseGroup.hidden=true;phrase.setCustomValidity('');},{once:true});
+      }
       opener.hidden=false;
       signal.addEventListener('abort',()=>{opener.hidden=true;},{once:true});
       update();

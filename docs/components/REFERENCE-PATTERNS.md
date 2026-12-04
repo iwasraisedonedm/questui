@@ -118,7 +118,8 @@ not as new standalone exports.
 | Caller-driven asynchronous Autocomplete | 1 |
 | Virtualized Autocomplete with full-source filtering | 1 |
 | Site disclosures, linked tooltip, controlled pin and animated reactions | 4 |
-| **Total** | **586 of 600** |
+| Date-of-birth picker with bounded month/year navigation and relative phrase date entry | 2 |
+| **Total** | **588 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -203,6 +204,16 @@ usable without script. With script, month navigation preserves selections,
 including those no longer visible. Supply real ISO dates, an actual form action,
 and validate the request server-side. The dropdown caption navigates without
 changing a value; labeled presets select an explicit caller-provided date.
+Use `caption="dropdown" captionYears="bounded"` with both limits for a
+full year range of up to 150 years (otherwise the menu shows nearby years).
+For birth dates, the host sets the true maximum and may use `autocomplete="bday"`.
+`phraseReference` activates optional English input: today, tomorrow, yesterday,
+next week (seven days later), in N days/weeks (0–999), or a strict ISO date.
+Supply the reference as the host's calendar date, not a timestamp. Invalid
+phrases cannot retain or submit an old date; manually editing the native field
+or confirming the calendar clears the phrase. Arrow Down opens the chooser.
+For dialog layouts, place Calendar outside the host form and pass its ID with
+`form`, so the draft form isn't nested. Host validation remains required.
 Week numbers use Sunday weeks by default, or ISO numbering with `firstDay={1}`.
 
 ### Date range composition

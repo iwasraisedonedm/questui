@@ -428,6 +428,19 @@ export function referenceCompactCalendar(id) {
     props:{mode:/** @type {const} */ ('compact'),calendarSystem:/** @type {const} */ ('persian')},
     contentNote:'The original ID is Hijri, but its source uses the Persian Solar Hijri (Jalali) calendar, not lunar Hijri. Supply the actual ISO date, native name and optional limits. The RTL Persian grid and its digits only change the presentation; the native date value remains Gregorian YYYY-MM-DD with or without scripts.',
   };
+  if(id==='uiable-date-picker-dob'||id==='uiable-date-picker-natural-language'){
+    const dob=id==='uiable-date-picker-dob';
+    return {
+      exportName: /** @type {const} */ ('Calendar'), registry:'/r/calendar.json',
+      variant:dob?'compact-dob':'compact-phrase',
+      props:{mode:/** @type {const} */ ('compact'),presentation:/** @type {const} */ ('dialog'),
+        ...(dob?{caption:/** @type {const} */ ('dropdown'),captionYears:/** @type {const} */ ('bounded'),autocomplete:/** @type {const} */ ('bday')}:{}),
+      },
+      contentNote:dob
+        ? 'Pass actual min and max ISO dates spanning at most 150 years and set the latest permissible birth date yourself. Month/year changes only navigate; confirm commits the selected day. Send the named date only to your own host.'
+        : 'Pass phraseReference as the host’s calendar date in the appropriate time zone. Accepts an explicit English phrase list or ISO dates. Arrow Down opens the same date chooser. The native named ISO input remains visible and usable without scripts. Validate data and bounds on the host.',
+    };
+  }
   if(id==='uiable-calendar-dialog')return {
     exportName: /** @type {const} */ ('Calendar'), registry:'/r/calendar.json', variant:'compact-dialog',
     props:{mode:/** @type {const} */ ('compact'),presentation:/** @type {const} */ ('dialog')},
