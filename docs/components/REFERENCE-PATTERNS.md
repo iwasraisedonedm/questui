@@ -111,7 +111,8 @@ not as new standalone exports.
 | Native color swatches and nine independent radio field configurations | 2 |
 | Button interaction wipes, square border trace, and social links with separators | 4 |
 | Button generation, sync feedback and scoped theme toggle | 3 |
-| **Total** | **567 of 600** |
+| Replayable Typewriter heading and paired-signal Badges | 2 |
+| **Total** | **569 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -344,3 +345,13 @@ it does not contact an AI service. The sync preview reports a successful load
 only after receiving a valid catalog response. The theme recipe uses a native
 icon Button with a stable accessible name; it changes the target scene's
 actual palette and does not affect the rest of the document.
+
+
+### Typewriter heading and paired-signal badge recipes
+
+Use Typewriter in a real Heading when an optional one-shot presentation fits
+the content. Keep the full caller text readable without scripting or animation.
+The caret is square, decorative and nonblinking. Paired Badges keep the
+meaning in their visible labels and replace continuous gradients with two
+adjacent semantic cells on a flat surface. Forced colors retains the badge and
+text without the decorative cells.

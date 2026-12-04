@@ -1,7 +1,18 @@
 ---
 import type {HTMLAttributes} from 'astro/types';
 import TextMotion from './internal/TextMotion.astro';
-type Props=HTMLAttributes<'span'> & {text:string; active?:boolean; duration?:number};
-const {text,active=false,duration=600,class:className,...attributes}=Astro.props;
+type Props=HTMLAttributes<'span'> & {text:string; active?:boolean; duration?:number; caret?:boolean};
+const {text,active=false,duration=600,caret=false,class:className,...attributes}=Astro.props;
 ---
-<span {...attributes} class:list={['tui-motion-typewriter',className]}><TextMotion mode="typewriter" text={text} {active} {duration}/></span>
+<span {...attributes} data-typewriter-caret={caret?'':undefined} class:list={['tui-motion-typewriter',className]}><TextMotion mode="typewriter" text={text} {active} {duration}/></span>
+
+<style>
+  [data-typewriter-caret] :global(.tui-motion-readable)::after,
+  [data-typewriter-caret] :global([data-motion-display])::after {
+    content:""; display:inline-block; margin-inline-start:var(--tui-space-1);
+    inline-size:var(--tui-geometry-emphasis); block-size:.8em; background:var(--tui-accent);
+  }
+  @media (forced-colors:active) {
+    [data-typewriter-caret] :global(.tui-motion-readable)::after { border-inline-start:var(--tui-geometry-emphasis) solid CanvasText; inline-size:0; }
+  }
+</style>
