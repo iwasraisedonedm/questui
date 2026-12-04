@@ -19,11 +19,30 @@ const docs = [
   {value:'Calendar selection',description:'Choose a date, or show a date range in the terminal.'},
   {value:'Accessible forms',description:'Connect hints, errors and required fields.'},
 ];
-const label = variant === 'groups' ? 'Find a technology' : variant === 'fuzzy' ? 'Search developer docs'
+const label = variant === 'async' ? 'Search published references' : variant === 'groups' ? 'Find a technology' : variant === 'fuzzy' ? 'Search developer docs'
   : variant === 'limited' ? 'Search tags (up to 8)' : variant === 'inline' ? 'Complete a tag' : 'Search tags';
 ---
-{recipe && <Autocomplete {...recipe.props} inputId={id+'-query'} name="q" {label}
-  options={variant === 'groups' ? undefined : variant === 'fuzzy' ? docs : tags}
+{recipe && <Autocomplete {...recipe.props} data-reference-query={variant==='async'?'':undefined} inputId={id+'-query'} name="q" {label}
+  options={variant === 'groups' ? undefined : variant === 'fuzzy' ? docs : variant==='async'?['Accordion','Avatar','Button','ComboBox','Text input']:tags}
   groups={variant === 'groups' ? groups : undefined}
-  emptyText={variant === 'groups' ? 'No technologies match.' : variant === 'fuzzy' ? 'No documents match.' : 'No tags match.'}
-  placeholder={variant === 'groups' ? 'Astro, runtime…' : variant === 'fuzzy' ? 'Keyboard, forms…' : 'Feature, fix, bug…'} />}
+  emptyText={variant==='async'?'No published references match.' : variant === 'groups' ? 'No technologies match.' : variant === 'fuzzy' ? 'No documents match.' : 'No tags match.'}
+  placeholder={variant==='async'?'Type two or more characters…' : variant === 'groups' ? 'Astro, runtime…' : variant === 'fuzzy' ? 'Keyboard, forms…' : 'Feature, fix, bug…'} />}
+
+<script>
+  for(const root of document.querySelectorAll('[data-reference-query]')){
+    root.addEventListener('tui-autocomplete-query',event=>{
+      type SearchRow={title?:unknown;description?:unknown;sourceId?:unknown};
+      const detail=(event as CustomEvent<{query:string;signal:AbortSignal;respondWith:(response:Promise<unknown>)=>void}>).detail;
+      if(!detail)return;
+      detail.respondWith(fetch('/reference-patterns.json',{signal:detail.signal,cache:'no-store'}).then(async response=>{
+        if(!response.ok)throw new Error('Could not load the reference index');
+        const payload=await response.json();
+        if(!Array.isArray(payload?.patterns))throw new Error('Invalid reference index');
+        const query=detail.query.toLocaleLowerCase();
+        return (payload.patterns as SearchRow[]).filter(row=>typeof row.sourceId==='string'&&typeof row.title==='string'&&
+          (row.title.toLocaleLowerCase().includes(query)||row.sourceId.toLocaleLowerCase().includes(query)))
+          .map(row=>({value:row.title,description:row.description}));
+      }));
+    });
+  }
+</script>

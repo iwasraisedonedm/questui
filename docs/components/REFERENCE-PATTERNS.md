@@ -115,7 +115,8 @@ not as new standalone exports.
 | PhoneInput regional format, readouts, validation, and native form recipes | 6 |
 | Scrollable, nested, and safe destructive Dialog compositions | 3 |
 | OTP entry feedback and cancellable Spinner empty state | 2 |
-| **Total** | **580 of 600** |
+| Caller-driven asynchronous Autocomplete | 1 |
+| **Total** | **581 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

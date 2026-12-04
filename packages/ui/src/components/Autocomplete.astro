@@ -17,13 +17,14 @@ type Own = {
   match?: 'contains' | 'fuzzy';
   autoHighlight?: boolean;
   limit?: number;
+  asyncOptions?: { minLength?:number; debounce?:number; pendingText?:string; errorText?:string };
 };
 type Props = Omit<HTMLAttributes<'div'>, keyof Own> & Own;
 const {
   inputId: id = 'tui-suggest-' + crypto.randomUUID(),
   name, label, options = [], groups = [], value, required = false, placeholder,
   emptyText = 'No suggestions found.', mode = 'native', match = 'contains',
-  autoHighlight = false, limit, class: className, ...attributes
+  autoHighlight = false, limit, asyncOptions, class: className, ...attributes
 } = Astro.props;
 const normalizedGroups = [
   ...(options.length ? [{label: '', options}] : []),
@@ -33,12 +34,18 @@ const normalizedGroups = [
   .filter(option => option.value.trim()),
 })).filter(group => group.options.length);
 const suggestions = [...new Set(normalizedGroups.flatMap(group => group.options.map(option => option.value)))];
-const enhanced = mode !== 'native' && suggestions.length > 0;
+const enhanced = Boolean(asyncOptions) || mode !== 'native' && suggestions.length > 0;
+const clamp=(value:number|undefined,min:number,max:number,fallback:number)=>
+  Number.isFinite(value)?Math.min(max,Math.max(min,Math.trunc(value!))):fallback;
+const minimum=asyncOptions ? clamp(asyncOptions.minLength, 1, 30, 2) : undefined;
+const debounce=asyncOptions ? clamp(asyncOptions.debounce, 0, 1000, 250) : undefined;
 const listId = id + '-native';
 ---
 <div {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3', className]}>
-  <tui-autocomplete class="tui-suggest-root block min-w-0" data-mode={enhanced ? mode : undefined} data-match={match}
-    data-highlight={autoHighlight || mode === 'inline' ? '' : undefined}
+  <tui-autocomplete class="tui-suggest-root block min-w-0" data-mode={enhanced ? asyncOptions ? 'list' : mode : undefined} data-match={match}
+    data-highlight={autoHighlight || !asyncOptions&&mode === 'inline' ? '' : undefined}
+    data-minimum={minimum} data-debounce={debounce}
+    data-pending-text={asyncOptions?.pendingText} data-error-text={asyncOptions?.errorText}
     data-limit={Number.isInteger(limit) && (limit ?? 0) > 0 ? limit : undefined}>
     <label class="tui-field" for={id}>
       <span class="tui-label">{label}</span>
@@ -49,7 +56,8 @@ const listId = id + '-native';
     {enhanced && <div class="tui-suggest-panel" data-suggest-panel hidden>
       <span id={id + '-label'} hidden>{label} suggestions</span>
       <div class="tui-suggest-list" id={id + '-list'} role="listbox" aria-labelledby={id + '-label'}>
-        {normalizedGroups.map((group, i) => <div role={group.label ? 'group' : 'presentation'}
+        {asyncOptions&&<div role="presentation" data-suggest-group data-suggest-remote></div>}
+        {!asyncOptions&&normalizedGroups.map((group, i) => <div role={group.label ? 'group' : 'presentation'}
           aria-labelledby={group.label ? id + '-group-' + i : undefined} data-suggest-group>
           {group.label && <div class="tui-suggest-group-label" id={id + '-group-' + i}>{group.label}</div>}
           {group.options.map((option, j) => <div id={id + '-' + i + '-' + j}
@@ -61,8 +69,14 @@ const listId = id + '-native';
       </div>
       <p class="tui-suggest-message" data-suggest-empty hidden>{emptyText}</p>
       <p class="tui-suggest-message" data-suggest-more hidden></p>
-      <span class="sr-only" data-suggest-status role="status"></span>
+      {asyncOptions&&<p class="tui-suggest-message" data-suggest-note hidden></p>}
     </div>}
+    {asyncOptions&&<template data-suggest-template>
+      <div class="tui-suggest-option" role="option" aria-selected="false">
+        <span data-suggest-label></span><span class="tui-suggest-description" data-suggest-description></span>
+      </div>
+    </template>}
+    {enhanced&&<span class="sr-only" data-suggest-status role="status"></span>}
   </tui-autocomplete>
 </div>
 
@@ -123,6 +137,17 @@ const listId = id + '-native';
       const fuzzy = this.dataset.match === 'fuzzy';
       const autoHighlight = this.hasAttribute('data-highlight');
       const limit = Number(this.dataset.limit) || Infinity;
+      const remote=groups.find(item=>item.group.hasAttribute('data-suggest-remote'));
+      const template=this.querySelector<HTMLTemplateElement>('[data-suggest-template]');
+      const notice=this.querySelector<HTMLElement>('[data-suggest-note]');
+      let lookupTimer:number|undefined;
+      let request:AbortController|undefined;
+      const cancelLookup=()=>{
+        window.clearTimeout(lookupTimer);
+        request?.abort();
+        request=undefined;
+        list.removeAttribute('aria-busy');
+      };
       let shown: Option[] = [];
       let active: Option | undefined;
       let completion: string | undefined;
@@ -171,6 +196,8 @@ const listId = id + '-native';
       };
 
       const close = () => {
+        cancelLookup();
+        if(notice)notice.hidden=true;
         clearCompletion();
         select();
         panel.hidden = true;
@@ -197,7 +224,7 @@ const listId = id + '-native';
         for (const {group, options} of groups) {
           let visible = false;
           for (const item of options) {
-            const match = !query || item.folded.includes(query) ||
+            const match = !!remote || !query || item.folded.includes(query) ||
               (fuzzy && (item.foldedDetail.includes(query) || containsSequence(item.folded, query)
                 || containsSequence(item.foldedDetail, query)));
             if (match) matches++;
@@ -213,6 +240,7 @@ const listId = id + '-native';
           group.hidden = !visible;
         }
         panel.hidden = false;
+        if(notice)notice.hidden=true;
         list.hidden = shown.length === 0;
         empty.hidden = shown.length > 0;
         field.setAttribute('aria-expanded', String(shown.length > 0));
@@ -234,6 +262,73 @@ const listId = id + '-native';
         }, 250);
       };
 
+      const queryOrRender=(offerCompletion=false)=>{
+        if(!remote||!template||!notice){render(offerCompletion);return;}
+        cancelLookup();
+        clearCompletion();
+        select();
+        shown=[];
+        remote.options=[];
+        remote.group.replaceChildren();
+        window.clearTimeout(announce);
+        status.textContent='';
+        const query=typed.trim();
+        if(query.length<Number(this.dataset.minimum)){close();return;}
+        panel.hidden=false;
+        list.hidden=true;
+        empty.hidden=true;
+        more.hidden=true;
+        notice.hidden=false;
+        notice.textContent=this.dataset.pendingText??'Searching…';
+        field.setAttribute('aria-expanded','false');
+        list.setAttribute('aria-busy','true');
+        place();
+        const job=new AbortController();
+        request=job;
+        lookupTimer=window.setTimeout(async()=>{
+          const responses:Array<Promise<unknown>>=[];
+          this.dispatchEvent(new CustomEvent('tui-autocomplete-query',{bubbles:true,detail:{
+            query, signal:job.signal,
+            respondWith:(response:Promise<unknown>)=>{if(!responses.length)responses.push(response);},
+          }}));
+          try{
+            if(!responses.length)throw new Error('No suggestion source');
+            const results=await responses[0];
+            if(request!==job||job.signal.aborted)return;
+            if(!Array.isArray(results))throw new Error('Invalid suggestions');
+            const items:Option[]=[];
+            const seen=new Set<string>();
+            for(const raw of results){
+              if(!raw||typeof raw!=='object'||typeof raw.value!=='string')continue;
+              const value=raw.value.trim().slice(0,240);
+              if(!value||seen.has(value))continue;
+              if(items.length>=200)break;
+              seen.add(value);
+              const detail=typeof raw.description==='string'?raw.description.slice(0,360):'';
+              const option=template.content.firstElementChild?.cloneNode(true) as HTMLElement|undefined;
+              if(!option)break;
+              option.id=list.id+'-remote-'+items.length;
+              const label=option.querySelector<HTMLElement>('[data-suggest-label]')!;
+              const description=option.querySelector<HTMLElement>('[data-suggest-description]');
+              label.textContent=value;
+              if(description){description.textContent=detail;description.hidden=!detail;}
+              items.push({option,label,description,value,detail,folded:fold(value),foldedDetail:fold(detail)});
+            }
+            remote.options=items;
+            remote.group.replaceChildren(...items.map(item=>item.option));
+            list.removeAttribute('aria-busy');
+            render();
+          }catch{
+            if(request!==job||job.signal.aborted)return;
+            list.removeAttribute('aria-busy');
+            notice.textContent=this.dataset.errorText??'Suggestions unavailable. Type again to retry.';
+            status.textContent=notice.textContent;
+            place();
+          }finally{
+            if(request===job)request=undefined;
+          }
+        },Number(this.dataset.debounce)||0);
+      };
       const accept = (item: Option) => {
         completion = undefined;
         typed = item.value;
@@ -251,7 +346,7 @@ const listId = id + '-native';
       field.addEventListener('click', () => {
         if (!panel.hidden || composing) return;
         typed = field.value;
-        render();
+        queryOrRender();
       }, {signal});
       field.addEventListener('blur', close, {signal});
       field.addEventListener('input', event => {
@@ -260,7 +355,7 @@ const listId = id + '-native';
         completion = undefined;
         typed = field.value;
         if (document.activeElement !== field) return;
-        render(inputEvent.inputType === 'insertText' && field.selectionEnd === typed.length);
+        queryOrRender(inputEvent.inputType === 'insertText' && field.selectionEnd === typed.length);
       }, {signal});
       field.addEventListener('compositionstart', () => {
         close();
@@ -269,7 +364,7 @@ const listId = id + '-native';
       field.addEventListener('compositionend', () => {
         composing = false;
         typed = field.value;
-        render();
+        queryOrRender();
       }, {signal});
       field.addEventListener('keydown', event => {
         if (composing || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
@@ -280,7 +375,7 @@ const listId = id + '-native';
           event.preventDefault();
           if (panel.hidden) {
             typed = field.value;
-            render();
+            queryOrRender();
             select(event.key === 'ArrowDown' ? shown[0] : shown.at(-1), true);
             return;
           }
@@ -350,6 +445,7 @@ const listId = id + '-native';
   .tui-suggest-option:hover, .tui-suggest-option[aria-selected="true"] {
     color: var(--tui-text); background: var(--tui-panel); border-inline-start-color: var(--tui-accent);
   }
+  .tui-suggest-description[hidden] { display:none; }
   .tui-suggest-description { display: block; color: var(--tui-muted); font-size: .8125rem; }
   .tui-suggest-option :global(mark) { color: var(--tui-text); background: transparent; text-decoration: underline; font-weight: 700; }
   @media (forced-colors: active) {

@@ -653,6 +653,16 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 - `limit` caps the displayed matches and reports how many are omitted. `match="fuzzy"` searches titles and descriptions, ignores case and accents and matches ordered abbreviations; descriptions stay display-only. No request is made for suggestions.
 
 
+
+Set asyncOptions to enable a caller-driven list lookup. Listen for
+tui-autocomplete-query and call event.detail.respondWith(promise)
+synchronously; resolve to an array of value/description objects. Pass
+event.detail.signal to your request and read event.detail.query. Canceled
+or stale results never replace the current list. The package makes no
+network request of its own. Optional native options and the named free-text
+field remain available without JavaScript. asyncOptions can configure
+minLength, debounce, pendingText and errorText.
+
 ### RangeCalendar daily details
 
 Pass `dayDetails` as ISO-date keys mapped to `{ text, label? }`. For a rate, use the formatted display amount for `text` and the spoken currency and unit for `label` (for example, `{ text: '$120', label: '120 US dollars per day' }`). Details are display-only; they do not affect availability, permitted endpoints, or what the native date fields submit. Treat rates and availability as host data and verify them again on the server. `interactiveNavigation` with `caption="dropdown"` adds bounded month and year selectors while preserving the chosen dates.
