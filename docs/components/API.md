@@ -545,6 +545,15 @@ The bubbling `tui-grid-before-edit` event is cancelable for synchronous caller v
 
 Use Button `motion="wipe"`, `"trace"` or `"stepped-wipe"` with outline appearance and a real destination or form action. The treatments decorate pointer hover and visible keyboard focus, never replace them. Stepped wipe uses two flat surfaces separated by a hard stop, not a continuous gradient. With reduced motion, state is immediate; forced colors retains native focus and border treatment. Do not use these decorations to indicate progress or success.
 
+Button `feedback="thinking"` adds a one-shot square progress rail while
+`aria-busy="true"`; `feedback="status"` uses a static busy treatment.
+`outcome="success"` or `"error"` sets the initial appearance; the host may
+update `data-button-outcome` after completion. Style supplements explicit
+labels and a separate live status region. Keep the native submitter; use
+`pending` to disable it or use `aria-disabled` with a host-side submission
+guard to maintain keyboard focus. These props do not send requests.
+
+
 For a social-links row, put equal-size icon-only link Buttons and decorative vertical Separators in a labeled navigation group. Provide meaningful names and real destinations. Use outline for the priority link instead of substituting a role or removing the visible focus indicator.
 
 ## Radio colors and independent fieldsets

@@ -119,6 +119,20 @@ export function referenceButtonEssential(id) {
         +(treatment==='stepped-wipe'?'The original gradient is a hard-stop accent sweep across flat semantic raised and panel surfaces to preserve quesTUI’s design contract.':
         treatment==='trace'?'A square perimeter highlight traces once, with a static border when motion is reduced.':'A flat square surface wipes in with a static interaction state under reduced motion.')};
   }
+  if(id==='uiable-button-ai'||id==='uiable-button-contextual-feedback'){
+    const thinking=id==='uiable-button-ai';
+    return {
+      exportName:/** @type {const} */ ('Button'),registry:'/r/button.json',variant:thinking?'async-thinking':'async-status',
+      props:{variant:/** @type {const} */ ('outline'),feedback:thinking?/** @type {const} */ ('thinking'):/** @type {const} */ ('status')},
+      contentNote:'Use a native submit Button and an existing status region. Set aria-busy while awaiting your actual action; guard both duplicate clicks and form submissions while retaining focus. Apply outcome or data-button-outcome only when the host confirms success or failure. '
+        +(thinking?'Use a concise thinking label; the optional rail draws once. The documentation generates a local catalog readout and sends no AI request.':'Use Sync / Syncing / Synced and failure text and marks, not color or a simulated timer.'),
+    };
+  }
+  if(id==='uiable-button-toggle')return {
+    exportName:/** @type {const} */ ('Button'),registry:'/r/button.json',variant:'theme-icon-toggle',
+    props:{variant:/** @type {const} */ ('outline'),size:/** @type {const} */ ('sm'),iconOnly:true,pressedStyle:/** @type {const} */ ('accent')},
+    contentNote:'Use a stable accessible name, aria-controls bound to the real caller-owned scene, and aria-pressed reflecting the active scene theme. Swap decorative sun and moon glyphs alongside the actual data-tui-theme value. Hide the enhancement until wired; the scene remains readable without scripting. Persistence is optional host behavior.',
+  };
   if(id==='uiable-button-social')return {
     exportName:/** @type {const} */ ('Button'),registry:'/r/button.json',variant:'social-links',props:{variant:/** @type {const} */ ('quiet'),iconOnly:true,size:/** @type {const} */ ('sm')},
     parts:[{exportName:'Separator',registry:'/r/separator.json',props:{vertical:true}}],
