@@ -1,13 +1,13 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = Omit<HTMLAttributes<'input'>, 'type' | 'size'> & { label: string; length?: number; size?: 'sm' | 'md' | 'lg'; mirror?: 'joined' | 'split' | 'outlined' };
-const { label, id, size = 'md', class: className, length = 6, mirror, autocomplete = 'one-time-code', pattern, maxlength, minlength, inputmode = 'numeric', ...attributes } = Astro.props;
+type Props = Omit<HTMLAttributes<'input'>, 'type' | 'size'> & { label: string; length?: number; size?: 'sm' | 'md' | 'lg'; mirror?: 'joined' | 'split' | 'outlined'; entryFeedback?: boolean };
+const { label, id, size = 'md', class: className, length = 6, entryFeedback = false, mirror = entryFeedback ? 'joined' : undefined, autocomplete = 'one-time-code', pattern, maxlength, minlength, inputmode = 'numeric', ...attributes } = Astro.props;
 const inputId = id ?? `tui-otp-input-${crypto.randomUUID()}`;
 const digits = Number.isFinite(length) ? Math.max(1, Math.min(12, Math.trunc(length))) : 6;
 const splitAt = Math.ceil(digits / 2);
 const groups = mirror === 'split' && digits > 1 ? [splitAt, digits - splitAt] : [digits];
 ---
-<div class="tui-advanced-input" data-tui-otp={mirror}>
+<div class="tui-advanced-input" data-tui-otp={mirror} data-entry-length={entryFeedback?digits:undefined}>
   <label class="tui-label" for={inputId}>{label}</label>
   <slot name="hint" />
   <div class="tui-advanced-input__row">
@@ -18,22 +18,40 @@ const groups = mirror === 'split' && digits > 1 ? [splitAt, digits - splitAt] : 
       {Array.from({length: count}, (_, index) => <span class="tui-frame px-1" data-otp-cell={group * splitAt + index}>·</span>)}
     </span>)}
   </div>}
+  {entryFeedback&&<div data-otp-feedback hidden>
+    <p class="tui-type-meta" data-otp-count></p>
+    <p class="sr-only" role="status" data-otp-announcement></p>
+  </div>}
 </div>
 <script>
-  function reflectOtp(input: HTMLInputElement) {
-    const mirror = input.closest('[data-tui-otp]')?.querySelector<HTMLElement>('[data-otp-mirror]');
-    if (!mirror) return;
-    const value = Array.from(input.value);
-    for (const [index, cell] of [...mirror.querySelectorAll('[data-otp-cell]')].entries()) {
-      const character = value[index] ?? '·';
-      if (cell.textContent !== character) cell.textContent = character;
+  function reflectOtp(input: HTMLInputElement, announce = false) {
+    const root=input.closest<HTMLElement>('[data-tui-otp]');
+    const mirror=root?.querySelector<HTMLElement>('[data-otp-mirror]');
+    if(!root||!mirror)return;
+    const value=Array.from(input.value);
+    const size=Number(root.dataset.entryLength);
+    for(const [index,cell] of [...mirror.querySelectorAll('[data-otp-cell]')].entries()){
+      const character=value[index]??'·';
+      if(cell.textContent!==character)cell.textContent=character;
+      if(size)cell.toggleAttribute('data-entered',index<value.length);
     }
-    mirror.hidden = false;
+    mirror.hidden=false;
+    const feedback=root.querySelector<HTMLElement>('[data-otp-feedback]');
+    const report=feedback?.querySelector('[data-otp-count]');
+    const announcement=feedback?.querySelector('[data-otp-announcement]');
+    if(!feedback||!report||!announcement)return;
+    const remaining=Math.max(0,size-value.length);
+    const done=value.length===size&&input.validity.valid;
+    report.textContent=done?'Code entered.':remaining?'Characters remaining: '+remaining:'Check the required format.';
+    if(done&&announce&&feedback.dataset.complete!=='true')announcement.textContent='Code entered.';
+    else if(!done)announcement.textContent='';
+    feedback.dataset.complete=String(done);
+    feedback.hidden=false;
   }
-  const syncMirrors = () => document.querySelectorAll<HTMLInputElement>('[data-tui-otp] [data-otp-field]').forEach(reflectOtp);
+  const syncMirrors = () => document.querySelectorAll<HTMLInputElement>('[data-tui-otp] [data-otp-field]').forEach(input => reflectOtp(input));
   const syncEvent = (event: Event) => {
     const field = event.target;
-    if (field instanceof HTMLInputElement && field.matches('[data-otp-field]')) reflectOtp(field);
+    if (field instanceof HTMLInputElement && field.matches('[data-otp-field]')) reflectOtp(field,event.type==='input');
   };
   for (const event of ['input', 'change', 'focusin']) document.addEventListener(event, syncEvent);
   document.addEventListener('reset', event => {
@@ -51,6 +69,12 @@ const groups = mirror === 'split' && digits > 1 ? [splitAt, digits - splitAt] : 
 </script>
 <style>
   .tui-otp__mirror[hidden] { display: none; }
+  [data-otp-feedback][hidden] { display:none; }
+  [data-otp-cell][data-entered] { background:var(--tui-raised); color:var(--tui-fg); border-block-end-color:var(--tui-accent); }
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    [data-otp-cell][data-entered] { animation:tui-otp-entry var(--tui-motion-normal) var(--tui-motion-ease) both; }
+  }
+  @keyframes tui-otp-entry { from { opacity:.48; } to { opacity:1; } }
   [data-otp-cell] + [data-otp-cell] { border-inline-start-width: 0; }
   [data-tui-otp="outlined"] .tui-otp__mirror > span { outline: var(--tui-geometry-border) solid var(--tui-accent); }
 </style>

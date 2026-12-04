@@ -179,7 +179,7 @@ All require a visible label, forward native input attributes and consumer classe
 | `MaskedInput` | Format-guided native input with caller-supplied HTML pattern and accessible format hint; validates rather than automatically rewriting text. |
 | `SearchInput` | Native search field; browser-provided editing and clear behavior, with search keyboard hint. Search execution is caller-owned. |
 | `PathInput` | Text path input with optional native datalist suggestions; no local filesystem access or path execution. |
-| `OTPInput` | Single native numeric-code text field; supports paste, leading zeroes and one-time-code autocomplete; exact-length digit validation by default. |
+| `OTPInput` | Single native numeric-code text field; supports paste, leading zeroes and one-time-code autocomplete; exact-length digit validation by default. Optional entryFeedback adds the joined cell mirror (or uses the supplied mirror), a remaining-count readout, and a polite completion message; it does not verify identity or send the code. |
 | `TimePicker` | Native time input with min/max/step; default minute precision. Value uses 24-hour HH:mm format, display follows browser locale. |
 
 ## Selection controls — batch 08
