@@ -303,6 +303,8 @@ The package exports these Astro components:
 
 - **Text motion:** `Typewriter`, `TextScramble`, `CharacterReveal`, `TextGlitch`, `AnimatedCounter`, `CursorBlink`, `Reveal`
 
+`EmojiPicker layout="grid"` uses host-provided emoji names, glyphs, keywords and groups. Choose inline presentation or `presentation="popover"`. The chosen glyph is the real named select value; the native select works without scripts. There is no downloaded emoji dataset, network request or automatic form submission.
+
 **Reusable compositions:** `ButtonGroup`, `InputGroup`, `PhoneInput`, `EmojiPicker`, `Questionnaire`, `PreviewCard`, `MessageScroller`, `ToastStack`. See the [reference capability crosswalk](../../docs/components/REFERENCE-COMPONENT-CROSSWALK.md) for canonical names and composition recipes.
 
 **Extended catalog:** `ColorSwatch`, `Cascader`, `FilterPanel`, `ReorderList`, `KanbanBoard`, `IconTile`, `PaletteField`, `Clipboard`, `PeriodField`, `PeriodCalendar`, `ScheduleBoard`, `Timer`, `Tour`, `GridList`, `MeterGroup`, `RatingDisplay`, `EditableField`, `MentionInput`, `SignaturePad`, `ImageCropper`, `ImageCompare`, `QrCode`, `Marquee`, `TagGroup`, `ScrollSpy`. See the [ReUI and Hamur coverage map](../../docs/components/REUI-HAMUR-CROSSWALK.md).

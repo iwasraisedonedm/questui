@@ -1,18 +1,197 @@
 ---
 import ComboBox from './ComboBox.astro';
 import Select from './Select.astro';
-type Entry = { value: string; label: string; keywords?: string; disabled?: boolean };
-type Props = { name: string; label: string; options: Entry[]; value?: string; required?: boolean; disabled?: boolean; searchable?: boolean; class?: string };
-const { name, label, options, value = '', required, disabled, searchable = false, class: className } = Astro.props;
+type Entry = { value: string; label: string; keywords?: string; disabled?: boolean; group?:string };
+type Props = { name: string; label: string; options: Entry[]; value?: string; required?: boolean; disabled?: boolean; searchable?: boolean; class?: string;
+  layout?:'list'|'grid'; presentation?:'inline'|'popover'; trigger?:string; form?:string };
+const { name, label, options, value = '', required, disabled, searchable = false, class: className,
+  layout='list',presentation='inline',trigger='Choose an emoji',form } = Astro.props;
 const entries = options.map(({ value, label, keywords, disabled }) => ({
   value, label: `${value} ${label}`, description: keywords, disabled,
 }));
+const choices=options.filter((entry,index)=>entry.value&&entry.label.trim()&&options.findIndex(option=>option.value===entry.value)===index);
+const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover';
 ---
-{searchable ? (
+{layout==='grid' ? <tui-emoji-grid class:list={['tui-flow',className]}>
+  <label class="tui-field" data-emoji-fallback>
+    <span class="tui-label">{label}</span>
+    <select class="tui-control tui-select" {name} {required} {disabled} {form}>
+      <option value="" selected={!choices.some(entry=>entry.value===value&&!entry.disabled)}>Choose an emoji</option>
+      {choices.map(entry=><option value={entry.value} selected={entry.value===value&&!entry.disabled} disabled={entry.disabled}
+        data-label={entry.label} data-keywords={entry.keywords} data-group={entry.group}>{entry.value} {entry.label}</option>)}
+    </select>
+  </label>
+  <div hidden data-emoji-enhancement class="tui-flow">
+    {popup&&<button type="button" class="tui-feedback-button" popovertarget={panelId} data-emoji-open>{trigger}</button>}
+    <section id={panelId} popover={popup?'auto':undefined} aria-label={label} class="tui-emoji-panel">
+      <label class="tui-field">
+        <span class="tui-label">Search emoji</span>
+        <input type="search" class="tui-control" autocomplete="off" data-emoji-search autofocus={popup}
+          aria-describedby={panelId+'-error'} placeholder="Filter by name or keyword"/>
+      </label>
+      <p id={panelId+'-error'} class="tui-type-meta tui-emoji-error" hidden data-emoji-error>Choose an emoji before continuing.</p>
+      <div role="grid" aria-label={label} class="tui-emoji-results" data-emoji-results></div>
+      <p class="tui-type-meta" data-emoji-empty hidden>No matching emoji.</p>
+    </section>
+    <p class="tui-type-meta" role="status" data-emoji-status>No emoji selected.</p>
+  </div>
+</tui-emoji-grid> : searchable ? (
   <ComboBox name={name} label={label} options={entries} value={value} required={required} disabled={disabled} placeholder="Search symbols" class={className} />
 ) : (
-  <Select name={name} label={label} required={required} disabled={disabled} class={className}>
+  <Select name={name} label={label} required={required} disabled={disabled} form={form} class={className}>
     <option value="" selected={!entries.some(entry => entry.value === value)}>Choose a symbol</option>
     {entries.map(entry => <option value={entry.value} selected={entry.value === value} disabled={entry.disabled}>{entry.label}</option>)}
   </Select>
 )}
+<style is:global>
+  tui-emoji-grid { display:block; min-inline-size:0; }
+  tui-emoji-grid [hidden] { display:none; }
+  .tui-emoji-panel { box-sizing:border-box; inline-size:min(100%,22rem); padding:var(--tui-space-2); border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); color:var(--tui-fg); }
+  .tui-emoji-panel[popover] { inline-size:min(22rem,calc(100vi - 1rem)); max-block-size:calc(100dvb - 1rem); overflow:auto; }
+  @supports (position-area:block-end) {
+    .tui-emoji-panel[popover] { position-area:block-end; position-try-fallbacks:flip-block; margin:var(--tui-space-1); }
+  }
+  .tui-emoji-panel :is(.tui-emoji-results,[data-emoji-empty]) { margin-block-start:var(--tui-space-2); }
+  .tui-emoji-results { max-block-size:15rem; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  .tui-emoji-heading { display:block; color:var(--tui-muted); padding-block:var(--tui-space-1); }
+  .tui-emoji-row { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:var(--tui-space-1); margin-block-end:var(--tui-space-1); }
+  .tui-emoji-key { position:relative; inline-size:100%; min-block-size:var(--tui-control-sm); padding:0; border:var(--tui-geometry-border) solid var(--tui-control-line); background:var(--tui-bg); color:var(--tui-fg); font-size:var(--tui-type-lg); cursor:pointer; }
+  .tui-emoji-key[disabled] { cursor:not-allowed; opacity:var(--tui-semantic-state-disabled-opacity); }
+  .tui-emoji-key:not(:disabled):hover { background:var(--tui-raised); }
+  .tui-emoji-key:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:calc(-1 * var(--tui-geometry-emphasis)); }
+  [aria-selected="true"] > .tui-emoji-key { border-color:var(--tui-accent); background:var(--tui-accent-strong); }
+  [aria-selected="true"] > .tui-emoji-key::after { content:""; position:absolute; inset-block-start:2px; inset-inline-end:2px; inline-size:4px; block-size:4px; background:currentColor; }
+  .tui-emoji-error { color:var(--tui-danger); }
+  @media (forced-colors:active) {
+    [aria-selected="true"] > .tui-emoji-key { border-color:Highlight; }
+    .tui-emoji-key:focus-visible { outline-color:Highlight; }
+  }
+</style>
+<script>
+  class TuiEmojiGrid extends HTMLElement {
+    #lifetime?:AbortController;
+    connectedCallback(){
+      if(this.#lifetime)return;
+      const native=this.querySelector('select'),fallback=this.querySelector<HTMLElement>('[data-emoji-fallback]');
+      const enhancement=this.querySelector<HTMLElement>('[data-emoji-enhancement]'),panel=this.querySelector<HTMLElement>('section');
+      const search=this.querySelector<HTMLInputElement>('[data-emoji-search]'),results=this.querySelector<HTMLElement>('[data-emoji-results]');
+      const status=this.querySelector<HTMLElement>('[data-emoji-status]'),empty=this.querySelector<HTMLElement>('[data-emoji-empty]');
+      const error=this.querySelector<HTMLElement>('[data-emoji-error]'), open=this.querySelector<HTMLButtonElement>('[data-emoji-open]');
+      if(!native||!fallback||!enhancement||!panel||!search||!results||!status||!empty||!error||native.matches(':disabled')||
+        (open&&typeof panel.showPopover!=='function'))return;
+      this.#lifetime=new AbortController();
+      const {signal}=this.#lifetime;
+      const initialTrigger=open?.textContent??'';
+      const normalize=(text:string)=>text.normalize('NFKD').replace(/\p{Mark}/gu,'').toLowerCase();
+      const source=Array.from(native.options).filter(option=>option.value);
+      const keys=()=>Array.from(results.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
+      const setRoving=(key:HTMLButtonElement,focus=false)=>{
+        for(const other of keys())other.tabIndex=other===key?0:-1;
+        if(focus){key.focus({preventScroll:true});key.scrollIntoView({block:'nearest',inline:'nearest'});}
+      };
+      const update=()=>{
+        const chosen=native.selectedOptions[0];
+        const label=chosen?.value?chosen.dataset.label:undefined;
+        for(const key of results.querySelectorAll<HTMLButtonElement>('button'))
+          key.parentElement?.setAttribute('aria-selected',String(key.dataset.value===native.value));
+        status.textContent=label?'Selected: '+native.value+' '+label:'No emoji selected.';
+        if(open)open.textContent=label?initialTrigger+': '+native.value+' '+label:initialTrigger;
+        if(native.validity.valid){error.hidden=true;search.removeAttribute('aria-invalid');}
+      };
+      const render=()=>{
+        const query=normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+        const buckets=new Map<string,HTMLOptionElement[]>();
+        for(const option of source){
+          const group=option.dataset.group?.trim()||'Emoji';
+          const haystack=normalize([option.value,option.dataset.label,option.dataset.keywords,group].join(' '));
+          if(!query.every(token=>haystack.includes(token)))continue;
+          const list=buckets.get(group)??[];list.push(option);buckets.set(group,list);
+        }
+        const frag=document.createDocumentFragment();
+        for(const [group,options] of buckets){
+          const container=document.createElement('div');container.role='rowgroup';container.setAttribute('aria-label',group);
+          const title=document.createElement('span');title.className='tui-emoji-heading tui-type-meta';title.setAttribute('aria-hidden','true');title.textContent=group;
+          container.append(title);
+          let row:HTMLDivElement|undefined;
+          options.forEach((option,index)=>{
+            if(index%6===0){row=document.createElement('div');row.role='row';row.className='tui-emoji-row';container.append(row);}
+            const cell=document.createElement('div');cell.role='gridcell';
+            cell.setAttribute('aria-selected',String(option.value===native.value));
+            const key=document.createElement('button');key.type='button';key.className='tui-emoji-key';key.disabled=option.disabled;key.tabIndex=-1;
+            key.dataset.value=option.value;key.textContent=option.value;key.setAttribute('aria-label',option.dataset.label??option.value);
+            cell.append(key);row?.append(cell);
+          });
+          frag.append(container);
+        }
+        results.replaceChildren(frag);
+        results.hidden=buckets.size===0;empty.hidden=buckets.size>0;
+        const all=keys(), active=all.find(key=>key.dataset.value===native.value)??all[0];
+        if(active)setRoving(active);
+      };
+      search.addEventListener('input',render,{signal});
+      search.addEventListener('keydown',event=>{
+        if(event.isComposing||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey)return;
+        if(event.key==='ArrowDown'){const first=keys().find(key=>key.tabIndex===0);if(first){event.preventDefault();setRoving(first,true);}}
+        if(event.key==='Enter')event.preventDefault();
+      },{signal});
+      results.addEventListener('focusin',event=>{
+        if(event.target instanceof HTMLButtonElement&&!event.target.disabled)setRoving(event.target);
+      },{signal});
+      results.addEventListener('keydown',event=>{
+        const current=event.target;
+        if(!(current instanceof HTMLButtonElement)||event.defaultPrevented||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||
+          !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+        const rect=current.getBoundingClientRect();
+        const row=Array.from(current.closest('[role=row]')?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')??[]);
+        const horizontal=event.key==='ArrowLeft'||event.key==='ArrowRight';
+        const forward=event.key==='ArrowDown'||event.key==='ArrowRight';
+        let next=event.key==='Home'?row[0]:event.key==='End'?row.at(-1):undefined;
+        if(event.key.startsWith('Arrow')){
+          const candidates=(horizontal?row:keys()).filter(key=>key!==current).map(key=>{
+            const box=key.getBoundingClientRect();
+            const gap=horizontal?(forward?box.left-rect.right:rect.left-box.right):(forward?box.top-rect.bottom:rect.top-box.bottom);
+            const centerOffset=horizontal?0:Math.abs(box.left+box.width/2-rect.left-rect.width/2);
+            return {key,gap,centerOffset};
+          }).filter(candidate=>candidate.gap>=-1);
+          candidates.sort((a,b)=> a.gap-b.gap||a.centerOffset-b.centerOffset);
+          next=candidates[0]?.key;
+        }
+        if(next&&next!==current){event.preventDefault();setRoving(next,true);}
+      },{signal});
+      results.addEventListener('click',event=>{
+        const key=event.target;
+        if(!(key instanceof HTMLButtonElement)||key.disabled||native.matches(':disabled'))return;
+        const value=key.dataset.value;
+        if(value&&value!==native.value){
+          native.value=value;
+          native.dispatchEvent(new Event('input',{bubbles:true}));
+          native.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        if(open&&panel.matches(':popover-open')){panel.hidePopover();open.focus();}
+      },{signal});
+      native.addEventListener('change',update,{signal});
+      native.addEventListener('invalid',event=>{
+        event.preventDefault();
+        if(open&&!panel.matches(':popover-open'))panel.showPopover();
+        error.hidden=false;search.setAttribute('aria-invalid','true');search.focus();
+      },{signal});
+      native.form?.addEventListener('reset',event=>queueMicrotask(()=>{
+        if(event.defaultPrevented||signal.aborted)return;
+        search.value='';error.hidden=true;search.removeAttribute('aria-invalid');render();update();
+      }),{signal});
+      panel.addEventListener('beforetoggle',event=>{
+        if(open&&(event as ToggleEvent).newState==='open'){search.value='';render();}
+      },{signal});
+      panel.addEventListener('keydown',event=>{
+        if(event.key!=='Escape'||event.isComposing||!open||!panel.matches(':popover-open'))return;
+        // Search fields may otherwise consume Escape to clear text without closing.
+        event.preventDefault();panel.hidePopover();open.focus();
+      },{signal});
+      render();update();
+      enhancement.hidden=false;fallback.hidden=true;
+      signal.addEventListener('abort',()=>{enhancement.hidden=true;fallback.hidden=false;},{once:true});
+    }
+    disconnectedCallback(){this.#lifetime?.abort();this.#lifetime=undefined;}
+  }
+  if(!customElements.get('tui-emoji-grid'))customElements.define('tui-emoji-grid',TuiEmojiGrid);
+</script>
