@@ -1,0 +1,298 @@
+---
+import { Button, CommandPalette, ContextMenu, Input, Label, Menu, MenuBar, Textarea } from 'questui';
+import type { MenuAction,MenuActionGroup } from '../../../../../packages/ui/src/internal/action-menu';
+import type { referenceApplicationMenus } from '../../lib/catalog/reference-production.mjs';
+interface Props{recipe:NonNullable<ReturnType<typeof referenceApplicationMenus>>;id:string}
+const {recipe,id}=Astro.props;
+const action=(label:string,name:string,value:string,shortcut?:string,disabled?:boolean):MenuAction=>({kind:'action',label,name,value,shortcut,disabled});
+const check=(label:string,name:string,checked=false,disabled=false):MenuAction=>({kind:'checkbox',label,name,value:label,checked,disabled});
+const radio=(label:string,name:string,value:string,checked=false):MenuAction=>({kind:'radio',label,name,value,checked});
+const link=(label:string,href:string,download=false):MenuAction=>({kind:'link',label,href,download});
+const submenu=(label:string,items:MenuAction[]):MenuAction=>({kind:'submenu',label,items});
+const heading=(label:string):MenuAction=>({kind:'heading',label});
+const separator:MenuAction={kind:'separator'};
+const context:MenuAction[]=[
+  action('Back','context','back','⌘['),action('Forward','context','forward','⌘]',true),action('Reload catalog','context','reload','⌘R'),
+  submenu('More',[link('Save catalog as JSON','/reference-patterns.json',true),action('Print this page','context','print'),action('Cast','context','cast',undefined,true),separator,action('Inspect document','context','inspect')]),
+  separator,heading('Settings'),check('Always on top','pin'),check('Show full URL','url'),separator,heading('Zoom'),
+  ...['50','100','150'].map(size=>radio(size+'%','context-zoom',size,size==='100')),
+];
+const docActions:MenuActionGroup[]=[
+  {label:'File',items:[action('New file','editor','new','⌘N'),action('Open file…','editor','open','⌘O'),link('Open reference folder','/reference-patterns/'),
+    action('Open saved draft','editor','recent'),separator,action('Save draft','editor','save','⌘S'),action('Download draft','editor','download','⇧⌘S')]},
+  {label:'Edit',items:[action('Undo','editor','undo','⌘Z'),action('Redo','editor','redo','⌘Y'),separator,
+    action('Cut','editor','cut','⌘X'),action('Copy','editor','copy','⌘C'),action('Paste','editor','paste','⌘V'),separator,action('Find','editor','find','⌘F'),action('Replace','editor','replace')]},
+  {label:'View',items:[submenu('Appearance',[radio('System','editor-theme','system',true),radio('Light','editor-theme','light'),radio('Dark','editor-theme','dark')]),
+    separator,check('Show sidebar','editor-sidebar',true),action('Command palette','editor','palette','⇧⌘P'),separator,
+    action('Zoom in','editor','larger','⌘+'),action('Zoom out','editor','smaller','⌘−'),action('Reset zoom','editor','reset-zoom','⌘0'),
+    separator,check('Show toolbar','editor-toolbar',true),check('Show status bar','editor-status',true)]},
+  {label:'Help',items:[link('Getting started','/operations-guide/'),link('Report an issue','https://github.com/iwasraisedonedm/quesTUI/issues'),
+    link('Check releases','https://github.com/iwasraisedonedm/quesTUI/releases'),link('Project information','https://github.com/iwasraisedonedm/quesTUI')]},
+];
+const controls:MenuAction[]=[
+  heading('Playback'),action('Play','media','play','⌘P'),action('Pause','media','pause','⇧⌘P'),action('Previous','media','previous','⌘['),action('Next','media','next','⌘]'),
+  separator,check('Shuffle','shuffle'),check('Repeat','repeat'),check('Enhanced audio','enhanced',false,true),separator,heading('Sort by'),
+  radio('Artist','sort','artist',true),radio('Album','sort','album'),radio('Title','sort','title'),separator,
+  submenu('Add to playlist',['Jazz','Rock','Pop'].map(label=>action(label,'playlist',label))),
+];
+const cues=[
+  {title:'Square Motif',artist:'Aster',album:'Catalog Cuts',path:'square-motif.wav'},
+  {title:'Panel Pulse',artist:'Brio',album:'Pixel Studies',path:'panel-pulse.wav'},
+  {title:'Night Signal',artist:'Circuit',album:'Catalog Cuts',path:'night-signal.wav'},
+];
+const audioRoot='/catalog-visuals/menu-audio/';
+---
+{recipe.variant==='context-actions'?<tui-reference-context class="tui-flow">
+  <ContextMenu label="Preview actions" actions={context}>
+    <div class="tui-frame tui-cell-inset tui-flow menu-context-view" data-context-view tabindex="-1">
+      <small class="tui-type-meta">Right-click this preview or press Shift + F10.</small>
+      <div data-context-scroll class="tui-flow">
+        <strong data-context-title>Reference catalog</strong>
+        <a class="underline" data-context-link href="/reference-patterns/">Open reference catalog</a>
+        <code data-context-url hidden></code>
+      </div>
+      <p role="status" class="tui-type-meta" data-context-status>Local document preview.</p>
+    </div>
+  </ContextMenu>
+</tui-reference-context>:recipe.variant==='editor-menubar'?<tui-reference-editor>
+  <section class="tui-frame tui-cell-inset tui-flow menu-editor-surface" data-menu-editor>
+    <MenuBar label="Draft editor menus" actionGroups={docActions}/>
+    <div class="tui-inline-flow" data-editor-tools>
+      <Button type="button" size="sm" data-editor-save>Save draft</Button>
+      <CommandPalette label="Editor help" trigger="Open editor help" commands={[
+        {label:'Read the getting-started guide',href:'/operations-guide/'},{label:'Browse reference patterns',href:'/reference-patterns/'},
+      ]} />
+    </div>
+    <aside class="tui-frame tui-cell-inset" data-editor-sidebar>Workspace: local release notes</aside>
+    <div class="tui-flow" data-editor-find hidden>
+      <Label for={id+'-find'}>Find text</Label><Input id={id+'-find'} data-editor-query/>
+      <Label for={id+'-replacement'}>Replace with</Label><Input id={id+'-replacement'} data-editor-replacement/>
+      <div class="tui-inline-flow"><Button type="button" size="sm" data-editor-next>Find next</Button>
+        <Button type="button" size="sm" data-editor-replace>Replace first match</Button></div>
+    </div>
+    <Label for={id+'-draft'}>Release notes draft</Label>
+    <Textarea id={id+'-draft'} rows={3} size="sm" data-editor-text value="Review component changes. Confirm deployment."/>
+    <input type="file" hidden accept="text/plain,.txt,.md" data-editor-open aria-label="Open a text draft"/>
+    <p role="status" data-editor-status class="tui-type-meta">Draft is local to this page.</p>
+  </section>
+</tui-reference-editor>:<tui-reference-media class="tui-flow">
+  <Menu label="Playback controls" actions={controls}/>
+  <audio aria-label="Current audio cue" data-menu-audio controls preload="none" src={audioRoot+cues[0].path}></audio>
+  <progress class="menu-audio-progress" max="1" value="0" aria-label="Playback progress" data-menu-progress hidden></progress>
+  <p class="tui-type-meta" role="status" data-media-status>Ready: Square Motif.</p>
+  <ul aria-label="Audio queue" class="tui-flow menu-audio-queue" data-media-queue>
+    {cues.map((cue,i)=><li class="tui-frame tui-cell-inset" data-media-cue data-album={cue.album} data-artist={cue.artist} data-title={cue.title}>
+      <a class="underline" href={audioRoot+cue.path} aria-current={i?'false':'true'}>{cue.title}</a>
+      <small class="tui-type-meta">{cue.artist} · {cue.album}</small>
+    </li>)}
+  </ul>
+  <section aria-label="Local playlists" class="tui-frame tui-cell-inset tui-flow">
+    <strong>Playlists</strong>
+    <p class="tui-type-meta" data-local-playlists>No cues added.</p>
+  </section>
+</tui-reference-media>}
+<style>
+  tui-reference-editor,tui-reference-context,tui-reference-media { display:block; min-inline-size:0; }
+  .menu-context-view code { overflow-wrap:anywhere; display:block; }
+  .menu-context-view code[hidden] { display:none; }
+  .menu-context-view { margin-block-end:var(--tui-space-2); }
+  [data-context-scroll] { max-block-size:9rem; overflow:auto; }
+  [data-context-scroll][data-pinned] > strong { position:sticky; inset-block-start:0; z-index:1; background:var(--tui-panel); }
+  [data-editor-find][hidden],[data-editor-sidebar][hidden],[data-editor-tools][hidden],[data-editor-status][hidden] { display:none; }
+  .menu-editor-surface { min-inline-size:0; overflow-wrap:anywhere; }
+  [data-menu-audio] { display:block; inline-size:min(100%,24rem); }
+  [data-menu-audio][hidden],.menu-audio-progress[hidden] { display:none; }
+  .menu-audio-progress { appearance:none; display:block; inline-size:100%; block-size:var(--tui-space-2); border:var(--tui-geometry-border) solid var(--tui-control-line); background:var(--tui-bg); }
+  .menu-audio-progress::-webkit-progress-bar { background:var(--tui-bg); border-radius:0; }
+  .menu-audio-progress::-webkit-progress-value { background:var(--tui-accent); border-radius:0; }
+  .menu-audio-progress::-moz-progress-bar { background:var(--tui-accent); border-radius:0; }
+  @media(forced-colors:active) {
+    .menu-audio-progress { border-color:CanvasText; }
+    .menu-audio-progress::-webkit-progress-value { background:Highlight; }
+    .menu-audio-progress::-moz-progress-bar { background:Highlight; }
+  }
+  .menu-audio-queue { list-style:none; padding:0; }
+  .menu-audio-queue li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--tui-space-1) var(--tui-space-2); }
+  .menu-audio-queue li:has([aria-current=true]) { border-color:var(--tui-accent); }
+</style>
+<script>
+  type MenuEvent=CustomEvent<{name:string;value:string;checked?:boolean}>;
+  class ReferenceContext extends HTMLElement {
+    connectedCallback(){
+      const area=this.querySelector<HTMLElement>('[data-context-scroll]'),title=this.querySelector<HTMLElement>('[data-context-title]');
+      const anchor=this.querySelector<HTMLAnchorElement>('[data-context-link]'),url=this.querySelector<HTMLElement>('[data-context-url]');
+      const status=this.querySelector<HTMLElement>('[data-context-status]');
+      if(!area||!title||!anchor||!url||!status)return;
+      const history=[
+        {title:'Operations guide',url:'/operations-guide/'},
+        {title:'Reference catalog',url:'/reference-patterns/'},
+      ];
+      let index=1;
+      const render=()=>{
+        const item=history[index];if(!item)return;
+        title.textContent=item.title;anchor.href=item.url;anchor.textContent='Open '+item.title.toLowerCase();url.textContent=anchor.href;
+        this.querySelector('[data-app-value=back]')?.setAttribute('aria-disabled',String(index===0));
+        this.querySelector('[data-app-value=forward]')?.setAttribute('aria-disabled',String(index===history.length-1));
+      };
+      const setSize=(value:string)=>{area.style.fontSize=value+'%';};
+      this.addEventListener('questui:menu-action',((e:MenuEvent)=>{
+        const {name,value,checked}=e.detail;
+        if(name==='pin')area.toggleAttribute('data-pinned',checked);
+        else if(name==='url')url.hidden=!checked;
+        else if(name==='context-zoom')setSize(value);
+        else if(name==='context'){
+          if(value==='back'||value==='forward'){index=Math.max(0,Math.min(history.length-1,index+(value==='back'?-1:1)));render();}
+          if(value==='inspect')status.textContent='Current document: '+title.textContent+' · '+anchor.href;
+          if(value==='print')window.print();
+          if(value==='reload'){
+            status.textContent='Reading the published reference index.';
+            fetch('/reference-patterns.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
+              if(!Array.isArray(data.patterns))throw Error();
+              status.textContent=data.patterns.length+' entries in the refreshed reference index.';
+            }).catch(()=>{status.textContent='The reference index could not be loaded.';});
+          }
+        }
+      }) as EventListener);
+      render();
+    }
+  }
+  class ReferenceEditor extends HTMLElement {
+    connectedCallback(){
+      const surface=this.querySelector<HTMLElement>('[data-menu-editor]'),draft=this.querySelector<HTMLTextAreaElement>('[data-editor-text]');
+      const status=this.querySelector<HTMLElement>('[data-editor-status]'),file=this.querySelector<HTMLInputElement>('[data-editor-open]');
+      const toolbar=this.querySelector<HTMLElement>('[data-editor-tools]'),sidebar=this.querySelector<HTMLElement>('[data-editor-sidebar]');
+      const find=this.querySelector<HTMLElement>('[data-editor-find]'),query=this.querySelector<HTMLInputElement>('[data-editor-query]');
+      const replacement=this.querySelector<HTMLInputElement>('[data-editor-replacement]');
+      if(!surface||!draft||!status||!file||!toolbar||!sidebar||!find||!query||!replacement)return;
+      const back:string[]=[],ahead:string[]=[];
+      let value=draft.value, saved=draft.value,zoom=100;
+      const syncHistory=()=>{
+        this.querySelector('[data-app-value=undo]')?.setAttribute('aria-disabled',String(!back.length));
+        this.querySelector('[data-app-value=redo]')?.setAttribute('aria-disabled',String(!ahead.length));
+      };
+      const commit=(next:string)=>{
+        if(next!==value){back.push(value);if(back.length>36)back.shift();ahead.length=0;}
+        value=next;draft.value=next;syncHistory();
+      };
+      const save=()=>{saved=draft.value;status.textContent='Saved in this local preview.';};
+      const move=(source:string[],destination:string[])=>{
+        const next=source.pop();if(next===undefined)return;
+        destination.push(draft.value);draft.value=value=next;syncHistory();
+      };
+      const search=(replace=false)=>{
+        const term=query.value;
+        const pos=term?draft.value.toLocaleLowerCase().indexOf(term.toLocaleLowerCase()):-1;
+        if(pos<0){status.textContent=term?'No matching text.':'Enter text to find.';query.focus();return;}
+        if(replace){
+          const result=draft.value.slice(0,pos)+replacement.value+draft.value.slice(pos+term.length);
+          commit(result);status.textContent='Replaced the first match.';
+        }
+        draft.focus();draft.setSelectionRange(pos,pos+(replace?replacement.value.length:term.length));
+      };
+      const download=()=>{
+        const url=URL.createObjectURL(new Blob([draft.value],{type:'text/plain'}));
+        const link=document.createElement('a');link.href=url;link.download='release-notes.txt';link.click();
+        window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+      };
+      draft.addEventListener('input',()=>commit(draft.value));
+      file.addEventListener('change',async()=>{
+        const chosen=file.files?.[0];if(!chosen)return;
+        if(chosen.size>64_000){status.textContent='Choose a text file under 64 KB.';return;}
+        try{commit(await chosen.text());status.textContent='Opened '+chosen.name+' locally.';}
+        catch{status.textContent='Could not read that file.';}
+      });
+      this.querySelector('[data-editor-save]')?.addEventListener('click',save);
+      this.querySelector('[data-editor-next]')?.addEventListener('click',()=>search());
+      this.querySelector('[data-editor-replace]')?.addEventListener('click',()=>search(true));
+      this.addEventListener('questui:menu-action',((e:MenuEvent)=>{
+        const {name,value,checked}=e.detail;
+        if(name==='editor-theme'){surface.dataset.tuiTheme=value==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'tokyo-night-night':'tokyo-night-day'):'tokyo-night-'+(value==='dark'?'night':'day');return;}
+        if(name==='editor-sidebar'){sidebar.hidden=!checked;return;}
+        if(name==='editor-toolbar'){toolbar.hidden=!checked;return;}
+        if(name==='editor-status'){status.hidden=!checked;return;}
+        if(name!=='editor')return;
+        if(value==='new'){commit('');draft.focus();}
+        else if(value==='recent')commit(saved);
+        else if(value==='save')save();
+        else if(value==='download')download();
+        else if(value==='open')file.click();
+        else if(value==='undo')move(back,ahead);
+        else if(value==='redo')move(ahead,back);
+        else if(value==='find'||value==='replace'){find.hidden=false;(value==='find'?query:replacement).focus();}
+        else if(value==='palette'){toolbar.hidden=false;this.querySelector<HTMLButtonElement>('[data-editor-tools] [data-open]')?.click();}
+        else if(['larger','smaller','reset-zoom'].includes(value)){
+          zoom=value==='reset-zoom'?100:Math.min(150,Math.max(70,zoom+(value==='larger'?10:-10)));
+          draft.style.fontSize=(zoom/100)+'em';
+        }else if(['cut','copy','paste'].includes(value)){
+          const start=draft.selectionStart,end=draft.selectionEnd;
+          const copy=draft.value.slice(start,end);
+          if(!navigator.clipboard){status.textContent='Clipboard access is unavailable.';return;}
+          if(value==='paste'){
+            void navigator.clipboard.readText().then(text=>commit(draft.value.slice(0,start)+text+draft.value.slice(end)))
+              .catch(()=>{status.textContent='Clipboard access was denied.';});
+          }else if(copy){
+            void navigator.clipboard.writeText(copy).then(()=>{
+              if(value==='cut')commit(draft.value.slice(0,start)+draft.value.slice(end));
+              status.textContent=value==='cut'?'Cut draft selection.':'Copied draft selection.';
+            }).catch(()=>{status.textContent='Clipboard access was denied.';});
+          }else status.textContent='Select draft text first.';
+        }
+      }) as EventListener);
+      syncHistory();
+    }
+  }
+  class ReferenceMedia extends HTMLElement {
+    connectedCallback(){
+      const audio=this.querySelector<HTMLAudioElement>('[data-menu-audio]'),list=this.querySelector<HTMLElement>('[data-media-queue]');
+      const status=this.querySelector<HTMLElement>('[data-media-status]'),playlists=this.querySelector<HTMLElement>('[data-local-playlists]');
+      const progress=this.querySelector<HTMLProgressElement>('[data-menu-progress]');
+      if(!audio||!list||!status||!playlists||!progress)return;
+      audio.hidden=true;progress.hidden=false;
+      const time=()=>{progress.value=Number.isFinite(audio.duration)&&audio.duration>0?audio.currentTime/audio.duration:0;};
+      for(const event of ['timeupdate','loadedmetadata','emptied'])audio.addEventListener(event,time);
+      const queue=()=>Array.from(list.querySelectorAll<HTMLLIElement>('[data-media-cue]'));
+      const initial=queue()[0];if(!initial)return;
+      let current=initial,shuffle=false;
+      const selectedLists=new Map<string,Set<string>>();
+      const play=()=>void audio.play().catch(()=>{status.textContent='Could not play this cue.';});
+      const select=(cue:HTMLLIElement,resume=false)=>{
+        const href=cue.querySelector('a')?.href;if(!href)return;
+        current=cue;audio.src=href;
+        for(const row of queue())row.querySelector('a')?.setAttribute('aria-current',String(row===cue));
+        status.textContent='Ready: '+cue.dataset.title+'.';if(resume)play();
+      };
+      const step=(delta:number,resume=!audio.paused)=>{
+        const entries=queue(),i=entries.indexOf(current);
+        const offset=shuffle&&entries.length>1?1+Math.floor(Math.random()*(entries.length-1)):delta;
+        const target=entries[(i+offset+entries.length)%entries.length];if(target)select(target,resume);
+      };
+      list.addEventListener('click',event=>{
+        const a=event.target;
+        if(!(a instanceof HTMLAnchorElement)||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+        const cue=a.closest<HTMLLIElement>('[data-media-cue]');if(cue){event.preventDefault();select(cue,!audio.paused);}
+      });
+      audio.addEventListener('play',()=>{status.textContent='Playing: '+current.dataset.title+'.';});
+      audio.addEventListener('pause',()=>{status.textContent='Paused: '+current.dataset.title+'.';});
+      audio.addEventListener('ended',()=>step(1,true));
+      this.addEventListener('questui:menu-action',((e:MenuEvent)=>{
+        const {name,value,checked}=e.detail;
+        if(name==='media'){
+          if(value==='play')play();if(value==='pause')audio.pause();if(value==='next')step(1);if(value==='previous')step(-1);
+        }else if(name==='shuffle')shuffle=!!checked;
+        else if(name==='repeat')audio.loop=!!checked;
+        else if(name==='sort'){
+          queue().sort((a,b)=>(a.dataset[value]??'').localeCompare(b.dataset[value]??'')||
+            (a.dataset.title??'').localeCompare(b.dataset.title??'')).forEach(row=>list.append(row));
+        }else if(name==='playlist'){
+          const entries=selectedLists.get(value)??new Set<string>();
+          if(current.dataset.title)entries.add(current.dataset.title);
+          selectedLists.set(value,entries);
+          playlists.textContent=Array.from(selectedLists,([key,entries])=>key+': '+[...entries].join(', ')).join(' · ');
+        }
+      }) as EventListener);
+    }
+  }
+  if(!customElements.get('tui-reference-context'))customElements.define('tui-reference-context',ReferenceContext);
+  if(!customElements.get('tui-reference-editor'))customElements.define('tui-reference-editor',ReferenceEditor);
+  if(!customElements.get('tui-reference-media'))customElements.define('tui-reference-media',ReferenceMedia);
+</script>

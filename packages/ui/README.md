@@ -258,6 +258,8 @@ NumberInput supports optional split, end or stacked step buttons. Set scrub with
 
 Badge dismiss takes a label, submit name/value, and optional form ID. The host form owns the removal and its resulting state. Tooltip accepts optional non-interactive content in its content slot, including KeyChord; describe an actual key and register any application shortcut separately.
 
+Rich command menus use typed `actions` (Menu or ContextMenu) or `actionGroups` (MenuBar). Links and named native submits work without script. Other commands and checked options emit `questui:menu-action`; the host owns the resulting changes.
+
 ## Components
 
 The package exports these Astro components:

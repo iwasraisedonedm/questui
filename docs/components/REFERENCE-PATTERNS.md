@@ -124,7 +124,8 @@ not as new standalone exports.
 | Avatar autocomplete combobox with a grouped grid popup | 1 |
 | Composed brief and file-explorer toolbars | 2 |
 | Collaborative command palette with role and status | 1 |
-| **Total** | **595 of 600** |
+| Application menu with context, menubar, and media controls | 3 |
+| **Total** | **598 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -446,3 +447,17 @@ review destinations. Search includes the actual name, role, status and
 keywords. Keep invitations, permissions and onboarding delivery behind a
 separate, deliberate host action. Native links remain available without
 JavaScript.
+
+### Application menus
+
+For rich command menus use `actions` on Menu or ContextMenu and
+`actionGroups` on MenuBar. Supply labeled links, named form submits,
+explicit host actions, checkbox and radio choices, or nested submenus.
+Radio choices with the same name are mutually exclusive within a menu
+surface. `questui:menu-action` bubbles with `{name, value, checked}` for
+host-owned actions and checked state. Links and native submits retain
+ordinary semantics and have a non-script disclosure fallback. Directions
+navigate scoped items, Escape restores the opener, and shown accelerator
+labels do not take over browser shortcuts. The three audio cues used in
+the playback preview are original sine-wave signals; their WAV files are
+tracked in `apps/docs/public/catalog-visuals/menu-audio/`.
