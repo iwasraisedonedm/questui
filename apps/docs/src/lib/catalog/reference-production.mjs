@@ -769,6 +769,12 @@ export function referenceAvatar(id) {
 
 /** @param {string} id */
 export function referenceEmojiGrid(id) {
+  if(id==='nine-autocomplete-row-demo')return {
+    exportName: /** @type {const} */ ('EmojiPicker'),registry:'/r/emoji-picker.json',variant:'avatar-autocomplete-grid',
+    props:{layout:/** @type {const} */ ('grid'),presentation:/** @type {const} */ ('popover'),
+      navigation:/** @type {const} */ ('combobox'),triggerAppearance:/** @type {const} */ ('square-glyph')},
+    contentNote:'Supply grouped avatar glyphs with labels, search keywords and a native field name. The editable combobox keeps DOM focus while arrow keys move its active grid cell. Enter chooses the native value, updates the square avatar trigger and closes; Escape preserves the previous choice. No-script visits get the native select.',
+  };
   if(id!=='nine-emoji-picker-demo'&&id!=='nine-emoji-picker-popover-demo')return undefined;
   const popup=id==='nine-emoji-picker-popover-demo';
   return {

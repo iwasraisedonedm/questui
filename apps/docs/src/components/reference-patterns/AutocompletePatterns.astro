@@ -1,11 +1,21 @@
 ---
+import { EmojiPicker } from 'questui';
 import Autocomplete from '../../../../../packages/ui/src/components/Autocomplete.astro';
 import { patterns } from '../../lib/catalog/reference-patterns.mjs';
-import { referenceTextAutocomplete } from '../../lib/catalog/reference-production.mjs';
+import { referenceEmojiGrid, referenceTextAutocomplete } from '../../lib/catalog/reference-production.mjs';
 
 const {id} = Astro.props as {id:string};
 const recipe = referenceTextAutocomplete(id);
 const variant = recipe?.variant;
+const avatarGrid=referenceEmojiGrid(id);
+const avatars=[
+  ['People',[['👤','Default user'],['🧑','Person'],['👩','Woman'],['👨','Man'],['🧒','Child'],['🧓','Older person'],['👶','Baby'],['👵','Grandmother']]],
+  ['Professions',[['👩‍⚕️','Doctor'],['👨‍🍳','Chef'],['👩‍🏫','Teacher'],['👨‍🔬','Scientist'],['👩‍🚀','Astronaut'],['👨‍🎨','Artist']]],
+  ['Animals',[['🐶','Dog'],['🐱','Cat'],['🐰','Rabbit'],['🦊','Fox'],['🐼','Panda'],['🐧','Penguin'],['🦁','Lion'],['🐸','Frog']]],
+  ['Objects and symbols',[['⭐','Star'],['🌟','Glowing star'],['💎','Diamond'],['🔥','Fire'],['🌙','Moon'],['🚀','Rocket']]],
+] as const;
+const avatarOptions=avatars.flatMap(([group,items])=>items.map(([value,label])=>({value,label,group})));
+
 const tags = ['feature', 'fix', 'bug', 'docs', 'mobile', 'component: alert', 'component: avatar',
   'component: button', 'component: calendar', 'component: drawer', 'component: meter',
   'component: select', 'component: spinner', 'component: switch', 'component: tooltip'];
@@ -24,7 +34,8 @@ const inventory=variant==='virtualized'?patterns.filter(p=>p.sourceId).map(p=>({
 const label = variant==='virtualized'?'Search '+inventory?.length+' published references':variant === 'async' ? 'Search published references' : variant === 'groups' ? 'Find a technology' : variant === 'fuzzy' ? 'Search developer docs'
   : variant === 'limited' ? 'Search tags (up to 8)' : variant === 'inline' ? 'Complete a tag' : 'Search tags';
 ---
-{recipe && <Autocomplete {...recipe.props} data-reference-query={variant==='async'?'':undefined} inputId={id+'-query'} name="q" {label}
+{avatarGrid ? <EmojiPicker {...avatarGrid.props} name="avatar" label="Avatar choices" trigger="Choose an avatar" searchLabel="Search avatars" options={avatarOptions} />
+: recipe && <Autocomplete {...recipe.props} data-reference-query={variant==='async'?'':undefined} inputId={id+'-query'} name="q" {label}
   options={variant === 'virtualized' ? inventory : variant === 'groups' ? undefined : variant === 'fuzzy' ? docs : variant==='async'?['Accordion','Avatar','Button','ComboBox','Text input']:tags}
   groups={variant === 'groups' ? groups : undefined}
   emptyText={(variant==='async'||variant==='virtualized')?'No published references match.' : variant === 'groups' ? 'No technologies match.' : variant === 'fuzzy' ? 'No documents match.' : 'No tags match.'}

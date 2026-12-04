@@ -3,16 +3,16 @@ import ComboBox from './ComboBox.astro';
 import Select from './Select.astro';
 type Entry = { value: string; label: string; keywords?: string; disabled?: boolean; group?:string };
 type Props = { name: string; label: string; options: Entry[]; value?: string; required?: boolean; disabled?: boolean; searchable?: boolean; class?: string;
-  layout?:'list'|'grid'; presentation?:'inline'|'popover'; trigger?:string; form?:string };
+  layout?:'list'|'grid'; presentation?:'inline'|'popover'; navigation?:'cells'|'combobox'; trigger?:string; searchLabel?:string; triggerAppearance?:'plain'|'square-glyph'; form?:string };
 const { name, label, options, value = '', required, disabled, searchable = false, class: className,
-  layout='list',presentation='inline',trigger='Choose an emoji',form } = Astro.props;
+  layout='list',presentation='inline',navigation='cells',trigger='Choose an emoji',searchLabel='Search emoji',triggerAppearance='plain',form } = Astro.props;
 const entries = options.map(({ value, label, keywords, disabled }) => ({
   value, label: `${value} ${label}`, description: keywords, disabled,
 }));
 const choices=options.filter((entry,index)=>entry.value&&entry.label.trim()&&options.findIndex(option=>option.value===entry.value)===index);
-const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover';
+const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover', combobox=navigation==='combobox';
 ---
-{layout==='grid' ? <tui-emoji-grid class:list={['tui-flow',className]}>
+{layout==='grid' ? <tui-emoji-grid class:list={['tui-flow',className]} data-emoji-navigation={navigation}>
   <label class="tui-field" data-emoji-fallback>
     <span class="tui-label">{label}</span>
     <select class="tui-control tui-select" {name} {required} {disabled} {form}>
@@ -22,18 +22,22 @@ const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover';
     </select>
   </label>
   <div hidden data-emoji-enhancement class="tui-flow">
-    {popup&&<button type="button" class="tui-feedback-button" popovertarget={panelId} data-emoji-open>{trigger}</button>}
+    {popup&&<button type="button" class:list={['tui-feedback-button',triggerAppearance==='square-glyph'&&'tui-emoji-glyph-trigger']}
+      popovertarget={panelId} data-emoji-open>
+      {triggerAppearance==='square-glyph'&&<span aria-hidden="true" class="tui-emoji-trigger-glyph" data-emoji-trigger-glyph>+</span>}
+      <span data-emoji-trigger-label>{trigger}</span>
+    </button>}
     <section id={panelId} popover={popup?'auto':undefined} aria-label={label} class="tui-emoji-panel">
       <label class="tui-field">
-        <span class="tui-label">Search emoji</span>
-        <input type="search" class="tui-control" autocomplete="off" data-emoji-search autofocus={popup}
+        <span class="tui-label">{searchLabel}</span>
+        <input type={combobox?'text':'search'} class="tui-control" autocomplete="off" data-emoji-search autofocus={popup}
           aria-describedby={panelId+'-error'} placeholder="Filter by name or keyword"/>
       </label>
       <p id={panelId+'-error'} class="tui-type-meta tui-emoji-error" hidden data-emoji-error>Choose an emoji before continuing.</p>
-      <div role="grid" aria-label={label} class="tui-emoji-results" data-emoji-results></div>
+      <div role="grid" id={panelId+'-results'} aria-label={label} class="tui-emoji-results" data-emoji-results></div>
       <p class="tui-type-meta" data-emoji-empty hidden>No matching emoji.</p>
     </section>
-    <p class="tui-type-meta" role="status" data-emoji-status>No emoji selected.</p>
+    <p class:list={['tui-type-meta',popup&&combobox&&'sr-only']} role="status" data-emoji-status>No emoji selected.</p>
   </div>
 </tui-emoji-grid> : searchable ? (
   <ComboBox name={name} label={label} options={entries} value={value} required={required} disabled={disabled} placeholder="Search symbols" class={className} />
@@ -57,14 +61,16 @@ const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover';
   .tui-emoji-row { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:var(--tui-space-1); margin-block-end:var(--tui-space-1); }
   .tui-emoji-key { position:relative; inline-size:100%; min-block-size:var(--tui-control-sm); padding:0; border:var(--tui-geometry-border) solid var(--tui-control-line); background:var(--tui-bg); color:var(--tui-fg); font-size:var(--tui-type-lg); cursor:pointer; }
   .tui-emoji-key[disabled] { cursor:not-allowed; opacity:var(--tui-semantic-state-disabled-opacity); }
+  .tui-emoji-glyph-trigger { display:inline-flex; align-items:center; gap:var(--tui-space-2); max-inline-size:100%; text-align:start; }
+  .tui-emoji-trigger-glyph { flex:none; display:grid; place-items:center; inline-size:var(--tui-control-md); block-size:var(--tui-control-md); border:var(--tui-geometry-border) solid var(--tui-control-line); font-size:var(--tui-type-lg); }
   .tui-emoji-key:not(:disabled):hover { background:var(--tui-raised); }
-  .tui-emoji-key:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:calc(-1 * var(--tui-geometry-emphasis)); }
+  .tui-emoji-key:focus-visible, [data-emoji-active] > .tui-emoji-key { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:calc(-1 * var(--tui-geometry-emphasis)); }
   [aria-selected="true"] > .tui-emoji-key { border-color:var(--tui-accent); background:var(--tui-accent-strong); }
-  [aria-selected="true"] > .tui-emoji-key::after { content:""; position:absolute; inset-block-start:2px; inset-inline-end:2px; inline-size:4px; block-size:4px; background:currentColor; }
+  [data-emoji-chosen] > .tui-emoji-key::after { content:""; position:absolute; inset-block-start:2px; inset-inline-end:2px; inline-size:4px; block-size:4px; background:currentColor; }
   .tui-emoji-error { color:var(--tui-danger); }
   @media (forced-colors:active) {
     [aria-selected="true"] > .tui-emoji-key { border-color:Highlight; }
-    .tui-emoji-key:focus-visible { outline-color:Highlight; }
+    .tui-emoji-key:focus-visible,[data-emoji-active] > .tui-emoji-key { outline-color:Highlight; }
   }
 </style>
 <script>
@@ -81,7 +87,16 @@ const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover';
         (open&&typeof panel.showPopover!=='function'))return;
       this.#lifetime=new AbortController();
       const {signal}=this.#lifetime;
-      const initialTrigger=open?.textContent??'';
+      const triggerLabel=open?.querySelector<HTMLElement>('[data-emoji-trigger-label]');
+      const triggerGlyph=open?.querySelector<HTMLElement>('[data-emoji-trigger-glyph]');
+      const initialTrigger=triggerLabel?.textContent??'';
+      const virtual=this.dataset.emojiNavigation==='combobox';
+      let descendant:HTMLButtonElement|undefined;
+      if(virtual){
+        search.setAttribute('role','combobox');search.setAttribute('aria-haspopup','grid');
+        search.setAttribute('aria-controls',results.id);search.setAttribute('aria-autocomplete','list');
+        if(native.required)search.setAttribute('aria-required','true');
+      }
       const normalize=(text:string)=>text.normalize('NFKD').replace(/\p{Mark}/gu,'').toLowerCase();
       const source=Array.from(native.options).filter(option=>option.value);
       const keys=()=>Array.from(results.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
@@ -92,13 +107,27 @@ const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover';
       const update=()=>{
         const chosen=native.selectedOptions[0];
         const label=chosen?.value?chosen.dataset.label:undefined;
-        for(const key of results.querySelectorAll<HTMLButtonElement>('button'))
-          key.parentElement?.setAttribute('aria-selected',String(key.dataset.value===native.value));
+        for(const key of results.querySelectorAll<HTMLButtonElement>('button')){
+          key.parentElement?.toggleAttribute('data-emoji-chosen',key.dataset.value===native.value);
+          key.parentElement?.setAttribute('aria-selected',String(virtual?key===descendant:key.dataset.value===native.value));
+        }
         status.textContent=label?'Selected: '+native.value+' '+label:'No emoji selected.';
-        if(open)open.textContent=label?initialTrigger+': '+native.value+' '+label:initialTrigger;
+        if(triggerLabel)triggerLabel.textContent=label?initialTrigger+': '+(triggerGlyph?'':native.value+' ')+label:initialTrigger;
+        if(triggerGlyph)triggerGlyph.textContent=label?native.value:'+';
         if(native.validity.valid){error.hidden=true;search.removeAttribute('aria-invalid');}
       };
-      const render=()=>{
+      const setVirtual=(next?:HTMLButtonElement)=>{
+        descendant?.parentElement?.removeAttribute('data-emoji-active');
+        descendant?.parentElement?.setAttribute('aria-selected','false');
+        descendant=next;
+        const cell=next?.parentElement;
+        if(!cell){search.removeAttribute('aria-activedescendant');return;}
+        cell.setAttribute('data-emoji-active','');cell.setAttribute('aria-selected','true');
+        search.setAttribute('aria-activedescendant',cell.id);
+        cell.scrollIntoView({block:'nearest',inline:'nearest'});
+      };
+      const render=(opening=false)=>{
+        if(virtual)setVirtual();
         const query=normalize(search.value.trim()).split(/\s+/).filter(Boolean);
         const buckets=new Map<string,HTMLOptionElement[]>();
         for(const option of source){
@@ -116,7 +145,9 @@ const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover';
           options.forEach((option,index)=>{
             if(index%6===0){row=document.createElement('div');row.role='row';row.className='tui-emoji-row';container.append(row);}
             const cell=document.createElement('div');cell.role='gridcell';
-            cell.setAttribute('aria-selected',String(option.value===native.value));
+            cell.setAttribute('aria-selected',String(!virtual&&option.value===native.value));
+            cell.toggleAttribute('data-emoji-chosen',option.value===native.value);
+            if(virtual){cell.id=results.id+'-'+option.index;cell.setAttribute('aria-label',option.dataset.label??option.value);}
             const key=document.createElement('button');key.type='button';key.className='tui-emoji-key';key.disabled=option.disabled;key.tabIndex=-1;
             key.dataset.value=option.value;key.textContent=option.value;key.setAttribute('aria-label',option.dataset.label??option.value);
             cell.append(key);row?.append(cell);
@@ -126,27 +157,33 @@ const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover';
         results.replaceChildren(frag);
         results.hidden=buckets.size===0;empty.hidden=buckets.size>0;
         const all=keys(), active=all.find(key=>key.dataset.value===native.value)??all[0];
-        if(active)setRoving(active);
+        if(virtual)search.setAttribute('aria-expanded',String(!results.hidden&&(!open||opening||panel.matches(':popover-open'))));
+        else if(active)setRoving(active);
       };
-      search.addEventListener('input',render,{signal});
+      search.addEventListener('input',()=>render(),{signal});
       search.addEventListener('keydown',event=>{
         if(event.isComposing||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey)return;
-        if(event.key==='ArrowDown'){const first=keys().find(key=>key.tabIndex===0);if(first){event.preventDefault();setRoving(first,true);}}
-        if(event.key==='Enter')event.preventDefault();
+        if(virtual&&event.key.startsWith('Arrow')){
+          const next=descendant?moveFrom(descendant,event.key):
+            event.key==='ArrowDown'?keys()[0]:event.key==='ArrowUp'?keys().at(-1):undefined;
+          if(next){event.preventDefault();setVirtual(next);}
+          else if(descendant&&['ArrowLeft','ArrowRight'].includes(event.key))setVirtual();
+        }else if(event.key==='ArrowDown'){
+          const first=keys().find(key=>key.tabIndex===0);if(first){event.preventDefault();setRoving(first,true);}
+        }
+        if(event.key==='Enter'){event.preventDefault();if(virtual&&descendant)commit(descendant);}
       },{signal});
       results.addEventListener('focusin',event=>{
-        if(event.target instanceof HTMLButtonElement&&!event.target.disabled)setRoving(event.target);
+        if(!virtual&&event.target instanceof HTMLButtonElement&&!event.target.disabled)setRoving(event.target);
       },{signal});
-      results.addEventListener('keydown',event=>{
-        const current=event.target;
-        if(!(current instanceof HTMLButtonElement)||event.defaultPrevented||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||
-          !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+      const moveFrom=(current:HTMLButtonElement,direction:string)=>{
+        if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(direction))return;
         const rect=current.getBoundingClientRect();
         const row=Array.from(current.closest('[role=row]')?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')??[]);
-        const horizontal=event.key==='ArrowLeft'||event.key==='ArrowRight';
-        const forward=event.key==='ArrowDown'||event.key==='ArrowRight';
-        let next=event.key==='Home'?row[0]:event.key==='End'?row.at(-1):undefined;
-        if(event.key.startsWith('Arrow')){
+        const horizontal=direction==='ArrowLeft'||direction==='ArrowRight';
+        const forward=direction==='ArrowDown'||direction==='ArrowRight';
+        let next=direction==='Home'?row[0]:direction==='End'?row.at(-1):undefined;
+        if(direction.startsWith('Arrow')){
           const candidates=(horizontal?row:keys()).filter(key=>key!==current).map(key=>{
             const box=key.getBoundingClientRect();
             const gap=horizontal?(forward?box.left-rect.right:rect.left-box.right):(forward?box.top-rect.bottom:rect.top-box.bottom);
@@ -156,11 +193,16 @@ const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover';
           candidates.sort((a,b)=> a.gap-b.gap||a.centerOffset-b.centerOffset);
           next=candidates[0]?.key;
         }
-        if(next&&next!==current){event.preventDefault();setRoving(next,true);}
+        return next===current?undefined:next;
+      };
+      results.addEventListener('keydown',event=>{
+        const current=event.target;
+        if(virtual||!(current instanceof HTMLButtonElement)||event.defaultPrevented||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey)return;
+        const next=moveFrom(current,event.key);
+        if(next){event.preventDefault();setRoving(next,true);}
       },{signal});
-      results.addEventListener('click',event=>{
-        const key=event.target;
-        if(!(key instanceof HTMLButtonElement)||key.disabled||native.matches(':disabled'))return;
+      const commit=(key:HTMLButtonElement)=>{
+        if(key.disabled||native.matches(':disabled'))return;
         const value=key.dataset.value;
         if(value&&value!==native.value){
           native.value=value;
@@ -168,6 +210,13 @@ const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover';
           native.dispatchEvent(new Event('change',{bubbles:true}));
         }
         if(open&&panel.matches(':popover-open')){panel.hidePopover();open.focus();}
+        else if(virtual)search.focus();
+      };
+      results.addEventListener('pointerdown',event=>{
+        if(virtual&&event.pointerType==='mouse'&&event.target instanceof HTMLButtonElement)event.preventDefault();
+      },{signal});
+      results.addEventListener('click',event=>{
+        if(event.target instanceof HTMLButtonElement)commit(event.target);
       },{signal});
       native.addEventListener('change',update,{signal});
       native.addEventListener('invalid',event=>{
@@ -180,7 +229,9 @@ const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover';
         search.value='';error.hidden=true;search.removeAttribute('aria-invalid');render();update();
       }),{signal});
       panel.addEventListener('beforetoggle',event=>{
-        if(open&&(event as ToggleEvent).newState==='open'){search.value='';render();}
+        if(!open)return;
+        if((event as ToggleEvent).newState==='open'){search.value='';render(true);}
+        else if(virtual){setVirtual();search.setAttribute('aria-expanded','false');}
       },{signal});
       panel.addEventListener('keydown',event=>{
         if(event.key!=='Escape'||event.isComposing||!open||!panel.matches(':popover-open'))return;
