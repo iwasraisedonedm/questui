@@ -122,7 +122,8 @@ not as new standalone exports.
 | Native Select with selected-row alignment | 1 |
 | Searchable emoji grids, inline and in a popover | 2 |
 | Avatar autocomplete combobox with a grouped grid popup | 1 |
-| **Total** | **592 of 600** |
+| Composed brief and file-explorer toolbars | 2 |
+| **Total** | **594 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -425,3 +426,13 @@ For the avatar autocomplete, use `navigation="combobox"` and
 `triggerAppearance="square-glyph"` in the popover composition. Search stays
 focused while spatial arrow movement changes the current grid suggestion.
 Only activation changes the committed glyph.
+
+### Toolbars
+
+Use `Toolbar navigation="roving"` for command buttons, command links and
+independent checkboxes. The enabled command group has one tab stop, directional
+arrow movement, and Home/End. Keep editable fields, radio groups, and open
+menu or popover contents outside that group so their native keys still work.
+The brief composition applies actual modes, a format and a saved template.
+The explorer uses real links, filename search, a layout setting, shareable
+URL, and host-owned file commands. Local catalog drafts do not write files.

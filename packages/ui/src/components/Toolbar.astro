@@ -1,9 +1,43 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Own = {label:string;compact?:boolean;justify?:'start'|'between'|'end'};
+type Own = {label:string;compact?:boolean;justify?:'start'|'between'|'end';navigation?:'native'|'roving'};
 type Props = Omit<HTMLAttributes<'div'>,keyof Own> & Own;
-const {label,compact=false,justify='between',class:className,...attributes}=Astro.props;
-
+const {label,compact=false,justify='between',navigation='native',class:className,...attributes}=Astro.props;
+const commands=navigation==='roving';
 ---
-<div {...attributes} role="group" aria-label={label} class:list={['tui-toolbar border border-terminal-line bg-terminal-panel',compact&&'tui-toolbar-compact','tui-toolbar-'+justify,className]}><div class="flex min-w-0 flex-wrap items-center gap-2"><slot/></div>{Astro.slots.has('end')&&<div class="flex flex-wrap items-center gap-2"><slot name="end"/></div>}</div>
-
+<div {...attributes} role={commands?'toolbar':'group'} aria-label={label}
+  {...(commands?{focusgroup:'toolbar wrap','data-tui-toolbar-nav':''}:{})}
+  class:list={['tui-toolbar border border-terminal-line bg-terminal-panel',compact&&'tui-toolbar-compact','tui-toolbar-'+justify,className]}>
+  <div class="flex min-w-0 flex-wrap items-center gap-2"><slot/></div>
+  {Astro.slots.has('end')&&<div class="flex flex-wrap items-center gap-2"><slot name="end"/></div>}
+</div>
+<script>
+  const seen=new WeakSet<Element>();
+  function toolbarFallback(){
+    if('focusGroup' in HTMLElement.prototype)return;
+    for(const root of document.querySelectorAll<HTMLElement>('[data-tui-toolbar-nav]')){
+      if(seen.has(root))continue;seen.add(root);
+      const items=()=>Array.from(root.querySelectorAll<HTMLElement>('button,a[href],input[type=checkbox]')).filter(item=>{
+        const hidden=item.closest('[hidden], [inert]');
+        return item.closest('[data-tui-toolbar-nav]')===root&&(!hidden||!root.contains(hidden))&&!item.matches(':disabled');
+      });
+      const set=(item:HTMLElement)=>{for(const node of items())node.tabIndex=node===item?0:-1;};
+      const first=items()[0];if(first)set(first);
+      root.addEventListener('focusin',event=>{
+        if(event.target instanceof HTMLElement&&items().includes(event.target))set(event.target);
+      });
+      root.addEventListener('keydown',event=>{
+        if(event.defaultPrevented||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||
+          !(event.target instanceof HTMLElement))return;
+        const list=items(),i=list.indexOf(event.target);
+        if(i<0||list.length<2)return;
+        const rtl=getComputedStyle(root).direction==='rtl';
+        const step=event.key==='ArrowRight'?(rtl?-1:1):event.key==='ArrowLeft'?(rtl?1:-1):0;
+        const next=step?list[(i+step+list.length)%list.length]:event.key==='Home'?list[0]:event.key==='End'?list.at(-1):undefined;
+        if(next){event.preventDefault();next.focus();}
+      });
+    }
+  }
+  toolbarFallback();
+  document.addEventListener('astro:page-load',toolbarFallback);
+</script>

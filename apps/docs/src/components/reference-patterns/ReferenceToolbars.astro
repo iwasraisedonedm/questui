@@ -1,0 +1,243 @@
+---
+import { Button, Clipboard, Input, Label, Menu, Popover, SegmentedControl, Select, Textarea, Toolbar } from 'questui';
+import type { referenceToolbar } from '../../lib/catalog/reference-production.mjs';
+interface Props{ recipe:NonNullable<ReturnType<typeof referenceToolbar>>; id:string }
+const {recipe,id}=Astro.props;
+const template='Summarize the release and list the next action.';
+const published=[
+  {kind:'File',name:'ui-catalog.json',href:'/ui-catalog.json',description:'Published component and layout inventory.'},
+  {kind:'File',name:'reference-patterns.json',href:'/reference-patterns.json',description:'Published reference coverage and install recipes.'},
+  {kind:'File',name:'toolbar.json',href:'/r/toolbar.json',description:'Installable toolbar registry entry.'},
+  {kind:'Folder',name:'Reference patterns',href:'/reference-patterns/',description:'Browse the published reference patterns.'},
+];
+const intents=[
+  {label:'New file',submit:{form:id+'-commands',name:'intent',value:'new-file'}},
+  {label:'New folder',submit:{form:id+'-commands',name:'intent',value:'new-folder'}},
+  {label:'Open in new tab',divided:true,submit:{form:id+'-commands',name:'intent',value:'open'}},
+  {label:'Get info',submit:{form:id+'-commands',name:'intent',value:'info'}},
+];
+const share='https://questui-git-main-questiclessss.vercel.app/reference-patterns/#nine-toolbar-file-explorer-demo';
+---
+{recipe.variant==='brief-toolbar' ? <tui-brief-toolbar class="tui-flow">
+  <form method="post" action="/reference-patterns/" class="tui-flow" aria-label="Brief settings" data-brief-form>
+    <div class="tui-reference-toolbar-strip">
+      <Toolbar {...recipe.props} label="Brief display modes" aria-controls={id+'-brief'}>
+        <SegmentedControl legend="Include in preview" name="include" multiple value={['sources']} appearance="filled-icon" options={[
+          {label:'Show rationale',value:'rationale',glyph:'✦'},{label:'Include source links',value:'sources',glyph:'↗'},
+        ]}/>
+      </Toolbar>
+      <Select label="Output format" name="format">
+        <option value="outline">Outline</option><option value="detailed">Detailed</option><option value="checklist">Checklist</option>
+      </Select>
+    </div>
+    <input type="hidden" name="template" value={template} data-brief-template/>
+  </form>
+  <Popover label="Edit prompt template" class="tui-reference-toolbar-panel" data-brief-editor>
+    <div class="tui-flow">
+      <Label for={id+'-draft'}>Prompt template</Label>
+      <Textarea id={id+'-draft'} rows={3} size="sm" value={template} maxlength={240} required data-brief-draft/>
+      <div class="tui-inline-flow" data-brief-actions hidden>
+        <Button type="button" size="sm" data-brief-save>Save prompt</Button>
+        <Button type="button" size="sm" variant="quiet" data-brief-cancel>Cancel</Button>
+      </div>
+    </div>
+  </Popover>
+  <section class="tui-frame tui-cell-inset tui-flow" id={id+'-brief'} aria-label="Local brief preview">
+    <strong data-brief-format>Outline preview</strong>
+    <p class="tui-brief-text" data-brief-text>{template}</p>
+    <p data-brief-reason hidden>Rationale: Include the reason for the next action.</p>
+    <a href="/reference-patterns/" class="underline" data-brief-source>Reference catalog source</a>
+    <p class="tui-type-meta" role="status" data-brief-status>This preview runs locally.</p>
+  </section>
+</tui-brief-toolbar> : <tui-explorer-toolbar class="tui-flow" data-file-radio={id+'-item'}>
+  <div class="tui-reference-toolbar-strip">
+    <div data-file-enhanced hidden>
+      <Toolbar {...recipe.props} label="File layout" aria-controls={id+'-files'}>
+        <Button type="button" size="sm" variant="outline" data-file-layout="list" aria-pressed="true">List</Button>
+        <Button type="button" size="sm" variant="outline" data-file-layout="grid" aria-pressed="false">Grid</Button>
+      </Toolbar>
+    </div>
+    <div class="tui-inline-flow tui-file-actions" data-file-enhanced hidden>
+      <Popover label="Share" class="tui-reference-toolbar-panel">
+        <Clipboard layout="field" label="Explorer link" buttonLabel="Copy explorer link" value={share}/>
+      </Popover>
+      <Menu label="More file actions" class="tui-reference-file-menu" items={intents}/>
+    </div>
+    <search aria-label="Filter published files" data-file-enhanced hidden>
+      <Input type="search" name="q" aria-label="Search files" aria-controls={id+'-files'} placeholder="Search files" size="sm" data-file-filter/>
+    </search>
+  </div>
+  <form id={id+'-commands'} method="post" action="/reference-patterns/" aria-label="File commands" data-file-commands></form>
+  <ul class="tui-file-list" id={id+'-files'} aria-label="Published files" data-file-list>
+    {published.map(({kind,name,href,description},index)=><li class="tui-frame tui-cell-inset" data-file-row data-kind={kind} data-description={description}>
+      <label data-file-enhanced hidden><input type="radio" name={id+'-item'} value={name} aria-label={'Select '+name} checked={index===0}/></label>
+      <a class="underline" href={href} target="_blank" rel="noopener">{name}</a><small class="tui-type-meta">{kind}</small>
+    </li>)}
+  </ul>
+  <p role="status" class="tui-type-meta" data-file-status>4 items.</p>
+  <section class="tui-frame tui-cell-inset tui-flow" aria-label="Item information" data-file-info hidden tabindex="-1">
+    <strong>Item information</strong><p data-file-info-text></p>
+  </section>
+  <dialog class="tui-dialog tui-file-dialog" data-file-dialog aria-labelledby={id+'-new-title'}>
+    <header class="tui-dialog__header"><h2 id={id+'-new-title'} data-file-dialog-title>New file</h2></header>
+    <div class="tui-dialog__body">
+      <form method="dialog" aria-label="Create local item" class="tui-flow" data-file-create>
+        <Label for={id+'-new-name'}>Name</Label>
+        <Input id={id+'-new-name'} name="name" maxlength={64} required autofocus size="sm" data-file-name/>
+        <small class="tui-type-meta">Drafts are kept only in this preview.</small>
+        <div class="tui-inline-flow">
+          <Button type="submit" size="sm">Create draft</Button>
+          <Button type="button" size="sm" variant="quiet" data-file-cancel>Cancel</Button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+</tui-explorer-toolbar>}
+<style>
+  tui-brief-toolbar,tui-explorer-toolbar { min-inline-size:0; }
+  [hidden] { display:none; }
+  .tui-reference-toolbar-strip { display:flex; align-items:end; flex-wrap:wrap; gap:var(--tui-space-2); }
+  .tui-reference-toolbar-strip > * { min-inline-size:0; }
+  .tui-reference-toolbar-strip search { flex:1 1 11rem; }
+  .tui-reference-toolbar-strip search :global(input) { inline-size:100%; }
+  :global(.tui-reference-toolbar-panel .tui-popover__content) { position:static; box-sizing:border-box; min-inline-size:0; inline-size:min(100%,25rem); overflow-wrap:anywhere; }
+  :global(.tui-reference-file-menu[open] > ul) { position:static; min-inline-size:0; inline-size:max-content; max-inline-size:calc(100vi - 4rem); overflow-wrap:anywhere; }
+  .tui-file-actions { align-items:start; flex-wrap:wrap; }
+  .tui-brief-text { overflow-wrap:anywhere; white-space:pre-wrap; }
+  .tui-file-list { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--tui-space-1); list-style:none; padding:0; margin:0; }
+  .tui-file-list[data-layout=grid] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .tui-file-list :global(li) {
+    display:grid; grid-template-columns:auto minmax(0,1fr); align-content:start; align-items:start;
+    column-gap:var(--tui-space-2); row-gap:var(--tui-space-1); overflow-wrap:anywhere;
+  }
+  .tui-file-list :global(li > :is(a,span,small)) { grid-column:2; }
+  :global([data-file-layout][aria-pressed=true]) { border-color:var(--tui-accent); background:var(--tui-accent-strong); text-decoration:underline; }
+  @media (forced-colors:active) { :global([data-file-layout][aria-pressed=true]) { border-color:Highlight; } }
+  .tui-file-list :global(li):has(input:checked) { border-color:var(--tui-accent); }
+  .tui-file-list :global(li) [type=radio] { accent-color:var(--tui-accent); }
+  .tui-file-dialog { inline-size:min(24rem,calc(100vi - 2rem)); }
+</style>
+<script>
+  class BriefToolbar extends HTMLElement {
+    #lifetime?:AbortController;
+    connectedCallback(){
+      if(this.#lifetime)return;
+      const form=this.querySelector<HTMLFormElement>('[data-brief-form]');
+      const template=this.querySelector<HTMLInputElement>('[data-brief-template]');
+      const editor=this.querySelector<HTMLDetailsElement>('[data-brief-editor]');
+      const draft=this.querySelector<HTMLTextAreaElement>('[data-brief-draft]');
+      const heading=this.querySelector<HTMLElement>('[data-brief-format]');
+      const body=this.querySelector<HTMLElement>('[data-brief-text]');
+      const reason=this.querySelector<HTMLElement>('[data-brief-reason]');
+      const source=this.querySelector<HTMLElement>('[data-brief-source]');
+      const status=this.querySelector<HTMLElement>('[data-brief-status]');
+      if(!form||!template||!editor||!draft||!heading||!body||!reason||!source||!status)return;
+      this.#lifetime=new AbortController();const {signal}=this.#lifetime;
+      const actions=this.querySelector<HTMLElement>('[data-brief-actions]');if(actions)actions.hidden=false;
+      const render=()=>{
+        const data=new FormData(form), modes=data.getAll('include'), output=data.get('format');
+        heading.textContent=output==='checklist'?'Checklist preview':output==='detailed'?'Detailed preview':'Outline preview';
+        const tasks=template.value.split(/\n+/).map(line=>line.trim()).filter(Boolean);
+        body.textContent=output==='checklist'?tasks.map(line=>'[ ] '+line).join('\n'):output==='detailed'?tasks.map((line,index)=>(index+1)+'. '+line).join('\n'):tasks.join(' · ');
+        reason.hidden=!modes.includes('rationale');source.hidden=!modes.includes('sources');
+      };
+      const close=()=>{editor.open=false;editor.querySelector<HTMLElement>('summary')?.focus();};
+      editor.addEventListener('toggle',()=>{if(editor.open){draft.value=template.value;draft.setCustomValidity('');draft.focus();}},{signal});
+      draft.addEventListener('input',()=>draft.setCustomValidity(''),{signal});
+      form.addEventListener('change',render,{signal});
+      form.addEventListener('submit',event=>event.preventDefault(),{signal});
+      this.querySelector('[data-brief-save]')?.addEventListener('click',()=>{
+        const text=draft.value.trim();draft.setCustomValidity(text?'':'Enter a prompt template.');
+        if(!draft.reportValidity())return;
+        template.value=text;render();status.textContent='Prompt applied to this local preview.';close();
+      },{signal});
+      this.querySelector('[data-brief-cancel]')?.addEventListener('click',close,{signal});
+      render();
+    }
+    disconnectedCallback(){this.#lifetime?.abort();this.#lifetime=undefined;}
+  }
+  class ExplorerToolbar extends HTMLElement {
+    #lifetime?:AbortController;
+    connectedCallback(){
+      if(this.#lifetime)return;
+      const list=this.querySelector<HTMLElement>('[data-file-list]'), search=this.querySelector<HTMLInputElement>('[data-file-filter]');
+      const commands=this.querySelector<HTMLFormElement>('[data-file-commands]');
+      const menu=this.querySelector<HTMLDetailsElement>('.tui-reference-file-menu');
+      const status=this.querySelector<HTMLElement>('[data-file-status]');
+      const info=this.querySelector<HTMLElement>('[data-file-info]'),text=this.querySelector<HTMLElement>('[data-file-info-text]');
+      const dialog=this.querySelector('dialog'), title=this.querySelector<HTMLElement>('[data-file-dialog-title]');
+      const create=this.querySelector<HTMLFormElement>('[data-file-create]'),name=this.querySelector<HTMLInputElement>('[data-file-name]');
+      if(!list||!search||!commands||!menu||!status||!info||!text||!dialog||!title||!create||!name||typeof dialog.showModal!=='function')return;
+      this.#lifetime=new AbortController();const {signal}=this.#lifetime;
+      for(const item of this.querySelectorAll<HTMLElement>('[data-file-enhanced]'))item.hidden=false;
+      const rows=()=>Array.from(list.querySelectorAll<HTMLElement>('[data-file-row]'));
+      const checked=()=>list.querySelector<HTMLInputElement>('input[type=radio]:checked');
+      const selected=()=>checked()?.closest<HTMLElement>('[data-file-row]');
+      const menuTrigger=menu.querySelector<HTMLElement>('summary');
+      const open=menu.querySelector<HTMLButtonElement>('button[value=open]');
+      const inspect=menu.querySelector<HTMLButtonElement>('button[value=info]');
+      let draftKind:'File'|'Folder'='File';
+      const sync=()=>{
+        const row=selected();
+        if(open)open.disabled=!row||Boolean(row.hidden)||!row.querySelector('a[href]');
+        if(inspect)inspect.disabled=!row||Boolean(row.hidden);
+      };
+      const filter=()=>{
+        const q=search.value.trim().toLocaleLowerCase();
+        for(const row of rows())row.hidden=!row.querySelector<HTMLInputElement>('input')?.value.toLocaleLowerCase().includes(q);
+        if(!selected()||selected()?.hidden){
+          const next=rows().find(row=>!row.hidden)?.querySelector<HTMLInputElement>('input');
+          if(next)next.checked=true;else if(checked())checked()!.checked=false;
+          info.hidden=true;
+        }
+        sync();
+        const count=rows().filter(row=>!row.hidden).length;
+        status.textContent=count+' '+(count===1?'item':'items')+(q?' match.':'.');
+      };
+      search.addEventListener('input',filter,{signal});
+      list.addEventListener('change',()=>{sync();info.hidden=true;},{signal});
+      const layout=this.querySelectorAll<HTMLButtonElement>('[data-file-layout]');
+      for(const button of layout)button.addEventListener('click',()=>{
+        list.dataset.layout=button.dataset.fileLayout;
+        for(const item of layout)item.setAttribute('aria-pressed',String(button===item));
+      },{signal});
+      commands.addEventListener('submit',event=>{
+        event.preventDefault();const row=selected(), choice=event.submitter;
+        if(!(choice instanceof HTMLButtonElement))return;
+        menu.open=false;
+        if(choice.value==='open'){
+          row?.querySelector<HTMLAnchorElement>('a[href]')?.click();menuTrigger?.focus();
+        }else if(choice.value==='info'&&row){
+          text.textContent=(checked()?.value??'')+' · '+(row.dataset.kind??'')+' · '+(row.dataset.description??'');
+          info.hidden=false;info.focus();
+        }else if(choice.value==='new-file'||choice.value==='new-folder'){
+          draftKind=choice.value==='new-folder'?'Folder':'File';title.textContent='New '+draftKind.toLowerCase();
+          name.value='';name.setCustomValidity('');dialog.showModal();
+        }
+      },{signal});
+      name.addEventListener('input',()=>name.setCustomValidity(''),{signal});
+      create.addEventListener('submit',event=>{
+        event.preventDefault();
+        const value=name.value.trim();
+        const duplicate=rows().some(row=>row.querySelector<HTMLInputElement>('input')?.value.toLocaleLowerCase()===value.toLocaleLowerCase());
+        name.setCustomValidity(!value?'Enter a name.':duplicate?'An item with that name already exists.':'');
+        if(!name.reportValidity())return;
+        const row=document.createElement('li');row.className='tui-frame tui-cell-inset';row.dataset.fileRow='';
+        row.dataset.kind=draftKind;row.dataset.description='Local draft. Not written to disk or the repository.';
+        const radio=document.createElement('input');radio.type='radio';radio.name=this.dataset.fileRadio??'local-file';radio.value=value;
+        radio.setAttribute('aria-label','Select '+value);
+        const caption=document.createElement('span');caption.textContent=value;
+        const type=document.createElement('small');type.className='tui-type-meta';type.textContent='Draft '+draftKind.toLowerCase();
+        row.append(radio,caption,type);list.append(row);radio.checked=true;
+        search.value='';filter();info.hidden=true;dialog.close();
+        status.textContent='Created local draft '+draftKind.toLowerCase()+': '+value+'.';
+      },{signal});
+      this.querySelector('[data-file-cancel]')?.addEventListener('click',()=>dialog.close(),{signal});
+      dialog.addEventListener('close',()=>menuTrigger?.focus(),{signal});
+      sync();
+    }
+    disconnectedCallback(){this.#lifetime?.abort();this.#lifetime=undefined;}
+  }
+  if(!customElements.get('tui-brief-toolbar'))customElements.define('tui-brief-toolbar',BriefToolbar);
+  if(!customElements.get('tui-explorer-toolbar'))customElements.define('tui-explorer-toolbar',ExplorerToolbar);
+</script>
