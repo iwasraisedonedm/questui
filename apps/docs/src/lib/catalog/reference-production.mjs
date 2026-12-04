@@ -580,6 +580,12 @@ const radioCases = /** @type {const} */ ({
 });
 /** @param {string} id */
 export function referenceEnhancedSelect(id) {
+  if(id==='uiable-select-align-item')return {
+    exportName: /** @type {const} */ ('Select'), registry:'/r/select.json', variant:'selected-row-alignment',
+    props:{pickerAlignment:/** @type {const} */ ('selected')},
+    parts:[{exportName:'Switch',registry:'/r/switch.json',props:{checked:true}}],
+    contentNote:'Supply two to eight short, flat richOptions and a named single select. Set alignmentControl to the ID of the optional native Switch. The selected row centers on the trigger when space allows, otherwise the picker stays on screen. With unsupported browsers, small viewports, or no script, the ordinary native picker remains available.',
+  };
   const cases=/** @type {const} */ ({
     'nine-select-with-custom-value-demo': 'portrait',
     'uiable-select-clearable': 'clearable',

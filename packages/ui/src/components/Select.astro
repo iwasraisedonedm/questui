@@ -1,8 +1,8 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 type RichOption={value:string;label:string;image?:string;glyph?:string;status?:'ready'|'pending'|'unavailable';disabled?:boolean};
-type Props = HTMLAttributes<'select'> & { label?: string; visibleRows?: number; richOptions?:RichOption[]; selectedValue?:string; clearLabel?:string };
-const {label,visibleRows,richOptions,selectedValue,clearLabel,class:className,id,...attributes}=Astro.props;
+type Props = HTMLAttributes<'select'> & { label?: string; visibleRows?: number; richOptions?:RichOption[]; selectedValue?:string; clearLabel?:string; pickerAlignment?:'selected'; alignmentControl?:string };
+const {label,visibleRows,richOptions,selectedValue,clearLabel,pickerAlignment,alignmentControl,class:className,id,...attributes}=Astro.props;
 const listSize=typeof visibleRows==='number'&&Number.isFinite(visibleRows) ? Math.max(2,Math.min(20,Math.trunc(visibleRows))) : attributes.size;
 const rich=Boolean(richOptions&&!attributes.multiple&&!(Number(listSize)>1));
 const extended=rich||Boolean(clearLabel);
@@ -12,6 +12,8 @@ const Field=extended?'div':'label';
 <Field class="tui-field" data-tui-enhanced-select={extended?true:undefined}>
   {label&&(extended?<label for={inputId} class="tui-label">{label}</label>:<span class="tui-label">{label}</span>)}
   <select {...attributes} id={inputId} size={listSize}
+    data-picker-align={rich&&pickerAlignment==='selected'?'selected':undefined}
+    data-picker-align-control={rich&&pickerAlignment==='selected'?alignmentControl:undefined}
     class:list={['tui-control','tui-select',rich&&'tui-select-rich',(attributes.multiple||Number(listSize)>1)&&'tui-selection-list',className]}>
     {rich?<><button type="button"><selectedcontent></selectedcontent></button>
       {richOptions?.map(option=><option value={option.value} selected={option.value===selectedValue} disabled={option.disabled}>
@@ -48,7 +50,33 @@ const Field=extended?'div':'label';
       });
     }
   }
+  const positioned=new WeakSet<HTMLSelectElement>();
+  function mountAlignedSelects(){
+    if(!CSS.supports('appearance','base-select')||!CSS.supports('position-anchor','--tui-probe')||
+      !CSS.supports('top','anchor(center)')||!CSS.supports('selector(::picker(select))'))return;
+    for(const select of document.querySelectorAll<HTMLSelectElement>('select[data-picker-align="selected"]')){
+      if(positioned.has(select)||select.options.length<2||select.options.length>8)continue;
+      const controlId=select.dataset.pickerAlignControl;
+      const control=controlId?document.getElementById(controlId):null;
+      if(controlId&&(!(control instanceof HTMLInputElement)||control.type!=='checkbox'))continue;
+      positioned.add(select);
+      select.style.setProperty('--tui-select-anchor','--'+crypto.randomUUID());
+      select.dataset.pickerAlignCapable='';
+      const sync=()=>{
+        select.style.setProperty('--tui-select-rows',String(select.options.length));
+        select.style.setProperty('--tui-select-index',String(select.selectedIndex));
+        select.toggleAttribute('data-picker-align-active',select.selectedIndex>=0&&(!control||control instanceof HTMLInputElement&&control.checked));
+      };
+      for(const type of ['change','input','focus','pointerdown','beforetoggle'])select.addEventListener(type,sync);
+      select.form?.addEventListener('reset',()=>queueMicrotask(sync));
+      control?.addEventListener('change',sync);
+      if(control instanceof HTMLInputElement&&control.form!==select.form)control.form?.addEventListener('reset',()=>queueMicrotask(sync));
+      sync();
+    }
+  }
   mountClearableSelects();
+  mountAlignedSelects();
+  document.addEventListener('astro:page-load',mountAlignedSelects);
   document.addEventListener('astro:page-load',mountClearableSelects);
 </script>
 <style>
@@ -62,6 +90,20 @@ const Field=extended?'div':'label';
     .tui-select-rich option:checked { background:var(--tui-accent-strong); }
     .tui-select-rich option:checked .tui-select-option-label { font-weight:700; }
     .tui-select-rich option:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:calc(-1 * var(--tui-geometry-border)); }
+    @supports (position-anchor: --tui-probe) and (top: anchor(center)) {
+      @media (min-height:26rem) {
+        .tui-select-rich[data-picker-align-active] { anchor-name:var(--tui-select-anchor); --tui-select-row:max(var(--tui-control-sm),2.5em); }
+        .tui-select-rich[data-picker-align-active]::picker(select) {
+          position:fixed; position-anchor:var(--tui-select-anchor); position-area:none; inset:auto; margin:0; padding:0;
+          left:clamp(0px,anchor(left),max(0px,calc(100dvw - anchor-size(width))));
+          top:clamp(0px,calc(anchor(center) - (var(--tui-select-index) + .5) * var(--tui-select-row) - var(--tui-geometry-border)),
+            max(0px,calc(100dvh - var(--tui-select-rows) * var(--tui-select-row) - 2 * var(--tui-geometry-border))));
+          max-block-size:100dvh;
+        }
+        .tui-select-rich[data-picker-align-active] option { box-sizing:border-box; block-size:var(--tui-select-row); }
+        .tui-select-rich[data-picker-align-active] option .tui-select-option-label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      }
+    }
     .tui-select-option-image { flex:none; object-fit:cover; }
     .tui-select-option-label { min-inline-size:0; overflow-wrap:anywhere; }
     .tui-select-option-status { inline-size:var(--tui-space-2); block-size:var(--tui-space-2); background:var(--tui-muted); flex:none; }
