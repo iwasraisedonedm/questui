@@ -1,6 +1,69 @@
 ---
-type Item = { href: string; label: string; current?: boolean };
-type Props = { items: Item[]; label?: string; orientation?: 'horizontal' | 'vertical'; class?: string };
-const { items, label = 'Primary navigation', orientation = 'horizontal', class: className } = Astro.props;
+type Item = { href: string; label: string; current?: boolean; description?: string };
+type Section = { label: string; items: Item[] };
+type Props = { items?: Item[]; sections?: Section[]; label?: string; orientation?: 'horizontal' | 'vertical'; class?: string };
+const { items=[], sections=[], label = 'Primary navigation', orientation = 'horizontal', class: className } = Astro.props;
+const group=sections.some(section=>section.items.length)?'tui-nav-'+crypto.randomUUID():undefined;
 ---
-<nav aria-label={label} class:list={['tui-navigation', `tui-navigation--${orientation}`, className]}><ul>{items.map((item) => <li><a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a></li>)}</ul></nav>
+<nav aria-label={label} class:list={['tui-navigation', `tui-navigation--${orientation}`, className]} data-nav-disclosures={group?'':undefined}>
+  <ul data-nav-top={group?'':undefined}>
+    {sections.filter(section=>section.items.length).map(section=><li>
+      <details name={group}>
+        <summary>{section.label}</summary>
+        <ul class="tui-nav-cards">
+          {section.items.map(item=><li><a href={item.href} aria-current={item.current?'page':undefined}>
+            <strong>{item.label}</strong>{item.description&&<span>{item.description}</span>}
+          </a></li>)}
+        </ul>
+      </details>
+    </li>)}
+    {items.map(item => <li><a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a></li>)}
+  </ul>
+</nav>
+<script>
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||!(event.target instanceof Element))return;
+    const nav=event.target.closest('[data-nav-disclosures]');
+    const details=nav?.querySelector<HTMLDetailsElement>(':scope > ul > li > details[open]');
+    const summary=details?.querySelector<HTMLElement>(':scope > summary');
+    if(!details||!summary)return;
+    event.preventDefault();
+    const inside=details.contains(event.target);
+    details.open=false;
+    if(inside)summary.focus();
+  });
+  document.addEventListener('focusout',event=>{
+    if(!(event.target instanceof Element))return;
+    const nav=event.target.closest('[data-nav-disclosures]');
+    if(!nav||(event.relatedTarget instanceof Node&&nav.contains(event.relatedTarget)))return;
+    const details=nav.querySelector<HTMLDetailsElement>(':scope > ul > li > details[open]');
+    if(details)details.open=false;
+  });
+</script>
+<style>
+  [data-nav-disclosures] { container: tui-navigation / inline-size; min-inline-size:0; }
+  [data-nav-top] { display:grid; gap:var(--tui-space-1); position:relative; }
+  [data-nav-top] > li { min-inline-size:0; }
+  [data-nav-top] summary {
+    min-block-size:var(--tui-density-control); padding:var(--tui-space-1) var(--tui-density-pad);
+    color:var(--tui-fg); border:var(--tui-geometry-border) solid var(--tui-control-line); cursor:pointer;
+  }
+  [data-nav-top] summary:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:2px; }
+  [data-nav-top] details[open] summary { background:var(--tui-raised); }
+  [data-nav-top] .tui-nav-cards {
+    display:grid; gap:var(--tui-space-1); padding:var(--tui-space-2);
+    background:var(--tui-panel); border:var(--tui-geometry-border) solid var(--tui-control-line);
+  }
+  [data-nav-top] .tui-nav-cards a {
+    color:var(--tui-fg); border:var(--tui-geometry-border) solid var(--tui-line); overflow-wrap:anywhere;
+  }
+  [data-nav-top] .tui-nav-cards a:hover { background:var(--tui-raised); }
+  [data-nav-top] .tui-nav-cards a span { display:block; color:var(--tui-muted); font-size:var(--tui-type-xs); }
+  @container tui-navigation (min-width: 28rem) {
+    .tui-navigation--horizontal [data-nav-top] { display:flex; align-items:center; gap:var(--tui-space-2); }
+    .tui-navigation--horizontal [data-nav-top] .tui-nav-cards {
+      grid-template-columns:repeat(2,minmax(0,1fr)); position:absolute; inset-inline:0; inset-block-start:100%;
+      z-index:var(--tui-stack-floating);
+    }
+  }
+</style>

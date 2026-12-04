@@ -750,6 +750,17 @@ export function referenceAvatar(id) {
 
 /** @param {string} id */
 export function referenceWayfinding(id) {
+  if(id==='nine-navigation-menu-demo')return {
+    exportName:/** @type {const} */ ('Navigation'),registry:'/r/navigation.json',variant:'section-cards',
+    props:{orientation:/** @type {const} */ ('horizontal')},
+    contentNote:'Pass labeled sections with real hrefs and readable descriptions, plus standalone destinations in items. Ordinary website navigation, not an ARIA app menu. Disclosure links are available without scripts; Tab follows document order and Escape closes the open section when enhanced.',
+  };
+  if(id==='nine-tooltip-demo')return {
+    exportName:/** @type {const} */ ('Tooltip'),registry:'/r/tooltip.json',variant:'linked-icon-help',
+    props:{placement:/** @type {const} */ ('bottom'),align:/** @type {const} */ ('start')},
+    parts:[{exportName:'Button',registry:'/r/button.json',props:{iconOnly:true,size:'sm',variant:'outline'}}],
+    contentNote:'Use the real destination as a named icon link for pointer and keyboard. Keep supplementary text noninteractive in the Tooltip; the upstream link has been moved to the trigger so the destination is not trapped inside a tooltip.',
+  };
   if (id === 'nine-breadcrumbs-demo' || id === 'nine-breadcrumbs-custom-separator-demo') return {
     exportName: /** @type {const} */ ('BreadCrumbs'), registry: '/r/bread-crumbs.json',
     props: { separator: id === 'nine-breadcrumbs-custom-separator-demo' ? '/' : '›', overflowAfter: 0 },
@@ -996,6 +1007,16 @@ const pressedButtonCases = /** @type {const} */ ({
 
 /** @param {string} id */
 export function referencePressedButton(id) {
+  if(id==='nine-toggle-custom-control-demo')return {
+    exportName:'Button',registry:'/r/button.json',variant:'controlled-pin',
+    props:{variant:/** @type {const} */ ('outline'),size:/** @type {const} */ ('sm'),iconOnly:true,pressedStyle:/** @type {const} */ ('accent')},
+    contentNote:'Keep the pin state in the host. Give the icon Button a stable name and reflect actual placement or membership with aria-pressed, showing distinct decorative pin and unpin glyphs. Keyboard and pointer activate the same host action.',
+  };
+  if(id==='uiable-toggle-animated')return {
+    exportName:'Button',registry:'/r/button.json',variant:'animated-reactions',
+    props:{variant:/** @type {const} */ ('outline'),size:/** @type {const} */ ('sm'),pressedStyle:/** @type {const} */ ('signal')},
+    contentNote:'Bind the Like and Upvote Buttons to independent caller reaction states and real counts. A square rail marks selection and animates once; the static mark remains with reduced motion. Give each Button a stable accessible name; keep the changing total separately available.',
+  };
   if (!Object.hasOwn(pressedButtonCases,id)) return undefined;
   return {
     exportName: 'Button', registry: '/r/button.json',

@@ -107,7 +107,15 @@ const pressed=referencePressedButton('uiable-'+id);
     aria-describedby={['description','invalid'].includes(variant)?stem+'-help':undefined}/>)}
   {['description','invalid'].includes(variant)&&<p id={stem+'-help'} class:list={['tui-type-meta',variant==='invalid'&&'text-terminal-danger']}>{variant==='invalid'?'Review the policy first.':'Your sample setting follows your local profile.'}</p>}
 </fieldset>}
-{toggle&&<div class="tui-inline-flow">
+{toggle&&pressed&&'variant' in pressed&&pressed.variant==='animated-reactions'&&<div class="tui-inline-flow">
+  {[{label:'Like',glyph:'♡',on:'♥',count:42},{label:'Upvote',glyph:'↑',on:'▲',count:128}].map(item=><div class="tui-inline-flow">
+    <Button {...pressed.props} aria-pressed="false" data-choice-toggle data-reaction-base={item.count} data-reaction-glyph={item.glyph} data-reaction-on={item.on}>
+      <span data-reaction-icon aria-hidden="true">{item.glyph}</span>{item.label}
+    </Button>
+    <span class="tui-frame tui-cell-inset tui-type-meta tabular-nums"><span class="sr-only">{item.label} count: </span><span data-reaction-count>{item.count}</span></span>
+  </div>)}
+</div>}
+{toggle&&variant!=='animated'&&<div class="tui-inline-flow">
   {toggleOptions[variant].map((label,i)=><Button pressedStyle={pressed?.props.pressedStyle} size={variant==='sizes'?(['sm','md','lg'] as const)[i]:'sm'}
     variant={variant==='outline'||i===1&&variant==='disabled'?'outline':'quiet'}
     disabled={variant==='disabled'} aria-pressed="false" aria-label={variant==='icon'?label:undefined} data-choice-toggle
@@ -204,6 +212,12 @@ const pressed=referencePressedButton('uiable-'+id);
       for(const control of this.querySelectorAll<HTMLButtonElement>('[data-choice-toggle]'))control.onclick=()=>{
         const on=control.getAttribute('aria-pressed')!=='true';
         control.setAttribute('aria-pressed',String(on));
+        if(control.dataset.reactionBase){
+          const icon=control.querySelector('[data-reaction-icon]');
+          const count=control.parentElement?.querySelector('[data-reaction-count]');
+          if(icon)icon.textContent=(on?control.dataset.reactionOn:control.dataset.reactionGlyph)??'';
+          if(count)count.textContent=String(Number(control.dataset.reactionBase)+Number(on));
+        }
       };
 
     }

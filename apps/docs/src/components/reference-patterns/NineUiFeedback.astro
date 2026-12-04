@@ -11,20 +11,34 @@ const ancestors = [{label:'Design system',href:'/design-system/'},{label:'Compon
 const crumbs = [{label:'Home',href:'/'},{label:'Catalog',href:'/catalog/'},{label:'Reference',current:true}];
 ---
  {toast ? <NineToastStack {id} /> : <tui-nine-feedback class="tui-flow" data-feedback-case={id}>
-  {id.startsWith('toggle-') && <>
+  {pressed&&'variant' in pressed&&pressed.variant==='controlled-pin'&&<div class="tui-flow">
+    <Button {...pressed.props} aria-label="Pin run brief" aria-pressed="false" data-feedback-pin data-controlled-pin>
+      <span aria-hidden="true">
+        <svg data-pin-icon-off viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 2h6v4l-2 1v4H6L4 9l2-2V3zm-4 0 12 12M7 11l-4 4"/></svg>
+        <svg data-pin-icon-on viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 2h6v4l-2 1v4H6L4 9l2-2V3zm0 9-4 4"/></svg>
+      </span>
+    </Button>
+    <ol class="tui-flow" data-pin-list aria-label="Run queue">
+      <li class="tui-frame tui-cell-inset">01 · Review schedule</li>
+      <li class="tui-frame tui-cell-inset" data-pin-row>02 · Run brief <span aria-hidden="true" data-pin-tag hidden>[PINNED]</span></li>
+    </ol>
+    <p role="status" class="tui-type-meta" data-feedback-live>Run brief is not pinned.</p>
+  </div>}
+  {id.startsWith('toggle-') && !id.includes('custom-control') && <>
     <div class="tui-inline-flow">
       {(id.includes('sizes')?['sm','md','lg'] as const:['md'] as const).map(size=><Button
         pressedStyle={pressed?.props.pressedStyle} {size} variant={id.includes('outline')?'outline':'quiet'} aria-label={`Pin sample${id.includes('sizes')?' '+size:''}`}
         aria-pressed="false" disabled={id.includes('disabled')} data-feedback-pin
       ><span data-pin-mark aria-hidden="true">◇</span></Button>)}
     </div>
-    {id.includes('custom-control')&&<p role="status" class="tui-type-meta" data-feedback-live>Sample is not pinned.</p>}
   </>}
   {wayfinding?.exportName === 'BreadCrumbs' && <BreadCrumbs {...wayfinding.props} label="Catalog breadcrumb" items={crumbs}>
     <Menu slot="overflow" label="More levels" items={ancestors} />
   </BreadCrumbs>}
-  {id === 'tooltip-demo' && <div class="tui-inline-flow">
-    <Tooltip content="Read the current queue status"><Button href="#run-now" size="sm" variant="quiet" aria-label="Queue status">[?]</Button></Tooltip>
+  {wayfinding?.exportName==='Tooltip' && <div class="tui-inline-flow">
+    <Tooltip {...wayfinding.props} content="Browse source files and issue reports.">
+      <Button href="https://github.com/iwasraisedonedm/quesTUI" size="sm" variant="outline" iconOnly aria-label="Open quesTUI on GitHub"><span aria-hidden="true">↗</span></Button>
+    </Tooltip>
   </div>}
   {id === 'tooltip-custom-position-demo' && <div class="nine-tooltip-stages tui-cell-inset">
     {(['top','right','bottom','left'] as const).map(position=><Tooltip
@@ -42,7 +56,14 @@ const crumbs = [{label:'Home',href:'/'},{label:'Catalog',href:'/catalog/'},{labe
         if(btn.hasAttribute('data-feedback-pin')){
           const enabled=btn.getAttribute('aria-pressed')!=='true'; btn.setAttribute('aria-pressed',String(enabled));
           const glyph=btn.querySelector('[data-pin-mark]');if(glyph)glyph.textContent=enabled?'◆':'◇';
-          if(status)status.textContent=enabled?'Sample is pinned.':'Sample is not pinned.';
+          if(btn.hasAttribute('data-controlled-pin')){
+            const list=this.querySelector('[data-pin-list]');
+            const row=this.querySelector('[data-pin-row]');
+            const tag=row?.querySelector<HTMLElement>('[data-pin-tag]');
+            if(list&&row){if(enabled)list.prepend(row);else list.append(row);}
+            if(tag)tag.hidden=!enabled;
+            if(status)status.textContent=enabled?'Run brief pinned to the top.':'Run brief restored to its previous position.';
+          }
           return;
         }
 
@@ -53,6 +74,8 @@ const crumbs = [{label:'Home',href:'/'},{label:'Catalog',href:'/catalog/'},{labe
 </script>
 <style is:global>
   tui-nine-feedback [data-feedback-pin][aria-pressed="true"]:not([data-button-pressed-style]) { color: var(--tui-accent); background:var(--tui-raised); }
+  [data-controlled-pin][aria-pressed=true] [data-pin-icon-off],
+  [data-controlled-pin][aria-pressed=false] [data-pin-icon-on] {display:none;}
   .nine-tooltip-stages { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:var(--tui-space-3); }
   .nine-tooltip-stages .tui-tooltip { justify-self:center; }
 </style>

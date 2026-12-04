@@ -1,9 +1,9 @@
 ---
-import { AspectRatio, Avatar, Button, Card, Clipboard, Drawer, EmojiPicker, Input, Label, Popover, PreviewCard, Rating, Select, Textarea, Toolbar } from 'questui';
+import { AspectRatio, Avatar, Button, Card, Clipboard, Drawer, EmojiPicker, Input, Label, Navigation, Popover, PreviewCard, Rating, Select, Textarea, Toolbar } from 'questui';
 import ReferenceDateRangeSelection from './ReferenceDateRangeSelection.astro';
 import ReferenceCompactCalendar from './ReferenceCompactCalendar.astro';
 import ReferenceDateSelection from './ReferenceDateSelection.astro';
-import { referenceDateRangeSelection, referenceDateSelection, referenceCompactCalendar } from '../../lib/catalog/reference-production.mjs';
+import { referenceDateRangeSelection, referenceDateSelection, referenceCompactCalendar, referenceWayfinding } from '../../lib/catalog/reference-production.mjs';
 import CalendarReferenceStudy from './CalendarReferenceStudy.astro';
 import CommandStudy from './CommandStudy.astro';
 import MenuReferenceStudy from './MenuReferenceStudy.astro';
@@ -19,7 +19,20 @@ const compact=referenceCompactCalendar('nine-'+id);
 const dateRange=referenceDateRangeSelection('nine-'+id);
 const productionDate=referenceDateSelection('nine-'+id);
 const index=calendar[id as keyof typeof calendar];
-const menu = {'context-menu-demo':'context-menu','menubar-demo':'menubar','navigation-menu-demo':'navigation-menu'} as const;
+const menu = {'context-menu-demo':'context-menu','menubar-demo':'menubar'} as const;
+const navigation=referenceWayfinding('nine-'+id);
+const navSections=[
+  {label:'Start here',items:[
+    {href:'/design-system/',label:'Design system',description:'Square frames, palette and component rules.'},
+    {href:'/operations-guide/',label:'Operations guide',description:'Read practical terminal workflows.'},
+    {href:'/terminal-patterns/',label:'Terminal patterns',description:'Compose related controls and keyboard paths.'},
+  ]},
+  {label:'Component library',items:[
+    {href:'/catalog/',label:'Catalog',description:'Browse published components and layout recipes.'},
+    {href:'/components/',label:'Component examples',description:'Inspect individual settings and usage.'},
+    {href:'/reference-patterns/',label:'Reference patterns',description:'Compare installed production variations.',current:true},
+  ]},
+];
 const menuFamily=menu[id as keyof typeof menu];
 const panel = id.startsWith('sheet-') || id==='drawer-demo';
 const sides=id==='sheet-sides-demo'?['top','right','bottom','left'] as const:id==='sheet-demo'?['right'] as const:['bottom'] as const;
@@ -38,7 +51,9 @@ const items=[
   {compact&&<ReferenceCompactCalendar recipe={compact}/>}
   {dateRange&&<ReferenceDateRangeSelection recipe={dateRange}/>}
   {!dateRange&&!productionDate&&!compact&&index!==undefined && <CalendarReferenceStudy id={stem} family="calendar" {index} outsideDays={id==='calendar-demo'} minDate={id==='calendar-disabled-demo'?'2026-12-12':undefined} />}
-  {menuFamily && <MenuReferenceStudy id={stem} index={menuFamily==='navigation-menu'?1:0} family={menuFamily} nine />}
+  {menuFamily && <MenuReferenceStudy id={stem} index={0} family={menuFamily} nine />}
+  {navigation?.exportName==='Navigation'&&<Navigation {...navigation.props} label="Library navigation" sections={navSections}
+    items={[{href:'https://github.com/iwasraisedonedm/quesTUI',label:'Source code'}]} />}
   {id.startsWith('command-') && <CommandStudy id={stem} index={id==='command-dialog-demo'?1:0} nine />}
   {id==='dropdown-menu-demo' && <StudyMenu id={stem} label="Workspace actions" {items} />}
   {panel && <div class="tui-inline-flow">
