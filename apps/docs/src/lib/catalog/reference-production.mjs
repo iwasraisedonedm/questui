@@ -1389,6 +1389,8 @@ export function referenceFieldComposition(id) {
 }
 
 const textSuggestions = /** @type {const} */ ({
+  'nine-autocomplete-async-demo': ['async', {mode:'list', asyncOptions:{minLength:2,debounce:250}, limit:8},
+    'Listen for the bubbling tui-autocomplete-query event, synchronously pass a Promise to detail.respondWith, and pass detail.signal to the caller request. Resolve to value/description objects; label the field, keep usable ordinary text entry and provide optional native suggestions without scripting. Search status and results remain tied to the current query.'],
   'nine-autocomplete-demo': ['basic', {mode:'list'}, 'Pass local options and a real field name. Typed values not in the suggestions remain valid.'],
   'nine-autocomplete-autohighlight-demo': ['highlight', {mode:'list',autoHighlight:true}, 'Highlight the first matching suggestion for Enter; leaving the field never silently accepts a suggestion.'],
   'nine-autocomplete-groupped-demo': ['groups', {mode:'list'}, 'Pass groups of {label, options}. Empty groups are hidden; only the chosen or typed text is submitted.'],
