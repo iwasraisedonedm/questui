@@ -354,6 +354,12 @@ export function referenceDateRangeSelection(id) {
 
 /** @param {string} id */
 export function referenceCommandPalette(id) {
+  if(id==='uiable-command-invite-members')return {
+    exportName: /** @type {const} */ ('CommandPalette'),registry:'/r/command-palette.json',variant:'invite-members',
+    props:{presentation:/** @type {const} */ ('dialog')},
+    parts:['Avatar','Badge','Label','Textarea','Checkbox'].map(exportName=>({exportName,registry:'/r/'+exportName.toLowerCase()+'.json',props:{}})),
+    contentNote:'Supply actual collaborator names, roles, channels, optional portraits and current status labels. Commands point to real host-owned review screens or onboarding drafts. Selecting a result does not send an invite or grant access.',
+  };
   const cases=/** @type {const} */ ({
     'nine-command-demo': {variant:'inline',props:{presentation:'inline'}},
     'nine-command-dialog-demo': {variant:'global-dialog',props:{presentation:'dialog',hotkey:true}},

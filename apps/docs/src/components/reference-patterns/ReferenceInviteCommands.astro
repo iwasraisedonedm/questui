@@ -1,0 +1,44 @@
+---
+import { Checkbox, CommandPalette, Label, Textarea } from 'questui';
+import type { referenceCommandPalette } from '../../lib/catalog/reference-production.mjs';
+interface Props { id:string; recipe:NonNullable<ReturnType<typeof referenceCommandPalette>> }
+const {id,recipe}=Astro.props;
+const members=[
+  {key:'designer',name:'Ari Dean',role:'Product designer',status:'Online',channel:'design',initials:'AD',tone:'success'},
+  {key:'engineer',name:'Riley Kim',role:'Frontend engineer',status:'In review',channel:'engineering',initials:'RK',tone:'warning'},
+  {key:'strategist',name:'Sam Rivera',role:'Growth strategist',status:'New invite',channel:'growth',initials:'SR',tone:'accent'},
+] as const;
+const commands=[
+  ...members.map(member=>({label:member.name,description:member.role,keywords:member.channel,group:'Suggested collaborators',
+    href:'#'+id+'-'+member.key,portrait:{initials:member.initials},status:{label:member.status,tone:member.tone}})),
+  {label:'Review shared workspace starter',href:'/starters/',group:'Workspace actions',marker:'▦',keywords:'create shared workspace'},
+  {label:'Draft onboarding note',href:'#'+id+'-note',group:'Workspace actions',marker:'↗',keywords:'send onboarding message'},
+  {label:'Open welcome checklist',href:'#'+id+'-checklist',group:'Workspace actions',marker:'◇',keywords:'generate onboarding tasks'},
+];
+---
+<div class="tui-flow">
+  <CommandPalette {...recipe.props} id={id+'-palette'} label="Invite members" trigger="Invite team members" commands={commands}
+    description="Review sample collaborators and onboarding steps. Nothing is sent."
+    placeholder="Search teammates, roles or channels…" emptyMessage="No teammates or actions found."/>
+  {members.map(member=><section id={id+'-'+member.key} class="invite-pane tui-frame tui-cell-inset tui-flow" tabindex="-1" aria-label={'Review '+member.name}>
+    <h3 class="tui-type-label">Review {member.name}</h3>
+    <p>{member.role} · {member.status}</p>
+    <p class="tui-type-meta">Project channel: #{member.channel}</p>
+    <a class="underline" href={'#'+id+'-note'}>Draft an onboarding note</a>
+  </section>)}
+  <section id={id+'-note'} class="invite-pane tui-frame tui-cell-inset tui-flow" tabindex="-1" aria-label="Onboarding draft">
+    <Label for={id+'-note-text'}>Onboarding note</Label>
+    <Textarea id={id+'-note-text'} rows={3} size="sm" value="Welcome to the workspace. Start with the project brief, then review the access checklist."/>
+    <small class="tui-type-meta">Edit the local draft. No message is sent.</small>
+  </section>
+  <section id={id+'-checklist'} class="invite-pane tui-frame tui-cell-inset tui-flow" tabindex="-1" aria-label="Welcome checklist">
+    <h3 class="tui-type-label">Welcome checklist</h3>
+    <Checkbox label="Read the project brief"/>
+    <Checkbox label="Review requested access"/>
+    <Checkbox label="Choose a first milestone"/>
+  </section>
+</div>
+<style>
+  .invite-pane:not(:target) { display:none; }
+  .invite-pane { overflow-wrap:anywhere; }
+</style>

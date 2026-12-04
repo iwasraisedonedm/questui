@@ -305,6 +305,8 @@ The package exports these Astro components:
 
 `EmojiPicker layout="grid"` uses host-provided emoji names, glyphs, keywords and groups. Choose inline presentation or `presentation="popover"`. Set `navigation="combobox"` to keep focus in the search field while moving the active grid suggestion; `triggerAppearance="square-glyph"` previews the chosen glyph. The chosen glyph is the real named select value; the native select works without scripts. There is no downloaded emoji dataset, network request or automatic form submission.
 
+The command palette supports optional descriptions, collaborator portraits and searchable text statuses. A command link can open a host-owned invitation review, but the palette never sends one.
+
 Use `Toolbar navigation="roving"` for a labeled horizontal command row of buttons, links or independent checkboxes. Keep editable controls, radio groups and popup contents outside the command row. The default `navigation="native"` retains native tab order.
 
 **Reusable compositions:** `ButtonGroup`, `InputGroup`, `PhoneInput`, `EmojiPicker`, `Questionnaire`, `PreviewCard`, `MessageScroller`, `ToastStack`. See the [reference capability crosswalk](../../docs/components/REFERENCE-COMPONENT-CROSSWALK.md) for canonical names and composition recipes.
