@@ -607,7 +607,7 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 | `ButtonGroup` | Required label; horizontal or vertical orientation. Pass direct buttons or links; each retains native focus. `popupAlign="group-start"` anchors an adjacent Menu or Popover to the group. |
 | `ToastStack` | Dispatch tui-toast on the stack root with detail { message, heading?, tone? }. Notices dismiss explicitly; the application owns outcomes. |
 | `InputGroup` | The default slot is the named field; before and after slots accept addons. Give interactive children their own accessible names. |
-| `PhoneInput` | Native telephone autofill. When supplied, the callingCode select submits its own named value. No inferred country or automatic normalization. |
+| `PhoneInput` | Native telephone autofill. When supplied, the callingCode select submits its own named value. No inference by default. Opt in with caller-supplied grouping rules, format or initialValueFormat, showFormats, and formatError; optional formatLabels localizes readout captions. |
 | `EmojiPicker` | Native select by default; searchable opts into ComboBox. Options take Unicode value, accessible label, optional keywords and disabled. |
 | `Questionnaire` | Questions support text, single choice and multiple choice. JavaScript enables step navigation; without JavaScript the entire form is usable. Use layout="all" for one page with native validation and no step controls. |
 | `PreviewCard` | Use the label and default slot. Keyboard and touch use the native summary; Escape dismisses a preview and restores focus when appropriate. |
@@ -791,3 +791,12 @@ it to reappear later. Slotted initial notices remain readable without script.
 remains the accessible text before, during and after motion. Use `active` to
 run on mount or the existing `tui-play` event on the component's motion
 element for an explicit replay; use a semantic Heading when it is a title.
+
+PhoneInput accepts optional rule metadata on each callingCode option: groups
+(local digit counts), optional trunk (national dialing prefix), and optional
+leading (allowed first national digits). Choose national or international
+format for complete values on blur or submit, or use initialValueFormat to
+affect only the initial render. The phone input and dialing code preserve
+their individual native names. An explicit supported international prefix
+selects its matching region when the value is committed. Lightweight checks do not verify service,
+allocation, or ownership; validate and canonicalize again on the host server.
