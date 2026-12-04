@@ -110,7 +110,8 @@ not as new standalone exports.
 | Portrait account disclosure and linked avatar row with keyboard name hints | 2 |
 | Native color swatches and nine independent radio field configurations | 2 |
 | Button interaction wipes, square border trace, and social links with separators | 4 |
-| **Total** | **564 of 600** |
+| Button generation, sync feedback and scoped theme toggle | 3 |
+| **Total** | **567 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
@@ -332,3 +333,14 @@ Pass the action label and native submit name/value in Badge dismiss. Use a
 real caller form and render the authoritative updated state. Tooltip can
 render non-interactive KeyChord content in its named content slot. Provide
 a real trigger action and describe only keys that work in that context.
+
+
+### Button generation, sync, and scoped theme recipes
+
+Submit actual host work through a native Button. Keep focus during scripted
+work, prevent duplicate submissions, and report the result through a status
+region. The generation preview summarizes the published catalog data locally;
+it does not contact an AI service. The sync preview reports a successful load
+only after receiving a valid catalog response. The theme recipe uses a native
+icon Button with a stable accessible name; it changes the target scene's
+actual palette and does not affect the rest of the document.

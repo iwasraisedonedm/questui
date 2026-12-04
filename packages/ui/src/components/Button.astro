@@ -16,6 +16,10 @@ type Props = HTMLAttributes<'button'> & {
   iconOnly?: boolean;
   attention?: boolean;
   motion?: 'wipe' | 'trace' | 'stepped-wipe';
+  /** Host-controlled visual treatment; does not start a request or change button behavior. */
+  feedback?: 'thinking' | 'status';
+  /** Set only after the host acknowledges completion or failure. */
+  outcome?: 'success' | 'error';
   href?: string;
   target?: string;
   rel?: string;
@@ -32,6 +36,8 @@ const {
   iconOnly = false,
   attention = false,
   motion,
+  feedback,
+  outcome,
   target,
   rel,
   class: className,
@@ -83,6 +89,8 @@ const actionClasses = [!treatment && variants[variant], sizes[size], className];
     disabled={pending || attributes.disabled}
     aria-busy={pending ? 'true' : attributes['aria-busy']}
     data-button-pressed-style={pressedStyle}
+    data-button-feedback={feedback}
+    data-button-outcome={feedback?outcome:undefined}
     data-button-size={size}
     data-button-icon={iconOnly?'true':undefined}
     data-button-link={variant==='link'&&!treatment?'true':undefined}
@@ -100,6 +108,28 @@ const actionClasses = [!treatment && variants[variant], sizes[size], className];
 )}
 
 <style>
+  [data-button-feedback] { position:relative; max-inline-size:100%; overflow-wrap:anywhere; }
+  [data-button-feedback][aria-busy=true] {
+    border-color:var(--tui-accent); color:var(--tui-fg); background:var(--tui-raised);
+  }
+  [data-button-feedback=thinking][aria-busy=true]::after {
+    content:""; position:absolute; pointer-events:none; inset-inline:0; inset-block-end:0;
+    block-size:var(--tui-geometry-emphasis); background:var(--tui-accent);
+  }
+  [data-button-feedback][data-button-outcome=success]:not([aria-busy=true]) {
+    border-color:var(--tui-success); color:var(--tui-success); background:var(--tui-panel);
+  }
+  [data-button-feedback][data-button-outcome=error]:not([aria-busy=true]) {
+    border-color:var(--tui-danger); color:var(--tui-danger); background:var(--tui-panel);
+  }
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    [data-button-feedback=thinking][aria-busy=true]::after {
+      transform-origin:left;
+      animation:tui-button-thinking-rail var(--tui-motion-slow) var(--tui-motion-ease);
+    }
+  }
+  :global([dir=rtl]) [data-button-feedback=thinking][aria-busy=true]::after { transform-origin:right; }
+  @keyframes tui-button-thinking-rail { from { transform:scaleX(0); } to { transform:scaleX(1); } }
   [data-button-motion] { position:relative; isolation:isolate; max-inline-size:100%; }
   .tui-button-motion-content {
     min-inline-size:0; display:inline-flex; align-items:center; justify-content:center; gap:var(--tui-space-2);
