@@ -541,6 +541,12 @@ The cell's Edit button opens a single editor. Enter or **Save** validates and re
 The bubbling `tui-grid-before-edit` event is cancelable for synchronous caller validation. The bubbling `tui-grid-edit` event fires only for a changed, accepted value with `{ rowId, columnKey, previousValue, value }`. There is no fetch, persistence or backend write. To roll back or synchronize a caller-owned, already validated value, use `setCellValue(rowId, columnKey, value)` on the custom element (set the DataGrid `id` to target an instance). This updates the display, active sort and filter without dispatching edit events. It returns false when no eligible cell is found or an edit is open. See the [Infrastructure Console example](../../apps/docs/src/components/flagships/ServiceConfiguration.astro) for staging and apply/discard.
 
 
+## Button feedback and social links
+
+Use Button `motion="wipe"`, `"trace"` or `"stepped-wipe"` with outline appearance and a real destination or form action. The treatments decorate pointer hover and visible keyboard focus, never replace them. Stepped wipe uses two flat surfaces separated by a hard stop, not a continuous gradient. With reduced motion, state is immediate; forced colors retains native focus and border treatment. Do not use these decorations to indicate progress or success.
+
+For a social-links row, put equal-size icon-only link Buttons and decorative vertical Separators in a labeled navigation group. Provide meaningful names and real destinations. Use outline for the priority link instead of substituting a role or removing the visible focus indicator.
+
 ## Radio colors and independent fieldsets
 
 Use a unique `name` and a useful `legend` per fieldset. `option.tone` accepts neutral, accent, success, warning, danger, info, foreground, or raised. `appearance="swatch"` shows labeled square color samples with a noncolor check, but still uses one native radio group. `option.controlSize` changes the native mark, not the layout's label target. `animated` adds short optional feedback when selecting and respects reduced motion and forced colors. Link group help and persistent server errors through `description` and `error`; clear error after the host corrects it. Submit actual choice values through the host form. Disabled selections never submit.
