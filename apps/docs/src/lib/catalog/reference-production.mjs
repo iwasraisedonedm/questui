@@ -1389,6 +1389,8 @@ export function referenceFieldComposition(id) {
 }
 
 const textSuggestions = /** @type {const} */ ({
+  'nine-autocomplete-virtualized-demo': ['virtualized', {mode:'list',virtualize:true},
+    'Pass flat caller-owned options. Filter the complete source while mounting only the visible and overscan rows. Position and total describe the filtered collection; Arrow navigation brings the active result into view while DOM focus stays in the input. The first 24 values remain in the no-script datalist, and free-text values still submit.'],
   'nine-autocomplete-async-demo': ['async', {mode:'list', asyncOptions:{minLength:2,debounce:250}, limit:8},
     'Listen for the bubbling tui-autocomplete-query event, synchronously pass a Promise to detail.respondWith, and pass detail.signal to the caller request. Resolve to value/description objects; label the field, keep usable ordinary text entry and provide optional native suggestions without scripting. Search status and results remain tied to the current query.'],
   'nine-autocomplete-demo': ['basic', {mode:'list'}, 'Pass local options and a real field name. Typed values not in the suggestions remain valid.'],

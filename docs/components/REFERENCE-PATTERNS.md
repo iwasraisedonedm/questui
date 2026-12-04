@@ -116,7 +116,8 @@ not as new standalone exports.
 | Scrollable, nested, and safe destructive Dialog compositions | 3 |
 | OTP entry feedback and cancellable Spinner empty state | 2 |
 | Caller-driven asynchronous Autocomplete | 1 |
-| **Total** | **581 of 600** |
+| Virtualized Autocomplete with full-source filtering | 1 |
+| **Total** | **582 of 600** |
 
 Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery

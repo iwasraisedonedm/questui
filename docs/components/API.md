@@ -663,6 +663,12 @@ network request of its own. Optional native options and the named free-text
 field remain available without JavaScript. asyncOptions can configure
 minLength, debounce, pendingText and errorText.
 
+For a large flat caller-owned option list, enable virtualize. The browser
+mounts only the visible rows, a short buffer, and the active option when
+needed. Search still filters the full source. The input keeps text focus and
+retains up to 24 native fallback suggestions without JavaScript. This mode is not
+combined with grouped, inline or asynchronous suggestions.
+
 ### RangeCalendar daily details
 
 Pass `dayDetails` as ISO-date keys mapped to `{ text, label? }`. For a rate, use the formatted display amount for `text` and the spoken currency and unit for `label` (for example, `{ text: '$120', label: '120 US dollars per day' }`). Details are display-only; they do not affect availability, permitted endpoints, or what the native date fields submit. Treat rates and availability as host data and verify them again on the server. `interactiveNavigation` with `caption="dropdown"` adds bounded month and year selectors while preserving the chosen dates.
