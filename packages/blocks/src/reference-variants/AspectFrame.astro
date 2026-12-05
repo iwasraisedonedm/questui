@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import AspectRatio from '../../../ui/src/components/AspectRatio.astro';
+type Props = HTMLAttributes<'div'> & { ratio: number };
+const { ratio, class: className, ...attrs } = Astro.props;
+---
+<AspectRatio {...attrs} {ratio} class:list={['tui-frame tui-aspect-media', className]}>
+  <slot />
+</AspectRatio>
+<style is:global>
+  .tui-aspect-media {
+    position: relative;
+    background: var(--tui-bg);
+  }
+  .tui-aspect-media > :is(img, svg, video) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+</style>
