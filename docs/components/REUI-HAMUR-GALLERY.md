@@ -116,3 +116,13 @@ not trap Tab.
 The host supplies `name`, optionally `endName`, and the date bounds; values
 are local calendar dates in `YYYY-MM-DD` format. Date fields work without
 JavaScript. The host validates bounds and ordering and owns persistence.
+
+## Hamur form controls
+
+The email, joined search, grouped code, quantity stepper, password reveal,
+message, level slider and switch variants use ordinary named form controls.
+For joined search, place the recipe in your form or associate it with the
+form ID using `form`; the trailing button submits that form. The one-time
+code is always one native text input, with two visual groups of three.
+Quantity stepping and password visibility enhance editable inputs; neither
+replaces form validation. Host code owns all validation and persistence.

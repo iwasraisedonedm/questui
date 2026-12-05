@@ -1,0 +1,23 @@
+---
+import HamurNativeField from '../../../../../packages/blocks/src/reference-variants/HamurNativeField.astro';
+import OTPInput from '../../../../../packages/ui/src/components/OTPInput.astro';
+import NumberInput from '../../../../../packages/ui/src/components/NumberInput.astro';
+import PasswordInput from '../../../../../packages/ui/src/components/PasswordInput.astro';
+import Slider from '../../../../../packages/ui/src/components/Slider.astro';
+import Switch from '../../../../../packages/ui/src/components/Switch.astro';
+import {hamurNativeSkin,type hamurNativePresets} from '../../../../../packages/blocks/src/reference-variants/hamur-native-presets.mjs';
+interface Props {kind:(typeof hamurNativePresets)[number]['hamurNative']}
+const {kind}=Astro.props;
+---
+<div data-hamur-native-production class:list={['tui-frame tui-cell-inset tui-flow min-w-0',kind==='PasswordInput'&&'hamur-password-skin',kind==='Slider'&&'hamur-slider-skin']}>
+  {kind==='OTPInput'?<OTPInput label="Verification code" name="code" length={6} mirror="split"/>
+    :kind==='NumberInput'?<NumberInput label="Quantity" name="quantity" min={1} max={99} value={3} controls="split"/>
+    :kind==='PasswordInput'?<PasswordInput label="Password" name="password" reveal />
+    :kind==='Slider'?<Slider label="Level" name="level" value={50}/>
+    :kind==='Switch'?<Switch label="Email updates" name="updates" checked appearance="square"/>
+    :kind==='search'?<form method="get" action="/catalog/"><HamurNativeField flavor="search" label="Search the catalog" name="q" placeholder="Search…"/></form>
+    :kind==='message'?<HamurNativeField flavor="message" label="Message" name="message" placeholder="Write your message…"/>
+    :<HamurNativeField flavor="email" label="Email" name="email" placeholder="you@example.com"/>}
+</div>
+
+{(kind==='PasswordInput'||kind==='Slider')&&<style is:inline set:html={hamurNativeSkin[kind]} />}
