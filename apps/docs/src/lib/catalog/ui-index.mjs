@@ -7,6 +7,7 @@ import { diagramAtlas } from '../../../../../packages/widgets/src/diagram-atlas.
 import { applicationStarters } from '../../../../../templates/application-catalog.mjs';
 import { pageGroups } from '../../../../../templates/publication/catalog.mjs';
 import { catalogFamilies } from '../catalog-families.mjs';
+import { illustrationPlateRegistry } from '../registry-illustration-plates.mjs';
 
 const sections = new Map(catalogFamilies.map(({ id, label }) => [id, label]));
 const diagramTypes = new Map(diagramAtlas.map(({ slug, type }) => [slug, type]));
@@ -105,6 +106,8 @@ function directory(id, title, description, gallery, entries) {
     throw Error('Unknown screenshot ID in ' + id);
   return {
     id, title, description, gallery, count: entries.length,
+    screenshotCount: Object.keys(catalogScreenshots).length,
+    copyCount: entries.filter((entry) => entry.codeUrl || entry.registryUrl).length,
     sections: organize(entries.map((entry) => ({ ...entry, screenshot: catalogScreenshots[entry.id] }))),
   };
 }
@@ -126,6 +129,18 @@ const widget = ({ name, title, category, route }) => ({
   section: category,
   group: title,
 });
+const workbenchArtifacts = new Map([
+  ['/comparison-workbench/', '/code/workbench-comparison-workbench.json'],
+  ['/interaction-workbench/', '/code/workbench-interaction-workbench.json'],
+]);
+const widgetRegistryByRoute = new Map(widgetRecipes.map(({name,route})=>[route,'/r/'+name+'.json']));
+/** @param {string} family @param {string} plate @param {string} [href] */
+export function illustrationResource(family, plate, href) {
+  return {
+    registryUrl: href ? widgetRegistryByRoute.get(href) : illustrationPlateRegistry(family,plate),
+    codeUrl: href ? workbenchArtifacts.get(href) : undefined,
+  };
+}
 
 export const uiDirectories = [
   directory(
@@ -162,10 +177,11 @@ export const uiDirectories = [
     'Static terminal artwork. Existing references that share one scene retain every reference ID.',
     '/illustrations/',
     illustrationFamilies.flatMap((family) =>
-      family.entries.map(({ plateId, name, references }) => ({
+      family.entries.map(({ plateId, name, references, href }) => ({
         id: family.slug + '/' + plateId,
         title: name,
         preview: family.route + '#' + plateId,
+        ...illustrationResource(family.slug,plateId,href),
         section: family.title,
         group: name,
         note: references.join(' / '),

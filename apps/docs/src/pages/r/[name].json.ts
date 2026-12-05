@@ -6,6 +6,7 @@ import { registryStyles } from '../../lib/registry-styles';
 import { emitWidget, widgetRecipes } from '../../lib/registry-widgets.mjs';
 import { emitRegistryModules } from '../../lib/registry-dependencies.mjs';
 import { emitReferenceVariant, variantRecipes } from '../../lib/registry-reference-variants.mjs';
+import { emitIllustrationPlate, illustrationPlates } from '../../lib/registry-illustration-plates.mjs';
 
 export const prerender = true;
 
@@ -15,6 +16,7 @@ export function getStaticPaths() {
     ...blocks.map(({ name }) => ({ params: { name } })),
     ...widgetRecipes.map(({ name }) => ({ params: { name } })),
     ...variantRecipes.map(({ name }) => ({ params: { name } })),
+    ...illustrationPlates.map(({ name }) => ({ params: { name } })),
     ...registryComponents.map(({ name }) => ({ params: { name } })),
   ];
 }
@@ -25,6 +27,12 @@ export async function GET({ params }: { params: { name?: string } }) {
   const component = registryComponents.find((entry) => entry.name === name);
   const widget = widgetRecipes.find((entry) => entry.name === name);
   const variant = variantRecipes.find((entry) => entry.name === name);
+  const plate = illustrationPlates.find((entry) => entry.name === name);
+  if (plate) {
+    const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
+    const manifest = await emitIllustrationPlate(resolve(process.cwd(), '../../'), plate, names);
+    return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
+  }
   if (variant) {
     const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
     const manifest = await emitReferenceVariant(resolve(process.cwd(), '../../'), variant, names);

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const dist = fileURLToPath(new URL('../apps/docs/dist/', import.meta.url));
 const readJson = (file) => JSON.parse(readFileSync(join(dist, file), 'utf8'));
 const { directories, sharedNames } = readJson('ui-catalog.json');
+const requireComplete = process.argv.includes('--require-complete');
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
@@ -68,6 +69,8 @@ for (const dir of directories) {
   local(dir.gallery);
   const records = items(dir);
   assert.equal(records.length, dir.count);
+  if ('screenshotCount' in dir) assert.equal(records.filter(({screenshot})=>screenshot).length,dir.screenshotCount);
+  if ('copyCount' in dir) assert.equal(records.filter(({registryUrl,codeUrl})=>registryUrl||codeUrl).length,dir.copyCount);
   assert.equal(new Set(records.map(({ id }) => id)).size, records.length);
   const placement = new Map();
   for (const { families } of dir.sections) {
@@ -81,6 +84,12 @@ for (const dir of directories) {
   }
   for (const item of records) {
     local(item.preview);
+    if (requireComplete) {
+      assert.ok(item.screenshot, 'Missing catalog screenshot: ' + dir.id + '/' + item.id);
+      assert.ok(item.registryUrl || item.codeUrl, 'Missing copyable code: ' + dir.id + '/' + item.id);
+      assert.ok(categoryHtml.includes('data-registry="' + (item.codeUrl ?? item.registryUrl) + '"'),
+        'Missing catalog copy control: ' + dir.id + '/' + item.id);
+    }
     if (item.registryUrl) local(item.registryUrl);
     if (item.codeUrl) {
       local(item.codeUrl);

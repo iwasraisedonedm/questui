@@ -1,10 +1,9 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import AnchorNav from './AnchorNav.astro';
 type Props=HTMLAttributes<'div'>&{label?:string;scrollTarget?:string;items:{label:string;href:string;current?:boolean}[]};
-const {label,items,scrollTarget,class:className,...attributes}=Astro.props;
+const {label='On this page',items,scrollTarget,class:className,...attributes}=Astro.props;
 ---
-<tui-scroll-spy data-scroll-target={scrollTarget} class="tui-catalog-control" {...attributes}><AnchorNav {label} {items} class={className}/></tui-scroll-spy>
+<tui-scroll-spy data-scroll-target={scrollTarget} class="tui-catalog-control" {...attributes}><nav class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><p class="mb-1 text-xs font-semibold">{label}</p><div class="flex flex-wrap gap-2 text-xs">{items.map(item=><a href={item.href} aria-current={item.current?'page':undefined} class="tui-b15-link">{item.label}</a>)}</div></nav></tui-scroll-spy>
 <script>
   class TuiScrollSpy extends HTMLElement {
     private controller?:AbortController;
