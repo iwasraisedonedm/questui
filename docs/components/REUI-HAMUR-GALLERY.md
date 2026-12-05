@@ -182,3 +182,14 @@ availability. The mention variants keep ordinary text in a textarea and
 offer only caller-provided names: `@` for people and optionally `#` for
 channels. Down Arrow moves into suggestions; use arrows to choose, Enter to
 insert, or Escape to return to editing. The host resolves the saved names.
+
+## Hamur pagination, scroll areas and tabs
+
+Pagination renders the page state and links you supply. The caller
+chooses the current page and matching neighboring destinations. Scroll
+areas keep native wheel, touch, keyboard, and scrollbar behavior. Tabs
+accept account and password content through named slots. With JavaScript,
+arrow keys and Home/End switch panels, and Tab moves into the active
+content. Without scripts, both sections remain visible and their links
+jump to the corresponding panel. Put independently submitted forms in
+their own panels rather than wrapping both in one form.

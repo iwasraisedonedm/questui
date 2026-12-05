@@ -1,0 +1,104 @@
+---
+type Kind='pagination'|'vertical'|'horizontal'|'tabs';
+type Entry={label:string;description?:string;href?:string};
+type Page={number:number;href:string};
+interface Props {
+ kind?:Kind;label:string;items?:readonly Entry[];pages?:readonly Page[];current?:number;
+ previous?:string;next?:string;overflow?:boolean;activeTab?:'account'|'password';
+}
+const kindDefault = 'pagination' as Kind;
+const {kind=kindDefault,label,items=[],pages=[],current,previous,next,overflow=true,activeTab='account'}=Astro.props;
+const id='tui-hamur-nav-'+crypto.randomUUID();
+const href=(s:string|undefined)=>s&&(/^(?:\/(?![\\/])|#)[^\s\\]*$/.test(s)||/^https:\/\/[^\s\\]+$/i.test(s))?s:undefined;
+const validPages=pages.filter(page=>Number.isSafeInteger(page.number)&&page.number>0&&href(page.href));
+const tabs=[['account','Account'],['password','Password']] as const;
+---
+<div class="tui-frame tui-cell-inset tui-flow min-w-0" data-hamur-navigation-preview={kind}>
+ {kind==='pagination'?<nav aria-label={label}>
+   <ul role="list" class="hamur-pages">
+     <li>{href(previous)?<a class="nav-action" href={href(previous)} rel="prev">Previous</a>:<span class="nav-action" aria-disabled="true">Previous</span>}</li>
+     {validPages.map(page=><li><a class="nav-action" href={href(page.href)} aria-current={page.number===current?'page':undefined} aria-label={'Page '+page.number}>{page.number}</a></li>)}
+     {overflow&&<li><span class="sr-only">More pages</span><span aria-hidden="true">…</span></li>}
+     <li>{href(next)?<a class="nav-action" href={href(next)} rel="next">Next</a>:<span class="nav-action" aria-disabled="true">Next</span>}</li>
+   </ul>
+ </nav>:kind==='tabs'?<tui-hamur-tabs class="tui-flow min-w-0" data-active={activeTab}>
+   <nav data-hamur-tab-list aria-label={label} class="hamur-tabs">
+     {tabs.map(([key,title])=><a class="nav-action" data-hamur-tab={key} id={id+'-tab-'+key} href={'#'+id+'-'+key}>{title}</a>)}
+   </nav>
+   {tabs.map(([key,title])=><section id={id+'-'+key} data-hamur-panel={key} class="tui-frame tui-cell-inset tui-flow">
+     <h3 class="tui-label">{title}</h3>
+     {key==='account'?<slot name="account" />:<slot name="password" />}
+   </section>)}
+ </tui-hamur-tabs>:<div class:list={['hamur-scroll','hamur-scroll--'+kind]} role="region" aria-label={label} tabindex="0">
+   <ul role="list">
+     {items.map(item=><li class="tui-frame tui-cell-inset">
+        {href(item.href)?<a class="underline" href={href(item.href)}>{item.label}</a>:<strong>{item.label}</strong>}
+        {item.description&&<p class="tui-type-meta">{item.description}</p>}
+     </li>)}
+   </ul>
+ </div>}
+</div>
+<script>
+ class TuiHamurTabs extends HTMLElement{
+  #events?:AbortController;
+  connectedCallback(){
+   if(this.#events)return;
+   const list=this.querySelector<HTMLElement>('[data-hamur-tab-list]');
+   const tabs=Array.from(this.querySelectorAll<HTMLAnchorElement>('[data-hamur-tab]'));
+   const panels=Array.from(this.querySelectorAll<HTMLElement>('[data-hamur-panel]'));
+   if(!list||tabs.length<2||tabs.length!==panels.length)return;
+   this.#events=new AbortController();const opts={signal:this.#events.signal};
+   list.setAttribute('role','tablist');
+   for(const [i,tab] of tabs.entries()){
+     const panel=panels[i]!;
+     tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);
+     panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);panel.tabIndex=0;
+   }
+   const select=(index:number,focus=false)=>{
+     for(const [i,tab] of tabs.entries()){
+       tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;
+       panels[i]!.hidden=i!==index;
+     }
+     if(focus)tabs[index]?.focus();
+   };
+   const fromHash=panels.findIndex(panel=>'#'+panel.id===location.hash);
+   select(fromHash>=0?fromHash:Math.max(0,tabs.findIndex(tab=>tab.dataset.hamurTab===this.dataset.active)));
+   list.addEventListener('click',e=>{
+     const tab=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('[data-hamur-tab]'):null;
+     if(!tab||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+     const i=tabs.indexOf(tab);if(i<0)return;
+     e.preventDefault();select(i,true);
+   },opts);
+   list.addEventListener('keydown',e=>{
+     if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+     const i=tabs.indexOf(e.target as HTMLAnchorElement);if(i<0)return;
+     const rtl=getComputedStyle(list).direction==='rtl'? -1:1;
+     const keys:Record<string,number>={ArrowRight:(i+tabs.length+rtl)%tabs.length,ArrowLeft:(i+tabs.length-rtl)%tabs.length,Home:0,End:tabs.length-1,' ':i};
+     if(!Object.hasOwn(keys,e.key))return;
+     e.preventDefault();select(keys[e.key]!,true);
+   },opts);
+  }
+  disconnectedCallback(){this.#events?.abort();this.#events=undefined;}
+ }
+ if(!customElements.get('tui-hamur-tabs'))customElements.define('tui-hamur-tabs',TuiHamurTabs);
+</script>
+<style>
+ [hidden]{display:none!important}
+ .hamur-pages,.hamur-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tui-space-1)}
+ .nav-action{display:inline-grid;place-items:center;min-block-size:var(--tui-control-sm);min-inline-size:var(--tui-control-sm);padding-inline:var(--tui-space-1);border:1px solid var(--tui-control-line)}
+ .nav-action:hover{text-decoration:underline}
+ .nav-action[aria-current=page],.nav-action[aria-selected=true]{color:var(--tui-accent);background:var(--tui-raised);border-color:var(--tui-accent)}
+ .nav-action[aria-disabled]{opacity:.55}
+ .hamur-scroll{min-inline-size:0;overflow:auto;scrollbar-width:auto;scrollbar-color:var(--tui-control-line) var(--tui-panel);overscroll-behavior:contain}
+ @supports selector(::-webkit-scrollbar) {
+   .hamur-scroll{scrollbar-color:auto}
+   .hamur-scroll::-webkit-scrollbar{inline-size:9px;block-size:9px}
+   .hamur-scroll::-webkit-scrollbar-track{background:var(--tui-panel)}
+   .hamur-scroll::-webkit-scrollbar-thumb{background:var(--tui-control-line);border:1px solid var(--tui-panel)}
+ }
+ .hamur-scroll ul{display:flex;gap:var(--tui-space-1)}
+ .hamur-scroll--vertical{max-block-size:calc(var(--tui-space-12)*4)}
+ .hamur-scroll--vertical ul{flex-direction:column}
+ .hamur-scroll--horizontal li{flex:0 0 min(70%,19ch);overflow-wrap:anywhere}
+ .hamur-scroll--horizontal li p{margin-block-start:var(--tui-space-1)}
+</style>
