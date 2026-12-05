@@ -150,3 +150,16 @@ destinations; mutation buttons send caller-provided names and values to the
 associated native form. Toggle and checkbox submit their value only when
 checked. Supply your own image source, alt text, table rows and destinations.
 The gallery's landscape is original and lives alongside the screenshots.
+
+## Hamur modal and nonmodal panels
+
+Seven recipes cover confirm/cancel, dialog, bottom drawer, modal focus
+containment, dimensions disclosure, profile sheet and all four sheet
+positions. Enhanced modal variants use the browser's dialog and focus
+containment. Escape closes the modal and restores its trigger; the alert
+starts on Cancel. Without JavaScript the same content is available in a
+native disclosure. The dimensions popover is nonmodal and never traps Tab.
+
+Supply a real host form action to submit the named fields. Without an
+action the panel keeps local draft fields only; closing a panel never
+claims the host saved anything. Use the `fields` slot for host form metadata.

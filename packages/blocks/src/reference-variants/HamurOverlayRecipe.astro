@@ -1,0 +1,113 @@
+---
+type Kind='alert'|'dialog'|'drawer'|'trap'|'popover'|'sheet'|'side';
+type Side='top'|'right'|'bottom'|'left';
+type Field={label:string;name:string;value?:string;type?:'text'|'email'|'number';min?:number;max?:number;required?:boolean};
+interface Props {
+ kind?:Kind;title:string;description?:string;trigger?:string;action?:string;method?:'get'|'post';
+ confirmLabel?:string;cancelLabel?:string;fields?:readonly Field[];side?:Side;
+}
+const kindDefault = 'dialog' as Kind;
+const {kind=kindDefault,title,description,trigger='Open '+title,action,method='post',confirmLabel='Continue',cancelLabel='Cancel',fields=[],side}=Astro.props;
+const directions:readonly (Side|'center')[]=kind==='side'?['top','right','bottom','left']:[side??(kind==='drawer'?'bottom':kind==='sheet'?'right':'center')];
+const actionHref=action&&(/^(?:\/(?![\\/])|#)[^\s\\]*$/.test(action)||/^https:\/\/[^\s\\]+$/i.test(action))?action:undefined;
+const isPopover=kind==='popover';
+const Body=actionHref?'form':'div';
+const token='tui-hamur-overlay-'+crypto.randomUUID();
+---
+<div class="tui-inline-flow min-w-0" data-hamur-overlay-preview={kind}>
+  {directions.map(position=>{
+    const panelId=token+'-'+position;
+    const label=kind==='side'?position.charAt(0).toUpperCase()+position.slice(1):trigger;
+    return <tui-hamur-overlay data-popover={isPopover?true:undefined} class="min-w-0">
+      <button type="button" class="tui-dev-button" data-overlay-open aria-haspopup="dialog" aria-controls={panelId} hidden>{label}</button>
+      <details data-overlay-fallback class:list={[isPopover&&'overlay-popover']}>
+        <summary class="tui-dev-button">{label}</summary>
+        <section data-overlay-content class="tui-flow">
+          <h3 id={panelId+'-title'} class="tui-label" tabindex="-1">{title}</h3>
+          {description&&<p id={panelId+'-description'}>{description}</p>}
+          <Body {...(actionHref?{action:actionHref,method}:{})} class="tui-flow">
+            {fields.length>0&&<div class="overlay-fields">{fields.map(field=><label class="tui-field"><span>{field.label}</span><input class="tui-control" type={field.type??'text'} name={field.name} value={field.value} min={field.min} max={field.max} required={field.required} /></label>)}</div>}
+            <slot name="fields" />
+            <div class="tui-inline-flow">
+              <button type="button" data-overlay-close class="tui-dev-button" hidden>{cancelLabel}</button>
+              {actionHref&&<button type="submit" class="tui-dev-button">{confirmLabel}</button>}
+            </div>
+          </Body>
+        </section>
+      </details>
+      {!isPopover&&<dialog id={panelId} data-overlay-modal data-side={position} role={kind==='alert'?'alertdialog':undefined} aria-labelledby={panelId+'-title'} aria-describedby={description?panelId+'-description':undefined}></dialog>}
+    </tui-hamur-overlay>;
+  })}
+</div>
+<style>
+  [hidden] { display:none!important; }
+  tui-hamur-overlay { display:block; }
+  tui-hamur-overlay details { min-inline-size:0; }
+  tui-hamur-overlay details summary { list-style:none; cursor:pointer; }
+  tui-hamur-overlay summary::-webkit-details-marker { display:none; }
+  tui-hamur-overlay details[open]>section { margin-block-start:var(--tui-space-1); padding:var(--tui-space-2); background:var(--tui-panel); border:1px solid var(--tui-control-line); }
+  .overlay-fields { display:grid; gap:var(--tui-space-1); }
+  .overlay-fields input { min-inline-size:0; inline-size:100%; }
+  .overlay-popover { inline-size:min(100%,26ch); }
+  dialog { color:var(--tui-fg); background:var(--tui-panel); border:1px solid var(--tui-control-line); padding:var(--tui-space-3); margin:auto; inline-size:min(100% - 2rem,34rem); max-block-size:calc(100dvh - 2rem); overflow:auto; }
+  dialog::backdrop { background:color-mix(in srgb,var(--tui-bg) 70%,transparent); }
+  dialog[data-side=top],dialog[data-side=bottom] { inset-inline:0; inline-size:min(100%,44rem); }
+  dialog[data-side=top] { inset-block:0 auto; }
+  dialog[data-side=bottom] { inset-block:auto 0; }
+  dialog[data-side=left],dialog[data-side=right] { inset-block:0; inline-size:min(100%,30rem); block-size:100dvh; max-block-size:100dvh; }
+  dialog[data-side=left] { inset-inline:0 auto; }
+  dialog[data-side=right] { inset-inline:auto 0; }
+</style>
+<script>
+ class TuiHamurOverlay extends HTMLElement {
+   #events?:AbortController;
+   connectedCallback(){
+     if(this.#events)return;
+     const fallback=this.querySelector<HTMLDetailsElement>('[data-overlay-fallback]');
+     const content=this.querySelector<HTMLElement>('[data-overlay-content]');
+     const opener=this.querySelector<HTMLButtonElement>('[data-overlay-open]');
+     const cancel=this.querySelector<HTMLButtonElement>('[data-overlay-close]');
+     const dialog=this.querySelector<HTMLDialogElement>('[data-overlay-modal]');
+     if(!fallback||!content||!opener||!cancel)return;
+     this.#events=new AbortController();
+     const opts={signal:this.#events.signal};
+     if(this.dataset.popover){
+       fallback.addEventListener('keydown',e=>{
+         if(e.key!=='Escape'||!fallback.open)return;
+         e.preventDefault();e.stopPropagation();fallback.open=false;fallback.querySelector('summary')?.focus();
+       },opts);
+       document.addEventListener('click',e=>{
+         if(e.target instanceof Node&&!fallback.contains(e.target))fallback.open=false;
+       },opts);
+       return;
+     }
+     if(!dialog||typeof dialog.showModal!=='function')return;
+     dialog.append(content);fallback.hidden=true;opener.hidden=false;cancel.hidden=false;
+     opener.addEventListener('click',()=>{
+       if(dialog.open)return;
+       dialog.showModal();
+       const first=dialog.getAttribute('role')==='alertdialog'?cancel:dialog.querySelector<HTMLElement>('input:not(:disabled)')??content.querySelector('h3')??cancel;
+       first.focus();
+     },opts);
+     dialog.addEventListener('keydown',e=>{
+       if(e.defaultPrevented||e.isComposing)return;
+       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dialog.close();return;}
+       if(e.key!=='Tab')return;
+       const stops=Array.from(dialog.querySelectorAll<HTMLElement>('button,a[href],input,select,textarea,[tabindex]'))
+         .filter(node=>node.tabIndex>=0&&!node.matches(':disabled')&&node.getClientRects().length>0);
+       const first=stops[0],last=stops.at(-1),active=document.activeElement;
+       if(!first||!last){e.preventDefault();return;}
+       if((e.shiftKey&&(active===first||!stops.includes(active as HTMLElement)))||(!e.shiftKey&&active===last)){
+         e.preventDefault();(e.shiftKey?last:first).focus();
+       }
+     },opts);
+     cancel.addEventListener('click',()=>dialog.close(),opts);
+     dialog.addEventListener('close',()=>{
+       const focus=document.activeElement;
+       if(!focus||focus===document.body||dialog.contains(focus))opener.focus();
+     },opts);
+   }
+   disconnectedCallback(){this.#events?.abort();this.#events=undefined;}
+ }
+ if(!customElements.get('tui-hamur-overlay'))customElements.define('tui-hamur-overlay',TuiHamurOverlay);
+</script>

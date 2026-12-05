@@ -1,0 +1,19 @@
+---
+import HamurOverlayRecipe from '../../../../../packages/blocks/src/reference-variants/HamurOverlayRecipe.astro';
+import type {hamurOverlayPresets} from '../../../../../packages/blocks/src/reference-variants/hamur-overlay-presets.mjs';
+interface Props {kind:(typeof hamurOverlayPresets)[number]['hamurOverlay']}
+const {kind}=Astro.props;
+const profile=[{label:'Display name',name:'displayName',value:'Alex'},{label:'Handle',name:'handle',value:'alex'}];
+const config={
+ alert:{title:'Open component catalog?',trigger:'Show confirmation',description:'Continue to the public catalog or stay here.',action:'/catalog/'},
+ dialog:{title:'Component catalog',trigger:'Open dialog',description:'Browse the native library or return to the gallery.',action:'/catalog/'},
+ drawer:{title:'Find a component',trigger:'Open drawer',description:'Search by name or category.',fields:[{label:'Search term',name:'q',required:true}],action:'/catalog/',confirmLabel:'Search'},
+ trap:{title:'Search preferences',trigger:'Open focus panel',description:'Focus stays here until you close the panel or run the search.',fields:[{label:'Search term',name:'q',required:true}],action:'/catalog/',confirmLabel:'Search'},
+ popover:{title:'Dimensions',trigger:'Open dimensions',description:'Set the width and height constraints.',fields:[
+   {label:'Width',name:'width',value:'100%'},{label:'Max width',name:'maxWidth',value:'320px'},
+   {label:'Height',name:'height',value:'25px'},{label:'Max height',name:'maxHeight',value:'none'}]},
+ sheet:{title:'Profile details',trigger:'Open profile',description:'Edit the visible display name and handle.',fields:profile},
+ side:{title:'Sheet controls',description:'Inspect the interface in the selected position.',fields:[]},
+};
+---
+<HamurOverlayRecipe {kind} method="get" {...config[kind]} />
