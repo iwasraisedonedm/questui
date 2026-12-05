@@ -126,3 +126,17 @@ form ID using `form`; the trailing button submits that form. The one-time
 code is always one native text input, with two visual groups of three.
 Quantity stepping and password visibility enhance editable inputs; neither
 replaces form validation. Host code owns all validation and persistence.
+
+## Hamur disclosures and feedback
+
+Ten single-file recipes cover repository disclosure, one-open accordion,
+notice, spinner, profile skeleton, actionable empty state, progress, storage
+meter, staged progress and segmented capacity. Disclosure rows use native
+`details` and work without scripts. Preview navigation is real navigation;
+pass your own link and copy instead of simulating a completed action.
+
+Progress takes actual `value` and `max` (omit the value if unknown). Host
+code may update the native `progress` value under `sourceId`, and the text
+updates with it. For groups, supply named segment values and capacities.
+The visible legend describes each segment independently of color. Only
+use a live alert for a newly urgent message; static notices do not announce.

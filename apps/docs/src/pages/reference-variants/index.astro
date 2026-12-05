@@ -17,6 +17,8 @@ import SpinnerStudy from '../../components/reference-patterns/SpinnerStudy.astro
 import ProductionLabelStudy from '../../components/reference-patterns/ProductionLabelStudy.astro';
 import LabelStudy from '../../components/reference-patterns/LabelStudy.astro';
 import TileStudy from '../../components/reference-patterns/TileStudy.astro';
+import ProductionHamurFeedback from '../../components/reference-patterns/ProductionHamurFeedback.astro';
+import { hamurFeedbackPresets } from '../../../../../packages/blocks/src/reference-variants/hamur-feedback-presets.mjs';
 import ProductionHamurNative from '../../components/reference-patterns/ProductionHamurNative.astro';
 import { hamurNativePresets } from '../../../../../packages/blocks/src/reference-variants/hamur-native-presets.mjs';
 import ProductionHamurDay from '../../components/reference-patterns/ProductionHamurDay.astro';
@@ -73,6 +75,7 @@ import Extended from '../../components/reference-patterns/Extended.astro';
 import { families } from '../../lib/catalog/reference-variants.mjs';
 import { referenceVariantRegistry } from '../../lib/registry-reference-variants.mjs';
 const gridLayouts=new Map<string, (typeof gridPresets)[number]['gridLayout']>(gridPresets.map(preset=>[preset.id,preset.gridLayout] as const));
+const hamurFeedbacks=new Map<string,(typeof hamurFeedbackPresets)[number]['hamurFeedback']>(hamurFeedbackPresets.map(p=>[p.id,p.hamurFeedback]));
 const hamurNatives=new Map<string,(typeof hamurNativePresets)[number]['hamurNative']>(hamurNativePresets.map(p=>[p.id,p.hamurNative]));
 const hamurDays=new Map<string,(typeof hamurDayPresets)[number]['hamurDay']>(hamurDayPresets.map(p=>[p.id,p.hamurDay]));
 const hamurPeriods=new Map<string,(typeof hamurPeriodPresets)[number]['hamurPeriod']>(hamurPeriodPresets.map(p=>[p.id,p.hamurPeriod]));
@@ -114,6 +117,7 @@ const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
               const hamurField = hamurFields.get(id);
               const hamurChoice = hamurChoices.get(id);
               const hamurPicker = hamurPickers.get(id);
+              const hamurFeedback = hamurFeedbacks.get(id);
               const hamurNative = hamurNatives.get(id);
               const hamurDay = hamurDays.get(id);
               const hamurPeriod = hamurPeriods.get(id);
@@ -122,7 +126,7 @@ const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
                 <h4 class="tui-type-label">{title}</h4>
                 <p class="tui-type-meta">{upstreamId ? <a class="underline" href={upstreamUrl}>{upstreamId}</a> : "quesTUI study"}</p>
                 <div class="min-w-0" data-variant-frame={id}>
-                  {hamurNative ? <ProductionHamurNative kind={hamurNative} /> : hamurDay ? <ProductionHamurDay spec={hamurDay} /> : hamurPeriod ? <ProductionHamurPeriod spec={hamurPeriod} /> : hamurPicker ? <ProductionHamurPicker kind={hamurPicker} /> : hamurChoice ? <ProductionHamurChoice kind={hamurChoice} /> : hamurField ? <ProductionHamurField kind={hamurField} /> : finalHamur&&upstreamId ? <HamurFinalStudy {id} {family} upstream={upstreamId}/>
+                  {hamurFeedback ? <ProductionHamurFeedback kind={hamurFeedback} /> : hamurNative ? <ProductionHamurNative kind={hamurNative} /> : hamurDay ? <ProductionHamurDay spec={hamurDay} /> : hamurPeriod ? <ProductionHamurPeriod spec={hamurPeriod} /> : hamurPicker ? <ProductionHamurPicker kind={hamurPicker} /> : hamurChoice ? <ProductionHamurChoice kind={hamurChoice} /> : hamurField ? <ProductionHamurField kind={hamurField} /> : finalHamur&&upstreamId ? <HamurFinalStudy {id} {family} upstream={upstreamId}/>
                     : family==='stepper'||family==='chart'||family==='carousel'||family==='gantt'&&upstreamId==='c-gantt-8' ? <FinalReuiStudy {id} {family} {index}/>
                     : family==='accordion' ? <DisclosureStudy {id} {index} source={key} />
                     : family==='alert' ? <AlertStudy {index} source={key} />
