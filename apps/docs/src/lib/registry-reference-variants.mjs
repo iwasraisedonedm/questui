@@ -8,6 +8,7 @@ import { labelPresets } from '../../../../packages/blocks/src/reference-variants
 import { spinnerPresets } from '../../../../packages/blocks/src/reference-variants/spinner-presets.mjs';
 import { progressPresets } from '../../../../packages/blocks/src/reference-variants/progress-presets.mjs';
 import { alertPresets } from '../../../../packages/blocks/src/reference-variants/alert-presets.mjs';
+import { hamurChoicePresets } from '../../../../packages/blocks/src/reference-variants/hamur-choice-presets.mjs';
 import { hamurFieldPresets } from '../../../../packages/blocks/src/reference-variants/hamur-field-presets.mjs';
 import { deliveryPresets } from '../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
 import { gridPresets } from '../../../../packages/blocks/src/reference-variants/grid-presets.mjs';
@@ -16,6 +17,7 @@ import { emitRegistryModules } from './registry-dependencies.mjs';
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...hamurChoicePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFieldPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...deliveryPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...gridPresets.map((preset) => ({...preset,name:'variant-'+preset.id})),
@@ -63,9 +65,10 @@ export function referenceVariantDescriptor(recipe) {
   const grid = 'gridLayout' in recipe;
   const delivery = 'deliveryLayout' in recipe;
   const hamurField = 'hamurField' in recipe;
+  const hamurChoice = 'hamurChoice' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -76,6 +79,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : hamurChoice ? 'Native choice and tag controls that submit caller-owned field values.'
       : hamurField ? 'A native form or input with caller-owned values, validation, and submission.'
       : delivery ? 'A native delivery workspace with shared work, filters, inspection and host-owned changes.'
       : grid ? 'A native data workbench with caller-owned rows, filters, edits and actions.'
@@ -92,6 +96,13 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('hamurChoice' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe);
+    const raw=await readFile(resolve(root,source+'HamurChoiceRecipe.astro'),'utf8');
+    const baseline="const defaultChoice = 'checks' as Kind;";
+    if(!raw.includes(baseline))throw Error('Missing Hamur choice default');
+    return {...descriptor,files:[{...descriptor.files[0],content:raw.replace(baseline,'const defaultChoice = '+JSON.stringify(recipe.hamurChoice)+' as Kind;')}]};
+  }
   if ('hamurField' in recipe) {
     const descriptor=referenceVariantDescriptor(recipe);
     const raw=await readFile(resolve(root,source+'HamurFieldRecipe.astro'),'utf8');

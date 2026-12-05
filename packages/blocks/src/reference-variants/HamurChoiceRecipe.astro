@@ -1,0 +1,183 @@
+---
+type Kind='checkbox'|'checks'|'radios'|'segments'|'native-select'|'select'|'listbox'|'multiple'|'remove-tags'|'select-tags'|'tags'|'edit-tags';
+type Choice={value:string;label:string;group?:string;disabled?:boolean};
+type Props={
+  kind?:Kind; label:string; name:string; options?:readonly Choice[]; value?:string; values?:readonly string[];
+  form?:string; disabled?:boolean; required?:boolean; hint?:string; emptyLabel?:string; id?:string;
+};
+const defaultChoice = 'checks' as Kind;
+const {kind=defaultChoice,label,name,options=[],value,values=[],form,disabled,required,hint,emptyLabel='No tags remaining.',id='tui-choices-'+crypto.randomUUID()}=Astro.props;
+const asSelect=kind==='native-select'||kind==='select'||kind==='listbox';
+const asTags=kind==='tags'||kind==='edit-tags';
+const removable=kind==='remove-tags';
+const radio=kind==='radios'||kind==='segments';
+const single=radio||asSelect||kind==='checkbox';
+const tagChips=kind==='select-tags'||removable||kind==='segments';
+const seen=new Set<string>();
+const unique=options.filter(option=>option.value!==''&&!seen.has(option.value)&&!!seen.add(option.value));
+const choices=kind==='checkbox'?unique.slice(0,1):unique;
+const tagValues=[...new Map(values.map(v=>[v.trim().toLowerCase(),v.trim()])).values()].filter(Boolean);
+const selected=new Set(single?(value===undefined?values.slice(0,1):[value]):values);
+const groups=new Map<string,Choice[]>();
+for(const option of choices){
+ const group=option.group??'';
+ const list=groups.get(group)??[];list.push(option);groups.set(group,list);
+}
+---
+<tui-hamur-choice class="block min-w-0" data-choice-kind={kind}>
+  <fieldset class:list={['tui-frame tui-cell-inset tui-flow',kind==='native-select'&&'choice-unframed']} disabled={disabled} aria-describedby={hint?id+'-hint':undefined}>
+    <legend class="tui-label">{asSelect?<label for={id}>{label}</label>:label}</legend>
+    {hint&&<p class="tui-type-meta" id={id+'-hint'}>{hint}</p>}
+    {asSelect?<select {id} {name} {form} {required} size={kind==='listbox'?Math.max(2,Math.min(8,choices.length + [...groups.keys()].filter(Boolean).length)):undefined} class="tui-control tui-select w-full">
+      {kind!=='listbox'&&<option value="">Choose one</option>}
+      {[...groups].map(([group,items])=>group?<optgroup label={group}>
+        {items.map(o=><option value={o.value} disabled={o.disabled} selected={selected.has(o.value)}>{o.label}</option>)}
+      </optgroup>:items.map(o=><option value={o.value} disabled={o.disabled} selected={selected.has(o.value)}>{o.label}</option>))}
+    </select>:asTags?<>
+      <ul role="list" class="tui-flow m-0 list-none p-0" data-hamur-tag-list>
+        {tagValues.map((v,i)=><li class="tui-inline-flow" data-hamur-tag-row>
+          <label class="tui-inline-flow"><span class="sr-only">Tag {i+1}</span>
+            <input type="text" class="tui-control" {name} {form} value={v} maxlength={80} data-hamur-tag/>
+          </label>
+          <button type="button" class="tui-dev-button" aria-label={'Remove '+v} hidden data-hamur-tag-remove>Remove</button>
+        </li>)}
+      </ul>
+      <div class="tui-inline-flow">
+        <label class="tui-field"><span class="tui-label">New tag</span><input class="tui-control" name={name} {form} maxlength={80} data-hamur-tag-new/></label>
+        <button type="button" class="tui-dev-button" hidden data-hamur-tag-add>Add tag</button>
+        {kind==='edit-tags'&&<button type="button" class="tui-dev-button" hidden data-hamur-tags-clear>Clear tags</button>}
+      </div>
+      <p role="status" class="tui-type-meta" data-hamur-tag-status>Enter a tag to add it.</p>
+      <noscript><p class="tui-type-meta">Clear a tag field to omit it on submit.</p></noscript>
+      <template data-hamur-tag-template><li class="tui-inline-flow" data-hamur-tag-row>
+        <label class="tui-inline-flow"><span class="sr-only">Tag</span><input class="tui-control" type="text" {name} {form} maxlength={80} data-hamur-tag/></label>
+        <button type="button" class="tui-dev-button" data-hamur-tag-remove>Remove</button>
+      </li></template>
+    </>:<>
+      <div class:list={[tagChips?'tui-inline-flow':'tui-flow',kind==='multiple'&&'choice-listbox']} data-hamur-choice-list>
+        {choices.map(o=><div class="tui-inline-flow" data-hamur-choice-row>
+          <label class:list={['tui-inline-flow',tagChips&&'choice-chip']}>
+            <input type={radio?'radio':'checkbox'} {name} {form} value={o.value} checked={removable||selected.has(o.value)}
+              disabled={o.disabled} required={single?required:undefined} data-hamur-retain={removable?'':undefined}/>
+            <span>{o.label}</span>
+          </label>
+          {removable&&<button type="button" class="tui-dev-button" aria-label={'Remove '+o.label} hidden data-hamur-choice-remove>×</button>}
+        </div>)}
+      </div>
+      {removable&&<p class="tui-type-meta" role="status" hidden={choices.length>0} data-hamur-choice-empty>{emptyLabel}</p>}
+    </>}
+  </fieldset>
+</tui-hamur-choice>
+<style>
+  .choice-unframed { border:0; padding-inline:0; }
+  .choice-chip { border:var(--tui-geometry-border) solid var(--tui-line); padding-inline:var(--tui-space-2); min-block-size:var(--tui-control-sm); }
+  .choice-chip:has(input:checked) { background:var(--tui-raised); color:var(--tui-accent); }
+  .choice-listbox { max-block-size:14rem; overflow:auto; border:var(--tui-geometry-border) solid var(--tui-line); padding:var(--tui-space-2); }
+  [data-hamur-tag-row] input { max-inline-size:25ch; }
+  [hidden] { display:none!important; }
+</style>
+<script>
+  class TuiHamurChoice extends HTMLElement {
+    #events?:AbortController;
+    connectedCallback(){
+      if(this.#events)return;
+      this.#events=new AbortController();
+      const options={signal:this.#events.signal};
+      const keeper=[...this.querySelectorAll<HTMLInputElement>('[data-hamur-retain]')];
+      const empty=this.querySelector<HTMLElement>('[data-hamur-choice-empty]');
+      const syncKeepers=()=>{
+        for(const mark of keeper){
+          const row=mark.closest<HTMLElement>('[data-hamur-choice-row]');
+          const remove=row?.querySelector<HTMLButtonElement>('[data-hamur-choice-remove]');
+          if(row)row.hidden=!mark.checked;
+          if(remove){remove.hidden=false;remove.disabled=mark.matches(':disabled');}
+        }
+        if(empty)empty.hidden=keeper.some(mark=>mark.checked);
+      };
+      if(keeper.length){
+        syncKeepers();
+        this.addEventListener('change',ev=>{if(ev.target instanceof HTMLInputElement&&keeper.includes(ev.target)){const mark=ev.target;syncKeepers();if(!mark.checked){const next=keeper.find(el=>el.checked&&!el.matches(':disabled'));if(next)next.focus();else if(empty){empty.tabIndex=-1;empty.focus();}}}},options);
+        this.addEventListener('click',ev=>{
+          if(!(ev.target instanceof Element)||!ev.target.closest('[data-hamur-choice-remove]'))return;
+          const input=ev.target.closest('[data-hamur-choice-row]')?.querySelector<HTMLInputElement>('[data-hamur-retain]');
+          if(!input||input.matches(':disabled'))return;
+          input.checked=false;
+          input.dispatchEvent(new Event('change',{bubbles:true}));
+          syncKeepers();
+          const next=this.querySelector<HTMLButtonElement>('[data-hamur-choice-row]:not([hidden]) [data-hamur-choice-remove]:not(:disabled)');
+          if(next)next.focus();else if(empty){empty.tabIndex=-1;empty.focus();}
+        },options);
+        keeper[0]?.form?.addEventListener('reset',()=>queueMicrotask(syncKeepers),options);
+      }
+      const input=this.querySelector<HTMLInputElement>('[data-hamur-tag-new]');
+      const template=this.querySelector<HTMLTemplateElement>('[data-hamur-tag-template]');
+      const list=this.querySelector<HTMLElement>('[data-hamur-tag-list]');
+      const state=this.querySelector<HTMLElement>('[data-hamur-tag-status]');
+      if(!input||!template||!list||!state)return;
+      const originals=[...list.children] as HTMLElement[];
+      const tags=()=>[...list.querySelectorAll<HTMLInputElement>('[data-hamur-tag]')];
+      const report=(s:string)=>{state.textContent=s;};
+      const sync=()=>{
+        tags().forEach((tag,i)=>{
+          tag.readOnly=this.dataset.choiceKind==='tags';
+          const row=tag.closest<HTMLElement>('[data-hamur-tag-row]');
+          const label=row?.querySelector('.sr-only');
+          if(label)label.textContent='Tag '+(i+1);
+          const button=row?.querySelector<HTMLButtonElement>('[data-hamur-tag-remove]');
+          if(button){button.hidden=false;button.setAttribute('aria-label','Remove '+(tag.value.trim()||'tag '+(i+1)));}
+        });
+      };
+      const validate=(field:HTMLInputElement)=>{
+        const v=field.value.trim().toLowerCase();
+        const duplicate=!!v&&tags().some(t=>t!==field&&t.value.trim().toLowerCase()===v);
+        field.setCustomValidity(duplicate?'This tag is already present.':'');
+        if(duplicate){field.setAttribute('aria-invalid','true');report('Duplicate tag. Enter a different value.');}
+        else field.removeAttribute('aria-invalid');
+        return !duplicate;
+      };
+      const add=()=>{
+        const value=input.value.trim();
+        if(!value){input.focus();return;}
+        if(!validate(input)){input.focus();return;}
+        const row=template.content.firstElementChild?.cloneNode(true);
+        if(!(row instanceof HTMLElement))return;
+        const tag=row.querySelector<HTMLInputElement>('[data-hamur-tag]');
+        if(!tag)return;
+        tag.value=value;list.append(row);input.value='';sync();input.focus();report('Tag added.');
+      };
+      this.querySelectorAll<HTMLButtonElement>('[data-hamur-tag-add],[data-hamur-tags-clear]').forEach(button=>button.hidden=false);
+      sync();
+      this.addEventListener('click',ev=>{
+        if(!(ev.target instanceof Element))return;
+        if(ev.target.closest('[data-hamur-tag-add]'))add();
+        if(ev.target.closest('[data-hamur-tags-clear]')){
+          list.replaceChildren();input.value='';validate(input);input.focus();report('All tags cleared.');
+        }
+        if(ev.target.closest('[data-hamur-tag-remove]')){
+          ev.target.closest('[data-hamur-tag-row]')?.remove();tags().forEach(validate);validate(input);
+          sync();input.focus();report('Tag removed.');
+        }
+      },options);
+      this.addEventListener('input',ev=>{
+        if(ev.target===input||ev.target instanceof HTMLInputElement&&ev.target.hasAttribute('data-hamur-tag')){
+          tags().forEach(validate);validate(input);sync();
+        }
+      },options);
+      this.addEventListener('keydown',ev=>{
+        if(ev.key!=='Enter'||ev.isComposing||!(ev.target instanceof HTMLInputElement))return;
+        if(ev.target===input){ev.preventDefault();add();}
+        else if(ev.target.hasAttribute('data-hamur-tag')&&!ev.target.readOnly){
+          ev.preventDefault();
+          if(validate(ev.target)){ev.target.value=ev.target.value.trim();sync();report('Tag updated.');}
+        }
+      },options);
+      input.form?.addEventListener('reset',()=>queueMicrotask(()=>{
+        list.replaceChildren(...originals);
+        tags().forEach(tag=>tag.value=tag.defaultValue);
+        input.value=input.defaultValue;tags().forEach(validate);validate(input);sync();report('Tags reset.');
+      }),options);
+    }
+    disconnectedCallback(){this.#events?.abort();this.#events=undefined;}
+  }
+  if(!customElements.get('tui-hamur-choice'))customElements.define('tui-hamur-choice',TuiHamurChoice);
+</script>
