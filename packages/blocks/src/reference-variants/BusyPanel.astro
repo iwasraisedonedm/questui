@@ -1,0 +1,106 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Layout='basic'|'buttons'|'badges'|'input'|'empty'|'pending'|'caption-overlay'|'full'|'inline'|'dots'|'card-overlay'|'colors';
+type Tone='primary'|'secondary'|'success'|'warning'|'danger'|'info';
+type Action={label:string; pendingLabel?:string; name?:string;value?:string;form?:string;disabled?:boolean;iconOnly?:boolean;variant?:'solid'|'outline'|'quiet'};
+type State={label:string;tone?:Tone;busy?:boolean};
+type Search={label:string;name:string;placeholder?:string;value?:string;form?:string;disabled?:boolean};
+type Props=HTMLAttributes<'div'>&{
+ layout?:Layout; label:string; busy?:boolean; description?:string; title?:string;
+ actions?:readonly Action[]; states?:readonly State[]; search?:Search;
+};
+const defaultLayout='basic' as Layout;
+const {layout=defaultLayout,label,busy=true,description,title,actions=[],states=[],search,class:className,...attributes}=Astro.props;
+const rootLabel=label || 'Loading';
+const wide=layout==='full';
+const overlay=layout==='caption-overlay'||layout==='card-overlay';
+const buttonLayout=layout==='buttons'||layout==='pending';
+const isNamedState=layout==='badges'||layout==='colors';
+const showBusyMark=(state:State)=>state.busy??busy;
+---
+<div {...attributes} class:list={['tui-busy-panel min-w-0',className]} data-loading-layout={layout}>
+  {buttonLayout ? <div class="tui-flow">
+    <div class="tui-inline-flow">
+      {actions.map(action=><button type={action.form||action.name?'submit':'button'} form={action.form} name={action.name} value={action.value}
+        disabled={(layout==='pending'&&busy)||action.disabled} aria-label={action.iconOnly?action.label:undefined} aria-busy={busy?'true':undefined}
+        data-loading-button={action.variant??'outline'} class="tui-action-contract inline-flex items-center gap-2 tui-size-sm px-2.5">
+        {busy&&<span class="busy-mark" aria-hidden="true"></span>}
+        {!action.iconOnly && (busy?(action.pendingLabel??action.label):action.label)}
+        {action.iconOnly&&!busy&&<span aria-hidden="true">↵</span>}
+      </button>)}
+    </div>
+    {busy&&<p role="status" class="sr-only">{rootLabel}</p>}
+  </div> : isNamedState ? <ul role="list" aria-label={rootLabel} class:list={['tui-flow',layout==='badges'&&'busy-badge-row']}>
+    {states.map(state=><li data-loading-tone={state.tone??'primary'} class:list={['tui-inline-flow',layout==='badges'&&'busy-badge']}>
+      {showBusyMark(state) && <span class="busy-mark" aria-hidden="true"></span>}
+      <span role={showBusyMark(state)?'status':undefined}>{state.label}</span>
+    </li>)}
+  </ul> : layout==='input'&&search ? <div class="tui-flow">
+    <label class="tui-field">
+      <span class="tui-label">{search.label}</span>
+      <span class="busy-input">
+        <input class="tui-control min-w-0 w-full" type="search" name={search.name} form={search.form} value={search.value}
+          disabled={search.disabled} placeholder={search.placeholder} />
+        {busy&&<span class="busy-addon" aria-hidden="true"><span class="busy-mark"></span></span>}
+      </span>
+    </label>
+    {busy&&<p role="status" class="sr-only">{rootLabel}</p>}
+  </div> : overlay ? <section class:list={['tui-frame tui-cell-inset min-w-0 busy-panel-overlay',layout==='card-overlay'&&'busy-compact-overlay']} aria-label={title??rootLabel}>
+    {busy&&<div class="busy-cover"><div role="status" class="busy-message">
+      <span class="busy-mark" aria-hidden="true"></span><span>{rootLabel}</span>
+    </div>{description&&<p class="tui-type-meta">{description}</p>}</div>}
+    <div class="tui-flow min-w-0" aria-busy={busy?'true':undefined} aria-hidden={busy?'true':undefined} inert={busy||undefined}>
+      {title&&<strong>{title}</strong>}<slot />
+    </div>
+  </section> : layout==='empty'||wide ? <section class:list={['tui-frame tui-cell-inset text-center busy-center',wide&&'busy-wide']} aria-label={title??rootLabel}>
+    {busy&&<div role="status" class="busy-message"><span class="busy-mark" aria-hidden="true"></span><span>{rootLabel}</span></div>}
+    {description&&<p class="tui-type-meta">{description}</p>}
+    {!busy&&<slot />}
+  </section> : busy ? <div role="status" class="tui-inline-flow">
+    {layout==='dots'?<span class="busy-dots" aria-hidden="true"><i></i><i></i><i></i></span>:<span class="busy-mark" aria-hidden="true"></span>}
+    <span class={layout==='basic'?'sr-only':undefined}>{rootLabel}</span>
+  </div> : <slot />}
+</div>
+
+<style>
+  .tui-busy-panel { --busy-ink:var(--tui-accent); }
+  [data-loading-tone="secondary"] { --busy-ink:var(--tui-muted); }
+  [data-loading-tone="success"] { --busy-ink:var(--tui-success); }
+  [data-loading-tone="warning"] { --busy-ink:var(--tui-warning); }
+  [data-loading-tone="danger"] { --busy-ink:var(--tui-danger); }
+  [data-loading-tone="info"] { --busy-ink:var(--tui-control-line); }
+  .busy-mark {
+    display:inline-block;flex:none;box-sizing:border-box;inline-size:var(--tui-space-4);block-size:var(--tui-space-4);
+    border:var(--tui-geometry-emphasis) solid var(--tui-line);border-block-start-color:var(--busy-ink);
+    animation:tui-busy-turn var(--tui-motion-slow) linear 3;
+  }
+  .busy-dots { display:inline-flex;align-items:center;gap:var(--tui-space-1); }
+  .busy-dots i { inline-size:var(--tui-space-1);block-size:var(--tui-space-1);background:var(--busy-ink);animation:tui-busy-pulse var(--tui-motion-normal) ease-in-out 3 alternate; }
+  .busy-dots i:nth-child(2) { animation-delay:var(--tui-motion-fast); }
+  .busy-dots i:nth-child(3) { animation-delay:var(--tui-motion-normal); }
+  .busy-badge-row { display:flex;flex-wrap:wrap;gap:var(--tui-space-2); }
+  .busy-badge { border:var(--tui-geometry-border) solid var(--tui-line);padding-inline:var(--tui-space-2);font-size:var(--tui-type-xs); }
+  [data-loading-button] { border:var(--tui-geometry-border) solid var(--tui-control-line); }
+  [data-loading-button="solid"] { background:var(--tui-accent);color:var(--tui-bg); }
+  [data-loading-button="solid"] .busy-mark { border-color:var(--tui-bg);border-block-start-color:var(--tui-accent-strong); }
+  [data-loading-button="quiet"] { background:var(--tui-panel); }
+  .busy-input { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;min-inline-size:0; }
+  .busy-addon { display:grid;place-items:center;padding-inline:var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-control-line);border-inline-start:0; }
+  .busy-center { display:grid;place-content:center;gap:var(--tui-space-2);min-block-size:var(--tui-space-12); }
+  .busy-wide { min-block-size:calc(var(--tui-space-12)*2); }
+  .busy-center .busy-message,.busy-cover .busy-message { display:grid;justify-items:center;gap:var(--tui-space-2); }
+  .busy-panel-overlay { position:relative;min-block-size:calc(var(--tui-space-12)*1.5); }
+  .busy-compact-overlay { min-block-size:var(--tui-space-12); }
+  .busy-cover {
+    position:absolute;inset:0;z-index:1;display:grid;place-content:center;text-align:center;
+    padding:var(--tui-space-2);background:color-mix(in srgb,var(--tui-bg) 93%,transparent);
+  }
+  @keyframes tui-busy-turn { to { transform:rotate(360deg); } }
+  @keyframes tui-busy-pulse { from { opacity:.3; } to { opacity:1; } }
+  @media (prefers-reduced-motion:reduce),(forced-colors:active) { .busy-mark,.busy-dots i { animation:none; } }
+  @media (forced-colors:active) {
+    .busy-mark { border-block-start-color:Highlight; }
+    .busy-dots i { background:CanvasText; }
+    .busy-cover { background:Canvas; }
+  }
+</style>
