@@ -15,6 +15,9 @@ Entries with an **Install this variant** link have their own registry payload,
 including the declared preset and its source closure. The first installed
 family is ReUI's eight aspect-ratio frames. Supply your own accessible
 media through the default slot; the artwork in the gallery is just a preview.
+Each exact recipe has an **Install command** in the gallery. Build the
+registry from this repository first, then run the command with the path to
+your Astro project. Omit `--apply` to preview the file changes.
 For the separate 9ui/UIAble production recipe effort, see
 [Reference patterns](REFERENCE-PATTERNS.md).
 

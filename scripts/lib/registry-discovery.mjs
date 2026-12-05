@@ -15,11 +15,17 @@ const categories = (item) =>
   Array.isArray(item.categories) ? item.categories.filter((category) => typeof category === 'string') : [];
 const facts = (item) => {
   const kind = kindOf(item);
+  const variantDocs =
+    kind === 'block' &&
+    item.name.startsWith('variant-') &&
+    item.meta?.docsUrl === '/reference-variants/#' + item.name.slice('variant-'.length)
+      ? item.meta.docsUrl
+      : null;
   const docsUrl =
     kind === 'theme'
       ? '/design-system/'
       : kind === 'block'
-        ? '/blocks/' + item.name.slice(6) + '/'
+        ? variantDocs ?? '/blocks/' + item.name.slice(6) + '/'
         : item.name.startsWith('widget-') && /^\/widgets\/\d{2}\/#[a-z0-9-]+$/.test(item.meta?.docsUrl ?? '')
           ? item.meta.docsUrl
           : '/components/#usage-' + item.name;

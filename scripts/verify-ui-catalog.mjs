@@ -55,6 +55,7 @@ const local = (url) => {
   }
 };
 const entries = new Map();
+const screenshots = new Set();
 const key = (name) =>
   name
     .normalize('NFKC')
@@ -63,6 +64,7 @@ const key = (name) =>
 const crossType = new Map();
 for (const dir of directories) {
   local('/catalog/' + dir.id + '/');
+  const categoryHtml = readFileSync(join(dist, 'catalog', dir.id, 'index.html'), 'utf8');
   local(dir.gallery);
   const records = items(dir);
   assert.equal(records.length, dir.count);
@@ -80,6 +82,17 @@ for (const dir of directories) {
   for (const item of records) {
     local(item.preview);
     if (item.registryUrl) local(item.registryUrl);
+    if (item.screenshot) {
+      local(item.screenshot);
+      assert.ok(item.screenshot.startsWith('/catalog-visuals/' + dir.id + '/'), 'Wrong screenshot category');
+      assert.ok(!screenshots.has(item.screenshot), 'Reused screenshot: ' + item.screenshot);
+      screenshots.add(item.screenshot);
+      const image = readFileSync(join(dist, item.screenshot));
+      assert.equal(image.subarray(0, 4).toString(), 'RIFF');
+      assert.equal(image.subarray(8, 12).toString(), 'WEBP');
+      assert.equal(image.readUInt32LE(4) + 8, image.length);
+      assert.ok(categoryHtml.includes('href="' + item.screenshot + '"'), 'Missing visible screenshot link');
+    }
     const identity = dir.title + '/' + item.id;
     entries.set(identity, item);
     const name = key(item.title);
@@ -97,5 +110,5 @@ for (const group of sharedNames) {
   }
 }
 console.log(
-  `UI catalog verified: ${entries.size} entries across ${directories.length} categories; ${sharedNames.length} cross-category name groups.`,
+  `UI catalog verified: ${entries.size} entries across ${directories.length} categories; ${sharedNames.length} cross-category name groups; ${screenshots.size} screenshot links.`,
 );
