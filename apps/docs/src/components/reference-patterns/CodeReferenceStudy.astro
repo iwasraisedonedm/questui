@@ -1,0 +1,121 @@
+---
+import { Badge, Button } from 'questui';
+interface Props{id:string;index:number}
+const {id,index}=Astro.props;
+const n=index+1;
+const baseline=['export type Job = { id: string; state: string };','', 'export function inspect(job: Job) {','  if (job.state !== "ready") {','    return { ok: false, reason: "not ready" };','  }','  return { ok: true, id: job.id };','}'];
+const diff=['--- a/workspace.ts','+++ b/workspace.ts','@@ -1,3 +1,3 @@','-const limit = 10;','+const limit = 20;',' const mode = "preview";',' export { limit, mode };'];
+const term=['$ questui doctor','[OK] tokens loaded','[OK] checked 12 fixtures','[WARN] two fixtures use sample data','✓ Completed in 52 ms'];
+const agent=['// Preview assistant output','const report = await inspectWorkspace();','if (report.warnings.length) {','  console.log(report.warnings.join("\\n"));','}','export default report;'];
+const samples:Record<number,string[]>={
+ 3:agent,4:['// Suggested helper','export function format(value: number) {','  return Intl.NumberFormat("en").format(value);','}'],
+ 5:diff,6:diff,9:term,10:[...baseline,...baseline,...baseline],11:['const region: string = 42;','// TS2322: number is not assignable to string','export { region };'],
+ 13:[...baseline,'export const ready = "ready";'],14:baseline,16:diff,17:['const longLabel = "Local preview labels wrap safely without hiding the remainder of a long configuration value.";'],
+ 18:diff,19:[':root {','  --tui-accent: var(--terminal-accent);','  --tui-panel: var(--terminal-panel);','}'],
+ 20:baseline,21:term,22:diff,23:baseline,24:['const region: string = 42;','export { region };'],25:baseline,26:[...baseline,...baseline,...baseline],27:[...term,'[PASS] 12 assertions · [SKIP] 2 offline checks'],
+};
+const lines=samples[n]??baseline;
+const diffStyle=[5,6,16,18,22].includes(n);
+const terminal=[9,21,27].includes(n);
+const highlighted=[7,8,15,25].includes(n);
+const clickable=[8,12].includes(n);
+const file=terminal?'terminal.log':n===19?'tokens.css':'workspace.ts';
+---
+<section aria-labelledby={id+'-code-title'} data-code-study data-style={n} class:list={['code-study tui-frame',n===20&&'code-study--dark']} data-tui-theme={n===20?'tokyo-night-dark':undefined}>
+ <header class="code-study-header">
+  <p id={id+'-code-title'} class="tui-type-label">{file}</p>
+  <Badge tone="accent">{terminal?'shell':n===19?'css':diffStyle?'diff':'ts'}</Badge>
+  <Button size="sm" variant="outline" data-code-copy>Copy</Button>
+ </header>
+ {n===4&&<p class="tui-type-meta px-2">Assistant / Suggested solution</p>}
+ {n===5&&<p class="tui-type-meta px-2">workspace.ts · +1 / −1</p>}
+ {n===13&&<label class="tui-flow px-2">Search in file <input class="tui-control" type="search" data-code-search placeholder="Search for ready…"/></label>}
+ {n===14&&<div class="tui-inline-flow px-2"><Button size="sm" variant="outline" aria-pressed="true" data-code-file="ts">workspace.ts</Button><Button size="sm" variant="outline" aria-pressed="false" data-code-file="json">settings.json</Button></div>}
+ {n===16&&<div class="tui-inline-flow px-2"><Badge>Before</Badge><Badge tone="success">After</Badge></div>}
+ {n===23&&<Button size="sm" variant="outline" aria-expanded="true" aria-controls={id+'-code'} data-code-fold>Fold body</Button>}
+ <div id={id+'-code'} class:list={['code-study-view',[10,26].includes(n)&&'code-study-view--scroll',n===17&&'code-study-view--wrap']} tabindex={n===10||n===26?0:undefined} aria-label="Code output">
+   <ol aria-label="Code lines">
+    {lines.map((line,i)=><li data-code-line={i+1} data-foldable={n===23&&i>2&&i<7?'':undefined}
+     class:list={[highlighted&&[2,3,6].includes(i)&&'line-focus',diffStyle&&line.startsWith('+')&&'line-added',diffStyle&&line.startsWith('-')&&'line-removed',n===27&&line.includes('[WARN]')&&'line-warn',n===27&&line.includes('[OK]')&&'line-added']}>
+     {clickable?<button type="button" data-code-select aria-pressed="false" aria-label={'Select line '+(i+1)}>{i+1}</button>:<span aria-hidden="true">{i+1}</span>}
+     <code>{line||' '}</code>
+    </li>)}
+   </ol>
+ </div>
+ {n===3&&<Button size="sm" variant="outline" data-code-stream>Replay stream</Button>}
+ {n===8&&<p class="tui-type-meta px-2">Choose a numbered line to inspect it.</p>}
+ {n===11&&<div class="tui-inline-flow px-2"><Badge tone="danger">TS2322</Badge><Button size="sm" data-code-fix>Apply local fix</Button></div>}
+ {n===17&&<Button size="sm" variant="outline" data-code-wrap aria-pressed="true">Soft wrap</Button>}
+ {n===22&&<div class="tui-inline-flow px-2"><Button size="sm" data-diff-action="accept">Accept patch</Button><Button size="sm" variant="outline" data-diff-action="reject">Reject patch</Button></div>}
+ {n===24&&<Button size="sm" data-code-fix>Preview suggested fix</Button>}
+ <p role="status" class="tui-type-meta px-2" data-code-status></p>
+</section>
+<style>
+ .code-study{display:grid;gap:var(--tui-space-1);min-inline-size:0;max-inline-size:100%;position:relative;}
+ .code-study-header{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tui-space-1);padding:var(--tui-space-2);border-block-end:var(--tui-geometry-border) solid var(--tui-line);}
+ .code-study-header :global(button){margin-inline-start:auto;}
+ .code-study-view{overflow:auto;background:var(--tui-bg);color:var(--tui-fg);min-inline-size:0;}
+ .code-study-view--scroll{max-block-size:12rem;}
+ .code-study-view li{display:grid;grid-template-columns:3ch minmax(max-content,1fr);gap:var(--tui-space-1);padding-inline:var(--tui-space-1);white-space:pre;}
+ .code-study-view li[hidden]{display:none;}
+ .code-study-view--wrap li{grid-template-columns:3ch minmax(0,1fr);white-space:pre-wrap;overflow-wrap:anywhere;}
+ .code-study-view li>span{color:var(--tui-muted);}
+ .code-study-view li>button{min-block-size:var(--tui-control-sm);}
+ .code-study-view li:has(button[aria-pressed=true]),.line-focus{background:var(--tui-raised);}
+ .line-added{color:var(--tui-success);}
+ .line-removed{color:var(--tui-danger);}
+ .line-warn{color:var(--tui-warning);}
+</style>
+<script>
+ const activeReplays=new WeakMap<Element,number>();
+ function codeStatus(root:Element,text:string){const s=root.querySelector('[data-code-status]');if(s)s.textContent=text;}
+ document.addEventListener('input',e=>{
+  const f=e.target;if(!(f instanceof HTMLInputElement)||!f.hasAttribute('data-code-search'))return;
+  const root=f.closest('[data-code-study]');if(!root)return;
+  const q=f.value.trim().toLowerCase();let shown=0;
+  for(const line of root.querySelectorAll<HTMLElement>('[data-code-line]')){line.hidden=!line.querySelector('code')?.textContent?.toLowerCase().includes(q);if(!line.hidden)shown++;}
+  codeStatus(root,shown+' matching lines.');
+ });
+ document.addEventListener('click',async e=>{
+  const button=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null;
+  const root=button?.closest<HTMLElement>('[data-code-study]');if(!button||!root)return;
+  const lines=[...root.querySelectorAll<HTMLElement>('[data-code-line]')],view=root.querySelector('.code-study-view');
+  if(button.hasAttribute('data-code-copy')){
+   try{await navigator.clipboard.writeText(lines.map(row=>row.querySelector('code')?.textContent??'').join('\n'));codeStatus(root,'Copied.');}
+   catch{codeStatus(root,'Clipboard unavailable. You can select the code manually.');}
+  }else if(button.hasAttribute('data-code-select')){
+   const on=button.getAttribute('aria-pressed')==='true';button.setAttribute('aria-pressed',String(!on));
+   codeStatus(root,on?'Line deselected.':'Selected line '+button.textContent+'.');
+  }else if(button.hasAttribute('data-code-fold')){
+   const folded=button.getAttribute('aria-expanded')==='true';button.setAttribute('aria-expanded',String(!folded));
+   for(const line of lines.filter(x=>x.hasAttribute('data-foldable')))line.hidden=folded;
+   button.textContent=folded?'Expand body':'Fold body';codeStatus(root,folded?'Body folded.':'Body expanded.');
+  }else if(button.hasAttribute('data-code-wrap')){
+   const wrap=view?.classList.toggle('code-study-view--wrap');button.setAttribute('aria-pressed',String(wrap));
+  }else if(button.hasAttribute('data-code-file')){
+   const json=button.dataset.codeFile==='json';
+   const title=root.querySelector('.code-study-header p');if(title)title.textContent=json?'settings.json':'workspace.ts';
+   for(const b of root.querySelectorAll('button[data-code-file]'))b.setAttribute('aria-pressed',String(b===button));
+   for(const [i,line] of lines.entries()){
+    const code=line.querySelector('code');if(!code)continue;if(!line.dataset.original)line.dataset.original=code.textContent??' ';
+    line.hidden=json&&i>3;
+    code.textContent=json?(['{','  "mode": "preview",','  "jobs": 4','}'][i]??' '):line.dataset.original;
+   }
+   codeStatus(root,json?'Opened settings.json.':'Opened workspace.ts.');
+  }else if(button.hasAttribute('data-code-fix')){
+   const first=lines[0]?.querySelector('code');if(first)first.textContent='const region: string = "west";';
+   if(root.dataset.style==='11'&&lines[1])lines[1].hidden=true;
+   codeStatus(root,'Applied to this preview. No file was changed.');
+  }else if(button.dataset.diffAction){
+   const accept=button.dataset.diffAction==='accept';
+   for(const line of lines)line.hidden=accept?line.classList.contains('line-removed'):line.classList.contains('line-added');
+   codeStatus(root,accept?'Patch accepted in this preview.':'Patch rejected in this preview.');
+  }else if(button.hasAttribute('data-code-stream')){
+   const previous=activeReplays.get(root);if(previous)window.clearInterval(previous);
+   if(matchMedia('(prefers-reduced-motion:reduce)').matches){for(const line of lines)line.hidden=false;codeStatus(root,'All lines shown.');return;}
+   for(const line of lines)line.hidden=true;
+   let i=0;const timer=window.setInterval(()=>{const line=lines[i++];if(line)line.hidden=false;else{window.clearInterval(timer);activeReplays.delete(root);codeStatus(root,'Finished streaming fixture code.');}},90);
+   activeReplays.set(root,timer);
+  }
+ });
+</script>

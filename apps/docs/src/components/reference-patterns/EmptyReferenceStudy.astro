@@ -1,0 +1,74 @@
+---
+import { Button, EmptyState, Input } from 'questui';
+interface Props{id:string;index:number}
+const {id,index}=Astro.props;
+const n=index+1;
+type Entry=[title:string,detail:string,mark:string,primary?:string,secondary?:string];
+const fixtures:Entry[]=[
+ ['No projects yet','Start a local workspace or import an existing project.','[▤]','Import project'],
+ ['No results found','Try a different query or remove filters.','[⌕]','Try again'],
+ ['404 · Not found','Search for a page or return to the component catalog.','[404]','Contact support'],
+ ['Nothing to see here','Get started by creating your first post.','[+]','Create a post'],
+ ['No documents yet','Recent documents will be listed here.','[▤]','Create document'],
+ ['Upload files','Drop a file here or use the file picker.','[↑]'],
+ ['Inbox zero','You are all caught up.','[✉]'],
+ ['No team members','Invite someone to start collaborating.','[@]','Invite member'],
+ ['No notifications','New updates will show up here.','[!]'],
+ ['No data yet','Connect a data source to see reporting.','[▥]','Connect data source'],
+ ['No bookmarks','Save items to find them quickly later.','[☆]'],
+ ['All clear','Your to-do list is empty.','[✓]','Add task'],
+ ['No automations yet','Create an automation for repeatable work.','[⚙]','Create automation'],
+ ['Be the first to share a thought','Start a conversation with the team.','[≡]','Add comment'],
+ ['No products','Add a product to populate the catalog.','[▣]','Add product'],
+ ['Looking for something?','Search file names and tags to find a matching document.','[⌕]','Search files'],
+ ['No messages yet','Send a message to start the conversation.','[···]','Send a message'],
+ ['No payment methods','Add a method before making a purchase.','[$]','Add payment method'],
+ ['No integrations','Connect the tools your workspace already uses.','[□─□]','Browse integrations','Learn more'],
+ ['No upcoming events','Schedule an event to populate your calendar.','[▦]','Create event'],
+];
+const fixture=fixtures[index];
+const tops:Record<number,string>={5:'Recent documents',8:'Team members',12:'Tasks / track and manage to-dos',14:'Comments',20:'Calendar'};
+const art:Record<number,string[]>={5:['┌─ ▤ ─┐','├─ ▤ ─┤','└─────┘'],10:['▂ ▃ · ▆ ·'],13:['[IN] → [·] → [OUT]'],14:['[·] ─────────','    ─────── [·]'],15:['┌───┐','│ ▣ ├─┐','└───┤ │','    └─┘'],16:['[▤]  [⌕]  [▤]'],17:['┌─ … ┐','└──┬─┘','   └─ … ─┐','     └───┘'],18:['┌─────────┐','│ ▣  **** │','└─────────┘'],19:['[□]──[·]──[□]'],20:['S M T W T F S','· · · · · · ·','· · · · · · ·']};
+---
+{fixture&&<div class="tui-flow" data-empty-reference data-drop-files={n===6?'':undefined} aria-describedby={id+'-feedback'}>
+ {tops[n]&&<p class="tui-type-label">{tops[n]}</p>}
+ <EmptyState label={fixture[0]} description={fixture[1]} glyph={fixture[2]} class:list={['empty-ref',[2,6].includes(n)&&'empty-ref--dashed']}>
+  <div slot="actions" class="tui-inline-flow justify-center">
+   {art[n]&&<pre aria-hidden="true" class="empty-ref-art">{art[n].join('\n')}</pre>}
+   {[3,16].includes(n)&&<label class="tui-flow"><span class="tui-type-meta">Search {n===3?'pages':'files'}</span><Input type="search" size="sm" placeholder={n===3?'Find a page…':'Find a file…'} data-empty-query/></label>}
+   {n===6&&<label class="tui-flow"><span>Choose files</span><Input type="file" size="sm" multiple data-empty-file /></label>}
+   {fixture[3]&&<Button size="sm" variant="outline" data-empty-action={fixture[3]}>{fixture[3]}</Button>}
+   {fixture[4]&&<Button size="sm" variant="quiet" href="/reference-patterns/">{fixture[4]}</Button>}
+  </div>
+ </EmptyState>
+ <p role="status" class="tui-type-meta" id={id+'-feedback'} data-empty-feedback></p>
+</div>}
+<style>
+ :global(.empty-ref){border-style:solid;min-inline-size:0;}
+ :global(.empty-ref.empty-ref--dashed){border-style:dashed;}
+ [data-drop-files][data-drag-active] :global(.empty-ref){border-color:var(--tui-accent);background:var(--tui-raised);}
+ .empty-ref-art{flex-basis:100%;margin:0;color:var(--tui-accent);line-height:1.2;}
+</style>
+<script>
+ document.addEventListener('click',e=>{
+  const a=e.target instanceof Element?e.target.closest<HTMLElement>('[data-empty-action]'):null;
+  const root=a?.closest('[data-empty-reference]'),result=root?.querySelector('[data-empty-feedback]');
+  if(!a||!result)return;
+  const query=root?.querySelector<HTMLInputElement>('[data-empty-query]');
+  result.textContent=query?.value?'No preview fixtures match “'+query.value+'”.':a.dataset.emptyAction+' opened in the local preview.';
+ });
+ const reportFiles=(root:Element,files:FileList|null)=>{
+  const result=root.querySelector('[data-empty-feedback]');
+  if(result)result.textContent=files?.length?Array.from(files).map(f=>f.name).join(', ')+' selected locally; no upload.':'No files selected.';
+ };
+ for(const drop of document.querySelectorAll<HTMLElement>('[data-drop-files]')){
+  drop.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();drop.dataset.dragActive='';}});
+  drop.addEventListener('dragleave',e=>{if(!(e.relatedTarget instanceof Node&&drop.contains(e.relatedTarget)))delete drop.dataset.dragActive;});
+  drop.addEventListener('drop',e=>{e.preventDefault();delete drop.dataset.dragActive;reportFiles(drop,e.dataTransfer?.files??null);});
+ }
+ document.addEventListener('change',e=>{
+  const field=e.target;
+  if(!(field instanceof HTMLInputElement)||!field.hasAttribute('data-empty-file'))return;
+  const root=field.closest('[data-empty-reference]');if(root)reportFiles(root,field.files);
+ });
+</script>

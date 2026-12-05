@@ -1,0 +1,19 @@
+# ReUI and Hamur reference gallery
+
+Open the docs site at `/reference-variants/` to browse the 1,265 ReUI and
+131 Hamur source examples. The [gallery source](../../apps/docs/src/pages/reference-variants/index.astro)
+and [source index](../../apps/docs/src/lib/catalog/reference-variants.mjs)
+live in this repository. Individual WebP screenshots are in
+[the gallery assets folder](../../apps/docs/public/catalog-visuals/reference-variants).
+The built `/reference-variants.json` index gives each example's source,
+preview anchor, screenshot path and component registry links.
+
+The gallery contains 28 additional quesTUI studies, excluded from the 1,396
+upstream matches. The registry links identify reusable components; they
+are not proof of an independent installable recipe for every screenshot.
+For the separate 9ui/UIAble production recipe effort, see
+[Reference patterns](REFERENCE-PATTERNS.md).
+
+For new or visually changed variants, commit the source, stable preview
+anchor, source mapping, and an individual screenshot together. Link the
+preview and screenshot from the gallery index.

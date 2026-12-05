@@ -1,0 +1,99 @@
+---
+import { Button, Tabs } from 'questui';
+interface Props{id:string;index:number;family:'pagination'|'tabs'}
+const {id,index,family}=Astro.props;
+const n=index+1;
+const hasJump=[5,14].includes(n);
+const hasSizes=[12,15].includes(n);
+const pageInfo=[8,9,12,15].includes(n);
+const simple=[7,8,9,12,13,15].includes(n);
+const initial=n===10?7:n===2?2:1;
+const tabLabels=[
+ ['Overview','Settings','Activity'],['Account','Password','Notifications'],['Identity','Security','Devices'],['Profile','Signals','Preferences'],
+ ['▦ Dashboard','@ Account','⚙ Settings'],['▤ Files','▥ Reports','≡ Logs'],['Inbox [4]','Unread [2]','Archive'],
+ ['⌂ Overview','▣ Projects','⚙ Settings'],['Daily','Weekly','Monthly'],
+][index]??[];
+---
+{family==='tabs'?<div class:list={['nav-study',n===2||n===4?'nav-study--line':'',n===6?'nav-study--full':'',n===9?'nav-study--segments':'']} data-vertical-tabs={[3,4,8].includes(n)?'':undefined}>
+ <Tabs label="Workspace views" tabs={tabLabels.map((label,i)=>({id:String(i),label,content:'Active view: '+label.replace(/^[^\p{L}\p{N}]+/u,'')+'.'}))}/>
+</div>:<div class:list={['tui-flow',n===6&&'tui-frame p-2']} data-pages-root data-current={initial} data-page-size="10" data-total-rows="100">
+ {n===6&&<p class="tui-type-label">Results</p>}
+ <nav aria-label="Demo pagination" class:list={['entry-pages',n===8&&'entry-pages--center',n===9&&'entry-pages--info-left',n===11&&'entry-pages--strip',n===14&&'entry-pages--wide']}>
+  {[12,13].includes(n)&&<Button size="sm" variant="outline" data-page-step="first" aria-label="First page">«</Button>}
+  <Button size="sm" variant="outline" data-page-step="previous" aria-label="Previous page" disabled={initial===1}>{[1,3,6].includes(n)?'‹ Previous':'‹'}</Button>
+  {!simple&&<span class="entry-pages-list">{[1,2,3,4,5,...(n===10?[7,8,9,10]:[])].map(value=><button type="button" data-page={value} aria-label={'Page '+value} aria-current={value===initial?'page':undefined}>{value}</button>)}{n===10&&<span aria-hidden="true">…</span>}</span>}
+  {pageInfo&&<span class="tui-type-meta entry-page-info" data-page-info>Page {initial} of 10</span>}
+  {n===13&&<label class="tui-inline-flow">Page <select class="tui-control" data-page-select>{Array.from({length:10},(_,i)=><option value={i+1}>{i+1}</option>)}</select></label>}
+  <Button size="sm" variant="outline" data-page-step="next" aria-label="Next page">{[1,3,6].includes(n)?'Next ›':'›'}</Button>
+  {[12,13].includes(n)&&<Button size="sm" variant="outline" data-page-step="last" aria-label="Last page">»</Button>}
+ </nav>
+ {hasJump&&<form data-page-jump class="tui-inline-flow"><label for={id+'-go'}>Go to page</label><input class="tui-control" id={id+'-go'} type="number" min="1" max="10" value={initial} required /><Button size="sm" type="submit">Go</Button></form>}
+ {hasSizes&&<label class="tui-inline-flow">Rows per page <select class="tui-control" data-page-size-select>{[10,20,25,50,100].map(value=><option value={value}>{value} / page</option>)}</select></label>}
+ <p class="tui-type-meta" role="status" data-page-display>Showing {(initial-1)*10+1}–{initial*10} of 100 records.</p>
+</div>}
+<style>
+ .entry-pages,.entry-pages-list{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tui-space-1);}
+ .entry-pages--center{justify-content:center;}
+ .entry-pages--info-left .entry-page-info{order:-1;}
+ .entry-pages--wide{justify-content:space-between;}
+ .entry-pages--strip .entry-pages-list{border:var(--tui-geometry-border) solid var(--tui-line);}
+ .entry-pages-list button{min-block-size:var(--tui-control-sm);min-inline-size:var(--tui-control-sm);border:var(--tui-geometry-border) solid transparent;}
+ .entry-pages-list button:hover{border-color:var(--tui-control-line);}
+ .entry-pages-list button[aria-current=page]{background:var(--tui-accent);color:var(--tui-bg);}
+ [data-page-jump] input{inline-size:8ch;max-inline-size:100%;}
+ [data-vertical-tabs] :global(.tui-tabs){display:grid;grid-template-columns:minmax(9ch,1fr) minmax(0,2fr);gap:var(--tui-space-2);}
+ [data-vertical-tabs] :global([role=tablist]:not([hidden])){display:grid;align-content:start;}
+ .nav-study--line :global([role=tab][aria-selected=true]){background:transparent;color:var(--tui-accent);border-block-end:var(--tui-geometry-border) solid currentColor;}
+ .nav-study--full :global([role=tab]){flex:1;}
+ .nav-study--segments :global([role=tablist]){background:var(--tui-panel);padding:var(--tui-space-1);}
+</style>
+<script>
+ function navigation(){
+  for(const wrapper of document.querySelectorAll<HTMLElement>('[data-vertical-tabs]')){
+   if(wrapper.dataset.ready)continue;wrapper.dataset.ready='1';
+   const list=wrapper.querySelector('[role=tablist]');list?.setAttribute('aria-orientation','vertical');
+   list?.addEventListener('keydown',e=>{
+    if(!(e instanceof KeyboardEvent)||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+    if(!(e.target instanceof HTMLButtonElement))return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.stopImmediatePropagation();return;}
+    e.preventDefault();
+    const tabs=[...list.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];const i=tabs.indexOf(e.target);
+    const next=tabs[(i+(e.key==='ArrowDown'?1:-1)+tabs.length)%tabs.length];next?.click();next?.focus();
+   },true);
+  }
+  for(const root of document.querySelectorAll<HTMLElement>('[data-pages-root]')){
+   if(root.dataset.ready)continue;root.dataset.ready='1';
+   const pages=()=>Math.ceil(100/Number(root.dataset.pageSize??10));
+   const choose=(value:number)=>{
+    if(!Number.isFinite(value))return;
+    const total=pages(),page=Math.max(1,Math.min(total,Math.floor(value))),size=Number(root.dataset.pageSize??10);
+    root.dataset.current=String(page);
+    for(const button of root.querySelectorAll<HTMLButtonElement>('button[data-page]')){
+     const n=Number(button.dataset.page);button.hidden=n>total;
+     if(n===page)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+    }
+    for(const button of root.querySelectorAll<HTMLButtonElement>('button[data-page-step]'))button.disabled=['first','previous'].includes(button.dataset.pageStep??'')?page===1:page===total;
+    const info=root.querySelector('[data-page-info]');if(info)info.textContent='Page '+page+' of '+total;
+    const out=root.querySelector('[data-page-display]');if(out)out.textContent='Showing '+((page-1)*size+1)+'–'+Math.min(100,page*size)+' of 100 records.';
+    const select=root.querySelector<HTMLSelectElement>('[data-page-select]');if(select)select.value=String(page);
+    const jump=root.querySelector<HTMLInputElement>('[data-page-jump] input');if(jump){jump.max=String(total);jump.value=String(page);}
+   };
+   root.addEventListener('click',e=>{
+    const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button[data-page],button[data-page-step]'):null;if(!b)return;
+    const current=Number(root.dataset.current??1),step=b.dataset.pageStep;
+    choose(b.dataset.page?Number(b.dataset.page):step==='first'?1:step==='last'?pages():current+(step==='next'?1:-1));
+   });
+   root.addEventListener('change',e=>{
+    const select=e.target;if(!(select instanceof HTMLSelectElement))return;
+    if(select.hasAttribute('data-page-size-select')){root.dataset.pageSize=select.value;choose(1);}
+    else if(select.hasAttribute('data-page-select'))choose(Number(select.value));
+   });
+   root.addEventListener('submit',e=>{
+    if(!(e.target instanceof HTMLFormElement)||!e.target.hasAttribute('data-page-jump'))return;
+    e.preventDefault();choose(e.target.querySelector('input')?.valueAsNumber??NaN);
+   });
+   choose(Number(root.dataset.current??1));
+  }
+ }
+ navigation();document.addEventListener('astro:page-load',navigation);
+</script>

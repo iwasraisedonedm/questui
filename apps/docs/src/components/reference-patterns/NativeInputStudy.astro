@@ -1,0 +1,82 @@
+---
+import { Badge, Button, Input, Tooltip } from 'questui';
+interface Props {id:string;index:number}
+type Field=[label:string,type?:'text'|'email'|'password'|'tel'|'url'|'number'|'date'|'file'|'time'|'color'|'range'|'search',placeholder?:string,value?:string];
+const {id,index}=Astro.props;
+const n=index+1;
+const definitions:Field[]=[
+ ['Basic input','text','Basic input'],['Email','email','name@example.com'],['Username','text','Enter your username'],
+ ['Email','email',undefined,'name@example.com'],['Email','email',undefined,'example@'],['Description','text','Description of your project'],
+ ['Password','password'],['Phone','tel','+1 (555) 123-4567'],['URL','url','https://example.com'],['Number','number','123'],
+ ['Date','date'],['File','file'],['Company','text','Wotso Inc.'],['Time','time'],['Phone','tel','+1 (555) 123-4567'],
+ ['Username','text','johndoe'],['API key','text','Enter a preview key'],['Middle name','text','Alexander'],
+ ['Password','password'],['Full name','text','John Doe'],['Security code','text','Enter your security code'],['Password','password','Enter password'],
+ ['Secure password','password','Create a strong password'],['Pulsed background','text','Animation stops on focus…'],['Custom focus','text','Green focus ring'],
+ ['Subtle background','text','Enter text…'],['Bottom border only','text','Type here…'],['Theme color','color',undefined,'#3b82f6'],['Volume','range',undefined,'40'],
+ ['Search','search','Search everything…'],['Invisible input','text','Type here…'],
+];
+const field=definitions[index];
+const aid=id+'-help';
+const descriptions:Record<number,string>={3:'Use a unique public name.',5:'Enter a valid email address.',21:'Use at least 6 characters. Only digits are allowed.',22:'Use at least 8 characters.'};
+const klass:Record<number,string>={20:'field-inline',24:'field-pulse',25:'field-focus',26:'field-subtle',27:'field-bottom',30:'field-search',31:'field-invisible'};
+---
+{field&&<div class:list={['tui-flow',klass[n]]} data-input-study data-input-index={n}>
+ <div class="tui-inline-flow">
+  <label class="tui-type-label" for={id+'-field'}>{field[0]}{n===13&&<span class="text-terminal-danger" aria-hidden="true"> *</span>}</label>
+  {n===16&&<Tooltip content="Your public handle. Letters and digits work."><span>[?]</span></Tooltip>}
+  {n===17&&<Badge tone="accent">New</Badge>}
+  {n===18&&<Badge>Optional</Badge>}
+  {n===19&&<a href="/reference-patterns/" class="underline text-terminal-accent">Password help</a>}
+ </div>
+ <div class:list={['input-study-line',n===30&&'input-study-search']}>
+  {n===30&&<span aria-hidden="true">⌕</span>}
+  <Input id={id+'-field'} type={field[1]} placeholder={field[2]} value={field[3]} disabled={n===4} required={n===13||n===15} maxlength={n===6?80:undefined} min={n===29?0:undefined} max={n===29?100:undefined} aria-describedby={descriptions[n]?aid:undefined} aria-invalid={n===5||n===21?'true':undefined} data-study-field />
+  {n===19&&<Button size="sm" variant="outline" aria-controls={id+'-field'} aria-pressed="false" data-password-toggle>Show</Button>}
+ </div>
+ {n===15&&<div class="grid gap-1"><label for={id+'-country'}>Country</label><select class="tui-control" id={id+'-country'}><option>United States</option><option>United Kingdom</option><option>Canada</option></select><label for={id+'-address'}>Address</label><Input id={id+'-address'} placeholder="123 Main Street" autocomplete="street-address" /></div>}
+ {descriptions[n]&&<p id={aid} class:list={['tui-type-meta',(n===5||n===21)&&'text-terminal-danger']}>{descriptions[n]}</p>}
+ {n===23&&<div class="tui-flow"><label for={id+'-meter'}>Password strength</label><meter id={id+'-meter'} min="0" max="4" value="0" data-strength-meter></meter><small>Use 8+ characters, upper and lowercase, a digit, and a symbol.</small></div>}
+ {[6,22,23,28,29].includes(n)&&<output class="tui-type-meta" data-input-output for={id+'-field'}>{n===6?'0 / 80':n===28?'#3b82f6':n===29?'40%':'Not yet entered'}</output>}
+</div>}
+<style>
+ .input-study-line{display:flex;align-items:stretch;min-inline-size:0;gap:var(--tui-geometry-border);}
+ .input-study-line :global(input){min-inline-size:0;flex:1 1 auto;}
+ .field-inline{display:flex;flex-wrap:wrap;align-items:center;}
+ .field-inline .input-study-line{flex:1 1 15ch;}
+ .field-subtle :global(input){background:var(--tui-raised);}
+ .field-focus :global(input:focus-visible){outline-color:var(--tui-success);}
+ .field-bottom :global(input){border-inline:0;border-block-start:0;}
+ .field-invisible :global(input){border-color:transparent;background:transparent;}
+ .field-invisible :global(input:is(:hover,:focus-visible)){border-color:var(--tui-control-line);}
+ .input-study-search{border:var(--tui-geometry-border) solid var(--tui-line);align-items:center;padding-inline:var(--tui-space-1);}
+ .input-study-search :global(input){border:0;}
+ @media(prefers-reduced-motion:no-preference){
+  .field-pulse :global(input:not(:focus)){animation:field-pulse var(--tui-motion-slow) ease-out 2;}
+ }
+ @keyframes field-pulse{50%{background:var(--tui-raised);}}
+</style>
+<script>
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('[data-password-toggle]'):null;
+  const field=b?.closest('[data-input-study]')?.querySelector<HTMLInputElement>('[data-study-field]');
+  if(!b||!field)return;
+  const show=field.type==='password';field.type=show?'text':'password';b.textContent=show?'Hide':'Show';b.setAttribute('aria-pressed',String(show));
+ });
+ document.addEventListener('input',e=>{
+  const field=e.target;
+  if(!(field instanceof HTMLInputElement)||!field.hasAttribute('data-study-field'))return;
+  const root=field.closest<HTMLElement>('[data-input-study]'),out=root?.querySelector<HTMLOutputElement>('[data-input-output]');
+  if(!root)return;
+  const id=Number(root.dataset.inputIndex),v=field.value;
+  if(id===5)field.setAttribute('aria-invalid',String(!field.validity.valid));
+  if(id===21)field.setAttribute('aria-invalid',String(!/^\d{6,}$/.test(v)));
+  if(!out)return;
+  if(id===6)out.value=v.length+' / '+field.maxLength;
+  else if(id===22)out.value=v.length>=8?'Minimum length met':'Enter at least 8 characters';
+  else if(id===23){
+   const score=Number(v.length>=8)+Number(/[A-Z]/.test(v)&&/[a-z]/.test(v))+Number(/\d/.test(v))+Number(/[^\p{L}\p{N}\s]/u.test(v));
+   const meter=root.querySelector('meter');if(meter)meter.value=score;
+   out.value=['Not yet entered','Weak','Fair','Good','Strong'][score]??'Weak';
+  }else out.value=v+(id===29?'%':'');
+ });
+</script>

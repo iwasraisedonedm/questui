@@ -1,0 +1,87 @@
+---
+import { Avatar, Badge, Button, Message } from 'questui';
+interface Props{id:string;index:number;family:'bubble'|'message'|'message-scroller'}
+const {id,index,family}=Astro.props;
+const n=index+1;
+const bubble=family==='bubble',scroll=family==='message-scroller';
+const fixtures=[
+ ['Can you check the release?','The local preview passed its checks.'],
+ ['Done. The report is available.','Thanks. Please link it in the thread.'],
+ ['The first task is complete.','The second check passed.','I’ll review the last item.'],
+ ['The dashboard is ready to review.','I’ll look at it this afternoon.'],
+ ['Open the report, check the updated alerts, and share the names of the local checks that should run after every release.','I’ll start with the new alert list.'],
+ ['Which environment should I inspect?','Choose a preview environment below.'],
+ ['Here’s the answer:','Read the status list, note the remaining checks, and use the local release script.'],
+];
+const messages=scroll?Array.from({length:8},(_,i)=>['Access rules reviewed.','Readiness checks updated.','Release preview assembled.','No network requests sent.'][i%4]??''):fixtures[index]??[];
+const avatars=(bubble&&[2,3,4].includes(n))||(!bubble&&[2,3,4].includes(n));
+---
+<div class="tui-flow" data-transcript data-transcript-kind={family} data-transcript-case={n}>
+ {scroll&&<div class="tui-inline-flow">
+  {n===5&&<Button size="sm" variant="outline" data-chat-earlier aria-controls={id+'-view'}>Load earlier</Button>}
+  {n===6&&<label class="tui-inline-flow">Turn <select class="tui-control" data-chat-turn>{messages.map((_,i)=><option value={i+1}>Turn {i+1}</option>)}</select></label>}
+  {n===4&&<Button size="sm" variant="outline" data-chat-jump="start">Open at start</Button>}
+  <Button size="sm" variant="outline" data-chat-jump={n===3?'anchor':'end'} aria-controls={id+'-view'}>{n===3?'Jump to anchored turn':'Jump to latest'}</Button>
+ </div>}
+ <ol id={id+'-view'} class:list={['chat-reference',scroll&&'chat-reference--scroll']} data-chat-view aria-label="Conversation preview" tabindex={scroll?0:undefined}>
+ {messages.map((msg,i)=><li data-chat-row={i+1} class:list={['chat-reference-row',i%2===0?'chat-reference--out':'chat-reference--in',bubble&&n===2&&i===1&&'chat-reference--soft']}>
+  {avatars&&<Avatar size="sm" initials={i%2===0?'QU':'AS'} aria-hidden="true"/>}
+  <Message author={i%2===0?'You':'Assistant'} time={!bubble&&n===3?'09:42':undefined} tone={i%2===0?'accent':'default'}>
+   {bubble&&n===5&&i===0?<details><summary>Open the report and check the alerts…</summary><p>{msg}</p></details>
+   :bubble&&n===7&&i===1?<><p>{msg}</p><ul class="list-disc ps-4"><li>Read the checklist</li><li>Run <code>questui doctor</code></li></ul></>
+   :<p>{msg}</p>}
+   {!bubble&&family==='message'&&n===3&&<small class="text-terminal-muted">[Delivered]</small>}
+   {!bubble&&family==='message'&&n===5&&i===0&&<Badge tone="accent">▤ report.md · 3 KiB</Badge>}
+   {((bubble&&n===4)||(!bubble&&n===4&&!scroll))&&i===0&&<div class="tui-inline-flow pt-1"><Button size="sm" variant="outline" aria-pressed="false" data-chat-reaction>{bubble?'Like [0]':'React [0]'}</Button>{!bubble&&<Button size="sm" variant="outline" data-chat-reply="Reply to assistant">Reply</Button>}</div>}
+  </Message>
+ </li>)}
+ </ol>
+ {bubble&&n===6&&<div class="tui-inline-flow">{['Development','Staging','Production'].map(label=><Button size="sm" variant="outline" data-chat-reply={label}>{label}</Button>)}</div>}
+ {((scroll&&n===2)||(!scroll&&!bubble&&n===7))&&<Button size="sm" variant="outline" data-chat-stream>Replay assistant response</Button>}
+ <p role="status" class="tui-type-meta" data-chat-out></p>
+</div>
+<style>
+ .chat-reference{display:grid;gap:var(--tui-space-1);min-inline-size:0;}
+ .chat-reference--scroll{max-block-size:14rem;overflow:auto;border:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-2);overscroll-behavior:contain;}
+ .chat-reference-row{display:flex;gap:var(--tui-space-1);align-items:start;min-inline-size:0;}
+ .chat-reference--out{justify-content:flex-end;}
+ .chat-reference-row :global(.tui-message){max-inline-size:100%;min-inline-size:0;overflow-wrap:anywhere;}
+ .chat-reference--soft :global(.tui-message){background:var(--tui-panel);}
+ .chat-reference-row[data-current]{outline:var(--tui-geometry-border) solid var(--tui-accent);}
+</style>
+<script>
+ function appendChatLine(view:Element,body:string,author='Assistant'){
+  const li=document.createElement('li');li.className='chat-reference-row tui-frame p-2 min-w-0 break-words';
+  const strong=document.createElement('strong');strong.textContent=author;
+  const copy=document.createElement('p');copy.textContent=body;li.append(strong,copy);view.append(li);return copy;
+ }
+ document.addEventListener('change',e=>{
+  const field=e.target;if(!(field instanceof HTMLSelectElement)||!field.hasAttribute('data-chat-turn'))return;
+  const root=field.closest('[data-transcript]'),row=root?.querySelector<HTMLElement>('[data-chat-row="'+Number(field.value)+'"]'),view=root?.querySelector<HTMLElement>('[data-chat-view]');
+  if(row&&view){for(const x of view.querySelectorAll('[data-current]'))x.removeAttribute('data-current');row.setAttribute('data-current','');view.scrollTop+=row.getBoundingClientRect().top-view.getBoundingClientRect().top;}
+ });
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null;
+  const root=b?.closest('[data-transcript]'),view=root?.querySelector<HTMLElement>('[data-chat-view]'),out=root?.querySelector('[data-chat-out]');
+  if(!b||!root||!view||!out)return;
+  if(b.dataset.chatJump){
+   if(b.dataset.chatJump==='anchor'){const turn=view.querySelector<HTMLElement>('[data-chat-row="4"]');if(turn){view.scrollTop+=turn.getBoundingClientRect().top-view.getBoundingClientRect().top;turn.setAttribute('data-current','');}}
+   else view.scrollTop=b.dataset.chatJump==='start'?0:view.scrollHeight;
+   out.textContent=b.dataset.chatJump==='end'?'Latest turn shown.':'Selected turn shown.';
+  }else if(b.hasAttribute('data-chat-earlier')){
+   const first=view.firstElementChild,previous=view.scrollHeight;
+   for(const text of ['Connection opened.','Session initialized.']){appendChatLine(view,text,'Earlier');const node=view.lastElementChild;if(node)view.insertBefore(node,first);}
+   view.scrollTop+=view.scrollHeight-previous;b.disabled=true;out.textContent='Loaded 2 earlier turns.';
+  }else if(b.hasAttribute('data-chat-reaction')){
+   const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
+   b.textContent=(b.textContent?.startsWith('React')?'React':'Like')+' ['+(on?1:0)+']';
+  }else if(b.dataset.chatReply){
+   appendChatLine(view,b.dataset.chatReply,'You');view.scrollTop=view.scrollHeight;out.textContent='Local reply added. Nothing was sent.';
+  }else if(b.hasAttribute('data-chat-stream')){
+   b.disabled=true;
+   const content='The preview is ready. Local checks passed. Nothing was sent.',line=appendChatLine(view,'');
+   if(matchMedia('(prefers-reduced-motion:reduce)').matches){line.textContent=content;view.scrollTop=view.scrollHeight;b.disabled=false;out.textContent='Preview response complete.';return;}
+   let cursor=0;const timer=window.setInterval(()=>{line.textContent=content.slice(0,cursor+=4);view.scrollTop=view.scrollHeight;if(cursor>=content.length){window.clearInterval(timer);b.disabled=false;out.textContent='Preview response complete.';}},55);
+  }
+ });
+</script>

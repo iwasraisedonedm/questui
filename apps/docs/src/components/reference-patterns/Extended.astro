@@ -1,0 +1,87 @@
+---
+import { Button, GanttChart, GridList, IconTile, Input, InputGroup, KeyChord, MeterGroup, NumberInput, PaletteField, PeriodField, Progress, RatingDisplay, Tooltip } from 'questui';
+interface Props { family: string; index: number; id: string }
+const { family, index, id } = Astro.props;
+const artifacts = [
+  {title:'Build logs',value:'logs',detail:'Run #0048'},
+  {title:'Artifact index',value:'index',detail:'24 artifacts'},
+  {title:'Archived snapshot',value:'archive',detail:'Read-only',disabled:true},
+];
+const palette = [
+  {value:'#7aa2f7',label:'Blue'},
+  {value:'#9ece6a',label:'Green'},
+  {value:'#bb9af7',label:'Violet',disabled:index===2},
+  {value:'#e0af68',label:'Amber'},
+  {value:'#f7768e',label:'Red'},
+  {value:'#7dcfff',label:'Cyan'},
+];
+const tasks = [
+  [{label:'Outbound checks',start:'2026-12-03',end:'2026-12-08',progress:75},{label:'Rollout',start:'2026-12-06',end:'2026-12-10',progress:25}],
+  [{label:'Cut release',start:'2026-12-03',end:'2026-12-04'},{label:'Publish artifacts',start:'2026-12-05',end:'2026-12-07',dependencies:['Cut release']}],
+  [{label:'Rollout window',start:'2026-12-03',end:'2026-12-10'},{label:'Sign-off',start:'2026-12-08',end:'2026-12-08'}],
+][index];
+---
+{family==='icon-tile' && (index===0
+  ? <IconTile glyph="◇" label="Artifact index" />
+  : index===1
+  ? <p class="tui-inline-flow"><IconTile glyph=">" label="Command" decorative size="sm" /> Run command <KeyChord keys={['Enter']} /></p>
+  : <ul class="tui-inline-flow" role="list" aria-label="Service legend">
+      <li><IconTile glyph="↗" label="Edge" decorative size="sm" /> Edge</li>
+      <li><IconTile glyph="#" label="Store" decorative size="sm" /> Store</li>
+      <li><IconTile glyph="=" label="Queue" decorative size="sm" /> Queue</li>
+    </ul>)}
+{family==='number-field' && (index===5
+  ? <form method="get" action={'#'+id} class="tui-flow">
+      <p id={id+'-hint'}>Enter an integer from 10 through 100.</p>
+      <NumberInput name="amount" label="Amount" min={10} max={100} required controls="split" aria-describedby={id+'-hint'} />
+      <button type="submit" class="tui-contract-control">Validate amount</button>
+    </form>
+  : index===6
+  ? <NumberInput name="interval" label="Polling interval (seconds)" unit="sec" value={2.5} min={0.5} max={10} step={0.5} controls="end" scrub />
+  : index===7
+  ? <NumberInput name="allocated" label="Allocated workers" value={32} readonly />
+  : <NumberInput name="amount" label="Amount" value={5} min={0} max={100}
+      size={index===1?'sm':index===2?'lg':'md'} controls={index===3?'end':index===4?'stacked':'split'} scrub />)}
+{family==='gantt' && <GanttChart label={['Rollout progress','Release order','Release milestones'][index]} tasks={tasks} />}
+{family==='kbd' && (index===0
+  ? <p class="tui-inline-flow"><KeyChord keys={['Ctrl']} /><KeyChord keys={['⌘K']} /><KeyChord keys={['Ctrl + B']} /></p>
+  : index===1
+  ? <p class="tui-inline-flow"><KeyChord keys={['Ctrl','Shift','P']} /></p>
+  : index===2
+  ? <p class="tui-inline-flow"><KeyChord keys={['← Left']} /><KeyChord keys={['◌ Voice']} /></p>
+  : index===3
+  ? <InputGroup><Input type="search" aria-label="Search artifacts" placeholder="Search example" /><KeyChord slot="after" keys={['Space']} /></InputGroup>
+  : index===4
+  ? <><div class="flex justify-center pb-10"><Tooltip placement="bottom" content="Save shortcut: S">
+      <Button href={'#'+id+'-note'} variant="outline" aria-label="See save shortcut"><span aria-hidden="true">↓</span></Button>
+      <span slot="content">Save shortcut <KeyChord keys={['S']} /></span>
+    </Tooltip></div>
+    <p id={id+'-note'} class="tui-type-meta">Shortcut demo only.</p></>
+  : index===5
+  ? <dl class="tui-flow">
+      {([['Open palette',['⌘','K']],['New file',['⌘','N']],['Save draft',['⌘','S']],['Undo change',['⌘','Z']],['Redo change',['⌘','⇧','Z']]] as const).map(([label, keys]) =>
+        <div class="flex flex-wrap justify-between gap-2"><dt>{label}</dt><dd><KeyChord keys={[...keys]} /></dd></div>
+      )}
+    </dl>
+  : <p>Two-key sequence: <KeyChord keys={['g','r']} separator=" then " /></p>)}
+{family==='progress' && (index===0
+  ? <div class="tui-flow"><p>Indexing · 62%</p><Progress label="Indexing" value={62} /></div>
+  : index===1
+  ? <div class="tui-flow"><p>Signing · awaiting response</p><Progress label="Signing" /></div>
+  : <div class="tui-flow"><p>Snapshots · 14 of 20</p><Progress label="Snapshots processed" value={14} max={20} /></div>)}
+{family==='grid-list' && (index===0
+  ? <GridList label="Browse artifact tiles" items={artifacts} />
+  : index===1
+  ? <GridList label="Artifact to promote" items={artifacts.slice(0,2)} layout="rows" selection={{name:id,mode:'single',values:['logs']}} />
+  : <GridList label="Artifacts to stage" items={artifacts} layout="rows" selection={{name:id,mode:'multiple',values:['index']}} />)}
+{family==='color-swatch-picker' && (index===1
+  ? <PaletteField label="Required highlight" name={id} options={palette} required />
+  : <PaletteField label={index===2?'Available highlights':'Highlight'} name={id} options={palette} value={palette[0].value} />)}
+{family==='date-time-field' && <PeriodField label={index===1?'Window starts':'Local event time'} name={id} unit="datetime-local" value={index===2?'2026-12-03T13:42:18':'2026-12-03T13:30'} step={index===2?1:undefined} end={index===1?{name:id+'-end',label:'Window ends',value:'2026-12-03T15:30'}:undefined} />}
+{family==='meter-group' && <MeterGroup label={['Resource utilization','Storage and transfer','Remaining capacity'][index]} items={index===0
+  ? [{label:'CPU',value:42,unit:'%'},{label:'Memory',value:75,unit:'%'}]
+  : index===1
+  ? [{label:'Storage',value:1.5,max:3,unit:' TB'},{label:'Transfer',value:20,max:40,unit:' GB'}]
+  : [{label:'Queue headroom',value:12,max:64,unit:' jobs'}]} />}
+{family==='rating-display' && (index===0 ? <RatingDisplay label="Average review score" value={4.3} /> : index===1 ? <RatingDisplay label="Review priority" value={7} max={10} /> : <RatingDisplay label="Checks completed" value={0} />)}
+{family==='time-field' && <PeriodField label={index===1?'Quiet hours start':index===2?'Polling checkpoint':'Shift starts'} name={id} unit="time" value={index===1?'19:00':'09:15'} step={index===2?900:undefined} end={index===1?{name:id+'-end',label:'Quiet hours end',value:'23:00'}:undefined} />}

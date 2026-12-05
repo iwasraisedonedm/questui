@@ -1,0 +1,31 @@
+---
+import { Button, Separator } from 'questui';
+interface Props { id:string; index:number; source:string }
+const {id,index,source}=Astro.props;
+const groups=[['Inspect logs','Read summary'],['Export view','Get snapshot']];
+const sections=['Queue','Artifacts','Summary'];
+---
+<div class="tui-flow">
+  {source==='hamur' ? <>
+    <strong>Navigation directory</strong><Separator />
+    <nav aria-label="Preview sections" class="tui-inline-flow items-stretch">
+      {sections.map((label,i)=><>{i>0&&<Separator vertical />}<a class="underline" href={'#'+id+'-'+i}>{label}</a></>)}
+    </nav>
+    {sections.map((label,i)=><p id={id+'-'+i} class="tui-type-meta">{label} · example destination</p>)}
+  </> : index===0 ? <>
+    <strong>Artifact inventory</strong><Separator /><p>Entries available in the staging area.</p>
+  </> : index===1 ? <div class="tui-inline-flow items-stretch"><span>Queue</span><Separator vertical /><span>Index</span><Separator vertical /><span>Targets</span></div>
+  : index===2 ? <>
+    <details class="tui-frame tui-cell-inset" open>
+      <summary>Workspace actions</summary>
+      {groups.map((actions,i)=><>{i>0&&<Separator />}<div class="tui-flow">{actions.map(label=><Button href={'#'+id+'-result'} size="sm" variant="quiet">{label}</Button>)}</div></>)}
+    </details><p id={id+'-result'} class="tui-type-meta">Actions link to this local demonstration note.</p>
+  </> : index===3 ? <ul class="tui-flow" role="list">
+    {sections.map((label,i)=><li>{i>0&&<Separator class="mb-2" />}<strong>{label}</strong><p>Region {i+1} operation status available.</p></li>)}
+  </ul> : index===4 ? <>
+    <p>Continue with workspace identity.</p><Separator label="OR" /><p>Use a separate recovery code.</p>
+  </> : <>
+    <dl class="tui-flow"><div class="flex flex-wrap justify-between gap-2"><dt>Compute</dt><dd>40 units</dd></div><div class="flex flex-wrap justify-between gap-2"><dt>Storage</dt><dd>12 units</dd></div></dl>
+    <Separator line="dashed" /><p class="flex flex-wrap justify-between gap-2"><strong>Total</strong><span>52 units</span></p>
+  </>}
+</div>

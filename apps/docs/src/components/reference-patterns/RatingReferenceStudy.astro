@@ -1,0 +1,33 @@
+---
+import { Rating } from 'questui';
+interface Props{id:string;index:number}
+const {id,index}=Astro.props;const n=index+1;
+const score=n===2?3.5:n===3?4.2:n===6?4.7:4;
+const interactive=[4,7,8,9].includes(n);
+const stars=(score:number)=>Array.from({length:5},(_,i)=>score>=i+1?'★':score>i?'◩':'☆').join(' ');
+---
+<div class="tui-flow" data-rating-study>
+ {interactive?n===4?<Rating name={id+'-rate'} label="Edit rating" value={4}/>:<fieldset class="tui-frame p-2 tui-flow">
+  <legend class="tui-type-label">{n===7?'Rate in half-star steps':n===8?'Choose a reaction':'Write a review'}</legend>
+  <div class="rating-choice-row">
+  {Array.from({length:n===7?10:5},(_,i)=>{
+   const value=n===7?(i+1)/2:i+1;
+   return <label class="rating-choice"><input type="radio" value={value} name={id+'-rate'} checked={value===4} aria-label={value+' out of 5'} /><span aria-hidden="true">{n===8?['×','−','·','+','✓'][i]:value}</span></label>;
+  })}</div>
+  {n===9&&<label class="tui-flow">Review <textarea class="tui-control" rows="2" maxlength="300" placeholder="Write a short review…"></textarea></label>}
+ </fieldset>:n===5?<div class="tui-flow">{['Small','Default','Large'].map((label,i)=><p class:list={[i===0?'text-xs':i===2?'text-base':undefined]}><span class="text-terminal-accent" aria-hidden="true">{stars(score)}</span> <span>{label}</span></p>)}<span class="sr-only">4 out of 5</span></div>
+ :<span role="img" aria-label={score+' out of 5'} class="text-terminal-accent">{stars(score)}{[3,6].includes(n)&&<span class="ms-2 text-terminal-fg">{score} / 5</span>}</span>}
+ {n===6&&<dl class="tui-flow" aria-label="Review breakdown">{[85,10,3,1,1].map((value,i)=><div class="flex items-center gap-2"><dt>{5-i}★</dt><dd><meter min="0" max="100" {value} aria-label={(5-i)+' stars: '+value+' percent'}></meter></dd></div>)}</dl>}
+ {interactive&&<output class="tui-type-meta" data-rating-output>4 out of 5</output>}
+</div>
+<style>
+ .rating-choice-row{display:flex;flex-wrap:wrap;gap:var(--tui-space-1);}
+ .rating-choice{display:inline-flex;align-items:center;gap:var(--tui-space-1);padding:var(--tui-space-1);border:var(--tui-geometry-border) solid var(--tui-line);min-block-size:var(--tui-control-sm);}
+ .rating-choice:has(input:checked){color:var(--tui-accent);border-color:currentColor;}
+</style>
+<script>
+ document.addEventListener('change',e=>{
+  const f=e.target;if(!(f instanceof HTMLInputElement)||f.type!=='radio')return;
+  const out=f.closest('[data-rating-study]')?.querySelector('[data-rating-output]');if(out)out.textContent=f.value+' out of 5';
+ });
+</script>

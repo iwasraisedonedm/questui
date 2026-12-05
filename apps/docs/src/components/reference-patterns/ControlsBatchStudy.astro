@@ -1,0 +1,119 @@
+---
+import { Button,ColorPicker,EmojiPicker,Input,OTPInput,PhoneInput,TimePicker } from 'questui';
+interface Props{id:string;index:number;family:'color-picker'|'emoji-picker'|'input-otp'|'phone-input'|'time-picker'; rgba?:boolean}
+const {id,index,family,rgba}=Astro.props,n=index+1;
+const color=family==='color-picker',emoji=family==='emoji-picker',time=family==='time-picker';
+const colors=['#7aa2f7','#9ece6a','#e0af68','#bb9af7','#f7768e','#1a1b26'];
+const symbols=n===5?[['◈','Team mark'],['▦','Project glyph'],['✓','Approved']]:n===7?[['✓','Approved'],['♥','Thanks'],['★','Great work'],['!','Attention']]:[['😀','Smile'],['👍','Thumbs up'],['🎉','Celebrate'],['❤️','Heart'],['👀','Eyes'],['🚀','Launch']];
+const codes={name:id+'-dial',label:'Calling code',options:[{value:'+1',label:'+1 US/CA'},{value:'+44',label:'+44 UK'},{value:'+81',label:'+81 JP'}],value:n===7?'+44':'+1'};
+const Shell=color&&n===2||time&&n===2||emoji&&[2,3,4].includes(n)?'details':'div';
+---
+<div class="tui-flow" data-controls-batch data-control-family={family} data-control-n={n}>
+ <Shell class="tui-flow control-batch-shell">
+ {Shell==='details'&&<summary>{color?'Choose color':time?'Choose time':n===3?'Add reaction':n===4?'Choose page icon':'Insert a symbol'}</summary>}
+ {color&&<div class="tui-flow">
+  <ColorPicker id={id+'-color'} label={n===10?'Text and highlight color':'Preview color'} value={colors[0]} data-color-current/>
+  {([3,6,7,12,15].includes(n)||rgba)&&<label class="tui-flow">{n===6?'Design token':'Hex color'} <Input value="#7aa2f7" aria-label="Hex color" data-color-hex pattern="#[0-9a-fA-F]{6}" /></label>}
+  {[4,8,11].includes(n)&&<label>{n===4?'Opacity':'Hue'} <input aria-label={n===4?'Opacity':'Hue'} type="range" min="0" max={n===4?100:359} value={n===4?100:210} data-color-slider={n===4?'alpha':'hue'}/></label>}
+  {rgba&&<label>Opacity <input aria-label="Opacity" type="range" min="0" max="100" value="100" data-color-slider="alpha"/></label>}
+  {n===11&&<div class="tui-flow">{['R','G','B'].map((x,i)=><label>{x} <input type="range" aria-label={x} min="0" max="255" value={[122,162,247][i]} data-color-channel={i}/></label>)}</div>}
+  {[5,9,14].includes(n)&&<div class="tui-inline-flow">{colors.map(value=><Button size="sm" variant="outline" aria-label={value} data-color-swatch={value}>▪ {value}</Button>)}</div>}
+  {n===7&&<label>Display format <select class="tui-control" data-color-format><option value="hex">HEX</option><option value="rgb">RGB</option><option value="hsl">HSL</option></select></label>}
+  <div class="control-batch-chip tui-frame p-2" data-color-preview>{n===10?'Text preview with highlight':n===12?'Design inspector sample':n===14?'Brand tone':'Color preview'}</div>
+  {n===9&&<div data-color-recent class="tui-inline-flow"></div>}
+  {n===13&&<output class="tui-type-meta" data-color-contrast>Contrast against white: 2.52:1</output>}
+  {n===15&&<Button size="sm" variant="outline" data-color-validate>Validate hex</Button>}
+  <output class="tui-type-meta" data-control-output>#7aa2f7</output>
+ </div>}
+ {emoji&&<div class="tui-flow">
+  {n===2&&<Input size="sm" aria-label="Message" placeholder="Write a message…" data-emoji-compose/>}
+  {n===3&&<p class="tui-frame p-2">The build is ready to review.</p>}
+  <EmojiPicker label={n===8?'Choisir un symbole':n===6?'Find by shortcode':'Choose a symbol'} name={id+'-emoji'} searchable={[1,2,6,8].includes(n)} options={symbols.map(([value,label])=>({value,label,keywords:':'+label?.toLowerCase().replaceAll(' ','_')+':'})).filter((x):x is {value:string,label:string,keywords:string}=>!!x.value&&!!x.label)} />
+  <output class="tui-type-meta" data-control-output>No symbol selected.</output>
+ </div>}
+ {family==='input-otp'&&<form class:list={['tui-flow',n===6&&'tui-frame p-2']} data-local-code>
+  {n===6&&<p class="tui-type-label">Verification card</p>}
+  {n===3&&<p class="tui-type-meta">Three pairs · 00–00–00</p>}
+  <OTPInput id={id+'-code'} label={n===5?'Enter PIN':'Verification code'} length={n===5?4:6} pattern={n===4?'[A-Za-z0-9]{6}':undefined} inputmode={n===4?'text':'numeric'} required data-otp-preview/>
+  {n===6&&<Button size="sm" type="submit">Verify fixture code</Button>}
+  <output class="tui-type-meta" data-control-output></output>
+ </form>}
+ {family==='phone-input'&&<div class:list={['tui-flow',n===2&&'phone-small',n===3&&'phone-large']}>
+  <PhoneInput label="Phone number" id={id+'-phone'} callingCode={codes} value={[5,8].includes(n)?'555 010 0142':n===6?'555':undefined} disabled={n===4} readonly={n===8} aria-invalid={n===6?'true':undefined} aria-describedby={n===6?id+'-error':undefined}/>
+  {n===6&&<small id={id+'-error'} class="text-terminal-danger">Enter a complete phone number.</small>}
+ </div>}
+ {time&&<form class="tui-flow" data-local-time>
+  {n===13&&<label>Date <Input type="date" value="2026-12-08"/></label>}
+  {n===5?<label>Hour <select class="tui-control" data-time-choice>{Array.from({length:24},(_,i)=><option>{String(i).padStart(2,'0')}:00</option>)}</select></label>
+  :[6,7].includes(n)?<div class="tui-inline-flow">{['08:00','09:00','10:30','11:00','13:30','15:00','17:00'].map((x,i)=><Button size="sm" variant="outline" disabled={n===7&&[1,4].includes(i)} data-time-slot={x}>{x}</Button>)}</div>
+  :<TimePicker label={n===8?'Start time':'Time'} id={id+'-time'} value={n===4?'09:30:45':'09:30'} step={n===4?1:60} required={n===12} data-time-choice/>}
+  {n===8&&<TimePicker label="End time" value="17:00" data-time-choice/>}
+  {n===9&&<label>Timezone <select class="tui-control" data-time-choice><option>UTC</option><option>America/Los_Angeles</option><option>Asia/Tokyo</option></select></label>}
+  {n===11&&<label>Language <select class="tui-control" data-time-locale><option value="en-US">English</option><option value="fr-FR">Français</option></select></label>}
+  {[10,12,13].includes(n)&&<Button size="sm" type="submit">{n===10?'Confirm time':'Validate preview'}</Button>}
+  <output class="tui-type-meta" data-control-output></output>
+ </form>}
+ </Shell>
+</div>
+<style>
+ .control-batch-shell{min-inline-size:0;}
+ .control-batch-chip{border-inline-start:var(--tui-geometry-emphasis) solid var(--swatch,var(--tui-accent));}
+ .phone-small :global(input){min-block-size:var(--tui-control-sm);}
+ .phone-large :global(input){min-block-size:var(--tui-control-lg);}
+</style>
+<script>
+ const getOut=(r:Element)=>r.querySelector<HTMLOutputElement>('[data-control-output]');
+ const hx=(n:number)=>Math.round(Math.min(255,Math.max(0,n))).toString(16).padStart(2,'0');
+ function colorUpdate(root:Element,hex:string){
+  if(!/^#[\da-f]{6}$/i.test(hex))return;
+  const input=root.querySelector<HTMLInputElement>('[data-color-current]'),label=root.querySelector<HTMLInputElement>('[data-color-hex]'),panel=root.querySelector<HTMLElement>('[data-color-preview]');
+  if(input)input.value=hex;if(label)label.value=hex;
+  const rgb=hex.slice(1).match(/.{2}/g)?.map(v=>Number.parseInt(v,16))??[0,0,0];
+  const alpha=Number(root.querySelector<HTMLInputElement>('[data-color-slider=alpha]')?.value??100)/100;
+  panel?.style.setProperty('--swatch',hex);if(panel)panel.style.opacity=String(Math.max(.16,alpha));
+  const linear=rgb.map(v=>{const c=v/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});
+  const L=(linear[0]??0)*.2126+(linear[1]??0)*.7152+(linear[2]??0)*.0722;
+  const meter=root.querySelector('[data-color-contrast]');if(meter)meter.textContent='Contrast against white: '+(1.05/(L+.05)).toFixed(2)+':1';
+  const fmt=root.querySelector<HTMLSelectElement>('[data-color-format]')?.value;
+  const out=getOut(root);
+  if(out){
+   if(fmt==='hsl'){const [r=0,g=0,b=0]=rgb.map(v=>v/255),top=Math.max(r,g,b),bottom=Math.min(r,g,b),d=top-bottom,L=(top+bottom)/2;const h=d===0?0:top===r?((g-b)/d+6)%6:top===g?(b-r)/d+2:(r-g)/d+4;out.value='hsl('+Math.round(h*60)+' '+Math.round((d===0?0:d/(1-Math.abs(2*L-1)))*100)+'% '+Math.round(L*100)+'%)';}
+   else out.value=fmt==='rgb'?'rgb('+rgb.join(' ')+')':root instanceof HTMLElement&&root.dataset.controlN==='6'?'--terminal-accent: '+hex:hex+(alpha===1?'':' · '+Math.round(alpha*100)+'%');
+  }
+  if(root instanceof HTMLElement&&root.dataset.controlN==='9'){
+   const list=root.querySelector('[data-color-recent]');if(list&&!Array.from(list.children).some(x=>x.textContent===hex)){const b=document.createElement('button');b.type='button';b.className='tui-nav-trigger';b.dataset.colorSwatch=hex;b.textContent=hex;list.prepend(b);if(list.children.length>5)list.lastChild?.remove();}
+  }
+ }
+ function timeUpdate(root:Element){
+  const fields=[...root.querySelectorAll<HTMLInputElement|HTMLSelectElement>('[data-time-choice]')],out=getOut(root);
+  const iso=fields[0]?.value??'',end=fields[1]?.value??'',locale=root.querySelector<HTMLSelectElement>('[data-time-locale]')?.value;
+  const display=locale&&iso?/^[0-9]{2}:[0-9]{2}/.test(iso)?new Intl.DateTimeFormat(locale,{timeStyle:'short',timeZone:'UTC'}).format(new Date('2026-12-01T'+iso+':00Z')):iso:iso;
+  if(out)out.value=[display,end].filter(Boolean).join(' · ');
+ }
+ document.addEventListener('input',e=>{
+  const f=e.target;if(!(f instanceof HTMLInputElement||f instanceof HTMLSelectElement))return;const r=f.closest<HTMLElement>('[data-controls-batch]');if(!r)return;
+  if(f.hasAttribute('data-color-current')||f.hasAttribute('data-color-hex'))colorUpdate(r,f.value);
+  if(f.dataset.colorSlider==='alpha'||f.hasAttribute('data-color-format'))colorUpdate(r,r.querySelector<HTMLInputElement>('[data-color-current]')?.value??'');
+  if(f.dataset.colorSlider==='hue'){const h=Number(f.value)/60,c=.85,k=(q:number)=>{const a=(q+h)%6;return 40+215*c*(1-Math.max(0,Math.min(a,4-a,1)));};colorUpdate(r,'#'+[k(0),k(4),k(2)].map(hx).join(''));}
+  if(f.hasAttribute('data-color-channel'))colorUpdate(r,'#'+Array.from(r.querySelectorAll<HTMLInputElement>('[data-color-channel]'),x=>hx(Number(x.value))).join(''));
+  if(f.hasAttribute('data-otp-preview')){const out=getOut(r);if(out)out.value=f.value.length+' of '+(f instanceof HTMLInputElement?f.maxLength:6)+' characters entered.';}
+  if(r.dataset.controlFamily==='time-picker'&&r.dataset.controlN!=='10')timeUpdate(r);
+ });
+ document.addEventListener('change',e=>{
+  const f=e.target;if(!(f instanceof HTMLInputElement||f instanceof HTMLSelectElement))return;
+  const r=f.closest<HTMLElement>('[data-controls-batch][data-control-family=emoji-picker]');if(!r)return;
+  const hidden=r.querySelector<HTMLInputElement>('[data-tui-combobox-value]'),value=hidden?.value||(f instanceof HTMLSelectElement?f.value:'');
+  if(value){const out=getOut(r),composer=r.querySelector<HTMLInputElement>('[data-emoji-compose]');if(composer)composer.value+=value;if(out)out.value='Selected '+value;}
+ });
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null,r=b?.closest<HTMLElement>('[data-controls-batch]');if(!b||!r)return;
+  if(b.dataset.colorSwatch)colorUpdate(r,b.dataset.colorSwatch);
+  if(b.dataset.timeSlot){const o=getOut(r);if(o)o.value='Selected: '+b.dataset.timeSlot;for(const x of r.querySelectorAll('[data-time-slot]'))x.setAttribute('aria-pressed',String(x===b));}
+  if(b.hasAttribute('data-color-validate')){const f=r.querySelector<HTMLInputElement>('[data-color-hex]'),out=getOut(r);if(f?.reportValidity()&&out)out.value='Valid color: '+f.value;}
+ });
+ document.addEventListener('submit',e=>{
+  const f=e.target;if(!(f instanceof HTMLFormElement)||!(f.hasAttribute('data-local-code')||f.hasAttribute('data-local-time')))return;
+  e.preventDefault();const r=f.closest('[data-controls-batch]');if(!r)return;
+  if(f.hasAttribute('data-local-time'))timeUpdate(r);else{const o=getOut(r);if(o)o.value='Code format accepted locally. No verification was sent.';}
+ });
+</script>

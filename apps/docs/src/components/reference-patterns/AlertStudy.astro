@@ -1,0 +1,82 @@
+---
+import { Alert, Avatar, Badge, Button } from 'questui';
+interface Props { index: number; source: string }
+const {index,source} = Astro.props;
+type Tone='info'|'success'|'warning'|'danger';
+type Notice={title?:string;body?:string;icon?:string;tone?:Tone;actions?:readonly string[];avatar?:string;tag?:string;dismiss?:boolean};
+const examples:Notice[][] = [
+  [{title:'Workspace notice',body:'New activity reports are available in your workspace.'}],
+  [{title:'Readout ready',body:'A fresh system summary is ready to inspect.',icon:'i'}],
+  [{title:'Service policy changed',body:'Review the updated access criteria before your next connection.',icon:'◇',actions:['Read policy','Acknowledge']}],
+  [{title:'Invoice payment failed',body:'Review the invoice or choose a different payment method.',icon:'×',tone:'danger',actions:['View invoice','Payment options']}],
+  [{title:'Maintenance window',body:'The workspace will use its read-only mode during maintenance.',icon:'i',actions:['View schedule','Acknowledge']}],
+  [{title:'Archive complete',body:'The sample archive is ready and its checksum was verified.',icon:'✓',tone:'success'}],
+  [{title:'Storage nearing capacity',body:'Consider removing obsolete snapshots before the next import.',icon:'!',tone:'warning'}],
+  [{title:'Upload interrupted',body:'The connection closed before the source could be written.',icon:'×',tone:'danger'}],
+  [{title:'Night mode enabled',body:'This inverse treatment uses the existing theme’s foreground and background.',icon:'↔'}],
+  [{title:'Confirm service policy',icon:'⌑',actions:['Review changes','Acknowledge']}],
+  [{body:'An optional update is ready for the shell tools.',actions:['Read notes','Skip update']}],
+  [{title:'Connected workspace',body:'This notice shares the boundary of its containing frame.',icon:'◇'}],
+  [{title:'Indexer ready',body:'The latest snapshot is searchable.',icon:'✓',tone:'success'},{title:'Queue above target',body:'Inspect pending jobs before adding more work.',icon:'!',tone:'warning'}],
+  [{title:'Account security update',body:'Take a moment to review your account recovery checklist.',icon:'⌑',actions:['Read checklist','Acknowledge']}],
+  [{title:'More workspace tools',body:'Compare optional tools before expanding the workspace.',icon:'◇',tag:'OPTIONAL',actions:['Compare tools']}],
+  [{title:'Billing review needed',body:'The sample renewal is due today. Review the details before confirming.',icon:'!',tone:'danger',tag:'TODAY',actions:['Review billing']}],
+  [{title:'Storage connected',body:'All snapshot reads are healthy.',icon:'✓',tone:'success'},{title:'API latency above target',body:'Rate samples are available for inspection.',icon:'!',tone:'warning',actions:['View metrics']}],
+  [{title:'New: activity analytics',body:'Read the walkthrough to explore an alternate activity view.',icon:'◇',actions:['Read walkthrough'],dismiss:true}],
+  [{title:'Ari sent you a message',body:'Can you review the rollout window?',avatar:'AR',tag:'NOW',actions:['Open message','Preview reply']}],
+  [{title:'Sam mentioned you',body:'Please review the service checklist when you have a moment.',avatar:'SA',tag:'2M AGO',actions:['Open comment'],dismiss:true}],
+];
+const notices=source==='hamur'?[{title:'Configuration updated',body:'Your workspace preferences are ready for the next run.'}]:examples[index];
+const frame=source==='reui'&&[11,12,13,16,17,18,19].includes(index);
+const inverse=source==='reui'&&[8,14,19].includes(index);
+---
+<tui-parity-notice class="tui-flow">
+  <div class:list={['tui-flow',frame&&'tui-frame tui-frame--region tui-cell-inset','parity-notice-stack']}>
+    {notices.map((n)=><Alert tone={n.tone} class:list={['parity-notice',inverse&&'parity-notice--inverse']}>
+      <div class="flex min-w-0 items-start gap-2">
+        {n.avatar ? <Avatar initials={n.avatar} size="sm" aria-hidden="true"/> : n.icon ? <span aria-hidden="true" class="tui-frame px-1">{n.icon}</span> : null}
+        <div class="tui-flow min-w-0">
+          {n.title&&<p class="flex flex-wrap items-baseline gap-2"><strong>{n.title}</strong>{n.tag&&<Badge>{n.tag}</Badge>}</p>}
+          {n.body&&<p>{n.body}</p>}
+          {(n.actions||n.dismiss)&&<div class="tui-inline-flow">
+            {n.actions?.map((action,i)=><Button size="sm" variant={i===0?'outline':'secondary'} data-notice-action={action} hidden>{action}</Button>)}
+            {n.dismiss&&<Button size="sm" variant="quiet" data-notice-dismiss hidden>Dismiss</Button>}
+          </div>}
+        </div>
+      </div>
+    </Alert>)}
+  </div>
+  <p class="tui-type-meta" data-notice-result role="status"></p>
+  <Button size="sm" variant="outline" data-notice-reset hidden>Restore example</Button>
+</tui-parity-notice>
+<script>
+  class TuiParityNotice extends HTMLElement {
+    connectedCallback() {
+      const message=this.querySelector('[data-notice-result]');
+      const restore=this.querySelector<HTMLButtonElement>('[data-notice-reset]');
+      if(!message||!restore)return;
+      const actions=[...this.querySelectorAll<HTMLButtonElement>('[data-notice-action]')];
+      const dismiss=this.querySelector<HTMLButtonElement>('[data-notice-dismiss]');
+      for(const action of actions){
+        action.hidden=false;
+        action.onclick=()=>{
+          message.textContent=action.dataset.noticeAction+': sample action selected. No changes were made.';
+        };
+      }
+      if(!dismiss)return;
+      dismiss.hidden=false;
+      const notice=dismiss.closest<HTMLElement>('.parity-notice');
+      if(!notice)return;
+      dismiss.onclick=()=>{notice.hidden=true;restore.hidden=false;restore.focus();message.textContent='Sample notice dismissed.';};
+      restore.onclick=()=>{notice.hidden=false;restore.hidden=true;dismiss.focus();message.textContent='Sample notice restored.';};
+    }
+  }
+  if(!customElements.get('tui-parity-notice'))customElements.define('tui-parity-notice',TuiParityNotice);
+</script>
+<style is:global>
+  tui-parity-notice { display:grid; }
+  tui-parity-notice [hidden], tui-parity-notice [data-notice-result]:empty { display:none; }
+  .parity-notice { overflow-wrap:anywhere; }
+  .parity-notice--inverse { background:var(--tui-fg); color:var(--tui-bg); }
+  .parity-notice--inverse .tui-action-contract { background:var(--tui-bg); color:var(--tui-fg); }
+</style>

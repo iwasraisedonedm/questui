@@ -1,0 +1,62 @@
+---
+import { Badge, Button, Tooltip } from 'questui';
+interface Props {source:string;index:number}
+const {source,index}=Astro.props;
+const hamur=source==='hamur';
+type Spec={name:string;off:string;on?:string;disabled?:boolean;pressed?:boolean;size?:'sm'|'md'|'lg';outline?:boolean;count?:number};
+const rows:Spec[][] = [
+  [{name:'Bold',off:'B',pressed:true},{name:'Italic',off:'I'},{name:'Underline',off:'U'}],
+  [{name:'Italic',off:'I',outline:true},{name:'Bold',off:'B',outline:true}],
+  [{name:'Small text',off:'A',outline:true,size:'sm'},{name:'Standard text',off:'A',outline:true},{name:'Large text',off:'A',outline:true,size:'lg'}],
+  [{name:'Highlight text',off:'Highlight',outline:true},{name:'Bold',off:'B',outline:true}],
+  [{name:'Disabled action',off:'Unavailable',disabled:true},{name:'Disabled outline',off:'Locked',disabled:true,outline:true}],
+  [{name:'Bookmark',off:'◇ Bookmark',outline:true}],
+  [{name:'Notifications',off:'! Alerts',count:3}],
+  [{name:'Small favorite',off:'☆',size:'sm',outline:true},{name:'Medium favorite',off:'☆',outline:true},{name:'Large favorite',off:'☆',size:'lg',outline:true}],
+  [{name:'Favorite',off:'☆',on:'★',outline:true}],
+  [{name:'Bookmark',off:'Save',on:'Saved',outline:true}],
+  [{name:'Like',off:'♡',on:'♥',count:14,outline:true},{name:'Boost',off:'↗',count:3,outline:true},{name:'Share',off:'→',outline:true},{name:'Bookmark',off:'◇',on:'◆',outline:true}],
+  [{name:'Pin to sidebar',off:'⌑',on:'■',outline:true}],
+  [{name:'Default icon',off:'◇'},{name:'Outlined icon',off:'◇',outline:true},{name:'Disabled default icon',off:'◇',disabled:true},{name:'Disabled outlined icon',off:'◇',disabled:true,outline:true}],
+  [{name:'Mute',off:'▶ Audio on',on:'× Muted',outline:true}],
+];
+const specs=hamur?[{name:'Bold',off:'B',outline:true}]:rows[index];
+---
+<tui-parity-toggle class="tui-inline-flow">
+  {!hamur&&index===3&&<><Button size="sm" variant="outline" data-preview-action hidden>Inspect</Button><output class="sr-only" data-preview-status></output></>}
+  {specs.map(b=>{
+    const hint=!hamur&&index===11;
+    const Control=hint?Tooltip:'span';
+    return <Control content={hint?'Pin this view to the sidebar':''} placement={hint?'bottom':undefined} class={hint?'parity-toggle-tip':undefined}>
+      <Button aria-label={b.name} aria-pressed={b.pressed??false} variant={b.outline?'outline':'secondary'} size={b.size??'md'} disabled={b.disabled}
+        data-toggle-preview data-count={b.count} data-on-text={b.on} data-off-text={b.off} class="parity-toggle-button">
+        <span aria-hidden="true" data-toggle-copy>{b.off}</span>{b.count!==undefined&&<Badge data-toggle-count aria-hidden="true">{b.count}</Badge>}
+      </Button>
+    </Control>
+  })}
+</tui-parity-toggle>
+<script>
+  class TuiParityToggle extends HTMLElement{
+    connectedCallback(){
+      for(const button of this.querySelectorAll<HTMLButtonElement>('[data-toggle-preview]')){
+        button.onclick=()=>{
+          const pressed=button.getAttribute('aria-pressed')!=='true';
+          button.setAttribute('aria-pressed',String(pressed));
+          const copy=button.querySelector('[data-toggle-copy]');
+          if(copy)copy.textContent=pressed?(button.dataset.onText??button.dataset.offText??''):button.dataset.offText??'';
+          const count=button.querySelector('[data-toggle-count]');
+          if(count)count.textContent=String(Number(button.dataset.count)+Number(pressed));
+        };
+      }
+      const action=this.querySelector<HTMLButtonElement>('[data-preview-action]');
+      const output=this.querySelector<HTMLOutputElement>('[data-preview-status]');
+      if(action&&output){action.hidden=false;action.onclick=()=>{output.value='Momentary action activated.';};}
+    }
+  }
+  if(!customElements.get('tui-parity-toggle'))customElements.define('tui-parity-toggle',TuiParityToggle);
+</script>
+<style is:global>
+  .parity-toggle-button[aria-pressed="true"] { background:var(--tui-accent);color:var(--tui-bg);border-color:var(--tui-accent); }
+  .parity-toggle-tip { margin-inline-start:4ch;margin-block-end:2.4em; }
+  tui-parity-toggle button[hidden] { display:none; }
+</style>

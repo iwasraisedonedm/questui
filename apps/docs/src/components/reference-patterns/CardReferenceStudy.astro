@@ -1,0 +1,65 @@
+---
+import { Badge, Button, Card, Input } from 'questui';
+import StudyMenu from './StudyMenu.astro';
+interface Props{id:string;index:number}
+const {id,index}=Astro.props;
+const n=index+1;
+const labels=['Default card','Header with border','Separated card','Header and footer','Need help with a claim?','Need help with a claim?','Inset image','Image scale effect','Image-led preview','Workspace invitation','Stacked depth','Sign in','Billing usage','Deployment status','Trend snapshot','Project overview','Diagnostic tools','Quickstart'];
+const info=['A compact card for workspace information.','A single rule separates the header.','Labels, content and actions are separated.','Review your preferences before saving.','View documentation for claims and follow-ups.','Workspace support and team actions.','Design archive · module 07','Design archive · module 08','System mapping · module 09','nick@example.com','Layered surface example without visual shadows.','Local fixture; no credentials are transmitted.','3 days remaining in cycle','Your app is now live in this fixture.','Requests during the last eight intervals.','Ready for review.','Inspect your local workspace.','Read configuration and setup instructions.'];
+const media=n>=7&&n<=10;
+---
+<Card class:list={['ref-card',n===11&&'ref-card-stack',n===9&&'ref-card-full']}>
+ <div class="tui-flow" data-card-study>
+  {media&&<div class:list={['card-divert',n===8&&'card-divert--zoom',n===7&&'card-divert--inset']} aria-hidden="true"><div><span>┌─ SYSTEM / MAP ─┐</span><span>│ ▦ ─── □ ── ▥  │</span><span>└────────────────┘</span></div></div>}
+  <div class:list={['card-ref-header',[2,3,4,6,10,12,13,14,16].includes(n)&&'card-ref-lined']}>
+   {n===17&&<span class="text-terminal-accent" aria-hidden="true">⚙</span>}
+   {n===18&&<span class="tui-type-meta text-terminal-accent">DOCS / GUIDE</span>}
+   <h5 class="tui-type-label">{labels[index]}</h5>
+   {n===10&&<Badge tone="accent">New</Badge>}
+   {n===16&&<Badge tone="success">Ready</Badge>}
+   {n===14&&<Badge tone="success">Live</Badge>}
+  </div>
+  <p class="tui-type-meta">{info[index]}</p>
+  {n===12&&<form class="tui-flow" data-local-login>
+   <label for={id+'-email'}>Email address</label><Input id={id+'-email'} type="email" placeholder="name@example.com" required autocomplete="email" />
+   <label for={id+'-password'}>Password</label><Input id={id+'-password'} type="password" required autocomplete="current-password" />
+   <Button size="sm" type="submit">Preview sign-in</Button><p role="status" data-login-status class="tui-type-meta"></p>
+  </form>}
+  {n===13&&<dl class="tui-flow"><div class="card-reference-pair"><dt>Included credit</dt><dd>$18.08 / $20</dd></div><meter aria-label="Included credit used" min="0" max="20" value="18.08"></meter><div class="card-reference-pair"><dt>On-demand charges</dt><dd>$0.00</dd></div></dl>}
+  {n===14&&<dl class="tui-flow"><div class="card-reference-pair"><dt>Environment</dt><dd>Production</dd></div><div class="card-reference-pair"><dt>Revision</dt><dd>9a021f1</dd></div></dl>}
+  {n===15&&<div class="tui-flow"><strong>2,384 requests [+18%]</strong><svg viewBox="0 0 120 32" role="img" aria-label="Requests trend upward over eight intervals" class="text-terminal-success"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 27H16V24H32V26H48V17H64V20H80V11H96V7H118V3"/></svg></div>}
+  {[3,4,5,6,14,15,16,17,18].includes(n)&&<footer class="card-ref-lined tui-inline-flow pt-1">
+   {[3,4].includes(n)&&<Button size="sm" data-card-action="Save changes">Save changes</Button>}
+   {[5,14,17,18].includes(n)&&<a class="underline" href="/reference-patterns/">{n===14?'View deployment':n===5?'Get help':'Open guide'} →</a>}
+   {[6,15,16].includes(n)&&<StudyMenu id={id+'-actions'} label={n===6?'Team settings':'More options'} items={(n===6?['Manage members','Team preferences','Open dashboard']:n===15?['View report','Compare intervals','Export']:['Edit','Copy link']).map(label=>({label}))}/>}
+  </footer>}
+  {[3,4].includes(n)&&<p role="status" class="tui-type-meta" data-card-status></p>}
+ </div>
+</Card>
+<style>
+ .card-ref-header,.card-reference-pair{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--tui-space-1);}
+ .card-ref-lined{border-block-end:var(--tui-geometry-border) solid var(--tui-line);padding-block-end:var(--tui-space-1);}
+ footer.card-ref-lined{border-block-start:var(--tui-geometry-border) solid var(--tui-line);border-block-end:0;}
+ :global(.ref-card-stack){outline:var(--tui-geometry-border) solid var(--tui-line);outline-offset:var(--tui-geometry-border);}
+ .card-divert{display:grid;place-items:center;min-block-size:5rem;overflow:hidden;background:var(--tui-bg);color:var(--tui-accent);padding:var(--tui-space-2);}
+ .card-divert div{display:grid;font-size:var(--tui-type-xs);}
+ .card-divert--inset{margin:var(--tui-space-1);}
+ :global(.ref-card-full) .card-divert{min-block-size:8rem;}
+ @media(prefers-reduced-motion:no-preference){
+  .card-divert--zoom div{transition:transform var(--tui-motion-fast);}
+  .card-divert--zoom:hover div{transform:scale(1.1);}
+ }
+</style>
+<script>
+ document.addEventListener('submit',e=>{
+  const form=e.target;
+  if(!(form instanceof HTMLFormElement)||!form.hasAttribute('data-local-login'))return;
+  e.preventDefault();const result=form.querySelector('[data-login-status]');
+  if(result)result.textContent='Preview validation passed. No credentials were sent.';
+ });
+ document.addEventListener('click',e=>{
+  const a=e.target instanceof Element?e.target.closest<HTMLElement>('[data-card-action]'):null;
+  const result=a?.closest('[data-card-study]')?.querySelector('[data-card-status]');
+  if(result)result.textContent='Changes saved in this preview only.';
+ });
+</script>

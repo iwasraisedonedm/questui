@@ -1,0 +1,49 @@
+---
+import { Badge, Button, Input, Label, Textarea, Tooltip } from 'questui';
+interface Props{id:string;source:string;index:number}
+const {id,source,index}=Astro.props;
+const field=id+'-field';
+const hint=id+'-hint';
+const checkbox=source==='hamur'||index===1;
+---
+{checkbox ? <div class="tui-inline-flow"><input type="checkbox" id={field} class="accent-terminal-accent" /><Label for={field}>Sync reports</Label></div>
+: index===11 ? <tui-parity-label class="tui-flow">
+  <Label for={field}>Display name</Label>
+  <Input id={field} value="Ari" readonly />
+  <Button size="sm" variant="outline" data-edit-label hidden>Edit name</Button><output class="tui-type-meta" data-example-feedback></output>
+</tui-parity-label>
+: <div class="tui-flow">
+  <div class="tui-inline-flow">
+    {index===12&&<span class="size-2 bg-terminal-success" aria-hidden="true"></span>}
+    <Label for={field} required={index===4}>{['Display name','Sync reports','Project summary','Workspace ID','Email address','Time zone','Retention code','Workspace slug','Release note','Notification email','Owner email'][index]??'Service name'}</Label>
+    {index===5&&<span class="tui-type-meta">Optional</span>}
+    {index===6&&<Tooltip placement="bottom" content="Controls how long history stays available."><span>?</span></Tooltip>}
+    {index===7&&<Badge tone="accent">BETA</Badge>}
+    {index===12&&<span class="tui-type-meta">Healthy</span>}
+  </div>
+  {index===2?<Textarea rows={2} id={field} placeholder="Enter a short summary." />
+  : index===8?<tui-parity-label class="tui-flow"><Textarea id={field} rows={2} maxlength={80} value="Index rebuilt." aria-describedby={hint} /><output id={hint} data-character-count>14 / 80</output></tui-parity-label>
+  : <Input id={field} disabled={index===3} required={index===4} type={[4,9,10].includes(index)?'email':'text'} value={index===3?'workspace-028':index===10?'not-an-email':undefined} aria-invalid={index===10?'true':undefined} aria-describedby={[9,10].includes(index)?hint:undefined} />}
+  {index===9&&<p id={hint} class="tui-type-meta">Reports are sent to this workspace address.</p>}
+  {index===10&&<p id={hint} class="text-terminal-danger">Use an email address with a domain, such as ari@example.com.</p>}
+</div>}
+<script>
+  class TuiParityLabel extends HTMLElement {
+    connectedCallback(){
+      const counter=this.querySelector<HTMLOutputElement>('[data-character-count]');
+      const textarea=this.querySelector('textarea');
+      if(counter&&textarea) textarea.oninput=()=>{counter.value=textarea.value.length+' / '+textarea.maxLength;};
+      const input=this.querySelector('input');
+      const edit=this.querySelector<HTMLButtonElement>('[data-edit-label]');
+      const output=this.querySelector<HTMLOutputElement>('[data-example-feedback]');
+      if(!input||!edit||!output)return;
+      edit.hidden=false;
+      edit.onclick=()=>{
+        if(input.readOnly){input.readOnly=false;input.focus();edit.textContent='Save name';output.value='';}
+        else {input.readOnly=true;edit.textContent='Edit name';output.value='Preview saved as '+input.value+'.';}
+      };
+    }
+  }
+  if(!customElements.get('tui-parity-label'))customElements.define('tui-parity-label',TuiParityLabel);
+</script>
+<style is:global>tui-parity-label {display:grid;} tui-parity-label [hidden] {display:none;}</style>

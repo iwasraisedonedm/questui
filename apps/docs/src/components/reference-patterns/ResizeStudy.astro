@@ -1,0 +1,123 @@
+---
+import { ResizablePane } from 'questui';
+interface Props { source:string; index:number; id:string }
+const {source,index,id}=Astro.props;
+const hamur=source==='hamur';
+const nested=hamur||[2,3,7].includes(index);
+const plain=!hamur&&index<=2;
+const motion=!hamur&&[4,5,6,7].includes(index)?['stretch','snap','long','stretch'][index-4]:'none';
+const initial=hamur?35:index===3?50:index===2?40:index<=1?25:index===6?35:30;
+const tracked=!hamur&&index===9;
+const three=!hamur&&index===8;
+---
+{three ? <tui-parity-resize class="tui-flow">
+  <div class="tui-flow parity-three-controls" hidden>
+    <label class="tui-label" for={id+'-a'}>First boundary</label>
+    <input id={id+'-a'} type="range" data-boundary="a" min="15" max="50" value="25" />
+    <label class="tui-label" for={id+'-b'}>Second boundary</label>
+    <input id={id+'-b'} type="range" data-boundary="b" min="50" max="85" value="75" />
+  </div>
+  <div class="parity-three tui-frame">
+    <div><strong>Queue</strong><p>100 items</p><span aria-hidden="true" data-boundary-grip="a" hidden></span></div>
+    <div><strong>Editor</strong><p>Run configuration</p><span aria-hidden="true" data-boundary-grip="b" hidden></span></div>
+    <div><strong>Inspector</strong><p>No warnings</p></div>
+  </div>
+</tui-parity-resize> :
+<tui-parity-resize class:list={['tui-flow',plain&&'parity-resize-plain']} data-readout={tracked||undefined}>
+  <ResizablePane label={index===0&&!hamur?'Header height':'Sidebar width'} axis={index===0&&!hamur?'block':'inline'} {initial} min={tracked?20:15} max={tracked?70:85} withHandle data-grip-motion={motion}>
+    <div slot="primary" class="tui-flow">
+      <strong>{index===0&&!hamur?'Header':'Navigator'}</strong>
+      {tracked?<output data-primary-size>30%</output>:<p>Browse queued artifacts.</p>}
+    </div>
+    {nested?<ResizablePane label="Detail height" axis="block" initial={index===2&&!hamur?30:25} min={15} max={85} withHandle data-grip-motion={motion}>
+      <div slot="primary" class="tui-flow"><strong>Overview</strong><p>3 tasks available.</p></div>
+      <div class="tui-flow"><strong>Details</strong><p>Select an artifact for inspection.</p></div>
+    </ResizablePane>:
+    <div class="tui-flow"><strong>{tracked?'Workspace':'Content'}</strong>{tracked?<output data-secondary-size>70%</output>:<p>Inspect the active artifact in this pane.</p>}</div>}
+  </ResizablePane>
+</tui-parity-resize>}
+<script>
+  class TuiParityResize extends HTMLElement {
+    private ac?:AbortController;
+    connectedCallback() {
+      this.ac?.abort();
+      const signal=(this.ac=new AbortController()).signal;
+      const p=this.querySelector<HTMLOutputElement>('[data-primary-size]');
+      const s=this.querySelector<HTMLOutputElement>('[data-secondary-size]');
+      if(p&&s)this.addEventListener('input',(e)=>{
+        if(!(e.target instanceof HTMLInputElement)||!e.target.hasAttribute('data-pane-range'))return;
+        p.value=e.target.value+'%';s.value=(100-e.target.valueAsNumber)+'%';
+      },{signal});
+      const box=this.querySelector<HTMLElement>('.parity-three');
+      const a=this.querySelector<HTMLInputElement>('[data-boundary="a"]');
+      const b=this.querySelector<HTMLInputElement>('[data-boundary="b"]');
+      const controls=this.querySelector<HTMLElement>('.parity-three-controls');
+      if(!box||!a||!b||!controls)return;
+      controls.hidden=false;
+      const update=()=>{
+        a.max=String(b.valueAsNumber-25);b.min=String(a.valueAsNumber+25);
+        box.style.setProperty('--parity-boundary-a',a.value+'%');
+        box.style.setProperty('--parity-middle-width',(b.valueAsNumber-a.valueAsNumber)+'%');
+      };
+      for(const input of [a,b])input.addEventListener('input',update,{signal});
+      for(const grip of box.querySelectorAll<HTMLElement>('[data-boundary-grip]')){
+        grip.hidden=false;
+        const input=grip.dataset.boundaryGrip==='a'?a:b;
+        let pointer:{id:number;start:number;value:number;scale:number}|undefined;
+        grip.addEventListener('pointerdown',event=>{
+          if(pointer||!event.isPrimary||event.button!==0)return;
+          const width=box.getBoundingClientRect().width;
+          if(!width)return;
+          pointer={id:event.pointerId,start:event.clientX,value:input.valueAsNumber,
+            scale:(getComputedStyle(box).direction==='rtl'?-100:100)/width};
+          grip.setPointerCapture(event.pointerId);
+        },{signal});
+        const move=(event:PointerEvent)=>{
+          if(pointer?.id!==event.pointerId)return;
+          const n=Math.round(pointer.value+(event.clientX-pointer.start)*pointer.scale);
+          input.valueAsNumber=Math.max(Number(input.min),Math.min(Number(input.max),n));update();
+        };
+        grip.addEventListener('pointermove',move,{signal});
+        grip.addEventListener('pointerup',event=>{if(pointer?.id===event.pointerId){move(event);pointer=undefined;}},{signal});
+        grip.addEventListener('lostpointercapture',event=>{
+          if(pointer?.id!==event.pointerId)return;
+          input.valueAsNumber=pointer.value;pointer=undefined;update();
+        },{signal});
+      }
+      update();
+    }
+    disconnectedCallback(){this.ac?.abort();}
+  }
+  if(!customElements.get('tui-parity-resize'))customElements.define('tui-parity-resize',TuiParityResize);
+</script>
+<style is:global>
+  tui-parity-resize { display:block; container-type:inline-size; }
+  .parity-resize-plain [data-pane-handle]::before { opacity:0; }
+  .parity-resize-plain [data-pane-handle]:is(:hover,:active)::before { opacity:1; }
+  [data-grip-motion]:not([data-grip-motion="none"]) > .tui-resizable-pane__layout > .tui-resizable-pane__primary > [data-pane-handle]::before {
+    transition:transform var(--tui-motion-normal) var(--tui-motion-ease),background-color var(--tui-motion-fast) var(--tui-motion-ease);
+  }
+  [data-grip-motion="snap"] > .tui-resizable-pane__layout > .tui-resizable-pane__primary > [data-pane-handle]::before { transform:scale(.8,.65); }
+  [data-grip-motion="stretch"] > .tui-resizable-pane__layout > .tui-resizable-pane__primary > [data-pane-handle]:hover::before { transform:scale(1,1.4); }
+  [data-grip-motion="snap"] > .tui-resizable-pane__layout > .tui-resizable-pane__primary > [data-pane-handle]:hover::before { transform:scale(1,1); }
+  [data-grip-motion="long"] > .tui-resizable-pane__layout > .tui-resizable-pane__primary > [data-pane-handle]:hover::before { transform:scale(1.25,1.45); }
+  [data-grip-motion]:not([data-grip-motion="none"]) > .tui-resizable-pane__layout > .tui-resizable-pane__primary > [data-pane-handle]:active::before { background:var(--tui-accent); transform:scale(1.15,1.75); }
+  [data-grip-motion="long"] > .tui-resizable-pane__layout > .tui-resizable-pane__primary > [data-pane-handle]:active::before { transform:scale(1.3,2.6); }
+  [data-pane-axis="block"][data-grip-motion="stretch"] > .tui-resizable-pane__layout > .tui-resizable-pane__primary > [data-pane-handle]:is(:hover,:active)::before { transform:scale(1.7,1.1); }
+  .parity-three { display:grid; grid-template-columns:minmax(0,var(--parity-boundary-a,25%)) minmax(0,var(--parity-middle-width,50%)) minmax(0,1fr); }
+  .parity-three > div { position:relative; min-inline-size:0; padding:var(--tui-space-2); overflow-wrap:anywhere; background:var(--tui-panel); }
+  .parity-three > div:not(:last-child) { border-inline-end:var(--tui-geometry-border) solid var(--tui-line); }
+  .parity-three-controls input { inline-size:100%; accent-color:var(--tui-accent); }
+  [data-boundary-grip] { position:absolute; inset-inline-end:-12px; inset-block-start:calc(50% - 12px); z-index:1; inline-size:24px; block-size:24px; display:grid; place-items:center; cursor:ew-resize; touch-action:none; user-select:none; }
+  [data-boundary-grip]::before { content:""; inline-size:5px; block-size:16px; border:var(--tui-geometry-border) solid var(--tui-control-line); background:var(--tui-bg); transition:transform var(--tui-motion-normal) var(--tui-motion-ease); }
+  [data-boundary-grip]:is(:hover,:active)::before { transform:scale(1,1.45); border-color:var(--tui-accent); }
+  .parity-three-controls[hidden], [data-boundary-grip][hidden] { display:none; }
+  @container(max-width:20rem) {
+    .parity-three { grid-template-columns:1fr; }
+    .parity-three > div:not(:last-child) { border-inline-end:0; border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+    .parity-three-controls, [data-boundary-grip] { display:none; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    [data-grip-motion] [data-pane-handle]::before, [data-boundary-grip]::before { transition:none !important; }
+  }
+</style>

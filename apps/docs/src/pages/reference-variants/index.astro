@@ -1,0 +1,147 @@
+---
+import { Button } from 'questui';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ProgressStudy from '../../components/reference-patterns/ProgressStudy.astro';
+import DisclosureStudy from '../../components/reference-patterns/DisclosureStudy.astro';
+import AlertStudy from '../../components/reference-patterns/AlertStudy.astro';
+import ResizeStudy from '../../components/reference-patterns/ResizeStudy.astro';
+import AspectStudy from '../../components/reference-patterns/AspectStudy.astro';
+import BadgeStudy from '../../components/reference-patterns/BadgeStudy.astro';
+import SeparatorStudy from '../../components/reference-patterns/SeparatorStudy.astro';
+import SkeletonStudy from '../../components/reference-patterns/SkeletonStudy.astro';
+import SpinnerStudy from '../../components/reference-patterns/SpinnerStudy.astro';
+import LabelStudy from '../../components/reference-patterns/LabelStudy.astro';
+import TileStudy from '../../components/reference-patterns/TileStudy.astro';
+import HamurFinalStudy from '../../components/reference-patterns/HamurFinalStudy.astro';
+import FinalReuiStudy from '../../components/reference-patterns/FinalReuiStudy.astro';
+import GridBatchStudy from '../../components/reference-patterns/GridBatchStudy.astro';
+import ControlsBatchStudy from '../../components/reference-patterns/ControlsBatchStudy.astro';
+import WorkflowBatchStudy from '../../components/reference-patterns/WorkflowBatchStudy.astro';
+import InspectBatchStudy from '../../components/reference-patterns/InspectBatchStudy.astro';
+import SignatureBatchStudy from '../../components/reference-patterns/SignatureBatchStudy.astro';
+import PickerReferenceStudy from '../../components/reference-patterns/PickerReferenceStudy.astro';
+import CalendarReferenceStudy from '../../components/reference-patterns/CalendarReferenceStudy.astro';
+import OverlayReferenceStudy from '../../components/reference-patterns/OverlayReferenceStudy.astro';
+import MenuReferenceStudy from '../../components/reference-patterns/MenuReferenceStudy.astro';
+import RatingReferenceStudy from '../../components/reference-patterns/RatingReferenceStudy.astro';
+import EntryControlsStudy from '../../components/reference-patterns/EntryControlsStudy.astro';
+import NavViewsStudy from '../../components/reference-patterns/NavViewsStudy.astro';
+import TableReferenceStudy from '../../components/reference-patterns/TableReferenceStudy.astro';
+import CodeReferenceStudy from '../../components/reference-patterns/CodeReferenceStudy.astro';
+import FrameItemsStudy from '../../components/reference-patterns/FrameItemsStudy.astro';
+import FilesReferenceStudy from '../../components/reference-patterns/FilesReferenceStudy.astro';
+import ChatTranscriptStudy from '../../components/reference-patterns/ChatTranscriptStudy.astro';
+import ToastReferenceStudy from '../../components/reference-patterns/ToastReferenceStudy.astro';
+import AvatarReferenceStudy from '../../components/reference-patterns/AvatarReferenceStudy.astro';
+import BreadcrumbReferenceStudy from '../../components/reference-patterns/BreadcrumbReferenceStudy.astro';
+import CardReferenceStudy from '../../components/reference-patterns/CardReferenceStudy.astro';
+import EmptyReferenceStudy from '../../components/reference-patterns/EmptyReferenceStudy.astro';
+import NativeInputStudy from '../../components/reference-patterns/NativeInputStudy.astro';
+import NativeChoicesStudy from '../../components/reference-patterns/NativeChoicesStudy.astro';
+import TooltipReferenceStudy from '../../components/reference-patterns/TooltipReferenceStudy.astro';
+import TimelineReferenceStudy from '../../components/reference-patterns/TimelineReferenceStudy.astro';
+import CommandStudy from '../../components/reference-patterns/ReuiCommandStudy.astro';
+import JoinedStudy from '../../components/reference-patterns/JoinedStudy.astro';
+import DropdownStudy from '../../components/reference-patterns/DropdownStudy.astro';
+import ButtonAdvancedStudy from '../../components/reference-patterns/ButtonAdvancedStudy.astro';
+import ButtonStudy from '../../components/reference-patterns/ButtonStudy.astro';
+import ToggleGroupStudy from '../../components/reference-patterns/ToggleGroupStudy.astro';
+import ToggleStudy from '../../components/reference-patterns/ToggleStudy.astro';
+import CollapseStudy from '../../components/reference-patterns/CollapseStudy.astro';
+import AttachmentStudy from '../../components/reference-patterns/AttachmentStudy.astro';
+import SpyStudy from '../../components/reference-patterns/SpyStudy.astro';
+import Extended from '../../components/reference-patterns/Extended.astro';
+import { families } from '../../lib/catalog/reference-variants.mjs';
+const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
+---
+<SiteLayout title="Reference variants" description="Working quesTUI variants inspired by ReUI and Hamur.">
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
+    <nav class="tui-inline-flow" aria-label="Catalog navigation">
+      <a class="underline" href="/catalog/">UI catalog</a>
+      <a class="underline" href="/reference-patterns/">Reference patterns</a>
+      <a class="underline" href="/reference-variants.json">Variants JSON</a>
+      <a class="underline" href="#reui">ReUI</a>
+      <a class="underline" href="#hamur">Hamur</a>
+    </nav>
+    <header class="tui-frame tui-frame--workspace tui-cell-inset tui-flow">
+      <p class="tui-type-label text-terminal-accent">quesTUI / REFERENCE VARIANTS</p>
+      <h1 class="tui-type-page">ReUI and Hamur</h1>
+      <p>Browse live previews and individual screenshots. Related component links install shared building blocks, not the full composition. Additional quesTUI studies are shown separately from the matched upstream references.</p>
+    </header>
+    {sources.map(([key, name]) => <section id={key} class="tui-flow" aria-labelledby={key+'-title'}>
+      <h2 class="tui-type-heading" id={key+'-title'}>{name}</h2>
+      {families.filter(row=>row.source===key).map(({family,sourceUrl,registry,variants})=>
+        <section class="tui-widget" aria-labelledby={key+'-'+family}>
+          <header class="tui-widget-header"><h3 id={key+'-'+family} class="capitalize">{family.replaceAll('-',' ')}</h3></header>
+          <div class:list={['tui-widget-body grid grid-cols-1 items-start gap-3',family==='resizable'?'xl:grid-cols-2':'md:grid-cols-2 xl:grid-cols-3']}>
+            {variants.map(({id,index,title,upstreamId,upstreamUrl,supportingRegistry,finalHamur})=>
+              <article id={id} class="tui-frame tui-cell-inset tui-flow min-w-0">
+                <h4 class="tui-type-label">{title}</h4>
+                <p class="tui-type-meta">{upstreamId ? <a class="underline" href={upstreamUrl}>{upstreamId}</a> : "quesTUI study"}</p>
+                <div class="min-w-0" data-variant-frame={id}>
+                  {finalHamur&&upstreamId ? <HamurFinalStudy {id} {family} upstream={upstreamId}/>
+                    : family==='stepper'||family==='chart'||family==='carousel'||family==='gantt'&&upstreamId==='c-gantt-8' ? <FinalReuiStudy {id} {family} {index}/>
+                    : family==='accordion' ? <DisclosureStudy {id} {index} source={key} />
+                    : family==='alert' ? <AlertStudy {index} source={key} />
+                    : family==='progress'&&(key==='hamur'||index>=3) ? <ProgressStudy index={key==='hamur'?0:index-3} source={key} />
+                    : family==='aspect-ratio' ? <AspectStudy {index} />
+                    : family==='resizable' ? <ResizeStudy {id} {index} source={key} />
+                    : family==='badge' ? <BadgeStudy {id} {index} source={key} />
+                    : family==='separator' ? <SeparatorStudy {id} {index} source={key} />
+                    : family==='skeleton' ? <SkeletonStudy {index} />
+                    : family==='spinner' ? <SpinnerStudy {index} source={key} />
+                    : family==='label' ? <LabelStudy {id} {index} source={key} />
+                    : family==='icon-tile'&&index>=3 ? <TileStudy {id} index={index-3} />
+                    : family==='data-grid'||family==='filters' ? <GridBatchStudy {id} {index} {family} />
+                    : family==='color-picker'||family==='emoji-picker'||family==='input-otp'||family==='phone-input'||family==='time-picker' ? <ControlsBatchStudy {id} {index} {family} />
+                    : family==='gantt'&&index>=3 ? <WorkflowBatchStudy {id} index={index-3} {family} />
+                    : family==='event-calendar'||family==='kanban'||family==='sortable'||family==='questionnaire' ? <WorkflowBatchStudy {id} {index} {family} />
+                    : family==='hover-card'||family==='icon-stack'||family==='marker'||family==='scroll-area'||family==='sidebar'||family==='trace'||family==='tree' ? <InspectBatchStudy {id} {index} {family} />
+                    : family==='signature-pad' ? <SignatureBatchStudy {id} {index} />
+                    : family==='select'||family==='combobox'||family==='autocomplete'||family==='cascader' ? <PickerReferenceStudy {id} {index} {family} />
+                    : family==='calendar'||family==='date-selector' ? <CalendarReferenceStudy {id} {index} {family} />
+                    : family==='dialog'||family==='alert-dialog'||family==='drawer'||family==='sheet'||family==='popover' ? <OverlayReferenceStudy {id} {index} {family} />
+                    : family==='context-menu'||family==='menubar'||family==='navigation-menu' ? <MenuReferenceStudy {id} {index} {family} />
+                    : family==='rating' ? <RatingReferenceStudy {id} {index} />
+                    : family==='field'||family==='native-select'||family==='slider'||family==='textarea' ? <EntryControlsStudy {id} {index} {family} />
+                    : family==='pagination'||family==='tabs' ? <NavViewsStudy {id} {index} {family} />
+                    : family==='table' ? <TableReferenceStudy {id} {index} />
+                    : family==='code-block' ? <CodeReferenceStudy {id} {index} />
+                    : family==='frame'||family==='item' ? <FrameItemsStudy {id} {index} {family} />
+                    : family==='file-type'||family==='file-upload' ? <FilesReferenceStudy {id} {index} {family} />
+                    : family==='bubble'||family==='message'||family==='message-scroller' ? <ChatTranscriptStudy {id} {index} {family} />
+                    : family==='sonner' ? <ToastReferenceStudy {id} {index} />
+                    : family==='avatar' ? <AvatarReferenceStudy {id} {index} />
+                    : family==='breadcrumb' ? <BreadcrumbReferenceStudy {id} {index} />
+                    : family==='card' ? <CardReferenceStudy {id} {index} />
+                    : family==='empty' ? <EmptyReferenceStudy {id} {index} />
+                    : family==='input' ? <NativeInputStudy {id} {index} />
+                    : family==='checkbox'||family==='radio-group'||family==='switch' ? <NativeChoicesStudy {id} {index} {family} />
+                    : family==='tooltip' ? <TooltipReferenceStudy {id} {index} />
+                    : family==='timeline' ? <TimelineReferenceStudy {id} {index} />
+                    : family==='command' ? <CommandStudy {id} {index} />
+                    : family==='button-group'||family==='input-group' ? <JoinedStudy {id} {index} {family} />
+                    : family==='dropdown-menu' ? <DropdownStudy {id} {index} />
+                    : family==='toggle-group' ? <ToggleGroupStudy {index} />
+                    : family==='toggle' ? <ToggleStudy {index} source={key} />
+                    : family==='collapsible' ? <CollapseStudy {id} {index} source={key} />
+                    : family==='attachment' ? <AttachmentStudy {id} {index} source={key} />
+                    : family==='scrollspy' ? <SpyStudy {id} {index} />
+                    : family==='button'&&key==='reui' ? (index<34 ? <ButtonStudy {id} {index} /> : <ButtonAdvancedStudy {id} {index} />)
+                    : family==='button'&&key==='hamur' ? <div class="tui-flow">
+                        <div class="tui-inline-flow"><Button href={'#'+id+'-target'} size="sm">Default</Button><Button href={'#'+id+'-target'} size="sm" variant="outline">Outline</Button></div>
+                        <p id={id+'-target'}>Local example action destination.</p>
+                      </div>
+                    : <Extended {id} {family} {index} />}
+                </div>
+                <a class="underline tui-type-meta" href={'/catalog-visuals/reference-variants/' + id + '.webp'}>Screenshot</a>
+                {supportingRegistry.length > 0 && <p class="tui-inline-flow tui-type-meta">{supportingRegistry.map(slug => <a class="underline" href={'/r/'+slug+'.json'}>{slug}</a>)}</p>}
+              </article>
+            )}
+          </div>
+          <footer class="tui-widget-footer tui-inline-flow"><a href={sourceUrl} class="underline">Source reference</a><a href={registry} class="underline">Install base component</a></footer>
+        </section>
+      )}
+    </section>)}
+  </main>
+</SiteLayout>

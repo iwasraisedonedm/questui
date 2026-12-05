@@ -1,0 +1,82 @@
+---
+import {Button,ImageCropper,ScheduleBoard,Slider,Timer,TransferList,VideoPlayer} from 'questui';
+interface Props{id:string;family:string;upstream:string}
+const {id,family,upstream}=Astro.props;
+const n=family==='tour'&&upstream.endsWith('-controlled')?2:1;
+const cols=['Mon','Tue','Wed','Thu','Fri'];
+---
+<div class="tui-flow hamur-media-study" data-hamur-media data-media-family={family}>
+ {family==='angle-slider'&&<div class="tui-flow"><svg viewBox="0 0 112 112" class="media-dial" role="img" aria-label="Angle dial">
+ <circle cx="56" cy="56" r="45" fill="none" stroke="var(--tui-line)"/>
+ {Array.from({length:12},(_,i)=><line x1="56" y1="12" x2="56" y2="19" stroke="var(--tui-muted)" transform={'rotate('+(i*30)+' 56 56)'}/>)}
+ <line x1="56" y1="56" x2="56" y2="25" stroke="var(--tui-accent)" stroke-width="3" transform="rotate(120 56 56)" data-hamur-needle/>
+ </svg><Slider label="Angle" min={0} max={360} value={120} unit="°" data-hamur-angle/></div>}
+ {family==='floating-panel'&&<div class="tui-flow hamur-window-host"><Button size="sm" variant="outline" data-media-open>Open tools</Button>
+  <section class="tui-frame p-2 hamur-tools" hidden data-media-panel aria-label="Tool panel">
+   <div class="tui-inline-flow"><strong>Tools</strong><Button size="sm" variant="quiet" data-tool="min" aria-label="Minimize tools">−</Button><Button size="sm" variant="quiet" data-tool="max" aria-label="Maximize tools">□</Button><Button size="sm" variant="quiet" data-tool="close" aria-label="Close tools">×</Button></div>
+   <div class="tui-flow" data-tool-body><label>Opacity <input type="range" value="80"/></label><label>Mode <select class="tui-control"><option>Preview</option><option>Inspect</option></select></label></div>
+  </section>
+ </div>}
+ {family==='focus-trap'&&<><Button size="sm" variant="outline" data-media-open>Open focus trap</Button><dialog class="tui-frame p-3 hamur-media-dialog" aria-label="Focus trap" data-media-panel><form method="dialog" class="tui-flow"><label>Workspace <input autofocus class="tui-control" value="Preview"/></label><div class="tui-inline-flow"><Button size="sm" type="submit">Done</Button><Button size="sm" variant="outline" type="submit">Cancel</Button></div></form></dialog></>}
+ {family==='image-cropper'&&<ImageCropper label="Crop terminal landscape" src="/reference-assets/terminal-crop.svg" alt="Original terminal landscape with mountain lines and a square sun"/>}
+ {family==='media-player'&&<VideoPlayer label="Terminal signal" src="/reference-assets/terminal-signal.mp4" captions="/reference-assets/terminal-signal.vtt"/>}
+ {family==='marquee'&&<div class="tui-flow" data-hamur-marquee><div class="hamur-marquee-window" aria-label="Headlines"><ul data-hamur-marquee-track><li><a href="/reference-patterns/">• Design contract updated</a></li><li><a href="/catalog/">• New component previews</a></li><li><a href="/reference-variants/">• Source ledger available</a></li></ul></div><Button size="sm" variant="outline" data-hamur-play aria-pressed="false">Play ticker</Button></div>}
+ {family==='mention-input'&&<div class="tui-flow"><label>Comment <textarea class="tui-control" rows="3" placeholder={n===1&&upstream.endsWith('triggers')?'Mention @someone or #channel':'Mention @someone'} data-mention-compose></textarea></label><ul data-mention-results hidden></ul></div>}
+ {family==='scheduler'&&<div class="tui-flow">
+  <ScheduleBoard date="2026-12-07" label="Working week" view="week" events={[{id:'review',date:'2026-12-08',title:'Design review',start:'09:00',end:'10:30'},{id:'sync',date:'2026-12-08',title:'Team check-in',start:'09:30',end:'11:30'}]}/>
+  <div class="tui-inline-flow">{cols.map((day,i)=><Button size="sm" variant="outline" data-day-slot={i}>{day}</Button>)}</div>
+  <div class="tui-inline-flow"><Button size="sm" variant="outline" data-shift-event="-30">Move 30m earlier</Button><Button size="sm" variant="outline" data-shift-event="30">Move 30m later</Button><Button size="sm" variant="outline" data-resize-event="30">Extend 30m</Button></div>
+  <output data-scheduler-state>Tue · 09:00–10:30</output>
+ </div>}
+ {family==='timer'&&<Timer label="Five-minute countdown" mode="countdown" seconds={300}/>}
+ {family==='tour'&&<><Button size="sm" variant="outline" data-media-open>{n===2?'Start controlled tour':'Welcome tour'}</Button><dialog class="tui-frame p-3 hamur-media-dialog" aria-label="Preview tour" data-media-panel><div class="tui-flow"><p data-tour-copy>Step 1 of 3 · Welcome to quesTUI.</p><div class="tui-inline-flow"><Button size="sm" variant="outline" data-media-step="-1">Previous</Button><Button size="sm" data-media-step="1">Next</Button><form method="dialog"><Button size="sm" variant="quiet" type="submit">Close</Button></form></div></div></dialog></>}
+ {family==='transfer-list'&&<TransferList label="Car upgrades" name={id+'-upgrades'} options={['Leather seats','Front seat warmers','Sunroof','Rear bike rack'].map(label=>({label,value:label}))} values={['Rear bike rack']}/>}
+ <p class="tui-type-meta" data-media-result role="status"></p>
+</div>
+<style>
+ .hamur-media-study{min-inline-size:0;grid-template-columns:minmax(0,1fr);}
+ .media-dial{max-inline-size:8rem;}
+ .hamur-media-dialog{margin:auto;color:var(--tui-fg);background:var(--tui-panel);max-inline-size:calc(100vw - 2rem);}
+ .hamur-media-dialog::backdrop{background:var(--tui-bg);opacity:.8;}
+ .hamur-tools:not([hidden]){display:grid;gap:var(--tui-space-2);resize:both;overflow:auto;min-inline-size:12ch;max-inline-size:100%;}
+ .hamur-tools[data-expanded]{min-block-size:10rem;}
+ .hamur-marquee-window{overflow:auto;max-inline-size:100%;}
+ .hamur-marquee-window ul{display:flex;gap:var(--tui-space-4);inline-size:max-content;}
+ .hamur-marquee-window li{padding:var(--tui-space-1);border:var(--tui-geometry-border) solid var(--tui-line);}
+ @media(prefers-reduced-motion:no-preference){[data-running] .hamur-marquee-window ul{animation:hamur-loop 9s linear infinite;}}
+ @keyframes hamur-loop{to{transform:translateX(-20%);}}
+</style>
+<script>
+ document.addEventListener('input',e=>{
+  const f=e.target;if(!(f instanceof HTMLInputElement||f instanceof HTMLTextAreaElement))return;const root=f.closest('[data-hamur-media]');if(!root)return;
+  if(f.hasAttribute('data-hamur-angle'))root.querySelector('[data-hamur-needle]')?.setAttribute('transform','rotate('+Number(f.value)+' 56 56)');
+  if(f.hasAttribute('data-mention-compose')){
+   const list=root.querySelector<HTMLElement>('[data-mention-results]'),hit=f.value.slice(0,f.selectionStart??0).match(/([@#])([a-z]*)$/i);
+   if(!list)return;list.replaceChildren();list.hidden=!hit;if(!hit)return;
+   for(const alias of (hit[1]==='#'?['general','support','releases']:['emma','alex','casey']).filter(x=>x.startsWith(hit[2]?.toLowerCase()??''))){
+    const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.className='tui-nav-trigger';button.dataset.mentionInsert=(hit[1]??'')+alias;button.textContent=button.dataset.mentionInsert;li.append(button);list.append(li);
+   }
+  }
+ });
+ const steps=['Step 1 of 3 · Welcome to quesTUI.','Step 2 of 3 · Find the command panel.','Step 3 of 3 · Check your preview.'];
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null,root=b?.closest<HTMLElement>('[data-hamur-media]');if(!b||!root)return;
+  const panel=root.querySelector<HTMLElement>('[data-media-panel]');
+  if(b.hasAttribute('data-media-open')&&panel){if(panel instanceof HTMLDialogElement){panel.showModal();panel.addEventListener('close',()=>b.focus(),{once:true});}else panel.hidden=!panel.hidden;}
+  if(b.dataset.tool==='close'&&panel){panel.hidden=true;root.querySelector<HTMLButtonElement>('[data-media-open]')?.focus();}
+  if(b.dataset.tool==='min'){const body=root.querySelector<HTMLElement>('[data-tool-body]');if(body)body.hidden=!body.hidden;}
+  if(b.dataset.tool==='max')panel?.toggleAttribute('data-expanded');
+  if(b.hasAttribute('data-hamur-play')){const track=root.querySelector('[data-hamur-marquee]'),on=track?.toggleAttribute('data-running');b.textContent=on?'Pause ticker':'Play ticker';b.setAttribute('aria-pressed',String(on));}
+  if(b.dataset.mentionInsert){const input=root.querySelector<HTMLTextAreaElement>('[data-mention-compose]');if(input){input.value=input.value.replace(/[@#][a-z]*$/i,b.dataset.mentionInsert+' ');const list=root.querySelector<HTMLElement>('[data-mention-results]');if(list)list.hidden=true;input.focus();}}
+  if(b.dataset.mediaStep&&panel){
+   const index=Math.max(0,Math.min(2,Number(panel.dataset.step??0)+Number(b.dataset.mediaStep)));panel.dataset.step=String(index);
+   const p=panel.querySelector('[data-tour-copy]');if(p)p.textContent=steps[index]??steps[0]??'';
+  }
+  if(b.dataset.daySlot!==undefined||b.dataset.shiftEvent||b.dataset.resizeEvent){
+   root.dataset.day=b.dataset.daySlot??root.dataset.day??'1';
+   const start=Math.max(480,Math.min(990,Number(root.dataset.start??540)+Number(b.dataset.shiftEvent??0))),duration=Math.min(180,Number(root.dataset.duration??90)+Number(b.dataset.resizeEvent??0));
+   root.dataset.start=String(start);root.dataset.duration=String(duration);const time=(x:number)=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+   const out=root.querySelector('[data-scheduler-state]');if(out)out.textContent=['Mon','Tue','Wed','Thu','Fri'][Number(root.dataset.day)]+' · '+time(start)+'–'+time(start+duration);
+  }
+ });
+</script>

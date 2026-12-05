@@ -1,0 +1,20 @@
+---
+import { ScrollSpy } from 'questui';
+interface Props{id:string;index:number}
+const {id,index}=Astro.props;
+const items=['Introduction','Commands','Environment','Persistence'].map((label,i)=>({label,href:'#'+id+'-section-'+i}));
+---
+<div class:list={['parity-spy-shell tui-flow',index===0&&'parity-spy-vertical']}>
+  <ScrollSpy label={index===0?'Vertical contents':'Horizontal contents'} {items} scrollTarget={id+'-scroll'} />
+  <div class="tui-frame parity-spy-pane" id={id+'-scroll'} tabindex="0" role="region" aria-label="Workspace guide">
+    {items.map(({label,href},i)=><section id={href.slice(1)} class="tui-cell-inset tui-flow">
+      <h5>{label}</h5><p>{['Locate the required inputs before running the workspace.','Inspect all available commands in the registry.','Check the deployment environment before scheduling work.','Use the ledger to reconcile retained records.'][i]}</p>
+    </section>)}
+  </div>
+</div>
+<style is:global>
+  .parity-spy-pane { overflow:auto;max-block-size:14em; }
+  .parity-spy-pane section { min-block-size:12em;border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+  .parity-spy-vertical nav > div { display:grid; }
+  @media(min-width:64rem){.parity-spy-vertical {display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,2fr);}}
+</style>

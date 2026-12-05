@@ -1,0 +1,79 @@
+---
+import { Avatar, Badge, Button } from 'questui';
+interface Props{id:string;index:number}
+const {id,index}=Astro.props;
+const n=index+1;
+type Trigger=[label:string,tone:string,timeout?:number,position?:string];
+const triggers:Trigger[]=n===3?([
+ ['Top left','plain',undefined,'top-left'],['Top center','plain',undefined,'top-center'],['Top right','plain',undefined,'top-right'],
+ ['Bottom left','plain',undefined,'bottom-left'],['Bottom center','plain',undefined,'bottom-center'],['Bottom right','plain',undefined,'bottom-right'],
+]):n===4?([['Success','success'],['Info','info'],['Warning','warning'],['Error','danger'],['Loading','pending']]):n===5?([['2 seconds','plain',2000],['5 seconds','plain',5000],['10 seconds','plain',10000]]):[
+ [[ 'Show toast','plain'],['Show details','info'],['Show toast','plain'],['Show variants','plain'],['Set duration','plain'],['Show action toast','success'],
+ ['Run promise','pending'],['Show action & cancel','info'],['Show rich content','info'],['Start local progress','pending'],['Show status alert','danger'],['Show accent toast','info'],
+ ['Show inverted success','success'],['Show inverted error','danger'],['Show inverted info','info'],['Show inverted warning','warning'],['Show collaborators','info'],
+ ['Show close button','plain'],['Show custom icon','success'],['Show integration','success'],['Update toast','info'],
+ ][index] as Trigger
+].filter(Boolean);
+const details:Record<number,string>={2:'A longer description can explain what changed.',6:'Check the latest local record before closing.',7:'Waiting for the preview task.',8:'Accept this local change or cancel it.',9:'Workspace summary · local demonstration.',10:'Preparing the sample file locally.',11:'The preview service is not available.',12:'This notification uses an accent edge.',17:'Two teammates joined the preview.',20:'Git integration fixture connected locally.'};
+const titles:Record<number,string>={1:'Notification',2:'Saved locally',6:'Changes saved',7:'Processing',8:'Schedule update',9:'Workspace notice',10:'Upload progress',11:'Service alert',12:'Review complete',17:'New collaborators',20:'Integration connected',21:'Updatable notification'};
+const titleFor=(label:string)=>titles[n]??(n===4?label:'Preview notice');
+---
+<div data-ref-toast data-toast-case={n} class="tui-flow">
+ <div class="tui-inline-flow">{triggers.map(([label,tone,timeout,position])=><Button size="sm" variant="outline" data-show-toast={titleFor(label)} data-toast-tone={tone} data-toast-timeout={timeout} data-toast-position={position}>{label}</Button>)}</div>
+ <div class="toast-reference-stage" data-toast-stage aria-label="Toast preview">
+  <section id={id+'-toast'} class:list={['toast-reference-panel tui-frame',[13,14,15,16,17].includes(n)&&'toast-reference--invert',n===12&&'toast-reference--accent']} data-toast-panel hidden>
+   <Button size="sm" variant="quiet" aria-label="Dismiss notification" data-toast-dismiss class="toast-reference-close">×</Button>
+   <div class="tui-inline-flow"><span data-toast-mark aria-hidden="true">▪</span><strong data-toast-title></strong></div>
+   <p class="tui-type-meta" data-toast-description>{details[n]??''}</p>
+   {n===9&&<Badge tone="accent">▤ Preview workspace</Badge>}
+   {n===17&&<div class="tui-inline-flow"><Avatar size="sm" initials="EW"/><Avatar size="sm" initials="CL"/></div>}
+   {n===10&&<progress aria-label="Local preparation" data-toast-progress max="100" value="0"></progress>}
+   {[6,8,16,17,20].includes(n)&&<div class="tui-inline-flow"><Button size="sm" data-toast-option="accept">{n===20?'Inspect':n===16?'Acknowledge':'Review'}</Button>{n===8&&<Button size="sm" variant="outline" data-toast-option="cancel">Cancel</Button>}</div>}
+  </section>
+ </div>
+ <p class="sr-only" role={n===11?'alert':'status'} data-toast-announce></p>
+</div>
+<style>
+ .toast-reference-stage{display:grid;min-inline-size:0;}
+ .toast-reference-stage:has(section:not([hidden])){min-block-size:6rem;}
+ .toast-reference-panel:not([hidden]){position:relative;display:grid;gap:var(--tui-space-1);max-inline-size:100%;inline-size:fit-content;padding:var(--tui-space-2);padding-inline-end:var(--tui-space-8);overflow-wrap:anywhere;background:var(--tui-panel);}
+ .toast-reference-close{position:absolute;inset-inline-end:0;inset-block-start:0;}
+ .toast-reference--accent{border-inline-start:var(--tui-geometry-emphasis) solid var(--tui-accent);}
+ .toast-reference--invert:not([hidden]){background:var(--tui-raised);border-color:var(--tui-accent);}
+ .toast-reference-panel[data-tone=success] [data-toast-mark]{color:var(--tui-success);}
+ .toast-reference-panel[data-tone=danger] [data-toast-mark]{color:var(--tui-danger);}
+ .toast-reference-panel[data-tone=warning] [data-toast-mark]{color:var(--tui-warning);}
+ .toast-reference-stage[data-position$=left]{justify-items:start;}
+ .toast-reference-stage[data-position$=center]{justify-items:center;}
+ .toast-reference-stage[data-position$=right]{justify-items:end;}
+ .toast-reference-stage[data-position^=bottom]{align-items:end;}
+</style>
+<script>
+ const toastTimers=new WeakMap<Element,number>();
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null;
+  const root=b?.closest<HTMLElement>('[data-ref-toast]'),panel=root?.querySelector<HTMLElement>('[data-toast-panel]'),announce=root?.querySelector('[data-toast-announce]');
+  if(!b||!root||!panel||!announce)return;
+  const prev=toastTimers.get(root);
+  if(b.hasAttribute('data-toast-dismiss')||b.dataset.toastOption){
+   if(prev)window.clearTimeout(prev);panel.hidden=true;
+   announce.textContent=b.dataset.toastOption==='accept'?'Preview action selected.':b.dataset.toastOption==='cancel'?'Preview action canceled.':'Notification dismissed.';
+   root.querySelector<HTMLButtonElement>('[data-toast-last]')?.focus();return;
+  }
+  if(!b.dataset.showToast)return;
+  if(prev)window.clearTimeout(prev);
+  for(const x of root.querySelectorAll('[data-toast-last]'))x.removeAttribute('data-toast-last');b.setAttribute('data-toast-last','');
+  const title=panel.querySelector('[data-toast-title]'),mark=panel.querySelector('[data-toast-mark]'),stage=root.querySelector<HTMLElement>('[data-toast-stage]');
+  if(!title||!mark||!stage)return;
+  const index=Number(root.dataset.toastCase),update=index===21&&!panel.hidden;
+  const tone=b.dataset.toastTone??'plain';
+  panel.dataset.tone=tone;stage.dataset.position=b.dataset.toastPosition??'top-left';
+  title.textContent=update?'Notification updated':b.dataset.showToast;mark.textContent=index===19?'◇':({success:'✓',warning:'!',danger:'×',pending:'…',info:'i'}[tone]??'▪');
+  panel.hidden=false;announce.textContent=title.textContent;
+  if(Number(b.dataset.toastTimeout))toastTimers.set(root,window.setTimeout(()=>{panel.hidden=true;announce.textContent='Notification expired.';if(panel.contains(document.activeElement))b.focus();},Number(b.dataset.toastTimeout)));
+  if(index===7||index===10){
+   const progress=panel.querySelector('progress');if(progress)progress.value=40;
+   toastTimers.set(root,window.setTimeout(()=>{if(progress)progress.value=100;title.textContent=index===7?'Finished locally':'File prepared locally';mark.textContent='✓';panel.dataset.tone='success';announce.textContent=title.textContent;},500));
+  }
+ });
+</script>

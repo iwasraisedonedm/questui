@@ -1,0 +1,34 @@
+---
+import { Accordion, Avatar, Input, InputGroup, Label, Separator } from 'questui';
+interface Props {id:string;source:string;index:number}
+const {id,index,source}=Astro.props;
+const hamur=source==='hamur';
+const name=hamur?'Repositories':(['Workspace settings','Notification channels','Build output','More metadata','Additional costs','Connection frame','Dependency list','Profile details','Workspace menu','File tree'][index]??'Extra details');
+const open=!hamur&&[1,5,6,7].includes(index);
+const rows=index===1?['Build completion','Failed jobs','Workspace changes']:['Terminal shell','Artifact index','Preview service'];
+---
+<div class:list={['tui-flow',!hamur&&[2,5].includes(index)&&'tui-frame tui-cell-inset']}>
+  {hamur&&<p>Registry / quesTUI</p>}
+  {!hamur&&index===4&&<InputGroup label="Base price"><Input aria-label="Base cost" type="number" value={8}/><span slot="after">USD</span></InputGroup>}
+  {!hamur&&index===5&&<p class="tui-type-meta">Connection frame / 03</p>}
+  <Accordion title={name} {open} animated={!hamur&&[2,3,4,8].includes(index)} class:list={[!hamur&&index===3&&'parity-bottom-summary']}>
+    <span slot="summary" class="tui-inline-flow">
+      {!hamur&&index===7&&<Avatar initials="AR" size="sm" aria-hidden="true" />}{name}
+    </span>
+    {hamur ? <ul role="list" class="tui-flow"><li>Registry / layouts</li><li>Registry / icons</li></ul>
+    : index===1 ? <fieldset class="tui-flow"><legend>Send alerts for</legend>{rows.map((item,n)=><div class="tui-inline-flow"><input type="checkbox" id={id+'-choice-'+n} checked={n<2} /><Label for={id+'-choice-'+n}>{item}</Label></div>)}</fieldset>
+    : index===4 ? <div class="tui-flow"><InputGroup label="Tax rate"><Input aria-label="Tax rate" type="number" min={0} value={0}/><span slot="after">%</span></InputGroup><InputGroup label="Discount"><Input aria-label="Discount" type="number" min={0} value={0}/><span slot="after">USD</span></InputGroup></div>
+    : index===6||index===8||index===9 ? <div>{rows.map((item,i)=><Accordion title={index===9?['src','assets','scripts'][i]:item} indicator="arrow">
+      <p>{index===9?['index.astro','theme.css','verify.mjs'][i]:index===8?['View tools','Explore registry','Read schedules'][i]:'Dependency '+(i+1)+' is available.'}</p>
+    </Accordion>)}</div>
+    : index===7 ? <dl class="tui-flow"><div><dt>Operator</dt><dd>Ari Rivera</dd></div><div><dt>Role</dt><dd>Maintainer</dd></div></dl>
+    : index===5 ? <p>Primary region · connection ready at 09:42.</p>
+    : <ul role="list" class="tui-flow">{rows.map((item,i)=><li>{i>0&&<Separator />}{item}</li>)}</ul>}
+  </Accordion>
+</div>
+<style is:global>
+  @supports selector(details::details-content) {
+    details.parity-bottom-summary[open] { display:flex; flex-direction:column; }
+    details.parity-bottom-summary[open] > summary { order:1; }
+  }
+</style>

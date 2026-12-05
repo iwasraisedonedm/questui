@@ -1,0 +1,135 @@
+---
+import { Avatar, Badge, Button, Input } from 'questui';
+interface Props{id:string;index:number;family:'dialog'|'alert-dialog'|'drawer'|'sheet'|'popover'}
+const {id,index,family}=Astro.props;const n=index+1;
+const alert=family==='alert-dialog',pop=family==='popover',side=family==='drawer'||family==='sheet';
+const headings={
+ dialog:['Edit profile','Scrollable content','Review activity','Save settings','Manage options','Full-screen workspace','Delete this draft?','Cookie preferences','Keyboard shortcuts','Confirm details'],
+ 'alert-dialog':['Confirm change','Compact confirmation','Review notice','Compact notice','Delete this draft?','Confirm deletion','Changes saved','Deactivate account?','Discard unsaved changes?','E-ticket receipt','System update','Billing warning','Log out?','Security audit'],
+ drawer:['Activity log','Right drawer','Left drawer','Top drawer','Drawer placement'],
+ sheet:['Edit profile','Workspace settings','Sheet placement','Scrollable sheet'],
+ popover:['Workspace info','Popover placement','Inline preferences','Aligned controls','Dialog settings','Profile card','Feature preview','Media preview','Relative time','Display controls','Guided tour'],
+};
+const title=headings[family][index]??'Preview';
+const choices=family==='drawer'&&n===5||family==='sheet'&&n===3||pop&&n===2 ?(['left','right','top','bottom'] as const):side?([family==='drawer'&&n===3?'left':family==='drawer'&&n===4?'top':family==='drawer'&&n===1?'bottom':'right'] as const):(['center'] as const);
+const destructive=(alert&&[5,6,8,9,13].includes(n))||family==='dialog'&&n===7;
+const scroll=family==='dialog'&&[2,3].includes(n)||family==='drawer'&&n===1||family==='sheet'&&n===4;
+const form=family==='sheet'&&[1,2].includes(n)||family==='dialog'&&[1,10].includes(n)||pop&&[3,5,10].includes(n);
+const cross=!(family==='dialog'&&n===4||family==='sheet'&&n===2||alert);
+const Shell=pop&&n!==5?'section':'dialog';
+const nested=alert&&n===6;
+---
+<div class="tui-flow" data-overlay-study data-overlay-family={family} data-overlay-case={n}>
+ <div class="tui-inline-flow">{choices.map(pos=><Button variant="outline" size="sm" aria-haspopup={Shell==='dialog'?'dialog':undefined} aria-controls={id+'-panel'} aria-expanded={Shell==='section'?'false':undefined} data-overlay-open={pos}>{choices.length>1?pos:n===9&&family==='dialog'?'Keyboard shortcuts [⌘ /]':title}</Button>)}</div>
+ {nested&&<dialog class="overlay-ref tui-frame p-2" aria-label="Draft details" data-overlay-parent>
+   <div class="tui-flow"><strong>Draft 03</strong><p>Inspect the draft before opening the deletion confirmation.</p>
+   <Button size="sm" variant="danger" data-overlay-nested>Delete draft…</Button>
+   <form method="dialog"><Button size="sm" type="submit" variant="outline">Close draft details</Button></form></div>
+ </dialog>}
+ <Shell id={id+'-panel'} role={alert?'alertdialog':undefined} class:list={['overlay-ref tui-frame',family==='dialog'&&n===6&&'overlay-ref--full',alert&&[2,4].includes(n)&&'overlay-ref--small',family==='dialog'&&n===10&&'overlay-ref--fill-action']} aria-labelledby={id+'-title'} aria-describedby={id+'-desc'} popover={Shell==='section'?'manual':undefined} data-overlay-panel data-overlay-align={family==='popover'&&n===4?'end':undefined}>
+  <header class="overlay-ref-header"><h5 id={id+'-title'}>{alert&&[3,4,5,11,14].includes(n)&&<span aria-hidden="true">[!] </span>}{title}</h5>{cross&&<Button size="sm" variant="quiet" aria-label="Close overlay" data-overlay-choice="close">{family==='dialog'&&n===5?'Close':'×'}</Button>}</header>
+  <div class:list={['overlay-ref-body',scroll&&'overlay-ref-body--scroll']} tabindex={scroll?0:undefined}>
+   <p id={id+'-desc'} class="tui-type-meta">{destructive?'This change affects the fixture only.':alert?'Review the notice before continuing.':'Review and adjust this preview.'}</p>
+   {scroll&&<ol class="tui-flow" aria-label="Activity">{Array.from({length:16},(_,i)=><li class="border-b border-terminal-line py-1">{String(i+1).padStart(2,'0')} · {['Preview check passed','Workspace inspected','Configuration reconciled','Artifact prepared'][i%4]}</li>)}</ol>}
+   {form&&<div class="tui-flow"><label for={id+'-name'}>{pop?'Workspace name':'Name'}</label><Input id={id+'-name'} value="Alex Johnson" />
+    <label for={id+'-email'}>{pop?'Default email':'Email'}</label><Input id={id+'-email'} type="email" value="alex@example.test" /></div>}
+   {family==='dialog'&&n===8&&<label><input type="checkbox" data-optional-cookie/> Allow optional preferences</label>}
+   {family==='dialog'&&n===9&&<dl class="tui-flow"><div><dt>Open shortcuts</dt><dd><kbd>⌘ /</kbd></dd></div><div><dt>Close</dt><dd><kbd>Esc</kbd></dd></div></dl>}
+   {alert&&n===6&&<details class="tui-frame p-2"><summary>Inspect affected record</summary><p>Draft 03 · preview workspace.</p></details>}
+   {alert&&n===10&&<dl><dt>Ticket</dt><dd>NX-01408</dd><dt>Seat</dt><dd>A12</dd></dl>}
+   {alert&&n===11&&<Badge tone="accent">Version 2.4 ready</Badge>}
+   {alert&&n===12&&<p>Renewal is due soon. Review the sample invoice before authorizing it.</p>}
+   {pop&&n===5&&<><Button size="sm" variant="outline" popovertarget={id+'-nested-popover'}>Show more settings</Button>
+    <section popover="auto" id={id+'-nested-popover'} class="overlay-ref-inline tui-frame p-2" aria-label="Display settings"><label><input type="checkbox" /> Compact display</label></section></>}
+   {pop&&n===6&&<div class="tui-inline-flow"><Avatar initials="AJ" size="sm"/><div><strong>Alex Johnson</strong><p>Workspace maintainer</p></div></div>}
+   {pop&&n===7&&<p>Compare activity, permissions, and billing in one workspace view.</p>}
+   {pop&&n===8&&<pre aria-label="Terminal network preview">[ CORE ] ── [ EDGE ]</pre>}
+   {pop&&n===9&&<time datetime="2026-12-01T09:00:00Z">09:00 UTC · 15 minutes ago in this fixture</time>}
+   {pop&&n===11&&<p data-tour-text>Step 1 of 3: Open the workspace.</p>}
+  </div>
+  <footer class="overlay-ref-actions">
+   <Button size="sm" variant="outline" data-overlay-choice="cancel" autofocus={destructive||alert}>{destructive?'Cancel':alert?'Close':'Cancel'}</Button>
+   {pop&&n===11?<Button size="sm" data-tour-next>Next step</Button>:<Button size="sm" variant={destructive?'danger':'primary'} data-overlay-choice="confirm">{destructive?'Confirm':form?'Save preview':'Continue'}</Button>}
+  </footer>
+ </Shell>
+ <p class="tui-type-meta" role="status" data-overlay-result></p>
+</div>
+<style>
+ .overlay-ref{color:var(--tui-fg);background:var(--tui-panel);max-inline-size:calc(100vw - 2rem);max-block-size:calc(100dvh - 2rem);inline-size:min(29rem,calc(100vw - 2rem));margin:auto;min-inline-size:0;}
+ dialog.overlay-ref[open],.overlay-ref:popover-open{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--tui-space-2);}
+ .overlay-ref::backdrop{background:var(--tui-bg);opacity:.8;}
+ .overlay-ref--small{inline-size:min(20rem,calc(100vw - 2rem));}
+ .overlay-ref--full{inline-size:100vw;max-inline-size:100vw;block-size:100dvh;max-block-size:100dvh;}
+ .overlay-ref[data-side=left],.overlay-ref[data-side=right]{margin-block:0;block-size:100dvh;max-block-size:100dvh;inline-size:min(26rem,100vw);}
+ .overlay-ref[data-side=left]{margin-inline:0 auto;}
+ .overlay-ref[data-side=right]{margin-inline:auto 0;}
+ .overlay-ref[data-side=top],.overlay-ref[data-side=bottom]{inline-size:100vw;max-inline-size:100vw;max-block-size:54dvh;}
+ .overlay-ref[data-side=top]{margin-block:0 auto;}
+ .overlay-ref[data-side=bottom]{margin-block:auto 0;}
+ section.overlay-ref{position:fixed;inset:auto;margin:0;inline-size:min(24rem,calc(100vw - 1rem));}
+ .overlay-ref-header,.overlay-ref-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--tui-space-2);padding:var(--tui-space-2);}
+ .overlay-ref-header{border-block-end:var(--tui-geometry-border) solid var(--tui-line);}
+ .overlay-ref-actions{border-block-start:var(--tui-geometry-border) solid var(--tui-line);justify-content:end;}
+ .overlay-ref-body{display:grid;gap:var(--tui-space-2);padding:var(--tui-space-2);overflow:auto;}
+ .overlay-ref-inline{margin:auto;background:var(--tui-panel);color:var(--tui-fg);max-inline-size:calc(100vw - 2rem);}
+ .overlay-ref-body--scroll{max-block-size:16rem;}
+ .overlay-ref--fill-action .overlay-ref-actions :global(button){flex:1;}
+</style>
+<script>
+ const openers=new WeakMap<HTMLElement,HTMLButtonElement>();
+ function result(root:Element,copy:string){const out=root.querySelector('[data-overlay-result]');if(out)out.textContent=copy;}
+ function hidePanel(panel:HTMLElement,restore=true){
+  if(panel instanceof HTMLDialogElement){panel.close();return;}
+  if(panel.matches(':popover-open'))panel.hidePopover();
+  const b=openers.get(panel);b?.setAttribute('aria-expanded','false');if(restore)b?.focus({preventScroll:true});
+ }
+ document.addEventListener('click',e=>{
+  const target=e.target instanceof Element?e.target:null;
+  if(!target)return;
+  for(const open of document.querySelectorAll<HTMLElement>('[data-overlay-panel]:popover-open')){
+   if(!open.contains(target)&&!openers.get(open)?.contains(target))hidePanel(open,false);
+  }
+  const b=target.closest<HTMLButtonElement>('button'),root=b?.closest<HTMLElement>('[data-overlay-study]'),panel=root?.querySelector<HTMLElement>('[data-overlay-panel]');
+  if(!b||!root||!panel)return;
+  if(b.hasAttribute('data-overlay-nested')&&panel instanceof HTMLDialogElement){
+   panel.showModal();panel.addEventListener('close',()=>b.focus(),{once:true});return;
+  }
+  if(b.dataset.overlayOpen){
+   const parent=root.querySelector<HTMLDialogElement>('[data-overlay-parent]');
+   if(parent){parent.showModal();parent.addEventListener('close',()=>b.focus(),{once:true});return;}
+   panel.dataset.side=panel instanceof HTMLDialogElement?b.dataset.overlayOpen:'center';
+   openers.set(panel,b);
+   if(panel instanceof HTMLDialogElement){
+    panel.showModal();panel.addEventListener('close',()=>openers.get(panel)?.focus({preventScroll:true}),{once:true});
+   }else if(panel.matches(':popover-open'))hidePanel(panel);
+   else{
+    panel.showPopover();b.setAttribute('aria-expanded','true');
+    const t=b.getBoundingClientRect(),p=panel.getBoundingClientRect(),side=b.dataset.overlayOpen;
+    const x=side==='left'?t.left-p.width-4:side==='right'?t.right+4:panel.dataset.overlayAlign==='end'?t.right-p.width:t.left;
+    const y=side==='top'?t.top-p.height-4:side==='left'||side==='right'?t.top:t.bottom+4;
+    panel.style.left=Math.max(4,Math.min(x,innerWidth-p.width-4))+'px';panel.style.top=Math.max(4,Math.min(y,innerHeight-p.height-4))+'px';
+    panel.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
+   }
+  }else if(b.dataset.overlayChoice){
+   const email=panel.querySelector<HTMLInputElement>('input[type=email]');
+   if(b.dataset.overlayChoice==='confirm'&&email&&!email.reportValidity())return;
+   result(root,b.dataset.overlayChoice==='confirm'?'Confirmed locally. No changes were sent.':'Preview closed.');
+   hidePanel(panel);
+  }else if(b.hasAttribute('data-tour-next')){
+   const status=panel.querySelector('[data-tour-text]'),next=Number(panel.dataset.step??1)+1;
+   if(next>3){hidePanel(panel);result(root,'Tour complete.');panel.dataset.step='1';if(status)status.textContent='Step 1 of 3: Open the workspace.';b.textContent='Next step';}
+   else{panel.dataset.step=String(next);if(status)status.textContent=next===2?'Step 2 of 3: Choose a panel.':'Step 3 of 3: Review your selection.';if(next===3)b.textContent='Finish';}
+  }
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+   const popup=(e.target instanceof Element?e.target.closest<HTMLElement>('[data-overlay-panel]'):null);
+   if(popup?.matches(':popover-open')){e.preventDefault();hidePanel(popup);}
+  }
+  if(e.key==='/'&&(e.ctrlKey||e.metaKey)){
+   const root=e.target instanceof Element?e.target.closest('[data-overlay-family=dialog][data-overlay-case="9"]'):null;
+   const b=root?.querySelector<HTMLButtonElement>('[data-overlay-open]');
+   if(b){e.preventDefault();b.click();}
+  }
+ });
+</script>

@@ -1,0 +1,40 @@
+---
+import { Avatar, Badge, BreadCrumbs, Card } from 'questui';
+import StudyMenu from './StudyMenu.astro';
+interface Props{id:string;index:number}
+const {id,index}=Astro.props;
+const n=index+1;
+type Crumb={label:string;href?:string;current?:boolean};
+const root:Crumb={label:'Home',href:'/'},catalog:Crumb={label:'Components',href:'/catalog/'};
+const variants:Crumb[][]=[
+ [root,catalog,{label:'Breadcrumb'}],[root,catalog,{label:'Breadcrumb'}],[root,catalog,{label:'Breadcrumb'}],
+ [root,catalog,{label:'Breadcrumb'}],[{...root,label:'⌂ Home'},{...catalog,label:'▦ Components'},{label:'▤ Breadcrumb'}],
+ [root,{label:'…'},{label:'Projects',href:'/catalog/'},{label:'ReUI'}],
+ [root,{label:'Projects',href:'/catalog/'},{label:'Preview'}],[{...root,label:'Dashboard'},{...catalog,label:'Resources'},{label:'Documentation'}],
+ [root,{...catalog,label:'Products'},{label:'Checkout'}],[root,{...catalog,label:'Products'},{label:'Checkout'}],
+ [root,{...catalog,label:'Labels'},{label:'Important'}],[{...root,label:'⌂ Home'},{...catalog,label:'Help center'},{label:'Getting started'}],
+ [root,catalog,{label:'Breadcrumb'}],[root,{...catalog,label:'Workspace'},{label:'Settings'}],[{...root,label:'Workspace'},{...catalog,label:'Project Atlas'},{label:'Design notes.md'}],
+];
+const entries=variants[index];
+const custom=n===2||n===7||n===11||n===15;
+const sep=n===8?'»':n===13?'|':n===4?'/':'›';
+const Wrap=n===9?Card:'div';
+---
+{entries&&<Wrap class:list={[n===10&&'tui-frame p-2',n===14&&'crumb-buttons',n===3&&'crumb-routed']}>
+ {custom?<nav aria-label="Breadcrumb" class="tui-breadcrumbs"><ol>
+  {entries.map((item,i)=><li>{i>0&&<span class="tui-breadcrumbs__separator" aria-hidden="true">{sep}</span>}
+    {n===2&&i===1&&<StudyMenu id={id+'-more'} label="…" name="Toggle menu" items={[{label:'Documentation'},{label:'Themes'},{label:'GitHub'}]} />}
+    {n===7&&i===1&&<Avatar size="sm" initials="PR" aria-hidden="true"/>}
+    {n===15&&i===0&&<Avatar size="sm" initials="QA" aria-hidden="true" />}
+    {n===15&&i>0&&<span aria-hidden="true">{i===1?'▤':'≡'}</span>}
+    {item.href?<a href={item.href}>{item.label}</a>:<span aria-current="page">{item.label}</span>}
+    {n===11&&i===entries.length-1&&<Badge tone="accent">3</Badge>}
+  </li>)}
+ </ol></nav>:<BreadCrumbs items={entries} separator={sep}/>}
+ {n===9&&<p class="tui-type-meta mt-2">Item overview in its parent category.</p>}
+</Wrap>}
+<style>
+ .crumb-buttons :global(a),.crumb-buttons :global([aria-current="page"]){padding:var(--tui-space-1);border:var(--tui-geometry-border) solid var(--tui-line);}
+ .crumb-routed :global(a){text-decoration:underline;}
+ :global(.tui-breadcrumbs ol){flex-wrap:wrap;}
+</style>

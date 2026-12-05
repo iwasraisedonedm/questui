@@ -1,0 +1,71 @@
+---
+import {Button,Checkbox,CheckboxGroup,Clipboard,ColorSwatch,CurrencyInput,DatePicker,DateRangePicker,EditableField,Input,MaskedInput,NumberInput,PasswordInput,PeriodCalendar,PeriodField,RangeCalendar,SearchInput,SegmentedControl,Switch,TagInput,Textarea} from 'questui';
+interface Props{id:string;family:string;upstream:string}
+const {id,family,upstream}=Astro.props;
+const unit=(family.startsWith('month-')?'month':family.startsWith('week-')?'week':family.startsWith('year-')?'year':family==='date-time-field'?'datetime-local':family==='time-field'?'time':'date') as 'month'|'week'|'year'|'datetime-local'|'time'|'date';
+const range=family.includes('-range-'),period=family.match(/^(month|year|week)-/),calendar=family.endsWith('-calendar'),picker=family.endsWith('-picker');
+const base={month:'2026-12',week:'2026-W49',year:'2026',date:'2026-12-08','datetime-local':'2026-12-08T09:30',time:'09:30'}[unit];
+const end=unit==='year'?'2028':unit==='month'?'2027-02':unit==='week'?'2026-W51':'2026-12-12';
+const option=(v:string)=>({value:v.toLowerCase(),label:v});
+---
+<div class="tui-flow" data-hamur-form data-family={family}>
+ {period&&<>
+   {(!calendar||picker)&&<PeriodField id={id+'-period'} label={family==='year-field'?'Birth year':family==='month-field'?'Card expiry':range?'Start':'Choose '+unit} name={id+'-value'} unit={unit} value={base} end={range?{label:'End',name:id+'-end',value:end}:undefined}/>}
+   {!calendar&&!range&&<Button size="sm" variant="outline" data-hamur-clear>Clear</Button>}
+   {calendar?<PeriodCalendar label={range?'Choose a range':'Choose '+unit} name={id+'-period-grid'} unit={unit as 'month'|'week'|'year'} year={2026} value={range||unit==='week'?base:undefined} end={range?{label:'End',name:id+'-period-end',value:end}:undefined}/>
+    :picker&&<details><summary>Open {unit} calendar</summary><PeriodCalendar label={range?'Choose range':'Choose '+unit} name={id+'-period-grid'} unit={unit as 'month'|'week'|'year'} year={2026} value={base} end={range?{label:'End',name:id+'-period-end',value:end}:undefined}/></details>}
+ </>}
+ {['date-field','date-time-field','time-field'].includes(family)&&<><PeriodField id={id+'-period'} label={family==='time-field'?'Start time':family==='date-time-field'?'Meeting':'Due date'} name={id+'-value'} unit={unit} value={base}/><Button size="sm" variant="outline" data-hamur-clear>Clear</Button></>}
+ {family==='date-picker'&&<><DatePicker id={id+'-date'} label="Due date" value="2026-12-08"/><Button size="sm" variant="outline" data-hamur-clear>Clear</Button></>}
+ {family==='date-range-picker'&&<><DateRangePicker label="Travel dates" start="2026-12-08" end="2026-12-12"/><details><summary>Choose calendar range</summary><RangeCalendar month="2026-12" start="2026-12-08" end="2026-12-12"/><RangeCalendar month="2027-01"/></details></>}
+ {family==='range-calendar'&&<div class="hamur-calendars"><RangeCalendar month="2026-12" start="2026-12-28" end="2027-01-04"/><RangeCalendar month="2027-01" start="2026-12-28" end="2027-01-04"/></div>}
+ {family==='checkbox'&&<Checkbox label="Accept terms and conditions"/>}
+ {family==='checkbox-group'&&<CheckboxGroup name={id+'-options'} legend="Notifications" options={['Email','SMS','Push'].map(option)} values={['email']}/>}
+ {family==='clipboard'&&<Clipboard label="Share link" value="https://questui.example.test/share" layout="inline"/>}
+ {family==='currency-input'&&<><CurrencyInput name="amount" label="Amount in US dollars" value={1234.5}/><small class="tui-type-meta">Enter the amount before fees.</small></>}
+ {family==='masked-input'&&<><MaskedInput label="Phone number" format="(###) ###-####" value="555123"/><small class="tui-type-meta">Use a ten-digit number.</small></>}
+ {family==='editable'&&(upstream.endsWith('-multiline')?<label class="tui-flow">Bio <Textarea rows="3" data-hamur-bio maxlength="200">Building tools for local workflows.</Textarea><small>Ctrl+Enter or Command+Enter saves.</small></label>:<EditableField label="Display name" name="display-name" value="Alex Johnson"/>)}
+ {family==='field'||family==='input'?<label class="tui-flow">Email <Input type="email" placeholder="name@example.com" />{family==='field'&&<small>We’ll use this address for workspace updates.</small>}</label>:null}
+ {family==='form'&&<form data-hamur-username class="tui-flow"><label>Username <Input name="username" required placeholder="Try admin" /></label><Button size="sm" type="submit">Check username</Button></form>}
+ {family==='password-input'&&<PasswordInput label="Password" placeholder="Enter a password"/>}
+ {family==='search-field'&&<><SearchInput label="Search" placeholder="Search docs…" /><Button size="sm" variant="outline" data-hamur-clear>Clear</Button></>}
+ {family==='number-field'&&<NumberInput label="Quantity" value={2} min={1} max={20}/>}
+ {family==='switch'&&<Switch label="Enable alerts" checked/>}
+ {family==='segment-group'&&<SegmentedControl name={id+'-segment'} legend="Time window" options={['Day','Week','Month'].map(option)} value="week"/>}
+ {family==='listbox'&&(upstream.endsWith('-multiple')?<CheckboxGroup name={id+'-toppings'} legend="Toppings" options={['Onions','Peppers','Olives'].map(option)} values={['onions','olives']}/>
+  :<label class="tui-flow">Produce <select class="tui-control" size="5"><optgroup label="Fruit"><option selected>Apple</option><option>Banana</option><option disabled>Blueberry</option></optgroup><optgroup label="Vegetables"><option>Carrot</option><option>Peas</option></optgroup></select></label>)}
+ {family==='tag-group'&&(upstream.endsWith('-selectable')?<SegmentedControl multiple name={id+'-tags'} legend="Filters" options={['Review','Active','Pinned'].map(option)} value={['review','pinned']}/>
+  :<div class="tui-inline-flow" data-hamur-tags>{['Review','Active','Pinned'].map(value=><Button size="sm" variant="outline" data-hamur-remove aria-label={'Remove '+value}>{value} ×</Button>)}</div>)}
+ {family==='tags-input'&&upstream.endsWith('-editable')&&<fieldset class="tui-frame p-2 tui-flow"><legend>Edit tags</legend>{['Astro','CSS','CLI'].map(x=><label class="tui-inline-flow">Topic <Input value={x} size="sm" data-edit-hamur-tag /></label>)}<Button size="sm" variant="outline" data-hamur-clear-tags>Clear topics</Button></fieldset>}
+ {family==='tags-input'&&!upstream.endsWith('-editable')&&<><TagInput label="Topics" name={id+'-tags'} values={['Astro','CSS','CLI']}/>{upstream.endsWith('-editable')&&<Button size="sm" variant="outline" data-hamur-clear-tags>Clear topics</Button>}</>}
+ {family==='textarea'&&<label class="tui-flow">Message <Textarea rows="3" placeholder="Write a message…"/></label>}
+ {family==='textarea-autosize'&&<label class="tui-flow">Message <textarea class="tui-control hamur-auto-area" rows="2" aria-describedby={id+'-note'}>{'First line.\nSecond line.'}</textarea><small id={id+'-note'}>The field grows up to six lines.</small></label>}
+ {family==='color-swatch'&&<div class="tui-inline-flow"><ColorSwatch color="#f7768e" label="Red"/><ColorSwatch color="#7aa2f7" label="Blue"/><span class="opacity-50"><ColorSwatch color="#7aa2f7" label="Translucent blue"/></span><span class="tui-frame p-1">∅ None</span></div>}
+ <p data-hamur-result role="status" class="tui-type-meta"></p>
+</div>
+<style>
+ [data-hamur-form]{min-inline-size:0;grid-template-columns:minmax(0,1fr);}
+ .hamur-calendars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,25ch),1fr));gap:var(--tui-space-2);}
+ .hamur-auto-area{field-sizing:content;min-block-size:3.5em;max-block-size:10em;}
+</style>
+<script>
+ function report(root:Element,message:string){const p=root.querySelector('[data-hamur-result]');if(p)p.textContent=message;}
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null,root=b?.closest('[data-hamur-form]');if(!b||!root)return;
+  if(b.hasAttribute('data-hamur-clear')){for(const f of root.querySelectorAll<HTMLInputElement>('input:not([type=hidden])')){f.value='';f.dispatchEvent(new Event('input',{bubbles:true}));}report(root,'Value cleared.');}
+  if(b.hasAttribute('data-hamur-remove')){const tags=b.parentElement;b.remove();if(tags?.children.length===0)report(root,'No tags remaining.');else tags?.querySelector('button')?.focus();}
+  if(b.hasAttribute('data-hamur-clear-tags')){for(const f of root.querySelectorAll<HTMLInputElement>('[data-edit-hamur-tag]'))f.value='';for(const button of root.querySelectorAll<HTMLButtonElement>('button[data-tui-tag-remove],button[aria-label^="Remove "]'))button.click();report(root,'Topics cleared.');}
+ });
+ document.addEventListener('keydown',e=>{
+  const f=e.target;
+  if(f instanceof HTMLInputElement&&f.hasAttribute('data-edit-hamur-tag')&&e.key==='Enter'){
+   const root=f.closest('[data-hamur-form]');if(root){e.preventDefault();const match=[...root.querySelectorAll<HTMLInputElement>('[data-edit-hamur-tag]')].some(x=>x!==f&&x.value.trim().toLowerCase()===f.value.trim().toLowerCase());
+    f.setAttribute('aria-invalid',String(match));report(root,match?'Duplicate topic refused.':'Topic saved in the local preview.');}
+  }
+  if(f instanceof HTMLTextAreaElement&&f.hasAttribute('data-hamur-bio')&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();const root=f.closest('[data-hamur-form]');if(root)report(root,'Bio saved in the local preview.');}
+ });
+ document.addEventListener('submit',e=>{
+  const f=e.target;if(!(f instanceof HTMLFormElement))return;const root=f.closest('[data-hamur-form]');if(!root)return;
+  e.preventDefault();report(root,f.hasAttribute('data-hamur-username')&&String(new FormData(f).get('username')).trim().toLowerCase()==='admin'?'This sample username is taken.':'Saved in the local preview.');
+ });
+</script>

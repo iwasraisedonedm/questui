@@ -1,0 +1,79 @@
+---
+import { Avatar, Badge, Button, Tooltip } from 'questui';
+import StudyMenu from './StudyMenu.astro';
+interface Props{id:string;index:number}
+const {id,index}=Astro.props;
+const n=index+1;
+const people=[['Alex Johnson','AJ'],['Emma Wilson','EW'],['Liam Thompson','LT'],['Nick Bold','NB'],['Casey Liu','CL']];
+const grouped=[10,11,12,18,20,21,22,23,24,25,29].includes(n);
+const count=[11,12,25].includes(n);
+const tooltip=[22,24].includes(n);
+const images=![2,13,14,15,30].includes(n);
+const tones=['text-terminal-accent','text-terminal-success','text-terminal-warning','text-terminal-danger','text-terminal-fg'];
+const portrait=(i:number)=>{
+ const patterns=['M9 7h6v6H9zM6 15h12v5H6z','M9 5h6v7H9zM4 15h16v5H4z','M8 7h8v6H8zM6 14h12v7H6z','M10 6h4v7h-4zM5 14h14v6H5z','M8 6h8v8H8zM5 15h14v5H5z'];
+ return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#1a1b26" d="M0 0h24v24H0z"/><path fill="'+['#7aa2f7','#9ece6a','#e0af68','#bb9af7','#7dcfff'][i]+'" d="'+patterns[i]+'"/></svg>');
+};
+const profile=n===35?people[2]:n===19?people[3]:people[0];
+const rows=n===28?[]:grouped?people.slice(0,n===21?3:n===25?2:4):[3,4,5,6,7,8,9,13,14,15].includes(n)?people.slice(0,3):[profile];
+---
+<div class="tui-flow" data-avatar-study>
+ {n===28?<div class="tui-frame p-2 tui-flow"><p>No active collaborators</p><Button size="sm" variant="outline" data-add-avatar>Add collaborator</Button><div data-added-avatars class="tui-inline-flow"></div></div>
+ :[19,26,27].includes(n)?<div class="tui-inline-flow"><Button size="sm" variant={n===27?'primary':'outline'} href="/reference-variants/"><Avatar src={portrait(3)} alt="" initials="NB" size="sm" aria-hidden="true"/>{n===19?'@nick.bold':'@shadcn'}</Button></div>
+ :<div class:list={['avatar-study',grouped&&'avatar-study--group',[23,24].includes(n)&&'avatar-study--fan',[20,21,25].includes(n)&&'avatar-study--proof',n===17&&'avatar-study--gray']}>
+  {rows.map(([name,initial],i)=>{
+   const size=[3,5].includes(n)?(['sm','md','lg'] as const)[i]??'md':n===21?'sm':'md';
+   const showBadge=[6,7,8,9,18,31,32,34].includes(n);
+   return <div class:list={['avatar-unit',[4,13,32,33].includes(n)&&'avatar-unit--rail',n===32&&'avatar-unit--pulse',n===33&&'avatar-unit--dual',[14,15].includes(n)&&tones[i],n===15&&'avatar-unit--solid',n===30&&'avatar-unit--loading']}>
+    {tooltip?<Tooltip content={name}><Avatar src={portrait(i)} alt={name} initials={initial} size={size}/></Tooltip>
+    :<Avatar src={images?portrait(i):undefined} alt={name} initials={n===30?'…':initial} size={size} aria-label={n===30?'Loading profile':name}/>}
+    {showBadge&&<span class:list={['avatar-study-mark',n===8&&'avatar-study-mark--inset',n===34&&'avatar-study-mark--multi',n===6||n===18||n===32?'text-terminal-success':'text-terminal-accent']} aria-label={n===6||n===18||n===32?'Online':n===34?'Verified and active':'Verified'}>{n===6||n===18||n===32?'▪':n===34?'✓ ▪':n===31?'PRO':'✓'}</span>}
+   </div>;
+  })}
+  {count&&<Badge tone={n===25?'accent':'neutral'}>{n===12?'+8':n===25?'+3':'+5'}</Badge>}
+  {[20,21].includes(n)&&<span class="tui-type-meta">{n===20?'100K+ users':'500+ members'}</span>}
+  {n===16&&<p><strong>Alex Johnson</strong><br/><small class="text-terminal-muted">Founder & CEO</small></p>}
+  {n===29&&<Button size="sm" variant="outline" aria-label="Add user" data-add-avatar>+</Button>}
+  {n===35&&<StudyMenu id={id+'-user'} label="Liam Thompson" items={[{label:'Management',heading:true},{label:'Profile'},{label:'Settings'},{label:'Teams'},{label:'Invite'},{label:'Log out',danger:true}]}/>}
+ </div>}
+ {n===29&&<div data-added-avatars class="tui-inline-flow"></div>}
+ {n===30&&<p class="tui-type-meta">Loading profile…</p>}
+ {n===34&&<p class="tui-type-meta">Verified · active</p>}
+ <p role="status" class="tui-type-meta" data-avatar-status></p>
+</div>
+<style>
+ .avatar-study{display:flex;flex-wrap:wrap;gap:var(--tui-space-2);align-items:center;padding:var(--tui-space-1);}
+ .avatar-study--group{gap:var(--tui-geometry-border);}
+ .avatar-study--proof{border:var(--tui-geometry-border) solid var(--tui-line);inline-size:fit-content;}
+ .avatar-unit{position:relative;display:flex;}
+ .avatar-unit--rail{padding:var(--tui-geometry-border);border:var(--tui-geometry-border) solid var(--tui-accent);}
+ .avatar-unit--dual{border-inline-color:var(--tui-success);}
+ .avatar-unit--solid :global(.tui-avatar){background:currentColor;}
+ .avatar-unit--solid :global([data-avatar-fallback]){color:var(--tui-bg);}
+ .avatar-study-mark{position:absolute;inset-inline-end:-.25rem;inset-block-end:-.25rem;background:var(--tui-bg);border:var(--tui-geometry-border) solid currentColor;min-inline-size:1em;text-align:center;line-height:1.1;}
+ .avatar-study-mark--inset{inset-inline-end:0;inset-block-end:0;}
+ .avatar-study-mark--multi{inset-inline-end:-.5rem;}
+ .avatar-study--gray :global(img){filter:grayscale(1);}
+ .avatar-unit--loading :global(.tui-avatar){color:var(--tui-muted);background:var(--tui-raised);}
+ @media(prefers-reduced-motion:no-preference){
+   .avatar-study--fan .avatar-unit{transition:transform var(--tui-motion-fast);}
+   .avatar-study--fan .avatar-unit:nth-child(2){transform:translateX(-.25rem);}
+  .avatar-study--fan .avatar-unit:nth-child(3){transform:translateX(-.5rem);}
+  .avatar-study--fan .avatar-unit:nth-child(4){transform:translateX(-.75rem);}
+  .avatar-study--fan:is(:hover,:focus-within) .avatar-unit{transform:translateX(0);}
+  .avatar-study--fan:is(:hover,:focus-within) .avatar-unit:is(:hover,:focus-within){transform:translateY(-.25rem);}
+   .avatar-unit--pulse{animation:avatar-signal var(--tui-motion-slow) ease-out 2;}
+ }
+ @keyframes avatar-signal{50%{border-color:var(--tui-warning);}}
+</style>
+<script>
+ document.addEventListener('click',e=>{
+  const button=e.target instanceof Element?e.target.closest<HTMLButtonElement>('[data-add-avatar]'):null;
+  const root=button?.closest('[data-avatar-study]');if(!button||!root)return;
+  const row=root.querySelector('[data-added-avatars]'),status=root.querySelector('[data-avatar-status]');
+  if(!row||!status)return;
+  if(row.firstElementChild){status.textContent='Preview collaborator already added.';return;}
+  const person=document.createElement('span');person.className='tui-frame px-2';person.textContent='[SR] Sam Rivera';row.append(person);
+  status.textContent='Added a fixture collaborator. No invite was sent.';
+ });
+</script>

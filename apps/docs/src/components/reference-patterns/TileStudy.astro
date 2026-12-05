@@ -1,0 +1,43 @@
+---
+import { Badge, Button, IconTile } from 'questui';
+interface Props {id:string;index:number}
+const {id,index}=Astro.props;
+const record=id+'-record';
+const colors=['success','warning','danger'];
+const glyphs=['✓','!','×'];
+const labels=['Validated','Waiting','Failed'];
+---
+<div class="tui-flow">
+  {index<3 ? <IconTile label="Workspace" glyph="▣" class:list={['parity-tile',index===1&&'parity-tile--raised',index===2&&'tui-frame tui-frame--region']} />
+  : index===3 ? <div class="tui-inline-flow">
+    <IconTile label="Default" glyph="◇" class="parity-tile"/><IconTile label="Elevated" glyph="⌑" class="parity-tile parity-tile--raised"/><IconTile label="Framed" glyph="□" class="parity-tile tui-frame tui-frame--region"/>
+  </div> : index===4 ? <div class="tui-inline-flow items-end">
+    {['S','M','L','XL'].map((size,i)=><IconTile label={size} glyph="⌘" size={i===0?'sm':'md'} class:list={['parity-tile parity-tile--raised',i===2&&'parity-tile--lg',i===3&&'parity-tile--xl']}/>)}
+  </div> : index===5 ? <>
+    <div class="tui-inline-flow">{['Outline','Elevated','Framed'].map((s,i)=><IconTile label={s} glyph="◉" class:list={['parity-tile parity-tile--lg',i===1&&'parity-tile--raised',i===2&&'tui-frame tui-frame--region']}/>)}</div>
+    <p class="tui-type-meta">Circular glyphs keep their square quesTUI frames.</p>
+  </> : index===6 ? <div class="tui-inline-flow"><IconTile label="Custom wide tile" glyph="▣" class="parity-tile parity-tile--wide"/><IconTile label="Large glyph tile" glyph="⌁" class="parity-tile parity-tile--xl parity-tile--larger-glyph"/></div>
+  : index===7||index>=14 ? <div class="tui-inline-flow">
+    {(index===16?['accent','muted','info']:colors).map((tone,i)=><IconTile label={index===16?['Registry','Terminal','Messenger'][i]:labels[i]} glyph={index===16?['▣','⌘','→'][i]:glyphs[i]}
+      data-parity-tone={tone} class:list={['parity-tile',index===15?'parity-tile--solid':index===14?'parity-tile--soft':index===16?'parity-tile--raised':'parity-tile--tone']}/>)}
+  </div> : index===8 ? <div class="tui-inline-flow"><IconTile label="Node A1" glyph="A1" class="parity-tile parity-tile--raised" /><IconTile label="Node B4" glyph="B4" class="parity-tile" /></div>
+  : index===9 ? <div class="tui-inline-flow tui-frame tui-cell-inset"><IconTile label="Artifact" decorative glyph="▣" size="sm" class="parity-tile--raised"/><div><strong>Artifact inventory</strong><p>9 source records</p></div></div>
+  : index===10 ? <div class="tui-frame tui-frame--region tui-cell-inset tui-flow"><IconTile label="Dashboard" decorative glyph="⌁" class="parity-tile parity-tile--raised parity-tile--lg"/><strong>Unified console</strong><p>Review current alerts and saved diagnostics.</p></div>
+  : index===11 ? <div class="tui-frame tui-cell-inset tui-flow text-center"><IconTile label="Empty" decorative glyph="▢" class="parity-tile parity-tile--xl mx-auto"/><p>No archived jobs</p></div>
+  : index===12 ? <>
+    <Button href={'#'+record} variant="outline" aria-label="Inspect artifact"><IconTile label="Details" decorative glyph="⌕" /></Button>
+    <p id={record}>Artifact detail · snapshot available.</p>
+  </> : <div class="tui-inline-flow relative w-fit"><IconTile label="Connectivity" glyph="⌁" class="parity-tile parity-tile--raised"/><span class="parity-tile-status" aria-hidden="true"></span><Badge tone="success">Online</Badge></div>}
+</div>
+<style is:global>
+  .parity-tile { background:var(--tui-bg); }
+  .parity-tile--raised { background:var(--tui-raised); color:var(--parity-badge-tone,var(--tui-fg)); }
+  .parity-tile--lg { inline-size:calc(var(--tui-space-4) * 2.5); block-size:calc(var(--tui-space-4) * 2.5); }
+  .parity-tile--xl { inline-size:calc(var(--tui-space-4) * 3); block-size:calc(var(--tui-space-4) * 3); }
+  .parity-tile--wide { inline-size:calc(var(--tui-space-4) * 3); }
+  .parity-tile--larger-glyph { font-size:var(--tui-type-lg,var(--tui-type-base)); }
+  .parity-tile--tone { color:var(--parity-badge-tone); border-color:var(--parity-badge-tone); }
+  .parity-tile--soft { color:var(--tui-fg); background:color-mix(in srgb,var(--parity-badge-tone) 18%,var(--tui-panel)); }
+  .parity-tile--solid { color:var(--tui-bg); background:var(--parity-badge-tone); }
+  .parity-tile-status { position:absolute;inset-block-start:0;inline-size:var(--tui-space-2);block-size:var(--tui-space-2);background:var(--tui-success);border:var(--tui-geometry-border) solid var(--tui-bg); }
+</style>

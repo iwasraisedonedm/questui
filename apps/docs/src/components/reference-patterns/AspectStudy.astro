@@ -1,0 +1,23 @@
+---
+import { AspectRatio } from 'questui';
+interface Props { index: number }
+const {index} = Astro.props;
+const [w,h]=[[16,9],[4,3],[1,1],[21,9],[9,16],[3,2],[4,5],[16,10]][index];
+const heights=[95,98,104,79,64,44,58,66,43,31,39,22,34,23,28,19];
+---
+<figure class:list={['tui-flow', h>w&&'parity-aspect-portrait']}>
+  <AspectRatio ratio={w/h} class="tui-frame parity-aspect-surface">
+    <svg width="480" height="320" viewBox="0 0 480 320" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A terminal signal plot over a gridded field">
+      <path d="M0 29H480M0 62H480M0 95H480M0 128H480M0 161H480M0 194H480M0 227H480M0 260H480M0 293H480M31 0V320M67 0V320M103 0V320M139 0V320M175 0V320M211 0V320M247 0V320M283 0V320M319 0V320M355 0V320M391 0V320M427 0V320M463 0V320" fill="none" stroke="var(--tui-line)" />
+      {heights.map((height,i)=><rect x={i*27+22} y={240-height} width="12" height={height} fill="var(--tui-control-line)" />)}
+      <path d="M10 190H52V155H96V172H145V120H190V141H229V101H277V128H328V87H381V109H431V74H474" fill="none" stroke="var(--tui-accent)" stroke-width="3" />
+      <path d="M100 244H380" fill="none" stroke="var(--tui-muted)" stroke-dasharray="4 5" />
+    </svg>
+  </AspectRatio>
+  <figcaption class="tui-type-meta">{w}:{h} · Signal trace</figcaption>
+</figure>
+<style>
+  .parity-aspect-portrait { max-inline-size: 18rem; margin-inline: auto; }
+  .parity-aspect-surface { position: relative; background:var(--tui-bg); }
+  .parity-aspect-surface svg { position:absolute; inset:0; inline-size:100%; block-size:100%; display:block; }
+</style>

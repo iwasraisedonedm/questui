@@ -1,0 +1,86 @@
+---
+import { AgentTrace,Avatar,Badge,Button,DirectoryTree,PreviewCard,Sidebar } from 'questui';
+import StudyMenu from './StudyMenu.astro';
+interface Props {id:string;index:number;family:'hover-card'|'icon-stack'|'marker'|'scroll-area'|'sidebar'|'trace'|'tree'}
+const {id,index,family}=Astro.props,n=index+1;
+const traceTitles=['Agent steps','Streaming run','Chat turn','Subagents','Change approval','Cited sources','Support copilot','Install summary','CI pipeline','Request spans','Error breadcrumbs','Query plan','Data pipeline','Webhook retries','CSV import','Security audit','Review findings','Eval results','Access decision','Identity review','Domain setup','Transcode'];
+const traces=[
+ ['Read workspace','Draft plan','Validate preview'],['Queue job','Stream tokens','Assemble response'],['Answer question','Quote fixture sources','Close turn'],['Route to researcher','Route to reviewer','Merge results'],['Inspect change','Request approval','Apply local patch'],['Read documentation','Record references','Show citations'],['Classify ticket','Find related cases','Draft response'],
+ ['Resolve dependencies','Verify package hashes','Report installation'],['Checkout branch','Run checks','Upload artifacts'],['Receive request','Query database','Write response'],['Open document','Find missing section','Surface error'],['Parse query','Choose index','Combine rows'],
+ ['Read fixture rows','Normalize fields','Write report'],['Receive event','Retry delivery','Queue warning'],['Read header','Validate values','Import records'],['Inspect account','Verify policy','Open finding'],['Read diff','Flag blocking issue','Record review'],['Build fixtures','Run scoring','Summarize results'],['Read access request','Evaluate policies','Return decision'],['Inspect role','Verify privileges','Close review'],['Check nameservers','Validate route','Record status'],['Read media','Encode frames','Write preview file'],
+];
+const treeNodes=[
+ {name:n===6?'Operations team':'workspace',open:true,children:[{name:n===6?'Design':'src',open:true,children:[{name:n===3?'▤ index.astro':'index.astro'},{name:'config.ts'}]},{name:n===6?'Support':'docs',children:[{name:'handbook.md'},{name:'reference.md'}]}]},
+ {name:n===6?'Infrastructure':'README.md'},
+];
+const traceName=traceTitles[index]??'Trace';
+const t=traces[index]??traces[0]??[];
+const eventItems=t.map((title,i)=>({title,time:'00:0'+i,detail:i===0?'Local reference scenario':i===1?'Preview record '+String(n).padStart(2,'0'):n===11?'Fixture error captured.':'No network request.',state:(i===0?'complete':i===1?'running':n===11?'error':'pending') as 'complete'|'running'|'pending'|'error'}));
+const trigger=['Preview profile','Preview placement','Emma Wilson','[?] About user','Image preview','Open profile workspace','View timestamp','Release notes'][index]??'Preview';
+---
+<div class="tui-flow" data-inspect-batch data-inspect-kind={family} data-inspect-n={n}>
+ {family==='trace'&&<>
+  {[3,4,7].includes(n)&&<p class="tui-frame p-2">{n===3?'Operator: What changed?':n===4?'Coordinator · 2 assigned roles':'Support request · Workspace access'}</p>}
+  <AgentTrace label={traceName} events={eventItems}/>
+  {n===2&&<Button size="sm" variant="outline" data-trace-step>Advance local run</Button>}
+  {n===5&&<div class="tui-inline-flow"><Button size="sm" data-inspect-action="Approved preview patch">Approve</Button><Button size="sm" variant="outline" data-inspect-action="Rejected preview patch">Reject</Button></div>}
+  {n===6&&<details><summary>Source citations</summary><a href="/reference-patterns/" class="underline">quesTUI reference patterns</a></details>}
+  {[9,10,12,13,14,15,18,22].includes(n)&&<progress aria-label="Fixture progress" value={35+(n%7)*8} max="100"></progress>}
+ </>}
+ {family==='tree'&&(n===7?<fieldset class="tui-flow tui-frame p-2"><legend>Permissions</legend><details open><summary>Project</summary><label class="block"><input type="checkbox" checked/> View</label><label class="block"><input type="checkbox"/> Edit</label><label class="block"><input type="checkbox"/> Publish</label></details></fieldset>:<div class:list={['tui-frame p-2',n===2&&'tree-guides',n===4&&'tree-plus']}><DirectoryTree label={n===6?'Organization':n===5?'File explorer':'Workspace tree'} nodes={treeNodes}/></div>)}
+ {family==='sidebar'&&<Sidebar heading={n===2?'Rail':n===3?'Docs':n===4?'Inspector':'Workspace'}>
+   {n===1&&<StudyMenu id={id+'-workspace'} label="Operations" replace items={[{label:'Operations'},{label:'Design'},{label:'Support'}]}/>}
+   {n===5&&<label>Filter navigation <input class="tui-control" type="search" data-sidebar-search/></label>}
+   {n===4?<dl class="tui-flow"><div><dt>Environment</dt><dd>Preview</dd></div><div><dt>State</dt><dd>Ready</dd></div></dl>:<nav aria-label="Sidebar destinations"><ul class="tui-flow">{[['⌂','Home','/'],['▦','Catalog','/catalog/'],['≡','Patterns','/reference-patterns/']].map(([mark,name,href])=><li data-sidebar-item><a href={href} aria-label={name}>{n===2?mark:mark+' '+name}</a></li>)}</ul></nav>}
+ </Sidebar>}
+ {family==='scroll-area'&&<div tabindex="0" aria-label="Scrollable activity" class:list={['inspect-scroll tui-frame p-2',n===2&&'inspect-scroll--horizontal',n===3&&'inspect-scroll--both',n===4&&'inspect-scroll--fade',n===5&&'inspect-scroll--gutter']}>
+  {n===2?<div class="inspect-cross">{Array.from({length:9},(_,i)=><Badge>Section {i+1}</Badge>)}</div>:<ol class:list={['tui-flow',n===3&&'inspect-wide']}>{Array.from({length:14},(_,i)=><li>{String(i+1).padStart(2,'0')} · Activity record / {n===3?'regional workspace / attached diagnostic sample':'local preview'}</li>)}</ol>}
+ </div>}
+ {family==='marker'&&<div class="tui-flow">
+  {(n===1?['Ready','Working','Failed']:n===2?['query_records()','open_preview()','write_summary()']:n===3?['Queued','Running','Completed']:n===4?['Planning','Build','Verify']:n===5?['notes.md','config.ts','gallery.astro']:['Reference','Open preview','Acknowledge']).map((x,i)=><div class="inspect-marker">
+   <span class:list={[i===0?'text-terminal-success':i===1?'text-terminal-warning':'text-terminal-accent']} aria-hidden="true">{n===5?['+','~','−'][i]:['▪','◇','▸'][i]}</span>
+   {n===6&&i<2?<a href="/reference-patterns/" class="underline">{x}</a>:n===6?<Button size="sm" variant="outline" data-inspect-action="Marker acknowledged">{x}</Button>:<span>{x}</span>}
+  </div>)}
+ </div>}
+ {family==='icon-stack'&&<div class:list={['inspect-icon-stack',n===1&&'inspect-isometric']}>
+  {[0,1,2].map(i=><span class:list={['tui-frame inspect-icon',n===2&&['inspect-sm','inspect-md','inspect-lg'][i],n===3&&['text-terminal-accent','text-terminal-success','text-terminal-danger'][i]]} aria-hidden="true">{['▦','▣','▤'][i]}</span>)}
+  {n===4&&<Badge tone="accent">3</Badge>}{n===5&&<p>No connected items</p>}{n===6&&<p>Documentation · Media item</p>}
+ </div>}
+ {family==='hover-card'&&<>
+  {n===6&&<Button size="sm" variant="outline" data-inspect-dialog>Open dialog</Button>}
+  {n===6?<dialog class="tui-frame p-2 inspect-dialog" aria-label="Profile workspace"><form method="dialog"><Button size="sm" variant="quiet" type="submit">Close</Button></form><PreviewCard label={trigger}><Avatar size="sm" initials="EW"/> Emma Wilson · Operations</PreviewCard></dialog>
+  :<div class="tui-inline-flow">{(n===2?['Top','Right','Bottom','Left']:[trigger]).map(label=><PreviewCard {label} class:list={['inspect-hover',n===2&&'inspect-hover--'+label.toLowerCase()]}>
+   {n===7?<time datetime="2026-12-01T05:00:00Z">05:00 UTC · last checked in the preview</time>:n===8?<div><strong>quesTUI v3.1</strong><p>Added widget previews and keyboard paths.</p></div>:<div class="tui-inline-flow"><Avatar size="sm" initials="EW"/><p>Emma Wilson · {n===5?'Profile illustration':'Operations'}</p></div>}
+  </PreviewCard>)}</div>}
+ </>}
+ <p class="tui-type-meta" data-inspect-result role="status"></p>
+</div>
+<style>
+ .inspect-scroll{overflow:auto;max-block-size:9rem;max-inline-size:100%;min-inline-size:0;}
+ .inspect-scroll--horizontal .inspect-cross{display:flex;min-inline-size:65ch;gap:var(--tui-space-2);}
+ .inspect-scroll--both .inspect-wide{inline-size:70ch;}
+ .inspect-scroll--fade{mask-image:linear-gradient(black 72%, transparent);}
+ .inspect-scroll--gutter{scrollbar-gutter:stable both-edges;}
+ .inspect-marker,.inspect-icon-stack{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tui-space-2);}
+ .inspect-icon{display:grid;place-items:center;min-inline-size:2rem;min-block-size:2rem;}
+ .inspect-isometric .inspect-icon:nth-child(2){transform:translateY(.25rem);}
+ .inspect-isometric .inspect-icon:nth-child(3){transform:translateY(.5rem);}
+ .inspect-sm{min-inline-size:1.5rem;min-block-size:1.5rem;}.inspect-lg{min-inline-size:2.75rem;min-block-size:2.75rem;}
+ .tree-guides :global(ul ul){border-inline-start:var(--tui-geometry-border) solid var(--tui-line);}
+ .tree-plus :global(summary){list-style:none;}
+ .tree-plus :global(summary)::before{content:'[+] ';}
+ .tree-plus :global(details[open]>summary)::before{content:'[−] ';}
+ .inspect-dialog{margin:auto;color:var(--tui-fg);background:var(--tui-panel);}
+</style>
+<script>
+ document.addEventListener('input',e=>{
+  const f=e.target;if(!(f instanceof HTMLInputElement)||!f.hasAttribute('data-sidebar-search'))return;
+  for(const row of f.closest('[data-inspect-batch]')?.querySelectorAll<HTMLElement>('[data-sidebar-item]')??[])row.hidden=!row.textContent?.toLowerCase().includes(f.value.toLowerCase());
+ });
+ document.addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null,r=b?.closest('[data-inspect-batch]');if(!b||!r)return;
+  const o=r.querySelector('[data-inspect-result]');if(o&&b.dataset.inspectAction)o.textContent=b.dataset.inspectAction+' locally.';
+  if(b.hasAttribute('data-trace-step')){b.disabled=true;const row=r.querySelector('.tui-trace-list li:last-child');if(row){const note=document.createElement('strong');note.textContent=' · COMPLETE';row.append(note);}if(o)o.textContent='Fixture stream complete.';}
+  if(b.hasAttribute('data-inspect-dialog')){const d=r.querySelector('dialog');d?.showModal();d?.addEventListener('close',()=>b.focus(),{once:true});}
+ });
+</script>

@@ -8,6 +8,7 @@ type Props = HTMLAttributes<'details'> & {
   animated?: boolean;
   disabled?: boolean;
   disabledLabel?: string;
+  indicator?: 'plus-minus' | 'arrow';
 };
 const {
   title,
@@ -16,6 +17,7 @@ const {
   animated = false,
   disabled = false,
   disabledLabel = 'Unavailable',
+  indicator,
   class: className,
   ...attributes
 } = Astro.props;
@@ -26,7 +28,9 @@ const {
   </div>
 ) : (
   <details {...attributes} name={name} open={open} class:list={['tui-accordion', animated && 'tui-panel-motion', className]}>
-    <summary>{title}<span aria-hidden="true">[+]</span></summary>
+    <summary><slot name="summary">{title}</slot>{indicator ? <span class:list={['tui-accordion__indicator','tui-accordion__indicator--'+indicator]} aria-hidden="true">
+      {indicator === 'arrow' ? '›' : <><span>[+]</span><span>[−]</span></>}
+    </span> : <span class="tui-accordion__indicator tui-accordion__indicator--default" aria-hidden="true">[+]</span>}</summary>
     <div class="tui-accordion__content"><slot /></div>
   </details>
 )}

@@ -1,0 +1,89 @@
+---
+import { Button, Spinner } from 'questui';
+
+interface Props { id: string; index: number }
+type Variant = 'primary' | 'secondary' | 'outline' | 'quiet' | 'danger';
+type Size = 'xs' | 'sm' | 'md' | 'lg';
+type Example = {
+  label: string;
+  variant?: Variant;
+  size?: Size;
+  left?: string;
+  right?: string;
+  icon?: string;
+  link?: boolean;
+  pending?: boolean;
+  invalid?: boolean;
+  disabled?: boolean;
+};
+const { id, index } = Astro.props;
+const examples: Example[] = [
+  {label:'Default'}, {label:'Secondary',variant:'secondary'}, {label:'Outline',variant:'outline'},
+  {label:'Ghost',variant:'quiet'}, {label:'Destructive',variant:'danger'}, {label:'Link',variant:'quiet',link:true},
+  {label:'Button',size:'xs'}, {label:'Button',size:'sm'}, {label:'Button',size:'lg'}, {label:'Button',disabled:true},
+  {label:'Search',icon:'⌕'}, {label:'Get Started',right:'→'}, {label:'Please wait',disabled:true,pending:true},
+  {label:'Download',left:'↓'}, {label:'Invalid State',invalid:true}, {label:'Repository',variant:'secondary',left:'◇'},
+  {label:'Open Project',variant:'secondary',right:'↗'}, {label:'Add Item',variant:'outline',left:'+'},
+  {label:'Options',variant:'outline',right:'≡'}, {label:'Settings',variant:'quiet',left:'⚙'},
+  {label:'Logout',variant:'quiet',right:'↪'}, {label:'Delete Account',variant:'danger',left:'×'},
+  {label:'Confirm Removal',variant:'danger',right:'!'}, {label:'Close',variant:'outline',size:'xs',icon:'×'},
+  {label:'Notifications',variant:'quiet',size:'sm',icon:'♧'}, {label:'Play',size:'lg',icon:'▸'},
+  {label:'Back to Home',link:true}, {label:'Help Center',variant:'quiet',link:true,left:'?'},
+  {label:'View Documentation',variant:'quiet',link:true,right:'↗'}, {label:'Upgrade Now',size:'lg',left:'ϟ'},
+  {label:'Send Message',size:'lg',right:'▷'}, {label:'Invalid Outline',variant:'outline',invalid:true},
+  {label:'Invalid Ghost',variant:'quiet',invalid:true}, {label:'Login with Email',left:'@'},
+];
+const demo = examples[index];
+const destination = index === 26 ? '/' : index === 27 ? '/catalog/' : index === 28 ? '/reference-patterns/' : '#' + id + '-details';
+---
+{demo && <div class="tui-flow" data-reference-button>
+  <div class="tui-inline-flow">
+    <Button
+      type="button"
+      variant={demo.variant}
+      size={demo.size === 'xs' ? 'sm' : demo.size}
+      disabled={demo.disabled}
+      href={demo.link ? destination : undefined}
+      aria-label={demo.icon ? demo.label : undefined}
+      aria-invalid={demo.invalid ? 'true' : undefined}
+      aria-describedby={demo.invalid ? id + '-details' : undefined}
+      data-example-action={!demo.link && !demo.disabled && !demo.invalid ? demo.label : undefined}
+      class:list={['reference-button', demo.size === 'xs' && 'reference-button--xs', demo.icon && 'reference-button--icon', demo.link && index !== 26 && 'underline']}
+    >
+      {demo.pending && <Spinner size="sm" variant="square" aria-hidden="true" />}
+      {demo.left && <span aria-hidden="true">{demo.left}</span>}
+      {demo.icon ? <span aria-hidden="true">{demo.icon}</span> : demo.label}
+      {demo.right && <span aria-hidden="true" class:list={[index === 28 && 'reference-button-arrow']}>{demo.right}</span>}
+    </Button>
+  </div>
+  {(demo.invalid || index === 5) && <p class="tui-type-meta" id={id + '-details'}>{demo.invalid ? 'Invalid state example.' : 'Local link destination.'}</p>}
+  {!demo.link && !demo.disabled && !demo.invalid && <p class="tui-type-meta" data-example-response role="status"></p>}
+</div>}
+<style>
+  :global(.reference-button--xs) {
+    min-block-size: 24px;
+    padding-inline: var(--tui-space-1);
+  }
+  :global(.reference-button--icon) {
+    aspect-ratio: 1;
+    min-inline-size: 24px;
+    padding-inline: 0;
+  }
+  :global(.reference-button[aria-invalid="true"]) { outline: 1px solid var(--tui-danger); outline-offset: 1px; }
+  @media (pointer: coarse) {
+    :global(.reference-button--xs) { min-block-size: 44px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .reference-button-arrow { transition: transform var(--tui-semantic-motion-feedback); }
+    :global(.reference-button:hover) .reference-button-arrow,
+    :global(.reference-button:focus-visible) .reference-button-arrow { transform: rotate(45deg); }
+  }
+</style>
+<script>
+  document.addEventListener('click', (event) => {
+    const control = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-example-action]') : null;
+    if (!control) return;
+    const status = control.closest('[data-reference-button]')?.querySelector('[data-example-response]');
+    if (status) status.textContent = `${control.dataset.exampleAction}: local preview only.`;
+  });
+</script>

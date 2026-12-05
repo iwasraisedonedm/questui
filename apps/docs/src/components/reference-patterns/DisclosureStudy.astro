@@ -1,0 +1,45 @@
+---
+import { Accordion, Avatar, Badge, Button, QrCode } from 'questui';
+interface Props { id: string; index: number; source: string }
+const {id,index,source} = Astro.props;
+const hamur=source==='hamur';
+const items = [
+  ['Environment', 'Review the selected region and runtime.'],
+  ['Credentials', 'Use a scoped key and keep it out of the shared log.'],
+  ['Evidence', 'Confirm receipt of the latest build report.'],
+];
+const roles = ['Maintainer','Reviewer','Observer'];
+const people = ['Ari','Sam','Jo'];
+const matrix = ["1111111000011010001111111","1000001001100110101000001","1011101000001010001011101","1011101010001100101011101","1011101011000100101011101","1000001000011010001000001","1111111010101010101111111","0000000000110011100000000","1100011101010000000011000","1000100111001111110111110","1011001010100111100101011","0110010001001100101101001","1110011111011101101100001","1100000110000001100100010","1001111100111001001111011","1011100100010000011101101","1000111110110000111110100","0000000010001110100010000","1111111010010000101010001","1000001011101101100010010","1011101001101011111110101","1011101000100010111000011","1011101001011001000001101","1000001011010011110110001","1111111010100110101001001"];
+const framed=index===3||index===6;
+const multiple=index===1||index===3;
+const label=index===10?'Setup stages':index===8?'People and roles':'Workspace settings';
+---
+<div role="group" aria-label={label}
+ class:list={['tui-flow',framed&&'tui-widget',!hamur&&[2,7].includes(index)&&'tui-frame tui-cell-inset']}>
+  {framed&&<header class="tui-widget-header"><h5>{index===3?'Plan settings':'Access workspace'}</h5></header>}
+  <div class:list={[framed&&'tui-widget-body']}>
+  {items.map(([title, text], row) => <Accordion
+    title={!hamur && index===8?people[row]:title}
+    name={multiple ? undefined : id}
+    open={row===0}
+    indicator={index===1?'plus-minus':index===9?'arrow':undefined}
+    animated={!hamur&&index===9}
+    disabled={!hamur&&index===4&&row===1} disabledLabel="Policy locked">
+    <span slot="summary" class="tui-inline-flow min-w-0">
+      {hamur||![5,6,8,10].includes(index) ? <span>{title}</span> : index===8 ? <><Avatar initials={people[row].slice(0,2).toUpperCase()} size="sm" aria-hidden="true" /><span>{people[row]}</span><Badge>{roles[row]}</Badge></>
+      : <><span aria-hidden="true">{['◇','⌑','⋮'][row]}</span><span>{title}</span>{(row===0||index===10)&&<Badge>{row===0?'Ready':'Pending'}</Badge>}</>}
+    </span>
+    <p>{!hamur&&index===8?roles[row]+' · '+text:text}</p>
+    {!hamur&&index===7&&row===0&&<div class="tui-frame tui-cell-inset">
+      <Accordion title="Region" name={id+'-inner'} open><p>Primary region: US West.</p></Accordion>
+      <Accordion title="Fallback" name={id+'-inner'}><p>Secondary region: US East.</p></Accordion>
+    </div>}
+    {!hamur&&index===10&&row===0&&<div class="tui-flow mt-2">
+      <QrCode label="Pairing example" matrix={matrix} value="https://example.com" />
+      <Button href={'#'+id+'-setup'} variant="outline" size="sm">View setup instructions</Button>
+      <p id={id+'-setup'}>Scan the example code or enter the address manually. This demo does not pair a device.</p>
+    </div>}
+  </Accordion>)}
+  </div>
+</div>
