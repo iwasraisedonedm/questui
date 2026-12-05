@@ -1,6 +1,4 @@
 ---
-import ComboBox from './ComboBox.astro';
-import Select from './Select.astro';
 type Entry = { value: string; label: string; keywords?: string; disabled?: boolean; group?:string };
 type Props = { name: string; label: string; options: Entry[]; value?: string; required?: boolean; disabled?: boolean; searchable?: boolean; class?: string;
   layout?:'list'|'grid'; presentation?:'inline'|'popover'; navigation?:'cells'|'combobox'; trigger?:string; searchLabel?:string; triggerAppearance?:'plain'|'square-glyph'; form?:string };
@@ -10,6 +8,8 @@ const entries = options.map(({ value, label, keywords, disabled }) => ({
   value, label: `${value} ${label}`, description: keywords, disabled,
 }));
 const choices=options.filter((entry,index)=>entry.value&&entry.label.trim()&&options.findIndex(option=>option.value===entry.value)===index);
+const inputId='tui-combobox-'+crypto.randomUUID(), listId=inputId+'-options';
+const selected=entries.find(entry=>entry.value===value&&!entry.disabled);
 const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover', combobox=navigation==='combobox';
 ---
 {layout==='grid' ? <tui-emoji-grid class:list={['tui-flow',className]} data-emoji-navigation={navigation}>
@@ -40,12 +40,31 @@ const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover', 
     <p class:list={['tui-type-meta',popup&&combobox&&'sr-only']} role="status" data-emoji-status>No emoji selected.</p>
   </div>
 </tui-emoji-grid> : searchable ? (
-  <ComboBox name={name} label={label} options={entries} value={value} required={required} disabled={disabled} placeholder="Search symbols" class={className} />
+  <div class:list={['tui-combobox',className]} data-tui-combobox data-empty-message="No matching options.">
+    <label class="tui-label" id={inputId+'-label'} for={inputId} data-tui-combobox-label>{label}</label>
+    <div class="tui-combobox__control">
+      <select class="tui-control" id={inputId} {name} {disabled} {required} {form} data-tui-combobox-native>
+        <option value="" selected={!selected} hidden={Boolean(selected)}>Search symbols</option>
+        {entries.map(entry=><option value={entry.value} disabled={entry.disabled} selected={entry===selected}>{entry.label}</option>)}
+      </select>
+      <input class="tui-control tui-combobox__input" aria-labelledby={inputId+'-label'} type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={listId} autocomplete="off" placeholder="Search symbols" value={selected?.label ?? value} {required} {form} disabled hidden data-tui-combobox-input />
+    </div>
+    <input type="hidden" {name} {form} value={selected?.value ?? ''} disabled data-tui-combobox-value />
+    <ul id={listId} role="listbox" aria-labelledby={inputId+'-label'} class="tui-combobox__list" data-layout="default" data-tui-combobox-list hidden>
+      {entries.map((entry,index)=><li id={listId+'-'+index} role="option" aria-selected={entry===selected} aria-disabled={entry.disabled?'true':undefined} data-disabled={entry.disabled?'':undefined} data-tui-combobox-option data-value={entry.value} data-label={entry.label} data-description={entry.description ?? ''}>
+        <span class="tui-combobox__item-copy"><span>{entry.label}</span>{entry.description&&<small>{entry.description}</small>}</span>
+      </li>)}
+    </ul>
+    <p class="tui-combobox__empty" role="status" aria-live="polite" data-tui-combobox-empty hidden></p>
+  </div>
 ) : (
-  <Select name={name} label={label} required={required} disabled={disabled} form={form} class={className}>
-    <option value="" selected={!entries.some(entry => entry.value === value)}>Choose a symbol</option>
-    {entries.map(entry => <option value={entry.value} selected={entry.value === value} disabled={entry.disabled}>{entry.label}</option>)}
-  </Select>
+  <label class="tui-field">
+    {label&&<span class="tui-label">{label}</span>}
+    <select {name} {required} {disabled} {form} class:list={['tui-control','tui-select',className]}>
+      <option value="" selected={!entries.some(entry => entry.value === value)}>Choose a symbol</option>
+      {entries.map(entry => <option value={entry.value} selected={entry.value === value} disabled={entry.disabled}>{entry.label}</option>)}
+    </select>
+  </label>
 )}
 <style is:global>
   tui-emoji-grid { display:block; min-inline-size:0; }
@@ -245,4 +264,294 @@ const panelId='tui-emoji-'+crypto.randomUUID(), popup=presentation==='popover', 
     disconnectedCallback(){this.#lifetime?.abort();this.#lifetime=undefined;}
   }
   if(!customElements.get('tui-emoji-grid'))customElements.define('tui-emoji-grid',TuiEmojiGrid);
+</script>
+
+<style>
+  [data-tui-combobox] > [hidden],
+  .tui-combobox__control > [hidden],
+  [data-combobox-group][hidden] { display:none; }
+  .tui-combobox__control, .tui-combobox__control > :is(input,select) { min-inline-size:0; inline-size:100%; }
+  .tui-combobox__control--framed { display:flex; align-items:stretch; border:var(--tui-geometry-border) solid var(--tui-control-line); }
+  .tui-combobox__mark { display:grid; place-items:center; padding-inline:var(--tui-space-2); color:var(--tui-muted); }
+  [data-combobox-group] > ul { margin:0; padding:0; list-style:none; }
+  .tui-combobox__group-label { padding:var(--tui-space-1) var(--tui-space-2); color:var(--tui-muted); font-size:var(--tui-type-xs); }
+  .tui-combobox__trigger{display:flex;align-items:center;justify-content:space-between;gap:var(--tui-space-2);text-align:start;min-inline-size:0}
+  .tui-combobox__trigger span:first-child,.tui-combobox__item-copy{min-inline-size:0;overflow-wrap:anywhere}
+  .tui-combobox__popup{position:fixed;margin:0;box-sizing:border-box;padding:var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-control-line);color:var(--tui-fg);background:var(--tui-panel);overflow:auto}
+  .tui-combobox__popup:popover-open{display:grid;gap:var(--tui-space-2);grid-template-columns:minmax(0,1fr)}
+  .tui-combobox__popup .tui-combobox__list{position:static;max-block-size:13rem;box-sizing:border-box}
+  .tui-combobox__item-copy{display:grid;gap:var(--tui-space-1)}
+  [data-layout="portrait"] [role="option"]:not([hidden]){grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--tui-space-2)}
+  [data-layout="details"] [role="option"] small{font-size:var(--tui-type-xs)}
+</style>
+<script>
+
+  function mountCombo(root:HTMLElement) {
+    const native=root.querySelector<HTMLSelectElement>('[data-tui-combobox-native]');
+    const input=root.querySelector<HTMLInputElement>('[data-tui-combobox-input]');
+    const valueInput=root.querySelector<HTMLInputElement>('[data-tui-combobox-value]');
+    const list=root.querySelector<HTMLElement>('[data-tui-combobox-list]');
+    const clear=root.querySelector<HTMLButtonElement>('[data-tui-combobox-clear]');
+    const empty=root.querySelector<HTMLElement>('[data-tui-combobox-empty]');
+    const panel=root.querySelector<HTMLElement>('[data-combobox-popup]');
+    const trigger=root.querySelector<HTMLButtonElement>('[data-combobox-trigger]');
+    const choice=root.querySelector<HTMLElement>('[data-combobox-choice]');
+    if(!native || native.hidden || !input || !valueInput || !list || !empty) return;
+    if(panel && (typeof panel.showPopover!=='function' || !trigger || !choice || native.disabled)) return;
+    const options=[...list.querySelectorAll<HTMLElement>('[role="option"]')];
+    const groups=[...list.querySelectorAll<HTMLElement>('[data-combobox-group]')].map(element=>({element,rows:[...element.querySelectorAll<HTMLElement>('[role="option"]')]}));
+    const inline=root.dataset.inline==='true';
+    let completion:{typed:string;display:string}|undefined;
+    const clearCompletion=()=>{
+      if(!completion)return;
+      if(input.value===completion.display){
+        const caret=Math.min(input.selectionStart??completion.typed.length,completion.typed.length);
+        input.value=completion.typed;
+        input.setSelectionRange(caret,caret);
+      }
+      completion=undefined;
+    };
+    const fillCompletion=(option:HTMLElement|undefined,typed:string)=>{
+      if(!inline||!typed||!option)return;
+      const label=option.dataset.label??'';
+      if(label.length<=typed.length||label.slice(0,typed.length).toLocaleLowerCase()!==typed.toLocaleLowerCase())return;
+      const display=typed+label.slice(typed.length);
+      completion={typed,display};
+      input.value=display;
+      input.setSelectionRange(typed.length,display.length);
+    };
+    const enabled=(option:HTMLElement)=>!option.hasAttribute('data-disabled');
+    const byValue=(value:string)=>options.find(option=>option.dataset.value===value && enabled(option));
+    let committed=byValue(native.value);
+    let dispatching=false;
+    const wasFocused=document.activeElement===native;
+    const takeoverId=native.id;
+    const originallyDisabled=native.disabled;
+    native.removeAttribute('id');
+    native.disabled=true;
+    native.hidden=true;
+    input.id=panel?takeoverId+'-search':takeoverId;
+    input.hidden=false;
+    input.disabled=originallyDisabled;
+    valueInput.disabled=originallyDisabled;
+    if(committed) input.value=committed.dataset.label ?? '';
+    valueInput.value=committed?.dataset.value ?? '';
+
+    const showChoice=()=>{
+      if(choice) choice.textContent=committed?.dataset.label ?? input.placeholder;
+    };
+    const hidePanel=(returnFocus=false)=>{
+      if(panel?.matches(':popover-open')) panel.hidePopover();
+      if(returnFocus && panel) trigger?.focus();
+    };
+    const positionPanel=()=>{
+      if(!panel||!trigger)return;
+      const box=trigger.getBoundingClientRect();
+      const visual=window.visualViewport;
+      const viewportTop=visual?.offsetTop??0, viewportLeft=visual?.offsetLeft??0;
+      const viewportHeight=visual?.height??document.documentElement.clientHeight;
+      const viewportWidth=visual?.width??document.documentElement.clientWidth;
+      const gutter=6;
+      const below=viewportTop+viewportHeight-box.bottom-gutter*2;
+      const above=box.top-viewportTop-gutter*2;
+      const topSide=below<200 && above>below;
+      const maxHeight=Math.max(0,Math.min(topSide?above:below,320));
+      const width=Math.max(0,Math.min(box.width,viewportWidth-gutter*2));
+      const left=Math.max(viewportLeft+gutter,Math.min(box.left,viewportLeft+viewportWidth-width-gutter));
+      panel.style.inlineSize=width+'px';
+      panel.style.maxBlockSize=maxHeight+'px';
+      panel.style.left=left+'px';
+      panel.style.top=topSide?'auto':Math.max(viewportTop+gutter,box.bottom+gutter)+'px';
+      panel.style.bottom=topSide?Math.max(0,document.documentElement.clientHeight-box.top+gutter)+'px':'auto';
+    };
+    const validate=()=>input.setCustomValidity((panel ? input.required : Boolean(input.value)) && !committed ? 'Choose an option from the list.' : '');
+    const highlight=(option?:HTMLElement,scroll=false)=>{
+      for(const row of options) row.setAttribute('aria-selected',String(row===option));
+      if(option) {
+        input.setAttribute('aria-activedescendant',option.id);
+        if(scroll) {
+          const area=list.getBoundingClientRect(), row=option.getBoundingClientRect();
+          if(row.top<area.top) list.scrollTop-=area.top-row.top;
+          else if(row.bottom>area.bottom) list.scrollTop+=row.bottom-area.bottom;
+        }
+      } else input.removeAttribute('aria-activedescendant');
+    };
+    const close=()=>{
+      clearCompletion();
+      list.hidden=true;
+      empty.hidden=true;
+      empty.textContent='';
+      input.setAttribute('aria-expanded','false');
+      highlight();
+    };
+    const preferred=()=>root.hasAttribute('data-manual-highlight')?undefined:'first' as const;
+    const filter=(first?:'first'|'last',complete=false)=>{
+      const typed=completion?.typed??input.value;
+      const text=typed.trim().toLocaleLowerCase();
+      const matches=options.filter(option=>inline?(option.dataset.label??'').toLocaleLowerCase().startsWith(text):`${option.dataset.label} ${option.dataset.description}`.toLocaleLowerCase().includes(text));
+      for(const option of options) option.hidden=!matches.includes(option);
+      for(const {element,rows} of groups) element.hidden=rows.every(row=>row.hidden);
+      const eligible=matches.filter(enabled);
+      list.hidden=matches.length===0;
+      input.setAttribute('aria-expanded',String(!list.hidden));
+      empty.hidden=!list.hidden;
+      empty.textContent=list.hidden ? root.dataset.emptyMessage ?? 'No matching options.' : '';
+      const active=first==='last' ? eligible.at(-1) : first==='first' ? eligible[0] : undefined;
+      highlight(active,true);
+      if(complete)fillCompletion(active,typed);
+    };
+    const announce=()=>{
+      dispatching=true;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      dispatching=false;
+      valueInput.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    const commit=(option:HTMLElement|undefined)=>{
+      if(!option || option.hidden || !enabled(option)) return;
+      const changed=option!==committed || input.value!==option.dataset.label || valueInput.value!==option.dataset.value;
+      completion=undefined;
+      committed=option;
+      input.value=option.dataset.label ?? '';
+      valueInput.value=option.dataset.value ?? '';
+      input.setCustomValidity('');
+      if(changed) announce();
+      close();
+      showChoice();
+      hidePanel(true);
+    };
+    if(panel && trigger) {
+      trigger.id=takeoverId;
+      trigger.hidden=false;
+      panel.hidden=false;
+      panel.append(input,list,empty);
+      if(native.parentElement) native.parentElement.hidden=true;
+      if(clear) { panel.append(clear); clear.hidden=true; }
+      panel.addEventListener('beforetoggle',event=>{
+        if(event instanceof ToggleEvent && event.newState==='open') positionPanel();
+      });
+      let resize:AbortController|undefined;
+      panel.addEventListener('toggle',()=>{
+        const open=panel.matches(':popover-open');
+        trigger.setAttribute('aria-expanded',String(open));
+        resize?.abort();
+        if(open) {
+          input.value='';
+          validate();
+          const {signal}=resize=new AbortController();
+          window.addEventListener('resize',positionPanel,{signal,passive:true});
+          document.addEventListener('scroll',positionPanel,{signal,passive:true,capture:true});
+          window.visualViewport?.addEventListener('resize',positionPanel,{signal,passive:true});
+          window.visualViewport?.addEventListener('scroll',positionPanel,{signal,passive:true});
+          input.focus({preventScroll:true});
+          filter(preferred());
+        } else {
+          input.value=committed?.dataset.label ?? '';
+          validate();
+          close();
+        }
+      });
+      trigger.addEventListener('keydown',event=>{
+        if(!['ArrowDown','ArrowUp'].includes(event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
+        event.preventDefault();
+        if(!panel.matches(':popover-open')) trigger.click();
+      });
+      input.addEventListener('invalid',()=>{
+        if(!panel.matches(':popover-open')) trigger.click();
+      });
+      showChoice();
+    }
+    validate();
+    input.addEventListener('focus',()=>filter(preferred()));
+    input.addEventListener('click',()=>{clearCompletion();filter(preferred());});
+    if(clear) {
+      clear.hidden=false;
+      clear.addEventListener('click',()=>{
+        const changed=Boolean(input.value || valueInput.value);
+        completion=undefined;
+        committed=undefined;
+        input.value='';
+        valueInput.value='';
+        validate();
+        if(changed) announce();
+        showChoice();
+        if(panel) hidePanel(true);
+        else input.focus();
+        close();
+      });
+    }
+    const edit=(complete=false)=>{
+      completion=undefined;
+      if(!panel) {
+        valueInput.value='';
+        input.setCustomValidity(input.value ? 'Choose an option from the list.' : '');
+      }
+      filter(preferred(),complete&&input.selectionStart===input.value.length&&input.selectionEnd===input.value.length);
+    };
+    input.addEventListener('compositionstart',clearCompletion);
+    input.addEventListener('compositionend',()=>edit());
+    input.addEventListener('input',event=>{
+      if(dispatching || (event instanceof InputEvent && event.isComposing)) return;
+      edit(event instanceof InputEvent && event.inputType==='insertText');
+    });
+    input.addEventListener('keydown',event=>{
+      if(event.defaultPrevented || event.isComposing || event.key==='Process' || event.ctrlKey || event.metaKey) return;
+      if(inline&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) { clearCompletion(); highlight(); }
+      if(event.key==='ArrowDown' || event.key==='ArrowUp') {
+        if(event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if(list.hidden) { filter(event.key==='ArrowUp'?'last':'first'); return; }
+        const candidates=options.filter(option=>!option.hidden && enabled(option));
+        if(!candidates.length) return;
+        const index=candidates.findIndex(option=>option.id===input.getAttribute('aria-activedescendant'));
+        const delta=event.key==='ArrowDown'?1:-1;
+        const next=candidates[index<0 ? (delta===1?0:candidates.length-1) : (index+delta+candidates.length)%candidates.length];
+        const hadCompletion=Boolean(completion);
+        clearCompletion();
+        highlight(next,true);
+        if(hadCompletion)fillCompletion(next,input.value);
+      } else if(event.key==='Enter' && !list.hidden && !event.altKey) {
+        event.preventDefault();
+        commit(options.find(option=>option.id===input.getAttribute('aria-activedescendant')));
+      } else if(event.key==='Escape' && panel?.matches(':popover-open')) {
+        event.preventDefault();
+        hidePanel(true);
+      } else if(event.key==='Escape' && (!list.hidden || !empty.hidden || input.value!==(committed?.dataset.label ?? ''))) {
+        event.preventDefault();
+        const changed=input.value!==(committed?.dataset.label ?? '') || valueInput.value!==(committed?.dataset.value ?? '');
+        completion=undefined;
+        input.value=committed?.dataset.label ?? '';
+        valueInput.value=committed?.dataset.value ?? '';
+        input.setCustomValidity('');
+        if(changed) announce();
+        close();
+      }
+    });
+    list.addEventListener('mousedown',event=>event.preventDefault());
+    list.addEventListener('click',event=>{
+      if(!(event.target instanceof Element)) return;
+      const option=event.target.closest<HTMLElement>('[role="option"]');
+      if(option && options.includes(option)) commit(option);
+    });
+    if(!panel) input.addEventListener('blur',close);
+    root.addEventListener('focusout',event=>{
+      if(event.relatedTarget instanceof Node && root.contains(event.relatedTarget)) return;
+      close();
+      hidePanel();
+    });
+    input.form?.addEventListener('reset',event=>window.setTimeout(()=>{
+      if(event.defaultPrevented || !input.isConnected) return;
+      completion=undefined;
+      committed=byValue(native.value);
+      input.value=committed?.dataset.label ?? '';
+      valueInput.value=committed?.dataset.value ?? '';
+      validate();
+      showChoice();
+      close();
+      hidePanel();
+    },0));
+    if(wasFocused && !input.disabled) (trigger ?? input).focus();
+  }
+  function mount(){document.querySelectorAll<HTMLElement>('[data-tui-combobox]').forEach(mountCombo);}
+  mount();
+  document.addEventListener('astro:page-load',mount);
 </script>

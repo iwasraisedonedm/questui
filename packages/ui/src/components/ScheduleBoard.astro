@@ -1,14 +1,64 @@
 ---
-import Calendar from './Calendar.astro';
-import Agenda from './Agenda.astro';
-import Button from './Button.astro';
-import type { CalendarEvent } from '../internal/calendar';
+type CalendarEvent = {
+  id: string;
+  date: string;
+  title: string;
+  start?: string;
+  end?: string;
+  href?: string;
+  description?: string;
+};
+function parseDate(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split('-').map(Number);
+  const d = new Date(0);
+  d.setUTCFullYear(year!, month! - 1, day!);
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value ? d : null;
+}
+const isoDate = (d: Date) => d.toISOString().slice(0, 10);
+function shiftDate(d: Date, days: number) {
+  const next = new Date(d);
+  next.setUTCDate(next.getUTCDate() + days);
+  return next;
+}
+function monthStart(d: Date) {
+  const next = new Date(d);
+  next.setUTCDate(1);
+  return next;
+}
+function weekStart(d: Date, firstDay: 0 | 1) {
+  return shiftDate(d, -((d.getUTCDay() - firstDay + 7) % 7));
+}
+
+function dateLabel(d: Date, options: Intl.DateTimeFormatOptions = { dateStyle: 'full' }) {
+  return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(d);
+}
+function eventsOn(events: CalendarEvent[], date: string) {
+  return events.filter((e) => e.date === date).sort((a, b) => (a.start ?? '').localeCompare(b.start ?? ''));
+}
 type View='day'|'week'|'month'|'agenda';
 type Props={date:string;label:string;view?:View;events?:CalendarEvent[];views?:{view:View;href:string;label?:string}[];hrefForDate?:(date:string)=>string;previousHref?:string;nextHref?:string;class?:string};
 const {date,label,view='month',events=[],views=[],hrefForDate,previousHref,nextHref,class:className}=Astro.props;
 ---
 <section aria-label={label} class:list={['tui-catalog-frame',className]}>
   <strong>{label}</strong>
-  {views.length>0 && <nav aria-label="Schedule views" class="tui-catalog-actions">{views.map(link=><Button href={link.href} size="sm" variant={link.view===view?'primary':'secondary'} aria-current={link.view===view?'page':undefined}>{link.label ?? link.view}</Button>)}</nav>}
-  {view==='agenda' ? <Agenda {events} label={label+' agenda'} /> : <Calendar {date} {label} {events} mode={view} {hrefForDate} {previousHref} {nextHref} />}
+  {views.length>0 && <nav aria-label="Schedule views" class="tui-catalog-actions">{views.map(link=><a href={link.href} data-button-size="sm" class:list={['inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract tui-size-sm px-2.5 text-xs',link.view===view?'border-terminal-accent bg-terminal-accent text-terminal-bg hover:brightness-110':'border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised']} aria-current={link.view===view?'page':undefined}>{link.label ?? link.view}</a>)}</nav>}
+  {view==='agenda' ? (()=>{
+const filtered=events.filter(e=>parseDate(e.date));const groups=[...new Set(filtered.map(e=>e.date))].sort();
+const agendaLabel=label+" agenda";
+return <section class:list={['tui-composite-card','min-w-0 border border-terminal-line bg-terminal-panel']}><header class="border-b border-terminal-line p-2 font-semibold">{agendaLabel}</header><div class="grid gap-2 p-2">{groups.length?groups.map(day=><section><h4 class="font-semibold text-xs text-terminal-muted"><time datetime={day}>{dateLabel(parseDate(day)!)}</time></h4><ul class="m-0 list-none p-0">{eventsOn(filtered,day).map(e=><li class="border-b border-terminal-line py-2 text-xs"><span class="mr-2 text-terminal-muted">{e.start??'All day'}{e.end?' – '+e.end:''}</span>{e.href?<a href={e.href} class="underline">{e.title}</a>:e.title}{e.description&&<p class="break-words">{e.description}</p>}</li>)}</ul></section>):<p class="text-xs text-terminal-muted">No scheduled events.</p>}</div></section>;
+})() : (()=>{
+const mode=view,today=undefined;
+const anchor=parseDate(date);
+const first=0;
+const start=anchor?(mode==='month'?weekStart(monthStart(anchor),first):mode==='week'?weekStart(anchor,first):anchor):null;
+const count=mode==='month'?42:mode==='week'?7:1;
+const days=start?Array.from({length:count},(_,i)=>shiftDate(start,i)):[];
+const title=label??(anchor?(mode==='month'?dateLabel(anchor,{month:'long',year:'numeric'}):mode==='week'&&start?dateLabel(start,{month:'short',day:'numeric'})+' – '+dateLabel(shiftDate(start,6),{month:'short',day:'numeric',year:'numeric'}):dateLabel(anchor)):'Calendar');
+const weeks=Array.from({length:6},(_,i)=>days.slice(i*7,i*7+7));
+return <section class:list={['min-w-0 border border-terminal-line bg-terminal-panel text-xs']}>
+<header class="flex flex-wrap items-center justify-between gap-2 border-b border-terminal-line p-2">{previousHref&&<a href={previousHref} class="tui-dev-button" aria-label="Previous period">←</a>}<h3 class="font-semibold">{title}</h3>{nextHref&&<a href={nextHref} class="tui-dev-button" aria-label="Next period">→</a>}</header>
+{!anchor?<p class="p-2">Invalid calendar date. Use YYYY-MM-DD.</p>:mode==='month'?<div class="tui-data-scroll" role="region" aria-label={title + ' calendar table'} tabindex="0"><table class="tui-month-table"><caption class="sr-only">{title}</caption><thead><tr>{days.slice(0,7).map(day=><th scope="col" abbr={dateLabel(day,{weekday:'long'})}>{dateLabel(day,{weekday:'short'})}</th>)}</tr></thead><tbody>{weeks.map(week=><tr>{week.map(day=>{const key=isoDate(day);const items=eventsOn(events,key);return <td class:list={[day.getUTCMonth()!==anchor.getUTCMonth()&&'tui-calendar-outside',key===today&&'tui-calendar-today']}><div class="mb-1">{hrefForDate?<a href={hrefForDate(key)} aria-label={dateLabel(day)} aria-current={key===today?'date':undefined}>{day.getUTCDate()}</a>:<time datetime={key} aria-current={key===today?'date':undefined}>{day.getUTCDate()}</time>}</div>{items.length>0&&<span class="tui-calendar-count" aria-label={items.length+' events'}>{items.length}</span>}<ul class="m-0 list-none p-0">{items.map(e=><li class="break-words">{e.href?<a class="underline" href={e.href}>{e.title}</a>:e.title}</li>)}</ul></td>})}</tr>)}</tbody></table></div>:<div class:list={['tui-calendar-period',mode==='week'&&'tui-calendar-week']}>{days.map(day=>{const key=isoDate(day);const items=eventsOn(events,key);return <section class:list={['min-w-0 border-b border-terminal-line p-2',key===today&&'tui-calendar-today']}><h4 class="mb-2 font-semibold">{hrefForDate?<a href={hrefForDate(key)} aria-current={key===today?'date':undefined}>{dateLabel(day,{weekday:'short',month:'short',day:'numeric'})}</a>:<time datetime={key} aria-current={key===today?'date':undefined}>{dateLabel(day,{weekday:'short',month:'short',day:'numeric'})}</time>}</h4>{items.length?<ul class="m-0 grid list-none gap-2 p-0">{items.map(e=><li class="border border-terminal-line p-2 break-words"><span class="block text-terminal-muted">{e.start??'All day'}{e.end?' – '+e.end:''}</span>{e.href?<a class="underline" href={e.href}>{e.title}</a>:<strong>{e.title}</strong>}{e.description&&<p>{e.description}</p>}</li>)}</ul>:<p class="text-terminal-muted">No events</p>}</section>})}</div>}
+</section>;
+})()}
 </section>
