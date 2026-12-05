@@ -1,0 +1,59 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Separator from '../../../ui/src/components/Separator.astro';
+
+type Link = { label: string; href: string; description?: string; current?: boolean };
+type Fact = { label: string; value: string | number };
+type Selection =
+  | { layout: 'horizontal' }
+  | { layout: 'vertical'; label: string; links: readonly Link[] }
+  | { layout: 'groups'; label: string; links: readonly Link[] }
+  | { layout: 'rows'; label: string; rows: readonly Fact[] }
+  | { layout: 'label'; label: string }
+  | { layout: 'summary'; label: string; rows: readonly Fact[]; total: Fact };
+type Props = HTMLAttributes<'div'> & Selection;
+const props = Astro.props;
+const { layout, class: className, label: _label, links: _links, rows: _rows, total: _total, ...attrs } =
+  props as HTMLAttributes<'div'> & {
+    layout: Selection['layout']; label?: string; links?: readonly Link[]; rows?: readonly Fact[]; total?: Fact;
+  };
+const summary = props.layout === 'summary' ? props : undefined;
+const entries = props.layout === 'summary' || props.layout === 'rows' ? props : undefined;
+const navigation = props.layout === 'groups' || props.layout === 'vertical' ? props : undefined;
+const caption = props.layout === 'label' ? props.label : undefined;
+---
+<div {...attrs} class:list={['tui-flow', className]}>
+  {layout === 'horizontal' && <><slot name="heading"/><Separator /><slot /></>}
+  {navigation && <nav aria-label={navigation.label}>
+    <ul role="list" class="separator-inline">
+      {navigation.links.map((link, index) => <li>
+        {index > 0 && <Separator vertical aria-hidden="true" />}
+        <a href={link.href} aria-current={link.current ? 'page' : undefined}>
+          <span>{link.label}</span>
+          {layout === 'groups' && link.description && <small class="tui-type-meta">{link.description}</small>}
+        </a>
+      </li>)}
+    </ul>
+  </nav>}
+  {caption && <Separator label={caption} />}
+  {summary && <><p><strong>{summary.label}</strong></p><Separator /></>}
+  {entries && <dl aria-label={entries.label} class="tui-flow">
+    {entries.rows.map((row, i) => <div class:list={['separator-fact', layout === 'rows' && i > 0 && 'separated']}>
+      <dt>{row.label}</dt><dd>{row.value}</dd>
+    </div>)}
+    {summary && <div class="separator-fact separated summary">
+      <dt>{summary.total.label}</dt><dd>{summary.total.value}</dd>
+    </div>}
+  </dl>}
+</div>
+<style>
+  a { display: grid; align-content: center; min-block-size: var(--tui-density-control); min-inline-size: 0; overflow-wrap: anywhere; text-decoration: underline; }
+  a:focus-visible { outline: var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset: var(--tui-space-1); }
+  .separator-inline { display: flex; flex-wrap: wrap; gap: var(--tui-space-2); list-style: none; margin: 0; padding: 0; }
+  li { display: flex; gap: var(--tui-space-2); min-inline-size: 0; }
+  dl { margin: 0; }
+  .separator-fact { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--tui-space-2); overflow-wrap: anywhere; }
+  .separator-fact dd { margin: 0; }
+  .separated { border-block-start: var(--tui-geometry-border) solid var(--tui-line); padding-block-start: var(--tui-space-2); }
+  .summary { font-weight: 700; }
+</style>

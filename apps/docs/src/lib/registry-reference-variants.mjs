@@ -1,13 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { aspectPresets } from '../../../../packages/blocks/src/reference-variants/aspect-presets.mjs';
+import { separatorPresets } from '../../../../packages/blocks/src/reference-variants/separator-presets.mjs';
 import { emitRegistryModules } from './registry-dependencies.mjs';
 
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
-const componentPath = source + 'AspectFrame.astro';
-
-export const variantRecipes = aspectPresets.map((preset) => ({ ...preset, name: 'variant-' + preset.id }));
+export const variantRecipes = [
+  ...aspectPresets.map((preset) => ({ ...preset, name: 'variant-' + preset.id })),
+  ...separatorPresets.map((preset) => ({ ...preset, name: 'variant-' + preset.id })),
+];
 /** @type {Map<string, typeof variantRecipes[number]>} */
 const byId = new Map(variantRecipes.map((recipe) => [recipe.id, recipe]));
 
@@ -19,12 +21,15 @@ export function referenceVariantRegistry(id) {
 
 /** @param {typeof variantRecipes[number]} recipe */
 export function referenceVariantDescriptor(recipe) {
+  const aspect = 'width' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + ' aspect-ratio frame',
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
-    description: 'A square-edged ' + recipe.width + ':' + recipe.height + ' frame for caller-provided media.',
+    description: aspect
+      ? 'A square-edged ' + recipe.width + ':' + recipe.height + ' frame for caller-provided media.'
+      : 'A native separator composition using caller-provided content and destinations.',
     registryDependencies: ['@questui/theme'],
     files: [{
       path: 'packages/blocks/generated/reference-variants/' + recipe.id + '.astro',
@@ -36,10 +41,21 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  const aspect = 'width' in recipe;
+  const component = aspect ? 'AspectFrame' : 'SeparatorLayout';
+  const binding = aspect ? 'AspectFrame' : 'Composition';
+  const primitive = aspect ? 'AspectRatio' : 'Separator';
+  const componentPath = source + component + '.astro';
   const descriptor = referenceVariantDescriptor(recipe);
   const [entry] = descriptor.files;
   const raw = await readFile(resolve(root, componentPath), 'utf8');
-  const modules = await emitRegistryModules(root, 'AspectRatio', names);
+  const modules = await emitRegistryModules(root, primitive, names);
+  const props = aspect
+    ? "import type { HTMLAttributes } from 'astro/types';\ntype Props = HTMLAttributes<'div'>;"
+    : "import type { ComponentProps } from 'astro/types';\ntype Props = Omit<Extract<ComponentProps<typeof Composition>, { layout: " + JSON.stringify(recipe.layout) + " }>, 'layout'>;";
+  const markup = aspect
+    ? '<AspectFrame {...Astro.props} ratio={' + recipe.width + '/' + recipe.height + '}><slot /></AspectFrame>'
+    : '<Composition {...Astro.props} layout=' + JSON.stringify(recipe.layout) + '><slot name="heading" slot="heading" /><slot /></Composition>';
   return {
     ...descriptor,
     files: [
@@ -47,19 +63,18 @@ export async function emitReferenceVariant(root, recipe, names) {
         ...entry,
         content: [
           '---',
-          "import type { HTMLAttributes } from 'astro/types';",
-          "import AspectFrame from './AspectFrame.astro';",
-          "type Props = HTMLAttributes<'div'>;",
+          "import " + binding + " from './" + component + ".astro';",
+          props,
           '---',
-          '<AspectFrame {...Astro.props} ratio={' + recipe.width + '/' + recipe.height + '}><slot /></AspectFrame>',
+          markup,
           '',
         ].join('\n'),
       },
       {
         path: componentPath,
-        target: target + 'AspectFrame.astro',
+        target: target + component + '.astro',
         type: 'registry:file',
-        content: raw.replace('../../../ui/src/components/AspectRatio.astro', '../aspect-ratio.astro'),
+        content: raw.replace('../../../ui/src/components/' + primitive + '.astro', '../' + names.get(primitive) + '.astro'),
       },
       ...modules,
     ],

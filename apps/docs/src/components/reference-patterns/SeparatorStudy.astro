@@ -1,9 +1,13 @@
 ---
-import { Button, Separator } from 'questui';
+import { Separator } from 'questui';
+import SeparatorLayout from '../../../../../packages/blocks/src/reference-variants/SeparatorLayout.astro';
+import { separatorPresets } from '../../../../../packages/blocks/src/reference-variants/separator-presets.mjs';
 interface Props { id:string; index:number; source:string }
 const {id,index,source}=Astro.props;
-const groups=[['Inspect logs','Read summary'],['Export view','Get snapshot']];
+const layout = separatorPresets[index]?.layout;
 const sections=['Queue','Artifacts','Summary'];
+const links=sections.map((label,i)=>({label,href:'#'+id+'-'+i,description:['Inspect work awaiting review','Open recorded files','Read the handoff'][i]}));
+const facts=[{label:'Compute',value:'40 units'},{label:'Storage',value:'12 units'}];
 ---
 <div class="tui-flow">
   {source==='hamur' ? <>
@@ -12,20 +16,18 @@ const sections=['Queue','Artifacts','Summary'];
       {sections.map((label,i)=><>{i>0&&<Separator vertical />}<a class="underline" href={'#'+id+'-'+i}>{label}</a></>)}
     </nav>
     {sections.map((label,i)=><p id={id+'-'+i} class="tui-type-meta">{label} · example destination</p>)}
-  </> : index===0 ? <>
-    <strong>Artifact inventory</strong><Separator /><p>Entries available in the staging area.</p>
-  </> : index===1 ? <div class="tui-inline-flow items-stretch"><span>Queue</span><Separator vertical /><span>Index</span><Separator vertical /><span>Targets</span></div>
-  : index===2 ? <>
-    <details class="tui-frame tui-cell-inset" open>
-      <summary>Workspace actions</summary>
-      {groups.map((actions,i)=><>{i>0&&<Separator />}<div class="tui-flow">{actions.map(label=><Button href={'#'+id+'-result'} size="sm" variant="quiet">{label}</Button>)}</div></>)}
-    </details><p id={id+'-result'} class="tui-type-meta">Actions link to this local demonstration note.</p>
-  </> : index===3 ? <ul class="tui-flow" role="list">
-    {sections.map((label,i)=><li>{i>0&&<Separator class="mb-2" />}<strong>{label}</strong><p>Region {i+1} operation status available.</p></li>)}
-  </ul> : index===4 ? <>
-    <p>Continue with workspace identity.</p><Separator label="OR" /><p>Use a separate recovery code.</p>
-  </> : <>
-    <dl class="tui-flow"><div class="flex flex-wrap justify-between gap-2"><dt>Compute</dt><dd>40 units</dd></div><div class="flex flex-wrap justify-between gap-2"><dt>Storage</dt><dd>12 units</dd></div></dl>
-    <Separator line="dashed" /><p class="flex flex-wrap justify-between gap-2"><strong>Total</strong><span>52 units</span></p>
-  </>}
+  </> : layout==='horizontal' ? (
+    <SeparatorLayout {layout}><strong slot="heading">Artifact inventory</strong><p>Entries available in the staging area.</p></SeparatorLayout>
+  ) : layout==='vertical'||layout==='groups' ? (
+    <>
+      <SeparatorLayout {layout} label="Workspace sections" {links} />
+      <ul class="tui-flow" role="list">{links.map(({label,description},i)=><li id={id+'-'+i}>{label}: {description}</li>)}</ul>
+    </>
+  ) : layout==='rows' ? (
+    <SeparatorLayout {layout} label="Metered resources" rows={[...facts, {label:'Network',value:'8 units'}]} />
+  ) : layout==='label' ? (
+    <SeparatorLayout {layout} label="or continue with" />
+  ) : layout==='summary' && (
+    <SeparatorLayout {layout} label="Order summary" rows={facts} total={{label:'Total',value:'52 units'}} />
+  )}
 </div>

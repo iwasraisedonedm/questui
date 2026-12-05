@@ -21,3 +21,8 @@ For the separate 9ui/UIAble production recipe effort, see
 For new or visually changed variants, commit the source, stable preview
 anchor, source mapping, and an individual screenshot together. Link the
 preview and screenshot from the gallery index.
+
+The six ReUI separator recipes accept slot content, link destinations and
+descriptions, labeled rules, value rows, or a caller-provided summary total.
+They work without JavaScript. Summary values are supplied by the application,
+not calculated or sent by the component.
