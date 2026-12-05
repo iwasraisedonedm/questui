@@ -82,6 +82,13 @@ for (const dir of directories) {
   for (const item of records) {
     local(item.preview);
     if (item.registryUrl) local(item.registryUrl);
+    if (item.codeUrl) {
+      local(item.codeUrl);
+      const resource = readJson(item.codeUrl.slice(1));
+      assert.ok(resource.files.length > 0, 'Missing project files: ' + item.codeUrl);
+      assert.ok(categoryHtml.includes('data-registry="' + item.codeUrl + '"'), 'Missing copy control: ' + item.codeUrl);
+      if (resource.extends) local(resource.extends);
+    }
     if (item.screenshot) {
       local(item.screenshot);
       assert.ok(item.screenshot.startsWith('/catalog-visuals/' + dir.id + '/'), 'Wrong screenshot category');
