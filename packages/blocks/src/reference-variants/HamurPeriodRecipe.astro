@@ -1,0 +1,176 @@
+---
+type Unit='month'|'week'|'year';
+type Presentation='field'|'inline'|'popup';
+type Props={
+  unit?:Unit;presentation?:Presentation;range?:boolean;label:string;name:string;endName?:string;
+  value?:string;endValue?:string;min?:string;max?:string;month?:string;today?:string;
+  form?:string;required?:boolean;disabled?:boolean;
+};
+const defaults = {unit:'month',presentation:'inline',range:false} as {unit:Unit;presentation:Presentation;range:boolean};
+const {unit=defaults.unit,presentation=defaults.presentation,range=defaults.range,label,name,endName=name+'End',
+ value,endValue,min,max,month,today,form,required,disabled}=Astro.props;
+const type=unit==='year'?'number':unit;
+const pattern=unit==='week'?'[0-9]{4}-W(0[1-9]|[1-4][0-9]|5[0-3])':unit==='month'?'[0-9]{4}-(0[1-9]|1[0-2])':undefined;
+const placeholder=unit==='week'?'YYYY-Www':unit==='month'?'YYYY-MM':'YYYY';
+const id='tui-hamur-period-'+crypto.randomUUID();
+---
+<tui-hamur-period class="block min-w-0 tui-frame tui-cell-inset tui-flow" data-unit={unit} data-presentation={presentation} data-anchor={month} data-today={today}>
+  <fieldset class="tui-flow min-w-0" {disabled}>
+    <legend class:list={['tui-label',!range&&'sr-only']}>{label}</legend>
+    <div class="tui-inline-flow period-fields">
+      <label class="tui-field"><span class="tui-label">{range?'Start period':label}</span>
+        <input class="tui-control" {type} {name} {value} {min} {max} {pattern} {placeholder} {required} {form} step={unit==='year'?1:undefined} data-period-start aria-describedby={range?id+'-status':undefined}/></label>
+      {range&&<><span aria-hidden="true">–</span><label class="tui-field"><span class="tui-label">End period</span>
+        <input class="tui-control" {type} name={endName} value={endValue} {min} {max} {pattern} {placeholder} {required} {form} step={unit==='year'?1:undefined} data-period-end aria-describedby={id+'-status'}/></label></>}
+      <button type="button" class="tui-dev-button" data-period-clear hidden aria-label={'Clear '+label}>Clear</button>
+      {presentation==='popup'&&<button type="button" class="tui-dev-button" data-period-open hidden aria-expanded="false" aria-controls={id+'-grid'}>Choose {unit}{range?' range':''}</button>}
+    </div>
+    {range&&<p id={id+'-status'} class="tui-type-meta text-terminal-danger" role="status" data-period-error hidden>End must not precede start.</p>}
+    {presentation!=='field'&&<section id={id+'-grid'} class="tui-frame tui-cell-inset tui-flow period-panel" aria-label={label+' choices'} hidden data-period-panel>
+      <header class="tui-inline-flow">
+        <button type="button" class="tui-dev-button" data-period-step="-1" aria-label="Previous period">‹</button>
+        <strong class="tui-type-label" data-period-title aria-live="polite">Choose a period</strong>
+        <button type="button" class="tui-dev-button" data-period-step="1" aria-label="Next period">›</button>
+      </header>
+      <p class="tui-type-meta" data-period-help>{range?'Choose a start and end.':'Choose a '+unit+'.'}</p>
+      {unit==='week'&&<p class="tui-type-meta period-week-head" aria-hidden="true">WEEK · MO TU WE TH FR SA SU</p>}
+      <div class="period-options" data-period-options></div>
+    </section>}
+  </fieldset>
+</tui-hamur-period>
+<style>
+  .period-fields { align-items:end; }
+  .period-fields label { min-inline-size:min(100%,14ch); }
+  .period-fields input { inline-size:100%; }
+  .period-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7ch),1fr)); gap:var(--tui-space-1); }
+  [data-unit=week] .period-options { grid-template-columns:minmax(0,1fr); }
+  .period-week-head,.period-week-row { font-variant-numeric:tabular-nums; white-space:pre; }
+  .period-week-row { text-align:start; }
+  .period-choice[aria-pressed=true] { background:var(--tui-raised); color:var(--tui-accent); border-color:currentColor; }
+  .period-choice[data-between]:not([aria-pressed=true]) { background:var(--tui-panel); border-block-end-color:var(--tui-accent); }
+  .period-choice[data-current] { text-decoration:underline; text-underline-offset:.2em; }
+  [hidden] { display:none!important; }
+</style>
+<script>
+  function day(y:number,m:number,n:number){
+    const d=new Date(0);d.setUTCFullYear(y,m,n);return d;
+  }
+  function plus(d:Date,n:number){return day(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+n);}
+  function isoWeek(d:Date){
+    const th=plus(d,3-((d.getUTCDay()+6)%7)),y=th.getUTCFullYear();
+    const w=1+Math.floor((th.getTime()-day(y,0,1).getTime())/86400000/7);
+    return String(y).padStart(4,'0')+'-W'+String(w).padStart(2,'0');
+  }
+  const numeric=(s:string)=>/^\d+$/.test(s)?Number(s):NaN;
+  class TuiHamurPeriod extends HTMLElement{
+    #events?:AbortController;
+    connectedCallback(){
+      if(this.#events)return;
+      const start=this.querySelector<HTMLInputElement>('[data-period-start]');
+      const end=this.querySelector<HTMLInputElement>('[data-period-end]');
+      const clear=this.querySelector<HTMLButtonElement>('[data-period-clear]');
+      const trigger=this.querySelector<HTMLButtonElement>('[data-period-open]');
+      const error=this.querySelector<HTMLElement>('[data-period-error]');
+      const panel=this.querySelector<HTMLElement>('[data-period-panel]');
+      const title=this.querySelector<HTMLElement>('[data-period-title]');
+      const help=this.querySelector<HTMLElement>('[data-period-help]');
+      const options=this.querySelector<HTMLElement>('[data-period-options]');
+      if(!start||!clear)return;
+      this.#events=new AbortController();
+      const opts={signal:this.#events.signal};
+      const unit=this.dataset.unit;
+      const now=new Date();
+      const candidate=this.dataset.anchor??(unit==='month'?start.value:'');
+      let year=numeric(candidate.split('-')[0]??'');
+      if(!(year>=1&&year<=9999))year=numeric(start.value.split('-')[0]??'');
+      if(!(year>=1&&year<=9999))year=now.getUTCFullYear();
+      let month=/^\d{4}-(0[1-9]|1[0-2])$/.test(candidate)?Number(candidate.slice(-2))-1:now.getUTCMonth();
+      if(unit==='week'&&!candidate&&/^\d{4}-W\d{2}$/.test(start.value)){
+        const jan4=day(year,0,4), monday=plus(jan4,-((jan4.getUTCDay()+6)%7)+7*(Number(start.value.slice(-2))-1));
+        year=monday.getUTCFullYear();month=monday.getUTCMonth();
+      }
+      let choosingEnd=false,rolling=false;
+      const order=(a:string,b:string)=>unit==='year'?Number(a)-Number(b):a.localeCompare(b);
+      const inBounds=(code:string)=>(!start.min||order(code,start.min)>=0)&&(!start.max||order(code,start.max)<=0);
+      const validate=()=>{
+        const reversed=!!(end?.value&&start.value&&order(start.value,end.value)>0);
+        end?.setCustomValidity(reversed?'End must not precede start.':'');
+        if(error)error.hidden=!reversed;
+        clear.hidden=false;clear.disabled=start.matches(':disabled')||(!start.value&&!end?.value);
+      };
+      const reflect=(field:HTMLInputElement,value:string)=>{if(field.value===value)return;field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));};
+      const close=()=>{if(panel&&trigger){panel.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus();}};
+      const update=()=>{
+        validate();
+        if(!title||!options)return;
+        if(help)help.textContent=end?(choosingEnd?'Choose the end period.':'Choose the start period.'):'Choose a '+unit+'.';
+        const short=new Intl.DateTimeFormat('en',{month:'short',timeZone:'UTC'});
+        const full=new Intl.DateTimeFormat('en',{month:'long',year:'numeric',timeZone:'UTC'});
+        const entries:{code:string;text:string;label:string;current?:boolean}[]=[];
+        if(unit==='week'){
+          title.textContent=full.format(day(year,month,1));
+          const first=day(year,month,1);
+          for(let d=plus(first,-((first.getUTCDay()+6)%7));d<day(year,month+1,1);d=plus(d,7)){
+            const code=isoWeek(d),until=plus(d,6);
+            if(!/^\d{4}-W/.test(code)||code.startsWith('0000-'))continue;
+            const text='W'+code.slice(-2)+' · '+Array.from({length:7},(_,i)=>String(plus(d,i).getUTCDate()).padStart(2,' ')).join(' ');
+            const today=this.dataset.today??'';
+            entries.push({code,text,label:'Week '+code.slice(-2)+', '+short.format(d)+' '+d.getUTCDate()+' to '+short.format(until)+' '+until.getUTCDate(),current:today!==''&&today>=d.toISOString().slice(0,10)&&today<=until.toISOString().slice(0,10)});
+          }
+        }else if(unit==='year'){
+          title.textContent=year+'–'+Math.min(year+11,9999);
+          for(let n=year;n<=Math.min(year+11,9999);n++)entries.push({code:String(n),text:String(n),label:String(n)});
+        }else{
+          title.textContent=String(year);
+          for(let i=0;i<12;i++){
+            const code=String(year).padStart(4,'0')+'-'+String(i+1).padStart(2,'0');
+            entries.push({code,text:short.format(day(year,i,1)),label:full.format(day(year,i,1))});
+          }
+        }
+        options.replaceChildren(...entries.map(entry=>{
+          const button=document.createElement('button');button.type='button';
+          button.className='tui-dev-button period-choice'+(unit==='week'?' period-week-row':'');
+          button.textContent=entry.text;button.dataset.periodValue=entry.code;button.setAttribute('aria-label',entry.label);
+          button.setAttribute('aria-pressed',String(entry.code===start.value||entry.code===end?.value));
+          button.toggleAttribute('data-between',Boolean(end?.value&&start.value&&order(entry.code,start.value)>0&&order(entry.code,end.value)<0));
+          if(entry.current){button.dataset.current='';button.setAttribute('aria-current','date');}
+          button.disabled=!inBounds(entry.code)||choosingEnd&&!!start.value&&order(entry.code,start.value)<0;
+          return button;
+        }));
+      };
+      const focusChoice=(code:string)=>Array.from(options?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')??[]).find(b=>b.dataset.periodValue===code)?.focus();
+      const sync=()=>{if(!rolling){choosingEnd=false;update();}};
+      this.addEventListener('input',sync,opts);
+      start.form?.addEventListener('reset',()=>queueMicrotask(sync),opts);
+      clear.addEventListener('click',()=>{
+        rolling=true;reflect(start,'');if(end)reflect(end,'');rolling=false;choosingEnd=false;update();start.focus();
+      },opts);
+      if(panel&&trigger){
+        trigger.hidden=false;
+        trigger.addEventListener('click',()=>{if(!panel.hidden){close();return;}panel.hidden=false;trigger.setAttribute('aria-expanded','true');(options?.querySelector<HTMLButtonElement>('[aria-pressed="true"]:not(:disabled)')??options?.querySelector<HTMLButtonElement>('button:not(:disabled)'))?.focus();},opts);
+        panel.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}},opts);
+      }else if(panel){panel.hidden=false;}
+      panel?.addEventListener('click',event=>{
+        const button=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button'):null;
+        if(!button)return;
+        const step=Number(button.dataset.periodStep);
+        if(step){
+          if(unit==='week'){const d=day(year,month+step,1);if(d.getUTCFullYear()<1||d.getUTCFullYear()>9999)return;year=d.getUTCFullYear();month=d.getUTCMonth();}
+          else year=Math.max(1,Math.min(unit==='year'?9988:9999,year+step*(unit==='year'?12:1)));
+          update();return;
+        }
+        const chosen=button.dataset.periodValue;
+        if(!chosen||!inBounds(chosen))return;
+        rolling=true;
+        if(!end){reflect(start,chosen);rolling=false;update();if(trigger)close();else focusChoice(chosen);return;}
+        if(!choosingEnd){reflect(start,chosen);reflect(end,'');choosingEnd=true;}
+        else if(!start.value||order(chosen,start.value)>=0){reflect(end,chosen);choosingEnd=false;}
+        rolling=false;update();
+        if(!choosingEnd&&trigger)close();else focusChoice(chosen);
+      },opts);
+      update();
+    }
+    disconnectedCallback(){this.#events?.abort();this.#events=undefined;}
+  }
+  if(!customElements.get('tui-hamur-period'))customElements.define('tui-hamur-period',TuiHamurPeriod);
+</script>

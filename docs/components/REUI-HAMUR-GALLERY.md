@@ -92,3 +92,13 @@ submits the leaf's caller-owned value and shows the chosen path. The folder
 picker filters a native radio group without changing the stored selection.
 The interactive controls enhance native selection or search rather than
 replacing form submission or assuming a backend.
+
+## Hamur month, ISO week, and year controls
+
+Twelve period recipes cover clearable fields, inline and popup calendars, and
+month/year intervals. The shared native source keeps form values in
+`YYYY-MM`, ISO `YYYY-Www`, or numeric year format. Range variants submit two
+named values and reject a reversed interval when script is available. Without
+JavaScript, the named native inputs remain usable; the host must validate
+bounds and ordering independently. Every recipe has its own captured gallery
+screenshot and copyable single-file Astro payload alongside the shared theme.
