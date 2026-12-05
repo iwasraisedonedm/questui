@@ -24,6 +24,19 @@ export function referenceBadgeVariant(id) {
 }
 
 /** @param {string} id */
+export function referencePairedBadge(id) {
+  if(id!=='uiable-badge-gradient')return undefined;
+  return {
+    exportName:'Badge',registry:'/r/badge.json',variant:'paired-signals',
+    props:{treatment:/** @type {const} */ ('paired')},
+    pairs:/** @type {const} */ ([
+      ['primary','warning'],['info','primary'],['warning','danger'],['success','info'],['secondary','primary'],
+    ]),
+    contentNote:'Render text labels with two adjacent solid semantic cells via signalTone and pairedTone. This replaces continuous gradients and glass with square tokenized accents. Cells are decorative, and the visible label remains the source of meaning.',
+  };
+}
+
+/** @param {string} id */
 export function referenceAlertVariant(id) {
   const match = alert.exec(id);
   if (!match) return undefined;
@@ -94,6 +107,62 @@ export function referenceNativeButton(id) {
   };
 }
 
+const buttonEssentials = /** @type {const} */ ({
+  'button-sizes': ['basic-sizes', {}, ['sm','md','lg'], 'Choose the small, default medium, or large Button based on the product action and space. Use an actual destination or native action.'],
+  'button-inline-link': ['action-link', {variant:'link'}, [], 'Pass href for actual navigation. A Button without href retains native button semantics for actions.'],
+  'button-pending': ['one-pending', {pending:true}, [], 'When a real host action is in progress, use pending and visible progress text with a decorative Spinner. While pending, the button is disabled and cannot resubmit.'],
+  'uiable-button-link': ['link-button', {variant:'link'}, [], 'Use link appearance without href for a real action; add href only when navigating. Use meaningful link text or a named form intent.'],
+  'uiable-button-spinner': ['positioned-pending', {pending:true}, [], 'Use Button pending with visible progress text and a decorative small Spinner before or after it. Keep the primary and secondary styling distinct; the host sets and clears pending from actual work.'],
+  'uiable-button-size': ['paired-sizes', {}, ['xs','sm','md','lg'], 'Pair text and icon-only actions at each size with iconOnly. Supply a real destination or action, an accessible name for the icon-only control, and an aria-hidden decorative glyph.'],
+  'uiable-button-with-icon': ['positioned-icons', {}, [], 'Place a decorative aria-hidden glyph before or after visible action text; use the actual action or destination. No icon package is required.'],
+  'uiable-button-with-badge': ['unread-indicator', {variant:'outline',iconOnly:true,attention:true}, [], 'Use actual unread state to show or clear attention. Give the icon-only Button a label including the count or unread state and send the user to a real notification inbox. The square is a nonanimated decorative indicator.'],
+});
+/** @param {string} id */
+export function referenceButtonEssential(id) {
+  const motion = /** @type {const} */ ({
+    'uiable-button-animated':'wipe',
+    'uiable-button-animated-border':'trace',
+    'uiable-button-animated-gradient':'stepped-wipe',
+  });
+  if(Object.hasOwn(motion,id)){
+    const treatment=motion[/** @type {keyof typeof motion} */ (id)];
+    return {exportName:/** @type {const} */ ('Button'),registry:'/r/button.json',variant:'motion-'+treatment,
+      props:{variant:/** @type {const} */ ('outline'),motion:treatment},
+      contentNote:'Supply the real href, native action or form intent. Motion is decorative hover and focus feedback, not a status. '
+        +(treatment==='stepped-wipe'?'The original gradient is a hard-stop accent sweep across flat semantic raised and panel surfaces to preserve quesTUI’s design contract.':
+        treatment==='trace'?'A square perimeter highlight traces once, with a static border when motion is reduced.':'A flat square surface wipes in with a static interaction state under reduced motion.')};
+  }
+  if(id==='uiable-button-ai'||id==='uiable-button-contextual-feedback'){
+    const thinking=id==='uiable-button-ai';
+    return {
+      exportName:/** @type {const} */ ('Button'),registry:'/r/button.json',variant:thinking?'async-thinking':'async-status',
+      props:{variant:/** @type {const} */ ('outline'),feedback:thinking?/** @type {const} */ ('thinking'):/** @type {const} */ ('status')},
+      contentNote:'Use a native submit Button and an existing status region. Set aria-busy while awaiting your actual action; guard both duplicate clicks and form submissions while retaining focus. Apply outcome or data-button-outcome only when the host confirms success or failure. '
+        +(thinking?'Use a concise thinking label; the optional rail draws once. The documentation generates a local catalog readout and sends no AI request.':'Use Sync / Syncing / Synced and failure text and marks, not color or a simulated timer.'),
+    };
+  }
+  if(id==='uiable-button-toggle')return {
+    exportName:/** @type {const} */ ('Button'),registry:'/r/button.json',variant:'theme-icon-toggle',
+    props:{variant:/** @type {const} */ ('outline'),size:/** @type {const} */ ('sm'),iconOnly:true,pressedStyle:/** @type {const} */ ('accent')},
+    contentNote:'Use a stable accessible name, aria-controls bound to the real caller-owned scene, and aria-pressed reflecting the active scene theme. Swap decorative sun and moon glyphs alongside the actual data-tui-theme value. Hide the enhancement until wired; the scene remains readable without scripting. Persistence is optional host behavior.',
+  };
+  if(id==='uiable-button-social')return {
+    exportName:/** @type {const} */ ('Button'),registry:'/r/button.json',variant:'social-links',props:{variant:/** @type {const} */ ('quiet'),iconOnly:true,size:/** @type {const} */ ('sm')},
+    parts:[{exportName:'Separator',registry:'/r/separator.json',props:{vertical:true}}],
+    contentNote:'Render a labeled navigation group with a real search destination, actual social/community or repository links, and decorative named icons. Insert vertical aria-hidden Separators between items. Use a contrasting Button variant for the priority destination. Links that have no configured destination are omitted.',
+  };
+  if(id==='uiable-button-copy') return {
+    exportName:'Clipboard', registry:'/r/clipboard.json', variant:'icon-copy', props:{layout:'icon'},
+    contentNote:'Supply the actual copyable value and a specific buttonLabel. Success is indicated only after a browser write resolves; the value remains selectable when clipboard permission or scripting is unavailable.',
+  };
+  if(!Object.hasOwn(buttonEssentials,id))return undefined;
+  const [variant,props,sizes,contentNote]=buttonEssentials[/** @type {keyof typeof buttonEssentials} */(id)];
+  return {exportName:'Button',registry:'/r/button.json',variant,props,contentNote,
+    ...(sizes.length?{sizes}:{}),
+    ...(variant==='one-pending'||variant==='positioned-pending'?{parts:[{exportName:'Spinner',registry:'/r/spinner.json',props:{size:'sm','aria-hidden':true}}]}:{}),
+  };
+}
+
 /** @param {string} id */
 export function referenceNativeAlert(id) {
   if (!Object.hasOwn(nativeAlerts, id)) return undefined;
@@ -107,6 +176,16 @@ export function referenceNativeAlert(id) {
 
 /** @param {string} id */
 export function referenceSwitchTreatment(id) {
+  const themed = /** @type {const} */ ({
+    'uiable-switch-animated-theme': { props:{themeStyle:'celestial'}, variant:'animated-theme',
+      contentNote:'Set themeTarget to the real caller-owned element ID. Its data-tui-theme changes between dayTheme and nightTheme. Use themeStyle="stretch" for the companion stretch treatment. Motion is optional and no setting is stored by the component.' },
+    'uiable-switch-toggle-theme': { props:{themeStyle:'icons'}, variant:'toggle-theme',
+      contentNote:'Set themeTarget to the real caller-owned element ID. The switch and labeled Light mode / Dark mode shortcuts stay in sync with that target. For a global preference explicitly target the document root and manage persistence in the host.' },
+  });
+  if (Object.hasOwn(themed,id)) return {
+    exportName: /** @type {const} */ ('Switch'), registry:'/r/switch.json',
+    ...themed[/** @type {keyof typeof themed} */ (id)],
+  };
   const cases = /** @type {const} */ ({
     'uiable-switch-animated-stretch': { props:{motion:'stretch'}, variant:'stretch' },
     'uiable-switch-color-options': { props:{}, tones:['success','info','warning','danger'], variant:'tones' },
@@ -153,6 +232,8 @@ export function referenceChoiceVariant(id) {
 /** @param {string} id */
 export function referenceToggleGroup(id) {
   const cases=/** @type {const} */ ({
+    'uiable-toggle-group-animated-toolbar': {variant:'animated-tools', props:{multiple:false,appearance:'filled-icon',slideIndicator:true,required:true}},
+    'uiable-toggle-group-font-weight-selector': {variant:'weight-samples', props:{multiple:false,appearance:'type-sample',spacing:'separated',required:true}},
     'uiable-toggle-group-disabled': {variant:'disabled', props:{multiple:true}},
     'uiable-toggle-group-filled-icon': {variant:'icons', props:{multiple:true,appearance:'filled-icon'}},
     'uiable-toggle-group-outline': {variant:'outline', props:{multiple:false,appearance:'outline'}},
@@ -165,7 +246,9 @@ export function referenceToggleGroup(id) {
   return {
     exportName: /** @type {const} */ ('SegmentedControl'), registry:'/r/segmented-control.json', ...recipe,
     contentNote:'Pass a legend, native name and actual option labels and stable values. Use native radio behavior for a single choice or repeated checkbox values for multiple choices.'
-      +(recipe.variant==='disabled'?' Mark unavailable options disabled; those values are not submitted.':
+      +(recipe.variant==='animated-tools'?' Supply real tool keys, labels and glyphs with the active tool as value. Handle native change on the host to choose a tool or submit through the host form. The sliding underline is optional decoration with a static selected state.':
+        recipe.variant==='weight-samples'?' Give each font-weight option its displayed label, real stable value, and sampleWeight (300, 400, 500, or 700). Use the caller’s stored weight as value and submit to the real settings form.':
+        recipe.variant==='disabled'?' Mark unavailable options disabled; those values are not submitted.':
         recipe.variant==='icons'?' Put a decorative glyph on each option and preserve its real accessible label.':
         recipe.variant==='sizes'?' Use option.controlSize for actual size differences.':''),
   };
@@ -231,10 +314,12 @@ export function referenceFormField(id) {
   if (!Object.hasOwn(inputFields, id)) return undefined;
   const item = inputFields[/** @type {keyof typeof inputFields} */ (id)];
   const message = 'message' in item ? item.message : undefined;
+  /** @type {"before"|"after"|undefined} */
+  const position = id==='uiable-textarea-field'?'before':id==='uiable-textarea-helper-text'?'after':undefined;
   return {
     exportName: 'FormField',
     registry: '/r/form-field.json',
-    props: { appearance: /** @type {const} */ ('flow'), ...('requiredLabel' in item ? { required: true } : {}) },
+    props: { appearance: /** @type {const} */ ('flow'), ...('requiredLabel' in item ? { required: true } : {}), ...(position?{descriptionPosition:position}:{}) },
     control: {
       exportName: item.control,
       registry: '/r/' + item.control.toLowerCase() + '.json',
@@ -243,13 +328,19 @@ export function referenceFormField(id) {
     },
     ...(message ? { message } : {}),
     contentNote: message
-      ? 'Supply your label, matching forId and control id, and actual ' + message + ' text. Link the control with aria-describedby using the documented ID suffix.'
+      ? 'Supply your label, matching forId and control id, and actual ' + message + ' text. Link the control with aria-describedby using the documented ID suffix.'+(position?' Place the helper '+position+' the textarea.':'')
       : 'Supply your label, matching forId and control id, and control name.',
   };
 }
 
 /** @param {string} id */
 export function referenceDateRangeSelection(id) {
+  if(id==='uiable-calendar-custom-days')return {
+    exportName: /** @type {const} */ ('RangeCalendar'), registry:'/r/range-calendar.json', variant:'range-with-details',
+    props:{interactiveNavigation:true,firstDay:/** @type {const} */ (0),caption:/** @type {const} */ ('dropdown')},
+    parts:[{exportName:'Card',registry:'/r/card.json',props:{}}],
+    contentNote:'Provide dayDetails keyed by actual ISO dates: {text, label?}. Render each daily amount, availability note or status below the date, and use label for expanded speech (e.g. USD 120 per day). Set initial and permitted dates and submit through the host’s form; the server validates the actual range and recalculates any price.',
+  };
   if(id==='uiable-date-picker-range')return {
     exportName: /** @type {const} */ ('DateRangePicker'), registry:'/r/date-range-picker.json', variant:'date-fields', props:{required:true},
     contentNote:'Supply an actual label, starting values, optional date bounds, and separate startName and endName. Both are native date controls; check ordering and business rules on submission.',
@@ -263,6 +354,12 @@ export function referenceDateRangeSelection(id) {
 
 /** @param {string} id */
 export function referenceCommandPalette(id) {
+  if(id==='uiable-command-invite-members')return {
+    exportName: /** @type {const} */ ('CommandPalette'),registry:'/r/command-palette.json',variant:'invite-members',
+    props:{presentation:/** @type {const} */ ('dialog')},
+    parts:['Avatar','Badge','Label','Textarea','Checkbox'].map(exportName=>({exportName,registry:'/r/'+exportName.toLowerCase()+'.json',props:{}})),
+    contentNote:'Supply actual collaborator names, roles, channels, optional portraits and current status labels. Commands point to real host-owned review screens or onboarding drafts. Selecting a result does not send an invite or grant access.',
+  };
   const cases=/** @type {const} */ ({
     'nine-command-demo': {variant:'inline',props:{presentation:'inline'}},
     'nine-command-dialog-demo': {variant:'global-dialog',props:{presentation:'dialog',hotkey:true}},
@@ -270,6 +367,9 @@ export function referenceCommandPalette(id) {
     'uiable-command-dialog': {variant:'dialog',props:{presentation:'dialog'}},
     'uiable-command-groups': {variant:'groups',props:{presentation:'inline'}},
     'uiable-command-scrollable': {variant:'scrollable',props:{presentation:'inline',resultsSize:'compact'}},
+    'uiable-command-developer-actions': {variant:'developer-actions',props:{presentation:'dialog'}},
+    'uiable-command-search-filter': {variant:'search-filter',props:{presentation:'dialog',filters:true}},
+    'uiable-command-shortcuts': {variant:'shortcuts',props:{presentation:'dialog',scopedShortcuts:true}},
     'uiable-command-with-description': {variant:'description',props:{presentation:'inline'}},
   });
   if(!Object.hasOwn(cases,id))return undefined;
@@ -277,7 +377,10 @@ export function referenceCommandPalette(id) {
   return {
     exportName: /** @type {const} */ ('CommandPalette'), registry:'/r/command-palette.json', ...recipe,
     contentNote:'Supply actual navigation labels and destinations from the host. Search uses labels, keywords, descriptions, shortcuts and group names. Disabled commands cannot be triggered.'
-      +(recipe.variant==='scrollable'?' A compact results area scrolls long lists.':
+      +(recipe.variant==='developer-actions'?' Group real workflow destinations and quick links; add an optional marker and use each real workflow’s host route, not automatic execution on selection.':
+        recipe.variant==='search-filter'?' Supply actual category names in group. Supply sortOptions and numeric ranks from the host (e.g., creation and update timestamps or actual popularity). Recommended keeps input order; independent native radio controls filter and reorder actual links.':
+        recipe.variant==='shortcuts'?' Set binding to a unique letter per row for Alt+Shift activation from a visible, focused result. Editing and hidden results are excluded.':
+        recipe.variant==='scrollable'?' A compact results area scrolls long lists.':
         recipe.variant==='description'?' Include real destination descriptions.':
         recipe.variant==='groups'?' Put meaningful categories in command.group.':
         recipe.variant==='global-dialog'?' Enable the global opener only on one visible palette per page. Row shortcut labels are hints, not event bindings.':''),
@@ -315,6 +418,54 @@ export function referenceDateSelection(id) {
   };
 }
 
+const compactCalendars = /** @type {const} */ ({
+  'nine-calendar-demo': ['compact-display',{selection:'display',showOutsideDays:true},false],
+  'nine-calendar-multiple-demo': ['compact-multiple-outside',{selection:'multiple',showOutsideDays:true},false],
+  'uiable-calendar-caption': ['compact-caption',{selection:'single',caption:'dropdown'},false],
+  'uiable-calendar-multiple': ['compact-multiple-card',{selection:'multiple'},true],
+  'uiable-calendar-presets': ['compact-presets',{selection:'single'},true],
+  'uiable-calendar-week-numbers': ['compact-week-numbers',{selection:'single',weekNumbers:true},true],
+});
+
+/** @param {string} id */
+export function referenceCompactCalendar(id) {
+  if(id==='uiable-calendar-hijri')return {
+    exportName: /** @type {const} */ ('Calendar'), registry:'/r/calendar.json', variant:'compact-persian',
+    props:{mode:/** @type {const} */ ('compact'),calendarSystem:/** @type {const} */ ('persian')},
+    contentNote:'The original ID is Hijri, but its source uses the Persian Solar Hijri (Jalali) calendar, not lunar Hijri. Supply the actual ISO date, native name and optional limits. The RTL Persian grid and its digits only change the presentation; the native date value remains Gregorian YYYY-MM-DD with or without scripts.',
+  };
+  if(id==='uiable-date-picker-dob'||id==='uiable-date-picker-natural-language'){
+    const dob=id==='uiable-date-picker-dob';
+    return {
+      exportName: /** @type {const} */ ('Calendar'), registry:'/r/calendar.json',
+      variant:dob?'compact-dob':'compact-phrase',
+      props:{mode:/** @type {const} */ ('compact'),presentation:/** @type {const} */ ('dialog'),
+        ...(dob?{caption:/** @type {const} */ ('dropdown'),captionYears:/** @type {const} */ ('bounded'),autocomplete:/** @type {const} */ ('bday')}:{}),
+      },
+      contentNote:dob
+        ? 'Pass actual min and max ISO dates spanning at most 150 years and set the latest permissible birth date yourself. Month/year changes only navigate; confirm commits the selected day. Send the named date only to your own host.'
+        : 'Pass phraseReference as the host’s calendar date in the appropriate time zone. Accepts an explicit English phrase list or ISO dates. Arrow Down opens the same date chooser. The native named ISO input remains visible and usable without scripts. Validate data and bounds on the host.',
+    };
+  }
+  if(id==='uiable-calendar-dialog')return {
+    exportName: /** @type {const} */ ('Calendar'), registry:'/r/calendar.json', variant:'compact-dialog',
+    props:{mode:/** @type {const} */ ('compact'),presentation:/** @type {const} */ ('dialog')},
+    parts:[{exportName:'Card',registry:'/r/card.json',props:{}}],
+    contentNote:'Render outside the host form and pass its form ID. Supply the actual field name, default value and bounds. Confirm commits the draft to the one native named date input; Escape or Cancel leaves the prior value intact, and Clear resets the draft. With no scripts, type or pick the date directly in the native field.',
+  };
+  if (!Object.hasOwn(compactCalendars,id)) return undefined;
+  const [variant,props,card]=compactCalendars[/** @type {keyof typeof compactCalendars} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('Calendar'), registry:'/r/calendar.json', variant, props:{mode:/** @type {const} */ ('compact'),...props},
+    ...(card?{parts:[{exportName:'Card',registry:'/r/card.json',props:{}}]}:{}),
+    contentNote:(props.selection==='display'?'Pass a real YYYY-MM-DD date to show its month and adjacent dates. No selections are taken.':'Pass a real YYYY-MM-DD month anchor, a unique field name, optional initial values and date limits. The surrounding form owns the action; validate dates on the server.')
+      +(props.selection==='multiple'?' Read the repeated field with FormData.getAll(name).':'')
+      +(variant==='compact-caption'?' Month and year dropdowns navigate without making a selection.':'')
+      +(variant==='compact-presets'?' Supply labeled preset dates computed from the host’s calendar; each shortcut selects that date and shows its month.':'')
+      +(variant==='compact-week-numbers'?' Week numbers follow US Sunday weeks by default; firstDay={1} opts into ISO Monday weeks.':''),
+  };
+}
+
 const emptyCases = /** @type {const} */ ({
   'uiable-empty-avatar': ['avatar', {}, ['Avatar','Button'], ['media','actions'], 'Supply the actual person and give informative portraits a name. Link to your contact or operator details route.'],
   'uiable-empty-avatar-group': ['avatar-group', {}, ['Avatar','Button'], ['media','actions'], 'Supply your real people or decorative placeholders. Name meaningful portraits or hide decorative ones as a group. Link to your members or invitation screen.'],
@@ -338,6 +489,10 @@ export function referenceEmptyState(id) {
 
 const comboCases = /** @type {const} */ ({
   'nine-combobox-demo': {labelMode:'normal',autoHighlight:false},
+  'nine-combobox-input-inside-popup-demo': {labelMode:'popup-input',placement:'popup',autoHighlight:false},
+  'uiable-combobox-popup': {labelMode:'popup-input',placement:'popup',autoHighlight:false},
+  'uiable-combobox-custom': {labelMode:'detailed-options',optionLayout:'details',autoHighlight:false},
+  'uiable-combobox-user': {labelMode:'operator-options',optionLayout:'portrait',autoHighlight:false},
   'uiable-combobox-basic': {labelMode:'normal',autoHighlight:false},
   'uiable-combobox-auto-highlight': {labelMode:'highlight',autoHighlight:true},
   'uiable-combobox-clear': {labelMode:'clear',autoHighlight:false},
@@ -361,7 +516,29 @@ export function referenceComboBox(id) {
         labelMode==='invalid'?' Pass the actual host validation error via error; it is shown and associated with the control. Clear it after host revalidation.':
         labelMode==='inline'?' Typing a prefix selects the suggested suffix inline. Enter or choosing an option commits the stable value; blur does not commit.':
         labelMode==='groups'||labelMode==='framed-groups'?' Put actual category names on option.group. The list announces groups, and the native select preserves them.':
-        labelMode==='highlight'?' The first matching enabled option is highlighted, but nothing is submitted until committed.':''),
+        labelMode==='highlight'?' The first matching enabled option is highlighted, but nothing is submitted until committed.':
+        labelMode==='popup-input'?' The trigger displays the committed option; an accessible popover contains a separate search field. Closing it without choosing preserves the committed value.':
+        labelMode==='detailed-options'?' Give each option a real label and description, such as continent and ISO code. Both are searchable; submit the stable caller value.':
+        labelMode==='operator-options'?' Set option.image and option.initials for a decorative portrait with a fallback. Use option.label for the name and option.description for the role.':''),
+  };
+}
+
+const searchableMultiCases = /** @type {const} */ ({
+  'nine-combobox-multiple-demo': ['searchable-languages','check'],
+  'nine-combobox-creatable-demo': ['creatable-labels','check'],
+  'uiable-combobox-multiple': ['searchable-frameworks','check'],
+  'uiable-combobox-with-checkbox': ['searchable-checklist','box'],
+});
+
+/** @param {string} id */
+export function referenceSearchableMultiSelect(id) {
+  if (!Object.hasOwn(searchableMultiCases,id)) return undefined;
+  const [variant,optionIndicator]=searchableMultiCases[/** @type {keyof typeof searchableMultiCases} */ (id)];
+  return {
+    exportName: /** @type {const} */ ('MultiSelect'), registry:'/r/multi-select.json', variant,
+    props:{searchable:true,optionIndicator,...(variant==='creatable-labels'?{creatable:true,createdValuePrefix:'new:'}:{})},
+    contentNote:'Pass a named field, real options with unique stable values and optional selected values. Filtering does not change selection. Choose or remove values independently; the named native select submits repeated values and also works without scripts.'
+      +(optionIndicator==='box'?' Checkbox marks reflect listbox selection without nesting controls.':variant==='creatable-labels'?' Confirm a new draft in the native dialog. The confirmed string joins the native options and submits with the caller-supplied prefix. The host determines whether it is saved.':''),
   };
 }
 
@@ -409,6 +586,12 @@ const radioCases = /** @type {const} */ ({
 });
 /** @param {string} id */
 export function referenceEnhancedSelect(id) {
+  if(id==='uiable-select-align-item')return {
+    exportName: /** @type {const} */ ('Select'), registry:'/r/select.json', variant:'selected-row-alignment',
+    props:{pickerAlignment:/** @type {const} */ ('selected')},
+    parts:[{exportName:'Switch',registry:'/r/switch.json',props:{checked:true}}],
+    contentNote:'Supply two to eight short, flat richOptions and a named single select. Set alignmentControl to the ID of the optional native Switch. The selected row centers on the trigger when space allows, otherwise the picker stays on screen. With unsupported browsers, small viewports, or no script, the ordinary native picker remains available.',
+  };
   const cases=/** @type {const} */ ({
     'nine-select-with-custom-value-demo': 'portrait',
     'uiable-select-clearable': 'clearable',
@@ -462,6 +645,15 @@ export function referenceCheckboxCollection(id) {
 
 /** @param {string} id */
 export function referenceNativeSelection(id) {
+  if(id==='uiable-radio-group-colors')return {
+    exportName:/** @type {const} */ ('Radio'), registry:'/r/radio.json', variant:'tone-swatches',
+    props:{appearance:/** @type {const} */ ('swatch'),orientation:/** @type {const} */ ('horizontal')},
+    contentNote:'Use one labeled, named native Radio group. Provide actual theme color choices with stable values, visible labels and semantic tone keys. The checked marker is not color-dependent. The app owns applying and storing the selected value.',
+  };
+  if(id==='uiable-radio-fields')return {
+    exportName:/** @type {const} */ ('Radio'),registry:'/r/radio.json',variant:'field-compositions',props:{},
+    contentNote:'Compose independently named native Radio fieldsets for simple and descriptive choices, long full-row labels (appearance card), server-invalid choices with persistent error, disabled settings, per-option tone and controlSize, and a group with optional animated change. Supply actual option values, labels, stored selections and applicable validation from the host; only enabled selections submit.',
+  };
   if (Object.hasOwn(radioCases,id)) {
     return {
       exportName: 'Radio', registry: '/r/radio.json',
@@ -541,6 +733,8 @@ const avatarCases = /** @type {const} */ ({
   'uiable-avatar-basic': 'image',
   'uiable-avatar-counter-indicator': 'counter',
   'uiable-avatar-fallback': 'fallback',
+  'uiable-avatar-dropdown': 'account-dropdown',
+  'uiable-avatar-group-tooltip': 'group-tooltip',
   'uiable-avatar-group': 'group',
   'uiable-avatar-group-count': 'group-count',
   'uiable-avatar-group-count-icon': 'group-count-icon',
@@ -553,6 +747,8 @@ const avatarNotes = /** @type {const} */ ({
   fallback: 'Omit src and supply initials plus a full aria-label for each person.',
   sizes: 'Render the same named portrait with size sm, md, or lg.',
   group: 'Render caller-owned people in a labeled list with one Avatar per list item.',
+  'account-dropdown': 'Slot one decorative, non-interactive caller Avatar into Menu trigger. Give Menu a stable accessible account name, real Profile/Billing/Settings destinations and a separate sign-out action secured by a real host POST form, or link to a real confirmation screen. Choose the Menu alignment for the surrounding header.',
+  'group-tooltip': 'Render a labeled list of actual member profile destinations. Each linked Avatar gets the real member name and portrait or initials. Wrap each in a visual-only Tooltip with the same name, placement bottom and align start. The optional name label is not a second tab stop or a duplicate spoken description.',
   'group-count': 'Render the visible people in a labeled list. Put remaining people in native details, with the real overflow count in summary.',
   'group-count-icon': 'Render the visible people in a labeled list. Use a decorative icon and actual overflow count in a native details summary; put the remaining people inside it.',
   badge: 'Place a success Badge next to Avatar with the caller’s real status.',
@@ -571,12 +767,77 @@ export function referenceAvatar(id) {
     variant,
     contentNote: avatarNotes[variant],
     ...(variant === 'placeholder' ? { slots: ['fallback'] } : {}),
+    ...(variant === 'account-dropdown' ? { parts: [{ exportName:'Menu',registry:'/r/menu.json',props:{appearance:'portrait'},slots:['trigger'] }] } : {}),
+    ...(variant === 'group-tooltip' ? { parts: [{ exportName:'Tooltip',registry:'/r/tooltip.json',props:{visualOnly:true,placement:'bottom',align:'start'} }] } : {}),
     ...(['badge', 'badge-icon', 'counter'].includes(variant) ? { parts: [{ exportName: 'Badge', registry: '/r/badge.json', props: { tone } }] } : {}),
   };
 }
 
 /** @param {string} id */
+export function referenceEmojiGrid(id) {
+  if(id==='nine-autocomplete-row-demo')return {
+    exportName: /** @type {const} */ ('EmojiPicker'),registry:'/r/emoji-picker.json',variant:'avatar-autocomplete-grid',
+    props:{layout:/** @type {const} */ ('grid'),presentation:/** @type {const} */ ('popover'),
+      navigation:/** @type {const} */ ('combobox'),triggerAppearance:/** @type {const} */ ('square-glyph')},
+    contentNote:'Supply grouped avatar glyphs with labels, search keywords and a native field name. The editable combobox keeps DOM focus while arrow keys move its active grid cell. Enter chooses the native value, updates the square avatar trigger and closes; Escape preserves the previous choice. No-script visits get the native select.',
+  };
+  if(id!=='nine-emoji-picker-demo'&&id!=='nine-emoji-picker-popover-demo')return undefined;
+  const popup=id==='nine-emoji-picker-popover-demo';
+  return {
+    exportName: /** @type {const} */ ('EmojiPicker'),registry:'/r/emoji-picker.json',variant:popup?'grid-popover':'grid-inline',
+    props:{layout:/** @type {const} */ ('grid'),presentation:popup?/** @type {const} */ ('popover'):/** @type {const} */ ('inline')},
+    contentNote:'Supply labeled glyphs, optional category names and search keywords, and a native field name. The search and arrow-key grid choose the actual glyph; the native select stays available without script or popover support.'
+      +(popup?' Choosing a glyph closes the picker and updates the trigger; Escape leaves the value unchanged.':' Selection updates the current value without submitting the form.'),
+  };
+}
+
+/** @param {string} id */
+export function referenceApplicationMenus(id) {
+  const cases=/** @type {const} */ ({
+    'nine-context-menu-demo':['ContextMenu','context-menu','context-actions'],
+    'nine-menubar-demo':['MenuBar','menu-bar','editor-menubar'],
+    'nine-dropdown-menu-demo':['Menu','menu','media-menu'],
+  });
+  if(!Object.hasOwn(cases,id))return undefined;
+  const [exportName,slug,variant]=cases[/** @type {keyof typeof cases} */ (id)];
+  return {
+    exportName,registry:'/r/'+slug+'.json',variant,props:{},
+    contentNote:variant==='editor-menubar'
+      ? 'Pass actionGroups for local File, Edit, View and Help commands. Menu links and named form submits stay native; the host handles questui:menu-action. Changes affect only the editor and view they control.'
+      : 'Pass actions with stable keys, actual destinations or native form intents. Handle questui:menu-action with caller-owned state. '
+        +(variant==='media-menu'?'Use actual media, sorting and playlist state.':'Place the context target in the default slot. Use right-click, Shift+F10 or the visible menu button.'),
+  };
+}
+
+/** @param {string} id */
+export function referenceToolbar(id) {
+  if(id!=='nine-toolbar-demo'&&id!=='nine-toolbar-file-explorer-demo')return undefined;
+  const explorer=id==='nine-toolbar-file-explorer-demo';
+  return {
+    exportName: /** @type {const} */ ('Toolbar'),registry:'/r/toolbar.json',variant:explorer?'file-explorer-toolbar':'brief-toolbar',
+    props:{compact:true,navigation:/** @type {const} */ ('roving')},
+    parts:(explorer?['Button','Clipboard','Input','Label','Menu','Popover']:['Button','Label','Popover','SegmentedControl','Select','Textarea']).map(exportName=>({
+      exportName,registry:'/r/'+exportName.replace(/([a-z])([A-Z])/g,'$1-$2').toLowerCase()+'.json',props:{},
+    })),
+    contentNote:explorer
+      ? 'Use a command toolbar for grid/list, and keep editable search outside the roving group. Supply actual files, named file actions, a shareable location and real open destinations. The catalog creates drafts locally only; production apps provide their own persistence.'
+      : 'Supply independent named modes, real output choices and a host-owned template. Save is explicit. Keep editable controls outside the roving command group so editing keys remain native; connect your real form action on the host.',
+  };
+}
+
+/** @param {string} id */
 export function referenceWayfinding(id) {
+  if(id==='nine-navigation-menu-demo')return {
+    exportName:/** @type {const} */ ('Navigation'),registry:'/r/navigation.json',variant:'section-cards',
+    props:{orientation:/** @type {const} */ ('horizontal')},
+    contentNote:'Pass labeled sections with real hrefs and readable descriptions, plus standalone destinations in items. Ordinary website navigation, not an ARIA app menu. Disclosure links are available without scripts; Tab follows document order and Escape closes the open section when enhanced.',
+  };
+  if(id==='nine-tooltip-demo')return {
+    exportName:/** @type {const} */ ('Tooltip'),registry:'/r/tooltip.json',variant:'linked-icon-help',
+    props:{placement:/** @type {const} */ ('bottom'),align:/** @type {const} */ ('start')},
+    parts:[{exportName:'Button',registry:'/r/button.json',props:{iconOnly:true,size:'sm',variant:'outline'}}],
+    contentNote:'Use the real destination as a named icon link for pointer and keyboard. Keep supplementary text noninteractive in the Tooltip; the upstream link has been moved to the trigger so the destination is not trapped inside a tooltip.',
+  };
   if (id === 'nine-breadcrumbs-demo' || id === 'nine-breadcrumbs-custom-separator-demo') return {
     exportName: /** @type {const} */ ('BreadCrumbs'), registry: '/r/bread-crumbs.json',
     props: { separator: id === 'nine-breadcrumbs-custom-separator-demo' ? '/' : '›', overflowAfter: 0 },
@@ -823,6 +1084,16 @@ const pressedButtonCases = /** @type {const} */ ({
 
 /** @param {string} id */
 export function referencePressedButton(id) {
+  if(id==='nine-toggle-custom-control-demo')return {
+    exportName:'Button',registry:'/r/button.json',variant:'controlled-pin',
+    props:{variant:/** @type {const} */ ('outline'),size:/** @type {const} */ ('sm'),iconOnly:true,pressedStyle:/** @type {const} */ ('accent')},
+    contentNote:'Keep the pin state in the host. Give the icon Button a stable name and reflect actual placement or membership with aria-pressed, showing distinct decorative pin and unpin glyphs. Keyboard and pointer activate the same host action.',
+  };
+  if(id==='uiable-toggle-animated')return {
+    exportName:'Button',registry:'/r/button.json',variant:'animated-reactions',
+    props:{variant:/** @type {const} */ ('outline'),size:/** @type {const} */ ('sm'),pressedStyle:/** @type {const} */ ('signal')},
+    contentNote:'Bind the Like and Upvote Buttons to independent caller reaction states and real counts. A square rail marks selection and animates once; the static mark remains with reduced motion. Give each Button a stable accessible name; keep the changing total separately available.',
+  };
   if (!Object.hasOwn(pressedButtonCases,id)) return undefined;
   return {
     exportName: 'Button', registry: '/r/button.json',
@@ -848,6 +1119,12 @@ const typographyNotes = /** @type {const} */ ({
 
 /** @param {string} id */
 export function referenceTypography(id) {
+  if(id==='uiable-typography-typewriter')return {
+    exportName:/** @type {const} */ ('Typewriter'),registry:'/r/typewriter.json',variant:'heading-typewriter',
+    props:{duration:1450,caret:true},
+    parts:[{exportName:'Heading',registry:'/r/heading.json',props:{level:3}}],
+    contentNote:'Place Typewriter with the caller’s full text inside an appropriately leveled Heading. Play once with active or dispatch tui-play from a host-controlled replay Button. The complete text is always semantically available and visible without JavaScript, with reduced motion or in forced colors. The square caret is decorative and does not blink.',
+  };
   if (id==='uiable-typography-table') return {
     exportName: /** @type {const} */ ('Table'), registry: '/r/table.json', props: { compact: true },
     contentNote: 'Provide a caption, scoped column and row headers, and actual data rows. Use this compact table as part of readable content.',
@@ -867,6 +1144,27 @@ const noticeCases = /** @type {const} */ ({
   'uiable-alert-action': [{signalTone:'primary',treatment:'light',announcement:'off'}, false, true, 'Use an outline size sm Button in action, aria-pressed from actual host state and a handler that changes the alert treatment and signal tone. Keep the name stable.'],
   'alert-with-action': [{class:'tui-inline-flow items-center justify-between'}, false, true, 'Put an outline size sm Button in action. The host performs the actual retry and reports its result; the component does not claim a retry happened.'],
 });
+
+/** @param {string} id */
+export function referenceDialog(id) {
+  if(id==='dialog-details')return {
+    exportName:'Dialog',registry:'/r/dialog.json',variant:'reader',
+    props:{initialFocus:/** @type {const} */ ('heading')},
+    parts:[{exportName:'Button',registry:'/r/button.json',props:{type:'submit',variant:'secondary'}}],
+    contentNote:'Use a titled native modal with a labeled, keyboard-scrollable content region and an explicit Done button using a native method=dialog form. Start at the heading so a long document is not skipped and preserve a separate ordinary destination for older no-script browsers where needed.',
+  };
+  if(id==='dialog-nested')return {
+    exportName:'Dialog',registry:'/r/dialog.json',variant:'nested-profile',props:{},
+    parts:[{exportName:'Avatar',registry:'/r/avatar.json',props:{}},{exportName:'Button',registry:'/r/button.json',props:{type:'submit'}},{exportName:'Input',registry:'/r/input.json',props:{required:true}}],
+    contentNote:'Compose a titled child modal inside the parent’s body with unique IDs and a separate open button. Give the editor an actual named input. For persisted data submit to a caller-owned POST form. Cancel bypasses unsatisfied fields and closes only the child; Escape never commits. Closing returns focus to the actual opener at each level.',
+  };
+  if(id==='alert-dialog-destructive')return {
+    exportName:'Dialog',registry:'/r/dialog.json',variant:'destructive-confirmation',
+    props:{variant:/** @type {const} */ ('alert')},slots:['action'],
+    parts:[{exportName:'Button',registry:'/r/button.json',props:{type:'submit',variant:'danger'}}],
+    contentNote:'Name the actual item and state the effect. Start focus on the safe Cancel button; a backdrop click cannot confirm or dismiss. Put the explicit caller-owned POST in the action slot. Closing the dialog or pressing Escape must never send the destructive form.',
+  };
+}
 
 /** @param {string} id */
 export function referenceNotice(id) {
@@ -920,6 +1218,43 @@ export function referenceItem(id) {
   };
 }
 
+/** @param {string} id */
+export function referenceLoadingEmpty(id){
+  if(id!=='uiable-spinner-empty')return undefined;
+  return {
+    exportName:/** @type {const} */ ('EmptyState'),registry:'/r/empty-state.json',variant:'cancellable-loading',
+    props:{appearance:/** @type {const} */ ('outline')},slots:['media','actions'],
+    parts:[{exportName:'Spinner',registry:'/r/spinner.json',props:{variant:'square','aria-hidden':true}},{exportName:'Button',registry:'/r/button.json',props:{type:'button',variant:'outline'}}],
+    contentNote:'Use a decorative Spinner in media only while real caller work is active. Expose a clear text state, and make the Cancel Button abort or withdraw the actual request. Keep results and failures in a separate status region. Do not claim that client cancellation rolls back a server mutation.',
+  };
+}
+
+const phoneSampleError='Enter a complete number that fits the selected region format.';
+const phoneRecipes=/** @type {const} */ ({
+  'nine-phone-input-form-demo':['form',{required:true,format:'national',formatError:phoneSampleError},
+    'Use a named PhoneInput and dialing select in the host’s native POST form with a visible submit Button. Require a callback number; validate and normalize both fields on the server. The documentation checks FormData locally without transmitting a number.'],
+  'nine-phone-input-formatting-value-demo':['readouts',{showFormats:true},
+    'Show the live national, international and calling code readouts with showFormats. Use formatLabels for localized captions. The native field is not rewritten by the readouts.'],
+  'nine-phone-input-initial-value-format-demo':['initial',{initialValueFormat:'national'},
+    'Supply an actual caller-owned initial value. Render that value in national format on the server, without forcing formatting on subsequent edits.'],
+  'nine-phone-input-international-demo':['international',{format:'international'},
+    'Use international format and an appropriate initial region. Paste or enter a complete number and commit it on blur or submission; native editing is otherwise unchanged.'],
+  'nine-phone-input-national-demo':['national',{format:'national'},
+    'Use national format with the caller’s regional groups and optional trunk prefix. The selected country dialing code remains a separately named native value.'],
+  'nine-phone-input-with-validation-demo':['validation',{formatError:phoneSampleError},
+    'Provide a localized formatError and caller-owned region rules. An incomplete or incompatible entry receives inline feedback once the user leaves the field or submits. This checks only format, not service or ownership.'],
+});
+/** @param {string} id */
+export function referencePhonePresentation(id) {
+  if(!Object.hasOwn(phoneRecipes,id))return undefined;
+  const [variant,props,contentNote]=phoneRecipes[/** @type {keyof typeof phoneRecipes} */ (id)];
+  return {
+    exportName:/** @type {const} */ ('PhoneInput'),registry:'/r/phone-input.json',variant,props,
+    contentNote:contentNote+' Supply callingCode options with the grouping metadata you support; unsupported regions and the server remain caller responsibilities.',
+    ...(variant==='form'?{parts:[{exportName:'Button',registry:'/r/button.json',props:{type:'submit'}}]}:{}),
+  };
+}
+
 const nativeFieldsAndLoading = /** @type {const} */ ({
   'nine-phone-input-demo': ['PhoneInput','phone-input',{}, 'Provide a named telephone field and caller-owned callingCode label, name and options. Each value submits natively.'],
   'nine-phone-input-default-country-demo': ['PhoneInput','phone-input',{}, 'Pass the actual initial region as callingCode.value, using one of your callingCode.options.'],
@@ -946,6 +1281,7 @@ export function referenceNativeFieldOrLoading(id) {
 
 const otpCases = /** @type {const} */ ({
   'nine-input-otp-demo': [{ mirror:'split' }, 'Use a six-digit code with two visual groups.'],
+  'uiable-input-otp-animated': [{ mirror:'joined', entryFeedback:true }, 'Use an actual named one-time-code field with entryFeedback to mark filled cells and show how many characters remain. Keep the native field and host verification; Code entered does not imply authentication. The short cell transition is decorative and suppressed in reduced motion and forced colors.'],
   'uiable-input-otp-alphanumeric': [{ mirror:'split', inputmode:'text', pattern:'[A-Za-z0-9]{6}' }, 'Use the application’s six-character letters-and-digits policy and visible format instructions.'],
   'uiable-input-otp-controlled': [{ mirror:'joined' }, 'Supply current value without overriding native editing. When updating the input property in client code, dispatch input so the mirror follows.'],
   'uiable-input-otp-disabled': [{ mirror:'split', disabled:true }, 'Set disabled on the native input and provide an explanation when useful. Disabled controls do not submit.'],
@@ -989,29 +1325,47 @@ export function referenceOverviewChoice(id) {
 }
 
 const groupedActionCases = /** @type {const} */ ({
+  'uiable-button-group-dropdown': [{ popupAlign:'group-start' }, ['Button','Menu'], 'Put a real Follow submitter and a separately named chevron Menu in the group. Supply stable command values and associate submit items with the real host POST form, including its thread identifier. Link navigational options to actual destinations and place destructive actions behind a host confirmation.'],
+  'uiable-button-group-popover': [{ popupAlign:'group-start' }, ['Button','Popover','Textarea','Label'], 'Place a real task destination and a separately named chevron Popover next to it. Render a named form in the disclosure with a visible label and a required named task field. Submit only on an explicit POST to the host; closing the disclosure does not save.'],
   'uiable-button-group-input': [{ class:'grid w-full max-w-[24ch] grid-cols-[minmax(0,1fr)_auto]' }, ['Label', 'Input', 'Button'], 'Use a search form with a real GET action, a Label linked to a required named search Input of size sm with class min-w-0, and a size sm outline submit Button with a meaningful name.'],
   'uiable-button-group-select': [{ class:'max-w-full min-w-0' }, ['Label', 'Select', 'Input', 'Button'], 'Use a named currency Select before a named number Input of size sm and class min-w-0 with the appropriate minimum and step, followed by a size sm submit Button. Provide an actual form destination, with POST for mutations.'],
   'uiable-button-group-size': [{ class:'w-fit max-w-full' }, ['Button'], 'Render the same adjacent destination links using Button in one size (sm, md or lg) per group. Name any icon-only destination.'],
   'uiable-button-group-icon': [{ class:'w-fit max-w-full' }, ['Button'], 'Group native icon-only Buttons of equal size. Supply a distinct accessible name for each action and hide its glyph from assistive technology. For linked views, use real URLs and aria-current on the active view; for toggles, the caller owns aria-pressed and the corresponding state.'],
   'uiable-button-group-orientation': [{ orientation:'vertical', class:'w-fit max-w-full' }, ['Button'], 'Stack the same related native actions using orientation="vertical". Keep a descriptive group name and visible or accessible names for each button. Use real destinations or bind actions to caller state.'],
   'uiable-button-group-split': [{ class:'w-fit max-w-full' }, ['Button', 'Menu'], 'Place the main native Button first and the native Menu disclosure next to it. Give the primary control a real destination or submit action. Give the disclosure its own name, and supply real links for the alternative destinations. Keep both controls in normal tab order.'],
+  'uiable-button-group-toolbar': [{ class:'w-fit max-w-full flex-wrap' }, ['Select'], 'Use a named font-family Select followed by three <label data-group-toggle> controls with native checkboxes and decorative Bold, Italic, and Underline glyphs. Give each checkbox its own accessible label and field name, with defaults from the actual document settings. Submit these controls through the real host form, treating omitted checkboxes as off. Update the styled target from the same state; normal Tab and native select/checkbox keys work without JavaScript.'],
   'uiable-button-group-social': [{ class:'w-fit max-w-full' }, ['Button', 'Separator'], 'Pair a pressed-style submit Button and a genuine comments destination separated by a decorative vertical Separator. Supply the reaction state, count, and record ID from the caller and a POST action that toggles that record. Set aria-pressed from actual state, not a local optimistic counter.'],
 });
 
-const groupedActionSlugs = { Label:'label', Input:'input', Button:'button', Select:'select', Menu:'menu', Separator:'separator' };
+const groupedActionSlugs = { InputGroup:'input-group', ButtonGroup:'button-group', Label:'label', Input:'input', Button:'button', Select:'select', Menu:'menu', Separator:'separator',Popover:'popover',Textarea:'textarea' };
 
 /** @param {string} id */
 export function referenceGroupedAction(id) {
+  if (id === 'uiable-button-group-separator') return {
+    exportName:/** @type {const} */ ('Clipboard'), registry:'/r/clipboard.json', variant:'paired-clipboard', props:{layout:'paired'},
+    contentNote:'Supply the actual source text, field label and optional form field name. The paired Copy/Paste controls share a decorative separator. Paste requires an explicit user gesture and writes only to the editable field; keyboard/device clipboard commands are the fallback.',
+  };
   if (id === 'uiable-button-group-qty-select') {
     return {
-      exportName:'QuantityInput', registry:'/r/quantity-input.json', props:{presentation:'connected'},
+      exportName:/** @type {const} */ ('QuantityInput'), registry:'/r/quantity-input.json', props:{presentation:'connected'},
       contentNote:'Provide one named native number field with the current quantity, real limits, and a valid positive step. Place it in a caller-owned form. The connected controls step that field, while typing, native validation and form submission still work without JavaScript.',
+    };
+  }
+  if(id==='uiable-button-group-input-group'||id==='uiable-button-group-nested'){
+    const alternate=id==='uiable-button-group-input-group';
+    return {exportName:/** @type {const} */ ('ButtonGroup'),registry:'/r/button-group.json',variant:alternate?'alternate-composer':'nested-composer',
+      props:{layout:/** @type {const} */ ('cluster')},
+      parts:['ButtonGroup','InputGroup','Input','Button','Popover'].map(part=>({exportName:part,registry:'/r/'+
+        groupedActionSlugs[/** @type {keyof typeof groupedActionSlugs} */ (part)]+'.json',props:{}})),
+      contentNote:'Compose an attach disclosure with a named file input in the first nested ButtonGroup. Put a labeled, named full-width text Input in InputGroup inside the second nested group (data-group-fill). Use a real host multipart form to submit attachments.'
+        +(alternate?' Set alternateDraft on InputGroup, place a named audio file field in alternate, and a hidden type=button with data-input-mode in after. Only the active draft mode submits after enhancement; no recording or upload happens on selection.':
+          ' Use after for a non-interactive audio attachment hint. Both named text and attached file remain native fields.'),
     };
   }
   if (!Object.hasOwn(groupedActionCases,id)) return undefined;
   const [props, parts, contentNote] = groupedActionCases[/** @type {keyof typeof groupedActionCases} */(id)];
   return {
-    exportName: 'ButtonGroup', registry: '/r/button-group.json', props, contentNote,
+    exportName:/** @type {const} */ ('ButtonGroup'), registry: '/r/button-group.json', props, contentNote,
     parts: parts.map((part) => ({ exportName:part, registry:'/r/'+groupedActionSlugs[part]+'.json', props:{} })),
   };
 }
@@ -1113,13 +1467,137 @@ export function referenceTextareaComposition(id) {
   };
 }
 
+/** @param {string} id */
+export function referenceFieldComposition(id) {
+  if(id==='uiable-field-choice-card') return {
+    exportName:'Radio', registry:'/r/radio.json', variant:'field-choice-card', props:{appearance:'card',indicator:'end'},
+    contentNote:'Pass your real group legend, group description, unique form name, option objects with stable values and per-option descriptions, and the initial selection. The complete card is a native radio label.',
+  };
+  if(id==='uiable-field-one-time-password-form') return {
+    exportName:'OTPInput', registry:'/r/otp-input.json', variant:'field-otp-form', props:{length:6,mirror:'split',required:true},
+    parts:[{exportName:'Button',registry:'/r/button.json',props:{type:'submit'}}],
+    contentNote:'Label the single named code input and link delivery instructions with aria-describedby. POST to the host verification action. Show the actual expiration with time[datetime] and a localized label; verify expiry and the code on the server. If allowed, render Resend in a separate named POST form so it never sends the typed code. Supply any host-required anti-CSRF/challenge fields. Do not use verification codes in previews, logs or URLs.',
+  };
+  if(id==='uiable-field-responsive') return {
+    exportName:'FormField', registry:'/r/form-field.json', variant:'field-responsive', props:{appearance:'responsive',required:true},
+    control:{exportName:'Input',registry:'/r/input.json',props:{type:'text',autocomplete:'name',required:true},describedBySuffix:'-description'},
+    parts:[{exportName:'Button',registry:'/r/button.json',props:{}}],
+    contentNote:'Use a Profile fieldset with a visible legend and a named input with matching forId, helper text and any host error linked by ID. Submit with a real POST and use a genuine cancel destination that does not send the form. Wrap the actions independently so they stack or wrap with available space.',
+  };
+}
+
+const textSuggestions = /** @type {const} */ ({
+  'nine-autocomplete-virtualized-demo': ['virtualized', {mode:'list',virtualize:true},
+    'Pass flat caller-owned options. Filter the complete source while mounting only the visible and overscan rows. Position and total describe the filtered collection; Arrow navigation brings the active result into view while DOM focus stays in the input. The first 24 values remain in the no-script datalist, and free-text values still submit.'],
+  'nine-autocomplete-async-demo': ['async', {mode:'list', asyncOptions:{minLength:2,debounce:250}, limit:8},
+    'Listen for the bubbling tui-autocomplete-query event, synchronously pass a Promise to detail.respondWith, and pass detail.signal to the caller request. Resolve to value/description objects; label the field, keep usable ordinary text entry and provide optional native suggestions without scripting. Search status and results remain tied to the current query.'],
+  'nine-autocomplete-demo': ['basic', {mode:'list'}, 'Pass local options and a real field name. Typed values not in the suggestions remain valid.'],
+  'nine-autocomplete-autohighlight-demo': ['highlight', {mode:'list',autoHighlight:true}, 'Highlight the first matching suggestion for Enter; leaving the field never silently accepts a suggestion.'],
+  'nine-autocomplete-groupped-demo': ['groups', {mode:'list'}, 'Pass groups of {label, options}. Empty groups are hidden; only the chosen or typed text is submitted.'],
+  'nine-autocomplete-limit-results-demo': ['limited', {mode:'list',limit:8}, 'Limit the visible options with limit. The hidden-result count is recomputed after filtering, not from the original data length.'],
+  'nine-autocomplete-inline-demo': ['inline', {mode:'inline'}, 'Offer a selected suffix and the matching options. Enter or the forward arrow accepts the marked completion; Escape or leaving the field keeps the typed text.'],
+  'nine-autocomplete-fuzzy-matcher-demo': ['fuzzy', {mode:'list',match:'fuzzy'}, 'Pass objects with value and description. Find case- and accent-insensitive matches, including ordered abbreviations. Literal matches are marked in rows; the submitted value is the title.'],
+});
+
+/** @param {string} id */
+export function referenceTextAutocomplete(id) {
+  if (!Object.hasOwn(textSuggestions, id)) return undefined;
+  const [variant, props, contentNote] = textSuggestions[/** @type {keyof typeof textSuggestions} */ (id)];
+  return {exportName:'Autocomplete', registry:'/r/autocomplete.json', variant, props, contentNote};
+}
+
+const markerRecipes = /** @type {const} */ ({
+  'uiable-marker-bordered':['bordered',{appearance:'border'},['icon'],'Supply an actual event label and optional decorative icon. Use multiple rows for distinct recorded events.'],
+  'uiable-marker-links':['native-actions',{},['icon'],'Render as="a" with a real href, or as="button" for a caller action. Use a native named form submit/reset or a host handler, with no simulated success.'],
+  'uiable-marker-separator':['separator',{appearance:'separator'},[],'Use readable date, elapsed-time or event text between the decorative rules. Add an actual heading separately when it should structure navigation.'],
+  'uiable-marker-shimmer':['sweep',{announce:true,emphasis:'sweep'},[],'Use real current status text. The optional once-only sweep is decorative, never obscures text, and is absent with reduced motion or forced colors. Also works with appearance="separator".'],
+  'uiable-marker-status':['status',{announce:true},['icon'],'Provide the real host status and an optional decorative Spinner. Use appearance="separator" when a status also separates activity. Replace the text when the work finishes.'],
+  'uiable-marker-variants':['appearances',{},[],'Choose appearance="plain", "separator" or "border" without changing the label’s meaning. The default is an inline event cue.'],
+  'uiable-marker-with-icon':['icons',{},['icon'],'Slot a noninteractive decorative icon. Place it beside the text with layout="inline" or above with layout="stacked". Apply optional separator appearance without hiding the text.'],
+});
+
+/** @param {string} id */
+export function referenceMarker(id) {
+  if(!Object.hasOwn(markerRecipes,id))return undefined;
+  const [variant,props,slots,contentNote]=markerRecipes[/** @type {keyof typeof markerRecipes} */ (id)];
+  return {exportName:'Marker',registry:'/r/marker.json',variant,props,slots,contentNote,
+    ...(variant==='status'?{parts:[{exportName:'Spinner',registry:'/r/spinner.json',props:{variant:'square',size:'sm','aria-hidden':true}}]}:{})};
+}
+
+const carouselRecipes = /** @type {const} */ ({
+  'nine-carousel-demo':['bounded',{perView:1},'Supply ordered images with meaningful alt text and optional captions. Previous and next stop at the edges.'],
+  'nine-carousel-looped-demo':['looped',{perView:1,loop:true},'Use at least three caller-owned images. Previous and next wrap without auto-rotation or duplicate slide markup.'],
+  'nine-carousel-multiple-demo':['multiple',{perView:2},'Show two adjacent images and advance one image at a time. Stops with the last full pair.'],
+  'nine-carousel-thumbnail-demo':['thumbnails',{perView:1,navigation:'thumbnails'},'Supply images with meaningful alt text and optional thumbnail URLs. Each labeled thumbnail jumps to its image and tracks native scrolling.'],
+  'nine-carousel-vertical-demo':['vertical',{orientation:'vertical',loop:true,perView:1},'Use at least three items in a vertical native scroll track. Labeled up/down controls wrap through the sequence.'],
+});
+
+/** @param {string} id */
+export function referenceCarousel(id) {
+  if (!Object.hasOwn(carouselRecipes, id)) return undefined;
+  const [variant, props, contentNote] = carouselRecipes[/** @type {keyof typeof carouselRecipes} */ (id)];
+  return {exportName:'Carousel', registry:'/r/carousel.json', variant, props, contentNote};
+}
+
+const toastCases = /** @type {const} */ ({
+  'nine-toast-demo':['status','stretch','line'],
+  'nine-toast-action-demo':['action','stretch','line'],
+  'nine-toast-promise-demo':['task','stretch','line'],
+  'nine-toast-rich-colors-demo':['tones','stretch','tinted'],
+  'nine-sonner-demo':['status','end','line'],
+  'nine-sonner-action-demo':['action','end','line'],
+  'nine-sonner-promise-demo':['task','end','line'],
+  'nine-sonner-rich-colors-demo':['tones','end','tinted'],
+});
+
+/** @param {string} id */
+export function referenceToastStack(id) {
+  if(!Object.hasOwn(toastCases,id))return undefined;
+  const [variant,alignment,appearance]=toastCases[/** @type {keyof typeof toastCases} */ (id)];
+  const contentNotes={
+    status:'Dispatch tui-toast with a real status message and optional heading. The stack stays in the document and never takes focus when a notice arrives.',
+    action:'Dispatch tui-toast with action.label and a caller-provided run callback. Keep the action accessible outside the notice; the host owns the outcome.',
+    task:'Dispatch tui-toast-task with the real caller promise and pending, success and error messages. The notice updates on settlement; dismissing it does not cancel the operation.',
+    tones:'Use semantic info, success, warning and danger only for the actual state. Supply text that identifies the outcome without relying on color.',
+  };
+  return {exportName:'ToastStack',registry:'/r/toast-stack.json',variant,props:{alignment,appearance},contentNote:contentNotes[variant]};
+}
+
+const nestedPane = {exportName:'ResizablePane', registry:'/r/resizable-pane.json', props:{axis:/** @type {const} */ ('block'),initial:25,min:20,max:75,draggable:true}};
+
+/** @param {string} id */
+export function referenceResizablePane(id) {
+  const cases = /** @type {const} */ ({
+    'panes-block': ['vertical',{axis:'block',initial:25,min:20,max:75,draggable:true}],
+    'panes-nested': ['nested-split',{axis:'inline',initial:50,min:20,max:80,draggable:true}],
+    'panes-handle': ['marked-handle',{axis:'inline',initial:25,min:20,max:75,withHandle:true}],
+  });
+  if(!Object.hasOwn(cases,id))return undefined;
+  const [variant,props]=cases[/** @type {keyof typeof cases} */(id)];
+  return {exportName:'ResizablePane',registry:'/r/resizable-pane.json',variant,props,slots:['primary','default'],
+    ...(variant==='nested-split'?{parts:[nestedPane]}:{}),
+    contentNote:'Render actual host regions in primary and default. The native labeled range operates the same bounds as dragging. Regions remain readable without scripting.'
+      +(variant==='nested-split'?' Render a second independent block-axis ResizablePane in the outer default slot. Use unique optional persistKeys and separate labels. The outer inline pane stacks when narrow.':
+        variant==='marked-handle'?' withHandle exposes a visible grip and keeps native range access.':
+        ' The compact block layout uses draggable for an unmarked seam.'),
+  };
+}
+
 /** @typedef {{exportName: string, registry: string, props: Record<string, string | number | boolean>, describedBySuffix?: string}} ComponentRecipe */
 /**
  * @param {string} id
  * @returns {(ComponentRecipe & {control?: ComponentRecipe, parts?: ComponentRecipe[], contentNote?: string, slots?: readonly string[], message?: string}) | undefined}
  */
 export function referenceProduction(id) {
-  const button = referenceButtonVariant(id);
+  const panes = referenceResizablePane(id);
+  if (panes) return panes;
+  const toastStack = referenceToastStack(id);
+  if (toastStack) return toastStack;
+  const carousel = referenceCarousel(id);
+  if (carousel) return carousel;
+  const marker = referenceMarker(id);
+  if(marker)return marker;
+  const button = referenceButtonEssential(id) ?? referenceButtonVariant(id);
   if (button) return button;
   const native = referenceNativeButton(id) ?? referenceNativeAlert(id);
   if (native) return native;
@@ -1129,15 +1607,15 @@ export function referenceProduction(id) {
   if (interactiveSlider) return interactiveSlider;
   const foundation = referenceToggleGroup(id) ?? referenceFoundationVariant(id);
   if (foundation) return foundation;
-  const field = referenceTextareaComposition(id) ?? referenceFormField(id);
+  const field = referenceFieldComposition(id) ?? referenceTextareaComposition(id) ?? referenceFormField(id);
   if (field) return field;
   const command = referenceCommandPalette(id);
   if (command) return command;
-  const date = referenceDateRangeSelection(id) ?? referenceDateSelection(id);
+  const date = referenceDateRangeSelection(id) ?? referenceDateSelection(id) ?? referenceCompactCalendar(id);
   if (date) return date;
   const empty = referenceEmptyState(id);
   if (empty) return empty;
-  const comboBox = referenceComboBox(id);
+  const comboBox = referenceTextAutocomplete(id) ?? referenceComboBox(id) ?? referenceSearchableMultiSelect(id);
   if (comboBox) return comboBox;
   const nativeForm = referenceNativeFormComposition(id);
   if (nativeForm) return nativeForm;
@@ -1147,7 +1625,7 @@ export function referenceProduction(id) {
   if (selection) return selection;
   const checkboxCollection = referenceCheckboxCollection(id);
   if (checkboxCollection) return checkboxCollection;
-  const wayfinding = referenceWayfinding(id);
+  const wayfinding = referenceApplicationMenus(id) ?? referenceToolbar(id) ?? referenceEmojiGrid(id) ?? referenceWayfinding(id);
   if (wayfinding) return wayfinding;
   const type = referenceTypography(id);
   if (type) return type;
@@ -1161,16 +1639,33 @@ export function referenceProduction(id) {
   if (composition) return composition;
   const chart = referenceChart(id);
   if (chart) return chart;
+  const dialog = referenceDialog(id);
+  if (dialog) return dialog;
   const notice = referenceNotice(id);
   if (notice) return notice;
   const item = referenceItem(id);
   if (item) return item;
-  const nativeFieldOrLoading = referenceNativeFieldOrLoading(id);
+  const nativeFieldOrLoading = referencePhonePresentation(id) ?? referenceLoadingEmpty(id) ?? referenceNativeFieldOrLoading(id);
   if (nativeFieldOrLoading) return nativeFieldOrLoading;
   const otp = referenceOtp(id);
   if (otp) return otp;
   const overview = referenceOverviewChoice(id);
   if (overview) return overview;
+  if (id === 'nine-drawer-demo') return {
+    exportName:'Drawer', registry:'/r/drawer.json', props:{side:'bottom'},
+    parts:[{exportName:'Rating',registry:'/r/rating.json',props:{presentation:'star',allowClear:true}},{exportName:'Label',registry:'/r/label.json',props:{}},{exportName:'Textarea',registry:'/r/textarea.json',props:{rows:3}},{exportName:'Button',registry:'/r/button.json',props:{type:'submit',size:'sm'}}],
+    contentNote:'Compose a bottom Drawer with a five-star named Rating and review Textarea in the caller’s POST form. No rating is represented by an empty field value and is explicitly keyboard selectable. Use a separate formmethod=dialog, formnovalidate cancel submitter that never sends the review. Caller validates and persists feedback; background scale is intentionally omitted to keep the native modal and reduced-motion contract.',
+  };
+  if (id === 'nine-sheet-demo' || id === 'nine-sheet-sides-demo') return {
+    exportName:'Drawer', registry:'/r/drawer.json', props:id==='nine-sheet-demo'?{side:'right'}:{},
+    parts:[{exportName:'Label',registry:'/r/label.json',props:{}},{exportName:'Textarea',registry:'/r/textarea.json',props:{rows:3,required:true}},{exportName:'Button',registry:'/r/button.json',props:{type:'submit',size:'sm'}}],
+    contentNote:(id==='nine-sheet-demo'?'Place the sheet at the right. ':'Use separate titled Drawer instances with side top, right, bottom and left and unique IDs. ')+'Give each panel an accessible title and description. Put a visibly labeled named Textarea in a caller-owned POST form. Use a native submitter for sending and a separate formmethod=dialog, formnovalidate button to close without sending or validating.',
+  };
+  if (id === 'nine-form-demo') return {
+    exportName:'FormField', registry:'/r/form-field.json', props:{appearance:'flow',required:true},
+    parts:[{exportName:'Input',registry:'/r/input.json',props:{required:true}},{exportName:'Button',registry:'/r/button.json',props:{type:'submit'}}],
+    contentNote:'In a native form use two FormField compositions for displayName and email, each with a unique forId matching the named Input id. Require a display name of at least three characters and a valid email. Link each input to its description and any server error by id, setting aria-invalid only when an error is present. Provide a real POST action and validate on the server; use native constraints without requiring a client form framework.',
+  };
   if (id === 'nine-card-demo') return {
     exportName:'Card', registry:'/r/card.json', props:{class:'max-w-96'}, slots:['footer'],
     parts:[
@@ -1205,7 +1700,7 @@ export function referenceProduction(id) {
   if (avatar) return avatar;
   const group = referenceInputGroup(id);
   if (group) return group;
-  const badgeComposition = referenceBadgeComposition(id);
+  const badgeComposition = referencePairedBadge(id) ?? referenceBadgeComposition(id);
   if (badgeComposition) return badgeComposition;
   const badge = referenceBadgeVariant(id);
   if (badge) return { exportName: 'Badge', registry: '/r/badge.json', props: badge };

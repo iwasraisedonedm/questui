@@ -1,9 +1,12 @@
 ---
-import { Button, ButtonGroup, Input, InputGroup, Label, Menu, Popover, QuantityInput, Select, Separator, Textarea } from 'questui';
+import { Button, ButtonGroup, Clipboard, Input, InputGroup, Label, Menu, Popover, QuantityInput, Select, Separator, Textarea } from 'questui';
 import { referenceGroupedAction } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
-const grouped=referenceGroupedAction(id);
+const recipe=referenceGroupedAction(id);
+const grouped=recipe?.exportName==='ButtonGroup'?recipe:undefined;
+const composer=grouped?.variant==='alternate-composer'||grouped?.variant==='nested-composer';
+const alternate=grouped?.variant==='alternate-composer';
 const destinations = [
   { label:'Component grid', icon:'▦', href:'/catalog/?category=component' },
   { label:'Pattern index', icon:'☰', href:'/terminal-patterns/' },
@@ -32,40 +35,65 @@ const destinations = [
     <Button size={size} href="#dry-run">Test</Button>
     <Button size={size} href="#schedule-window" aria-label="Schedule window">+</Button>
   </ButtonGroup>)}
-  {id === 'uiable-button-group-separator' && <div class="tui-inline-flow items-stretch">
-    <ButtonGroup class="w-fit max-w-full" label="Sample buffer">
-      <Button size="sm" data-buffer="copy">Copy</Button>
-      <Separator vertical />
-      <Button size="sm" data-buffer="paste">Paste</Button>
-    </ButtonGroup>
-  </div>}
+  {id === 'uiable-button-group-separator' && <Clipboard layout="paired" label="Runbook text" name="note" value="RUN-07: North dock" class="max-w-sm" />}
   {id === 'uiable-button-group-split' && <ButtonGroup {...grouped?.props} label="Browse components">
     <Button size="sm" variant="secondary" href="/catalog/">Open catalog</Button>
     <Menu label="Other views" items={destinations.slice(1)} />
   </ButtonGroup>}
-  {id === 'uiable-button-group-dropdown' && <ButtonGroup class="w-fit max-w-full" label="Thread actions">
-    <Button size="sm" data-buffer="follow" aria-pressed="false">Follow</Button>
-    <Menu label="More" items={[{label:'Mark as read',href:'#run-now'},{label:'Review thread',href:'#dry-run'},{label:'Schedule review',href:'#schedule-window'}]} />
-  </ButtonGroup>}
-  {(id === 'uiable-button-group-input-group' || id === 'uiable-button-group-nested') && <div class="tui-inline-flow items-center">
-    <ButtonGroup class="w-fit" label="Add a note"><Button size="sm" aria-label="Focus note" data-focus-note>+</Button></ButtonGroup>
-    <ButtonGroup class="max-w-full min-w-0" label="Note composer">
-      <InputGroup>
-        <Input data-note aria-label="Message" placeholder="Draft a note" size="sm" />
-        {id === 'uiable-button-group-input-group'
-          ? <Button slot="after" variant="quiet" size="sm" aria-pressed="false" data-voice>Voice mode</Button>
-          : <span slot="after" class="tui-type-meta" title="Voice mode unavailable in this preview">VOICE</span>}
-      </InputGroup>
+  {id === 'uiable-button-group-dropdown' && <form method="dialog" data-group-disclosure-form>
+    <ButtonGroup popupAlign="group-start" label="Conversation actions">
+      <Button size="sm" type="submit" name="intent" value="follow">Follow</Button>
+      <Menu label="More conversation actions" items={[
+        {label:'Mute conversation',submit:{name:'intent',value:'mute'}},
+        {label:'Mark as read',submit:{name:'intent',value:'mark-read'}},
+        {label:'Report conversation',href:'/operations-guide/'},
+        {label:'Share conversation',href:'/reference-patterns/#nine-popover-demo'},
+        {label:'Review deletion',href:'/reference-patterns/#alert-dialog-destructive',tone:'danger',divided:true}
+      ]}>
+        <span slot="trigger" aria-hidden="true">▾</span>
+      </Menu>
     </ButtonGroup>
-  </div>}
-  {id === 'uiable-button-group-popover' && <div class="tui-inline-flow items-center">
-    <ButtonGroup class="w-fit" label="Task shortcut"><Button size="sm" href="#run-now">Tasks</Button></ButtonGroup>
-    <Popover label="New task" panel>
-      <div class="tui-flow">
-        <Label for="study-task-description">Task description</Label>
-        <Textarea id="study-task-description" rows={2} placeholder="Describe the task" size="sm" />
-      </div>
-    </Popover>
+  </form>}
+  {composer&&<form class="tui-flow" data-local-draft>
+    <button type="submit" disabled hidden>Submit unavailable in the local preview</button>
+    <ButtonGroup {...grouped?.props} label="Draft and attachments">
+      <ButtonGroup label="Attachment tools" popupAlign="group-start">
+        <Popover label="Add attachment">
+          <span slot="trigger" aria-hidden="true">+</span>
+          <div class="tui-flow">
+            <Label for={id+'-attachment'}>Choose an attachment</Label>
+            <Input id={id+'-attachment'} name="attachment" type="file" class="w-full" />
+          </div>
+        </Popover>
+      </ButtonGroup>
+      <ButtonGroup data-group-fill label="Note composer">
+        <InputGroup alternateDraft={alternate}>
+          <Input name="message" class="w-full" aria-label="Message" placeholder="Draft a note" size="sm" />
+          {alternate&&<Input slot="alternate" name="audio" type="file" accept="audio/*" aria-label="Audio recording" />}
+          {alternate
+            ? <Button slot="after" type="button" variant="quiet" size="sm" aria-pressed="false" data-input-mode hidden>Voice mode</Button>
+            : <span slot="after" class="tui-type-meta">Audio via +</span>}
+        </InputGroup>
+      </ButtonGroup>
+    </ButtonGroup>
+    <div class="tui-inline-flow"><Button type="reset" variant="outline" size="sm">Clear draft</Button>
+      <Button type="button" size="sm" data-download-draft hidden>Download draft</Button></div>
+    <output role="status" data-draft-files>Nothing is sent from this preview.</output>
+  </form>}
+  {id === 'uiable-button-group-popover' && <div>
+    <ButtonGroup popupAlign="group-start" label="Task actions">
+      <Button size="sm" href="/operations-guide/">Tasks</Button>
+      <Popover label="New task">
+        <span slot="trigger" aria-hidden="true">▾</span>
+        <form method="dialog" class="tui-flow" aria-labelledby="study-new-task-title" data-group-disclosure-form>
+          <strong id="study-new-task-title">Start a task</strong>
+          <p class="tui-type-meta" id="study-task-hint">Describe the work. This preview does not create a task.</p>
+          <Label for="study-task-description">Task description</Label>
+          <Textarea id="study-task-description" name="task" aria-describedby="study-task-hint" rows={3} placeholder="Describe the task" size="sm" required />
+          <Button type="submit" size="sm">Save task</Button>
+        </form>
+      </Popover>
+    </ButtonGroup>
   </div>}
   {id === 'uiable-button-group-select' && <form class="tui-flow" action="#uiable-button-group-select">
     <Label for="study-transfer-amount">Transfer amount</Label>
@@ -79,27 +107,52 @@ const destinations = [
     <Button size="sm" variant="secondary" pressedStyle="accent" data-like aria-pressed="false"><span aria-hidden="true">+</span> Like</Button><Separator vertical aria-hidden="true" />
     <Button size="sm" variant="secondary" href="/terminal-patterns/">Related patterns</Button>
   </ButtonGroup>}
-  {id === 'uiable-button-group-toolbar' && <div class="tui-flow">
-    <div class="tui-inline-flow">
-      <Select aria-label="Preview spacing" data-typeface><option value="mono">Mono</option><option value="system">System</option></Select>
-      <ButtonGroup class="w-fit" label="Text formatting">
-        {['Bold','Italic','Underline'].map(label=><Button size="sm" aria-label={label} variant="outline" aria-pressed="false" data-format={label.toLowerCase()}>{label[0]}</Button>)}
-      </ButtonGroup>
-    </div>
-    <p class="tui-frame tui-cell-inset" data-format-sample>Inspect preview text</p>
-  </div>}
-  {['input','separator','dropdown','input-group','select','social'].some(k=>id === 'uiable-button-group-'+k) && <p class="tui-type-meta" role="status" data-uiable-feedback>Local sample; no external changes.</p>}
+  {id === 'uiable-button-group-toolbar' && <form class="tui-flow" data-format-settings>
+    <button type="submit" hidden disabled>Settings are local to this preview</button>
+    <ButtonGroup {...grouped?.props} label="Text formatting">
+      <Select aria-label="Font family" name="fontFamily">
+        <option value="mono">Monospace</option><option value="sans">System Sans</option><option value="serif">Serif</option>
+      </Select>
+      {Object.entries({bold:'Bold',italic:'Italic',underline:'Underline'}).map(([key,label])=><label data-group-toggle title={label}>
+        <input type="checkbox" name={key} aria-label={label} value="1" />
+        <span aria-hidden="true" class={key==='bold'?'font-bold':key}>{label[0]}</span>
+      </label>)}
+    </ButtonGroup>
+    <p class="tui-frame tui-cell-inset" data-format-sample>North dock is ready for dispatch.</p>
+    <div><Button type="reset" size="sm" variant="outline">Reset formatting</Button></div>
+  </form>}
+  {['input','dropdown','popover','select','social'].some(k=>id === 'uiable-button-group-'+k) && <p class="tui-type-meta" role="status" data-uiable-feedback>Local sample; no external changes.</p>}
 </tui-uiable-actions>
 <script>
   class TuiUiableActions extends HTMLElement {
     connectedCallback() {
       const result = this.querySelector<HTMLElement>('[data-uiable-feedback]');
       const search = this.querySelector<HTMLInputElement>('input[type=search]');
-      const note = this.querySelector<HTMLInputElement>('[data-note]');
-      const sample = this.querySelector<HTMLElement>('[data-format-sample]');
-      const font = this.querySelector<HTMLSelectElement>('[data-typeface]');
-      if (font && sample) font.onchange = () => sample.classList.toggle('font-sans', font.value === 'system');
-      let buffer = '';
+      const draft=this.querySelector<HTMLFormElement>('[data-local-draft]');
+      const download=draft?.querySelector<HTMLButtonElement>('[data-download-draft]');
+      const receipt=draft?.querySelector<HTMLOutputElement>('[data-draft-files]');
+      const listFiles=()=>{
+        if(!draft||!receipt)return;
+        const files=[...new FormData(draft).values()].filter((value):value is File=>value instanceof File&&!!value.name);
+        receipt.value=files.length?'Selected: '+files.map(file=>file.name).join(', ')+'. Nothing is sent.':'Nothing is sent from this preview.';
+      };
+      if(draft&&download){
+        download.hidden=false;
+        draft.addEventListener('submit',event=>event.preventDefault());
+        draft.addEventListener('change',listFiles);
+        draft.addEventListener('click',event=>{if(event.target instanceof Element&&event.target.closest('[data-input-mode]'))listFiles();});
+        draft.addEventListener('reset',()=>queueMicrotask(listFiles));
+        download.addEventListener('click',()=>{
+          const fields=new FormData(draft);
+          const audio=fields.get('audio');
+          const message=fields.get('message');
+          const content=audio instanceof File&&audio.name?audio:typeof message==='string'&&message.trim()?new Blob([message],{type:'text/plain'}):null;
+          if(!content){if(receipt)receipt.value='Add draft text or choose an audio recording first.';return;}
+          const url=URL.createObjectURL(content),link=document.createElement('a');
+          link.href=url;link.download=content instanceof File?content.name:'note-draft.txt';link.click();
+          setTimeout(()=>URL.revokeObjectURL(url),1000);
+        });
+      }
       this.onclick = (event) => {
         const button = event.target instanceof HTMLElement ? event.target.closest('button') : null;
         if (!button) return;
@@ -108,32 +161,15 @@ const destinations = [
           button.setAttribute('aria-pressed', String(on));
           return on;
         };
-        if (button.hasAttribute('data-focus-note')) {
-          note?.focus();
-          return;
-        }
-        if (button.dataset.format && sample) {
-          const styles: Record<string,string> = {bold:'font-bold',italic:'italic',underline:'underline'};
-          const style = styles[button.dataset.format];
-          if (style) sample.classList.toggle(style, toggle());
-          return;
-        }
         if (!result) return;
         if (button.hasAttribute('data-like')) {
           result.textContent = toggle() ? 'Liked: 1,501.' : 'Likes: 1,500.';
-        } else if (button.dataset.buffer === 'follow') {
-          result.textContent = toggle() ? 'Following the sample thread.' : 'Sample thread unfollowed.';
-        } else if (button.hasAttribute('data-voice') && note) {
-          const voice = toggle();
-          note.disabled = voice;
-          note.placeholder = voice ? 'Voice mode selected' : 'Draft a note';
-          result.textContent = voice ? 'Voice mode preview. No microphone access.' : 'Text mode.';
-        } else if (button.dataset.buffer === 'copy') {
-          buffer = 'RUN-07';
-          result.textContent = 'Copied RUN-07 to the example buffer.';
-        } else if (button.dataset.buffer === 'paste') {
-          result.textContent = buffer ? `Example buffer: ${buffer}` : 'The example buffer is empty.';
         }
+      };
+      const detailsForm=this.querySelector<HTMLFormElement>('[data-group-disclosure-form]');
+      if(detailsForm&&result)detailsForm.onsubmit=event=>{
+        event.preventDefault();
+        result.textContent='Preview only. No changes were sent.';
       };
       const transfer = this.querySelector<HTMLInputElement>('[name=amount]')?.form;
       if (transfer && result) transfer.onsubmit = (event) => {
@@ -151,3 +187,12 @@ const destinations = [
   }
   if (!customElements.get('tui-uiable-actions')) customElements.define('tui-uiable-actions', TuiUiableActions);
 </script>
+<style>
+  [data-download-draft][hidden] { display:none; }
+  [data-draft-files] { overflow-wrap:anywhere; }
+  [data-format-settings]:has(select option[value="sans"]:checked) [data-format-sample] { font-family:system-ui,sans-serif; }
+  [data-format-settings]:has(select option[value="serif"]:checked) [data-format-sample] { font-family:ui-serif,serif; }
+  [data-format-settings]:has(input[name="bold"]:checked) [data-format-sample] { font-weight:700; }
+  [data-format-settings]:has(input[name="italic"]:checked) [data-format-sample] { font-style:italic; }
+  [data-format-settings]:has(input[name="underline"]:checked) [data-format-sample] { text-decoration:underline; }
+</style>

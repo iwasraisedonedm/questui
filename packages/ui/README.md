@@ -204,6 +204,10 @@ EmptyState supports background, card, and outline appearances, a large media siz
 
 DatePicker supports inline or popup calendars, split or end-aligned navigation, and optional outside days. Set min, max, and unavailableDates from caller data, and supply a name for native form submission. Always revalidate unavailable dates at the receiving endpoint. Without JavaScript the native date input remains.
 
+For short flat `Select` lists with two to eight `richOptions`, pass `pickerAlignment="selected"` to center the selected row opposite the trigger where space allows. `alignmentControl` optionally names a checkbox or Switch by DOM ID. The preference affects placement only; unsupported browsers, no-script visits and short viewports still use an ordinary picker and the same native field.
+
+`Calendar mode="compact" presentation="dialog"` keeps a named native date field. Render it outside the host form and pass its ID using `form`. Use `caption="dropdown" captionYears="bounded"` with both date limits for a year menu spanning up to 150 years. For English relative date entry, pass the host's ISO `phraseReference`; allowed phrases are today, tomorrow, yesterday, next week (+7 days), in 0–999 days/weeks, and strict YYYY-MM-DD. Without JavaScript users can still use the native ISO date field. Validate dates on the host.
+
 RangeCalendar can opt into in-place month navigation through interactiveNavigation. Host previousHref and nextHref override the matching navigation button. Named date fields remain usable without script. Validate range order and availability on the server; configured unavailable dates restrict endpoints rather than every day inside the range.
 
 ComboBox option.group creates named groups in both the enhanced list and native select. Opt in to inlineCompletion for selected prefix completion with explicit commit, and controlAppearance=framed for the grouped field treatment. The visible completion alone is never submitted.
@@ -254,11 +258,13 @@ NumberInput supports optional split, end or stacked step buttons. Set scrub with
 
 Badge dismiss takes a label, submit name/value, and optional form ID. The host form owns the removal and its resulting state. Tooltip accepts optional non-interactive content in its content slot, including KeyChord; describe an actual key and register any application shortcut separately.
 
+Rich command menus use typed `actions` (Menu or ContextMenu) or `actionGroups` (MenuBar). Links and named native submits work without script. Other commands and checked options emit `questui:menu-action`; the host owns the resulting changes.
+
 ## Components
 
 The package exports these Astro components:
 
-- **Actions and status:** `ActionBar`, `ActionButton`, `Alert`, `Avatar`, `Badge`, `Button`, `Loader`, `Message`, `Progress`, `Spinner`, `Banner`, `MultiProgress`, `ProgressCircle`, `Skeleton`, `StatusMessage`, `Toast`, `NotificationCenter`, `ActivityIndicator`
+- **Actions and status:** `ActionBar`, `ActionButton`, `Alert`, `Avatar`, `Badge`, `Button`, `Loader`, `Message`, `Progress`, `Spinner`, `Banner`, `MultiProgress`, `ProgressCircle`, `Skeleton`, `Marker`, `StatusMessage`, `Toast`, `NotificationCenter`, `ActivityIndicator`
 - **Forms:** `Checkbox`, `ComboBox`, `DatePicker`, `Input`, `Radio`, `Range`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`, `EmailInput`, `NumberInput`, `PasswordInput`, `MaskedInput`, `SearchInput`, `PathInput`, `OTPInput`, `TimePicker`, `CheckboxGroup`, `MultiSelect`, `TreeSelect`, `TagInput`, `ColorPicker`, `ColorField`, `ColorChannels`, `SegmentedControl`, `TransferList`
 - **Layout and navigation:** `Accordion`, `BreadCrumbs`, `Box`, `Card`, `CardDouble`, `Divider`, `Grid`, `GridItem`, `AspectRatio`, `Center`, `Columns`, `Stack`, `Spacer`, `ScrollView`, `Inset`, `FieldsetFrame`, `SectionFrame`, `PanelGroup`, `CrosshairDivider`, `CharacterGrid`, `ResizablePane`, `Menu`, `Navigation`, `Separator`, `SidebarLayout`, `Tabs`, `View`, `CommandPalette`, `Pagination`, `Stepper`, `Sidebar`, `NavigationRail`, `History`, `ShortcutMenu`
 - **Overlays and data display:** `Dialog`, `Drawer`, `Popover`, `Table`, `Tooltip`, `TreeView`, `TreeTable`
@@ -298,6 +304,12 @@ The package exports these Astro components:
 - **Monitoring & developer utilities:** `ServiceTopology`, `HealthMatrix`, `IncidentTimeline`, `LatencyMonitor`, `UptimeGrid`, `EditorFrame`, `LineNumbers`, `Minimap`, `GitGraph`, `DebugPanel`, `BreakpointList`, `SearchResults`
 
 - **Text motion:** `Typewriter`, `TextScramble`, `CharacterReveal`, `TextGlitch`, `AnimatedCounter`, `CursorBlink`, `Reveal`
+
+`EmojiPicker layout="grid"` uses host-provided emoji names, glyphs, keywords and groups. Choose inline presentation or `presentation="popover"`. Set `navigation="combobox"` to keep focus in the search field while moving the active grid suggestion; `triggerAppearance="square-glyph"` previews the chosen glyph. The chosen glyph is the real named select value; the native select works without scripts. There is no downloaded emoji dataset, network request or automatic form submission.
+
+The command palette supports optional descriptions, collaborator portraits and searchable text statuses. A command link can open a host-owned invitation review, but the palette never sends one.
+
+Use `Toolbar navigation="roving"` for a labeled horizontal command row of buttons, links or independent checkboxes. Keep editable controls, radio groups and popup contents outside the command row. The default `navigation="native"` retains native tab order.
 
 **Reusable compositions:** `ButtonGroup`, `InputGroup`, `PhoneInput`, `EmojiPicker`, `Questionnaire`, `PreviewCard`, `MessageScroller`, `ToastStack`. See the [reference capability crosswalk](../../docs/components/REFERENCE-COMPONENT-CROSSWALK.md) for canonical names and composition recipes.
 

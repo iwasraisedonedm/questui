@@ -1,10 +1,22 @@
 ---
 import type {HTMLAttributes} from 'astro/types';
-type Own={label:string;forId:string;description?:string;error?:string;required?:boolean;appearance?:'stacked'|'inset'|'flow'};
+type Own={label:string;forId:string;description?:string;descriptionPosition?:'before'|'after';error?:string;required?:boolean;appearance?:'stacked'|'inset'|'flow'|'responsive'};
 type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
-const {label,forId,description,error,required=false,appearance='stacked',class:className,...attributes}=Astro.props;
+const {label,forId,description,descriptionPosition='after',error,required=false,appearance='stacked',class:className,...attributes}=Astro.props;
+const descriptionBefore=appearance==='flow'&&descriptionPosition==='before';
 ---
-<div {...attributes} class:list={[appearance==='flow' ? 'tui-flow min-w-0' : 'grid min-w-0 gap-1',className]}>
+{appearance==='responsive' ? <div {...attributes} class:list={['tui-form-field--responsive',className]}>
+  <div class="tui-form-field__row">
+    <div class="tui-form-field__caption">
+      <label for={forId} class="tui-label">{label}{required&&<span aria-hidden="true" class="tui-required">*</span>}</label>
+      {description&&<p id={forId+'-description'} class="tui-type-meta">{description}</p>}
+    </div>
+    <div class="tui-form-field__control">
+      <slot />
+      {error&&<p id={forId+'-error'} class="tui-type-meta text-terminal-danger">{error}</p>}
+    </div>
+  </div>
+</div> : <div {...attributes} class:list={[appearance==='flow' ? 'tui-flow min-w-0' : 'grid min-w-0 gap-1',className]}>
   {appearance==='inset' ? (
     <div class="tui-form-field__well">
       <label for={forId} class="tui-label">{label}{required&&<span> *</span>}</label>
@@ -14,12 +26,19 @@ const {label,forId,description,error,required=false,appearance='stacked',class:c
     <label for={forId} class="tui-label">{label}{required&&(appearance==='flow'
       ? <span aria-hidden="true" class="tui-required">*</span>
       : <span> *</span>)}</label>
+    {description&&descriptionBefore&&<p id={forId+'-description'} class="tui-type-meta">{description}</p>}
     <slot />
   </>}
-  {description&&<p id={forId+'-description'} class={appearance==='flow' ? 'tui-type-meta' : 'text-xs text-terminal-muted'}>{description}</p>}
+  {description&&!descriptionBefore&&<p id={forId+'-description'} class={appearance==='flow' ? 'tui-type-meta' : 'text-xs text-terminal-muted'}>{description}</p>}
   {error&&<p id={forId+'-error'} class={appearance==='flow' ? 'tui-type-meta text-terminal-danger' : 'text-xs text-terminal-danger'}>{error}</p>}
-</div>
+</div>}
 <style>
+  .tui-form-field--responsive { container: tui-form-field / inline-size; min-inline-size:0; }
+  .tui-form-field__row { display:grid; gap:var(--tui-space-2); align-items:start; }
+  .tui-form-field__caption,.tui-form-field__control { display:grid; min-inline-size:0; gap:var(--tui-space-1); overflow-wrap:anywhere; }
+  @container tui-form-field (min-width: 24rem) {
+    .tui-form-field__row { grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:var(--tui-space-3); }
+  }
   .tui-form-field__well {
     display:grid; min-inline-size:0; gap:var(--tui-space-1); padding:var(--tui-space-2);
     border:var(--tui-geometry-border) solid var(--tui-control-line); background:var(--tui-bg);

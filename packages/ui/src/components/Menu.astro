@@ -1,9 +1,34 @@
 ---
-type Item = { label: string; href: string; disabled?: boolean };
-type Props = { label?: string; items: Item[]; class?: string };
-const { label = 'Open menu', items, class: className } = Astro.props;
+import ActionMenus from '../internal/ActionMenus.astro';
+import type {MenuAction} from '../internal/action-menu';
+type Item = { label: string; disabled?: boolean; divided?: boolean; tone?: 'default' | 'danger' } & (
+  { href: string; submit?: never } | { href?: never; submit: { form?: string; name: string; value: string } }
+);
+type Props = { label?: string; items?: Item[]; actions?: MenuAction[]; class?: string; appearance?: 'portrait'; align?: 'start' | 'end' };
+const { label = 'Open menu', items=[], actions, appearance, align='start', class: className } = Astro.props;
 ---
-<details class:list={['tui-menu', className]}><summary>{label}</summary><ul>{items.map((item) => <li>{item.disabled ? <span aria-disabled="true">{item.label}</span> : <a href={item.href}>{item.label}</a>}</li>)}</ul><slot /></details>
+{actions?<ActionMenus {label} groups={[{label,items:actions}]} class={className}/>:<details class:list={['tui-menu', className]} data-menu-portrait={appearance==='portrait'?true:undefined} data-menu-align={appearance==='portrait'?align:undefined}>
+  <summary aria-label={Astro.slots.has('trigger')?label:undefined}><slot name="trigger">{label}</slot></summary>
+  <ul>{items.map((item) => <li data-divided={item.divided?'true':undefined} data-menu-tone={item.tone}>
+    {item.submit
+      ? <button type="submit" form={item.submit.form} name={item.submit.name} value={item.submit.value} disabled={item.disabled}>{item.label}</button>
+      : item.disabled ? <span aria-disabled="true">{item.label}</span> : <a href={item.href}>{item.label}</a>}
+  </li>)}</ul>
+  <slot />
+</details>}
+<style>
+  [data-menu-portrait] > summary { display:grid; place-items:center; padding:0; border:0; }
+  [data-menu-portrait] > summary :global(.tui-avatar) { border-color:var(--tui-control-line); }
+  [data-menu-portrait][open] > summary :global(.tui-avatar) { border-color:var(--tui-accent); }
+  [data-menu-portrait][open] > ul {
+    display:grid; inset-inline:0 auto; min-inline-size:0;
+    inline-size:min(13rem, calc(100vw - var(--tui-space-6)));
+    max-block-size:min(60dvh, 18rem); overflow:auto; overflow-wrap:anywhere;
+  }
+  [data-menu-align=end][open] > ul { inset-inline:auto 0; }
+  li[data-divided] { border-block-start: var(--tui-geometry-border) solid var(--tui-line); }
+  li[data-menu-tone="danger"] :is(button,a,span) { color: var(--tui-danger); }
+</style>
 <script>
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !(event.target instanceof Element)) return;

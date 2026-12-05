@@ -1,8 +1,67 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'> & { label: string; orientation?: 'horizontal' | 'vertical' };
-const { label, orientation = 'horizontal', class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'div'> & { label: string; orientation?: 'horizontal' | 'vertical'; popupAlign?: 'group-start'; layout?: 'joined'|'cluster' };
+const { label, orientation = 'horizontal', popupAlign, layout='joined', class: className, ...attributes } = Astro.props;
 ---
-<div {...attributes} role="group" aria-label={label} class:list={['tui-command-group', orientation === 'vertical' && 'tui-command-group--vertical', className]}>
+<div {...attributes} role="group" aria-label={label} data-popup-align={popupAlign} data-group-layout={layout==='cluster'?layout:undefined} class:list={['tui-command-group', orientation === 'vertical' && 'tui-command-group--vertical', className]}>
   <slot />
 </div>
+<style>
+  .tui-command-group > :global([data-group-toggle]) {
+    display:grid; place-items:center; position:relative; cursor:pointer; user-select:none;
+    min-inline-size:max(1.75rem,24px); min-block-size:max(var(--tui-control-sm),24px);
+    background:var(--tui-panel); color:var(--tui-fg);
+  }
+  .tui-command-group > :global([data-group-toggle] > input[type="checkbox"]) {
+    position:absolute; inset:0; inline-size:100%; block-size:100%; margin:0; opacity:0; cursor:inherit;
+  }
+  .tui-command-group > :global([data-group-toggle]:has(> input:checked)) {
+    color:var(--tui-accent); background:var(--tui-raised);
+  }
+  .tui-command-group > :global([data-group-toggle]:has(> input:checked)::after) {
+    content:""; position:absolute; pointer-events:none; inset-block-end:var(--tui-space-1);
+    inline-size:0.65em; border-block-end:var(--tui-geometry-emphasis) solid currentColor;
+  }
+  .tui-command-group > :global([data-group-toggle]:has(> input:focus-visible)) {
+    outline:var(--tui-geometry-emphasis) solid var(--tui-accent);
+    outline-offset:calc(-1 * var(--tui-geometry-emphasis)); z-index:1;
+  }
+  .tui-command-group > :global([data-group-toggle]:has(> input:disabled)) {
+    color:var(--tui-muted); cursor:not-allowed;
+  }
+  @media (forced-colors:active) {
+    .tui-command-group > :global([data-group-toggle]:has(> input:checked)),
+    .tui-command-group > :global([data-group-toggle]:has(> input:focus-visible)) {
+      color:Highlight; outline-color:Highlight;
+    }
+  }
+  @supports not selector(label:has(> input:checked)) {
+    .tui-command-group > :global([data-group-toggle]) { grid-auto-flow:column; gap:var(--tui-space-1); }
+    .tui-command-group > :global([data-group-toggle] > input[type="checkbox"]) {
+      position:static; inline-size:auto; block-size:auto; opacity:1;
+    }
+  }
+  [data-group-layout="cluster"] { align-items:start; gap:var(--tui-space-2); padding:0; background:transparent; }
+  [data-group-layout="cluster"] > :global(*) { min-inline-size:0; max-inline-size:100%; }
+  [data-group-layout="cluster"] > :global([data-group-fill]) { flex:1 1 18ch; }
+  [data-group-layout="cluster"] > :global(.tui-command-group > .tui-input-group) { inline-size:100%; }
+  [data-group-layout="cluster"] > :global([data-group-fill] > .tui-input-group > .tui-input-group__field > :is(input,textarea):only-child) { flex:1 1 0; }
+  [data-popup-align="group-start"] { position: relative; }
+  [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover)) {
+    display: flex; position: static; min-inline-size: 0;
+  }
+  [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover) > summary) {
+    display: flex; align-items: center; justify-content: center; flex: 1; min-inline-size: 1.5rem;
+    background: var(--tui-panel); color: var(--tui-fg); list-style: none;
+  }
+  [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover) > summary::-webkit-details-marker) { display: none; }
+  [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover) > summary:focus-visible) {
+    outline-offset: calc(-1 * var(--tui-geometry-emphasis));
+  }
+  [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover)[open] > summary) { background: var(--tui-raised); }
+  [data-popup-align="group-start"] > :global(:is(.tui-menu,.tui-popover)[open] > :is(ul,.tui-popover__content)) {
+    inset-inline: 0 auto; min-inline-size: 0; inline-size: min(17rem, calc(100vw - 5rem));
+    max-block-size: 65dvh; overflow: auto;
+  }
+  [data-popup-align="group-start"] > :global(.tui-menu[open] > ul) { display: grid; gap: 0; }
+</style>

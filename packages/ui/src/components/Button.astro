@@ -1,8 +1,8 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Variant = 'primary' | 'secondary' | 'outline' | 'quiet' | 'danger';
-type Size = 'sm' | 'md' | 'lg';
+type Variant = 'primary' | 'secondary' | 'outline' | 'quiet' | 'danger' | 'link';
+type Size = 'xs' | 'sm' | 'md' | 'lg';
 type Tone = 'primary' | 'secondary' | 'info' | 'danger' | 'warning' | 'success' | 'inverse';
 type Treatment = 'solid' | 'light' | 'outline' | 'icon';
 type Props = HTMLAttributes<'button'> & {
@@ -11,7 +11,15 @@ type Props = HTMLAttributes<'button'> & {
   tone?: Tone;
   treatment?: Treatment;
   /** Opt-in appearance for an app-controlled native button with aria-pressed. */
-  pressedStyle?: 'accent';
+  pressedStyle?: 'accent' | 'signal';
+  pending?: boolean;
+  iconOnly?: boolean;
+  attention?: boolean;
+  motion?: 'wipe' | 'trace' | 'stepped-wipe';
+  /** Host-controlled visual treatment; does not start a request or change button behavior. */
+  feedback?: 'thinking' | 'status';
+  /** Set only after the host acknowledges completion or failure. */
+  outcome?: 'success' | 'error';
   href?: string;
   target?: string;
   rel?: string;
@@ -24,6 +32,12 @@ const {
   size = treatment === 'icon' ? 'sm' : 'md',
   href,
   pressedStyle,
+  pending = false,
+  iconOnly = false,
+  attention = false,
+  motion,
+  feedback,
+  outcome,
   target,
   rel,
   class: className,
@@ -36,13 +50,16 @@ const variants: Record<Variant, string> = {
   secondary: 'border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised',
   outline: 'border-terminal-control-line bg-transparent text-terminal-fg hover:bg-terminal-raised',
   quiet: 'border-transparent bg-transparent text-terminal-fg hover:bg-terminal-raised',
+  link: 'border-transparent bg-transparent text-terminal-accent underline underline-offset-4',
   danger: 'border-terminal-danger bg-terminal-danger text-terminal-bg hover:brightness-110',
 };
 const sizes: Record<Size, string> = {
+  xs: 'px-2 text-xs',
   sm: 'tui-size-sm px-2.5 text-xs',
   md: 'tui-size-md px-3 text-sm',
   lg: 'tui-size-lg px-4 text-base',
 };
+const actionClasses = [!treatment && variants[variant], sizes[size], className];
 ---
 
 {href ? (
@@ -51,35 +68,150 @@ const sizes: Record<Size, string> = {
     href={href}
     target={target}
     rel={rel}
+    data-button-size={size}
+    data-button-icon={iconOnly?'true':undefined}
+    data-button-link={variant==='link'&&!treatment?'true':undefined}
+    data-button-motion={motion}
+    data-button-attention={attention?'true':undefined}
     data-button-treatment={treatment}
     data-button-tone={treatment ? tone : undefined}
     class:list={[
       'inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract',
-      !treatment && variants[variant],
-      sizes[size],
-      className,
+      ...actionClasses,
     ]}
-  ><slot /></a>
+  >{motion==='trace'&&<svg class="tui-button-trace" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <rect x="1" y="1" width="98" height="28" pathLength="100" />
+  </svg>}{motion?<span class="tui-button-motion-content"><slot /></span>:<slot />}</a>
 ) : (
   <button
     {...attributes}
     type={type}
+    disabled={pending || attributes.disabled}
+    aria-busy={pending ? 'true' : attributes['aria-busy']}
     data-button-pressed-style={pressedStyle}
+    data-button-feedback={feedback}
+    data-button-outcome={feedback?outcome:undefined}
+    data-button-size={size}
+    data-button-icon={iconOnly?'true':undefined}
+    data-button-link={variant==='link'&&!treatment?'true':undefined}
+    data-button-motion={motion}
+    data-button-attention={attention?'true':undefined}
     data-button-treatment={treatment}
     data-button-tone={treatment ? tone : undefined}
     class:list={[
       'inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none',
-      !treatment && variants[variant],
-      sizes[size],
-      className,
+      ...actionClasses,
     ]}
-  ><slot /></button>
+  >{pressedStyle==='signal'&&<span class="tui-button-press-rail" aria-hidden="true"></span>}{motion==='trace'&&<svg class="tui-button-trace" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <rect x="1" y="1" width="98" height="28" pathLength="100" />
+  </svg>}{motion?<span class="tui-button-motion-content"><slot /></span>:<slot />}</button>
 )}
 
 <style>
-  button[data-button-pressed-style="accent"][aria-pressed="true"] {
+  [data-button-feedback] { position:relative; max-inline-size:100%; overflow-wrap:anywhere; }
+  [data-button-feedback][aria-busy=true] {
+    border-color:var(--tui-accent); color:var(--tui-fg); background:var(--tui-raised);
+  }
+  [data-button-feedback=thinking][aria-busy=true]::after {
+    content:""; position:absolute; pointer-events:none; inset-inline:0; inset-block-end:0;
+    block-size:var(--tui-geometry-emphasis); background:var(--tui-accent);
+  }
+  [data-button-feedback][data-button-outcome=success]:not([aria-busy=true]) {
+    border-color:var(--tui-success); color:var(--tui-success); background:var(--tui-panel);
+  }
+  [data-button-feedback][data-button-outcome=error]:not([aria-busy=true]) {
+    border-color:var(--tui-danger); color:var(--tui-danger); background:var(--tui-panel);
+  }
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    [data-button-feedback=thinking][aria-busy=true]::after {
+      transform-origin:left;
+      animation:tui-button-thinking-rail var(--tui-motion-slow) var(--tui-motion-ease);
+    }
+  }
+  :global([dir=rtl]) [data-button-feedback=thinking][aria-busy=true]::after { transform-origin:right; }
+  @keyframes tui-button-thinking-rail { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  [data-button-motion] { position:relative; isolation:isolate; max-inline-size:100%; }
+  .tui-button-motion-content {
+    min-inline-size:0; display:inline-flex; align-items:center; justify-content:center; gap:var(--tui-space-2);
+    overflow-wrap:anywhere;
+  }
+  [data-button-motion="wipe"]::before,
+  [data-button-motion="stepped-wipe"]::before {
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:-1; opacity:0;
+    background:var(--tui-raised);
+  }
+  [data-button-motion="stepped-wipe"]::before {
+    background:linear-gradient(90deg,var(--tui-raised) 65%,var(--tui-panel) 65%);
+  }
+  :global([dir=rtl]) [data-button-motion="stepped-wipe"]::before {
+    background:linear-gradient(270deg,var(--tui-raised) 65%,var(--tui-panel) 65%);
+  }
+  [data-button-motion]:not(:disabled):focus-visible { border-color:var(--tui-accent); }
+  [data-button-motion]:not(:disabled):focus-visible::before { opacity:1; }
+  .tui-button-trace { position:absolute; inset:0; inline-size:100%; block-size:100%; pointer-events:none; opacity:0; }
+  .tui-button-trace > rect { fill:none; stroke:var(--tui-accent); stroke-width:var(--tui-geometry-emphasis); vector-effect:non-scaling-stroke; stroke-dasharray:22 78; }
+  [data-button-motion=trace]:not(:disabled):focus-visible > .tui-button-trace { opacity:1; }
+  @media (hover:hover) {
+    [data-button-motion]:not(:disabled):hover { border-color:var(--tui-accent); }
+    [data-button-motion]:not(:disabled):hover::before,
+    [data-button-motion=trace]:not(:disabled):hover > .tui-button-trace { opacity:1; }
+  }
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    [data-button-motion=wipe]::before,[data-button-motion=stepped-wipe]::before {
+      transform:scaleX(0); transform-origin:left; transition:transform var(--tui-motion-normal) var(--tui-motion-ease);
+      opacity:1;
+    }
+    :global([dir=rtl]) [data-button-motion]::before { transform-origin:right; }
+    [data-button-motion]:not(:disabled):focus-visible::before { transform:scaleX(1); }
+    [data-button-motion=trace]:not(:disabled):focus-visible .tui-button-trace > rect { animation:tui-button-trace-once var(--tui-motion-slow) linear; }
+    @media (hover:hover) {
+      [data-button-motion]:not(:disabled):hover::before { transform:scaleX(1); }
+      [data-button-motion=trace]:not(:disabled):hover .tui-button-trace > rect { animation:tui-button-trace-once var(--tui-motion-slow) linear; }
+    }
+  }
+  @keyframes tui-button-trace-once { from { stroke-dashoffset:100; } to { stroke-dashoffset:0; } }
+  @media (forced-colors:active) {
+    [data-button-motion]::before,.tui-button-trace { display:none; }
+  }
+  [data-button-size="xs"] { min-block-size:var(--tui-space-6); }
+  [data-button-icon] {
+    inline-size:var(--tui-control-md); min-inline-size:var(--tui-control-md); min-block-size:var(--tui-control-md);
+    padding:0; flex:none;
+  }
+  [data-button-size="xs"][data-button-icon] { inline-size:var(--tui-space-6); min-inline-size:var(--tui-space-6); min-block-size:var(--tui-space-6); }
+  [data-button-size="sm"][data-button-icon] { inline-size:var(--tui-control-sm); min-inline-size:var(--tui-control-sm); min-block-size:var(--tui-control-sm); }
+  [data-button-size="lg"][data-button-icon] { inline-size:var(--tui-control-lg); min-inline-size:var(--tui-control-lg); min-block-size:var(--tui-control-lg); }
+  [data-button-link]:not([data-button-icon]) { padding-inline:0; }
+  a[data-button-link]:not([data-button-icon]) { display:inline; min-block-size:0; border-width:0; }
+  [data-button-link]:hover { text-decoration-thickness:var(--tui-geometry-emphasis); }
+  [data-button-attention] { position:relative; }
+  [data-button-attention]::after {
+    content:""; position:absolute; inset-block-start:var(--tui-space-1); inset-inline-end:var(--tui-space-1);
+    inline-size:var(--tui-space-1); block-size:var(--tui-space-1); background:var(--tui-danger);
+  }
+  @media (forced-colors: active) {
+    [data-button-attention]::after { background:ButtonText; border:var(--tui-geometry-border) solid ButtonText; }
+  }
+
+  button:is([data-button-pressed-style="accent"],[data-button-pressed-style="signal"])[aria-pressed="true"] {
     color: var(--tui-accent);
     background: var(--tui-raised);
+  }
+
+  [data-button-pressed-style="signal"] { position:relative; }
+  .tui-button-press-rail { display:none; }
+  [data-button-pressed-style="signal"][aria-pressed="true"] > .tui-button-press-rail {
+    display:block; position:absolute; inset-inline:0; inset-block-end:0; pointer-events:none;
+    block-size:var(--tui-geometry-emphasis); background:currentColor;
+  }
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    [data-button-pressed-style="signal"][aria-pressed="true"] > .tui-button-press-rail {
+      animation:tui-button-press-signal var(--tui-motion-slow) var(--tui-motion-ease) both;
+    }
+  }
+  @keyframes tui-button-press-signal { from { transform:scaleX(.25); opacity:.4; } to { transform:scaleX(1); opacity:1; } }
+  @media (forced-colors:active) {
+    [data-button-pressed-style="signal"][aria-pressed="true"] > .tui-button-press-rail { border-block-end:var(--tui-geometry-emphasis) solid ButtonText; }
   }
 
   [data-button-treatment] {

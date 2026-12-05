@@ -1,5 +1,5 @@
 ---
-import { Button, DatePicker, Input, Label, NumberInput, OTPInput, Pagination, Table } from 'questui';
+import { Button, DatePicker, FormField, Input, NumberInput, OTPInput, Pagination, Table } from 'questui';
 import { referenceNativeContent, referenceOtp } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
@@ -14,18 +14,14 @@ const pages = ['System inventory','Service ownership','Verification cadence','Re
 { id === 'date-picker-demo' && <DatePicker label="Review date" name="review-date" /> }
 { id === 'form-demo' && <tui-nine-task class="tui-flow">
   <form method="dialog" class="tui-flow" data-nine-form>
-    <div class="tui-flow">
-      <Label for="nine-display-name" required>Display name</Label>
-      <Input id="nine-display-name" name="displayName" minlength={3} required aria-describedby="nine-display-hint nine-display-error" placeholder="Local sample only" />
-      <p id="nine-display-hint" class="tui-type-meta">Use at least three characters.</p>
+    <FormField label="Display name" forId="nine-display-name" description="Use at least three characters." appearance="flow" required>
+      <Input id="nine-display-name" name="displayName" autocomplete="nickname" minlength={3} required aria-describedby="nine-display-name-description nine-display-error" />
       <p id="nine-display-error" data-nine-error class="tui-type-meta text-terminal-danger"></p>
-    </div>
-    <div class="tui-flow">
-      <Label for="nine-form-email" required>Email</Label>
-      <Input id="nine-form-email" name="email" type="email" required aria-describedby="nine-email-hint nine-email-error" placeholder="operator@example.invalid" />
-      <p id="nine-email-hint" class="tui-type-meta">Use a sample address. This demo sends nothing.</p>
+    </FormField>
+    <FormField label="Email" forId="nine-form-email" description="Use a sample address. This demo sends nothing." appearance="flow" required>
+      <Input id="nine-form-email" name="email" type="email" autocomplete="email" required aria-describedby="nine-form-email-description nine-email-error" placeholder="operator@example.invalid" />
       <p id="nine-email-error" data-nine-error class="tui-type-meta text-terminal-danger"></p>
-    </div>
+    </FormField>
     <Button type="submit" size="sm" hidden data-nine-form-submit>Check details</Button>
   </form>
   <p role="status" class="tui-type-meta" data-nine-task-status>Ready for a sample.</p>

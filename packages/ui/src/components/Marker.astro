@@ -1,0 +1,78 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Appearance = 'plain' | 'separator' | 'border';
+type Core = {
+  appearance?: Appearance;
+  layout?: 'inline' | 'stacked';
+  emphasis?: 'none' | 'sweep';
+};
+type Props = Core & (
+  | (HTMLAttributes<'span'> & { as?:'span'; announce?:boolean; href?:never; type?:never })
+  | (Omit<HTMLAttributes<'a'>,'type'> & { as:'a'; announce?:never; href:string; type?:never })
+  | (HTMLAttributes<'button'> & { as:'button'; announce?:never; href?:never })
+);
+const {
+  as: Tag = 'span', appearance = 'plain', layout = 'inline', emphasis = 'none',
+  announce = false, type, role, class: className, ...attributes
+}=Astro.props;
+const icon=Astro.slots.has('icon');
+---
+<Tag {...attributes} type={Tag==='button'?type??'button':undefined}
+  role={Tag==='span'&&announce?'status':role} data-marker={appearance} data-marker-layout={layout}
+  data-marker-sweep={emphasis==='sweep'?true:undefined} class:list={['tui-marker',className]}>
+  <span class="tui-marker-content">
+    {icon&&<span class="tui-marker-icon" aria-hidden="true"><slot name="icon"/></span>}
+    <span class="tui-marker-label"><slot /></span>
+  </span>
+</Tag>
+
+<style>
+  .tui-marker {
+    display:flex; align-items:center; gap:var(--tui-space-2); min-inline-size:0;
+    max-inline-size:100%; color:var(--tui-fg); font:inherit; text-align:start;
+  }
+  .tui-marker-content {
+    display:inline-flex; align-items:center; gap:var(--tui-space-2); min-inline-size:0;
+  }
+  .tui-marker-label { min-inline-size:0; overflow-wrap:anywhere; }
+  .tui-marker-icon { display:inline-grid; place-items:center; flex:none; inline-size:1em; block-size:1em; color:var(--tui-accent); }
+  .tui-marker-icon :global(svg) { inline-size:100%; block-size:100%; }
+  [data-marker-layout="stacked"] { justify-content:center; text-align:center; }
+  [data-marker-layout="stacked"] .tui-marker-content { flex-direction:column; }
+  [data-marker="border"] {
+    border:var(--tui-geometry-border) solid var(--tui-line); border-inline-start-width:var(--tui-semantic-border-region);
+    background:var(--tui-panel); padding:var(--tui-space-2);
+  }
+  [data-marker="separator"] { inline-size:100%; }
+  [data-marker="separator"]::before, [data-marker="separator"]::after {
+    content:""; flex:1 0 var(--tui-space-2); border-block-start:var(--tui-geometry-border) solid var(--tui-line);
+  }
+  :is(a,button).tui-marker {
+    min-block-size:var(--tui-density-control); padding-inline:var(--tui-space-2);
+    inline-size:fit-content; border:var(--tui-geometry-border) solid transparent;
+    background:transparent; cursor:pointer; text-decoration:underline; text-underline-offset:.2em;
+  }
+  :is(a,button).tui-marker[data-marker="border"] { border-color:var(--tui-line); }
+  :is(a,button).tui-marker[data-marker="separator"] { inline-size:100%; }
+  :is(a,button).tui-marker:not(:disabled):hover { background:var(--tui-raised); }
+  :is(a,button).tui-marker:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:1px; }
+  button.tui-marker:disabled { color:var(--tui-muted); cursor:not-allowed; }
+  [data-marker-sweep] .tui-marker-label { position:relative; isolation:isolate; overflow:hidden; border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    [data-marker-sweep] .tui-marker-label::after {
+      content:""; position:absolute; z-index:-1; pointer-events:none; inset:0; opacity:0;
+      background:linear-gradient(90deg, transparent, color-mix(in srgb,var(--tui-accent) 18%,transparent),transparent);
+      animation:tui-marker-sweep var(--tui-motion-slow) var(--tui-motion-ease) 1;
+    }
+    @keyframes tui-marker-sweep {
+      from { transform:translateX(-100%); opacity:0; }
+      25%,75% { opacity:1; }
+      to { transform:translateX(100%); opacity:0; }
+    }
+  }
+  @media (forced-colors:active) {
+    .tui-marker-icon { color:currentColor; }
+    :is(a,button).tui-marker:focus-visible { outline-color:Highlight; }
+  }
+</style>

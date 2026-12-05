@@ -1,56 +1,343 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 type Option = { value: string; label: string; disabled?: boolean };
-type Props = Omit<HTMLAttributes<'select'>, 'multiple' | 'value'> & { label: string; options: Option[]; values?: string[]; removableTags?: boolean };
-const { label, options, values = [], removableTags=false, size = 4, class: className, id, ...attributes } = Astro.props;
+type Props = Omit<HTMLAttributes<'select'>, 'multiple' | 'value'> & {
+  label: string;
+  options: Option[];
+  values?: string[];
+  removableTags?: boolean;
+  searchable?: boolean;
+  optionIndicator?: 'check' | 'box';
+  searchPlaceholder?: string;
+  emptyMessage?: string;
+  removeLabel?: string;
+  creatable?: boolean;
+  createdValuePrefix?: string;
+  createLabels?: { action?:string; title?:string; name?:string; confirm?:string; cancel?:string; conflict?:string };
+};
+const {
+  label, options, values = [], removableTags=false, searchable=false, optionIndicator='check',
+  searchPlaceholder='Filter options…', emptyMessage='No matching options.', removeLabel='Remove',
+  creatable=false, createdValuePrefix='', createLabels={}, size = 4, class: className, id, ...attributes
+} = Astro.props;
 const inputId = id ?? `tui-multi-select-${crypto.randomUUID()}`;
+const searchId = inputId+'-search', listId=inputId+'-list';
+const adding = searchable && creatable;
+const addAction = createLabels.action ?? 'Create';
+const addTitle = createLabels.title ?? 'Create a new label';
+
 ---
-<div class="tui-selection-field" data-tui-multi-tags={removableTags?true:undefined}>
-  <label class="tui-label" for={inputId}>{label}</label>
+<div class="tui-selection-field" data-tui-multi-tags={searchable || removableTags ? true : undefined} data-remove-label={searchable || removableTags ? removeLabel : undefined}>
+  <label class="tui-label" id={inputId+'-label'} for={inputId}>{label}</label>
   <select {...attributes} id={inputId} multiple size={size} class:list={['tui-control', 'tui-selection-list', className]}>
     {options.map(option => <option value={option.value} selected={values.includes(option.value)} disabled={option.disabled}>{option.label}</option>)}
   </select>
-  {removableTags&&<ul hidden role="list" aria-label={label+' selected items'} data-tui-tag-list></ul>}
+  {(searchable || removableTags)&&<ul hidden role="list" aria-label={label+' selected items'} data-tui-tag-list></ul>}
+  {searchable&&<div class="tui-multi-search" data-tui-multi-search hidden>
+    <input class:list={['tui-control',className]} id={searchId} type="text" role="combobox"
+      aria-controls={listId} aria-expanded="false" aria-autocomplete="list" autocomplete="off"
+      aria-required={Boolean(attributes.required) || undefined} aria-invalid={attributes['aria-invalid']}
+      placeholder={searchPlaceholder} data-tui-multi-query />
+    <p id={inputId+'-invalid'} class="tui-multi-invalid tui-type-meta" data-tui-multi-invalid hidden></p>
+    <ul id={listId} class="tui-combobox__list tui-multi-options" role="listbox" aria-labelledby={inputId+'-label'}
+      aria-multiselectable="true" data-indicator={optionIndicator} data-tui-multi-results hidden>
+      {options.map((option,index)=><li id={listId+'-'+index} role="option" aria-selected={values.includes(option.value)}
+        aria-disabled={option.disabled || undefined} data-multi-row={index}>
+        <span class="tui-multi-mark" aria-hidden="true"></span><span>{option.label}</span>
+      </li>)}
+      {adding&&<li id={listId+'-create'} role="option" aria-haspopup="dialog" aria-selected="false" data-tui-multi-create hidden>
+        <span class="tui-multi-mark" aria-hidden="true">+</span><span data-tui-multi-create-label>{addAction}</span>
+      </li>}
+    </ul>
+    <p class="tui-combobox__empty" data-tui-multi-empty hidden>{emptyMessage}</p>
+    <span class="sr-only" aria-live="polite" data-tui-multi-status></span>
+    {adding&&<>
+      <template data-tui-multi-row-template><li role="option" aria-selected="false">
+        <span class="tui-multi-mark" aria-hidden="true"></span><span></span>
+      </li></template>
+      <dialog class="tui-dialog tui-multi-create-dialog" aria-labelledby={inputId+'-create-title'} data-tui-multi-dialog
+        data-prefix={createdValuePrefix} data-action={addAction} data-conflict={createLabels.conflict ?? 'That value already belongs to another option. Choose a different label.'}>
+        <div class="tui-dialog__header"><h2 id={inputId+'-create-title'}>{addTitle}</h2></div>
+        <div class="tui-dialog__body tui-flow">
+          <label class="tui-label" for={inputId+'-new-value'}>{createLabels.name ?? 'Label name'}</label>
+          <input class="tui-control" id={inputId+'-new-value'} type="text" autocomplete="off" maxlength="96" required disabled autofocus data-tui-multi-draft />
+          <div class="tui-inline-flow">
+            <button class="tui-control" type="button" data-tui-multi-cancel>{createLabels.cancel ?? 'Cancel'}</button>
+            <button class="tui-control" type="button" data-tui-multi-confirm>{createLabels.confirm ?? 'Add label'}</button>
+          </div>
+        </div>
+      </dialog>
+    </>}
+  </div>}
 </div>
+
 <script>
   const initialized=new WeakSet<Element>();
   function mountSelectionTags(){
-    for(const root of document.querySelectorAll('[data-tui-multi-tags]')){
+    for(const root of document.querySelectorAll<HTMLElement>('[data-tui-multi-tags]')){
       if(initialized.has(root))continue;
       const select=root.querySelector('select'),list=root.querySelector<HTMLElement>('[data-tui-tag-list]');
       if(!select||!list)continue;
       initialized.add(root);
+      const search=root.querySelector<HTMLElement>('[data-tui-multi-search]');
+      const query=search?.querySelector<HTMLInputElement>('[data-tui-multi-query]');
+      const results=search?.querySelector<HTMLElement>('[data-tui-multi-results]');
+      const empty=search?.querySelector<HTMLElement>('[data-tui-multi-empty]');
+      const status=search?.querySelector<HTMLElement>('[data-tui-multi-status]');
+      const error=search?.querySelector<HTMLElement>('[data-tui-multi-invalid]');
+      const dialog=search?.querySelector<HTMLDialogElement>('[data-tui-multi-dialog]');
+      const draft=dialog?.querySelector<HTMLInputElement>('[data-tui-multi-draft]');
+      const template=search?.querySelector<HTMLTemplateElement>('[data-tui-multi-row-template]');
+      const createRow=results?.querySelector<HTMLElement>('[data-tui-multi-create]');
+      const createLabel=createRow?.querySelector<HTMLElement>('[data-tui-multi-create-label]');
+      const canCreate=Boolean(dialog&&draft&&template&&createRow&&typeof dialog.showModal==='function');
+      const options=[...select.options];
+      const initialCount=options.length;
+      const rows=results?[...results.querySelectorAll<HTMLElement>('[data-multi-row]')]:[];
+      const description=select.getAttribute('aria-describedby')??'';
+      const initialInvalid=select.getAttribute('aria-invalid');
+      const disabledAt=()=>select.matches(':disabled');
+      const keyOf=(name:string)=>name.normalize('NFKC').trim().toLocaleLowerCase();
+      const exactOption=(name:string)=>options.findIndex(option=>keyOf(option.label)===keyOf(name));
+      let activeRow=-1, previousQuery='';
+      const activate=(index=-1)=>{
+        activeRow=index;
+        for(const [i,row] of rows.entries())row.toggleAttribute('data-active',i===index);
+        createRow?.toggleAttribute('data-active',index===rows.length);
+        const node=index===rows.length?createRow:rows[index];
+        if(query&&node&&results) {
+          query.setAttribute('aria-activedescendant',node.id);
+          const panel=results.getBoundingClientRect(), item=node.getBoundingClientRect();
+          if(item.top<panel.top)results.scrollTop+=item.top-panel.top;
+          if(item.bottom>panel.bottom)results.scrollTop+=item.bottom-panel.bottom;
+        } else query?.removeAttribute('aria-activedescendant');
+      };
+      const filter=(open:boolean)=>{
+        if(!query||!results||!empty)return;
+        const typed=query.value.trim();
+        const term=keyOf(typed);
+        if(!open)query.value='';
+        for(const [i,row] of rows.entries())
+          row.hidden=open&&!keyOf(options[i].label).includes(term);
+        const offerCreate=canCreate&&open&&Boolean(term)&&exactOption(typed)<0;
+        if(createRow)createRow.hidden=!offerCreate;
+        if(offerCreate&&createLabel)createLabel.textContent=(dialog?.dataset.action??'Create')+' “'+typed+'”';
+        const hasMatches=offerCreate||rows.some(row=>!row.hidden);
+        results.hidden=!open||!hasMatches;
+        empty.hidden=!open||hasMatches;
+        query.setAttribute('aria-expanded',String(!results.hidden));
+        if(!open||(activeRow===rows.length?!offerCreate:rows[activeRow]?.hidden))activate();
+        if(open&&status)status.textContent=hasMatches?'':empty.textContent;
+      };
+      const reflectValidity=(reset=false)=>{
+        if(!query||!error)return;
+        if(reset||select.validity.valid) {
+          error.hidden=true;
+          error.textContent='';
+          if(initialInvalid!==null)query.setAttribute('aria-invalid',initialInvalid);
+          else query.removeAttribute('aria-invalid');
+          if(description)query.setAttribute('aria-describedby',description);
+          else query.removeAttribute('aria-describedby');
+        }
+      };
       const sync=()=>{
         const active=[...select.selectedOptions];
-        const selected=active.map(option=>{
+        const selected=active.map((option,index)=>{
           const item=document.createElement('li'),button=document.createElement('button');
-          button.type='button';button.className='tui-control';button.disabled=select.matches(':disabled')||option.matches(':disabled');
-          button.setAttribute('aria-label','Remove '+option.label);
+          button.type='button';button.className='tui-control';button.disabled=disabledAt()||option.matches(':disabled');
+          button.setAttribute('aria-label',(root.dataset.removeLabel??'Remove')+' '+option.label);
           button.textContent=option.label+' ×';
           item.append(button);
           button.addEventListener('click',()=>{
-            const index=active.indexOf(option);
             option.selected=false;
-            select.dispatchEvent(new Event('input',{bubbles:true}));
-            select.dispatchEvent(new Event('change',{bubbles:true}));
+            changed();
             const remaining=[...list.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
-            (remaining[Math.min(index,remaining.length-1)]??select).focus();
+            (remaining[Math.min(index,remaining.length-1)]??query??select).focus();
           });
           return item;
         });
         list.replaceChildren(...selected);
         list.hidden=!selected.length;
+        for(const [i,row] of rows.entries())row.setAttribute('aria-selected',String(options[i].selected));
+        reflectValidity();
       };
+      const changed=()=>{
+        select.dispatchEvent(new Event('input',{bubbles:true}));
+        select.dispatchEvent(new Event('change',{bubbles:true}));
+      };
+      const openCreate=()=>{
+        if(!canCreate||!query||!dialog||!draft||dialog.open||disabledAt()||createRow?.hidden)return;
+        previousQuery=query.value;
+        draft.value=previousQuery.trim().slice(0,96);
+        draft.disabled=false;
+        draft.setCustomValidity('');
+        dialog.returnValue='';
+        dialog.showModal();
+      };
+      const confirmCreate=()=>{
+        if(!dialog?.open||!draft||!template||!results||!createRow||disabledAt())return;
+        const text=draft.value.trim();
+        const match=exactOption(text);
+        if(match>=0&&!options[match].matches(':disabled')){
+          options[match].selected=true;
+          changed();
+          dialog.close('commit');
+          return;
+        }
+        const value=(dialog.dataset.prefix??'')+text;
+        if(!text||text.length>96){
+          draft.value=text;
+          draft.reportValidity();
+          return;
+        }
+        if(match>=0||options.some(option=>keyOf(option.value)===keyOf(value))){
+          draft.setCustomValidity(dialog.dataset.conflict??'Choose a different label.');
+          draft.reportValidity();
+          return;
+        }
+        const row=template.content.firstElementChild?.cloneNode(true);
+        if(!(row instanceof HTMLElement)||!row.lastElementChild)return;
+        const option=new Option(text,value,false,true);
+        row.id=results.id+'-'+rows.length;
+        row.dataset.multiRow=String(rows.length);
+        row.lastElementChild.textContent=text;
+        activate();
+        select.add(option);
+        options.push(option);
+        results.insertBefore(row,createRow);
+        rows.push(row);
+        changed();
+        dialog.close('commit');
+      };
+      if(canCreate&&dialog&&draft) {
+        dialog.querySelector('[data-tui-multi-cancel]')?.addEventListener('click',()=>dialog.close('cancel'));
+        dialog.querySelector('[data-tui-multi-confirm]')?.addEventListener('click',confirmCreate);
+        draft.addEventListener('input',()=>draft.setCustomValidity(''));
+        draft.addEventListener('keydown',event=>{
+          if(event.key==='Enter'&&!event.isComposing){event.preventDefault();confirmCreate();}
+        });
+        dialog.addEventListener('close',()=>{
+          draft.disabled=true;
+          draft.setCustomValidity('');
+          if(!query||dialog.returnValue==='reset')return;
+          const preserve=dialog.returnValue!=='commit';
+          if(document.activeElement!==query)query.focus();
+          query.value=preserve?previousQuery:'';
+          filter(preserve);
+        });
+      }
+      const choose=(i:number)=>{
+        if(i===rows.length){openCreate();return;}
+        const option=options[i];
+        if(!query||!option||disabledAt()||option.matches(':disabled')||rows[i].hidden)return;
+        option.selected=!option.selected;
+        changed();
+        query.value='';
+        filter(true);
+        activate(i);
+      };
+      if(search&&query&&results&&rows.length===options.length) {
+        const labelElement=root.querySelector('label');
+        const focused=document.activeElement===select;
+        if(labelElement)labelElement.htmlFor=query.id;
+        if(description)query.setAttribute('aria-describedby',description);
+        query.disabled=select.disabled;
+        select.hidden=true;
+        search.hidden=false;
+        query.addEventListener('focus',()=>filter(true));
+        query.addEventListener('click',()=>filter(true));
+        query.addEventListener('input',event=>{
+          if(event instanceof InputEvent&&event.isComposing)return;
+          activate();
+          filter(true);
+        });
+        query.addEventListener('compositionend',()=>{activate();filter(true);});
+        query.addEventListener('blur',()=>filter(false));
+        query.addEventListener('keydown',event=>{
+          if(event.isComposing||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey)return;
+          if(event.key==='ArrowDown'||event.key==='ArrowUp') {
+            if(event.shiftKey)return;
+            event.preventDefault();
+            if(results.hidden)filter(true);
+            const available=rows.map((row,i)=>!row.hidden&&!options[i].matches(':disabled')?i:-1).filter(i=>i>=0);
+            if(createRow&&!createRow.hidden)available.push(rows.length);
+            if(!available.length)return;
+            const i=available.indexOf(activeRow);
+            const step=event.key==='ArrowDown'?1:-1;
+            const next=i<0?(step===1?0:available.length-1):(i+step+available.length)%available.length;
+            activate(available[next]);
+          } else if(event.key==='Enter'&&!results.hidden) {
+            event.preventDefault();
+            if(activeRow>=0)choose(activeRow);
+            else if(canCreate&&query.value.trim()) {
+              const match=exactOption(query.value);
+              if(match>=0&&!options[match].matches(':disabled')){
+                options[match].selected=true;
+                changed();
+                query.value='';
+                filter(false);
+              } else openCreate();
+            }
+          } else if(event.key==='Escape'&&(!results.hidden||!empty?.hidden)) {
+            event.preventDefault();
+            filter(false);
+          }
+        });
+        results.addEventListener('mousedown',event=>event.preventDefault());
+        results.addEventListener('click',event=>{
+          if(event.target instanceof Element) {
+            if(createRow?.contains(event.target)){openCreate();return;}
+            const row=event.target.closest<HTMLElement>('[data-multi-row]');
+            if(row&&results.contains(row)&&row.dataset.multiRow!==undefined)choose(Number(row.dataset.multiRow));
+          }
+        });
+        select.addEventListener('invalid',event=>{
+          event.preventDefault();
+          if(error) {
+            error.hidden=false;
+            error.textContent=select.validationMessage;
+            query.setAttribute('aria-describedby',[description,error.id].filter(Boolean).join(' '));
+          }
+          query.setAttribute('aria-invalid','true');
+          query.focus();
+        });
+        if(focused)query.focus();
+      }
       sync();
       select.addEventListener('change',sync);
-      select.form?.addEventListener('reset',()=>window.setTimeout(sync,0));
+      select.form?.addEventListener('reset',event=>window.setTimeout(()=>{
+        if(event.defaultPrevented||!select.isConnected)return;
+        if(dialog?.open)dialog.close('reset');
+        if(draft)draft.disabled=true;
+        for(const row of rows.splice(initialCount))row.remove();
+        for(const option of options.splice(initialCount))option.remove();
+        filter(false);
+        sync();
+        reflectValidity(true);
+      },0));
     }
   }
   mountSelectionTags();
   document.addEventListener('astro:page-load',mountSelectionTags);
 </script>
 <style>
-  [data-tui-tag-list]:not([hidden]) { display:flex; flex-wrap:wrap; gap:var(--tui-space-1); padding:0; margin:0; list-style:none; }
-  [data-tui-tag-list] li { min-inline-size:0; max-inline-size:100%; }
-  [data-tui-tag-list] :global(button) { white-space:normal; overflow-wrap:anywhere; }
+  .tui-selection-field>[hidden],.tui-multi-search>[hidden]{display:none}
+  [data-tui-tag-list]:not([hidden]){display:flex;flex-wrap:wrap;gap:var(--tui-space-1);padding:0;margin:0;list-style:none}
+  [data-tui-tag-list] li{min-inline-size:0;max-inline-size:100%}
+  [data-tui-tag-list] :global(button){white-space:normal;overflow-wrap:anywhere}
+  .tui-multi-search{position:relative;min-inline-size:0}
+  .tui-multi-search>input{inline-size:100%;min-inline-size:0}
+  .tui-multi-invalid{color:var(--tui-danger);margin-block:var(--tui-space-1)}
+  .tui-multi-options{box-sizing:border-box}
+  .tui-multi-options [role="option"]:not([hidden]){
+    grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--tui-space-2);overflow-wrap:anywhere;
+  }
+  .tui-multi-mark{display:grid;place-items:center;inline-size:1.2em;block-size:1.2em;color:var(--tui-accent);line-height:1}
+  [data-indicator="box"] .tui-multi-mark{border:var(--tui-geometry-border) solid var(--tui-control-line)}
+  [aria-selected="true"]>.tui-multi-mark::before{content:'✓'}
+  [data-active]{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:calc(-1 * var(--tui-geometry-emphasis))}
+  @media(forced-colors:active){[data-active]{outline-color:Highlight}.tui-multi-mark{color:CanvasText}}
+  .tui-multi-create-dialog:modal{overflow:auto;overscroll-behavior:contain}
+  .tui-multi-create-dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
+  .tui-multi-create-dialog input{inline-size:100%;min-inline-size:0}
 </style>

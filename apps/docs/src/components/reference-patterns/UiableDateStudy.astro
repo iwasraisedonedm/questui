@@ -1,8 +1,9 @@
 ---
-import { Button, DatePicker, Dialog, Input, Label, Select, TimePicker } from 'questui';
+import { Button, DatePicker, Dialog, TimePicker } from 'questui';
 import ReferenceDateRangeSelection from './ReferenceDateRangeSelection.astro';
+import ReferenceCompactCalendar from './ReferenceCompactCalendar.astro';
 import ReferenceDateSelection from './ReferenceDateSelection.astro';
-import { referenceDateRangeSelection, referenceDateSelection } from '../../lib/catalog/reference-production.mjs';
+import { referenceDateRangeSelection, referenceDateSelection, referenceCompactCalendar } from '../../lib/catalog/reference-production.mjs';
 import UiablePersianCalendar from './UiablePersianCalendar.astro';
 import CalendarReferenceStudy from './CalendarReferenceStudy.astro';
 interface Props { id:string; family:string }
@@ -12,64 +13,25 @@ const stem='ui2-'+id;
 const cal=family==='calendar';
 const calendarCases:Record<string,number>={basic:0,'booked-dates':2,caption:7,'custom-days':1,hijri:0,multiple:3,presets:14,range:1,'right-navigation':6,time:0,'week-numbers':9};
 const index=calendarCases[variant]??0;
-const referenceDate='2026-12-01';
+const compact=referenceCompactCalendar('uiable-'+id);
 const selection=referenceDateSelection('uiable-'+id);
 const range=referenceDateRangeSelection('uiable-'+id);
-const production=selection??range;
+const production=selection??range??compact;
 const isoDates=['2026-12-02','2026-12-06','2026-12-08'];
 
 ---
-<tui-uiable-date class="tui-flow" data-ui2-date-kind={variant}>
+<div class="tui-flow" data-ui2-date-kind={variant}>
   {selection&&<ReferenceDateSelection recipe={selection} id={stem}/>}
+  {compact&&(compact.variant==='compact-persian'?<UiablePersianCalendar />:<ReferenceCompactCalendar recipe={compact}/>)}
   {range&&<ReferenceDateRangeSelection recipe={range}/>}
   {!production&&cal&&variant==='dialog'&&<Dialog id={stem} title="Schedule a local consultation" trigger="Pick appointment date" description="Only a sample date is selected. No booking is created.">
     <DatePicker label="Appointment date" id={stem+'-date'} />
     <form method="dialog"><Button size="sm" type="submit">Done</Button></form>
   </Dialog>}
-  {!production&&cal&&variant==='hijri'&&<UiablePersianCalendar />}
   {!production&&cal&&!['dialog','hijri'].includes(variant)&&<>
     <CalendarReferenceStudy id={stem} family="calendar" {index} outsideDays={variant==='basic'}
       unavailableDates={variant==='booked-dates'?isoDates:undefined} rateDisplay={variant==='custom-days'} />
     {variant==='custom-days'&&<p class="tui-type-meta">Per-day sample rates in USD.</p>}
     {variant==='time'&&<div class="tui-inline-flow"><TimePicker label="Start time" value="10:30" /><TimePicker label="End time" value="12:30" /></div>}
   </>}
-  {!production&&!cal&&variant==='natural-language'&&<form class="tui-flow" method="dialog" data-ui2-natural-date>
-    <Label for={stem}>Schedule date</Label><Input id={stem} data-date-phrase placeholder="Tomorrow or next week" autocomplete="off" />
-    <p class="tui-type-meta">Sample base: Dec 1, 2026. Supports today, tomorrow, in N days, next week, or YYYY-MM-DD.</p>
-    <Button type="submit" size="sm">Resolve sample date</Button>
-    <p role="status" class="tui-type-meta" data-ui2-date-result>No date selected.</p>
-  </form>}
-  {!production&&!cal&&!['range','natural-language'].includes(variant)&&<div class:list={['tui-flow',variant==='neutral'&&'tui-frame tui-cell-inset']}>
-    {variant==='dob'&&
-      <div class="tui-inline-flow">
-        <Select label="Birth year" data-ui2-birth-year>
-          {[1980,1990,2000,2010,2020].map(n=><option value={n} selected={n===2000}>{n}</option>)}
-        </Select>
-      </div>}
-    <DatePicker label={variant==='dob'?'Date of birth':variant==='input'?'Subscription date':'Date'} id={stem} disabled={variant==='disabled'}
-      data-ui2-date-input value={variant==='input'?'2026-12-01':variant==='dob'?'2000-01-01':undefined}
-      min={variant==='dob'?'1980-01-01':undefined} max={variant==='dob'?referenceDate:undefined}/>
-    {['time','neutral'].includes(variant)&&<TimePicker label="Time" value="09:00" />}
-  </div>}
-</tui-uiable-date>
-<script>
-  class TuiUiableDate extends HTMLElement{
-    connectedCallback(){
-      const form=this.querySelector<HTMLFormElement>('[data-ui2-natural-date]');
-      const phrase=form?.querySelector<HTMLInputElement>('[data-date-phrase]');
-      const out=form?.querySelector('[data-ui2-date-result]');
-      if(form&&phrase&&out)form.onsubmit=e=>{
-        e.preventDefault();
-        const query=phrase.value.trim().toLowerCase();
-        const amount=query==='today'?0:query==='tomorrow'?1:query==='next week'?7:/^in (\d{1,3}) days?$/.test(query)?Number(query.split(' ')[1]):null;
-        const date=amount!==null?new Date(Date.UTC(2026,11,1+amount)):/^\d{4}-\d{2}-\d{2}$/.test(query)?new Date(query+'T00:00:00Z'):null;
-        const valid=date&&Number.isFinite(date.valueOf())&&(amount!==null||date.toISOString().slice(0,10)===query);
-        out.textContent=valid&&date?'Sample date: '+date.toISOString().slice(0,10):'Could not read that date. Try tomorrow or YYYY-MM-DD.';
-      };
-      const year=this.querySelector<HTMLSelectElement>('[data-ui2-birth-year]');
-      const field=this.querySelector<HTMLInputElement>('[data-ui2-date-input]');
-      if(year&&field)year.onchange=()=>{field.value=year.value+'-01-01';field.dispatchEvent(new Event('change',{bubbles:true}));};
-    }
-  }
-  if(!customElements.get('tui-uiable-date'))customElements.define('tui-uiable-date',TuiUiableDate);
-</script>
+</div>

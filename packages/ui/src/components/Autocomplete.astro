@@ -1,8 +1,555 @@
 ---
-import type {HTMLAttributes} from 'astro/types';
-type Own={name:string;label:string;options:string[];value?:string;required?:boolean};
-type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
-const {name,label,options,value,required=false,class:className,...attributes}=Astro.props;
-const id='tui-suggest-'+crypto.randomUUID();
+import type { HTMLAttributes } from 'astro/types';
+
+type Suggestion = { value: string; description?: string };
+type Group = { label: string; options: readonly (string | Suggestion)[] };
+type Own = {
+  inputId?: string;
+  name: string;
+  label: string;
+  options?: readonly (string | Suggestion)[];
+  groups?: readonly Group[];
+  value?: string;
+  required?: boolean;
+  placeholder?: string;
+  emptyText?: string;
+  mode?: 'native' | 'list' | 'inline';
+  match?: 'contains' | 'fuzzy';
+  autoHighlight?: boolean;
+  limit?: number;
+  virtualize?: boolean;
+  asyncOptions?: { minLength?:number; debounce?:number; pendingText?:string; errorText?:string };
+};
+type Props = Omit<HTMLAttributes<'div'>, keyof Own> & Own;
+const {
+  inputId: id = 'tui-suggest-' + crypto.randomUUID(),
+  name, label, options = [], groups = [], value, required = false, placeholder,
+  emptyText = 'No suggestions found.', mode = 'native', match = 'contains',
+  autoHighlight = false, limit, asyncOptions, virtualize, class: className, ...attributes
+} = Astro.props;
+const normalizedGroups = [
+  ...(options.length ? [{label: '', options}] : []),
+  ...groups,
+].map(group => ({...group, options: group.options
+  .map(option => typeof option === 'string' ? {value: option} as Suggestion : option)
+  .filter(option => option.value.trim()),
+})).filter(group => group.options.length);
+const suggestions = [...new Set(normalizedGroups.flatMap(group => group.options.map(option => option.value)))];
+const useWindow = Boolean(virtualize&&!asyncOptions&&options.length&&!groups.length);
+const enhanced = useWindow || Boolean(asyncOptions) || mode !== 'native' && suggestions.length > 0;
+const clamp=(value:number|undefined,min:number,max:number,fallback:number)=>
+  Number.isFinite(value)?Math.min(max,Math.max(min,Math.trunc(value!))):fallback;
+const minimum=asyncOptions ? clamp(asyncOptions.minLength, 1, 30, 2) : undefined;
+const debounce=asyncOptions ? clamp(asyncOptions.debounce, 0, 1000, 250) : undefined;
+const listId = id + '-native';
 ---
-<div {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><label class="tui-field"><span class="tui-label">{label}</span><input class="tui-control w-full" name={name} list={id} value={value} required={required}/></label><datalist id={id}>{options.map(option=><option value={option}/>)}</datalist></div>
+<div {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3', className]}>
+  <tui-autocomplete class="tui-suggest-root block min-w-0" data-mode={enhanced ? asyncOptions||useWindow ? 'list' : mode : undefined} data-match={match}
+    data-highlight={autoHighlight || !asyncOptions&&!useWindow&&mode === 'inline' ? '' : undefined}
+    data-windowed={useWindow?JSON.stringify(normalizedGroups[0]?.options??[]):undefined}
+    data-minimum={minimum} data-debounce={debounce}
+    data-pending-text={asyncOptions?.pendingText} data-error-text={asyncOptions?.errorText}
+    data-limit={Number.isInteger(limit) && (limit ?? 0) > 0 ? limit : undefined}>
+    <label class="tui-field" for={id}>
+      <span class="tui-label">{label}</span>
+      <input {id} class="tui-control w-full" {name} {value} list={listId} {placeholder} {required}
+        autocomplete={enhanced ? 'off' : undefined} />
+    </label>
+    <datalist id={listId}>{(useWindow?suggestions.slice(0,24):suggestions).map(option => <option value={option}/>)}</datalist>
+    {enhanced && <div class="tui-suggest-panel" data-suggest-panel hidden>
+      <span id={id + '-label'} hidden>{label} suggestions</span>
+      <div class="tui-suggest-list" id={id + '-list'} role="listbox" aria-labelledby={id + '-label'}>
+        {asyncOptions&&<div role="presentation" data-suggest-group data-suggest-remote></div>}
+        {useWindow&&<div role="presentation" data-suggest-group data-suggest-window></div>}
+        {!asyncOptions&&!useWindow&&normalizedGroups.map((group, i) => <div role={group.label ? 'group' : 'presentation'}
+          aria-labelledby={group.label ? id + '-group-' + i : undefined} data-suggest-group>
+          {group.label && <div class="tui-suggest-group-label" id={id + '-group-' + i}>{group.label}</div>}
+          {group.options.map((option, j) => <div id={id + '-' + i + '-' + j}
+            class="tui-suggest-option" role="option" aria-selected="false" data-suggest-value={option.value}>
+            <span data-suggest-label>{option.value}</span>
+            {option.description && <span class="tui-suggest-description" data-suggest-description>{option.description}</span>}
+          </div>)}
+        </div>)}
+      </div>
+      <p class="tui-suggest-message" data-suggest-empty hidden>{emptyText}</p>
+      <p class="tui-suggest-message" data-suggest-more hidden></p>
+      {asyncOptions&&<p class="tui-suggest-message" data-suggest-note hidden></p>}
+      {useWindow&&<span data-suggest-row-probe aria-hidden="true"></span>}
+    </div>}
+    {(asyncOptions||useWindow)&&<template data-suggest-template>
+      <div class="tui-suggest-option" role="option" aria-selected="false">
+        <span data-suggest-label></span><span class="tui-suggest-description" data-suggest-description></span>
+      </div>
+    </template>}
+    {enhanced&&<span class="sr-only" data-suggest-status role="status"></span>}
+  </tui-autocomplete>
+</div>
+
+<script>
+  function fold(text: string) {
+    return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
+  }
+
+  function containsSequence(text: string, query: string) {
+    let at = 0;
+    for (const char of query) {
+      at = text.indexOf(char, at);
+      if (at < 0) return false;
+      at++;
+    }
+    return true;
+  }
+
+  function markMatch(node: HTMLElement, text: string, query: string) {
+    const start = text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
+    if (!query || start < 0) {
+      if (node.textContent !== text || node.childElementCount) node.textContent = text;
+      return;
+    }
+    const mark = document.createElement('mark');
+    mark.textContent = text.slice(start, start + query.length);
+    node.replaceChildren(text.slice(0, start), mark, text.slice(start + query.length));
+  }
+
+  class TuiAutocomplete extends HTMLElement {
+    #events?: AbortController;
+
+    connectedCallback() {
+      if (this.#events || !this.dataset.mode) return;
+      const field = this.querySelector('input');
+      const panel = this.querySelector<HTMLElement>('[data-suggest-panel]');
+      const list = this.querySelector<HTMLElement>('[role=listbox]');
+      const empty = this.querySelector<HTMLElement>('[data-suggest-empty]');
+      const more = this.querySelector<HTMLElement>('[data-suggest-more]');
+      const status = this.querySelector<HTMLElement>('[data-suggest-status]');
+      if (!field || !panel || !list || !empty || !more || !status) return;
+
+      this.#events = new AbortController();
+      const {signal} = this.#events;
+      const nativeList = field.getAttribute('list');
+      const groups = [...list.querySelectorAll<HTMLElement>('[data-suggest-group]')].map(group => ({
+        group,
+        options: [...group.querySelectorAll<HTMLElement>('[role=option]')].map(option => {
+          const label = option.querySelector<HTMLElement>('[data-suggest-label]')!;
+          const description = option.querySelector<HTMLElement>('[data-suggest-description]');
+          const value = option.dataset.suggestValue ?? '';
+          const detail = description?.textContent ?? '';
+          return {option, label, description, value, detail, folded:fold(value), foldedDetail:fold(detail)};
+        }),
+      }));
+      type Option = (typeof groups)[number]['options'][number];
+      const inline = this.dataset.mode === 'inline';
+      const fuzzy = this.dataset.match === 'fuzzy';
+      const autoHighlight = this.hasAttribute('data-highlight');
+      const limit = Number(this.dataset.limit) || Infinity;
+      const windowGroup=groups.find(item=>item.group.hasAttribute('data-suggest-window'))?.group;
+      const probe=this.querySelector<HTMLElement>('[data-suggest-row-probe]');
+      const windowOptions=this.dataset.windowed?(JSON.parse(this.dataset.windowed) as Array<{value:string;description?:string}>).map(item=>({
+        value:item.value,detail:item.description??'',folded:fold(item.value),foldedDetail:fold(item.description??''),
+      })) : [];
+      let matchedWindow=windowOptions;
+      let virtualIndex=-1;
+      let lastWindow='';
+      const remote=groups.find(item=>item.group.hasAttribute('data-suggest-remote'));
+      const template=this.querySelector<HTMLTemplateElement>('[data-suggest-template]');
+      const notice=this.querySelector<HTMLElement>('[data-suggest-note]');
+      let lookupTimer:number|undefined;
+      let request:AbortController|undefined;
+      const cancelLookup=()=>{
+        window.clearTimeout(lookupTimer);
+        request?.abort();
+        request=undefined;
+        list.removeAttribute('aria-busy');
+      };
+      let shown: Option[] = [];
+      let active: Option | undefined;
+      let completion: string | undefined;
+      let typed = field.value;
+      let composing = false;
+      let announce: number | undefined;
+      let committing = false;
+
+      field.removeAttribute('list');
+      field.setAttribute('role', 'combobox');
+      field.setAttribute('aria-controls', list.id);
+      field.setAttribute('aria-autocomplete', inline ? 'both' : 'list');
+      field.setAttribute('aria-expanded', 'false');
+
+      const clearCompletion = () => {
+        if (completion !== undefined && field.value === completion) field.value = typed;
+        completion = undefined;
+      };
+
+      const select = (next?: Option, scroll = false) => {
+        active?.option.setAttribute('aria-selected', 'false');
+        active = next;
+        if (!next) {
+          field.removeAttribute('aria-activedescendant');
+          return;
+        }
+        next.option.setAttribute('aria-selected', 'true');
+        field.setAttribute('aria-activedescendant', next.option.id);
+        if (scroll) {
+          const itemRect = next.option.getBoundingClientRect();
+          const listRect = list.getBoundingClientRect();
+          if (itemRect.bottom > listRect.bottom) list.scrollTop += itemRect.bottom - listRect.bottom;
+          else if (itemRect.top < listRect.top) list.scrollTop -= listRect.top - itemRect.top;
+        }
+      };
+
+      const place = () => {
+        if (panel.hidden) return;
+        const {top, bottom} = field.getBoundingClientRect();
+        const viewport = window.visualViewport;
+        const start = viewport?.offsetTop ?? 0;
+        const end = start + (viewport?.height ?? window.innerHeight);
+        const above = top - start;
+        const below = end - bottom;
+        panel.dataset.side = below < panel.offsetHeight && above > below ? 'above' : 'below';
+      };
+
+      const close = () => {
+        cancelLookup();
+        if(notice)notice.hidden=true;
+        clearCompletion();
+        select();
+        panel.hidden = true;
+        field.setAttribute('aria-expanded', 'false');
+        window.clearTimeout(announce);
+        status.textContent = '';
+      };
+
+      const offer = (next?: Option) => {
+        clearCompletion();
+        if (!inline || !typed || !next || next.value.length <= typed.length ||
+          !fold(next.value.slice(0, typed.length)).startsWith(fold(typed))) return;
+        completion = typed + next.value.slice(typed.length);
+        field.value = completion;
+        field.setSelectionRange(typed.length, completion.length);
+      };
+
+      const render = (withCompletion = false) => {
+        clearCompletion();
+        const terms = typed.trim();
+        const query = fold(terms);
+        let matches = 0;
+        shown = [];
+        for (const {group, options} of groups) {
+          let visible = false;
+          for (const item of options) {
+            const match = !!remote || !query || item.folded.includes(query) ||
+              (fuzzy && (item.foldedDetail.includes(query) || containsSequence(item.folded, query)
+                || containsSequence(item.foldedDetail, query)));
+            if (match) matches++;
+            item.option.hidden = !match || matches > limit;
+            if (item.option.hidden) continue;
+            shown.push(item);
+            visible = true;
+            if (fuzzy) {
+              markMatch(item.label, item.value, terms);
+              if (item.description) markMatch(item.description, item.detail, terms);
+            }
+          }
+          group.hidden = !visible;
+        }
+        panel.hidden = false;
+        if(notice)notice.hidden=true;
+        list.hidden = shown.length === 0;
+        empty.hidden = shown.length > 0;
+        field.setAttribute('aria-expanded', String(shown.length > 0));
+        list.scrollTop = 0;
+        const first = withCompletion && inline
+          ? shown.find(item => fold(item.value).startsWith(fold(typed))) ?? shown[0]
+          : shown[0];
+        select(autoHighlight ? first : undefined);
+        if (withCompletion) offer(first);
+        const hidden = matches - shown.length;
+        const note = hidden > 0 ? `${hidden} more ${hidden === 1 ? 'result' : 'results'}. Type a more specific query.` : '';
+        more.hidden = !note;
+        more.textContent = note;
+        place();
+        window.clearTimeout(announce);
+        announce = window.setTimeout(() => {
+          status.textContent = matches ? `${shown.length} ${shown.length === 1 ? 'suggestion' : 'suggestions'}. ${note}`.trim()
+            : empty.textContent;
+        }, 250);
+      };
+
+      const mountWindow=(scroll=false)=>{
+        if(!windowGroup||!probe||!template||panel.hidden||!matchedWindow.length)return;
+        const height=probe.getBoundingClientRect().height;
+        if(height<1)return;
+        windowGroup.style.blockSize=(height*matchedWindow.length)+'px';
+        if(scroll&&virtualIndex>=0){
+          const top=virtualIndex*height;
+          if(top<list.scrollTop)list.scrollTop=top;
+          else if(top+height>list.scrollTop+list.clientHeight)list.scrollTop=top+height-list.clientHeight;
+        }
+        const start=Math.max(0,Math.floor(list.scrollTop/height)-4);
+        const end=Math.min(matchedWindow.length,Math.ceil((list.scrollTop+list.clientHeight)/height)+4);
+        const key=start+':'+end+':'+virtualIndex+':'+height;
+        if(key===lastWindow)return;
+        lastWindow=key;
+        const indices=Array.from({length:end-start},(_,i)=>start+i);
+        if(virtualIndex>=0&&(virtualIndex<start||virtualIndex>=end))indices.push(virtualIndex);
+        indices.sort((a,b)=>a-b);
+        const rows:Option[]=[];
+        for(const index of indices){
+          const item=matchedWindow[index];
+          const option=template.content.firstElementChild?.cloneNode(true) as HTMLElement|undefined;
+          if(!option)break;
+          option.id=list.id+'-window-'+index;
+          option.style.insetBlockStart=(index*height)+'px';
+          option.setAttribute('aria-posinset',String(index+1));
+          option.setAttribute('aria-setsize',String(matchedWindow.length));
+          const label=option.querySelector<HTMLElement>('[data-suggest-label]')!;
+          const description=option.querySelector<HTMLElement>('[data-suggest-description]');
+          label.textContent=item.value;
+          label.title=item.value;
+          if(description){description.textContent=item.detail;description.hidden=!item.detail;}
+          rows.push({...item,option,label,description});
+        }
+        select();
+        windowGroup.replaceChildren(...rows.map(item=>item.option));
+        shown=rows;
+        if(virtualIndex>=0)select(rows.find(item=>item.option.id===list.id+'-window-'+virtualIndex));
+      };
+      const renderVirtual=()=>{
+        const query=fold(typed.trim());
+        matchedWindow=windowOptions.filter(item=>!query||item.folded.includes(query)
+          ||(fuzzy&&(item.foldedDetail.includes(query)||containsSequence(item.folded,query)||containsSequence(item.foldedDetail,query))));
+        const count=matchedWindow.length;
+        if(limit<matchedWindow.length)matchedWindow=matchedWindow.slice(0,limit);
+        const open=matchedWindow.length>0;
+        lastWindow='';
+        virtualIndex=autoHighlight&&open?0:-1;
+        select();
+        shown=[];
+        panel.hidden=false;
+        list.hidden=!open;
+        empty.hidden=open;
+        more.hidden=!open;
+        const cap=count!==matchedWindow.length?(' · '+matchedWindow.length+' shown'):'';
+        more.textContent=count+' matching '+(count===1?'suggestion':'suggestions')+cap;
+        field.setAttribute('aria-expanded',String(open));
+        list.scrollTop=0;
+        mountWindow();
+        place();
+        window.clearTimeout(announce);
+        announce=window.setTimeout(()=>{status.textContent=open?more.textContent:empty.textContent;},250);
+      };
+      if(windowGroup){
+        list.addEventListener('scroll',()=>mountWindow(),{signal,passive:true});
+        const resize=new ResizeObserver(()=>mountWindow());
+        if(probe)resize.observe(probe);
+        resize.observe(list);
+        signal.addEventListener('abort',()=>resize.disconnect(),{once:true});
+      }
+      const queryOrRender=(offerCompletion=false)=>{
+        if(windowGroup){renderVirtual();return;}
+        if(!remote||!template||!notice){render(offerCompletion);return;}
+        cancelLookup();
+        clearCompletion();
+        select();
+        shown=[];
+        remote.options=[];
+        remote.group.replaceChildren();
+        window.clearTimeout(announce);
+        status.textContent='';
+        const query=typed.trim();
+        if(query.length<Number(this.dataset.minimum)){close();return;}
+        panel.hidden=false;
+        list.hidden=true;
+        empty.hidden=true;
+        more.hidden=true;
+        notice.hidden=false;
+        notice.textContent=this.dataset.pendingText??'Searching…';
+        field.setAttribute('aria-expanded','false');
+        list.setAttribute('aria-busy','true');
+        place();
+        const job=new AbortController();
+        request=job;
+        lookupTimer=window.setTimeout(async()=>{
+          const responses:Array<Promise<unknown>>=[];
+          this.dispatchEvent(new CustomEvent('tui-autocomplete-query',{bubbles:true,detail:{
+            query, signal:job.signal,
+            respondWith:(response:Promise<unknown>)=>{if(!responses.length)responses.push(response);},
+          }}));
+          try{
+            if(!responses.length)throw new Error('No suggestion source');
+            const results=await responses[0];
+            if(request!==job||job.signal.aborted)return;
+            if(!Array.isArray(results))throw new Error('Invalid suggestions');
+            const items:Option[]=[];
+            const seen=new Set<string>();
+            for(const raw of results){
+              if(!raw||typeof raw!=='object'||typeof raw.value!=='string')continue;
+              const value=raw.value.trim().slice(0,240);
+              if(!value||seen.has(value))continue;
+              if(items.length>=200)break;
+              seen.add(value);
+              const detail=typeof raw.description==='string'?raw.description.slice(0,360):'';
+              const option=template.content.firstElementChild?.cloneNode(true) as HTMLElement|undefined;
+              if(!option)break;
+              option.id=list.id+'-remote-'+items.length;
+              const label=option.querySelector<HTMLElement>('[data-suggest-label]')!;
+              const description=option.querySelector<HTMLElement>('[data-suggest-description]');
+              label.textContent=value;
+              if(description){description.textContent=detail;description.hidden=!detail;}
+              items.push({option,label,description,value,detail,folded:fold(value),foldedDetail:fold(detail)});
+            }
+            remote.options=items;
+            remote.group.replaceChildren(...items.map(item=>item.option));
+            list.removeAttribute('aria-busy');
+            render();
+          }catch{
+            if(request!==job||job.signal.aborted)return;
+            list.removeAttribute('aria-busy');
+            notice.textContent=this.dataset.errorText??'Suggestions unavailable. Type again to retry.';
+            status.textContent=notice.textContent;
+            place();
+          }finally{
+            if(request===job)request=undefined;
+          }
+        },Number(this.dataset.debounce)||0);
+      };
+      const accept = (item: Option) => {
+        completion = undefined;
+        typed = item.value;
+        field.value = typed;
+        field.setSelectionRange(typed.length, typed.length);
+        close();
+        committing = true;
+        field.dispatchEvent(new Event('input', {bubbles: true}));
+        field.dispatchEvent(new Event('change', {bubbles: true}));
+        committing = false;
+      };
+      window.addEventListener('scroll', place, {signal, passive:true, capture:true});
+      window.addEventListener('resize', place, {signal, passive:true});
+      window.visualViewport?.addEventListener('resize', place, {signal, passive:true});
+      field.addEventListener('click', () => {
+        if (!panel.hidden || composing) return;
+        typed = field.value;
+        queryOrRender();
+      }, {signal});
+      field.addEventListener('blur', close, {signal});
+      field.addEventListener('input', event => {
+        const inputEvent = event as InputEvent;
+        if (composing || inputEvent.isComposing || committing) return;
+        completion = undefined;
+        typed = field.value;
+        if (document.activeElement !== field) return;
+        queryOrRender(inputEvent.inputType === 'insertText' && field.selectionEnd === typed.length);
+      }, {signal});
+      field.addEventListener('compositionstart', () => {
+        close();
+        composing = true;
+      }, {signal});
+      field.addEventListener('compositionend', () => {
+        composing = false;
+        typed = field.value;
+        queryOrRender();
+      }, {signal});
+      field.addEventListener('keydown', event => {
+        if (composing || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        if (event.key === 'Escape' && !panel.hidden) {
+          event.preventDefault();
+          close();
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          if(windowGroup){
+            const down=event.key==='ArrowDown';
+            if(panel.hidden){typed=field.value;renderVirtual();virtualIndex=-1;}
+            if(!matchedWindow.length)return;
+            virtualIndex=virtualIndex<0?(down?0:matchedWindow.length-1):
+              Math.max(0,Math.min(matchedWindow.length-1,virtualIndex+(down?1:-1)));
+            mountWindow(true);
+            return;
+          }
+          if (panel.hidden) {
+            typed = field.value;
+            queryOrRender();
+            select(event.key === 'ArrowDown' ? shown[0] : shown.at(-1), true);
+            return;
+          }
+          clearCompletion();
+          const index = active ? shown.indexOf(active) : -1;
+          const next = index === -1 ? event.key === 'ArrowDown' ? 0 : shown.length - 1
+            : Math.max(0, Math.min(shown.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)));
+          select(shown[next], true);
+        } else if (event.key === 'Enter' && !panel.hidden && active) {
+          event.preventDefault();
+          accept(active);
+        } else if (completion && active && event.key === (getComputedStyle(field).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight')) {
+          event.preventDefault();
+          accept(active);
+        } else if (completion && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+          clearCompletion();
+        }
+      }, {signal});
+      field.form?.addEventListener('reset', () => {
+        close();
+        queueMicrotask(() => { typed = field.value; });
+      }, {signal});
+      field.form?.addEventListener('submit', close, {signal, capture: true});
+      list.addEventListener('mousedown', event => {
+        if (event.target instanceof Element && event.target.closest('[role=option]')) event.preventDefault();
+      }, {signal});
+      list.addEventListener('click', event => {
+        if (!(event.target instanceof Element)) return;
+        const target = event.target.closest('[role=option]');
+        const item = shown.find(option => option.option === target);
+        if (item) accept(item);
+      }, {signal});
+      signal.addEventListener('abort', () => {
+        close();
+        if (nativeList) field.setAttribute('list', nativeList);
+        for (const attr of ['role','aria-controls','aria-autocomplete','aria-expanded']) field.removeAttribute(attr);
+      }, {once: true});
+    }
+
+    disconnectedCallback() {
+      this.#events?.abort();
+      this.#events = undefined;
+    }
+  }
+
+  if (!customElements.get('tui-autocomplete')) customElements.define('tui-autocomplete', TuiAutocomplete);
+</script>
+
+<style>
+  .tui-suggest-root { position: relative; }
+  .tui-suggest-panel {
+    position: absolute; inset-inline: 0; inset-block-start: 100%; z-index: 5;
+    border: var(--tui-semantic-border-normal,1px) solid var(--tui-line);
+    background: var(--tui-bg);
+  }
+  .tui-suggest-list { max-block-size: min(15rem,40dvb); overflow-y: auto; overscroll-behavior: contain; }
+  .tui-suggest-panel[data-side="above"] { inset-block-start: auto; inset-block-end: 100%; }
+  .tui-suggest-group-label, .tui-suggest-message {
+    margin: 0; padding: var(--tui-space-1) var(--tui-space-2); color: var(--tui-muted); overflow-wrap: anywhere;
+  }
+  .tui-suggest-group-label { background: var(--tui-panel); font-weight: 600; }
+  .tui-suggest-group-label, .tui-suggest-message:not([data-suggest-empty]) { border-block-start: 1px solid var(--tui-line); }
+  .tui-suggest-option {
+    padding: var(--tui-space-1) var(--tui-space-2); min-block-size: 1.5rem; cursor: pointer; overflow-wrap: anywhere;
+    border-inline-start: 1px solid transparent;
+  }
+  .tui-suggest-option:hover, .tui-suggest-option[aria-selected="true"] {
+    color: var(--tui-text); background: var(--tui-panel); border-inline-start-color: var(--tui-accent);
+  }
+  [data-suggest-row-probe] { position:absolute; visibility:hidden; block-size:var(--tui-control-sm); }
+  [data-suggest-window] { position:relative; }
+  [data-suggest-window] .tui-suggest-option {
+    position:absolute; inset-inline:0; block-size:var(--tui-control-sm); display:flex; align-items:center; gap:var(--tui-space-2);
+  }
+  [data-suggest-window] :is([data-suggest-label],[data-suggest-description]) { min-inline-size:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  [data-suggest-window] [data-suggest-label] { flex:1; }
+  [data-suggest-window] [data-suggest-description] { max-inline-size:48%; }
+  .tui-suggest-description[hidden] { display:none; }
+  .tui-suggest-description { display: block; color: var(--tui-muted); font-size: .8125rem; }
+  .tui-suggest-option :global(mark) { color: var(--tui-text); background: transparent; text-decoration: underline; font-weight: 700; }
+  @media (forced-colors: active) {
+    .tui-suggest-option[aria-selected="true"] { outline: 1px solid Highlight; outline-offset: -1px; }
+  }
+</style>

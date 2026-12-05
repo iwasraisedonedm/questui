@@ -9,7 +9,9 @@ export type CalendarEvent = {
 };
 export function parseDate(value: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const d = new Date(value + 'T00:00:00Z');
+  const [year, month, day] = value.split('-').map(Number);
+  const d = new Date(0);
+  d.setUTCFullYear(year!, month! - 1, day!);
   return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value ? d : null;
 }
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
@@ -25,6 +27,13 @@ export function monthStart(d: Date) {
 }
 export function weekStart(d: Date, firstDay: 0 | 1) {
   return shiftDate(d, -((d.getUTCDay() - firstDay + 7) % 7));
+}
+export function calendarWeekNumber(start: Date, firstDay: 0 | 1) {
+  // US weeks use the Saturday's year; ISO weeks use the Thursday's year.
+  const reference = shiftDate(start, firstDay === 1 ? 3 : 6);
+  const january = new Date(reference);
+  january.setUTCMonth(0, firstDay === 1 ? 4 : 1);
+  return Math.round((start.getTime() - weekStart(january, firstDay).getTime()) / 604800000) + 1;
 }
 export function dateLabel(d: Date, options: Intl.DateTimeFormatOptions = { dateStyle: 'full' }) {
   return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(d);

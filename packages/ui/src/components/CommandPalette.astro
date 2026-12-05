@@ -1,12 +1,28 @@
 ---
-type Command = { label: string; href: string; keywords?: string; description?: string; shortcut?: string; disabled?: boolean; group?: string };
-type Props = { commands: Command[]; label?: string; trigger?: string; id?: string; class?: string; hotkey?: boolean; presentation?: 'dialog'|'inline'; resultsSize?: 'standard'|'compact'; placeholder?: string; emptyMessage?: string };
-const { commands, label = 'Command palette', trigger = 'Open commands', id, hotkey = false, presentation='dialog', resultsSize='standard',placeholder='Search commands…',emptyMessage='No matching commands', class: className } = Astro.props;
+import Avatar from './Avatar.astro';
+import Badge from './Badge.astro';
+type Command = { label: string; href: string; keywords?: string; description?: string; shortcut?: string; binding?: string; marker?: string; disabled?: boolean; group?: string; ranks?: Record<string,number>;
+  portrait?:{initials:string;src?:string};
+  status?:{label:string;tone?:'neutral'|'accent'|'success'|'warning'|'danger'};
+};
+type SortOption = { key:string; label:string };
+type Props = { commands: Command[]; label?: string; description?:string; trigger?: string; id?: string; class?: string; hotkey?: boolean; presentation?: 'dialog'|'inline'; resultsSize?: 'standard'|'compact'; scopedShortcuts?: boolean; filters?: boolean; sortOptions?: readonly SortOption[]; placeholder?: string; emptyMessage?: string };
+const { commands, label = 'Command palette', description, trigger = 'Open commands', id, hotkey = false, presentation='dialog', resultsSize='standard',scopedShortcuts=false,filters=false,sortOptions=[],placeholder='Search commands…',emptyMessage='No matching commands', class: className } = Astro.props;
 const dialogId = id ?? `tui-command-${crypto.randomUUID()}`;
 const Shell=presentation==='inline'?'section':'dialog';
+const bindingFor = (command: Command) => scopedShortcuts && !command.disabled && /^[a-z]$/i.test(command.binding ?? '') ? command.binding?.toLowerCase() : undefined;
+const bindingCounts = new Map<string,number>();
+for (const command of commands) {
+  const key = bindingFor(command);
+  if (key) bindingCounts.set(key,(bindingCounts.get(key) ?? 0)+1);
+}
+const hasBindings = [...bindingCounts.values()].some(count=>count===1);
+const categories = filters ? [...new Set(commands.map(command=>command.group?.trim()).filter((group):group is string=>!!group))] : [];
+const availableSorts = filters ? sortOptions.filter(({key,label},index)=>key.trim()&&label.trim()&&
+  sortOptions.findIndex(option=>option.key===key)===index&&commands.some(command=>Number.isFinite(command.ranks?.[key]))) : [];
 const buckets=new Map<string,Command[]>();
 for(const command of commands){
-  const name=command.group?.trim()??'';
+  const name=filters?'':command.group?.trim()??'';
   const rows=buckets.get(name)??[];
   rows.push(command);
   buckets.set(name,rows);
@@ -14,19 +30,47 @@ for(const command of commands){
 ---
 <tui-command-palette class:list={['tui-command-palette', className]} data-command-empty={emptyMessage}>
   {presentation==='dialog'&&<button hidden type="button" class="tui-nav-trigger" data-open aria-haspopup="dialog" aria-controls={dialogId} aria-keyshortcuts={hotkey ? 'Control+K Meta+K' : undefined}><span>{trigger}</span>{hotkey && <kbd aria-hidden="true">Ctrl/⌘ K</kbd>}</button>}
-  <Shell id={dialogId} aria-labelledby={dialogId + '-title'} class="tui-command-palette__dialog" data-inline={presentation==='inline'?true:undefined}>
+  <Shell id={dialogId} aria-labelledby={dialogId + '-title'} aria-describedby={description?dialogId+'-description':undefined} class="tui-command-palette__dialog" data-inline={presentation==='inline'?true:undefined}>
     <header><h2 id={dialogId + '-title'}>{label}</h2>{presentation==='dialog'&&<button type="button" data-close aria-label="Close command palette">×</button>}</header>
+    {description&&<p id={dialogId+'-description'} class="tui-command-description tui-type-meta">{description}</p>}
     <input hidden type="search" data-query class="tui-control" aria-label="Search commands" {placeholder} autocomplete="off" />
+    {hasBindings&&<p hidden data-shortcut-help class="tui-nav-muted">From a result, press its shown Alt + Shift shortcut.</p>}
+    {filters&&(categories.length>0||availableSorts.length>0)&&<div hidden data-command-filters>
+      {categories.length>0&&<fieldset>
+        <legend>Category</legend>
+        <label><input type="radio" name={dialogId+'-category'} value="" data-category-choice checked/>All</label>
+        {categories.map(category=><label><input type="radio" name={dialogId+'-category'} value={category} data-category-choice/>{category}</label>)}
+      </fieldset>}
+      {availableSorts.length>0&&<fieldset>
+        <legend>Sort by</legend>
+        <label><input type="radio" name={dialogId+'-order'} value="" data-sort-choice checked/>Recommended</label>
+        {availableSorts.map(({label},index)=><label><input type="radio" name={dialogId+'-order'} value={index} data-sort-choice/>{label}</label>)}
+      </fieldset>}
+    </div>}
     <div class="tui-command-palette__results" data-results data-results-size={resultsSize}>
       {[...buckets].map(([group,entries],index)=><div data-command-group>
         {group&&<p class="tui-command-group-label" id={dialogId+'-group-'+index}>{group}</p>}
         <ul role="list" aria-labelledby={group?dialogId+'-group-'+index:undefined}>
-          {entries.map(({ label, href, keywords, description, shortcut, disabled }) => (
-            <li data-command data-search={[label, keywords, description, shortcut, group].filter(Boolean).join(' ')}>
+          {entries.map(command => {
+            const { label, href, keywords, description, shortcut, disabled, marker, portrait, status } = command;
+            const key = bindingFor(command);
+            const binding = key && bindingCounts.get(key) === 1 ? key : undefined;
+            const hint = binding ? 'Alt+Shift+'+binding.toUpperCase() : shortcut;
+            const category=command.group?.trim();
+            const ranks=availableSorts.map(({key})=>Number.isFinite(command.ranks?.[key])?command.ranks?.[key]:null);
+            return <li data-command data-category={filters?category:undefined} data-ranks={ranks.length?JSON.stringify(ranks):undefined}
+              data-search={[label, keywords, description, status?.label, hint, category].filter(Boolean).join(' ')}>
               {disabled ? <span aria-disabled="true"><span>{label}{description && <small>{description}</small>}</span><small>Unavailable</small></span> :
-                <a href={href}><span>{label}{description && <small>{description}</small>}</span>{shortcut && <kbd>{shortcut}</kbd>}</a>}
-            </li>
-          ))}
+                <a href={href} data-command-rich={portrait||status?true:undefined} data-binding={binding} aria-keyshortcuts={binding?hint:undefined}>
+                  <span class="tui-command-title">
+                    {portrait?<Avatar initials={portrait.initials} src={portrait.src} size="sm" aria-hidden="true"/>:marker&&<span class="tui-command-marker" aria-hidden="true">{marker}</span>}
+                    <span>{label}{description && <small>{description}</small>}</span>
+                  </span>
+                  {status&&<Badge size="xs" tone={status.tone}>{status.label}</Badge>}
+                  {hint && <kbd aria-hidden={binding?'true':undefined}>{hint}</kbd>}
+                </a>}
+            </li>;
+          })}
         </ul>
       </div>)}
     </div>
@@ -50,23 +94,46 @@ for(const command of commands){
       const surface=this.querySelector<HTMLElement>('.tui-command-palette__dialog');
       if (!surface || !query || !status || (dialog&&typeof dialog.showModal!=='function')) return;
       query.hidden=false;
+      const help=this.querySelector<HTMLElement>('[data-shortcut-help]');
+      if(help)help.hidden=false;
       if(trigger)trigger.hidden=false;
+      const filters = this.querySelector<HTMLElement>('[data-command-filters]');
+      const sortList = filters ? this.querySelector<HTMLUListElement>('[data-results] ul') : null;
+      if(filters)filters.hidden=false;
       const controller = new AbortController(); this.cleanup = controller; const signal = controller.signal;
       const rows = Array.from(this.querySelectorAll<HTMLElement>('[data-command]'));
       const groups=[...this.querySelectorAll<HTMLElement>('[data-command-group]')].map(el=>({el,rows:[...el.querySelectorAll<HTMLElement>('[data-command]')]}));
       let opener: HTMLElement | undefined;
-      const links = () => rows.filter(row => !row.hidden).flatMap(row => Array.from(row.querySelectorAll<HTMLAnchorElement>('a[href]')));
+      const links = () => [...this.querySelectorAll<HTMLAnchorElement>('[data-command]:not([hidden]) > a[href]')];
       const filter = () => {
         const terms = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+        const category = filters?.querySelector<HTMLInputElement>('[data-category-choice]:checked')?.value;
         rows.forEach(row => {
           const text = (row.dataset.search ?? '').toLocaleLowerCase();
-          row.hidden = !terms.every(term => text.includes(term));
+          row.hidden = !!(category && row.dataset.category !== category) || !terms.every(term => text.includes(term));
         });
         for(const {el,rows} of groups)el.hidden=rows.every(row=>row.hidden);
         const count = links().length;
         status.textContent = count ? count + (count === 1 ? ' command available' : ' commands available') :
           rows.some(row => !row.hidden) ? 'No available commands' : this.dataset.commandEmpty??'No matching commands';
       };
+      if (filters && sortList) {
+        const values = new Map(rows.map(row=>[row,JSON.parse(row.dataset.ranks ?? '[]') as (number|null)[]]));
+        const reorder = () => {
+          const order=filters.querySelector<HTMLInputElement>('[data-sort-choice]:checked')?.value;
+          if (order === undefined) return;
+          const index=Number(order);
+          const score=(row:HTMLElement)=>values.get(row)?.[index] ?? -Infinity;
+          const next = order==='' ? rows : [...rows].sort((a,b)=>score(a)===score(b)?0:score(a)>score(b)?-1:1);
+          sortList.append(...next);
+        };
+        filters.addEventListener('change',event=>{
+          if(event.target instanceof HTMLInputElement && event.target.hasAttribute('data-sort-choice'))reorder();
+          filter();
+        },{signal});
+        reorder();
+        filter();
+      }
       const open = (from?: HTMLElement) => {
         if (!dialog || dialog.open) return;
         opener = from;
@@ -100,9 +167,14 @@ for(const command of commands){
         if (!event.defaultPrevented && event.target instanceof Element && event.target.closest('[data-command] a')) dialog.close();
       }, { signal });
       surface.addEventListener('keydown', event => {
-        if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
+        if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
         const active = document.activeElement;
         const options = links();
+        if (help && event.altKey && event.shiftKey && !event.getModifierState('AltGraph') && !event.ctrlKey && !event.metaKey && !event.repeat && options.includes(active as HTMLAnchorElement)) {
+          const command = options.find(option=>option.dataset.binding===event.key.toLowerCase());
+          if (command) { event.preventDefault(); command.click(); return; }
+        }
+        if (!['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
         if (!options.length || (active !== query && !options.includes(active as HTMLAnchorElement))) return;
         if (event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
         if (active === query && ['Home','End'].includes(event.key)) return;
@@ -131,8 +203,30 @@ for(const command of commands){
   tui-command-palette { display:block; min-inline-size:0; }
   [hidden] { display:none; }
   [data-inline] { position:static; inline-size:100%; max-block-size:none; margin:0; }
+  [data-command-filters]:not([hidden]) {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16ch),1fr));
+    gap:var(--tui-space-2); padding:var(--tui-space-2);
+    border-block-end:var(--tui-geometry-border) solid var(--tui-line);
+  }
+  [data-command-filters] fieldset {
+    min-inline-size:0; margin:0; padding:var(--tui-space-1) var(--tui-space-2);
+    border:var(--tui-geometry-border) solid var(--tui-line);
+  }
+  [data-command-filters] legend { color:var(--tui-muted); font-size:var(--tui-type-xs); }
+  [data-command-filters] label {
+    display:flex; min-block-size:24px; align-items:center; gap:var(--tui-space-1); overflow-wrap:anywhere;
+  }
+  .tui-command-palette__dialog [data-command-filters] input { inline-size:auto; flex:none; accent-color:var(--tui-accent); }
   [data-results] ul, .tui-command-fallback { margin:0; padding:0; list-style:none; }
   [data-results-size=compact] { max-block-size:8lh; }
   .tui-command-group-label { padding:var(--tui-space-1) var(--tui-space-2); color:var(--tui-muted); font-size:var(--tui-type-xs); border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+  .tui-command-title { display:flex; min-inline-size:0; align-items:baseline; gap:var(--tui-space-2); }
+  .tui-command-description { padding:var(--tui-space-2); margin:0; }
+  [data-command-rich] { flex-wrap:wrap; align-items:center; }
+  [data-command-rich] .tui-command-title { align-items:center; overflow-wrap:anywhere; }
+  [data-command-rich] :global(.tui-avatar) { flex:none; }
+  [data-command-rich] :global([data-badge-size]) { white-space:normal; }
+  .tui-command-marker { color:var(--tui-muted); min-inline-size:1.5ch; flex:none; }
+  [data-binding] kbd { flex:none; }
   .tui-command-fallback a { display:block; padding:var(--tui-space-1) var(--tui-space-2); text-decoration:underline; }
 </style>

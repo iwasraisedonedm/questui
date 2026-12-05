@@ -1,21 +1,21 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'span'> & { content: string; placement?: 'top' | 'bottom' | 'left' | 'right' };
-const { content, placement = 'top', class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'span'> & { content: string; placement?: 'top' | 'bottom' | 'left' | 'right'; visualOnly?: boolean; align?: 'center' | 'start' };
+const { content, placement = 'top', visualOnly=false, align='center', class: className, ...attributes } = Astro.props;
 const horizontal = placement === 'left' || placement === 'right' ? placement : undefined;
 const tooltipId = `tui-tooltip-${crypto.randomUUID()}`;
 ---
-<span {...attributes} tabindex={attributes.tabindex ?? 0} class:list={['tui-tooltip', `tui-tooltip--${placement}`, className]} aria-describedby={tooltipId} data-tui-tooltip data-tui-tooltip-side={horizontal} data-tui-tooltip-resolved={horizontal}><slot /><span role="tooltip" id={tooltipId} class="tui-tooltip__content"><slot name="content">{content}</slot></span></span>
+<span {...attributes} tabindex={attributes.tabindex ?? (visualOnly?undefined:0)} class:list={['tui-tooltip', `tui-tooltip--${placement}`, className]} aria-describedby={visualOnly?undefined:tooltipId} data-tui-tooltip-visual={visualOnly?true:undefined} data-tui-tooltip-align={!horizontal&&align==='start'?'start':undefined} data-tui-tooltip data-tui-tooltip-side={horizontal} data-tui-tooltip-resolved={horizontal}><slot /><span role={visualOnly?undefined:"tooltip"} aria-hidden={visualOnly?"true":undefined} id={tooltipId} class="tui-tooltip__content"><slot name="content">{content}</slot></span></span>
 <script>
   for (const tooltip of document.querySelectorAll<HTMLElement>('[data-tui-tooltip]')) {
-    const description=tooltip.querySelector<HTMLElement>(':scope > [role="tooltip"]');
+    const description=tooltip.querySelector<HTMLElement>(':scope > .tui-tooltip__content');
     if(!description) continue;
     const controls = [...tooltip.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
-      .filter(control=>control.closest('[data-tui-tooltip]')===tooltip && !control.closest('[role="tooltip"]'));
+      .filter(control=>control.closest('[data-tui-tooltip]')===tooltip && !description.contains(control));
     if(controls.length) {
       tooltip.removeAttribute('tabindex');
       tooltip.removeAttribute('aria-describedby');
-      for(const control of controls) {
+      if(!tooltip.hasAttribute('data-tui-tooltip-visual')) for(const control of controls) {
         const ids = new Set(control.getAttribute('aria-describedby')?.split(/\s+/).filter(Boolean) ?? []);
         ids.add(description.id);
         control.setAttribute('aria-describedby', [...ids].join(' '));
@@ -82,6 +82,10 @@ const tooltipId = `tui-tooltip-${crypto.randomUUID()}`;
     pointer-events:auto;
   }
   [data-tui-tooltip][data-tui-tooltip-dismissed] > .tui-tooltip__content { opacity:0; }
+  [data-tui-tooltip-align=start] > .tui-tooltip__content {
+    inset-inline:0 auto; max-inline-size:min(12rem, calc(100vw - var(--tui-space-6)));
+    overflow-wrap:anywhere; transform:none;
+  }
   .tui-tooltip__content::before {
     content:"";
     position:absolute;

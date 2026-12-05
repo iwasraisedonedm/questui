@@ -1,6 +1,6 @@
 ---
-import { Badge, Button, Heading, Input, InputGroup, Spinner, Table, TypographyBlock } from 'questui';
-import { referenceHeadingVariant, referenceMeasuredState, referenceSpinnerVariant, referenceTypography, referenceNativeFieldOrLoading } from '../../lib/catalog/reference-production.mjs';
+import { Badge, Button, EmptyState, Heading, Input, InputGroup, Spinner, Table, Typewriter, TypographyBlock } from 'questui';
+import { referenceHeadingVariant, referenceMeasuredState, referenceSpinnerVariant, referenceTypography, referenceNativeFieldOrLoading, referenceLoadingEmpty } from '../../lib/catalog/reference-production.mjs';
 interface Props {id:string;family:string}
 const {id,family}=Astro.props,variant=id.slice(family.length+1);
 const text=family==='typography';
@@ -10,6 +10,7 @@ const spinner=referenceSpinnerVariant('uiable-'+id);
 const measured=referenceMeasuredState('uiable-'+id);
 const glyph=measured?.exportName==='Spinner' ? measured.props : {};
 const loadingRecipe=referenceNativeFieldOrLoading('uiable-'+id);
+const emptyRecipe=referenceLoadingEmpty('uiable-'+id);
 const typeRecipe=referenceTypography('uiable-'+id);
 ---
 <tui-uiable-type class="tui-flow" data-ui3-type={variant}>
@@ -27,14 +28,24 @@ const typeRecipe=referenceTypography('uiable-'+id);
 {variant==='small'&&<div class="tui-flow"><span class="tui-type-meta">Operator contact</span><p>operator@example.invalid</p></div>}
 </TypographyBlock>}
 {text&&variant==='table'&&<Table {...(typeRecipe?.exportName==='Table'?typeRecipe.props:{})} caption="Readout before and after"><thead><tr><th scope="col">Queue</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody><tr><th scope="row">Review</th><td>12</td><td>4</td></tr><tr><th scope="row">Verify</th><td>8</td><td>5</td></tr></tbody></Table>}
-{text&&variant==='typewriter'&&<div class="tui-flow">
-  <p data-ui3-typewriter aria-hidden="true">Local workspace ready.</p><span class="sr-only">Local workspace ready.</span>
-  <Button size="sm" variant="outline" data-ui3-type-replay>Replay sample</Button>
+{typeRecipe?.exportName==='Typewriter'&&<div class="tui-flow">
+  <Heading level={3} data-ui3-typewriter><Typewriter {...typeRecipe.props} text="Workspace ready for reconciliation."/></Heading>
+  <Button size="sm" variant="outline" data-ui3-type-replay>Replay heading</Button>
 </div>}
 {spinner&&<Spinner {...spinner} label="Loading sample" />}
 {!text&&variant==='badge'&&<div class="tui-inline-flow">{['Syncing','Updating','Processing'].map(label=><Badge class="gap-1"><Spinner {...(loadingRecipe?.exportName==='Spinner'?loadingRecipe.props:{})}/>{label}</Badge>)}</div>}
 {!text&&variant==='button'&&<div class="tui-inline-flow"><Button size="sm" disabled aria-busy="true"><Spinner size="sm" aria-hidden="true"/>Checking</Button><Button size="sm" variant="outline" disabled aria-busy="true">Preparing <Spinner size="sm" aria-hidden="true"/></Button></div>}
-{!text&&variant==='empty'&&<div class="tui-frame tui-cell-inset tui-flow"><Spinner variant="square" size="lg" label="Processing sample"/><strong>Processing your example</strong><p data-ui3-processing class="tui-type-meta" role="status">Local preview is pending.</p><Button size="sm" variant="outline" data-load-cancel>Cancel sample</Button></div>}
+{emptyRecipe&&<div class="tui-flow" data-catalog-load>
+  <EmptyState {...emptyRecipe.props} label="Reference inventory" description="Load the current published reference index." data-catalog-panel aria-busy="false">
+    <span slot="media">
+      <span data-load-standby aria-hidden="true">[ INDEX ]</span>
+      <span data-load-spin hidden><Spinner variant="square" aria-hidden="true" size="md" /></span>
+    </span>
+    <Button slot="actions" size="sm" variant="outline" data-load-catalog hidden>Load catalog</Button>
+    <noscript slot="actions"><a class="underline" href="/reference-patterns/">Read the reference index</a></noscript>
+  </EmptyState>
+  <p class="tui-type-meta" role="status" data-catalog-result></p>
+</div>}
 {!text&&variant==='input-group'&&<div class="tui-flow"><InputGroup label="Draft message"><Input aria-label="Sample message" disabled placeholder="Preparing input…" /><Spinner slot="after" variant="dots" size="sm" label="Preparing input"/></InputGroup><p class="tui-type-meta">Waiting for a sample input.</p></div>}
 {!text&&['custom','size','size-custom','size-small'].includes(variant)&&<div class="tui-inline-flow items-center">
   {variant==='custom'?<Spinner {...glyph} label="Loading local queue"/>
@@ -45,33 +56,70 @@ const typeRecipe=referenceTypography('uiable-'+id);
 </tui-uiable-type>
 <script>
   class TuiUiableType extends HTMLElement{
+    private pending?:AbortController;
     connectedCallback(){
       const replay=this.querySelector<HTMLButtonElement>('[data-ui3-type-replay]');
       const line=this.querySelector('[data-ui3-typewriter]');
-      if(replay&&line){
-        const sample=line.textContent??'Local workspace ready.';
-        let ticket=0;
-        replay.onclick=()=>{
-          const current=++ticket;
-          if(matchMedia('(prefers-reduced-motion: reduce)').matches){line.textContent=sample;return;}
-          line.textContent='';
-          let n=0;
-          const step=()=>{if(current!==ticket||!this.isConnected)return;line.textContent=sample.slice(0,++n);if(n<sample.length)setTimeout(step,32);};
-          step();
-        };
+      const motion=line?.querySelector('tui-text-motion');
+      if(replay&&motion){
+        replay.dataset.ready='';
+        replay.onclick=()=>motion.dispatchEvent(new Event('tui-play'));
       }
-      const cancel=this.querySelector<HTMLButtonElement>('[data-load-cancel]');
-      const state=this.querySelector('[data-ui3-processing]');
-      if(cancel&&state)cancel.onclick=()=>{
-        const stopped=cancel.textContent?.trim()==='Restart sample';
-        state.textContent=stopped?'Local preview is pending.':'Sample processing cancelled.';
-        cancel.textContent=stopped?'Cancel sample':'Restart sample';
-        this.querySelector('span[role=status]')?.toggleAttribute('hidden',!stopped);
+      const area=this.querySelector('[data-catalog-load]');
+      const panel=area?.querySelector<HTMLElement>('[data-catalog-panel]');
+      const title=panel?.querySelector('h3');
+      const detail=panel?.querySelector('p');
+      const standby=panel?.querySelector<HTMLElement>('[data-load-standby]');
+      const spin=panel?.querySelector<HTMLElement>('[data-load-spin]');
+      const action=panel?.querySelector<HTMLButtonElement>('[data-load-catalog]');
+      const status=area?.querySelector('[data-catalog-result]');
+      if(!panel||!title||!detail||!standby||!spin||!action||!status)return;
+      const display=(busy:boolean)=>{
+        panel.setAttribute('aria-busy',String(busy));
+        spin.hidden=!busy;
+        standby.hidden=busy;
+        action.textContent=busy?'Cancel load':'Load catalog';
+        title.textContent=busy?'Loading reference inventory':'Reference inventory';
+        detail.textContent=busy?'Reading the published index. You can cancel the request.':'Load the current published reference index.';
       };
+      display(false);
+      action.hidden=false;
+      action.onclick=async()=>{
+        if(this.pending){
+          this.pending.abort();
+          this.pending=undefined;
+          display(false);
+          status.textContent='Catalog request canceled.';
+          return;
+        }
+        const job=new AbortController();
+        this.pending=job;
+        display(true);
+        status.textContent='';
+        try{
+          const signal=typeof AbortSignal.any==='function'&&typeof AbortSignal.timeout==='function'
+            ?AbortSignal.any([job.signal,AbortSignal.timeout(12000)]):job.signal;
+          const response=await fetch('/reference-patterns.json',{signal,cache:'no-store'});
+          if(!response.ok)throw new Error('Unable to load catalog');
+          const payload=await response.json();
+          if(!Array.isArray(payload?.patterns))throw new Error('Invalid catalog');
+          const count=payload.patterns.filter((row:unknown)=>
+            !!row&&typeof row==='object'&&'sourceId' in row&&typeof row.sourceId==='string'&&row.sourceId.length>0).length;
+          if(this.pending===job)status.textContent='Loaded '+count+' matched references.';
+        }catch{
+          if(this.pending===job)status.textContent='Could not load the reference inventory. Try again.';
+        }finally{
+          if(this.pending===job){this.pending=undefined;display(false);}
+        }
+      };
+    }
+    disconnectedCallback(){
+      this.pending?.abort();
+      this.pending=undefined;
     }
   }
   if(!customElements.get('tui-uiable-type'))customElements.define('tui-uiable-type',TuiUiableType);
 </script>
 <style is:global>
-  [data-ui3-typewriter] { min-block-size: 1lh; }
+  [data-ui3-type-replay]:not([data-ready]) { display:none; }
 </style>

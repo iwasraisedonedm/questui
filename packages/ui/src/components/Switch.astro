@@ -6,12 +6,59 @@ type Props = ComponentProps<typeof Toggle> & {
   controlSize?: 'sm' | 'md' | 'lg';
   tone?: 'accent' | 'success' | 'info' | 'warning' | 'danger';
   motion?: 'stretch';
+  themeTarget?: string;
+  themeStyle?: 'icons' | 'celestial' | 'stretch';
+  dayTheme?: string;
+  nightTheme?: string;
+  dayLabel?: string;
+  nightLabel?: string;
 };
-const {appearance,controlSize,tone,motion,...props}=Astro.props;
+const {
+  appearance,controlSize,tone,motion,themeTarget,themeStyle='icons',
+  dayTheme='tokyo-night-light',nightTheme='tokyo-night-dark',dayLabel='Light mode',nightLabel='Dark mode',
+  ...props
+}=Astro.props;
+const control={
+  ...props,
+  'data-tui-switch-appearance':appearance,
+  'data-tui-switch-size':controlSize,
+  'data-tui-switch-tone':tone,
+  'data-tui-switch-motion':motion,
+};
 ---
-<Toggle {...props} data-tui-switch-appearance={appearance} data-tui-switch-size={controlSize}
-  data-tui-switch-tone={tone} data-tui-switch-motion={motion} />
+{themeTarget ? (
+  <tui-theme-switch class="tui-switch-theme" data-target={themeTarget} data-style={themeStyle} data-day={dayTheme} data-night={nightTheme} hidden>
+    {themeStyle === 'icons' && <button class="tui-switch-theme-button" type="button" data-theme-side="day" aria-label={dayLabel} disabled={props.disabled}><span aria-hidden="true">☀</span></button>}
+    <Toggle {...control} onLabel={props.onLabel ?? 'NIGHT'} offLabel={props.offLabel ?? 'DAY'} aria-controls={themeTarget} />
+    {themeStyle === 'icons' && <button class="tui-switch-theme-button" type="button" data-theme-side="night" aria-label={nightLabel} disabled={props.disabled}><span aria-hidden="true">☾</span></button>}
+  </tui-theme-switch>
+) : <Toggle {...control} />}
 <style is:global>
+  .tui-switch-theme{display:flex;align-items:center;flex-wrap:wrap;gap:var(--tui-space-2)}
+  .tui-switch-theme[hidden]{display:none}
+  .tui-switch-theme .tui-toggle{min-inline-size:0}
+  .tui-switch-theme .tui-toggle__track{min-inline-size:8ch;flex:none}
+  .tui-switch-theme-button{
+    display:grid;place-items:center;min-inline-size:var(--tui-control-sm);min-block-size:var(--tui-control-sm);
+    padding:var(--tui-space-1);border:var(--tui-geometry-border) solid var(--tui-control-line);
+    background:var(--tui-panel);color:var(--tui-fg);font:inherit;cursor:pointer;
+  }
+  .tui-switch-theme-button[aria-pressed=true]{border-color:var(--tui-accent);color:var(--tui-accent);text-decoration:underline}
+  .tui-switch-theme-button:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:2px}
+  .tui-switch-theme-button:disabled{cursor:not-allowed;opacity:var(--tui-component-control-disabled-opacity)}
+  .tui-switch-theme[data-style=celestial] .tui-toggle__track span::after{
+    clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  }
+  @media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+    .tui-switch-theme:is([data-style=celestial],[data-style=stretch]) .tui-toggle__track span::after{transition:transform var(--tui-motion-normal) var(--tui-motion-ease)}
+    .tui-switch-theme[data-style=celestial] input:checked + .tui-toggle__track span::after{transform:rotate(90deg) scale(1.25)}
+    .tui-switch-theme[data-style=stretch] .tui-toggle__track span::after{transform:scaleX(.65)}
+    .tui-switch-theme[data-style=stretch] input:checked + .tui-toggle__track span::after{transform:scaleX(1.25)}
+  }
+  @media(pointer:coarse){.tui-switch-theme-button{min-inline-size:44px;min-block-size:44px}}
+  @media(forced-colors:active){
+    .tui-switch-theme-button:focus-visible,.tui-switch-theme .tui-toggle input:focus-visible + .tui-toggle__track{outline-color:Highlight}
+  }
   .tui-toggle:has(> [data-tui-switch-size=sm]) { min-block-size:var(--tui-control-sm); }
   .tui-toggle:has(> [data-tui-switch-size=lg]) { min-block-size:var(--tui-control-lg); }
   .tui-toggle > [data-tui-switch-size=sm] + .tui-toggle__track { padding-inline:var(--tui-space-1); min-block-size:var(--tui-control-sm); }
@@ -39,3 +86,57 @@ const {appearance,controlSize,tone,motion,...props}=Astro.props;
     .tui-toggle > input:is([data-tui-switch-appearance],[data-tui-switch-tone],[data-tui-switch-motion],[data-tui-switch-size]):focus-visible + .tui-toggle__track { outline:var(--tui-geometry-emphasis) solid Highlight; outline-offset:var(--tui-geometry-border); }
   }
 </style>
+
+<script>
+  class TuiThemeSwitch extends HTMLElement {
+    private connection?: AbortController;
+
+    connectedCallback() {
+      const target = document.getElementById(this.dataset.target ?? '');
+      const input = this.querySelector<HTMLInputElement>('input[type="checkbox"]');
+      const { day, night } = this.dataset;
+      if (this.connection || !target || !input || !day || !night || day === night) return;
+
+      const { signal } = this.connection = new AbortController();
+      const dayButton = this.querySelector<HTMLButtonElement>('[data-theme-side="day"]');
+      const nightButton = this.querySelector<HTMLButtonElement>('[data-theme-side="night"]');
+      const sync = () => {
+        const theme = target.dataset.tuiTheme;
+        if (theme === day || theme === night) input.checked = theme === night;
+        dayButton?.setAttribute('aria-pressed', String(!input.checked));
+        nightButton?.setAttribute('aria-pressed', String(input.checked));
+      };
+      const apply = () => {
+        target.dataset.tuiTheme = input.checked ? night : day;
+        sync();
+      };
+      const select = (checked: boolean) => {
+        if (input.disabled) return;
+        if (input.checked !== checked) input.click();
+        else apply();
+      };
+
+      input.addEventListener('change', apply, { signal });
+      dayButton?.addEventListener('click', () => select(false), { signal });
+      nightButton?.addEventListener('click', () => select(true), { signal });
+      input.form?.addEventListener('reset', event => {
+        // The reset event precedes the checkbox's native reset.
+        window.setTimeout(() => {
+          if (!event.defaultPrevented && !signal.aborted) apply();
+        }, 0);
+      }, { signal });
+      const observer = new MutationObserver(sync);
+      observer.observe(target, { attributes:true, attributeFilter:['data-tui-theme'] });
+      signal.addEventListener('abort', () => observer.disconnect());
+      sync();
+      this.hidden = false;
+    }
+
+    disconnectedCallback() {
+      this.connection?.abort();
+      this.connection = undefined;
+    }
+  }
+
+  if (!customElements.get('tui-theme-switch')) customElements.define('tui-theme-switch', TuiThemeSwitch);
+</script>

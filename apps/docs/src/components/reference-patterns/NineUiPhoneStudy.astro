@@ -1,96 +1,54 @@
 ---
 import { Button, PhoneInput } from 'questui';
-import { referenceNativeFieldOrLoading } from '../../lib/catalog/reference-production.mjs';
+import { referencePhonePresentation } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
-const recipe=referenceNativeFieldOrLoading('nine-'+id);
-const PhoneShell=recipe?'div':'form';
+const recipe=referencePhonePresentation('nine-'+id);
 const key = 'phone-study-'+id;
 const local = id.includes('internationalization');
-const form = id.includes('-form-');
-const hasDefault = local || id.includes('default-country') || id.includes('international-demo') || id.includes('national-demo') || id.includes('initial-value');
-const prefilled = id.includes('initial-value') ? '(212) 555-0142' : undefined;
+const form = id==='phone-input-form-demo';
+const PhoneShell=form?'form':'div';
+const usesTürkiye=id.includes('international-demo')||id.includes('national-demo')||local||id.includes('default-country');
+const sampleValue=recipe?.variant==='initial' || recipe?.variant==='readouts' ? '+1 212 555 0142' : usesTürkiye&&recipe ? '+90 555 010 0000' : undefined;
+const selected=usesTürkiye?'+90':'+1';
 const regions = [
-  {value:'+1',label:local?'ABD / Kanada +1':'US / Canada +1'},
-  {value:'+44',label:local?'Birleşik Krallık +44':'UK +44'},
-  {value:'+90',label:local?'Türkiye +90':'Türkiye +90'},
+  {value:'+1',label:local?'ABD / Kanada +1':'US / Canada +1',rule:{groups:[3,3,4],leading:'23456789'}},
+  {value:'+44',label:local?'Birleşik Krallık +44':'UK +44',rule:{groups:[2,4,4],trunk:'0',leading:'2'}},
+  {value:'+90',label:local?'Türkiye +90':'Türkiye +90',rule:{groups:[3,3,2,2],trunk:'0',leading:'5'}},
 ];
 ---
-<tui-nine-phone class="tui-flow" data-phone-case={id} data-phone-native={recipe?'':undefined}>
-  <PhoneShell method={recipe?undefined:"dialog"} class="tui-flow">
-    <PhoneInput
-      id={key} name="phone" label={local?'Telefon numarası':'Sample phone number'}
-      value={prefilled} placeholder={local?'Telefon numarası':'Enter a sample number'}
-      callingCode={{name:'dial',label:local?'Ülke kodu':'Country calling code',options:regions,value:hasDefault && !prefilled?'+90':'+1'}}
-      aria-describedby={key+'-help'+(recipe?'':' '+key+'-status')} autocomplete={recipe?undefined:'off'}
-    />
-    <p id={key+'-help'} class="tui-type-meta">{local?'Örnek: üç bölge. Numara gönderilmez.':'Local examples for +1, +44 and +90. No number is sent or verified with a carrier.'}</p>
-    {form && <Button type="submit" size="sm" data-phone-submit hidden>Check sample form</Button>}
-    {!recipe&&<p id={key+'-status'} class="tui-type-meta" role="status">{local?'Örnek numara girin.':'Enter sample digits.'}</p>}
-    {id.includes('formatting-value') && <dl class="tui-flow" aria-label="Phone formats" data-phone-readouts>
-      <div><dt>National</dt><dd data-phone-national>—</dd></div><div><dt>International</dt><dd data-phone-international>—</dd></div><div><dt>Calling code</dt><dd data-phone-code>+1</dd></div>
-    </dl>}
-  </PhoneShell>
-</tui-nine-phone>
-
+<PhoneShell class="tui-flow" method={form?'dialog':undefined} data-phone-gallery-form={form?'':undefined}>
+  <PhoneInput {...recipe?.props}
+    id={key} name="phone" label={local?'Telefon numarası':form?'Callback number':'Phone number'}
+    value={sampleValue} placeholder={local?'Telefon numarası':'Enter a sample number'}
+    callingCode={{name:'dial',label:local?'Ülke kodu':'Country calling code',options:regions,value:selected}}
+    aria-describedby={key+'-help'} autocomplete="off"
+  />
+  <p id={key+'-help'} class="tui-type-meta">{local?'Örnek: üç bölge. Numara gönderilmez.':
+    recipe?.variant==='validation'?'Enter a US/Canada example, London-format example, or Türkiye mobile-format example. The check does not verify service.':
+    'Use fictitious numbers only. Examples support US/Canada, London, and Türkiye mobile formats.'}</p>
+  {form&&<>
+    <Button type="submit" size="sm" data-phone-gallery-submit hidden>Check callback details</Button>
+    <p class="tui-type-meta" data-phone-gallery-status role="status">Checks the fields locally. Nothing is sent or saved.</p>
+  </>}
+</PhoneShell>
 <script>
-  const digitStr = (s: string) => s.replace(/[^0-9]/g, '');
-  const mask = (s: string, code:string, international:boolean) => {
-    if(code==='+1') return international ? `+1 ${s.slice(0,3)} ${s.slice(3,6)} ${s.slice(6)}` : `(${s.slice(0,3)}) ${s.slice(3,6)}-${s.slice(6)}`;
-    if(code==='+44') return international ? `+44 ${s.slice(0,2)} ${s.slice(2,6)} ${s.slice(6)}` : `0${s.slice(0,2)} ${s.slice(2,6)} ${s.slice(6)}`;
-    return international ? `+90 ${s.slice(0,3)} ${s.slice(3,6)} ${s.slice(6,8)} ${s.slice(8)}` : `0 (${s.slice(0,3)}) ${s.slice(3,6)} ${s.slice(6,8)} ${s.slice(8)}`;
-  };
-  class TuiNinePhone extends HTMLElement {
-    connectedCallback() {
-      if(this.hasAttribute('data-phone-native')) return;
-      const form = this.querySelector('form');
-      const field = this.querySelector<HTMLInputElement>('input[name=phone]');
-      const region = this.querySelector<HTMLSelectElement>('select[name=dial]');
-      const result = this.querySelector('[role=status]');
-      const submit = this.querySelector<HTMLButtonElement>('[data-phone-submit]');
-      if (!form||!field||!region||!result) return;
-      const kind = this.dataset.phoneCase??'';
-      const local = kind.includes('internationalization');
-      const state = () => {
-        const value = field.value.trim();
-        let raw = digitStr(value);
-        if(value.startsWith('+')){
-          const supported = [...region.options].find(option=>raw.startsWith(option.value.slice(1)));
-          if(!supported)return {code:region.value,raw,valid:false};
-          region.value=supported.value;
-          raw=raw.slice(region.value.length-1);
+  for(const form of document.querySelectorAll<HTMLFormElement>('[data-phone-gallery-form]')){
+    const submit=form.querySelector<HTMLButtonElement>('[data-phone-gallery-submit]');
+    const output=form.querySelector('[data-phone-gallery-status]');
+    const field=form.querySelector<HTMLInputElement>('[data-phone-field]');
+    if(!submit||!output||!field)continue;
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      queueMicrotask(()=>{
+        if(!field.validity.valid){
+          output.textContent='Review the callback field before continuing.';
+          return;
         }
-        const code=region.value;
-        if(code!=='+1'&&raw.startsWith('0'))raw=raw.slice(1);
-        const valid=raw.length===10&& (code==='+1' ? /^[2-9][0-9]{2}[2-9]/.test(raw) : /^[1-9]/.test(raw));
-        return {code,raw,valid};
-      };
-      const update = (format=false, submitted=false) => {
-        const {code,raw,valid}=state();
-        const out = (name:string,value:string) => {
-          const element=this.querySelector(`[data-phone-${name}]`);
-          if(element)element.textContent=value;
-        };
-        out('national',valid?mask(raw,code,false):'—');
-        out('international',valid?mask(raw,code,true):'—');
-        out('code',code);
-        if(valid&&format&&/(national|international-demo|initial-value|formatting-value)/.test(kind))
-          field.value=mask(raw,code,kind.includes('international-demo'));
-        if(submitted||kind.includes('with-validation')){
-          field.setAttribute('aria-invalid',String(!valid && (submitted||field.value.length>0)));
-          result.textContent=valid?(submitted?'Valid sample form. Nothing submitted.':'Valid sample format.'):'Enter a complete sample number for the selected region.';
-        }else result.textContent=local?'Seçili ülke kodu: '+code:'Selected calling code: '+code;
-        return valid;
-      };
-      field.oninput=()=>update();
-      field.onblur=()=>update(true);
-      region.onchange=()=>{if(field.value.startsWith('+'))field.value='';update(true);};
-      if(submit){
-        submit.hidden=false;
-        form.onsubmit=event=>{event.preventDefault();if(!update(false,true))field.focus();};
-      }
-      update();
-    }
+        const dial=new FormData(form).get('dial');
+        output.textContent='Callback fields checked for '+dial+'. No number was sent or saved.';
+      });
+    });
+    submit.hidden=false;
   }
-  if(!customElements.get('tui-nine-phone'))customElements.define('tui-nine-phone',TuiNinePhone);
 </script>

@@ -28,10 +28,10 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 
 | Component | Component props | Content |
 |---|---|---|
-| `Button` | `variant`: `primary`, `secondary`, `outline`, `quiet`, `danger`; `size`: `sm`, `md`, `lg`; `href`, `target`, `rel` | Default slot; renders a button or link according to `href`. |
+| `Button` | `variant`: `primary`, `secondary`, `outline`, `quiet`, `danger`, `link`; `size`: `xs`, `sm`, `md`, `lg`; `href`, `target`, `rel`, `iconOnly`, `pending`, `attention` | Default slot; renders a button or link according to `href`. `iconOnly` makes the button square; provide an accessible name. `variant="link"` changes appearance, not native semantics. A native button with `pending` is busy and disabled; `attention` renders a nonanimated corner indicator. |
 | `ActionButton` | `variant`: `primary`, `secondary`; `hotkey` (printed hint only) | Default slot; optional named `icon` slot. The hint does not register a keyboard shortcut. |
 | `ActionBar` | `label` (default `Actions`), `align`: `start`, `center`, `end`, `between` | Default slot. |
-| `Badge` | `tone`: `neutral`, `accent`, `success`, `warning`, `danger` | Default slot. |
+| `Badge` | `tone`: `neutral`, `accent`, `success`, `warning`, `danger`; `treatment="paired"` uses `signalTone` and `pairedTone` for adjacent decorative cells. | Default slot, with visible text for meaning. |
 | `Avatar` | `initials`, optional `src`, `alt`, `size`: `sm`, `md`, `lg`, `href` | Initials fallback when no image is provided or the image fails. A linked fallback is named by its visible initials; a linked image uses its `alt` text. Provide a meaningful `alt` with `src`. |
 | `Alert` | `tone`: `info`, `success`, `warning`, `danger` | Default slot; exposes status/alert semantics. |
 | `Message` | `author`, `time`, `tone`: `default`, `system`, `accent` | Default slot. |
@@ -47,12 +47,13 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Textarea` | `size`: `sm`, `md`, `lg` (default `md`), `rows` (default `4`) | Native textarea attributes. `value` is emitted as native initial text. `autosize` enables CSS field sizing where supported; rows and manual resize remain the fallback. |
 | `Select` | `label` | Default slot contains native `<option>` elements; other select attributes are forwarded. Set visibleRows from 2 to 20 for a visible native list, optionally with multiple. |
 | `Checkbox` | `label` (optional) | Native checkbox; default slot can provide rich label content. |
-| `Radio` | `name`, `options` (`{ value, label, disabled? }[]`), `value`, `legend`, `required`, `disabled`, `orientation`: `vertical`, `horizontal` | Options render as one native radio group. |
+| `Radio` | `name`, `options` (`{ value, label, description?, disabled? }[]`), `value`, `legend`, `required`, `disabled`, `orientation`: `vertical`, `horizontal`, `description`, `indicator`: `start`, `end` | Options render as one native radio group. Group description is optional and announced with the fieldset. The indicator can sit at inline end in an option card. |
 | `Toggle` | `label`, `onLabel` (default `ON`), `offLabel` (default `OFF`) | Native checkbox with switch semantics and native form value. |
 | `Switch` | Same props as `Toggle` | Equivalent exported name for switch-style controls. |
 | `Slider` | `label`, `value` (default `50`), `min` (default `0`), `max` (default `100`), `step` (default `1`), `showValue` (default `true`) | Native range input; the displayed output follows input changes and form reset, including controls associated with a form by the `form` attribute. Supply a `unit` suffix such as ° for angle values; display updates without changing the submitted number. |
 | `Range` | Same props as `Slider` | Equivalent exported name matching WebTUI's range control. |
 | `ComboBox` | `options` (`{ value, label, description?, disabled? }[]`), `id`, `name`, `label`, `placeholder`, `value`, `disabled`, `required` | Filterable listbox searches labels and descriptions. Disabled options remain visible but cannot become active or be selected. Arrow keys/Home/End move between enabled options, Enter commits, Escape restores the last committed value, Tab and outside click close, and a live status reports empty results. The selected option value is submitted with `name`; form reset restores the initial selection. |
+| `Calendar` (compact) | `mode="compact"`, `date`, `label`, `selection`, `name`, `values`, `today`, `showOutsideDays`, `caption`, `weekNumbers`, `firstDay`, `min`, `max`, `presets` | Month display or native single/multiple date fields. Dropdown captions navigate up to five years either side of the opening year (further limited by min/max); presets take caller-owned `{ label, date }` entries. Off-screen selections stay in the form. The initial grid works without script. |
 | `DatePicker` | `label`, `min`, `max`, `value`, `required`, `disabled`, `id`, `name`, plus native input attributes | Native date input plus an optional DOS-style calendar. Calendar supports previous/next month within bounds, date selection, arrow keys, week-bounded Home/End, Escape with focus return, and input/change events. An impossible `min`/`max` range is announced and disables all dates. Form reset refreshes and closes the calendar. |
 
 ## Layout and navigation
@@ -70,7 +71,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Tabs` | `tabs` (`{ id, label, content, disabled? }[]`), `label` (default `Tabs`) | First enabled tab is selected initially; when all are disabled, no tab is falsely marked selected and the first panel remains visible. Optional named slots match each tab `id`; otherwise uses its text `content`. Arrow Left/Right and Home/End move and activate enabled tabs. |
 | `SidebarLayout` | `sidebarWidth` (default `16rem`) | `sidebar` named slot plus default main content slot. |
 | `Navigation` | `items` (`{ href, label, current? }[]`), `label`, `orientation`: `horizontal`, `vertical` | Renders a labelled navigation landmark. |
-| `Menu` | `label` (default `Open menu`), `items` (`{ href, label, disabled? }[]`) | Native disclosure containing links; Escape closes the menu and returns focus to the summary. Disabled items render as non-interactive text. Default slot follows the item list for custom content. |
+| `Menu` | `label` (default `Open menu`), `items` (`{ href, label, disabled? }[]`) | Native disclosure with links or `{ label, submit: { name, value, form? } }` entries. Optional `divided` adds a boundary before an item; `tone="danger"` highlights a destructive choice. Named `trigger` slot renders custom summary content. Escape closes and returns focus; disabled actions cannot submit. Default slot follows the item list. |
 | `BreadCrumbs` | `items` (`{ href?, label, current? }[]`), `label`, `separator` (default `/`) | Renders an ordered breadcrumb navigation landmark. |
 | `View` | `columns` in `ch`, `rows` in `lh`, `tabindex` (defaults to `0`) | Default slot; sets character-cell dimensions and can receive keyboard focus for native overflow scrolling. Set `tabindex={-1}` to remove it from sequential focus. |
 
@@ -78,8 +79,8 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 
 | Component | Component props | Content and interaction |
 |---|---|---|
-| `Dialog` | `title`, `trigger` (default `Open dialog`), `id`, `class`, `closeLabel` | Default slot; native modal dialog with focus handling, Escape dismissal, backdrop dismissal, and a close button. The title remains visible while the body scrolls. Variant `alert` requires a visible `description`; the labeled Cancel button receives initial focus and backdrop activation does not dismiss. The named `action` slot is caller-owned. |
-| `Drawer` | `title`, `trigger` (default `Open panel`), `id`, `side`: `left`, `right`, `bottom`, `class` | Default slot; native modal dialog styled as a drawer. Each placement keeps its title fixed while its body scrolls; native close and backdrop dismissal return focus to the trigger. |
+| `Dialog` | `title`, `trigger` (default `Open dialog`), `id`, `class`, `closeLabel` | Default slot; native modal dialog with focus handling, Escape dismissal, backdrop dismissal, and a close button. The title remains visible while the body scrolls. Set initialFocus to heading to focus the title in a long read-only dialog. Each open starts with a fresh returnValue. Modern browsers can also open the native modal declaratively without library JavaScript. Variant `alert` requires a visible `description`; the labeled Cancel button receives initial focus and backdrop activation does not dismiss. The named `action` slot is caller-owned. |
+| `Drawer` | `title`, `description`, `trigger` (default `Open panel`), `id`, `side`: `top`, `left`, `right`, `bottom`, `class` | Default slot; native modal dialog styled as a drawer. Each placement keeps its title fixed while its body scrolls; native close and backdrop dismissal return focus to the trigger. |
 | `Popover` | `label`, `placement`: `start`, `end` | Default slot; native `<details>` disclosure. Escape closes and returns focus to the summary; outside pointer input closes without stealing the newly selected focus. `panel` allows native resizing of the anchored disclosure. It intentionally does not drag freely. |
 | `Tooltip` | `content`, `placement`: `top`, `bottom`, `left`, `right` | Default slot holds a short label or control; the tooltip appears on hover or focus. A plain-text trigger receives one keyboard focus stop; when the slot contains focusable controls, the wrapper stop is removed and the tooltip description is associated with those controls. Left and right can flip or wrap when space is limited. Keep tooltip content noninteractive. |
 | `Table` | `caption`, `compact` | Default slot contains semantic table sections/rows; optional named `caption` slot. |
@@ -133,7 +134,13 @@ Tokyo Night Night is the default (`tokyo-night-dark`). Set `data-tui-theme` on a
 | `PanelGroup` | orientation selects horizontal or vertical grouping; horizontal panels wrap at narrow container sizes. Each direct child is a panel. |
 | `CrosshairDivider` | mark defaults to +; unlabeled decoration is hidden from assistive technology. |
 | `CharacterGrid` | cellWidth defaults to 12ch; gap defaults to 1ch. Cells wrap without stretching and preserve DOM order. |
-| `ResizablePane` | label is required. initial, min and max are percentage values. Native range keyboard and pointer controls resize the primary slot; panes stack in narrow containers. |
+| `ResizablePane` | label is required. initial, min and max are percentage values. A native range resizes the primary slot. Set draggable for an unmarked seam or withHandle for a visible grip. Inline panes stack in narrow containers. See [ResizablePane compositions](#resizablepane-compositions). |
+
+### ResizablePane compositions
+
+Use `label` to name the native range controlling the primary region. Its keyboard, tap and click behavior work without dragging. `axis="block"` adjusts height; `axis="inline"` adjusts width and stacks when its own container is narrow. `draggable` enables an unmarked pointer seam, and `withHandle` enables the marked grip. Pointer drag changes the same clamped value as the range. Use `initial`, `min` and `max` for percentage bounds.
+
+Place host content in the `primary` slot and the second region in the default slot. A second ResizablePane in the default slot can use a different axis, label and optional `persistKey` with its own bounds. Omit the key when changes should not survive a reload. Without scripting both regions stay readable and the enhanced controls remain hidden.
 
 ## Layout primitives — batch 05
 
@@ -172,7 +179,7 @@ All require a visible label, forward native input attributes and consumer classe
 | `MaskedInput` | Format-guided native input with caller-supplied HTML pattern and accessible format hint; validates rather than automatically rewriting text. |
 | `SearchInput` | Native search field; browser-provided editing and clear behavior, with search keyboard hint. Search execution is caller-owned. |
 | `PathInput` | Text path input with optional native datalist suggestions; no local filesystem access or path execution. |
-| `OTPInput` | Single native numeric-code text field; supports paste, leading zeroes and one-time-code autocomplete; exact-length digit validation by default. |
+| `OTPInput` | Single native numeric-code text field; supports paste, leading zeroes and one-time-code autocomplete; exact-length digit validation by default. Optional entryFeedback adds the joined cell mirror (or uses the supplied mirror), a remaining-count readout, and a polite completion message; it does not verify identity or send the code. |
 | `TimePicker` | Native time input with min/max/step; default minute precision. Value uses 24-hour HH:mm format, display follows browser locale. |
 
 ## Selection controls — batch 08
@@ -209,6 +216,7 @@ All require a visible label, forward native input attributes and consumer classe
 | `MultiProgress` | Concurrent native progress bars with task labels, clamped determinate values and indeterminate tasks. Caller supplies updates. |
 | `ProgressCircle` | Determinate SVG progress ring with textual percentage, accessible progressbar values, bounded numeric input and three sizes. No animation required. |
 | `Skeleton` | Decorative line placeholders with accessible loading label, bounded line count and optional reduced-motion-aware animation. |
+| `Marker` | Event note, labeled divider, native action or live status with an optional decorative icon. |
 | `StatusMessage` | Compact inline feedback with explicit visible status label. Optional live announcement; danger uses alert only when requested. |
 | `Toast` | Dismissible inline notification with optional live announcement and cancelable tui-dismiss event. Host application owns positioning, queueing and focus restoration; no auto-expiry. |
 | `NotificationCenter` | Native notification disclosure with local read/unread management, count, mark-all and per-item controls, and read events. Persistence and server synchronization are consumer-owned. |
@@ -346,22 +354,22 @@ Charts accept bounded dashboard datasets, filter invalid values and provide exac
 |---|---|
 | `Image` | Responsive image with explicit alternative text and optional caption. |
 | `ImageGallery` | Responsive linked image grid with captions; links open original assets. |
-| `Carousel` | Native scroll-snap carousel with keyboard-scrollable region and no autoplay. |
+| `Carousel` | Native scroll gallery with bounded, looped, vertical and thumbnail navigation. No autoplay. |
 | `Lightbox` | Native modal dialog image viewer with Escape and close controls. |
 | `VideoPlayer` | Native video controls, optional caption track and transcript slot; caller supplies media. |
 | `AudioPlayer` | Native audio playback with transcript slot; caller supplies media. |
 | `FilePreview` | File metadata and escaped plain-text preview, never executes file contents. |
 | `MediaFrame` | Aspect-ratio media presentation frame with header and caption. |
-| `FormField` | Label, description and error IDs; caller connects slotted control aria-describedby and aria-invalid. Set appearance to inset for an always-visible in-field label around a single directly slotted control. |
+| `FormField` | Label, description and error IDs; caller connects slotted control aria-describedby and aria-invalid. Set appearance to inset for an always-visible in-field label around a single directly slotted control. Flow appearance accepts `descriptionPosition="before"` to read instructions before the control (default: after). Responsive appearance stacks the label and input until the field reaches 24rem, then places the caption alongside the input. |
 | `FormGroup` | Native fieldset and legend with disabled inheritance. |
 | `FormError` | Error summary with optional links to invalid controls. |
 | `StagedForm` | Validated text, number and select fields with an explicit diff, local apply and discard. |
 | `FileUpload` | Native file picker; form encoding and server validation are caller responsibilities. |
 | `Dropzone` | Native file input with drag/drop enhancement and selection status; accept is a picker hint, server must validate. |
-| `Rating` | Keyboard-native numeric rating radio group. |
+| `Rating` | Keyboard-native numeric rating radio group. Use `presentation="star"` for decorative star glyphs and `allowClear` for an explicit empty-value option when not required. |
 | `QuantityInput` | Native bounded number input with increment and decrement buttons. |
 | `CurrencyInput` | Decimal currency amount input with explicit currency code; server should parse decimal amounts exactly. |
-| `Autocomplete` | Native datalist suggestions allowing free text; not a restricted combobox. |
+| `Autocomplete` | Native datalist by default; optional free-text list/inline enhancement with grouped, limited or fuzzy suggestions. See below. |
 | `Hero` | Marketing hero with heading, supporting copy, CTA and custom slot. |
 | `FeatureGrid` | Responsive numbered feature cards with links. |
 | `PricingTable` | Plan comparison cards with feature lists and optional selection links. |
@@ -533,11 +541,56 @@ The cell's Edit button opens a single editor. Enter or **Save** validates and re
 The bubbling `tui-grid-before-edit` event is cancelable for synchronous caller validation. The bubbling `tui-grid-edit` event fires only for a changed, accepted value with `{ rowId, columnKey, previousValue, value }`. There is no fetch, persistence or backend write. To roll back or synchronize a caller-owned, already validated value, use `setCellValue(rowId, columnKey, value)` on the custom element (set the DataGrid `id` to target an instance). This updates the display, active sort and filter without dispatching edit events. It returns false when no eligible cell is found or an edit is open. See the [Infrastructure Console example](../../apps/docs/src/components/flagships/ServiceConfiguration.astro) for staging and apply/discard.
 
 
+## Button feedback and social links
+
+Use Button `motion="wipe"`, `"trace"` or `"stepped-wipe"` with outline appearance and a real destination or form action. The treatments decorate pointer hover and visible keyboard focus, never replace them. Stepped wipe uses two flat surfaces separated by a hard stop, not a continuous gradient. With reduced motion, state is immediate; forced colors retains native focus and border treatment. Do not use these decorations to indicate progress or success.
+
+Button `feedback="thinking"` adds a one-shot square progress rail while
+`aria-busy="true"`; `feedback="status"` uses a static busy treatment.
+`outcome="success"` or `"error"` sets the initial appearance; the host may
+update `data-button-outcome` after completion. Style supplements explicit
+labels and a separate live status region. Keep the native submitter; use
+`pending` to disable it or use `aria-disabled` with a host-side submission
+guard to maintain keyboard focus. These props do not send requests.
+
+
+For a social-links row, put equal-size icon-only link Buttons and decorative vertical Separators in a labeled navigation group. Provide meaningful names and real destinations. Use outline for the priority link instead of substituting a role or removing the visible focus indicator.
+
+## Radio colors and independent fieldsets
+
+Use a unique `name` and a useful `legend` per fieldset. `option.tone` accepts neutral, accent, success, warning, danger, info, foreground, or raised. `appearance="swatch"` shows labeled square color samples with a noncolor check, but still uses one native radio group. `option.controlSize` changes the native mark, not the layout's label target. `animated` adds short optional feedback when selecting and respects reduced motion and forced colors. Link group help and persistent server errors through `description` and `error`; clear error after the host corrects it. Submit actual choice values through the host form. Disabled selections never submit.
+
+## Avatar account actions and profile name hints
+
+Use `Menu appearance="portrait"` with a non-interactive decorative Avatar in its `trigger` slot. The menu label names the account, not the image. Use `align="end"` where the trigger sits near the inline end of its header. Supply real destinations; use a host-owned POST form for sign-out, with any confirmation on a real host page when appropriate. The native disclosure and its links work without JavaScript.
+
+In a labeled avatar list, link each named Avatar to its actual profile or detail. Use `Tooltip visualOnly placement="bottom" align="start"` only when the displayed tooltip repeats the link's accessible name. This keeps one Tab stop per item and avoids a duplicated spoken description. For additional, nonessential information, continue using the default described tooltip.
+
+## Tool and weight choices in SegmentedControl
+
+Supply actual tool IDs, names and decorative glyphs, a native field name and the current tool as `value`. Set `appearance="filled-icon"` for icon choices and optionally `slideIndicator` for a scoped decorative underline in single-choice mode. It moves without animation under reduced motion and falls back to the static selection mark without anchor positioning. Read the element's native change event to activate tools in the host, or submit the value in a form. There are no global hotkeys.
+
+Use `appearance="type-sample"` and option `sampleWeight` (300, 400, 500 or 700) to show the weight of each font choice without changing its accessible label. The sample uses the system font to show the weight; the caller chooses and applies the actual document font and weight. Both modes retain native radio focus, arrow keys, disabled state, reset and submission.
+
+## Font and style controls in ButtonGroup
+
+Use a named native Select for fonts, then direct `<label data-group-toggle>` children. Each label contains a native `input type="checkbox"` with a meaningful accessible name and a decorative glyph marked `aria-hidden="true"`. If using an icon alone, give the label a matching `title` as a pointer hint. These are ordinary form controls, not an ARIA toolbar: each is reachable with Tab, the select keeps its native keyboard behavior, and Space toggles checkboxes. Provide defaults from the edited record, a real host form action, and stable field values. Treat omitted checkbox values as false. Apply styles from the host state or use scoped `:has()` rules for live visual updates; the group itself does not change content or persist it.
+
+## Nested composer groups
+
+Set ButtonGroup `layout="cluster"` for distinct nested control groups without a second shared outline. Add `data-group-fill` to the nested group that should grow and wrap. Put your labeled, named, full-width text control in InputGroup and attach a native named file control through a separate labeled disclosure.
+
+For an alternate audio draft, set InputGroup `alternateDraft` and add a labeled, named audio file input in the `alternate` slot and a hidden `type="button"` with `data-input-mode` and a stable accessible name in the `after` slot. On enhancement the switch exposes `aria-pressed` and disables the inactive controls for validation and submission. Draft values survive a mode change; native reset clears values and returns to text. Without JavaScript both drafts are available and the switch is hidden. This is a file choice, not a recorder or an upload. Use a real host multipart form to save the draft and validate allowed types, sizes, and conflicting modes server-side.
+
 ## CommandPalette keyboard behavior
 
 The palette takes caller-supplied links. Commands can include a visible `description`, searchable `keywords`, a display-only `shortcut` hint, or `disabled`. A query matches when each space-separated term occurs in the label, description, keywords or hint. Arrow keys move among available results, Enter activates a result (or the first result from search), and Escape closes the modal and returns to the opener. A same-page link can target a focusable element with an ID; for example, `TerminalOutput` accepts `filterId` on its optional search field.
 
-Set `hotkey` on **one visible palette per page** to register Ctrl+K / Command+K. It does not claim keys in native or ARIA text editing controls, IME composition, open dialogs, or events already claimed by another control. The trigger remains available if a browser reserves the chord. Commands are links, not shell commands or callbacks; result shortcut hints do not register their own keys.
+Set `hotkey` on **one visible palette per page** to register Ctrl+K / Command+K. It does not claim keys in native or ARIA text editing controls, IME composition, open dialogs, or events already claimed by another control. The trigger remains available if a browser reserves the chord. Commands take actual caller-supplied links, not shell commands or callbacks. Send users to the host workflow or confirmation page. Use an optional decorative text `marker` for grouped workflow rows.
+
+Set `scopedShortcuts` to opt in to per-command navigation. Use a unique single ASCII letter in `binding`, which is shown and exposed as Alt+Shift+letter. A shortcut only runs while a visible, enabled result in that palette has focus. It does not intercept search typing, other palettes or filtered-out results. Duplicate bindings are not registered. Plain `shortcut` values remain display-only. Links still work with Tab and Enter, including the no-JavaScript fallback.
+
+For the filter-and-sort dialog set `filters`. Categories come from each link's `group`; `All` also includes ungrouped links. Supply `sortOptions: {key,label}[]` and per-command `ranks: Record<string,number>`. Higher finite ranks sort first, equal ranks keep caller order, and missing ranks sort last. For example, use Unix timestamps for Newest or Recently Updated and an actual usage metric for Most Popular. Sorts without ranked data are hidden; Recommended always uses caller order. Category and sorting work independently with text search. They stay selected on reopen while search text clears. Native radio keys are unchanged and the unfiltered links remain available without JavaScript.
 
 ## StagedForm
 
@@ -551,10 +604,10 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 
 | Component | API |
 | --- | --- |
-| `ButtonGroup` | Required label; horizontal or vertical orientation. Pass direct buttons or links; each retains native focus. |
+| `ButtonGroup` | Required label; horizontal or vertical orientation. Pass direct buttons or links; each retains native focus. `popupAlign="group-start"` anchors an adjacent Menu or Popover to the group. |
 | `ToastStack` | Dispatch tui-toast on the stack root with detail { message, heading?, tone? }. Notices dismiss explicitly; the application owns outcomes. |
 | `InputGroup` | The default slot is the named field; before and after slots accept addons. Give interactive children their own accessible names. |
-| `PhoneInput` | Native telephone autofill. When supplied, the callingCode select submits its own named value. No inferred country or automatic normalization. |
+| `PhoneInput` | Native telephone autofill. When supplied, the callingCode select submits its own named value. No inference by default. Opt in with caller-supplied grouping rules, format or initialValueFormat, showFormats, and formatError; optional formatLabels localizes readout captions. |
 | `EmojiPicker` | Native select by default; searchable opts into ComboBox. Options take Unicode value, accessible label, optional keywords and disabled. |
 | `Questionnaire` | Questions support text, single choice and multiple choice. JavaScript enables step navigation; without JavaScript the entire form is usable. Use layout="all" for one page with native validation and no step controls. |
 | `PreviewCard` | Use the label and default slot. Keyboard and touch use the native summary; Escape dismisses a preview and restores focus when appropriate. |
@@ -570,7 +623,7 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 | `KanbanBoard` | Caller-owned lanes and cards. Drag or use each card’s native selector; tui-card-move emits the latest card and lane. No persistence. Use readOnly for a status snapshot with no move controls, drag handles, or submitted lane values. |
 | `IconTile` | Square semantic glyph tile. Use a glyph or SVG slot; provide a meaningful label unless decorative. |
 | `PaletteField` | Named native radio palette of labeled six-digit hex colors; visible labels keep color from being the only cue. |
-| `Clipboard` | Accessible copy control for plain text. Copy needs the Clipboard API and an explicit gesture; the value remains selectable. Use layout="inline" to put the value and Copy action on one row, or layout="field" for a labeled read-only text input beside Copy. |
+| `Clipboard` | Accessible copy control for plain text. Copy needs the Clipboard API and an explicit gesture; the value remains selectable. Use layout="inline" to put the value and Copy action on one row, or layout="field" for a labeled read-only text input beside Copy. `layout="paired"` connects Copy and Paste around an editable field with optional `name`; paste requires browser permission. `layout="icon"` shows a success glyph after a real clipboard write and exposes a selectable value if unavailable. |
 | `PeriodField` | Native date, time, date-time, week, month, or year field. An optional end field submits a distinct value. The caller validates range order. |
 | `PeriodCalendar` | Month, ISO week, or year selector using a named native radio grid; optional end select submits separately. Caller validates range order. |
 | `ScheduleBoard` | Compose canonical day, week, month, or agenda views. View links, event routing, and calendar state belong to the host. |
@@ -589,3 +642,187 @@ The bubbling, cancelable `tui-staged-form-before-apply` event can veto a proposa
 | `TagGroup` | Render labeled tags. Provide removeName only when a real form needs to receive the requested removal. |
 | `ScrollSpy` | Token-styled AnchorNav that tracks same-page sections and sets aria-current=location. Links work without scripts. |
 | `ColorSwatch` | Displays a labeled six-digit hex color; decorative is available when accompanying text already conveys the value. |
+
+
+### Autocomplete
+
+`name` and `label` identify a normal text field. Use `inputId` for a specific control ID, plus `value`, `required`, `placeholder` or `emptyText` as needed. Pass `options` as strings or `{ value, description? }`; pass `groups` as `{ label, options }` arrays. The form submits the actual text, including values not in the suggestions. Use ComboBox when the user must choose from a controlled inventory instead.
+
+- `mode="native"` (default) uses a browser datalist. `mode="list"` adds a keyboard-operable list, and `mode="inline"` also offers a selected suffix while typing. Without scripts both enhanced modes fall back to the datalist and ordinary free-text submission.
+- `autoHighlight` marks the first match without changing the typed value. Enter accepts the active option; Escape closes the list without accepting it. Inline mode also accepts a completion with the forward arrow; blur and unaccepted form submission keep the typed text.
+- `limit` caps the displayed matches and reports how many are omitted. `match="fuzzy"` searches titles and descriptions, ignores case and accents and matches ordered abbreviations; descriptions stay display-only. No request is made for suggestions.
+
+
+
+Set asyncOptions to enable a caller-driven list lookup. Listen for
+tui-autocomplete-query and call event.detail.respondWith(promise)
+synchronously; resolve to an array of value/description objects. Pass
+event.detail.signal to your request and read event.detail.query. Canceled
+or stale results never replace the current list. The package makes no
+network request of its own. Optional native options and the named free-text
+field remain available without JavaScript. asyncOptions can configure
+minLength, debounce, pendingText and errorText.
+
+For a large flat caller-owned option list, enable virtualize. The browser
+mounts only the visible rows, a short buffer, and the active option when
+needed. Search still filters the full source. The input keeps text focus and
+retains up to 24 native fallback suggestions without JavaScript. This mode is not
+combined with grouped, inline or asynchronous suggestions.
+
+### RangeCalendar daily details
+
+Pass `dayDetails` as ISO-date keys mapped to `{ text, label? }`. For a rate, use the formatted display amount for `text` and the spoken currency and unit for `label` (for example, `{ text: '$120', label: '120 US dollars per day' }`). Details are display-only; they do not affect availability, permitted endpoints, or what the native date fields submit. Treat rates and availability as host data and verify them again on the server. `interactiveNavigation` with `caption="dropdown"` adds bounded month and year selectors while preserving the chosen dates.
+
+
+### Calendar appointment dialog
+
+`<Calendar mode="compact" presentation="dialog" date="2026-12-01" name="appointment" form="booking" />` pairs a named native date field with a modal date grid. Render it **outside** the host's form and pass that form element's ID, so the modal's draft form stays separate. Optional `value`, `min`, `max` and `required` constrain the native field; use `title`, `label` and `description` for the host's appointment language. Confirm copies the draft to the native field and emits input/change events without submitting the host form. Cancel or Escape discards the draft, and Clear lets the user choose a different date. Without scripting the native field still works.
+
+
+### Calendar Persian Solar Hijri
+
+`<Calendar mode="compact" calendarSystem="persian" date="2025-06-12" name="visit" />` renders a Saturday-first, RTL Persian Solar Hijri grid. This is Jalali, not the lunar Hijri calendar. Pass Gregorian ISO day keys for `date`, `value`, `min`, `max`, and `today`. The one labeled native date field owns the submitted value and supports `form` and `required`; it still works without script or Persian calendar support. Arrow keys follow RTL visual direction, Page Up or Page Down changes Solar Hijri month, and Enter or Space picks the focused day. Out-of-month dates are muted, read-only context; set `showOutsideDays={false}` to hide them.
+
+
+### Marker
+
+Use `<Marker>Index refreshed</Marker>` for a compact activity note, `appearance="separator"` to mark a section in a sequence, or `appearance="border"` for a framed row. Supply a decorative, noninteractive `icon` slot; use `layout="stacked"` to place it above the text. For user actions, `as="a"` requires a real `href`, and `as="button"` supports native form attributes and defaults to `type="button"`. Only static markers accept `announce`, which exposes a polite status when the host updates the actual text. Optional `emphasis="sweep"` is a brief decorative highlight without motion under reduced-motion or forced-colors settings.
+
+### Carousel
+
+Install [`/r/carousel.json`](/r/carousel.json) or import `Carousel` from `questui`.
+Pass `items: {src, alt, caption?, thumbnail?}[]` and a descriptive `label`.
+The default horizontal layout shows a glimpse of the next slide. Use `perView={1}`
+for full-width slides or `perView={2}` for adjacent pairs. The vertical track
+always shows one slide at a time. `loop` wraps the arrow controls and native
+scroll position with at least three single-view slides. `navigation="thumbnails"`
+in single-view mode uses bounded direct selection instead. Omit controls with
+`navigation="none"`; all images and captions remain natively scrollable without
+script. Nothing advances on its own.
+
+This uses the [APG carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)
+without rotation. Tab reaches the named scroll area and navigation controls; native
+arrow keys scroll the track while focused, and Enter or Space activate controls
+without moving focus away. A polite status announces the settled position.
+Localize the controls and status via `previousLabel`, `nextLabel`, `slidesLabel`,
+`thumbnailsLabel`, `emptyLabel`, and `positionLabel(first, last, total)` (one-based).
+
+### Switch theme controls
+
+`Switch` normally renders a named native checkbox with an accessible switch
+role. Its `checked`, `disabled`, `name`, and `value` behave like a checkbox.
+To control a real palette, set `themeTarget` to the ID of a caller-owned
+element with `data-tui-theme`. Paint that element with a theme-backed
+surface, such as `bg-terminal-panel`. The switch defaults to
+`tokyo-night-light` and `tokyo-night-dark`; override these with `dayTheme`
+and `nightTheme`. Use `themeStyle="celestial"` or `themeStyle="stretch"`
+for optional motion, or `themeStyle="icons"` for labeled direct Light/Dark
+buttons. Localize with `label`, `dayLabel`, `nightLabel`, `onLabel`, and `offLabel`.
+
+```astro
+<section id="workbench" data-tui-theme="tokyo-night-light" class="bg-terminal-panel">
+  <Switch themeTarget="workbench" themeStyle="icons" label="Dark mode for the workbench" />
+</section>
+```
+
+The target palette initializes the switch. A host can subsequently change its
+`data-tui-theme` to either configured value and connected switches follow it.
+For switches owned by a form, render `checked` consistently with the default
+palette so native reset returns to the same mode. The component does not
+store or alter a site-wide preference on its own; the host owns persistence
+and system/default controls. Without JavaScript the palette stays as rendered
+by the host; ordinary non-theme switches still work and submit natively.
+
+### ComboBox popup and rich options
+
+Install `/r/combo-box.json` or use the package export. Use
+`placement="popup"` to show the committed option on a trigger and place a
+separate search field inside a native nonmodal popover. Type to filter,
+navigate with Up/Down, commit with Enter or a click, or press Escape to return
+to the trigger without choosing. Closing without choosing retains the last
+committed value. The named native select remains available without JavaScript
+or where the popover API is unavailable. Render `value` for the initial
+choice; form reset restores it.
+
+For inline or popup search, `optionLayout="details"` displays searchable
+`description` below each label. `optionLayout="portrait"` also renders a
+decorative `image` with an `initials` fallback. Use unique stable `value`
+strings for actual records. Labels and descriptions stay readable; portraits
+cannot replace text names.
+
+### Searchable MultiSelect
+
+Use `MultiSelect searchable` to filter an independently selectable set of
+caller-owned options. Supply `name`, `label`, options with unique stable
+`value` strings, and optional initial `values`. Selection remains intact
+when a filter hides an option. `optionIndicator="box"` gives list rows
+checkbox-shaped indicators; the list uses `aria-selected` with no nested
+checkbox controls. Each selected value has its own real remove button.
+
+While the input is focused, Up/Down navigates results and Enter toggles the
+active value. Space and Home/End edit the query. Escape dismisses the results,
+Tab moves on, and form reset restores initial selections. Read the native
+repeated values with `FormData.getAll(name)`. Without JavaScript the field
+stays a named native multiple select. As with all form inputs, validate
+submitted IDs on the server.
+
+
+For caller workflows that accept new labels, add `creatable` to
+`MultiSelect searchable`. An unmatched nonempty query offers a Create option;
+choosing it or pressing Enter opens a native confirmation dialog. Cancel or
+Escape leaves the selection unchanged. An existing exact label reuses its
+stable option value. A new confirmed label adds a selected option to the named
+native select. Its submitted value is the trimmed text, optionally preceded
+by `createdValuePrefix` (for example, `"new:"`), with collisions rejected.
+The host must validate new text and separately decide whether to persist it.
+Form reset removes locally added options. Without JavaScript, the native
+multiple select still works for existing options; creation requires script.
+Use `createLabels` to localize the dialog labels and conflict message.
+
+
+### ToastStack actions and promises
+
+Use `ToastStack` for persistent supplemental notices. Set `alignment="end"`
+for a compact end-aligned lane or `appearance="tinted"` to tint notice
+surfaces. Use the visible message to explain state without relying on color.
+Notices are inline, never steal focus when they arrive, and do not expire
+automatically. Keep important outcomes and actions available elsewhere.
+
+Dispatch `tui-toast` on the stack element with
+`{message, heading?, tone?, action?}`. Optional `action: {label, run,
+dismissOnResolve?}` calls a host function only on actual activation. The
+stack does not interpret a successful callback as a domain-specific outcome.
+If it throws or rejects, the notice stays visible and emits
+`tui-toast-action-error` with `detail.error`; the host decides what to show.
+
+For a real pending operation dispatch `tui-toast-task` with
+`{task, pending, success, error}`. `task` is the caller’s already-started
+promise. Messages can be strings or notice objects; `success` and `error`
+may also map the resolved value or rejection to a notice. A single notice
+updates on settlement. Dismissing it does not cancel the operation or cause
+it to reappear later. Slotted initial notices remain readable without script.
+
+
+`Typewriter` accepts `caret` for a nonblinking decorative bar. Its `text`
+remains the accessible text before, during and after motion. Use `active` to
+run on mount or the existing `tui-play` event on the component's motion
+element for an explicit replay; use a semantic Heading when it is a title.
+
+PhoneInput accepts optional rule metadata on each callingCode option: groups
+(local digit counts), optional trunk (national dialing prefix), and optional
+leading (allowed first national digits). Choose national or international
+format for complete values on blur or submit, or use initialValueFormat to
+affect only the initial render. The phone input and dialing code preserve
+their individual native names. An explicit supported international prefix
+selects its matching region when the value is committed. Lightweight checks do not verify service,
+allocation, or ownership; validate and canonicalize again on the host server.
+
+Navigation can render optional sections of named links with descriptions and
+retain standalone items. Mark a link current using the real current route.
+Sections use native details disclosures; on narrow screens they stay in the
+normal layout. The enhanced keyboard behavior closes the open panel on Escape
+without intercepting normal Tab navigation.
+
+For host-controlled toggles, Button pressedStyle="signal" adds a square
+pressed rail with one short motion where allowed. The caller owns
+aria-pressed, the actual action, stable control names and any counts.

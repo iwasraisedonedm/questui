@@ -10,7 +10,7 @@ The 9ui inventory is pinned to `ae5f53d181b0fd0a63198b8f52adfd621f317361`. UIAbl
 
 Run `pnpm build` and open the Astro docs preview. Compare the `/reference-patterns.json` endpoint with the ledger, confirm each affected screenshot and registry URL, and check changed keyboard interactions and responsive layouts. Preserve existing demo anchors.
 
-Deliver updates through a checked pull request to the canonical GitHub repository. A downloadable copy should use the repository paths as written here, not be the only location of the changes. GitHub's source archive provides the same project tree as the verified commit.
+Deliver updates through a checked pull request to the canonical GitHub repository. Commit the production implementation, supporting assets and one rendered screenshot per converted source ID at the ledger's repository paths. A ZIP does not substitute for committed assets.
 
 ## Production variant gate
 
@@ -61,13 +61,17 @@ not as new standalone exports.
 | Native input layouts, validation, search and form compositions | 8 |
 | Editable ComboBox selection, highlight, clear and error recipes | 7 |
 | EmptyState media, surfaces, search, and native file recipes | 8 |
+| Button sizes, icons, link actions, pending, unread and copy | 9 |
+| Connected conversation commands, task popover, and real clipboard actions | 3 |
+| Choice cards, verification, and responsive profile fields | 3 |
+| Compact display and selection calendars | 6 |
 | Native date selections, inline calendars, and named time controls | 11 |
 | Date range calendars and native paired date inputs | 3 |
 | Grouped and inline-completion ComboBox recipes | 3 |
 | Native Switch appearance, sizes, tones, and motion | 5 |
 | Native toggle group outlines, icons, sizes, spacing, orientation, and disabled options | 6 |
 | Native measured Progress, visible values, fills, and steps | 7 |
-| Command palettes with live link results, dialogs, groups, and bounded scroll | 7 |
+| Command palettes with live link results, dialogs, groups, bounded scroll, developer routes, scoped shortcuts and category/sort controls | 10 |
 | InputGroup copy, messages, integrated labels, submit intents and help | 6 |
 | Grouped bar, comparative radar, and independently scaled radial bars | 3 |
 | Native Slider rating and exact-value companion | 2 |
@@ -85,9 +89,45 @@ not as new standalone exports.
 | Directional tooltip with four placements | 1 |
 | Compact page navigation with labeled directions and an ellipsis | 1 |
 | Invite card with member list, named form, and share link | 1 |
-| **Total** | **481 of 600** |
+| Profile form with two named fields, hints, and errors | 1 |
+| Feedback sheet and four-sided native modal placements | 2 |
+| Bottom feedback drawer with clearable star rating and review | 1 |
+| Free-text Autocomplete: suggestions, groups, result caps, highlight, inline completion and fuzzy matching | 6 |
+| Range calendar with caller-owned daily details and month/year caption | 1 |
+| Native appointment calendar dialog with confirmed draft and date-field fallback | 1 |
+| Persian Solar Hijri calendar with native ISO date field | 1 |
+| Event markers with borders, dividers, icons, native actions and status | 7 |
+| Bounded, looped, two-up, thumbnail, and vertical scroll carousels | 5 |
+| Scoped theme switches: animated treatments and direct light/dark shortcuts | 2 |
+| ComboBox popup search, detailed options, and operator portraits | 4 |
+| Searchable MultiSelect with removable chips and optional checkbox indicators | 3 |
+| Searchable MultiSelect with native dialog confirmation for new labels | 1 |
+| Inline and end-aligned ToastStack: status, action, promise and semantic color | 8 |
+| ResizablePane vertical, nested two-axis, and marked-grip compositions | 3 |
+| Nested ButtonGroup composers with native attachments and alternate drafts | 2 |
+| ButtonGroup formatting row with named font and style controls | 1 |
+| SegmentedControl tool palette with optional motion and font-weight samples | 2 |
+| Portrait account disclosure and linked avatar row with keyboard name hints | 2 |
+| Native color swatches and nine independent radio field configurations | 2 |
+| Button interaction wipes, square border trace, and social links with separators | 4 |
+| Button generation, sync feedback and scoped theme toggle | 3 |
+| Replayable Typewriter heading and paired-signal Badges | 2 |
+| PhoneInput regional format, readouts, validation, and native form recipes | 6 |
+| Scrollable, nested, and safe destructive Dialog compositions | 3 |
+| OTP entry feedback and cancellable Spinner empty state | 2 |
+| Caller-driven asynchronous Autocomplete | 1 |
+| Virtualized Autocomplete with full-source filtering | 1 |
+| Site disclosures, linked tooltip, controlled pin and animated reactions | 4 |
+| Date-of-birth picker with bounded month/year navigation and relative phrase date entry | 2 |
+| Native Select with selected-row alignment | 1 |
+| Searchable emoji grids, inline and in a popover | 2 |
+| Avatar autocomplete combobox with a grouped grid popup | 1 |
+| Composed brief and file-explorer toolbars | 2 |
+| Collaborative command palette with role and status | 1 |
+| Application menu with context, menubar, and media controls | 3 |
+| **Total** | **598 of 600** |
 
-The remaining 119 source matches are not production variants. Continue with
+Source matches without an install recipe are not production variants. Continue with
 typed props or registry-owned compositions, rather than exposing gallery
 components or merely renaming their install links.
 
@@ -124,6 +164,64 @@ on the server, especially for native fallback requests. Named TimePicker
 fields carry wall-clock times separately from ISO calendar dates.
 
 
+### Essential button recipes
+
+Use link styling for a native Button action or a genuine href; appearance
+does not choose the element's semantics. Text and icon-only Buttons share
+the same size scale, from xs through lg. Name icon-only controls. Bind
+pending to real host work, show progress text, and omit duplicate status
+announcements from decorative spinners. Bind attention to actual unread
+state and expose that state in the notification button's name. For a copy
+icon, provide the actual value and an accessible action label; the check
+appears only when the browser confirms the write.
+
+### Connected disclosures and clipboard actions
+
+Use a named native disclosure next to a separate primary action. A Menu
+may contain real links and submit items from a caller-owned form. Supply
+the record ID and any anti-CSRF fields in that POST form. Keep destructive
+commands behind a separate confirmation screen. A task Popover can hold its
+own labeled form; opening or dismissing it never submits. Use
+`popupAlign="group-start"` to anchor either disclosure to the group.
+
+Clipboard's `layout="paired"` connects Copy and Paste around a single
+separator and one editable text field. Writes and reads require a user
+gesture, browser support, and permissions. The input remains usable with
+ordinary device Copy and Paste if programmatic access fails.
+
+### Choice cards, verification, and responsive fields
+
+Give radio cards one group legend, an optional group description and a stable
+value per option. The label covers the card and keyboard behavior is native.
+For verification, one named six-digit input accepts pasting and autocomplete.
+Show the host's actual expiration time. Submit verification and resend in
+separate POST forms so that requesting a new code never sends the old input.
+The host determines code validity and expiration. A responsive FormField
+stacks caption, help and control in narrow panes, then uses side-by-side
+columns above 24rem of field width. Attach the helper and error IDs to the
+control and give Cancel a real navigation destination.
+
+### Compact month calendars
+
+Opt into `Calendar mode="compact"` for a month display or a single/multiple
+selection grid. Display dates are not controls. Selection uses a named native
+radio or checkbox; multiple values are repeated fields. The initial month is
+usable without script. With script, month navigation preserves selections,
+including those no longer visible. Supply real ISO dates, an actual form action,
+and validate the request server-side. The dropdown caption navigates without
+changing a value; labeled presets select an explicit caller-provided date.
+Use `caption="dropdown" captionYears="bounded"` with both limits for a
+full year range of up to 150 years (otherwise the menu shows nearby years).
+For birth dates, the host sets the true maximum and may use `autocomplete="bday"`.
+`phraseReference` activates optional English input: today, tomorrow, yesterday,
+next week (seven days later), in N days/weeks (0–999), or a strict ISO date.
+Supply the reference as the host's calendar date, not a timestamp. Invalid
+phrases cannot retain or submit an old date; manually editing the native field
+or confirming the calendar clears the phrase. Arrow Down opens the chooser.
+For dialog layouts, place Calendar outside the host form and pass its ID with
+`form`, so the draft form isn't nested. Host validation remains required.
+Week numbers use Sunday weeks by default, or ISO numbering with `firstDay={1}`.
+
 ### Date range composition
 
 RangeCalendar accepts an initial month, caller-provided date constraints,
@@ -151,8 +249,10 @@ prefix pattern does not claim async, free-text, or multiple selection.
 Apply appearance, tone, controlSize and optional stretch motion to actual
 named settings. Use stable labels, and show checked and unchecked states
 without relying on color alone. The controls remain native checkboxes
-exposed as switches and work without JavaScript. Theme-changing behavior is
-not included in these five recipes.
+exposed as switches and work without JavaScript. The two separate theme
+recipes explicitly target a caller-owned element and change its real
+`data-tui-theme` value. Without JavaScript the themed region retains its
+server-rendered palette and theme-only controls are not shown.
 
 
 ### Native Toggle Group compositions
@@ -217,6 +317,11 @@ Select richOptions keeps ordinary text names and native values. Browsers
 that support customizable select show optional decorative imagery, glyphs
 or status marks in both the picker and the selected value. Other browsers
 keep the native text picker. A clear action needs a selectable empty option.
+Use `pickerAlignment="selected"` with two to eight short rich options. Optionally
+pass `alignmentControl` as the ID of a native checkbox or Switch. It changes
+picker placement only, not the named field's value. The picker aligns the current
+row with the trigger when room permits and clamps to the viewport. Without browser
+support, script, or room in a short viewport, the ordinary placement still works.
 MultiSelect removableTags mirrors the native form controls and leaves them
 usable without script; the tags do not submit a second value.
 
@@ -257,3 +362,102 @@ Pass the action label and native submit name/value in Badge dismiss. Use a
 real caller form and render the authoritative updated state. Tooltip can
 render non-interactive KeyChord content in its named content slot. Provide
 a real trigger action and describe only keys that work in that context.
+
+
+### Button generation, sync, and scoped theme recipes
+
+Submit actual host work through a native Button. Keep focus during scripted
+work, prevent duplicate submissions, and report the result through a status
+region. The generation preview summarizes the published catalog data locally;
+it does not contact an AI service. The sync preview reports a successful load
+only after receiving a valid catalog response. The theme recipe uses a native
+icon Button with a stable accessible name; it changes the target scene's
+actual palette and does not affect the rest of the document.
+
+
+### Typewriter heading and paired-signal badge recipes
+
+Use Typewriter in a real Heading when an optional one-shot presentation fits
+the content. Keep the full caller text readable without scripting or animation.
+The caret is square, decorative and nonblinking. Paired Badges keep the
+meaning in their visible labels and replace continuous gradients with two
+adjacent semantic cells on a flat surface. Forced colors retains the badge and
+text without the decorative cells.
+
+### PhoneInput regional formats and host forms
+
+Supply labeled dialing options and the explicit digit groups supported by the
+app. The format prop sets the display format of committed values; initialValueFormat
+can instead format the initial value on the server without enforcing later
+edits. The showFormats prop adds noninteractive national, international, and dialing
+code readouts. The formatError prop opts into local format checks after interaction.
+None verifies a subscriber or contacts a carrier. Both fields retain native
+submission and work without JavaScript; the host validates and normalizes
+submitted data on its server. The catalog's local callback check sends no
+phone data.
+
+### Native dialog recipes
+
+Read-only dialogs can focus the title first and offer a keyboard-scrollable
+content region and explicit Done. Nested dialogs have distinct titles and
+openers. Saving uses the host's real editable values; Cancel and Escape only
+close the current dialog. For a destructive alert, label the object and
+effect, focus Cancel first, and put the explicit host POST in the action slot.
+Confirming the catalog specimen affects only its local draft.
+
+### Entry feedback and cancellable loading recipes
+
+Use OTPInput entry feedback to show typed cells and remaining characters
+without mistaking entry for verification. The host receives the same native
+field and verifies the code. For pending work, put a decorative Spinner in
+EmptyState media and a native Cancel action in its actions slot. Tie both to
+the actual caller request; canceling a client request does not promise to
+undo server work.
+
+### Emoji grid
+
+Use `EmojiPicker layout="grid"` with host-owned glyph values, readable names,
+optional category groups and search keywords. Choose inline display or
+`presentation="popover"`. The arrow keys move focus through the visual grid
+without changing its value; select a glyph to update the native named field.
+The popover closes on selection and returns focus to the trigger. Keep the
+host's regular form submission and server validation. The labeled select
+works without JavaScript or when the browser lacks the Popover API.
+
+For the avatar autocomplete, use `navigation="combobox"` and
+`triggerAppearance="square-glyph"` in the popover composition. Search stays
+focused while spatial arrow movement changes the current grid suggestion.
+Only activation changes the committed glyph.
+
+### Toolbars
+
+Use `Toolbar navigation="roving"` for command buttons, command links and
+independent checkboxes. The enabled command group has one tab stop, directional
+arrow movement, and Home/End. Keep editable fields, radio groups, and open
+menu or popover contents outside that group so their native keys still work.
+The brief composition applies actual modes, a format and a saved template.
+The explorer uses real links, filename search, a layout setting, shareable
+URL, and host-owned file commands. Local catalog drafts do not write files.
+
+### Collaboration commands
+
+CommandPalette accepts an optional dialog description, a portrait and a
+text-based status on each command. Invite-member rows link to the caller's
+review destinations. Search includes the actual name, role, status and
+keywords. Keep invitations, permissions and onboarding delivery behind a
+separate, deliberate host action. Native links remain available without
+JavaScript.
+
+### Application menus
+
+For rich command menus use `actions` on Menu or ContextMenu and
+`actionGroups` on MenuBar. Supply labeled links, named form submits,
+explicit host actions, checkbox and radio choices, or nested submenus.
+Radio choices with the same name are mutually exclusive within a menu
+surface. `questui:menu-action` bubbles with `{name, value, checked}` for
+host-owned actions and checked state. Links and native submits retain
+ordinary semantics and have a non-script disclosure fallback. Directions
+navigate scoped items, Escape restores the opener, and shown accelerator
+labels do not take over browser shortcuts. The three audio cues used in
+the playback preview are original sine-wave signals; their WAV files are
+tracked in `apps/docs/public/catalog-visuals/menu-audio/`.

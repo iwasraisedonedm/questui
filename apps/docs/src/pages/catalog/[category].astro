@@ -7,6 +7,12 @@ export function getStaticPaths() {
 }
 
 const { directory } = Astro.props;
+const sourceLinks = {
+  illustrations: ['Illustration source', 'packages/blocks/src/illustrations'],
+  pages: ['Page templates and layout source', 'templates/publication'],
+  starters: ['Application starter source', 'templates'],
+} as const;
+const sourceLink = sourceLinks[directory.id as keyof typeof sourceLinks];
 ---
 <SiteLayout title={directory.title + ' · UI catalog'} description={directory.description}>
   <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
@@ -14,6 +20,8 @@ const { directory } = Astro.props;
       <a class="underline" href="/catalog/">UI catalog</a>
       <a class="underline" href={directory.gallery}>Original gallery</a>
       <a class="underline" href="/ui-catalog.json">Catalog JSON</a>
+      <a class="underline" href="/r/registry.json">Install registry</a>
+      {sourceLink && <a class="underline" href={'https://github.com/iwasraisedonedm/quesTUI/tree/main/' + sourceLink[1]}>{sourceLink[0]}</a>}
     </nav>
     <header class="tui-frame tui-cell-inset tui-flow">
       <p class="tui-type-label text-terminal-accent">quesTUI / {directory.count} ENTRIES</p>
@@ -32,7 +40,11 @@ const { directory } = Astro.props;
           {families.map(({name,items})=>(
             <li class="min-w-0 border-t border-terminal-line pt-2 [overflow-wrap:anywhere]">
               {items.length === 1 && items[0]?.title === name ? (
-                <p><a class="text-terminal-accent underline" href={items[0].preview}>{name}</a>{items[0].note && <span class="tui-type-meta block">{items[0].note}</span>}</p>
+                <div class="tui-flow">
+                  <a class="text-terminal-accent underline" href={items[0].preview}>{name}</a>
+                  {items[0].registryUrl && <a class="tui-type-meta underline" href={items[0].registryUrl} aria-label={'Install JSON for ' + name}>Install JSON</a>}
+                  {items[0].note && <span class="tui-type-meta">{items[0].note}</span>}
+                </div>
               ) : (
                 <details open={items.length === 1}>
                   <summary>{name} <span class="tui-type-meta">[{items.length}]</span></summary>
@@ -41,6 +53,7 @@ const { directory } = Astro.props;
                       <li>
                         <a class="text-terminal-accent underline" href={item.preview}>{item.title}</a>
                         {items.some((other)=>other !== item && other.title === item.title) && <span class="tui-type-meta"> · {item.id}</span>}
+                        {item.registryUrl && <a class="tui-type-meta underline block" href={item.registryUrl} aria-label={'Install JSON for ' + item.title + ' (' + item.id + ')'}>Install JSON</a>}
                         {item.note && <span class="tui-type-meta block">{item.note}</span>}
                       </li>
                     ))}

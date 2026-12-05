@@ -1,8 +1,12 @@
 ---
-import { Badge, Button, Separator } from 'questui';
-import { referenceNativeButton } from '../../lib/catalog/reference-production.mjs';
+import { Button, Separator } from 'questui';
+import { referenceButtonEssential, referenceNativeButton } from '../../lib/catalog/reference-production.mjs';
 interface Props { id: string }
 const { id } = Astro.props;
+const thinking=id==='ai';
+const job=thinking||id==='contextual-feedback';
+const jobLabel=thinking?'Generate summary':'Sync catalog';
+const sceneId='uiable-button-theme-scene';
 const basic = {
   default:['Inspect queue','run-now'],
   secondary:['Inspect policy','dry-run'],
@@ -14,79 +18,140 @@ const basic = {
 } as const;
 const config=basic[id as keyof typeof basic];
 const recipe=referenceNativeButton('uiable-button-'+id);
-const animated=['animated','animated-border','animated-gradient'].includes(id);
+const extraRecipe=referenceButtonEssential('uiable-button-'+id);
+const motion=extraRecipe&&'motion' in extraRecipe.props?extraRecipe.props.motion:undefined;
+const feedback=extraRecipe&&'feedback' in extraRecipe.props?extraRecipe.props.feedback:undefined;
+const themeProps=extraRecipe&&'pressedStyle' in extraRecipe.props?extraRecipe.props:undefined;
+const motionDestinations={animated:['Inspect activity','/catalog/?category=component'],'animated-border':['Open workspace','/terminal-patterns/'],'animated-gradient':['Read the operations guide','/operations-guide/']} as const;
+const destination=motionDestinations[id as keyof typeof motionDestinations];
+const social=[
+  {label:'Search the catalog',href:'/catalog/',icon:'search'},
+  {label:'Read terminal patterns',href:'/terminal-patterns/',icon:'terminal'},
+  {label:'Read the operations guide',href:'/operations-guide/',icon:'guide'},
+  {label:'Open the quesTUI repository',href:'https://github.com/iwasraisedonedm/quesTUI',icon:'repo'},
+] as const;
+const symbols={search:'M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2zm4 9 4 4',terminal:'m2 4 4 4-4 4m6 0h6',guide:'M3 2h10v12H3zm2 4h6M5 9h6',repo:'M3 4l5-2 5 2v8l-5 2-5-2zm0 0 5 2 5-2M8 6v8'};
 ---
 <tui-uiable-button-extra class="tui-flow">
   {config && <Button {...recipe?.props} href={'#'+config[1]} aria-label={id==='icon'?config[0]:undefined}>{id==='icon'?<span aria-hidden="true">↑</span>:config[0]}</Button>}
-  {id==='link' && <a class="text-terminal-accent underline" href="#schedule-window">Inspect sample schedule</a>}
-  {animated && <Button href="#run-now" variant="outline" class:list={['ui2-motion','ui2-motion--'+id]}>
-    <span>{id==='animated'?'Inspect activity':id==='animated-border'?'Open workspace':'Read field notes'}</span><span class="ui2-motion-mark" aria-hidden="true">→</span>
-  </Button>}
+  {id==='link' && <Button variant="link" href="/operations-guide/">Read the operations guide</Button>}
+  {motion&&destination&&<div class="tui-inline-flow"><Button href={destination[1]} variant="outline" {motion}>
+    {destination[0]}{motion==='stepped-wipe'&&<span aria-hidden="true"> →</span>}
+  </Button></div>}
   {id==='rounded' && <div class="tui-inline-flow">
     <Button href="#run-now">Get started</Button><Button href="#schedule-window" aria-label="Return to schedule"><span aria-hidden="true">↑</span></Button>
   </div>}
   {id==='size' && <div class="tui-flow">
-    {(['sm','md','lg'] as const).map((size,i)=><div class="tui-inline-flow"><Button {size} href="#run-now">{['Compact','Standard','Large'][i]}</Button>
-      <Button {size} variant="outline" href="#schedule-window" aria-label={`${size} schedule`}><span aria-hidden="true">↗</span></Button>
+    {(['xs','sm','md','lg'] as const).map((size,i)=><div class="tui-inline-flow">
+      <Button {size} href="/catalog/">{['Extra small','Small','Default','Large'][i]} catalog</Button>
+      <Button {size} iconOnly variant="outline" href="/operations-guide/" aria-label={`Open guide, ${size} icon`}><span aria-hidden="true">↗</span></Button>
     </div>)}
   </div>}
-  {id==='social' && <div class="tui-inline-flow items-stretch">
-    <Button href="/catalog/" size="sm" variant="quiet" aria-label="Search catalog">[?]</Button><Separator vertical />
-    <Button href="https://github.com/iwasraisedonedm/quesTUI" size="sm" variant="quiet" aria-label="Project repository">[git]</Button>
-  </div>}
-  {id==='toggle' && <div class="tui-flow" data-theme-example>
-    <Button size="sm" variant="outline" data-button-theme aria-pressed="false"><span aria-hidden="true">◐</span> Contrast</Button>
-    <p class="tui-frame tui-cell-inset ui2-theme-sample">Local preview</p>
-  </div>}
-  {id==='with-badge' && <div class="tui-flow">
-    <Button size="sm" variant="outline" aria-label="Open three unread notifications" aria-expanded="false" aria-controls="ui2-notice-list" data-button-badge>Inbox <Badge tone="danger">3</Badge></Button>
-    <ul id="ui2-notice-list" hidden class="tui-flow"><li>Build complete</li><li>Review requested</li><li>Queue updated</li></ul>
-  </div>}
-  {(id==='ai'||id==='contextual-feedback') && <div class="tui-flow">
-    <Button size="sm" variant="outline" data-button-job={id}>
-      <span aria-hidden="true">{id==='ai'?'✦':'↻'}</span>
-      <span data-button-job-label>{id==='ai'?'Generate sample':'Refresh activity'}</span>
+  {id==='social' && <nav class="tui-inline-flow items-stretch" aria-label="Search and project links">
+    {social.map(({label,href,icon},index)=><>
+      {index>0&&<Separator vertical aria-hidden="true" />}
+      <Button {href} size="sm" iconOnly variant={icon==='repo'?'outline':'quiet'} aria-label={label}>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d={symbols[icon]}/></svg>
+      </Button>
+    </>)}
+  </nav>}
+  {id==='toggle' && <div class="tui-flow">
+    <Button {...themeProps} data-button-theme aria-label="Dark theme" aria-controls={sceneId} aria-pressed="true">
+      <span data-theme-glyph aria-hidden="true">☾</span>
     </Button>
-    <p class="tui-type-meta" role="status" data-button-job-status>Ready.</p>
+    <div id={sceneId} class="tui-frame tui-cell-inset ui2-theme-sample" data-tui-theme="tokyo-night-dark">
+      <span class="tui-type-meta">Workspace appearance</span>
+      <strong data-theme-label>Tokyo Night · Night</strong>
+    </div>
   </div>}
+  {id==='with-badge' && <Button size="sm" iconOnly attention variant="outline" aria-label="Open inbox, 3 unread" href="/reference-patterns/#reference-unread-notifications">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M3 11h10l-1.5-2V6a3.5 3.5 0 0 0-7 0v3L3 11zm4 2h2"/>
+    </svg>
+  </Button>}
+  {id==='with-badge' && <div id="reference-unread-notifications" class="tui-flow">
+    <p class="tui-type-meta">Sample inbox · 3 unread</p>
+    <ul><li>Build complete</li><li>Review requested</li><li>Queue updated</li></ul>
+  </div>}
+  {job&&<form class="tui-flow" method="get" action={thinking?'/reference-patterns/':'/catalog/'} data-button-job={id}>
+    <Button size="sm" variant="outline" {feedback} type="submit">
+      <span data-button-job-icon aria-hidden="true">{thinking?'✦':'↻'}</span>
+      <span data-button-job-label>{jobLabel}</span>
+    </Button>
+    <p class="tui-type-meta" role="status" data-button-job-status>
+      {thinking?'Summarize the published catalog data. No AI service is contacted.':'Read the latest published reference inventory.'}
+    </p>
+  </form>}
 </tui-uiable-button-extra>
 <script>
   class TuiUiableButtonExtra extends HTMLElement {
     connectedCallback() {
       const theme=this.querySelector<HTMLButtonElement>('[data-button-theme]');
-      if(theme)theme.onclick=()=>{const active=theme.getAttribute('aria-pressed')!=='true';theme.setAttribute('aria-pressed',String(active));theme.parentElement?.toggleAttribute('data-inverse',active);};
-      const badge=this.querySelector<HTMLButtonElement>('[data-button-badge]');
-      if(badge)badge.onclick=()=>{
-        const panel=document.getElementById(badge.getAttribute('aria-controls')??'');
-        if(!panel)return;panel.hidden=!panel.hidden;badge.setAttribute('aria-expanded',String(!panel.hidden));
-      };
-      const job=this.querySelector<HTMLButtonElement>('[data-button-job]');
-      const label=job?.querySelector('[data-button-job-label]');
-      const status=this.querySelector('[data-button-job-status]');
-      if(job&&label&&status) {
-        const initial=label.textContent??'Run sample';
-        job.onclick=()=>{
-          if(job.getAttribute('aria-disabled')==='true')return;
-          job.setAttribute('aria-disabled','true');job.setAttribute('aria-busy','true');label.textContent='Working…';status.textContent='Running a local sample.';
-          setTimeout(()=>{
-            if(!this.isConnected)return;
-            label.textContent=initial;job.removeAttribute('aria-busy');job.removeAttribute('aria-disabled');
-            status.textContent=job.dataset.buttonJob==='ai'?'Sample queued: review the latest changes. No AI request sent.':'Sample activity refreshed.';
-          },650);
+      const targetId=theme?.getAttribute('aria-controls');
+      const scene=targetId?document.getElementById(targetId):null;
+      const glyph=theme?.querySelector('[data-theme-glyph]');
+      const sceneLabel=scene?.querySelector('[data-theme-label]');
+      if(theme&&scene&&glyph&&sceneLabel&&this.contains(scene)){
+        theme.dataset.themeReady='';
+        theme.onclick=()=>{
+          const dark=scene.dataset.tuiTheme!=='tokyo-night-dark';
+          scene.dataset.tuiTheme=dark?'tokyo-night-dark':'tokyo-night-light';
+          theme.setAttribute('aria-pressed',String(dark));
+          glyph.textContent=dark?'☾':'☀';
+          sceneLabel.textContent='Tokyo Night · '+(dark?'Night':'Day');
         };
       }
+      const form=this.querySelector<HTMLFormElement>('form[data-button-job]');
+      const button=form?.querySelector<HTMLButtonElement>('button[type=submit]');
+      const icon=button?.querySelector('[data-button-job-icon]');
+      const label=button?.querySelector('[data-button-job-label]');
+      const status=form?.querySelector('[data-button-job-status]');
+      if(!form||!button||!icon||!label||!status)return;
+      const thinking=form.dataset.buttonJob==='ai';
+      const initial=thinking?'Generate summary':'Sync catalog';
+      const initialIcon=thinking?'✦':'↻';
+      let pending=false;
+      form.onsubmit=async event=>{
+        event.preventDefault();
+        if(pending)return;
+        pending=true;
+        button.setAttribute('aria-disabled','true');
+        button.setAttribute('aria-busy','true');
+        delete button.dataset.buttonOutcome;
+        label.textContent=thinking?'Thinking…':'Syncing…';
+        icon.textContent='…';
+        status.textContent='';
+        try{
+          const response=await fetch('/reference-patterns.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+          if(!response.ok)throw new Error('Catalog request failed');
+          const payload=await response.json();
+          if(!Array.isArray(payload?.patterns))throw new Error('Invalid catalog');
+          const refs=payload.patterns.filter((row:unknown):row is {sourceId:string;production?:unknown} =>
+            !!row&&typeof row==='object'&&'sourceId' in row&&typeof row.sourceId==='string'&&row.sourceId.length>0);
+          if(!refs.length)throw new Error('Catalog is empty');
+          const ready=refs.filter((row:{production?:unknown})=>!!row.production).length;
+          button.dataset.buttonOutcome='success';
+          label.textContent=thinking?initial:'Synced';
+          icon.textContent=thinking?initialIcon:'✓';
+          status.textContent=thinking?`Catalog summary: ${ready} of ${refs.length} matched references are installable.`:
+            `Catalog synced. ${refs.length} matched references loaded.`;
+        }catch{
+          button.dataset.buttonOutcome='error';
+          label.textContent='Retry';
+          icon.textContent='!';
+          status.textContent='Could not load the published catalog. Try again.';
+        }finally{
+          pending=false;
+          button.removeAttribute('aria-busy');
+          button.removeAttribute('aria-disabled');
+        }
+      };
     }
   }
   if(!customElements.get('tui-uiable-button-extra'))customElements.define('tui-uiable-button-extra',TuiUiableButtonExtra);
 </script>
 <style is:global>
-  tui-uiable-button-extra .ui2-motion { justify-self:start; }
-  tui-uiable-button-extra .ui2-motion-mark { transition:transform var(--tui-motion-fast,120ms) ease; }
-  tui-uiable-button-extra .ui2-motion:is(:hover,:focus-visible) .ui2-motion-mark { transform:translateX(.2em); }
-  tui-uiable-button-extra .ui2-motion--animated-border:is(:hover,:focus-visible) { border-color:var(--tui-accent); }
-  tui-uiable-button-extra .ui2-motion--animated-gradient:is(:hover,:focus-visible) { color:var(--tui-accent);background:var(--tui-raised); }
-  tui-uiable-button-extra [data-inverse] .ui2-theme-sample { color:var(--tui-bg);background:var(--tui-fg); }
-  @media(prefers-reduced-motion:reduce) {
-    tui-uiable-button-extra .ui2-motion-mark { transition:none;transform:none!important; }
-  }
+  tui-uiable-button-extra [data-button-theme]:not([data-theme-ready]) { display:none; }
+  tui-uiable-button-extra .ui2-theme-sample { background:var(--tui-bg);color:var(--tui-fg); }
+  tui-uiable-button-extra .ui2-theme-sample strong { display:block; }
 </style>

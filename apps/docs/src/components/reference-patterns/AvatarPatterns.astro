@@ -1,8 +1,9 @@
 ---
-import { Avatar, Badge } from 'questui';
+import { Avatar, Badge, Menu, Tooltip } from 'questui';
+import { referenceAvatar } from '../../lib/catalog/reference-production.mjs';
 
 interface Props {
-  variant: 'image' | 'fallback' | 'sizes' | 'group' | 'group-count' | 'group-count-icon' | 'badge' | 'badge-icon' | 'counter' | 'placeholder';
+  variant: 'image' | 'fallback' | 'sizes' | 'group' | 'group-count' | 'group-count-icon' | 'badge' | 'badge-icon' | 'counter' | 'placeholder' | 'account-dropdown' | 'group-tooltip';
 }
 
 const { variant } = Astro.props;
@@ -13,6 +14,14 @@ const people = [
   { name: 'Eden Cole', initials: 'EC', src: undefined, unread: 0 },
 ];
 const [primary] = people;
+const accountRecipe=referenceAvatar('uiable-avatar-dropdown')?.parts?.[0]?.props;
+const tooltipRecipe=referenceAvatar('uiable-avatar-group-tooltip')?.parts?.[0]?.props;
+const accountLinks=[
+  {label:'Profile controls',href:'/reference-patterns/#uiable-avatar-basic'},
+  {label:'Billing field patterns',href:'/reference-patterns/#uiable-button-group-select'},
+  {label:'Display settings',href:'/reference-patterns/#uiable-switch-toggle-theme'},
+  {label:'Review session actions',href:'/reference-patterns/#alert-dialog-destructive',tone:'danger',divided:true},
+] as const;
 const group = variant === 'group' || variant === 'group-count' || variant === 'group-count-icon';
 const overflow = variant === 'group' ? [] : people.slice(3);
 ---
@@ -50,3 +59,25 @@ const overflow = variant === 'group' ? [] : people.slice(3);
     </ul>
   </details>}
 </div>}
+
+{variant==='account-dropdown'&&<div class="avatar-account-pattern">
+  <Menu appearance={accountRecipe && 'appearance' in accountRecipe && accountRecipe.appearance==='portrait'?'portrait':undefined} label={primary.name+' account actions'} items={[...accountLinks]}>
+    <Avatar slot="trigger" src={primary.src} alt="" initials={primary.initials} aria-hidden="true" />
+  </Menu>
+</div>}
+{variant==='group-tooltip'&&<ul class="tui-inline-flow items-center avatar-name-row" aria-label="On-call operators">
+  {people.map(({src,name,initials})=><li>
+    <Tooltip content={name} visualOnly={tooltipRecipe && 'visualOnly' in tooltipRecipe?tooltipRecipe.visualOnly:undefined} placement="bottom" align="start">
+      <Avatar {src} alt={name} {initials} href={'#avatar-profile-'+initials.toLowerCase()} />
+    </Tooltip>
+  </li>)}
+</ul>}
+{variant==='group-tooltip'&&<ul class="tui-flow avatar-directory" aria-label="Operator directory">
+  {people.map(({name,initials},i)=><li id={'avatar-profile-'+initials.toLowerCase()} tabindex="-1"><strong>{name}</strong> · {['Primary operator','Routing','Capacity','Escalations'][i]}</li>)}
+</ul>}
+<style>
+  .avatar-account-pattern :global(summary) { inline-size:max-content; }
+  .avatar-account-pattern :global(details[open] > ul) { position:static; }
+  .avatar-name-row { padding-block-end:calc(var(--tui-control-md) + var(--tui-space-1)); }
+  .avatar-directory li:target { color:var(--tui-accent); }
+</style>

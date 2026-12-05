@@ -1,37 +1,94 @@
 ---
-type Option = { value: string; label: string; disabled?: boolean; description?: string };
+type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'foreground' | 'raised';
+type Option = { value: string; label: string; disabled?: boolean; description?: string; tone?: Tone; controlSize?: 'sm'|'md'|'lg' };
 type Props = {
   name: string;
   options: Option[];
   value?: string;
   legend?: string;
+  description?: string;
+  indicator?: 'start' | 'end';
   required?: boolean;
   disabled?: boolean;
   orientation?: 'vertical' | 'horizontal';
-  appearance?: 'default' | 'card' | 'list';
+  appearance?: 'default' | 'card' | 'list' | 'swatch';
+  animated?: boolean;
   id?: string;
   error?: string;
   invalid?: boolean;
   class?: string;
 };
-const { name, options, value, legend, required = false, disabled = false, orientation = 'vertical',
-  appearance = 'default', id, error, invalid = !!error, class: className } = Astro.props;
-const errorId = error && id ? id + '-error' : undefined;
+const { name, options, value, legend, description, indicator = 'start', required = false, disabled = false, orientation = 'vertical',
+  appearance = 'default', animated=false, id, error, invalid = !!error, class: className } = Astro.props;
+const groupId = id ?? (description || error || options.some(option=>option.description) ? `tui-radio-${crypto.randomUUID()}` : undefined);
+const descriptionId = description ? groupId + '-description' : undefined;
+const errorId = error ? groupId + '-error' : undefined;
+const swatch=appearance==='swatch';
 ---
-<fieldset {id} class:list={['tui-radio-group', `tui-radio-group--${orientation}`, className]} {disabled} aria-describedby={errorId}>
+<fieldset id={groupId} data-radio-animation={animated?true:undefined} data-radio-swatches={swatch?true:undefined} class:list={['tui-radio-group', `tui-radio-group--${orientation}`, className]} {disabled} aria-describedby={[descriptionId, errorId].filter(Boolean).join(' ') || undefined}>
   {legend && <legend class="tui-label">{legend}</legend>}
-  {options.map((option) => (
-    <label class:list={['tui-choice', appearance !== 'default' && 'radio-detail tui-cell-inset', appearance === 'card' && 'tui-frame', appearance === 'list' && 'radio-divider']}>
-      <input type="radio" {name} value={option.value} checked={value === option.value} disabled={option.disabled} {required} aria-invalid={invalid || undefined} />
-      {option.description
-        ? <span><strong>{option.label}</strong><small>{option.description}</small></span>
-        : <span>{option.label}</span>}
-    </label>
-  ))}
+  {description&&<p id={descriptionId} class="tui-type-meta">{description}</p>}
+  {options.map((option,i) => {
+    const titleId=option.description?groupId+'-option-'+i:undefined;
+    const detailId=titleId?titleId+'-detail':undefined;
+    return <label data-indicator={!swatch&&indicator==='end'?indicator:undefined} data-radio-tone={option.tone}
+      data-radio-size={option.controlSize} class:list={['tui-choice', !swatch&&appearance !== 'default' && 'radio-detail tui-cell-inset', appearance === 'card' && 'tui-frame', appearance === 'list' && 'radio-divider']}>
+      <input type="radio" {name} value={option.value} checked={value === option.value} disabled={option.disabled} {required}
+        aria-invalid={invalid || undefined} aria-labelledby={titleId} aria-describedby={[detailId,errorId].filter(Boolean).join(' ')||undefined} />
+      <span class:list={[swatch&&'radio-swatch-copy']}>
+        {swatch&&<span class="radio-swatch-mark" aria-hidden="true"><span>✓</span></span>}
+        {option.description?<><strong id={titleId}>{option.label}</strong><small id={detailId}>{option.description}</small></>:<span>{option.label}</span>}
+      </span>
+    </label>;
+  })}
 </fieldset>
 {error && <p id={errorId} class="tui-type-meta text-terminal-danger">{error}</p>}
 <style>
+  :where(label) { --radio-tone:var(--tui-accent); min-inline-size:0; }
+  label > span { min-inline-size:0; overflow-wrap:anywhere; }
+  [data-radio-tone=neutral] { --radio-tone:var(--tui-muted); }
+  [data-radio-tone=success] { --radio-tone:var(--tui-success); }
+  [data-radio-tone=warning] { --radio-tone:var(--tui-warning); }
+  [data-radio-tone=danger] { --radio-tone:var(--tui-danger); }
+  [data-radio-tone=info] { --radio-tone:color-mix(in oklab,var(--tui-accent) 55%,var(--tui-success)); }
+  [data-radio-tone=foreground] { --radio-tone:var(--tui-fg); }
+  [data-radio-tone=raised] { --radio-tone:var(--tui-raised); }
+  [data-radio-tone] > input { accent-color:var(--radio-tone); }
+  label > input { flex:none; }
+  [data-radio-size=sm] > input { inline-size:.75rem; block-size:.75rem; }
+  [data-radio-size=lg] > input { inline-size:1.375rem; block-size:1.375rem; }
+  [data-radio-swatches] { gap:var(--tui-space-2); }
+  [data-radio-swatches] > label { position:relative; }
+  [data-radio-swatches] > label > input {
+    position:absolute; inset:0; inline-size:100%; block-size:100%; opacity:0; cursor:inherit;
+  }
+  .radio-swatch-copy {
+    display:grid; justify-items:center; gap:var(--tui-space-1); min-inline-size:8ch;
+    padding:var(--tui-space-2); border:var(--tui-geometry-border) solid var(--tui-line);
+    background:var(--tui-panel); font-size:var(--tui-type-xs);
+  }
+  .radio-swatch-mark {
+    display:grid; place-items:center; inline-size:1.625rem; block-size:1.625rem;
+    border:var(--tui-geometry-border) solid var(--tui-control-line);
+    background:var(--radio-tone); line-height:1;
+  }
+  .radio-swatch-mark > span { padding:var(--tui-space-1); background:var(--tui-panel); color:var(--tui-fg); visibility:hidden; }
+  input:checked + .radio-swatch-copy { border-color:var(--tui-accent); }
+  input:checked + .radio-swatch-copy .radio-swatch-mark > span { visibility:visible; }
+  input:focus-visible + .radio-swatch-copy { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:var(--tui-geometry-border); }
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    [data-radio-animation] > label > input:checked { animation:radio-check-in var(--tui-motion-fast) var(--tui-motion-ease); }
+  }
+  @keyframes radio-check-in { from { transform:scale(.82); } to { transform:scale(1); } }
+  @media (forced-colors:active) {
+    input:checked + .radio-swatch-copy { border-color:Highlight; }
+    input:focus-visible + .radio-swatch-copy { outline-color:Highlight; }
+  }
   .radio-detail { align-items: flex-start; }
+  [data-indicator="end"] { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--tui-space-2); }
+  [data-indicator="end"] > input { grid-area:1 / 2; }
+  [data-indicator="end"] > span { grid-area:1 / 1; min-inline-size:0; overflow-wrap:anywhere; }
+  [data-indicator="end"]:focus-within { border-color:var(--tui-accent); }
   .radio-detail:has(input:checked) { background: var(--tui-raised); }
   .radio-divider { border-block-end: var(--tui-geometry-border) solid var(--tui-line); }
   small { display: block; color: var(--tui-muted); }
