@@ -1,0 +1,16 @@
+export const hamurPrimitivePresets = /** @type {const} */ ([
+ {id:'hamur-button-1',title:'Paired button treatments',hamurPrimitive:'buttons'},
+ {id:'hamur-button-2',title:'Button treatment collection',hamurPrimitive:'button-treatments'},
+ {id:'hamur-button-3',title:'Button size collection',hamurPrimitive:'button-sizes'},
+ {id:'hamur-button-group-1',title:'Joined actions',hamurPrimitive:'button-group'},
+ {id:'hamur-badge-1',title:'Four status badges',hamurPrimitive:'badge'},
+ {id:'hamur-toggle-1',title:'Bold formatting toggle',hamurPrimitive:'toggle'},
+ {id:'hamur-label-1',title:'Labeled checkbox',hamurPrimitive:'label'},
+ {id:'hamur-separator-1',title:'Horizontal and vertical separation',hamurPrimitive:'separator'},
+ {id:'hamur-aspect-ratio-1',title:'16:9 media frame',hamurPrimitive:'aspect'},
+ {id:'hamur-breadcrumb-1',title:'Breadcrumb with current page',hamurPrimitive:'breadcrumb'},
+ {id:'hamur-card-1',title:'Card with footer action',hamurPrimitive:'card'},
+ {id:'hamur-item-1',title:'Item row with action',hamurPrimitive:'item'},
+ {id:'hamur-kbd-1',title:'Two-key shortcut',hamurPrimitive:'kbd'},
+ {id:'hamur-table-1',title:'Captioned data table',hamurPrimitive:'table'},
+]);

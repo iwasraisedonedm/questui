@@ -1,0 +1,27 @@
+---
+import HamurPrimitiveRecipe from '../../../../../packages/blocks/src/reference-variants/HamurPrimitiveRecipe.astro';
+import type {hamurPrimitivePresets} from '../../../../../packages/blocks/src/reference-variants/hamur-primitive-presets.mjs';
+interface Props {kind:(typeof hamurPrimitivePresets)[number]['hamurPrimitive']}
+const {kind}=Astro.props;
+const h='/catalog/';
+const config={
+ buttons:{label:'Action treatments',actions:[{label:'Browse',href:h},{label:'View patterns',href:'/reference-patterns/'}]},
+ 'button-treatments':{label:'Available treatments',actions:[
+  {label:'Default',tone:'primary',href:h},{label:'Secondary',tone:'secondary',href:'/blocks/'},{label:'Outline',tone:'outline',href:'/reference-patterns/'},
+  {label:'Destructive',tone:'danger',disabled:true},{label:'Ghost',tone:'quiet',href:'/instruments/'},{label:'Link',tone:'link',href:'/catalog/'}]},
+ 'button-sizes':{label:'Available sizes',actions:['XS','Small','Default','Large'].map(label=>({label,href:h}))},
+ 'button-group':{label:'Library sections',actions:[{label:'Components',href:h},{label:'Blocks',href:'/blocks/',tone:'outline'},{label:'References',href:'/reference-patterns/',tone:'outline'}]},
+ badge:{label:'Status badge treatments',badges:[{label:'Default',tone:'primary'},{label:'Secondary',tone:'secondary'},{label:'Outline',tone:'outline'},{label:'Destructive',tone:'danger'}]},
+ toggle:{label:'Bold',name:'bold',value:'yes'},label:{label:'Enable change alerts',name:'alerts',value:'yes'},
+ separator:{label:'Library resources',actions:[{label:'Catalog',href:h},{label:'Blocks',href:'/blocks/'},{label:'Patterns',href:'/reference-patterns/'}]},
+ aspect:{label:'Landscape',image:{src:'/reference-assets/hamur-aspect-terminal-landscape.svg',alt:'Pixel-style mountain silhouettes and a square sun'}},
+ breadcrumb:{label:'Breadcrumb',actions:[{label:'Home',href:'/'},{label:'Library',href:h},{label:'Patterns',href:'/reference-patterns/'},{label:'Breadcrumb'}]},
+ card:{label:'Workspace resources',description:'Shared reference files for your team.',body:'Find reusable screens and interface code.',actions:[{label:'Browse resources',href:h}]},
+ item:{label:'Interface references',description:'Native Astro variants and screenshots.',actions:[{label:'Open',href:'/reference-patterns/'}]},
+ kbd:{label:'Command plus K',keys:['⌘','K']},
+ table:{label:'Latest artifacts',headers:['Artifact','Kind','Size'],rows:[['Reports','Markdown','8 KiB'],['Keyboard guide','Astro','4 KiB'],['Tokens','JSON','3 KiB']]}
+} as const;
+---
+<div data-hamur-primitive-preview={kind}>
+  <HamurPrimitiveRecipe {kind} {...config[kind]} />
+</div>
