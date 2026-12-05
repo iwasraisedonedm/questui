@@ -102,3 +102,17 @@ named values and reject a reversed interval when script is available. Without
 JavaScript, the named native inputs remain usable; the host must validate
 bounds and ordering independently. Every recipe has its own captured gallery
 screenshot and copyable single-file Astro payload alongside the shared theme.
+
+## Hamur daily calendars and date pickers
+
+Four single-file recipes cover an inline calendar, a clearable date popup,
+a two-month inline range, and a two-month range popup. The calendars follow
+the date-grid keyboard pattern: arrows move by day or week, Home and End
+move within the week, and Page Up or Down changes month (hold Shift for a
+year). Focus movement does not select a date. Enter or Space chooses a
+date, and Escape closes a popup and returns to its trigger. The popup does
+not trap Tab.
+
+The host supplies `name`, optionally `endName`, and the date bounds; values
+are local calendar dates in `YYYY-MM-DD` format. Date fields work without
+JavaScript. The host validates bounds and ordering and owns persistence.
