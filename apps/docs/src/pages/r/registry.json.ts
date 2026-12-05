@@ -2,6 +2,7 @@ import { blocks, blockDescriptor } from '../../lib/registry-blocks.mjs';
 import { registryComponents } from '../../lib/registry-components';
 import { registryStyles } from '../../lib/registry-styles';
 import { emitReferenceVariant, variantRecipes } from '../../lib/registry-reference-variants.mjs';
+import { illustrationPlates, illustrationPlateDescriptor } from '../../lib/registry-illustration-plates.mjs';
 
 import { indexWidget, widgetRecipes } from '../../lib/registry-widgets.mjs';
 import { resolve } from 'node:path';
@@ -40,6 +41,7 @@ export async function GET() {
     })),
     ...blocks.map(blockDescriptor),
     ...variants,
+    ...illustrationPlates.map(illustrationPlateDescriptor),
     ...widgets,
   ];
 

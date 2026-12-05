@@ -11,6 +11,7 @@ import { blocks, blockDescriptor, emitBlockFiles } from '../apps/docs/src/lib/re
 import { emitWidget, widgetRecipes } from '../apps/docs/src/lib/registry-widgets.mjs';
 import { emitRegistryModules } from '../apps/docs/src/lib/registry-dependencies.mjs';
 import { emitReferenceVariant, variantRecipes } from '../apps/docs/src/lib/registry-reference-variants.mjs';
+import { emitIllustrationPlate, illustrationPlates, illustrationPlateDescriptor } from '../apps/docs/src/lib/registry-illustration-plates.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const mode = process.argv[2] ?? 'all';
@@ -216,7 +217,16 @@ if (mode === 'registry' || mode === 'all') {
       ...actual, files: actual.files.map(({content: _content, ...file}) => file),
     });
   }
-  const blockItems = items.filter((item) => item.type === 'registry:block' && !variantNames.has(item.name));
+  const plateNames = new Set(illustrationPlates.map(({name}) => name));
+  const builtPlates = items.filter(({name}) => plateNames.has(name));
+  equalSets(builtPlates.map(({name}) => name), [...plateNames], 'Individual illustration plates');
+  for (const plate of illustrationPlates) {
+    const { $schema, ...actual } = await readJson('apps/docs/dist/r/' + plate.name + '.json');
+    assert.equal($schema, 'https://ui.shadcn.com/schema/registry-item.json');
+    assert.deepEqual(actual, await emitIllustrationPlate(root, plate, names));
+    assert.deepEqual(builtPlates.find(({name})=>name===plate.name), illustrationPlateDescriptor(plate));
+  }
+  const blockItems = items.filter((item) => item.type === 'registry:block' && !variantNames.has(item.name) && !plateNames.has(item.name));
   equalSets(
     blockItems.map(({ name }) => name),
     blocks.map(({ name }) => name),

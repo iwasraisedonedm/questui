@@ -1,6 +1,5 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Button from './Button.astro';
 type Props=HTMLAttributes<'div'>&{label:string;items:string[];animated?:boolean};
 const {label,items,animated=false,class:className,...attributes}=Astro.props;
 ---
@@ -10,7 +9,7 @@ const {label,items,animated=false,class:className,...attributes}=Astro.props;
     {animated && <div aria-hidden="true" class="tui-marquee__viewport"><div class="tui-marquee__track">
       {[false,true].map(()=><ul class="tui-marquee__items">{items.map(item=><li>{item}</li>)}</ul>)}
     </div></div>}
-    {animated&&<div class="tui-catalog-actions" data-marquee-actions hidden><Button size="sm" variant="secondary" data-marquee-toggle>Pause motion</Button></div>}
+    {animated&&<div class="tui-catalog-actions" data-marquee-actions hidden><button type="button" data-marquee-toggle data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised tui-size-sm px-2.5 text-xs">Pause motion</button></div>}
   </div>
 </tui-marquee>
 <script>

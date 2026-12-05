@@ -1,5 +1,4 @@
 ---
-import Button from './Button.astro';
 
 type Common = { name: string; label: string; description?: string; required?: boolean };
 type Field = Common & (
@@ -37,7 +36,7 @@ if (new Set(fields.map(field => field.name)).size !== fields.length || fields.so
           <p class="tui-type-meta text-terminal-danger" id={errorId} data-staged-error hidden></p>
         </div>;
       })}
-      <div class="tui-inline-flow"><Button type="submit" aria-haspopup="dialog" data-staged-review>Review changes</Button></div>
+      <div class="tui-inline-flow"><button type="submit" aria-haspopup="dialog" data-staged-review data-button-size="md" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-accent bg-terminal-accent text-terminal-bg hover:brightness-110 tui-size-md px-3 text-sm">Review changes</button></div>
     </fieldset>
   </form>
   <p class="tui-type-meta text-terminal-muted" role="status" data-staged-status>{fields.length ? 'JavaScript is required to review changes. Nothing is submitted.' : 'No fields to review.'}</p>
@@ -47,9 +46,9 @@ if (new Set(fields.map(field => field.name)).size !== fields.length || fields.so
       <ul class="tui-flow break-words" data-staged-diff></ul>
       <p class="tui-type-meta text-terminal-muted" role="status" data-staged-review-status>Only the fields listed will change.</p>
       <div class="tui-inline-flow">
-        <Button autofocus variant="secondary" data-staged-back>Keep editing</Button>
-        <Button data-staged-apply>Apply changes</Button>
-        <Button variant="danger" data-staged-discard>Discard changes</Button>
+        <button type="button" autofocus data-staged-back data-button-size="md" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised tui-size-md px-3 text-sm">Keep editing</button>
+        <button type="button" data-staged-apply data-button-size="md" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-accent bg-terminal-accent text-terminal-bg hover:brightness-110 tui-size-md px-3 text-sm">Apply changes</button>
+        <button type="button" data-staged-discard data-button-size="md" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-danger bg-terminal-danger text-terminal-bg hover:brightness-110 tui-size-md px-3 text-sm">Discard changes</button>
       </div>
     </div>
   </dialog>

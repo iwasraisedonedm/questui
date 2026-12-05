@@ -21,11 +21,15 @@ const facts = (item) => {
     item.meta?.docsUrl === '/reference-variants/#' + item.name.slice('variant-'.length)
       ? item.meta.docsUrl
       : null;
+  const plateDocs = kind === 'block' && /^variant-illustration-(.+)-(plate-\d+)$/.exec(item.name);
+  const illustrationDocs = plateDocs && item.meta?.docsUrl === '/illustrations/' + plateDocs[1] + '/#' + plateDocs[2]
+    ? item.meta.docsUrl
+    : null;
   const docsUrl =
     kind === 'theme'
       ? '/design-system/'
       : kind === 'block'
-        ? variantDocs ?? '/blocks/' + item.name.slice(6) + '/'
+        ? variantDocs ?? illustrationDocs ?? '/blocks/' + item.name.slice(6) + '/'
         : item.name.startsWith('widget-') && /^\/widgets\/\d{2}\/#[a-z0-9-]+$/.test(item.meta?.docsUrl ?? '')
           ? item.meta.docsUrl
           : '/components/#usage-' + item.name;

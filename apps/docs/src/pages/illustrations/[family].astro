@@ -1,5 +1,8 @@
 ---
 import Frame from '../../components/flagships/FlagshipFrame.astro';
+import CodeResource from '../../components/catalog/CodeResource.astro';
+import { illustrationResource } from '../../lib/catalog/ui-index.mjs';
+import screenshots from '../../lib/catalog/screenshots.json';
 import TerminalIllustration from '../../../../../packages/blocks/src/illustrations/TerminalIllustration.astro';
 import { illustrationFamilies } from '../../../../../packages/blocks/src/illustrations/illustration-catalog.mjs';
 
@@ -10,6 +13,7 @@ const { family } = Astro.props;
 const intro = family.entries[0];
 if (!intro?.scene) throw Error('Illustration family requires a featured plate: ' + family.slug);
 const recipe = 'illustration-' + family.slug;
+const images = screenshots.illustrations as Record<string, string>;
 ---
 <Frame title={family.title} regionTitle="Illustration plates" description={family.description}>
   <div class="tui-flow tui-cell-inset">
@@ -20,7 +24,10 @@ const recipe = 'illustration-' + family.slug;
     </nav>
     <p class="tui-type-meta text-terminal-muted">{family.count} reference variants · {family.entries.length} mapped examples. Variants that differ only by effects share a static plate.</p>
     <ol class="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list" data-illustration-grid>
-      {family.entries.map(({plateId,name,scene,references,href,note}) => (
+      {family.entries.map(({plateId,name,scene,references,href,note}) => {
+        const {registryUrl,codeUrl}=illustrationResource(family.slug,plateId,href);
+        const code=codeUrl??registryUrl;
+        return (
         <li class="tui-widget min-w-0" id={plateId} data-reference={references.join(' ')}>
           <div class="tui-widget-header"><h3><a class="text-terminal-accent underline" href={'#' + plateId}>{name}</a></h3></div>
           <div class="tui-widget-body illustration-plate">
@@ -34,9 +41,13 @@ const recipe = 'illustration-' + family.slug;
               </>
             ) : <p><a class="text-terminal-accent underline" href={href}>Open existing TUI recipe</a>. {note}</p>}
           </div>
+          {code && <div class="tui-widget-body">
+            <CodeResource registry={code} label={name} screenshot={images[family.slug+'/'+plateId]} />
+          </div>}
           <div class="tui-widget-footer tui-type-meta wrap-anywhere">{references.join(' / ')}</div>
         </li>
-      ))}
+        );
+      })}
     </ol>
   </div>
 </Frame>

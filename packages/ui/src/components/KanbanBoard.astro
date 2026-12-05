@@ -1,6 +1,5 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Select from './Select.astro';
 type Lane={id:string;label:string;items:{id:string;title:string;detail?:string}[]};
 type Props=HTMLAttributes<'section'>&{label:string;lanes:Lane[];namePrefix?:string;form?:string; readOnly?:boolean};
 const {label,lanes,namePrefix='lane',form,readOnly=false,class:className,...attributes}=Astro.props;
@@ -12,9 +11,9 @@ const {label,lanes,namePrefix='lane',form,readOnly=false,class:className,...attr
       <ul class="tui-catalog-list" data-lane={lane.id}>
         {lane.items.map(item=><li class="tui-catalog-frame" data-card={item.id}>
           <strong data-card-drag={readOnly ? undefined : ''}>{item.title}</strong>{item.detail && <p>{item.detail}</p>}
-          {!readOnly && <Select name={`${namePrefix}[${item.id}]`} {form} aria-label={`Move ${item.title}`} data-lane-choice>
+          {!readOnly && <label class="tui-field"><select class="tui-control tui-select" name={`${namePrefix}[${item.id}]`} {form} aria-label={`Move ${item.title}`} data-lane-choice>
             {lanes.map(choice=><option value={choice.id} selected={choice.id===lane.id}>{choice.label}</option>)}
-          </Select>}
+          </select></label>}
         </li>)}
       </ul>
       {readOnly && lane.items.length===0 && <p class="tui-type-meta">No cards.</p>}

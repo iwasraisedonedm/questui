@@ -1,6 +1,5 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Button from './Button.astro';
 
 type Tone = 'info' | 'success' | 'warning' | 'danger';
 type SignalTone = 'primary' | 'secondary' | 'info' | 'danger' | 'warning' | 'success' | 'inverse';
@@ -37,7 +36,7 @@ const tones: Record<Tone, string> = {
     <div class="notice-icon-row">
       {Astro.slots.has('icon') && <span aria-hidden="true" class="tui-frame px-1"><slot name="icon" /></span>}
       <div class="min-w-0"><slot /></div>
-      {dismissLabel && <Button type="button" size="sm" variant="quiet" class="notice-dismiss" aria-label={dismissLabel} data-tui-alert-dismiss hidden>×</Button>}
+      {dismissLabel && <button type="button" aria-label={dismissLabel} data-tui-alert-dismiss hidden data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-transparent bg-transparent text-terminal-fg hover:bg-terminal-raised tui-size-sm px-2.5 text-xs notice-dismiss">×</button>}
     </div>
   ) : <slot />}
   <slot name="action" />
