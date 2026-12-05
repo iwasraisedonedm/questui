@@ -1,0 +1,127 @@
+---
+interface Props {
+  registry: string;
+  label: string;
+}
+const { registry, label } = Astro.props;
+if (!/^\/r\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/.test(registry)) throw new Error('Invalid code resource');
+---
+<tui-code-resource data-registry={registry}>
+  <details class="tui-flow min-w-0">
+    <summary class="tui-type-meta underline">Copy code <span class="sr-only">for {label}</span></summary>
+    <div class="tui-flow min-w-0">
+      <p class="tui-type-meta">Use an Astro project with Tailwind CSS v4. Keep the file paths below so imports resolve. Add the shared theme once, then import <code>src/styles/tui-theme.css</code> in your layout using its relative path.</p>
+      <div class="tui-inline-flow tui-type-meta">
+        <button type="button" data-code-theme hidden class="underline">Show shared theme files</button>
+        <a href={registry} class="underline">Registry JSON</a>
+      </div>
+      <p data-code-status role="status" class="tui-type-meta">Open this section to load copyable files.</p>
+      <div data-code-files class="tui-flow min-w-0"></div>
+      <div data-theme-files class="tui-flow min-w-0" hidden></div>
+      <noscript><p>Open Registry JSON to read the file paths and code without JavaScript.</p></noscript>
+    </div>
+  </details>
+</tui-code-resource>
+
+<script>
+  type CodeFile = { target: string; content: string };
+  class TuiCodeResource extends HTMLElement {
+    #loading = new Set<string>();
+    #loaded = new Set<string>();
+    connectedCallback() {
+      const details = this.querySelector('details');
+      const status = this.querySelector('[data-code-status]');
+      const files = this.querySelector('[data-code-files]');
+      const themeFiles = this.querySelector<HTMLElement>('[data-theme-files]');
+      const themeButton = this.querySelector<HTMLButtonElement>('[data-code-theme]');
+      const registry = this.dataset.registry;
+      if (!details || !status || !files || !themeFiles || !themeButton || !registry) return;
+      themeButton.hidden = false;
+      details.ontoggle = () => {
+        if (details.open) void this.#load(registry, files, status);
+      };
+      themeButton.onclick = () => {
+        themeFiles.hidden = !themeFiles.hidden;
+        themeButton.textContent = themeFiles.hidden ? 'Show shared theme files' : 'Hide shared theme files';
+        if (!themeFiles.hidden) void this.#load('/r/theme.json', themeFiles, status);
+      };
+      if (details.open) void this.#load(registry, files, status);
+    }
+
+    async #load(url: string, target: Element, status: Element) {
+      if (this.#loading.has(url) || this.#loaded.has(url)) return;
+      this.#loading.add(url);
+      status.textContent = 'Loading files…';
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Code resource unavailable');
+        const { files } = await response.json() as { files?: unknown[] };
+        if (!Array.isArray(files) || files.length === 0) throw new Error('Empty code resource');
+        const view = document.createDocumentFragment();
+        for (const file of files) {
+          if (!file || typeof file !== 'object' || !('target' in file) || !('content' in file) ||
+            typeof file.target !== 'string' || typeof file.content !== 'string') throw new Error('Invalid code file');
+          view.append(this.#file({target: file.target, content: file.content}, status));
+        }
+        target.replaceChildren(view);
+        this.#loaded.add(url);
+        status.textContent = files.length + (files.length === 1 ? ' file ready.' : ' files ready.');
+      } catch {
+        status.textContent = 'Could not load these files. Close and reopen the section to retry, or open the registry JSON.';
+      } finally {
+        this.#loading.delete(url);
+      }
+    }
+
+    #file(file: CodeFile, status: Element) {
+      const section = document.createElement('section');
+      section.className = 'tui-flow min-w-0';
+      const toolbar = document.createElement('div');
+      toolbar.className = 'tui-inline-flow';
+      const name = document.createElement('code');
+      name.className = '[overflow-wrap:anywhere]';
+      name.textContent = file.target;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'underline';
+      button.textContent = 'Copy file';
+      button.setAttribute('aria-label', 'Copy ' + file.target);
+      const pre = document.createElement('pre');
+      pre.className = 'tui-scroll-region';
+      pre.tabIndex = 0;
+      pre.setAttribute('role', 'region');
+      pre.setAttribute('aria-label', file.target);
+      const code = document.createElement('code');
+      code.textContent = file.content;
+      pre.append(code);
+      button.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(file.content);
+          status.textContent = 'Copied ' + file.target + '.';
+        } catch {
+          const selection = window.getSelection();
+          if (selection) {
+            const range = document.createRange();
+            range.selectNodeContents(code);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            status.textContent = 'Code selected. Use your device’s copy command.';
+          } else {
+            status.textContent = 'Copy is unavailable. Select the code manually.';
+          }
+        }
+      };
+      toolbar.append(name, button);
+      section.append(toolbar, pre);
+      return section;
+    }
+  }
+
+  if (!customElements.get('tui-code-resource')) customElements.define('tui-code-resource', TuiCodeResource);
+</script>
+
+<style>
+  tui-code-resource { display: block; min-inline-size: 0; }
+  [data-code-files], [data-theme-files] { max-inline-size: 100%; }
+  tui-code-resource :global(pre) { max-block-size: 22rem; overflow: auto; }
+</style>

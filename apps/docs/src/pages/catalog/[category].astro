@@ -1,5 +1,6 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import CodeResource from '../../components/catalog/CodeResource.astro';
 import { uiDirectories } from '../../lib/catalog/ui-index.mjs';
 
 export function getStaticPaths() {
@@ -43,6 +44,8 @@ const sourceLink = sourceLinks[directory.id as keyof typeof sourceLinks];
                 <div class="tui-flow">
                   <a class="text-terminal-accent underline" href={items[0].preview}>{name}</a>
                   {items[0].registryUrl && <a class="tui-type-meta underline" href={items[0].registryUrl} aria-label={'Install JSON for ' + name}>Install JSON</a>}
+                  {items[0].screenshot && <a class="tui-type-meta underline" href={items[0].screenshot} aria-label={'Screenshot of ' + name}>Screenshot</a>}
+                  {items[0].registryUrl && <CodeResource registry={items[0].registryUrl} label={name} />}
                   {items[0].note && <span class="tui-type-meta">{items[0].note}</span>}
                 </div>
               ) : (
@@ -54,6 +57,8 @@ const sourceLink = sourceLinks[directory.id as keyof typeof sourceLinks];
                         <a class="text-terminal-accent underline" href={item.preview}>{item.title}</a>
                         {items.some((other)=>other !== item && other.title === item.title) && <span class="tui-type-meta"> · {item.id}</span>}
                         {item.registryUrl && <a class="tui-type-meta underline block" href={item.registryUrl} aria-label={'Install JSON for ' + item.title + ' (' + item.id + ')'}>Install JSON</a>}
+                        {item.screenshot && <a class="tui-type-meta underline block" href={item.screenshot} aria-label={'Screenshot of ' + item.title + ' (' + item.id + ')'}>Screenshot</a>}
+                        {item.registryUrl && <CodeResource registry={item.registryUrl} label={item.title + ' (' + item.id + ')'} />}
                         {item.note && <span class="tui-type-meta block">{item.note}</span>}
                       </li>
                     ))}

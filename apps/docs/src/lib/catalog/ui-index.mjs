@@ -1,4 +1,5 @@
 import components from '../../../public/component-catalog.json';
+import screenshots from './screenshots.json';
 import { blocks } from '../../../../../packages/blocks/src/catalog.mjs';
 import { illustrationFamilies } from '../../../../../packages/blocks/src/illustrations/illustration-catalog.mjs';
 import { widgetRecipes } from '../../../../../packages/widgets/src/catalog.mjs';
@@ -68,7 +69,7 @@ const nameKey = (name) =>
     .replace(/[^\p{L}\p{N}]/gu, '');
 
 /**
- * @typedef {{id: string, title: string, preview: string, registryUrl?: string, note?: string}} Item
+ * @typedef {{id: string, title: string, preview: string, registryUrl?: string, note?: string, screenshot?: string}} Item
  * @typedef {Item & {section: string, group: string}} Entry
  */
 
@@ -99,7 +100,13 @@ function organize(entries) {
 function directory(id, title, description, gallery, entries) {
   if (!entries.length || new Set(entries.map((entry) => entry.id)).size !== entries.length)
     throw Error('Empty directory or repeated item ID: ' + id);
-  return { id, title, description, gallery, count: entries.length, sections: organize(entries) };
+  const catalogScreenshots = /** @type {Record<string, Record<string, string>>} */ (screenshots)[id] ?? {};
+  if (Object.keys(catalogScreenshots).some((key) => !entries.some((entry) => entry.id === key)))
+    throw Error('Unknown screenshot ID in ' + id);
+  return {
+    id, title, description, gallery, count: entries.length,
+    sections: organize(entries.map((entry) => ({ ...entry, screenshot: catalogScreenshots[entry.id] }))),
+  };
 }
 
 /** @param {string} category @param {(entry: (typeof componentEntries)[number]) => string} section */

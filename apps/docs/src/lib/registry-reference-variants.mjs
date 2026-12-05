@@ -27,6 +27,7 @@ export function referenceVariantDescriptor(recipe) {
     title: recipe.title + (aspect ? ' aspect-ratio frame' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
+    meta: { docsUrl: '/reference-variants/#' + recipe.id },
     description: aspect
       ? 'A square-edged ' + recipe.width + ':' + recipe.height + ' frame for caller-provided media.'
       : 'A native separator composition using caller-provided content and destinations.',
