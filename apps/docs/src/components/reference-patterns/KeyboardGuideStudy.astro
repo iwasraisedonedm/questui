@@ -1,0 +1,30 @@
+---
+import KeyboardGuide from '../../../../../packages/blocks/src/reference-variants/KeyboardGuide.astro';
+import { keyboardPresets } from '../../../../../packages/blocks/src/reference-variants/keyboard-presets.mjs';
+type Props = { index: number; id: string };
+const {index,id}=Astro.props;
+const preset=keyboardPresets[index];
+const groups = [
+  [['Ctrl'],['⌘ K'],['Ctrl + B']],
+  [['Ctrl','Shift','P']],
+  [[{label:'Left',glyph:'←'},{label:'Voice enabled',glyph:'◌'}]],
+  [],
+  [],
+  [],
+  [['g','r']],
+][index];
+const entries = [
+  {label:'Find commands',keys:['⌘','K']},
+  {label:'Create a record',keys:['⌘','N']},
+  {label:'Save the current draft',keys:['⌘','S']},
+  {label:'Undo last change',keys:['⌘','Z']},
+  {label:'Redo last change',keys:['⌘','⇧','Z']},
+];
+---
+<div class:list={['min-w-0',index===4&&'pb-16']} data-keyboard-specimen>
+<KeyboardGuide id={id+'-guide'} layout={preset.keyboard} separator={preset.separator} {groups} {entries}
+  label={index===5?'Keyboard shortcuts':index===6?'Go to route:':undefined}
+  search={index===3?{label:'Find an artifact',placeholder:'Search artifacts',name:'artifact'}:undefined}
+  action={index===4?{label:'Open save action reference',href:'/components/#button',glyph:'↓'}:undefined}
+  hint={index===3?['Space']:index===4?['S']:undefined}/>
+</div>

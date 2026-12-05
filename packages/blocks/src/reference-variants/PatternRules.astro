@@ -1,0 +1,39 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Separator from '../../../ui/src/components/Separator.astro';
+type Layout='mixed'|'list'|'menu'|'statistics'|'vertical'|'labeled';
+type Destination={label:string; href?:string; current?:boolean};
+type MenuGroup={label?:string;links:readonly {label:string;href:string;current?:boolean}[]};
+type Rule={label:string;line?:'quiet'|'strong'|'dashed';align?:'start'|'center'|'end'};
+type Metric={label:string;value:string|number};
+type Props=HTMLAttributes<'div'>&{
+  layout?:Layout;
+  label:string;
+  destinations?:readonly (Destination|string)[];
+  groups?:readonly MenuGroup[];
+  metrics?:readonly Metric[];
+  labels?:readonly Rule[];
+};
+const defaultLayout='mixed' as Layout;
+const {layout=defaultLayout,label,destinations=[],groups=[],metrics=[],labels=[],class:className,...attributes}=Astro.props;
+const targets=destinations.map(value=>typeof value==='string'?{label:value}:value);
+---
+<div {...attributes} class:list={['tui-flow min-w-0',className]} data-pattern-rule={layout}>
+  {layout==='menu' ? <Separator presentation="menu" {label} {groups}/>
+  : layout==='statistics' ? <Separator presentation="stats" {label} {metrics}/>
+  : layout==='labeled' ? labels.map(rule=><Separator {...rule}/>)
+  : layout==='list' ? <ul aria-label={label} class="tui-flow">
+      {targets.map((item,i)=><li class="tui-flow">{i>0&&<Separator aria-hidden="true"/>}
+        {item.href?<a href={item.href} aria-current={item.current?'page':undefined} class="underline">{item.label}</a>:item.label}
+      </li>)}
+    </ul>
+  : <>
+      {layout==='mixed'&&<><p>{label}</p><Separator/></>}
+      <ul role="list" aria-label={label} class="tui-inline-flow items-stretch">
+        {targets.map((item,i)=><li class="tui-inline-flow min-w-0 items-stretch">
+          {i>0&&<Separator vertical aria-hidden="true"/>}
+          {item.href?<a href={item.href} aria-current={item.current?'page':undefined} class="min-w-0 break-words underline">{item.label}</a>:<span class="min-w-0 break-words">{item.label}</span>}
+        </li>)}
+      </ul>
+    </>}
+</div>

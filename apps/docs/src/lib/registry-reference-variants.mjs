@@ -2,12 +2,16 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { aspectPresets } from '../../../../packages/blocks/src/reference-variants/aspect-presets.mjs';
 import { separatorPresets } from '../../../../packages/blocks/src/reference-variants/separator-presets.mjs';
+import { keyboardPresets } from '../../../../packages/blocks/src/reference-variants/keyboard-presets.mjs';
+import { patternRulePresets } from '../../../../packages/blocks/src/reference-variants/pattern-rule-presets.mjs';
 import { alertPresets } from '../../../../packages/blocks/src/reference-variants/alert-presets.mjs';
 import { emitRegistryModules } from './registry-dependencies.mjs';
 
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...patternRulePresets.map((preset) => ({ ...preset, name: 'variant-' + preset.id })),
+  ...keyboardPresets.map((preset) => ({ ...preset, name: 'variant-' + preset.id })),
   ...aspectPresets.map((preset) => ({ ...preset, name: 'variant-' + preset.id })),
   ...separatorPresets.map((preset) => ({ ...preset, name: 'variant-' + preset.id })),
   ...alertPresets.map((preset) => ({
@@ -25,19 +29,33 @@ export function referenceVariantRegistry(id) {
   return recipe ? '/r/' + recipe.name + '.json' : undefined;
 }
 
+const patternIds = new Set(patternRulePresets.map(({id})=>id));
+/** @param {string} id */
+export function referencePatternResource(id) {
+  if (!patternIds.has(id)) return undefined;
+  return {
+    registry: referenceVariantRegistry(id),
+    screenshot: '/catalog-visuals/reference-production/' + id + '.webp',
+  };
+}
+
 /** @param {typeof variantRecipes[number]} recipe */
 export function referenceVariantDescriptor(recipe) {
   const aspect = 'width' in recipe;
   const alert = 'key' in recipe;
+  const keyboard = 'keyboard' in recipe;
+  const patternRule = 'patternRule' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
-    meta: { docsUrl: '/reference-variants/#' + recipe.id },
+    meta: { docsUrl: (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
     description: aspect
       ? 'A square-edged ' + recipe.width + ':' + recipe.height + ' frame for caller-provided media.'
       : alert ? 'A native notice layout with caller-owned labels, links and form actions.'
+      : keyboard ? 'A native shortcut guide with caller-owned keys, search field or action.'
+      : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : 'A native separator composition using caller-provided content and destinations.',
     registryDependencies: ['@questui/theme'],
     files: [{
@@ -50,6 +68,29 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('patternRule' in recipe) {
+    const descriptor = referenceVariantDescriptor(recipe);
+    const raw = await readFile(resolve(root,source+'PatternRules.astro'),'utf8');
+    const defaultLayout = "const defaultLayout='mixed' as Layout;";
+    const component = '../../../ui/src/components/Separator.astro';
+    if (!raw.includes(defaultLayout) || !names.has('Separator')) throw Error('Unable to emit separator composition');
+    const content = raw.replace(defaultLayout,'const defaultLayout=' + JSON.stringify(recipe.patternRule) + ' as Layout;')
+      .replace(component,'../' + names.get('Separator') + '.astro');
+    return {
+      ...descriptor,
+      files: [{...descriptor.files[0],content}, ...await emitRegistryModules(root,'Separator',names)],
+    };
+  }
+  if ('keyboard' in recipe) {
+    const descriptor = referenceVariantDescriptor(recipe);
+    const raw = await readFile(resolve(root, source + 'KeyboardGuide.astro'), 'utf8');
+    const baseline = "{ layout: 'group', separator: ' + ' }";
+    if (!raw.includes(baseline)) throw Error('Missing original shortcut defaults');
+    return {
+      ...descriptor,
+      files: [{...descriptor.files[0], content: raw.replace(baseline, JSON.stringify({layout:recipe.keyboard,separator:recipe.separator}))}],
+    };
+  }
   if ('key' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const raw = await readFile(resolve(root, source + 'NoticePanel.astro'), 'utf8');

@@ -1,0 +1,84 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Key = string | { label: string; glyph?: string };
+type Entry = { label: string; keys: Key[] };
+type Action =
+  | { label: string; href: string; glyph?: string }
+  | { label: string; form: string; name?: string; value?: string; glyph?: string };
+type Search = { name: string; label: string; placeholder?: string; value?: string; form?: string };
+type Layout = 'samples'|'group'|'glyphs'|'search'|'tooltip'|'list'|'sequence';
+type Props = HTMLAttributes<'div'> & {
+  id?: string;
+  layout?: Layout;
+  separator?: string;
+  groups?: Key[][];
+  entries?: Entry[];
+  label?: string;
+  search?: Search;
+  action?: Action;
+  hint?: Key[];
+};
+const preset = { layout: 'group', separator: ' + ' } as {layout:Layout;separator:string};
+const {layout=preset.layout, separator=preset.separator, id = 'tui-shortcut-' + crypto.randomUUID(), groups = [], entries = [], label, search, action, hint = [], class: className, ...attributes } = Astro.props;
+const active = layout === 'tooltip' && !!action && hint.length > 0;
+const glyph = (key: Key) => typeof key === 'string' ? undefined : key.glyph;
+const text = (key: Key) => typeof key === 'string' ? key : key.label;
+const hintId = id + '-hint';
+---
+<div id={id} {...attributes} class:list={['min-w-0 max-w-full',className]} data-shortcut-guide={active ? '' : undefined}>
+  {layout === 'list' ? (
+    <div class="tui-flow min-w-0">
+      {label && <p class="border-b border-terminal-line pb-1 text-xs font-semibold">{label}</p>}
+      <dl class="min-w-0 divide-y divide-terminal-line" aria-label={label}>
+        {entries.map(({label: actionLabel,keys}) => <div class="flex flex-wrap items-center justify-between gap-2 py-1.5">
+          <dt class="min-w-0 break-words">{actionLabel}</dt>
+          <dd class="tui-key-chord">{keys.map((key,i) => <>{i > 0 && <span class="tui-key-chord__join">{separator}</span>}<kbd>{glyph(key) && <span aria-hidden="true">{glyph(key)} </span>}{text(key)}</kbd></>)}</dd>
+        </div>)}
+      </dl>
+    </div>
+  ) : layout === 'search' && search ? (
+    <label class="tui-flow min-w-0">
+      <span id={id+'-label'} class="text-xs">{search.label}</span>
+      <span class="isolate flex min-w-0 items-center border border-terminal-line bg-terminal-panel focus-within:outline focus-within:outline-terminal-accent">
+        <input type="search" name={search.name} form={search.form} placeholder={search.placeholder} value={search.value} aria-labelledby={id+'-label'} aria-describedby={hint.length ? hintId : undefined} class="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-terminal-fg focus:outline-none" />
+        {hint.length > 0 && <span id={hintId} class="tui-key-chord border-s border-terminal-line px-2">{hint.map((key,i) => <>{i > 0 && <span class="tui-key-chord__join">{separator}</span>}<kbd>{text(key)}</kbd></>)}</span>}
+      </span>
+    </label>
+  ) : layout === 'tooltip' && action ? (
+    <div class="relative inline-flex min-w-0">
+      {'href' in action ? <a href={action.href} aria-label={action.label} aria-describedby={active ? hintId : undefined} class="tui-contract-control" data-shortcut-trigger>{action.glyph ?? action.label}</a>
+        : <button type="submit" form={action.form} name={action.name} value={action.value} aria-label={action.label} aria-describedby={active ? hintId : undefined} class="tui-contract-control" data-shortcut-trigger>{action.glyph ?? action.label}</button>}
+      {active && <span id={hintId} role="tooltip" class="absolute top-full start-0 z-10 mt-1 w-max max-w-[min(24ch,calc(100vw-2rem))] border border-terminal-line bg-terminal-panel px-2 py-1 text-xs text-terminal-fg" data-shortcut-tooltip>
+        <span>{action.label} </span>
+        <span class="tui-key-chord">{hint.map((key,i) => <>{i > 0 && <span class="tui-key-chord__join">{separator}</span>}<kbd>{text(key)}</kbd></>)}</span>
+      </span>}
+    </div>
+  ) : (
+    <div class="flex flex-wrap items-center gap-2" aria-label={label}>
+      {label && <span class="text-xs">{label}</span>}
+      {groups.map(keys => <span class="tui-key-chord">{keys.map((key,i) => <>{i > 0 && <span class="tui-key-chord__join">{separator}</span>}<kbd>{glyph(key) && <span aria-hidden="true">{glyph(key)} </span>}{text(key)}</kbd></>)}</span>)}
+    </div>
+  )}
+</div>
+<style>
+  [data-shortcut-tooltip] { display: none; }
+  [data-shortcut-guide]:not([data-shortcut-dismissed]) :is(:hover,:focus-within) > [data-shortcut-tooltip] { display: block; }
+  [data-shortcut-tooltip]::before { content:""; position:absolute; inset-inline:0; inset-block-end:100%; block-size:var(--tui-space-1); }
+</style>
+<script>
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
+    const guide = event.target.closest('[data-shortcut-guide]');
+    if (guide) guide.setAttribute('data-shortcut-dismissed', '');
+  });
+  document.addEventListener('focusout', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const guide = event.target.closest('[data-shortcut-guide]');
+    if (guide && (!(event.relatedTarget instanceof Node) || !guide.contains(event.relatedTarget))) guide.removeAttribute('data-shortcut-dismissed');
+  });
+  document.addEventListener('pointerout', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const guide = event.target.closest('[data-shortcut-guide]');
+    if (guide && !guide.contains(document.activeElement) && (!(event.relatedTarget instanceof Node) || !guide.contains(event.relatedTarget))) guide.removeAttribute('data-shortcut-dismissed');
+  });
+</script>

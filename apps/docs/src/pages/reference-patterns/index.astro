@@ -33,6 +33,9 @@ import ButtonGroup from '../../../../../packages/ui/src/components/ButtonGroup.a
 import Menu from '../../../../../packages/ui/src/components/Menu.astro';
 import SegmentedControl from '../../../../../packages/ui/src/components/SegmentedControl.astro';
 import { patterns, patternAssetRoot } from '../../lib/catalog/reference-patterns.mjs';
+import CodeResource from '../../components/catalog/CodeResource.astro';
+import PatternRulesStudy from '../../components/reference-patterns/PatternRulesStudy.astro';
+import { referencePatternResource } from '../../lib/registry-reference-variants.mjs';
 import { referenceAvatar, referenceProduction } from '../../lib/catalog/reference-production.mjs';
 const formatProps = (props: Record<string, string | number | boolean>) => Object.entries(props)
   .map(([key, value]) => key + '=' + (typeof value === 'string' ? JSON.stringify(value) : '{' + JSON.stringify(value) + '}'))
@@ -70,6 +73,7 @@ const choices = [
     <div class="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
       {patterns.map(({ id, title, description, registry, reference, family }) => {
         const production = referenceProduction(id);
+        const resource = referencePatternResource(id);
         const avatarRecipe = referenceAvatar(id);
         return (
         <section id={id} class="tui-widget min-w-0 scroll-mt-4" aria-labelledby={id + '-title'}>
@@ -101,7 +105,7 @@ const choices = [
               {id === 'actions-single-selection' && (
                 <SegmentedControl name="reference-run-mode" legend="Execution mode" value="dry" options={[{value: 'dry', label: 'Dry run'}, {value: 'scheduled', label: 'Scheduled'}, {value: 'now', label: 'Immediate'}]} />
               )}
-              {avatarRecipe ? <AvatarPatterns variant={avatarRecipe.variant} />
+              {resource ? <PatternRulesStudy {id} /> : avatarRecipe ? <AvatarPatterns variant={avatarRecipe.variant} />
                 : id.startsWith('panes-') ? <Panes id={id} />
                 : id.startsWith('nine-carousel-') ? <NineCarousel {id} />
                 : ['select','slider','tabs'].some(family => id.startsWith('nine-'+family+'-')) ? <NineUiChoices id={id.slice(5)} />
@@ -133,9 +137,11 @@ const choices = [
                 <ButtonGroup label="Run and other choices"><Button href="#run-now">Run now</Button><Menu label="More options" items={choices} /></ButtonGroup>
               )}
             </div>
+            {resource?.registry && <CodeResource registry={resource.registry} screenshot={resource.screenshot} label={title} />}
           </div>
           <footer class="tui-widget-footer tui-inline-flow">
-            <a class="underline" href={patternAssetRoot + id + '.webp'} aria-label={'Screenshot of ' + title}>Screenshot</a>
+            <a class="underline" href={patternAssetRoot + id + '.webp'} aria-label={'Original reference screenshot of ' + title}>{resource?'Reference screenshot':'Screenshot'}</a>
+            {resource && <a class="underline" href={resource.screenshot}>Production screenshot</a>}
             {reference && <a class="underline" href={reference}>Source reference</a>}
             {production && <span>
               Use <a class="underline" href={production.registry}>{production.exportName}</a>

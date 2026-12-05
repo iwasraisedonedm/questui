@@ -1,3 +1,4 @@
+import { referencePatternResource } from '../lib/registry-reference-variants.mjs';
 import { referenceProduction } from '../lib/catalog/reference-production.mjs';
 import { patterns, patternAssetRoot } from '../lib/catalog/reference-patterns.mjs';
 
@@ -12,6 +13,7 @@ export function GET() {
       preview: '/reference-patterns/#' + id,
       screenshot: patternAssetRoot + id + '.webp',
       production: referenceProduction(id) ?? null,
+      resource: referencePatternResource(id),
       registry: registry.map((slug) => '/r/' + slug + '.json'),
     })),
   });
