@@ -45,7 +45,7 @@ const sourceLink = sourceLinks[directory.id as keyof typeof sourceLinks];
                   <a class="text-terminal-accent underline" href={items[0].preview}>{name}</a>
                   {items[0].registryUrl && <a class="tui-type-meta underline" href={items[0].registryUrl} aria-label={'Install JSON for ' + name}>Install JSON</a>}
                   {items[0].screenshot && <a class="tui-type-meta underline" href={items[0].screenshot} aria-label={'Screenshot of ' + name}>Screenshot</a>}
-                  {(items[0].codeUrl || items[0].registryUrl) && <CodeResource registry={(items[0].codeUrl || items[0].registryUrl)!} label={name} screenshot={items[0].screenshot} />}
+                  {(items[0].codeUrl || items[0].registryUrl) && <div id={'code-'+items[0].id} data-catalog-code class="min-w-0 scroll-mt-4"><CodeResource registry={(items[0].codeUrl || items[0].registryUrl)!} label={name} screenshot={items[0].screenshot} /></div>}
                   {items[0].note && <span class="tui-type-meta">{items[0].note}</span>}
                 </div>
               ) : (
@@ -58,7 +58,7 @@ const sourceLink = sourceLinks[directory.id as keyof typeof sourceLinks];
                         {items.some((other)=>other !== item && other.title === item.title) && <span class="tui-type-meta"> · {item.id}</span>}
                         {item.registryUrl && <a class="tui-type-meta underline block" href={item.registryUrl} aria-label={'Install JSON for ' + item.title + ' (' + item.id + ')'}>Install JSON</a>}
                         {item.screenshot && <a class="tui-type-meta underline block" href={item.screenshot} aria-label={'Screenshot of ' + item.title + ' (' + item.id + ')'}>Screenshot</a>}
-                        {(item.codeUrl || item.registryUrl) && <CodeResource registry={(item.codeUrl || item.registryUrl)!} label={item.title + ' (' + item.id + ')'} screenshot={item.screenshot} />}
+                        {(item.codeUrl || item.registryUrl) && <div id={'code-'+item.id} data-catalog-code class="min-w-0 scroll-mt-4"><CodeResource registry={(item.codeUrl || item.registryUrl)!} label={item.title + ' (' + item.id + ')'} screenshot={item.screenshot} /></div>}
                         {item.note && <span class="tui-type-meta block">{item.note}</span>}
                       </li>
                     ))}
@@ -72,3 +72,22 @@ const sourceLink = sourceLinks[directory.id as keyof typeof sourceLinks];
     ))}
   </main>
 </SiteLayout>
+
+<script>
+function openCatalogCode() {
+  const hash = location.hash.slice(1);
+  if (!hash.startsWith('code-')) return;
+  const target = document.getElementById(hash);
+  if (!target?.hasAttribute('data-catalog-code')) return;
+  for (let node = target.parentElement; node; node = node.parentElement)
+    if (node instanceof HTMLDetailsElement) node.open = true;
+  const code = target.querySelector('details');
+  if (code) code.open = true;
+  requestAnimationFrame(() => {
+    target.scrollIntoView({block:'start'});
+    code?.querySelector('summary')?.focus({preventScroll:true});
+  });
+}
+openCatalogCode();
+window.addEventListener('hashchange',openCatalogCode);
+</script>

@@ -1,5 +1,6 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import CatalogSearch from '../../components/catalog/CatalogSearch.astro';
 import { sharedNames, uiDirectories } from '../../lib/catalog/ui-index.mjs';
 ---
 <SiteLayout title="UI catalog" description="Browse the TUI library by asset type, name and variation.">
@@ -14,8 +15,9 @@ import { sharedNames, uiDirectories } from '../../lib/catalog/ui-index.mjs';
     <header class="tui-frame tui-cell-inset tui-flow">
       <p class="tui-type-label text-terminal-accent">quesTUI / DIRECTORY</p>
       <h1 class="tui-type-page">UI catalog</h1>
-      <p>Find the right level of composition, then choose a variation. Entries link to the existing live examples and registry files.</p>
+      <p>Browse components, blocks, widgets, pages, charts, and diagrams. Open the preview, see the screenshot, or copy the Astro source.</p>
     </header>
+    <CatalogSearch categories={uiDirectories.map(({id,title})=>({id,title}))} />
     <ul role="list" class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
       {uiDirectories.map(({id, title, count, description, screenshotCount, copyCount})=>(
         <li class="tui-widget">
