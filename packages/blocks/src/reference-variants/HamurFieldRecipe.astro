@@ -1,0 +1,132 @@
+---
+type Kind='editable'|'editable-multiline'|'username'|'email'|'currency'|'date'|'datetime-local'|'time'|'autosize';
+type Props={
+  kind?:Kind;
+  label:string;
+  name:string;
+  value?:string|number;
+  id?:string;
+  hint?:string;
+  /** Error from the host, not inferred in the browser. */
+  error?:string;
+  required?:boolean;
+  disabled?:boolean;
+  /** Host form ID for the standalone controls only. */
+  form?:string;
+  /** The editable and username recipes POST only to a caller-provided endpoint. */
+  action?:string;
+  submitLabel?:string;
+  initiallyEditing?:boolean;
+  currency?:string;
+  min?:string|number;
+  max?:string|number;
+  step?:number;
+  maxLength?:number;
+};
+const defaultKind = 'email' as Kind;
+const {kind=defaultKind,label,name,value,id='tui-hamur-field-'+crypto.randomUUID(),hint,error,required=false,disabled=false,
+  form,action,submitLabel='Save',initiallyEditing=false,currency='USD',min,max,step,maxLength}=Astro.props;
+const inline=kind==='editable'||kind==='editable-multiline';
+const multiline=kind==='editable-multiline'||kind==='autosize';
+const ownForm=inline||kind==='username';
+const temporal=kind==='date'||kind==='time'||kind==='datetime-local';
+const type=kind==='currency'?'number':temporal||kind==='email'?kind:'text';
+const describedBy=[hint?id+'-hint':undefined,error?id+'-error':undefined].filter(Boolean).join(' ')||undefined;
+const currencyCode=/^[A-Za-z]{3}$/.test(currency)?currency.toUpperCase():'USD';
+const format=kind==='currency'?new Intl.NumberFormat('en',{style:'currency',currency:currencyCode,currencyDisplay:'narrowSymbol'}):undefined;
+const digits=format?.resolvedOptions().maximumFractionDigits;
+const symbol=format?.formatToParts(0).find(p=>p.type==='currency')?.value??currencyCode;
+const rawValue=typeof value==='number'&&digits!==undefined&&Number.isFinite(value)
+  && Number(value.toFixed(digits))===value ? value.toFixed(digits) : value;
+const field={id,name,value:rawValue,required,disabled,form:ownForm?undefined:form,'aria-describedby':describedBy,'aria-invalid':error?true:undefined};
+const safeStep=typeof step==='number'&&Number.isFinite(step)&&step>0?step:undefined;
+---
+<tui-hamur-field class="block min-w-0 tui-frame tui-cell-inset tui-flow" data-field-kind={kind}>
+  {inline&&<p class="break-words whitespace-pre-wrap" data-edit-value>{value || 'No value set.'}</p>}
+  {ownForm ? <>
+    {inline?<details open={initiallyEditing||Boolean(error)} data-hamur-edit>
+      <summary class="tui-dev-button">{'Edit '+label}</summary>
+      <form method="post" action={action} class="tui-flow mt-2" data-hamur-form data-configured={action?'true':undefined}>
+        <label for={id} class="tui-label">{label}</label>
+        {multiline?<textarea {...field} value={undefined} maxlength={maxLength} rows={2} class="tui-control field-grow" data-hamur-value>{value}</textarea>
+          :<input {...field} type="text" maxlength={maxLength} class="tui-control" data-hamur-value/>}
+        {hint&&<p id={id+'-hint'} class="tui-type-meta">{hint}</p>}
+        {error&&<p id={id+'-error'} class="tui-type-meta text-terminal-danger">{error}</p>}
+        <slot name="fields"/>
+        <div class="tui-inline-flow"><button type="submit" class="tui-dev-button" disabled={!action||disabled}>{submitLabel}</button><button type="reset" class="tui-dev-button" data-hamur-cancel>Cancel</button></div>
+      </form>
+    </details>:<form method="post" action={action} class="tui-flow" data-hamur-form data-configured={action?'true':undefined}>
+      <label for={id} class="tui-label">{label}</label>
+      <input {...field} type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength={maxLength} class="tui-control" data-hamur-value/>
+      {hint&&<p id={id+'-hint'} class="tui-type-meta">{hint}</p>}
+      {error&&<p id={id+'-error'} class="tui-type-meta text-terminal-danger">{error}</p>}
+      <slot name="fields"/>
+      <button type="submit" class="tui-dev-button justify-self-start" disabled={!action||disabled}>{submitLabel}</button>
+    </form>}
+    {!action&&<p class="tui-type-meta">Preview only. Connect your form endpoint to save.</p>}
+  </>:<>
+    <label for={id} class="tui-label">{label}{kind==='currency'&&' ('+currencyCode+')'}</label>
+    {multiline?<textarea {...field} value={undefined} rows={2} maxlength={maxLength} class="tui-control field-grow" data-hamur-value>{value}</textarea>
+      :<div class="hamur-input-row">
+        {kind==='currency'&&<span aria-hidden="true" class="hamur-currency">{symbol}</span>}
+        <input {...field} {type} {min} {max} step={kind==='currency'?safeStep??10**-(digits??2):temporal?safeStep:undefined}
+          inputmode={kind==='currency'?'decimal':undefined} autocomplete={kind==='email'?'email':undefined} class="tui-control" data-hamur-value/>
+        {temporal&&<button type="button" class="tui-dev-button" hidden data-hamur-clear aria-label={'Clear '+label}>Clear</button>}
+      </div>}
+    {hint&&<p id={id+'-hint'} class="tui-type-meta">{hint}</p>}
+    {error&&<p id={id+'-error'} class="tui-type-meta text-terminal-danger">{error}</p>}
+  </>}
+</tui-hamur-field>
+<style>
+  .hamur-input-row { display:flex; align-items:stretch; flex-wrap:wrap; gap:var(--tui-space-1); min-inline-size:0; }
+  .hamur-input-row input { flex:1 1 16ch; min-inline-size:0; max-inline-size:100%; }
+  .hamur-currency { display:grid; place-items:center; padding-inline:var(--tui-space-2); border:var(--tui-geometry-border) solid var(--tui-line); }
+  .field-grow { inline-size:100%; field-sizing:content; min-block-size:calc(2lh + 2 * var(--tui-space-1) + 2 * var(--tui-geometry-border)); max-block-size:calc(6lh + 2 * var(--tui-space-1) + 2 * var(--tui-geometry-border)); resize:vertical; }
+  [data-hamur-clear][hidden] { display:none!important; }
+</style>
+<script>
+  class TuiHamurField extends HTMLElement {
+    #events?:AbortController;
+    connectedCallback(){
+      if(this.#events)return;
+      const input=this.querySelector<HTMLInputElement|HTMLTextAreaElement>('[data-hamur-value]');
+      if(!input)return;
+      this.#events=new AbortController();
+      const options={signal:this.#events.signal};
+      const details=this.querySelector<HTMLDetailsElement>('[data-hamur-edit]');
+      const form=this.querySelector<HTMLFormElement>('[data-hamur-form]');
+      const summary=details?.querySelector<HTMLElement>('summary');
+      const cancel=this.querySelector<HTMLButtonElement>('[data-hamur-cancel]');
+      const clear=this.querySelector<HTMLButtonElement>('[data-hamur-clear]');
+      if(clear){
+        const sync=()=>{clear.hidden=false;clear.disabled=input.disabled||input.readOnly||!input.value;};
+        clear.addEventListener('click',()=>{
+          input.value='';
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+          input.dispatchEvent(new Event('change',{bubbles:true}));
+          input.focus();
+        },options);
+        input.addEventListener('input',sync,options);
+        input.form?.addEventListener('reset',()=>queueMicrotask(sync),options);
+        sync();
+      }
+      if(form&&!form.dataset.configured)form.addEventListener('submit',event=>event.preventDefault(),options);
+      if(details&&form){
+        const close=()=>{form.reset();details.open=false;summary?.focus();};
+        summary?.addEventListener('click',()=>{if(!details.open)requestAnimationFrame(()=>{if(details.open)input.focus();});},options);
+        cancel?.addEventListener('click',event=>{event.preventDefault();close();},options);
+        details.addEventListener('keydown',event=>{
+          if(!details.open||event.defaultPrevented||event.isComposing)return;
+          if(event.key==='Escape'){event.preventDefault();close();}
+          else if(event.target===input&&input instanceof HTMLTextAreaElement&&event.key==='Enter'&&(event.ctrlKey||event.metaKey)&&form.dataset.configured){
+            event.preventDefault();
+            const submit=form.querySelector<HTMLButtonElement>('button[type="submit"]:not(:disabled)');
+            if(submit&&form.reportValidity())form.requestSubmit(submit);
+          }
+        },options);
+      }
+    }
+    disconnectedCallback(){this.#events?.abort();this.#events=undefined;}
+  }
+  if(!customElements.get('tui-hamur-field'))customElements.define('tui-hamur-field',TuiHamurField);
+</script>

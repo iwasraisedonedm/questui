@@ -1,0 +1,18 @@
+---
+import type { ComponentProps } from 'astro/types';
+import HamurFieldRecipe from '../../../../../packages/blocks/src/reference-variants/HamurFieldRecipe.astro';
+type Field=ComponentProps<typeof HamurFieldRecipe>;
+const {kind}=Astro.props as {kind:NonNullable<Field['kind']>};
+const fixtures={
+  editable:{label:'Display name',name:'displayName',value:'Operations Desk',initiallyEditing:true},
+  'editable-multiline':{label:'Workspace bio',name:'bio',value:'Maintain releases.\nReview the delivery board.',hint:'Ctrl or Cmd + Enter submits when an endpoint is configured.',initiallyEditing:true,maxLength:400},
+  username:{label:'Username',name:'username',value:'operations',hint:'Choose the name others will see.',error:'Example server error: this username is already taken.',submitLabel:'Check username',required:true},
+  email:{label:'Contact email',name:'email',value:'ops@example.test',hint:'Use an inbox monitored by your team.',required:true},
+  currency:{label:'Budget',name:'budget',value:1234.5,currency:'USD',hint:'Enter an amount in US dollars.',min:0},
+  date:{label:'Due date',name:'due',value:'2026-12-14'},
+  'datetime-local':{label:'Review meeting',name:'meeting',value:'2026-12-11T09:30',hint:'Local time. The host assigns the time zone.'},
+  time:{label:'Start time',name:'start',value:'09:30'},
+  autosize:{label:'Release note',name:'note',value:'Verify the release.\nSend the handoff.',hint:'The field grows with the note, up to six lines before scrolling.',maxLength:600},
+} satisfies Record<NonNullable<Field['kind']>,Field>;
+---
+<HamurFieldRecipe {kind} {...fixtures[kind]} />
