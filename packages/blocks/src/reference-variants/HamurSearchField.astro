@@ -1,0 +1,38 @@
+---
+type Props={label:string;name:string;value?:string;form?:string;placeholder?:string;disabled?:boolean;required?:boolean};
+const {label,name,value,form,placeholder,disabled,required}=Astro.props;
+---
+<tui-hamur-search class="block min-w-0 tui-frame tui-cell-inset tui-flow">
+  <label class="tui-field">
+    <span class="tui-label">{label}</span>
+    <span class="tui-inline-flow">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" {name} {value} {form} {placeholder} {disabled} {required} class="tui-control min-w-0" data-hamur-search-input/>
+    </span>
+  </label>
+  <button type="button" aria-label={'Clear '+label} class="tui-dev-button justify-self-start" hidden data-hamur-search-clear>Clear</button>
+</tui-hamur-search>
+<style>
+  [data-hamur-search-clear][hidden] { display:none!important; }
+  [data-hamur-search-input] { flex:1 1 14ch; }
+</style>
+<script>
+ class TuiHamurSearch extends HTMLElement{
+   #events?:AbortController;
+   connectedCallback(){
+     const input=this.querySelector<HTMLInputElement>('[data-hamur-search-input]');
+     const clear=this.querySelector<HTMLButtonElement>('[data-hamur-search-clear]');
+     if(!input||!clear||this.#events)return;
+     this.#events=new AbortController();
+     const opts={signal:this.#events.signal};
+     const sync=()=>{clear.hidden=false;clear.disabled=!input.value||input.matches(':disabled');};
+     clear.addEventListener('click',()=>{
+       input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));input.focus();
+     },opts);
+     input.addEventListener('input',sync,opts);input.form?.addEventListener('reset',()=>queueMicrotask(sync),opts);
+     sync();
+   }
+   disconnectedCallback(){this.#events?.abort();this.#events=undefined;}
+ }
+ if(!customElements.get('tui-hamur-search'))customElements.define('tui-hamur-search',TuiHamurSearch);
+</script>

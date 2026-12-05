@@ -83,3 +83,12 @@ Pass the actual field name and options and optionally associate each control wit
 a host form via `form`. Multiple values submit under the same field name.
 Without JavaScript, native choices work, and tag inputs are ordinary editable fields.
 The host should discard blank tags and validate and deduplicate all submitted values.
+
+## Hamur search and hierarchical pickers
+
+The framework combobox, location cascader, folder picker, and clearable search
+field have matching single-file recipes and screenshots. The location picker
+submits the leaf's caller-owned value and shows the chosen path. The folder
+picker filters a native radio group without changing the stored selection.
+The interactive controls enhance native selection or search rather than
+replacing form submission or assuming a backend.
