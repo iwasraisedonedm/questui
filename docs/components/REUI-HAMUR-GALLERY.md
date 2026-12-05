@@ -172,3 +172,13 @@ six- or eight-digit hex value draws opaque or translucent swatches; a null
 value means no color. The half-step rating and degree dial are keyboard
 operable native ranges, with visual feedback when JavaScript is available.
 A cleared rating submits zero; host code owns validation and persistence.
+
+## Hamur masked phone and mentions
+
+The phone field accepts a ten-digit US number, displays the remaining
+characters as a visual guide, and submits the native field value. Normalize
+and validate the submitted phone number in the host, regardless of script
+availability. The mention variants keep ordinary text in a textarea and
+offer only caller-provided names: `@` for people and optionally `#` for
+channels. Down Arrow moves into suggestions; use arrows to choose, Enter to
+insert, or Escape to return to editing. The host resolves the saved names.

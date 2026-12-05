@@ -1,0 +1,125 @@
+---
+type Kind='masked'|'mention'|'triggers';
+type Mention={value:string;label:string};
+interface Props {
+ label:string;name:string;kind?:Kind;value?:string;description?:string;form?:string;
+ people?:readonly Mention[];channels?:readonly Mention[];required?:boolean;disabled?:boolean;
+}
+const defaultKind = 'masked' as Kind;
+const {kind=defaultKind,label,name,value='',description,form,people=[],channels=[],required,disabled}=Astro.props;
+const id='tui-hamur-text-'+crypto.randomUUID(),mask=kind==='masked';
+const accepted=(entries:readonly Mention[])=>entries.filter(entry=>/^[a-zA-Z0-9_.-]+$/.test(entry.value));
+const choices=mask?[]:[...accepted(people).map(o=>({...o,trigger:'@'})),...(kind==='triggers'?accepted(channels).map(o=>({...o,trigger:'#'})):[])];
+const sample='(555) 123-4567';
+---
+<tui-hamur-text class="tui-frame tui-cell-inset tui-flow min-w-0" data-hamur-text-preview={kind}>
+ <label for={id} class="tui-label">{label}</label>
+ {mask?<div class="hamur-mask-field">
+   <input class="tui-control" {id} type="tel" {name} {value} {form} {required} {disabled} maxlength="20"
+     autocomplete="tel-national" pattern="[0-9]{10}|\([0-9]{3}\) [0-9]{3}-[0-9]{4}" aria-describedby={id+'-hint'} data-mask-input />
+   <span class="hamur-mask-guide" data-mask-guide aria-hidden="true" hidden><span data-mask-prefix></span><span data-mask-suffix></span></span>
+ </div>:<>
+   <textarea class="tui-control" rows="4" {id} {name} {form} {required} {disabled} aria-describedby={id+'-hint'} aria-controls={id+'-suggestions'} data-mention-editor>{value}</textarea>
+   <div class="tui-flow hamur-mentions" id={id+'-suggestions'} data-mention-list hidden>
+     <span class="tui-type-meta">Suggestions</span>
+     <div role="group" aria-label="Mention suggestions" class="tui-inline-flow">
+       {choices.map(choice=><button type="button" class="tui-dev-button" data-mention-option data-trigger={choice.trigger} data-token={choice.value} hidden>{choice.trigger+choice.value} · {choice.label}</button>)}
+     </div>
+   </div>
+ </>}
+ <p class="tui-type-meta" id={id+'-hint'}>{description??(mask?'Use a 10-digit phone number, such as '+sample+'.':'Type '+(kind==='triggers'?'@ for a person or # for a channel.':'@ for a person.')+' Use Down Arrow to reach a suggestion.')}</p>
+</tui-hamur-text>
+<script>
+ class TuiHamurText extends HTMLElement {
+  #events?:AbortController;
+  connectedCallback(){
+   if(this.#events)return;
+   this.#events=new AbortController();const opts={signal:this.#events.signal};
+   const phone=this.querySelector<HTMLInputElement>('[data-mask-input]');
+   const guide=this.querySelector<HTMLElement>('[data-mask-guide]');
+   const prefix=this.querySelector<HTMLElement>('[data-mask-prefix]'),suffix=this.querySelector<HTMLElement>('[data-mask-suffix]');
+   if(phone&&guide&&prefix&&suffix){
+     const digits=(s:string)=>s.replace(/\D/g,'');
+     const format=(s:string)=>!s?'':s.length<4?'('+s:s.length<7?'('+s.slice(0,3)+') '+s.slice(3):'('+s.slice(0,3)+') '+s.slice(3,6)+'-'+s.slice(6);
+     let previous='';
+     const sync=(ev?:InputEvent)=>{
+       if(ev?.isComposing)return;
+       const at=phone.selectionStart??phone.value.length;
+       let s=digits(phone.value),before=digits(phone.value.slice(0,at)).length;
+       if(s.length===11&&/^\+1(?:[\s(-]|[0-9])/.test(phone.value)){s=s.slice(1);before=Math.max(0,before-1);}
+       if(s.length>10){guide.hidden=true;previous='';return;}
+       if(ev?.inputType==='deleteContentBackward'&&s===previous&&before>0){
+         s=s.slice(0,before-1)+s.slice(before);before--;
+       }
+       previous=s;
+       const formatted=format(s);
+       if(phone.value!==formatted){
+         phone.value=formatted;
+         let seen=0,i=0;while(i<formatted.length&&seen<before){if(/\d/.test(formatted.charAt(i)))seen++;i++;}
+         if(document.activeElement===phone)phone.setSelectionRange(i,i);
+       }
+       prefix.textContent=formatted;
+       suffix.textContent='(000) 000-0000'.slice(formatted.length).replace(/0/g,'_');
+       guide.hidden=false;
+     };
+     phone.addEventListener('input',e=>sync(e instanceof InputEvent?e:undefined),opts);
+     phone.addEventListener('compositionend',()=>sync(),opts);
+     phone.form?.addEventListener('reset',()=>queueMicrotask(()=>sync()),opts);sync();return;
+   }
+   const field=this.querySelector<HTMLTextAreaElement>('[data-mention-editor]'),panel=this.querySelector<HTMLElement>('[data-mention-list]');
+   if(!field||!panel)return;
+   const buttons=Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-mention-option]'));
+   let match:{start:number;end:number;trigger:string;term:string}|undefined;
+   const hide=()=>{panel.hidden=true;match=undefined;};
+   const available=()=>buttons.filter(b=>!b.hidden);
+   const update=()=>{
+     const end=field.selectionStart;
+     if(field.disabled||end!==field.selectionEnd){hide();return;}
+     const hit=/(^|\s)([@#])([A-Za-z0-9_.-]*)$/.exec(field.value.slice(0,end));
+     if(!hit){hide();return;}
+     match={start:end-(hit[2]!.length+hit[3]!.length),end,trigger:hit[2]!,term:hit[3]!.toLowerCase()};
+     for(const b of buttons)b.hidden=b.dataset.trigger!==match.trigger||!b.dataset.token?.toLowerCase().startsWith(match.term);
+     panel.hidden=available().length===0;
+   };
+   field.addEventListener('input',e=>{if(!(e instanceof InputEvent)||!e.isComposing)update();},opts);
+   field.addEventListener('compositionend',update,opts);
+   field.addEventListener('click',update,opts);
+   field.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key))update();},opts);
+   field.addEventListener('keydown',e=>{
+     if(e.isComposing||panel.hidden)return;
+     if(e.key==='ArrowDown'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+       e.preventDefault();available()[0]?.focus();
+     }else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hide();}
+   },opts);
+   panel.addEventListener('keydown',e=>{
+     const choices=available(),i=choices.indexOf(e.target as HTMLButtonElement);
+     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hide();field.focus();}
+     else if(i>=0&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+       const next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:choices.length-1}[e.key]??i;
+       e.preventDefault();choices[Math.max(0,Math.min(next,choices.length-1))]?.focus();
+     }
+   },opts);
+   panel.addEventListener('click',e=>{
+     const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('[data-mention-option]'):null;
+     if(!b||!match||b.hidden||!b.dataset.token)return;
+     const trailing=/^\s/.test(field.value.slice(match.end))?'':' ';
+     field.setRangeText(match.trigger+b.dataset.token+trailing,match.start,match.end,'end');
+     field.dispatchEvent(new Event('input',{bubbles:true}));
+     hide();field.focus();
+   },opts);
+   this.addEventListener('focusout',()=>queueMicrotask(()=>{if(!this.contains(document.activeElement))hide();}),opts);
+  }
+  disconnectedCallback(){this.#events?.abort();this.#events=undefined;}
+ }
+ if(!customElements.get('tui-hamur-text'))customElements.define('tui-hamur-text',TuiHamurText);
+</script>
+<style>
+ [hidden]{display:none!important}
+ textarea,input{inline-size:100%;min-inline-size:0}
+ textarea{resize:vertical}
+ .hamur-mask-field{position:relative}
+ .hamur-mask-field input{font-family:inherit;letter-spacing:normal}
+ .hamur-mask-guide{position:absolute;inset-inline-start:var(--tui-density-pad);inset-block:0;display:flex;align-items:center;pointer-events:none;color:var(--tui-muted);font:inherit;white-space:pre;padding-inline:1px}
+ .hamur-mask-guide [data-mask-prefix]{visibility:hidden}
+ .hamur-mentions{padding:var(--tui-space-2);border:1px solid var(--tui-control-line);background:var(--tui-panel)}
+</style>
