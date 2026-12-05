@@ -1,0 +1,34 @@
+---
+import HamurFeedbackRecipe from '../../../../../packages/blocks/src/reference-variants/HamurFeedbackRecipe.astro';
+import type {hamurFeedbackPresets} from '../../../../../packages/blocks/src/reference-variants/hamur-feedback-presets.mjs';
+interface Props {kind:(typeof hamurFeedbackPresets)[number]['hamurFeedback']}
+const {kind}=Astro.props;
+const config={
+  collapsible:{label:'More repositories',links:[{label:'quesTUI/core',href:'/catalog/'},{label:'quesTUI/layouts',href:'/blocks/'},{label:'quesTUI/patterns',href:'/reference-patterns/'}]},
+  accordion:{label:'Workspace settings',sections:[{label:'Environment',body:'Review the selected region and runtime.'},{label:'Permissions',body:'Inspect who can manage deployments.'},{label:'Evidence',body:'Open the latest build report.'}]},
+  alert:{label:'Configuration updated',description:'Workspace preferences are ready for the next run.'},
+  spinner:{label:'Loading archive…'},
+  skeleton:{label:'Loading operator profile…'},
+  empty:{label:'Your inbox is empty',description:'New messages will appear here.',action:{label:'Browse components',href:'/catalog/'}},
+  progress:{label:'Transfer completion',value:13,max:100},
+  meter:{label:'Storage used',value:72,max:100,unit:' GB'},
+  'meter-group':{label:'Storage by category',max:100,unit:' GB',items:[{label:'Apps',value:43},{label:'Photos',value:28},{label:'System',value:17}]},
+  'progress-group':{label:'Upload stages',items:[{label:'Prepare',value:100},{label:'Transfer',value:72},{label:'Verify',value:20}]}
+};
+---
+<div class="tui-flow" data-hamur-feedback-preview={kind}>
+  <HamurFeedbackRecipe {kind} {...config[kind]} />
+  {kind==='progress'&&<button hidden type="button" class="tui-dev-button justify-self-start" data-feedback-change>Advance to 66%</button>}
+</div>
+<script>
+  function bindFeedback() {
+    for(const button of document.querySelectorAll<HTMLButtonElement>('[data-feedback-change][hidden]')){
+      const progress=button.closest('[data-hamur-feedback-preview]')?.querySelector('progress');
+      if(!progress)continue;
+      button.hidden=false;
+      button.addEventListener('click',()=>{progress.value=progress.value===13?66:13;button.textContent=progress.value===13?'Advance to 66%':'Reset to 13%';});
+    }
+  }
+  bindFeedback();
+  document.addEventListener('astro:page-load',bindFeedback);
+</script>

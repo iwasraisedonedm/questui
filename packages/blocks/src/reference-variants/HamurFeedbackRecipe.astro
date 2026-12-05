@@ -1,0 +1,137 @@
+---
+type Kind='collapsible'|'accordion'|'alert'|'spinner'|'skeleton'|'empty'|'progress'|'meter'|'meter-group'|'progress-group';
+type Amount={label:string;value?:number;max?:number};
+interface Props {
+  kind?:Kind;label:string;description?:string;items?:readonly Amount[];
+  sections?:readonly {label:string;body:string}[];links?:readonly {label:string;href:string}[];
+  initiallyOpen?:boolean;action?:{label:string;href:string};value?:number;max?:number;unit?:string;
+  sourceId?:string;announce?:boolean;
+}
+const defaultKind = 'alert' as Kind;
+const {kind=defaultKind,label,description,items=[],sections=[],links=[],initiallyOpen=false,action,value,max,unit='',sourceId,announce}=Astro.props;
+const id='hamur-feedback-'+crypto.randomUUID();
+const clamp=(n:number,cap:number)=>Math.max(0,Math.min(n,cap));
+const limit=typeof max==='number'&&Number.isFinite(max)&&max>0?max:100;
+const valid=(n:number|undefined):n is number=>typeof n==='number'&&Number.isFinite(n);
+const measured=valid(value)?clamp(value,limit):undefined;
+const groups=items.map(item=>{
+  const size=valid(item.max)&&item.max>0?item.max:100;
+  return {...item,max:size,value:valid(item.value)?clamp(item.value,kind==='meter-group'?limit:size):undefined};
+});
+const total=groups.reduce((sum,item)=>sum+(item.value??0),0);
+const capacity=kind==='meter-group'?limit:groups.reduce((sum,item)=>sum+item.max,0)||limit;
+const determinate=groups.length>0&&groups.every(item=>item.value!==undefined);
+const safeHref=(href:string|undefined)=>href&&(/^(?:\/(?![\\/])|#)[^\s\\]*$/.test(href)||/^https:\/\/[^\s\\]+$/i.test(href))?href:undefined;
+const more=links.slice(1).filter(link=>safeHref(link.href));
+const first=links[0];
+const actionHref=safeHref(action?.href);
+const percentage=(n:number,max:number)=>Math.round(100*n/max)+'%';
+const amountText=(n:number)=>new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(n)+unit;
+let capacityLeft=capacity;
+const widths=groups.map(item=>{
+  const size=kind==='meter-group'?Math.min(item.value??0,capacityLeft):item.max;
+  capacityLeft=Math.max(0,capacityLeft-size);
+  return {size:size/capacity*100,fill:kind==='meter-group'?100:item.value===undefined?0:item.value/item.max*100};
+});
+---
+<div class="tui-frame tui-cell-inset tui-flow min-w-0 hamur-feedback" data-hamur-feedback={kind}>
+  {kind==='collapsible'?<div class="tui-flow">
+    <details open={initiallyOpen}>
+      <summary aria-label={label}>
+        <span>{first?.label??label}</span><span aria-hidden="true" class="feedback-disclosure">↕</span>
+      </summary>
+      {more.length>0&&<ul role="list" class="feedback-repo-list">{more.map(link=><li><a class="underline" href={safeHref(link.href)}>{link.label}</a></li>)}</ul>}
+      {description&&<p class="feedback-detail">{description}</p>}
+    </details>
+  </div>
+  :kind==='accordion'?<div class="feedback-accordion" role="group" aria-label={label}>
+    {sections.map((section,index)=><details name={id} open={index===0}>
+      <summary><span>{section.label}</span><span aria-hidden="true" class="feedback-disclosure">⌄</span></summary>
+      <p class="feedback-detail">{section.body}</p>
+    </details>)}
+  </div>
+  :kind==='alert'?<div class="feedback-alert" role={announce?'alert':undefined}>
+    <span aria-hidden="true">[!]</span><div class="tui-flow"><strong>{label}</strong>{description&&<p>{description}</p>}</div>
+  </div>
+  :kind==='spinner'?<p class="feedback-spinner" role="status">
+    <span class="feedback-busy" aria-hidden="true"></span><span>{label}</span>
+  </p>
+  :kind==='skeleton'?<div class="tui-flow" role="status">
+    <span class="tui-type-meta">{label}</span>
+    <div class="feedback-portrait" aria-hidden="true"><span></span><div class="tui-flow"><i></i><i></i></div></div>
+  </div>
+  :kind==='empty'?<section class="feedback-empty tui-flow" aria-labelledby={id}>
+    <span class="tui-type-meta" aria-hidden="true">[ ∅ ]</span><h3 id={id} class="tui-label">{label}</h3>
+    {description&&<p>{description}</p>}
+    {action&&actionHref&&<a class="tui-dev-button" href={actionHref}>{action.label}</a>}
+  </section>
+  :kind==='progress'?<tui-hamur-progress id={sourceId} class="tui-flow">
+    <div class="feedback-heading"><label for={id} class="tui-label">{label}</label><span data-feedback-output aria-live="polite">{measured===undefined?'In progress':percentage(measured,limit)}</span></div>
+    <progress id={id} class="tui-progress" value={measured} max={limit}></progress>
+  </tui-hamur-progress>
+  :kind==='meter'?<figure class="tui-flow">
+    <figcaption class="feedback-heading"><span id={id} class="tui-label">{label}</span><span>{measured===undefined?'Not measured':amountText(measured)+' / '+amountText(limit)}</span></figcaption>
+    {measured!==undefined&&<meter aria-labelledby={id} class="tui-native-meter" min="0" max={limit} value={measured}></meter>}
+  </figure>
+  :<figure class="tui-flow">
+    <figcaption class="feedback-heading"><span id={id} class="tui-label">{label}</span><span>
+      {!determinate?(kind==='meter-group'?'Not measured':'In progress'):kind==='meter-group'?amountText(total)+' / '+amountText(capacity):percentage(total,capacity)}
+    </span></figcaption>
+    {kind==='meter-group'
+      ? determinate&&<meter class="sr-only" aria-labelledby={id} min="0" max={capacity} value={clamp(total,capacity)}></meter>
+      : <progress class="sr-only" aria-labelledby={id} max={capacity} value={determinate?total:undefined}></progress>}
+    <div aria-hidden="true" class="feedback-segments">
+      {widths.map((part,i)=>part.size>0&&<span data-band={i%3} style={{'--band-width':part.size+'%','--band-fill':part.fill+'%'}}><i></i></span>)}
+    </div>
+    <ul role="list" class="feedback-legend">
+      {groups.map((item,i)=><li><i aria-hidden="true" data-band={i%3}></i><span>{item.label}</span><span>{item.value===undefined?'Pending':kind==='meter-group'?amountText(item.value):percentage(item.value,item.max)}</span></li>)}
+    </ul>
+  </figure>}
+</div>
+<script>
+  class TuiHamurProgress extends HTMLElement {
+    #watch?:MutationObserver;
+    connectedCallback(){
+      const meter=this.querySelector('progress'),out=this.querySelector('[data-feedback-output]');
+      if(this.#watch||!meter||!out)return;
+      const sync=()=>{const s=meter.position<0?'In progress':Math.round(100*meter.position)+'%';if(out.textContent!==s)out.textContent=s;};
+      this.#watch=new MutationObserver(sync);
+      this.#watch.observe(meter,{attributes:true,attributeFilter:['value','max']});sync();
+    }
+    disconnectedCallback(){this.#watch?.disconnect();this.#watch=undefined;}
+  }
+  if(!customElements.get('tui-hamur-progress'))customElements.define('tui-hamur-progress',TuiHamurProgress);
+</script>
+<style>
+  .hamur-feedback { overflow-wrap:anywhere; }
+  .feedback-accordion>details+details { border-block-start:1px solid var(--tui-line); }
+  details summary { display:flex; gap:var(--tui-space-2); justify-content:space-between; align-items:center; cursor:pointer; min-block-size:var(--tui-control-sm); padding-inline:var(--tui-space-1); }
+  summary::-webkit-details-marker { display:none; }
+  summary:focus-visible { outline:2px solid var(--tui-accent); outline-offset:1px; }
+  details[open]>summary { color:var(--tui-accent); }
+  details[open]>summary .feedback-disclosure { transform:rotate(180deg); }
+  .feedback-detail,.feedback-repo-list { padding:var(--tui-space-1); }
+  .feedback-alert,.feedback-spinner,.feedback-heading { display:flex; align-items:baseline; gap:var(--tui-space-2); }
+  .feedback-alert>span { color:var(--tui-accent); }
+  .feedback-spinner { align-items:center; }
+  .feedback-heading { flex-wrap:wrap;justify-content:space-between; }
+  .feedback-busy { display:inline-block; flex:none; inline-size:1em; block-size:1em; border:2px solid var(--tui-control-line);border-block-start-color:var(--tui-accent); animation:feedback-step .85s steps(4,end) 4; }
+  @keyframes feedback-step { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce){.feedback-busy {animation:none}}
+  .feedback-portrait { display:grid; grid-template-columns:3ch minmax(0,1fr);gap:var(--tui-space-2);align-items:center; }
+  .feedback-portrait>span,.feedback-portrait i { display:block; border:1px solid var(--tui-line);background:var(--tui-raised); }
+  .feedback-portrait>span { block-size:3ch; }
+  .feedback-portrait i { block-size:var(--tui-space-2); }
+  .feedback-portrait i:last-child { inline-size:60%; }
+  .feedback-empty { text-align:center; justify-items:center; }
+  .feedback-segments { display:flex; min-block-size:var(--tui-space-2); background:var(--tui-panel); border:1px solid var(--tui-control-line); }
+  .feedback-segments>span { inline-size:var(--band-width); min-inline-size:0; }
+  .feedback-segments>span+span { border-inline-start:1px solid var(--tui-bg); }
+  .feedback-segments i { display:block; block-size:100%; inline-size:var(--band-fill); background:var(--band); }
+  [data-band="0"] { --band:var(--tui-accent); }
+  [data-band="1"] { --band:var(--tui-success); }
+  [data-band="2"] { --band:var(--tui-warning); }
+  .feedback-legend li { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:var(--tui-space-2); padding-block:var(--tui-space-1); }
+  .feedback-legend i { inline-size:.65em; block-size:.65em; background:var(--band); border:1px solid var(--band); }
+  @media (forced-colors:active){.feedback-segments i,.feedback-legend i{outline:1px solid Highlight;outline-offset:-1px}}
+</style>
