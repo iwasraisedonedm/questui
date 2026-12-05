@@ -1,5 +1,7 @@
 ---
-import { Alert, Avatar, Badge, Button } from 'questui';
+import { Alert } from 'questui';
+import NoticePanel from '../../../../../packages/blocks/src/reference-variants/NoticePanel.astro';
+import { alertPresets } from '../../../../../packages/blocks/src/reference-variants/alert-presets.mjs';
 interface Props { index: number; source: string }
 const {index,source} = Astro.props;
 type Tone='info'|'success'|'warning'|'danger';
@@ -26,57 +28,31 @@ const examples:Notice[][] = [
   [{title:'Ari sent you a message',body:'Can you review the rollout window?',avatar:'AR',tag:'NOW',actions:['Open message','Preview reply']}],
   [{title:'Sam mentioned you',body:'Please review the service checklist when you have a moment.',avatar:'SA',tag:'2M AGO',actions:['Open comment'],dismiss:true}],
 ];
-const notices=source==='hamur'?[{title:'Configuration updated',body:'Your workspace preferences are ready for the next run.'}]:examples[index];
-const frame=source==='reui'&&[11,12,13,16,17,18,19].includes(index);
-const inverse=source==='reui'&&[8,14,19].includes(index);
+const spec=alertPresets[index];
+const prefix='reui-alert-'+(index+1);
+const hasActions=new Set([2,9,10,12,13,14,15,16,17,18,19]).has(index);
+const notices=(examples[index]??[]).map((notice, row)=>{
+  const actions=hasActions?(notice.actions??(index===12&&row===1?['Review quota']:[])):[];
+  return {
+    title:notice.title,
+    description:notice.body,
+    icon:notice.icon,
+    initials:notice.avatar,
+    status:notice.tag,
+    tone:notice.tone,
+    dismissLabel:notice.dismiss?'Dismiss notice':undefined,
+    actions:actions.map((label,i)=>({label,kind:'link' as const,href:'#'+prefix+'-destination-'+row+'-'+i})),
+  };
+});
 ---
-<tui-parity-notice class="tui-flow">
-  <div class:list={['tui-flow',frame&&'tui-frame tui-frame--region tui-cell-inset','parity-notice-stack']}>
-    {notices.map((n)=><Alert tone={n.tone} class:list={['parity-notice',inverse&&'parity-notice--inverse']}>
-      <div class="flex min-w-0 items-start gap-2">
-        {n.avatar ? <Avatar initials={n.avatar} size="sm" aria-hidden="true"/> : n.icon ? <span aria-hidden="true" class="tui-frame px-1">{n.icon}</span> : null}
-        <div class="tui-flow min-w-0">
-          {n.title&&<p class="flex flex-wrap items-baseline gap-2"><strong>{n.title}</strong>{n.tag&&<Badge>{n.tag}</Badge>}</p>}
-          {n.body&&<p>{n.body}</p>}
-          {(n.actions||n.dismiss)&&<div class="tui-inline-flow">
-            {n.actions?.map((action,i)=><Button size="sm" variant={i===0?'outline':'secondary'} data-notice-action={action} hidden>{action}</Button>)}
-            {n.dismiss&&<Button size="sm" variant="quiet" data-notice-dismiss hidden>Dismiss</Button>}
-          </div>}
-        </div>
-      </div>
-    </Alert>)}
-  </div>
-  <p class="tui-type-meta" data-notice-result role="status"></p>
-  <Button size="sm" variant="outline" data-notice-reset hidden>Restore example</Button>
-</tui-parity-notice>
-<script>
-  class TuiParityNotice extends HTMLElement {
-    connectedCallback() {
-      const message=this.querySelector('[data-notice-result]');
-      const restore=this.querySelector<HTMLButtonElement>('[data-notice-reset]');
-      if(!message||!restore)return;
-      const actions=[...this.querySelectorAll<HTMLButtonElement>('[data-notice-action]')];
-      const dismiss=this.querySelector<HTMLButtonElement>('[data-notice-dismiss]');
-      for(const action of actions){
-        action.hidden=false;
-        action.onclick=()=>{
-          message.textContent=action.dataset.noticeAction+': sample action selected. No changes were made.';
-        };
-      }
-      if(!dismiss)return;
-      dismiss.hidden=false;
-      const notice=dismiss.closest<HTMLElement>('.parity-notice');
-      if(!notice)return;
-      dismiss.onclick=()=>{notice.hidden=true;restore.hidden=false;restore.focus();message.textContent='Sample notice dismissed.';};
-      restore.onclick=()=>{notice.hidden=false;restore.hidden=true;dismiss.focus();message.textContent='Sample notice restored.';};
-    }
-  }
-  if(!customElements.get('tui-parity-notice'))customElements.define('tui-parity-notice',TuiParityNotice);
-</script>
-<style is:global>
-  tui-parity-notice { display:grid; }
-  tui-parity-notice [hidden], tui-parity-notice [data-notice-result]:empty { display:none; }
-  .parity-notice { overflow-wrap:anywhere; }
-  .parity-notice--inverse { background:var(--tui-fg); color:var(--tui-bg); }
-  .parity-notice--inverse .tui-action-contract { background:var(--tui-bg); color:var(--tui-fg); }
-</style>
+{source==='hamur' ? <Alert><p><strong>Configuration updated</strong></p><p>Your workspace preferences are ready for the next run.</p></Alert> :
+  <div class="tui-flow">
+    <NoticePanel {notices} defaults={spec} focusReturnId={prefix+'-destinations'} />
+    {notices.some(notice=>notice.actions.length||notice.dismissLabel)&&
+      <div id={prefix+'-destinations'} tabindex="-1" class="tui-type-meta">
+        <p>Notice destinations</p>
+        <ul role="list">
+          {notices.flatMap((notice,row)=>notice.actions.map((action,i)=><li id={prefix+'-destination-'+row+'-'+i}>{action.label}: {notice.title??notice.description}</li>))}
+        </ul>
+      </div>}
+  </div>}

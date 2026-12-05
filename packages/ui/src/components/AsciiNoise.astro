@@ -1,8 +1,19 @@
 ---
 import type {HTMLAttributes} from 'astro/types';
+const clampInt = (v: number, min: number, max: number, fallback: number) =>
+  Number.isFinite(v) ? Math.max(min, Math.min(max, Math.trunc(v))) : fallback;
+function grid(w: number, h: number, fn: (x: number, y: number) => string) {
+  return Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => fn(x, y)).join('')).join('\n');
+}
+function luminanceChar(value: number, ramp: string) {
+  const chars = Array.from(ramp || ' .:-=+*#%@');
+  const v = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
+  return chars[Math.round(v * (chars.length - 1))];
+}
 type Own={label?:string;width?:number;height?:number;seed?:number;ramp?:string};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
 const {label='Noise field',width=40,height=12,seed=1,ramp=' .:-=+*#%@',class:className,...attributes}=Astro.props;
-import {clampInt,grid,luminanceChar} from '../internal/character-graphics';let state=seed>>>0;const art=grid(clampInt(width,4,160,40),clampInt(height,2,80,12),()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return luminanceChar(state/4294967295,ramp);});
+
+let state=seed>>>0;const art=grid(clampInt(width,4,160,40),clampInt(height,2,80,12),()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return luminanceChar(state/4294967295,ramp);});
 ---
 <figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><pre role="img" aria-label={label} class="tui-b16-ascii">{art}</pre></figure>

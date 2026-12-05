@@ -1,9 +1,29 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+type Datum = { label: string; value: number };
+const finiteRows = <T extends Datum>(rows: T[]) => rows.filter((r) => Number.isFinite(r.value));
+function extent(values: number[], includeZero = false) {
+  let lo = includeZero ? 0 : Infinity,
+    hi = includeZero ? 0 : -Infinity;
+  for (const value of values) {
+    if (Number.isFinite(value)) {
+      lo = Math.min(lo, value);
+      hi = Math.max(hi, value);
+    }
+  }
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { lo: 0, hi: 1 };
+  return { lo, hi };
+}
+function unit(value: number, lo: number, hi: number) {
+  if (lo === hi) return 0.5;
+  const scale = Math.max(Math.abs(lo), Math.abs(hi), 1);
+  return Math.max(0, Math.min(1, (value / scale - lo / scale) / (hi / scale - lo / scale)));
+}
 type Own={label:string;data:{label:string;value:number}[]};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
 const {label,data,class:className,...attributes}=Astro.props;
-import {finiteRows,extent,unit} from '../internal/visualization';
+
+
 let total=0;const bars:{label:string;value:number;start:number;end:number}[]=[];
 for(const r of finiteRows(data)){const end=total+r.value;if(!Number.isFinite(end))continue;bars.push({...r,start:total,end});total=end;}
 const rows=bars;const {lo,hi}=extent(bars.flatMap(b=>[b.start,b.end]),true);const scale=(v:number)=>156-unit(v,lo,hi)*144;const step=284/Math.max(1,bars.length);

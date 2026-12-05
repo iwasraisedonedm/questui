@@ -1,5 +1,6 @@
 ---
-import {clampInt} from '../internal/character-graphics';
+const clampInt = (v: number, min: number, max: number, fallback: number) =>
+  Number.isFinite(v) ? Math.max(min, Math.min(max, Math.trunc(v))) : fallback;
 type Props={name:string;label:string;width?:number;height?:number;selected?:number[]};
 const {name,label,width=5,height=5,selected=[]}=Astro.props;
 const w=clampInt(width,1,16,5),h=clampInt(height,1,16,5);

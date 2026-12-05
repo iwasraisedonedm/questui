@@ -1,7 +1,19 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import { fractions, palette } from '../internal/visualization';
-
+function fractions(values: number[]) {
+  let max = 0;
+  for (const v of values) max = Math.max(max, v);
+  if (max <= 0) return values.map(() => 0);
+  const sum = values.reduce((s, v) => s + v / max, 0);
+  return values.map((v) => v / max / sum);
+}
+const palette = [
+  'var(--tui-accent)',
+  'var(--tui-success)',
+  'var(--tui-warning)',
+  'var(--tui-danger)',
+  'var(--tui-muted)',
+];
 type Link = { source: string; target: string; value: number };
 type Props = HTMLAttributes<'figure'> & { label: string; data: Link[]; unitLabel?: string };
 const {label,data,unitLabel,class:className,...attributes}=Astro.props;

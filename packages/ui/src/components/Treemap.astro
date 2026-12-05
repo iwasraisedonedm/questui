@@ -1,9 +1,26 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+type Datum = { label: string; value: number };
+const finiteRows = <T extends Datum>(rows: T[]) => rows.filter((r) => Number.isFinite(r.value));
+function fractions(values: number[]) {
+  let max = 0;
+  for (const v of values) max = Math.max(max, v);
+  if (max <= 0) return values.map(() => 0);
+  const sum = values.reduce((s, v) => s + v / max, 0);
+  return values.map((v) => v / max / sum);
+}
+const palette = [
+  'var(--tui-accent)',
+  'var(--tui-success)',
+  'var(--tui-warning)',
+  'var(--tui-danger)',
+  'var(--tui-muted)',
+];
 type Own={label:string;data:{label:string;value:number; change?:number}[]; mode?:'allocation'|'change'; unitLabel?:string};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
 const {label,data,mode='allocation',unitLabel,class:className,...attributes}=Astro.props;
-import {finiteRows,fractions,palette} from '../internal/visualization';const rows=finiteRows(data).filter(r=>r.value>=0);const shares=fractions(rows.map(r=>r.value));
+
+const rows=finiteRows(data).filter(r=>r.value>=0);const shares=fractions(rows.map(r=>r.value));
 type Tile={label:string;change?:number;value:number;index:number;share:number;x:number;y:number;w:number;h:number;color:string};
 const tiles:Tile[]=rows.map((r,index)=>({...r,index,share:shares[index],x:0,y:0,w:0,h:0,color:mode==='change' ? (typeof r.change!=='number'||!Number.isFinite(r.change)||r.change===0 ? 'var(--tui-muted)' : r.change>0 ? 'var(--tui-success)' : 'var(--tui-danger)') : palette[index%palette.length]}));
 function layout(items:Tile[],x:number,y:number,w:number,h:number){if(!items.length)return;if(items.length===1){Object.assign(items[0],{x,y,w,h});return;}const sum=items.reduce((s,t)=>s+t.share,0);let cut=1,part=items[0].share;while(cut<items.length-1&&part+items[cut].share/2<sum/2){part+=items[cut].share;cut++;}const ratio=part/sum;if(w>=h){layout(items.slice(0,cut),x,y,w*ratio,h);layout(items.slice(cut),x+w*ratio,y,w*(1-ratio),h);}else{layout(items.slice(0,cut),x,y,w,h*ratio);layout(items.slice(cut),x,y+h*ratio,w,h*(1-ratio));}}

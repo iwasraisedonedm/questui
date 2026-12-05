@@ -1,8 +1,26 @@
 ---
 import type {HTMLAttributes} from 'astro/types';
+function extent(values: number[], includeZero = false) {
+  let lo = includeZero ? 0 : Infinity,
+    hi = includeZero ? 0 : -Infinity;
+  for (const value of values) {
+    if (Number.isFinite(value)) {
+      lo = Math.min(lo, value);
+      hi = Math.max(hi, value);
+    }
+  }
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { lo: 0, hi: 1 };
+  return { lo, hi };
+}
+function normalize(value: number, lo: number, hi: number) {
+  if (lo === hi) return 0.5;
+  const scale = Math.max(Math.abs(lo), Math.abs(hi), 1);
+  return Math.max(0, Math.min(1, (value / scale - lo / scale) / (hi / scale - lo / scale)));
+}
 type Own={label:string;values:number[];unit?:string};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
 const {label,values,unit='',class:className,...attributes}=Astro.props;
-import {extent,unit as normalize} from '../internal/visualization';const rows=values.filter(Number.isFinite).slice(0,512);const {lo,hi}=extent(rows);const points=rows.map((v,i)=>(rows.length===1?120:10+i*220/(rows.length-1))+','+(110-normalize(v,lo,hi)*100)).join(' ');
+
+const rows=values.filter(Number.isFinite).slice(0,512);const {lo,hi}=extent(rows);const points=rows.map((v,i)=>(rows.length===1?120:10+i*220/(rows.length-1))+','+(110-normalize(v,lo,hi)*100)).join(' ');
 ---
 <figure {...attributes} class:list={['tui-chart-frame',className]}><figcaption class="tui-chart-title">{label}</figcaption><div class="tui-data-readouts"><span>MIN {rows.length?lo:'—'}</span><span>MAX {rows.length?hi:'—'}</span><span>{rows.length} SAMPLES</span></div>{rows.length ? <svg viewBox="0 0 240 120" aria-hidden="true" class="tui-b16-graphic"><polyline points={points} fill="none" stroke="var(--tui-accent)" stroke-width="1.5"/>{rows.length===1 && <rect x="118" y={108-normalize(rows[0],lo,hi)*100} width="4" height="4" fill="var(--tui-accent)" />}</svg> : <p class="tui-chart-empty">No valid signal samples.</p>}<details class="tui-chart__data"><summary>Samples</summary><ol>{rows.map(v=><li>{v} {unit}</li>)}</ol></details></figure>

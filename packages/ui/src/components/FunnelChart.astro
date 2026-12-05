@@ -1,8 +1,11 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+type Datum = { label: string; value: number };
+const finiteRows = <T extends Datum>(rows: T[]) => rows.filter((r) => Number.isFinite(r.value));
 type Own={label:string;data:{label:string;value:number}[]};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
 const {label,data,class:className,...attributes}=Astro.props;
-import {finiteRows} from '../internal/visualization';const clean=finiteRows(data).filter(r=>r.value>=0);let peak=0;for(const r of clean)peak=Math.max(peak,r.value);const rows=clean.map(r=>({...r,width:peak?r.value/peak*100:0}));
+
+const clean=finiteRows(data).filter(r=>r.value>=0);let peak=0;for(const r of clean)peak=Math.max(peak,r.value);const rows=clean.map(r=>({...r,width:peak?r.value/peak*100:0}));
 ---
 <figure {...attributes} class:list={['tui-chart','min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{rows.length?<ol class="m-0 grid list-none gap-2 p-0">{rows.map(r=><li><div class="flex flex-wrap justify-between gap-1 text-xs"><span>{r.label}</span><span>{r.value}</span></div><div class="tui-funnel-track"><div style={'width:'+r.width+'%'}></div></div></li>)}</ol>:<p class="text-xs text-terminal-muted">No data available.</p>}<details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div></details></figure>

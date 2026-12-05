@@ -1,0 +1,63 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Tone='info'|'success'|'warning'|'danger'|'inverse';
+type Frame='standalone'|'shared'|'stacked';
+type Content='both'|'title'|'description';
+type Action={label:string;kind:'link';href:string}|{label:string;kind:'submit';form:string;name?:string;value?:string};
+type Notice={
+  title?:string;description?:string;icon?:string;initials?:string;status?:string;
+  tone?:Tone;announcement?:'off'|'polite'|'assertive';
+  actions?:readonly Action[];dismissLabel?:string;
+};
+type Defaults={tone:Tone;icon:boolean;framing:Frame;content:Content};
+type Props=HTMLAttributes<'div'>&{notices:readonly Notice[];focusReturnId?:string;defaults?:Defaults};
+const authoredDefaults: Defaults = {tone:'info',icon:false,framing:'standalone',content:'both'};
+const {notices,focusReturnId,defaults=authoredDefaults,class:className,...attributes}=Astro.props;
+const symbols={info:'i',success:'✓',warning:'!',danger:'×',inverse:'↔'} as const;
+---
+<div {...attributes} class:list={['tui-flow tui-notices',defaults.framing!=='standalone'&&'tui-frame tui-frame--region tui-cell-inset',className]}>
+  {notices.map(notice=>{
+    const tone=notice.tone??defaults.tone;
+    const icon=notice.icon??(defaults.icon?symbols[tone]:undefined);
+    const role=notice.announcement==='assertive'?'alert':notice.announcement==='polite'?'status':undefined;
+    return <article {role} data-tone={tone} data-notice-entry data-return-focus={focusReturnId}
+      class:list={['tui-notice-panel',defaults.framing==='standalone'&&'tui-frame tui-frame--region']}>
+      {notice.initials ? <span aria-hidden="true" class="tui-notice-glyph tui-frame">{notice.initials}</span>
+        : icon && <span aria-hidden="true" class="tui-notice-glyph tui-frame">{icon}</span>}
+      <div class="tui-flow min-w-0">
+        {defaults.content!=='description'&&notice.title&&<p><strong>{notice.title}</strong>{notice.status&&<small class="tui-type-meta"> · {notice.status}</small>}</p>}
+        {defaults.content!=='title'&&notice.description&&<p>{notice.description}</p>}
+        {((notice.actions?.length??0)>0||notice.dismissLabel)&&<div class="tui-inline-flow">
+          {notice.actions?.map(action=>action.kind==='link'?
+            <a class="tui-control" href={action.href}>{action.label}</a>:
+            <button class="tui-control" type="submit" form={action.form} name={action.name} value={action.value}>{action.label}</button>)}
+          {notice.dismissLabel&&<button class="tui-control" type="button" data-tui-notice-dismiss hidden>{notice.dismissLabel}</button>}
+        </div>}
+      </div>
+    </article>;
+  })}
+</div>
+<style>
+  .tui-notice-panel{display:flex;align-items:flex-start;gap:var(--tui-space-2);padding:var(--tui-space-2);min-inline-size:0;background:var(--tui-panel);overflow-wrap:anywhere}
+  .tui-notice-panel[hidden], [data-tui-notice-dismiss][hidden]{display:none}
+  .tui-notice-glyph{flex:none;min-inline-size:var(--tui-control-sm);text-align:center}
+  .tui-notice-panel[data-tone=success] .tui-notice-glyph{color:var(--tui-success)}
+  .tui-notice-panel[data-tone=warning] .tui-notice-glyph{color:var(--tui-warning)}
+  .tui-notice-panel[data-tone=danger] .tui-notice-glyph{color:var(--tui-danger)}
+  .tui-notice-panel[data-tone=inverse]{background:var(--tui-fg);color:var(--tui-bg)}
+  .tui-notice-panel :is(a,button):focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent)}
+</style>
+<script>
+  const enhance=()=>document.querySelectorAll<HTMLButtonElement>('[data-tui-notice-dismiss]').forEach(button=>button.hidden=false);
+  enhance();
+  document.addEventListener('astro:page-load',enhance);
+  document.addEventListener('click',event=>{
+    const button=event.target instanceof Element?event.target.closest('[data-tui-notice-dismiss]'):null;
+    const panel=button?.closest<HTMLElement>('[data-notice-entry]');
+    if(!panel||panel.hidden)return;
+    const focus=panel.dataset.returnFocus?document.getElementById(panel.dataset.returnFocus):null;
+    panel.hidden=true;
+    if(focus instanceof HTMLElement)focus.focus();
+    panel.dispatchEvent(new CustomEvent('tui-notice-dismiss',{bubbles:true}));
+  });
+</script>
