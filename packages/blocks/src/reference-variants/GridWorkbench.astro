@@ -1,0 +1,173 @@
+---
+import type { ComponentProps } from 'astro/types';
+import DataGrid from '../../../ui/src/components/DataGrid.astro';
+import FilterPanel from '../../../ui/src/components/FilterPanel.astro';
+
+type Layout = 'selection' | 'sorting' | 'resizing' | 'pinning' | 'visibility' | 'editing' |
+  'toolbar' | 'dates' | 'table-filters' | 'filter-builder';
+type GridProps = ComponentProps<typeof DataGrid>;
+type FilterProps = ComponentProps<typeof FilterPanel>;
+type Query = { q?: string; status?: string; from?: string; until?: string };
+type Props = Pick<GridProps,'label'|'columns'|'rows'> & {
+  layout?: Layout;
+  /** For selection: the caller receives selected IDs under selectionName via POST. */
+  selectionAction?: string;
+  selectionName?: string;
+  selectionLabel?: string;
+  /** Native GET fallback; without local filtering the caller owns result data. */
+  filterAction?: string;
+  clearHref?: string;
+  query?: Query;
+  statuses?: {value:string;label:string}[];
+  statusColumn?: string;
+  dateColumn?: string;
+  /** Use only for a bounded, already public-in-this-view set of caller rows. */
+  localFilters?: boolean;
+  class?: string;
+};
+
+const defaultLayout = 'sorting' as Layout;
+const { label, columns, rows, layout=defaultLayout, selectionAction, selectionName='selected',
+  selectionLabel='Apply to selected', filterAction, clearHref, query={}, statuses=[],
+  statusColumn='status', dateColumn='date', localFilters=false, class:className }=Astro.props;
+const filterLayout=layout==='toolbar'||layout==='dates'||layout==='table-filters'||layout==='filter-builder';
+const selection=layout==='selection';
+const id='tui-workbench-selection-'+crypto.randomUUID();
+const fields:FilterProps['fields'] = layout==='dates'
+  ? [{name:'from',label:'From',type:'date',value:query.from},{name:'until',label:'Until',type:'date',value:query.until}]
+  : [{name:'q',label:'Search records',type:'search',value:query.q},
+     ...(statuses.length?[{name:'status',label:'Status',type:'select' as const,options:statuses,values:query.status?[query.status]:[]}]:[])];
+const queryLabels = Object.fromEntries(fields.map(field=>[field.name,field.label]));
+const active = fields.flatMap(field=>{
+  const value=query[field.name as keyof Query];
+  return value ? [{name:field.name,label:field.label,value,display:field.name==='status'?statuses.find(s=>s.value===value)?.label??value:value}] : [];
+});
+const removeHref=(key:string)=>{
+  if(!filterAction)return undefined;
+  const base='https://questui.invalid';
+  try {
+    const url=new URL(filterAction,base);
+    if(!['http:','https:'].includes(url.protocol))return undefined;
+    for(const {name,value} of active)if(name!==key)url.searchParams.set(name,value);
+    url.searchParams.delete(key);
+    return url.origin===base?url.pathname+url.search+url.hash:url.href;
+  }catch{return undefined;}
+};
+const originalIds=new Set<string>();
+const records=localFilters&&filterLayout?rows.flatMap(row=>{
+  if(originalIds.has(row.id))return [];
+  originalIds.add(row.id);
+  return [{id:row.id,status:String(row.cells[statusColumn]??''),date:String(row.cells[dateColumn]??''),
+    words:columns.map(column=>String(row.cells[column.key]??'')).join(' ')}];
+}):[];
+const matches=(row:typeof records[number])=>
+  (!query.q||row.words.toLocaleLowerCase().includes(query.q.trim().toLocaleLowerCase())) &&
+  (!query.status||row.status===query.status) && (!query.from||row.date>=query.from) &&
+  (!query.until||Boolean(row.date)&&row.date<=query.until);
+const firstIds=localFilters&&active.length?records.filter(matches).map(record=>record.id):undefined;
+const safeColumns=columns.map(column=>{
+  if(layout==='editing')return column;
+  const {editor:_,...rest}=column;
+  return rest;
+});
+---
+<tui-grid-workbench class:list={['block min-w-0 tui-frame tui-frame--region',className]} data-workbench-local={localFilters&&filterLayout?'true':undefined} data-workbench-layout={layout} data-workbench-fields={filterLayout?JSON.stringify(queryLabels):undefined}>
+  <header class="flex flex-wrap items-center justify-between gap-2 border-b border-terminal-line px-2 py-1">
+    <strong class="tui-type-label break-words">{label}</strong>
+    <span class="tui-type-meta">{filterLayout ? 'FILTERS' : layout==='editing' ? 'EDIT CELLS' : 'DATA GRID'}</span>
+  </header>
+  <div class="tui-flow min-w-0 p-2">
+    {filterLayout&&<div data-workbench-filters>
+      <FilterPanel label={layout==='filter-builder'?'Build filters':'Filter records'} action={filterAction} {fields} {clearHref} layout={layout==='filter-builder'?'disclosure':'expanded'}>
+        <p data-workbench-date-error hidden role="alert" class="tui-type-meta text-terminal-danger">Until must be on or after From.</p>
+      </FilterPanel>
+      {layout==='toolbar'&&<ul role="list" aria-label="Applied filters" data-workbench-chips class="tui-inline-flow mt-1 list-none p-0">
+        {active.map(({name,label,display})=>{const href=removeHref(name);return <li>{href?<a href={href} aria-label={'Remove '+label+': '+display} class="tui-dev-button">{label}: {display} ×</a>:<span class="tui-type-meta border border-terminal-line px-1">{label}: {display}</span>}</li>;})}
+      </ul>}
+    </div>}
+    {selection&&selectionAction&&<form id={id} action={selectionAction} method="post" class="tui-inline-flow">
+      <slot name="fields" />
+      <button type="submit" class="tui-dev-button">{selectionLabel}</button>
+    </form>}
+    <DataGrid {label} showCaption={false} columns={safeColumns} {rows} search={!filterLayout&&layout!=='sorting'} {selection} bulkSelect={selection}
+      name={selectionName} form={selection&&selectionAction?id:undefined} initialVisibleRows={firstIds}
+      resizableColumns={layout==='resizing'} pinFirstColumn={layout==='pinning'} columnVisibility={layout==='visibility'} />
+    {localFilters&&filterLayout&&<template data-workbench-records>{JSON.stringify(records)}</template>}
+  </div>
+</tui-grid-workbench>
+
+<script>
+  type RecordRow={id:string;status:string;date:string;words:string};
+  type Grid=HTMLElement&{setVisibleRows:(ids:string[]|null)=>boolean};
+  class TuiGridWorkbench extends HTMLElement{
+    #events?:AbortController;
+    connectedCallback(){
+      const form=this.querySelector<HTMLFormElement>('[data-workbench-filters] form');
+      const records=this.querySelector<HTMLTemplateElement>('[data-workbench-records]');
+      if(this.#events||!form)return;
+      this.#events=new AbortController();
+      const {signal}=this.#events;
+      const dateError=this.querySelector<HTMLElement>('[data-workbench-date-error]');
+      const chips=this.querySelector<HTMLElement>('[data-workbench-chips]');
+      const fields=JSON.parse(this.dataset.workbenchFields??'{}') as Record<string,string>;
+      const data=records?JSON.parse(records.content.textContent??'[]') as RecordRow[]:[];
+      const grid=this.querySelector<Grid>('tui-data-table');
+      const field=(name:string)=>{
+        const el=form.elements.namedItem(name);
+        return el instanceof HTMLInputElement||el instanceof HTMLSelectElement?el:undefined;
+      };
+      const initial=new FormData(form);
+      const dateValid=()=>{
+        const from=field('from')?.value??'', until=field('until')?.value??'';
+        const message=from&&until&&from>until?'Until must be on or after From.':'';
+        if(dateError)dateError.hidden=!message;
+        if(message){field('until')?.focus();return false;}
+        return true;
+      };
+      let applied=new FormData(form);
+      const apply=()=>{
+        const values=new FormData(form);
+        const q=String(values.get('q')??'').trim().toLocaleLowerCase(),status=values.get('status'),from=String(values.get('from')??''),until=String(values.get('until')??'');
+        const matching=data.filter(row=>(!q||row.words.toLocaleLowerCase().includes(q))&&(!status||row.status===status)&&
+          (!from||row.date>=from)&&(!until||Boolean(row.date)&&row.date<=until)).map(row=>row.id);
+        if(typeof grid?.setVisibleRows!=='function'||!grid.setVisibleRows(q||status||from||until?matching:null))return;
+        applied=values;
+        if(!chips)return;
+        chips.replaceChildren();
+        for(const [name,label] of Object.entries(fields)){
+          const value=values.get(name);
+          if(!value)continue;
+          const input=field(name);
+          const shown=input instanceof HTMLSelectElement?input.selectedOptions[0]?.textContent??String(value):String(value);
+          const li=document.createElement('li'),button=document.createElement('button');
+          button.type='button';
+          button.className='tui-dev-button';
+          button.textContent=label+': '+shown+' ×';
+          button.setAttribute('aria-label','Remove '+label+': '+shown);
+          button.addEventListener('click',()=>{
+            for(const key of Object.keys(fields)){const control=field(key);if(control)control.value=String(applied.get(key)??'');}
+            if(input)input.value='';
+            apply();
+            input?.focus();
+          },{signal});
+          li.append(button);chips.append(li);
+        }
+      };
+      form.addEventListener('submit',event=>{
+        if(!dateValid()){event.preventDefault();return;}
+        if(records&&typeof grid?.setVisibleRows==='function'){event.preventDefault();apply();}
+      },{signal});
+      form.addEventListener('input',()=>{if(dateError)dateError.hidden=true;},{signal});
+      if(records)form.querySelector('a')?.addEventListener('click',event=>{
+        if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+        event.preventDefault();
+        for(const name of Object.keys(fields)){const control=field(name);if(control)control.value='';}
+        if(dateError)dateError.hidden=true;
+        apply();
+      },{signal});
+      if(records&&Array.from(initial.values()).some(Boolean))customElements.whenDefined('tui-data-table').then(()=>{if(!signal.aborted)apply();});
+    }
+    disconnectedCallback(){this.#events?.abort();this.#events=undefined;}
+  }
+  if(!customElements.get('tui-grid-workbench'))customElements.define('tui-grid-workbench',TuiGridWorkbench);
+</script>

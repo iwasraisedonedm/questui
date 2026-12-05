@@ -19,6 +19,8 @@ import LabelStudy from '../../components/reference-patterns/LabelStudy.astro';
 import TileStudy from '../../components/reference-patterns/TileStudy.astro';
 import HamurFinalStudy from '../../components/reference-patterns/HamurFinalStudy.astro';
 import FinalReuiStudy from '../../components/reference-patterns/FinalReuiStudy.astro';
+import ProductionGridStudy from '../../components/reference-patterns/ProductionGridStudy.astro';
+import { gridPresets } from '../../../../../packages/blocks/src/reference-variants/grid-presets.mjs';
 import GridBatchStudy from '../../components/reference-patterns/GridBatchStudy.astro';
 import ControlsBatchStudy from '../../components/reference-patterns/ControlsBatchStudy.astro';
 import WorkflowBatchStudy from '../../components/reference-patterns/WorkflowBatchStudy.astro';
@@ -58,6 +60,7 @@ import SpyStudy from '../../components/reference-patterns/SpyStudy.astro';
 import Extended from '../../components/reference-patterns/Extended.astro';
 import { families } from '../../lib/catalog/reference-variants.mjs';
 import { referenceVariantRegistry } from '../../lib/registry-reference-variants.mjs';
+const gridLayouts=new Map<string, (typeof gridPresets)[number]['gridLayout']>(gridPresets.map(preset=>[preset.id,preset.gridLayout] as const));
 const variants = families.flatMap(family=>family.variants);
 const referenceCount = variants.filter(entry=>entry.upstreamId).length;
 const installable = variants.filter(entry=>referenceVariantRegistry(entry.id));
@@ -88,6 +91,7 @@ const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
           <div class:list={['tui-widget-body grid grid-cols-1 items-start gap-3',family==='resizable'?'xl:grid-cols-2':'md:grid-cols-2 xl:grid-cols-3']}>
             {variants.map(({id,index,title,upstreamId,upstreamUrl,supportingRegistry,finalHamur})=>{
               const install = referenceVariantRegistry(id);
+              const gridLayout = gridLayouts.get(id);
               return (
               <article id={id} class="tui-frame tui-cell-inset tui-flow min-w-0">
                 <h4 class="tui-type-label">{title}</h4>
@@ -110,6 +114,7 @@ const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
                     : family==='label'&&key==='reui' ? <ProductionLabelStudy {id} />
                     : family==='label'&&key==='hamur' ? <LabelStudy {id} {index} source={key} />
                     : family==='icon-tile'&&index>=3 ? <TileStudy {id} index={index-3} />
+                    : gridLayout ? <ProductionGridStudy {id} layout={gridLayout} />
                     : family==='data-grid'||family==='filters' ? <GridBatchStudy {id} {index} {family} />
                     : family==='color-picker'||family==='emoji-picker'||family==='input-otp'||family==='phone-input'||family==='time-picker' ? <ControlsBatchStudy {id} {index} {family} />
                     : family==='gantt'&&index>=3 ? <WorkflowBatchStudy {id} index={index-3} {family} />

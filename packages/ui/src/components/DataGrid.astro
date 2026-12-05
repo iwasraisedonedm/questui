@@ -4,12 +4,12 @@ type Cell=string|number|boolean|null;
 type Column={key:string;label:string;type?:'text'|'number';sortable?:boolean;editor?:DataGridEditor};
 type Row={id:string;cells:Record<string,Cell>};
 type DataTableProps={label:string;columns:Column[];rows:Row[];sortable?:boolean;filterable?:boolean;selectable?:boolean;
-  bulkSelect?:boolean;groupBy?:string;resizableColumns?:boolean;pinFirstColumn?:boolean;name?:string;id?:string;class?:string};
+  bulkSelect?:boolean;groupBy?:string;resizableColumns?:boolean;pinFirstColumn?:boolean;columnVisibility?:boolean;initialVisibleRows?:readonly string[];showCaption?:boolean;search?:boolean;selection?:boolean;name?:string;form?:string;id?:string;class?:string};
 type Props = Omit<DataTableProps,'sortable'|'filterable'|'selectable'>;
-const {label,columns,rows,bulkSelect=false,groupBy,resizableColumns=false,pinFirstColumn=false,name='selected',id,class:className}=Astro.props as DataTableProps;
+const {label,columns,rows,bulkSelect=false,groupBy,resizableColumns=false,pinFirstColumn=false,columnVisibility=false,initialVisibleRows,showCaption=true,search=true,selection=true,name='selected',form,id,class:className}=Astro.props as DataTableProps;
 const sortable=true;
-const filterable=true;
-const selectable=true;
+const filterable=search;
+const selectable=selection;
 const used=new Set<string>();
 const unique=rows.filter(row=>{if(used.has(row.id))return false;used.add(row.id);return true;});
 const display=(cell:Cell|undefined)=>cell===null||cell===undefined?'—':String(cell);
@@ -26,6 +26,8 @@ const sized=columns.length>0&&(resizableColumns||pinFirstColumn);
 const initialWidth=144;
 const selectionWidth=56;
 const hasEditors=columns.some(column=>column.key!==groupBy&&column.editor);
+const getRowId=hasEditors||!search||!!initialVisibleRows;
+const initialIds=initialVisibleRows?new Set(initialVisibleRows):undefined;
 const errorId=hasEditors?'tui-grid-edit-'+crypto.randomUUID():undefined;
 const tableWidth=(selectable?selectionWidth:0)+columns.length*initialWidth;
 ---
@@ -35,6 +37,13 @@ const tableWidth=(selectable?selectionWidth:0)+columns.length*initialWidth;
     <label class="tui-inline-flow"><input type="checkbox" data-table-bulk disabled />Select visible rows</label>
     <span class="text-terminal-muted" data-table-selection>0 selected</span>
   </div>}
+  {columnVisibility&&!sized&&columns.length>1&&<details class="mb-2" hidden data-grid-visibility>
+    <summary class="tui-dev-button">Visible columns</summary>
+    <fieldset class="tui-inline-flow mt-1">
+      <legend class="sr-only">Toggle table columns</legend>
+      {columns.map((column,i)=>i>0&&column.key!==groupBy&&<label class="tui-inline-flow"><input type="checkbox" checked value={i} data-grid-visible-column />{column.label}</label>)}
+    </fieldset>
+  </details>}
   {resizableColumns&&sized&&<fieldset data-grid-size-controls disabled class="tui-inline-flow mb-2">
     <legend class="tui-type-label">Column sizing</legend>
     <label class="tui-inline-flow">Column<select class="tui-contract-control" data-grid-column-picker>{columns.map((column,i)=><option value={i}>{column.label}</option>)}</select></label>
@@ -44,21 +53,21 @@ const tableWidth=(selectable?selectionWidth:0)+columns.length*initialWidth;
   <div class:list={['tui-data-scroll',pinFirstColumn&&sized&&'tui-grid-pin-region']} style={pinFirstColumn&&sized?'--tui-grid-selection-width:'+(selectable?selectionWidth:0)+'px':undefined} tabindex="0" role="region" aria-label={label+' table'}>
     <table class:list={['tui-dev-table',sized&&'tui-grid-sized',pinFirstColumn&&sized&&'tui-grid-pin-table']} data-grid-table={sized||undefined}
       style={sized?'--tui-grid-width:'+tableWidth+'px;--tui-grid-first-width:'+initialWidth+'px':undefined}>
-      <caption class="mb-2 text-start font-semibold">{label}</caption>
+      <caption class={showCaption?'mb-2 text-start font-semibold':'sr-only'}>{label}</caption>
       {sized&&<colgroup>{selectable&&<col data-grid-selection-col style={'width:'+selectionWidth+'px'} />}{columns.map((_column,i)=><col data-grid-data-col data-grid-first={i===0||undefined} style={'width:'+initialWidth+'px'}/>)}</colgroup>}
       <thead><tr>{selectable&&<th scope="col" data-grid-pinned={pinFirstColumn?'selection':undefined}>Select</th>}
-      {columns.map((column,i)=><th scope="col" data-grid-pinned={pinFirstColumn&&i===0?(selectable?'after-selection':'first'):undefined} aria-sort={sortable&&column.sortable!==false?'none':undefined}>
+      {columns.map((column,i)=><th scope="col" data-grid-visibility-index={columnVisibility?i:undefined} data-grid-pinned={pinFirstColumn&&i===0?(selectable?'after-selection':'first'):undefined} aria-sort={sortable&&column.sortable!==false?'none':undefined}>
         {sortable&&column.sortable!==false?<button type="button" data-sort-index={i} data-sort-type={column.type??'text'} class="tui-dev-button">{column.label}<span aria-hidden="true" data-sort-arrow> ↕</span></button>:column.label}
       </th>)}</tr></thead>
-      {[...groups].map(([heading,group])=><tbody data-table-group>
+      {[...groups].map(([heading,group])=><tbody data-table-group hidden={initialIds?!group.some(row=>initialIds.has(row.id)):undefined}>
         {grouped&&group.length>0&&<tr><th scope="rowgroup" colspan={columns.length+(selectable?1:0)}>{heading||'Empty value'}</th></tr>}
-        {group.map(row=><tr data-table-row data-row-id={hasEditors?row.id:undefined}>
-          {selectable&&<td data-grid-pinned={pinFirstColumn?'selection':undefined}><input type="checkbox" name={name} value={row.id} data-table-choice aria-label={'Select row '+row.id} /></td>}
+        {group.map(row=><tr data-table-row hidden={initialIds?!initialIds.has(row.id):undefined} data-row-id={getRowId?row.id:undefined}>
+          {selectable&&<td data-grid-pinned={pinFirstColumn?'selection':undefined}><input type="checkbox" name={name} {form} value={row.id} data-table-choice aria-label={'Select row '+row.id} /></td>}
           {columns.map((column,i)=>{
             const value=row.cells[column.key];
             const editor=column.key===groupBy?undefined:column.editor;
             const target=column.label+' for '+row.id;
-            return <td data-grid-pinned={pinFirstColumn&&i===0?(selectable?'after-selection':'first'):undefined} data-cell data-sort-value={display(value)} data-edit-key={editor?column.key:undefined} data-editor-index={editor?i:undefined} data-edit-value={editor?JSON.stringify(value??null):undefined}>
+            return <td data-grid-visibility-index={columnVisibility?i:undefined} data-grid-pinned={pinFirstColumn&&i===0?(selectable?'after-selection':'first'):undefined} data-cell data-sort-value={display(value)} data-edit-key={editor?column.key:undefined} data-editor-index={editor?i:undefined} data-edit-value={editor?JSON.stringify(value??null):undefined}>
               <span data-cell-value>{display(value)}</span>
               {editor&&<button type="button" hidden class="tui-dev-button tui-grid-edit-trigger" data-cell-edit aria-expanded="false" aria-label={'Edit '+target}>Edit</button>}
 
@@ -78,13 +87,21 @@ const tableWidth=(selectable?selectionWidth:0)+columns.length*initialWidth;
       <p class="text-terminal-danger" role="alert" id={errorId} data-cell-error></p>
     </div>
   </template>)}
-  <p data-table-status role="status" class="mt-2 text-terminal-muted">{unique.length} rows</p>
+  <p data-table-status role="status" class="mt-2 text-terminal-muted">{initialIds?unique.filter(row=>initialIds.has(row.id)).length+' of '+unique.length:unique.length} rows</p>
 </tui-data-table>
 <script>
 class TuiDataTable extends HTMLElement {
   private controller?:AbortController;
   private refreshCells?:()=>void;
   private activeCell?:HTMLTableCellElement;
+  private filterIds?: Set<string>;
+  /** Limit rows to the caller's matching IDs. Null uses all rows. */
+  setVisibleRows(ids: Iterable<string> | null){
+    if(this.activeCell)return false;
+    this.filterIds=ids===null?undefined:new Set(ids);
+    this.refreshCells?.();
+    return true;
+  }
   /** Update an editable cell without firing edit events. The caller owns committed values. */
   setCellValue(rowId:string,columnKey:string,value:string|number|null){
     const row=[...this.querySelectorAll<HTMLTableRowElement>('[data-row-id]')].find(item=>item.dataset.rowId===rowId);
@@ -102,7 +119,16 @@ class TuiDataTable extends HTMLElement {
     let sortState:{index:number;numeric:boolean;direction:'ascending'|'descending'}|undefined;
     const groups=[...this.querySelectorAll<HTMLTableSectionElement>('[data-table-group]')];
     const rows=[...this.querySelectorAll<HTMLTableRowElement>('[data-table-row]')];
+    if(!this.filterIds&&rows.some(row=>row.hidden))this.filterIds=new Set(rows.filter(row=>!row.hidden).map(row=>row.dataset.rowId??''));
     const filter=this.querySelector<HTMLInputElement>('[data-table-filter]');
+    const visibility=this.querySelector<HTMLDetailsElement>('[data-grid-visibility]');
+    visibility?.addEventListener('change',event=>{
+      const input=event.target;
+      if(!(input instanceof HTMLInputElement)||!input.hasAttribute('data-grid-visible-column'))return;
+      if(this.activeCell){input.checked=!input.checked;return;}
+      this.querySelectorAll<HTMLElement>(`[data-grid-visibility-index="${Number(input.value)}"]`).forEach(cell=>cell.hidden=!input.checked);
+    },{signal});
+    if(visibility)visibility.hidden=false;
     let appliedFilter=filter?.value??'';
     const status=this.querySelector<HTMLElement>('[data-table-status]');
     const bulk=this.querySelector<HTMLInputElement>('[data-table-bulk]');
@@ -142,8 +168,8 @@ class TuiDataTable extends HTMLElement {
     };
     const update=()=>{
       const query=(filter?.value??'').trim().toLocaleLowerCase();
-      rows.forEach(row=>row.hidden=query!==''&&![...row.querySelectorAll('[data-cell]')].some(cell=>cell.getAttribute('data-sort-value')?.toLocaleLowerCase().includes(query)));
-      for(const group of groups)group.hidden=!!query && !group.querySelector('[data-table-row]:not([hidden])');
+      rows.forEach(row=>row.hidden=(this.filterIds!==undefined&&!this.filterIds.has(row.dataset.rowId??''))||query!==''&&![...row.querySelectorAll('[data-cell]')].some(cell=>cell.getAttribute('data-sort-value')?.toLocaleLowerCase().includes(query)));
+      for(const group of groups)group.hidden=(!!query||!!this.filterIds) && !group.querySelector('[data-table-row]:not([hidden])');
       if(status)status.textContent=visible().length+' of '+rows.length+' rows';
       reportSelection();
     };
@@ -295,7 +321,7 @@ class TuiDataTable extends HTMLElement {
         saveEdit(this.activeCell);
       }
     },{signal});
-    reportSelection();
+    if(this.filterIds)update();else reportSelection();
   }
   disconnectedCallback(){this.controller?.abort();this.controller=undefined;this.refreshCells=undefined;
     if(this.activeCell){

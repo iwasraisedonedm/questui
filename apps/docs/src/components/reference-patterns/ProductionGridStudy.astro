@@ -1,0 +1,22 @@
+---
+import type { ComponentProps } from 'astro/types';
+import GridWorkbench from '../../../../../packages/blocks/src/reference-variants/GridWorkbench.astro';
+type Workbench = ComponentProps<typeof GridWorkbench>;
+type Props = { id: string; layout: NonNullable<Workbench['layout']> };
+const {id,layout}=Astro.props;
+const columns: Workbench['columns'] = [
+  {key:'service',label:'Service'}, {key:'status',label:'Status'},
+  {key:'points',label:'Units',type:'number',editor:{type:'number',min:0,max:100,step:1,required:true}},
+  {key:'date',label:'Scheduled'},
+];
+const rows: Workbench['rows'] = [
+  {id:'Edge',cells:{service:'Edge gateway',status:'Ready',points:24,date:'2026-12-07'}},
+  {id:'Search',cells:{service:'Search index',status:'Review',points:16,date:'2026-12-10'}},
+  {id:'Relay',cells:{service:'Event relay',status:'Ready',points:32,date:'2026-12-12'}},
+  {id:'Import',cells:{service:'Import worker',status:'Held',points:8,date:'2026-12-15'}},
+  {id:'Cache',cells:{service:'Cache warmer',status:'Review',points:20,date:'2026-12-18'}},
+];
+const statuses=['Ready','Review','Held'].map(value=>({value,label:value}));
+const query=layout==='toolbar'?{status:'Ready'}:layout==='dates'?{from:'2026-12-07',until:'2026-12-12'}:undefined;
+---
+<GridWorkbench label="Service register" {layout} {columns} {rows} {statuses} {query} localFilters clearHref={'#'+id} />
