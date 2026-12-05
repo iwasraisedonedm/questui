@@ -95,6 +95,29 @@ const initialMessage=initialRange?'Selected '+firstDate+' to '+lastDate+'.':'Cho
   </fieldset>
 </tui-range-calendar>
 <script>
+  // Keep the browser date helpers here; Astro frontmatter only runs on the server.
+function parseDate(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split('-').map(Number);
+  const d = new Date(0);
+  d.setUTCFullYear(year!, month! - 1, day!);
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value ? d : null;
+}
+const isoDate = (d: Date) => d.toISOString().slice(0, 10);
+function shiftDate(d: Date, days: number) {
+  const next = new Date(d);
+  next.setUTCDate(next.getUTCDate() + days);
+  return next;
+}
+function monthStart(d: Date) {
+  const next = new Date(d);
+  next.setUTCDate(1);
+  return next;
+}
+function weekStart(d: Date, firstDay: 0 | 1) {
+  return shiftDate(d, -((d.getUTCDay() - firstDay + 7) % 7));
+}
+
   
   class TuiRangeCalendar extends HTMLElement {
     #listeners?:AbortController;
