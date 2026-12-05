@@ -1,0 +1,119 @@
+---
+type Kind='buttons'|'button-treatments'|'button-sizes'|'button-group'|'badge'|'toggle'|'label'|'separator'|'aspect'|'breadcrumb'|'card'|'item'|'kbd'|'table';
+type Tone='primary'|'secondary'|'outline'|'danger'|'quiet'|'link';
+type Size='xs'|'sm'|'md'|'lg';
+type Action={label:string;href?:string;value?:string;disabled?:boolean;tone?:Tone;size?:Size};
+type Props={
+ kind?:Kind;label:string;description?:string;body?:string;actions?:readonly Action[];
+ name?:string;form?:string;checked?:boolean;value?:string;disabled?:boolean;
+ image?:{src:string;alt:string};keys?:readonly string[];headers?:readonly string[];
+ rows?:readonly (readonly (string|number)[])[]; badges?:readonly {label:string;tone:Tone}[];
+};
+const defaultKind = 'buttons' as Kind;
+const {kind=defaultKind,label,description,body,actions=[],name,form,checked,value='on',disabled,image,keys=[],headers=[],rows=[],badges=[]}=Astro.props;
+const local=(href:string|undefined)=>href&&(/^(?:\/(?![\\/])|#)[^\s\\]*$/.test(href)||/^https:\/\/[^\s\\]+$/i.test(href))?href:undefined;
+const typeFor=(action:Action)=>name||form||action.value!==undefined?'submit':'button';
+const labelId='hamur-primitive-'+crypto.randomUUID();
+const display=actions.map((action,index)=>({
+ ...action,href:local(action.href),invalidHref:Boolean(action.href&&!local(action.href)),
+ tone:action.tone??(kind==='buttons'&&index===1?'outline':'primary'),
+ size:action.size??(kind==='button-sizes'?(['xs','sm','md','lg'] as const)[index%4]:'md')
+}));
+const first=display[0],firstHref=first?.href;
+const src=local(image?.src);
+---
+<div class="hamur-primitive min-w-0" data-hamur-primitive={kind}>
+  {kind==='buttons'||kind==='button-treatments'||kind==='button-sizes'||kind==='button-group'?
+    <div class:list={['primitive-actions',kind==='button-group'&&'primitive-joined']} role="group" aria-label={label}>
+      {display.map(action=>action.href&&!action.disabled
+        ?<a class="primitive-button" data-tone={action.tone} data-size={action.size} href={action.href}>{action.label}</a>
+        :<button type={typeFor(action)} class="primitive-button" data-tone={action.tone} data-size={action.size} {name} value={action.value??action.label} {form} disabled={action.disabled||action.invalidHref}>{action.label}</button>)}
+    </div>
+  :kind==='badge'?<ul role="list" aria-label={label} class="primitive-actions">
+    {badges.map(badge=><li><span class="primitive-badge" data-tone={badge.tone}>{badge.label}</span></li>)}
+  </ul>
+  :kind==='toggle'||kind==='label'?<label class:list={['primitive-field',kind==='toggle'&&'primitive-toggle']}>
+    <input type="checkbox" {name} {form} {checked} {value} {disabled} />
+    {kind==='toggle'?<><span class="primitive-bold" aria-hidden="true">B</span><span class="sr-only">{label}</span></>:<span>{label}</span>}
+  </label>
+  :kind==='separator'?<section class="tui-flow" aria-labelledby={labelId}>
+    <h3 id={labelId} class="tui-label">{label}</h3><hr class="primitive-rule"/>
+    <ul role="list" class="primitive-separated-links">
+      {display.filter(action=>action.href&&!action.disabled).map(action=><li><a class="underline" href={action.href}>{action.label}</a></li>)}
+    </ul>
+  </section>
+  :kind==='aspect'?<figure class="primitive-media tui-frame">{image&&src?<img src={src} alt={image.alt} width="640" height="360" />:<div class="tui-cell-inset">{label}</div>}</figure>
+  :kind==='breadcrumb'?<nav aria-label={label}>
+    <ol role="list" class="primitive-breadcrumb">
+      {display.map((action,i)=><li>
+        {i>0&&<span aria-hidden="true">/</span>}{i===display.length-1?<span aria-current="page">{action.label}</span>:action.href?<a class="underline" href={action.href}>{action.label}</a>:<span>{action.label}</span>}
+      </li>)}
+    </ol>
+  </nav>
+  :kind==='card'||kind==='item'?<section class:list={['tui-frame',kind==='card'?'primitive-card':'primitive-item']} aria-labelledby={labelId}>
+    <header><h3 id={labelId} class="tui-label">{label}</h3>{description&&<p class="tui-type-meta">{description}</p>}</header>
+    {body&&<p>{body}</p>}
+    {first&&<footer>
+      {firstHref&&!first.disabled?<a class="primitive-button" data-tone="outline" href={firstHref}>{first.label}</a>
+      :<button type={typeFor(first)} class="primitive-button" data-tone="outline" {name} {form} value={first.value??first.label} disabled={first.disabled||first.invalidHref}>{first.label}</button>}
+    </footer>}
+  </section>
+  :kind==='kbd'?<span class="primitive-actions" aria-label={label}>
+    {keys.map((key,i)=><Fragment>{i>0&&<span aria-hidden="true">+</span>}<kbd>{key}</kbd></Fragment>)}
+  </span>
+  :<div class="primitive-table-scroll" role="region" aria-label={label} tabindex="0">
+    <table><caption>{label}</caption><thead><tr>{headers.map(header=><th scope="col">{header}</th>)}</tr></thead>
+      <tbody>{rows.map(row=><tr>{headers.map((_,i)=><td>{row[i]??''}</td>)}</tr>)}</tbody></table>
+  </div>}
+</div>
+<style>
+  .hamur-primitive { overflow-wrap:anywhere; }
+  .primitive-actions,.primitive-separated-links,.primitive-breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:var(--tui-space-1) var(--tui-space-2); }
+  .primitive-button,.primitive-badge,kbd { display:inline-flex; align-items:center; justify-content:center; min-inline-size:0; border:1px solid var(--tui-control-line); padding-inline:var(--tui-space-2); background:var(--tui-panel); color:var(--tui-fg); font:inherit; text-align:center; }
+  .primitive-button { min-block-size:var(--tui-control-md); cursor:pointer; }
+  .primitive-button[data-size=xs] { min-block-size:24px; padding-inline:var(--tui-space-1); }
+  .primitive-button[data-size=sm] { min-block-size:var(--tui-control-sm); }
+  .primitive-button[data-size=lg] { min-block-size:var(--tui-control-lg); }
+  .primitive-button[data-tone=primary],.primitive-badge[data-tone=primary] { color:var(--tui-accent); border-color:var(--tui-accent); background:var(--tui-raised); }
+  .primitive-button[data-tone=secondary],.primitive-badge[data-tone=secondary] { background:var(--tui-raised); }
+  .primitive-button[data-tone=outline],.primitive-badge[data-tone=outline] { background:transparent; }
+  .primitive-button[data-tone=danger],.primitive-badge[data-tone=danger] { color:var(--tui-danger); border-color:var(--tui-danger); }
+  .primitive-button[data-tone=quiet],.primitive-button[data-tone=link] { border-color:transparent; background:transparent; }
+  .primitive-button[data-tone=link]{text-decoration:underline;color:var(--tui-accent)}
+  .primitive-button:hover:not(:disabled){text-decoration:underline}
+  .primitive-button:disabled{opacity:.55;cursor:not-allowed}
+  .primitive-joined { gap:0; inline-size:fit-content; max-inline-size:100%; border:1px solid var(--tui-control-line); flex-wrap:nowrap; }
+  .primitive-joined>.primitive-button { flex:1 1 auto; border:0; }
+  .primitive-joined>.primitive-button+.primitive-button { border-inline-start:1px solid var(--tui-control-line); }
+  .primitive-joined>.primitive-button:focus-visible { position:relative; z-index:1; }
+  .primitive-field { display:inline-flex; align-items:center; gap:var(--tui-space-2); min-block-size:var(--tui-control-sm); cursor:pointer; }
+  .primitive-field input { accent-color:var(--tui-accent); }
+  @media not (forced-colors:active) {
+    .primitive-field:not(.primitive-toggle) input { appearance:none; display:grid; place-items:center; inline-size:1.1em; block-size:1.1em; flex:none; border:1px solid var(--tui-control-line); background:var(--tui-panel); }
+    .primitive-field:not(.primitive-toggle) input:checked::after { content:"✓"; color:var(--tui-accent); line-height:1; }
+  }
+  .primitive-toggle { position:relative; }
+  .primitive-toggle input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
+  .primitive-bold { display:grid; place-items:center; inline-size:var(--tui-control-sm); min-block-size:var(--tui-control-sm); border:1px solid var(--tui-control-line); font-weight:bold; }
+  .primitive-toggle input:checked+.primitive-bold { color:var(--tui-accent); background:var(--tui-raised); border-color:currentColor; text-decoration:underline; }
+  .primitive-toggle input:focus-visible+.primitive-bold { outline:2px solid var(--tui-accent); outline-offset:2px; }
+  .primitive-toggle input:disabled+.primitive-bold { opacity:.55; }
+  .primitive-rule { border:0; border-block-start:1px solid var(--tui-line); margin:0; }
+  .primitive-separated-links { column-gap:0; }
+  .primitive-separated-links li { padding-inline:var(--tui-space-2); }
+  .primitive-separated-links li+li { border-inline-start:1px solid var(--tui-line); }
+  .primitive-media { aspect-ratio:16/9; overflow:hidden; }
+  .primitive-media img { display:block; inline-size:100%; block-size:100%; object-fit:cover; }
+  .primitive-breadcrumb li { display:inline-flex; gap:var(--tui-space-2); }
+  .primitive-breadcrumb [aria-current] { font-weight:600; }
+  .primitive-card,.primitive-item { display:grid; gap:var(--tui-space-2); padding:var(--tui-space-2); }
+  .primitive-item { grid-template-columns:repeat(auto-fit,minmax(min(100%,13ch),1fr)); align-items:center; }
+  .primitive-item footer { justify-self:end; }
+  .primitive-card footer { border-block-start:1px solid var(--tui-line); padding-block-start:var(--tui-space-2); }
+  kbd { padding-inline:var(--tui-space-1); }
+  .primitive-table-scroll { overflow:auto; }
+  table { inline-size:100%; border-collapse:collapse; }
+  caption,th,td { text-align:start; padding:var(--tui-space-1) var(--tui-space-2); }
+  caption { caption-side:bottom; color:var(--tui-muted); }
+  tr+tr td,thead tr th { border-block-end:1px solid var(--tui-line); }
+</style>

@@ -140,3 +140,13 @@ code may update the native `progress` value under `sourceId`, and the text
 updates with it. For groups, supply named segment values and capacities.
 The visible legend describes each segment independently of color. Only
 use a live alert for a newly urgent message; static notices do not announce.
+
+## Hamur action and content primitives
+
+The fourteen variants cover paired, treatment, size and joined buttons,
+badges, bold toggle, checkbox label, structural rules, 16:9 media, breadcrumbs,
+a card, an action row, a key chord and a captioned table. Anchors use caller
+destinations; mutation buttons send caller-provided names and values to the
+associated native form. Toggle and checkbox submit their value only when
+checked. Supply your own image source, alt text, table rows and destinations.
+The gallery's landscape is original and lives alongside the screenshots.
