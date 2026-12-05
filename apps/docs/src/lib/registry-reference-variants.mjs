@@ -8,12 +8,14 @@ import { labelPresets } from '../../../../packages/blocks/src/reference-variants
 import { spinnerPresets } from '../../../../packages/blocks/src/reference-variants/spinner-presets.mjs';
 import { progressPresets } from '../../../../packages/blocks/src/reference-variants/progress-presets.mjs';
 import { alertPresets } from '../../../../packages/blocks/src/reference-variants/alert-presets.mjs';
+import { deliveryPresets } from '../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
 import { gridPresets } from '../../../../packages/blocks/src/reference-variants/grid-presets.mjs';
 import { emitRegistryModules } from './registry-dependencies.mjs';
 
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...deliveryPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...gridPresets.map((preset) => ({...preset,name:'variant-'+preset.id})),
   ...labelPresets.map((preset) => ({...preset,name:'variant-'+preset.id})),
   ...spinnerPresets.map((preset) => ({...preset,name:'variant-'+preset.id})),
@@ -57,12 +59,13 @@ export function referenceVariantDescriptor(recipe) {
   const spinner = 'spinnerLayout' in recipe;
   const label = 'labelLayout' in recipe;
   const grid = 'gridLayout' in recipe;
+  const delivery = 'deliveryLayout' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
-    meta: { docsUrl: (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
+    meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
     description: aspect
       ? 'A square-edged ' + recipe.width + ':' + recipe.height + ' frame for caller-provided media.'
       : alert ? 'A native notice layout with caller-owned labels, links and form actions.'
@@ -70,6 +73,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : delivery ? 'A native delivery workspace with shared work, filters, inspection and host-owned changes.'
       : grid ? 'A native data workbench with caller-owned rows, filters, edits and actions.'
       : label ? 'A native labeled field with caller-owned form data.'
       : 'A native separator composition using caller-provided content and destinations.',
@@ -84,6 +88,13 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('deliveryLayout' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe);
+    const raw=await readFile(resolve(root,source+'DeliveryWorkbench.astro'),'utf8');
+    const baseline="const defaultView = 'grid' as View;";
+    if(!raw.includes(baseline))throw Error('Missing Delivery Workbench default view');
+    return {...descriptor,files:[{...descriptor.files[0],content:raw.replace(baseline,'const defaultView = '+JSON.stringify(recipe.deliveryLayout)+' as View;')}]};
+  }
   if ('gridLayout' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const raw = await readFile(resolve(root, source+'GridWorkbench.astro'),'utf8');

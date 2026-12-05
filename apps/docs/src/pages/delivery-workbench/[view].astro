@@ -1,0 +1,40 @@
+---
+import type { ComponentProps } from 'astro/types';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import CodeResource from '../../components/catalog/CodeResource.astro';
+import DeliveryWorkbench from '../../../../../packages/blocks/src/reference-variants/DeliveryWorkbench.astro';
+import { deliveryPresets } from '../../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
+
+export function getStaticPaths() {
+  return deliveryPresets.map(preset=>({params:{view:preset.deliveryLayout},props:{preset}}));
+}
+const {preset}=Astro.props;
+type Workbench=ComponentProps<typeof DeliveryWorkbench>;
+const viewPaths=Object.fromEntries(deliveryPresets.map(p=>[p.deliveryLayout,'/delivery-workbench/'+p.deliveryLayout+'/']));
+const stages=[{id:'queued',label:'Queued'},{id:'active',label:'In progress'},{id:'review',label:'Review'},{id:'done',label:'Done'}];
+const items:Workbench['items']=[
+  {id:'schema',title:'Freeze event schema',status:'done',owner:'Platform',due:'2026-12-07',milestone:true,detail:'The ingress event contract is ready for consumers.'},
+  {id:'edge',title:'Roll out edge routing',status:'active',owner:'Platform',due:'2026-12-10',dependsOn:['schema'],detail:'Validate the new paths against the rollout checklist.'},
+  {id:'runbook',title:'Review recovery runbook',status:'review',owner:'Operations',due:'2026-12-11',dependsOn:['edge'],detail:'Check recovery instructions, ownership, and rollback criteria.'},
+  {id:'cache',title:'Tune cache expiry',status:'active',owner:'Runtime',due:'2026-12-12',dependsOn:['edge'],detail:'Confirm the cache boundary and invalidation policy.'},
+  {id:'release',title:'Release readiness gate',status:'queued',owner:'Operations',due:'2026-12-14',dependsOn:['cache','runbook'],milestone:true,detail:'Sign off after the outstanding prerequisites are ready.'},
+  {id:'metrics',title:'Add delivery metrics',status:'queued',owner:'Runtime',dependsOn:['release'],detail:'Choose metrics once the release baseline is available.'},
+];
+const screenshot='/catalog-visuals/delivery-workbench/'+preset.deliveryLayout+'.webp';
+const registry='/r/variant-'+preset.id+'.json';
+---
+<SiteLayout title={preset.title} description="Native quesTUI delivery views over one set of work." paletteControl={true}>
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells data-tui-density="compact">
+    <nav aria-label="Catalog navigation" class="tui-inline-flow">
+      <a class="underline" href="/catalog/">UI catalog</a><a class="underline" href="/reference-variants/">Reference variants</a>
+      <a class="underline" href="/delivery-workbench/index.json">Views JSON</a>
+    </nav>
+    <h1 class="tui-type-page">Delivery Workbench</h1>
+    <p class="tui-type-meta">Explore a shared, read-only work register. Filters and item selection are shareable; the source accepts your own status endpoint.</p>
+    <div data-delivery-capture class="pt-2"><DeliveryWorkbench action="/delivery-workbench/grid/" {viewPaths} view={preset.deliveryLayout} {stages} {items} query={{item:'edge'}} localNavigation /></div>
+    <section class="tui-frame tui-cell-inset tui-flow" aria-label="Download this view">
+      <a class="underline" href={screenshot}>Screenshot</a>
+      <CodeResource {registry} label={preset.title} {screenshot}/>
+    </section>
+  </main>
+</SiteLayout>
