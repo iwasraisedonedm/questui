@@ -6,4 +6,38 @@ const {label='Date range',startName='start',endName='end',start,end,min,max,requ
 
 ---
 <tui-range-pair><fieldset {...attributes} class:list={['min-w-0 border border-terminal-line p-2',className]} disabled={disabled}><legend class="px-1 text-xs font-semibold">{label}</legend><div class="tui-range-pair"><label class="tui-field"><span class="tui-label">Start date</span><input class="tui-control" data-range-start type="date" name={startName} value={start} min={min} max={max} required={required} form={form}/></label><label class="tui-field"><span class="tui-label">End date</span><input class="tui-control" data-range-end type="date" name={endName} value={end} min={min} max={max} required={required} form={form}/></label></div><p data-range-status role="status" class="mt-1 text-xs text-terminal-danger"></p></fieldset></tui-range-pair>
-<script>import '../internal/range-pair';</script>
+<script>
+class TuiRangePair extends HTMLElement {
+  private controller: AbortController | undefined;
+  connectedCallback() {
+    if (this.controller) return;
+    const a = this.querySelector<HTMLInputElement>('[data-range-start]'),
+      b = this.querySelector<HTMLInputElement>('[data-range-end]'),
+      status = this.querySelector<HTMLElement>('[data-range-status]');
+    if (!a || !b) return;
+    this.controller = new AbortController();
+    const signal = this.controller.signal;
+    const validate = () => {
+      const invalid = a.value !== '' && b.value !== '' && a.value > b.value;
+      const message = invalid ? 'End must not precede start.' : '';
+      b.setCustomValidity(message);
+      if (status) status.textContent = message;
+    };
+    a.addEventListener('input', validate, { signal });
+    b.addEventListener('input', validate, { signal });
+    a.addEventListener('change', validate, { signal });
+    b.addEventListener('change', validate, { signal });
+    const forms = new Set([a.form, b.form]);
+    // The form applies default values after dispatching the reset event.
+    for (const form of forms) form?.addEventListener('reset', () => {
+      setTimeout(() => { if (!signal.aborted) validate(); }, 0);
+    }, { signal });
+    validate();
+  }
+  disconnectedCallback() {
+    this.controller?.abort();
+    this.controller = undefined;
+  }
+}
+if (!customElements.get('tui-range-pair')) customElements.define('tui-range-pair', TuiRangePair);
+</script>
