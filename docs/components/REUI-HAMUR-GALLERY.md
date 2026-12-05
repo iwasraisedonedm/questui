@@ -42,3 +42,21 @@ host to save edits; the component itself does not persist anything.
 Filters can submit native GET requests to `filterAction` with named values;
 set `localFilters` for a bounded dataset already visible to the browser.
 Validate date bounds and action ownership again in the host.
+
+## Delivery Workbench
+
+The original quesTUI [Delivery Workbench](/delivery-workbench/grid/) applies
+ideas from ReUI's grid, board, calendar and planning surfaces to one caller-owned
+set of work items. It is a quesTUI study, not a matched upstream install. Grid,
+Board, Schedule and Dependencies each offer a single Astro install file, the
+shared theme, and a screenshot in the repository.
+
+For a host page, read `view`, `q`, `status` and `item` from the URL and pass them
+to the workbench. Provide `statusAction` only if a real POST endpoint is
+available. The form sends `item`, `status`, optional `revision`, and view/filter
+context; use the `mutation-fields` slot for host-owned hidden fields.
+Authenticate requests, verify permissions and allowed stage changes, validate
+the revision, persist the change, then redirect to the updated view. Without an
+endpoint, the workbench remains read-only. The schedule shows dated milestones
+and explicitly unscheduled work; the dependencies layout reports caller-supplied
+prerequisites without inferring or scheduling them.

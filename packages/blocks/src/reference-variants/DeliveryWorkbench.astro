@@ -1,0 +1,243 @@
+---
+type View='grid'|'board'|'schedule'|'dependencies';
+type Stage={id:string;label:string};
+type Work={id:string;title:string;status:string;owner?:string;due?:string;milestone?:boolean;dependsOn?:readonly string[];detail?:string;revision?:string};
+type Props={
+  label?:string;
+  view?:View;
+  stages:readonly Stage[];
+  items:readonly Work[];
+  /** Base page route. The host reads view, q, status and item from the URL. */
+  action:string;
+  viewPaths?:Partial<Record<View,string>>;
+  query?:{q?:string;status?:string;item?:string};
+  /** Host POST handler. Omit for read-only rendering. */
+  statusAction?:string;
+  /** Static, read-only preview of a bounded public-in-this-view dataset. */
+  localNavigation?:boolean;
+};
+const defaultView = 'grid' as View;
+const {label='Delivery workbench',view=defaultView,stages,items,action,viewPaths={},query={},statusAction,localNavigation=false}=Astro.props;
+if(localNavigation&&statusAction)throw Error('Static local navigation is read-only');
+const views:readonly [View,string][]=[['grid','Grid'],['board','Board'],['schedule','Schedule'],['dependencies','Dependencies']];
+const stageById=new Map(stages.map(stage=>[stage.id,stage.label]));
+const byId=new Map<string,Work>();
+for(const item of items)if(!byId.has(item.id))byId.set(item.id,item);
+const all=[...byId.values()];
+const iso=(value?:string)=>{
+  if(!value||!/^\d{4}-\d{2}-\d{2}$/.test(value))return '';
+  const date=new Date(value+'T00:00:00Z');
+  return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value?value:'';
+};
+const stageLabel=(item:Work)=>stageById.get(item.status)??item.status;
+const searchable=(item:Work)=>[item.id,item.title,item.owner??'',stageLabel(item)].join(' ').toLowerCase();
+const status=query.status&&stageById.has(query.status)?query.status:'';
+const q=query.q?.trim()??'';
+const selected=byId.get(query.item??'');
+const visible=(item:Work)=>(!status||item.status===status)&&(!q||searchable(item).includes(q.toLowerCase()));
+const shown=all.filter(visible);
+const rows=localNavigation?all:shown;
+const currentPath=viewPaths[view]??action;
+const url=(target:View,item?:string,filters=true)=>{
+  const path=viewPaths[target]??action;
+  const value=new URL(path,'https://questui.invalid');
+  if(!['https:','http:'].includes(value.protocol))throw Error('Workbench needs an HTTP page route');
+  if(!viewPaths[target])value.searchParams.set('view',target);
+  else value.searchParams.delete('view');
+  for(const [key,data] of Object.entries({q:filters?q:undefined,status:filters?status:undefined,item})){
+    if(data)value.searchParams.set(key,data);else value.searchParams.delete(key);
+  }
+  return value.origin==='https://questui.invalid'?value.pathname+value.search+value.hash:value.href;
+};
+const choices=stages.filter((stage,index)=>stages.findIndex(s=>s.id===stage.id)===index);
+const unknown=rows.some(item=>!stageById.has(item.status));
+const lanes=unknown?[...choices,{id:'',label:'Unassigned'}]:choices;
+const boardItems=(lane:string)=>rows.filter(item=>lane?item.status===lane:!stageById.has(item.status));
+const schedule=rows.toSorted((a,b)=>(iso(a.due)||'9999-99-99').localeCompare(iso(b.due)||'9999-99-99')||a.title.localeCompare(b.title));
+const details=localNavigation?all:selected?[selected]:[];
+const rowAttrs=(item:Work)=>({'data-delivery-row':'','data-id':item.id,'data-status':item.status,'data-search':searchable(item),hidden:!visible(item)});
+const selectedAttr=(item:Work)=>selected?.id===item.id?'true' as const:undefined;
+---
+<tui-delivery-workbench class="delivery-shell tui-frame tui-frame--workspace tui-cell-inset tui-flow" data-delivery-local={localNavigation?'true':undefined} data-delivery-view={view}>
+  <h2 class="tui-frame-title">{label}</h2>
+  <nav aria-label="Workbench views" class="tui-inline-flow">
+    {views.map(([target,title])=><a class="tui-dev-button" href={url(target,selected?.id)} aria-current={view===target?'page':undefined} data-delivery-view-link>{title}</a>)}
+  </nav>
+  <form method="get" action={currentPath} class="delivery-filter" aria-label="Filter work items" data-delivery-filter>
+    {!viewPaths[view]&&<input type="hidden" name="view" value={view}/>}
+    <input type="hidden" name="item" value={selected?.id??''} data-delivery-current/>
+    <label class="tui-field"><span class="tui-label">Find work</span><input name="q" type="search" value={q} class="tui-control" /></label>
+    <label class="tui-field"><span class="tui-label">Status</span><select name="status" class="tui-control tui-select"><option value="">All stages</option>{choices.map(s=><option value={s.id} selected={s.id===status}>{s.label}</option>)}</select></label>
+    <button type="submit" class="tui-dev-button">Apply</button>
+    <a href={url(view,selected?.id,false)} class="tui-dev-button" data-delivery-clear>Clear</a>
+  </form>
+  <section class="tui-frame tui-frame--region tui-cell-inset delivery-region" aria-label="Delivery work">
+    <h3 class="tui-frame-title">{views.find(([key])=>key===view)?.[1]}</h3>
+    <div class="delivery-split">
+      <div class="delivery-view tui-flow">
+        <p data-delivery-count role="status" class="tui-type-meta">{shown.length} of {all.length} work items</p>
+        <p data-delivery-empty hidden={shown.length>0} class="tui-type-meta">No work matches these filters.</p>
+        {view==='grid'&&<div class="tui-data-scroll" role="region" aria-label="Scrollable work table" tabindex="0">
+          <table class="tui-dev-table">
+            <caption class="sr-only">Delivery register</caption>
+            <thead><tr><th scope="col">Work item</th><th scope="col">Stage</th><th scope="col">Owner</th><th scope="col">Due</th></tr></thead>
+            <tbody>{rows.map(item=><tr {...rowAttrs(item)}>
+              <th scope="row"><a class="underline" href={url(view,item.id)} data-delivery-item={item.id} aria-current={selectedAttr(item)}>{item.title}</a></th>
+              <td>{stageLabel(item)}</td><td>{item.owner??'Unassigned'}</td><td>{iso(item.due)?<time datetime={iso(item.due)}>{item.due}</time>:'Unscheduled'}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>}
+        {view==='board'&&<div class="delivery-board" role="group" aria-label="Kanban board">
+          {lanes.map(lane=><section class="delivery-lane tui-flow">
+            <h4 class="tui-type-label">{lane.label}</h4>
+            <ul role="list" class="tui-flow m-0 list-none p-0">{boardItems(lane.id).map(item=><li {...rowAttrs(item)} class="delivery-card">
+              <a class="underline" href={url(view,item.id)} data-delivery-item={item.id} aria-current={selectedAttr(item)}>{item.title}</a>
+              <p class="tui-type-meta">{item.owner??'Unassigned'}</p>
+            </li>)}</ul>
+            <p class="tui-type-meta" data-delivery-lane-empty hidden={boardItems(lane.id).some(visible)}>No matching items</p>
+          </section>)}
+        </div>}
+        {view==='schedule'&&<ol role="list" class="delivery-list tui-flow m-0 list-none p-0" aria-label="Schedule ordered by due date">
+          {schedule.map(item=><li {...rowAttrs(item)} class="delivery-line">
+            <span class="tui-type-meta">{iso(item.due)?<time datetime={iso(item.due)}>{item.due}</time>:'Unscheduled'}</span>
+            <a class="underline" href={url(view,item.id)} data-delivery-item={item.id} aria-current={selectedAttr(item)}>{item.title}</a>
+            <span class="tui-type-meta">{item.milestone?'Milestone':stageLabel(item)}</span>
+          </li>)}
+        </ol>}
+        {view==='dependencies'&&<ul role="list" class="delivery-list tui-flow m-0 list-none p-0" aria-label="Work item prerequisites">
+          {rows.map(item=><li {...rowAttrs(item)} class="delivery-card tui-flow">
+            <strong><a class="underline" href={url(view,item.id)} data-delivery-item={item.id} aria-current={selectedAttr(item)}>{item.title}</a></strong>
+            {(item.dependsOn?.length??0)>0?<ul role="list" class="m-0 list-none p-0 tui-type-meta">
+              {[...new Set(item.dependsOn)].map(id=><li>Requires: {byId.has(id)?<a class="underline" href={url(view,id)} data-delivery-item={id}>{byId.get(id)?.title}</a>:<span>{id} (outside this view)</span>}</li>)}
+            </ul>:<p class="tui-type-meta">No prerequisites</p>}
+          </li>)}
+        </ul>}
+      </div>
+      <aside class="delivery-inspector tui-flow" aria-label="Selected work item">
+        <h4 class="tui-type-label">Inspect</h4>
+        <p class="tui-type-meta" data-delivery-unselected hidden={!!selected}>Choose a work item to see its details.</p>
+        {details.map(item=><section class="tui-flow" data-delivery-detail={item.id} hidden={selected?.id!==item.id}>
+          <h5 tabindex="-1" data-delivery-detail-title class="tui-type-label">{item.title}</h5>
+          {item.detail&&<p>{item.detail}</p>}
+          <dl class="delivery-facts tui-type-meta">
+            <div><dt>Stage</dt><dd>{stageLabel(item)}</dd></div>
+            <div><dt>Owner</dt><dd>{item.owner??'Unassigned'}</dd></div>
+            <div><dt>Due</dt><dd>{iso(item.due)?<time datetime={iso(item.due)}>{item.due}</time>:'Unscheduled'}</dd></div>
+          </dl>
+          {statusAction&&choices.length>0&&<form method="post" action={statusAction} class="tui-flow" aria-label={'Change status for '+item.title}>
+            <input type="hidden" name="item" value={item.id}/>
+            {item.revision&&<input type="hidden" name="revision" value={item.revision}/>}
+            <input type="hidden" name="view" value={view}/>
+            <input type="hidden" name="q" value={q}/><input type="hidden" name="filterStatus" value={status}/>
+            <slot name="mutation-fields" />
+            <label class="tui-field"><span class="tui-label">Move to</span><select name="status" class="tui-control tui-select" required>
+              {!stageById.has(item.status)&&<option value="" selected disabled>Choose a stage</option>}
+              {choices.map(s=><option value={s.id} selected={s.id===item.status}>{s.label}</option>)}
+            </select></label>
+            <button type="submit" class="tui-dev-button">Save status</button>
+          </form>}
+        </section>)}
+      </aside>
+    </div>
+  </section>
+</tui-delivery-workbench>
+<style>
+  .delivery-shell { display:grid; min-inline-size:0; }
+  .delivery-filter { display:flex; flex-wrap:wrap; align-items:end; gap:var(--tui-space-2); min-inline-size:0; }
+  .delivery-filter label { flex:0 1 28ch; max-inline-size:100%; }
+  .delivery-filter button,.delivery-filter a { min-block-size:var(--tui-control-sm); }
+  .delivery-region { min-inline-size:0; margin-block-start:var(--tui-space-1); }
+  .delivery-split { display:grid; gap:var(--tui-space-2); min-inline-size:0; grid-template-columns:minmax(0,1fr); }
+  .delivery-view { min-inline-size:0; }
+  .delivery-inspector { align-content:start; min-inline-size:0; overflow-wrap:anywhere; border-block-start:var(--tui-geometry-border) solid var(--tui-line); padding:var(--tui-space-2); background:var(--tui-panel); }
+  .delivery-board { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20ch),1fr)); gap:var(--tui-space-2); }
+  .delivery-lane,.delivery-card,.delivery-line { border:var(--tui-geometry-border) solid var(--tui-line); padding:var(--tui-space-2); min-inline-size:0; overflow-wrap:anywhere; }
+  .delivery-lane { background:var(--tui-panel); }
+  .delivery-card,.delivery-line { background:var(--tui-bg); }
+  .delivery-line { display:grid; grid-template-columns:minmax(0,1fr); }
+  .delivery-facts { display:grid; gap:var(--tui-space-1); margin:0; }
+  .delivery-facts div { display:grid; grid-template-columns:9ch minmax(0,1fr); }
+  .delivery-facts dd { margin:0; }
+  [aria-current="true"] { font-weight:700; text-decoration-thickness:var(--tui-geometry-emphasis); }
+  [hidden] { display:none !important; }
+  @media (min-width: 40rem) { .delivery-line { grid-template-columns:14ch minmax(0,1fr) max-content; gap:var(--tui-space-2); } }
+  @media (min-width: 64rem) {
+    .delivery-split { grid-template-columns:minmax(0,3fr) minmax(16rem,1fr); }
+    .delivery-inspector { border-block-start:0; border-inline-start:var(--tui-geometry-border) solid var(--tui-line); }
+  }
+</style>
+<script>
+  class TuiDeliveryWorkbench extends HTMLElement {
+    #controller?:AbortController;
+    connectedCallback(){
+      if(this.#controller||!this.hasAttribute('data-delivery-local'))return;
+      const form=this.querySelector<HTMLFormElement>('[data-delivery-filter]');
+      const q=form?.elements.namedItem('q'),status=form?.elements.namedItem('status');
+      const item=form?.querySelector<HTMLInputElement>('[data-delivery-current]');
+      if(!form||!(q instanceof HTMLInputElement)||!(status instanceof HTMLSelectElement)||!item)return;
+      this.#controller=new AbortController();
+      const options={signal:this.#controller.signal};
+      const rows=[...this.querySelectorAll<HTMLElement>('[data-delivery-row]')];
+      const links=[...this.querySelectorAll<HTMLAnchorElement>('[data-delivery-item]')];
+      const viewLinks=[...this.querySelectorAll<HTMLAnchorElement>('[data-delivery-view-link]')];
+      const details=[...this.querySelectorAll<HTMLElement>('[data-delivery-detail]')];
+      const unselected=this.querySelector<HTMLElement>('[data-delivery-unselected]');
+      const count=this.querySelector('[data-delivery-count]');
+      const empty=this.querySelector<HTMLElement>('[data-delivery-empty]');
+      const clear=this.querySelector<HTMLAnchorElement>('[data-delivery-clear]');
+      const initial={q:q.value,status:status.value,item:item.value};
+      const apply=({moveFocus=false}={})=>{
+        let visible=0;
+        const needle=q.value.trim().toLowerCase();
+        for(const row of rows){
+          row.hidden=Boolean(status.value&&row.dataset.status!==status.value||needle&&!row.dataset.search?.includes(needle));
+          if(!row.hidden)visible++;
+        }
+        if(count)count.textContent=visible+' of '+rows.length+' work items';
+        if(empty)empty.hidden=visible>0;
+        this.querySelectorAll<HTMLElement>('[data-delivery-lane-empty]').forEach(marker=>marker.hidden=!!marker.parentElement?.querySelector('[data-delivery-row]:not([hidden])'));
+        const selected=details.find(p=>p.dataset.deliveryDetail===item.value);
+        for(const panel of details)panel.hidden=panel!==selected;
+        if(unselected)unselected.hidden=!!selected;
+        for(const link of [...links,...viewLinks,...(clear?[clear]:[])]){
+          const href=new URL(link.href);
+          for(const [key,v] of Object.entries({q:link===clear?'':q.value.trim(),status:link===clear?'':status.value,item:link.dataset.deliveryItem??item.value})){
+            if(v)href.searchParams.set(key,v);else href.searchParams.delete(key);
+          }
+          link.href=href.href;
+          if(link.dataset.deliveryItem){
+            if(link.dataset.deliveryItem===item.value)link.setAttribute('aria-current','true');
+            else link.removeAttribute('aria-current');
+          }
+        }
+        if(moveFocus)selected?.querySelector<HTMLElement>('[data-delivery-detail-title]')?.focus();
+      };
+      const restore=()=>{
+        const url=new URL(location.href);
+        q.value=url.searchParams.get('q')??initial.q;
+        status.value=url.searchParams.get('status')??initial.status;
+        item.value=url.searchParams.get('item')??initial.item;
+        apply();
+      };
+      const commit=(focus=false)=>{
+        const url=new URL(location.href);
+        for(const [k,v] of Object.entries({q:q.value.trim(),status:status.value,item:item.value})){
+          if(v)url.searchParams.set(k,v);else url.searchParams.delete(k);
+        }
+        if(url.href!==location.href)history.pushState(null,'',url);
+        apply({moveFocus:focus});
+      };
+      form.addEventListener('submit',ev=>{ev.preventDefault();commit();},options);
+      this.addEventListener('click',ev=>{
+        if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||!(ev.target instanceof Element))return;
+        const link=ev.target.closest<HTMLAnchorElement>('a');
+        if(link===clear){ev.preventDefault();q.value='';status.value='';commit();return;}
+        if(link?.dataset.deliveryItem){ev.preventDefault();item.value=link.dataset.deliveryItem;commit(true);}
+      },options);
+      window.addEventListener('popstate',restore,options);
+      restore();
+    }
+    disconnectedCallback(){this.#controller?.abort();this.#controller=undefined;}
+  }
+  if(!customElements.get('tui-delivery-workbench'))customElements.define('tui-delivery-workbench',TuiDeliveryWorkbench);
+</script>
