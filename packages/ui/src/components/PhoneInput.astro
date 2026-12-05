@@ -1,10 +1,35 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Input from './Input.astro';
-import InputGroup from './InputGroup.astro';
-import Label from './Label.astro';
-import { phoneFormats } from './internal/phone-format';
-import type { PhoneFormat, PhoneRule } from './internal/phone-format';
+type PhoneRule = { groups: number[]; trunk?: string; leading?: string };
+type PhoneFormat = 'national' | 'international';
+type RuleSet = Record<string, PhoneRule>;
+
+function phoneFormats(value: string, selected: string, rules: RuleSet) {
+  const text = value.trim();
+  if (!/^\+?[\d\s().-]+$/.test(text)) return undefined;
+  const digits = text.replace(/\D/g, '');
+  const explicit = text.startsWith('+');
+  const code = explicit
+    ? Object.keys(rules).filter(key => /^\+[1-9]\d{0,2}$/.test(key)&&digits.startsWith(key.slice(1)))
+      .sort((a,b) => b.length-a.length)[0]
+    : selected;
+  if (!code || !Object.hasOwn(rules, code) || !/^\+[1-9]\d{0,2}$/.test(code)) return undefined;
+  const { groups, trunk = '', leading } = rules[code];
+  if (!groups.length || groups.some(n => !Number.isInteger(n) || n < 1 || n > 15)) return undefined;
+  const length = groups.reduce((n, group) => n+group, 0);
+  if (length+code.length-1 > 15) return undefined;
+  let national = explicit ? digits.slice(code.length-1) : digits;
+  if (!explicit && trunk && national.length === length+trunk.length && national.startsWith(trunk))
+    national = national.slice(trunk.length);
+  if (national.length !== length || (leading && !leading.includes(national[0]))) return undefined;
+  let start=0;
+  const local=groups.map(group => {
+    const part=national.slice(start,start+group);
+    start+=group;
+    return part;
+  }).join(' ');
+  return { code, national:trunk+local, international:code+' '+local };
+}
 
 type CallingCode = { value: string; label: string; rule?: PhoneRule };
 type Props = Omit<HTMLAttributes<'input'>, 'type' | 'size'> & {
@@ -34,11 +59,10 @@ const useCallingCode = Boolean(callingCode && codes.length);
 ---
 
 <tui-phone-field class:list={['tui-field',className]} data-phone-rules={enhanced?JSON.stringify(rules):undefined} data-phone-format={format}>
-  <Label for={id}>{label}</Label>
+  <label for={id} class="tui-label">{label}</label>
   {callingCode && useCallingCode ? (
-    <InputGroup>
+    <div class="tui-input-group"><div class="tui-input-group__addon">
       <select
-        slot="before"
         aria-label={callingCode.label}
         name={callingCode.name}
         form={form}
@@ -48,10 +72,9 @@ const useCallingCode = Boolean(callingCode && codes.length);
         data-phone-region
       >
         {codes.map(code => <option value={code.value} selected={code.value === (seeded?.code??selected)}>{code.label}</option>)}
-      </select>
-      <Input {...field} autocomplete={autocomplete ?? (format==='international'?'tel':'tel-national')} />
-    </InputGroup>
-  ) : <Input {...field} autocomplete={autocomplete ?? 'tel'} />}
+      </select></div><div class="tui-input-group__field"><input {...field} class="w-full border border-terminal-control-line bg-terminal-bg text-terminal-fg placeholder:text-terminal-muted tui-native-field tui-size-md px-3 py-2 text-sm" autocomplete={autocomplete ?? (format==='international'?'tel':'tel-national')} />
+    </div></div>
+  ) : <input {...field} class="w-full border border-terminal-control-line bg-terminal-bg text-terminal-fg placeholder:text-terminal-muted tui-native-field tui-size-md px-3 py-2 text-sm" autocomplete={autocomplete ?? 'tel'} />}
   {enhanced&&showFormats&&<dl class="tui-type-meta tui-phone-formats">
     <div><dt>{formatLabels.national}</dt><dd data-phone-national>{seeded?.national??'—'}</dd></div>
     <div><dt>{formatLabels.international}</dt><dd data-phone-international>{seeded?.international??'—'}</dd></div>
@@ -61,8 +84,35 @@ const useCallingCode = Boolean(callingCode && codes.length);
 </tui-phone-field>
 
 <script>
-  import { phoneFormats } from './internal/phone-format';
-  import type { PhoneRule } from './internal/phone-format';
+type PhoneRule = { groups: number[]; trunk?: string; leading?: string };
+type RuleSet = Record<string, PhoneRule>;
+
+function phoneFormats(value: string, selected: string, rules: RuleSet) {
+  const text = value.trim();
+  if (!/^\+?[\d\s().-]+$/.test(text)) return undefined;
+  const digits = text.replace(/\D/g, '');
+  const explicit = text.startsWith('+');
+  const code = explicit
+    ? Object.keys(rules).filter(key => /^\+[1-9]\d{0,2}$/.test(key)&&digits.startsWith(key.slice(1)))
+      .sort((a,b) => b.length-a.length)[0]
+    : selected;
+  if (!code || !Object.hasOwn(rules, code) || !/^\+[1-9]\d{0,2}$/.test(code)) return undefined;
+  const { groups, trunk = '', leading } = rules[code];
+  if (!groups.length || groups.some(n => !Number.isInteger(n) || n < 1 || n > 15)) return undefined;
+  const length = groups.reduce((n, group) => n+group, 0);
+  if (length+code.length-1 > 15) return undefined;
+  let national = explicit ? digits.slice(code.length-1) : digits;
+  if (!explicit && trunk && national.length === length+trunk.length && national.startsWith(trunk))
+    national = national.slice(trunk.length);
+  if (national.length !== length || (leading && !leading.includes(national[0]))) return undefined;
+  let start=0;
+  const local=groups.map(group => {
+    const part=national.slice(start,start+group);
+    start+=group;
+    return part;
+  }).join(' ');
+  return { code, national:trunk+local, international:code+' '+local };
+}
   class TuiPhoneField extends HTMLElement {
     private controller?: AbortController;
     connectedCallback() {

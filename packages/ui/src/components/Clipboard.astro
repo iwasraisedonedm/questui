@@ -1,8 +1,5 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Button from './Button.astro';
-import ButtonGroup from './ButtonGroup.astro';
-import Separator from './Separator.astro';
 type Props=HTMLAttributes<'div'>&{value:string;label?:string;buttonLabel?:string; pasteLabel?:string; name?:string; layout?:'stacked'|'inline'|'field'|'paired'|'icon'};
 const {value,label='Copy value',buttonLabel='Copy',pasteLabel='Paste',name,layout='stacked',class:className,...attributes}=Astro.props;
 ---
@@ -11,27 +8,28 @@ const {value,label='Copy value',buttonLabel='Copy',pasteLabel='Paste',name,layou
     {layout==='icon' ? <>
       <code data-copy-value data-icon-value>{value}</code>
       <div data-copy-actions hidden>
-        <Button size="sm" variant="quiet" iconOnly aria-label={buttonLabel} data-copy-button data-icon-copy>
+        <button type="button" data-button-size="sm" data-button-icon="true" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none tui-size-sm px-2.5 text-xs border-transparent bg-transparent text-terminal-fg hover:bg-terminal-raised" aria-label={buttonLabel} data-copy-button data-icon-copy>
           <span aria-hidden="true" data-copy-mark>▣</span><span aria-hidden="true" data-copy-done hidden>✓</span>
-        </Button>
+        </button>
       </div>
       <p class="sr-only" role="status" data-copy-result>Select the value to copy manually.</p>
     </> : layout==='paired' ? <div class="tui-flow min-w-0">
       <input class="w-full border border-terminal-control-line bg-terminal-bg text-terminal-fg tui-native-field tui-size-sm px-2 py-1 text-xs" aria-label={label} {name} {value} data-copy-value />
-      <div data-copy-actions hidden><ButtonGroup label={label+' clipboard actions'}>
-        <Button size="sm" variant="secondary" data-copy-button>{buttonLabel}</Button>
-        <Separator vertical aria-hidden="true" />
-        <Button size="sm" variant="secondary" data-paste-button hidden>{pasteLabel}</Button>
-      </ButtonGroup></div>
+      <div data-copy-actions hidden><div role="group" aria-label={label+' clipboard actions'} class="tui-command-group">
+        <button type="button" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none tui-size-sm px-2.5 text-xs border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised" data-copy-button>{buttonLabel}</button>
+        <div role="separator" aria-orientation="vertical" aria-hidden="true" class="tui-separator tui-separator--vertical tui-separator--quiet tui-separator--align-center tui-separator--composed"><span class="tui-separator__rule" aria-hidden="true"></span><span class="tui-separator__rule" aria-hidden="true"></span></div>
+        <button type="button" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none tui-size-sm px-2.5 text-xs border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised" data-paste-button hidden>{pasteLabel}</button>
+      </div></div>
       <p class="tui-type-meta" role="status" data-copy-result>Copy or paste this text with your device controls.</p>
     </div> : <>
     {layout==='field' ? <input class="w-full border border-terminal-control-line bg-terminal-bg text-terminal-fg tui-native-field tui-size-sm px-2 py-1 text-xs" aria-label={label} {value} readonly data-copy-value /> : <code data-copy-value>{value}</code>}
-    <div class="tui-catalog-actions" data-copy-actions hidden><Button size="sm" variant="secondary" data-copy-button>{buttonLabel}</Button></div>
+    <div class="tui-catalog-actions" data-copy-actions hidden><button type="button" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none tui-size-sm px-2.5 text-xs border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised" data-copy-button>{buttonLabel}</button></div>
     <p class="tui-type-meta" role="status" data-copy-result>Select the value to copy manually.</p>
     </>}
   </div>
 </tui-clipboard>
 <style>
+  [data-button-icon][data-button-size="sm"] { inline-size:var(--tui-control-sm); min-inline-size:var(--tui-control-sm); min-block-size:var(--tui-control-sm); padding:0; flex:none; }
   [data-icon-value] { overflow-wrap:anywhere; }
   [data-icon-copy] [data-copy-done] { color:var(--tui-success); }
 </style>

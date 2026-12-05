@@ -1,7 +1,4 @@
 ---
-import Button from './Button.astro';
-import ButtonGroup from './ButtonGroup.astro';
-import Input from './Input.astro';
 
 type Props = {
   name: string;
@@ -26,11 +23,11 @@ const input = { id, name, value, min, max, step:Number.isFinite(step) && step > 
   {presentation === 'connected' ? (
     <div class="tui-flow">
       <label class="tui-label" for={id}>{label}</label>
-      <ButtonGroup label={`${label} controls`} class="tui-quantity-connected">
-        <Button size="sm" variant="outline" hidden data-step="-1" aria-label={`Decrease ${label}`} aria-controls={id}><span aria-hidden="true">−</span></Button>
-        <Input {...input} type="number" size="sm" />
-        <Button size="sm" variant="outline" hidden data-step="1" aria-label={`Increase ${label}`} aria-controls={id}><span aria-hidden="true">+</span></Button>
-      </ButtonGroup>
+      <div role="group" aria-label={`${label} controls`} class="tui-command-group tui-quantity-connected">
+        <button type="button" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none tui-size-sm px-2.5 text-xs border-terminal-control-line bg-transparent text-terminal-fg hover:bg-terminal-raised" hidden data-step="-1" aria-label={`Decrease ${label}`} aria-controls={id}><span aria-hidden="true">−</span></button>
+        <input {...input} type="number" class="w-full border border-terminal-control-line bg-terminal-bg text-terminal-fg placeholder:text-terminal-muted tui-native-field tui-size-sm px-2 py-1 text-xs" />
+        <button type="button" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none tui-size-sm px-2.5 text-xs border-terminal-control-line bg-transparent text-terminal-fg hover:bg-terminal-raised" hidden data-step="1" aria-label={`Increase ${label}`} aria-controls={id}><span aria-hidden="true">+</span></button>
+      </div>
     </div>
   ) : (
     <div>

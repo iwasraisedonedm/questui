@@ -1,6 +1,5 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Toast from './Toast.astro';
 type Props = HTMLAttributes<'div'> & {
   label?: string;
   alignment?: 'stretch' | 'end';
@@ -14,11 +13,11 @@ const { label = 'Notifications', alignment='stretch', appearance='line',
   <div role="region" aria-label={label} data-toast-stack-items><slot /></div>
   <p role="status" class="sr-only" data-toast-stack-status></p>
   <template data-toast-stack-template>
-    <Toast>
+    <tui-toast class="block"><div data-toast-panel class="tui-toast-panel tui-feedback--info flex min-w-0 items-start gap-2 border border-terminal-line bg-terminal-panel p-3 text-sm"><div class="min-w-0 flex-1 break-words">
       <strong class="block" data-toast-heading></strong>
       <span data-toast-message></span>
       <button type="button" class="tui-feedback-button tui-toast-action" data-toast-action hidden></button>
-    </Toast>
+    </div><button type="button" data-toast-dismiss class="tui-feedback-button" aria-label="Dismiss notification">×</button></div></tui-toast>
   </template>
 </tui-toast-stack>
 <style is:global>
@@ -39,6 +38,23 @@ const { label = 'Notifications', alignment='stretch', appearance='line',
   }
 </style>
 <script>
+  class TuiToast extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      if (this.controller) return;
+      const panel = this.querySelector<HTMLElement>('[data-toast-panel]');
+      const button = this.querySelector<HTMLButtonElement>('[data-toast-dismiss]');
+      if (!panel || !button) return;
+      this.controller = new AbortController();
+      button.addEventListener('click', () => {
+        const event = new CustomEvent('tui-dismiss', { bubbles: true, cancelable: true });
+        if (this.dispatchEvent(event)) { panel.hidden = true; this.hidden = true; }
+      }, { signal: this.controller.signal });
+    }
+    disconnectedCallback() { this.controller?.abort(); this.controller = undefined; }
+  }
+  if (!customElements.get('tui-toast')) customElements.define('tui-toast',TuiToast);
+
   type Tone = 'info' | 'success' | 'warning' | 'danger';
   type Notice = {
     message: string;
