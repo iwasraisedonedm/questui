@@ -1,0 +1,28 @@
+---
+type Flavor='email'|'search'|'message';
+interface Props {
+  flavor?:Flavor;label:string;name:string;value?:string;placeholder?:string;
+  form?:string;required?:boolean;disabled?:boolean;submitLabel?:string;
+}
+const flavorDefault = 'email' as Flavor;
+const {flavor=flavorDefault,label,name,value,placeholder,form,required,disabled,submitLabel='Search'}=Astro.props;
+const id='tui-hamur-native-'+crypto.randomUUID();
+---
+<div class="tui-native-reference tui-flow min-w-0">
+  <label class="tui-label" for={id}>{label}</label>
+  {flavor==='email'?<input type="email" class="tui-control" {id} {name} {value} {placeholder} {form} {required} {disabled} autocomplete="email" />
+    :flavor==='message'?<textarea class="tui-control" rows="4" {id} {name} {placeholder} {form} {required} {disabled}>{value}</textarea>
+    :<div class="hamur-search-join">
+      <span class="hamur-search-mark" aria-hidden="true">⌕</span>
+      <input type="search" class="tui-control" {id} {name} {value} {placeholder} {form} {required} {disabled} />
+      <button class="tui-dev-button" type="submit" {form} {disabled}>{submitLabel}</button>
+    </div>}
+</div>
+<style>
+  .tui-native-reference input,.tui-native-reference textarea { min-inline-size:0; inline-size:100%; }
+  .tui-native-reference textarea { resize:vertical; }
+  .hamur-search-join { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:stretch; }
+  .hamur-search-join > :is(input,button) { border-inline-start:0; }
+  .hamur-search-mark { display:grid; place-items:center; border:1px solid var(--tui-control-line); padding-inline:var(--tui-space-1); color:var(--tui-muted); }
+  .hamur-search-join > :focus-visible { position:relative; z-index:1; }
+</style>
