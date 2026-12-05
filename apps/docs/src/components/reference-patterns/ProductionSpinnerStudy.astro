@@ -1,0 +1,22 @@
+---
+import BusyPanel from '../../../../../packages/blocks/src/reference-variants/BusyPanel.astro';
+import { spinnerPresets } from '../../../../../packages/blocks/src/reference-variants/spinner-presets.mjs';
+interface Props {id:string}
+const {id}=Astro.props;
+const preset=spinnerPresets.find(item=>item.id===id);
+if (!preset) throw Error('Unknown indicator variant '+id);
+const layout=preset.spinnerLayout;
+const status={basic:'Loading',buttons:'Processing requests',badges:'Queue states',input:'Searching inventory',empty:'Loading projects',pending:'Saving changes','caption-overlay':'Refreshing workspace',full:'Opening workspace',inline:'Updating inventory',dots:'Waiting for connection','card-overlay':'Refreshing reports',colors:'Processing states'}[layout];
+const tones=[{label:'Working',tone:'primary'},{label:'Passing',tone:'success'},{label:'Waiting',tone:'warning'},{label:'Retrying',tone:'danger'},{label:'Indexing',tone:'info'}] as const;
+const actions=layout==='pending'?
+  [{label:'Submit',pendingLabel:'Submitting…',variant:'solid'},{label:'Save',pendingLabel:'Saving…',variant:'outline'},{label:'Sync',pendingLabel:'Syncing…',variant:'quiet'}] as const:
+  [{label:'Browse catalog',pendingLabel:'Open catalog',variant:'solid',form:id+'-target'},{label:'Load',pendingLabel:'Loading…',variant:'outline',disabled:true},{label:'Read file',iconOnly:true,variant:'outline',disabled:true}] as const;
+---
+{layout==='buttons'&&<form id={id+'-target'} action="/catalog/" aria-label="Browse the catalog"></form>}
+<BusyPanel {layout} label={status}
+  description={layout==='empty'?'Projects appear once the list is ready.':layout==='caption-overlay'?'Checking the latest totals.':undefined}
+  title={layout==='caption-overlay'?'Monthly summary':layout==='card-overlay'?'Run statistics':undefined}
+  {actions} states={layout==='badges'?tones.slice(0,3):tones}
+  search={{label:'Search inventory',name:'search',placeholder:'Search records'}}>
+  {(layout==='caption-overlay'||layout==='card-overlay')&&<p class="tui-type-meta">Results, metrics and run counts</p>}
+</BusyPanel>

@@ -4,6 +4,7 @@ import { aspectPresets } from '../../../../packages/blocks/src/reference-variant
 import { separatorPresets } from '../../../../packages/blocks/src/reference-variants/separator-presets.mjs';
 import { keyboardPresets } from '../../../../packages/blocks/src/reference-variants/keyboard-presets.mjs';
 import { patternRulePresets } from '../../../../packages/blocks/src/reference-variants/pattern-rule-presets.mjs';
+import { spinnerPresets } from '../../../../packages/blocks/src/reference-variants/spinner-presets.mjs';
 import { progressPresets } from '../../../../packages/blocks/src/reference-variants/progress-presets.mjs';
 import { alertPresets } from '../../../../packages/blocks/src/reference-variants/alert-presets.mjs';
 import { emitRegistryModules } from './registry-dependencies.mjs';
@@ -11,6 +12,7 @@ import { emitRegistryModules } from './registry-dependencies.mjs';
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...spinnerPresets.map((preset) => ({...preset,name:'variant-'+preset.id})),
   ...progressPresets.map((preset) => ({...preset,name:'variant-'+preset.id})),
   ...patternRulePresets.map((preset) => ({ ...preset, name: 'variant-' + preset.id })),
   ...keyboardPresets.map((preset) => ({ ...preset, name: 'variant-' + preset.id })),
@@ -48,9 +50,10 @@ export function referenceVariantDescriptor(recipe) {
   const keyboard = 'keyboard' in recipe;
   const patternRule = 'patternRule' in recipe;
   const progress = 'progressLayout' in recipe;
+  const spinner = 'spinnerLayout' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -60,6 +63,7 @@ export function referenceVariantDescriptor(recipe) {
       : keyboard ? 'A native shortcut guide with caller-owned keys, search field or action.'
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
+      : spinner ? 'A native loading state with caller-owned busy state and actions.'
       : 'A native separator composition using caller-provided content and destinations.',
     registryDependencies: ['@questui/theme'],
     files: [{
@@ -72,6 +76,14 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('spinnerLayout' in recipe) {
+    const descriptor = referenceVariantDescriptor(recipe);
+    const raw = await readFile(resolve(root,source+'BusyPanel.astro'),'utf8');
+    const defaultLayout = "const defaultLayout='basic' as Layout;";
+    if (!raw.includes(defaultLayout)) throw Error('Missing spinner variant defaults');
+    const content = raw.replace(defaultLayout,'const defaultLayout=' + JSON.stringify(recipe.spinnerLayout) + ' as Layout;');
+    return {...descriptor,files:[{...descriptor.files[0],content}]};
+  }
   if ('progressLayout' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const raw = await readFile(resolve(root,source+'ProgressPanel.astro'),'utf8');
