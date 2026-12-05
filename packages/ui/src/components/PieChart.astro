@@ -1,15 +1,50 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import ChartTexture from '../internal/ChartTexture.astro';
 type Own={label:string;texture?:'solid' | 'dither' | 'hatched' | 'stepped';data:{label:string;value:number}[]};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
 const {label,data,texture='solid',class:className,...attributes}=Astro.props;
-import {finiteRows,fractions,palette,polar} from '../internal/visualization';
+type Datum = { label: string; value: number };
+const finiteRows = <T extends Datum>(rows: T[]) => rows.filter((r) => Number.isFinite(r.value));
+function fractions(values: number[]) {
+  let max = 0;
+  for (const v of values) max = Math.max(max, v);
+  if (max <= 0) return values.map(() => 0);
+  const sum = values.reduce((s, v) => s + v / max, 0);
+  return values.map((v) => v / max / sum);
+}
+const palette = [
+  'var(--tui-accent)',
+  'var(--tui-success)',
+  'var(--tui-warning)',
+  'var(--tui-danger)',
+  'var(--tui-muted)',
+];
+function polar(cx: number, cy: number, r: number, a: number) {
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+}
 const rows=finiteRows(data).filter(r=>r.value>=0);const shares=fractions(rows.map(r=>r.value));let angle=-Math.PI/2;
 const segments=rows.map((r,i)=>{const share=shares[i],start=angle;angle+=share*2*Math.PI;const a=polar(80,80,70,start),b=polar(80,80,70,angle);return {...r,share,index:i,color:palette[i%palette.length],path:'M80,80 L'+a.join(',')+' A70,70 0 '+(share>.5?1:0)+',1 '+b.join(',')+' Z'};});
+const textureDots = [
+  'M0 0h2v2H0z M3 3h2v2H3z',
+  'M1 0h2v2H1z M1 3h2v2H1z',
+  'M0 1h2v2H0z M3 1h2v2H3z',
+  'M0 0h2v2H0z M0 2h2v2H0z M3 3h2v2H3z',
+];
 const textureId = texture !== 'solid' ? 'tui-chart-' + crypto.randomUUID() : undefined;
 ---
-<figure {...attributes} data-chart-texture={texture} class:list={['tui-chart','min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{segments.some(s=>s.share>0)?<svg viewBox="0 0 160 160" aria-hidden="true" class="tui-chart__svg tui-viz-pie">{textureId && <defs>{segments.filter(s=>s.share>0).map(s=><ChartTexture id={textureId+'-'+s.index} ink={s.color} phase={s.index} mode={texture === 'solid' ? undefined : texture} />)}</defs>}{segments.map(s=>{
+<figure {...attributes} data-chart-texture={texture} class:list={['tui-chart','min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{segments.some(s=>s.share>0)?<svg viewBox="0 0 160 160" aria-hidden="true" class="tui-chart__svg tui-viz-pie">{textureId && <defs>{segments.filter(s=>s.share>0).map(s=><pattern id={textureId+'-'+s.index} width="6" height="6" patternUnits="userSpaceOnUse">
+  {texture === 'hatched'
+    ? <path class="tui-chart-texture-hatch" d={s.index % 2 ? 'M-2 2L2 -2M0 6L6 0M4 8L8 4' : 'M-2 4L2 8M0 0L6 6M4 -2L8 2'} fill="none" stroke={s.color} stroke-width="1" />
+    : <path class="tui-chart-texture-ink" d={texture === 'stepped' ? 'M0 0h4v2H0z M2 3h4v2H2z' : textureDots[s.index % textureDots.length]} fill={s.color} shape-rendering="crispEdges" />
+  }
+</pattern>)}</defs>}{segments.map(s=>{
   const fill = textureId ? `url(#${textureId}-${s.index})` : s.color;
   return s.share>=1?<circle cx="80" cy="80" r="70" {fill} stroke={textureId ? 'currentColor' : undefined}/>:s.share>0?<path d={s.path} {fill} stroke={textureId ? 'currentColor' : 'var(--tui-bg)'} stroke-width="1"/>:null;
 })}</svg>:<p class="text-xs text-terminal-muted">No positive data available.</p>}<ul class="tui-viz-legend">{segments.map(s=><li><span aria-hidden="true" style={'background:'+s.color}></span>{s.label}: {s.value} ({Math.round(s.share*100)}%)</li>)}</ul><details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div></details></figure>
+
+<style>
+  @media (forced-colors: active) {
+    .tui-chart-texture-ink { fill: CanvasText; }
+    .tui-chart-texture-hatch { stroke: CanvasText; }
+  }
+</style>

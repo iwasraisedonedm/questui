@@ -1,14 +1,43 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import ChartTexture from '../internal/ChartTexture.astro';
 type Own={label:string;texture?:'solid' | 'dither' | 'hatched' | 'stepped';data:{label:string;value:number}[]};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
 const {label,data,texture='solid',class:className,...attributes}=Astro.props;
-import {finiteRows,extent,unit} from '../internal/visualization';
+type Datum = { label: string; value: number };
+const finiteRows = <T extends Datum>(rows: T[]) => rows.filter((r) => Number.isFinite(r.value));
+function extent(values: number[], includeZero = false) {
+  let lo = includeZero ? 0 : Infinity,
+    hi = includeZero ? 0 : -Infinity;
+  for (const value of values) {
+    if (Number.isFinite(value)) {
+      lo = Math.min(lo, value);
+      hi = Math.max(hi, value);
+    }
+  }
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { lo: 0, hi: 1 };
+  return { lo, hi };
+}
+function unit(value: number, lo: number, hi: number) {
+  if (lo === hi) return 0.5;
+  const scale = Math.max(Math.abs(lo), Math.abs(hi), 1);
+  return Math.max(0, Math.min(1, (value / scale - lo / scale) / (hi / scale - lo / scale)));
+}
 const rows=finiteRows(data);const {lo,hi}=extent(rows.map(r=>r.value),true);
 const baseline=156-unit(0,lo,hi)*144;
 const points=rows.map((r,i)=>({x:rows.length===1?166:24+i*284/(rows.length-1),y:156-unit(r.value,lo,hi)*144}));
 const area=points.length?'M'+points[0].x+','+baseline+' L'+points.map(p=>p.x+','+p.y).join(' L')+' L'+points[points.length-1].x+','+baseline+' Z':'';
 const textureId = texture !== 'solid' ? 'tui-chart-' + crypto.randomUUID() : undefined;
 ---
-<figure {...attributes} data-chart-texture={texture} class:list={['tui-chart','tui-chart-frame',className]}><figcaption class="tui-chart-title">{label}</figcaption>{rows.length?<svg viewBox="0 0 320 180" aria-hidden="true" class="tui-chart__svg">{textureId && <defs><ChartTexture id={textureId} mode={texture === 'solid' ? undefined : texture} /></defs>}<path d="M24 12V156H308" fill="none" stroke="var(--tui-line)" stroke-width="1"/><path d={area} fill={textureId ? `url(#${textureId})` : 'var(--tui-accent)'} fill-opacity={textureId ? '.7' : '.18'} stroke="none"/><polyline points={points.map(p=>p.x+','+p.y).join(' ')} fill="none" stroke="var(--tui-accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>{points.map(p=><circle cx={p.x} cy={p.y} r="2.5" fill="var(--tui-accent)"/>)}<path d={'M24 '+baseline+'H308'} stroke="var(--tui-muted)" stroke-dasharray="3 3"/></svg>:<p class="tui-chart-empty">No data available.</p>}<details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div></details></figure>
+<figure {...attributes} data-chart-texture={texture} class:list={['tui-chart','tui-chart-frame',className]}><figcaption class="tui-chart-title">{label}</figcaption>{rows.length?<svg viewBox="0 0 320 180" aria-hidden="true" class="tui-chart__svg">{textureId && <defs><pattern id={textureId} width="6" height="6" patternUnits="userSpaceOnUse">
+  {texture === 'hatched'
+    ? <path class="tui-chart-texture-hatch" d={'M-2 4L2 8M0 0L6 6M4 -2L8 2'} fill="none" stroke={'var(--tui-accent)'} stroke-width="1" />
+    : <path class="tui-chart-texture-ink" d={texture === 'stepped' ? 'M0 0h4v2H0z M2 3h4v2H2z' : 'M0 0h2v2H0z M3 3h2v2H3z'} fill={'var(--tui-accent)'} shape-rendering="crispEdges" />
+  }
+</pattern></defs>}<path d="M24 12V156H308" fill="none" stroke="var(--tui-line)" stroke-width="1"/><path d={area} fill={textureId ? `url(#${textureId})` : 'var(--tui-accent)'} fill-opacity={textureId ? '.7' : '.18'} stroke="none"/><polyline points={points.map(p=>p.x+','+p.y).join(' ')} fill="none" stroke="var(--tui-accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>{points.map(p=><circle cx={p.x} cy={p.y} r="2.5" fill="var(--tui-accent)"/>)}<path d={'M24 '+baseline+'H308'} stroke="var(--tui-muted)" stroke-dasharray="3 3"/></svg>:<p class="tui-chart-empty">No data available.</p>}<details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div></details></figure>
+
+<style>
+  @media (forced-colors: active) {
+    .tui-chart-texture-ink { fill: CanvasText; }
+    .tui-chart-texture-hatch { stroke: CanvasText; }
+  }
+</style>
