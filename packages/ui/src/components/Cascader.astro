@@ -1,6 +1,5 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Select from './Select.astro';
 type Branch = { label: string; value?: string; disabled?: boolean; children?: Branch[] };
 type Choice = { value: string; path: string[]; disabled: boolean };
 type Props = HTMLAttributes<'fieldset'> & { label: string; name: string; nodes: Branch[]; value?: string; required?: boolean; form?: string };
@@ -21,10 +20,10 @@ const id = `tui-path-${crypto.randomUUID()}`;
     <legend class="tui-label">{label}</legend>
     <div data-path-levels hidden></div>
     <div data-path-source>
-      <Select {id} {name} {required} {form} aria-label={label}>
+      <label class="tui-field"><select class="tui-control tui-select" {id} {name} {required} {form} aria-label={label}>
         <option value="">Choose a path</option>
         {options.map(option => <option value={option.value} disabled={option.disabled} selected={option.value === value} data-path={JSON.stringify(option.path)}>{option.path.join(' / ')}</option>)}
-      </Select>
+      </select></label>
     </div>
   </fieldset>
 </tui-cascader>

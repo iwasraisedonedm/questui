@@ -2,14 +2,19 @@
 interface Props {
   registry: string;
   label: string;
+  screenshot?: string;
 }
-const { registry, label } = Astro.props;
+const { registry, label, screenshot } = Astro.props;
 if (!/^\/r\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/.test(registry)) throw new Error('Invalid code resource');
+const image = screenshot && /^\/catalog-visuals\/(?:[a-z0-9-]+\/)+[a-z0-9-]+\.webp$/.test(screenshot) ? screenshot : undefined;
 ---
 <tui-code-resource data-registry={registry}>
   <details class="tui-flow min-w-0">
     <summary class="tui-type-meta underline">Copy code <span class="sr-only">for {label}</span></summary>
     <div class="tui-flow min-w-0">
+      {image && <a href={image} class="min-w-0" aria-label={'Open full-size screenshot of ' + label}>
+        <img src={image} alt={'Rendered preview of ' + label} class="max-h-60 max-w-full object-contain object-left" loading="lazy" decoding="async" />
+      </a>}
       <p class="tui-type-meta">Use an Astro project with Tailwind CSS v4. Keep the file paths below so imports resolve. Add the shared theme once, then import <code>src/styles/tui-theme.css</code> in your layout using its relative path.</p>
       <div class="tui-inline-flow tui-type-meta">
         <button type="button" data-code-theme hidden class="underline">Show shared theme files</button>
@@ -65,7 +70,9 @@ if (!/^\/r\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/.test(registry)) throw new Error('In
         }
         target.replaceChildren(view);
         this.#loaded.add(url);
-        status.textContent = files.length + (files.length === 1 ? ' file ready.' : ' files ready.');
+        status.textContent = files.length === 1
+          ? 'One file, plus the shared theme.'
+          : files.length + ' files ready to copy.';
       } catch {
         status.textContent = 'Could not load these files. Close and reopen the section to retry, or open the registry JSON.';
       } finally {

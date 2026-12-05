@@ -1,9 +1,9 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Button from './Button.astro';
 type Props = HTMLAttributes<'div'> & { label: string; name: string; items: {id:string;label:string}[]; form?:string };
 const { label, name, items, form, class: className, ...attributes } = Astro.props;
 const id = `tui-order-${crypto.randomUUID()}`;
+const orderButton = 'inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised tui-size-sm px-2.5 text-xs';
 ---
 <tui-reorder-list class="tui-catalog-control">
   <div {...attributes} class:list={['tui-catalog-frame', className]}>
@@ -12,8 +12,8 @@ const id = `tui-order-${crypto.randomUUID()}`;
       {items.map((item,i)=><li data-order-item data-item={item.id} class="tui-catalog-row">
         <span data-order-handle>{item.label}</span><input type="hidden" {name} {form} value={item.id} />
         <div class="tui-catalog-actions" data-order-actions hidden>
-          <Button size="sm" variant="secondary" data-order="-1" disabled={i===0} aria-label={`Move ${item.label} up`}>↑</Button>
-          <Button size="sm" variant="secondary" data-order="1" disabled={i===items.length-1} aria-label={`Move ${item.label} down`}>↓</Button>
+          <button type="button" data-button-size="sm" class={orderButton} data-order="-1" disabled={i===0} aria-label={`Move ${item.label} up`}>↑</button>
+          <button type="button" data-button-size="sm" class={orderButton} data-order="1" disabled={i===items.length-1} aria-label={`Move ${item.label} down`}>↓</button>
         </div>
       </li>)}
     </ol>

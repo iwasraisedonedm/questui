@@ -1,7 +1,10 @@
 ---
-import type { ComponentProps } from 'astro/types';
-import Toggle from './Toggle.astro';
-type Props = ComponentProps<typeof Toggle> & {
+import type { HTMLAttributes } from 'astro/types';
+type Props = Omit<HTMLAttributes<'input'>, 'type'> & {
+  label: string;
+  onLabel?: string;
+  offLabel?: string;
+  hideLabel?: boolean;
   appearance?: 'default' | 'outline' | 'square';
   controlSize?: 'sm' | 'md' | 'lg';
   tone?: 'accent' | 'success' | 'info' | 'warning' | 'danger';
@@ -16,6 +19,7 @@ type Props = ComponentProps<typeof Toggle> & {
 const {
   appearance,controlSize,tone,motion,themeTarget,themeStyle='icons',
   dayTheme='tokyo-night-light',nightTheme='tokyo-night-dark',dayLabel='Light mode',nightLabel='Dark mode',
+  label,onLabel,offLabel,hideLabel=false,class:className,
   ...props
 }=Astro.props;
 const control={
@@ -29,10 +33,10 @@ const control={
 {themeTarget ? (
   <tui-theme-switch class="tui-switch-theme" data-target={themeTarget} data-style={themeStyle} data-day={dayTheme} data-night={nightTheme} hidden>
     {themeStyle === 'icons' && <button class="tui-switch-theme-button" type="button" data-theme-side="day" aria-label={dayLabel} disabled={props.disabled}><span aria-hidden="true">☀</span></button>}
-    <Toggle {...control} onLabel={props.onLabel ?? 'NIGHT'} offLabel={props.offLabel ?? 'DAY'} aria-controls={themeTarget} />
+    <label class:list={['tui-toggle',className]}><input {...control} type="checkbox" role="switch" aria-controls={themeTarget} /><span class="tui-toggle__track" aria-hidden="true"><span data-on={onLabel ?? 'NIGHT'} data-off={offLabel ?? 'DAY'}></span></span><span class:list={[hideLabel&&'sr-only']}>{label}</span></label>
     {themeStyle === 'icons' && <button class="tui-switch-theme-button" type="button" data-theme-side="night" aria-label={nightLabel} disabled={props.disabled}><span aria-hidden="true">☾</span></button>}
   </tui-theme-switch>
-) : <Toggle {...control} />}
+) : <label class:list={['tui-toggle',className]}><input {...control} type="checkbox" role="switch" /><span class="tui-toggle__track" aria-hidden="true"><span data-on={onLabel ?? 'ON'} data-off={offLabel ?? 'OFF'}></span></span><span class:list={[hideLabel&&'sr-only']}>{label}</span></label>}
 <style is:global>
   .tui-switch-theme{display:flex;align-items:center;flex-wrap:wrap;gap:var(--tui-space-2)}
   .tui-switch-theme[hidden]{display:none}
