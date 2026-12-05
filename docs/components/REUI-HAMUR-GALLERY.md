@@ -163,3 +163,12 @@ native disclosure. The dimensions popover is nonmodal and never traps Tab.
 Supply a real host form action to submit the named fields. Without an
 action the panel keeps local draft fields only; closing a panel never
 claims the host saved anything. Use the `fields` slot for host form metadata.
+
+## Hamur clipboard, palettes and numeric controls
+
+The clipboard field is read-only and falls back to manual selection if
+clipboard access fails. Palette options are named native radios. A
+six- or eight-digit hex value draws opaque or translucent swatches; a null
+value means no color. The half-step rating and degree dial are keyboard
+operable native ranges, with visual feedback when JavaScript is available.
+A cleared rating submits zero; host code owns validation and persistence.

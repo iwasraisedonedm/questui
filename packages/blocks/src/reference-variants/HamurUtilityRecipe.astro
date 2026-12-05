@@ -1,0 +1,120 @@
+---
+type Kind='clipboard'|'swatch'|'swatch-picker'|'score'|'rating'|'angle';
+type Color={label:string;value:string|null;disabled?:boolean};
+interface Props {
+  kind?:Kind;label:string;value?:string|number;name?:string;form?:string;colors?:readonly Color[];
+  required?:boolean;disabled?:boolean;
+}
+const defaultKind = 'clipboard' as Kind;
+const {kind=defaultKind,label,value,name,form,colors=[],required,disabled}=Astro.props;
+const id='tui-hamur-utility-'+crypto.randomUUID();
+const hex=(value:string|null):value is string=>Boolean(value&&/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(value));
+const finite=typeof value==='number'&&Number.isFinite(value);
+const amount=finite?Math.max(0,Math.min(kind==='angle'?359:5,value)):0;
+const score=kind==='rating'?Math.round(amount*2)/2:amount;
+const angle=Math.round(amount);
+const fills=Array.from({length:5},(_,i)=>Math.max(0,Math.min(1,score-i))*100+'%');
+const ticks=Array.from({length:12},(_,i)=>i*30);
+---
+<tui-hamur-utility class="tui-frame tui-cell-inset tui-flow min-w-0" data-hamur-utility={kind}>
+ {kind==='clipboard'?<>
+   <label class="tui-label" for={id}>{label}</label>
+   <div class="utility-copy-row"><input class="tui-control" {id} value={String(value??'')} readonly data-utility-copy-value />
+   <button type="button" class="tui-dev-button" aria-label={'Copy '+label.toLowerCase()} data-utility-copy hidden>▣</button></div>
+   <p class="tui-type-meta" role="status" data-utility-copy-status>Select the field to copy manually.</p>
+ </>:kind==='swatch'?<section aria-labelledby={id} class="tui-flow">
+   <h3 id={id} class="tui-label">{label}</h3>
+   <ul role="list" class="utility-swatches">
+     {colors.map(color=><li>
+       <span class="utility-tile" aria-hidden="true" style={hex(color.value)?{'--swatch':color.value}:undefined}><i></i><i></i><i></i><i></i></span>
+       <span>{color.label}</span><span class="tui-type-meta">{hex(color.value)?color.value:'No color'}</span>
+     </li>)}
+   </ul>
+ </section>:kind==='swatch-picker'?<fieldset class="min-w-0" {disabled}>
+   <legend class="tui-label">{label}</legend>
+   <div class="utility-swatches">
+     {colors.flatMap(color=>hex(color.value)?[<label class="utility-option">
+       <input type="radio" {name} {form} value={color.value} checked={color.value===value} disabled={color.disabled} {required} />
+       <span class="utility-tile" aria-hidden="true" style={{'--swatch':color.value}}><i></i><i></i><i></i><i></i></span>
+       <span>{color.label}</span></label>]:[])}
+   </div>
+ </fieldset>:<>
+   {kind==='score'?<p class="tui-label">{label}</p>:<label class="tui-label" for={id}>{label}</label>}
+   {kind==='angle'?<svg class="utility-dial" viewBox="0 0 112 112" aria-hidden="true">
+     <circle cx="56" cy="56" r="42" fill="none" stroke="var(--tui-line)"/>
+     {ticks.map(tick=><line x1="56" x2="56" y1="12" y2="20" stroke="var(--tui-control-line)" transform={'rotate('+tick+' 56 56)'} />)}
+     <g data-utility-needle transform={'rotate('+angle+' 56 56)'}><path d="M56 56V22" stroke="var(--tui-accent)" stroke-width="2"/><rect x="54" y="54" width="4" height="4" fill="var(--tui-accent)"/></g>
+   </svg>:<div aria-hidden="true" class="utility-stars">
+     {fills.map(fill=><span data-utility-star style={{'--star-fill':fill}}>☆<i>★</i></span>)}
+   </div>}
+   {kind!=='score'&&<input type="range" class="utility-range" {id} {name} {form} {disabled} value={kind==='angle'?angle:score} min="0" max={kind==='angle'?359:5} step={kind==='angle'?1:.5} data-utility-range />}
+   {kind==='score'?<p>{score} / 5</p>:<div class="tui-inline-flow">
+       <output for={id} data-utility-output>{kind==='angle'?angle+'°':score+' / 5'}</output>
+       {kind==='rating'&&<button type="button" class="tui-dev-button" data-utility-clear hidden>Clear rating</button>}
+   </div>}
+ </>}
+</tui-hamur-utility>
+<script>
+ class TuiHamurUtility extends HTMLElement {
+  #events?:AbortController;
+  connectedCallback(){
+   if(this.#events)return;
+   this.#events=new AbortController();const opts={signal:this.#events.signal};
+   const range=this.querySelector<HTMLInputElement>('[data-utility-range]'),out=this.querySelector<HTMLOutputElement>('[data-utility-output]');
+   const clear=this.querySelector<HTMLButtonElement>('[data-utility-clear]'),needle=this.querySelector('[data-utility-needle]');
+   const stars=this.querySelectorAll<HTMLElement>('[data-utility-star]');
+   if(range&&out){
+     const sync=()=>{const value=range.valueAsNumber;
+       if(needle){needle.setAttribute('transform','rotate('+value+' 56 56)');out.value=value+'°';}
+       else {out.value=value+' / 5';for(const [i,star] of Array.from(stars).entries())star.style.setProperty('--star-fill',Math.max(0,Math.min(1,value-i))*100+'%');}
+       if(clear)clear.disabled=range.matches(':disabled')||value===0;
+     };
+     range.addEventListener('input',sync,opts);range.addEventListener('change',sync,opts);
+     range.form?.addEventListener('reset',()=>queueMicrotask(sync),opts);
+     if(clear){clear.hidden=false;clear.addEventListener('click',()=>{
+       range.value='0';range.dispatchEvent(new Event('input',{bubbles:true}));range.dispatchEvent(new Event('change',{bubbles:true}));range.focus();
+     },opts);}
+     sync();
+   }
+   const copy=this.querySelector<HTMLButtonElement>('[data-utility-copy]'),field=this.querySelector<HTMLInputElement>('[data-utility-copy-value]'),status=this.querySelector<HTMLElement>('[data-utility-copy-status]');
+   if(copy&&field&&status&&typeof navigator.clipboard?.writeText==='function'){
+     copy.hidden=false;
+     copy.addEventListener('click',async()=>{
+       try{await navigator.clipboard.writeText(field.value);status.textContent='Link copied.';}
+       catch{field.focus();field.select();status.textContent='Copy automatically unavailable. Use your device controls.';}
+     },opts);
+   }
+  }
+  disconnectedCallback(){this.#events?.abort();this.#events=undefined;}
+ }
+ if(!customElements.get('tui-hamur-utility'))customElements.define('tui-hamur-utility',TuiHamurUtility);
+</script>
+<style>
+ [hidden] {display:none!important}
+ .utility-copy-row{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .utility-copy-row input{min-inline-size:0;inline-size:100%}
+ .utility-copy-row button{min-inline-size:var(--tui-control-sm);border-inline-start:0}
+ .utility-swatches{display:flex;flex-wrap:wrap;gap:var(--tui-space-2);margin-block:var(--tui-space-1)}
+ .utility-swatches li,.utility-option{display:grid;justify-items:center;gap:var(--tui-space-1)}
+ .utility-option{position:relative;cursor:pointer}
+ .utility-option input{position:absolute;opacity:0;inset:0;inline-size:100%;block-size:100%;margin:0;cursor:pointer}
+ .utility-tile{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--tui-control-line);inline-size:var(--tui-control-md);block-size:var(--tui-control-md)}
+ .utility-tile::after{content:"";position:absolute;inset:0;background:var(--swatch,transparent)}
+ .utility-tile i:nth-child(2),.utility-tile i:nth-child(3){background:var(--tui-raised)}
+ .utility-option :checked+.utility-tile{border-color:var(--tui-accent);outline:1px solid var(--tui-accent)}
+ .utility-option :checked~span:last-child{text-decoration:underline}
+ .utility-option :focus-visible+.utility-tile{outline:2px solid var(--tui-accent);outline-offset:2px}
+ .utility-option :disabled+.utility-tile{opacity:.48}
+ .utility-stars{display:flex;gap:var(--tui-space-1);font-size:1.35rem}
+ .utility-stars>span{position:relative}
+ .utility-stars i{position:absolute;inset-block:0;inset-inline-start:0;overflow:hidden;inline-size:var(--star-fill);color:var(--tui-accent);font-style:normal}
+ .utility-dial{display:block;inline-size:min(100%,8rem)}
+ .utility-range{inline-size:100%;min-block-size:24px}
+ @media not (forced-colors:active){
+  .utility-range{appearance:none;background:transparent}
+  .utility-range::-webkit-slider-runnable-track{height:6px;background:var(--tui-panel);border:1px solid var(--tui-control-line)}
+  .utility-range::-webkit-slider-thumb{appearance:none;width:12px;height:16px;margin-top:-6px;border:1px solid var(--tui-fg);background:var(--tui-accent);border-radius:0}
+  .utility-range::-moz-range-track{height:4px;background:var(--tui-panel);border:1px solid var(--tui-control-line)}
+  .utility-range::-moz-range-thumb{width:10px;height:14px;border:1px solid var(--tui-fg);background:var(--tui-accent);border-radius:0}
+ }
+</style>
