@@ -1,9 +1,16 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props=HTMLAttributes<'section'> & {label?:string; data:unknown; depth?:number};
-const {label='Data inspector',data,depth=4,class:className,...attributes}=Astro.props;
-import InspectorNode from '../internal/InspectorNode.astro';
+type PanelProps=HTMLAttributes<'section'> & {label?:string; data:unknown; depth?:number};
+const {label='Data inspector',data,depth=4,class:className,...attributes}=Astro.props as PanelProps;
 const limit=Number.isFinite(depth)?Math.max(0,Math.min(12,Math.trunc(depth))):4;
+type Branch={value:unknown;name:string;depth:number;ancestors:object[]};
+type Props=PanelProps|{inspectorBranch:Branch};
+const branch='inspectorBranch' in Astro.props?Astro.props.inspectorBranch:undefined;
+const {value,name,depth:level,ancestors}=branch??{value:undefined,name:'',depth:0,ancestors:[]};
+const compound=value!==null&&typeof value==='object';
+const circular=compound&&ancestors.includes(value as object);
+const entries=compound&&!circular&&level>0?Object.entries(value as object):[];
+const kind=Array.isArray(value)?'Array':'Object';
+const scalar=typeof value==='string'?JSON.stringify(value):String(value);
 ---
-<section {...attributes} class:list={['tui-dev-panel','tui-widget',className]}><header class="tui-widget-header">{label}</header><div class="tui-widget-body"><ul class="tui-inspector-list"><InspectorNode value={data} name="root" depth={limit} ancestors={[]} /></ul></div></section>
-
+{branch ? <li>{compound&&!circular&&level>0?<details><summary>{name}: {kind} ({entries.length})</summary><ul class="tui-inspector-list">{entries.map(([key,child])=><Astro.self inspectorBranch={{name:key,value:child,depth:level-1,ancestors:[...ancestors,value as object]}}/>)}</ul></details>:<span>{name}: {circular?'[Circular]':compound?'['+kind+']':scalar}</span>}</li> : <section {...attributes} class:list={['tui-dev-panel','tui-widget',className]}><header class="tui-widget-header">{label}</header><div class="tui-widget-body"><ul class="tui-inspector-list"><Astro.self inspectorBranch={{value:data,name:"root",depth:limit,ancestors:[]}} /></ul></div></section>}

@@ -1,5 +1,4 @@
 ---
-import Avatar from './Avatar.astro';
 type Option = { value: string; label: string; description?: string; disabled?: boolean; group?: string; image?: string; initials?: string };
 type Props = { id?: string; name?: string; label: string; placeholder?: string; options: Option[]; value?: string; disabled?: boolean; required?: boolean; autoHighlight?: boolean; inlineCompletion?: boolean; controlAppearance?: 'default' | 'framed'; placement?: 'inline' | 'popup'; optionLayout?: 'default' | 'details' | 'portrait'; clearLabel?: string; error?: string; emptyMessage?: string; class?: string };
 const { id, name, label, placeholder = 'Search…', options, value = '', disabled = false, required = false, autoHighlight = true, inlineCompletion = false, controlAppearance = 'default', placement = 'inline', optionLayout = 'default', clearLabel, error, emptyMessage = 'No matching options.', class: className } = Astro.props;
@@ -40,9 +39,9 @@ const selected = options.find(option=>option.value===value && !option.disabled);
   <ul id={listId} role="listbox" aria-labelledby={inputId+'-label'} class="tui-combobox__list" data-layout={optionLayout} data-tui-combobox-list hidden>
     {groups.map(group=>group.label?<li role="presentation" data-combobox-group>
       <div class="tui-combobox__group-label" id={group.id} aria-hidden="true">{group.label}</div>
-      <ul role="group" aria-labelledby={group.id}>{group.rows.map(({option,id})=><li {id} role="option" aria-selected={option===selected} aria-disabled={option.disabled?'true':undefined} data-disabled={option.disabled?'':undefined} data-tui-combobox-option data-value={option.value} data-label={option.label} data-description={option.description ?? ''}>{optionLayout==='portrait'&&<Avatar aria-hidden="true" src={option.image} initials={option.initials ?? option.label.trim().slice(0,2)} size="sm" />}
+      <ul role="group" aria-labelledby={group.id}>{group.rows.map(({option,id})=><li {id} role="option" aria-selected={option===selected} aria-disabled={option.disabled?'true':undefined} data-disabled={option.disabled?'':undefined} data-tui-combobox-option data-value={option.value} data-label={option.label} data-description={option.description ?? ''}>{optionLayout==='portrait'&&<span aria-hidden="true" class="tui-avatar tui-avatar--sm">{option.image&&<img src={option.image} alt={option.initials ?? option.label.trim().slice(0,2)} data-avatar-image/>}<span data-avatar-fallback aria-hidden={option.image?'true':undefined} class:list={[option.image&&'tui-avatar__fallback--hidden']}>{option.initials ?? option.label.trim().slice(0,2)}</span></span>}
       <span class="tui-combobox__item-copy"><span>{option.label}</span>{option.description&&<small>{option.description}</small>}</span></li>)}</ul>
-    </li>:group.rows.map(({option,id})=><li {id} role="option" aria-selected={option===selected} aria-disabled={option.disabled?'true':undefined} data-disabled={option.disabled?'':undefined} data-tui-combobox-option data-value={option.value} data-label={option.label} data-description={option.description ?? ''}>{optionLayout==='portrait'&&<Avatar aria-hidden="true" src={option.image} initials={option.initials ?? option.label.trim().slice(0,2)} size="sm" />}
+    </li>:group.rows.map(({option,id})=><li {id} role="option" aria-selected={option===selected} aria-disabled={option.disabled?'true':undefined} data-disabled={option.disabled?'':undefined} data-tui-combobox-option data-value={option.value} data-label={option.label} data-description={option.description ?? ''}>{optionLayout==='portrait'&&<span aria-hidden="true" class="tui-avatar tui-avatar--sm">{option.image&&<img src={option.image} alt={option.initials ?? option.label.trim().slice(0,2)} data-avatar-image/>}<span data-avatar-fallback aria-hidden={option.image?'true':undefined} class:list={[option.image&&'tui-avatar__fallback--hidden']}>{option.initials ?? option.label.trim().slice(0,2)}</span></span>}
       <span class="tui-combobox__item-copy"><span>{option.label}</span>{option.description&&<small>{option.description}</small>}</span></li>))}
   </ul>
   {placement==='popup' && <div id={popupId} popover="auto" role="dialog" aria-labelledby={inputId+'-label'} class="tui-combobox__popup" hidden data-combobox-popup></div>}
@@ -50,6 +49,20 @@ const selected = options.find(option=>option.value===value && !option.disabled);
   <p class="tui-combobox__empty" role="status" aria-live="polite" data-tui-combobox-empty hidden></p>
 </div>
 <script>
+
+  document.querySelectorAll<HTMLImageElement>('.tui-combobox [data-avatar-image]').forEach((image) => {
+    const revealFallback = () => {
+      const avatar = image.closest('.tui-avatar');
+      if (!avatar) return;
+      image.remove();
+      const fallback = avatar.querySelector('[data-avatar-fallback]');
+      fallback?.classList.remove('tui-avatar__fallback--hidden');
+      if (!avatar.getAttribute('aria-label')) fallback?.removeAttribute('aria-hidden');
+    };
+    image.addEventListener('error', revealFallback, { once: true });
+    if (image.complete && image.naturalWidth === 0) revealFallback();
+  });
+
   function mountCombo(root:HTMLElement) {
     const native=root.querySelector<HTMLSelectElement>('[data-tui-combobox-native]');
     const input=root.querySelector<HTMLInputElement>('[data-tui-combobox-input]');
