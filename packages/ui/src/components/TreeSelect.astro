@@ -2,8 +2,8 @@
 import type { HTMLAttributes } from 'astro/types';
 type Node = { label: string; value?: string; disabled?: boolean; children?: Node[] };
 type Row = { label: string; value?: string; disabled: boolean; depth: number; path: string };
-type Props = HTMLAttributes<'fieldset'> & { name: string; legend: string; nodes: Node[]; value?: string; form?: string };
-const { name, legend, nodes, value, form, class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'fieldset'> & { name: string; legend: string; nodes: Node[]; value?: string; form?: string; searchable?: boolean };
+const { name, legend, nodes, value, form, searchable=false, class: className, ...attributes } = Astro.props;
 function flatten(items: Node[], depth = 0, parent = '', inheritedDisabled = false): Row[] {
   return items.flatMap(node => {
     const path = parent ? `${parent} / ${node.label}` : node.label;
@@ -12,10 +12,50 @@ function flatten(items: Node[], depth = 0, parent = '', inheritedDisabled = fals
   });
 }
 const rows = flatten(nodes);
+const selected = rows.find(row=>row.value!==undefined&&row.value===value&&!row.disabled);
 ---
-<fieldset {...attributes} form={form} class:list={['tui-selection-group', 'tui-tree-select', className]}>
+<fieldset {...attributes} {form} data-tree-filtered={searchable?true:undefined} class:list={['tui-selection-group', 'tui-tree-select', className]}>
   <legend class="tui-label">{legend}</legend>
-  {rows.map(row => <div class="tui-tree-select__row" style={`--tui-tree-depth:${row.depth}`}>
-    {row.value !== undefined ? <label class="tui-selection-choice"><input type="radio" name={name} form={form} value={row.value} checked={value === row.value} disabled={row.disabled} aria-label={row.path} /><span>{row.label}</span></label> : <span class="tui-tree-select__branch">{row.label}</span>}
+  {searchable&&<label class="tui-field" data-tree-filter-control hidden><span class="tui-label">Filter folders</span><input type="search" class="tui-control" data-tree-filter /></label>}
+  {searchable&&<p role="status" class="tui-type-meta" data-tree-selection>{selected?'Selected: '+selected.path:'No folder selected.'}</p>}
+  {rows.map(row => <div class="tui-tree-select__row" data-tree-path={searchable?row.path:undefined} style={`--tui-tree-depth:${row.depth}`}>
+    {row.value !== undefined ? <label class="tui-selection-choice"><input type="radio" name={name} form={form} value={row.value} checked={value === row.value && !row.disabled} disabled={row.disabled} aria-label={row.path} /><span>{row.label}</span></label> : <span class="tui-tree-select__branch">{row.label}</span>}
   </div>)}
+  {searchable&&<p class="tui-type-meta" data-tree-empty hidden>No folders match.</p>}
 </fieldset>
+<script>
+  function mountTreeChoices(){
+    for(const root of document.querySelectorAll<HTMLFieldSetElement>('fieldset[data-tree-filtered]')){
+      const wrap=root.querySelector<HTMLElement>('[data-tree-filter-control]');
+      const search=wrap?.querySelector<HTMLInputElement>('[data-tree-filter]');
+      const status=root.querySelector<HTMLElement>('[data-tree-selection]');
+      const empty=root.querySelector<HTMLElement>('[data-tree-empty]');
+      if(!wrap||!search||!status||!empty||root.dataset.treeReady)continue;
+      root.dataset.treeReady='true';wrap.hidden=false;
+      const rows=[...root.querySelectorAll<HTMLElement>('[data-tree-path]')];
+      const refresh=()=>{
+        const value=search.value.trim().toLocaleLowerCase();
+        const visible=new Set<string>();
+        for(const row of rows){
+          const path=row.dataset.treePath??'';
+          if(!path.toLocaleLowerCase().includes(value))continue;
+          const ancestry=path.split(' / ');
+          for(let depth=1;depth<=ancestry.length;depth++)visible.add(ancestry.slice(0,depth).join(' / '));
+        }
+        for(const row of rows)row.hidden=!visible.has(row.dataset.treePath??'');
+        empty.hidden=rows.some(row=>!row.hidden&&row.querySelector('input[type=radio]'));
+        const current=root.querySelector<HTMLInputElement>('input[type=radio]:checked:not(:disabled)');
+        status.textContent=current?'Selected: '+current.getAttribute('aria-label'):'No folder selected.';
+      };
+      search.addEventListener('input',refresh);
+      root.addEventListener('change',refresh);
+      root.querySelector<HTMLInputElement>('input[type=radio]')?.form?.addEventListener('reset',()=>queueMicrotask(refresh));
+      refresh();
+    }
+  }
+  mountTreeChoices();
+  document.addEventListener('astro:page-load',mountTreeChoices);
+</script>
+<style>
+  [data-tree-filtered] [hidden] { display:none!important; }
+</style>

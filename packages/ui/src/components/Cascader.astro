@@ -2,8 +2,8 @@
 import type { HTMLAttributes } from 'astro/types';
 type Branch = { label: string; value?: string; disabled?: boolean; children?: Branch[] };
 type Choice = { value: string; path: string[]; disabled: boolean };
-type Props = HTMLAttributes<'fieldset'> & { label: string; name: string; nodes: Branch[]; value?: string; required?: boolean; form?: string };
-const { label, name, nodes, value, required, form, class: className, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'fieldset'> & { label: string; name: string; nodes: Branch[]; value?: string; required?: boolean; form?: string; showPath?: boolean };
+const { label, name, nodes, value, required, form, showPath=false, class: className, ...attributes } = Astro.props;
 function leaves(branches: Branch[], path: string[] = [], disabled = false): Choice[] {
   return branches.flatMap(branch => {
     const next = [...path, branch.label];
@@ -13,12 +13,14 @@ function leaves(branches: Branch[], path: string[] = [], disabled = false): Choi
   });
 }
 const options = leaves(nodes);
+const chosen = options.find(option=>option.value===value&&!option.disabled);
 const id = `tui-path-${crypto.randomUUID()}`;
 ---
 <tui-cascader class="tui-catalog-control">
   <fieldset {...attributes} class:list={['tui-catalog-frame', className]}>
     <legend class="tui-label">{label}</legend>
     <div data-path-levels hidden></div>
+    {showPath&&<p class="tui-type-meta" role="status" data-path-summary>{chosen?'Selected: '+chosen.path.join(' / '):'No path selected.'}</p>}
     <div data-path-source>
       <label class="tui-field"><select class="tui-control tui-select" {id} {name} {required} {form} aria-label={label}>
         <option value="">Choose a path</option>
@@ -34,6 +36,7 @@ const id = `tui-path-${crypto.randomUUID()}`;
       const source = this.querySelector<HTMLSelectElement>('[data-path-source] select');
       const fallback = this.querySelector<HTMLElement>('[data-path-source]');
       const levels = this.querySelector<HTMLElement>('[data-path-levels]');
+      const summary = this.querySelector<HTMLElement>('[data-path-summary]');
       if (this.controller || !source || !fallback || !levels) return;
       this.controller = new AbortController();
       const { signal } = this.controller;
@@ -72,6 +75,7 @@ const id = `tui-path-${crypto.randomUUID()}`;
         const maxLevel = path.length + (items.some(item => item.path.length > path.length && path.every((value, i) => item.path[i] === value)) ? 1 : 0);
         for (const [depth, select] of labels) if (depth >= maxLevel) { select.remove(); labels.delete(depth); }
         source.value = items.find(item => item.path.length === path.length && path.every((value, i) => item.path[i] === value))?.value ?? '';
+        if(summary)summary.textContent=source.value?'Selected: '+path.join(' / '):'No path selected.';
       };
       source.required = false;
       render();

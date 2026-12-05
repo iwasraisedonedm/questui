@@ -1,0 +1,16 @@
+---
+import { Cascader, ComboBox, TreeSelect } from 'questui';
+import HamurSearchField from '../../../../../packages/blocks/src/reference-variants/HamurSearchField.astro';
+interface Props {kind:'Cascader'|'ComboBox'|'TreeSelect'|'SearchField'}
+const {kind}=Astro.props;
+const options=[{label:'Astro',value:'astro'},{label:'Svelte',value:'svelte'},{label:'Vue',value:'vue'}];
+const locations=[
+  {label:'North America', children:[{label:'Canada',children:[{label:'Toronto',value:'toronto'},{label:'Vancouver',value:'vancouver'}]},{label:'United States',children:[{label:'Portland',value:'portland'}]}]},
+  {label:'Asia',children:[{label:'Japan',children:[{label:'Tokyo',value:'tokyo'}]}]},
+];
+const folders=[{label:'Projects',children:[{label:'Operations',value:'ops'},{label:'Release',value:'release'},{label:'Retired',disabled:true,children:[{label:'Archive',value:'archive'}]}]},{label:'Personal',children:[{label:'Drafts',value:'drafts'}]}];
+---
+{kind==='ComboBox'?<ComboBox label="Framework" name="framework" {options} value="astro" placement="popup" placeholder="Search frameworks" />:
+ kind==='Cascader'?<Cascader label="Location" name="location" nodes={locations} value="toronto" showPath/>:
+ kind==='TreeSelect'?<TreeSelect legend="Target folder" name="directory" nodes={folders} value="ops" searchable/>:
+ <HamurSearchField label="Search inventory" name="q" value="release" />}
