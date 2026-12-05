@@ -60,3 +60,15 @@ the revision, persist the change, then redirect to the updated view. Without an
 endpoint, the workbench remains read-only. The schedule shows dated milestones
 and explicitly unscheduled work; the dependencies layout reports caller-supplied
 prerequisites without inferring or scheduling them.
+
+## Hamur forms and fields
+
+Nine matched Hamur references now have original single-file Astro recipes:
+inline and multiline editable fields, username validation, labeled email and
+currency fields, clearable date/date-time/time fields, and an autosizing
+textarea. Each uses the shared theme and has its own screenshot and copy link.
+Standalone inputs use a native `name` and optional `form` association.
+Editable and username forms POST to the host `action`; pass hidden host fields
+in the `fields` slot and render the returned validation message with `error`.
+The hosted gallery does not simulate acceptance or store entered values.
+Date-time values remain local wall time; assign and validate the time zone in the host.
