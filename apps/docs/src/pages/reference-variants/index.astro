@@ -3,6 +3,7 @@ import { Button } from 'questui';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import KeyboardGuideStudy from '../../components/reference-patterns/KeyboardGuideStudy.astro';
 import CodeResource from '../../components/catalog/CodeResource.astro';
+import ProductionProgressStudy from '../../components/reference-patterns/ProductionProgressStudy.astro';
 import ProgressStudy from '../../components/reference-patterns/ProgressStudy.astro';
 import DisclosureStudy from '../../components/reference-patterns/DisclosureStudy.astro';
 import AlertStudy from '../../components/reference-patterns/AlertStudy.astro';
@@ -94,7 +95,8 @@ const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
                     : family==='stepper'||family==='chart'||family==='carousel'||family==='gantt'&&upstreamId==='c-gantt-8' ? <FinalReuiStudy {id} {family} {index}/>
                     : family==='accordion' ? <DisclosureStudy {id} {index} source={key} />
                     : family==='alert' ? <AlertStudy {index} source={key} />
-                    : family==='progress'&&(key==='hamur'||index>=3) ? <ProgressStudy index={key==='hamur'?0:index-3} source={key} />
+                    : family==='progress'&&key==='reui' ? <ProductionProgressStudy {id} />
+                    : family==='progress'&&key==='hamur' ? <ProgressStudy index={0} source={key} />
                     : family==='aspect-ratio' ? <AspectStudy {index} />
                     : family==='resizable' ? <ResizeStudy {id} {index} source={key} />
                     : family==='badge' ? <BadgeStudy {id} {index} source={key} />

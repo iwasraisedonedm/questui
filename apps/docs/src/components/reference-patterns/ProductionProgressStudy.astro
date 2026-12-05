@@ -1,0 +1,44 @@
+---
+import ProgressPanel from '../../../../../packages/blocks/src/reference-variants/ProgressPanel.astro';
+import { progressPresets } from '../../../../../packages/blocks/src/reference-variants/progress-presets.mjs';
+interface Props { id:string }
+const {id}=Astro.props;
+const item=progressPresets.find(entry=>entry.id===id);
+if (!item) throw Error('Unknown progress variant '+id);
+const layout=item.progressLayout;
+const rows=layout==='files'?
+  [{key:'manifest',label:'manifest.txt',value:45,status:'2m 30s'},{key:'release',label:'release.pdf',value:78,status:'45s'},{key:'events',label:'events.ndjson',value:12,status:'5m 12s'},{key:'index',label:'index.csv',value:100,status:'Complete',tone:'success' as const}]:
+  [{key:'primary',label:'Primary',value:45,tone:'primary' as const},{key:'success',label:'Success',value:45,tone:'success' as const},{key:'warning',label:'Warning',value:45,tone:'warning' as const},{key:'danger',label:'Danger',value:45,tone:'danger' as const},{key:'secondary',label:'Secondary',value:45,tone:'secondary' as const}];
+const steps=[{label:'Select inputs',complete:true},{label:'Validate',complete:true},{label:'Stage output',complete:false},{label:'Confirm',complete:false}];
+const values: Partial<Record<typeof layout,number>>={percentage:62,counted:14,basic:56,compact:30,large:70,status:0,slider:50};
+---
+<ProgressPanel id={id+'-progress'} label={item.title} {layout} value={values[layout]} max={layout==='counted'?20:undefined} {steps} {rows}
+  status={layout==='status'?'Choose a local file to measure reading progress':undefined}>
+  {layout==='status'&&<label class="tui-field"><span class="tui-label">Read a local file</span><input type="file" class="tui-control w-full" data-progress-demo-file /></label>}
+</ProgressPanel>
+<script>
+document.addEventListener('change',(event)=>{
+  const input=event.target;
+  if (!(input instanceof HTMLInputElement)||!input.hasAttribute('data-progress-demo-file')) return;
+  const panel=input.closest('tui-variant-progress');
+  const file=input.files?.[0];
+  if (!panel||!file) return;
+  void (async()=>{
+    let read=0;
+    const reader=file.stream().getReader();
+    const report=(value:number,status:string)=>panel.dispatchEvent(new CustomEvent('tui-progress-change',{detail:{value,status}}));
+    report(0,'Reading file');
+    try{
+      for(;;){
+        const chunk=await reader.read();
+        if(chunk.done)break;
+        if(input.files?.[0]!==file){await reader.cancel();return;}
+        read+=chunk.value.byteLength;
+        report(file.size?Math.floor(read/file.size*100):100,`Read ${read} of ${file.size} bytes`);
+      }
+      if(input.files?.[0]===file) report(100,'File read complete');
+    }catch{if(input.files?.[0]===file)report(0,'Unable to read the selected file');}
+    finally{reader.releaseLock();}
+  })();
+});
+</script>

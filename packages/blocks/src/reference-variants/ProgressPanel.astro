@@ -1,0 +1,122 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Layout='percentage'|'unknown'|'counted'|'basic'|'compact'|'large'|'status'|'files'|'slider'|'steps'|'colors';
+type Tone='primary'|'success'|'warning'|'danger'|'secondary';
+type Row={key:string; label:string; value?:number; max?:number; status?:string; tone?:Tone};
+type Step={label:string; complete:boolean};
+type Props=HTMLAttributes<'div'>&{
+  layout?:Layout; label:string; value?:number; max?:number; status?:string;
+  rows?:readonly Row[]; steps?:readonly Step[]; rangeName?:string; rangeForm?:string;
+};
+const defaultLayout='basic' as Layout;
+const {layout=defaultLayout,label,value,max,status,rows=[],steps=[],rangeName,rangeForm,class:className,...attributes}=Astro.props;
+const limit = (m?:number) => typeof m==='number' && Number.isFinite(m) && m>0 ? m : 100;
+const clamp = (v:number|undefined,m:number) => typeof v==='number' && Number.isFinite(v) ? Math.max(0,Math.min(v,m)) : undefined;
+const size=layout==='compact'||layout==='files'?'sm':layout==='large'?'lg':'md';
+const stepCount=steps.filter(step=>step.complete).length;
+const cap=layout==='steps' ? Math.max(1,steps.length) : limit(max);
+const current=layout==='unknown' ? undefined : layout==='steps' ? stepCount : (clamp(value,cap) ?? (layout==='slider'?0:undefined));
+const percent = (v:number|undefined,m:number) => v===undefined?'In progress':Math.round(v/m*100)+'%';
+const caption = (v:number|undefined,m:number) => layout==='counted'||layout==='steps' ? v===undefined?'In progress':v+' of '+(layout==='steps'?steps.length:m) : percent(v,m);
+const stacked=layout==='files'||layout==='colors';
+---
+<tui-variant-progress {...attributes} class:list={['tui-flow min-w-0',className]} data-progress-layout={layout}>
+  {stacked ? <ul role="list" aria-label={label} class="tui-flow">
+    {rows.map(row=>{
+      const bound=limit(row.max), measured=clamp(row.value,bound);
+      return <li class="tui-flow min-w-0 border-b border-terminal-line pb-2 last:border-b-0" data-progress-row={row.key}>
+        <div class="flex flex-wrap justify-between gap-1">
+          <span class="min-w-0 break-words">{row.label}</span>
+          <span class="tui-type-meta" data-progress-caption>{percent(measured,bound)}</span>
+        </div>
+        <progress class="tui-progress" data-progress-size={size} data-progress-signal={row.tone} aria-label={row.label} value={measured} max={bound}></progress>
+        <p class="tui-type-meta" data-progress-status hidden={!row.status}>{row.status}</p>
+      </li>;
+    })}
+  </ul> : <div class="tui-flow">
+    <div class="flex flex-wrap justify-between gap-1"><span>{label}</span><span class="tui-type-meta" data-progress-caption>{caption(current,cap)}</span></div>
+    <progress class="tui-progress" data-progress-size={size} aria-label={label} value={current} max={cap}></progress>
+    {layout==='status' && <p role="status" class="tui-type-meta" data-progress-status>{status ?? 'Waiting for progress'}</p>}
+    {layout==='slider' && <label class="tui-field">
+      <span class="tui-label">Set {label}</span>
+      <input type="range" class="tui-control w-full" min="0" max={cap} step="any" value={current ?? 0} name={rangeName} form={rangeForm} data-progress-slider />
+    </label>}
+    {layout==='steps'&&steps.length>0&&<ol aria-label={label+' steps'} class="tui-progress-steps">
+      {steps.map((step)=><li data-step-state={step.complete?'complete':'pending'}><span aria-hidden="true">{step.complete?'✓':'·'}</span><span>{step.label}</span><span class="sr-only">{step.complete?' completed':' pending'}</span></li>)}
+    </ol>}
+  </div>}
+  <slot />
+</tui-variant-progress>
+
+<script>
+// A real host operation can dispatch tui-progress-change directly on this element.
+  // detail: { value: currentValue, status: currentMessage }.
+  // For file or color rows, include the matching key; null marks progress unknown.
+type ProgressUpdate = {key?:string; value?:number|null; status?:string};
+class TuiVariantProgress extends HTMLElement {
+  connectedCallback() {
+    this.addEventListener('tui-progress-change',this.update);
+    this.addEventListener('input',this.adjust);
+  }
+  disconnectedCallback() {
+    this.removeEventListener('tui-progress-change',this.update);
+    this.removeEventListener('input',this.adjust);
+  }
+  private adjust = (event:Event) => {
+    if (event.target instanceof HTMLInputElement && event.target.hasAttribute('data-progress-slider')) this.sync(this,event.target.valueAsNumber);
+  };
+  private update = (event:Event) => {
+    if (!(event instanceof CustomEvent) || event.target !== this || !event.detail || typeof event.detail!=='object') return;
+    const detail=event.detail as ProgressUpdate;
+    const layout=this.dataset.progressLayout;
+    if (layout==='steps'||layout==='unknown'||layout==='slider') return;
+    const destination=layout==='files'||layout==='colors'
+      ? Array.from(this.querySelectorAll<HTMLElement>('[data-progress-row]')).find(row=>row.dataset.progressRow===detail.key)
+      : this;
+    if (destination) this.sync(destination,detail.value,detail.status);
+  };
+  private sync(destination:HTMLElement,value?:number|null,status?:string) {
+    const bar=destination.querySelector('progress');
+    if (!bar) return;
+    if (value===null) bar.removeAttribute('value');
+    else if (typeof value==='number'&&Number.isFinite(value)) bar.value=Math.min(bar.max,Math.max(0,value));
+    const text=destination.querySelector('[data-progress-caption]');
+    if (text) text.textContent=bar.position<0?'In progress':this.dataset.progressLayout==='counted'?bar.value+' of '+bar.max:Math.round(bar.position*100)+'%';
+    const note=destination.querySelector<HTMLElement>('[data-progress-status]');
+    if (note&&typeof status==='string') { note.textContent=status; note.hidden=!status&&this.dataset.progressLayout!=='status'; }
+  }
+}
+if (!customElements.get('tui-variant-progress')) customElements.define('tui-variant-progress',TuiVariantProgress);
+</script>
+
+<style>
+  progress { --meter-ink:var(--tui-accent); appearance:none; }
+  progress:where([data-progress-signal="secondary"]) { --meter-ink:var(--tui-muted); }
+  progress:where([data-progress-signal="success"]) { --meter-ink:var(--tui-success); }
+  progress:where([data-progress-signal="warning"]) { --meter-ink:var(--tui-warning); }
+  progress:where([data-progress-signal="danger"]) { --meter-ink:var(--tui-danger); }
+  progress::-webkit-progress-value { background-color:var(--meter-ink); }
+  progress::-moz-progress-bar { background-color:var(--meter-ink); }
+  progress[data-progress-size="sm"] { block-size:var(--tui-space-1); }
+  progress[data-progress-size="md"] { block-size:var(--tui-space-2); }
+  progress[data-progress-size="lg"] { block-size:var(--tui-space-3); }
+  .tui-progress-steps { display:grid; gap:var(--tui-space-1); margin:0; padding:0; list-style:none; }
+  .tui-progress-steps li { display:flex; align-items:baseline; gap:var(--tui-space-2); }
+  [data-progress-slider] { appearance:none; padding:0; min-block-size:var(--tui-density-control); background:transparent; border:0; }
+  [data-progress-slider]::-webkit-slider-runnable-track { block-size:var(--tui-space-2); border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); }
+  [data-progress-slider]::-moz-range-track { block-size:var(--tui-space-2); border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); }
+  [data-progress-slider]::-webkit-slider-thumb {
+    appearance:none; inline-size:var(--tui-space-3); block-size:var(--tui-space-3); margin-block-start:calc((var(--tui-space-2) - var(--tui-space-3))/2 - var(--tui-geometry-border));
+    border:var(--tui-geometry-border) solid var(--tui-accent); border-radius:0; background:var(--tui-accent);
+  }
+  [data-progress-slider]::-moz-range-thumb {
+    inline-size:var(--tui-space-3); block-size:var(--tui-space-3);
+    border:var(--tui-geometry-border) solid var(--tui-accent); border-radius:0; background:var(--tui-accent);
+  }
+  [data-progress-slider]:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:var(--tui-space-1); }
+  @media (forced-colors:active) {
+    progress { --meter-ink:Highlight; }
+    [data-progress-slider]::-webkit-slider-thumb { border-color:Highlight; background:Highlight; }
+    [data-progress-slider]::-moz-range-thumb { border-color:Highlight; background:Highlight; }
+  }
+</style>
