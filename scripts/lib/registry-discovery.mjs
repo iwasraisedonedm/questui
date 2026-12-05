@@ -18,7 +18,7 @@ const facts = (item) => {
   const variantDocs =
     kind === 'block' &&
     item.name.startsWith('variant-') &&
-    item.meta?.docsUrl === '/reference-variants/#' + item.name.slice('variant-'.length)
+    ['/reference-variants/#','/reference-patterns/#'].some((prefix)=>item.meta?.docsUrl === prefix + item.name.slice('variant-'.length))
       ? item.meta.docsUrl
       : null;
   const plateDocs = kind === 'block' && /^variant-illustration-(.+)-(plate-\d+)$/.exec(item.name);

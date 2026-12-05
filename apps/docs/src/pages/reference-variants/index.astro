@@ -1,6 +1,7 @@
 ---
 import { Button } from 'questui';
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import KeyboardGuideStudy from '../../components/reference-patterns/KeyboardGuideStudy.astro';
 import CodeResource from '../../components/catalog/CodeResource.astro';
 import ProgressStudy from '../../components/reference-patterns/ProgressStudy.astro';
 import DisclosureStudy from '../../components/reference-patterns/DisclosureStudy.astro';
@@ -53,7 +54,12 @@ import AttachmentStudy from '../../components/reference-patterns/AttachmentStudy
 import SpyStudy from '../../components/reference-patterns/SpyStudy.astro';
 import Extended from '../../components/reference-patterns/Extended.astro';
 import { families } from '../../lib/catalog/reference-variants.mjs';
-import { referenceVariantRegistry, variantRecipes } from '../../lib/registry-reference-variants.mjs';
+import { referenceVariantRegistry } from '../../lib/registry-reference-variants.mjs';
+const variants = families.flatMap(family=>family.variants);
+const referenceCount = variants.filter(entry=>entry.upstreamId).length;
+const installable = variants.filter(entry=>referenceVariantRegistry(entry.id));
+const readyCount = installable.filter(entry=>entry.upstreamId).length;
+const studyCount = installable.length - readyCount;
 const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
 ---
 <SiteLayout title="Reference variants" description="Working quesTUI variants inspired by ReUI and Hamur.">
@@ -69,7 +75,7 @@ const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
       <p class="tui-type-label text-terminal-accent">quesTUI / REFERENCE VARIANTS</p>
       <h1 class="tui-type-page">ReUI and Hamur</h1>
       <p>Browse live previews and individual screenshots. Related component links install shared building blocks, not the full composition. Additional quesTUI studies are shown separately from the matched upstream references.</p>
-      <p>{variantRecipes.length} exact installable variants. Look for “Install this variant” on completed entries.</p>
+      <p>{readyCount} of {referenceCount} matched variants have installable code. {studyCount > 0 && <>{studyCount} additional quesTUI {studyCount === 1 ? 'study is' : 'studies are'} installable. </>}Look for “Copy code” and “Install this variant” on completed entries.</p>
     </header>
     {sources.map(([key, name]) => <section id={key} class="tui-flow" aria-labelledby={key+'-title'}>
       <h2 class="tui-type-heading" id={key+'-title'}>{name}</h2>
@@ -93,6 +99,7 @@ const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
                     : family==='resizable' ? <ResizeStudy {id} {index} source={key} />
                     : family==='badge' ? <BadgeStudy {id} {index} source={key} />
                     : family==='separator' ? <SeparatorStudy {id} {index} source={key} />
+                    : family==='kbd'&&key==='reui' ? <KeyboardGuideStudy {id} {index} />
                     : family==='skeleton' ? <SkeletonStudy {index} />
                     : family==='spinner' ? <SpinnerStudy {index} source={key} />
                     : family==='label' ? <LabelStudy {id} {index} source={key} />
