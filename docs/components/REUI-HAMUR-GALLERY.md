@@ -29,3 +29,16 @@ The six ReUI separator recipes accept slot content, link destinations and
 descriptions, labeled rules, value rows, or a caller-provided summary total.
 They work without JavaScript. Summary values are supplied by the application,
 not calculated or sent by the component.
+
+## ReUI data grids and filters
+
+Ten source-matched recipes use quesTUI's native `DataGrid` and `FilterPanel`:
+row selection, sorting, resizing, pinning, column visibility, inline editing,
+removable filters, date windows, table filtering, and a disclosure filter builder.
+Each gallery entry offers its exact source closure and an individual screenshot.
+Pass real columns and rows. For bulk actions supply `selectionAction`; the native
+POST submits repeated IDs under `selectionName`. Handle `tui-grid-edit` in your
+host to save edits; the component itself does not persist anything.
+Filters can submit native GET requests to `filterAction` with named values;
+set `localFilters` for a bounded dataset already visible to the browser.
+Validate date bounds and action ownership again in the host.
