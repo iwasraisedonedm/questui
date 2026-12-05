@@ -1,9 +1,34 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+function extent(values: number[], includeZero = false) {
+  let lo = includeZero ? 0 : Infinity,
+    hi = includeZero ? 0 : -Infinity;
+  for (const value of values) {
+    if (Number.isFinite(value)) {
+      lo = Math.min(lo, value);
+      hi = Math.max(hi, value);
+    }
+  }
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { lo: 0, hi: 1 };
+  return { lo, hi };
+}
+function unit(value: number, lo: number, hi: number) {
+  if (lo === hi) return 0.5;
+  const scale = Math.max(Math.abs(lo), Math.abs(hi), 1);
+  return Math.max(0, Math.min(1, (value / scale - lo / scale) / (hi / scale - lo / scale)));
+}
+const palette = [
+  'var(--tui-accent)',
+  'var(--tui-success)',
+  'var(--tui-warning)',
+  'var(--tui-danger)',
+  'var(--tui-muted)',
+];
 type Own={label:string;data:{label:string;x:number;y:number;size:number}[]};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
 const {label,data,class:className,...attributes}=Astro.props;
-import {extent,unit,palette} from '../internal/visualization';
+
+
 const rows=data.filter(r=>Number.isFinite(r.x)&&Number.isFinite(r.y)&&Number.isFinite(r.size)&&r.size>=0);
 const x=extent(rows.map(r=>r.x)),y=extent(rows.map(r=>r.y));let peak=0;for(const r of rows)peak=Math.max(peak,r.size);
 const points=rows.map(r=>({label:r.label,x:44+unit(r.x,x.lo,x.hi)*244,y:136-unit(r.y,y.lo,y.hi)*104,r:peak?18*Math.sqrt(r.size/peak):0}));

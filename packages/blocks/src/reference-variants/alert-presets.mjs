@@ -1,0 +1,23 @@
+/** ReUI Alert structures, mapped to native quesTUI primitives. Content and actions are caller-owned. */
+export const alertPresets = /** @type {const} */ ([
+  { key: 'title-description', tone: 'info', icon: false, framing: 'standalone', content: 'both' },
+  { key: 'leading-icon', tone: 'info', icon: true, framing: 'standalone', content: 'both' },
+  { key: 'icon-actions', tone: 'info', icon: true, framing: 'standalone', content: 'both' },
+  { key: 'payment-failure', tone: 'danger', icon: true, framing: 'standalone', content: 'both' },
+  { key: 'info', tone: 'info', icon: true, framing: 'standalone', content: 'both' },
+  { key: 'success', tone: 'success', icon: true, framing: 'standalone', content: 'both' },
+  { key: 'warning', tone: 'warning', icon: true, framing: 'standalone', content: 'both' },
+  { key: 'error', tone: 'danger', icon: true, framing: 'standalone', content: 'both' },
+  { key: 'inverse', tone: 'inverse', icon: true, framing: 'standalone', content: 'both' },
+  { key: 'title-actions', tone: 'info', icon: true, framing: 'standalone', content: 'title' },
+  { key: 'description-actions', tone: 'info', icon: false, framing: 'standalone', content: 'description' },
+  { key: 'shared-frame', tone: 'info', icon: true, framing: 'shared', content: 'both' },
+  { key: 'stacked-frame', tone: 'success', icon: true, framing: 'stacked', content: 'both' },
+  { key: 'framed-actions', tone: 'info', icon: true, framing: 'shared', content: 'both' },
+  { key: 'inverse-upsell', tone: 'inverse', icon: true, framing: 'shared', content: 'both' },
+  { key: 'urgent-billing', tone: 'danger', icon: true, framing: 'shared', content: 'both' },
+  { key: 'service-status', tone: 'success', icon: true, framing: 'stacked', content: 'both' },
+  { key: 'feature-discovery', tone: 'info', icon: true, framing: 'shared', content: 'both' },
+  { key: 'direct-message', tone: 'info', icon: false, framing: 'shared', content: 'both' },
+  { key: 'comment-mention', tone: 'inverse', icon: false, framing: 'shared', content: 'both' },
+]).map((preset,index)=>({...preset,id:'reui-alert-'+(index+1)}));

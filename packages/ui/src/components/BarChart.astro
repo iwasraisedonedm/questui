@@ -1,6 +1,22 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import { extent, unit as toUnit } from '../internal/visualization';
+function extent(values: number[], includeZero = false) {
+  let lo = includeZero ? 0 : Infinity,
+    hi = includeZero ? 0 : -Infinity;
+  for (const value of values) {
+    if (Number.isFinite(value)) {
+      lo = Math.min(lo, value);
+      hi = Math.max(hi, value);
+    }
+  }
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { lo: 0, hi: 1 };
+  return { lo, hi };
+}
+function toUnit(value: number, lo: number, hi: number) {
+  if (lo === hi) return 0.5;
+  const scale = Math.max(Math.abs(lo), Math.abs(hi), 1);
+  return Math.max(0, Math.min(1, (value / scale - lo / scale) / (hi / scale - lo / scale)));
+}
 type Props = HTMLAttributes<'figure'> & {
   label: string;
   data: { label: string; value: number }[];

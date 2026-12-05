@@ -1,9 +1,27 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+function extent(values: number[], includeZero = false) {
+  let lo = includeZero ? 0 : Infinity,
+    hi = includeZero ? 0 : -Infinity;
+  for (const value of values) {
+    if (Number.isFinite(value)) {
+      lo = Math.min(lo, value);
+      hi = Math.max(hi, value);
+    }
+  }
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { lo: 0, hi: 1 };
+  return { lo, hi };
+}
+function unit(value: number, lo: number, hi: number) {
+  if (lo === hi) return 0.5;
+  const scale = Math.max(Math.abs(lo), Math.abs(hi), 1);
+  return Math.max(0, Math.min(1, (value / scale - lo / scale) / (hi / scale - lo / scale)));
+}
 type Props = HTMLAttributes<'figure'> & { label: string; texture?: 'solid' | 'dither'; strokeStyle?: 'solid' | 'dashed'; values: number[] };
 const { label, values, texture = 'solid', strokeStyle = 'solid', class: className, ...attributes } = Astro.props;
 const clean = values.filter(Number.isFinite);
-import { extent, unit } from '../internal/visualization';
+
+
 const {lo:low,hi:high}=extent(clean);
 const points = clean.map((v,i)=>({x:clean.length===1?60:2+i*116/(clean.length-1),y:high===low?16:30-unit(v,low,high)*28}));
 ---

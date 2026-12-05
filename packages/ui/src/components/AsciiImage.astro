@@ -1,8 +1,25 @@
 ---
 import type {HTMLAttributes} from 'astro/types';
+function luminanceChar(value: number, ramp: string) {
+  const chars = Array.from(ramp || ' .:-=+*#%@');
+  const v = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
+  return chars[Math.round(v * (chars.length - 1))];
+}
+function raster(rows: number[][], ramp = ' .:-=+*#%@') {
+  return rows
+    .slice(0, 80)
+    .map((row) =>
+      row
+        .slice(0, 160)
+        .map((v) => luminanceChar(v, ramp))
+        .join(''),
+    )
+    .join('\n');
+}
 type Own={label:string;pixels:number[][];ramp?:string};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
 const {label,pixels,ramp=' .:-=+*#%@',class:className,...attributes}=Astro.props;
-import {raster} from '../internal/character-graphics';const art=raster(pixels,ramp);
+
+const art=raster(pixels,ramp);
 ---
 <figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><pre role="img" aria-label={label} class="tui-b16-ascii">{art}</pre><figcaption class="text-xs text-terminal-muted">{label}</figcaption></figure>

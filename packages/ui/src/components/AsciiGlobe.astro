@@ -1,8 +1,14 @@
 ---
 import type {HTMLAttributes} from 'astro/types';
+const clampInt = (v: number, min: number, max: number, fallback: number) =>
+  Number.isFinite(v) ? Math.max(min, Math.min(max, Math.trunc(v))) : fallback;
+function grid(w: number, h: number, fn: (x: number, y: number) => string) {
+  return Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => fn(x, y)).join('')).join('\n');
+}
 type Own={label?:string;size?:number;longitude?:number};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own>&Own;
 const {label='Globe',size=17,longitude=0,class:className,...attributes}=Astro.props;
-import {clampInt,grid} from '../internal/character-graphics';const h=clampInt(size,7,39,17),w=h*2;const art=grid(w,h,(x,y)=>{const u=2*x/(w-1)-1,v=2*y/(h-1)-1,q=u*u+v*v;if(q>1)return ' ';const z=Math.sqrt(1-q),lat=Math.asin(v),lon=Math.atan2(u,z)+longitude;return q>.85?'@':Math.abs(Math.sin(lat*6))<.25||Math.abs(Math.sin(lon*6))<.22?'#':'.';});
+
+const h=clampInt(size,7,39,17),w=h*2;const art=grid(w,h,(x,y)=>{const u=2*x/(w-1)-1,v=2*y/(h-1)-1,q=u*u+v*v;if(q>1)return ' ';const z=Math.sqrt(1-q),lat=Math.asin(v),lon=Math.atan2(u,z)+longitude;return q>.85?'@':Math.abs(Math.sin(lat*6))<.25||Math.abs(Math.sin(lon*6))<.22?'#':'.';});
 ---
 <figure {...attributes} class:list={['min-w-0 border border-terminal-line bg-terminal-panel p-3',className]}><pre role="img" aria-label={label} class="tui-b16-ascii">{art}</pre></figure>
