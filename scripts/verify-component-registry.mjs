@@ -135,6 +135,7 @@ if (mode === 'registry' || mode === 'all') {
     'Built registry index',
   );
 
+  let standaloneComponents = 0;
   for (const { name, exportName } of manifestEntries) {
     const indexedItem = componentItems.find((item) => item.name === name);
     assert.equal(indexedItem.title, exportName, `Registry title for ${name} is incorrect`);
@@ -177,15 +178,19 @@ if (mode === 'registry' || mode === 'all') {
       `Built route for ${name} must contain the complete deterministic module closure`,
     );
     const targets = new Set(route.files.map((file) => file.target));
+    if (route.files.length === 1) standaloneComponents += 1;
     for (const file of route.files) {
-      for (const [, fragment] of file.content.matchAll(
-        /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.{1,2}\/[^'"]+)['"]/g,
-      )) {
+      for (const [, fragment] of file.content.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]/g)) {
+        if (!/^\.{1,2}\//.test(fragment)) {
+          assert.ok(fragment === 'astro' || fragment.startsWith('astro/'), `Non-Astro component import: ${name} -> ${fragment}`);
+          continue;
+        }
         const dependency = posix.normalize(posix.join(posix.dirname(file.target), fragment));
         assert.ok(targets.has(dependency), `Missing install dependency: ${name} -> ${dependency}`);
       }
     }
   }
+  console.log('Native source audit: ' + standaloneComponents + ' single-file components; the remaining components use local quesTUI files.');
 
   const { patterns: referencePatterns } = await readJson('apps/docs/dist/reference-patterns.json');
   const publishedVariants = referencePatterns.filter(({ production }) => production);
