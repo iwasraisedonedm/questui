@@ -1,0 +1,169 @@
+---
+type Props = {
+  popup?:boolean; range?:boolean; label:string; name:string; endName?:string; value?:string; endValue?:string;
+  month?:string; min?:string; max?:string; today?:string; form?:string; required?:boolean; disabled?:boolean;
+};
+const defaults = {popup:false,range:false};
+const {popup=defaults.popup,range=defaults.range,label,name,endName=name+'End',value,endValue,month,min,max,today,form,required,disabled}=Astro.props;
+const id='tui-hamur-day-'+crypto.randomUUID();
+---
+<tui-hamur-day class="block min-w-0 tui-frame tui-cell-inset tui-flow" data-anchor={month} data-today={today}>
+  <fieldset class="min-w-0 tui-flow" {disabled}>
+    <legend class="tui-label">{label}</legend>
+    <div class="day-fields">
+      <label class="tui-field"><span class="tui-label">{range?'Start date':'Date'}</span><input type="date" class="tui-control" data-day-start {name} {value} {min} {max} {required} {form} aria-describedby={id+'-status'}/></label>
+      {range&&<><span class="day-dash" aria-hidden="true">–</span><label class="tui-field"><span class="tui-label">End date</span><input type="date" class="tui-control" data-day-end name={endName} value={endValue} {min} {max} {required} {form} aria-describedby={id+'-status'}/></label></>}
+      <button type="button" class="tui-dev-button" data-day-clear aria-label={'Clear '+label} hidden>Clear</button>
+      {popup&&<button type="button" class="tui-dev-button" data-day-open aria-controls={id+'-panel'} aria-expanded="false" hidden>Choose {range?'dates':'date'}</button>}
+    </div>
+    <p id={id+'-status'} class="tui-type-meta" role="status" data-day-status hidden></p>
+    <section id={id+'-panel'} class="tui-flow tui-frame tui-cell-inset" aria-label={label+' calendar'} data-day-panel hidden>
+      <header class="tui-inline-flow">
+        <button type="button" class="tui-dev-button" data-day-step="-1" aria-label="Previous month">‹</button>
+        <button type="button" class="tui-dev-button" data-day-step="1" aria-label="Next month">›</button>
+        <span class="tui-type-meta" data-day-caption aria-live="polite"></span>
+      </header>
+      <div class="day-months" data-day-months></div>
+    </section>
+  </fieldset>
+</tui-hamur-day>
+<style>
+  .day-fields { display:flex; flex-wrap:wrap; align-items:end; gap:var(--tui-space-1); }
+  .day-fields input { max-inline-size:100%; min-inline-size:0; }
+  .day-dash { align-self:end; margin-block-end:var(--tui-space-1); }
+  .day-months { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:var(--tui-space-2); }
+  .day-months :global(table) { width:100%; table-layout:fixed; border-collapse:collapse; }
+  .day-months :global(th),.day-months :global(td) { text-align:center; }
+  .day-months :global(caption) { font-weight:600; text-align:start; }
+  .day-months :global(button) { inline-size:100%; min-block-size:24px; padding:0; border:1px solid transparent; font:inherit; }
+  .day-months :global(button:hover:not(:disabled)),.day-months :global(td[aria-selected=true] > button) { color:var(--tui-accent); background:var(--tui-raised); border-color:currentColor; }
+  .day-months :global(button:disabled) { opacity:.5; text-decoration:line-through; }
+  .day-months :global(button[aria-current=date]) { text-decoration:underline; }
+  .day-months :global(button[data-between]) { background:var(--tui-panel); border-block-end-color:var(--tui-accent); }
+  [hidden] { display:none!important; }
+</style>
+<script>
+  const day=(y:number,m:number,n:number)=>{const d=new Date(0);d.setUTCFullYear(y,m,n);return d;};
+  const key=(d:Date)=>d.toISOString().slice(0,10);
+  const shift=(d:Date,n:number)=>day(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+n);
+  const moveMonth=(d:Date,n:number,keepDay=false)=>{
+    const first=day(d.getUTCFullYear(),d.getUTCMonth()+n,1);
+    return keepDay?shift(first,Math.min(d.getUTCDate(),day(first.getUTCFullYear(),first.getUTCMonth()+1,0).getUTCDate())-1):first;
+  };
+  const parse=(s:string)=>{const [y,m,n]=s.split('-').map(Number);return day(y??0,(m??1)-1,n??1);};
+  const valid=(d:Date)=>d.getUTCFullYear()>=1&&d.getUTCFullYear()<=9999;
+  const fmt=(options:Intl.DateTimeFormatOptions)=>new Intl.DateTimeFormat(undefined,{...options,timeZone:'UTC',calendar:'gregory'});
+  class TuiHamurDay extends HTMLElement {
+    #ctrl?:AbortController;
+    connectedCallback(){
+      if(this.#ctrl)return;
+      const start=this.querySelector<HTMLInputElement>('[data-day-start]'),end=this.querySelector<HTMLInputElement>('[data-day-end]');
+      const panel=this.querySelector<HTMLElement>('[data-day-panel]'),grid=this.querySelector<HTMLElement>('[data-day-months]');
+      const trigger=this.querySelector<HTMLButtonElement>('[data-day-open]'),clear=this.querySelector<HTMLButtonElement>('[data-day-clear]');
+      const status=this.querySelector<HTMLElement>('[data-day-status]'),caption=this.querySelector<HTMLElement>('[data-day-caption]');
+      if(!start||!panel||!grid||!clear||!status||!caption)return;
+      this.#ctrl=new AbortController();const opts={signal:this.#ctrl.signal};
+      const now=new Date(),today=this.dataset.today??key(day(now.getFullYear(),now.getMonth(),now.getDate()));
+      const initial=parse(this.dataset.anchor||start.value||today);
+      let view=moveMonth(valid(initial)?initial:now,0),cursor='',pickingEnd=false,mutating=false;
+      const dateFormat=fmt({dateStyle:'full'}),monthFormat=fmt({month:'long',year:'numeric'});
+      const buttons=()=>Array.from(grid.querySelectorAll<HTMLButtonElement>('button[data-value]:not(:disabled)'));
+      const allowed=(s:string)=>!start.matches(':disabled')&&(!start.min||s>=start.min)&&(!start.max||s<=start.max);
+      const set=(field:HTMLInputElement,s:string)=>{
+        if(field.value===s)return;
+        field.value=s;
+        field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));
+      };
+      const validate=()=>{
+        const reversed=Boolean(start.value&&end?.value&&start.value>end.value);
+        const message=reversed?'End must not precede start.':end?(pickingEnd?'Choose the end date.':start.value&&end.value?'Selected '+start.value+' to '+end.value+'.':'Choose a start and end date.'):'';
+        end?.setCustomValidity(reversed?'End must not precede start.':'');
+        status.textContent=message;status.hidden=!message;
+        status.classList.toggle('text-terminal-danger',reversed);
+        clear.disabled=start.matches(':disabled')||(!start.value&&!end?.value);
+      };
+      const position=(s:string,focus=false)=>{
+        const all=buttons();
+        const target=all.find(b=>b.dataset.value===s)??all.find(b=>b.dataset.value===start.value)??all.find(b=>b.dataset.value===today)??all[0];
+        for(const b of all)b.tabIndex=b===target?0:-1;
+        cursor=target?.dataset.value??'';
+        if(focus)(target??panel.querySelector<HTMLButtonElement>('button:not(:disabled)'))?.focus();
+      };
+      const render=()=>{
+        validate();
+        caption.textContent=monthFormat.format(view);
+        const tables=[];
+        for(let offset=0;offset<(end?2:1);offset++){
+          const month=moveMonth(view,offset);if(!valid(month))break;
+          const table=document.createElement('table');table.setAttribute('role','grid');
+          table.setAttribute('aria-label',monthFormat.format(month));
+          if(end)table.setAttribute('aria-multiselectable','true');
+          table.createCaption().textContent=monthFormat.format(month);
+          const head=table.createTHead().insertRow(),body=table.createTBody();
+          for(const name of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']){
+            const th=document.createElement('th');th.scope='col';th.abbr=name;th.textContent=name.slice(0,2);head.append(th);
+          }
+          const first=shift(month,-((month.getUTCDay()+6)%7));
+          for(let w=0;w<6;w++){
+            const row=body.insertRow();
+            for(let i=0;i<7;i++){
+              const d=shift(first,w*7+i),cell=row.insertCell();
+              if(!valid(d)||d.getUTCMonth()!==month.getUTCMonth())continue;
+              const s=key(d),inside=Boolean(end?.value&&start.value&&s>start.value&&s<end.value);
+              const b=document.createElement('button');b.type='button';b.dataset.value=s;b.tabIndex=-1;b.textContent=String(d.getUTCDate());
+              b.setAttribute('aria-label',dateFormat.format(d));b.disabled=!allowed(s);
+              cell.setAttribute('aria-selected',String(s===start.value||s===end?.value||inside));
+              if(inside)b.dataset.between='';
+              if(s===today)b.setAttribute('aria-current','date');
+              cell.append(b);
+            }
+          }
+          tables.push(table);
+        }
+        grid.replaceChildren(...tables);position(cursor);
+        for(const b of panel.querySelectorAll<HTMLButtonElement>('[data-day-step]'))b.disabled=start.matches(':disabled')||!valid(moveMonth(view,Number(b.dataset.dayStep)));
+      };
+      const close=()=>{if(trigger){panel.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus();}};
+      const show=(s:string)=>{
+        if(!s)return;
+        const m=moveMonth(parse(s),0),next=moveMonth(view,end?1:0);
+        if(m<view||m>next)view=m;
+      };
+      const sync=()=>{if(!mutating){pickingEnd=false;show(start.value);render();}};
+      this.addEventListener('input',sync,opts);
+      start.form?.addEventListener('reset',()=>queueMicrotask(sync),opts);
+      clear.hidden=false;
+      clear.addEventListener('click',()=>{mutating=true;set(start,'');if(end)set(end,'');mutating=false;pickingEnd=false;render();start.focus();},opts);
+      if(trigger){trigger.hidden=false;trigger.addEventListener('click',()=>{
+        if(!panel.hidden){close();return;}
+        show(start.value);cursor=start.value;render();panel.hidden=false;trigger.setAttribute('aria-expanded','true');position(cursor,true);
+      },opts);}else panel.hidden=false;
+      grid.addEventListener('focusin',e=>{const b=e.target;if(b instanceof HTMLButtonElement&&b.dataset.value)position(b.dataset.value);},opts);
+      panel.addEventListener('click',e=>{
+        const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button'):null;if(!b||b.disabled)return;
+        const step=Number(b.dataset.dayStep);
+        if(step){view=moveMonth(view,step);cursor='';render();if(b.disabled)position(cursor,true);return;}
+        const s=b.dataset.value;if(!s)return;
+        mutating=true;
+        if(!end)set(start,s);
+        else if(!pickingEnd){set(start,s);set(end,'');pickingEnd=true;}
+        else {const a=start.value;set(start,a&&a<s?a:s);set(end,a&&a>s?a:s);pickingEnd=false;}
+        mutating=false;cursor=s;render();
+        if(trigger&&!pickingEnd)close();else position(s,true);
+      },opts);
+      panel.addEventListener('keydown',e=>{
+        if(e.key==='Escape'&&trigger){e.preventDefault();e.stopPropagation();close();return;}
+        const b=e.target;if(!(b instanceof HTMLButtonElement)||!b.dataset.value||e.altKey||e.ctrlKey||e.metaKey)return;
+        const d=parse(b.dataset.value),weekday=(d.getUTCDay()+6)%7;
+        const steps:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-weekday,End:6-weekday};
+        const next=e.key==='PageUp'?moveMonth(d,e.shiftKey?-12:-1,true):e.key==='PageDown'?moveMonth(d,e.shiftKey?12:1,true):Object.hasOwn(steps,e.key)?shift(d,steps[e.key]!):null;
+        if(!next)return;
+        e.preventDefault();if(!valid(next)||!allowed(key(next)))return;
+        cursor=key(next);show(cursor);render();position(cursor,true);
+      },opts);
+      render();
+    }
+    disconnectedCallback(){this.#ctrl?.abort();this.#ctrl=undefined;}
+  }
+  if(!customElements.get('tui-hamur-day'))customElements.define('tui-hamur-day',TuiHamurDay);
+</script>
