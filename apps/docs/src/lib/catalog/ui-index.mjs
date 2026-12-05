@@ -69,7 +69,7 @@ const nameKey = (name) =>
     .replace(/[^\p{L}\p{N}]/gu, '');
 
 /**
- * @typedef {{id: string, title: string, preview: string, registryUrl?: string, note?: string, screenshot?: string}} Item
+ * @typedef {{id: string, title: string, preview: string, registryUrl?: string, codeUrl?: string, note?: string, screenshot?: string}} Item
  * @typedef {Item & {section: string, group: string}} Entry
  */
 
@@ -182,6 +182,7 @@ export const uiDirectories = [
         id: kind + '/' + variant,
         title,
         preview,
+        codeUrl: '/code/page-' + kind + '-' + variant + '.json',
         section: 'Page types',
         group: label,
         note: route,
@@ -221,6 +222,7 @@ export const uiDirectories = [
       id: name,
       title,
       preview: '/starters/#' + name,
+      codeUrl: '/code/starter-' + name + '.json',
       section: 'Applications',
       group: title,
     })),

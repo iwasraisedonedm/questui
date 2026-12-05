@@ -1,6 +1,9 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import CodeResource from '../../components/catalog/CodeResource.astro';
+import screenshots from '../../lib/catalog/screenshots.json';
 import { pageGroups, pageVariants } from '../../../../../templates/publication/catalog.mjs';
+const pageImages = screenshots.pages as Record<string, string>;
 ---
 <SiteLayout title="Page layouts" description="Full-page Astro compositions from quesTUI.">
   <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
@@ -16,6 +19,7 @@ import { pageGroups, pageVariants } from '../../../../../templates/publication/c
         <ul class="tui-widget-body tui-flow" role="list">
           {group.variants.map(item=><li class="border-t border-terminal-line pt-2">
             <a class="font-semibold text-terminal-accent underline" href={item.preview}>{item.title}</a><p class="tui-type-meta">{item.description}</p>
+            <CodeResource registry={'/code/page-' + item.kind + '-' + item.variant + '.json'} label={item.title} screenshot={pageImages[item.kind + '/' + item.variant]} />
           </li>)}
         </ul>
       </section>)}
