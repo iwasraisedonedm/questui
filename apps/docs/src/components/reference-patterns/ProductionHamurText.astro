@@ -1,0 +1,10 @@
+---
+import HamurTextRecipe from '../../../../../packages/blocks/src/reference-variants/HamurTextRecipe.astro';
+import type {hamurTextPresets} from '../../../../../packages/blocks/src/reference-variants/hamur-text-presets.mjs';
+interface Props {kind:(typeof hamurTextPresets)[number]['hamurText']}
+const {kind}=Astro.props;
+const people=[{value:'ari',label:'Ari'},{value:'jo',label:'Jo'},{value:'sam',label:'Sam'}];
+const channels=[{value:'design',label:'Design'},{value:'builds',label:'Builds'},{value:'general',label:'General'}];
+---
+{kind==='masked'?<HamurTextRecipe {kind} label="Phone number" name="phone" value="(555) 123"/>
+ :<HamurTextRecipe {kind} label="Comment" name="comment" {people} {channels} />}
