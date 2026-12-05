@@ -1,0 +1,15 @@
+export const labelPresets = /** @type {const} */ ([
+ {id:'reui-label-1',title:'Labeled text input',labelLayout:'text'},
+ {id:'reui-label-2',title:'Labeled checkbox',labelLayout:'checkbox'},
+ {id:'reui-label-3',title:'Labeled textarea',labelLayout:'textarea'},
+ {id:'reui-label-4',title:'Disabled field label',labelLayout:'disabled'},
+ {id:'reui-label-5',title:'Required field label',labelLayout:'required'},
+ {id:'reui-label-6',title:'Optional field label',labelLayout:'optional'},
+ {id:'reui-label-7',title:'Field label with help disclosure',labelLayout:'help'},
+ {id:'reui-label-8',title:'Field label with badge',labelLayout:'badge'},
+ {id:'reui-label-9',title:'Field label with character counter',labelLayout:'counter'},
+ {id:'reui-label-10',title:'Field label with helper text',labelLayout:'helper'},
+ {id:'reui-label-11',title:'Email label with validation error',labelLayout:'error'},
+ {id:'reui-label-12',title:'Inline editable field label',labelLayout:'edit'},
+ {id:'reui-label-13',title:'Field label with status indicator',labelLayout:'status'},
+]);

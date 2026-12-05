@@ -75,7 +75,20 @@ class TuiCatalogSearch extends HTMLElement {
         if (request === this.sequence) status.textContent = 'Search is unavailable. Try again or use the categories below.';
       }
     };
-    form.addEventListener('submit', (event) => { event.preventDefault(); void run(); });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const url=new URL(location.href);
+      for(const [key,value] of [['q',query.value.trim()],['category',category.value]]){
+        if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
+      }
+      history.replaceState(history.state,'',url);
+      void run();
+    });
+    const initial=new URLSearchParams(location.search);
+    query.value=(initial.get('q')??'').slice(0,100);
+    const selected=initial.get('category');
+    if(selected&&Array.from(category.options).some(option=>option.value===selected))category.value=selected;
+    if(query.value||category.value)void run();
     let timer: ReturnType<typeof setTimeout>;
     query.addEventListener('input', (event) => { if (event instanceof InputEvent && event.isComposing) return; clearTimeout(timer); timer = setTimeout(() => void run(), 160); });
     category.addEventListener('change', () => { clearTimeout(timer); void run(); });
