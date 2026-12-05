@@ -72,3 +72,14 @@ Editable and username forms POST to the host `action`; pass hidden host fields
 in the `fields` slot and render the returned validation message with `error`.
 The hosted gallery does not simulate acceptance or store entered values.
 Date-time values remain local wall time; assign and validate the time zone in the host.
+
+## Hamur choices and tags
+
+Twelve matched choices now have exact single-file Astro recipes: checkbox,
+checkbox group, radio group, segmented controls, framed and native selects,
+two listbox presentations, two tag groups, and two tag-entry recipes. The
+multi-choice list uses genuine checkboxes, not a simulated ARIA listbox.
+Pass the actual field name and options and optionally associate each control with
+a host form via `form`. Multiple values submit under the same field name.
+Without JavaScript, native choices work, and tag inputs are ordinary editable fields.
+The host should discard blank tags and validate and deduplicate all submitted values.

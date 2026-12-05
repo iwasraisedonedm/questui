@@ -1,0 +1,24 @@
+---
+import type { ComponentProps } from 'astro/types';
+import HamurChoiceRecipe from '../../../../../packages/blocks/src/reference-variants/HamurChoiceRecipe.astro';
+type Field=ComponentProps<typeof HamurChoiceRecipe>;
+type Kind=NonNullable<Field['kind']>;
+interface Props {kind:Kind}
+const {kind}=Astro.props;
+const options=(...labels:string[])=>labels.map(label=>({value:label.toLowerCase(),label}));
+const fixtures={
+  checkbox:{label:'Notifications',name:'notice',options:options('Send release notes'),values:['send release notes']},
+  checks:{label:'Notify teams',name:'team',options:options('Operations','Platform','Support'),values:['platform']},
+  radios:{label:'Delivery channel',name:'channel',options:options('Inbox','Activity','Digest'),value:'activity'},
+  segments:{label:'Time window',name:'window',options:options('Day','Week','Month'),value:'week'},
+  'native-select':{label:'Country',name:'country',options:options('Canada','Japan','United States'),value:'japan'},
+  select:{label:'Fruit',name:'fruit',options:options('Apple','Pear','Plum'),value:'pear'},
+  listbox:{label:'Produce',name:'produce',options:[{value:'apple',label:'Apple',group:'Fruit'},{value:'blueberry',label:'Blueberry',group:'Fruit',disabled:true},{value:'carrot',label:'Carrot',group:'Vegetables'},{value:'peas',label:'Peas',group:'Vegetables'}],value:'apple'},
+  multiple:{label:'Toppings',name:'toppings',options:options('Onions','Peppers','Olives'),values:['onions','olives']},
+  'remove-tags':{label:'Active filters',name:'removeFilter',options:options('Review','Pinned','Unassigned')},
+  'select-tags':{label:'Pin filters',name:'filter',options:options('Review','Build','Pinned'),values:['review','pinned']},
+  tags:{label:'Topics',name:'topic',values:['Astro','Tailwind','Registry']},
+  'edit-tags':{label:'Edit topics',name:'editTopic',values:['Build','Review','Release'],hint:'Enter commits an edit. Duplicates are rejected.'},
+} satisfies Record<Kind,Field>;
+---
+<HamurChoiceRecipe {kind} {...fixtures[kind]} />
