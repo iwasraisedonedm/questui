@@ -1,16 +1,15 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Button from './Button.astro';
-import ScrollView from './ScrollView.astro';
 
 type Props = HTMLAttributes<'div'> & { label: string; rows?: number; follow?: boolean; jumpLabel?: string; live?: boolean };
-const { label, rows, follow = true, jumpLabel = 'Jump to latest', live = false, class: className, ...attributes } = Astro.props;
+const { label, rows, follow = true, jumpLabel = 'Jump to latest', live = false, class: className, tabindex=0, style, ...attributes } = Astro.props;
+const safeRows=typeof rows==='number'&&Number.isFinite(rows)?Math.max(1,rows):6;
 ---
 <tui-message-scroller class:list={['tui-message-scroller', className]} data-follow={String(follow)}>
-  <ScrollView {...attributes} {label} {rows} axis="vertical" data-scroll-messages>
+  <div {...attributes} data-scroll-messages role="region" aria-label={label} tabindex={tabindex} style={`--tui-scroll-rows:${safeRows}lh;${style ?? ""}`} class="tui-scroll-view tui-scroll-view--vertical">
     <div data-scroll-content role={live ? 'log' : undefined} aria-label={live ? label : undefined}><slot /></div>
-  </ScrollView>
-  <Button size="sm" variant="secondary" data-scroll-latest hidden>{jumpLabel}</Button>
+  </div>
+  <button type="button" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised tui-size-sm px-2.5 text-xs" data-scroll-latest hidden>{jumpLabel}</button>
 </tui-message-scroller>
 <script>
   class TuiMessageScroller extends HTMLElement {

@@ -1,16 +1,20 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Button from './Button.astro';
-import ClockReadout from './internal/ClockReadout.astro';
 type Props=HTMLAttributes<'div'>&{label:string;seconds?:number;mode?:'elapsed'|'countdown'|'clock'; timezone?:string; showSeconds?:boolean; showDate?:boolean; hour12?:boolean};
 const {label,seconds=0,mode='elapsed',timezone='UTC',showSeconds=true,showDate=false,hour12=false,class:className,...attributes}=Astro.props;
 const start=Number.isFinite(seconds)?Math.max(0,Math.min(3599999,Math.floor(seconds))):0;
 const format=(value:number)=>[Math.floor(value/3600),Math.floor(value/60)%60,value%60].map(n=>String(n).padStart(2,'0')).join(':');
+let zone=timezone;
+if(mode==='clock'){try{new Intl.DateTimeFormat('en',{timeZone:zone});}catch{zone='UTC';}}
 ---
-{mode==='clock' ? <div {...attributes} class:list={['tui-catalog-frame',className]}><ClockReadout {label} {timezone} {showSeconds} {showDate} {hour12} /></div> : <tui-timer class="tui-catalog-control" data-start={start} data-mode={mode}>
+{mode==='clock' ? <div {...attributes} class:list={['tui-catalog-frame',className]}><tui-wall-clock class="block min-w-0" data-zone={zone} data-seconds={String(showSeconds)} data-date={String(showDate)} data-hour12={String(hour12)}>
+  <strong>{label}</strong>
+  <p class="tui-type-meta text-terminal-muted">{zone}</p>
+  <time class="tui-time-readout tabular-nums">Live clock requires JavaScript.</time>
+</tui-wall-clock></div> : <tui-timer class="tui-catalog-control" data-start={start} data-mode={mode}>
   <div {...attributes} role="group" aria-label={label} class:list={['tui-catalog-frame',className]}>
     <strong>{label}</strong><div role="timer" data-timer-value class="tui-time-readout">{format(start)}</div>
-    <div data-timer-controls class="tui-catalog-actions" hidden><Button size="sm" data-timer-toggle>Start</Button><Button size="sm" variant="secondary" data-timer-reset>Reset</Button></div>
+    <div data-timer-controls class="tui-catalog-actions" hidden><button type="button" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-accent bg-terminal-accent text-terminal-bg hover:brightness-110 tui-size-sm px-2.5 text-xs" data-timer-toggle>Start</button><button type="button" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised tui-size-sm px-2.5 text-xs" data-timer-reset>Reset</button></div>
     <p role="status" class="sr-only" data-timer-status>Ready.</p>
   </div>
 </tui-timer>}
@@ -50,4 +54,43 @@ const format=(value:number)=>[Math.floor(value/3600),Math.floor(value/60)%60,val
     disconnectedCallback(){this.controller?.abort();this.controller=undefined;if(this.tick!==undefined)window.clearTimeout(this.tick);this.tick=undefined;}
   }
   if(!customElements.get('tui-timer'))customElements.define('tui-timer',TuiTimer);
+
+  class TuiWallClock extends HTMLElement {
+    private controller?: AbortController;
+    private timer?: number;
+    connectedCallback() {
+      if (this.controller) return;
+      const value = this.querySelector('time');
+      if (!value) return;
+      const seconds = this.dataset.seconds === 'true';
+      const display = new Intl.DateTimeFormat(undefined, {
+        timeZone: this.dataset.zone ?? 'UTC',
+        hour: '2-digit', minute: '2-digit',
+        ...(seconds ? {second:'2-digit'} as const : {}),
+        ...(this.dataset.date === 'true' ? {year:'numeric',month:'short',day:'numeric'} as const : {}),
+        hour12: this.dataset.hour12 === 'true',
+      });
+      const {signal} = (this.controller = new AbortController());
+      const interval = seconds ? 1000 : 60000;
+      const tick = () => {
+        if (this.timer !== undefined) window.clearTimeout(this.timer);
+        this.timer = undefined;
+        if (document.hidden) return;
+        const now = new Date();
+        value.dateTime = now.toISOString();
+        value.textContent = display.format(now);
+        this.timer = window.setTimeout(tick, interval - now.getTime() % interval + 20);
+      };
+      document.addEventListener('visibilitychange', tick, {signal});
+      tick();
+    }
+    disconnectedCallback() {
+      this.controller?.abort();
+      this.controller = undefined;
+      if (this.timer !== undefined) window.clearTimeout(this.timer);
+      this.timer = undefined;
+    }
+  }
+  if (!customElements.get('tui-wall-clock')) customElements.define('tui-wall-clock',TuiWallClock);
 </script>
+
