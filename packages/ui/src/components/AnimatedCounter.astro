@@ -1,7 +1,63 @@
 ---
 import type {HTMLAttributes} from 'astro/types';
-import TextMotion from './internal/TextMotion.astro';
 type Props=HTMLAttributes<'span'> & {value:number; from?:number; active?:boolean; duration?:number};
 const {value,from=0,active=false,duration=600,class:className,...attributes}=Astro.props;
+const ms=Number.isFinite(duration)?Math.max(100,Math.min(5000,duration)):600;
+const end=Number.isFinite(value)?Math.round(value):0;
+const start=Number.isFinite(from)?Math.round(from):0;
+const text=String(end);
 ---
-<span {...attributes} class:list={['tui-motion-animated-counter',className]}><TextMotion mode="counter" text={String(Number.isFinite(value)?Math.round(value):0)} {active} {duration} start={Number.isFinite(from)?Math.round(from):0} end={Number.isFinite(value)?Math.round(value):0}/></span>
+<span {...attributes} class:list={['tui-motion-animated-counter',className]}><tui-text-motion data-mode="counter" data-active={String(active)} style={'--tui-text-duration:'+ms+'ms'} data-duration={ms} data-start={start} data-end={end} class="tui-text-motion">
+  <span class="tui-motion-readable">{text}</span><span data-motion-display aria-hidden="true" hidden>{text}</span>
+</tui-text-motion></span>
+<script>
+  class TuiTextMotion extends HTMLElement {
+    private frame=0;
+    private run=0;
+    private media:MediaQueryList|null=null;
+    private display:HTMLElement|null=null;
+    private original='';
+    private stop=()=>{this.run++;cancelAnimationFrame(this.frame);this.frame=0;if(this.display){this.display.textContent=this.original;this.display.hidden=true;}this.removeAttribute('data-running');};
+    connectedCallback(){
+      this.display=this.querySelector<HTMLElement>('[data-motion-display]');
+      if(!this.display)return;
+      this.original=this.display.textContent??'';
+      this.media=matchMedia('(prefers-reduced-motion: reduce)');
+      this.media.addEventListener('change',this.stop);
+      this.addEventListener('tui-play',this.play);
+      if(this.dataset.active==='true')this.play();
+    }
+    disconnectedCallback(){this.stop();this.media?.removeEventListener('change',this.stop);this.removeEventListener('tui-play',this.play);}
+    private play=()=>{
+      this.stop();
+      if(this.media?.matches||matchMedia('(forced-colors: active)').matches||!this.display)return;
+      const mode=this.dataset.mode, run=this.run;
+      if(mode==='cursor'||mode==='glitch'){
+        this.setAttribute('data-running','');
+        this.frame=requestAnimationFrame(()=>{
+          const target=mode==='cursor'?this.querySelector('[data-motion-cursor]'):this.querySelector('.tui-motion-readable');
+          const animation=target?.getAnimations()[0];
+          if(animation)animation.finished.then(()=>{if(this.run===run)this.stop();},()=>{});else this.stop();
+        });
+        return;
+      }
+      const display=this.display, duration=Number(this.dataset.duration)||600;
+      const chars=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(this.original),part=>part.segment):Array.from(this.original), started=performance.now();
+      this.setAttribute('data-running','');display.hidden=false;
+      const glyphs=mode==='reveal'?chars.map(ch=>{const span=document.createElement('span');span.textContent=ch;span.style.opacity='0';return span;}):[];
+      if(mode==='reveal')display.replaceChildren(...glyphs);
+      const tick=(now:number)=>{
+        if(this.run!==run)return;
+        const p=Math.min(1,(now-started)/duration), count=Math.floor(chars.length*p);
+        if(mode==='typewriter')display.textContent=chars.slice(0,count).join('');
+        else if(mode==='reveal')glyphs.forEach((glyph,i)=>{glyph.style.opacity=String(Math.max(0,Math.min(1,p*chars.length-i)));});
+        else if(mode==='scramble')display.textContent=chars.map((ch,i)=>i<count||/\s/.test(ch)?ch:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[(i*13+Math.floor(p*20)*7)%36]).join('');
+        else if(mode==='counter'){const a=Number(this.dataset.start),b=Number(this.dataset.end);display.textContent=Number.isFinite(a)&&Number.isFinite(b)?String(Math.round(a+(b-a)*p)):this.original;}
+        else display.textContent=this.original;
+        if(p<1)this.frame=requestAnimationFrame(tick);else this.stop();
+      };
+      this.frame=requestAnimationFrame(tick);
+    };
+  }
+  if(!customElements.get('tui-text-motion'))customElements.define('tui-text-motion',TuiTextMotion);
+</script>
