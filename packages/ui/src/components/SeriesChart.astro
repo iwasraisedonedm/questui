@@ -1,7 +1,29 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import ChartInspection from '../internal/ChartInspection.astro';
-import { extent, palette, unit } from '../internal/visualization';
+function extent(values: number[], includeZero = false) {
+  let lo = includeZero ? 0 : Infinity,
+    hi = includeZero ? 0 : -Infinity;
+  for (const value of values) {
+    if (Number.isFinite(value)) {
+      lo = Math.min(lo, value);
+      hi = Math.max(hi, value);
+    }
+  }
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { lo: 0, hi: 1 };
+  return { lo, hi };
+}
+const palette = [
+  'var(--tui-accent)',
+  'var(--tui-success)',
+  'var(--tui-warning)',
+  'var(--tui-danger)',
+  'var(--tui-muted)',
+];
+function unit(value: number, lo: number, hi: number) {
+  if (lo === hi) return 0.5;
+  const scale = Math.max(Math.abs(lo), Math.abs(hi), 1);
+  return Math.max(0, Math.min(1, (value / scale - lo / scale) / (hi / scale - lo / scale)));
+}
 
 type Series = { key:string; label:string };
 type Sample = { label:string; values:Record<string, number | null | undefined> };
@@ -73,4 +95,34 @@ const id='series-'+crypto.randomUUID();
     </details>
   </> : <p class="tui-type-meta">No values available.</p>}
 </figure>
-{inspect && <ChartInspection />}
+
+
+<script>
+  function enhanceCharts() {
+    for (const chart of document.querySelectorAll<HTMLElement>('[data-chart-inspection]:not([data-chart-ready])')) {
+      const controls=chart.querySelector<HTMLElement>('[data-chart-controls]');
+      const input=controls?.querySelector('input');
+      const readout=controls?.querySelector('[data-chart-readout]');
+      const cursor=chart.querySelector('[data-chart-cursor]');
+      const rows=chart.querySelectorAll<HTMLTableRowElement>('[data-chart-sample]');
+      const headers=Array.from(chart.querySelectorAll('thead th')).slice(1);
+      const cursorY=cursor?.getAttribute('data-chart-cursor');
+      if (!controls||!input||!readout||!cursor||!rows.length||!cursorY) continue;
+      const update=()=>{
+        const row=rows[input.valueAsNumber];
+        if (!row) return;
+        const text=[row.cells[0].textContent?.trim(),...headers.map((h,i)=>h.textContent?.trim()+': '+row.cells[i+1]?.textContent?.trim())].join(' · ');
+        readout.textContent=text;
+        input.setAttribute('aria-valuetext',text);
+        cursor.setAttribute('d','M'+row.dataset.position+' '+cursorY);
+      };
+      input.addEventListener('input',update);
+      update();
+      cursor.removeAttribute('visibility');
+      controls.hidden=false;
+      chart.dataset.chartReady='';
+    }
+  }
+  enhanceCharts();
+  document.addEventListener('astro:page-load',enhanceCharts);
+</script>

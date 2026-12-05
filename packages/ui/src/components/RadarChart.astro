@@ -1,10 +1,13 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import ChartTexture from '../internal/ChartTexture.astro';
 type Own={label:string;texture?:'solid' | 'dither' | 'hatched' | 'stepped';data:{label:string;value:number;comparisonValue?:number}[];max?:number;primaryLabel?:string;comparisonLabel?:string};
 type Props=Omit<HTMLAttributes<'figure'>,keyof Own> & Own;
 const {label,data,max=100,texture='solid',primaryLabel='Primary',comparisonLabel,class:className,...attributes}=Astro.props;
-import {finiteRows,polar} from '../internal/visualization';
+type Datum = { label: string; value: number };
+const finiteRows = <T extends Datum>(rows: T[]) => rows.filter((r) => Number.isFinite(r.value));
+function polar(cx: number, cy: number, r: number, a: number) {
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+}
 const rows=finiteRows(data);const limit=Number.isFinite(max)&&max>0?max:100;
 const angle=(i:number)=>-Math.PI/2+i*2*Math.PI/Math.max(1,rows.length);
 const polygon=(level:number)=>rows.map((_,i)=>polar(120,120,88*level,angle(i)).join(',')).join(' ');
@@ -15,4 +18,16 @@ const secondary=comparisonLabel&&rows.length>=3&&rows.every(row=>numeric(row.com
 const comparisonPoints=secondary?rows.map((r,i)=>polar(120,120,88*Math.max(0,Math.min(1,(r.comparisonValue??0)/limit)),angle(i)).join(',')).join(' '):undefined;
 const textureId = texture !== 'solid' ? 'tui-chart-' + crypto.randomUUID() : undefined;
 ---
-<figure {...attributes} data-chart-texture={texture} class:list={['tui-chart','min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{rows.length>=3?<svg viewBox="0 0 240 240" aria-hidden="true" class="tui-chart__svg">{textureId && <defs><ChartTexture id={textureId} mode={texture === 'solid' ? undefined : texture} /></defs>}{[.25,.5,.75,1].map(level=><polygon points={polygon(level)} fill="none" stroke="var(--tui-line)"/>)}{axes.map(a=><line x1="120" y1="120" x2={a[0]} y2={a[1]} stroke="var(--tui-line)"/>)}<polygon points={points} fill={textureId ? `url(#${textureId})` : 'var(--tui-accent)'} fill-opacity={textureId ? '.7' : '.2'} stroke="var(--tui-accent)" stroke-width="2"/>{comparisonPoints&&<polygon data-radar-comparison points={comparisonPoints} fill="none" stroke="var(--tui-success)" stroke-width="2" stroke-dasharray="4 3"/>}{axes.map((a,i)=><text x={120+(a[0]-120)*1.15} y={120+(a[1]-120)*1.15} text-anchor="middle" dominant-baseline="middle" fill="var(--tui-fg)" font-size="9">{i+1}</text>)}</svg>:<p class="text-xs text-terminal-muted">At least three dimensions are required.</p>}{comparisonLabel&&<p class="tui-type-meta">Solid: {primaryLabel} · Dashed: {comparisonLabel}{!secondary&&' (comparison has missing data)'}</p>}<ol class="grid gap-1 text-xs">{rows.map(r=><li>{r.label}: {r.value} / {limit}{comparisonLabel&&' · '+(numeric(r.comparisonValue)?r.comparisonValue+' / '+limit:'not available')}</li>)}</ol><details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">{comparisonLabel?primaryLabel:'Value'}</th>{comparisonLabel&&<th scope="col">{comparisonLabel}</th>}</tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.value}</td>{comparisonLabel&&<td>{numeric(r.comparisonValue)?r.comparisonValue:'—'}</td>}</tr>)}</tbody></table></div></details></figure>
+<figure {...attributes} data-chart-texture={texture} class:list={['tui-chart','min-w-0 border border-terminal-line bg-terminal-panel p-2',className]}><figcaption class="mb-2 text-xs font-semibold">{label}</figcaption>{rows.length>=3?<svg viewBox="0 0 240 240" aria-hidden="true" class="tui-chart__svg">{textureId && <defs><pattern id={textureId} width="6" height="6" patternUnits="userSpaceOnUse">
+  {texture === 'hatched'
+    ? <path class="tui-chart-texture-hatch" d={'M-2 4L2 8M0 0L6 6M4 -2L8 2'} fill="none" stroke={'var(--tui-accent)'} stroke-width="1" />
+    : <path class="tui-chart-texture-ink" d={texture === 'stepped' ? 'M0 0h4v2H0z M2 3h4v2H2z' : 'M0 0h2v2H0z M3 3h2v2H3z'} fill={'var(--tui-accent)'} shape-rendering="crispEdges" />
+  }
+</pattern></defs>}{[.25,.5,.75,1].map(level=><polygon points={polygon(level)} fill="none" stroke="var(--tui-line)"/>)}{axes.map(a=><line x1="120" y1="120" x2={a[0]} y2={a[1]} stroke="var(--tui-line)"/>)}<polygon points={points} fill={textureId ? `url(#${textureId})` : 'var(--tui-accent)'} fill-opacity={textureId ? '.7' : '.2'} stroke="var(--tui-accent)" stroke-width="2"/>{comparisonPoints&&<polygon data-radar-comparison points={comparisonPoints} fill="none" stroke="var(--tui-success)" stroke-width="2" stroke-dasharray="4 3"/>}{axes.map((a,i)=><text x={120+(a[0]-120)*1.15} y={120+(a[1]-120)*1.15} text-anchor="middle" dominant-baseline="middle" fill="var(--tui-fg)" font-size="9">{i+1}</text>)}</svg>:<p class="text-xs text-terminal-muted">At least three dimensions are required.</p>}{comparisonLabel&&<p class="tui-type-meta">Solid: {primaryLabel} · Dashed: {comparisonLabel}{!secondary&&' (comparison has missing data)'}</p>}<ol class="grid gap-1 text-xs">{rows.map(r=><li>{r.label}: {r.value} / {limit}{comparisonLabel&&' · '+(numeric(r.comparisonValue)?r.comparisonValue+' / '+limit:'not available')}</li>)}</ol><details class="tui-chart__data"><summary>Data table</summary><div class="overflow-x-auto"><table><thead><tr><th scope="col">Label</th><th scope="col">{comparisonLabel?primaryLabel:'Value'}</th>{comparisonLabel&&<th scope="col">{comparisonLabel}</th>}</tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r.label}</th><td>{r.value}</td>{comparisonLabel&&<td>{numeric(r.comparisonValue)?r.comparisonValue:'—'}</td>}</tr>)}</tbody></table></div></details></figure>
+
+<style>
+  @media (forced-colors: active) {
+    .tui-chart-texture-ink { fill: CanvasText; }
+    .tui-chart-texture-hatch { stroke: CanvasText; }
+  }
+</style>
