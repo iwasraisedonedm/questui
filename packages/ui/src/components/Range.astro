@@ -1,6 +1,5 @@
 ---
-import type { ComponentProps } from 'astro/types';
-import Slider from './Slider.astro';
+import type { HTMLAttributes } from 'astro/types';
 
 type Pair = readonly [number, number];
 type BandProps = {
@@ -20,7 +19,7 @@ type BandProps = {
   presets?: readonly {label: string; values: Pair}[];
   distribution?: {label: string; bins: readonly {label: string; count: number}[]};
 };
-type SingleProps = ComponentProps<typeof Slider> & {mode?: 'single'};
+type SingleProps = Omit<HTMLAttributes<'input'>, 'type'> & { label: string; value?: number; min?: number; max?: number; step?: number; showValue?: boolean; unit?: string; appearance?:'track'|'dial'; orientation?:'horizontal'|'vertical'; tone?:'accent'|'success'|'warning'|'danger'; numberLabel?:string; valueLabels?:{value:number; label:string; glyph?:string}[] } & {mode?: 'single'};
 type Props = BandProps | SingleProps;
 const props = Astro.props;
 const band = props.mode === 'band' ? props : undefined;
@@ -39,8 +38,35 @@ const values = band ? ordered(band.values) : [min,max];
 const labels = band?.labels ?? ['Minimum', 'Maximum'];
 const bins = band?.distribution?.bins ?? [];
 const peak = bins.reduce((n, bin) => Math.max(n, bin.count), 1);
+const { label, value = 50, min: singleMin = 0, max: singleMax = 100, step: singleStep = 1, showValue = true, unit = '', appearance='track', orientation='horizontal', tone='accent', numberLabel, valueLabels=[], id: singleId, class: className, ...attributes } = single ?? {label:"Range"};
+const scale=valueLabels.filter(entry=>Number.isFinite(entry.value)&&entry.label.trim());
+const inputId = singleId ?? `tui-slider-${crypto.randomUUID()}`;
+const legendId=scale.length?inputId+'-scale':undefined;
+const singleValues=JSON.stringify(scale);
+const inputDescription=[attributes['aria-describedby'],legendId].filter(Boolean).join(' ')||undefined;
+
 ---
-{single && <Slider {...single} />}
+{single && <div class:list={['tui-slider', className]} data-slider-ratings={scale.length?singleValues:undefined}>
+  <div class="tui-slider-label-row">
+    <label for={inputId} class="tui-label">{label}</label>
+    {scale.length>0&&<span hidden aria-hidden="true" class="tui-slider-reaction" data-tui-range-slider-reaction></span>}
+    {showValue && <output for={inputId} hidden data-tui-range-slider-output={inputId} data-unit={unit}>{value}{unit}</output>}
+  </div>
+  {appearance==='dial'&&<div class="tui-slider-dial" aria-hidden="true" data-tui-range-slider-dial hidden>
+    <svg viewBox="0 -8 120 96" focusable="false">
+      <path d="M 22,73 A 48,48 0 1 1 98,73" pathLength="100" fill="none" stroke="var(--tui-control-line)" stroke-width="5"/>
+      <path d="M 22,73 A 48,48 0 1 1 98,73" pathLength="100" fill="none" stroke="var(--tui-accent)" stroke-width="5" stroke-dasharray="0 100" data-tui-dial-arc/>
+    </svg>
+  </div>}
+  <input {...attributes} data-slider-orientation={orientation} data-slider-tone={tone} aria-orientation={orientation === 'vertical' ? orientation : attributes['aria-orientation']} aria-describedby={inputDescription} id={inputId} data-tui-range-slider={inputId} type="range" min={singleMin} max={singleMax} step={singleStep} value={value} />
+  {numberLabel&&<div hidden data-tui-range-slider-companion class="tui-slider-companion">
+    <label for={inputId+'-companion'} class="tui-label">{numberLabel}</label>
+    <input type="number" id={inputId+'-companion'} class="tui-control" min={singleMin} max={singleMax} step={singleStep} {value} disabled required form={attributes.form} data-tui-range-slider-number/>
+  </div>}
+  {legendId&&<ul id={legendId} class="tui-slider-scale" role="list" aria-label={label+' scale'}>
+    {scale.map(entry=><li>{entry.value}: {entry.label}</li>)}
+  </ul>}
+</div>}
 {band && <tui-range-band class:list={['tui-range-band',band.class]} data-unit={band.unit}>
   <fieldset id={id} disabled={band.disabled} class="band-fields">
     <legend class="tui-label">{band.label}</legend>
@@ -200,5 +226,106 @@ const peak = bins.reduce((n, bin) => Math.max(n, bin.count), 1);
     .band-bars span { flex:1; min-inline-size:0; block-size:var(--bin-height); background:var(--tui-muted); }
     .band-bars [data-active] { background:var(--tui-accent); }
     .band-fields:disabled .band-track { opacity:.55; cursor:default; }
+  }
+</style>
+
+<script>
+  const updateSliderOutput = (input: HTMLInputElement) => {
+    const root=input.closest('.tui-slider');
+    const output = root?.querySelector<HTMLOutputElement>('[data-tui-range-slider-output]');
+    const scale: {value:number;label:string;glyph?:string}[]=JSON.parse(root?.getAttribute('data-slider-ratings')??'[]');
+    const entry=scale.find(item=>item.value===input.valueAsNumber);
+    const reaction=root?.querySelector<HTMLElement>('[data-tui-range-slider-reaction]');
+    if(reaction){
+      const glyph=entry?.glyph??'';
+      const changed=Boolean(glyph && reaction.textContent!==glyph && !reaction.hidden);
+      reaction.textContent=glyph;
+      reaction.hidden=!glyph;
+      if(changed&&matchMedia('(prefers-reduced-motion:no-preference) and (forced-colors:none)').matches){
+        reaction.getAnimations().forEach(animation=>animation.cancel());
+        const duration=parseFloat(getComputedStyle(reaction).getPropertyValue('--tui-motion-normal'))||0;
+        if(duration)reaction.animate([{transform:'scale(.8)'},{transform:'scale(1)'}],{duration,easing:'ease-out'});
+      }
+    }
+    if(scale.length){
+      if(entry)input.setAttribute('aria-valuetext',entry.label);
+      else input.removeAttribute('aria-valuetext');
+    }
+    const number=root?.querySelector<HTMLInputElement>('[data-tui-range-slider-number]');
+    if(number){
+      const existing=input.value!==number.value;
+      if(existing)number.value=input.value;
+    }
+    if (output){
+      const text=entry?.label??input.value + (output.dataset.unit ?? '');
+      if(output.value!==text)output.value=text;
+      output.hidden=false;
+    }
+    const dial=root?.querySelector<HTMLElement>('[data-tui-range-slider-dial]');
+    const arc=dial?.querySelector('[data-tui-dial-arc]');
+    if(dial&&arc){
+      const min=Number(input.min), max=Number(input.max), amount=(input.valueAsNumber-min)/(max-min)*100;
+      arc.setAttribute('stroke-dasharray',(Number.isFinite(amount)?Math.max(0,Math.min(100,amount)):0)+' 100');
+      dial.hidden=false;
+    }
+  };
+  function mountSliders(){
+    for(const input of document.querySelectorAll<HTMLInputElement>('[data-tui-range-slider]')){
+      updateSliderOutput(input);
+      const companion=input.closest('.tui-slider')?.querySelector<HTMLElement>('[data-tui-range-slider-companion]');
+      if(companion){
+        const number=companion.querySelector('input');
+        if(number)number.disabled=input.matches(':disabled');
+        companion.hidden=false;
+      }
+    }
+  }
+  mountSliders();
+  document.addEventListener('astro:page-load',mountSliders);
+  document.addEventListener('change',event=>{
+    const number=event.target;
+    if(!(number instanceof HTMLInputElement)||!number.matches('[data-tui-range-slider-number]'))return;
+    const input=number.closest('.tui-slider')?.querySelector<HTMLInputElement>('[data-tui-range-slider]');
+    if(!input||input.matches(':disabled')||!number.validity.valid||!Number.isFinite(number.valueAsNumber))return;
+    input.value=number.value;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  document.addEventListener('input', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.matches('[data-tui-range-slider]')) return;
+    updateSliderOutput(input);
+  });
+  document.addEventListener('reset', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    window.setTimeout(() => {
+      [...form.elements].forEach((control) => {
+        if (control instanceof HTMLInputElement && control.matches('[data-tui-range-slider]')) updateSliderOutput(control);
+      });
+    }, 0);
+  });
+</script>
+<style>
+  [data-slider-orientation="vertical"] {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    inline-size: 10rem;
+    block-size: var(--tui-density-control);
+  }
+  [data-slider-tone="success"] { accent-color: var(--tui-success); }
+  [data-slider-tone="warning"] { accent-color: var(--tui-warning); }
+  [data-slider-tone="danger"] { accent-color: var(--tui-danger); }
+  .tui-slider-label-row { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:var(--tui-space-1); }
+  .tui-slider-companion:not([hidden]) { display:grid; min-inline-size:0; gap:var(--tui-space-1); }
+  .tui-slider-companion input { min-inline-size:0; inline-size:100%; }
+  .tui-slider-scale { display:flex; flex-wrap:wrap; gap:var(--tui-space-1) var(--tui-space-2); list-style:none; padding:0; color:var(--tui-muted); font-size:var(--tui-type-xs); }
+  .tui-slider-reaction { font-size:var(--tui-type-lg); }
+  .tui-slider-label-row output { font-variant-numeric:tabular-nums; }
+  .tui-slider-dial:not([hidden]) { display:grid; place-items:center; background:var(--tui-bg); border:var(--tui-geometry-border) solid var(--tui-line); }
+  .tui-slider-dial svg { display:block; inline-size:min(100%,9rem); block-size:auto; }
+  @media (forced-colors:active) {
+    .tui-slider-dial path { stroke:GrayText; }
+    .tui-slider-dial [data-tui-dial-arc] { stroke:Highlight; }
   }
 </style>

@@ -1,8 +1,5 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Table from './Table.astro';
-import Progress from './Progress.astro';
-import Button from './Button.astro';
 
 type Option = { value: string; label: string; disabled?: boolean; detail?: string };
 type Props = HTMLAttributes<'fieldset'> & {
@@ -29,7 +26,7 @@ const completed=options.filter(option=>values.includes(option.value)).length;
 ---
 <fieldset {...attributes} form={form} class:list={['tui-selection-group', `tui-selection-group--${orientation}`, layout!=='choices'&&'tui-collection-group', className]}>
   <legend class="tui-label">{legend}</legend>
-  {layout==='table'?<Table caption={tableLabels?.caption ?? legend} compact>
+  {layout==='table'?<div class="tui-table-wrap"><table class="tui-table tui-table--compact"><caption>{tableLabels?.caption ?? legend}</caption>
     <thead><tr><th scope="col">
       {tableLabels?.selection ?? 'Select'}
       {selectAllLabel&&<tui-check-all hidden>
@@ -40,11 +37,11 @@ const completed=options.filter(option=>values.includes(option.value)).length;
       <td><label class="tui-selection-choice"><input {...field(option)} /><span class="sr-only">{'Select '+option.label}</span></label></td>
       <th scope="row">{option.label}</th><td>{option.detail}</td>
     </tr>)}</tbody>
-  </Table>:<>
+  </table></div>:<>
     {(selectAllLabel||layout==='tasks')&&<tui-check-all hidden>
       {selectAllLabel&&<label class="tui-selection-choice"><input type="checkbox" data-tui-check-master/><span>{selectAllLabel}</span></label>}
       {layout==='tasks'&&<div class="tui-task-progress">
-        <Progress label={progressLabel} value={completed} max={Math.max(1,options.length)} data-tui-task-progress/>
+        <progress data-tui-task-progress value={completed} max={Math.max(1,options.length)} aria-label={progressLabel} class="tui-progress"></progress>
         <span class="tui-type-meta" data-tui-task-count>{completed+' / '+options.length}</span>
       </div>}
     </tui-check-all>}
@@ -54,7 +51,7 @@ const completed=options.filter(option=>values.includes(option.value)).length;
       </ul>
       <p class="tui-type-meta" hidden={options.length>0} data-tui-task-empty>{emptyText}</p>
       {clearCompleted&&<div class="tui-inline-flow">
-        <Button type="submit" size="sm" variant="outline" name={clearCompleted.name} value={clearCompleted.value} form={form}>{clearCompleted.label}</Button>
+        <button type="submit" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-control-line bg-transparent text-terminal-fg hover:bg-terminal-raised tui-size-sm px-2.5 text-xs" name={clearCompleted.name} value={clearCompleted.value} form={form}>{clearCompleted.label}</button>
       </div>}
     </>:framedOptions?<div class="tui-frame tui-cell-inset tui-flow">
       {options.map(option=><label class="tui-selection-choice"><input {...field(option)} /><span>{option.label}</span></label>)}

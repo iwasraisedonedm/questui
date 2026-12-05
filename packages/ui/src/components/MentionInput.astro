@@ -1,16 +1,14 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Button from './Button.astro';
-import Label from './Label.astro';
-import Textarea from './Textarea.astro';
 type Props=HTMLAttributes<'textarea'>&{label:string;options:{handle:string;label:string}[];name:string;value?:string};
 const {label,options,class:className,id=`tui-mention-${crypto.randomUUID()}`,...attributes}=Astro.props;
+const {rows=4,value,...textareaAttributes}=attributes;
 const handles=options.filter(option=>/^[a-zA-Z0-9_.-]+$/.test(option.handle));
 ---
 <tui-mention-input class="tui-catalog-control"><div class:list={['tui-catalog-frame',className]}>
-  <Label for={id}>{label}</Label><Textarea {...attributes} {id} data-mention-text />
+  <label for={id} class="tui-label">{label}</label><textarea {...textareaAttributes} {id} {rows} data-mention-text class="w-full border border-terminal-control-line bg-terminal-bg text-terminal-fg placeholder:text-terminal-muted tui-native-field resize-y min-h-24 px-3 py-2 text-sm">{value}</textarea>
   {handles.length>0&&<details data-mention-menu hidden><summary>Insert mention</summary>
-    <div class="tui-catalog-actions">{handles.map(option=><Button size="sm" variant="secondary" data-handle={option.handle} aria-label={`Mention ${option.label}`}>@{option.handle}</Button>)}</div>
+    <div class="tui-catalog-actions">{handles.map(option=><button type="button" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none tui-size-sm px-2.5 text-xs border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised" data-handle={option.handle} aria-label={`Mention ${option.label}`}>@{option.handle}</button>)}</div>
   </details>}
 </div></tui-mention-input>
 <script>

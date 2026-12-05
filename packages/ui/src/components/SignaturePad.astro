@@ -1,19 +1,16 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Button from './Button.astro';
-import Input from './Input.astro';
-import Label from './Label.astro';
 type Props=HTMLAttributes<'fieldset'>&{label:string;name:string;form?:string};
 const {label,name,form,class:className,...attributes}=Astro.props;
 const id=`tui-sign-${crypto.randomUUID()}`;
 ---
 <tui-signature-pad class="tui-catalog-control"><fieldset {...attributes} class:list={['tui-catalog-frame',className]}><legend class="tui-label">{label}</legend>
-  <div class="tui-field"><Label for={id}>Type your name</Label><Input {id} name={name} {form} autocomplete="name" /></div>
+  <div class="tui-field"><label for={id} class="tui-label">Type your name</label><input {id} name={name} {form} autocomplete="name" class="w-full border border-terminal-control-line bg-terminal-bg text-terminal-fg placeholder:text-terminal-muted tui-native-field tui-size-md px-3 py-2 text-sm" /></div>
   <div data-sign-drawing hidden class="tui-catalog-frame">
     <p>Or draw a mark using a pointer. Nothing is sent until the surrounding form is submitted.</p>
     <svg viewBox="0 0 600 224" data-sign-surface class="tui-sign-surface" aria-hidden="true"></svg>
     <input type="hidden" name={name+'Drawing'} {form} data-sign-value />
-    <div class="tui-catalog-actions"><Button size="sm" variant="secondary" data-sign-undo disabled>Undo stroke</Button><Button size="sm" variant="secondary" data-sign-clear disabled>Clear drawing</Button></div>
+    <div class="tui-catalog-actions"><button type="button" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none tui-size-sm px-2.5 text-xs border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised" data-sign-undo disabled>Undo stroke</button><button type="button" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none tui-size-sm px-2.5 text-xs border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised" data-sign-clear disabled>Clear drawing</button></div>
   </div>
 </fieldset></tui-signature-pad>
 <script>
