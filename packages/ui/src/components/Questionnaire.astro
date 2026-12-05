@@ -1,9 +1,5 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Button from './Button.astro';
-import CheckboxGroup from './CheckboxGroup.astro';
-import Radio from './Radio.astro';
-import Textarea from './Textarea.astro';
 
 type Option = { value: string; label: string; disabled?: boolean };
 type Question = { name: string; label: string; description?: string } & (
@@ -27,17 +23,17 @@ if (questions.some(question => !question.name.trim()) || new Set(questions.map(q
         <h3 id={`${id}-label-${index}`}>{question.label}</h3>
         {question.description && <p id={`${id}-description-${index}`}>{question.description}</p>}
         {question.type === 'text' ? (
-          <Textarea name={question.name} aria-labelledby={`${id}-label-${index}`} aria-describedby={question.description ? `${id}-description-${index}` : undefined} required={question.required} value={question.value} />
+          <textarea rows={4} class="w-full resize-y border border-terminal-control-line bg-terminal-bg text-terminal-fg placeholder:text-terminal-muted tui-native-field min-h-24 px-3 py-2 text-sm" name={question.name} aria-labelledby={`${id}-label-${index}`} aria-describedby={question.description ? `${id}-description-${index}` : undefined} required={question.required} >{question.value}</textarea>
         ) : question.type === 'single' ? (
-          <Radio name={question.name} legend="Choose one" options={question.options} value={question.value} required={question.required} />
+          <fieldset class="tui-radio-group tui-radio-group--vertical"><legend class="tui-label">Choose one</legend>{question.options.map(option=><label class="tui-choice"><input type="radio" name={question.name} value={option.value} checked={question.value===option.value} disabled={option.disabled} required={question.required}/><span><span>{option.label}</span></span></label>)}</fieldset>
         ) : (
-          <CheckboxGroup name={question.name} legend="Choose any" options={question.options} values={question.values} />
+          <fieldset class="tui-selection-group tui-selection-group--vertical"><legend class="tui-label">Choose any</legend>{question.options.map(option=><label class="tui-selection-choice"><input type="checkbox" name={question.name} value={option.value} checked={question.values?.includes(option.value)} disabled={option.disabled}/><span>{option.label}</span></label>)}</fieldset>
         )}
       </section>
     ))}
     <div class="tui-questionnaire__actions">
-      {layout==='guided' && <><Button variant="secondary" data-question-previous hidden>{previousLabel}</Button><Button data-question-next hidden>{nextLabel}</Button></>}
-      <Button type="submit" data-question-submit>{submitLabel}</Button>
+      {layout==='guided' && <><button type="button" data-button-size="md" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised tui-size-md px-3 text-sm" data-question-previous hidden>{previousLabel}</button><button type="button" data-button-size="md" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-accent bg-terminal-accent text-terminal-bg hover:brightness-110 tui-size-md px-3 text-sm" data-question-next hidden>{nextLabel}</button></>}
+      <button type="submit" data-button-size="md" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-accent bg-terminal-accent text-terminal-bg hover:brightness-110 tui-size-md px-3 text-sm" data-question-submit>{submitLabel}</button>
     </div>
   </form>
 </tui-questionnaire>
@@ -106,3 +102,9 @@ if (questions.some(question => !question.name.trim()) || new Set(questions.map(q
   }
   if (!customElements.get('tui-questionnaire')) customElements.define('tui-questionnaire', TuiQuestionnaire);
 </script>
+
+<style>
+  .tui-choice { --radio-tone:var(--tui-accent); min-inline-size:0; }
+  .tui-choice > span { min-inline-size:0; overflow-wrap:anywhere; }
+  .tui-choice > input { flex:none; }
+</style>

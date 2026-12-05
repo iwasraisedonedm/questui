@@ -4,9 +4,12 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dist = fileURLToPath(new URL('../apps/docs/dist/', import.meta.url));
+const sourcePublic = fileURLToPath(new URL('../apps/docs/public/', import.meta.url));
 const readJson = (file) => JSON.parse(readFileSync(join(dist, file), 'utf8'));
 const { directories, sharedNames } = readJson('ui-catalog.json');
 const requireComplete = process.argv.includes('--require-complete');
+const standaloneCategories = new Set(['components', 'primitives', 'animations']);
+let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
@@ -90,7 +93,19 @@ for (const dir of directories) {
       assert.ok(categoryHtml.includes('data-registry="' + (item.codeUrl ?? item.registryUrl) + '"'),
         'Missing catalog copy control: ' + dir.id + '/' + item.id);
     }
-    if (item.registryUrl) local(item.registryUrl);
+    if (item.registryUrl) {
+      local(item.registryUrl);
+      if (requireComplete && standaloneCategories.has(dir.id)) {
+        const resource = readJson(item.registryUrl.slice(1));
+        assert.deepEqual(resource.registryDependencies, ['@questui/theme'], item.registryUrl);
+        assert.equal(resource.files.length, 1, 'Expected one standalone Astro source: ' + item.registryUrl);
+        const [file] = resource.files;
+        assert.ok(file.target.endsWith('.astro') && file.content.trim(), 'Missing Astro source: ' + item.registryUrl);
+        assert.doesNotMatch(file.content, /(?:from\s*|import\s*(?:\(\s*)?)['"](?:\.|@questui\/)/,
+          'Unexpected local import in standalone component: ' + item.registryUrl);
+        standaloneCount += 1;
+      }
+    }
     if (item.codeUrl) {
       local(item.codeUrl);
       const resource = readJson(item.codeUrl.slice(1));
@@ -107,6 +122,11 @@ for (const dir of directories) {
       assert.equal(image.subarray(0, 4).toString(), 'RIFF');
       assert.equal(image.subarray(8, 12).toString(), 'WEBP');
       assert.equal(image.readUInt32LE(4) + 8, image.length);
+      if (requireComplete) {
+        const trackedAsset = join(sourcePublic, item.screenshot);
+        assert.ok(existsSync(trackedAsset), 'Screenshot must live in the repo: ' + item.screenshot);
+        assert.ok(image.equals(readFileSync(trackedAsset)), 'Built screenshot differs from repo: ' + item.screenshot);
+      }
       assert.ok(categoryHtml.includes('href="' + item.screenshot + '"'), 'Missing visible screenshot link');
     }
     const identity = dir.title + '/' + item.id;
@@ -124,6 +144,10 @@ for (const group of sharedNames) {
   for (const item of group.items) {
     assert.equal(entries.get(item.category + '/' + item.id)?.preview, item.preview);
   }
+}
+if (requireComplete) {
+  assert.equal(standaloneCount, ids('components', 'primitives', 'animations').length);
+  console.log(`${standaloneCount} one-file Astro exports with only the shared theme.`);
 }
 console.log(
   `UI catalog verified: ${entries.size} entries across ${directories.length} categories; ${sharedNames.length} cross-category name groups; ${screenshots.size} screenshot links.`,

@@ -1,14 +1,14 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import NumberInput from './NumberInput.astro';
 type Props=HTMLAttributes<'fieldset'>&{label:string;src:string;alt:string;namePrefix?:string;form?:string};
 const {label,src,alt,namePrefix='crop',form,class:className,...attributes}=Astro.props;
+const fieldId='tui-number-input-'+crypto.randomUUID();
 const controls=[{key:'x',label:'Left',value:0,min:0,max:99},{key:'y',label:'Top',value:0,min:0,max:99},{key:'width',label:'Width',value:100,min:1,max:100},{key:'height',label:'Height',value:100,min:1,max:100}];
 ---
 <tui-image-cropper class="tui-catalog-control"><fieldset {...attributes} class:list={['tui-catalog-frame',className]}><legend class="tui-label">{label}</legend>
   <div class="tui-crop-stage"><img {src} {alt} loading="lazy" decoding="async" /><span class="tui-crop-outline" data-crop-outline aria-hidden="true"></span></div>
   <p class="tui-type-meta">Coordinates are percentages of the original image. The caller applies the crop.</p>
-  <div class="tui-catalog-fields">{controls.map(({key,...control})=><NumberInput {...control} {form} name={`${namePrefix}[${key}]`} unit="%" required data-crop-key={key}/>)}</div>
+  <div class="tui-catalog-fields">{controls.map(({key,...control})=><div class="tui-advanced-input"><div class="tui-number-control__label"><label class="tui-label" for={fieldId+'-'+key}>{control.label}</label></div><div class="tui-advanced-input__row"><input value={control.value} min={control.min} max={control.max} {form} name={`${namePrefix}[${key}]`} required data-crop-key={key} type="number" id={fieldId+'-'+key} step={1} class="tui-advanced-input__control tui-advanced-input__control--md" /><span class="tui-advanced-input__suffix" aria-hidden="true">%</span></div></div>)}</div>
 </fieldset></tui-image-cropper>
 <script>
   class TuiImageCropper extends HTMLElement {

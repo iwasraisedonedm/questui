@@ -1,7 +1,5 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import NumberInput from './NumberInput.astro';
-import Dialog from './Dialog.astro';
 
 type Props = HTMLAttributes<'section'> & {
   label: string;
@@ -12,7 +10,9 @@ type Props = HTMLAttributes<'section'> & {
 };
 const {label,base,quote,price,kind='order',class:className,...attributes}=Astro.props;
 const valid=Number.isFinite(price)&&price>0;
-const id='ticket-'+crypto.randomUUID();
+const token=crypto.randomUUID();
+const id='ticket-'+token, dialogId='tui-dialog-'+token;
+const reviewDescription='This is a local estimate. Nothing will be submitted or saved.';
 const description = kind==='swap' ? 'Estimate the output at a supplied rate. Network fees and slippage are not included.' : kind==='margin' ? 'Estimate notional and initial margin. This does not calculate liquidation, fees, or borrowing costs.' : 'Estimate notional at an entered price. This does not place an order.';
 ---
 <section {...attributes} aria-labelledby={id} class:list={['tui-frame p-2 min-w-0 tui-flow',className]} data-market-ticket={valid ? kind : undefined} data-base={base} data-quote={quote} data-reference={valid?price:undefined}>
@@ -27,14 +27,18 @@ const description = kind==='swap' ? 'Estimate the output at a supplied rate. Net
         <legend class="tui-type-label">Draft inputs</legend>
         {kind==='swap' ? <label class="tui-type-meta flex min-h-8 items-center gap-2"><input type="checkbox" data-ticket-mode class="accent-terminal-accent"/> Reverse pair</label> :
           <label class="tui-type-meta flex min-h-8 items-center gap-2"><input type="checkbox" data-ticket-mode class="accent-terminal-accent"/> {kind==='margin' ? 'Short direction' : 'Sell direction'}</label>}
-        <NumberInput label="Units" value={1} min={0} max={1e12} step="any" data-ticket-quantity />
-        {kind!=='swap' && <NumberInput label={`Price per unit · ${quote}`} value={price} min={0} step="any" data-ticket-price />}
-        {kind==='margin' && <NumberInput label="Margin factor" value={2} min={1} max={25} step="any" data-ticket-factor />}
+        <div class="tui-advanced-input"><div class="tui-number-control__label"><label class="tui-label" for={'tui-number-input-'+token+'-quantity'}>{'Units'}</label></div><div class="tui-advanced-input__row"><input value={1} min={0} max={1e12} data-ticket-quantity={true} type="number" id={'tui-number-input-'+token+'-quantity'} step={'any'} class="tui-advanced-input__control tui-advanced-input__control--md" /></div></div>
+        {kind!=='swap' && <div class="tui-advanced-input"><div class="tui-number-control__label"><label class="tui-label" for={'tui-number-input-'+token+'-price'}>{`Price per unit · ${quote}`}</label></div><div class="tui-advanced-input__row"><input value={price} min={0} data-ticket-price={true} type="number" id={'tui-number-input-'+token+'-price'} step={'any'} class="tui-advanced-input__control tui-advanced-input__control--md" /></div></div>}
+        {kind==='margin' && <div class="tui-advanced-input"><div class="tui-number-control__label"><label class="tui-label" for={'tui-number-input-'+token+'-factor'}>{'Margin factor'}</label></div><div class="tui-advanced-input__row"><input value={2} min={1} max={25} data-ticket-factor={true} type="number" id={'tui-number-input-'+token+'-factor'} step={'any'} class="tui-advanced-input__control tui-advanced-input__control--md" /></div></div>}
       </fieldset>
       <output data-ticket-total class="block min-h-8 tui-type-label wrap-anywhere tabular-nums"></output>
-      <Dialog title="Review draft" trigger="Review estimate" variant="alert" description="This is a local estimate. Nothing will be submitted or saved." closeLabel="Return to draft">
+      <button type="button" {...{command:"show-modal",commandfor:dialogId}} class="tui-dialog-trigger" aria-haspopup="dialog" aria-controls={dialogId} data-market-review-open={dialogId}>Review estimate</button>
+      <dialog id={dialogId} role="alertdialog" aria-modal="true" aria-labelledby={dialogId+'-title'} aria-describedby={dialogId+'-description'} class="tui-dialog">
+        <header class="tui-dialog__header"><h2 id={dialogId+'-title'}>Review draft</h2></header>
+        <div class="tui-dialog__body">
+          <p id={dialogId+'-description'}>{reviewDescription}</p>
         <p data-ticket-review class="tui-type-meta wrap-anywhere tabular-nums"></p>
-      </Dialog>
+      <div class="tui-dialog__actions"><form method="dialog"><button type="submit" value="cancel" autofocus data-tui-dialog-cancel class="tui-feedback-button">Return to draft</button></form></div></div></dialog>
     </div>
     <noscript><p class="tui-type-meta">The static rate is available above. Enable JavaScript to edit a local estimate.</p></noscript>
   </> : <p class="tui-type-meta">No positive reference rate available.</p>}
@@ -48,6 +52,16 @@ const description = kind==='swap' ? 'Estimate the output at a supplied rate. Net
       const price=ticket.querySelector<HTMLInputElement>('[data-ticket-price]');
       const factor=ticket.querySelector<HTMLInputElement>('[data-ticket-factor]');
       const total=ticket.querySelector<HTMLOutputElement>('[data-ticket-total]');
+      const opener=ticket.querySelector<HTMLButtonElement>('[data-market-review-open]');
+      const dialog=ticket.querySelector<HTMLDialogElement>('dialog');
+      opener?.addEventListener('click',event=>{
+        if(!dialog?.open&&typeof dialog?.showModal==='function'){
+          event.preventDefault();dialog.returnValue='';dialog.showModal();
+        }
+      });
+      dialog?.addEventListener('close',()=>{
+        if(opener?.isConnected&&(!document.activeElement||document.activeElement===document.body||dialog.contains(document.activeElement)))opener.focus();
+      });
       const review=ticket.querySelector('[data-ticket-review]');
       if (!controls || !quantity || !mode || !total || !review) continue;
       const reference=Number(ticket.dataset.reference);
