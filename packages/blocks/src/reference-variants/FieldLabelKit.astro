@@ -1,0 +1,116 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Layout='text'|'checkbox'|'textarea'|'disabled'|'required'|'optional'|'help'|'badge'|'counter'|'helper'|'error'|'edit'|'status';
+type Tone='primary'|'success'|'warning'|'danger'|'info';
+type Props=HTMLAttributes<'div'>&{
+ layout?:Layout; label:string; name:string; value?:string; fieldId?:string; form?:string;
+ action?:string; method?:'get'|'post'; placeholder?:string; required?:boolean; disabled?:boolean; checked?:boolean;
+ helper?:string; error?:string; badge?:string; status?:{label:string;tone:Tone}; maxLength?:number;
+};
+const defaultLayout='text' as Layout;
+const {
+ layout=defaultLayout,label,name,value='',fieldId='tui-label-kit-'+crypto.randomUUID(),form,action,method='post',placeholder,
+ required=false,disabled=false,checked=false,helper,error,badge,status,maxLength=120,class:className,...attributes
+}=Astro.props;
+const unavailable=disabled||layout==='disabled'||layout==='status';
+const mustFill=required||layout==='required';
+const limit=Number.isSafeInteger(maxLength)&&maxLength>0 ? maxLength : 120;
+const counted=layout==='counter';
+const described=[
+ helper&&layout!=='help'?fieldId+'-helper':undefined,error?fieldId+'-error':undefined,counted?fieldId+'-count':undefined,
+].filter(Boolean).join(' ')||undefined;
+const displayValue=counted?value.slice(0,limit):value;
+const inputClass='w-full min-w-0 border border-terminal-control-line bg-terminal-bg text-terminal-fg placeholder:text-terminal-muted tui-native-field tui-size-md px-3 py-2 text-sm';
+const shell=layout==='edit'?'form':'div';
+const FieldShell=shell;
+const edit=layout==='edit';
+const Editor=edit?'details':'div';
+---
+<tui-variant-field-label {...attributes} class:list={['tui-flow min-w-0',className]} data-label-layout={layout}>
+  {layout==='checkbox' ? <label class="tui-selection-choice" for={fieldId}>
+    <input type="checkbox" id={fieldId} {name} {form} value={value||'true'} {checked} required={mustFill} disabled={unavailable} aria-describedby={described} />
+    <span>{label}</span>
+  </label> : <>
+    {edit&&<p class="tui-type-meta"><strong>{label}:</strong> {displayValue||'Not set'}</p>}
+    <Editor class="min-w-0">
+      {edit&&<summary>Edit {label}</summary>}
+      <FieldShell {...(edit?{action,method}:{} )} class="tui-flow min-w-0">
+        <div class="tui-inline-flow justify-between">
+          <div class="tui-inline-flow">
+            <label class="tui-label" for={fieldId}>{label}
+              {mustFill&&<span aria-hidden="true" class="tui-required">*</span>}
+              {layout==='optional'&&!mustFill&&<span class="tui-type-meta"> Optional</span>}
+            </label>
+            {layout==='badge'&&badge&&<span class="label-kit-badge">{badge}</span>}
+            {layout==='status'&&status&&<span class="tui-inline-flow tui-type-meta" data-label-tone={status.tone}><span class="label-kit-dot" aria-hidden="true"></span>{status.label}</span>}
+            {layout==='help'&&helper&&<details class="label-kit-help" data-label-help>
+              <summary class="underline" aria-describedby={fieldId+'-tip'}>Help<span class="sr-only"> for {label}</span></summary>
+              <p id={fieldId+'-tip'} role="tooltip" class="tui-type-meta">{helper}</p>
+            </details>}
+          </div>
+          {counted&&<output id={fieldId+'-count'} for={fieldId} class="tui-type-meta tabular-nums" data-label-count>{displayValue.length} / {limit}</output>}
+        </div>
+        {layout==='textarea'||counted ? <textarea id={fieldId} {name} {form} {placeholder} class:list={[inputClass,'resize-y']}
+          rows="3" maxlength={counted?limit:undefined} data-label-counted={counted?true:undefined} required={mustFill} disabled={unavailable}
+          aria-describedby={described} aria-invalid={error?'true':undefined}>{displayValue}</textarea> :
+          <input id={fieldId} {name} {form} {placeholder} class={inputClass} type={layout==='error'?'email':'text'} value={displayValue}
+            required={mustFill} disabled={unavailable} aria-describedby={described} aria-invalid={error?'true':undefined} />}
+        {layout==='edit'&&<button type="submit" class="tui-button tui-button-outline justify-self-start">Save {label}</button>}
+      </FieldShell>
+    </Editor>
+  </>}
+  {helper&&layout!=='help'&&<p id={fieldId+'-helper'} class="tui-type-meta">{helper}</p>}
+  {error&&<p id={fieldId+'-error'} class="tui-type-meta text-terminal-danger">{error}</p>}
+</tui-variant-field-label>
+
+<script>
+class TuiVariantFieldLabel extends HTMLElement {
+  private controller?:AbortController;
+  connectedCallback() {
+    if(this.controller)return;
+    this.controller=new AbortController();
+    const {signal}=this.controller;
+    const input=this.querySelector<HTMLTextAreaElement>('[data-label-counted]');
+    const count=this.querySelector<HTMLOutputElement>('[data-label-count]');
+    if(input&&count){
+      const update=()=>{count.textContent=input.value.length+' / '+input.maxLength;};
+      input.addEventListener('input',update,{signal});
+      input.form?.addEventListener('reset',()=>setTimeout(()=>{if(!signal.aborted)update();},0),{signal});
+      update();
+    }
+    const help=this.querySelector<HTMLDetailsElement>('[data-label-help]');
+    const trigger=help?.querySelector('summary');
+    if(help&&trigger){
+      let dismissed=false, pointerFocus=false;
+      help.addEventListener('pointerdown',()=>{pointerFocus=true;setTimeout(()=>{pointerFocus=false;},0);},{signal});
+      help.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'&&!dismissed)help.open=true;},{signal});
+      help.addEventListener('pointerleave',()=>{
+        if(!help.contains(document.activeElement)){help.open=false;dismissed=false;}
+      },{signal});
+      help.addEventListener('focusin',()=>{if(!dismissed&&!pointerFocus)help.open=true;},{signal});
+      help.addEventListener('focusout',event=>{
+        if(!(event.relatedTarget instanceof Node)||!help.contains(event.relatedTarget)){help.open=false;dismissed=false;}
+      },{signal});
+      help.addEventListener('keydown',event=>{
+        if(event.key!=='Escape'||!help.open)return;
+        event.preventDefault();dismissed=true;help.open=false;trigger.focus();
+      },{signal});
+    }
+  }
+  disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+}
+if(!customElements.get('tui-variant-field-label'))customElements.define('tui-variant-field-label',TuiVariantFieldLabel);
+</script>
+
+<style>
+  .label-kit-badge { padding-inline:var(--tui-space-1);border:var(--tui-geometry-border) solid var(--tui-success);color:var(--tui-success);font-size:var(--tui-type-xs); }
+  .label-kit-dot { inline-size:var(--tui-space-2);block-size:var(--tui-space-2);background:currentColor; }
+  [data-label-tone="primary"] { color:var(--tui-accent); }
+  [data-label-tone="success"] { color:var(--tui-success); }
+  [data-label-tone="warning"] { color:var(--tui-warning); }
+  [data-label-tone="danger"] { color:var(--tui-danger); }
+  [data-label-tone="info"] { color:var(--tui-control-line); }
+  .label-kit-help[open] { max-inline-size:100%; }
+  .label-kit-help p { margin-block-start:var(--tui-space-1); }
+  @media (forced-colors:active){.label-kit-dot{background:CanvasText;}}
+</style>

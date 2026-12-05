@@ -1,0 +1,19 @@
+---
+import FieldLabelKit from '../../../../../packages/blocks/src/reference-variants/FieldLabelKit.astro';
+import { labelPresets } from '../../../../../packages/blocks/src/reference-variants/label-presets.mjs';
+interface Props {id:string}
+const {id}=Astro.props;
+const preset=labelPresets.find(item=>item.id===id);
+if(!preset)throw Error('Unrecognized label variant '+id);
+const layout=preset.labelLayout;
+const labels={text:'Operator name',checkbox:'Include archived records',textarea:'Handoff message',disabled:'Locked record',required:'Report title',optional:'Internal note',
+ help:'Workspace alias',badge:'Access profile',counter:'Change summary',helper:'Notification key',error:'Contact email',edit:'Display name',status:'Server status'};
+const descriptions={help:'Shown in the workspace switcher. Choose a unique alias.',helper:'Use the identifier issued by your notification service.'};
+const values={text:'',checkbox:'true',textarea:'Confirm release notes before dispatch.',disabled:'Read-only reference',required:'',optional:'',help:'ops',badge:'Operator',
+ counter:'Document the approved change.',helper:'',error:'reports.example.com',edit:'Operations',status:'Online'};
+---
+<FieldLabelKit {layout} label={labels[layout]} name={layout==='edit'?'q':'field'} value={values[layout]}
+  action={layout==='edit'?'/catalog/':undefined} method="get" placeholder={layout==='required'?'Enter a report title':undefined}
+  helper={layout==='help'||layout==='helper'?descriptions[layout]:undefined} badge={layout==='badge'?'Verified':undefined}
+  error={layout==='error'?'Enter a complete email address.':undefined}
+  status={layout==='status'?{label:'Operational',tone:'success'}:undefined}/>
