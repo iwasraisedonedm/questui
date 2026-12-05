@@ -8,6 +8,7 @@ import { labelPresets } from '../../../../packages/blocks/src/reference-variants
 import { spinnerPresets } from '../../../../packages/blocks/src/reference-variants/spinner-presets.mjs';
 import { progressPresets } from '../../../../packages/blocks/src/reference-variants/progress-presets.mjs';
 import { alertPresets } from '../../../../packages/blocks/src/reference-variants/alert-presets.mjs';
+import { hamurOverlayPresets } from '../../../../packages/blocks/src/reference-variants/hamur-overlay-presets.mjs';
 import { hamurPrimitivePresets } from '../../../../packages/blocks/src/reference-variants/hamur-primitive-presets.mjs';
 import { hamurFeedbackPresets } from '../../../../packages/blocks/src/reference-variants/hamur-feedback-presets.mjs';
 import { hamurNativePresets, hamurNativeSkin } from '../../../../packages/blocks/src/reference-variants/hamur-native-presets.mjs';
@@ -23,6 +24,7 @@ import { emitRegistryModules } from './registry-dependencies.mjs';
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...hamurOverlayPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurPrimitivePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFeedbackPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurNativePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
@@ -79,6 +81,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurField = 'hamurField' in recipe;
   const hamurChoice = 'hamurChoice' in recipe;
   const hamurPicker = 'hamurPicker' in recipe;
+  const hamurOverlay = 'hamurOverlay' in recipe;
   const hamurPrimitive = 'hamurPrimitive' in recipe;
   const hamurFeedback = 'hamurFeedback' in recipe;
   const hamurNative = 'hamurNative' in recipe;
@@ -86,7 +89,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -97,6 +100,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : hamurOverlay ? 'Native modal or nonmodal panels with caller-owned actions.'
       : hamurPrimitive ? 'Square terminal primitives with native host actions, content, or forms.'
       : hamurFeedback ? 'Caller-owned content and native disclosure, loading or measurement semantics.'
       : hamurNative ? 'A caller-configurable native control with ordinary named form submission.'
@@ -120,6 +124,13 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('hamurOverlay' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe);
+    const raw=await readFile(resolve(root,source+'HamurOverlayRecipe.astro'),'utf8');
+    const baseline="const kindDefault = 'dialog' as Kind;";
+    if(!raw.includes(baseline))throw Error('Missing Hamur overlay default');
+    return {...descriptor,files:[{...descriptor.files[0],content:raw.replace(baseline,'const kindDefault = '+JSON.stringify(recipe.hamurOverlay)+' as Kind;')}]};
+  }
   if ('hamurPrimitive' in recipe) {
     const descriptor=referenceVariantDescriptor(recipe);
     const raw=await readFile(resolve(root,source+'HamurPrimitiveRecipe.astro'),'utf8');
