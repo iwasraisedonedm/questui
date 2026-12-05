@@ -1,9 +1,5 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Button from './Button.astro';
-import Input from './Input.astro';
-import Label from './Label.astro';
-import Select from './Select.astro';
 type Field = { name: string; label: string } & (
   | { type: 'search' | 'date' | 'number' | 'text'; value?: string }
   | { type: 'select' | 'multiple'; options: {value:string;label:string}[]; values?: string[] }
@@ -22,16 +18,16 @@ const prefix = `tui-filter-${crypto.randomUUID()}`;
       {fields.map((field,i) => {
         const id = prefix + '-' + i;
         if (field.type === 'select' || field.type === 'multiple') return (
-          <Select label={field.label} name={field.name} multiple={field.type === 'multiple' ? true : undefined}>
+          <label class="tui-field"><span class="tui-label">{field.label}</span><select name={field.name} multiple={field.type==='multiple'?true:undefined} class:list={['tui-control tui-select',field.type==='multiple'&&'tui-selection-list']}>
             {field.type === 'select' && <option value="">All</option>}
             {field.options.map(option => <option value={option.value} selected={field.values?.includes(option.value)}>{option.label}</option>)}
-          </Select>
+          </select></label>
         );
         if (field.type === 'checkbox') return <label class="tui-selection-choice"><input type="checkbox" name={field.name} value="true" checked={field.checked} />{field.label}</label>;
-        return <div class="tui-field"><Label for={id}>{field.label}</Label><Input {id} name={field.name} type={field.type} value={'value' in field ? field.value : undefined} /></div>;
+        return <div class="tui-field"><label for={id} class="tui-label">{field.label}</label><input {id} name={field.name} type={field.type} value={'value' in field ? field.value : undefined} class="w-full border border-terminal-control-line bg-terminal-bg text-terminal-fg placeholder:text-terminal-muted tui-native-field tui-size-md px-3 py-2 text-sm" /></div>;
       })}
     </div>
     <slot />
-    <div class="tui-catalog-actions"><Button type="submit" size="sm">{submitLabel}</Button>{clearHref && <Button size="sm" variant="secondary" href={clearHref}>Clear</Button>}</div>
+    <div class="tui-catalog-actions"><button type="submit" data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-accent bg-terminal-accent text-terminal-bg hover:brightness-110 tui-size-sm px-2.5 text-xs">{submitLabel}</button>{clearHref && <a href={clearHref} data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised tui-size-sm px-2.5 text-xs">Clear</a>}</div>
   </Body>
 </form>
