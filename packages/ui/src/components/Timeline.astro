@@ -1,7 +1,5 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import Badge from './Badge.astro';
-import Button from './Button.astro';
 
 type State = 'complete'|'active'|'pending'|'warning'|'error';
 type Action = {label:string; href:string} | {label:string; form:string; name:string; value:string};
@@ -12,6 +10,7 @@ const {label='Timeline',events,layout='vertical',collapsible=false,showStatus=fa
 const horizontal=layout==='horizontal';
 const tone = {complete:'success',active:'accent',pending:'neutral',warning:'warning',error:'danger'} as const;
 const current=events.findIndex(e=>e.state==='active');
+const badgeStyles={neutral:'border-terminal-line bg-terminal-raised text-terminal-fg',accent:'border-terminal-accent text-terminal-accent',success:'border-terminal-success text-terminal-success',warning:'border-terminal-warning text-terminal-warning',danger:'border-terminal-danger text-terminal-danger'} as const;
 ---
 <section {...attributes} class:list={['tui-timeline border border-terminal-line bg-terminal-panel p-3 text-xs',className]}>
   <h3 class="mb-3 font-semibold">{label}</h3>
@@ -27,23 +26,23 @@ const current=events.findIndex(e=>e.state==='active');
             <summary>
               <strong>{entry.title}</strong>
               {entry.date&&<time datetime={entry.dateTime ?? entry.date} class="text-terminal-muted">{entry.date}</time>}
-              {entry.state&&stateText&&(showStatus?<Badge size="xs" tone={tone[entry.state]}>{entry.state==='active'&&<i class="timeline-active-mark" aria-hidden="true"></i>}{stateText}</Badge>:<span class="text-terminal-muted">[{stateText.toUpperCase()}]</span>)}
+              {entry.state&&stateText&&(showStatus?<span data-badge-size="xs" class:list={['inline-flex min-h-6 items-center border px-2 tui-type-label uppercase',badgeStyles[tone[entry.state]] ]}>{entry.state==='active'&&<i class="timeline-active-mark" aria-hidden="true"></i>}{stateText}</span>:<span class="text-terminal-muted">[{stateText.toUpperCase()}]</span>)}
             </summary>
             <div class="timeline-detail">
               {entry.detail&&<p>{entry.detail}</p>}
-              {action&&('href' in action ? <Button href={action.href} variant="outline" size="sm">{action.label}</Button> :
-                <Button type="submit" form={action.form} name={action.name} value={action.value} variant="outline" size="sm">{action.label}</Button>)}
+              {action&&('href' in action ? <a href={action.href} data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract border-terminal-control-line bg-transparent text-terminal-fg hover:bg-terminal-raised tui-size-sm px-2.5 text-xs">{action.label}</a> :
+                <button type="submit" form={action.form} name={action.name} value={action.value} data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-control-line bg-transparent text-terminal-fg hover:bg-terminal-raised tui-size-sm px-2.5 text-xs">{action.label}</button>)}
             </div>
           </details>:<>
             <div class="timeline-heading">
               <strong>{entry.title}</strong>
               {entry.date&&<time datetime={entry.dateTime ?? entry.date} class="text-terminal-muted">{entry.date}</time>}
             </div>
-            {entry.state&&stateText&&(showStatus?<Badge size="xs" tone={tone[entry.state]}>{entry.state==='active'&&<i class="timeline-active-mark" aria-hidden="true"></i>}{stateText}</Badge>:<span class="text-terminal-muted">[{stateText.toUpperCase()}]</span>)}
+            {entry.state&&stateText&&(showStatus?<span data-badge-size="xs" class:list={['inline-flex min-h-6 items-center border px-2 tui-type-label uppercase',badgeStyles[tone[entry.state]] ]}>{entry.state==='active'&&<i class="timeline-active-mark" aria-hidden="true"></i>}{stateText}</span>:<span class="text-terminal-muted">[{stateText.toUpperCase()}]</span>)}
             {(entry.detail||action)&&<div class="timeline-detail">
               {entry.detail&&<p>{entry.detail}</p>}
-              {action&&('href' in action ? <Button href={action.href} variant="outline" size="sm">{action.label}</Button> :
-                <Button type="submit" form={action.form} name={action.name} value={action.value} variant="outline" size="sm">{action.label}</Button>)}
+              {action&&('href' in action ? <a href={action.href} data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract border-terminal-control-line bg-transparent text-terminal-fg hover:bg-terminal-raised tui-size-sm px-2.5 text-xs">{action.label}</a> :
+                <button type="submit" form={action.form} name={action.name} value={action.value} data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-control-line bg-transparent text-terminal-fg hover:bg-terminal-raised tui-size-sm px-2.5 text-xs">{action.label}</button>)}
             </div>}
           </>}
         </li>;
@@ -52,6 +51,7 @@ const current=events.findIndex(e=>e.state==='active');
   </div> : <p>{emptyText}</p>}
 </section>
 <style>
+  [data-badge-size="xs"] { padding-inline:var(--tui-space-1); }
   .tui-timeline, .timeline-events, .timeline-list > li { min-inline-size:0; overflow-wrap:anywhere; }
   .timeline-heading { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--tui-space-2); }
   .timeline-detail { display:grid; justify-items:start; gap:var(--tui-space-1); }

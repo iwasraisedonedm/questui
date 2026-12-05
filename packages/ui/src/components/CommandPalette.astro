@@ -1,6 +1,4 @@
 ---
-import Avatar from './Avatar.astro';
-import Badge from './Badge.astro';
 type Command = { label: string; href: string; keywords?: string; description?: string; shortcut?: string; binding?: string; marker?: string; disabled?: boolean; group?: string; ranks?: Record<string,number>;
   portrait?:{initials:string;src?:string};
   status?:{label:string;tone?:'neutral'|'accent'|'success'|'warning'|'danger'};
@@ -27,6 +25,7 @@ for(const command of commands){
   rows.push(command);
   buckets.set(name,rows);
 }
+const badgeStyles={neutral:'border-terminal-line bg-terminal-raised text-terminal-fg',accent:'border-terminal-accent text-terminal-accent',success:'border-terminal-success text-terminal-success',warning:'border-terminal-warning text-terminal-warning',danger:'border-terminal-danger text-terminal-danger'} as const;
 ---
 <tui-command-palette class:list={['tui-command-palette', className]} data-command-empty={emptyMessage}>
   {presentation==='dialog'&&<button hidden type="button" class="tui-nav-trigger" data-open aria-haspopup="dialog" aria-controls={dialogId} aria-keyshortcuts={hotkey ? 'Control+K Meta+K' : undefined}><span>{trigger}</span>{hotkey && <kbd aria-hidden="true">Ctrl/⌘ K</kbd>}</button>}
@@ -63,10 +62,10 @@ for(const command of commands){
               {disabled ? <span aria-disabled="true"><span>{label}{description && <small>{description}</small>}</span><small>Unavailable</small></span> :
                 <a href={href} data-command-rich={portrait||status?true:undefined} data-binding={binding} aria-keyshortcuts={binding?hint:undefined}>
                   <span class="tui-command-title">
-                    {portrait?<Avatar initials={portrait.initials} src={portrait.src} size="sm" aria-hidden="true"/>:marker&&<span class="tui-command-marker" aria-hidden="true">{marker}</span>}
+                    {portrait?<span aria-hidden="true" class="tui-avatar tui-avatar--sm">{portrait.src&&<img src={portrait.src} alt={portrait.initials} data-avatar-image/>}<span data-avatar-fallback aria-hidden={portrait.src?'true':undefined} class:list={[portrait.src&&'tui-avatar__fallback--hidden']}>{portrait.initials}</span></span>:marker&&<span class="tui-command-marker" aria-hidden="true">{marker}</span>}
                     <span>{label}{description && <small>{description}</small>}</span>
                   </span>
-                  {status&&<Badge size="xs" tone={status.tone}>{status.label}</Badge>}
+                  {status&&<span data-badge-size="xs" class:list={['inline-flex min-h-6 items-center border px-2 tui-type-label uppercase',badgeStyles[status.tone??'neutral']]}>{status.label}</span>}
                   {hint && <kbd aria-hidden={binding?'true':undefined}>{hint}</kbd>}
                 </a>}
             </li>;
@@ -83,6 +82,20 @@ for(const command of commands){
   </noscript>}
 </tui-command-palette>
 <script>
+
+  document.querySelectorAll<HTMLImageElement>('tui-command-palette [data-avatar-image]').forEach((image) => {
+    const revealFallback = () => {
+      const avatar = image.closest('.tui-avatar');
+      if (!avatar) return;
+      image.remove();
+      const fallback = avatar.querySelector('[data-avatar-fallback]');
+      fallback?.classList.remove('tui-avatar__fallback--hidden');
+      if (!avatar.getAttribute('aria-label')) fallback?.removeAttribute('aria-hidden');
+    };
+    image.addEventListener('error', revealFallback, { once: true });
+    if (image.complete && image.naturalWidth === 0) revealFallback();
+  });
+
   class TuiCommandPalette extends HTMLElement {
     private cleanup?: AbortController;
     connectedCallback() {
@@ -200,6 +213,7 @@ for(const command of commands){
   if (!customElements.get('tui-command-palette')) customElements.define('tui-command-palette', TuiCommandPalette);
 </script>
 <style>
+  [data-badge-size="xs"] { padding-inline:var(--tui-space-1); }
   tui-command-palette { display:block; min-inline-size:0; }
   [hidden] { display:none; }
   [data-inline] { position:static; inline-size:100%; max-block-size:none; margin:0; }
