@@ -1,6 +1,7 @@
 import { blocks, blockDescriptor } from '../../lib/registry-blocks.mjs';
 import { registryComponents } from '../../lib/registry-components';
 import { registryStyles } from '../../lib/registry-styles';
+import { emitReferenceVariant, variantRecipes } from '../../lib/registry-reference-variants.mjs';
 
 import { indexWidget, widgetRecipes } from '../../lib/registry-widgets.mjs';
 import { resolve } from 'node:path';
@@ -11,6 +12,10 @@ export async function GET() {
   const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
   const root = resolve(process.cwd(), '../../');
   const widgets = await Promise.all(widgetRecipes.map((widget) => indexWidget(root, widget, names)));
+  const variants = await Promise.all(variantRecipes.map(async (recipe) => {
+    const item = await emitReferenceVariant(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }));
   const items = [
     {
       name: 'theme',
@@ -34,6 +39,7 @@ export async function GET() {
       ],
     })),
     ...blocks.map(blockDescriptor),
+    ...variants,
     ...widgets,
   ];
 

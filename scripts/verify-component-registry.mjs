@@ -10,6 +10,7 @@ import { illustrationFamilies } from '../packages/blocks/src/illustrations/illus
 import { blocks, blockDescriptor, emitBlockFiles } from '../apps/docs/src/lib/registry-blocks.mjs';
 import { emitWidget, widgetRecipes } from '../apps/docs/src/lib/registry-widgets.mjs';
 import { emitRegistryModules } from '../apps/docs/src/lib/registry-dependencies.mjs';
+import { emitReferenceVariant, variantRecipes } from '../apps/docs/src/lib/registry-reference-variants.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const mode = process.argv[2] ?? 'all';
@@ -199,7 +200,18 @@ if (mode === 'registry' || mode === 'all') {
     }
   }
 
-  const blockItems = items.filter((item) => item.type === 'registry:block');
+  const variantNames = new Set(variantRecipes.map(({name}) => name));
+  const builtVariants = items.filter(({name}) => variantNames.has(name));
+  equalSets(builtVariants.map(({name}) => name), [...variantNames], 'Reference variant recipes');
+  for (const recipe of variantRecipes) {
+    const { $schema, ...actual } = await readJson('apps/docs/dist/r/' + recipe.name + '.json');
+    assert.equal($schema, 'https://ui.shadcn.com/schema/registry-item.json');
+    assert.deepEqual(actual, await emitReferenceVariant(root, recipe, names));
+    assert.deepEqual(builtVariants.find(({name}) => name === recipe.name), {
+      ...actual, files: actual.files.map(({content: _content, ...file}) => file),
+    });
+  }
+  const blockItems = items.filter((item) => item.type === 'registry:block' && !variantNames.has(item.name));
   equalSets(
     blockItems.map(({ name }) => name),
     blocks.map(({ name }) => name),

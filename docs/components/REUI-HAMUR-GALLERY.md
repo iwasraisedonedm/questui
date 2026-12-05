@@ -11,6 +11,10 @@ preview anchor, screenshot path and component registry links.
 The gallery contains 28 additional quesTUI studies, excluded from the 1,396
 upstream matches. The registry links identify reusable components; they
 are not proof of an independent installable recipe for every screenshot.
+Entries with an **Install this variant** link have their own registry payload,
+including the declared preset and its source closure. The first installed
+family is ReUI's eight aspect-ratio frames. Supply your own accessible
+media through the default slot; the artwork in the gallery is just a preview.
 For the separate 9ui/UIAble production recipe effort, see
 [Reference patterns](REFERENCE-PATTERNS.md).
 

@@ -52,6 +52,7 @@ import AttachmentStudy from '../../components/reference-patterns/AttachmentStudy
 import SpyStudy from '../../components/reference-patterns/SpyStudy.astro';
 import Extended from '../../components/reference-patterns/Extended.astro';
 import { families } from '../../lib/catalog/reference-variants.mjs';
+import { referenceVariantRegistry, variantRecipes } from '../../lib/registry-reference-variants.mjs';
 const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
 ---
 <SiteLayout title="Reference variants" description="Working quesTUI variants inspired by ReUI and Hamur.">
@@ -67,6 +68,7 @@ const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
       <p class="tui-type-label text-terminal-accent">quesTUI / REFERENCE VARIANTS</p>
       <h1 class="tui-type-page">ReUI and Hamur</h1>
       <p>Browse live previews and individual screenshots. Related component links install shared building blocks, not the full composition. Additional quesTUI studies are shown separately from the matched upstream references.</p>
+      <p>{variantRecipes.length} exact installable variants. Look for “Install this variant” on completed entries.</p>
     </header>
     {sources.map(([key, name]) => <section id={key} class="tui-flow" aria-labelledby={key+'-title'}>
       <h2 class="tui-type-heading" id={key+'-title'}>{name}</h2>
@@ -134,7 +136,10 @@ const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
                       </div>
                     : <Extended {id} {family} {index} />}
                 </div>
-                <a class="underline tui-type-meta" href={'/catalog-visuals/reference-variants/' + id + '.webp'}>Screenshot</a>
+                <p class="tui-inline-flow tui-type-meta">
+                  <a class="underline" href={'/catalog-visuals/reference-variants/' + id + '.webp'}>Screenshot</a>
+                  {referenceVariantRegistry(id) && <a class="underline" href={referenceVariantRegistry(id)}>Install this variant</a>}
+                </p>
                 {supportingRegistry.length > 0 && <p class="tui-inline-flow tui-type-meta">{supportingRegistry.map(slug => <a class="underline" href={'/r/'+slug+'.json'}>{slug}</a>)}</p>}
               </article>
             )}
