@@ -1,6 +1,309 @@
 ---
-import DataTable from '../internal/DataTable.astro';
+type DataGridEditor={type:'text';required?:boolean;maxLength?:number}|{type:'number';required?:boolean;min?:number;max?:number;step?:number|'any'};
 type Cell=string|number|boolean|null;
-type Props={label:string;columns:{key:string;label:string;type?:'text'|'number';sortable?:boolean}[];rows:{id:string;cells:Record<string,Cell>}[];name?:string;class?:string};
+type Column={key:string;label:string;type?:'text'|'number';sortable?:boolean;editor?:DataGridEditor};
+type Row={id:string;cells:Record<string,Cell>};
+type DataTableProps={label:string;columns:Column[];rows:Row[];sortable?:boolean;filterable?:boolean;selectable?:boolean;
+  bulkSelect?:boolean;groupBy?:string;resizableColumns?:boolean;pinFirstColumn?:boolean;name?:string;id?:string;class?:string};
+type Props = {label:string;columns:{key:string;label:string;type?:'text'|'number';sortable?:boolean}[];rows:Row[];name?:string;class?:string};
+const {label,columns,rows,sortable=false,selectable=false,bulkSelect=false,groupBy,resizableColumns=false,pinFirstColumn=false,name='selected',id,class:className}=Astro.props as DataTableProps;
+const filterable=true;
+const used=new Set<string>();
+const unique=rows.filter(row=>{if(used.has(row.id))return false;used.add(row.id);return true;});
+const display=(cell:Cell|undefined)=>cell===null||cell===undefined?'—':String(cell);
+const grouped=!!groupBy && columns.some(column=>column.key===groupBy);
+const groups=new Map<string,Row[]>();
+if(grouped&&groupBy) for(const row of unique) {
+  const value=row.cells[groupBy];
+  const heading=value===null||value===undefined?'Unassigned':String(value);
+  const group=groups.get(heading);
+  if(group)group.push(row);else groups.set(heading,[row]);
+}
+if(!groups.size)groups.set('',unique);
+const sized=columns.length>0&&(resizableColumns||pinFirstColumn);
+const initialWidth=144;
+const selectionWidth=56;
+const hasEditors=columns.some(column=>column.key!==groupBy&&column.editor);
+const errorId=hasEditors?'tui-grid-edit-'+crypto.randomUUID():undefined;
+const tableWidth=(selectable?selectionWidth:0)+columns.length*initialWidth;
 ---
-<DataTable {...Astro.props} filterable />
+<tui-data-table {id} class:list={['block min-w-0 border border-terminal-line bg-terminal-panel p-2 text-xs',className]}>
+  {filterable&&<label class="tui-field mb-2"><span class="tui-label">Filter rows</span><input type="search" data-table-filter class="tui-control"/></label>}
+  {selectable&&bulkSelect&&<div class="tui-inline-flow mb-2">
+    <label class="tui-inline-flow"><input type="checkbox" data-table-bulk disabled />Select visible rows</label>
+    <span class="text-terminal-muted" data-table-selection>0 selected</span>
+  </div>}
+  {resizableColumns&&sized&&<fieldset data-grid-size-controls disabled class="tui-inline-flow mb-2">
+    <legend class="tui-type-label">Column sizing</legend>
+    <label class="tui-inline-flow">Column<select class="tui-contract-control" data-grid-column-picker>{columns.map((column,i)=><option value={i}>{column.label}</option>)}</select></label>
+    <label class="tui-inline-flow">Column width<input type="range" min="96" max="320" value={initialWidth} step="8" data-grid-width /></label>
+    <output data-grid-width-output>{initialWidth} px</output>
+  </fieldset>}
+  <div class:list={['tui-data-scroll',pinFirstColumn&&sized&&'tui-grid-pin-region']} style={pinFirstColumn&&sized?'--tui-grid-selection-width:'+(selectable?selectionWidth:0)+'px':undefined} tabindex="0" role="region" aria-label={label+' table'}>
+    <table class:list={['tui-dev-table',sized&&'tui-grid-sized',pinFirstColumn&&sized&&'tui-grid-pin-table']} data-grid-table={sized||undefined}
+      style={sized?'--tui-grid-width:'+tableWidth+'px;--tui-grid-first-width:'+initialWidth+'px':undefined}>
+      <caption class="mb-2 text-start font-semibold">{label}</caption>
+      {sized&&<colgroup>{selectable&&<col data-grid-selection-col style={'width:'+selectionWidth+'px'} />}{columns.map((_column,i)=><col data-grid-data-col data-grid-first={i===0||undefined} style={'width:'+initialWidth+'px'}/>)}</colgroup>}
+      <thead><tr>{selectable&&<th scope="col" data-grid-pinned={pinFirstColumn?'selection':undefined}>Select</th>}
+      {columns.map((column,i)=><th scope="col" data-grid-pinned={pinFirstColumn&&i===0?(selectable?'after-selection':'first'):undefined} aria-sort={sortable&&column.sortable!==false?'none':undefined}>
+        {sortable&&column.sortable!==false?<button type="button" data-sort-index={i} data-sort-type={column.type??'text'} class="tui-dev-button">{column.label}<span aria-hidden="true" data-sort-arrow> ↕</span></button>:column.label}
+      </th>)}</tr></thead>
+      {[...groups].map(([heading,group])=><tbody data-table-group>
+        {grouped&&group.length>0&&<tr><th scope="rowgroup" colspan={columns.length+(selectable?1:0)}>{heading||'Empty value'}</th></tr>}
+        {group.map(row=><tr data-table-row data-row-id={hasEditors?row.id:undefined}>
+          {selectable&&<td data-grid-pinned={pinFirstColumn?'selection':undefined}><input type="checkbox" name={name} value={row.id} data-table-choice aria-label={'Select row '+row.id} /></td>}
+          {columns.map((column,i)=>{
+            const value=row.cells[column.key];
+            const editor=column.key===groupBy?undefined:column.editor;
+            const target=column.label+' for '+row.id;
+            return <td data-grid-pinned={pinFirstColumn&&i===0?(selectable?'after-selection':'first'):undefined} data-cell data-sort-value={display(value)} data-edit-key={editor?column.key:undefined} data-editor-index={editor?i:undefined} data-edit-value={editor?JSON.stringify(value??null):undefined}>
+              <span data-cell-value>{display(value)}</span>
+              {editor&&<button type="button" hidden class="tui-dev-button tui-grid-edit-trigger" data-cell-edit aria-expanded="false" aria-label={'Edit '+target}>Edit</button>}
+
+            </td>;
+          })}
+        </tr>)}
+      </tbody>)}
+    </table>
+  </div>
+  {columns.map(({key,label:columnLabel,editor},i)=>editor&&key!==groupBy&&<template data-grid-editor-template={i}>
+    <div data-cell-editor class="tui-grid-editor">
+      <label><span class="sr-only" data-cell-label>{columnLabel}</span><input class="tui-control" data-cell-input aria-describedby={errorId} type={editor.type} required={editor.required} min={editor.type==='number'?editor.min:undefined} max={editor.type==='number'?editor.max:undefined} step={editor.type==='number'?editor.step??'any':undefined} maxlength={editor.type==='text'?editor.maxLength:undefined}/></label>
+      <div class="tui-inline-flow">
+        <button type="button" class="tui-dev-button" data-cell-save>Save</button>
+        <button type="button" class="tui-dev-button" data-cell-cancel>Cancel</button>
+      </div>
+      <p class="text-terminal-danger" role="alert" id={errorId} data-cell-error></p>
+    </div>
+  </template>)}
+  <p data-table-status role="status" class="mt-2 text-terminal-muted">{unique.length} rows</p>
+</tui-data-table>
+<script>
+class TuiDataTable extends HTMLElement {
+  private controller?:AbortController;
+  private refreshCells?:()=>void;
+  private activeCell?:HTMLTableCellElement;
+  /** Update an editable cell without firing edit events. The caller owns committed values. */
+  setCellValue(rowId:string,columnKey:string,value:string|number|null){
+    const row=[...this.querySelectorAll<HTMLTableRowElement>('[data-row-id]')].find(item=>item.dataset.rowId===rowId);
+    const cell=[...row?.querySelectorAll<HTMLTableCellElement>('[data-edit-key]')??[]].find(item=>item.dataset.editKey===columnKey);
+    const display=cell?.querySelector('[data-cell-value]');
+    if(!cell||!display||this.activeCell||typeof value==='number'&&!Number.isFinite(value))return false;
+    cell.dataset.editValue=JSON.stringify(value);
+    display.textContent=cell.dataset.sortValue=value===null?'—':String(value);
+    this.refreshCells?.();
+    return true;
+  }
+  connectedCallback(){
+    if(this.controller)return;
+    const signal=(this.controller=new AbortController()).signal;
+    let sortState:{index:number;numeric:boolean;direction:'ascending'|'descending'}|undefined;
+    const groups=[...this.querySelectorAll<HTMLTableSectionElement>('[data-table-group]')];
+    const rows=[...this.querySelectorAll<HTMLTableRowElement>('[data-table-row]')];
+    const filter=this.querySelector<HTMLInputElement>('[data-table-filter]');
+    let appliedFilter=filter?.value??'';
+    const status=this.querySelector<HTMLElement>('[data-table-status]');
+    const bulk=this.querySelector<HTMLInputElement>('[data-table-bulk]');
+    const selected=this.querySelector<HTMLElement>('[data-table-selection]');
+    const sizeControls=this.querySelector<HTMLFieldSetElement>('[data-grid-size-controls]');
+    const picker=this.querySelector<HTMLSelectElement>('[data-grid-column-picker]');
+    const width=this.querySelector<HTMLInputElement>('[data-grid-width]');
+    const widthOutput=this.querySelector<HTMLOutputElement>('[data-grid-width-output]');
+    const table=this.querySelector<HTMLTableElement>('[data-grid-table]');
+    const columns=[...this.querySelectorAll<HTMLTableColElement>('[data-grid-data-col]')];
+    if(sizeControls&&picker&&width&&widthOutput&&table&&columns.length) {
+      const base=[...this.querySelectorAll<HTMLTableColElement>('[data-grid-selection-col]')].reduce((total,col)=>total+parseFloat(col.style.width),0);
+      picker.addEventListener('change',()=>{
+        const column=columns[Number(picker.value)];
+        if(column){width.value=String(parseFloat(column.style.width));widthOutput.value=width.value+' px';}
+      },{signal});
+      width.addEventListener('input',()=>{
+        const column=columns[Number(picker.value)];
+        if(!column)return;
+        column.style.width=width.value+'px';
+        if(Number(picker.value)===0)table.style.setProperty('--tui-grid-first-width',width.value+'px');
+        table.style.setProperty('--tui-grid-width',base+columns.reduce((total,col)=>total+parseFloat(col.style.width),0)+'px');
+        widthOutput.value=width.value+' px';
+      },{signal});
+      sizeControls.disabled=false;
+    }
+    const choice=(row:HTMLTableRowElement)=>row.querySelector<HTMLInputElement>('[data-table-choice]');
+    const visible=()=>rows.filter(row=>!row.hidden);
+    const reportSelection=()=>{
+      if(!bulk)return;
+      const choices=visible().map(choice).filter((input):input is HTMLInputElement=>!!input&&!input.disabled);
+      const count=choices.filter(input=>input.checked).length;
+      bulk.disabled=choices.length===0;
+      bulk.checked=choices.length>0&&count===choices.length;
+      bulk.indeterminate=count>0&&count<choices.length;
+      if(selected)selected.textContent=rows.filter(row=>choice(row)?.checked).length+' selected';
+    };
+    const update=()=>{
+      const query=(filter?.value??'').trim().toLocaleLowerCase();
+      rows.forEach(row=>row.hidden=query!==''&&![...row.querySelectorAll('[data-cell]')].some(cell=>cell.getAttribute('data-sort-value')?.toLocaleLowerCase().includes(query)));
+      for(const group of groups)group.hidden=!!query && !group.querySelector('[data-table-row]:not([hidden])');
+      if(status)status.textContent=visible().length+' of '+rows.length+' rows';
+      reportSelection();
+    };
+    const editParts=(cell:HTMLTableCellElement)=>({
+      trigger:cell.querySelector<HTMLButtonElement>('[data-cell-edit]')!,
+      panel:cell.querySelector<HTMLElement>('[data-cell-editor]')!,
+      input:cell.querySelector<HTMLInputElement>('[data-cell-input]')!,
+      error:cell.querySelector<HTMLElement>('[data-cell-error]')!,
+    });
+    const closeEdit=(cell:HTMLTableCellElement,restore:boolean)=>{
+      const {trigger,panel}=editParts(cell);
+      panel.remove();
+      trigger.hidden=false;
+      trigger.setAttribute('aria-expanded','false');
+      this.activeCell=undefined;
+      if(restore&&!cell.closest('[hidden]'))trigger.focus();
+    };
+    filter?.addEventListener('input',()=>{
+      // Keep an unsaved edit accessible rather than letting a filter hide it.
+      if(this.activeCell){
+        filter.value=appliedFilter;
+        editParts(this.activeCell).input.focus();
+        if(status)status.textContent='Save or cancel your cell edit before filtering.';
+        return;
+      }
+      appliedFilter=filter.value;
+      update();
+    },{signal});
+    this.addEventListener('change',event=>{
+      const input=event.target;
+      if(bulk&&input===bulk)for(const row of visible()){
+        const checkbox=choice(row);
+        if(checkbox&&!checkbox.disabled)checkbox.checked=bulk.checked;
+      }
+      if(input instanceof HTMLInputElement&&input.type==='checkbox')reportSelection();
+    },{signal});
+    const applySort=()=>{
+      if(!sortState)return;
+      const {index,numeric,direction}=sortState,sign=direction==='ascending'?1:-1;
+      const collator=numeric?undefined:new Intl.Collator(undefined,{numeric:true});
+      for(const group of groups){
+        const before=[...group.querySelectorAll<HTMLTableRowElement>('[data-table-row]')];
+        const sorted=before.map(row=>{
+          const value=row.querySelectorAll<HTMLElement>('[data-cell]')[index]?.dataset.sortValue??'';
+          return {row,value,number:numeric?Number(value):NaN};
+        }).sort((a,b)=>{
+          if(collator)return collator.compare(a.value,b.value)*sign;
+          const x=a.number,y=b.number;
+          if(!Number.isFinite(x)||!Number.isFinite(y))return Number(Number.isFinite(y))-Number(Number.isFinite(x));
+          return (x-y)*sign;
+        });
+        if(sorted.some(({row},i)=>row!==before[i]))group.append(...sorted.map(({row})=>row));
+      }
+    };
+    this.refreshCells=()=>{applySort();update();};
+    this.querySelectorAll<HTMLButtonElement>('[data-cell-edit]').forEach(button=>button.hidden=false);
+    const saveEdit=(cell:HTMLTableCellElement)=>{
+      const {trigger,input,error}=editParts(cell);
+      const invalid=(message:string)=>{
+        input.setAttribute('aria-invalid','true');
+        error.textContent=message;
+        input.focus();
+      };
+      if(!input.validity.valid){invalid(input.validationMessage);return;}
+      const raw=input.value.trim();
+      if(input.required&&!raw){invalid('Enter a value.');return;}
+      const value=raw===''?null:input.type==='number'?input.valueAsNumber:raw;
+      if(typeof value==='number'&&!Number.isFinite(value)){invalid('Enter a finite number.');return;}
+      const rowId=cell.closest<HTMLTableRowElement>('[data-row-id]')!.dataset.rowId!;
+      const columnKey=cell.dataset.editKey!;
+      const previousValue=JSON.parse(cell.dataset.editValue!);
+      if(Object.is(previousValue,value)){
+        closeEdit(cell,true);
+        return;
+      }
+      const detail=Object.freeze({rowId,columnKey,value,previousValue});
+      if(!this.dispatchEvent(new CustomEvent('tui-grid-before-edit',{detail,bubbles:true,cancelable:true}))){
+        invalid('This change was not accepted.');
+        return;
+      }
+      closeEdit(cell,false);
+      this.setCellValue(rowId,columnKey,value);
+      if(cell.closest('[hidden]'))filter?.focus();
+      else trigger.focus();
+      this.dispatchEvent(new CustomEvent('tui-grid-edit',{detail,bubbles:true}));
+    };
+    this.addEventListener('click',event=>{
+      if(!(event.target instanceof Element))return;
+      const button=event.target.closest<HTMLButtonElement>('button');
+      if(!button)return;
+      const cell=button.closest<HTMLTableCellElement>('[data-edit-key]');
+      if(cell){
+        if(button.hasAttribute('data-cell-edit')){
+          if(this.activeCell){
+            editParts(this.activeCell).input.focus();
+            return;
+          }
+          const template=this.querySelector<HTMLTemplateElement>(`[data-grid-editor-template="${Number(cell.dataset.editorIndex)}"]`);
+          if(!template)return;
+          const editor=template.content.cloneNode(true) as DocumentFragment;
+          const label=editor.querySelector<HTMLElement>('[data-cell-label]')!;
+          label.textContent+=' for '+cell.closest<HTMLTableRowElement>('[data-row-id]')!.dataset.rowId;
+          cell.append(editor);
+          const {trigger,input}=editParts(cell);
+          const value=JSON.parse(cell.dataset.editValue!);
+          input.value=value===null?'':String(value);
+          this.activeCell=cell;
+          trigger.setAttribute('aria-expanded','true');
+          trigger.hidden=true;
+          input.focus();
+          if(input.type==='text')input.select();
+        }else if(this.activeCell===cell&&button.hasAttribute('data-cell-save'))saveEdit(cell);
+        else if(this.activeCell===cell&&button.hasAttribute('data-cell-cancel'))closeEdit(cell,true);
+        return;
+      }
+      if(!button.hasAttribute('data-sort-index'))return;
+      if(this.activeCell){
+        editParts(this.activeCell).input.focus();
+        if(status)status.textContent='Save or cancel your cell edit before sorting.';
+        return;
+      }
+      const index=Number(button.dataset.sortIndex),head=button.closest('th');
+      if(!head)return;
+      const direction=head.getAttribute('aria-sort')==='ascending'?'descending':'ascending';
+      this.querySelectorAll('th[aria-sort]').forEach(th=>{th.setAttribute('aria-sort','none');const arrow=th.querySelector('[data-sort-arrow]');if(arrow)arrow.textContent=' ↕';});
+      head.setAttribute('aria-sort',direction);
+      const arrow=button.querySelector('[data-sort-arrow]');
+      if(arrow)arrow.textContent=direction==='ascending'?' ↑':' ↓';
+      sortState={index,direction,numeric:button.dataset.sortType==='number'};
+      applySort();
+      if(status)status.textContent=visible().length+' of '+rows.length+' rows; '+direction;
+    },{signal});
+    this.addEventListener('input',event=>{
+      if(!this.activeCell)return;
+      const {input,error}=editParts(this.activeCell);
+      if(event.target===input){
+        input.removeAttribute('aria-invalid');
+        error.textContent='';
+      }
+    },{signal});
+    this.addEventListener('keydown',event=>{
+      if(!this.activeCell||!(event.target instanceof Element)||!this.activeCell.contains(event.target)||event.isComposing||event.defaultPrevented)return;
+      if(event.key==='Escape'){
+        event.preventDefault();
+        event.stopPropagation();
+        closeEdit(this.activeCell,true);
+      }else if(event.key==='Enter'&&event.target===editParts(this.activeCell).input){
+        event.preventDefault();
+        saveEdit(this.activeCell);
+      }
+    },{signal});
+    reportSelection();
+  }
+  disconnectedCallback(){this.controller?.abort();this.controller=undefined;this.refreshCells=undefined;
+    if(this.activeCell){
+      const cell=this.activeCell;
+      cell.querySelector('[data-cell-editor]')?.remove();
+      const button=cell.querySelector<HTMLButtonElement>('[data-cell-edit]')!;
+      button.hidden=false;
+      button.setAttribute('aria-expanded','false');
+      this.activeCell=undefined;
+    }}
+}
+if(!customElements.get('tui-data-table'))customElements.define('tui-data-table',TuiDataTable);
+</script>
