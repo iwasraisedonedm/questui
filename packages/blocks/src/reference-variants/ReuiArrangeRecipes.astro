@@ -1,0 +1,149 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import TreeView from '../../../ui/src/components/TreeView.astro';
+import KanbanBoard from '../../../ui/src/components/KanbanBoard.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'basic',family:'tree'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const id='reui-arrange-'+crypto.randomUUID();
+const org=mode==='org';
+const files=org?['Design lead','Frontend lead','Quality lead','Release owner']:['index.astro','Button.astro','Theme.astro','README.md'];
+const lists:Record<string,string[]>={
+ files:['Release-notes.md','Theme.css','Keyboard.txt'],grid:['Preview card','Access card','Deployment card','Token card'],nested:['Project overview','Area dashboard','Source notes','Release report'],
+ playlist:['Terminal ambient','After-hours track','Morning signal'],priority:['Keyboard focus','Theme contrast','Local installation'],sidebar:['Overview','Workspace','Catalog','Settings'],gallery:['Relay image','Forest image','Amber image'],persist:['First example','Second example','Third example'],
+};
+const rows=lists[mode]??lists.files;
+const lanes=[
+ {id:'queued',label:mode==='roadmap'?'Planned':'Queue',items:[{id:'tokens',title:'Review tokens',detail:'Check agreed terminal values.'},{id:'docs',title:'Update docs',detail:'Review the sample description.'}]},
+ {id:'active',label:mode==='roadmap'?'Building':'In progress',items:[{id:'keyboard',title:'Test keyboard',detail:'Inspect focus and dialog behavior.'}]},
+ {id:'done',label:mode==='roadmap'?'Shipped':'Complete',items:[{id:'build',title:'Build sample',detail:'Compiled locally.'}]},
+];
+---
+<tui-reui-arrange {...attributes} class:list={['arrange-demo',className]} data-arrange-family={family} data-arrange-mode={mode}>
+ {family==='tree'?mode==='permissions'?<div class="permission-groups"><details open><summary>Workspace permissions</summary>
+  <ul><li><label><input type="checkbox" checked/> Read catalog</label></li><li><label><input type="checkbox" /> Edit examples</label></li><li><label><input type="checkbox" disabled /> Publish changes</label></li></ul>
+  <details><summary>Reports</summary><label><input type="checkbox"/> Read sample reports</label></details>
+ </details></div>:<>
+  <TreeView label={org?'Organization chart':'Sample folder tree'} class="arrange-tree">
+   <ul><li><details open><summary><span aria-hidden="true">{mode==='icons'?'▣ ':mode==='toggle'?'[+] ':''}</span>{org?'Terminal team':'Workspace'}</summary>
+    <ul><li><a href={'#'+id+'-0'}>{files[0]}</a></li>
+     <li><details><summary><span aria-hidden="true">{mode==='icons'?'▣ ':mode==='toggle'?'[+] ':''}</span>{org?'Interface group':'Components'}</summary>
+      <ul>{[1,2].map(i=><li><a href={'#'+id+'-'+i}>{mode==='icons'&&<span aria-hidden="true">▤ </span>}{files[i]}</a></li>)}</ul>
+     </details></li>
+     <li><a href={'#'+id+'-3'}>{files[3]}</a></li></ul>
+   </details></li></ul>
+  </TreeView>
+  {files.map((label,i)=><p class="arrange-destination" id={id+'-'+i} tabindex="-1">{label}: sample details.</p>)}
+ </>:family==='kanban'?<>
+  {(mode==='placeholder'||mode==='dynamic')&&<p data-board-preview>Drag a sample card or choose a lane using its named control.</p>}
+  <KanbanBoard label="Sample work board" {lanes}/>
+  {mode==='persist'&&<Button type="button" data-arrange-reset size="xs" variant="outline">Reset saved sample board</Button>}
+ </>:<>
+  <p>Drag an item or use its named move buttons.</p>
+  <ol data-arrange-list class="sortable-sample">
+   {rows.map((label,i)=><li data-arrange-row={i} draggable="true">
+    {mode==='gallery'&&<svg width="90" height="50" viewBox="0 0 90 50" aria-hidden="true"><path d="M0 44 25 14 45 28 63 10 90 46" fill="none" stroke="var(--tui-accent)"/></svg>}
+    <strong>{label}</strong>{mode==='nested'&&<small>Local nested container</small>}{mode==='priority'&&<Badge size="xs">Sample</Badge>}
+    <div class="arrange-actions">
+     <Button type="button" size="xs" variant="outline" data-arrange-step="-1" aria-label={'Move '+label+' earlier'}>↑</Button>
+     <Button type="button" size="xs" variant="outline" data-arrange-step="1" aria-label={'Move '+label+' later'}>↓</Button>
+    </div>
+   </li>)}
+  </ol>
+  {mode==='persist'&&<Button type="button" data-arrange-reset size="xs" variant="outline">Reset saved sample order</Button>}
+ </>}
+ <p role="status" data-arrange-result></p>
+</tui-reui-arrange>
+<script>
+ class TuiReuiArrange extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   if(this.events)return;
+   this.events=new AbortController();const {signal}=this.events;
+   const mode=this.dataset.arrangeMode,family=this.dataset.arrangeFamily;
+   const key='questui-reference-arrange-'+family;
+   const result=this.querySelector('[data-arrange-result]');
+   const list=this.querySelector('[data-arrange-list]');
+   const originals=[...(list?.children??[])];
+   const boardChoices=[...this.querySelectorAll<HTMLSelectElement>('[data-lane-choice]')];
+   const originalLanes=boardChoices.map(input=>input.value);
+   let restoring=false,dragged:HTMLElement|null=null;
+   const tell=(text:string)=>{if(result)result.textContent=text;};
+   const persist=()=>{
+    if(mode!=='persist'||restoring)return;
+    try{
+      const model=list?[...list.children].map(item=>(item as HTMLElement).dataset.arrangeRow):boardChoices.map(input=>input.value);
+      localStorage.setItem(key,JSON.stringify(model));
+    }catch{}
+   };
+   const board=(values:string[])=>{
+    for(const [i,input] of boardChoices.entries()){
+     if(![...input.options].some(option=>option.value===values[i]))continue;
+     input.value=values[i];input.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+   };
+   if(mode==='persist'){
+    restoring=true;
+    try{
+     const data:unknown=JSON.parse(localStorage.getItem(key)??'null');
+     if(Array.isArray(data)&&list&&data.length===originals.length&&new Set(data).size===originals.length&&data.every(key=>originals.some(row=>(row as HTMLElement).dataset.arrangeRow===key)))
+       data.forEach(key=>{const row=originals.find(row=>(row as HTMLElement).dataset.arrangeRow===key);if(row)list.append(row);});
+     if(!list&&Array.isArray(data)&&data.length===boardChoices.length)
+       requestAnimationFrame(()=>{if(!signal.aborted){board(data);restoring=false;}});
+    }catch{}
+    restoring=false;
+   }
+   this.addEventListener('change',event=>{if(event.target instanceof HTMLSelectElement&&event.target.hasAttribute('data-lane-choice'))persist();},{signal});
+   this.addEventListener('click',event=>{
+    if(!(event.target instanceof Element))return;
+    const mover=event.target.closest<HTMLButtonElement>('[data-arrange-step]');
+    const row=mover?.closest<HTMLElement>('[data-arrange-row]');
+    if(list&&mover&&row){
+     const direction=mover.dataset.arrangeStep,other=direction==='-1'?row.previousElementSibling:row.nextElementSibling;
+     if(other){direction==='-1'?list.insertBefore(row,other):list.insertBefore(other,row);mover.focus();tell('Sample item moved.');persist();}
+    }
+    if(event.target.closest('[data-arrange-reset]')){
+      restoring=true;
+      if(list)originals.forEach(row=>list.append(row));else board(originalLanes);
+      restoring=false;
+      try{localStorage.removeItem(key);}catch{}
+      tell('Sample order reset.');
+    }
+   },{signal});
+   this.addEventListener('dragstart',event=>{
+    if(!(event.target instanceof Element))return;
+    dragged=event.target.closest<HTMLElement>('[data-arrange-row]');
+    if(dragged)event.dataTransfer?.setData('text/plain','sample-row');
+    const boardHint=this.querySelector('[data-board-preview]');
+    if(boardHint&&event.target.matches('[data-card-drag]')){const name=event.target.textContent?.trim();boardHint.textContent=mode==='dynamic'?'Moving sample card: '+name:'Sample drop preview active.';}
+   },{signal});
+   this.addEventListener('dragover',event=>{if(dragged&&event.target instanceof Element&&event.target.closest('[data-arrange-row]'))event.preventDefault();},{signal});
+   this.addEventListener('drop',event=>{
+    const target=event.target instanceof Element?event.target.closest('[data-arrange-row]'):null;
+    if(list&&target&&dragged&&target!==dragged){event.preventDefault();list.insertBefore(dragged,target);tell('Sample item moved.');persist();}
+    dragged=null;
+   },{signal});
+   this.addEventListener('dragend',()=>{dragged=null;const hint=this.querySelector('[data-board-preview]');if(hint)hint.textContent='Use drag or a named lane control.';},{signal});
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-arrange'))customElements.define('tui-reui-arrange',TuiReuiArrange);
+</script>
+<style>
+ .arrange-demo,.sortable-sample{display:grid;gap:var(--tui-space-2);min-inline-size:0;}
+ .arrange-demo{padding:var(--tui-space-3);color:var(--tui-fg);}
+ .arrange-destination:not(:target),[data-arrange-result]:empty{display:none;}
+ .arrange-demo :global(.arrange-tree a){color:var(--tui-accent);text-decoration:underline;}
+ [data-arrange-mode=indent] :global(.arrange-tree ul ul){border-inline-start:var(--tui-geometry-border) solid var(--tui-control-line);padding-inline-start:var(--tui-space-3);}
+ .permission-groups{padding:var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-line);}
+ .sortable-sample li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-2);background:var(--tui-panel);}
+ .arrange-actions{display:flex;gap:var(--tui-space-1);}
+ :is([data-arrange-mode=grid],[data-arrange-mode=gallery]) .sortable-sample{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));}
+ [data-arrange-mode=nested] .sortable-sample li:nth-child(even){margin-inline-start:var(--tui-space-3);}
+ [data-arrange-mode=stacked] :global(.tui-kanban-grid){grid-template-columns:1fr;}
+ [data-arrange-mode=frames] :global([data-lane-region]){border-block-start:var(--tui-geometry-emphasis) solid var(--tui-accent);}
+</style>

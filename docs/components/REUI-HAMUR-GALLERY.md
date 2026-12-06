@@ -860,3 +860,11 @@ values are explicit; animation respects reduced motion.
 ## ReUI Item and Marker
 
 [Items](/reference-variants/#reui-item-1) and [markers](/reference-variants/#reui-marker-1) pair clear labels with local links and sample actions.
+
+## ReUI Emoji Picker and Phone Input
+
+[Phone](/reference-variants/#reui-phone-input-1) and [emoji](/reference-variants/#reui-emoji-picker-1) controls use fictional examples, named inputs, and local selection.
+
+## ReUI Tree, Sortable, and Kanban
+
+[Trees](/reference-variants/#reui-tree-1), [sortable lists](/reference-variants/#reui-sortable-1), and [boards](/reference-variants/#reui-kanban-1) expose keyboard alternatives to drag. Persistence, where shown, stores only fixture IDs locally.

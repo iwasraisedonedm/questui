@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Tree, Sortable, and Kanban: all 21 pinned navigation and arrangement recipes.
+- [x] ReUI Emoji Picker and Phone Input: all 16 native selection and number input recipes.
 - [x] ReUI Item and Marker: all 18 pinned row and marker recipes.
 - [x] ReUI layout controls: complete Carousel, Tabs, and Resizable (30 pinned recipes).
 - [x] ReUI Signature Pad: all 12 pinned local drawing and sample-entry flows.
