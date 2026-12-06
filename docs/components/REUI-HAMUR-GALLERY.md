@@ -734,3 +734,10 @@ square Card surfaces, real links and disclosures, original illustrative
 media, a keyboard-equivalent media zoom, readable usage and trend
 values, and a no-network sign-in example. Layering and caption bands use
 square rules rather than shadow-dependent information.
+
+## ReUI Tooltip
+
+[All 16 Tooltip recipes](/reference-variants/#reui-tooltip-1) keep contextual
+text available by pointer and keyboard. The notification and upgrade examples
+use native disclosures because their contents include links. The disabled action
+remains disabled, with a separate focusable explanation.

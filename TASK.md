@@ -20,6 +20,7 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Tooltip: all 16 pinned hints and interactive disclosures have native installers and previews.
 - [x] ReUI Card: all 18 pinned examples have exact native installers and previews.
 
 - [x] ReUI Frame: all 19 pinned examples have exact native installers and previews.
