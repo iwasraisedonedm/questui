@@ -7,6 +7,7 @@ const {label='Working week',days=['Mon','Tue','Wed','Thu','Fri'],events=[
   {id:'review-release',day:'Thu',title:'Release review',start:'14:00',end:'15:00'},
 ]}=Astro.props;
 const bounds={min:'08:00',max:'18:00'};
+const uid='hamur-week-'+crypto.randomUUID();
 ---
 <section class="tui-frame tui-cell-inset tui-flow" aria-label={label} data-hamur-schedule>
  <h3 class="tui-type-heading">{label}</h3>
@@ -18,8 +19,8 @@ const bounds={min:'08:00',max:'18:00'};
   </section>)}
  </div>
  {events.length>0&&<form class="tui-inline-flow" data-week-editor hidden>
-   <label class="tui-field">Event<select class="tui-control" name="event">{events.map(item=><option value={item.id}>{item.title}</option>)}</select></label>
-   <label class="tui-field">Day<select class="tui-control" name="day">{days.map(day=><option value={day}>{day}</option>)}</select></label>
+   <div class="tui-field"><label for={uid+'-event'}>Event</label><select id={uid+'-event'} class="tui-control" name="event">{events.map(item=><option value={item.id}>{item.title}</option>)}</select></div>
+   <div class="tui-field"><label for={uid+'-day'}>Day</label><select id={uid+'-day'} class="tui-control" name="day">{days.map(day=><option value={day}>{day}</option>)}</select></div>
    <label class="tui-field">Start<input class="tui-control" type="time" name="starts" {...bounds} required/></label>
    <label class="tui-field">End<input class="tui-control" type="time" name="ends" {...bounds} required/></label>
    <button type="submit" class="tui-contract-control">Apply local change</button>
