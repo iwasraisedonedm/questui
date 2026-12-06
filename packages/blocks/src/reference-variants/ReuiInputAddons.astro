@@ -1,0 +1,293 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import InputGroup from '../../../ui/src/components/InputGroup.astro';
+import ButtonGroup from '../../../ui/src/components/ButtonGroup.astro';
+import Input from '../../../ui/src/components/Input.astro';
+import Textarea from '../../../ui/src/components/Textarea.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Spec={label:string;mode:string;placeholder?:string;value?:string};
+type Row={label:string;tag:string};
+type Own={spec?:Spec;label?:string;name?:string;value?:string;rows?:Row[]};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Search components',mode:'label'} as Spec;
+const {spec=defaultSpec,label=spec.label,name='value',value=spec.value,rows,class:className,...attributes}=Astro.props;
+const {mode,placeholder}=spec;
+const id='reui-advanced-addon-'+crypto.randomUUID();
+const isPrompt=['composer','attachments','quick'].includes(mode);
+const usesTextarea=['composer','attachments','comment'].includes(mode);
+const usesForm=isPrompt||['comment','project','request'].includes(mode);
+const isFilter=['logs','category','orders','companies','contacts'].includes(mode);
+const stack=['composer','attachments','comment','project'].includes(mode);
+const Container=usesForm?'form':'div';
+const models=['Balanced','Fast','Deep'];
+const optionsByMode:Record<string,string[]>={
+  category:['Hardware','Books','Home'],
+  member:['Admin','Member','Viewer'],
+  project:['Personal','Team','Public'],
+  share:['Private','Team','Public'],
+  companies:['United States','Europe','APAC'],
+  request:['GET','POST','PUT','PATCH','DELETE'],
+  quick:['Draft','Summarize','Outline'],
+};
+const filtersByMode:Record<string,string[]>={orders:['Pending','Shipped','Cancelled'],contacts:['Active','Lead','Prospect']};
+const defaults:Record<string,Row[]>={
+  logs:[{label:'Worker started',tag:'info'},{label:'Queue retry',tag:'warning'},{label:'Worker recovered',tag:'info'},{label:'Storage threshold',tag:'warning'}],
+  category:[{label:'Terminal keyboard',tag:'Hardware'},{label:'Command line handbook',tag:'Books'},{label:'Desk lamp',tag:'Home'}],
+  orders:[{label:'Order Q1042',tag:'Pending'},{label:'Order Q1043',tag:'Shipped'},{label:'Order Q1044',tag:'Cancelled'}],
+  companies:[{label:'Northstar Labs',tag:'United States'},{label:'Alder Systems',tag:'Europe'},{label:'Kite Studio',tag:'APAC'}],
+  contacts:[{label:'Alex Rivera',tag:'Active'},{label:'Sam Brooks',tag:'Lead'},{label:'Taylor Lane',tag:'Prospect'}],
+};
+const entries=rows??defaults[mode]??[];
+const help=mode==='success'?'Use 3–20 letters, numbers or underscores. Availability is not checked.':mode==='request'?'Preview a request. This example does not connect to an API.':mode==='currency-foot'?'Enter an amount in euros.':undefined;
+const explained=[help?id+'-help':'',mode==='domain'?id+'-domain':'',mode.startsWith('currency')&&!help?id+'-units':''].filter(Boolean).join(' ')||undefined;
+const selected=optionsByMode[mode]??[];
+const actionLabel=mode==='comment'?'Preview comment':mode==='project'?'Review draft':mode==='request'?'Preview request':'Preview prompt';
+const idle=isFilter?entries.length+' '+(entries.length===1?'result':'results'):usesForm?'Local preview. Nothing is sent or saved.':mode==='file'?'Actions report local intent only.':mode==='share'?'Visibility is a local draft choice.':mode==='multi'?'Copy or clear the field.':undefined;
+const validHandle=/^[A-Za-z0-9_]{3,20}$/;
+---
+
+<tui-reui-input-addon {...attributes} class:list={['addon-recipe',className]} data-mode={mode}>
+  <Container {...(usesForm?{'data-preview-form':true,method:'post'}:undefined)} class="surface">
+    <label for={id}>{label}</label>
+    {mode==='domain' ? <ButtonGroup label="Domain parts" class="domain">
+      <span class="domain-part" id={id+'-domain'}>https:// <span class="sr-only">and dot com</span></span>
+      <InputGroup class="domain-input">
+        <Input {id} {name} {placeholder} {value} size="sm" data-main aria-describedby={explained} />
+        <span slot="after" aria-hidden="true">[i]</span>
+      </InputGroup>
+      <span class="domain-part" aria-hidden="true">.com</span>
+    </ButtonGroup> : <InputGroup stackAfter={stack} class:list={[mode==='attachments'&&'attach',mode==='currency-foot'&&'inset-units',mode==='project'&&'project-group']}>
+      <Fragment slot="before">{mode==='attachments' ? (
+        <div class="file-bar">
+          <label for={id+'-files'}>Attach files</label>
+          <input id={id+'-files'} name="files" type="file" multiple aria-describedby={id+'-file-note'} />
+          <span id={id+'-file-note'} class="hint">File selection only; nothing uploads.</span>
+          <label class="toggle"><input type="checkbox" name="include_context" value="on" /> Include draft context</label>
+        </div>
+      ) : mode==='connection' ? (
+        <details data-addon-disclosure>
+          <summary>Connection info</summary>
+          <div class="panel"><p>HTTPS in an address indicates a scheme, not a verified connection. This example does not connect to the endpoint.</p></div>
+        </details>
+      ) : mode==='currency'||mode==='currency-foot' ? <span id={id+'-units'}>€ <span class="sr-only">Euros</span></span>
+        : mode==='request' ? (
+          <select name="method" aria-label="HTTP method" class="tui-native-field" data-method>{selected.map(method=><option>{method}</option>)}</select>
+        ) : mode==='quick' ? (
+          <select name="task" aria-label="Prompt task" class="tui-native-field">{selected.map(task=><option>{task}</option>)}</select>
+        ) : ['logs','category','orders','companies','contacts','shortcut','multi','share','member'].includes(mode)
+          ? <span aria-hidden="true">{mode==='shortcut'?'✦':mode==='multi'?'▦':mode==='share'?'↗':mode==='member'?'◇':'⌕'}</span> : null}</Fragment>
+      {usesTextarea ? (
+        <Textarea {id} {name} {placeholder} {value} rows={3} size="sm" required data-main />
+      ) : (
+        <Input {id} {name} {placeholder} {value} size="sm" data-main
+          type={mode==='password'?'password':mode==='currency'||mode==='currency-foot'?'number':mode==='connection'?'url':isFilter||mode==='label'?'search':'text'}
+          autocomplete={mode==='password'?'current-password':undefined}
+          step={mode.startsWith('currency')?'.01':undefined} readonly={mode==='connection'}
+          pattern={mode==='success'?'[A-Za-z0-9_]{3,20}':undefined}
+          aria-describedby={explained} required={usesForm} />
+      )}
+      {mode==='project'&&<div class="project-description"><label for={id+'-description'}>Description</label><Textarea id={id+'-description'} name="description" size="sm" rows={2} placeholder="Describe the project" /></div>}
+      <Fragment slot="after">
+        {isPrompt&&mode!=='quick'&&<div class="control-row">
+          {mode==='composer'&&<label class="toggle"><input name="include_search" value="on" type="checkbox" /> Search</label>}
+          <select name="model" aria-label="Model preset" class="tui-native-field">{models.map(model=><option>{model}</option>)}</select>
+        </div>}
+        {mode==='password'&&<Button size="sm" variant="quiet" type="button" data-reveal hidden aria-controls={id} aria-pressed="false">Show password</Button>}
+        {mode==='shortcut'&&<kbd data-shortcut hidden>Alt + Enter</kbd>}
+        {mode==='success'&&<span data-valid>{validHandle.test(value??'')?'[OK] Format valid':'[!] Check format'}</span>}
+        {mode==='logs'&&<span data-log-count>{idle}</span>}
+        {mode.startsWith('currency')&&<span aria-hidden="true">EUR</span>}
+        {['category','companies','member','project','share'].includes(mode)&&(
+          <select name={mode==='companies'?'region':mode==='category'?'category':mode==='member'?'role':'visibility'}
+            aria-label={mode==='companies'?'Region':mode==='category'?'Category':mode==='member'?'Member role':'Draft visibility'}
+            class="tui-native-field" data-select-filter={isFilter?true:undefined}>
+            {isFilter&&<option value="">{mode==='category'?'All categories':'All regions'}</option>}
+            {selected.map(option=><option>{option}</option>)}
+          </select>
+        )}
+        {['multi','orders','companies','contacts'].includes(mode)&&<Button size="sm" variant="quiet" type="button" data-clear hidden>Clear</Button>}
+        {['multi','share'].includes(mode)&&<Button size="sm" variant="quiet" type="button" data-copy hidden>Copy</Button>}
+        {filtersByMode[mode]&&(
+          <details data-addon-disclosure>
+            <summary>Status <span aria-hidden="true">[<span data-filter-count>0</span>]</span></summary>
+            <fieldset class="panel">
+              <legend>Filter by status</legend>
+              {filtersByMode[mode].map(filter=><label class="toggle"><input name="status" type="checkbox" value={filter} data-filter /> {filter}</label>)}
+            </fieldset>
+          </details>
+        )}
+        {['file','contacts'].includes(mode)&&(
+          <details data-addon-disclosure>
+            <summary>{mode==='file'?'File actions':'Contact actions'}</summary>
+            <div class="panel">
+              {(mode==='file'?['Rename','Duplicate','Delete']:['Bulk email','Export CSV','Add contact']).map((action)=>
+                <Button size="sm" variant="quiet" type="button" data-intent={action} disabled>{action}</Button>)}
+            </div>
+          </details>
+        )}
+        {['project','comment'].includes(mode)&&<Button size="sm" variant="quiet" type="reset">Reset</Button>}
+        {usesForm&&<Button size="sm" type="submit" data-submit disabled>{actionLabel}</Button>}
+      </Fragment>
+    </InputGroup>}
+    {help&&<p id={id+'-help'} class="hint">{help}</p>}
+    {(idle||mode==='shortcut')&&<p data-status role="status" class="hint">{idle??'Use the field to enter a generation prompt.'}</p>}
+    {isFilter&&<ul aria-label="Matching examples" class="results">{entries.map(row=><li data-row-tag={row.tag}><span>{row.label}</span><span>{row.tag}</span></li>)}</ul>}
+  </Container>
+</tui-reui-input-addon>
+
+<script>
+  class ReuiInputAddon extends HTMLElement {
+    #listeners?:AbortController;
+    connectedCallback(){
+      this.#listeners?.abort();
+      this.#listeners=new AbortController();
+      const {signal}=this.#listeners;
+      const field=this.querySelector<HTMLInputElement|HTMLTextAreaElement>('[data-main]');
+      if(!field)return;
+      const mode=this.dataset.mode;
+      const status=this.querySelector<HTMLElement>('[data-status]');
+      const setStatus=(message:string)=>{if(status)status.textContent=message;};
+      const initial=status?.textContent??'';
+      const form=this.querySelector<HTMLFormElement>('[data-preview-form]');
+      const search=this.querySelector<HTMLSelectElement>('[data-select-filter]');
+      const chips=[...this.querySelectorAll<HTMLInputElement>('[data-filter]')];
+      const rows=[...this.querySelectorAll<HTMLElement>('[data-row-tag]')];
+      const countMark=this.querySelector('[data-filter-count]');
+      const logCount=this.querySelector('[data-log-count]');
+      const formatStatus=this.querySelector('[data-valid]');
+      const normalize=(value:string)=>value.trim().toLocaleLowerCase();
+      const update=()=>{
+        if(formatStatus)formatStatus.textContent=/^[A-Za-z0-9_]{3,20}$/.test(field.value)?'[OK] Format valid':'[!] Check format';
+        if(!this.querySelector('.results'))return;
+        const selected=chips.filter(chip=>chip.checked).map(chip=>chip.value);
+        const terms=normalize(field.value).split(/\s+/);
+        for(const row of rows){
+          const tag=row.dataset.rowTag??'';
+          const haystack=normalize((row.firstElementChild?.textContent??'')+' '+tag);
+          row.hidden=!terms.every(term=>haystack.includes(term))||(!!search?.value&&tag!==search.value)||(selected.length>0&&!selected.includes(tag));
+        }
+        const count=rows.filter(row=>!row.hidden).length;
+        const result=count+' '+(count===1?'result':'results');
+        if(logCount)logCount.textContent=result;
+        if(countMark)countMark.textContent=String(selected.length);
+        setStatus(result);
+      };
+      const emitIntent=(action:string,detail:object)=>{
+        this.dispatchEvent(new CustomEvent('questui:addon-intent',{bubbles:true,detail:{action,...detail}}));
+      };
+      field.addEventListener('input',update,{signal});
+      search?.addEventListener('change',update,{signal});
+      for(const chip of chips)chip.addEventListener('change',update,{signal});
+      for(const detail of this.querySelectorAll<HTMLDetailsElement>('[data-addon-disclosure]')){
+        detail.addEventListener('keydown',event=>{
+          if(event.key!=='Escape'||!detail.open||event.isComposing)return;
+          detail.open=false;
+          detail.querySelector('summary')?.focus();
+          event.stopPropagation();
+        },{signal});
+      }
+      const clear=this.querySelector<HTMLButtonElement>('[data-clear]');
+      if(clear){
+        clear.hidden=false;
+        clear.addEventListener('click',()=>{
+          field.value='';
+          field.focus();
+          update();
+          if(mode==='multi')setStatus('Field cleared.');
+        },{signal});
+      }
+      const copy=this.querySelector<HTMLButtonElement>('[data-copy]');
+      if(copy&&navigator.clipboard?.writeText){
+        copy.hidden=false;
+        copy.addEventListener('click',async()=>{
+          if(!field.value){setStatus('There is nothing to copy.');return;}
+          try{await navigator.clipboard.writeText(field.value);setStatus('Copied.');}
+          catch{field.focus();field.select();setStatus('Copy unavailable. Text selected for manual copying.');}
+        },{signal});
+      }
+      const reveal=this.querySelector<HTMLButtonElement>('[data-reveal]');
+      if(reveal&&field instanceof HTMLInputElement){
+        reveal.hidden=false;
+        const hide=()=>{field.type='password';reveal.textContent='Show password';reveal.setAttribute('aria-pressed','false');};
+        reveal.addEventListener('click',()=>{
+          if(field.type==='text'){hide();return;}
+          field.type='text';reveal.textContent='Hide password';reveal.setAttribute('aria-pressed','true');
+        },{signal});
+        field.form?.addEventListener('reset',()=>queueMicrotask(hide),{signal});
+      }
+      if(form){
+        const submit=this.querySelector<HTMLButtonElement>('[data-submit]');
+        if(submit)submit.disabled=false;
+        form.addEventListener('submit',event=>{
+          event.preventDefault();
+          const data=new FormData(form);
+          emitIntent(mode??'preview',{data});
+          if(mode==='request')setStatus('Request preview: '+String(data.get('method'))+' '+field.value+'. No request sent.');
+          else if(mode==='project')setStatus('Draft reviewed for '+String(data.get('visibility'))+'. Nothing saved.');
+          else if(mode==='comment')setStatus('Comment preview ready. Nothing posted.');
+          else{
+            const fileCount=data.getAll('files').filter(file=>file instanceof File&&file.name).length;
+            setStatus((fileCount?fileCount+' '+(fileCount===1?'file':'files')+' selected. ':'')+'Prompt preview ready. Nothing sent.');
+          }
+        },{signal});
+        form.addEventListener('reset',()=>setStatus(initial),{signal});
+      }
+      const shortcut=this.querySelector<HTMLElement>('[data-shortcut]');
+      if(shortcut){
+        shortcut.hidden=false;
+        field.setAttribute('aria-keyshortcuts','Alt+Enter');
+        field.addEventListener('keydown',event=>{
+          if(!(event instanceof KeyboardEvent)||event.isComposing||!event.altKey||event.ctrlKey||event.metaKey||event.key!=='Enter')return;
+          event.preventDefault();
+          if(!field.value.trim()){setStatus('Enter prompt text first.');return;}
+          emitIntent('generation-preview',{value:field.value});
+          setStatus('Prompt ready for preview. Nothing sent.');
+        },{signal});
+      }
+      for(const button of this.querySelectorAll<HTMLButtonElement>('[data-intent]')){
+        button.disabled=false;
+        button.addEventListener('click',()=>{
+          const action=button.dataset.intent??'';
+          emitIntent(action,mode==='file'?{name:field.value}:{matching:rows.filter(row=>!row.hidden).map(row=>row.textContent?.trim()??'')});
+          setStatus(action+' intent only. No external change made.');
+          const details=button.closest('details');
+          if(details){details.open=false;details.querySelector('summary')?.focus();}
+        },{signal});
+      }
+      update();
+    }
+    disconnectedCallback(){this.#listeners?.abort();}
+  }
+  if(!customElements.get('tui-reui-input-addon'))customElements.define('tui-reui-input-addon',ReuiInputAddon);
+</script>
+
+<style>
+  .addon-recipe{display:block;inline-size:100%;max-inline-size:44ch;min-inline-size:0;padding:var(--tui-space-1)}
+  .surface,.project-description,.file-bar{display:grid;gap:var(--tui-space-1);min-inline-size:0}
+  .surface>label,.project-description>label,.file-bar>label:first-child{font-weight:600}
+  .addon-recipe [hidden]{display:none}
+  .addon-recipe :global(.tui-input-group__addon:not(:has(> :not([hidden])))){display:none}
+  .addon-recipe :global(.tui-input-group__addon){flex-wrap:wrap;gap:var(--tui-space-1)}
+  .addon-recipe :global(.tui-input-group__field> :is(input,textarea)){inline-size:100%}
+  .addon-recipe :global(.attach>.tui-input-group__addon:first-child){flex:0 0 100%;padding:var(--tui-space-1) 1ch}
+  .addon-recipe :global(.inset-units>.tui-input-group__addon:first-child){background:var(--tui-bg);color:var(--tui-muted);padding-inline-start:1ch;margin-inline-end:calc(-1 * var(--tui-geometry-border));padding-inline-end:1ch}
+  .addon-recipe :global(.domain-input){flex:1 1 12ch;padding:0}
+  .domain-part{display:flex;align-items:center;padding-inline:.5ch;background:var(--tui-panel)}
+  .addon-recipe :global(.project-group>.tui-input-group__field){display:grid;gap:var(--tui-space-1)}
+  .project-description{background:var(--tui-bg);padding:var(--tui-space-1) 1ch}
+  .file-bar input{min-inline-size:0;max-inline-size:100%}
+  .file-bar input::file-selector-button{font:inherit;color:inherit;background:var(--tui-panel);border:var(--tui-geometry-border) solid var(--tui-control-line);margin-inline-end:1ch}
+  .control-row,.toggle{display:flex;align-items:center;gap:var(--tui-space-1);flex-wrap:wrap}
+  .hint,kbd{color:var(--tui-muted);font-size:var(--tui-type-xs)}
+  p{margin:0}
+  select,summary{font:inherit;color:inherit;background:var(--tui-panel);min-block-size:var(--tui-control-sm);padding:.25rem .5ch}
+  summary{cursor:pointer;align-content:center}
+  select{min-inline-size:0;max-inline-size:100%}
+  details{position:relative;min-inline-size:0}
+  .panel{display:grid;gap:var(--tui-space-1);position:absolute;z-index:2;inset-inline-end:0;inset-block-start:100%;min-inline-size:min(16ch,55vw);max-inline-size:min(26ch,60vw);margin:0;padding:var(--tui-space-2);background:var(--tui-bg);border:var(--tui-geometry-border) solid var(--tui-control-line)}
+  [data-mode=connection] .panel{inset-inline:0 auto;inline-size:min(24ch,66vw)}
+  .results{list-style:none;display:grid;gap:var(--tui-geometry-border);padding:0;margin:0}
+  .results li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--tui-space-1) 1ch;padding:.25rem 1ch;background:var(--tui-panel)}
+  .results li>span+span{color:var(--tui-muted)}
+</style>

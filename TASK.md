@@ -20,7 +20,7 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
-- [x] ReUI Input Group: the first 17 pinned examples have [dedicated installers and previews](docs/components/REUI-HAMUR-GALLERY.md#reui-input-group).
+- [x] ReUI Input Group: all 40 pinned examples have [dedicated installers and previews](docs/components/REUI-HAMUR-GALLERY.md#reui-input-group).
 
 - [x] ReUI Input: all 31 pinned recipes have [dedicated installers](docs/components/REUI-HAMUR-GALLERY.md#reui-input) and individual live previews.
 
