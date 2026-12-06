@@ -1,0 +1,300 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Table from '../../../ui/src/components/Table.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Item={label:string;category:string;price:number;quantity:number};
+type Row={id:string;name:string;email?:string;city?:string;status?:string;company?:string;role?:string;balance?:number;items?:Item[];children?:Row[]};
+type Spec={label:string;mode:string;columns:[string,string][]};
+type Own={spec?:Spec;label?:string;rows?:Row[]};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Structured table',mode:'details',columns:[]} as Spec;
+const names=['Riley Moon','Sam Sato','Drew Vega','Alex Ellis','Jo Emery','Taylor Moss','Rory Kim','Casey Ward','Quinn Hall','Devin Lane','Jules Cruz','Jamie Owen'];
+const locations=['Alameda','Austin','Baltimore','Chicago','Denver','Eugene'];
+const sample:Row[]=names.map((name,i)=>({
+  id:'record-'+(i+1),name,email:name.toLowerCase().replace(' ','.')+'@example.test',city:locations[i%locations.length],
+  status:(['Active','Pending','Active','Inactive'])[i%4],company:['Arc Relay','North Forge','Cedar Lab'][i%3],
+  role:['Analyst','Operator','Engineer','Coordinator'][i%4],balance:520+i*103.5,
+  items:[{label:['Desk notebook','Field cable','Patch tray'][i%3],category:'Supplies',price:12+i,quantity:1+i%3},
+    {label:['Switch plate','Rack label'][i%2],category:'Hardware',price:26+i,quantity:1}],
+}));
+const treeSample:Row[]=[
+ {id:'ops',name:'Operations',role:'Department',city:'Alameda',status:'Active',children:[
+   {id:'field',name:'Field team',role:'Team',city:'Austin',status:'Active',children:sample.slice(0,2)},
+   {...sample[2],id:'ops-lead'},
+ ]},
+ {id:'design',name:'Design',role:'Department',city:'Chicago',status:'Active',children:[...sample.slice(3,5)]},
+ {id:'platform',name:'Platform',role:'Department',city:'Denver',status:'Active',children:[
+   {id:'infra',name:'Infrastructure',role:'Team',city:'Eugene',status:'Active',children:sample.slice(5,7)},
+ ]},
+ {id:'support',name:'Support',role:'Department',city:'Chicago',status:'Pending',children:sample.slice(7,10)},
+ {id:'research',name:'Research',role:'Department',city:'Alameda',status:'Active',children:sample.slice(10)},
+];
+const {spec=defaultSpec,label=spec.label,rows=spec.mode==='tree'?treeSample:sample,class:className,...attributes}=Astro.props;
+const {mode,columns}=spec;
+const tree=mode==='tree', detail=mode==='details'||mode==='subtable', orders=mode==='subtable';
+const moveColumns=mode==='columns'||mode==='drag-columns', moveRows=mode==='drag-rows', pin=mode==='pin';
+const hasActions=detail||tree||moveRows||pin;
+const count=columns.length+Number(hasActions);
+const id='reui-struct-'+crypto.randomUUID();
+const currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const orderTotal=(row:Row)=>row.items?.reduce((sum,item)=>sum+item.price*item.quantity,0)??0;
+const display=(row:Row,key:string)=>key==='items'?(row.items?.length??0):key==='balance'?(orders?orderTotal(row):row.balance??0):
+  key in row?String(row[key as keyof Row]??'—'):'—';
+const seen=new Set<string>();
+const flatten=(values:Row[],parent='',depth=0):Array<{row:Row;parent:string;depth:number}>=>
+  values.flatMap(row=>{
+    if(seen.has(row.id))return [];
+    seen.add(row.id);
+    return [{row,parent,depth},...(tree?flatten(row.children??[],row.id,depth+1):[])];
+  });
+---
+<tui-reui-grid-structure {...attributes} class:list={['recipe',className]} data-mode={mode} data-size={tree?4:5}>
+ <div class="viewport" tabindex="0" role="region" aria-label={label+' scroll area'}>
+  <Table caption={label}>
+    <thead><tr>
+      {hasActions&&<th scope="col"><span class="sr-only">Row controls</span></th>}
+      {columns.map(([key,title])=><th scope="col" data-key={key}>
+        <span data-title>{title}</span>
+        {pin&&<button class="mini" type="button" data-sort={key} aria-label={'Sort by '+title} hidden>{title} <span aria-hidden="true" data-sort-mark>↕</span></button>}
+        {moveColumns&&<span data-enhance hidden class="controls">
+          {mode==='drag-columns'&&<span data-drag={key} draggable="true" class="grip" aria-hidden="true">⋮⋮</span>}
+          <button class="mini" type="button" data-col-move="-1" aria-label={'Move '+title+' left'}>←</button>
+          <button class="mini" type="button" data-col-move="1" aria-label={'Move '+title+' right'}>→</button>
+        </span>}
+      </th>)}
+    </tr></thead>
+    <tbody>
+      {flatten(rows).map(({row,parent,depth},i)=>{
+        const nested=tree&&Boolean(row.children?.length);
+        const hasDetail=detail&&(!orders||Boolean(row.items?.length));
+        const childrenId=id+'-branch-'+i;
+        return <>
+          <tr id={childrenId} data-record={row.id} data-parent={parent} data-label={row.name} data-depth={depth}>
+            {hasActions&&<td class="actions-cell">
+              {(hasDetail||nested)&&<button class="mini" type="button" data-toggle aria-expanded="false" aria-label={'Expand '+row.name} aria-controls={hasDetail?childrenId+'-details':undefined} hidden>+</button>}
+              {moveRows&&<span data-enhance hidden class="controls">
+                <span data-drag={row.id} class="grip" draggable="true" aria-hidden="true">⋮⋮</span>
+                <button type="button" class="mini" data-row-move="-1" aria-label={'Move '+row.name+' up'}>↑</button>
+                <button type="button" class="mini" data-row-move="1" aria-label={'Move '+row.name+' down'}>↓</button>
+              </span>}
+              {pin&&<label data-enhance hidden><span class="sr-only">Pin {row.name}</span>
+                <select class="tui-control pin" data-pin>
+                  <option value="">Unpinned</option><option value="top">Top</option><option value="bottom">Bottom</option>
+                </select>
+              </label>}
+            </td>}
+            {columns.map(([key])=>{
+              const value=display(row,key);
+              return <td data-key={key} data-value={value}>
+                {key==='name'&&parent&&<span class="indent" aria-hidden="true">{'· '.repeat(depth)}└ </span>}
+                {key==='name'&&parent&&<span class="sr-only">Level {depth+1}: </span>}
+                {key==='balance'?currency.format(Number(value)):value}
+              </td>;
+            })}
+          </tr>
+          {hasDetail&&<tr class="detail-row" id={childrenId+'-details'} data-detail={row.id}><td colspan={count}>
+            {orders?<Table compact caption={'Items for '+row.name}>
+              <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Unit price</th><th scope="col">Qty</th></tr></thead>
+              <tbody>{row.items?.map(item=><tr><td>{item.label}</td><td>{item.category}</td><td>{currency.format(item.price)}</td><td>{item.quantity}</td></tr>)}</tbody>
+            </Table>:<dl><div><dt>Profile</dt><dd>{row.name}</dd></div><div><dt>Role</dt><dd>{row.role??'Not assigned'}</dd></div><div><dt>Company</dt><dd>{row.company??'Not assigned'}</dd></div></dl>}
+          </td></tr>}
+        </>;
+      })}
+    </tbody>
+  </Table>
+ </div>
+ <footer data-enhance hidden>
+   <p role="status" data-status>{rows.length} records</p>
+   <div class="controls">
+     {pin&&<Button type="button" variant="quiet" size="sm" data-clear-pins>Clear pins</Button>}
+     <Button type="button" variant="quiet" size="sm" data-page="-1">Previous</Button>
+     <Button type="button" variant="quiet" size="sm" data-page="1">Next</Button>
+   </div>
+ </footer>
+</tui-reui-grid-structure>
+<script>
+  class ReuiGridStructure extends HTMLElement{
+    #controller?:AbortController;
+    connectedCallback(){
+      this.#controller?.abort();
+      this.#controller=new AbortController();
+      const {signal}=this.#controller;
+      const table=this.querySelector('table'), body=table?.tBodies[0], head=table?.tHead?.rows[0];
+      const status=this.querySelector<HTMLElement>('[data-status]');
+      if(!body||!head||!status)return;
+      const all=[...body.rows].filter(row=>row.hasAttribute('data-record'));
+      const byId=new Map(all.map(row=>[row.dataset.record!,row]));
+      const details=new Map([...body.rows].filter(row=>row.hasAttribute('data-detail')).map(row=>[row.dataset.detail!,row]));
+      const flat=all.filter(row=>!row.dataset.parent);
+      const children=new Map<string,HTMLTableRowElement[]>();
+      all.forEach(row=>{const key=row.dataset.parent;if(key)children.set(key,[...(children.get(key)??[]),row]);});
+      const headers=[...head.cells].filter(cell=>cell.hasAttribute('data-key'));
+      const cols=headers.map(cell=>cell.dataset.key!);
+      const open=new Set<string>(), pins=new Map<string,'top'|'bottom'>();
+      let page=0,sortKey='',reverse=false,dragKey='';
+      const size=Number(this.dataset.size)||5;
+      const stepButtons=[...this.querySelectorAll<HTMLButtonElement>('[data-page]')];
+      const clear=this.querySelector<HTMLButtonElement>('[data-clear-pins]');
+      const render=(message='',restore?:HTMLElement)=>{
+        const pending=flat.filter(row=>!pins.has(row.dataset.record!));
+        const pages=Math.max(1,Math.ceil(pending.length/size));
+        page=Math.min(pages-1,Math.max(0,page));
+        const normal=new Set(pending.slice(page*size,(page+1)*size));
+        const ordered=[...flat.filter(row=>pins.get(row.dataset.record!)==='top'),...flat.filter(row=>!pins.has(row.dataset.record!)),...flat.filter(row=>pins.get(row.dataset.record!)==='bottom')];
+        const place=(row:HTMLTableRowElement,visible:boolean)=>{
+          const key=row.dataset.record!;
+          body.append(row);row.hidden=!visible;
+          row.dataset.pinned=pins.get(key)??'';
+          const disclosure=row.querySelector<HTMLButtonElement>('[data-toggle]');
+          if(disclosure){
+            disclosure.setAttribute('aria-expanded',String(open.has(key)));
+            disclosure.setAttribute('aria-label',(open.has(key)?'Collapse ':'Expand ')+row.dataset.label);
+            disclosure.textContent=open.has(key)?'−':'+';
+          }
+          const detail=details.get(key);
+          if(detail){body.append(detail);detail.hidden=!(visible&&open.has(key));}
+          for(const child of children.get(key)??[])place(child,visible&&open.has(key));
+        };
+        for(const row of ordered)place(row,normal.has(row)||pins.has(row.dataset.record!));
+        for(const button of stepButtons)button.setAttribute('aria-disabled',String(Number(button.dataset.page)<0?page===0:page===pages-1));
+        if(clear)clear.disabled=!pins.size;
+        status.textContent='Page '+(page+1)+' of '+pages+' · '+flat.length+' '+(children.size?'top-level entries':'records')+
+          (this.dataset.mode==='pin'?' · '+pins.size+' pinned':'')+(message?' · '+message:'');
+        if(restore?.isConnected&&!restore.closest('[hidden]'))restore.focus();
+      };
+      const orderColumns=(from:string,to:string,restore?:HTMLElement)=>{
+        const start=cols.indexOf(from),target=cols.indexOf(to);
+        if(start<0||target<0||start===target)return;
+        cols.splice(start,1);cols.splice(target,0,from);
+        for(const row of [head,...all]){
+          const cells=new Map([...row.cells].filter(cell=>cell.dataset.key).map(cell=>[cell.dataset.key!,cell]));
+          for(const key of cols){const cell=cells.get(key);if(cell)row.append(cell);}
+        }
+        render((headers.find(cell=>cell.dataset.key===from)?.querySelector('[data-title]')?.textContent??'Column')+' moved to column '+(target+1)+'.',restore);
+      };
+      const orderRows=(from:string,to:string,restore?:HTMLElement)=>{
+        const row=byId.get(from), destination=byId.get(to);
+        if(!row||!destination||row===destination||row.hidden||destination.hidden)return;
+        const start=flat.indexOf(row),target=flat.indexOf(destination);
+        if(start<0||target<0)return;
+        flat.splice(start,1);flat.splice(target,0,row);
+        render(row.dataset.label+' moved to row '+(target+1)+'.',restore);
+      };
+      const focusedDescendant=(row:HTMLTableRowElement)=>{
+        const active=this.ownerDocument.activeElement;
+        if(details.get(row.dataset.record!)?.contains(active))return true;
+        let child=active?.closest<HTMLTableRowElement>('tr[data-record]');
+        while(child?.dataset.parent){
+          if(child.dataset.parent===row.dataset.record)return true;
+          child=byId.get(child.dataset.parent);
+        }
+        return false;
+      };
+      this.querySelectorAll<HTMLElement>('[data-enhance],[data-toggle],[data-sort]').forEach(el=>el.hidden=false);
+      this.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach(button=>{
+        const title=button.parentElement?.querySelector<HTMLElement>('[data-title]');
+        if(title)title.hidden=true;
+      });
+      this.addEventListener('click',event=>{
+        const target=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button'):null;
+        if(!target||!this.contains(target))return;
+        const row=target.closest<HTMLTableRowElement>('tr[data-record]');
+        if(target.hasAttribute('data-toggle')&&row){
+          const key=row.dataset.record!;
+          if(open.has(key)){if(focusedDescendant(row))target.focus();open.delete(key);}
+          else open.add(key);
+          render('',target);
+        }
+        if(target.hasAttribute('data-page')&&target.getAttribute('aria-disabled')!=='true'){
+          page+=Number(target.dataset.page);render('',target);
+        }
+        if(target.hasAttribute('data-clear-pins')){
+          pins.clear(); this.querySelectorAll<HTMLSelectElement>('[data-pin]').forEach(input=>input.value='');
+          page=0;render('Pins cleared.',stepButtons[0]);
+        }
+        const header=target.closest<HTMLTableCellElement>('th[data-key]');
+        if(target.hasAttribute('data-col-move')&&header){
+          const key=header.dataset.key!;
+          orderColumns(key,cols[cols.indexOf(key)+Number(target.dataset.colMove)]??key,target);
+        }
+        if(target.hasAttribute('data-row-move')&&row){
+          const next=flat[flat.indexOf(row)+Number(target.dataset.rowMove)];
+          if(next)orderRows(row.dataset.record!,next.dataset.record!,target);
+        }
+        const sort=target.dataset.sort;
+        if(sort){
+          reverse=sortKey===sort?!reverse:false; sortKey=sort;
+          const cell=(r:HTMLTableRowElement)=>[...r.cells].find(c=>c.dataset.key===sort)?.dataset.value??'';
+          flat.sort((a,b)=>(sort==='balance'?Number(cell(a))-Number(cell(b)):cell(a).localeCompare(cell(b)))*(reverse?-1:1));
+          for(const th of headers){
+            const same=th.dataset.key===sort;
+            if(same)th.setAttribute('aria-sort',reverse?'descending':'ascending');
+            else th.removeAttribute('aria-sort');
+            const mark=th.querySelector('[data-sort-mark]');
+            if(mark)mark.textContent=same?(reverse?'↓':'↑'):'↕';
+          }
+          page=0;render('',target);
+        }
+      },{signal});
+      this.addEventListener('change',event=>{
+        const select=event.target;
+        if(!(select instanceof HTMLSelectElement)||!select.hasAttribute('data-pin'))return;
+        const key=select.closest<HTMLTableRowElement>('tr[data-record]')?.dataset.record;
+        if(!key)return;
+        if(select.value==='top'||select.value==='bottom')pins.set(key,select.value);else pins.delete(key);
+        render('Pin updated.',select);
+        if(select.closest('[hidden]'))stepButtons[0]?.focus();
+      },{signal});
+      const dragMode=this.dataset.mode;
+      if(dragMode==='drag-columns'||dragMode==='drag-rows'){
+        const destination=(target:EventTarget|null)=>target instanceof Element?
+          (dragMode==='drag-columns'?target.closest<HTMLElement>('th[data-key]')?.dataset.key:target.closest<HTMLElement>('tr[data-record]')?.dataset.record):undefined;
+        this.addEventListener('dragstart',event=>{
+          const grip=event.target instanceof HTMLElement?event.target.closest<HTMLElement>('[data-drag]'):null;
+          if(!grip||!event.dataTransfer)return;
+          dragKey=grip.dataset.drag??'';event.dataTransfer.setData('text/plain',dragKey);event.dataTransfer.effectAllowed='move';
+        },{signal});
+        this.addEventListener('dragover',event=>{
+          if(dragKey&&destination(event.target)){event.preventDefault();if(event.dataTransfer)event.dataTransfer.dropEffect='move';}
+        },{signal});
+        this.addEventListener('drop',event=>{
+          const to=destination(event.target);
+          if(!to||!dragKey)return;
+          event.preventDefault();
+          if(dragMode==='drag-columns')orderColumns(dragKey,to);else orderRows(dragKey,to);
+          dragKey='';
+        },{signal});
+        this.addEventListener('dragend',()=>{dragKey='';},{signal});
+      }
+      render();
+    }
+    disconnectedCallback(){this.#controller?.abort();}
+  }
+  if(!customElements.get('tui-reui-grid-structure'))customElements.define('tui-reui-grid-structure',ReuiGridStructure);
+</script>
+<style>
+ .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;padding:var(--tui-space-1);font-size:var(--tui-type-xs)}
+ .recipe [hidden]{display:none}
+ .viewport{overflow:auto;min-inline-size:0;border:var(--tui-geometry-border) solid var(--tui-line)}
+ .viewport :global(.tui-table-wrap){overflow:visible;border:0}
+ .recipe :global(caption){padding:.3lh .5ch;text-align:start;font-weight:700}
+ .recipe :global(th),.recipe :global(td){white-space:nowrap}
+ .recipe :global([data-key=balance]){font-variant-numeric:tabular-nums;text-align:end}
+ .detail-row>td{background:var(--tui-raised);padding:.5lh 1ch}
+ .detail-row dl{display:flex;gap:.5lh 2ch;flex-wrap:wrap;margin:0}
+ .detail-row dd{margin:0}
+ .detail-row dt,footer p,.indent{color:var(--tui-muted)}
+ .grip{cursor:grab;color:var(--tui-accent);padding:.25lh .5ch;border:var(--tui-geometry-border) solid var(--tui-control-line)}
+ .controls,footer{display:flex;gap:.5ch;align-items:center;flex-wrap:wrap}
+ th .controls{margin-block-start:.25lh}
+ footer{justify-content:space-between;padding:.25lh .5ch;border:var(--tui-geometry-border) solid var(--tui-line)}
+ footer p{margin:0}
+ .mini{font:inherit;color:var(--tui-fg);min-block-size:var(--tui-control-sm);min-inline-size:3ch;border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-panel);cursor:pointer}
+ .mini:hover{color:var(--tui-accent)}
+ .mini:focus-visible,.viewport:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:calc(-1 * var(--tui-geometry-border))}
+ .pin{min-inline-size:10ch}
+ [data-pinned=top],[data-pinned=bottom]{background:var(--tui-raised);color:var(--tui-accent)}
+ [aria-disabled=true]{opacity:.55}
+ @media(pointer:coarse){.mini{min-block-size:44px;min-inline-size:44px}}
+</style>
