@@ -531,7 +531,17 @@ locally browsable timeline. Stages are ordinary buttons in an ordered
 navigation list, with `aria-current="step"` marking the active stage.
 Direct selection retains button focus; Previous, Next and Finish move
 focus to the new heading. Without JavaScript, the canonical Stepper and
-all stage details appear in reading order.
+all stage details appear in reading order for the linear recipes.
+
+[Stepper 19–44](/reference-variants/#reui-stepper-19) adds framed cards,
+top and bottom color bars, breadcrumb and chevron rails, timed checkpoints,
+freight and shipment tracks, vertical status lists, and nested task
+disclosures. Timed tracks show checkpoints only as they are reached in
+the local example. Shipping and truck stages show the matching stop data.
+The grouped examples use native disclosures and hash links with all
+details available without JavaScript. Previous and Next traverse only
+check or task stages; purchase-order follow-up links show local previews
+without advancing the order's checks.
 
 Supply `steps`, `initial` and, for an illustrated processing state, a
 `loading` stage index. Interactive selections emit the cancelable
