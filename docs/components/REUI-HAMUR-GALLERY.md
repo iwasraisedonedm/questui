@@ -463,3 +463,17 @@ caller supplies an explicit POST `action`. The password hints report simple
 example rule matches, not security guarantees. Pass `recoveryHref` to link to a
 real recovery page and `errors` for caller-owned validation feedback. Search
 uses additional inset within a square field rather than reproducing a pill.
+
+## ReUI Input Group
+
+[Input Group 1–17](/reference-variants/#reui-input-group-1) covers idle,
+disabled and invalid fields; inline and block addons; native dial-code
+selection; local or caller-hosted search; a real clipboard action; help;
+pending display; and textarea length. These installers include the complete
+native dependency closure and the shared theme.
+
+Pass a real GET `action` for hosted search, or provide `searchItems` to
+filter an in-memory example list. The shortcut is scoped to its field and
+selects existing text; it never intercepts the browser's global shortcuts.
+The audio specimen is a visual composition and never activates a microphone.
+The pending recipe consumes host `busy` state; it does not start requests.
