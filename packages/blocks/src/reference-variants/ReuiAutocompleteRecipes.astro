@@ -1,0 +1,108 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Autocomplete from '../../../ui/src/components/Autocomplete.astro';
+import Button from '../../../ui/src/components/Button.astro';
+type Suggestion={value:string;description?:string};
+type Group={label:string;options:Suggestion[]};
+type Spec={label:string;mode?:string;items?:string[];groups?:Group[];initial?:string;highlight?:boolean;clear?:boolean;trigger?:boolean;size?:'sm'|'lg'};
+type Props=Omit<HTMLAttributes<'div'>,'name'>&{spec?:Spec;name?:string};
+const defaultSpec = {label:'Search suggestions',items:[]} as Spec;
+const {spec=defaultSpec,name=spec.mode==='form'?'feature':'query',class:className,...attributes}=Astro.props;
+const {label,mode,items=[],groups=[],initial,highlight,clear,trigger,size}=spec;
+const validated=mode==='form';
+const Wrapper=validated?'form':'div';
+const errorId='reui-suggest-'+crypto.randomUUID();
+const responses=[
+ {value:'Alex Chen',description:'Full-stack · React, TypeScript · San Francisco'},
+ {value:'Sarah Johnson',description:'Frontend architect · Vue, CSS · New York'},
+ {value:'Michael Rodriguez',description:'Backend engineer · Python, Django · Austin'},
+ {value:'Ava Wilson',description:'Data engineer · SQL, Python · Seattle'},
+ {value:'David Kim',description:'Mobile developer · Swift, Kotlin · Boston'},
+ {value:'Jamie Ortiz',description:'Design systems · CSS, Astro · Portland'},
+];
+---
+<tui-reui-autocomplete-recipe {...attributes} class:list={['recipe',className]} data-size={size} data-provider={mode==='async'?JSON.stringify(responses):undefined} data-allowed={validated?JSON.stringify(items):undefined}>
+ <Wrapper data-validated={validated?'true':undefined}>
+   <fieldset disabled={mode==='disabled'} class="field">
+     <legend class="sr-only">{label}</legend>
+     <Autocomplete {name} {label} placeholder={mode==='people'?'Search name, role, or department':mode==='async'?'Search developer skills':'e.g. Feature'}
+       options={items} {groups} value={initial} autoHighlight={highlight} mode="list" match={mode==='people'||mode==='async'?'fuzzy':'contains'} required={validated}
+       asyncOptions={mode==='async'?{minLength:2,debounce:160,pendingText:'Searching the sample directory…',errorText:'Sample search failed. Change the query to retry.'}:undefined} />
+     {(clear||trigger)&&<div class="controls" data-controls hidden>
+       {clear&&<Button type="button" size="sm" variant="quiet" data-clear>Clear input</Button>}
+       {trigger&&<Button type="button" size="sm" variant="quiet" data-open>Show suggestions</Button>}
+     </div>}
+   </fieldset>
+   {validated&&<>
+     <p id={errorId} data-form-error hidden>Choose one of the listed features before submitting.</p>
+     <div class="controls"><Button size="sm" type="submit">Submit</Button><Button size="sm" type="reset" variant="quiet">Reset</Button></div>
+     <output data-output aria-live="polite" hidden />
+   </>}
+ </Wrapper>
+ {mode==='async'&&<p>Local search fixture. Use “offline” to see its error state.</p>}
+</tui-reui-autocomplete-recipe>
+<script>
+  type QueryEvent=CustomEvent<{query:string;signal:AbortSignal;respondWith:(result:Promise<unknown>)=>void}>;
+  class ReuiAutocompleteRecipe extends HTMLElement{
+    #binding?:AbortController;
+    connectedCallback(){
+      this.#binding?.abort();this.#binding=new AbortController();
+      const {signal}=this.#binding;
+      const input=this.querySelector<HTMLInputElement>('tui-autocomplete input');
+      if(!input)return;
+      const panel=this.querySelector('[data-suggest-panel]');
+      this.querySelector('[data-controls]')?.removeAttribute('hidden');
+      this.querySelector('[data-clear]')?.addEventListener('click',()=>{
+        input.value='';input.focus();input.dispatchEvent(new Event('input',{bubbles:true}));
+        input.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+      },{signal});
+      this.querySelector('[data-open]')?.addEventListener('click',()=>{
+        input.focus();
+        if(panel?.hasAttribute('hidden'))input.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
+      },{signal});
+      if(this.dataset.provider){
+        const rows:{value:string;description:string}[]=JSON.parse(this.dataset.provider);
+        this.addEventListener('tui-autocomplete-query',event=>{
+          const {query,signal:request,respondWith}=(event as QueryEvent).detail;
+          respondWith(new Promise((resolve,reject)=>{
+            const text=query.trim().toLocaleLowerCase();
+            const timer=window.setTimeout(()=>{
+              if(text==='offline')reject(new Error('Sample search failure'));
+              else resolve(rows.filter(row=>(row.value+' '+row.description).toLocaleLowerCase().includes(text)));
+            },text.length<4?500:140);
+            const cancel=()=>{window.clearTimeout(timer);reject(new DOMException('Search cancelled','AbortError'));};
+            if(request.aborted)cancel();else request.addEventListener('abort',cancel,{once:true});
+          }));
+        },{signal});
+      }
+      const form=this.querySelector<HTMLFormElement>('form[data-validated]');
+      const error=this.querySelector<HTMLElement>('[data-form-error]'),output=this.querySelector<HTMLOutputElement>('[data-output]');
+      if(form&&error&&output){
+        const values:string[]=JSON.parse(this.dataset.allowed??'[]');
+        const reset=()=>{error.hidden=true;output.hidden=true;input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby');};
+        form.addEventListener('submit',event=>{
+          event.preventDefault();
+          const value=String(new FormData(form).get(input.name)??'').trim();
+          reset();
+          if(!values.includes(value)){
+            error.hidden=false;input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',error.id);input.focus();
+          }else {output.hidden=false;output.textContent='Sample feature: '+value;}
+        },{signal});
+        form.addEventListener('reset',reset,{signal});
+        input.addEventListener('input',()=>{if(values.includes(input.value.trim()))reset();},{signal});
+      }
+    }
+    disconnectedCallback(){this.#binding?.abort();}
+  }
+  if(!customElements.get('tui-reui-autocomplete-recipe'))customElements.define('tui-reui-autocomplete-recipe',ReuiAutocompleteRecipe);
+</script>
+<style>
+ .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;max-inline-size:44ch;padding:var(--tui-space-1)}
+ .recipe [hidden]{display:none}
+ .field{margin:0;padding:0;border:0;min-inline-size:0}
+ .controls{display:flex;flex-wrap:wrap;gap:.5ch;margin-block-start:.5lh}
+ p,output{margin:.25lh 0 0;color:var(--tui-muted);font-size:var(--tui-type-xs)}
+ [data-form-error]{color:var(--tui-danger)}
+ [data-size=sm] :global(tui-autocomplete input){min-block-size:var(--tui-control-sm);font-size:var(--tui-type-xs)}
+ [data-size=lg] :global(tui-autocomplete input){min-block-size:var(--tui-control-lg);font-size:var(--tui-type-base)}
+</style>
