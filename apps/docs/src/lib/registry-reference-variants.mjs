@@ -26,9 +26,12 @@ import { emitRegistryModules } from './registry-dependencies.mjs';
 
 import { hamurFilePresets } from '../../../../packages/blocks/src/reference-variants/hamur-file-presets.mjs';
 
+import { hamurMenuDefaults, hamurMenuPresets } from '../../../../packages/blocks/src/reference-variants/hamur-menu-presets.mjs';
+
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...hamurMenuPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFilePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurNavigationPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurTextPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
@@ -92,6 +95,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPicker = 'hamurPicker' in recipe;
   const hamurNavigation = 'hamurNavigation' in recipe;
   const hamurFile = 'hamurFile' in recipe;
+  const hamurMenu = 'hamurMenu' in recipe;
   const hamurText = 'hamurText' in recipe;
   const hamurUtility = 'hamurUtility' in recipe;
   const hamurOverlay = 'hamurOverlay' in recipe;
@@ -102,7 +106,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -113,7 +117,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
-      : hamurFile ? recipe.description
+      : hamurFile || hamurMenu ? recipe.description
       : hamurNavigation ? 'Caller-owned pagination, native scroll regions and keyboard tabs.'
       : hamurText ? 'Native named text inputs with a phone guide or scoped mention suggestions.'
       : hamurUtility ? 'Caller-owned clipboard, color, rating or angle data with native controls.'
@@ -141,6 +145,21 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('hamurMenu' in recipe) {
+    const descriptor = referenceVariantDescriptor(recipe);
+    const component = recipe.hamurMenu==='context' ? 'ContextMenu' : recipe.hamurMenu==='bar' ? 'MenuBar' : 'Menu';
+    const raw = await readFile(resolve(root, 'packages/ui/src/components/'+component+'.astro'), 'utf8');
+    const defaults = hamurMenuDefaults[recipe.hamurMenu];
+    const label = /label\s*=\s*'[^']+'/;
+    const props = new RegExp('\\b'+defaults.field+'(?=\\s*[,}])');
+    const declaration = /^const \{[^\n]+\}\s*=\s*Astro\.props;$/m;
+    const line = raw.match(declaration)?.[0];
+    if(!line||!label.test(line)||!props.test(line))throw Error('Missing Hamur menu preset bindings: '+recipe.id);
+    const bound = line.replace(label,'label = '+JSON.stringify(defaults.label))
+      .replace(props, defaults.field+' = '+JSON.stringify(defaults.items)+(recipe.hamurMenu==='bar'?' as MenuActionGroup[]':' as MenuAction[]'));
+    const content = raw.replace(declaration, () => bound);
+    return {...descriptor, files:[{...descriptor.files[0], content}]};
+  }
   if ('hamurFile' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const paths = {

@@ -1,0 +1,62 @@
+---
+import ContextMenu from '../../../../../packages/ui/src/components/ContextMenu.astro';
+import Menu from '../../../../../packages/ui/src/components/Menu.astro';
+import MenuBar from '../../../../../packages/ui/src/components/MenuBar.astro';
+import type {MenuAction,MenuActionGroup} from '../../../../../packages/ui/src/internal/action-menu';
+import type {hamurMenuPresets} from '../../../../../packages/blocks/src/reference-variants/hamur-menu-presets.mjs';
+
+interface Props {kind:(typeof hamurMenuPresets)[number]['hamurMenu']}
+const {kind}=Astro.props;
+const link=(label:string,href:string):MenuAction=>({kind:'link',label,href});
+const check=(label:string,checked=false,disabled=false):MenuAction=>({kind:'checkbox',label,name:'view',value:label,checked,disabled});
+const radio=(label:string,checked=false):MenuAction=>({kind:'radio',label,name:'position',value:label,checked});
+const action=(label:string):MenuAction=>({kind:'action',label,name:'demo',value:label});
+const child=(label:string,items:MenuAction[]):MenuAction=>({kind:'submenu',label,items});
+const heading=(label:string):MenuAction=>({kind:'heading',label});
+const rule:MenuAction={kind:'separator'};
+const positions=[radio('Left'),radio('Center',true),radio('Right')];
+const checks=[check('Show line numbers',true),check('Wrap long lines'),check('Show hidden fields',false,true)];
+const dropdowns={
+  account:{label:'Account',items:[heading('Workspace account'),link('Profile','/catalog/'),link('Preferences','/design-system/'),rule,child('Workspace',[link('Blocks','/blocks/'),link('Reference patterns','/reference-patterns/')])]},
+  checks:{label:'View options',items:[heading('Display'),...checks]},
+  radios:{label:'Panel position',items:[heading('Position'),...positions]},
+};
+const context=[link('Open library','/catalog/'),child('Browse',[link('Blocks','/blocks/'),link('References','/reference-patterns/')]),
+  rule,check('Show details',true),heading('Panel position'),...positions];
+const groups:MenuActionGroup[]=[
+  {label:'File',items:[link('Open library','/catalog/'),link('Browse blocks','/blocks/'),rule,action('Stage draft')]},
+  {label:'Edit',items:[action('Select all'),action('Clear selection'),link('Editing patterns','/reference-patterns/')]},
+  {label:'View',items:[child('Panel position',positions),...checks,link('Design system','/design-system/')]},
+  {label:'Profiles',items:[link('Profile reference','/reference-patterns/'),action('Preview profile')]},
+];
+---
+<tui-hamur-menu-demo class="tui-frame tui-cell-inset tui-flow min-w-0">
+  {kind==='context'? <ContextMenu label="Context actions" actions={context}>
+    <p class="context-target tui-cell-inset">Right-click this area or focus it and press <kbd>Shift</kbd> + <kbd>F10</kbd>. You can also use Context actions.</p>
+  </ContextMenu> : kind==='bar' ? <MenuBar label="Editor menubar" actionGroups={groups}/> :
+    <Menu label={dropdowns[kind].label} actions={dropdowns[kind].items}/>}
+  {kind!=='account'&& <p class="tui-type-meta" role="status" data-menu-feedback>Local menu demonstration.</p>}
+</tui-hamur-menu-demo>
+<script>
+  class TuiHamurMenuDemo extends HTMLElement{
+    #connection?:AbortController;
+    connectedCallback(){
+      if(this.#connection)return;
+      this.#connection=new AbortController();
+      const status=this.querySelector<HTMLElement>('[data-menu-feedback]');
+      this.addEventListener('questui:menu-action',event=>{
+        if(!status||!(event instanceof CustomEvent))return;
+        const {name,value,checked}=event.detail;
+        if(name==='view')status.textContent=value+(checked?' enabled.':' disabled.');
+        if(name==='position')status.textContent='Selected position: '+value+'.';
+        if(name==='demo')status.textContent='Local demo action: '+value+'.';
+      },{signal:this.#connection.signal});
+    }
+    disconnectedCallback(){this.#connection?.abort();this.#connection=undefined;}
+  }
+  if(!customElements.get('tui-hamur-menu-demo'))customElements.define('tui-hamur-menu-demo',TuiHamurMenuDemo);
+</script>
+<style>
+  tui-hamur-menu-demo{display:grid;overflow-wrap:anywhere;}
+  .context-target{margin-block-end:var(--tui-space-2);border:var(--tui-geometry-border) dashed var(--tui-control-line);}
+</style>

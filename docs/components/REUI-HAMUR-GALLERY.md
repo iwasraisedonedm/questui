@@ -219,3 +219,26 @@ single-file Astro installer for each recipe:
 The demo makes and downloads a PNG from a sample or a locally chosen image.
 It performs no upload or persistence and does not pretend to report server
 progress. The installable recipes contain no sample assets or upload service.
+
+## Hamur application menus
+
+Five source-matched examples reuse the canonical single-file Astro menu
+implementations: [account dropdown](/reference-variants/#hamur-dropdown-menu-1),
+[checkbox dropdown](/reference-variants/#hamur-dropdown-menu-2),
+[radio dropdown](/reference-variants/#hamur-dropdown-menu-3),
+[context menu](/reference-variants/#hamur-context-menu-1), and
+[application menubar](/reference-variants/#hamur-menubar-1). Each gallery
+entry has its own source install and open-state screenshot.
+
+Pass caller-owned `actions` to Menu or ContextMenu, or `actionGroups` to
+MenuBar. Links and submit actions stay native. Command, checkbox, and radio
+items emit the bubbling `questui:menu-action` event with
+`{ name, value, checked }`; the host owns business effects and persistence.
+The demo makes no account or workspace changes.
+
+With JavaScript, the menu button accepts Enter, Space, or an arrow key.
+Arrow keys move focus through menu items, Escape closes and returns focus,
+and the context target also responds to right-click and Shift+F10. Menubar
+left/right arrows move between top-level menus. Without JavaScript, enabled
+links and submit actions remain available through native disclosures, while
+script-only choices are not offered.
