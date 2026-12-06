@@ -762,3 +762,9 @@ and the sample order updates its sum locally when the quantities change.
 [ten collapsibles](/reference-variants/#reui-collapsible-1) use native
 disclosures. This includes single-open sets, nested folders, and forms that
 keep their state as sections open and close. No JavaScript is required.
+
+## ReUI Skeleton and Icon Stack
+
+[Ten skeletons](/reference-variants/#reui-skeleton-1) announce a single named
+loading state per preview. [Six icon stacks](/reference-variants/#reui-icon-stack-1)
+use inline terminal artwork, visible labels, and real local links where needed.
