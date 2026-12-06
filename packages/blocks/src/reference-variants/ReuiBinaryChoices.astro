@@ -1,0 +1,199 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Checkbox from '../../../ui/src/components/Checkbox.astro';
+import Switch from '../../../ui/src/components/Switch.astro';
+import Tooltip from '../../../ui/src/components/Tooltip.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Choice={label:string;value:string;checked?:boolean;disabled?:boolean;description?:string;tone?:'accent'|'success'|'danger'|'warning'|'info';size?:'sm'|'md'|'lg';symbol?:string;badge?:string};
+type Spec={label:string;mode:string;control:'checkbox'|'switch';choices:Choice[]};
+type Own={spec?:Spec;label?:string;name?:string;values?:string[];choices?:Choice[]};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Basic checkbox',mode:'plain',control:'checkbox',choices:[{label:'Basic checkbox',value:'enabled'}]} as Spec;
+const {spec=defaultSpec,label=spec.label,name='selection',choices=spec.choices,values,class:className,...attributes}=Astro.props;
+const {mode,control}=spec;
+const uid='reui-choice-'+crypto.randomUUID();
+const allowed=values??(mode==='permissions'?['read-users','read-roles']:choices.filter(choice=>choice.checked).map(choice=>choice.value));
+const group=['group','frame','rows','icon-rows','corners','tiles','inline','permissions','table','tonal','sizes','badges','upper'].includes(mode);
+const permissions=[
+  {label:'User management',leaves:[{label:'View users',value:'read-users'},{label:'Create users',value:'create-users'},{label:'Edit users',value:'edit-users'}]},
+  {label:'Role management',leaves:[{label:'View roles',value:'read-roles'},{label:'Assign roles',value:'assign-roles'}]},
+];
+const hasHelp=mode==='help-start'||mode==='help-end';
+---
+<tui-reui-binary {...attributes} class:list={['binary',className]} data-mode={mode}>
+  {mode==='permissions' ? (
+    <fieldset class="group permissions">
+      <legend>{label}</legend>
+      <div class="master" hidden data-global-wrapper><Checkbox label="Administration" data-master="global" /></div>
+      {permissions.map(({label:section,leaves},i)=><fieldset class="permission-section" data-section={i}>
+        <legend>{section}</legend>
+        <div class="master" hidden data-section-wrapper><Checkbox label={'Select all '+section.toLowerCase()} data-master="section" /></div>
+        {leaves.map(leaf=><Checkbox {name} value={leaf.value} label={leaf.label} checked={allowed.includes(leaf.value)} data-leaf />)}
+      </fieldset>)}
+      <p class="note">Selection preview only. No permissions are changed.</p>
+    </fieldset>
+  ) : mode==='table' ? (
+    <table class="tui-table tui-table--compact settings">
+      <caption>{label}</caption>
+      <thead><tr><th scope="col">Preference</th><th scope="col">State</th></tr></thead>
+      <tbody>{choices.map(choice=><tr>
+        <th scope="row">{choice.label}</th><td><Switch label={choice.label} hideLabel {name} value={choice.value} checked={allowed.includes(choice.value)} disabled={choice.disabled} /></td>
+      </tr>)}</tbody>
+    </table>
+  ) : (
+    <fieldset class:list={['group',mode]}>
+      <legend class={group?undefined:'sr-only'}>{label}</legend>
+      <div class="choices">{choices.map((choice,index)=>{
+        const id=uid+'-'+index;
+        const described=choice.description?id+'-description':undefined;
+        const helpLabel='About '+choice.label;
+        return <div class="row">
+          {hasHelp&&mode==='help-start'&&choice.description&&<Tooltip class="help" placement="bottom" align="start" content={choice.description}><Button type="button" size="sm" variant="quiet" aria-label={helpLabel}>?</Button></Tooltip>}
+          {choice.symbol&&<span class:list={['symbol',mode==='avatar'&&'initials']} aria-hidden="true">{choice.symbol}</span>}
+          <div class="control">
+            {control==='checkbox' ? <Checkbox {id} {name} value={choice.value} label={choice.label} checked={allowed.includes(choice.value)}
+              disabled={choice.disabled} tone={choice.tone} controlSize={choice.size} aria-describedby={described}
+              aria-invalid={mode==='invalid'?'true':undefined} data-mixed={mode==='mixed'?true:undefined} />
+            : <Switch {id} {name} value={choice.value} label={choice.label} checked={allowed.includes(choice.value)}
+              disabled={choice.disabled||mode==='confirm'} data-confirm-target={mode==='confirm'&&!choice.disabled?true:undefined}
+              tone={choice.tone} controlSize={choice.size} aria-describedby={described} class="switch-control" />}
+            {choice.description&&<p class:list={['note',mode==='invalid'&&'error']} id={described} data-mixed-label={mode==='mixed'?true:undefined}>{choice.description}</p>}
+          </div>
+          {choice.badge&&<span class="badge">{choice.badge}</span>}
+          {hasHelp&&mode==='help-end'&&choice.description&&<Tooltip class="help" placement="bottom" content={choice.description}><Button type="button" size="sm" variant="quiet" aria-label={helpLabel}>?</Button></Tooltip>}
+        </div>;
+      })}</div>
+    </fieldset>
+  )}
+  {mode==='confirm'&&<dialog aria-labelledby={uid+'-confirm-title'} aria-describedby={uid+'-confirm-help'} class="confirm">
+    <div>
+      <h2 id={uid+'-confirm-title'}>Enable sample cleanup?</h2>
+      <p id={uid+'-confirm-help'}>This changes the local example only. No files or data will be deleted.</p>
+      <div class="actions"><Button size="sm" variant="quiet" type="button" data-dialog-choice="cancel" autofocus>Cancel</Button><Button size="sm" type="button" data-dialog-choice="enable">Enable sample</Button></div>
+    </div>
+  </dialog>}
+</tui-reui-binary>
+
+<script>
+  class ReuiBinaryChoice extends HTMLElement {
+    #listeners?:AbortController;
+    connectedCallback(){
+      this.#listeners?.abort();
+      this.#listeners=new AbortController();
+      const {signal}=this.#listeners;
+      const master=this.querySelector<HTMLInputElement>('[data-master=global]');
+      const leaves=[...this.querySelectorAll<HTMLInputElement>('[data-leaf]')];
+      const sections=[...this.querySelectorAll<HTMLElement>('[data-section]')].map(section=>({
+        master:section.querySelector<HTMLInputElement>('[data-master=section]'),
+        leaves:[...section.querySelectorAll<HTMLInputElement>('[data-leaf]')],
+      }));
+      const updateMaster=(input:HTMLInputElement|null,items:HTMLInputElement[])=>{
+        if(!input)return;
+        const enabled=items.filter(leaf=>!leaf.matches(':disabled'));
+        const count=enabled.filter(leaf=>leaf.checked).length;
+        input.disabled=enabled.length===0;
+        input.checked=count>0&&enabled.length===count;
+        input.indeterminate=count>0&&count<enabled.length;
+      };
+      const sync=()=>{updateMaster(master,leaves);for(const section of sections)updateMaster(section.master,section.leaves);};
+      const bindMaster=(input:HTMLInputElement|null,items:HTMLInputElement[])=>{
+        if(!input)return;
+        input.closest<HTMLElement>('.master')?.removeAttribute('hidden');
+        input.addEventListener('change',()=>{
+          const selected=input.checked;
+          for(const leaf of items){
+            if(leaf.matches(':disabled')||leaf.checked===selected)continue;
+            leaf.checked=selected;
+            leaf.dispatchEvent(new Event('input',{bubbles:true}));
+            leaf.dispatchEvent(new Event('change',{bubbles:true}));
+          }
+          sync();
+        },{signal});
+      };
+      if(master){
+        bindMaster(master,leaves);
+        for(const section of sections)bindMaster(section.master,section.leaves);
+        for(const leaf of leaves)leaf.addEventListener('change',sync,{signal});
+        for(const form of new Set(leaves.map(leaf=>leaf.form)))form?.addEventListener('reset',()=>queueMicrotask(sync),{signal});
+        sync();
+      }
+      const mixed=this.querySelector<HTMLInputElement>('[data-mixed]');
+      const mixedLabel=this.querySelector('[data-mixed-label]');
+      if(mixed){
+        const reset=()=>{mixed.indeterminate=true;if(mixedLabel)mixedLabel.textContent='Partial selection. Activate to select it.';};
+        reset();
+        mixed.addEventListener('change',()=>{if(mixedLabel)mixedLabel.textContent=mixed.checked?'Selected.':'Not selected.';},{signal});
+        mixed.form?.addEventListener('reset',()=>queueMicrotask(reset),{signal});
+      }
+      const toggle=this.querySelector<HTMLInputElement>('[data-confirm-target]');
+      const dialog=this.querySelector<HTMLDialogElement>('dialog');
+      if(toggle&&dialog){
+        toggle.disabled=false;
+        toggle.addEventListener('click',event=>{
+          if(toggle.checked){
+            event.preventDefault();
+            dialog.returnValue='';
+            dialog.showModal();
+          }
+        },{signal});
+        for(const action of dialog.querySelectorAll<HTMLButtonElement>('[data-dialog-choice]')){
+          action.addEventListener('click',()=>dialog.close(action.dataset.dialogChoice),{signal});
+        }
+        dialog.addEventListener('close',()=>{
+          if(dialog.returnValue==='enable'){
+            toggle.checked=true;
+            toggle.dispatchEvent(new Event('input',{bubbles:true}));
+            toggle.dispatchEvent(new Event('change',{bubbles:true}));
+          }
+          toggle.focus();
+        },{signal});
+      }
+    }
+    disconnectedCallback(){this.#listeners?.abort();}
+  }
+  if(!customElements.get('tui-reui-binary'))customElements.define('tui-reui-binary',ReuiBinaryChoice);
+</script>
+
+<style>
+  .binary{display:block;inline-size:100%;max-inline-size:48ch;min-inline-size:0;padding:var(--tui-space-1)}
+  .binary [hidden]{display:none}
+  .group,.permission-section{min-inline-size:0;margin:0;padding:0;border:0}
+  .group legend,.settings caption{padding:0;font-weight:600;text-align:start;margin-block-end:var(--tui-space-1)}
+  .choices,.permission-section,.permissions{display:grid;gap:var(--tui-space-1)}
+  .row{display:flex;align-items:center;min-inline-size:0;gap:var(--tui-space-2);padding:.125rem .5ch}
+  .control{flex:1;min-inline-size:0}
+  .note{font-size:var(--tui-type-xs);margin:0;color:var(--tui-muted);overflow-wrap:anywhere}
+  .error{color:var(--tui-danger)}
+  .row .symbol,.badge{padding:.125rem .5ch;color:var(--tui-muted)}
+  .row .initials,.badge{border:var(--tui-geometry-border) solid var(--tui-line)}
+  .badge{font-size:var(--tui-type-xs);white-space:nowrap}
+  .upper .badge{letter-spacing:.06em;color:var(--tui-accent)}
+  .card .row,.avatar .row,.payment .row,.corners .row,.tiles .row,.frame,.rows .choices,.icon-rows .choices,.permission-section{
+    border:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-1) 1ch;
+  }
+  .rows .choices,.icon-rows .choices{padding:0;gap:0}
+  :is(.rows,.icon-rows) .row+.row{border-block-start:var(--tui-geometry-border) solid var(--tui-line)}
+  .icon-rows .row,.rows .row{padding:var(--tui-space-1) 1ch}
+  .icon-rows .row .control,.rows .row .control{display:flex}
+  .corners .choices,.tiles .choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,17ch),1fr))}
+  .corners .row,.tiles .row{align-items:start}
+  .corners .row{position:relative;display:grid;gap:0;padding-inline-end:3ch}
+  .corners :global(.tui-native-choice > input){position:absolute;inset-block-start:var(--tui-space-2);inset-inline-end:var(--tui-space-2)}
+  :is(.rows,.icon-rows,.frame,.tiles) :global(.switch-control){display:flex;flex-direction:row-reverse;justify-content:space-between;inline-size:100%}
+  .inline .choices,.tonal .choices{display:flex;flex-wrap:wrap;column-gap:1ch}
+  .task :global(label:has(:checked) span){text-decoration:line-through;color:var(--tui-muted)}
+  .master{font-weight:600}
+  .permissions legend{padding-inline:.5ch}
+  .permission-section{padding-inline-start:1.5ch}
+  .binary :global(input[type=checkbox]){border-radius:0}
+  .binary :global(.tui-native-choice){min-block-size:var(--tui-control-sm);align-items:center}
+  .help :global(.tui-tooltip__content){inline-size:min(24ch,65vw);white-space:normal;overflow-wrap:anywhere}
+  .help-end .help :global(.tui-tooltip__content){inset-inline: auto 0;transform:none}
+  .confirm{max-inline-size:min(42ch,calc(100vw - 2rem));padding:var(--tui-space-3);color:var(--tui-fg);background:var(--tui-bg);border:var(--tui-geometry-border) solid var(--tui-control-line)}
+  .confirm::backdrop{background:color-mix(in srgb,var(--tui-bg),transparent 25%)}
+  .confirm h2{font-size:inherit;font-weight:700;margin:0 0 var(--tui-space-1)}
+  .confirm p{margin:0}
+  .actions{display:flex;justify-content:end;flex-wrap:wrap;gap:var(--tui-space-1);margin-block-start:var(--tui-space-2)}
+  @media(pointer:coarse){.binary :global(.tui-native-choice){min-block-size:44px}}
+</style>
