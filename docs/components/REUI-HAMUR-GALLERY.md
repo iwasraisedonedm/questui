@@ -592,3 +592,13 @@ No-script readers see the full table. Loading is an explicit local preview,
 not a network request. Adding a sample user affects only the current
 example. Totals and summary ranges use all supplied rows, not just the
 visible page.
+
+
+[Data Grid structure](/reference-variants/#reui-data-grid-8) adds seven
+source-matched native tables. Expandable profiles and nested order lines
+are different disclosures. Rows and columns reorder through native drag
+handles where shown or by the adjacent move buttons. Pins use stable
+caller row IDs and remain at the top or bottom across pages and sorts.
+Tree rows stay with their parent and preserve independent expansion.
+No-JavaScript readers get the full data and branches in reading order.
+These are native tables with buttons, not ARIA grids or treegrids.

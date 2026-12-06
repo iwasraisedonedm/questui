@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Data Grid structures: seven row expansion, nested table, ordering, pinning and tree recipes bring exact coverage to 27 of 34.
+
 - [x] ReUI Data Grid: 14 pagination, presentation, column-control, loading, and aggregate recipes are [dedicated installers and previews](docs/components/REUI-HAMUR-GALLERY.md#reui-data-grid-foundations), bringing exact coverage to 20 of 34.
 
 - [x] ReUI Native Select: all six Native Select and all 33 Select examples have [dedicated installers and previews](docs/components/REUI-HAMUR-GALLERY.md#reui-select-and-native-select).
