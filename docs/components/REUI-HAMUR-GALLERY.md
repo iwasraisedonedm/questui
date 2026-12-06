@@ -788,3 +788,10 @@ focus return. Form and confirmation examples only change local preview state.
 [eight hover cards](/reference-variants/#reui-hover-card-1) use native
 summary controls and keep keyboard opening available even when pointer hover
 is supported. Position previews stay in the viewport; sample inputs are local.
+
+## ReUI menu recipes
+
+[Eighteen dropdown menus](/reference-variants/#reui-dropdown-menu-1) and
+[ten context menus](/reference-variants/#reui-context-menu-1) use the canonical
+menu system for keyboard navigation, nested items, and local selection state.
+Each also exposes a real sample-note link without JavaScript.

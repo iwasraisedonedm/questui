@@ -1,0 +1,130 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Menu from '../../../ui/src/components/Menu.astro';
+import ContextMenu from '../../../ui/src/components/ContextMenu.astro';
+import Dialog from '../../../ui/src/components/Dialog.astro';
+import Avatar from '../../../ui/src/components/Avatar.astro';
+
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'basic',family:'dropdown-menu'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const context=family==='context-menu';
+const id='reui-menu-'+crypto.randomUUID();
+type Entry={label:string;disabled?:boolean;shortcut?:string};
+type Action=
+ |{kind:'heading';label:string}|{kind:'separator'}|(Entry&{kind:'submenu';items:Action[]})
+ |(Entry&{kind:'link';href:string})|(Entry&{kind:'action';name:string;value:string})
+ |(Entry&{kind:'checkbox'|'radio';name:string;value:string;checked?:boolean});
+const choice=(label:string,shortcut?:string,disabled=false):Action=>({kind:'action',label,name:/remove|delete|archive/i.test(label)?'destructive':'local',value:label,shortcut,disabled});
+const check=(label:string,checked=false):Action=>({kind:'checkbox',label,name:'toggle',value:label,checked});
+const radio=(name:string,label:string,checked=false):Action=>({kind:'radio',name,label,value:label,checked});
+const heading=(label:string):Action=>({kind:'heading',label});
+const divider:Action={kind:'separator'};
+const nested=(label:string,items:Action[]):Action=>({kind:'submenu',label,items});
+const localLink:Action={kind:'link',label:'Read sample notes',href:'#'+id+'-notes'};
+const base=[choice('Inspect sample'),choice('Duplicate sample'),choice('Move sample')];
+const groups:Record<string,Action[]>={
+ icons:[choice('Open workspace'),choice('Duplicate sample'),choice('Move item'),choice('Archive sample')],
+ shortcuts:[choice('Open sample','⌘ O'),choice('Find record','⌘ F'),choice('Rename sample','F2'),choice('Refresh sample','⌘ R')],
+ nested:[choice('Open sample'),nested('Share options',[choice('Copy sample link'),nested('Export options',[choice('Export as CSV'),choice('Export as JSON')])]),choice('Rename sample')],
+ labels:[heading('Workspace'),choice('Inspect sample'),choice('Duplicate sample'),divider,heading('History'),choice('Review history')],
+ checks:[heading('Visible panels'),check('Line numbers',true),check('Show guides'),check('Show version labels',true)],
+ radios:[heading('Density'),radio('density','Compact',true),radio('density','Standard'),radio('density','Comfortable')],
+ types:[heading('Sample actions'),choice('Open sample','⌘ O'),choice('Unavailable action',undefined,true),divider,check('Pin sample'),radio('display','Compact',true),radio('display','Roomy'),nested('More options',[choice('Print sample')])],
+ account:[heading('Morgan Kim · Workspace editor'),choice('Edit sample profile'),choice('Notification preferences'),divider,choice('End sample session')],
+ workspace:[heading('Open a workspace'),radio('workspace','Design systems',true),radio('workspace','Studio'),radio('workspace','Documentation'),divider,choice('Add sample workspace')],
+ feed:[heading('Latest workspace notifications'),choice('Build #421 completed'),choice('Review request is ready'),choice('A team member joined'),divider,choice('Mark all read')],
+ records:[heading('Sample record Q-1042'),choice('Inspect sample'),choice('Rename sample'),choice('Duplicate sample'),divider,choice('Archive sample')],
+ share:[heading('Share this specimen'),choice('Copy sample link','⌘ C'),nested('Export format',[choice('Preview PDF'),choice('Preview CSV'),choice('Preview JSON')])],
+ theme:[heading('Appearance'),radio('theme','Terminal dark',true),radio('theme','Terminal light'),divider,heading('Status'),radio('status','Available',true),radio('status','Away'),radio('status','Busy')],
+ userCreate:[heading('Morgan Kim'),choice('Edit sample profile'),choice('Open sample settings')],
+ quick:[heading('Workspace tools'),choice('Find sample'),choice('Open command reference'),choice('Compare preview themes')],
+ alerts:[heading('Notification items'),check('Mark build #421 read'),check('Mark release notes read',true),divider,choice('Review sample inbox')],
+ models:[heading('Sample model picker'),radio('model','Fast preview',true),radio('model','Balanced preview'),radio('model','Extended preview'),divider,choice('Read sample model information')],
+ destructive:[heading('Demo only'),choice('Restore sample'),choice('Rename sample'),divider,choice('Delete sample permanently')],
+ dialog:[choice('Inspect note'),choice('Copy sample reference'),choice('Rename note')],
+};
+const items=[...(groups[mode]??base),divider,localLink];
+const newItems=[choice('New sample issue'),choice('New sample folder'),choice('New sample note'),divider,localLink];
+const titles:Record<string,string>={basic:'Open actions',icons:'Icon actions',shortcuts:'Shortcut actions',nested:'Nested actions',checks:'Display preferences',radios:'Select density',types:'All item types',account:'Morgan Kim',workspace:'Switch workspace',feed:'Recent notifications',records:'Record actions',share:'Share and export',theme:'Theme and status',userCreate:'User actions',quick:'Quick actions',alerts:'Manage notifications',models:'Choose sample model',labels:'Grouped actions',destructive:'Record actions'};
+const directions=['top','right','bottom','left'];
+---
+<tui-reui-menus {...attributes} data-reui-menu-mode={mode} data-menu-family={family} class:list={['menu-specimen',className]}>
+ {context?mode==='dialog'?(
+   <Dialog title="Context menu in a dialog" trigger="Open note dialog" description="Open the context menu on the sample note without leaving the dialog.">
+    <ContextMenu label="Note actions" actions={items}><p class="context-target">Sample note · Right-click or press Shift+F10</p></ContextMenu>
+    <p class="menu-note" tabindex="-1" id={id+'-notes'}>Sample notes. No workspace changed.</p>
+   </Dialog>
+  ):mode==='position'?(<div class="position-grid">{['start','end'].map(align=><div data-menu-placement={align}>
+   <ContextMenu label={'Context actions '+align} actions={items}><p class="context-target">{align} · Right-click or press Shift+F10</p></ContextMenu>
+  </div>)}</div>):(
+   <ContextMenu label={titles[mode]??'Context actions'} actions={items}><p class="context-target">Sample record · Right-click or press Shift+F10</p></ContextMenu>
+  ):mode==='position'?(
+   <div class="position-grid">{directions.map(direction=><div data-menu-placement={direction}><Menu label={'Open '+direction} actions={items} /></div>)}</div>
+  ):mode==='userCreate'?(
+   <div class="position-grid"><Menu label="User actions" actions={items}/><Menu label="Create sample" actions={newItems}/></div>
+  ):(
+   <div class="named-menu">
+    {mode==='account'&&<Avatar initials="MK" aria-hidden="true" size="sm" />}
+    <Menu label={titles[mode]??'Open sample actions'} actions={items} />
+   </div>
+ )}
+ {!(context&&mode==='dialog')&&<p class="menu-note" tabindex="-1" id={id+'-notes'}>Sample notes. No workspace changed.</p>}
+ <p data-menu-result role="status"></p>
+</tui-reui-menus>
+<script>
+ class TuiReuiMenus extends HTMLElement {
+  private listeners?:AbortController;
+  connectedCallback(){
+   if(this.listeners)return;
+   this.listeners=new AbortController();const {signal}=this.listeners;
+   this.addEventListener('questui:menu-action',event=>{
+    if(!(event instanceof CustomEvent))return;
+    const status=this.querySelector('[data-menu-result]');
+    if(!status)return;
+    const {value,checked}=event.detail??{};
+    if(typeof value!=='string')return;
+    status.textContent=value+(typeof checked==='boolean'?(checked?' selected.':' cleared.'):' selected in this preview. No data was sent.');
+   },{signal});
+   this.querySelectorAll<HTMLElement>('[data-menu-placement]').forEach(wrapper=>{
+    const area=wrapper.dataset.menuPlacement;
+    const root=wrapper.querySelector<HTMLElement>('[data-app-root]');
+    const popup=wrapper.querySelector<HTMLElement>('[data-app-popup]:not([data-parent-menu])');
+    if(!root||!popup||!area)return;
+    const place=()=>{
+     if(!popup.matches(':popover-open')||popup.hasAttribute('data-app-anchored')||this.dataset.menuFamily==='context-menu')return;
+     const {width,height}=popup.getBoundingClientRect(),rect=root.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
+     let x=rect.left,y=rect.bottom+4;
+     if(area==='top')y=rect.top-height-4;
+     if(area==='left'){x=rect.left-width-4;y=rect.top;}
+     if(area==='right'){x=rect.right+4;y=rect.top;}
+     if(area==='top'&&y<4)y=rect.bottom+4;
+     if((area==='left'&&x<4)||(area==='right'&&x+width>vw-4)){x=rect.left;y=rect.bottom+4;}
+     popup.style.left=Math.max(4,Math.min(x,vw-width-4))+'px';
+     popup.style.top=Math.max(4,Math.min(y,vh-height-4))+'px';
+    };
+    popup.addEventListener('toggle',place,{signal});
+    window.addEventListener('resize',place,{signal,passive:true});
+   });
+  }
+  disconnectedCallback(){this.listeners?.abort();this.listeners=undefined;}
+ }
+ if(!customElements.get('tui-reui-menus'))customElements.define('tui-reui-menus',TuiReuiMenus);
+</script>
+<style>
+ .menu-specimen{display:grid;justify-items:center;gap:var(--tui-space-2);min-inline-size:0;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .position-grid,.named-menu{display:flex;flex-wrap:wrap;gap:var(--tui-space-2);justify-content:center;align-items:center;}
+ .context-target{min-block-size:calc(var(--tui-density-control)*2);padding:var(--tui-space-3);border:var(--tui-geometry-border) dashed var(--tui-control-line);background:var(--tui-panel);}
+ .menu-note:not(:target),[data-menu-result]:empty{display:none;}
+ .menu-specimen :global([data-app-action=destructive]){color:var(--tui-danger);}
+ .menu-specimen[data-reui-menu-mode=icons] :global([data-app-action]::before){content:'';display:block;inline-size:var(--tui-space-2);block-size:var(--tui-space-2);border:var(--tui-geometry-border) solid currentColor;}
+ .menu-specimen[data-reui-menu-mode=icons] :global([data-app-action]:nth-child(even)::before){background:var(--tui-accent);}
+ @supports (position-area:block-end) and (anchor-name:--tui-p){
+  [data-menu-placement=top] :global(.tui-app-popup[data-app-anchored]:not([data-parent-menu])){position-area:block-start span-inline-end;}
+  [data-menu-placement=left] :global(.tui-app-popup[data-app-anchored]:not([data-parent-menu])){position-area:inline-start span-block-end;}
+  [data-menu-placement=right] :global(.tui-app-popup[data-app-anchored]:not([data-parent-menu])){position-area:inline-end span-block-end;}
+  [data-menu-placement=end] :global(.tui-app-popup[data-app-anchored]:not([data-parent-menu])){position-area:block-end span-inline-start;}
+ }
+</style>
