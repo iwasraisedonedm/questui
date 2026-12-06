@@ -21,6 +21,8 @@ import { hamurPickerPresets } from '../../../../packages/blocks/src/reference-va
 import { hamurChoicePresets } from '../../../../packages/blocks/src/reference-variants/hamur-choice-presets.mjs';
 import { hamurFieldPresets } from '../../../../packages/blocks/src/reference-variants/hamur-field-presets.mjs';
 import { deliveryPresets } from '../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
+import { reuiQuestionnaireRecipes } from '../../../../packages/blocks/src/reference-variants/reui-questionnaire-recipes.mjs';
+import { reuiConversationRecipes } from '../../../../packages/blocks/src/reference-variants/reui-conversation-recipes.mjs';
 import { reuiArrangeRecipes } from '../../../../packages/blocks/src/reference-variants/reui-arrange-recipes.mjs';
 import { reuiAccessoryRecipes } from '../../../../packages/blocks/src/reference-variants/reui-accessory-recipes.mjs';
 import { reuiItemRecipes } from '../../../../packages/blocks/src/reference-variants/reui-item-recipes.mjs';
@@ -131,6 +133,8 @@ export const variantRecipes = [
   ...hamurChoicePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFieldPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...deliveryPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
+  ...reuiQuestionnaireRecipes.map(preset=>({...preset,reuiQuestionnaire:true,name:'variant-'+preset.id})),
+  ...reuiConversationRecipes.map(preset=>({...preset,reuiConversation:true,name:'variant-'+preset.id})),
   ...reuiArrangeRecipes.map(preset=>({...preset,reuiArrange:true,name:'variant-'+preset.id})),
   ...reuiAccessoryRecipes.map(preset=>({...preset,reuiAccessory:true,name:'variant-'+preset.id})),
   ...reuiItemRecipes.map(preset=>({...preset,reuiItem:true,name:'variant-'+preset.id})),
@@ -224,6 +228,8 @@ export function referenceVariantDescriptor(recipe) {
   const hamurHint = 'hamurHint' in recipe;
   const hamurWorkspace = 'hamurWorkspace' in recipe;
   const hamurCloseout = 'hamurCloseout' in recipe;
+  const reuiQuestionnaire = 'reuiQuestionnaire' in recipe;
+  const reuiConversation = 'reuiConversation' in recipe;
   const reuiArrange = 'reuiArrange' in recipe;
   const reuiAccessory = 'reuiAccessory' in recipe;
   const reuiItem = 'reuiItem' in recipe;
@@ -282,7 +288,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay || reuiPopover || reuiMenu || reuiValue || reuiTemporal || reuiCalendar || reuiCommand || reuiField || reuiChart || reuiFilter || reuiProcess || reuiCascader || reuiColor || reuiSignature || reuiLayout || reuiItem || reuiAccessory || reuiArrange ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay || reuiPopover || reuiMenu || reuiValue || reuiTemporal || reuiCalendar || reuiCommand || reuiField || reuiChart || reuiFilter || reuiProcess || reuiCascader || reuiColor || reuiSignature || reuiLayout || reuiItem || reuiAccessory || reuiArrange || reuiConversation || reuiQuestionnaire ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -293,6 +299,8 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : reuiQuestionnaire ? 'An original terminal guided form example.'
+      : reuiConversation ? 'An original terminal chat or scroll example.'
       : reuiArrange ? 'An original terminal tree, sortable list, or board.'
       : reuiAccessory ? 'An original terminal phone or symbol input.'
       : reuiItem ? 'An original terminal item or status marker.'
@@ -366,6 +374,42 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('reuiQuestionnaire' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiQuestionnaireRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'guided'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Questionnaire recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Questionnaire']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original))||!files.length)throw Error('Missing Questionnaire dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+
+  if ('reuiConversation' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiConversationRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'alignment',family:'bubble'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Conversation recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Message', 'ChatMessage', 'MessageScroller', 'Avatar', 'Badge', 'Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original))||!files.length)throw Error('Missing Conversation dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+
   if ('reuiArrange' in recipe) {
     const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
     const raw=await readFile(resolve(root,source+'ReuiArrangeRecipes.astro'),'utf8');

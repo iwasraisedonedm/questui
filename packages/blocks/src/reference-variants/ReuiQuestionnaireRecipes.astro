@@ -1,0 +1,84 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Questionnaire from '../../../ui/src/components/Questionnaire.astro';
+type Spec={mode:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'guided'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode}=spec;
+type Option={value:string;label:string};
+type Q={name:string;label:string;description?:string}&(
+ {type:'text';required?:boolean}|{type:'single';options:Option[];required?:boolean;value?:string}|{type:'multiple';options:Option[];values?:string[]}
+);
+const yesNo=[{value:'yes',label:'Yes'},{value:'no',label:'No'}];
+const multi=[{value:'keyboard',label:'Keyboard behavior'},{value:'themes',label:'Theme preview'},{value:'registry',label:'Clean installation'}];
+const steps:Q[]=[
+ {name:'workspace',label:'Choose a sample workspace',type:'single',options:[{value:'studio',label:'Studio'},{value:'docs',label:'Documentation'}],required:true},
+ mode==='multi'?{name:'checks',label:'Choose sample checks',type:'multiple',options:multi}
+ :{name:'notes',label:mode==='skip'?'Optional sample note':mode==='write'?'Write your sample answer':'Name your local example',type:'text',required:mode==='write',description:'Use fictional information only.'},
+ {name:'review',label:'Review the local example',type:'single',options:yesNo,value:'yes',required:true},
+];
+const cross:Q[]=[
+ {name:'delivery',label:'Delivery method',type:'single',options:[{value:'local',label:'Local preview'},{value:'email',label:'Sample email'}],value:'local'},
+ {name:'contact',label:'Sample contact address',type:'text',description:'Required only if you choose Sample email; no email is sent.'},
+];
+const branch:Q[]=[
+ {name:'branch',label:'Would you like an extra sample check?',type:'single',options:yesNo,value:'no',required:true},
+ {name:'extra',label:'Describe the extra sample check',type:'text',required:true},
+];
+---
+<tui-reui-questionnaire {...attributes} class:list={['questionnaire-demo',className]} data-reui-questionnaire={mode}>
+ {mode==='segments'&&<div class="step-segments" aria-hidden="true">{[1,2,3].map(i=><span data-step-segment={i} data-segment-active={i===1?true:undefined}></span>)}</div>}
+ <Questionnaire method="dialog" questions={mode==='cross'?cross:mode==='branch'?branch:steps} layout={mode==='branch'||mode==='cross'?'all':'guided'}
+  submitLabel="Finish sample" data-reui-question-form />
+ <p role="status" data-questionnaire-result></p>
+</tui-reui-questionnaire>
+<script>
+ class TuiReuiQuestionnaire extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   if(this.events)return;this.events=new AbortController();const {signal}=this.events;
+   const form=this.querySelector<HTMLFormElement>('[data-reui-question-form]');
+   const result=this.querySelector('[data-questionnaire-result]');
+   if(!form||!result)return;
+   const mode=this.dataset.reuiQuestionnaire;
+   const steps=[...form.querySelectorAll<HTMLElement>('[data-question-step]')];
+   const byName=(name:string)=>form.querySelector<HTMLTextAreaElement>('textarea[name="'+name+'"]');
+   const extra=byName('extra'),contact=byName('contact'),note=byName('notes');
+   const progress=form.querySelector('[data-question-progress]');
+   const advance=form.querySelector('[data-question-next]');
+   const update=()=>{
+    if(extra){const selected=form.querySelector<HTMLInputElement>('input[name="branch"]:checked');const show=selected?.value==='yes';
+     extra.disabled=!show;const area=extra.closest<HTMLElement>('[data-question-step]');if(area)area.hidden=!show;}
+    if(contact){const selected=form.querySelector<HTMLInputElement>('input[name="delivery"]:checked');contact.required=selected?.value==='email';}
+    if(mode==='skip'&&advance)advance.textContent=steps[1]&&!steps[1].hidden&&!note?.value.trim()?'Skip optional note':'Next';
+    if(mode==='segments'){
+     const current=Number(progress?.textContent?.match(/Step (\d+)/)?.[1]??'1');
+     this.querySelectorAll<HTMLElement>('[data-step-segment]').forEach(step=>step.toggleAttribute('data-segment-active',Number(step.dataset.stepSegment)<=current));
+    }
+   };
+   const observer=progress?new MutationObserver(update):null;if(progress&&observer)observer.observe(progress,{childList:true,characterData:true,subtree:true});
+   signal.addEventListener('abort',()=>observer?.disconnect(),{once:true});
+   form.addEventListener('input',update,{signal});form.addEventListener('change',update,{signal});
+   form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const requested=form.querySelector<HTMLInputElement>('input[name="delivery"]:checked')?.value==='email';
+    if(mode==='cross'&&requested&&contact&&(!contact.value.includes('@')||!contact.value.includes('.'))){
+     result.textContent='Add a complete sample address for Sample email, or choose Local preview.';
+     contact.focus();return;
+    }
+    result.textContent='Sample complete. Nothing was sent.';
+   },{signal});
+   update();
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-questionnaire'))customElements.define('tui-reui-questionnaire',TuiReuiQuestionnaire);
+</script>
+<style>
+ .questionnaire-demo{display:grid;gap:var(--tui-space-2);inline-size:min(100%,38rem);min-inline-size:0;margin-inline:auto;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .step-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--tui-space-2);}
+ .step-segments span{min-block-size:var(--tui-space-1);background:var(--tui-line);}
+ .step-segments [data-segment-active]{background:var(--tui-accent);}
+ [data-questionnaire-result]:empty,.questionnaire-demo [hidden]{display:none;}
+</style>

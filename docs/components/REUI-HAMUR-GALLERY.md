@@ -868,3 +868,11 @@ values are explicit; animation respects reduced motion.
 ## ReUI Tree, Sortable, and Kanban
 
 [Trees](/reference-variants/#reui-tree-1), [sortable lists](/reference-variants/#reui-sortable-1), and [boards](/reference-variants/#reui-kanban-1) expose keyboard alternatives to drag. Persistence, where shown, stores only fixture IDs locally.
+
+## ReUI conversation widgets
+
+[Bubbles](/reference-variants/#reui-bubble-1), [messages](/reference-variants/#reui-message-1), and [scrollers](/reference-variants/#reui-message-scroller-1) operate on fictional local content only.
+
+## ReUI Questionnaire
+
+[All seven questionnaire recipes](/reference-variants/#reui-questionnaire-1) use native controls, optional steps, branches, and local validation.

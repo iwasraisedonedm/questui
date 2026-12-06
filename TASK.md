@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Questionnaire: all seven pinned form recipes.
+- [x] ReUI Bubble, Message, and Message Scroller: all 20 pinned local conversation recipes.
 - [x] ReUI Tree, Sortable, and Kanban: all 21 pinned navigation and arrangement recipes.
 - [x] ReUI Emoji Picker and Phone Input: all 16 native selection and number input recipes.
 - [x] ReUI Item and Marker: all 18 pinned row and marker recipes.
