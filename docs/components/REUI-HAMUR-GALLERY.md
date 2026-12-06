@@ -506,3 +506,19 @@ Without enhancement, the leaves remain usable. The sign-out cleanup preview
 uses a cancel-first native dialog and updates only its local preference. It
 does not delete anything and stays disabled without enhancement. Payment and
 sharing examples do not execute external operations.
+
+## ReUI Radio Group and Textarea
+
+All [17 Radio Group](/reference-variants/#reui-radio-group-1) and
+[six Textarea](/reference-variants/#reui-textarea-1) examples have dedicated
+Astro installers and individual screenshots. Radio groups use native
+exclusive selection, native keyboard navigation, accessible names and
+descriptions, and scope-local default names. Pass `name` to submit a
+stable value in a host form. Payment, pricing, sharing and role choices
+illustrate selection only; they never commit an external action.
+
+The multiline recipes preserve native editing and form ownership. Bio
+enforces 280 characters natively, keeps an accurate visible count while
+enhanced, and grows to fit within a bounded region. Browsers without
+`field-sizing` use a local resize fallback. Without JavaScript the
+textarea, description and native length limit still work.
