@@ -20,7 +20,7 @@ const mime:Record<string,string>={
 };
 export function classifyFile(value:string){
  const raw=value.trim().toLowerCase();
- const known=mime[raw.split(';')[0].trim()];
+ const known=mime[(raw.split(';',1)[0]??'').trim()];
  if(known)return {label:known.toUpperCase(),family:names.get(known)??'File'};
  const base=raw.split(/[?#]/,1)[0];
  if(!base)return {label:'FILE',family:'Blank'};
