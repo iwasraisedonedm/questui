@@ -614,3 +614,14 @@ pending load; retry uses the current stream. The server pager debounces
 search, resets on sort/filter, and renders only the requested result page.
 The order table updates controls, headings, statuses and formatted values
 together for English, German and Japanese.
+
+
+## ReUI Combobox foundations
+
+[Combobox foundations](/reference-variants/#reui-combobox-1) adapts 18
+single-choice references with the canonical combobox. These include grouped
+offsets, clear and auto-highlight behavior, an actual named form value,
+a dialog-hosted picker, and rich local people, status, priority and team
+options. The canonical native select remains available without JavaScript.
+These are examples only; selecting a status, lead or team changes no
+external records.
