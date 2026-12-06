@@ -20,6 +20,7 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Field and Command: 19 pinned native form and searchable command examples.
 - [x] ReUI Filters: all 12 pinned recipes have installers, including eight new local editors.
 - [x] ReUI Calendar and Event Calendar: 35 pinned day, range, period, localization, and local scheduling examples.
 - [x] ReUI Time Picker and Date Selector: 17 pinned native date, time, period, and timezone examples.

@@ -824,3 +824,9 @@ The eight remaining [filter editors](/reference-variants/#reui-filters-2)
 cover searchable nested paths, a paged local directory, scalar and bounded
 controls, draft editing, rule chips, and translated labels with stable values.
 They complement the four existing grid filter installers.
+
+## ReUI Field and Command
+
+[Eleven field recipes](/reference-variants/#reui-field-1) use associated labels,
+terminal controls, and local form validation. [Eight command palettes](/reference-variants/#reui-command-1)
+use the canonical searchable palette with real local sample destinations.
