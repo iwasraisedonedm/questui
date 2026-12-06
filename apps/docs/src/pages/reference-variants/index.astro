@@ -17,6 +17,8 @@ import SpinnerStudy from '../../components/reference-patterns/SpinnerStudy.astro
 import ProductionLabelStudy from '../../components/reference-patterns/ProductionLabelStudy.astro';
 import LabelStudy from '../../components/reference-patterns/LabelStudy.astro';
 import TileStudy from '../../components/reference-patterns/TileStudy.astro';
+import ReuiButtonGroups from '../../../../../packages/blocks/src/reference-variants/ReuiButtonGroups.astro';
+import { reuiButtonGroupPresets } from '../../../../../packages/blocks/src/reference-variants/reui-button-group-presets.mjs';
 import ReuiButtons from '../../../../../packages/blocks/src/reference-variants/ReuiButtons.astro';
 import { reuiButtonPresets } from '../../../../../packages/blocks/src/reference-variants/reui-button-presets.mjs';
 import ReuiAvatars from '../../../../../packages/blocks/src/reference-variants/ReuiAvatars.astro';
@@ -107,6 +109,7 @@ import Extended from '../../components/reference-patterns/Extended.astro';
 import { families } from '../../lib/catalog/reference-variants.mjs';
 import { referenceVariantRegistry } from '../../lib/registry-reference-variants.mjs';
 const gridLayouts=new Map<string, (typeof gridPresets)[number]['gridLayout']>(gridPresets.map(preset=>[preset.id,preset.gridLayout] as const));
+const reuiButtonGroups = new Map(reuiButtonGroupPresets.map(preset=>[preset.id,preset.spec] as const));
 const reuiButtons = new Map(reuiButtonPresets.map(preset=>[preset.id,preset.spec] as const));
 const reuiAvatars = new Map<string,(typeof reuiAvatarPresets)[number]["kind"]>(reuiAvatarPresets.map(preset=>[preset.id,preset.kind] as const));
 const reuiFileUploads = new Map<string,(typeof reuiFileUploadPresets)[number]["kind"]>(reuiFileUploadPresets.map(preset=>[preset.id,preset.kind] as const));
@@ -166,6 +169,7 @@ const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
               const hamurField = hamurFields.get(id);
               const hamurChoice = hamurChoices.get(id);
               const hamurPicker = hamurPickers.get(id);
+              const reuiButtonGroup = reuiButtonGroups.get(id);
               const reuiButton = reuiButtons.get(id);
               const reuiAvatar = reuiAvatars.get(id);
               const reuiFileUpload = reuiFileUploads.get(id);
@@ -191,7 +195,7 @@ const sources = [['reui','ReUI'],['hamur','Hamur']] as const;
                 <h4 class="tui-type-label">{title}</h4>
                 <p class="tui-type-meta">{upstreamId ? <a class="underline" href={upstreamUrl}>{upstreamId}</a> : "quesTUI study"}</p>
                 <div class="min-w-0" data-variant-frame={id}>
-                  {reuiButton ? <ReuiButtons spec={reuiButton} /> : reuiAvatar ? <ReuiAvatars kind={reuiAvatar} /> : reuiFileUpload ? <ReuiFileUpload kind={reuiFileUpload} /> : reuiAttachment ? <ReuiAttachments kind={reuiAttachment} /> : reuiNavigation ? <ProductionReuiNavigation family={reuiNavigation.family} kind={reuiNavigation.kind} /> : reuiScroll ? <ProductionReuiScroll kind={reuiScroll} /> : hamurCloseout ? <ProductionHamurCloseout preset={hamurCloseout} /> : hamurWorkspace ? <ProductionHamurWorkspace kind={hamurWorkspace} /> : hamurHint ? <ProductionHamurHint kind={hamurHint} /> : hamurMenu ? <ProductionHamurMenu kind={hamurMenu} /> : hamurFile ? <ProductionHamurFile kind={hamurFile} /> : hamurNavigation ? <ProductionHamurNavigation kind={hamurNavigation} /> : hamurText ? <ProductionHamurText kind={hamurText} /> : hamurUtility ? <ProductionHamurUtility kind={hamurUtility} /> : hamurOverlay ? <ProductionHamurOverlay kind={hamurOverlay} /> : hamurPrimitive ? <ProductionHamurPrimitive kind={hamurPrimitive} /> : hamurFeedback ? <ProductionHamurFeedback kind={hamurFeedback} /> : hamurNative ? <ProductionHamurNative kind={hamurNative} /> : hamurDay ? <ProductionHamurDay spec={hamurDay} /> : hamurPeriod ? <ProductionHamurPeriod spec={hamurPeriod} /> : hamurPicker ? <ProductionHamurPicker kind={hamurPicker} /> : hamurChoice ? <ProductionHamurChoice kind={hamurChoice} /> : hamurField ? <ProductionHamurField kind={hamurField} /> : finalHamur&&upstreamId ? <HamurFinalStudy {id} {family} upstream={upstreamId}/>
+                  {reuiButtonGroup ? <ReuiButtonGroups spec={reuiButtonGroup} /> : reuiButton ? <ReuiButtons spec={reuiButton} /> : reuiAvatar ? <ReuiAvatars kind={reuiAvatar} /> : reuiFileUpload ? <ReuiFileUpload kind={reuiFileUpload} /> : reuiAttachment ? <ReuiAttachments kind={reuiAttachment} /> : reuiNavigation ? <ProductionReuiNavigation family={reuiNavigation.family} kind={reuiNavigation.kind} /> : reuiScroll ? <ProductionReuiScroll kind={reuiScroll} /> : hamurCloseout ? <ProductionHamurCloseout preset={hamurCloseout} /> : hamurWorkspace ? <ProductionHamurWorkspace kind={hamurWorkspace} /> : hamurHint ? <ProductionHamurHint kind={hamurHint} /> : hamurMenu ? <ProductionHamurMenu kind={hamurMenu} /> : hamurFile ? <ProductionHamurFile kind={hamurFile} /> : hamurNavigation ? <ProductionHamurNavigation kind={hamurNavigation} /> : hamurText ? <ProductionHamurText kind={hamurText} /> : hamurUtility ? <ProductionHamurUtility kind={hamurUtility} /> : hamurOverlay ? <ProductionHamurOverlay kind={hamurOverlay} /> : hamurPrimitive ? <ProductionHamurPrimitive kind={hamurPrimitive} /> : hamurFeedback ? <ProductionHamurFeedback kind={hamurFeedback} /> : hamurNative ? <ProductionHamurNative kind={hamurNative} /> : hamurDay ? <ProductionHamurDay spec={hamurDay} /> : hamurPeriod ? <ProductionHamurPeriod spec={hamurPeriod} /> : hamurPicker ? <ProductionHamurPicker kind={hamurPicker} /> : hamurChoice ? <ProductionHamurChoice kind={hamurChoice} /> : hamurField ? <ProductionHamurField kind={hamurField} /> : finalHamur&&upstreamId ? <HamurFinalStudy {id} {family} upstream={upstreamId}/>
                     : family==='stepper'||family==='chart'||family==='carousel'||family==='gantt'&&upstreamId==='c-gantt-8' ? <FinalReuiStudy {id} {family} {index}/>
                     : family==='accordion' ? <DisclosureStudy {id} {index} source={key} />
                     : family==='alert' ? <AlertStudy {index} source={key} />

@@ -1,0 +1,224 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import ButtonGroup from '../../../ui/src/components/ButtonGroup.astro';
+import Button from '../../../ui/src/components/Button.astro';
+type Spec={label:string;mode:string;buttons:string[];menu?:string;options?:string[]};
+type Own={spec?:Spec;label?:string;initialCount?:number};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Actions',mode:'actions',buttons:['Review','Approve']} as Spec;
+const {spec=defaultSpec,label=spec.label,initialCount,class:className,...attributes}=Astro.props;
+const {mode,buttons,menu,options=[]}=spec;
+const controls=buttons.map(item=>{const [name,key,mark]=item.split(':');return {name,key:key??name.toLowerCase(),mark};});
+const uid='reui-button-group-'+crypto.randomUUID();
+const isPage=mode==='page'||mode==='page-split';
+const vertical=mode==='counter'||mode==='tools';
+const searchable=['filter-clear','search-menu','search-button'].includes(mode);
+const hasInput=searchable||['input','composer','filename'].includes(mode);
+const firstMenu=['branch','filter-clear'].includes(mode);
+const like=mode==='like'||mode==='star';
+const sampleRecords=[
+  ['Inventory brief','recent'],['Release checklist','recent'],['Operations log','archived'],['Team roster','archived'],
+];
+const initial=initialCount ?? (mode==='star'?2400:mode==='like'?18:0);
+const fieldLabel=mode==='filename'?'File name':mode==='composer'?'Draft message':searchable?'Filter records':'Action input';
+---
+<tui-reui-button-groups {...attributes} class:list={['group-recipe',className]} data-mode={mode} data-count={initial}>
+  <ButtonGroup {label} orientation={vertical?'vertical':'horizontal'} layout={mode==='separated'||mode==='page-split'?'cluster':'joined'}>
+    {firstMenu&&menu&&<details data-group-menu class="group-disclosure" data-leading>
+      <summary class="tui-contract-control">{mode==='branch'?'Branch: main':menu} <span aria-hidden="true">▾</span></summary>
+      <ul role="list">{options.map(option=><li><button type="button" class="tui-contract-control" data-choice={option}>{option}</button></li>)}</ul>
+    </details>}
+    {mode==='team'&&<span class="group-chip">3 teammates</span>}
+    {mode==='branch'&&<span class="group-chip">✓ Checks ready</span>}
+    {mode==='composer'&&<Button variant="outline" size="sm" iconOnly aria-label="Attach" class="group-action" data-cmd="attach">+</Button>}
+    {hasInput&&<div class="group-field">
+      <label for={uid+'-input'} class="sr-only">{fieldLabel}</label>
+      {(mode==='search-menu'||mode==='search-button'||mode==='filename')&&<span aria-hidden="true">{mode==='filename'?'▤':'⌕'}</span>}
+      <input id={uid+'-input'} type={searchable?'search':'text'} placeholder={fieldLabel} data-field />
+    </div>}
+    {mode==='align'? <fieldset class="alignment">
+      <legend class="sr-only">Text alignment</legend>
+      {controls.map(({name,key},index)=><label class="alignment-choice">
+        <input type="radio" name={uid+'-align'} value={key} checked={index===0} data-alignment/><span>{name.replace('Align ','')}</span>
+      </label>)}
+    </fieldset>:<>
+      {controls.filter(item=>mode!=='composer'||item.key!=='attach').map(({name,key,mark})=><Button
+        variant={mode==='git'||mode==='separated'?'primary':'outline'} size="sm"
+        iconOnly={Boolean(mark)&&!like} aria-label={mark&&!like?name:undefined}
+        disabled={key==='disabled'}
+        aria-current={isPage&&key==='1'?'page':undefined}
+        aria-pressed={like?'false':undefined}
+        class="group-action" data-cmd={key} data-command-label={name}>
+        {mark&&<span aria-hidden="true">{mark}</span>}
+        {(!mark||like)&&name}
+        {like&&<span class="action-count" data-tally aria-hidden="true">{initial}</span>}
+      </Button>)}
+    </>}
+    {!firstMenu&&menu&&<details data-group-menu class="group-disclosure">
+      <summary class="tui-contract-control">{menu} <span aria-hidden="true">▾</span></summary>
+      <ul role="list">{options.map(option=><li><button type="button" class="tui-contract-control" data-choice={option}>{option}</button></li>)}</ul>
+    </details>}
+  </ButtonGroup>
+  {mode==='counter'&&<output class="group-chip" aria-live="polite" data-counter>{initial}</output>}
+  {isPage&&<p class="sample-content" data-page>Page 1 of 3 · Inventory brief</p>}
+  {mode==='align'&&<p class="sample-content" data-sample-align>Independent text preview</p>}
+  {mode==='transform'&&<figure class="transform-sample" aria-label="Image transform preview">
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" data-transform><path fill="currentColor" d="M10 45H18V15H45V23H26V45H48V53H10Z"/><path d="M33 30h6v7h-6z" fill="currentColor"/></svg>
+  </figure>}
+  {searchable&&<div class="sample-content">
+    <p data-search-scope>All records</p>
+    <ul role="list" aria-label="Matching records">
+      {sampleRecords.map(([name,category])=><li data-record={category}>{name}</li>)}
+    </ul>
+    <p data-empty hidden>No records match.</p>
+  </div>}
+  {mode==='filename'&&<p class="sample-content" data-file-summary>Choose an entry type and enter a name.</p>}
+  <output class="group-feedback" aria-live="polite" data-feedback></output>
+</tui-reui-button-groups>
+
+<script>
+  class ReuiButtonGroups extends HTMLElement {
+    #controller?:AbortController;
+    disconnectedCallback(){this.#controller?.abort();this.#controller=undefined;}
+    connectedCallback(){
+      if(this.#controller)return;
+      this.#controller=new AbortController();
+      const {signal}=this.#controller;
+      const node=<T extends HTMLElement>(selector:string)=>this.querySelector<T>(selector);
+      const field=node<HTMLInputElement>('[data-field]');
+      const feedback=node<HTMLOutputElement>('[data-feedback]');
+      const mode=this.dataset.mode;
+      const report=(message:string)=>{if(feedback)feedback.value=message;};
+      const emit=(action:string,value?:string)=>this.dispatchEvent(new CustomEvent('tui-button-group-action',{
+        bubbles:true,cancelable:true,detail:{action,value},
+      }));
+      const selections=[...this.querySelectorAll<HTMLElement>('[data-record]')];
+      const filterLabel=node<HTMLElement>('[data-search-scope]');
+      let scope='all records';
+      let fileType='';
+      let page=1;
+      let count=Number(this.dataset.count);
+      let angle=0,x=1,y=1;
+      const renderFilter=()=>{
+        const q=field?.value.trim().toLowerCase()??'';
+        for(const record of selections)record.hidden=!record.textContent.toLowerCase().includes(q)||
+          (scope!=='all records'&&record.dataset.record!==scope);
+        const absent=node<HTMLElement>('[data-empty]');
+        if(absent)absent.hidden=selections.some(record=>!record.hidden);
+      };
+      const renderFilename=()=>{
+        const value=node<HTMLElement>('[data-file-summary]');
+        if(value)value.textContent=[fileType,field?.value.trim()].filter(Boolean).join(' · ')||'Choose an entry type and enter a name.';
+      };
+      const renderPage=(next:number)=>{
+        page=Math.min(3,Math.max(1,next));
+        for(const control of this.querySelectorAll<HTMLButtonElement>('[data-cmd]')){
+          if(control.dataset.cmd===String(page))control.setAttribute('aria-current','page');
+          else control.removeAttribute('aria-current');
+          if(control.dataset.cmd==='prev'||control.dataset.cmd==='next')control.setAttribute('aria-disabled',String(control.dataset.cmd==='prev'?page===1:page===3));
+        }
+        const meta=node<HTMLElement>('[data-page]');
+        if(meta)meta.textContent='Page '+page+' of 3 · '+['Inventory brief','Release checklist','Operations log'][page-1];
+      };
+      if(mode?.startsWith('page'))renderPage(1);
+      field?.addEventListener('input',()=>{renderFilter();if(mode==='filename')renderFilename();},{signal});
+      for(const detail of this.querySelectorAll<HTMLDetailsElement>('[data-group-menu]')){
+        const summary=detail.querySelector('summary');
+        detail.addEventListener('keydown',event=>{
+          if(event.key==='Escape'&&detail.open){event.preventDefault();event.stopPropagation();detail.open=false;summary?.focus();}
+        },{signal});
+        for(const choice of detail.querySelectorAll<HTMLButtonElement>('[data-choice]')){
+          choice.addEventListener('click',()=>{
+            const value=choice.dataset.choice??'';
+            if(selections.length){
+              scope=value.toLowerCase();
+              if(filterLabel)filterLabel.textContent=value;
+              renderFilter();report(value+' selected.');
+            }else if(mode==='branch'){
+              if(summary)summary.textContent='Branch: '+value;
+              report('Local branch view: '+value+'. No checkout ran.');
+            }else if(mode==='filename'){
+              fileType=value;
+              renderFilename();report(value+' selected.');
+            }else if(emit('choose',value))report(value+' requested.');
+            detail.open=false;
+            summary?.focus();
+          },{signal});
+        }
+      }
+      for(const radio of this.querySelectorAll<HTMLInputElement>('[data-alignment]')){
+        radio.addEventListener('change',()=>{
+          const sample=node<HTMLElement>('[data-sample-align]');
+          if(sample&&radio.checked)sample.style.textAlign=radio.value;
+        },{signal});
+      }
+      for(const button of this.querySelectorAll<HTMLButtonElement>('[data-cmd]')){
+        button.addEventListener('click',async()=>{
+          const key=button.dataset.cmd??'';
+          const label=button.dataset.commandLabel??'Attach';
+          if(button.getAttribute('aria-disabled')==='true')return;
+          if(mode?.startsWith('page')){renderPage(key==='prev'?page-1:key==='next'?page+1:Number(key));return;}
+          if(mode==='like'||mode==='star'){
+            const on=button.getAttribute('aria-pressed')!=='true';
+            button.setAttribute('aria-pressed',String(on));
+            const next=count+(on?1:0);
+            const tally=node<HTMLElement>('[data-tally]');
+            if(tally)tally.textContent=String(next);
+            report(label+' count: '+next+'.');return;
+          }
+          if(mode==='counter'){
+            const counter=node<HTMLOutputElement>('[data-counter]');
+            count+=key==='add'?1:-1;
+            if(counter)counter.value=String(count);
+            return;
+          }
+          if(mode==='transform'){
+            const graphic=this.querySelector<SVGElement>('[data-transform]');
+            if(key==='rotate')angle=(angle+90)%360;
+            if(key==='flip-x')x=-x;
+            if(key==='flip-y')y=-y;
+            if(graphic)graphic.style.transform='rotate('+angle+'deg) scale('+x+','+y+')';
+            report(label+' applied to the preview.');return;
+          }
+          if(key==='clear'&&field){field.value='';renderFilter();field.focus();return;}
+          if(key==='search'&&field){renderFilter();field.focus();return;}
+          if(mode==='tools'&&key==='copy'){
+            try{await navigator.clipboard.writeText('Terminal sample');if(!signal.aborted)report('Sample copied.');}
+            catch{if(!signal.aborted)report('Clipboard unavailable.');}
+            return;
+          }
+          if(emit(key,field?.value))report(label+' requested. No external action ran.');
+        },{signal});
+      }
+    }
+  }
+  if(!customElements.get('tui-reui-button-groups'))customElements.define('tui-reui-button-groups',ReuiButtonGroups);
+</script>
+
+<style>
+  tui-reui-button-groups {display:grid;justify-items:start;min-inline-size:0;gap:var(--tui-space-2);}
+  tui-reui-button-groups [hidden] {display:none;}
+  .group-recipe :global(.tui-command-group) {max-inline-size:100%;flex-wrap:wrap;align-items:start;background:var(--tui-panel);}
+  .group-recipe:not([data-mode="git"]):not([data-mode="separated"]) :global(.group-action) {background:var(--tui-panel);}
+  .group-recipe:not([data-mode="git"]):not([data-mode="separated"]) :global(.group-action:hover) {background:var(--tui-raised);}
+  .group-field {display:flex;align-items:center;gap:.6ch;min-inline-size:0;max-inline-size:100%;padding-inline:var(--tui-space-2);background:var(--tui-panel);}
+  .group-field input {inline-size:min(100%,17ch);min-block-size:var(--tui-control-sm);min-inline-size:0;font-size:var(--tui-type-sm);}
+  .group-chip,.action-count {font-size:var(--tui-type-xs);background:var(--tui-raised);padding:.3rem .6ch;}
+  [data-mode="draft"] :global([data-cmd="draft"]) {color:var(--tui-warning);}
+  [data-mode="page-split"] :global([data-cmd="prev"]) {margin-inline-end:var(--tui-space-1);}
+  [data-mode="page-split"] :global([data-cmd="next"]) {margin-inline-start:var(--tui-space-1);}
+  .group-recipe :global([aria-current="page"]) {color:var(--tui-accent);text-decoration:underline;}
+  .group-recipe :global([aria-disabled="true"]) {color:var(--tui-muted);}
+  .group-disclosure {max-inline-size:100%;background:var(--tui-panel);}
+  .group-disclosure summary {cursor:pointer;display:flex;align-items:center;gap:.5ch;font-size:var(--tui-type-xs);}
+  .group-disclosure summary::-webkit-details-marker {display:none;}
+  .group-disclosure ul {margin:0;padding:var(--tui-space-1);list-style:none;display:grid;gap:var(--tui-space-1);}
+  .group-disclosure li button {inline-size:100%;justify-content:start;}
+  .sample-content {inline-size:min(100%,30ch);padding:var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-line);font-size:var(--tui-type-xs);}
+  .alignment {display:flex;flex-wrap:wrap;padding:0;margin:0;border:0;min-inline-size:0;}
+  .alignment-choice {display:flex;align-items:center;gap:.4ch;padding:.4rem .6ch;min-block-size:var(--tui-control-sm);}
+  .alignment-choice:has(input:checked) {background:var(--tui-raised);}
+  .transform-sample {display:grid;color:var(--tui-accent);place-items:center;border:var(--tui-geometry-border) solid var(--tui-line);inline-size:5rem;block-size:5rem;}
+  .group-feedback {font-size:var(--tui-type-xs);}
+  .group-feedback:empty {position:absolute;inline-size:1px;block-size:1px;overflow:hidden;}
+</style>
