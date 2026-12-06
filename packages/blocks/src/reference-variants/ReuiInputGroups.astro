@@ -1,0 +1,153 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import InputGroup from '../../../ui/src/components/InputGroup.astro';
+import Input from '../../../ui/src/components/Input.astro';
+import Textarea from '../../../ui/src/components/Textarea.astro';
+import Tooltip from '../../../ui/src/components/Tooltip.astro';
+import Spinner from '../../../ui/src/components/Spinner.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Spec={label:string;mode?:string;type?:HTMLAttributes<'input'>['type'];placeholder?:string;example?:string;before?:string;after?:string;help?:string};
+type Own={spec?:Spec;label?:string;name?:string;value?:string;action?:string;busy?:boolean;dialName?:string;dialCode?:string;searchItems?:string[]};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Search'} as Spec;
+const {spec=defaultSpec,label=spec.label,name='value',value=spec.example,action,busy,dialName='dial_code',dialCode='+1',
+  searchItems=['Forms and fields','Buttons and groups','Theme palettes'],class:className,...attributes}=Astro.props;
+const {mode,placeholder,type='text',before,after,help}=spec;
+const id='reui-addon-'+crypto.randomUUID();
+const search=mode==='action';
+const Surface=search?'form':'div';
+const pending=busy??mode==='busy';
+const isText=mode==='text'||mode==='money';
+---
+
+<tui-reui-input-group {...attributes} class:list={['recipe',className]} data-mode={mode}>
+  <Surface {...(search?{method:'get',action,role:'search','aria-label':label}:undefined)} class="surface">
+    <label for={id}>{label}</label>
+    <InputGroup stackAfter={mode==='count'} class:list={[mode==='invalid'&&'invalid',mode==='header'&&'header-addon']}>
+      <Fragment slot="before">{mode==='dial' ? (
+        <select name={dialName} aria-label="Dialing code" class="dial tui-native-field">
+          <option value="+1" selected={dialCode==='+1'}>+1</option>
+          <option value="+44" selected={dialCode==='+44'}>+44</option>
+          <option value="+61" selected={dialCode==='+61'}>+61</option>
+        </select>
+      ) : mode==='header' ? (
+        <span class="pane-label">USER PROFILE <span aria-hidden="true">[i]</span></span>
+      ) : before ? (
+        <span aria-hidden={isText?undefined:'true'} id={isText?id+'-before':undefined} class="addon">{before}</span>
+      ) : null}</Fragment>
+      {mode==='count' ? (
+        <Textarea size="sm" rows={2} maxlength={140} {id} {name} {placeholder} {value} aria-describedby={id+'-count'} data-field />
+      ) : (
+        <Input size="sm" {id} name={search&&name==='value'?'q':name} {type} {placeholder} {value} data-field
+          required={search} readonly={mode==='copy'} disabled={mode==='disabled'||pending} step={mode==='money'?0.01:undefined}
+          aria-invalid={mode==='invalid'?'true':undefined}
+          aria-describedby={[help?id+'-help':'',isText&&before?id+'-before':'',isText&&after?id+'-after':''].filter(Boolean).join(' ')||undefined} />
+      )}
+      <Fragment slot="after">{pending ? (
+        <Spinner size="sm" variant="dots" label="Loading workspace" showLabel />
+      ) : search ? (
+        <Button size="sm" type="submit" disabled={!action}>Search</Button>
+      ) : mode==='copy' ? (
+        <Button size="sm" variant="quiet" type="button" data-copy hidden><span aria-hidden="true">▣</span><span class="sr-only">Copy link</span></Button>
+      ) : mode==='tooltip' && help ? (
+        <Tooltip class="field-tooltip" content={help} placement="bottom"><Button size="sm" variant="quiet" type="button" aria-label="About the monthly limit">?</Button></Tooltip>
+      ) : mode==='shortcut' ? (
+        <kbd data-shortcut hidden>Alt + /</kbd>
+      ) : mode==='count' ? (
+        <span id={id+'-count'} class="count" data-count>{(value??'').length}/140 characters</span>
+      ) : after ? (
+        <span aria-hidden={isText?undefined:'true'} id={isText?id+'-after':undefined} class="addon">{after}</span>
+      ) : null}</Fragment>
+    </InputGroup>
+    {help&&<p class:list={['hint',mode==='invalid'&&'error']} id={id+'-help'}>{help}</p>}
+    {mode==='copy'&&<p class="hint" data-copy-result role="status">Select the link to copy it manually.</p>}
+    {search&&!action&&<div class="local-results" data-results>
+      <p class="hint" role="status">Search this local example index.</p>
+      <ul>{searchItems.map(item=><li>{item}</li>)}</ul>
+    </div>}
+  </Surface>
+</tui-reui-input-group>
+
+<script>
+  class ReuiInputGroups extends HTMLElement {
+    #listeners?:AbortController;
+    connectedCallback(){
+      this.#listeners?.abort();
+      this.#listeners=new AbortController();
+      const {signal}=this.#listeners;
+      const field=this.querySelector<HTMLInputElement|HTMLTextAreaElement>('[data-field]');
+      if(!field)return;
+      const count=this.querySelector<HTMLElement>('[data-count]');
+      if(field instanceof HTMLTextAreaElement&&count){
+        const sync=()=>{count.textContent=field.value.length+'/140 characters';};
+        sync();
+        field.addEventListener('input',sync,{signal});
+        field.form?.addEventListener('reset',()=>queueMicrotask(sync),{signal});
+      }
+      const shortcut=this.querySelector<HTMLElement>('[data-shortcut]');
+      if(shortcut){
+        shortcut.hidden=false;
+        field.addEventListener('keydown',event=>{
+          if(event instanceof KeyboardEvent&&!event.isComposing&&event.altKey&&!event.ctrlKey&&!event.metaKey&&event.code==='Slash'){
+            event.preventDefault();
+            field.select();
+          }
+        },{signal});
+        field.setAttribute('aria-keyshortcuts','Alt+/');
+        shortcut.textContent='Alt + / selects text';
+      }
+      const copy=this.querySelector<HTMLButtonElement>('[data-copy]');
+      const copyResult=this.querySelector<HTMLElement>('[data-copy-result]');
+      if(copy&&copyResult&&navigator.clipboard?.writeText){
+        copy.hidden=false;
+        copy.addEventListener('click',async()=>{
+          try{
+            await navigator.clipboard.writeText(field.value);
+            copyResult.textContent='Link copied.';
+          }catch{
+            field.focus();
+            field.select();
+            copyResult.textContent='Could not copy automatically. The link is selected.';
+          }
+        },{signal});
+      }
+      const results=this.querySelector<HTMLElement>('[data-results]');
+      const form=results?.closest('form');
+      if(results&&form){
+        const submit=form.querySelector<HTMLButtonElement>('button[type=submit]');
+        if(submit)submit.disabled=false;
+        form.addEventListener('submit',event=>{
+          event.preventDefault();
+          const query=field.value.trim().toLocaleLowerCase();
+          const items=[...results.querySelectorAll('li')];
+          for(const item of items)item.hidden=!(item.textContent??'').toLocaleLowerCase().includes(query);
+          const matches=items.filter(item=>!item.hidden).length;
+          const status=results.querySelector('[role=status]');
+          if(status)status.textContent=matches+' '+(matches===1?'match':'matches')+' in this example index.';
+        },{signal});
+      }
+    }
+    disconnectedCallback(){this.#listeners?.abort();}
+  }
+  if(!customElements.get('tui-reui-input-group')) customElements.define('tui-reui-input-group',ReuiInputGroups);
+</script>
+
+<style>
+  .recipe{display:block;inline-size:100%;max-inline-size:40ch;padding:var(--tui-space-1);min-inline-size:0}
+  .surface{display:grid;gap:var(--tui-space-1);min-inline-size:0}
+  .surface label{font-weight:600}
+  .recipe [hidden]{display:none}
+  .recipe :global(.tui-input-group__addon:not(:has(> :not([hidden])))){display:none}
+  .recipe :global(.tui-input-group__field > :is(input,textarea)){inline-size:100%}
+  .hint,.count,kbd{font-size:var(--tui-type-xs);color:var(--tui-muted);margin:0}
+  .count,kbd{font-variant-numeric:tabular-nums}
+  .recipe :global(.invalid){background:var(--tui-danger)}
+  .error{color:var(--tui-danger)}
+  .addon{white-space:nowrap}
+  .dial{min-block-size:var(--tui-control-sm);color:inherit;background:var(--tui-panel);font:inherit}
+  .recipe :global(.header-addon>.tui-input-group__addon:first-child){flex:0 0 100%}
+  .pane-label{display:flex;justify-content:space-between;inline-size:100%;padding:var(--tui-space-1) .5ch;font-weight:600}
+  .field-tooltip :global(.tui-tooltip__content){inset-inline-end:0;inset-inline-start:auto;transform:none}
+  .local-results ul{margin:0;padding-inline-start:2ch}
+</style>
