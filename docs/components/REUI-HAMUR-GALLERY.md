@@ -566,3 +566,13 @@ form values. The submit example confirms a local selection unless an
 integrator supplies an `action`. Search filters only the sample rows.
 Browsers without customizable select support still get complete text
 labels and the original named controls.
+
+
+[Advanced Select](/reference-variants/#reui-select-11) completes all 33
+pinned Select examples. The modal uses the canonical native Dialog. Multiple
+choices keep the platform’s listbox controls and submit repeated values under
+the same name. The deployment-status variant summarizes selected statuses
+with marks and readable names. Item alignment is progressive enhancement;
+permissions and team choices are sample values only. Timezone choices are
+fixed offsets, not daylight-saving rules, and the font preview uses local
+system fonts.

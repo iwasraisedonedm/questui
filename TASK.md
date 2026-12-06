@@ -20,7 +20,7 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
-- [x] ReUI Native Select: all six pinned examples, plus 15 foundational Select examples, have [dedicated installers and previews](docs/components/REUI-HAMUR-GALLERY.md#reui-select-and-native-select).
+- [x] ReUI Native Select: all six Native Select and all 33 Select examples have [dedicated installers and previews](docs/components/REUI-HAMUR-GALLERY.md#reui-select-and-native-select).
 
 - [x] ReUI Stepper: all 44 pinned examples have [dedicated installers and previews](docs/components/REUI-HAMUR-GALLERY.md#reui-stepper).
 

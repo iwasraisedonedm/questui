@@ -1,0 +1,111 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Select from '../../../ui/src/components/Select.astro';
+import Dialog from '../../../ui/src/components/Dialog.astro';
+
+type Choice={value:string;label:string;glyph?:string;status?:'ready'|'pending'|'unavailable'};
+type Spec={label:string;mode:string;items?:Choice[];groups?:Array<{label:string;items:Choice[]}>;selected?:string;initial?:string[]};
+type Own={spec?:Spec;label?:string;name?:string;selected?:string;initial?:string[]};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Choose a value',mode:'icons',items:[]} as Spec;
+const {spec=defaultSpec,label=spec.label,name='choice',selected=spec.selected??'',initial=spec.initial??[],class:className,...attributes}=Astro.props;
+const {mode}=spec;
+const items=spec.items??[];
+const multi=mode==='multiple'||mode==='marks';
+const picked=items.filter(option=>initial.includes(option.value));
+const id='reui-select-'+crypto.randomUUID();
+---
+<tui-reui-select-advanced {...attributes} class:list={['recipe',className]} data-mode={mode}>
+  {mode==='dialog' ? <Dialog title="Choose fruit" trigger="Open fruit picker" description="Select a fruit for this example." initialFocus="heading">
+    <Select label={label} name={name}>
+      {items.map(choice=><option value={choice.value} selected={choice.value===selected}>{choice.label}</option>)}
+    </Select>
+  </Dialog> : multi ? <>
+    <div class="summary">
+      {mode==='marks'&&<span class="markers" aria-hidden="true">{items.map(choice=><i data-value={choice.value} data-tone={choice.status} hidden={!initial.includes(choice.value)} />)}</span>}
+      <output for={id} aria-live="polite" data-selection-summary>{picked.length} / {items.length} selected{picked.length?': '+picked.map(item=>item.label).join(', '):''}</output>
+    </div>
+    <Select id={id} name={name} label={label} multiple visibleRows={Math.min(items.length,7)} aria-describedby={id+'-help'}>
+      {items.map(choice=><option value={choice.value} selected={initial.includes(choice.value)}>{choice.label}</option>)}
+    </Select>
+    <p id={id+'-help'}>Use your device’s multiple-selection controls to add or remove choices.</p>
+  </> : mode==='zones' ? <>
+    <Select name={name} label={label} aria-describedby={id+'-help'}>
+      <option value="" selected={!selected}>Choose an offset</option>
+      {spec.groups?.map(group=><optgroup label={group.label}>
+        {group.items.map(choice=><option value={choice.value} selected={choice.value===selected}>{choice.label}</option>)}
+      </optgroup>)}
+    </Select>
+    <p id={id+'-help'}>Fixed offsets only. These options do not apply daylight saving rules.</p>
+  </> : <>
+    <Select name={name} label={label} richOptions={items} selectedValue={selected}
+      clearLabel={mode==='clear'?'Clear selection':undefined}
+      pickerAlignment={mode==='aligned'?'selected':undefined} />
+    {mode==='font'&&<p class="type-specimen" data-type-sample data-font={['sans','mono','serif'].includes(selected)?selected:'mono'}>Aa 0123 / Terminal type specimen</p>}
+    {mode==='filter'&&<ul class="accounts" aria-label="Example account statuses">
+      <li data-account="active">Atlas Systems <span>Active</span></li>
+      <li data-account="inactive">Harbor Labs <span>Inactive</span></li>
+      <li data-account="pending">North Workshop <span>Pending</span></li>
+      <li data-account="archived">Relay Studio <span>Archived</span></li>
+    </ul>}
+  </>}
+</tui-reui-select-advanced>
+
+<script>
+  class ReuiSelectAdvanced extends HTMLElement {
+    #bindings?:AbortController;
+    connectedCallback(){
+      this.#bindings?.abort();
+      this.#bindings=new AbortController();
+      const {signal}=this.#bindings;
+      const picker=this.querySelector('select');
+      if(!picker)return;
+      const output=this.querySelector<HTMLOutputElement>('[data-selection-summary]');
+      const marks=[...this.querySelectorAll<HTMLElement>('[data-value]')];
+      const sample=this.querySelector<HTMLElement>('[data-type-sample]');
+      const accounts=[...this.querySelectorAll<HTMLElement>('[data-account]')];
+      const sync=()=>{
+        if(output){
+          const choices=[...picker.selectedOptions];
+          output.value=choices.length+' / '+picker.options.length+' selected'+(choices.length?': '+choices.map(option=>option.label).join(', '):'');
+          for(const mark of marks)mark.hidden=!choices.some(option=>option.value===mark.dataset.value);
+        }
+        if(sample)sample.dataset.font=['sans','mono','serif'].includes(picker.value)?picker.value:'mono';
+        for(const row of accounts)row.hidden=picker.value!=='all'&&row.dataset.account!==picker.value;
+      };
+      picker.addEventListener('change',sync,{signal});
+      picker.form?.addEventListener('reset',()=>window.setTimeout(sync,0),{signal});
+      sync();
+    }
+    disconnectedCallback(){this.#bindings?.abort();}
+  }
+  if(!customElements.get('tui-reui-select-advanced'))customElements.define('tui-reui-select-advanced',ReuiSelectAdvanced);
+</script>
+
+<style>
+  .recipe{display:grid;gap:var(--tui-space-2);min-inline-size:0;max-inline-size:43ch;padding:var(--tui-space-1)}
+  .recipe [hidden]{display:none}
+  .recipe :global(select){inline-size:100%;min-inline-size:0}
+  p,output{margin:0;color:var(--tui-muted);font-size:var(--tui-type-xs)}
+  .summary,.type-specimen,.accounts{padding:var(--tui-space-1) .5ch;border:var(--tui-geometry-border) solid var(--tui-line)}
+  .summary{display:flex;align-items:center;gap:1ch;flex-wrap:wrap}
+  .markers{display:inline-flex;padding-inline-start:.5ch}
+  .markers i{display:block;inline-size:1.5ch;block-size:1ch;margin-inline-start:-.5ch;background:var(--tui-muted);border:var(--tui-geometry-border) solid var(--tui-panel)}
+  .markers [data-tone=ready]{background:var(--tui-success)}
+  .markers [data-tone=pending]{background:var(--tui-warning)}
+  .markers [data-tone=unavailable]{background:var(--tui-danger)}
+  .type-specimen[data-font=serif]{font-family:serif}
+  .type-specimen[data-font=sans]{font-family:system-ui,sans-serif}
+  .type-specimen[data-font=mono]{font-family:var(--tui-font-mono)}
+  .accounts{list-style:none;margin:0}
+  .accounts li:not([hidden]){display:flex;justify-content:space-between;gap:.5ch;flex-wrap:wrap}
+  .accounts span{color:var(--tui-muted)}
+  @supports(appearance:base-select){
+    [data-mode=leading] :global(option::checkmark){order:-1}
+    :is([data-mode=avatar],[data-mode=team],[data-mode=flags]) :global(.tui-select-option-glyph){border:var(--tui-geometry-border) solid var(--tui-control-line);padding-inline:.5ch}
+    [data-mode=badges] :global(.tui-select-option-label){border:var(--tui-geometry-border) solid var(--tui-control-line);padding-inline:.5ch}
+    [data-mode=bullets] :global(.tui-select-option-status){outline:var(--tui-geometry-border) solid var(--tui-control-line)}
+    [data-mode=font] :global(option[value=sans]),[data-mode=font] :global(select:has(option[value=sans]:checked) selectedcontent){font-family:system-ui,sans-serif}
+    [data-mode=font] :global(option[value=serif]),[data-mode=font] :global(select:has(option[value=serif]:checked) selectedcontent){font-family:serif}
+  }
+</style>

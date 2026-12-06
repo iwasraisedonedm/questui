@@ -37,6 +37,7 @@ import { hamurCloseoutPresets } from '../../../../packages/blocks/src/reference-
 import { reuiScrollPresets } from '../../../../packages/blocks/src/reference-variants/reui-scroll-presets.mjs';
 
 import { reuiStepperPresets } from '../../../../packages/blocks/src/reference-variants/reui-stepper-presets.mjs';
+import { reuiSelectAdvanced } from '../../../../packages/blocks/src/reference-variants/reui-select-advanced-presets.mjs';
 import { reuiSelectFoundations } from '../../../../packages/blocks/src/reference-variants/reui-select-foundation-presets.mjs';
 import { reuiStepperGroups } from '../../../../packages/blocks/src/reference-variants/reui-stepper-groups.mjs';
 import { reuiSinglePresets } from '../../../../packages/blocks/src/reference-variants/reui-single-presets.mjs';
@@ -55,6 +56,7 @@ import { reuiMenuDefaults, reuiNavigationPresets } from '../../../../packages/bl
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...reuiSelectAdvanced.map(preset=>({...preset,reuiSelect:true,advancedSelect:true,name:'variant-'+preset.id})),
   ...reuiSelectFoundations.map(preset=>({...preset,reuiSelect:true,name:'variant-'+preset.id})),
   ...reuiStepperGroups.map(preset=>({...preset,reuiStepper:true,grouped:true,name:'variant-'+preset.id})),
   ...reuiStepperPresets.map(preset=>({...preset,reuiStepper:true,name:'variant-'+preset.id})),
@@ -217,12 +219,17 @@ export async function emitReferenceVariant(root, recipe, names) {
   if ('reuiSelect' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const entry = descriptor.files[0];
-    const raw = await readFile(resolve(root, source + 'ReuiSelectFoundations.astro'), 'utf8');
-    const baseline = "const defaultSpec = {label:'Choose a value',items:[]} as Spec;";
+    const advanced = 'advancedSelect' in recipe;
+    const raw = await readFile(resolve(root, source + (advanced?'ReuiSelectAdvanced.astro':'ReuiSelectFoundations.astro')), 'utf8');
+    const baseline = advanced ? "const defaultSpec = {label:'Choose a value',mode:'icons',items:[]} as Spec;" : "const defaultSpec = {label:'Choose a value',items:[]} as Spec;";
     if (!raw.includes(baseline)) throw Error('Missing Select recipe: ' + recipe.id);
     let content = raw.replace(baseline, ()=>'const defaultSpec = ' + JSON.stringify(recipe.spec) + ' as Spec;');
     const closure = [];
-    for (const name of ['Select','Input','Button']) {
+    if(advanced&&recipe.spec.mode!=='dialog'){
+      content=content.replace(/^import Dialog.*\n/m,'').replace(/\{mode==='dialog' \? <Dialog[\s\S]*?<\/Dialog> : multi \?/, '{multi ?');
+    }
+    const dependencies=advanced?(recipe.spec.mode==='dialog'?['Select','Dialog']:['Select']):['Select','Input','Button'];
+    for (const name of dependencies) {
       const imported = "'../../../ui/src/components/" + name + ".astro'";
       if (!content.includes(imported)) throw Error('Missing Select dependency: ' + name);
       const files = await emitRegistryModules(root, name, names);
