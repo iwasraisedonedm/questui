@@ -30,9 +30,12 @@ import { hamurMenuDefaults, hamurMenuPresets } from '../../../../packages/blocks
 
 import { hamurHintPresets } from '../../../../packages/blocks/src/reference-variants/hamur-hint-presets.mjs';
 
+import { hamurWorkspaceNavPresets } from '../../../../packages/blocks/src/reference-variants/hamur-workspace-nav-presets.mjs';
+
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...hamurWorkspaceNavPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurHintPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurMenuPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFilePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
@@ -100,6 +103,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurFile = 'hamurFile' in recipe;
   const hamurMenu = 'hamurMenu' in recipe;
   const hamurHint = 'hamurHint' in recipe;
+  const hamurWorkspace = 'hamurWorkspace' in recipe;
   const hamurText = 'hamurText' in recipe;
   const hamurUtility = 'hamurUtility' in recipe;
   const hamurOverlay = 'hamurOverlay' in recipe;
@@ -110,7 +114,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -121,7 +125,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
-      : hamurFile || hamurMenu || hamurHint ? recipe.description
+      : hamurFile || hamurMenu || hamurHint || hamurWorkspace ? recipe.description
       : hamurNavigation ? 'Caller-owned pagination, native scroll regions and keyboard tabs.'
       : hamurText ? 'Native named text inputs with a phone guide or scoped mention suggestions.'
       : hamurUtility ? 'Caller-owned clipboard, color, rating or angle data with native controls.'
@@ -149,6 +153,14 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('hamurWorkspace' in recipe) {
+    const descriptor = referenceVariantDescriptor(recipe);
+    const raw = await readFile(resolve(root, source+'HamurWorkspaceNavigation.astro'), 'utf8');
+    const baseline = "const kindDefault = 'navigation'";
+    if(!raw.includes(baseline))throw Error('Missing Hamur workspace preset');
+    const content = raw.replace(baseline, 'const kindDefault = '+JSON.stringify(recipe.hamurWorkspace));
+    return {...descriptor, files:[{...descriptor.files[0], content}]};
+  }
   if ('hamurHint' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const card = recipe.hamurHint==='card';

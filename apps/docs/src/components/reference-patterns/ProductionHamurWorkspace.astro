@@ -1,0 +1,50 @@
+---
+import Workspace from '../../../../../packages/blocks/src/reference-variants/HamurWorkspaceNavigation.astro';
+import type {hamurWorkspaceNavPresets} from '../../../../../packages/blocks/src/reference-variants/hamur-workspace-nav-presets.mjs';
+interface Props {kind:(typeof hamurWorkspaceNavPresets)[number]['hamurWorkspace']}
+const {kind}=Astro.props;
+const groups=[
+  {label:kind==='sidebar'?'Library':'Browse',open:true,links:[{label:'UI catalog',href:'/catalog/'},{label:'Blocks',href:'/blocks/'}]},
+  {label:kind==='sidebar'?'References':'Learn',open:kind==='sidebar',links:[{label:'Reference variants',href:'/reference-variants/',current:true},{label:'Design system',href:'/design-system/'}]},
+];
+const toolGroups=[
+  [{id:'bold',label:'Bold',toggle:true,pressed:true},{id:'italic',label:'Italic',toggle:true},{id:'underline',label:'Underline',toggle:true}],
+  [{id:'undo',label:'Undo'},{id:'redo',label:'Redo',disabled:true}],
+];
+---
+{kind==='toolbar'
+  ? <tui-hamur-format-demo class="tui-flow">
+      <Workspace {kind} {toolGroups} direct={{label:'Formatting help',href:'/design-system/'}} />
+      <p data-format-sample class="tui-frame tui-cell-inset font-bold">Workspace draft</p>
+    </tui-hamur-format-demo>
+  : <Workspace {kind} {groups} direct={{label:'Getting started',href:'/operations-guide/'}} />}
+<script>
+  class TuiHamurFormatDemo extends HTMLElement{
+    #controller?:AbortController;
+    connectedCallback(){
+      const output=this.querySelector<HTMLElement>('[data-format-sample]');
+      if(!output||this.#controller)return;
+      this.#controller=new AbortController();
+      this.addEventListener('tui-workspace-action',e=>{
+        if(!(e instanceof CustomEvent))return;
+        const {id,pressed}=e.detail;
+        const styles={bold:'font-bold',italic:'italic',underline:'underline'} as const;
+        if(id in styles)output.classList.toggle(styles[id as keyof typeof styles],!!pressed);
+        // Undo removes the most recent toggle. Track the last applied change on this demo only.
+        if(id==='undo'&&output.dataset.last){
+          const last=output.dataset.last;
+          if(!(last in styles))return;
+          const before=output.dataset.previous==='true';
+          output.classList.toggle(styles[last as keyof typeof styles],before);
+          [...this.querySelectorAll('button[data-action]')].find(node=>node.getAttribute('data-action')===last)?.setAttribute('aria-pressed',String(before));
+          delete output.dataset.last;
+        }else if(id in styles){
+          output.dataset.last=id;
+          output.dataset.previous=String(!pressed);
+        }
+      },{signal:this.#controller.signal});
+    }
+    disconnectedCallback(){this.#controller?.abort();this.#controller=undefined;}
+  }
+  if(!customElements.get('tui-hamur-format-demo'))customElements.define('tui-hamur-format-demo',TuiHamurFormatDemo);
+</script>
