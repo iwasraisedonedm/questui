@@ -1,0 +1,244 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Table from '../../../ui/src/components/Table.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Select from '../../../ui/src/components/Select.astro';
+
+type Spec={mode:string;label:string};
+type Props=HTMLAttributes<'div'>&{spec?:Spec};
+const defaultSpec = {mode:'admin',label:'Admin directory'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,label}=spec;
+const edit=mode==='admin'||mode==='frame', localized=mode==='locale', server=mode==='server';
+const fields=edit?['name','city','role','joined','status']:localized?['id','name','city','status','amount']:['name','company','status','amount'];
+const headings:Record<string,string>={id:'Reference',name:localized?'Customer':'User',city:'Location',role:'Role',joined:'Joined',status:'Status',amount:localized?'Total':'Balance',company:'Company'};
+const first=['Riley','Sam','Drew','Alex','Jo','Taylor','Rory','Casey','Quinn','Devin','Jules','Jamie'];
+const last=['Moon','Sato','Vega','Ellis','Emery','Moss','Kim','Ward','Hall','Lane','Cruz','Owen'];
+const cities=['Alameda','Berlin','Kyoto','Chicago','Denver','Eugene'];
+const firms=['Arc Relay','North Forge','Cedar Lab'];
+const team=['Analyst','Operator','Engineer'];
+const states=['Active','Pending','Inactive'];
+const size=server?487:12;
+const records=Array.from({length:size},(_,i)=>({
+ id:'R-'+String(i+1).padStart(3,'0'),name:first[i%12]+' '+last[(i+Math.floor(i/12))%12],city:cities[i%6],company:firms[i%3],role:team[i%3],
+ joined:'2026-'+String(1+i%12).padStart(2,'0')+'-04',status:states[i%3],amount:420+70.25*i,
+}));
+const initial=server?records.slice(0,5):records;
+const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+---
+<tui-reui-grid-records {...attributes} class:list={['recipe',className]} data-mode={mode} data-records={JSON.stringify(records)} data-fields={JSON.stringify(fields)}>
+  {mode==='frame'&&<h3>{label}</h3>}
+  {server&&<p class="note">Local server fixture. Only the requested page is rendered; there is no network request.</p>}
+  <div class="tools" data-enhance hidden>
+    <label class="tui-field"><span class="tui-label" data-l10n="search">Search records</span><input type="search" class="tui-control" data-search /></label>
+    {server&&<Select label="Status" data-status-filter>
+      <option value="">All statuses</option>{states.map(state=><option value={state}>{state}</option>)}
+    </Select>}
+    {localized&&<Select label="Language / Sprache / 言語" data-locale>
+      <option value="en-US" lang="en">English</option><option value="de-DE" lang="de">Deutsch</option><option value="ja-JP" lang="ja">日本語</option>
+    </Select>}
+    {edit&&<Button type="button" size="sm" data-add>Add user</Button>}
+  </div>
+  {edit&&<form data-editor class="editor" hidden>
+    <p data-editor-title>New local user</p>
+    <label class="tui-field"><span class="tui-label">Name</span><input class="tui-control" name="name" required maxlength="48" /></label>
+    <label class="tui-field"><span class="tui-label">Location</span><input class="tui-control" name="city" required maxlength="48" /></label>
+    <label class="tui-field"><span class="tui-label">Role</span><input class="tui-control" name="role" required maxlength="48" /></label>
+    <Select label="User status" name="status">{states.map(state=><option value={state}>{state}</option>)}</Select>
+    <div class="tools"><Button size="sm" type="submit">Save local user</Button><Button size="sm" type="button" variant="quiet" data-cancel>Cancel</Button></div>
+  </form>}
+  <div class="viewport" tabindex="0" role="region" aria-label={label+' scroll area'} data-table-view>
+    <Table caption={label}>
+      <thead><tr>{edit&&<th scope="col"><span class="sr-only">Select rows</span><input type="checkbox" data-select-page aria-label="Select page" hidden /></th>}
+        {fields.map(key=><th scope="col" data-field={key}>
+          <span data-title>{headings[key]}</span><button type="button" class="mini" data-sort={key} hidden>{headings[key]} ↕</button>
+        </th>)}
+        {edit&&<th scope="col">Actions</th>}
+      </tr></thead>
+      <tbody>{initial.map(row=><tr data-row-id={row.id}>
+        {edit&&<td>—</td>}
+        {fields.map(key=><td>{key==='amount'?money.format(row.amount):row[key as keyof typeof row]}</td>)}
+        {edit&&<td>—</td>}
+      </tr>)}</tbody>
+    </Table>
+  </div>
+  <footer class="tools" data-enhance hidden>
+    <p role="status" data-status tabindex="-1">{size} records</p>
+    <div class="tools">
+      {edit&&<><Button size="sm" type="button" variant="quiet" data-remove>Remove selected</Button><Button size="sm" type="button" variant="quiet" data-undo>Undo removal</Button></>}
+      <Button size="sm" type="button" variant="quiet" data-page="-1" data-l10n="prev">Previous</Button>
+      <Button size="sm" type="button" variant="quiet" data-page="1" data-l10n="next">Next</Button>
+    </div>
+  </footer>
+</tui-reui-grid-records>
+<script>
+  type Row={id:string;name:string;city:string;role:string;company:string;joined:string;status:string;amount:number};
+  const words={
+    'en-US':{search:'Search records',prev:'Previous',next:'Next',page:'Page',of:'of',records:'records',empty:'No matching records',orders:'Orders',region:'Orders scroll area',id:'Reference',name:'Customer',city:'Location',status:'Status',amount:'Total',Active:'Active',Pending:'Pending',Inactive:'Inactive'},
+    'de-DE':{search:'Datensätze suchen',prev:'Zurück',next:'Weiter',page:'Seite',of:'von',records:'Datensätze',empty:'Keine passenden Datensätze',orders:'Bestellungen',region:'Bildlaufbereich für Bestellungen',id:'Referenz',name:'Kunde',city:'Ort',status:'Status',amount:'Summe',Active:'Aktiv',Pending:'Ausstehend',Inactive:'Inaktiv'},
+    'ja-JP':{search:'レコードを検索',prev:'前へ',next:'次へ',page:'ページ',of:'/',records:'件',empty:'一致するレコードがありません',orders:'注文',region:'注文のスクロール領域',id:'参照',name:'顧客',city:'場所',status:'状態',amount:'合計',Active:'有効',Pending:'保留中',Inactive:'無効'},
+  };
+  class ReuiGridRecords extends HTMLElement{
+    #controller?:AbortController;
+    #timer?:number;
+    connectedCallback(){
+      this.#controller?.abort();
+      this.#controller=new AbortController();
+      const {signal}=this.#controller;
+      const root=this.ownerDocument;
+      const table=this.querySelector('table'),body=table?.tBodies[0],view=this.querySelector<HTMLElement>('[data-table-view]');
+      const status=this.querySelector<HTMLElement>('[data-status]'),search=this.querySelector<HTMLInputElement>('[data-search]');
+      if(!table||!body||!view||!status||!search)return;
+      const mode=this.dataset.mode,edit=mode==='admin'||mode==='frame',server=mode==='server',localized=mode==='locale';
+      let rows:Row[]=JSON.parse(this.dataset.records??'[]');
+      const fields:(keyof Row)[]=JSON.parse(this.dataset.fields??'[]');
+      const selected=new Set<string>();
+      const originalTitles=new Map([...table.querySelectorAll<HTMLButtonElement>('[data-sort]')].map(button=>[button.dataset.sort,button.previousElementSibling?.textContent??'']));
+      const sortButtons=[...this.querySelectorAll<HTMLButtonElement>('[data-sort]')],pages=[...this.querySelectorAll<HTMLButtonElement>('[data-page]')];
+      const all=this.querySelector<HTMLInputElement>('[data-select-page]');
+      const remove=this.querySelector<HTMLButtonElement>('[data-remove]'),undo=this.querySelector<HTMLButtonElement>('[data-undo]');
+      const filter=this.querySelector<HTMLSelectElement>('[data-status-filter]'),locale=this.querySelector<HTMLSelectElement>('[data-locale]');
+      const form=this.querySelector<HTMLFormElement>('[data-editor]'),add=this.querySelector<HTMLButtonElement>('[data-add]');
+      const labels=this.querySelectorAll<HTMLElement>('[data-l10n]');
+      const find=(id:string)=>rows.find(row=>row.id===id);
+      let page=0,sort:keyof Row|undefined,descending=false,visible:Row[]=[],removed:Row[]=[],editing='',language:keyof typeof words='en-US';
+      let query='',filterValue='',sequence=0;
+      const perPage=5;
+      const button=(text:string,label:string,key:string,value:string)=>{
+        const el=root.createElement('button');
+        el.type='button';el.className='tui-control';el.textContent=text;el.setAttribute('aria-label',label);el.dataset[key]=value;
+        return el;
+      };
+      const updateChecks=()=>{
+        if(all){
+          all.disabled=!visible.length;
+          all.checked=visible.length>0&&visible.every(row=>selected.has(row.id));
+          all.indeterminate=!all.checked&&visible.some(row=>selected.has(row.id));
+        }
+        if(remove)remove.disabled=!selected.size;
+        if(undo)undo.disabled=!removed.length;
+      };
+      const draw=(result:Row[],total:number,message='')=>{
+        const w=words[language];
+        visible=result;
+        const totalPages=Math.max(1,Math.ceil(total/perPage));
+        const formatter=new Intl.NumberFormat(language,{style:'currency',currency:'USD'});
+        const number=new Intl.NumberFormat(language);
+        body.replaceChildren();
+        for(const record of result){
+          const row=body.insertRow();row.dataset.rowId=record.id;
+          if(edit){
+            const check=root.createElement('input');check.type='checkbox';check.checked=selected.has(record.id);check.dataset.check=record.id;
+            check.setAttribute('aria-label','Select '+record.name);row.insertCell().append(check);
+          }
+          for(const key of fields){
+            const value=record[key];
+            row.insertCell().textContent=key==='amount'?formatter.format(Number(value)):localized&&key==='status'?
+              w[value as keyof typeof w]??String(value):String(value);
+          }
+          if(edit)row.insertCell().append(button('Edit','Edit '+record.name,'edit',record.id));
+        }
+        if(!result.length){const td=body.insertRow().insertCell();td.colSpan=fields.length+(edit?2:0);td.textContent=w.empty;}
+        view.removeAttribute('aria-busy');
+        for(const control of pages)control.setAttribute('aria-disabled',String(Number(control.dataset.page)<0?page===0:page>=totalPages-1));
+        if(localized){
+          this.lang=language;
+          if(table.caption)table.caption.textContent=w.orders;
+          view.setAttribute('aria-label',w.region);
+          for(const el of labels)el.textContent=w[el.dataset.l10n as keyof typeof w];
+        }
+        for(const control of sortButtons){
+          const key=control.dataset.sort as keyof Row;
+          control.textContent=(localized?w[key as keyof typeof w]:originalTitles.get(key))+' '+(sort===key?(descending?'↓':'↑'):'↕');
+          const th=control.closest('th');
+          if(sort===key)th?.setAttribute('aria-sort',descending?'descending':'ascending');else th?.removeAttribute('aria-sort');
+        }
+        status.textContent=(message?message+' · ':'')+w.page+' '+number.format(page+1)+' '+w.of+' '+number.format(totalPages)+' · '+number.format(total)+' '+w.records;
+        updateChecks();
+      };
+      const response=()=>{
+        let result=rows.filter(record=>(!filterValue||filterValue===record.status)&&
+          (!query||Object.values(record).some(value=>String(value).toLocaleLowerCase().includes(query))));
+        const key=sort;
+        if(key)result=[...result].sort((a,b)=>(typeof a[key]==='number'?Number(a[key])-Number(b[key]):String(a[key]).localeCompare(String(b[key]),language,{numeric:true}))*(descending?-1:1));
+        const total=result.length;
+        page=Math.max(0,Math.min(page,Math.ceil(total/perPage)-1));
+        return {records:result.slice(page*perPage,(page+1)*perPage),total};
+      };
+      const request=(delay=0,message='')=>{
+        window.clearTimeout(this.#timer);
+        const id=++sequence;
+        const finish=()=>{if(signal.aborted||sequence!==id)return;const data=response();draw(data.records,data.total,message);};
+        if(server&&delay){view.setAttribute('aria-busy','true');status.textContent='Loading sample page…';this.#timer=window.setTimeout(finish,delay);}
+        else finish();
+      };
+      const open=(id='')=>{
+        if(!form)return;
+        editing=id;
+        const row=find(id);
+        form.reset();
+        for(const key of ['name','city','role','status'] as const){
+          const field=form.elements.namedItem(key);
+          if(row&&(field instanceof HTMLInputElement||field instanceof HTMLSelectElement))field.value=row[key];
+        }
+        const heading=form.querySelector('[data-editor-title]');
+        if(heading)heading.textContent=row?'Edit '+row.name:'New local user';
+        form.hidden=false;
+        form.querySelector<HTMLInputElement>('[name=name]')?.focus();
+      };
+      const close=()=>{if(form)form.hidden=true;editing='';add?.focus();};
+      this.querySelectorAll<HTMLElement>('[data-enhance],[data-sort],[data-select-page]').forEach(el=>el.hidden=false);
+      this.querySelectorAll<HTMLElement>('[data-title]').forEach(el=>el.hidden=true);
+      search.addEventListener('input',()=>{query=search.value.trim().toLocaleLowerCase();page=0;request(server?260:0);},{signal});
+      filter?.addEventListener('change',()=>{filterValue=filter.value;page=0;request(160);},{signal});
+      locale?.addEventListener('change',()=>{if(locale.value in words)language=locale.value as keyof typeof words;request();},{signal});
+      pages.forEach(control=>control.addEventListener('click',()=>{if(control.getAttribute('aria-disabled')!=='true'){page+=Number(control.dataset.page);request(server?170:0);}},{signal}));
+      sortButtons.forEach(control=>control.addEventListener('click',()=>{const key=control.dataset.sort as keyof Row;descending=sort===key?!descending:false;sort=key;page=0;request(server?170:0);},{signal}));
+      add?.addEventListener('click',()=>open(),{signal});
+      this.querySelector('[data-cancel]')?.addEventListener('click',close,{signal});
+      form?.addEventListener('submit',event=>{
+        event.preventDefault();const values=new FormData(form);
+        const field=(key:string)=>String(values.get(key)??'').trim();
+        const name=field('name'),city=field('city'),role=field('role');
+        if(!name||!city||!role)return;
+        const row=find(editing);
+        if(row)Object.assign(row,{name,city,role,status:field('status')});
+        else rows.unshift({id:crypto.randomUUID(),name,city,role,status:field('status'),joined:'2026-12-01',company:'—',amount:0});
+        close();page=0;request(0,'Saved locally');
+      },{signal});
+      body.addEventListener('click',event=>{if(event.target instanceof HTMLElement&&event.target.dataset.edit)open(event.target.dataset.edit);},{signal});
+      body.addEventListener('change',event=>{
+        const check=event.target;
+        if(check instanceof HTMLInputElement&&check.dataset.check){if(check.checked)selected.add(check.dataset.check);else selected.delete(check.dataset.check);updateChecks();}
+      },{signal});
+      all?.addEventListener('change',()=>{for(const row of visible){if(all.checked)selected.add(row.id);else selected.delete(row.id);}request();all.focus();},{signal});
+      remove?.addEventListener('click',()=>{
+        removed=rows.filter(row=>selected.has(row.id));rows=rows.filter(row=>!selected.has(row.id));selected.clear();
+        close();request(0,removed.length+' removed locally');undo?.focus();
+      },{signal});
+      undo?.addEventListener('click',()=>{rows=[...removed,...rows];removed=[];request(0,'Removal undone');status.focus();},{signal});
+      request();
+    }
+    disconnectedCallback(){this.#controller?.abort();window.clearTimeout(this.#timer);}
+  }
+  if(!customElements.get('tui-reui-grid-records'))customElements.define('tui-reui-grid-records',ReuiGridRecords);
+</script>
+<style>
+ .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;padding:var(--tui-space-1);font-size:var(--tui-type-xs)}
+ .recipe [hidden]{display:none}
+ .tools{display:flex;align-items:end;flex-wrap:wrap;gap:.5lh 1ch}
+ .tools>.tui-field{min-inline-size:0;flex:1}
+ .note,footer p{color:var(--tui-muted)}
+ footer p,h3,.editor p{margin:0}
+ h3{font:inherit;font-weight:700}
+ .editor{display:grid;gap:var(--tui-space-1);padding:.5lh 1ch;border:var(--tui-geometry-border) solid var(--tui-control-line)}
+ .viewport{overflow:auto;min-inline-size:0}
+ .viewport :global(.tui-table-wrap){overflow:visible}
+ .viewport :global(caption){text-align:start;padding:.25lh .5ch}
+ .viewport :global(td),.viewport :global(th){white-space:nowrap}
+ .mini{font:inherit;border:0;background:transparent;color:var(--tui-fg);cursor:pointer;min-block-size:var(--tui-control-sm)}
+ .mini:focus-visible,.viewport:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent)}
+ footer{justify-content:space-between}
+ [data-mode=frame]{border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-panel)}
+ [aria-disabled=true]{opacity:.55}
+</style>

@@ -1,0 +1,209 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Table from '../../../ui/src/components/Table.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Select from '../../../ui/src/components/Select.astro';
+
+type Spec={label:string;mode:string};
+type Props=HTMLAttributes<'div'>&{spec?:Spec};
+const defaultSpec = {mode:'local',label:'Local employee stream'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {label,mode}=spec;
+const matrix=mode==='matrix', remote=mode==='remote';
+const total=matrix?1000:remote?200:240;
+const headings=matrix?['#','Team member',...Array.from({length:8},(_,i)=>'Metric '+(i+1)),'Total']:remote?['#','User','Status','Balance']:['#','User','Department','Status','Balance'];
+const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+---
+<tui-reui-grid-window {...attributes} class:list={['recipe',className]} data-mode={mode} data-total={total}>
+  <h3>{label}</h3>
+  {remote&&<p class="note">Local remote-data fixture. Loading, reset and retry do not contact a server.</p>}
+  <div class="tools" data-enhance hidden>
+    {matrix?<>
+      <Select label="Pin a metric" data-pin-metric>
+        <option value="">No extra pin</option>{Array.from({length:36},(_,i)=><option value={i+1}>Metric {i+1}</option>)}
+      </Select>
+      <Select label="Jump to metric" data-jump>
+        {Array.from({length:36},(_,i)=><option value={i+1}>Metric {i+1}</option>)}
+      </Select>
+      <Button type="button" size="sm" variant="quiet" data-window="-1">Previous metrics</Button>
+      <Button type="button" size="sm" variant="quiet" data-window="1">Next metrics</Button>
+    </>:<>
+      <Button type="button" size="sm" data-load>Load more</Button>
+      {remote&&<Button type="button" size="sm" variant="quiet" data-fail>Fail next load</Button>}
+      <Button type="button" size="sm" variant="quiet" data-reset>Reset stream</Button>
+    </>}
+  </div>
+  <div class="viewport" tabindex="0" role="region" aria-label={label+' scroll area'} data-viewport>
+    <Table caption={label} aria-rowcount={total+1} aria-colcount={matrix?39:headings.length}>
+      <thead><tr aria-rowindex={1}>{headings.map((title,i)=><th scope="col" aria-colindex={matrix&&i===headings.length-1?39:i+1}>{title}</th>)}</tr></thead>
+      <tbody>{Array.from({length:matrix?12:20},(_,i)=><tr aria-rowindex={i+2} data-data-row>
+        {headings.map((title,j)=><td aria-colindex={matrix&&j===headings.length-1?39:j+1}>
+          {j===0?i+1:j===1?'Member '+String(i+1).padStart(3,'0'):title==='Department'?['Operations','Design','Platform'][i%3]:
+          title==='Status'?['Active','Pending','Inactive'][i%3]:title==='Balance'?money.format(310+37.25*i):
+          title==='Total'?Array.from({length:36},(_,m)=>((i+1)*17+(m+1)*13)%100).reduce((a,b)=>a+b,0):((i+1)*17+(j-1)*13)%100}
+        </td>)}
+      </tr>)}</tbody>
+    </Table>
+  </div>
+  <p role="status" data-window-status>{matrix?'Showing a preview of the first eight metrics.':'Showing the first 20 sample rows.'}</p>
+</tui-reui-grid-window>
+<script>
+  class ReuiGridWindow extends HTMLElement {
+    #controller?:AbortController;
+    #timer?:number;
+    #raf?:number;
+    connectedCallback(){
+      this.#controller?.abort();
+      this.#controller=new AbortController();
+      const {signal}=this.#controller;
+      const root=this.ownerDocument;
+      const table=this.querySelector('table'),head=table?.tHead?.rows[0],body=table?.tBodies[0];
+      const viewport=this.querySelector<HTMLElement>('[data-viewport]'),status=this.querySelector<HTMLElement>('[data-window-status]');
+      if(!head||!body||!viewport||!status)return;
+      const mode=this.dataset.mode,matrix=mode==='matrix',remote=mode==='remote';
+      const total=Number(this.dataset.total),rowHeight=32,chunk=20,metricLimit=36,windowSize=8;
+      let loaded=matrix?total:chunk,busy=false,failed=false,failNext=false,sequence=0;
+      let pin=0,metricStart=0,lastStart=-1;
+      const metrics=Array.from({length:metricLimit},(_,i)=>i+1);
+      const unpinned=()=>metrics.filter(metric=>metric!==pin);
+      const load=this.querySelector<HTMLButtonElement>('[data-load]');
+      const fail=this.querySelector<HTMLButtonElement>('[data-fail]');
+      const jump=this.querySelector<HTMLSelectElement>('[data-jump]');
+      const pinControl=this.querySelector<HTMLSelectElement>('[data-pin-metric]');
+      const nav=[...this.querySelectorAll<HTMLButtonElement>('[data-window]')];
+      const format=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+      const metric=(i:number,j:number)=>((i+1)*17+j*13)%100;
+      const columns=()=>{
+        if(!matrix)return (remote?['#','User','Status','Balance']:['#','User','Department','Status','Balance']).map((title,i)=>({title,index:i+1,key:i+1}));
+        const window=unpinned().slice(metricStart,metricStart+windowSize);
+        return [{title:'#',index:1,key:-2},{title:'Team member',index:2,key:-1},...(pin?[{title:'Metric '+pin,index:3,key:pin}]:[]),
+          ...window.map((key,i)=>({title:'Metric '+key,index:i+metricStart+3+(pin?1:0),key})),{title:'Total',index:39,key:0}];
+      };
+      const reflect=()=>{
+        if(matrix){
+          const window=unpinned().slice(metricStart,metricStart+windowSize);
+          status.textContent='Metrics '+window[0]+'–'+window.at(-1)+' · '+metricLimit+' total'+(pin?' · Metric '+pin+' pinned':'');
+          for(const button of nav)button.setAttribute('aria-disabled',String(Number(button.dataset.window)<0?metricStart===0:metricStart+windowSize>=unpinned().length));
+          return;
+        }
+        status.textContent=busy?'Loading from the local fixture…':failed?'Sample load failed. Retry or reset the stream.':loaded+' / '+total+' rows loaded'+(loaded===total?' · End of stream.':'');
+        if(load){
+          load.textContent=failed?'Retry':loaded===total?'All rows loaded':'Load more';
+          load.setAttribute('aria-disabled',String(busy||loaded===total));
+        }
+        if(fail){
+          fail.setAttribute('aria-pressed',String(failNext));
+          fail.setAttribute('aria-disabled',String(busy||loaded===total));
+        }
+      };
+      const draw=(force=false)=>{
+        const start=Math.max(0,Math.min(loaded-1,Math.floor(viewport.scrollTop/rowHeight)-4));
+        if(!force&&start===lastStart)return;lastStart=start;
+        const end=Math.min(loaded,start+24),current=columns();
+        if(force){
+          head.replaceChildren();
+          for(const col of current){
+            const th=root.createElement('th');th.scope='col';th.textContent=col.title;th.setAttribute('aria-colindex',String(col.index));
+            if(matrix&&(col.key===-2||col.key===-1||col.key===0||pin&&col.key===pin))th.dataset.pinned=col.key===-2?'number':col.key===-1?'name':col.key===0?'total':'metric';
+            head.append(th);
+          }
+        }
+        const fragment=root.createDocumentFragment();
+        const spacer=(height:number)=>{
+          if(!height)return;
+          const row=root.createElement('tr');row.setAttribute('aria-hidden','true');row.dataset.spacer='';
+          const td=row.insertCell();td.colSpan=current.length;td.style.setProperty('height',height+'px');fragment.append(row);
+        };
+        spacer(start*rowHeight);
+        for(let i=start;i<end;i++){
+          const row=root.createElement('tr');row.setAttribute('aria-rowindex',String(i+2));row.dataset.dataRow='';
+          for(const col of current){
+            const cell=row.insertCell();cell.setAttribute('aria-colindex',String(col.index));
+            const name='Member '+String(i+1).padStart(3,'0');
+            if(matrix){
+              cell.textContent=col.key===-2?String(i+1):col.key===-1?name:col.key===0?String(metrics.reduce((n,j)=>n+metric(i,j),0)):String(metric(i,col.key));
+              if(col.key===-2||col.key===-1||col.key===0||pin&&col.key===pin)cell.dataset.pinned=col.key===-2?'number':col.key===-1?'name':col.key===0?'total':'metric';
+            }else cell.textContent=col.title==='#'?String(i+1):col.title==='User'?name:col.title==='Department'?['Operations','Design','Platform'][i%3]:
+                col.title==='Status'?['Active','Pending','Inactive'][i%3]:format.format(310+37.25*i);
+          }
+          fragment.append(row);
+        }
+        spacer((loaded-end)*rowHeight);body.replaceChildren(fragment);
+      };
+      const fetchMore=()=>{
+        if(busy||loaded===total)return;
+        failed=false;
+        if(!remote){loaded=Math.min(total,loaded+chunk);draw(true);reflect();return;}
+        busy=true;viewport.setAttribute('aria-busy','true');reflect();
+        const ticket=++sequence;
+        this.#timer=window.setTimeout(()=>{
+          if(signal.aborted||ticket!==sequence)return;
+          busy=false;viewport.removeAttribute('aria-busy');
+          if(failNext){failed=true;failNext=false;}else {loaded=Math.min(total,loaded+chunk);draw(true);}
+          reflect();
+        },500);
+      };
+      const reset=()=>{
+        window.clearTimeout(this.#timer);sequence++;busy=false;failed=false;failNext=false;
+        loaded=chunk;viewport.scrollTop=0;viewport.removeAttribute('aria-busy');draw(true);reflect();
+      };
+      this.querySelectorAll<HTMLElement>('[data-enhance]').forEach(el=>el.hidden=false);
+      load?.addEventListener('click',fetchMore,{signal});
+      fail?.addEventListener('click',()=>{if(!busy&&loaded<total){failNext=!failNext;reflect();}},{signal});
+      this.querySelector('[data-reset]')?.addEventListener('click',reset,{signal});
+      const updateMetrics=()=>{
+        metricStart=Math.max(0,Math.min(metricStart,unpinned().length-windowSize));
+        if(jump){
+          [...jump.options].forEach(item=>item.disabled=Number(item.value)===pin);
+          jump.value=String(unpinned()[metricStart]);
+        }
+        viewport.scrollLeft=0;draw(true);reflect();
+      };
+      jump?.addEventListener('change',()=>{const target=unpinned().indexOf(Number(jump.value));if(target>=0){metricStart=target;updateMetrics();}},{signal});
+      pinControl?.addEventListener('change',()=>{
+        const first=unpinned()[metricStart];
+        pin=Number(pinControl.value)||0;
+        metricStart=Math.max(0,unpinned().indexOf(first));updateMetrics();
+      },{signal});
+      nav.forEach(control=>control.addEventListener('click',()=>{metricStart+=Number(control.dataset.window)*windowSize;updateMetrics();},{signal}));
+      viewport.addEventListener('scroll',()=>{
+        if(this.#raf!==undefined)return;
+        this.#raf=window.requestAnimationFrame(()=>{
+          this.#raf=undefined;draw();
+          if(!matrix&&!failed&&viewport.scrollHeight-viewport.scrollTop-viewport.clientHeight<rowHeight*2)fetchMore();
+        });
+      },{signal,passive:true});
+      draw(true);reflect();
+    }
+    disconnectedCallback(){this.#controller?.abort();window.clearTimeout(this.#timer);if(this.#raf!==undefined)window.cancelAnimationFrame(this.#raf);this.#raf=undefined;}
+  }
+  if(!customElements.get('tui-reui-grid-window'))customElements.define('tui-reui-grid-window',ReuiGridWindow);
+</script>
+<style>
+ .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;padding:var(--tui-space-1);font-size:var(--tui-type-xs)}
+ .recipe [hidden]{display:none}
+ h3,p{margin:0}
+ h3{font:inherit;font-weight:700}
+ p{color:var(--tui-muted)}
+ .tools{display:flex;align-items:end;flex-wrap:wrap;gap:.5lh 1ch}
+ .viewport{overflow:auto;max-block-size:18lh;min-inline-size:0;border:var(--tui-geometry-border) solid var(--tui-line)}
+ .viewport :global(.tui-table-wrap){overflow:visible;border:0}
+ .viewport :global(caption){text-align:start;padding:.25lh .5ch}
+ .viewport :global(thead th){position:sticky;inset-block-start:0;z-index:2;background:var(--tui-panel)}
+ .viewport :global(td),.viewport :global(th){white-space:nowrap}
+ .viewport :global([data-data-row]){height:32px}
+ .viewport :global([data-data-row] td){padding-block:0;line-height:1.25}
+ .viewport :global([data-spacer] td){padding:0;border:0}
+ .viewport :global([data-pinned]){position:sticky;background:var(--tui-panel);z-index:1}
+ .viewport :global(thead [data-pinned]){z-index:3}
+ .viewport :global([data-pinned=number]){width:7ch;min-width:7ch;max-width:7ch;inset-inline-start:0}
+ .viewport :global([data-pinned=name]){width:16ch;min-width:16ch;max-width:16ch;inset-inline-start:7ch}
+ .viewport :global([data-pinned=metric]){inset-inline-start:23ch}
+ .viewport :global([data-pinned=total]){inset-inline-end:0}
+ @media(max-width:32rem){
+   .viewport :global(tbody [data-pinned=metric]),.viewport :global(tbody [data-pinned=total]){position:static}
+   .viewport :global(thead [data-pinned=metric]),.viewport :global(thead [data-pinned=total]){inset-inline:auto}
+ }
+ .viewport:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent)}
+ [aria-disabled=true]{opacity:.55}
+</style>
