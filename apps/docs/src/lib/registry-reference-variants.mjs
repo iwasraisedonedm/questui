@@ -36,6 +36,7 @@ import { hamurCloseoutPresets } from '../../../../packages/blocks/src/reference-
 
 import { reuiScrollPresets } from '../../../../packages/blocks/src/reference-variants/reui-scroll-presets.mjs';
 
+import { reuiInputAddonPresets } from '../../../../packages/blocks/src/reference-variants/reui-input-addon-presets.mjs';
 import { reuiInputGroupPresets } from '../../../../packages/blocks/src/reference-variants/reui-input-group-presets.mjs';
 import { reuiInputPresets } from '../../../../packages/blocks/src/reference-variants/reui-input-presets.mjs';
 import { reuiAdvancedGroupPresets } from '../../../../packages/blocks/src/reference-variants/reui-advanced-group-presets.mjs';
@@ -49,6 +50,7 @@ import { reuiMenuDefaults, reuiNavigationPresets } from '../../../../packages/bl
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...reuiInputAddonPresets.map(preset=>({...preset,reuiInputGroup:true,advancedAddon:true,name:'variant-'+preset.id})),
   ...reuiInputGroupPresets.map(preset=>({...preset,reuiInputGroup:true,name:'variant-'+preset.id})),
   ...reuiInputPresets.map(preset=>({...preset,reuiInput:true,name:'variant-'+preset.id})),
   ...reuiAdvancedGroupPresets.map(preset=>({...preset,reuiButtonGroup:true,advancedGroup:true,name:'variant-'+preset.id})),
@@ -197,12 +199,13 @@ export async function emitReferenceVariant(root, recipe, names) {
   if ('reuiInputGroup' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const entry = descriptor.files[0];
-    const raw = await readFile(resolve(root, source + 'ReuiInputGroups.astro'), 'utf8');
-    const baseline = "const defaultSpec = {label:'Search'} as Spec;";
+    const advanced = 'advancedAddon' in recipe;
+    const raw = await readFile(resolve(root, source + (advanced ? 'ReuiInputAddons.astro' : 'ReuiInputGroups.astro')), 'utf8');
+    const baseline = advanced ? "const defaultSpec = {label:'Search components',mode:'label'} as Spec;" : "const defaultSpec = {label:'Search'} as Spec;";
     if (!raw.includes(baseline)) throw Error('Missing ReUI Input Group recipe: ' + recipe.id);
     let content = raw.replace(baseline, 'const defaultSpec = ' + JSON.stringify(recipe.spec) + ' as Spec;');
     const closure = [];
-    for (const name of ['InputGroup','Input','Textarea','Tooltip','Spinner','Button']) {
+    for (const name of advanced ? ['InputGroup','ButtonGroup','Input','Textarea','Button'] : ['InputGroup','Input','Textarea','Tooltip','Spinner','Button']) {
       const imported = "'../../../ui/src/components/" + name + ".astro'";
       if (!content.includes(imported)) throw Error('Missing ReUI Input Group component: ' + name);
       const files = await emitRegistryModules(root, name, names);

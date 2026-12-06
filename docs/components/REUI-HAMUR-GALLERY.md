@@ -477,3 +477,14 @@ filter an in-memory example list. The shortcut is scoped to its field and
 selects existing text; it never intercepts the browser's global shortcuts.
 The audio specimen is a visual composition and never activates a microphone.
 The pending recipe consumes host `busy` state; it does not start requests.
+
+[Input Group 18–40](/reference-variants/#reui-input-group-18) completes the
+family with prompt composition, file selection, integrated forms, launch
+intents, local filtering, validity, password visibility, and real copy.
+Supply `rows` to demonstrate local search and filtering against caller data.
+Interactive previews emit the bubbling `questui:addon-intent` event on
+deliberate activation; forms supply `detail.data` as native FormData.
+The recipes never send requests, post comments, transmit files, publish drafts,
+change permissions, or call a model. Hosts may listen for an intent and own
+validation, confirmation and any actual operation. Read-only connection info
+does not claim to verify a remote endpoint.
