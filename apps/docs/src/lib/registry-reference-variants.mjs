@@ -21,6 +21,7 @@ import { hamurPickerPresets } from '../../../../packages/blocks/src/reference-va
 import { hamurChoicePresets } from '../../../../packages/blocks/src/reference-variants/hamur-choice-presets.mjs';
 import { hamurFieldPresets } from '../../../../packages/blocks/src/reference-variants/hamur-field-presets.mjs';
 import { deliveryPresets } from '../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
+import { reuiComboboxCloseout } from '../../../../packages/blocks/src/reference-variants/reui-combobox-close-presets.mjs';
 import { reuiComboboxFoundations } from '../../../../packages/blocks/src/reference-variants/reui-combobox-foundation-presets.mjs';
 import { reuiGridData } from '../../../../packages/blocks/src/reference-variants/reui-grid-data-presets.mjs';
 import { reuiGridStructure } from '../../../../packages/blocks/src/reference-variants/reui-grid-structure-presets.mjs';
@@ -95,6 +96,7 @@ export const variantRecipes = [
   ...hamurChoicePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFieldPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...deliveryPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
+  ...reuiComboboxCloseout.map(preset=>({...preset,reuiCombo:true,comboClose:true,name:'variant-'+preset.id})),
   ...reuiComboboxFoundations.map(preset=>({...preset,reuiCombo:true,name:'variant-'+preset.id})),
   ...reuiGridData.map(preset=>({...preset,reuiGrid:true,gridData:true,name:'variant-'+preset.id})),
   ...reuiGridStructure.map(preset=>({...preset,reuiGrid:true,gridStructure:true,name:'variant-'+preset.id})),
@@ -229,12 +231,13 @@ export async function emitReferenceVariant(root, recipe, names) {
   if ('reuiCombo' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const entry = descriptor.files[0];
-    const raw = await readFile(resolve(root, source + 'ReuiComboboxFoundations.astro'), 'utf8');
-    const baseline = "const defaultSpec = {label:'Choose a value',items:[]} as Spec;";
+    const close = 'comboClose' in recipe;
+    const raw = await readFile(resolve(root, source + (close?'ReuiComboboxCloseout.astro':'ReuiComboboxFoundations.astro')), 'utf8');
+    const baseline = close ? "const defaultSpec = {label:'Choose values',mode:'chips',items:[]} as Spec;" : "const defaultSpec = {label:'Choose a value',items:[]} as Spec;";
     if(!raw.includes(baseline))throw Error('Missing Combobox recipe: '+recipe.id);
     let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
     const closure=[];
-    for(const name of ['ComboBox','Dialog','Button']){
+    for(const name of close?['ComboBox','Button']:['ComboBox','Dialog','Button']){
       const original="'../../../ui/src/components/"+name+".astro'";
       const files=await emitRegistryModules(root,name,names);
       if(!content.includes(original)||!files.length)throw Error('Missing Combobox dependency: '+name);

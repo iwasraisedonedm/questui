@@ -625,3 +625,11 @@ a dialog-hosted picker, and rich local people, status, priority and team
 options. The canonical native select remains available without JavaScript.
 These are examples only; selecting a status, lead or team changes no
 external records.
+
+
+[Combobox closeout](/reference-variants/#reui-combobox-12) completes all 28
+references. The multiple-choice recipes keep the platform's checkbox
+keyboard behavior in a searchable disclosure, and submit repeated values
+under one field name. A native multiple select remains usable without
+scripts. The date recipe writes real local dates; the assignee recipe can
+preview an invitation draft without sending it.

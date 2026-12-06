@@ -20,7 +20,7 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
-- [x] ReUI Combobox: 18 foundational single-choice recipes have exact installers and previews.
+- [x] ReUI Combobox: all 28 pinned recipes have exact installers and previews.
 
 - [x] ReUI Data Grid closeout: all 34 have exact installers and previews, including native records, streaming windows, localization, and requested pages.
 
