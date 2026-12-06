@@ -1,0 +1,336 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Kind = 'reply' | 'composer' | 'images' | 'sizes' | 'queue' | 'picker';
+type State = 'idle' | 'uploading' | 'processing' | 'error' | 'done';
+type Entry = { id: string; name: string; detail?: string; href?: string; thumbnail?: string; alt?: string; state?: State; progress?: number };
+
+type Own = {
+  kind?: Kind;
+  entries?: Entry[];
+  name?: string;
+  accept?: string;
+  message?: string;
+  label?: string;
+};
+type Props = Omit<HTMLAttributes<'div'>, keyof Own> & Own;
+const defaultKind = 'reply';
+const { kind = defaultKind, entries, name = 'attachments', accept = 'image/*,.pdf,.csv',
+  message = 'I grouped the latest retention results by cohort. The source report is attached.',
+  label, class: className, ...attributes } = Astro.props;
+const titles = { reply: 'Assistant reply', composer: 'Composer tray', images: 'Thread images',
+  sizes: 'Report attachments', queue: 'Upload queue', picker: 'Choose files' };
+const title = label ?? titles[kind];
+const statuses = { idle: 'Queued', uploading: 'Uploading', processing: 'Processing', error: 'Failed', done: 'Complete' };
+const sheet = [
+  { id: 'churn', name: 'churn-drivers.csv' }, { id: 'pricing', name: 'pricing-tiers.csv' },
+  { id: 'latency', name: 'checkout-latency.svg' }, { id: 'limits', name: 'rate-limits.md' },
+  { id: 'trace', name: 'request-trace.log' }, { id: 'billing', name: 'invoice-summary.txt' },
+];
+const queue: Entry[] = [
+  { id: 'terms', name: 'plan-terms.pdf', detail: '1.2 MB', state: 'idle' },
+  { id: 'replay', name: 'session-replay.mp4', detail: '8.4 MB', state: 'uploading', progress: 44 },
+  { id: 'export', name: 'chargeback-export.csv', detail: '640 KB', state: 'processing' },
+  { id: 'ledger', name: 'account-ledger.xlsx', detail: 'Connection lost', state: 'error' },
+  { id: 'evidence', name: 'dispute-evidence.pdf', detail: '930 KB', state: 'done' },
+];
+const report = 'Retention cohorts / Q3\n\nWeek,Active accounts\n1,480\n2,421\n3,389\n4,375\n';
+const example = { id: 'report', name: 'retention-cohorts-q3.txt', detail: 'Plain text · ' + report.length + ' bytes',
+  href: 'data:text/plain;charset=utf-8,' + encodeURIComponent(report) };
+const sizes = [example, { id: 'refunds', name: 'refund-queue.csv', detail: 'CSV · 14 KB' },
+  { id: 'replays', name: 'webhook-replays.json', detail: 'JSON · 8 KB' }, ...sheet.slice(3)];
+const signals = [
+  ['cohort-map', 'Parallel stepped cohort traces', 'M0 69H24V56H48V59H72V42H96V43H120V21'],
+  ['checkout-trace', 'Checkout times rising slowly with a central spike', 'M0 72L18 60L45 63L59 22L73 48L99 40L120 28'],
+  ['traffic-bands', 'One band alternating above and below the baseline', 'M0 52Q15 8 30 52T60 52T90 52T120 52'],
+  ['error-intervals', 'Three periods of elevated errors', 'M0 72H18V35H24V72H52V19H66V72H97V43H108V72H120'],
+  ['queue-depth', 'Queue depth dropping during a staged drain', 'M0 26H26V37H50V49H72V56H93V67H111V73H120'],
+];
+const images = signals.map(([id,alt,line]) => ({
+  id, alt, name: id + '.svg', detail: '120 × 88',
+  thumbnail: 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 88"><path fill="#171c2a" d="M0 0h120v88H0z"/><path fill="none" stroke="#414865" d="M0 22h120M0 44h120M0 66h120M30 0v88M60 0v88M90 0v88"/><path fill="none" stroke="#7dcfff" stroke-width="2" d="' + line + '"/></svg>'),
+}));
+const defaults: Record<Kind,Entry[]> = { reply: [example], composer: sheet, images, sizes, queue, picker: [] };
+const files = entries ?? defaults[kind];
+const instance = crypto.randomUUID();
+const heading = instance + '-heading';
+const inputId = instance + '-input';
+const hintId = instance + '-hint';
+---
+<tui-reui-attachments {...attributes} class:list={['min-w-0 tui-frame', className]} data-kind={kind} data-sample={entries ? undefined : ''}>
+  <header class="file-header"><strong id={heading}>{title}</strong>
+    {kind === 'composer' && <span data-count>{Math.min(3,files.length)} of {files.length} attached</span>}
+    {kind === 'queue' && !entries && <span>Sample states</span>}
+  </header>
+  <div class="file-body" role="group" aria-labelledby={heading}>
+    {kind === 'reply' && <p>{message}</p>}
+    {kind === 'picker' ? <>
+      <label for={inputId}>Choose files to attach</label>
+      <p class="file-meta" id={hintId}>Allowed: {accept || 'any file type'}. No upload starts here.</p>
+      <input class="file-input" id={inputId} type="file" {name} {accept} multiple aria-describedby={hintId} />
+      <ul class="file-list" aria-label="Selected files" data-picked hidden></ul>
+      <template data-row-template>
+        <li class="file-row"><img width="36" height="36" alt="" hidden /><span class="file-mark" aria-hidden="true">FILE</span>
+          <span class="file-value"><strong></strong><small class="file-meta"></small></span>
+          <button type="button" class="tui-contract-control">Remove</button></li>
+      </template>
+    </> : kind === 'images' ? <>
+      <ul class="image-strip" aria-label="Images in this thread">
+        {files.filter((file)=>file.thumbnail || file.href).map((file)=><li>
+          <a href={file.href ?? file.thumbnail} download={!file.href ? file.name : undefined} class="image-card" aria-label={'Preview '+file.name} data-image>
+            <img src={file.thumbnail ?? file.href} alt={file.alt ?? ''} width="120" height="88" loading="lazy" />
+            <strong>{file.name}</strong><small class="file-meta">{file.detail}</small>
+          </a>
+        </li>)}
+      </ul>
+      <dialog class="image-dialog tui-frame" aria-labelledby={instance+'-preview'} data-preview>
+        <header class="file-header"><strong id={instance+'-preview'} data-image-title>Image preview</strong>
+          <form method="dialog"><button type="submit" class="tui-contract-control" autofocus>Close</button></form>
+        </header>
+        <img class="image-large" alt="" data-image-large />
+      </dialog>
+    </> : <>
+      <ul class:list={['file-list',kind === 'composer' && 'chip-list',kind === 'sizes' && 'size-list']} aria-label="Attachments">
+        {files.map((file,i) => <li
+          class:list={['file-row',kind === 'sizes' && (i === 0 ? 'row-full' : i < 3 ? 'row-compact' : 'row-inline')]}
+          data-file-row={file.id} hidden={kind === 'composer' && i >= 3}>
+          <span class="file-mark" aria-hidden="true">{file.name.split('.').pop()?.slice(0,4).toUpperCase()}</span>
+          <span class="file-value">
+            {file.href && kind !== 'composer' ? <a href={file.href} download={kind === 'reply' ? file.name : undefined}>{file.name}</a> : <strong>{file.name}</strong>}
+            {(file.state || file.detail) && <small class="file-meta">
+              {file.state && <span data-state={file.state}>{statuses[file.state]}</span>}
+              {file.detail && <span data-detail>{file.detail}</span>}
+            </small>}
+            {file.state === 'uploading' && <progress max="100" value={file.progress} aria-label={file.name+' upload progress'} />}
+          </span>
+          {kind === 'queue' && file.state === 'error' && <button type="button" class="tui-contract-control" data-retry aria-label={'Retry '+file.name} hidden>Retry</button>}
+          {(kind === 'composer' || kind === 'queue') && <button type="button" class="tui-contract-control" data-remove
+            aria-label={(file.state === 'uploading' ? 'Cancel ' : 'Remove ')+file.name} hidden>{file.state === 'uploading' ? 'Cancel' : 'Remove'}</button>}
+        </li>)}
+      </ul>
+      {kind === 'composer' && <>
+        <label for={inputId}>Message the assistant</label>
+        <textarea class="tui-contract-control file-draft" name="message" id={inputId} rows="3" placeholder="Ask about the billing incident…" />
+        <div class="file-actions"><button type="button" class="tui-contract-control" data-add hidden>Add attachment</button>
+          <button type="button" class="tui-contract-control" data-send hidden>Send draft</button></div>
+      </>}
+      {kind === 'queue' && <p class="file-meta" data-queue-empty hidden>No attachments queued.</p>}
+    </>}
+    {['picker','queue','composer'].includes(kind) && <output class="file-meta file-status" aria-live="polite" data-feedback></output>}
+  </div>
+</tui-reui-attachments>
+
+<script>
+  class ReuiAttachments extends HTMLElement {
+    controller?: AbortController;
+    urls: string[] = [];
+    disconnectedCallback() {
+      this.controller?.abort();
+      for (const url of this.urls) URL.revokeObjectURL(url);
+      this.urls = [];
+    }
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const find = <T extends HTMLElement>(selector: string) => this.querySelector<T>(selector);
+      const feedback = find<HTMLOutputElement>('[data-feedback]');
+      const report = (text:string) => { if (feedback) feedback.value = text; };
+      const emit = (action:string, detail:object) => this.dispatchEvent(
+        new CustomEvent('tui-attachment-'+action, { bubbles:true, cancelable:true, detail }));
+      const kind = this.dataset.kind;
+      if (kind === 'images') {
+        const dialog = find<HTMLDialogElement>('[data-preview]');
+        const preview = find<HTMLImageElement>('[data-image-large]');
+        const title = find<HTMLElement>('[data-image-title]');
+        if (!dialog || !preview || !title || !dialog.showModal) return;
+        let trigger: HTMLAnchorElement | undefined;
+        for (const link of this.querySelectorAll<HTMLAnchorElement>('[data-image]')) {
+          link.addEventListener('click', (event) => {
+            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+            event.preventDefault();
+            const thumb = link.querySelector('img');
+            preview.src = link.href;
+            preview.alt = thumb?.alt ?? '';
+            title.textContent = link.querySelector('strong')?.textContent ?? 'Image preview';
+            trigger = link;
+            dialog.showModal();
+          }, { signal });
+        }
+        dialog.addEventListener('close', () => { preview.removeAttribute('src'); trigger?.focus(); }, { signal });
+        return;
+      }
+      if (kind === 'picker') {
+        const input = find<HTMLInputElement>('input[type="file"]');
+        const picked = find<HTMLUListElement>('[data-picked]');
+        const template = find<HTMLTemplateElement>('[data-row-template]');
+        if (!input || !picked || !template) return;
+        const removable = typeof DataTransfer === 'function';
+        const paint = () => {
+          const files = [...(input.files ?? [])];
+          for (const url of this.urls) URL.revokeObjectURL(url);
+          this.urls = [];
+          picked.replaceChildren();
+          for (const [index,file] of files.entries()) {
+            const row = template.content.cloneNode(true) as DocumentFragment;
+            const image = row.querySelector('img')!;
+            const rowMark = row.querySelector<HTMLElement>('.file-mark')!;
+            if (/^image\/(avif|bmp|gif|jpeg|png|webp)$/.test(file.type)) {
+              const url = URL.createObjectURL(file);
+              this.urls.push(url);
+              image.src = url;
+              image.hidden = false;
+              rowMark.hidden = true;
+              image.addEventListener('error', () => {
+                image.hidden = true;
+                rowMark.hidden = false;
+              }, {once:true});
+            }
+            row.querySelector('strong')!.textContent = file.name;
+            row.querySelector('small')!.textContent = new Intl.NumberFormat(undefined).format(file.size) + ' bytes';
+            const remove = row.querySelector('button')!;
+            remove.hidden = !removable;
+            remove.setAttribute('aria-label','Remove '+file.name);
+            remove.addEventListener('click', () => {
+              try {
+                const next = new DataTransfer();
+                files.forEach((entry,i) => { if (i !== index) next.items.add(entry); });
+                input.files = next.files;
+              } catch {
+                report('Choose files again to replace the current selection.');
+                input.focus();
+                return;
+              }
+              input.dispatchEvent(new Event('change',{bubbles:true}));
+              report('Removed '+file.name+'.');
+              (picked.querySelectorAll('button')[Math.min(index,picked.children.length - 1)] ?? input).focus();
+            });
+            picked.append(row);
+          }
+          picked.hidden = !files.length;
+        };
+        input.addEventListener('change', () => {
+          paint();
+          const count = input.files?.length ?? 0;
+          report(count ? count+' selected locally.' : 'No files selected.');
+        }, { signal });
+        input.form?.addEventListener('reset', (event) => {
+          // The reset event fires before the browser clears the native file input.
+          setTimeout(() => {
+            if (!signal.aborted && !event.defaultPrevented) { paint(); report(''); }
+          }, 0);
+        }, { signal });
+        paint();
+        return;
+      }
+      if (kind !== 'composer' && kind !== 'queue') return;
+      const rows = [...this.querySelectorAll<HTMLLIElement>('[data-file-row]')];
+      const add = find<HTMLButtonElement>('[data-add]');
+      const send = find<HTMLButtonElement>('[data-send]');
+      const draft = find<HTMLTextAreaElement>('textarea');
+      const count = find<HTMLElement>('[data-count]');
+      const empty = find<HTMLElement>('[data-queue-empty]');
+      const sync = () => {
+        if (add) add.disabled = rows.every(row=>!row.hidden);
+        const visible = rows.filter(row=>!row.hidden).length;
+        if (count) count.textContent = visible+' of '+rows.length+' attached';
+        if (empty) { empty.hidden = !!visible; empty.tabIndex = -1; }
+      };
+      for (const [index,row] of rows.entries()) {
+        const remove = row.querySelector<HTMLButtonElement>('[data-remove]')!;
+        const retry = row.querySelector<HTMLButtonElement>('[data-retry]');
+        const state = row.querySelector<HTMLElement>('[data-state]');
+        const detail = row.querySelector<HTMLElement>('[data-detail]');
+        const name = row.querySelector('strong')?.textContent ?? row.dataset.fileRow;
+        remove.hidden = false;
+        remove.addEventListener('click', () => {
+          const action = state?.dataset.state === 'uploading' ? 'cancel' : 'remove';
+          if (!emit(action,{id:row.dataset.fileRow})) return;
+          row.hidden = true;
+          sync();
+          report((action === 'cancel' ? 'Cancel requested for ' : 'Removed ')+name+'.');
+          const target = [...rows.slice(index+1),...rows.slice(0,index).reverse()]
+            .find(item=>!item.hidden)?.querySelector<HTMLButtonElement>('[data-remove]');
+          (target ?? add ?? empty)?.focus();
+        }, { signal });
+        if (retry && state) {
+          retry.hidden = false;
+          retry.addEventListener('click', () => {
+            if (!emit('retry',{id:row.dataset.fileRow})) return;
+            if (this.hasAttribute('data-sample')) {
+              state.dataset.state = 'idle';
+              state.textContent = 'Queued';
+              if (detail) detail.textContent = 'Sample only';
+              retry.hidden = true;
+              remove.focus();
+              report('Sample returned to the queue. No upload started.');
+            } else {
+              report('Retry requested for '+name+'.');
+            }
+          }, { signal });
+        }
+      }
+      if (add) {
+        add.hidden = false;
+        add.addEventListener('click', () => {
+          const next = rows.find(row=>row.hidden);
+          if (!next) return;
+          next.hidden = false;
+          sync();
+          if (add.disabled) next.querySelector('button')?.focus();
+          report('Added '+next.querySelector('strong')?.textContent+'.');
+        }, { signal });
+      }
+      if (send && draft) {
+        send.hidden = false;
+        send.addEventListener('click', () => {
+          if (!draft.value.trim()) { report('Enter a message first.'); draft.focus(); return; }
+          if (emit('submit',{message:draft.value, attachments:rows.filter(row=>!row.hidden).map(row=>row.dataset.fileRow)})) {
+            report('Draft retained. This component does not send messages.');
+          }
+        }, { signal });
+      }
+      sync();
+    }
+  }
+  if (!customElements.get('tui-reui-attachments')) customElements.define('tui-reui-attachments', ReuiAttachments);
+</script>
+
+<style>
+  tui-reui-attachments { display:block; font-size:var(--tui-type-sm,.875rem); }
+  tui-reui-attachments [hidden] { display:none; }
+  .file-header, .file-actions, .file-row { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1ch; }
+  .file-header { justify-content:space-between; background:var(--color-terminal-panel); border-block-end:1px solid var(--color-terminal-line); padding:.5rem 1ch; overflow-wrap:anywhere; }
+  .file-header span, .file-meta { color:var(--color-terminal-muted); font-size:var(--tui-type-xs,.75rem); }
+  .file-body { display:grid; gap:.65rem; padding:.75rem 1.5ch; min-inline-size:0; overflow-wrap:anywhere; }
+  .file-list { margin:0; padding:0; list-style:none; min-inline-size:0; }
+  .file-row { padding:.45rem 1ch; border:1px solid var(--color-terminal-line); background:var(--color-terminal-panel); }
+  .file-row + .file-row:not([hidden]) { margin-block-start:.25rem; }
+  .file-row img { object-fit:contain; border:1px solid var(--color-terminal-line); }
+  .file-mark { min-inline-size:5ch; padding:.35rem .4ch; text-align:center; border:1px solid var(--color-terminal-line); color:var(--color-terminal-accent); font-size:var(--tui-type-xs,.75rem); }
+  .file-value { display:grid; flex:1 1 15ch; min-inline-size:0; }
+  .file-value a, .image-card:focus-visible { text-decoration:underline; }
+  small.file-meta { display:flex; flex-wrap:wrap; gap:.3rem 1ch; }
+  .file-draft, .file-input { inline-size:100%; min-inline-size:0; }
+  .file-input::file-selector-button { font:inherit; color:var(--color-terminal-fg); background:var(--color-terminal-panel); border:1px solid var(--color-terminal-line); min-block-size:2rem; margin-inline-end:1ch; }
+  .file-actions { justify-content:space-between; }
+  .chip-list, .size-list { display:flex; flex-wrap:wrap; gap:.25rem; }
+  :is(.chip-list,.size-list) .file-row { margin:0; padding:.3rem .7ch; }
+  .row-full { flex-basis:100%; }
+  .row-compact { flex:1 1 18ch; }
+  .row-inline { font-size:var(--tui-type-xs,.75rem); }
+  .row-inline .file-value, .chip-list .file-value { flex-basis:auto; }
+  .image-strip { display:flex; gap:.5rem; overflow-x:auto; scroll-snap-type:x proximity; padding:.25rem; margin:0; list-style:none; min-inline-size:0; }
+  .image-strip li { flex:0 0 13ch; scroll-snap-align:start; }
+  .image-card { display:grid; gap:.25rem; padding:.35rem; border:1px solid var(--color-terminal-line); background:var(--color-terminal-panel); }
+  .image-card img { inline-size:100%; aspect-ratio:15 / 11; block-size:auto; object-fit:contain; }
+  .image-dialog { margin:auto; inline-size:min(35rem,calc(100% - 2rem)); padding:0; color:var(--color-terminal-fg); background:var(--color-terminal-bg); }
+  .image-dialog::backdrop { background:rgb(0 0 0 / .68); }
+  .image-large { display:block; inline-size:100%; max-block-size:70vh; object-fit:contain; padding:1rem; }
+  progress { appearance:none; inline-size:min(100%,18ch); block-size:.55rem; margin-block-start:.25rem; border:1px solid var(--color-terminal-line); background:var(--color-terminal-bg); }
+  progress::-webkit-progress-bar { background:var(--color-terminal-bg); }
+  progress::-webkit-progress-value { background:var(--color-terminal-accent); }
+  progress::-moz-progress-bar { background:var(--color-terminal-accent); }
+  @media (forced-colors:active) { progress { appearance:auto; } }
+  .file-status:empty { min-block-size:1lh; }
+</style>
