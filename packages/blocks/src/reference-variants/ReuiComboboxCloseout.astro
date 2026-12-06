@@ -1,0 +1,190 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import ComboBox from '../../../ui/src/components/ComboBox.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Option={value:string;label:string;description?:string;initials?:string};
+type Spec={label:string;mode:string;items:Option[];initial?:string[];disabled?:boolean;invalid?:boolean;noRemove?:boolean;limit?:number};
+type Props=Omit<HTMLAttributes<'div'>,'name'>&{spec?:Spec;name?:string;today?:string};
+const defaultSpec = {label:'Choose values',mode:'chips',items:[]} as Spec;
+const {spec=defaultSpec,name=spec.mode==='date'?'date':spec.mode==='assignee'?'assignee':'choices',today,class:className,...attributes}=Astro.props;
+const {label,mode,items,disabled,invalid}=spec;
+const initial=spec.initial??[];
+const limit=spec.limit??items.length;
+const id='reui-combo-close-'+crypto.randomUUID();
+const names=items.filter(item=>initial.includes(item.value)).map(item=>item.label);
+---
+<tui-reui-combo-closeout {...attributes} class:list={['recipe',className]} data-mode={mode} data-today={today} data-limit={limit} data-no-remove={spec.noRemove?'true':undefined}>
+ {mode==='date'?<>
+   <ComboBox label={label+' preset'} placeholder="Set start" options={items} value="none" placement="popup" autoHighlight />
+   <label class="tui-field"><span class="tui-label">Start date</span><input type="date" class="tui-control" name={name} data-date /></label>
+   <p data-date-status role="status">No start date selected.</p>
+ </>:mode==='assignee'?<>
+   <ComboBox label={label} placeholder="No assignee" options={items} value={initial[0]} name={name} placement="popup" optionLayout="portrait" autoHighlight />
+   <details data-invite hidden><summary>Draft invitation</summary>
+     <div class="invite">
+       <label class="tui-field"><span class="tui-label">Email address</span><input type="email" class="tui-control" data-email required /></label>
+       <p>This is only a local draft. No invitation is sent.</p>
+       <Button type="button" size="sm" data-save-draft>Preview draft</Button>
+     </div>
+   </details>
+   <p data-invite-status role="status">No invitation drafted.</p>
+ </>:<>
+   <label class="tui-field" data-fallback>
+     <span class="tui-label">{label}</span>
+     <select name={name} multiple size={Math.min(6,Math.max(2,items.length))} class="tui-control" {disabled} aria-invalid={invalid?'true':undefined} aria-describedby={invalid?id+'-error':undefined} data-native>
+       {items.map(item=><option value={item.value} selected={initial.includes(item.value)}>{item.label}</option>)}
+     </select>
+   </label>
+   <div data-enhance hidden>
+     <div class="selection">
+       <span class="tui-label">{label}</span>
+       <ul class="chips" aria-label="Current selections" data-chips></ul>
+     </div>
+     {disabled?<p>Selection is disabled.</p>:<details class="choices" data-choices>
+       <summary>Choose {label.toLowerCase()}</summary>
+       <label class="tui-field"><span class="tui-label">Search choices</span><input class="tui-control" type="search" data-query aria-describedby={invalid?id+'-error':undefined} aria-invalid={invalid?'true':undefined} /></label>
+       <fieldset disabled>
+         <legend class="sr-only">{label}</legend>
+         {items.map(item=><label class="option" data-option data-search={(item.label+' '+(item.description??'')).toLowerCase()} data-label={item.label} data-initials={item.initials}>
+           <input type="checkbox" name={name} value={item.value} checked={initial.includes(item.value)} /><span>{item.label}{item.description&&<small>{item.description}</small>}</span>
+         </label>)}
+       </fieldset>
+       <p data-empty hidden>No matches.</p>
+       {(mode==='member'||mode==='labels')&&<Button type="button" size="sm" variant="quiet" data-clear>Clear selections</Button>}
+     </details>}
+     <p class="sr-only" role="status" data-selection>{names.length} selected{names.length?': '+names.join(', '):''}</p>
+   </div>
+   {invalid&&<p class="error" id={id+'-error'} data-error>Review the selected frameworks.</p>}
+ </>}
+</tui-reui-combo-closeout>
+<script>
+  class ReuiComboCloseout extends HTMLElement{
+    #bindings?:AbortController;
+    connectedCallback(){
+      this.#bindings?.abort();this.#bindings=new AbortController();
+      const {signal}=this.#bindings;
+      const doc=this.ownerDocument;
+      const date=this.querySelector<HTMLInputElement>('[data-date]');
+      const dateStatus=this.querySelector<HTMLElement>('[data-date-status]');
+      const combo=this.querySelector<HTMLInputElement>('[data-tui-combobox-value]');
+      if(date&&dateStatus&&combo){
+        const sync=()=>{dateStatus.textContent=date.value?'Start date: '+date.value:'No start date selected.';};
+        combo.addEventListener('change',()=>{
+          const sample=this.dataset.today;
+          const base=sample?new Date(sample+'T12:00:00'):new Date();
+          const next=new Date(base);
+          switch(combo.value){
+            case 'none':date.value='';sync();return;
+            case 'custom':queueMicrotask(()=>{if(!signal.aborted)date.focus();});return;
+            case 'tomorrow':next.setDate(base.getDate()+1);break;
+            case 'week-end':next.setDate(base.getDate()+((7-base.getDay())%7));break;
+            case 'week':next.setDate(base.getDate()+7);break;
+            case 'month-end':next.setMonth(base.getMonth()+1,0);break;
+            case 'month':next.setDate(1);next.setMonth(base.getMonth()+1);{
+              const end=new Date(next.getFullYear(),next.getMonth()+1,0).getDate();next.setDate(Math.min(base.getDate(),end));
+            }break;
+            default:return;
+          }
+          if(Number.isNaN(next.valueOf()))return;
+          date.value=[next.getFullYear(),String(next.getMonth()+1).padStart(2,'0'),String(next.getDate()).padStart(2,'0')].join('-');
+          sync();
+        },{signal});
+        date.addEventListener('change',sync,{signal});
+        date.form?.addEventListener('reset',()=>window.setTimeout(()=>{if(!signal.aborted)sync();},0),{signal});
+        return;
+      }
+      const invite=this.querySelector<HTMLElement>('[data-invite]'),email=this.querySelector<HTMLInputElement>('[data-email]');
+      const inviteStatus=this.querySelector<HTMLElement>('[data-invite-status]');
+      if(invite&&email&&inviteStatus){
+        invite.hidden=false;
+        this.querySelector('[data-save-draft]')?.addEventListener('click',()=>{
+          if(email.reportValidity())inviteStatus.textContent='Local draft for '+email.value+'. Nothing was sent.';
+        },{signal});
+        return;
+      }
+      const native=this.querySelector<HTMLSelectElement>('[data-native]'),fallback=this.querySelector<HTMLElement>('[data-fallback]');
+      const enhanced=this.querySelector<HTMLElement>('[data-enhance]'),chips=this.querySelector<HTMLElement>('[data-chips]');
+      const fieldset=this.querySelector<HTMLFieldSetElement>('fieldset');
+      const query=this.querySelector<HTMLInputElement>('[data-query]'),details=this.querySelector<HTMLDetailsElement>('[data-choices]');
+      const result=this.querySelector<HTMLElement>('[data-selection]'),empty=this.querySelector<HTMLElement>('[data-empty]');
+      const error=this.querySelector<HTMLElement>('[data-error]');
+      if(!native||!fallback||!enhanced||!chips||!result)return;
+      const options=[...this.querySelectorAll<HTMLLabelElement>('[data-option]')].map(row=>({row,box:row.querySelector<HTMLInputElement>('input')!}));
+      const fieldSetValues=()=>fieldset?options.filter(x=>x.box.checked).map(x=>({value:x.box.value,label:x.row.dataset.label??'',initials:x.row.dataset.initials??''})):
+        [...native.selectedOptions].map(option=>({value:option.value,label:option.label,initials:''}));
+      const show=()=>{
+        const values=fieldSetValues(),limit=Number(this.dataset.limit)||values.length;
+        chips.replaceChildren();
+        for(const item of values.slice(0,limit)){
+          const chip=doc.createElement('li');
+          if(item.initials){
+            const mark=doc.createElement('span');mark.className='mark';mark.setAttribute('aria-hidden','true');mark.textContent=item.initials;chip.append(mark);
+          }
+          chip.append(doc.createTextNode(item.label));
+          if(fieldset&&this.dataset.noRemove!=='true'){
+            const button=doc.createElement('button');
+            button.type='button';button.textContent='×';button.dataset.remove=item.value;button.setAttribute('aria-label','Remove '+item.label);
+            chip.append(button);
+          }
+          chips.append(chip);
+        }
+        if(values.length>limit){const more=doc.createElement('li');more.textContent='+'+(values.length-limit);chips.append(more);}
+        if(!values.length){const none=doc.createElement('li');none.textContent='None selected';chips.append(none);}
+        result.textContent=values.length+' selected'+(values.length?': '+values.map(x=>x.label).join(', '):'');
+      };
+      const changed=()=>{
+        if(fieldset){
+          for(const option of native.options)option.selected=options.some(x=>x.box.value===option.value&&x.box.checked);
+          if(error){error.hidden=options.some(x=>x.box.checked);query?.setAttribute('aria-invalid',String(!error.hidden));}
+        }
+        show();
+      };
+      if(fieldset)fieldset.disabled=false;
+      const owner=native.form;
+      native.disabled=true;fallback.hidden=true;enhanced.hidden=false;show();
+      fieldset?.addEventListener('change',changed,{signal});
+      query?.addEventListener('input',()=>{
+        const search=query.value.trim().toLocaleLowerCase();
+        for(const {row} of options)row.hidden=!(row.dataset.search??'').includes(search);
+        if(empty)empty.hidden=options.some(x=>!x.row.hidden);
+      },{signal});
+      query?.addEventListener('keydown',event=>{
+        if(event.key==='Escape'&&details?.open){event.preventDefault();details.open=false;details.querySelector('summary')?.focus();}
+        if(event.key==='Enter')event.preventDefault();
+      },{signal});
+      chips.addEventListener('click',event=>{
+        const target=event.target;
+        if(!(target instanceof HTMLButtonElement)||!target.dataset.remove)return;
+        const option=options.find(x=>x.box.value===target.dataset.remove);
+        if(!option||!query||!details)return;
+        option.box.checked=false;changed();details.open=true;query.focus();
+      },{signal});
+      this.querySelector('[data-clear]')?.addEventListener('click',()=>{for(const x of options)x.box.checked=false;changed();query?.focus();},{signal});
+      owner?.addEventListener('reset',()=>window.setTimeout(()=>{if(!signal.aborted)changed();},0),{signal});
+    }
+    disconnectedCallback(){this.#bindings?.abort();}
+  }
+  if(!customElements.get('tui-reui-combo-closeout'))customElements.define('tui-reui-combo-closeout',ReuiComboCloseout);
+</script>
+<style>
+ .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;max-inline-size:42ch;padding:var(--tui-space-1);font-size:var(--tui-type-xs)}
+ .recipe [hidden]{display:none}
+ .selection,.choices,.invite{padding:.25lh .5ch;border:var(--tui-geometry-border) solid var(--tui-control-line)}
+ .choices,.invite{margin-block-start:.25lh}
+ .invite{display:grid;gap:.5lh}
+ .chips{display:flex;gap:.5ch;flex-wrap:wrap;list-style:none;padding:0;margin:.25lh 0}
+ .chips :global(li){display:inline-flex;align-items:center;gap:.5ch;border:var(--tui-geometry-border) solid var(--tui-line);padding-inline:.5ch}
+ .chips :global(button){color:var(--tui-fg);font:inherit;cursor:pointer;padding:.25lh .5ch;min-block-size:var(--tui-control-sm)}
+ [data-mode=quiet] .chips :global(li){border-color:transparent}
+ [data-mode=quiet] .chips :global(li:focus-within),[data-mode=quiet] .chips :global(li:hover){border-color:var(--tui-line)}
+ .chips :global(.mark){color:var(--tui-accent)}
+ summary{min-block-size:var(--tui-control-sm);cursor:pointer}
+ fieldset{margin:.5lh 0;padding:0;max-block-size:15lh;overflow:auto;border:0}
+ .option{display:flex;align-items:start;gap:1ch;padding:.25lh .5ch;min-block-size:var(--tui-control-sm)}
+ .option:focus-within{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:calc(-1 * var(--tui-geometry-border))}
+ .option small{display:block;color:var(--tui-muted)}
+ p{margin:0;color:var(--tui-muted)}
+ .error{color:var(--tui-danger)}
+ @media(pointer:coarse){.chips :global(button),.option,summary{min-block-size:44px}}
+</style>
