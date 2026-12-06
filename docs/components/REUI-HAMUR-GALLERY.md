@@ -675,3 +675,13 @@ control. Decorated crumbs retain readable labels; the icon-only home link
 has a text name. Sample destinations are local fragments by default;
 provide explicit destination URLs through the recipe’s items for a host
 application. The framed pill reference becomes square terminal chrome.
+
+
+## ReUI Pagination
+
+[All 15 Pagination recipes](/reference-variants/#reui-pagination-1) work
+against local sample records. Numbered and arrow layouts preserve genuine
+links and current-page state. Go-to-page bounds, native page and size
+selectors, and actual record ranges update together. The page-size choice
+keeps the first visible record on the new page. Without scripting, the
+native canonical links reveal the matching static sample page.

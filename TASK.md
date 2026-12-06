@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Pagination: all 15 pinned examples have exact native installers and previews.
+
 - [x] ReUI Breadcrumb: all 15 pinned examples have exact native installers and previews.
 
 - [x] ReUI Empty: all 20 pinned examples have exact native installers and previews.

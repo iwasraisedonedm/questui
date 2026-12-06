@@ -1,0 +1,150 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Pagination from '../../../ui/src/components/Pagination.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Select from '../../../ui/src/components/Select.astro';
+type Spec={label:string;mode:string;numbered?:boolean;labels?:boolean;last?:boolean;go?:boolean;select?:boolean;size?:boolean;info?:string};
+type Props=HTMLAttributes<'div'>&{spec?:Spec;recordCount?:number};
+const defaultSpec = {label:'Pagination',mode:'basic'} as Spec;
+const {spec=defaultSpec,recordCount=96,class:className,...attributes}=Astro.props;
+const {label,mode,numbered=true,labels=false,last=true,go,select,size,info}=spec;
+const initial=mode==='ellipsis'?4:1;
+const total=Number.isFinite(recordCount)?Math.max(1,Math.min(200,Math.trunc(recordCount))):96;
+const initialSize=10;
+const pages=Math.ceil(total/initialSize);
+const start=Math.min(initial,pages);
+const id='reui-pages-'+crypto.randomUUID();
+const href=(page:number)=>'#'+id+'-'+page;
+const pageList=Array.from({length:pages},(_,i)=>i+1);
+const summary=(page:number)=>'Page '+page+' of '+pages+' · '+((page-1)*initialSize+1)+'–'+Math.min(total,page*initialSize)+' of '+total+' records';
+---
+<tui-reui-pagination {...attributes} class:list={['recipe',className]} data-mode={mode} data-total={total} data-start={start} data-prefix={id} data-numbered={numbered?'true':undefined} data-labels={labels?'true':undefined} data-last={last?'true':undefined}>
+  <div class="controls" data-enhance hidden>
+    <div class="strip">
+      {info==='left'&&<p data-mirror>{summary(start)}</p>}
+      <nav aria-label={label} class="tui-pagination" data-page-nav></nav>
+      {info==='center'&&mode!=='center'&&<p data-mirror>{summary(start)}</p>}
+    </div>
+    {(go||select||size)&&<div class="inputs">
+      {go&&<form data-go><label class="tui-field"><span class="tui-label">Go to page</span><input class="tui-control" type="number" min="1" max={pages} step="1" required name="page" /></label><Button type="submit" size="sm">Go</Button></form>}
+      {select&&<Select label="Page" data-select>{pageList.map(page=><option value={page}>Page {page}</option>)}</Select>}
+      {size&&<Select label="Rows per page" data-size>{[5,10,20].map(value=><option value={value} selected={value===initialSize}>{value}</option>)}</Select>}
+    </div>}
+    <p data-info role="status" class:list={[info&&'sr-only']}>{summary(start)}</p>
+    <ul class="records" aria-label="Sample page records" data-records></ul>
+  </div>
+  <div data-fallback>
+    {pageList.map(page=><section class="fallback-page" data-start={page===start?'true':undefined} id={id+'-'+page}>
+      <Pagination {page} totalPages={pages} hrefForPage={href} {label} showLastPage={last} showDirectionLabels={labels}/>
+      <p>{summary(page)}</p>
+      <ul class="records" aria-label="Sample page records">{Array.from({length:Math.min(3,total-(page-1)*initialSize)},(_,i)=><li>Record {(page-1)*initialSize+i+1}</li>)}</ul>
+    </section>)}
+  </div>
+</tui-reui-pagination>
+<script>
+  class ReuiPagination extends HTMLElement {
+    #binding?:AbortController;
+    connectedCallback(){
+      this.#binding?.abort();this.#binding=new AbortController();
+      const {signal}=this.#binding,doc=this.ownerDocument;
+      const nav=this.querySelector<HTMLElement>('[data-page-nav]'),info=this.querySelector<HTMLElement>('[data-info]');
+      const records=this.querySelector<HTMLElement>('[data-records]'),fallback=this.querySelector<HTMLElement>('[data-fallback]');
+      const enhanced=this.querySelector<HTMLElement>('[data-enhance]');
+      if(!nav||!info||!records||!enhanced||!fallback)return;
+      const go=this.querySelector<HTMLFormElement>('[data-go]'),field=go?.querySelector<HTMLInputElement>('input');
+      const select=this.querySelector<HTMLSelectElement>('[data-select]'),size=this.querySelector<HTMLSelectElement>('[data-size]');
+      const mirror=this.querySelector<HTMLElement>('[data-mirror]');
+      const total=Number(this.dataset.total),prefix='#'+this.dataset.prefix+'-';
+      const showNumbers=this.dataset.numbered==='true',labels=this.dataset.labels==='true',last=this.dataset.last==='true';
+      let current=Number(this.dataset.start)||1,pageSize=Number(size?.value)||10;
+      const pages=()=>Math.ceil(total/pageSize);
+      const fromHash=()=>window.location.hash.startsWith(prefix)?Number(window.location.hash.slice(prefix.length)):NaN;
+      const draw=()=>{
+        const t=pages();
+        current=Math.min(t,Math.max(1,current));
+        const element=(label:string,content:string,page:number,kind:string,active=false)=>{
+          const link=page>=1&&page<=t&&!active;
+          const e=doc.createElement(link?'a':'span');
+          e.textContent=content;e.setAttribute('aria-label',label);
+          e.dataset.direction=kind;
+          if(e instanceof HTMLAnchorElement){e.href=prefix+page;e.dataset.page=String(page);}
+          else if(active)e.setAttribute('aria-current','page');else e.setAttribute('aria-disabled','true');
+          return e;
+        };
+        const next=[element('Previous page',labels?'‹ Previous':'‹',current-1,'previous')];
+        if(this.dataset.mode==='sizes'||this.dataset.mode==='select')next.unshift(element('First page','«',current>1?1:0,'first'));
+        if(showNumbers){
+          const numbers=[...new Set([1,...(last?[t]:[]),...[-1,0,1].map(n=>current+n).filter(n=>n>=1&&n<=t)])].sort((a,b)=>a-b);
+          const ellipsis=()=>{const e=doc.createElement('span');e.textContent='…';e.setAttribute('aria-hidden','true');return e;};
+          numbers.forEach((page,index)=>{
+            if(index>0&&page-numbers[index-1]>1)next.push(ellipsis());
+            next.push(element('Page '+page,String(page),page,'page',page===current));
+          });
+          if(numbers.at(-1)!<t)next.push(ellipsis());
+        }else next.push(element('Page '+current,this.dataset.mode==='center'?'Page '+current+' of '+t:String(current),current,'page',true));
+        next.push(element('Next page',labels?'Next ›':'›',current+1,'next'));
+        if(this.dataset.mode==='sizes'||this.dataset.mode==='select')next.push(element('Last page','»',current<t?t:t+1,'last'));
+        nav.replaceChildren(...next);
+        const offset=(current-1)*pageSize,end=Math.min(total,current*pageSize);
+        const status='Page '+current+' of '+t+' · '+(offset+1)+'–'+end+' of '+total+' records';
+        info.textContent=status;if(mirror)mirror.textContent=status;
+        if(field)field.max=String(t);
+        if(select){
+          select.replaceChildren(...Array.from({length:t},(_,i)=>new Option('Page '+(i+1),String(i+1),false,current===i+1)));
+        }
+        records.replaceChildren(...Array.from({length:Math.min(3,end-offset)},(_,i)=>{const item=doc.createElement('li');item.textContent='Record '+(offset+i+1);return item;}));
+      };
+      const jump=(page:number,kind?:string)=>{
+        if(!Number.isInteger(page)||page<1||page>pages())return;
+        current=page;
+        window.history.pushState({recipe:this.dataset.prefix,pageSize},'',prefix+current);
+        draw();
+        if(kind){
+          const link=[...nav.querySelectorAll<HTMLElement>('a')].find(e=>e.dataset.direction===kind);
+          if(link&&kind!=='page')link.focus();else records.tabIndex=-1,records.focus();
+        }
+      };
+      const initial=fromHash();if(Number.isInteger(initial)&&initial>=1&&initial<=pages())current=initial;
+      nav.addEventListener('click',event=>{
+        const anchor=event.target instanceof Element?event.target.closest<HTMLAnchorElement>('a[data-page]'):null;
+        if(!anchor||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+        event.preventDefault();jump(Number(anchor.dataset.page),anchor.dataset.direction);
+      },{signal});
+      window.addEventListener('popstate',event=>{
+        const n=fromHash(),saved=event.state;
+        if(saved?.recipe===this.dataset.prefix&&[5,10,20].includes(saved.pageSize))pageSize=saved.pageSize;
+        else pageSize=10;
+        if(size)size.value=String(pageSize);
+        current=Number.isInteger(n)?n:Number(this.dataset.start)||1;draw();
+      },{signal});
+      go?.addEventListener('submit',e=>{e.preventDefault();if(field?.validity.valid)jump(field.valueAsNumber);},{signal});
+      select?.addEventListener('change',()=>jump(Number(select.value)),{signal});
+      size?.addEventListener('change',()=>{const offset=(current-1)*pageSize;pageSize=Number(size.value)||10;jump(Math.floor(offset/pageSize)+1);},{signal});
+      fallback.hidden=true;enhanced.hidden=false;draw();
+    }
+    disconnectedCallback(){this.#binding?.abort();}
+  }
+  if(!customElements.get('tui-reui-pagination'))customElements.define('tui-reui-pagination',ReuiPagination);
+</script>
+<style>
+ .recipe{padding:var(--tui-space-1);min-inline-size:0;font-size:var(--tui-type-xs)}
+ .recipe [hidden]{display:none}
+ .controls{display:grid;gap:.5lh}
+ .strip,.inputs,form{display:flex;flex-wrap:wrap;gap:.5lh 1ch;align-items:end}
+ .strip{align-items:center}
+ [data-mode=center] .strip{justify-content:center;text-align:center}
+ [data-mode=wide] form{inline-size:100%}
+ [data-mode=wide] .inputs form label{flex:1;min-inline-size:8ch}
+ [data-mode=card]{border:var(--tui-geometry-border) solid var(--tui-control-line);padding:.5lh 1ch;background:var(--tui-panel)}
+ [data-mode=hover] :global(nav a){border-color:transparent}
+ [data-mode=hover] :global(nav a:hover){border-color:var(--tui-accent)}
+ [data-mode=counters] :global(nav [data-direction=page]){min-inline-size:3ch;text-align:center;border-radius:0}
+ [data-mode=strip] :global(nav){gap:0}
+ [data-mode=strip] :global(nav>*+*){border-inline-start:0}
+ .records{display:flex;flex-wrap:wrap;gap:.5ch 1ch;list-style:none;margin:0;padding:0;color:var(--tui-muted)}
+ .records :global(li){padding:.25lh .5ch;border:var(--tui-geometry-border) solid var(--tui-line)}
+ p{margin:0;color:var(--tui-muted)}
+ .fallback-page{display:none}
+ .fallback-page[data-start=true],.fallback-page:target{display:grid;gap:.5lh}
+ [data-fallback]:has(.fallback-page:target) .fallback-page[data-start=true]:not(:target){display:none}
+</style>
