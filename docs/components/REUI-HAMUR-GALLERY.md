@@ -755,3 +755,10 @@ Actions, upload progress, and promise settlement use only local sample data.
 with captions and scoped headings. Named horizontal scroll regions keep wide
 tables usable on narrow screens. Links and details work without JavaScript,
 and the sample order updates its sum locally when the quantities change.
+
+## ReUI Accordion and Collapsible
+
+[Eleven accordion recipes](/reference-variants/#reui-accordion-1) and
+[ten collapsibles](/reference-variants/#reui-collapsible-1) use native
+disclosures. This includes single-open sets, nested folders, and forms that
+keep their state as sections open and close. No JavaScript is required.

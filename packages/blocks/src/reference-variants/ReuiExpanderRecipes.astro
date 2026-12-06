@@ -1,0 +1,129 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Accordion from '../../../ui/src/components/Accordion.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Avatar from '../../../ui/src/components/Avatar.astro';
+
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'single',family:'accordion'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const id='reui-expander-'+crypto.randomUUID();
+const grouped=['single','border','disabled','nested','arrow','setup','users','badges','frame'].includes(mode);
+const group=grouped?id:undefined;
+type Item={title:string;copy:string;badge?:string;icon?:string;unavailable?:boolean;initials?:string};
+const base:Item[]=[
+ {title:'How do I start?',copy:'Open the starter guide and choose a layout that matches your workspace.'},
+ {title:'Can I change the theme?',copy:'Use the appearance settings to switch terminal themes and density.'},
+ {title:'Where are the examples?',copy:'The reference gallery includes source-matched recipes and install links.'},
+];
+const data:Record<string,Item[]>={
+ plus:[{title:'Sign-in security',copy:'Manage local security preferences shown in this example.'},{title:'Recovery access',copy:'Review the sample recovery preferences.'},{title:'Workspace rules',copy:'Read which settings apply to the sample workspace.'}],
+ border:[{title:'Billing schedule',copy:'The example renews monthly. No billing is connected.'},{title:'Invoice delivery',copy:'Choose whether sample invoices appear in the workspace.'},{title:'Receipts',copy:'Review the receipt archive for the example workspace.'}],
+ card:[{title:'Plan details',copy:'The sample plan covers a terminal component workspace.'},{title:'Usage',copy:'This workspace used 42 of 100 sample units.'},{title:'Support',copy:'Review the workspace playbook.'}],
+ disabled:[base[0],{title:'Restricted preferences',copy:'',unavailable:true},base[2]],
+ badges:[{title:'Account',copy:'Review the profile details visible to the example workspace.',icon:'▣',badge:'Active'},
+  {title:'Notifications',copy:'Choose the events you want to see.',icon:'◉',badge:'2 rules'},
+  {title:'Security',copy:'Read the sample security notes.',icon:'◆',badge:'Review'}],
+ frame:[{title:'Reference notes',copy:'The frame separates the sample instructions from the active control.'},
+  {title:'Maintainer checklist',copy:'Check geometry, contrast, and keyboard behavior.'},{title:'Release notes',copy:'The sample release is ready for inspection.'}],
+ nested:[{title:'Delivery details',copy:'Choose a topic to view its local reference notes.'},
+  {title:'Compatibility',copy:'The native disclosures work even without JavaScript.'},{title:'Troubleshooting',copy:'Try each available section with a keyboard.'}],
+ users:[{title:'Lee Tang',copy:'Maintains component tokens and documentation.',initials:'LT',badge:'Owner'},
+  {title:'Morgan Kim',copy:'Reviews terminal layouts and keyboard behavior.',initials:'MK',badge:'Editor'},
+  {title:'River Shaw',copy:'Checks examples before publication.',initials:'RS',badge:'Reviewer'}],
+ setup:[{title:'Install the sample app',copy:'Choose an Astro starter and run it locally.',badge:'Done'},
+  {title:'Set up notifications',copy:'Choose a sample address. No subscription is created.',badge:'Next'},
+  {title:'Review access',copy:'Confirm who should see the sample workspace.',badge:'Later'}],
+};
+const items=data[mode]??base;
+const standalone:Record<string,{title:string;summaryLabel?:string;open:boolean;copy:string}>={
+ basic:{title:'Show recent updates',open:false,copy:'A new preview is available in this example workspace.'},
+ settings:{title:'Notification preferences',open:true,copy:'Choose which sample updates appear in this workspace.'},
+ animated:{title:'Preview build details',open:false,copy:'The border and indicator open the sample build notes. Motion respects your system settings.'},
+ bottom:{title:'Show supporting notes',open:false,copy:'Supporting content is above the trigger when expanded.'},
+ fields:{title:'Advanced pricing options',open:false,copy:'These editable values are local to the example.'},
+ inside:{title:'Panel details',open:true,copy:'Collapse the details without hiding the rest of the frame.'},
+ list:{title:'Project checklist',open:true,copy:'A nested set of work items for the example project.'},
+ profile:{title:'Morgan Kim',summaryLabel:'Morgan Kim profile',open:true,copy:'Interface designer · Design systems'},
+ menu:{title:'Workspace sections',open:false,copy:'Follow the sample links to local destinations.'},
+ tree:{title:'Workspace files',open:true,copy:'Open folders to inspect the sample file list.'},
+};
+const entry=standalone[mode]??standalone.basic;
+const ACC=family==='accordion';
+const wrap=mode==='frame'||mode==='inside';
+const card=mode==='card'||mode==='animated';
+const sections=['Overview','Design system','Archive'];
+---
+<section {...attributes} class:list={['expander-demo',className]} data-expander-mode={mode} aria-label={ACC?'Accordion example':'Collapsible example'}>
+ {ACC ? (
+  <div class:list={['expander-surface',wrap&&'expander-frame',card&&'expander-card']}>
+   {(card||wrap)&&<div class="expander-heading">{card?'Sample plan':'Workspace notes'}</div>}
+   {items.map((item,i)=><Accordion title={item.title} name={group} open={i===0} disabled={item.unavailable} animated={mode==='arrow'}
+    indicator={mode==='plus'?'plus-minus':mode==='arrow'?'arrow':undefined}>
+    <span slot="summary" class="summary-content">
+     {item.initials&&<Avatar initials={item.initials} size="sm" aria-hidden="true" />}
+     {item.icon&&<span aria-hidden="true">{item.icon}</span>}{item.title}
+     {item.badge&&<Badge size="xs" tone={i===0?'success':'neutral'}>{item.badge}</Badge>}
+    </span>
+    <p>{item.copy}</p>
+    {mode==='nested'&&i===0&&<div class="nested">
+     <Accordion title="Local preview" name={id+'-nested'} open><p>Run the workspace preview locally.</p></Accordion>
+     <Accordion title="Published preview" name={id+'-nested'}><p>Inspect the example page before releasing to production.</p></Accordion>
+    </div>}
+    {mode==='setup'&&i===1&&<label class="setup-field">Sample email <input type="email" placeholder="name@example.com" /></label>}
+   </Accordion>)}
+  </div>
+ ) : (
+  <div class:list={['expander-surface',wrap&&'expander-frame',card&&'expander-card']}>
+   {mode==='inside'&&<div class="expander-heading">Release log</div>}
+   {mode==='bottom'&&<p class="intro">The summary control stays visible below the optional notes.</p>}
+   <Accordion title={entry.title} open={entry.open} animated={mode==='animated'} indicator="arrow" class={mode==='bottom'?'bottom-trigger':undefined}>
+    <span slot="summary" class="summary-content">
+     {mode==='profile'&&<Avatar initials="MK" size="sm" aria-hidden="true" />}
+     {entry.summaryLabel??entry.title}
+    </span>
+    <p>{entry.copy}</p>
+    {mode==='settings'&&<fieldset><legend>Sample notifications</legend>
+     <label><input type="checkbox" checked /> Reviews</label>
+     <label><input type="checkbox" /> Build failures</label>
+     <label><input type="checkbox" checked /> Weekly digest</label>
+    </fieldset>}
+    {mode==='fields'&&<fieldset><legend>Optional values</legend>
+     <label>Unit price <input type="number" min="0" step="0.01" value="19.00" /></label>
+     <label>Label <input type="text" value="Sample plan" /></label>
+    </fieldset>}
+    {mode==='list'&&<ul><li>Component labels<ul><li>Buttons</li><li>Forms</li></ul></li><li>Release notes</li></ul>}
+    {mode==='profile'&&<dl><dt>Team</dt><dd>Design systems</dd><dt>Status</dt><dd><Badge tone="success">Active</Badge></dd></dl>}
+    {mode==='menu'&&<nav aria-label="Workspace navigation" class="nested">
+     <ul>{sections.map((section,i)=><li><a href={'#'+id+'-'+i}>{section}</a></li>)}</ul>
+     <Accordion title="More resources"><ul><li><a href={'#'+id+'-0'}>Starter overview</a></li><li><a href={'#'+id+'-1'}>Token reference</a></li></ul></Accordion>
+    </nav>}
+    {mode==='tree'&&<div class="nested">
+     <Accordion title="src/" open><ul><li>index.astro</li><li><Accordion title="components/"><ul><li>Button.astro</li><li>Panel.astro</li></ul></Accordion></li></ul></Accordion>
+     <Accordion title="docs/"><ul><li>README.md</li><li>CONTRIBUTING.md</li></ul></Accordion>
+    </div>}
+   </Accordion>
+   {mode==='menu'&&sections.map((section,i)=><p class="anchor-destination" id={id+'-'+i} tabindex="-1">{section}: sample local destination.</p>)}
+  </div>
+ )}
+</section>
+<style>
+ .expander-demo { display:grid; place-items:center; min-inline-size:0; padding:var(--tui-space-3); color:var(--tui-fg); }
+ .expander-surface { display:grid; gap:var(--tui-space-2); inline-size:min(100%,32rem); min-inline-size:0; }
+ .expander-frame,.expander-card { border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); padding:var(--tui-space-3); }
+ .expander-card { border-inline-start:var(--tui-geometry-emphasis) solid var(--tui-accent); }
+ [data-expander-mode=border] .expander-surface { border:var(--tui-geometry-border) solid var(--tui-control-line); padding:var(--tui-space-2); }
+ .expander-heading { font-weight:700; border-block-end:var(--tui-geometry-border) solid var(--tui-line); padding-block-end:var(--tui-space-2); }
+ .summary-content { display:flex; flex-wrap:wrap; align-items:center; gap:var(--tui-space-2); min-inline-size:0; overflow-wrap:anywhere; }
+ .nested { margin-block-start:var(--tui-space-2); padding-inline-start:var(--tui-space-2); border-inline-start:var(--tui-geometry-border) solid var(--tui-line); display:grid; gap:var(--tui-space-2); }
+ fieldset,dl,.setup-field { display:grid; gap:var(--tui-space-2); margin-block-start:var(--tui-space-2); }
+ legend,dt { font-weight:600; }
+ input:not([type=checkbox]) { border:var(--tui-geometry-border) solid var(--tui-control-line); background:var(--tui-bg); color:inherit; padding:var(--tui-space-1); max-inline-size:100%; }
+ input[type=checkbox] { accent-color:var(--tui-accent); }
+ ul { list-style:square; padding-inline-start:var(--tui-space-4); }
+ a { color:var(--tui-accent); text-decoration:underline; }
+ .anchor-destination:not(:target) { display:none; }
+ .bottom-trigger { display:flex; flex-direction:column-reverse; }
+</style>

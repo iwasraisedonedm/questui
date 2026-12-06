@@ -20,6 +20,7 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Accordion and Collapsible: 21 pinned disclosures use native summary and details.
 - [x] ReUI Table: 17 pinned tabular examples use native captions, headers, and terminal controls.
 - [x] ReUI Sonner: 21 pinned notifications, actions, and progress examples use the canonical native ToastStack.
 - [x] ReUI Tooltip: all 16 pinned hints and interactive disclosures have native installers and previews.
