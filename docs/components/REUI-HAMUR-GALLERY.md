@@ -725,3 +725,12 @@ section frames, panel seams, densities, spacing, content-only layouts
 and a script-free disclosure. Upstream rounding treatments are adapted
 as square terminal frame geometry, with different insets and boundary
 accents rather than radius tokens. Header and footer text remain semantic.
+
+
+## ReUI Card
+
+[All 18 Card recipes](/reference-variants/#reui-card-1) use canonical
+square Card surfaces, real links and disclosures, original illustrative
+media, a keyboard-equivalent media zoom, readable usage and trend
+values, and a no-network sign-in example. Layering and caption bands use
+square rules rather than shadow-dependent information.
