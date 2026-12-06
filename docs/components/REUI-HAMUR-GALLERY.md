@@ -242,3 +242,23 @@ and the context target also responds to right-click and Shift+F10. Menubar
 left/right arrows move between top-level menus. Without JavaScript, enabled
 links and submit actions remain available through native disclosures, while
 script-only choices are not offered.
+
+## Hamur help overlays
+
+The [top tooltip](/reference-variants/#hamur-tooltip-1),
+[four-sided tooltip set](/reference-variants/#hamur-tooltip-2), and
+[profile hover card](/reference-variants/#hamur-hover-card-1) have their own
+single-file Astro installers and rendered specimens.
+
+Tooltips contain descriptive text only and keep focus on their trigger.
+Mouse hover and keyboard focus reveal the hint; tap or activate the help
+button to keep it open, activate again or press Escape to dismiss it.
+A preferred side can flip or shift near the usable viewport edge.
+Without the native popover enhancement, the labels and descriptions read
+inline. Do not put critical instructions only in a tooltip.
+
+The profile card is a native disclosure, not an ARIA tooltip. An enhanced
+mouse hover previews it; the summary opens it on touch or with Enter/Space,
+leaving its optional link in normal tab order. Escape returns focus when
+the card owns it. The native disclosure remains usable without JavaScript.
+Profile labels, initials, description, and destination belong to the caller.

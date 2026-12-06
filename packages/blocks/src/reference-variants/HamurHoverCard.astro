@@ -1,0 +1,95 @@
+---
+type Props={name?:string;initials?:string;handle?:string;description?:string;href?:string};
+const {name='Morgan Vale',initials='MV',handle='@morgan',description='Maintains workspace layouts and accessibility patterns.',href}=Astro.props;
+---
+<tui-hamur-hover-card>
+  <details>
+    <summary class="tui-contract-control"><span>Preview {name}</span></summary>
+    <section aria-label={name+' profile preview'} class="card-body tui-flow tui-cell-inset">
+      <header class="card-identity">
+        <span class="card-avatar" aria-hidden="true">{initials}</span>
+        <div class="min-w-0"><strong>{name}</strong>{handle&&<p class="tui-type-meta text-terminal-muted">{handle}</p>}</div>
+      </header>
+      <p>{description}</p>
+      {href&&<a class="underline justify-self-start" {href}>View profile destination</a>}
+    </section>
+  </details>
+</tui-hamur-hover-card>
+<script>
+  class TuiHamurHoverCard extends HTMLElement{
+    #connection?:AbortController;
+    connectedCallback(){
+      const details=this.querySelector('details');
+      const trigger=this.querySelector('summary');
+      const panel=this.querySelector<HTMLElement>('.card-body');
+      if(!details||!trigger||!panel||this.#connection)return;
+      this.#connection=new AbortController();
+      const {signal}=this.#connection;
+      let pinned=details.open, timer=0;
+      const place=()=>{
+        if(!details.open)return;
+        panel.style.setProperty('--hamur-card-x','0px');
+        panel.removeAttribute('data-above');
+        panel.style.removeProperty('--hamur-card-height');
+        const b=panel.getBoundingClientRect(), a=trigger.getBoundingClientRect();
+        const vw=document.documentElement.clientWidth, vh=document.documentElement.clientHeight;
+        const left=Math.max(4,Math.min(b.left,vw-b.width-4));
+        panel.style.setProperty('--hamur-card-x',(left-b.left)+'px');
+        const above=Math.max(0,a.top-4),below=Math.max(0,vh-a.bottom-4);
+        const flip=b.height>below&&above>below;
+        if(flip)panel.setAttribute('data-above','');
+        panel.style.setProperty('--hamur-card-height',Math.max(24,flip?above:below)+'px');
+      };
+      const close=(restore=false)=>{
+        pinned=false;details.open=false;
+        if(restore)trigger.focus();
+      };
+      details.dataset.enhanced='';
+      trigger.addEventListener('pointerenter',e=>{
+        if(e.pointerType!=='mouse')return;
+        window.clearTimeout(timer);
+        if(!details.open){details.open=true;place();}
+      },{signal});
+      details.addEventListener('pointerenter',()=>window.clearTimeout(timer),{signal});
+      details.addEventListener('pointerleave',()=>{
+        window.clearTimeout(timer);
+        timer=window.setTimeout(()=>{if(!pinned&&!panel.contains(document.activeElement))close();},140);
+      },{signal});
+      trigger.addEventListener('click',e=>{
+        if(details.open&&!pinned){e.preventDefault();pinned=true;}
+        else pinned=!details.open;
+      },{signal});
+      details.addEventListener('toggle',place,{signal});
+      details.addEventListener('focusout',event=>{
+        if(event.relatedTarget instanceof Node&&details.contains(event.relatedTarget))return;
+        window.clearTimeout(timer);
+        timer=window.setTimeout(()=>{if(!details.contains(document.activeElement)&&!details.matches(':hover'))close();},0);
+      },{signal});
+      document.addEventListener('pointerdown',e=>{
+        if(details.open&&e.target instanceof Node&&!details.contains(e.target))close(panel.contains(document.activeElement));
+      },{signal});
+      document.addEventListener('keydown',e=>{
+        if(!details.open||e.defaultPrevented||e.key!=='Escape'||e.isComposing)return;
+        e.preventDefault();
+        close(details.contains(document.activeElement));
+      },{signal});
+      window.addEventListener('resize',place,{signal,passive:true});
+      window.addEventListener('scroll',place,{signal,passive:true});
+      signal.addEventListener('abort',()=>window.clearTimeout(timer),{once:true});
+    }
+    disconnectedCallback(){this.#connection?.abort();this.#connection=undefined;}
+  }
+  if(!customElements.get('tui-hamur-hover-card'))customElements.define('tui-hamur-hover-card',TuiHamurHoverCard);
+</script>
+<style>
+  tui-hamur-hover-card,details{display:block;min-inline-size:0;}
+  summary{inline-size:fit-content;max-inline-size:100%;overflow-wrap:anywhere;cursor:pointer;}
+  .card-body{min-inline-size:0;overflow-wrap:anywhere;background:var(--tui-panel);border:var(--tui-geometry-border) solid var(--tui-control-line);}
+  [data-enhanced]{position:relative;}
+  [data-enhanced] .card-body{position:absolute;inset-block-start:100%;inset-inline-start:0;
+    translate:var(--hamur-card-x,0px) 0;z-index:var(--tui-semantic-stack-floating);
+    inline-size:min(27ch,calc(100vw - 8px));max-block-size:min(18rem,var(--hamur-card-height,calc(100dvh - 8px)));overflow:auto;}
+  [data-enhanced] .card-body[data-above]{inset-block-start:auto;inset-block-end:100%;}
+  .card-identity{display:flex;align-items:center;gap:var(--tui-space-2);}
+  .card-avatar{display:grid;place-items:center;min-inline-size:4ch;min-block-size:2rem;background:var(--tui-raised);color:var(--tui-accent);border:var(--tui-geometry-border) solid var(--tui-line);}
+</style>

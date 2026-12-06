@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] Hamur help overlays: two source-matched tooltip variants and a profile hover card with native disclosure fallback. See [the recipe guide](docs/components/REUI-HAMUR-GALLERY.md#hamur-help-overlays).
+
 - [x] Hamur application menus: five source-matched dropdown, context, and menubar variants with single-file Astro installers and [documented keyboard behavior](docs/components/REUI-HAMUR-GALLERY.md#hamur-application-menus).
 
 - [x] Hamur file intake: three source-matched installable recipes (upload, attachments, cropper) and a local [File Intake Kit](/file-intake/) demo. See [the recipe guide](docs/components/REUI-HAMUR-GALLERY.md#hamur-file-intake).
