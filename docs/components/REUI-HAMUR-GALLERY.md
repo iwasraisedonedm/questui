@@ -664,3 +664,14 @@ examples. Search queries a small fixture; file choices show filenames
 without upload; create actions preview drafts. Payment, message, event,
 team, integration, and automation examples do not make external changes.
 Progressively enhanced controls are hidden when scripts are disabled.
+
+
+## ReUI Breadcrumb
+
+[All 15 Breadcrumb recipes](/reference-variants/#reui-breadcrumb-1) have
+ordinary links and one current-page label. The overflow example is a
+native disclosure of links, while the static ellipsis does not imply a
+control. Decorated crumbs retain readable labels; the icon-only home link
+has a text name. Sample destinations are local fragments by default;
+provide explicit destination URLs through the recipe’s items for a host
+application. The framed pill reference becomes square terminal chrome.
