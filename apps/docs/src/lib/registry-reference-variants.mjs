@@ -21,6 +21,7 @@ import { hamurPickerPresets } from '../../../../packages/blocks/src/reference-va
 import { hamurChoicePresets } from '../../../../packages/blocks/src/reference-variants/hamur-choice-presets.mjs';
 import { hamurFieldPresets } from '../../../../packages/blocks/src/reference-variants/hamur-field-presets.mjs';
 import { deliveryPresets } from '../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
+import { reuiBadgeRecipes } from '../../../../packages/blocks/src/reference-variants/reui-badge-presets.mjs';
 import { reuiAutocompleteRecipes } from '../../../../packages/blocks/src/reference-variants/reui-autocomplete-presets.mjs';
 import { reuiComboboxCloseout } from '../../../../packages/blocks/src/reference-variants/reui-combobox-close-presets.mjs';
 import { reuiComboboxFoundations } from '../../../../packages/blocks/src/reference-variants/reui-combobox-foundation-presets.mjs';
@@ -97,6 +98,7 @@ export const variantRecipes = [
   ...hamurChoicePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFieldPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...deliveryPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
+  ...reuiBadgeRecipes.map(preset=>({...preset,reuiBadge:true,name:'variant-'+preset.id})),
   ...reuiAutocompleteRecipes.map(preset=>({...preset,reuiAuto:true,name:'variant-'+preset.id})),
   ...reuiComboboxCloseout.map(preset=>({...preset,reuiCombo:true,comboClose:true,name:'variant-'+preset.id})),
   ...reuiComboboxFoundations.map(preset=>({...preset,reuiCombo:true,name:'variant-'+preset.id})),
@@ -161,6 +163,7 @@ export function referenceVariantDescriptor(recipe) {
   const reuiSelect = 'reuiSelect' in recipe;
   const reuiCombo = 'reuiCombo' in recipe;
   const reuiAuto = 'reuiAuto' in recipe;
+  const reuiBadge = 'reuiBadge' in recipe;
   const reuiSingle = 'reuiSingle' in recipe;
   const reuiBinary = 'reuiBinary' in recipe;
   const reuiInputGroup = 'reuiInputGroup' in recipe;
@@ -181,7 +184,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -192,6 +195,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : reuiBadge ? 'An installable square badge treatment or composition.'
       : reuiAuto ? 'A native free-text field with locally searchable suggestions.'
       : reuiCombo ? 'A searchable choice with a native no-script control.'
       : reuiSelect ? 'A dedicated Astro selection recipe backed by a native named select.'
@@ -232,6 +236,22 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('reuiBadge' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiBadgeRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {label:'Badge'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Badge recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Badge','Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Badge dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
   if ('reuiAuto' in recipe) {
     const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
     const raw=await readFile(resolve(root,source+'ReuiAutocompleteRecipes.astro'),'utf8');

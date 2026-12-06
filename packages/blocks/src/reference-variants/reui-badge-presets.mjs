@@ -1,0 +1,30 @@
+/** @typedef {{label:string;mode?:string;tone?:'primary'|'secondary'|'info'|'danger'|'warning'|'success';treatment?:'light'|'outline'|'solid'|'marked'}} Spec */
+/** @type {Array<[string,Spec]>} */
+const palette=[
+ ['Default',{label:'Badge',tone:'primary',treatment:'solid'}],
+ ['Secondary',{label:'Badge',tone:'secondary',treatment:'solid'}],
+ ['Destructive',{label:'Badge',tone:'danger',treatment:'solid'}],
+ ['Success',{label:'Badge',tone:'success',treatment:'solid'}],
+ ['Info',{label:'Badge',tone:'info',treatment:'solid'}],
+ ['Warning',{label:'Badge',tone:'warning',treatment:'solid'}],
+ ['Outline',{label:'Badge',tone:'secondary',treatment:'outline'}],
+ ['Primary Outline',{label:'Badge',tone:'primary',treatment:'outline'}],
+ ['Destructive Outline',{label:'Badge',tone:'danger',treatment:'outline'}],
+ ['Info Outline',{label:'Badge',tone:'info',treatment:'outline'}],
+ ['Success Outline',{label:'Badge',tone:'success',treatment:'outline'}],
+ ['Warning Outline',{label:'Badge',tone:'warning',treatment:'outline'}],
+ ['Primary Light',{label:'Badge',tone:'primary',treatment:'light'}],
+ ['Destructive Light',{label:'Badge',tone:'danger',treatment:'light'}],
+ ['Success Light',{label:'Badge',tone:'success',treatment:'light'}],
+ ['Info Light',{label:'Badge',tone:'info',treatment:'light'}],
+ ['Warning Light',{label:'Badge',tone:'warning',treatment:'light'}],
+ ['Sizes',{label:'Badge sizes',mode:'sizes'}],
+ ['Full Radius',{label:'Counter and label matrices',mode:'counter'}],
+ ['With Icon',{label:'Badge',mode:'icon'}],
+ ['Dismiss Button',{label:'Badge',mode:'dismiss'}],
+ ['Status Dot',{label:'Badge',mode:'status',tone:'info',treatment:'light'}],
+ ['As Link',{label:'Badge',mode:'link'}],
+ ['With Avatar',{label:'Alex',mode:'avatar'}],
+ ['With Flag',{label:'USA',mode:'flag'}],
+];
+export const reuiBadgeRecipes=palette.map(([title,spec],i)=>({id:'reui-badge-'+(i+1),title,spec}));

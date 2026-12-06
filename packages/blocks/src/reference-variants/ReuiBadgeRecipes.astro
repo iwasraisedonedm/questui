@@ -1,0 +1,79 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Button from '../../../ui/src/components/Button.astro';
+type Spec={label:string;mode?:string;tone?:'primary'|'secondary'|'info'|'danger'|'warning'|'success';treatment?:'light'|'outline'|'solid'|'marked'};
+type Props=HTMLAttributes<'div'>&{spec?:Spec;label?:string;href?:string;action?:string};
+const defaultSpec = {label:'Badge'} as Spec;
+const {spec=defaultSpec,label=spec.label,href,action,class:className,...attributes}=Astro.props;
+const {mode,tone='secondary',treatment='outline'}=spec;
+const id='reui-badge-'+crypto.randomUUID();
+const sizes=['xs','sm','lg'] as const;
+---
+<tui-reui-badge-recipe {...attributes} class:list={['recipe',className]} data-mode={mode}>
+  {mode==='sizes'?<div class="row" role="group" aria-label={label}>
+    {sizes.map((size,index)=><Badge {size} signalTone="primary" treatment="solid">{['Small','Default','Large'][index]}</Badge>)}
+  </div>:mode==='counter'?<div class="stack" role="group" aria-label={label}>
+    <div class="row">{sizes.map(size=><Badge {size} signalTone="primary" treatment="marked" class="counter">3</Badge>)}</div>
+    <div class="row">{sizes.map(size=><Badge {size} signalTone="primary" treatment="solid">New</Badge>)}</div>
+    <div class="row"><Badge size="xs" signalTone="secondary" treatment="outline">New</Badge><Badge signalTone="secondary" treatment="solid">New</Badge><Badge size="lg" signalTone="success" treatment="light">New</Badge></div>
+  </div>:mode==='dismiss'||mode==='avatar'?<>
+    <form action={action} data-local={!action?'true':undefined}>
+      <Badge signalTone={tone} {treatment} dismiss={{label:'Dismiss '+label,name:'dismissed',value:label}} data-badge-content>
+        {mode==='avatar'&&<span class="avatar" aria-hidden="true">AL</span>}{label}
+      </Badge>
+    </form>
+    {!action&&<div class="row"><p data-status role="status">Badge visible.</p><Button type="button" size="sm" variant="quiet" data-restore hidden>Restore badge</Button></div>}
+  </>:mode==='link'?<>
+    <a href={href??'#'+id}><Badge signalTone={tone} {treatment}>{label} <span aria-hidden="true">↗</span></Badge></a>
+    {!href&&<p id={id} tabindex="-1">Badge link destination</p>}
+  </>:<Badge signalTone={tone} {treatment}>
+    {mode==='icon'&&<span class="icon" aria-hidden="true">✓</span>}
+    {mode==='status'&&<span class="status-mark" aria-hidden="true"></span>}
+    {mode==='flag'&&<svg aria-hidden="true" focusable="false" class="flag" viewBox="0 0 18 13">
+      <rect class="flag-base" width="18" height="13" />
+      {Array.from({length:7},(_,i)=><rect class="flag-stripe" y={i*2} width="18" height="1" />)}
+      <rect class="flag-field" width="8" height="7" />
+      {Array.from({length:6},(_,i)=><rect class="flag-base" x={1+(i%3)*2.5} y={1+Math.floor(i/3)*3} width="1" height="1" />)}
+    </svg>}
+    {label}
+  </Badge>}
+</tui-reui-badge-recipe>
+<script>
+  class ReuiBadgeRecipe extends HTMLElement{
+    #binding?:AbortController;
+    connectedCallback(){
+      this.#binding?.abort();this.#binding=new AbortController();
+      const {signal}=this.#binding;
+      const form=this.querySelector<HTMLFormElement>('form[data-local]'),content=this.querySelector<HTMLElement>('[data-badge-content]');
+      const status=this.querySelector<HTMLElement>('[data-status]'),restore=this.querySelector<HTMLButtonElement>('[data-restore]');
+      if(!form||!content||!status||!restore)return;
+      form.addEventListener('submit',event=>{
+        const value=new FormData(form,event.submitter).get('dismissed');
+        if(typeof value!=='string')return;
+        event.preventDefault();content.hidden=true;restore.hidden=false;status.textContent=value+' dismissed locally.';restore.focus();
+      },{signal});
+      restore.addEventListener('click',()=>{
+        content.hidden=false;restore.hidden=true;status.textContent='Badge restored.';form.querySelector('button')?.focus();
+      },{signal});
+    }
+    disconnectedCallback(){this.#binding?.abort();}
+  }
+  if(!customElements.get('tui-reui-badge-recipe'))customElements.define('tui-reui-badge-recipe',ReuiBadgeRecipe);
+</script>
+<style>
+ .recipe{display:grid;justify-items:start;min-inline-size:0;gap:var(--tui-space-1);padding:var(--tui-space-1)}
+ .recipe [hidden]{display:none}
+ .row{display:flex;align-items:center;gap:var(--tui-space-1);flex-wrap:wrap}
+ .stack{display:grid;gap:var(--tui-space-1)}
+ .recipe :global(.counter){justify-content:center;min-inline-size:5ch;font-variant-numeric:tabular-nums}
+ .status-mark,.icon,.avatar,.flag{margin-inline-end:.5ch}
+ .status-mark{inline-size:.8ch;block-size:.8ch;background:currentColor}
+ .avatar{display:inline-grid;place-items:center;min-inline-size:2.5ch;background:var(--tui-raised);color:var(--tui-accent);font-size:var(--tui-type-xs)}
+ .flag{inline-size:2.5ch;block-size:1lh}
+ .flag-base{fill:var(--tui-fg)}
+ .flag-stripe{fill:var(--tui-danger)}
+ .flag-field{fill:var(--tui-accent)}
+ a:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent)}
+ p{margin:0;color:var(--tui-muted);font-size:var(--tui-type-xs)}
+</style>
