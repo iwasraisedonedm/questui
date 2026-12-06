@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Avatar: all 35 pinned recipes have [dedicated installers](docs/components/REUI-HAMUR-GALLERY.md#reui-avatar) and live previews.
+
 - [x] ReUI File Upload: all ten pinned recipes have [dedicated installers](docs/components/REUI-HAMUR-GALLERY.md#reui-file-upload) and live previews.
 
 - [x] ReUI attachments: all six pinned examples have [dedicated installers](docs/components/REUI-HAMUR-GALLERY.md#reui-attachments) and live previews.

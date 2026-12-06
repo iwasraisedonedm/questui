@@ -387,3 +387,23 @@ feedback; independently validate every upload on the server. Image previews use
 local object URLs and never start a transfer. The Progress List displays caller
 `transfers` supplied during rendering; its default values are labeled samples,
 not simulated upload completion. Keep progress and actual submission in your app.
+
+## ReUI Avatar
+
+All 35 [pinned Avatar recipes](/reference-variants/#reui-avatar-1) install as
+standalone Astro source: portraits and fallbacks, sizing and frames, presence
+and badges, groups and counts, social proof, hover and focus treatments,
+loading, and account or collaboration actions. The built-in portraits are
+original vector illustrations with no dependency on upstream image URLs.
+Round corners, decorative pills, gradients, and continuous motion are adapted
+with square frames, semantic linework, and opt-in motion that respects reduced
+motion.
+
+Supply `people` for real names, initials, images, and states. Supply a real
+`href` to make a profile action a link, or listen for a cancelable,
+bubbling `tui-avatar-action` event (`detail.action` is `profile`, `add`, or
+`sign-out`). Provide `links` to make the account disclosure real navigation.
+The default profile, settings, teams, and invite views are sample local content;
+the sign-out and add actions do not alter a session or send messages.
+Avatar tips open on focus or hover, and Escape dismisses them without moving
+focus. The account uses native disclosure and ordinary Tab navigation.
