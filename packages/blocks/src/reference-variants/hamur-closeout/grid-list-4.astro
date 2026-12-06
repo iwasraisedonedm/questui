@@ -1,0 +1,12 @@
+---
+import GridList from '../../../../ui/src/components/GridList.astro';
+import type {ComponentProps} from 'astro/types';
+type Props=Partial<ComponentProps<typeof GridList>>&{action?:string};
+const {label='Workspace files',items=[{title:'Report.md',detail:'Markdown · 8 KiB',value:'report'},{title:'Notes.txt',detail:'Plain text · 2 KiB',value:'notes'},{title:'Assets.zip',detail:'Archive · 32 KiB',value:'assets'}],
+  selection={mode:'single',name:'file',values:['report']},action,...props}=Astro.props;
+const form='hamur-file-choice-'+crypto.randomUUID();
+---
+<div class="tui-frame tui-cell-inset tui-flow">
+ <GridList {label} {items} layout="rows" {...props} selection={{...selection,form:action?form:selection.form}} />
+ {action&&<form id={form} method="post" {action}><slot name="fields"/><button class="tui-contract-control" type="submit">Share selected file</button></form>}
+</div>

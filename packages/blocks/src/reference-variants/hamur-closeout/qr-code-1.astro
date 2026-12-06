@@ -1,0 +1,45 @@
+---
+import QrCode from '../../../../ui/src/components/QrCode.astro';
+interface Props{label?:string;matrix?:readonly string[];value?:string;href?:string}
+const sample='https://example.com/';
+const bits=["11111110101001101010001111111", "10000010110111011101001000001", "10111010010110101101101011101", "10111010110011100010001011101", "10111010110010001010001011101", "10000010111101110001101000001", "11111110101010101010101111111", "00000000011001111110000000000", "00010010011100010111100111011", "11000000111001101111011000101", "11000111001110001011001101110", "01001100010101001101111110110", "01101111010001111000001100000", "11100000101100100111110101010", "11001010100110000110110000011", "01111101110101000001100100010", "00011111101011101001100000000", "01011001001000111011011100111", "10100010101101100101110101111", "00101001010000010011100100011", "10101010110011100111111110111", "00000000100101101001100010001", "11111110011010000110101011110", "10000010011100111000100010100", "10111010001010110110111111010", "10111010111001101101111011101", "10111010000110110011100010101", "10000010010111111011001100010", "11111110011110000011111011010"];
+const {label='Preview link',matrix,value=sample,href}=Astro.props;
+const data=matrix??(value===sample?bits:[]);
+---
+<div class="tui-frame tui-cell-inset tui-flow" data-hamur-qr>
+  <QrCode {label} matrix={data} {value} href={href??(value===sample?sample:undefined)} />
+  {data.length>0&&<button type="button" class="tui-contract-control" data-qr-download hidden>Download PNG</button>}
+  <p class="tui-type-meta" role="status" data-qr-status>The encoded destination is shown above.</p>
+</div>
+<script>
+  for(const root of document.querySelectorAll<HTMLElement>('[data-hamur-qr]')){
+    const svg=root.querySelector('svg'), button=root.querySelector<HTMLButtonElement>('[data-qr-download]');
+    const status=root.querySelector('[data-qr-status]');
+    if(!svg||!button||!status)continue;
+    button.hidden=false;
+    button.addEventListener('click',()=>{
+      const copy=svg.cloneNode(true) as SVGSVGElement;
+      const size=copy.viewBox.baseVal.width;
+      if(!size)return;
+      const pixels=size*8;
+      copy.setAttribute('xmlns','http://www.w3.org/2000/svg');
+      copy.setAttribute('width',String(pixels));
+      copy.setAttribute('height',String(pixels));
+      copy.querySelector('path')?.setAttribute('fill','black');
+      const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));
+      const image=new Image();
+      image.onload=()=>{
+        try{
+          const canvas=document.createElement('canvas');canvas.width=canvas.height=pixels;
+          const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
+          ctx.fillStyle='white';ctx.fillRect(0,0,pixels,pixels);ctx.drawImage(image,0,0);
+          const link=document.createElement('a');link.download='questui-qr.png';link.href=canvas.toDataURL('image/png');link.click();
+          status.textContent='PNG prepared locally.';
+        }catch{status.textContent='The PNG could not be prepared.';}
+        finally{URL.revokeObjectURL(url);}
+      };
+      image.onerror=()=>{URL.revokeObjectURL(url);status.textContent='The PNG could not be prepared.';};
+      image.src=url;
+    });
+  }
+</script>

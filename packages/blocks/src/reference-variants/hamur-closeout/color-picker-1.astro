@@ -1,0 +1,21 @@
+---
+import ColorPicker from '../../../../ui/src/components/ColorPicker.astro';
+interface Props {label?:string;name?:string;value?:string;opacity?:number}
+const {label='Accent color',name='color',value='#7aa2f7',opacity=100}=Astro.props;
+---
+<div class="tui-frame tui-cell-inset tui-flow" data-hamur-color>
+  <ColorPicker {label} {name} {value}/>
+  <label class="tui-field">Opacity <input type="range" name={name+'Opacity'} min="0" max="100" value={Math.min(100,Math.max(0,opacity))}/></label>
+  <p class="tui-type-meta" role="status" data-color-value>Hex and opacity values are submitted separately.</p>
+  <span class="tui-frame tui-cell-inset" aria-hidden="true" data-color-swatch></span>
+</div>
+<script>
+  for(const root of document.querySelectorAll('[data-hamur-color]')){
+    const color=root.querySelector<HTMLInputElement>('input[type=color]'), alpha=root.querySelector<HTMLInputElement>('input[type=range]');
+    const out=root.querySelector('[data-color-value]'),sample=root.querySelector<HTMLElement>('[data-color-swatch]');
+    if(!color||!alpha||!out||!sample)continue;
+    const paint=()=>{out.textContent=color.value.toUpperCase()+' · '+alpha.value+'% opacity';
+      sample.style.backgroundColor=color.value+Math.round(alpha.valueAsNumber*255/100).toString(16).padStart(2,'0');};
+    root.addEventListener('input',paint);paint();
+  }
+</script>

@@ -1,0 +1,17 @@
+---
+import ToastStack from '../../../../ui/src/components/ToastStack.astro';
+interface Props{label?:string;heading?:string;message?:string}
+const {label='Show notification',heading='Preview ready',message='This is a local notification. No changes were sent.'}=Astro.props;
+---
+<div class="tui-frame tui-cell-inset tui-flow" data-hamur-toast>
+  <button type="button" class="tui-contract-control justify-self-start" data-toast-trigger data-heading={heading} data-message={message} disabled>{label}</button>
+  <ToastStack label="Workspace notifications" />
+</div>
+<script>
+  for(const root of document.querySelectorAll('[data-hamur-toast]')){
+    const button=root.querySelector<HTMLButtonElement>('[data-toast-trigger]'),stack=root.querySelector('tui-toast-stack');
+    if(!button||!stack)continue;
+    button.disabled=false;
+    button.onclick=()=>stack.dispatchEvent(new CustomEvent('tui-toast',{detail:{heading:button.dataset.heading,message:button.dataset.message,tone:'info'}}));
+  }
+</script>

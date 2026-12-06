@@ -1,0 +1,12 @@
+---
+import Avatar from '../../../../ui/src/components/Avatar.astro';
+type Person={name:string;initials:string;src?:string;href?:string};
+interface Props {people?:Person[]}
+const {people=[{name:'Alex Jun',initials:'AJ'},{name:'Emma Wells',initials:'EW'},{name:'Cameron Lee',initials:'CL'},{name:'Jamie Ross',initials:'JR'}]}=Astro.props;
+---
+<div class="tui-frame tui-cell-inset tui-flow">
+  <p class="tui-type-label">Workspace members</p>
+  <ul class="tui-inline-flow" role="list">
+    {people.map((person,i)=><li><Avatar initials={person.initials} alt={person.name} src={person.src} href={person.href} size={i===0?'lg':i===1?'md':'sm'} /></li>)}
+  </ul>
+</div>

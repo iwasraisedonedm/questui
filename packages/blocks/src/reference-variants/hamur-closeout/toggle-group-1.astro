@@ -1,0 +1,20 @@
+---
+interface Props{label?:string;name?:string;values?:string[]}
+const {label='Formatting toggles',name='format',values=['bold']}=Astro.props;
+const options=[{label:'Bold',value:'bold',style:'font-bold'},{label:'Italic',value:'italic',style:'italic'},{label:'Underline',value:'underline',style:'underline'}];
+---
+<fieldset class="tui-frame tui-cell-inset tui-flow" data-hamur-format>
+ <legend class="tui-type-label">{label}</legend>
+ <div class="tui-inline-flow">
+ {options.map(({label,value,style})=><label class="tui-contract-control">
+   <input type="checkbox" {name} {value} data-format-class={style} checked={values.includes(value)}/>{label}
+ </label>)}
+ </div>
+ <p data-format-sample class:list={['tui-cell-inset',...options.filter(o=>values.includes(o.value)).map(o=>o.style)]}>Workspace draft</p>
+</fieldset>
+<script>
+  for(const root of document.querySelectorAll('[data-hamur-format]')){
+    const sample=root.querySelector('[data-format-sample]');
+    root.addEventListener('change',e=>{if(!(e.target instanceof HTMLInputElement)||!e.target.dataset.formatClass)return;sample?.classList.toggle(e.target.dataset.formatClass,e.target.checked);});
+  }
+</script>

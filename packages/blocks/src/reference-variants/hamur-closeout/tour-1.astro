@@ -1,0 +1,60 @@
+---
+type Entry={title:string;description:string};
+interface Props{label?:string;steps?:Entry[];controlled?:boolean;initial?:number}
+const controlledDefault = false;
+const {label='Workspace tour',steps=[
+  {title:'Welcome',description:'Get oriented before you start.'},{title:'Find the controls',description:'Use the action row to navigate the workspace.'},{title:'Review your work',description:'Verify the preview before moving on.'},
+],controlled=controlledDefault,initial=0}=Astro.props;
+const uid='hamur-tour-'+crypto.randomUUID();
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={label} data-hamur-tour data-controlled={String(controlled)} data-start={initial}>
+  <ol class="tui-flow" data-tour-fallback>{steps.map(item=><li><strong>{item.title}</strong> · {item.description}</li>)}</ol>
+  <div class="tui-inline-flow" data-tour-launch hidden>
+    {controlled&&<label class="tui-field">Starting step <select class="tui-control" data-tour-select>{steps.map((item,i)=><option value={i} selected={i===initial}>{item.title}</option>)}</select></label>}
+    <button type="button" class="tui-contract-control" data-tour-open>Start {controlled?'controlled ':''}tour</button>
+  </div>
+  <dialog class="tour-dialog tui-frame tui-cell-inset" aria-labelledby={uid}>
+    <div class="tui-flow">
+      <h3 class="tui-type-heading" id={uid}>{label}</h3>
+      {steps.map(item=><section data-tour-entry hidden><strong>{item.title}</strong><p>{item.description}</p></section>)}
+      <p role="status" class="tui-type-meta" data-tour-counter>{steps.length} steps.</p>
+      <div class="tui-inline-flow">
+        <button type="button" class="tui-contract-control" data-tour-shift="-1">Previous</button>
+        <button type="button" class="tui-contract-control" data-tour-shift="1">Next</button>
+        <form method="dialog"><button class="tui-contract-control" type="submit">Close</button></form>
+      </div>
+    </div>
+  </dialog>
+</section>
+<script>
+  for(const root of document.querySelectorAll<HTMLElement>('[data-hamur-tour]')){
+    const dialog=root.querySelector('dialog'),opener=root.querySelector<HTMLButtonElement>('[data-tour-open]');
+    const steps=[...root.querySelectorAll<HTMLElement>('[data-tour-entry]')], status=root.querySelector('[data-tour-counter]');
+    const launch=root.querySelector<HTMLElement>('[data-tour-launch]'),fallback=root.querySelector<HTMLElement>('[data-tour-fallback]');
+    const select=root.querySelector<HTMLSelectElement>('[data-tour-select]');
+    if(!dialog?.showModal||!opener||!steps.length||!status||!launch||!fallback)continue;
+    const prev=dialog.querySelector<HTMLButtonElement>('[data-tour-shift="-1"]'),next=dialog.querySelector<HTMLButtonElement>('[data-tour-shift="1"]');
+    let index=0;
+    const set=(n:number)=>{if(!Number.isInteger(n)||n<0||n>=steps.length)return;index=n;
+      steps.forEach((step,i)=>{step.hidden=i!==index;});
+      if(select)select.value=String(index);
+      prev?.setAttribute('aria-disabled',String(index===0));next?.setAttribute('aria-disabled',String(index===steps.length-1));
+      status.textContent='Step '+(index+1)+' of '+steps.length+'.';
+    };
+    root.addEventListener('tui-tour-set-step',e=>{if(e instanceof CustomEvent)set(Number(e.detail?.index));});
+    select?.addEventListener('change',()=>set(Number(select.value)));
+    const request=(n:number)=>{
+      if(n<0||n>=steps.length)return;
+      if(root.dispatchEvent(new CustomEvent('tui-tour-step',{bubbles:true,cancelable:true,detail:{index:n}})))set(n);
+    };
+    opener.onclick=()=>{dialog.showModal();dialog.querySelector<HTMLButtonElement>('button[type=submit]')?.focus();};
+    dialog.addEventListener('close',()=>opener.focus());
+    if(prev)prev.onclick=()=>request(index-1);if(next)next.onclick=()=>request(index+1);
+    set(Number(root.dataset.start));fallback.hidden=true;launch.hidden=false;
+  }
+</script>
+<style>
+ .tour-dialog{margin:auto;color:var(--tui-fg);background:var(--tui-panel);inline-size:min(31ch,calc(100vi - 1rem));}
+ .tour-dialog::backdrop{background:var(--tui-bg);opacity:.75;}
+ [hidden]{display:none!important;} [aria-disabled=true]{color:var(--tui-muted);}
+</style>
