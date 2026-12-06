@@ -8,6 +8,14 @@ This crosswalk tracks all 117 named widget rows in [Tuile’s pinned source inde
 
 Use `pnpm tui add block/tuile-operations-console --target <project> --registry apps/docs/dist/r --diff` from a built pinned provider checkout. Replace the console's inputs with caller-owned data. The preview uses fixtures, and never executes an operation, saves a decision, or sends a prompt. Consumers listen for `tui-tool-decision` and own authorization and persistence; a prompt only posts when the host supplies a same-origin path. Filter and read state are local.
 
+## Batch 2: AI Composer
+
+[Open the AI Composer](/blocks/tuile-composer-desk/) or install one of its nine widgets. The [pinned Tuile composer chapter](https://github.com/Osyna/tuile/blob/d64dd452e79a4b163adb42fa79dcdbaa47ce6778/docs/src/widgets/ai.md#composer) is the reference for the question and plan panes, searchable choices, attachment strip, message queue, draft and compact status line.
+
+The source installer ships the shared composition and dependencies, not the examples. The caller supplies commands and mention IDs, attachments, messages, mode and metrics, question choices, plan states and draft text. Search and keyboard navigation are scoped to each native disclosure; they do not intercept editor shortcuts. Selection inserts text locally and never runs a command. Selection, removal and answering emit a cancelable `tui-composer-intent` event with `{intent,value}`; the host owns execution, persistence, answer submission and validation. Missing metrics stay absent and a reported zero is displayed. DOM-only removals reset on reload unless the host persists them.
+
+Install the desk with `pnpm tui add block/tuile-composer-desk --target <project> --registry apps/docs/dist/r --diff`. The composer desk only drafts locally; the first batch's separate PromptComposer recipe is the form-endpoint adaptation.
+
 ## Full widget inventory
 
 | Tuile widget | Upstream module | quesTUI status |
@@ -18,7 +26,7 @@ Use `pnpm tui add block/tuile-operations-console --target <project> --registry a
 | AgentTree | `ai_agents` | [Installable adaptation](/blocks/tuile-agent-tree/) |
 | AppHeader | `header` | [Installable adaptation](/blocks/tuile-app-header/) |
 | Approval | `ai` | [Installable adaptation](/blocks/tuile-approval/) |
-| AttachmentChips | `ai_compose` | Not yet audited |
+| AttachmentChips | `ai_compose` | [Installable adaptation](/blocks/tuile-attachment-chips/) |
 | Badge | `text` | Not yet audited |
 | Banner | `notify` | Not yet audited |
 | BarGraph | `charts` | Not yet audited |
@@ -52,7 +60,7 @@ Use `pnpm tui add block/tuile-operations-console --target <project> --registry a
 | EditPreview | `ai_tools` | Not yet audited |
 | ElapsedTimer | `ai_agents` | Not yet audited |
 | GradientBar | `color` | Not yet audited |
-| HarnessStatus | `ai_compose` | Not yet audited |
+| HarnessStatus | `ai_compose` | [Installable adaptation](/blocks/tuile-harness-status/) |
 | Heatmap | `charts` | Not yet audited |
 | InlineAlert | `notify` | Not yet audited |
 | Input | `input` | Not yet audited |
@@ -71,10 +79,10 @@ Use `pnpm tui add block/tuile-operations-console --target <project> --registry a
 | MarkupLabel | `text` | Not yet audited |
 | Marquee | `spinner` | Not yet audited |
 | MenuBar | `menu` | Not yet audited |
-| MessageQueue | `ai_compose` | Not yet audited |
+| MessageQueue | `ai_compose` | [Installable adaptation](/blocks/tuile-message-queue/) |
 | Meter | `charts` | Not yet audited |
 | Modal | `modal` | Not yet audited |
-| ModeBadge | `ai_compose` | Not yet audited |
+| ModeBadge | `ai_compose` | [Installable adaptation](/blocks/tuile-mode-badge/) |
 | ModelPicker | `ai_agents` | Not yet audited |
 | MultiSelect | `select` | Not yet audited |
 | NotificationCenter | `notify` | [Installable adaptation](/blocks/tuile-notification-center/) |
@@ -82,10 +90,10 @@ Use `pnpm tui add block/tuile-operations-console --target <project> --registry a
 | Paginator | `breadcrumbs` | Not yet audited |
 | Panel | `panel` | [Installable adaptation](/blocks/tuile-panel/) |
 | Pill | `text` | Not yet audited |
-| PlanView | `ai_compose` | Not yet audited |
+| PlanView | `ai_compose` | [Installable adaptation](/blocks/tuile-plan-view/) |
 | ProgressBar | `progress` | Not yet audited |
 | PromptComposer | `ai` | [Installable adaptation](/blocks/tuile-prompt-composer/) |
-| QuestionCard | `ai_compose` | Not yet audited |
+| QuestionCard | `ai_compose` | [Installable adaptation](/blocks/tuile-question-card/) |
 | RadialGauge | `charts` | Not yet audited |
 | RadioGroup | `toggle` | Not yet audited |
 | RangeSlider | `slider` | Not yet audited |
@@ -101,7 +109,7 @@ Use `pnpm tui add block/tuile-operations-console --target <project> --registry a
 | SessionList | `ai_agents` | Not yet audited |
 | ShellBlock | `ai_tools` | Not yet audited |
 | Skeleton | `loading` | Not yet audited |
-| SlashMenu | `ai_compose` | Not yet audited |
+| SlashMenu | `ai_compose` | [Installable adaptation](/blocks/tuile-slash-menu/) |
 | Slider | `slider` | Not yet audited |
 | SparkChart | `charts` | Not yet audited |
 | Spinner | `spinner` | Not yet audited |
@@ -112,7 +120,7 @@ Use `pnpm tui add block/tuile-operations-console --target <project> --registry a
 | Stepper | `slider` | Not yet audited |
 | Steps | `steps` | Not yet audited |
 | StreamText | `ai` | Not yet audited |
-| Suggestions | `ai_compose` | Not yet audited |
+| Suggestions | `ai_compose` | [Installable adaptation](/blocks/tuile-suggestions/) |
 | Swatches | `color` | Not yet audited |
 | Switch | `toggle` | Not yet audited |
 | TabBar | `tabs` | Not yet audited |
@@ -128,4 +136,4 @@ Use `pnpm tui add block/tuile-operations-console --target <project> --registry a
 | TreeView | `tree` | Not yet audited |
 | TurnStats | `ai_agents` | Not yet audited |
 | TypingIndicator | `ai` | Not yet audited |
-| MentionPicker | `ai_compose` | Not yet audited |
+| MentionPicker | `ai_compose` | [Installable adaptation](/blocks/tuile-mention-picker/) |

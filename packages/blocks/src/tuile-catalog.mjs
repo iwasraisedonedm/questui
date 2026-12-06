@@ -23,3 +23,26 @@ export const tuileBlocks = entries.map(([preset, name, description]) => ({
   category: 'Tuile reference library',
   input: 'Caller-owned session, records, commands, notices, logs, agent groups, diff, approval, prompt or shortcuts',
 }));
+
+const composerEntries = [
+  ['composer-desk', 'AI Composer', 'Compose a local draft alongside a question, plan, queue and session status.'],
+  ['slash-menu', 'SlashMenu', 'Search and choose caller-provided commands without running them.'],
+  ['mention-picker', 'MentionPicker', 'Search files, symbols and agents supplied by the host.'],
+  ['attachment-chips', 'AttachmentChips', 'Review and remove local attachment references.'],
+  ['mode-badge', 'ModeBadge', 'Show the mode selected by the host.'],
+  ['harness-status', 'HarnessStatus', 'Read caller-reported model, mode and optional usage fields.'],
+  ['question-card', 'QuestionCard', 'Select native single or multiple answers.'],
+  ['plan-view', 'PlanView', 'Expand plan phases and read explicit task states.'],
+  ['message-queue', 'MessageQueue', 'Review and remove queued draft messages.'],
+  ['suggestions', 'Suggestions', 'Select or insert proposed text without sending it.'],
+];
+
+export const tuileComposerBlocks = composerEntries.map(([preset, name, description]) => ({
+  slug: 'tuile-' + preset,
+  kind: 'TuileComposerDesk',
+  preset,
+  title: 'Tuile ' + name,
+  description,
+  category: 'Tuile reference library',
+  input: 'Caller-owned commands, mentions, attachments, queue, suggestions, status, question, plan or prompt',
+}));

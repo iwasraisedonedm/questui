@@ -1,0 +1,235 @@
+---
+import Badge from '../../ui/src/components/Badge.astro';
+import Button from '../../ui/src/components/Button.astro';
+
+type Preset = 'composer-desk' | 'slash-menu' | 'mention-picker' | 'attachment-chips' | 'mode-badge' | 'harness-status' | 'question-card' | 'plan-view' | 'message-queue' | 'suggestions';
+type Mode = 'Plan' | 'Act' | 'Ask' | 'Auto';
+type Choice = { value: string; label: string; detail?: string; group?: string };
+type Entry = { id: string; text: string; detail?: string };
+type Props = {
+  title?: string;
+  description?: string;
+  preset?: Preset;
+  commands?: Choice[];
+  mentions?: Choice[];
+  attachments?: Entry[];
+  queue?: Entry[];
+  suggestions?: string[];
+  status?: { mode: Mode; model?: string; branch?: string; busy?: boolean; tokens?: number; cost?: number; context?: number; queued?: number };
+  question?: { text: string; options: Choice[]; multi?: boolean; recommended?: string };
+  plan?: { label: string; open?: boolean; tasks: { label: string; state: 'Pending' | 'In progress' | 'Done' | 'Blocked' | 'Dropped' }[] }[];
+  prompt?: string;
+};
+const {
+  title = 'Tuile AI Composer', description = 'Prepare a draft and inspect caller-owned work.', preset = 'composer-desk',
+  commands = [], mentions = [], attachments = [], queue = [], suggestions = [], status, question, plan = [], prompt = '',
+} = Astro.props;
+const desk = preset === 'composer-desk';
+const wants = (part: Preset) => desk || preset === part;
+const pickers = [
+  { mode: 'slash-menu' as const, label: 'Slash commands', options: commands, symbol: '/' },
+  { mode: 'mention-picker' as const, label: 'Mention picker', options: mentions, symbol: '@' },
+];
+const modeTone = ({ Plan: 'accent', Act: 'warning', Ask: 'neutral', Auto: 'success' } as const)[status?.mode ?? 'Plan'];
+const count = plan.reduce((n, phase) => n + phase.tasks.length, 0);
+const done = plan.reduce((n, phase) => n + phase.tasks.filter((task) => task.state === 'Done').length, 0);
+const ratio = status?.context !== undefined && Number.isFinite(status.context) ? Math.max(0, Math.min(1, status.context)) : undefined;
+const usd = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', maximumFractionDigits:4 });
+const id = 'tui-tuile-composer-' + crypto.randomUUID();
+---
+<tui-tuile-composer role="region" data-tuile-composer class:list={['tui-flow', desk && 'tui-frame tui-frame--workspace tui-cell-inset']} aria-labelledby={id}>
+  <h2 id={id} class:list={['tui-type-heading', desk && 'tui-frame-title']}>{title}</h2>
+  {desk && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  <div class:list={['composer-body', desk && 'composer-grid']}>
+    <div class="composer-column tui-flow">
+      {wants('question-card') && <section class="tui-frame tui-cell-inset tui-flow" aria-label="Question">
+        {question?.options.length ? <form data-tuile-question>
+          <fieldset class="tui-flow">
+            <legend class="tui-type-heading">{question.text}</legend>
+            {question.options.map((option) => <label class="choice-row">
+              <input type={question.multi ? 'checkbox' : 'radio'} name="answer" value={option.value} required={!question.multi} />
+              <span><strong>{option.label}</strong>{question.recommended === option.value && <> <Badge tone="accent" size="xs">Recommended</Badge></>}
+                {option.detail && <span class="choice-detail text-terminal-muted">{option.detail}</span>}</span>
+            </label>)}
+          </fieldset>
+          <div class="tui-inline-flow"><Button type="submit" size="sm" disabled data-tuile-enhance>Submit answer</Button><Button type="reset" size="sm" variant="outline">Clear selection</Button></div>
+        </form> : <p>No question awaiting input.</p>}
+      </section>}
+      {pickers.filter(({mode}) => wants(mode)).map(({mode, label, options, symbol}) => (
+        <details class="tui-frame tui-cell-inset" data-tuile-picker={mode} open={!desk || mode === 'mention-picker'}>
+          <summary class="tui-type-heading">{label}</summary>
+          {options.length ? <div class="tui-flow picker-content">
+            <label class="tui-flow" hidden data-tuile-search-wrap>Find {mode === 'slash-menu' ? 'a command' : 'a mention'}
+              <input type="search" class="tui-contract-control" data-tuile-search autocomplete="off" />
+            </label>
+            <ul class="tuile-list" aria-label={label}>
+              {options.map((option) => <li data-tuile-choice>
+                <button type="button" class="tui-dev-button picker-choice" data-tuile-insert={symbol + option.value} disabled data-tuile-enhance>
+                  <code>{symbol}{option.label}</code>{option.group && <span class="tui-type-meta">{option.group}</span>}
+                  {option.detail && <span class="choice-detail text-terminal-muted">{option.detail}</span>}
+                </button>
+              </li>)}
+            </ul>
+            <p class="tui-type-meta" hidden data-tuile-no-match>No matches.</p>
+          </div> : <p>No options supplied.</p>}
+        </details>
+      ))}
+    </div>
+    <div class="composer-column tui-flow">
+      {wants('plan-view') && <section class="tui-frame tui-cell-inset tui-flow" aria-label="Plan">
+        <p class="tui-type-heading">Plan <span class="text-terminal-muted">{done}/{count} done</span></p>
+        {plan.length ? plan.map((phase) => <details open={phase.open ?? true}>
+          <summary>{phase.label} <span class="text-terminal-muted">{phase.tasks.filter((task) => task.state === 'Done').length}/{phase.tasks.length}</span></summary>
+          <ul class="tuile-list phase-tasks">{phase.tasks.map((task) => <li><span>{task.label}</span> <Badge tone={task.state === 'Blocked' ? 'warning' : task.state === 'Done' ? 'success' : 'neutral'} size="xs">{task.state}</Badge></li>)}</ul>
+        </details>) : <p>No plan supplied.</p>}
+      </section>}
+      {wants('message-queue') && <section class="tui-frame tui-cell-inset tui-flow" aria-label="Message queue" data-tuile-group>
+        <p class="tui-type-heading">Message queue</p>
+        <ul class="tuile-list">{queue.map((entry) => <li data-tuile-entry class="queue-row">
+          <div><span>{entry.text}</span>{entry.detail && <> <span class="tui-type-meta text-terminal-muted">{entry.detail}</span></>}</div>
+          <Button size="sm" variant="outline" disabled data-tuile-enhance data-tuile-remove={entry.id} data-tuile-kind="message" aria-label={'Remove queued message ' + entry.text}>Remove</Button>
+        </li>)}</ul>
+        <p data-tuile-empty hidden={queue.length > 0}>No queued messages.</p>
+      </section>}
+    </div>
+  </div>
+  {wants('mode-badge') && <div class="tui-inline-flow" aria-label="Composer mode" role="group">
+    <span class="tui-type-meta">Mode</span><Badge tone={status ? modeTone : 'neutral'}>{status?.mode ?? 'Not set'}</Badge>
+  </div>}
+  {wants('suggestions') && <section aria-label="Suggestions" class="tui-frame tui-cell-inset tui-flow">
+    <p class="tui-type-heading">Suggestions</p>
+    {suggestions.length ? <ul class="chip-list tuile-list">{suggestions.map((item) => <li><Button size="sm" variant="outline" disabled data-tuile-enhance data-tuile-insert={item}>{item}</Button></li>)}</ul> : <p>No suggestions supplied.</p>}
+  </section>}
+  {wants('attachment-chips') && <section aria-label="Attachments" class="tui-frame tui-cell-inset tui-flow" data-tuile-group>
+    <p class="tui-type-heading">Attachments</p>
+    <ul class="chip-list tuile-list">{attachments.map((entry) => <li data-tuile-entry class="attachment-chip">
+      <span>{entry.text}{entry.detail && <> <span class="tui-type-meta text-terminal-muted">{entry.detail}</span></>}</span>
+      <Button size="sm" variant="outline" disabled data-tuile-enhance data-tuile-remove={entry.id} data-tuile-kind="attachment" aria-label={'Remove attachment ' + entry.text}><span aria-hidden="true">×</span></Button>
+    </li>)}</ul>
+    <p data-tuile-empty hidden={attachments.length > 0}>No attachments.</p>
+  </section>}
+  {desk && <label class="tui-frame tui-cell-inset tui-flow">
+    <span class="tui-type-heading">Draft prompt</span>
+    <textarea class="tui-control w-full" rows="3" data-tuile-draft>{prompt}</textarea>
+    <span class="tui-type-meta text-terminal-muted">Local draft only. Nothing is sent.</span>
+  </label>}
+  {wants('harness-status') && <div class="status-line tui-frame tui-cell-inset" aria-label="Harness status" role="group">
+    {status ? <>
+      <Badge tone={modeTone}>{status.mode}</Badge>
+      {status.model && <span>{status.model}</span>}
+      {status.branch && <span>Branch: {status.branch}</span>}
+      {ratio !== undefined && <label class="tui-inline-flow">Context {Math.round(ratio * 100)}% <meter min="0" max="1" value={ratio}></meter></label>}
+      {status.tokens !== undefined && <span>{status.tokens.toLocaleString('en-US')} tokens</span>}
+      {status.cost !== undefined && <span>{usd.format(status.cost)}</span>}
+      {status.queued !== undefined && <span>{status.queued} queued</span>}
+      {status.busy && <span>Busy</span>}
+    </> : <span>No status supplied.</span>}
+  </div>}
+  <p class="tui-type-meta" data-tuile-status role="status">No local actions yet.</p>
+</tui-tuile-composer>
+
+<script>
+  class TuiTuileComposer extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      if (this.controller) return;
+      const { signal } = this.controller = new AbortController();
+      const draft = this.querySelector<HTMLTextAreaElement>('[data-tuile-draft]');
+      const out = this.querySelector<HTMLElement>('[data-tuile-status]');
+      const announce = (message: string) => { if (out) out.textContent = message; };
+      const request = (intent:string, value:unknown) => this.dispatchEvent(new CustomEvent('tui-composer-intent',{ bubbles:true, cancelable:true, detail:{intent,value} }));
+      this.querySelectorAll<HTMLButtonElement>('[data-tuile-enhance]').forEach(el => { el.disabled = false; });
+      this.querySelectorAll<HTMLElement>('[data-tuile-search-wrap]').forEach(el => { el.hidden = false; });
+      this.addEventListener('input', (event) => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement) || !input.matches('[data-tuile-search]')) return;
+        const picker = input.closest<HTMLDetailsElement>('[data-tuile-picker]');
+        const query = input.value.trim().toLowerCase().replace(/^[/@]/,'');
+        let count = 0;
+        picker?.querySelectorAll<HTMLElement>('[data-tuile-choice]').forEach(row => {
+          const text = (row.textContent ?? '').toLowerCase();
+          let at = 0;
+          for (const char of text) if (char === query[at]) at++;
+          row.hidden = at !== query.length;
+          if (!row.hidden) count++;
+        });
+        const empty = picker?.querySelector<HTMLElement>('[data-tuile-no-match]');
+        if (empty) empty.hidden = count !== 0;
+      }, { signal });
+      this.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+        const picker = event.target instanceof HTMLElement ? event.target.closest<HTMLDetailsElement>('[data-tuile-picker]') : null;
+        if (!picker?.open) return;
+        const input = picker.querySelector<HTMLInputElement>('[data-tuile-search]');
+        const choices = [...picker.querySelectorAll<HTMLButtonElement>('[data-tuile-choice]:not([hidden]) button')];
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          picker.open = false;
+          picker.querySelector('summary')?.focus();
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          const active = choices.findIndex(button => button === event.target);
+          if (event.target !== input && active === -1) return;
+          event.preventDefault();
+          if (event.key === 'ArrowDown') choices[Math.min(active + 1, choices.length - 1)]?.focus();
+          else if (active > 0) choices[active - 1]?.focus();
+          else input?.focus();
+        }
+      }, { signal });
+      this.addEventListener('click', (event) => {
+        const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-tuile-insert],button[data-tuile-remove]') : null;
+        if (!button || button.disabled || !this.contains(button)) return;
+        const { tuileInsert: insert, tuileRemove: remove, tuileKind: kind } = button.dataset;
+        if (insert !== undefined && request('select', insert)) {
+          if (draft) {
+            const at = draft.selectionStart;
+            draft.setRangeText(insert + ' ', at, draft.selectionEnd, 'end');
+            draft.dispatchEvent(new Event('input', { bubbles:true }));
+            draft.focus();
+          }
+          announce((draft ? 'Inserted ' : 'Selected ') + insert);
+        } else if (remove !== undefined && request('remove', { id: remove, kind })) {
+          const group = button.closest<HTMLElement>('[data-tuile-group]');
+          const row = button.closest<HTMLElement>('[data-tuile-entry]');
+          row?.remove();
+          const next = group?.querySelector<HTMLButtonElement>('[data-tuile-remove]');
+          const empty = group?.querySelector<HTMLElement>('[data-tuile-empty]');
+          if (empty) empty.hidden = !!next;
+          announce(kind === 'attachment' ? 'Attachment removed.' : 'Queued message removed.');
+          if (next) next.focus();
+          else if (empty) { empty.tabIndex = -1; empty.focus(); }
+        }
+      }, { signal });
+      this.addEventListener('submit', (event) => {
+        if (!(event.target instanceof HTMLFormElement) || !event.target.hasAttribute('data-tuile-question')) return;
+        event.preventDefault();
+        const values = new FormData(event.target).getAll('answer');
+        if (values.length && request('answer', values)) announce('Answer selected locally.');
+        else if (!values.length) announce('Select at least one answer.');
+      }, { signal });
+    }
+    disconnectedCallback() { this.controller?.abort(); this.controller = undefined; }
+  }
+  if (!customElements.get('tui-tuile-composer')) customElements.define('tui-tuile-composer', TuiTuileComposer);
+</script>
+
+<style>
+  tui-tuile-composer { display:block; min-inline-size:0; overflow-wrap:anywhere; container-type:inline-size; }
+  .composer-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--tui-space-3); }
+  .composer-column { min-inline-size:0; }
+  .composer-column:empty { display:none; }
+  .tuile-list { display:grid; gap:var(--tui-space-1); list-style:none; padding:0; margin:0; }
+  .picker-content { margin-block-start:var(--tui-space-2); }
+  .picker-content > ul { max-block-size:18lh; overflow:auto; padding:var(--tui-space-1); }
+  .picker-choice { display:block; text-align:start; inline-size:100%; white-space:normal; }
+  .picker-choice > code { margin-inline-end:var(--tui-space-2); }
+  .choice-detail { display:block; }
+  .choice-row, .queue-row, .attachment-chip, .status-line { display:flex; flex-wrap:wrap; align-items:center; gap:var(--tui-space-2); }
+  .choice-row { align-items:flex-start; padding-block:var(--tui-space-1); }
+  .queue-row { justify-content:space-between; border-block-start:var(--tui-semantic-border-normal) solid var(--tui-line); padding-block:var(--tui-space-1); }
+  .chip-list { display:flex; flex-wrap:wrap; }
+  .attachment-chip { border:var(--tui-semantic-border-normal) solid var(--tui-line); padding:var(--tui-space-1); }
+  .phase-tasks { padding-inline-start:var(--tui-space-2); }
+  .status-line { background:var(--tui-raised); }
+  [hidden] { display:none; }
+  @container (min-width:50rem) { .composer-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+</style>

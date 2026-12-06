@@ -1,5 +1,20 @@
 import { expect, test } from '@playwright/test';
 
+const composerSlugs = new Set(
+  [
+    'composer-desk',
+    'slash-menu',
+    'mention-picker',
+    'attachment-chips',
+    'mode-badge',
+    'harness-status',
+    'question-card',
+    'plan-view',
+    'message-queue',
+    'suggestions',
+  ].map((id) => 'tuile-' + id),
+);
+
 test('Tuile console supports scoped keyboard and local actions', async ({ page }) => {
   await page.goto('/blocks/tuile-operations-console/');
   await expect(page.getByText('OPS / RELEASE DESK')).toBeVisible();
@@ -23,7 +38,9 @@ test('Tuile console supports scoped keyboard and local actions', async ({ page }
 test('Tuile recipes have catalog entries and reflow without scripting', async ({ browser, request }) => {
   const response = await request.get('/block-catalog.json');
   expect(response.ok()).toBeTruthy();
-  const entries = (await response.json()).blocks.filter(({ slug }) => slug.startsWith('tuile-'));
+  const entries = (await response.json()).blocks.filter(
+    ({ slug }) => slug.startsWith('tuile-') && !composerSlugs.has(slug),
+  );
   expect(entries).toHaveLength(13);
   for (const entry of entries) {
     const res = await request.get(entry.registryUrl);
