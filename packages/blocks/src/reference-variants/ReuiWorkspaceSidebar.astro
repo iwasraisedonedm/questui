@@ -1,0 +1,76 @@
+---
+type Kind='switcher'|'rail'|'docs'|'inspector'|'filter';
+type Entry={label:string;href:string;mark?:string;current?:boolean;note?:string};
+type LinkGroup={label:string;links:Entry[];open?:boolean};
+type Workspace={id:string;label:string;groups:LinkGroup[]};
+interface Props{kind?:Kind;label?:string;groups?:LinkGroup[];workspaces?:Workspace[];active?:string;loading?:boolean;
+ fields?:{label:string;value:string}[]}
+const kindDefault = 'docs' as Kind;
+const {kind=kindDefault,label='Workspace',groups=[],workspaces=[],active,loading=false,fields=[]}=Astro.props;
+const selected=workspaces.find(w=>w.id===active)??workspaces[0];
+---
+<aside aria-label={label} class="tui-frame tui-cell-inset tui-flow sidebar" data-reui-sidebar data-kind={kind}>
+ {kind!=='rail'&&<h3 class="tui-type-heading">{label}</h3>}
+ {kind==='switcher'&&selected&&<>
+   <label class="tui-field" data-workspace-picker hidden><span>Switch workspace</span>
+     <select class="tui-control" aria-label="Switch workspace">{workspaces.map(w=><option value={w.id} selected={w===selected}>{w.label}</option>)}</select>
+   </label>
+   <nav aria-label={label+' links'} class="tui-flow">
+     {workspaces.map(w=><div data-workspace-links={w.id} class="tui-flow">
+       <strong>{w.label}</strong><ul class="tui-flow">{w.groups.flatMap(g=>g.links).map(l=><li><a href={l.href} aria-current={l.current?'page':undefined}>{l.label}</a></li>)}</ul>
+     </div>)}
+   </nav>
+ </>}
+ {kind==='rail'&&<nav aria-label="Primary links"><ul class="tui-flow">{groups.flatMap(g=>g.links).map(l=><li>
+   <a class="tui-contract-control rail-link" href={l.href} aria-label={l.label} title={l.label} aria-current={l.current?'page':undefined}><span aria-hidden="true">{l.mark??l.label.slice(0,1)}</span></a>
+ </li>)}</ul></nav>}
+ {kind==='docs'&&<nav aria-label="Documentation links" class="tui-flow">{groups.map(g=><details open={g.open||undefined}>
+  <summary>{g.label}</summary><ul class="nested tui-flow">{g.links.map(l=><li><a href={l.href} aria-current={l.current?'page':undefined}>{l.label}</a></li>)}</ul>
+ </details>)}</nav>}
+ {kind==='inspector'&&<><dl class="inspector tui-flow">{fields.map(field=><div><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl><slot /></>}
+ {kind==='filter'&&<>
+   {!loading&&<label class="tui-field" data-filter-control hidden><span>Filter projects</span><input type="search" class="tui-control" aria-label="Filter projects" /></label>}
+   <div aria-busy={loading?'true':undefined}>
+     {loading?<ul aria-hidden="true" class="tui-flow"><li class="loading-line"></li><li class="loading-line"></li><li class="loading-line"></li></ul>:
+      <nav aria-label="Projects"><ul class="tui-flow">{groups.flatMap(g=>g.links).map(l=><li data-filter-link><a href={l.href} aria-current={l.current?'page':undefined}>{l.label}</a></li>)}</ul></nav>}
+   </div>
+   <p class="tui-type-meta" role="status" data-sidebar-status>{loading?'Loading projects.':groups.flatMap(g=>g.links).length+' projects.'}</p>
+ </>}
+</aside>
+<script>
+ for(const root of document.querySelectorAll('[data-reui-sidebar]')){
+  const picker=root.querySelector<HTMLElement>('[data-workspace-picker]');
+  const select=picker?.querySelector('select');
+  if(picker&&select){
+   const sync=()=>{for(const group of root.querySelectorAll<HTMLElement>('[data-workspace-links]'))group.hidden=group.dataset.workspaceLinks!==select.value;};
+   picker.hidden=false;select.addEventListener('change',sync);sync();
+  }
+  const search=root.querySelector<HTMLInputElement>('input[type=search]');
+  const status=root.querySelector('[data-sidebar-status]');
+  if(search&&status){
+   const control=root.querySelector<HTMLElement>('[data-filter-control]');
+   if(control)control.hidden=false;
+   const links=[...root.querySelectorAll<HTMLElement>('[data-filter-link]')];
+   search.addEventListener('input',()=>{
+    const q=search.value.trim().toLocaleLowerCase();
+    for(const li of links)li.hidden=!(li.textContent??'').toLocaleLowerCase().includes(q);
+    const count=links.filter(li=>!li.hidden).length;
+    status.textContent=count===0?'No matching projects.':count===1?'1 project.':count+' projects.';
+   });
+  }
+ }
+</script>
+<style>
+ .sidebar{inline-size:min(30ch,100%);align-content:start;overflow-wrap:anywhere;}
+ [data-kind=rail]{inline-size:max-content;max-inline-size:100%;}
+ .rail-link{min-inline-size:3ch;justify-content:center;}
+ nav a{min-block-size:var(--tui-control-sm);display:inline-flex;align-items:center;text-decoration:underline;}
+ [aria-current=page]{color:var(--tui-accent);font-weight:600;}
+ summary{cursor:pointer;min-block-size:var(--tui-control-sm);}
+ .nested{margin-inline-start:var(--tui-space-2);padding-inline-start:var(--tui-space-2);border-inline-start:var(--tui-geometry-border) solid var(--tui-line);}
+ .inspector>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--tui-space-2);border-block-end:var(--tui-geometry-border) solid var(--tui-line);}
+ .inspector dt{color:var(--tui-muted);}
+ .loading-line{block-size:1lh;inline-size:85%;background:var(--tui-raised);}
+ .loading-line:nth-child(2){inline-size:60%;}
+ [hidden]{display:none!important;}
+</style>

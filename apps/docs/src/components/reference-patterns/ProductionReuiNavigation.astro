@@ -1,0 +1,66 @@
+---
+import LinkNav from '../../../../../packages/blocks/src/reference-variants/ReuiNavDisclosure.astro';
+import Sidebar from '../../../../../packages/blocks/src/reference-variants/ReuiWorkspaceSidebar.astro';
+import MenuBar from '../../../../../packages/ui/src/components/MenuBar.astro';
+import type { ComponentProps } from 'astro/types';
+import {reuiMenuDefaults} from '../../../../../packages/blocks/src/reference-variants/reui-navigation-presets.mjs';
+interface Props{family:string;kind:string}
+const {family,kind}=Astro.props;
+const navKind=kind as ComponentProps<typeof LinkNav>['kind'];
+const sideKind=kind as ComponentProps<typeof Sidebar>['kind'];
+const menus=reuiMenuDefaults[kind as keyof typeof reuiMenuDefaults] as ComponentProps<typeof MenuBar>['actionGroups'];
+const navs=[
+ {label:kind==='followup'?'Industries':kind==='icons'?'Status':kind==='grid'?'Components':'Getting started',open:true,links:[
+  {label:'Library',description:'Browse the component catalog',href:'/catalog/',mark:'+'},
+  {label:'Design system',description:'Inspect theme roles and layouts',href:'/design-system/',mark:'□'},
+  ...(kind==='grid'?[{label:'Blocks',description:'Explore shared layouts',href:'/blocks/'},{label:'Reference patterns',description:'Inspect source-matched examples',href:'/reference-patterns/'}]:[]),
+ ],more:{label:'Learn more',href:'/operations-guide/'}},
+ ...(kind==='basic'?[{label:'Examples',links:[{label:'Reference variants',href:'/reference-variants/',current:true}]}]:[]),
+];
+const groups=[
+ {label:'Getting started',open:true,links:[
+  {label:'Catalog',href:'/catalog/',mark:'C'},{label:'Blocks',href:'/blocks/',mark:'B'},
+ ]},
+ {label:'References',open:false,links:[
+  {label:'Reference variants',href:'/reference-variants/',mark:'R',current:true},{label:'Design system',href:'/design-system/',mark:'D'},
+ ]},
+];
+const workspaces=[
+ {id:'design',label:'Design workspace',groups:groups.slice(0,1)},
+ {id:'docs',label:'Docs workspace',groups:groups.slice(1)},
+];
+const filtered=[{label:'Projects',links:[
+ {label:'Release notes',href:'/reference-patterns/'},{label:'Operations manual',href:'/operations-guide/'},{label:'Visual inventory',href:'/catalog/'},
+]}];
+---
+{family==='navigation-menu'?<LinkNav kind={navKind} groups={navs} direct={{label:'Docs',href:'/operations-guide/'}}/>:
+ family==='sidebar'?(kind==='filter'?<div class="tui-flow">
+   <Sidebar kind="filter" label="Projects" groups={filtered}/><Sidebar kind="filter" label="Loading example" loading/>
+ </div>:<Sidebar kind={sideKind} label={kind==='inspector'?'Issue inspector':'Workspace'} {groups} {workspaces} fields={[
+   {label:'Status',value:'In review'},{label:'Owner',value:'Design systems'},{label:'Priority',value:'Normal'},
+ ]}><a class="underline" href="/reference-patterns/">Inspect reference patterns</a></Sidebar>):
+ <tui-reui-menubar-preview class="tui-frame tui-cell-inset tui-flow">
+  <MenuBar label="Workspace menus" actionGroups={menus}/>
+  <p role="status" class="tui-type-meta" data-menu-result>Local preview. No workspace changes.</p>
+ </tui-reui-menubar-preview>}
+<script>
+ class TuiReuiMenubarPreview extends HTMLElement {
+  #connection?:AbortController;
+  connectedCallback(){
+   if(this.#connection)return;
+   const status=this.querySelector('[data-menu-result]');
+   if(!status)return;
+   this.#connection=new AbortController();
+   this.addEventListener('questui:menu-action',event=>{
+    if(!(event instanceof CustomEvent))return;
+    const {name,value,checked}=event.detail;
+    status.textContent=name==='display'?value+(checked?' enabled.':' disabled.'):name==='theme'?'Preview theme choice: '+value+'.':'Selected local command: '+value+'.';
+   },{signal:this.#connection.signal});
+  }
+  disconnectedCallback(){this.#connection?.abort();this.#connection=undefined;}
+ }
+ if(!customElements.get('tui-reui-menubar-preview'))customElements.define('tui-reui-menubar-preview',TuiReuiMenubarPreview);
+</script>
+<style>
+ tui-reui-menubar-preview{display:grid;min-inline-size:0;overflow-wrap:anywhere;}
+</style>

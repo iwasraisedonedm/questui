@@ -3,7 +3,7 @@ import type {HTMLAttributes} from 'astro/types';
 type Own={groups?:{label:string;items:{label:string;href:string}[]}[]; actionGroups?:MenuActionGroup[]; label?:string};
 type Props=Omit<HTMLAttributes<'nav'>,keyof Own>&Own;
 const {groups=[],actionGroups,label='Application menus',class:className,...attributes}=Astro.props;
-type EntryLabel = {label:string;disabled?:boolean;shortcut?:string};
+type EntryLabel = {label:string;disabled?:boolean;shortcut?:string;marker?:string};
 type MenuAction =
   | {kind:'heading';label:string}
   | {kind:'separator'}
@@ -55,7 +55,7 @@ const nativeActions=(items:MenuAction[]):Extract<MenuAction,{kind:'link'|'submit
         return <li role="none">
           {item.kind==='link'&&!item.disabled
           ? <a role="menuitem" tabindex="-1" data-app-item href={item.href} download={item.download?'':undefined}>
-              <span>{item.label}</span>{item.shortcut&&<kbd aria-hidden="true">{item.shortcut}</kbd>}
+              {item.marker&&<span class="tui-app-marker" aria-hidden="true">{item.marker}</span>}<span>{item.label}</span>{item.shortcut&&<kbd aria-hidden="true">{item.shortcut}</kbd>}
             </a>
           : <button type={item.kind==='submit'?'submit':'button'} role={role} tabindex="-1" data-app-item id={trigger}
               form={item.kind==='submit'?item.form:undefined} name={item.kind==='submit'?item.name:undefined}
@@ -64,7 +64,7 @@ const nativeActions=(items:MenuAction[]):Extract<MenuAction,{kind:'link'|'submit
               aria-checked={tick?!!item.checked:undefined} data-app-child={child}
               data-app-action={action} data-app-value={'value' in item?item.value:undefined}>
               {tick&&<span class="tui-app-check" aria-hidden="true">✓</span>}
-              <span>{item.label}</span>
+              {item.marker&&<span class="tui-app-marker" aria-hidden="true">{item.marker}</span>}<span>{item.label}</span>
               {child&&<span class="tui-app-caret" aria-hidden="true">›</span>}
               {item.shortcut&&<kbd aria-hidden="true">{item.shortcut}</kbd>}
             </button>}
@@ -119,6 +119,7 @@ const nativeActions=(items:MenuAction[]):Extract<MenuAction,{kind:'link'|'submit
   }
   .tui-app-popup [aria-disabled=true] { color:var(--tui-muted); cursor:not-allowed; }
   .tui-app-popup kbd,.tui-app-caret { margin-inline-start:auto; flex:none; color:var(--tui-muted); }
+  .tui-app-marker { inline-size:1.25ch; flex:none; color:var(--tui-muted); }
   .tui-app-check { inline-size:1.25ch; flex:none; visibility:hidden; }
   [aria-checked=true]>.tui-app-check { visibility:visible; color:var(--tui-accent); }
   .tui-app-heading { padding:var(--tui-space-1) var(--tui-space-2); color:var(--tui-muted); font-size:var(--tui-type-xs); }
