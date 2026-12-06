@@ -329,3 +329,24 @@ named pane, real fragment links and caller-owned `sections`. The active
 link follows the pane without moving focus. Normal activation scrolls the
 local pane without changing the page URL; without script, the links still
 act as native fragments. The installer includes the native dependency.
+
+## ReUI navigation surfaces
+
+All four [Navigation Menu](/reference-variants/#reui-navigation-menu-1),
+five [Sidebar](/reference-variants/#reui-sidebar-1), and five
+[Menubar](/reference-variants/#reui-menubar-1) examples have an exact
+single-file Astro installer and an individual rendered specimen.
+
+Website navigation is ordinary links in native disclosures, with Escape
+dismissal and focus return as an enhancement. The grid, decorative marks,
+and learn-more link change the presentation, not the link semantics.
+Sidebars are named regions: workspace selection and search affect only
+their local lists, while metadata, destinations, current location and
+loading are caller-owned. Without script, workspace and project links
+remain available; documentation disclosures remain native.
+
+Application menubars use the canonical keyboard-operated MenuBar recipe
+with source-specific defaults. Native link and submit entries have a
+disclosure fallback. Host-provided actions, checkboxes and radios emit
+`questui:menu-action`; a local visual selection is not a persisted setting.
+The demos do not open, edit, save or delete workspace content.

@@ -1,0 +1,58 @@
+---
+type Kind='basic'|'grid'|'icons'|'followup';
+type Link={label:string;href:string;description?:string;mark?:string;current?:boolean};
+type Group={label:string;links:Link[];open?:boolean;more?:Link};
+interface Props{kind?:Kind;label?:string;groups?:Group[];direct?:Link}
+const kindDefault = 'basic' as Kind;
+const {kind=kindDefault,label='Workspace resources',groups=[],direct}=Astro.props;
+const family='reui-nav-'+crypto.randomUUID();
+---
+<tui-reui-link-nav class="tui-frame tui-cell-inset">
+ <nav aria-label={label} class="nav-groups" data-kind={kind}>
+ {groups.map(group=><details name={family} open={group.open||undefined}>
+   <summary class="tui-contract-control">{group.label}</summary>
+   <div class="tui-frame tui-cell-inset tui-flow link-panel">
+    <ul class="link-list" role="list">{group.links.map(item=><li>
+      <a class="tui-cell-inset link-item" href={item.href} aria-current={item.current?'page':undefined}>
+        {kind==='icons'&&item.mark&&<span class="link-mark" aria-hidden="true">{item.mark}</span>}
+        <span><strong>{item.label}</strong>{item.description&&<span class="tui-type-meta text-terminal-muted link-desc">{item.description}</span>}</span>
+      </a>
+    </li>)}</ul>
+    {kind==='followup'&&group.more&&<a class="tui-contract-control justify-self-start" href={group.more.href}>{group.more.label}</a>}
+   </div>
+ </details>)}
+ {direct&&<a class="tui-contract-control" href={direct.href} aria-current={direct.current?'page':undefined}>{direct.label}</a>}
+ </nav>
+</tui-reui-link-nav>
+<script>
+ class TuiReuiLinkNav extends HTMLElement{
+  #connection?:AbortController;
+  connectedCallback(){
+   if(this.#connection)return;
+   this.#connection=new AbortController();
+   this.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||!(e.target instanceof Element))return;
+    const open=e.target.closest<HTMLDetailsElement>('details[open]');
+    if(!open||open.closest('tui-reui-link-nav')!==this)return;
+    e.preventDefault();open.open=false;open.querySelector<HTMLElement>(':scope > summary')?.focus();
+   },{signal:this.#connection.signal});
+  }
+  disconnectedCallback(){this.#connection?.abort();this.#connection=undefined;}
+ }
+ if(!customElements.get('tui-reui-link-nav'))customElements.define('tui-reui-link-nav',TuiReuiLinkNav);
+</script>
+<style>
+ tui-reui-link-nav{display:block;min-inline-size:0;overflow-wrap:anywhere;}
+ .nav-groups{display:flex;align-items:flex-start;flex-wrap:wrap;gap:var(--tui-space-2);}
+ details{min-inline-size:0;max-inline-size:100%;}
+ .link-panel{margin-block-start:var(--tui-space-1);}
+ .link-list{display:grid;gap:var(--tui-space-1);}
+ [data-kind=grid] .link-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,15ch),1fr));}
+ [data-kind=grid] details[open]{flex-basis:100%;}
+ .link-item{display:flex;gap:var(--tui-space-2);min-block-size:var(--tui-control-sm);border-block-end:var(--tui-geometry-border) solid var(--tui-line);}
+ .link-item:is(:hover,:focus-visible){background:var(--tui-raised);}
+ .link-item strong{text-decoration:underline;}
+ .link-desc{display:block;}
+ .link-mark{color:var(--tui-accent);align-self:start;min-inline-size:2ch;}
+ [aria-current=page]{color:var(--tui-accent);}
+</style>

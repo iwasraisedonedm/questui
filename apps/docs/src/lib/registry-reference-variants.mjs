@@ -36,9 +36,12 @@ import { hamurCloseoutPresets } from '../../../../packages/blocks/src/reference-
 
 import { reuiScrollPresets } from '../../../../packages/blocks/src/reference-variants/reui-scroll-presets.mjs';
 
+import { reuiMenuDefaults, reuiNavigationPresets } from '../../../../packages/blocks/src/reference-variants/reui-navigation-presets.mjs';
+
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...reuiNavigationPresets.map(preset=>({...preset,reuiNavigation:true,name:'variant-'+preset.id})),
   ...reuiScrollPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurCloseoutPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurWorkspaceNavPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
@@ -112,6 +115,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurWorkspace = 'hamurWorkspace' in recipe;
   const hamurCloseout = 'hamurCloseout' in recipe;
   const reuiScroll = 'reuiScroll' in recipe;
+  const reuiNavigation = 'reuiNavigation' in recipe;
   const hamurText = 'hamurText' in recipe;
   const hamurUtility = 'hamurUtility' in recipe;
   const hamurOverlay = 'hamurOverlay' in recipe;
@@ -122,7 +126,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -133,7 +137,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
-      : reuiScroll ? recipe.description
+      : reuiScroll || reuiNavigation ? recipe.description
       : hamurCloseout ? 'Install this source-matched Astro recipe with the shared theme and its native dependencies.'
       : hamurFile || hamurMenu || hamurHint || hamurWorkspace ? recipe.description
       : hamurNavigation ? 'Caller-owned pagination, native scroll regions and keyboard tabs.'
@@ -163,6 +167,26 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('reuiNavigation' in recipe) {
+    const descriptor = referenceVariantDescriptor(recipe);
+    const entry = descriptor.files[0];
+    const menu=recipe.family==='menubar';
+    const file=menu?'packages/ui/src/components/MenuBar.astro'
+      :source+(recipe.family==='sidebar'?'ReuiWorkspaceSidebar.astro':'ReuiNavDisclosure.astro');
+    const raw=await readFile(resolve(root,file),'utf8');
+    let content;
+    if(menu){
+      const defaults=reuiMenuDefaults[/** @type {keyof typeof reuiMenuDefaults} */ (recipe.kind)];
+      const baseline="groups=[],actionGroups,label='Application menus'";
+      if(!defaults||!raw.includes(baseline))throw Error('Missing ReUI menubar recipe: '+recipe.id);
+      content=raw.replace(baseline,'groups=[],actionGroups = '+JSON.stringify(defaults)+" as MenuActionGroup[],label='Workspace menus'");
+    }else{
+      const baseline=recipe.family==='sidebar' ? "const kindDefault = 'docs'" : "const kindDefault = 'basic'";
+      if(!raw.includes(baseline))throw Error('Missing ReUI navigation recipe: '+recipe.id);
+      content=raw.replace(baseline,'const kindDefault = '+JSON.stringify(recipe.kind));
+    }
+    return {...descriptor,files:[{...entry,content}]};
+  }
   if ('reuiScroll' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const entry = descriptor.files[0];
