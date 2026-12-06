@@ -522,3 +522,20 @@ enforces 280 characters natively, keeps an accurate visible count while
 enhanced, and grows to fit within a bounded region. Browsers without
 `field-sizing` use a local resize fallback. Without JavaScript the
 textarea, description and native length limit still work.
+
+## ReUI Stepper
+
+[Stepper 1–18](/reference-variants/#reui-stepper-1) includes numbered
+guides, state and progress treatments, vertical layouts, route stops and a
+locally browsable timeline. Stages are ordinary buttons in an ordered
+navigation list, with `aria-current="step"` marking the active stage.
+Direct selection retains button focus; Previous, Next and Finish move
+focus to the new heading. Without JavaScript, the canonical Stepper and
+all stage details appear in reading order.
+
+Supply `steps`, `initial` and, for an illustrated processing state, a
+`loading` stage index. Interactive selections emit the cancelable
+`questui:step-change` event with `detail.step` and `detail.previous`.
+An integrator may prevent the default, then set `data-current` after
+its own checks. A finish panel completes the local walkthrough only.
+No backend operation, elapsed progress, delivery or payment is inferred.
