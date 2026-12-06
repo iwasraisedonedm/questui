@@ -370,3 +370,20 @@ prevent the event's default when the host needs to own the visible update.
 The sample queue shows illustrative states and can return the failed sample to
 Queued. Nothing sends, uploads, retries a network request, or cancels a server job
 without a host handler.
+
+## ReUI File Upload
+
+All ten pinned [File Upload variants](/reference-variants/#reui-file-upload-1)
+have dedicated single-file Astro installers: Basic, Avatar, Drag & Drop, Gallery,
+Progress List, Table, Product Images, Sortable Images, Preview Cards, and Cover
+Image. The named native input remains usable without JavaScript. With enhancement,
+drop, removal, and reorder update the same file list a multipart form submits.
+A new selection replaces the previous selection. Use Earlier or Later to reorder
+without dragging. The product layout uses the first file as its lead photo.
+
+Configure the field with `name`, `label`, `accept`, `maxFiles`, `maxBytes`,
+`form`, `required`, or `disabled`. Type, file count, and byte limits are client
+feedback; independently validate every upload on the server. Image previews use
+local object URLs and never start a transfer. The Progress List displays caller
+`transfers` supplied during rendering; its default values are labeled samples,
+not simulated upload completion. Keep progress and actual submission in your app.

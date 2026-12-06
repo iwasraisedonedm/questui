@@ -36,12 +36,14 @@ import { hamurCloseoutPresets } from '../../../../packages/blocks/src/reference-
 
 import { reuiScrollPresets } from '../../../../packages/blocks/src/reference-variants/reui-scroll-presets.mjs';
 
+import { reuiFileUploadPresets } from '../../../../packages/blocks/src/reference-variants/reui-file-upload-presets.mjs';
 import { reuiAttachmentPresets } from '../../../../packages/blocks/src/reference-variants/reui-attachment-presets.mjs';
 import { reuiMenuDefaults, reuiNavigationPresets } from '../../../../packages/blocks/src/reference-variants/reui-navigation-presets.mjs';
 
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...reuiFileUploadPresets.map(preset=>({...preset,reuiFileUpload:true,name:'variant-'+preset.id})),
   ...reuiAttachmentPresets.map(preset=>({...preset,reuiAttachment:true,name:'variant-'+preset.id})),
   ...reuiNavigationPresets.map(preset=>({...preset,reuiNavigation:true,name:'variant-'+preset.id})),
   ...reuiScrollPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
@@ -117,6 +119,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurWorkspace = 'hamurWorkspace' in recipe;
   const hamurCloseout = 'hamurCloseout' in recipe;
   const reuiScroll = 'reuiScroll' in recipe;
+  const reuiFileUpload = 'reuiFileUpload' in recipe;
   const reuiAttachment = 'reuiAttachment' in recipe;
   const reuiNavigation = 'reuiNavigation' in recipe;
   const hamurText = 'hamurText' in recipe;
@@ -129,7 +132,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -140,7 +143,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
-      : reuiScroll || reuiNavigation || reuiAttachment ? recipe.description
+      : reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload ? recipe.description
       : hamurCloseout ? 'Install this source-matched Astro recipe with the shared theme and its native dependencies.'
       : hamurFile || hamurMenu || hamurHint || hamurWorkspace ? recipe.description
       : hamurNavigation ? 'Caller-owned pagination, native scroll regions and keyboard tabs.'
@@ -170,6 +173,14 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('reuiFileUpload' in recipe) {
+    const descriptor = referenceVariantDescriptor(recipe);
+    const raw = await readFile(resolve(root, source + 'ReuiFileUpload.astro'), 'utf8');
+    const baseline = "const defaultKind = 'basic'";
+    if (!raw.includes(baseline)) throw Error('Missing ReUI upload default: ' + recipe.id);
+    const content = raw.replace(baseline, 'const defaultKind = ' + JSON.stringify(recipe.kind));
+    return {...descriptor,files:[{...descriptor.files[0],content}]};
+  }
   if ('reuiAttachment' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const raw = await readFile(resolve(root, source + 'ReuiAttachments.astro'), 'utf8');
