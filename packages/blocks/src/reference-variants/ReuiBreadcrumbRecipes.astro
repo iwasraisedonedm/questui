@@ -1,0 +1,61 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import BreadCrumbs from '../../../ui/src/components/BreadCrumbs.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Crumb={label:string;href?:string;glyph?:string;detail?:string;count?:number;iconOnly?:boolean};
+type Spec={label:string;mode?:string;separator?:string;items:Crumb[];overflow?:string[]};
+type Props=HTMLAttributes<'div'>&{spec?:Spec;items?:Crumb[]};
+const defaultSpec = {label:'Breadcrumb',items:[]} as Spec;
+const {spec=defaultSpec,items=spec.items,class:className,...attributes}=Astro.props;
+const {label,mode,separator='›',overflow=[]}=spec;
+const id='reui-trail-'+crypto.randomUUID();
+const mapped=items.map((crumb,i)=>({...crumb,current:i===items.length-1,href:crumb.href??'#'+id+'-'+i}));
+const decorated=mode==='decorated'||mode==='document';
+---
+<div {...attributes} class:list={['recipe',className]} data-mode={mode}>
+ {decorated?<nav aria-label={label} class="rich-trail"><ol role="list">
+   {mapped.map((crumb,i)=>{
+     const Entry=crumb.current?'span':'a';
+     return <li>
+       {i>0&&<span class="separator" aria-hidden="true">{separator}</span>}
+       <Entry class:list={['entry',crumb.iconOnly&&'icon-only']} href={crumb.current?undefined:crumb.href} aria-current={crumb.current?'page':undefined}>
+         {crumb.glyph&&<span aria-hidden="true" class="glyph">{crumb.glyph}</span>}
+         <span class:list={['stack',crumb.iconOnly&&'sr-only']}>{crumb.label}{crumb.detail&&<small>{crumb.detail}</small>}</span>
+         {crumb.count!==undefined&&<Badge signalTone="danger" treatment="outline" size="xs">{crumb.count}</Badge>}
+       </Entry>
+     </li>;
+   })}
+ </ol></nav>:mode==='dropdown'||mode==='ellipsis'?<BreadCrumbs items={mapped} {label} {separator}>
+   {mode==='dropdown'?<details slot="overflow"><summary><span aria-hidden="true">…</span><span class="sr-only">Show additional locations</span></summary>
+     <ul>{overflow.map((name,i)=><li><a href={'#'+id+'-extra-'+i}>{name}</a></li>)}</ul>
+   </details>:<span slot="overflow"><span aria-hidden="true">…</span><span class="sr-only">Intermediate levels omitted</span></span>}
+ </BreadCrumbs>:<BreadCrumbs items={mapped} {label} {separator}/>}
+ {items.filter((crumb,i)=>!crumb.href&&i<items.length-1).map(crumb=><p class="destination" id={id+'-'+items.indexOf(crumb)} tabindex="-1">Sample destination: {crumb.label}</p>)}
+ {overflow.map((name,i)=><p class="destination" id={id+'-extra-'+i} tabindex="-1">Sample destination: {name}</p>)}
+</div>
+<style>
+ .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;padding:var(--tui-space-1);font-size:var(--tui-type-xs)}
+ .recipe:is([data-mode=card],[data-mode=frame],[data-mode=document]){padding:var(--tui-space-2) 1ch;border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-panel)}
+ [data-mode=frame] :global(.tui-breadcrumbs){border:var(--tui-geometry-border) solid var(--tui-line);padding:.25lh .5ch;background:var(--tui-raised)}
+ [data-mode=buttons] :global(.trail-link),[data-mode=buttons] :global(.trail-label),.icon-only,summary{
+   border:var(--tui-geometry-border) solid var(--tui-control-line);padding:.25lh .5ch;min-block-size:var(--tui-control-sm);
+ }
+ .icon-only,summary{min-inline-size:3ch}
+ .rich-trail ol,.rich-trail li,.entry{display:flex;align-items:center;gap:.5ch;flex-wrap:wrap}
+ .rich-trail ol,details ul{margin:0;padding:0;list-style:none}
+ .rich-trail li{min-inline-size:0}
+ .entry{overflow-wrap:anywhere}
+ .entry[aria-current=page]{font-weight:700}
+ .glyph{display:inline-grid;place-items:center;min-inline-size:3ch;min-block-size:1lh;color:var(--tui-accent);background:var(--tui-raised);border:var(--tui-geometry-border) solid var(--tui-line)}
+ .stack{display:grid}
+ small,.separator,.destination{color:var(--tui-muted)}
+ details{min-inline-size:0}
+ summary{cursor:pointer}
+ details ul{border:var(--tui-geometry-border) solid var(--tui-line);padding:.25lh .5ch;background:var(--tui-panel)}
+ details a{display:inline-block;min-block-size:var(--tui-control-sm)}
+ .recipe :global(a:focus-visible),summary:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent)}
+ .destination{display:none;margin:0}
+ .destination:target{display:block}
+ @media(pointer:coarse){summary,.icon-only,details a{min-block-size:44px}}
+</style>
