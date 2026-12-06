@@ -654,3 +654,13 @@ becomes a square counter and label matrix in the terminal design.
 Dismissible and avatar badges provide a real named form action or a local
 dismiss/restore demonstration. Linked badges remain links. Initials,
 status marks and the flag use local markup without external assets.
+
+
+## ReUI Empty
+
+[All 20 Empty recipes](/reference-variants/#reui-empty-1) compose the
+canonical EmptyState with square terminal graphics and actionable local
+examples. Search queries a small fixture; file choices show filenames
+without upload; create actions preview drafts. Payment, message, event,
+team, integration, and automation examples do not make external changes.
+Progressively enhanced controls are hidden when scripts are disabled.
