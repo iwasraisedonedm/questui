@@ -741,3 +741,10 @@ square rules rather than shadow-dependent information.
 text available by pointer and keyboard. The notification and upgrade examples
 use native disclosures because their contents include links. The disabled action
 remains disabled, with a separate focusable explanation.
+
+## ReUI Sonner
+
+[All 21 Sonner recipes](/reference-variants/#reui-sonner-1) build on the
+canonical ToastStack. Preview positions are local to the example. Timed demos
+pause under a pointer or keyboard focus and offer a persistent alternative.
+Actions, upload progress, and promise settlement use only local sample data.
