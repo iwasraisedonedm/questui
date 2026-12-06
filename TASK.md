@@ -20,6 +20,7 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI dialogs and drawers: 33 pinned Alert Dialog, Dialog, Drawer, and Sheet overlays use native modal behavior.
 - [x] ReUI File Type: 15 pinned format labels and file workflows, including local resolution and export previews.
 - [x] ReUI Skeleton and Icon Stack: 16 pinned loading and decorative media patterns.
 - [x] ReUI Accordion and Collapsible: 21 pinned disclosures use native summary and details.

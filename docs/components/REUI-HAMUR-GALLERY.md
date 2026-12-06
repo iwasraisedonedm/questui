@@ -774,3 +774,10 @@ use inline terminal artwork, visible labels, and real local links where needed.
 [All 15 File Type recipes](/reference-variants/#reui-file-type-1) share a
 pure local filename and MIME resolver. The catalogue, queue, export picker,
 and attachment links use sample records only and send no data.
+
+## ReUI native overlays
+
+The [alert dialogs](/reference-variants/#reui-alert-dialog-1), [dialogs](/reference-variants/#reui-dialog-1),
+[drawers](/reference-variants/#reui-drawer-1), and [sheets](/reference-variants/#reui-sheet-1)
+share the native modal primitives, accessible names, keyboard dismissal, and
+focus return. Form and confirmation examples only change local preview state.
