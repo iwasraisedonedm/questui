@@ -36,6 +36,7 @@ import { hamurCloseoutPresets } from '../../../../packages/blocks/src/reference-
 
 import { reuiScrollPresets } from '../../../../packages/blocks/src/reference-variants/reui-scroll-presets.mjs';
 
+import { reuiBinaryPresets } from '../../../../packages/blocks/src/reference-variants/reui-binary-presets.mjs';
 import { reuiInputAddonPresets } from '../../../../packages/blocks/src/reference-variants/reui-input-addon-presets.mjs';
 import { reuiInputGroupPresets } from '../../../../packages/blocks/src/reference-variants/reui-input-group-presets.mjs';
 import { reuiInputPresets } from '../../../../packages/blocks/src/reference-variants/reui-input-presets.mjs';
@@ -50,6 +51,7 @@ import { reuiMenuDefaults, reuiNavigationPresets } from '../../../../packages/bl
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...reuiBinaryPresets.map(preset=>({...preset,reuiBinary:true,name:'variant-'+preset.id})),
   ...reuiInputAddonPresets.map(preset=>({...preset,reuiInputGroup:true,advancedAddon:true,name:'variant-'+preset.id})),
   ...reuiInputGroupPresets.map(preset=>({...preset,reuiInputGroup:true,name:'variant-'+preset.id})),
   ...reuiInputPresets.map(preset=>({...preset,reuiInput:true,name:'variant-'+preset.id})),
@@ -133,6 +135,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurWorkspace = 'hamurWorkspace' in recipe;
   const hamurCloseout = 'hamurCloseout' in recipe;
   const reuiScroll = 'reuiScroll' in recipe;
+  const reuiBinary = 'reuiBinary' in recipe;
   const reuiInputGroup = 'reuiInputGroup' in recipe;
   const reuiInput = 'reuiInput' in recipe;
   const reuiButtonGroup = 'reuiButtonGroup' in recipe;
@@ -151,7 +154,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -162,6 +165,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : reuiBinary ? 'A dedicated Astro checkbox or switch pattern with named native selections and local demo state.'
       : reuiInputGroup ? 'A dedicated native Astro input group with shared seams, labeled controls and caller-owned form data.'
       : reuiInput ? 'A dedicated form field or layout with native inputs, caller-owned values and the shared theme.'
       : reuiButtonGroup ? 'A dedicated Astro action-group recipe with native controls and its canonical source closure.'
@@ -196,6 +200,23 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('reuiBinary' in recipe) {
+    const descriptor = referenceVariantDescriptor(recipe);
+    const entry = descriptor.files[0];
+    const raw = await readFile(resolve(root, source + 'ReuiBinaryChoices.astro'), 'utf8');
+    const baseline = "const defaultSpec = {label:'Basic checkbox',mode:'plain',control:'checkbox',choices:[{label:'Basic checkbox',value:'enabled'}]} as Spec;";
+    if (!raw.includes(baseline)) throw Error('Missing binary-control recipe: ' + recipe.id);
+    let content = raw.replace(baseline, 'const defaultSpec = ' + JSON.stringify(recipe.spec) + ' as Spec;');
+    const closure = [];
+    for (const name of ['Checkbox','Switch','Tooltip','Button']) {
+      const imported = "'../../../ui/src/components/" + name + ".astro'";
+      if (!content.includes(imported)) throw Error('Missing binary-control component: ' + name);
+      const files = await emitRegistryModules(root, name, names);
+      closure.push(...files);
+      content = content.replace(imported, JSON.stringify(posix.relative(posix.dirname(entry.target), files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
   if ('reuiInputGroup' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const entry = descriptor.files[0];

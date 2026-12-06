@@ -488,3 +488,21 @@ The recipes never send requests, post comments, transmit files, publish drafts,
 change permissions, or call a model. Hosts may listen for an intent and own
 validation, confirmation and any actual operation. Read-only connection info
 does not claim to verify a remote endpoint.
+
+## ReUI Checkbox and Switch
+
+All [22 Checkbox](/reference-variants/#reui-checkbox-1) and
+[14 Switch](/reference-variants/#reui-switch-1) source IDs have dedicated Astro
+installers and individual screenshots. They reuse the canonical native
+Checkbox and Switch, including their labels, theme tokens, disabled states and
+keyboard behavior. Set `name` and `values` to reuse the recipes inside a
+host-owned form. Square geometry preserves the terminal contract;
+the task checkbox marks completion with a strike instead of relying on shape.
+
+Nested permissions use native fieldsets and scope-local check-all controls.
+Parent controls indicate the actual mixed state, change only enabled
+descendants, and do not submit values; only named checked leaves submit.
+Without enhancement, the leaves remain usable. The sign-out cleanup preview
+uses a cancel-first native dialog and updates only its local preference. It
+does not delete anything and stays disabled without enhancement. Payment and
+sharing examples do not execute external operations.
