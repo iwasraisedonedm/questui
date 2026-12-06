@@ -830,3 +830,9 @@ They complement the four existing grid filter installers.
 [Eleven field recipes](/reference-variants/#reui-field-1) use associated labels,
 terminal controls, and local form validation. [Eight command palettes](/reference-variants/#reui-command-1)
 use the canonical searchable palette with real local sample destinations.
+
+## ReUI Chart
+
+[All 25 charts](/reference-variants/#reui-chart-1) draw local example data
+with semantic captions, named values, and data tables or legends. Forecast
+values are explicit; animation respects reduced motion.

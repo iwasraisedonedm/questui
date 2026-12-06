@@ -1,0 +1,118 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import BarChart from '../../../ui/src/components/BarChart.astro';
+import AreaChart from '../../../ui/src/components/AreaChart.astro';
+import SeriesChart from '../../../ui/src/components/SeriesChart.astro';
+import DonutChart from '../../../ui/src/components/DonutChart.astro';
+import PieChart from '../../../ui/src/components/PieChart.astro';
+import RadarChart from '../../../ui/src/components/RadarChart.astro';
+
+type Spec={mode:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'bars'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode}=spec;
+const id='reui-chart-'+crypto.randomUUID();
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const observed=[38,54,45,67,58,79,85],comparison=[25,30,32,35,38,47,49];
+const daily=days.map((label,i)=>({label,value:observed[i]}));
+const paired=days.map((label,i)=>({label,values:{observed:observed[i],comparison:comparison[i]}}));
+const slices=[{label:'Builds',value:48},{label:'Reviews',value:28},{label:'Docs',value:16},{label:'Other',value:8}];
+const dimensions=['Coverage','Correctness','Latency','Clarity','Reach'].map((label,i)=>({label,value:[86,72,65,91,77][i],comparisonValue:[65,60,74,70,66][i]}));
+const bars:Record<string,{label:string;texture:'solid'|'hatched'|'dither'|'stepped'}>={
+ bars:{label:'Verified examples by day',texture:'solid'},stripe:{label:'Diagonal stripe bars',texture:'hatched'},dots:{label:'Dotted bars',texture:'dither'},
+ stripedSolid:{label:'Solid bars with patterned emphasis',texture:'hatched'},gradientDepth:{label:'Terminal depth bars',texture:'solid'},
+ gradient:{label:'Tonal gradient bars',texture:'solid'},iso:{label:'Isometric bars',texture:'solid'},dotsSolid:{label:'Dotted and solid bars',texture:'dither'},
+ duo:{label:'Duotone bars',texture:'solid'},mono:{label:'Animated monochrome bars',texture:'stepped'},horizontal:{label:'Horizontal throughput bars',texture:'solid'},
+};
+const series=[{key:'observed',label:'Frontend'},{key:'comparison',label:'Backend'}];
+const areaModes=['areaGradient','areaDot','areaCross'];
+const forecast=days.map((label,i)=>({label,values:{actual:i<=3?observed[i]:null,forecast:i>=3?observed[i]:null}}));
+const stackPoints=(values:number[])=>values.map((v,i)=>[18+44*i,128-v*1.05]);
+const lower=stackPoints(comparison),upper=stackPoints(comparison.map((value,i)=>value+observed[i]*.5));
+const step=stackPoints(observed);
+const polygon=(points:number[][])=>(points.map(pair=>pair.join(',')).join(' '));
+const stepped=step.map(([x,y],i)=>i===0?'M'+x+' '+y:'H'+x+'V'+y).join(' ');
+const total=slices.reduce((sum,row)=>sum+row.value,0);
+---
+<tui-reui-charts {...attributes} class:list={['chart-specimen',className]} data-chart-recipe={mode} style={'--chart-gradient:url(#'+id+'-gradient)'}>
+ {['areaGradient','radarGradient'].includes(mode)&&<svg class="chart-defs" aria-hidden="true" width="0" height="0" focusable="false"><defs>
+  <linearGradient id={id+'-gradient'} x1="0" x2="0" y1="0" y2="1">
+   <stop offset="0" stop-color="var(--tui-accent)" stop-opacity=".7"/><stop offset="1" stop-color="var(--tui-accent)" stop-opacity=".08"/>
+  </linearGradient>
+ </defs></svg>}
+ {bars[mode]?<BarChart label={bars[mode].label} data={daily} unit="examples" showScale orientation={mode==='horizontal'?'horizontal':'vertical'} texture={bars[mode].texture}/>
+ :mode==='grouped'?<SeriesChart label="Two daily datasets" {series} data={paired} presentation="grouped-bar" inspect unitLabel="examples" />
+ :areaModes.includes(mode)?<AreaChart label={mode==='areaGradient'?'Tonal area':mode==='areaDot'?'Emphasized measurements':'Crosshatch area'} data={daily} texture={mode==='areaCross'?'hatched':'solid'}/>
+ :mode==='areaStack'||mode==='areaStep'?<figure class="custom-plot">
+  <figcaption>{mode==='areaStack'?'Stacked sample activity':'Dotted step area'}</figcaption>
+  <svg viewBox="0 0 300 146" aria-hidden="true">
+   <defs><pattern id={id+'-dots'} width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0h2v2H0z" fill="var(--tui-accent)" /></pattern></defs>
+   <path d="M12 32H292M12 64H292M12 96H292M12 128H292" stroke="var(--tui-line)" fill="none"/>
+   {mode==='areaStep'?<><path d={stepped+' L282 128H18Z'} fill={'url(#'+id+'-dots)'} /><path d={stepped} fill="none" stroke="var(--tui-accent)" stroke-width="2" /></>
+   :<><polygon points={'18,128 '+polygon(lower)+' 282,128'} fill="var(--tui-success)" fill-opacity=".22"/>
+       <polygon points={polygon(upper)+' '+polygon([...lower].reverse())} fill="var(--tui-accent)" fill-opacity=".24"/>
+       <polyline points={polygon(upper)} fill="none" stroke="var(--tui-accent)" stroke-width="2" stroke-dasharray="4 3"/>
+       <polyline points={polygon(lower)} fill="none" stroke="var(--tui-success)" stroke-width="2"/></>}
+  </svg>
+  <details><summary>Data table</summary><table><thead><tr><th scope="col">Day</th>{mode==='areaStack'?<><th scope="col">Backend</th><th scope="col">Frontend contribution</th></>:<th scope="col">Observed</th>}</tr></thead>
+   <tbody>{daily.map((row,i)=><tr><th scope="row">{row.label}</th>{mode==='areaStack'?<><td>{comparison[i]}</td><td>{row.value*.5}</td></>:<td>{row.value}</td>}</tr>)}</tbody></table></details>
+ </figure>
+ :mode==='forecast'?<SeriesChart label="Observed and forecast activity" series={[{key:'actual',label:'Observed'},{key:'forecast',label:'Forecast'}]} data={forecast} inspect unitLabel="examples" />
+ :mode==='pie'?<PieChart label="Striped activity share" data={slices} texture="hatched" />
+ :mode==='radarGradient'||mode==='radarStroke'?<RadarChart label={mode==='radarGradient'?'Terminal radar gradients':'Emphasized radar outline'} data={dimensions} primaryLabel="Current" comparisonLabel={mode==='radarStroke'?'Prior':undefined}/>
+ :mode==='radial'?<DonutChart label="Independent quality scores" data={dimensions.map(row=>({label:row.label,value:row.value}))} mode="independent" max={100}/>
+ :<div class="donut-section">
+  <DonutChart label={mode==='donutStats'?'Activity share with summary statistics':mode==='donutActive'?'Inspectable activity share':'Total sample activity'} data={slices}/>
+  {mode==='donutStats'&&<dl><dt>Examples</dt><dd>{total}</dd><dt>Largest group</dt><dd>Builds</dd><dt>Groups</dt><dd>{slices.length}</dd></dl>}
+  {mode==='donutActive'&&<fieldset class="donut-controls"><legend>Highlight segment</legend>{slices.map(({label,value},i)=><label><input type="radio" name={id+'-segment'} value={i} data-chart-segment={label+': '+value+'%'} checked={i===0}/> {label}</label>)}
+  <p role="status" data-segment-result>Builds: 48%</p></fieldset>}
+ </div>}
+</tui-reui-charts>
+<script>
+ class TuiReuiCharts extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   const caption=this.querySelector<HTMLElement>('[data-segment-result]');
+   if(!caption||this.events)return;
+   this.events=new AbortController();
+   const segments=[...this.querySelectorAll<SVGCircleElement>('.tui-chart__donut circle[stroke-dasharray]')];
+   const update=()=>{
+    const input=this.querySelector<HTMLInputElement>('[data-chart-segment]:checked');
+    if(!input)return;
+    caption.textContent=input.dataset.chartSegment??'';
+    segments.forEach((segment,i)=>segment.toggleAttribute('data-segment-active',i===Number(input.value)));
+    this.dataset.activeSegment='true';
+   };
+   update();
+   this.addEventListener('change',update,{signal:this.events.signal});
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-charts'))customElements.define('tui-reui-charts',TuiReuiCharts);
+</script>
+<style>
+ .chart-specimen{display:grid;gap:var(--tui-space-2);min-inline-size:0;inline-size:min(100%,40rem);margin-inline:auto;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .chart-defs{position:absolute;}
+ .chart-specimen :global(.tui-chart__svg){max-inline-size:100%;}
+ [data-chart-recipe=gradient] :global(.tui-bar-chart__track i),[data-chart-recipe=gradientDepth] :global(.tui-bar-chart__track i){background:linear-gradient(to top,var(--tui-bg),var(--tui-accent));}
+ [data-chart-recipe=gradientDepth] :global(.tui-bar-chart__track i){outline:var(--tui-geometry-border) solid var(--tui-success);outline-offset:calc(-1 * var(--tui-geometry-border));}
+ [data-chart-recipe=iso] :global(.tui-bar-chart__track i){background:linear-gradient(140deg,var(--tui-accent) 48%,var(--tui-control-line) 50%);transform:skewX(-4deg);}
+ [data-chart-recipe=duo] :global(.tui-bar-chart__track i){background:linear-gradient(to top,var(--tui-control-line) 50%,var(--tui-accent) 50%);}
+ :is([data-chart-recipe=stripedSolid],[data-chart-recipe=dotsSolid]) :global(.tui-bar-chart__row:nth-child(even) .tui-bar-chart__track i){background:var(--tui-accent);}
+ [data-chart-recipe=areaGradient] :global(.tui-chart__svg path[fill-opacity]),[data-chart-recipe=radarGradient] :global(.tui-chart__svg polygon[fill-opacity]){fill:var(--chart-gradient);fill-opacity:1;}
+ [data-chart-recipe=areaDot] :global(.tui-chart__svg circle){stroke:var(--tui-bg);stroke-width:2;r:4px;}
+ [data-chart-recipe=radarStroke] :global(.tui-chart__svg polygon[fill-opacity]){stroke-width:4;stroke:var(--tui-success);}
+ .custom-plot{border:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-2);background:var(--tui-panel);min-inline-size:0;}
+ .custom-plot figcaption,.custom-plot summary{font-weight:600;}
+ .custom-plot table{inline-size:100%;}
+ .custom-plot :is(th,td){border-block-end:var(--tui-geometry-border) solid var(--tui-line);text-align:start;padding:var(--tui-space-1);}
+ .donut-section{display:grid;gap:var(--tui-space-2);}
+ .donut-section dl{display:grid;grid-template-columns:1fr auto;gap:var(--tui-space-1);}
+ .donut-controls{display:flex;flex-wrap:wrap;gap:var(--tui-space-2);min-inline-size:0;}
+ [data-active-segment] :global(circle[stroke-dasharray]:not([data-segment-active])){opacity:.45;}
+ [data-active-segment] :global(circle[data-segment-active]){stroke-width:15;}
+ @media(prefers-reduced-motion:no-preference){[data-chart-recipe=mono] :global(.tui-bar-chart__track i){animation:chart-reveal .35s ease-out both;transform-origin:center bottom;}}
+ @keyframes chart-reveal{from{transform:scaleY(.04);}to{transform:scaleY(1);}}
+ @media(forced-colors:active){.chart-specimen :global(.tui-bar-chart__track i){forced-color-adjust:auto;background:Highlight;}}
+</style>

@@ -22,6 +22,7 @@ import { hamurChoicePresets } from '../../../../packages/blocks/src/reference-va
 import { hamurFieldPresets } from '../../../../packages/blocks/src/reference-variants/hamur-field-presets.mjs';
 import { deliveryPresets } from '../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
 import { reuiCommandRecipes } from '../../../../packages/blocks/src/reference-variants/reui-command-recipes.mjs';
+import { reuiChartRecipes } from '../../../../packages/blocks/src/reference-variants/reui-chart-presets.mjs';
 import { reuiFieldRecipes } from '../../../../packages/blocks/src/reference-variants/reui-field-recipes.mjs';
 import { reuiFilterRecipes } from '../../../../packages/blocks/src/reference-variants/reui-filter-recipes.mjs';
 import { reuiCalendarRecipes } from '../../../../packages/blocks/src/reference-variants/reui-calendar-presets.mjs';
@@ -123,6 +124,7 @@ export const variantRecipes = [
   ...hamurFieldPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...deliveryPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...reuiCommandRecipes.map(preset=>({...preset,reuiCommand:true,name:'variant-'+preset.id})),
+  ...reuiChartRecipes.map(preset=>({...preset,reuiChart:true,name:'variant-'+preset.id})),
   ...reuiFieldRecipes.map(preset=>({...preset,reuiField:true,name:'variant-'+preset.id})),
   ...reuiFilterRecipes.map(preset=>({...preset,reuiFilter:true,name:'variant-'+preset.id})),
   ...reuiCalendarRecipes.map(preset=>({...preset,reuiCalendar:true,name:'variant-'+preset.id})),
@@ -220,6 +222,7 @@ export function referenceVariantDescriptor(recipe) {
   const reuiCode = 'reuiCode' in recipe;
   const reuiFrame = 'reuiFrame' in recipe;
   const reuiCommand = 'reuiCommand' in recipe;
+  const reuiChart = 'reuiChart' in recipe;
   const reuiField = 'reuiField' in recipe;
   const reuiFilter = 'reuiFilter' in recipe;
   const reuiCalendar = 'reuiCalendar' in recipe;
@@ -255,7 +258,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay || reuiPopover || reuiMenu || reuiValue || reuiTemporal || reuiCalendar || reuiCommand || reuiField || reuiFilter ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay || reuiPopover || reuiMenu || reuiValue || reuiTemporal || reuiCalendar || reuiCommand || reuiField || reuiChart || reuiFilter ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -267,6 +270,7 @@ export function referenceVariantDescriptor(recipe) {
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
       : reuiCommand ? 'An original terminal command palette demo.'
+      : reuiChart ? 'An original terminal data visualization.'
       : reuiField ? 'An original terminal field layout or form example.'
       : reuiFilter ? 'An original terminal filter editor using local sample data.'
       : reuiCalendar ? 'An original native terminal calendar or event workflow.'
@@ -368,6 +372,22 @@ export async function emitReferenceVariant(root, recipe, names) {
       body=body.replace(original,resolved);
     }
     return {...descriptor,files:[{...entry,content},{path:source+helper,target:helperTarget,type:'registry:file',content:body},...closure]};
+  }
+  if ('reuiChart' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiChartRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'bars'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Chart recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['BarChart','AreaChart','SeriesChart','DonutChart','PieChart','RadarChart']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Chart dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
   }
   if ('reuiCommand' in recipe) {
     const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
