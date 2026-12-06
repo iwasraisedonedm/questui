@@ -36,6 +36,7 @@ import { hamurCloseoutPresets } from '../../../../packages/blocks/src/reference-
 
 import { reuiScrollPresets } from '../../../../packages/blocks/src/reference-variants/reui-scroll-presets.mjs';
 
+import { reuiButtonPresets } from '../../../../packages/blocks/src/reference-variants/reui-button-presets.mjs';
 import { reuiAvatarPresets } from '../../../../packages/blocks/src/reference-variants/reui-avatar-presets.mjs';
 import { reuiFileUploadPresets } from '../../../../packages/blocks/src/reference-variants/reui-file-upload-presets.mjs';
 import { reuiAttachmentPresets } from '../../../../packages/blocks/src/reference-variants/reui-attachment-presets.mjs';
@@ -44,6 +45,7 @@ import { reuiMenuDefaults, reuiNavigationPresets } from '../../../../packages/bl
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...reuiButtonPresets.map(preset=>({...preset,reuiButton:true,name:'variant-'+preset.id})),
   ...reuiAvatarPresets.map(preset=>({...preset,reuiAvatar:true,name:'variant-'+preset.id})),
   ...reuiFileUploadPresets.map(preset=>({...preset,reuiFileUpload:true,name:'variant-'+preset.id})),
   ...reuiAttachmentPresets.map(preset=>({...preset,reuiAttachment:true,name:'variant-'+preset.id})),
@@ -121,6 +123,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurWorkspace = 'hamurWorkspace' in recipe;
   const hamurCloseout = 'hamurCloseout' in recipe;
   const reuiScroll = 'reuiScroll' in recipe;
+  const reuiButton = 'reuiButton' in recipe;
   const reuiAvatar = 'reuiAvatar' in recipe;
   const reuiFileUpload = 'reuiFileUpload' in recipe;
   const reuiAttachment = 'reuiAttachment' in recipe;
@@ -135,7 +138,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -146,6 +149,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : reuiButton ? 'Dedicated native Astro button recipe with the canonical Button and shared theme.'
       : reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar ? recipe.description
       : hamurCloseout ? 'Install this source-matched Astro recipe with the shared theme and its native dependencies.'
       : hamurFile || hamurMenu || hamurHint || hamurWorkspace ? recipe.description
@@ -176,6 +180,18 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('reuiButton' in recipe) {
+    const descriptor = referenceVariantDescriptor(recipe);
+    const entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiButtons.astro'),'utf8');
+    const baseline="const defaultSpec = {label:'Run action'} as Spec;";
+    const imported="'../../../ui/src/components/Button.astro'";
+    if (!raw.includes(baseline)||!raw.includes(imported)) throw Error('Missing ReUI button recipe: '+recipe.id);
+    const closure=await emitRegistryModules(root,'Button',names);
+    const content=raw.replace(baseline,'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;')
+      .replace(imported,JSON.stringify(posix.relative(posix.dirname(entry.target),closure[0].target)));
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
   if ('reuiAvatar' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const raw = await readFile(resolve(root, source + 'ReuiAvatars.astro'), 'utf8');

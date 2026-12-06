@@ -1,0 +1,250 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Button from '../../../ui/src/components/Button.astro';
+type Spec={label:string;tone?:'primary'|'secondary'|'outline'|'quiet'|'danger'|'link';size?:'xs'|'sm'|'md'|'lg';before?:string;after?:string;mode?:string};
+type Own={spec?:Spec;label?:string;href?:string;copyText?:string;count?:number;disabled?:boolean};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Run action'} as Spec;
+const {spec=defaultSpec,label=spec.label,href,copyText,count,disabled=false,class:className,...attributes}=Astro.props;
+const {tone='primary',size='md',before,after,mode='basic'}=spec;
+const uid='reui-action-'+crypto.randomUUID();
+const isLink=tone==='link';
+const iconOnly=['icon','unread','copy-icon','hamburger','notification','shortcut-tip','theme'].includes(mode);
+const toggling=mode==='like'||mode==='star';
+const tooltip=mode==='copy-icon'||mode==='shortcut-tip';
+const searching=mode==='shortcut'||mode==='shortcut-tip';
+const controls=mode==='more'||mode==='hamburger'||searching;
+const tally=Math.max(0,Math.trunc(count??({like:18,star:42,unread:8,inline:12,notification:8} as Record<string,number>)[mode]??0));
+const providers=mode==='outline-social'?['Google','Facebook','X','GitHub','LinkedIn','Instagram']:['Google','X','Facebook','GitHub'];
+const providerMarks:Record<string,string>={Google:'G',X:'X',Facebook:'f',GitHub:'GH',LinkedIn:'in',Instagram:'IG'};
+const social=['outline-social','social-stack','color-social'].includes(mode);
+const ready=mode==='dot'?'Ready':mode==='badge'?'New':undefined;
+const expandedLabel=mode==='more'?'Show less':mode==='hamburger'?'Close menu':label;
+const statefulCount=toggling||mode==='inline';
+const accessibleName=mode==='theme'?'Light preview':toggling?label:
+  (mode==='unread'||mode==='notification')?label+' ('+tally+' unread)':undefined;
+---
+<tui-reui-buttons {...attributes} class:list={['button-recipe',className]} data-mode={mode} data-label={label}
+  data-expanded-label={expandedLabel} data-copy={copyText ?? 'https://example.com/runbook'} data-count={tally}
+  data-tui-theme={mode==='theme'?'tokyo-night-dark':undefined}>
+  {social ? <div class:list={['social-actions',mode==='social-stack'&&'social-stack']} role="group" aria-label="Sign-in options">
+    {providers.map((provider,i)=><Button variant="outline" size={size} disabled={disabled} iconOnly={mode!=='social-stack'}
+      aria-label={(mode==='outline-social'?'Connect with ':'Sign in with ')+provider} data-action={mode==='outline-social'?'connect':'login'} data-provider={provider} class="recipe-action">
+      <span class="provider-mark" data-provider-mark={i} aria-hidden="true">{providerMarks[provider]}</span>
+      {mode==='social-stack'&&<span>Sign in with {provider}</span>}
+    </Button>)}
+  </div> : <div class="action-wrap" data-tip-anchor={tooltip?'':undefined}>
+    <Button variant={tone} size={size} pending={mode==='pending'} disabled={disabled||mode==='disabled'}
+      href={isLink?(href??'#'+uid+'-destination'):undefined}
+      iconOnly={iconOnly} pressedStyle={toggling?'accent':undefined}
+      aria-invalid={mode==='invalid'?'true':undefined}
+      aria-pressed={toggling||mode==='theme'?'false':undefined}
+      aria-label={accessibleName ?? (iconOnly?label:undefined)}
+      aria-describedby={tooltip?uid+'-tip':mode==='invalid'?uid+'-issue':toggling?uid+'-count':undefined}
+      aria-expanded={controls?'false':undefined} aria-controls={controls?uid+'-panel':undefined}
+      motion={mode==='slide'?'trace':undefined}
+      data-action={mode} data-main class="recipe-action">
+      <span class="action-content">
+        {before&&<span class:list={['glyph',mode==='avatar'&&'avatar-mark',mode==='back-motion'&&'back-mark',mode==='expand'&&'expand-mark']} aria-hidden="true" data-glyph>{before}</span>}
+        {mode==='pending'&&<span class="pending-mark" aria-hidden="true">⋯</span>}
+        <span class:list={[iconOnly&&'sr-only','action-label',mode==='expand'&&'expand-label']} data-action-label>{mode==='theme'?'Light preview':label}</span>
+        {after&&<span class:list={['glyph',mode==='slide'&&'slide-mark']} aria-hidden="true">{after}</span>}
+        {ready&&<span class="state-chip"><span class="state-mark" aria-hidden="true">▪</span>{ready}</span>}
+        {statefulCount&&<span class="count-rail" data-tally aria-hidden={toggling?'true':undefined}>{tally}</span>}
+        {(mode==='unread'||mode==='notification')&&<span class="unread-chip" aria-hidden="true">{tally}</span>}
+        {mode==='shortcut'&&<kbd aria-hidden="true">Ctrl K</kbd>}
+        {mode==='description'&&<small class="button-description">Review card payment details</small>}
+      </span>
+    </Button>
+    {tooltip&&<span id={uid+'-tip'} role="tooltip" class="recipe-tip" data-tip>{mode==='copy-icon'?'Copy link':'Filter actions · Ctrl K'}</span>}
+  </div>}
+  {toggling&&<span class="sr-only" id={uid+'-count'} data-count-description>{tally} total</span>}
+  {(mode==='copy'||mode==='copy-icon')&&<input class="manual-copy" aria-label="Link to copy" data-copy-fallback readonly hidden value={copyText ?? 'https://example.com/runbook'} />}
+  {isLink&&!href&&<p class="recipe-destination" id={uid+'-destination'} tabindex="-1">Local preview destination</p>}
+  {mode==='invalid'&&<small class="invalid-note" id={uid+'-issue'}>Required settings are missing.</small>}
+  {controls&&<div id={uid+'-panel'} class="recipe-panel" data-panel hidden>
+    {mode==='more'?<p>Extra details: this action applies to the current draft only.</p>:
+    mode==='hamburger'?<nav aria-label="Example navigation"><a href={'#'+uid+'-menu-home'}>Overview</a> <a href={'#'+uid+'-menu-docs'}>Reference notes</a>
+      <p id={uid+'-menu-home'}>Workspace overview</p><p id={uid+'-menu-docs'}>Native controls and keyboard shortcuts</p>
+    </nav>:<>
+      <label for={uid+'-filter'}>Filter actions</label><input id={uid+'-filter'} type="search" data-search />
+      <ul role="list" aria-label="Matching actions">
+        <li data-result>Open settings</li><li data-result>Review draft</li><li data-result>Read release notes</li>
+      </ul>
+      <p data-no-results hidden>No actions match.</p>
+    </>}
+  </div>}
+  {mode==='theme'&&<span class="theme-label" data-theme-label>Dark preview</span>}
+  <output class="recipe-status" aria-live="polite" data-feedback></output>
+</tui-reui-buttons>
+
+<script>
+  class ReuiButtons extends HTMLElement {
+    #controller?:AbortController;
+    disconnectedCallback(){this.#controller?.abort();this.#controller=undefined;}
+    connectedCallback(){
+      if(this.#controller)return;
+      this.#controller=new AbortController();
+      const {signal}=this.#controller;
+      const find=<T extends HTMLElement>(selector:string)=>this.querySelector<T>(selector);
+      const main=find<HTMLButtonElement>('[data-main]');
+      const feedback=find<HTMLOutputElement>('[data-feedback]');
+      const panel=find<HTMLElement>('[data-panel]');
+      const search=find<HTMLInputElement>('[data-search]');
+      const actionLabel=find<HTMLElement>('[data-action-label]');
+      const glyph=find<HTMLElement>('[data-glyph]');
+      const label=this.dataset.label??'Action';
+      const mode=this.dataset.mode;
+      const report=(message:string)=>{if(feedback)feedback.value=message;};
+      const setOpen=(open:boolean,returnFocus=false)=>{
+        if(!main||!panel||main.disabled)return;
+        panel.hidden=!open;
+        main.setAttribute('aria-expanded',String(open));
+        if(mode==='more'||mode==='hamburger'){
+          const name=open?this.dataset.expandedLabel??label:label;
+          if(actionLabel)actionLabel.textContent=name;
+          if(mode==='hamburger'){main.setAttribute('aria-label',name);if(glyph)glyph.textContent=open?'×':'≡';}
+        }
+        if(open&&search)search.focus();
+        if(!open&&returnFocus)main.focus();
+      };
+      if(search){
+        const results=[...this.querySelectorAll<HTMLElement>('[data-result]')];
+        const none=find<HTMLElement>('[data-no-results]');
+        search.addEventListener('input',()=>{
+          const query=search.value.trim().toLowerCase();
+          for(const result of results)result.hidden=!result.textContent.toLowerCase().includes(query);
+          if(none)none.hidden=results.some(result=>!result.hidden);
+        },{signal});
+      }
+      const tipAnchor=find<HTMLElement>('[data-tip-anchor]');
+      tipAnchor?.addEventListener('focusout',()=>{delete tipAnchor.dataset.dismissed;},{signal});
+      tipAnchor?.addEventListener('pointerleave',()=>{delete tipAnchor.dataset.dismissed;},{signal});
+      this.addEventListener('keydown',event=>{
+        if(event.key==='Escape'){
+          if(panel&&!panel.hidden){event.stopPropagation();event.preventDefault();setOpen(false,true);}
+          if(tipAnchor){event.stopPropagation();tipAnchor.dataset.dismissed='';}
+        }
+        if(search&&event.key.toLowerCase()==='k'&&(event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey){
+          event.preventDefault();setOpen(true);
+        }
+      },{signal});
+
+      let running=false;
+      for(const button of this.querySelectorAll<HTMLButtonElement>('button[data-action]')){
+        button.addEventListener('click',async()=>{
+          const action=button.dataset.action;
+          if(!action)return;
+          const appEvent=(respondWith?:(value:PromiseLike<unknown>)=>void)=>this.dispatchEvent(
+            new CustomEvent('tui-button-action',{bubbles:true,cancelable:true,
+              detail:{action,label,provider:button.dataset.provider,respondWith}}));
+          if(panel){setOpen(Boolean(panel.hidden));return;}
+          if(action==='like'||action==='star'){
+            const pressed=button.getAttribute('aria-pressed')!=='true';
+            button.setAttribute('aria-pressed',String(pressed));
+            const value=Number(this.dataset.count)+(pressed?1:0);
+            const tally=find<HTMLElement>('[data-tally]');
+            if(tally)tally.textContent=String(value);
+            const counterDescription=find<HTMLElement>('[data-count-description]');
+            if(counterDescription)counterDescription.textContent=value+' total';
+            report((action==='like'?'Likes: ':'Stars: ')+value);
+            return;
+          }
+          if(action==='copy'||action==='copy-icon'){
+            try {
+              await navigator.clipboard.writeText(this.dataset.copy??'');
+              if(!signal.aborted){report('Link copied.');if(glyph)glyph.textContent='✓';}
+            } catch {
+              if(!signal.aborted){
+                const fallback=find<HTMLInputElement>('[data-copy-fallback]');
+                if(fallback)fallback.hidden=false;
+                report('Clipboard unavailable. Select and copy the URL manually.');
+              }
+            }
+            return;
+          }
+          if(action==='theme'){
+            const light=button.getAttribute('aria-pressed')!=='true';
+            this.dataset.tuiTheme=light?'tokyo-night-light':'tokyo-night-dark';
+            button.setAttribute('aria-pressed',String(light));
+            const status=find<HTMLElement>('[data-theme-label]');
+            if(status)status.textContent=light?'Light preview':'Dark preview';
+            if(glyph)glyph.textContent=light?'☾':'☼';
+            return;
+          }
+          if(action==='async'){
+            if(running)return;
+            running=true;
+            let task:PromiseLike<unknown>|undefined;
+            try {
+              if(!appEvent(value=>{task=value;}))return;
+              button.setAttribute('aria-busy','true');
+              button.setAttribute('aria-disabled','true');
+              if(actionLabel)actionLabel.textContent='Checking…';
+              if(task)await task;
+              else {
+                const destination=new URL(this.dataset.copy??'');
+                if(!['https:','http:'].includes(destination.protocol))throw new Error('Unsupported URL');
+              }
+              if(!signal.aborted)report(task?'Action completed.':'Sample URL is valid. Nothing was sent.');
+            } catch {if(!signal.aborted)report('Validation did not complete.');}
+            finally {
+              running=false;
+              button.removeAttribute('aria-busy');button.removeAttribute('aria-disabled');
+              if(actionLabel)actionLabel.textContent=label;
+            }
+            return;
+          }
+          if(appEvent())report(action==='login'?'Sign-in request only. No session was started.':action==='connect'?'Connection request only. No account was linked.':label+' requested.');
+        },{signal});
+      }
+    }
+  }
+  if(!customElements.get('tui-reui-buttons'))customElements.define('tui-reui-buttons',ReuiButtons);
+</script>
+
+<style>
+  tui-reui-buttons { display:grid; justify-items:start; min-inline-size:0; gap:var(--tui-space-2); color:var(--tui-fg); }
+  tui-reui-buttons [hidden] { display:none; }
+  .action-wrap { position:relative; max-inline-size:100%; }
+  .action-content,.social-actions { display:flex; align-items:center; flex-wrap:wrap; gap:var(--tui-space-2); min-inline-size:0; }
+  .recipe-action { max-inline-size:100%; }
+  .glyph { min-inline-size:1ch; text-align:center; }
+  .recipe-status,.theme-label,.invalid-note,.recipe-tip,.button-description { font-size:var(--tui-type-xs); }
+  .recipe-status,.theme-label,.button-description { font-weight:400; }
+  .recipe-status:empty { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; }
+  .invalid-note { color:var(--tui-danger); }
+  .count-rail,.state-chip,.unread-chip,.avatar-mark,kbd { font-size:var(--tui-type-xs); border:var(--tui-geometry-border) solid currentColor; padding-inline:.5ch; }
+  .count-rail { min-inline-size:3ch; text-align:center; font-variant-numeric:tabular-nums; }
+  .state-mark { margin-inline-end:.5ch; }
+  .unread-chip { background:var(--tui-danger); color:var(--tui-bg); border-color:var(--tui-danger); min-inline-size:2ch; }
+  .pending-mark { text-decoration:underline; }
+  .avatar-mark { background:var(--tui-panel); color:var(--tui-fg); }
+  .social-stack { display:grid; align-items:stretch; inline-size:min(100%,30ch); }
+  .social-stack .recipe-action { justify-content:start; }
+  .provider-mark { min-inline-size:2ch; text-align:center; }
+  [data-mode="color-social"] [data-provider-mark="0"] { color:var(--tui-accent); }
+  [data-mode="color-social"] [data-provider-mark="2"] { color:var(--tui-success); }
+  [data-mode="color-social"] [data-provider-mark="3"] { color:var(--tui-warning); }
+  .recipe-tip { position:absolute; z-index:3; inset-block-start:100%; inset-inline-start:0; visibility:hidden; inline-size:max-content;
+    max-inline-size:24ch; background:var(--tui-raised); border:var(--tui-geometry-border) solid var(--tui-line); padding:var(--tui-space-1) 1ch; }
+  [data-tip-anchor]:not([data-dismissed]):is(:hover,:focus-within) .recipe-tip { visibility:visible; }
+  [data-mode="shortcut-tip"],[data-mode="copy-icon"] { padding-block-end:var(--tui-control-md); }
+  .recipe-destination:not(:target) { display:none; }
+  .recipe-panel { display:grid; gap:var(--tui-space-2); min-inline-size:0; padding:var(--tui-space-2);
+    background:var(--tui-panel); border:var(--tui-geometry-border) solid var(--tui-line); font-size:var(--tui-type-sm); }
+  .recipe-panel input,.manual-copy { min-inline-size:0; max-inline-size:100%; padding:var(--tui-space-1); border:var(--tui-geometry-border) solid var(--tui-control-line); }
+  .recipe-panel a { display:inline-block; text-decoration:underline; }
+  .recipe-panel nav p:not(:target) { display:none; }
+  [data-mode="description"] .action-content { display:grid; text-align:start; grid-template-columns:auto 1fr; }
+  .button-description { grid-column:2; }
+  [data-mode="theme"] { background:var(--tui-bg); border:var(--tui-geometry-border) solid var(--tui-line); padding:var(--tui-space-2); }
+  [data-mode="expand"] .action-wrap { min-inline-size:15ch; }
+  @media (prefers-reduced-motion:no-preference) {
+    .back-mark,.slide-mark { transition:translate var(--tui-motion-fast) ease; }
+    .action-wrap:is(:hover,:focus-within) .back-mark { translate:-.25rem 0; }
+    .action-wrap:is(:hover,:focus-within) .slide-mark { translate:.25rem 0; }
+    .expand-label { clip-path:inset(0 100% 0 0); max-inline-size:0; white-space:nowrap; transition:clip-path var(--tui-motion-fast),max-inline-size var(--tui-motion-fast); }
+    .action-wrap:is(:hover,:focus-within) .expand-label { clip-path:inset(0); max-inline-size:14ch; }
+  }
+</style>

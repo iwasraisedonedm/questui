@@ -407,3 +407,22 @@ The default profile, settings, teams, and invite views are sample local content;
 the sign-out and add actions do not alter a session or send messages.
 Avatar tips open on focus or hover, and Escape dismisses them without moving
 focus. The account uses native disclosure and ordinary Tab navigation.
+
+## ReUI Button
+
+The 61 [pinned Button recipes](/reference-variants/#reui-button-1) each have an
+exact install ID and screenshot. Each installer includes its native Astro recipe,
+the canonical quesTUI Button, and the shared theme dependency. Appearance
+variants cover size, intent, icon placement, busy, disabled, and invalid
+states. Compositions cover counts, disclosure, filtering, clipboard, local theme,
+profile and sign-in actions, and optional movement.
+
+Links remain native and accept a real `href`. The copy variants copy real
+`copyText` when browser clipboard permission allows it and expose it for manual
+copy otherwise. The search shortcut is scoped to its recipe. Escape returns
+focus to the disclosure trigger. The local theme toggle does not change the
+site palette. Listen for the cancelable `tui-button-action` event to handle
+application operations; login samples do not start sessions. In the async
+example, a host can synchronously call `event.detail.respondWith(promise)`
+during dispatch. Without a host the example validates a sample URL locally, with
+no network request or fabricated server result.
