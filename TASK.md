@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI attachments: all six pinned examples have [dedicated installers](docs/components/REUI-HAMUR-GALLERY.md#reui-attachments) and live previews.
+
 - [x] ReUI navigation surfaces: four disclosure menus, five sidebars and five application menubars have [dedicated installers](docs/components/REUI-HAMUR-GALLERY.md#reui-navigation-surfaces).
 
 - [x] ReUI scroll references: all five Scroll Area and both ScrollSpy source examples have [dedicated installers](docs/components/REUI-HAMUR-GALLERY.md#reui-scroll-areas-and-scrollspy).

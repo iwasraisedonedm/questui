@@ -350,3 +350,23 @@ with source-specific defaults. Native link and submit entries have a
 disclosure fallback. Host-provided actions, checkboxes and radios emit
 `questui:menu-action`; a local visual selection is not a persisted setting.
 The demos do not open, edit, save or delete workspace content.
+
+## ReUI attachments
+
+All six [Attachment examples](/reference-variants/#reui-attachment-1) have
+dedicated single-file Astro installers: Assistant Reply, Composer Tray, Image
+Strip, Three Sizes, Upload Queue, and File Picker. The reply downloads a real
+plain-text report; the image strip includes original telemetry thumbnails and
+opens a labeled native modal. Escape closes the modal and restores focus. Without
+JavaScript, specimen thumbnail links download the original illustration.
+
+The composer, picker, and queue use native buttons and fields, not composite
+roles. The picker keeps the named file input as the form value; image previews
+use local object URLs. The `accept` prop is a picker hint, not server validation.
+Supply `entries` for real attachment metadata and queue state. Listen for
+`tui-attachment-submit`, `-retry`, `-remove`, or `-cancel` to act in the host.
+On local remove/cancel, the default behavior hides the corresponding row;
+prevent the event's default when the host needs to own the visible update.
+The sample queue shows illustrative states and can return the failed sample to
+Queued. Nothing sends, uploads, retries a network request, or cancels a server job
+without a host handler.
