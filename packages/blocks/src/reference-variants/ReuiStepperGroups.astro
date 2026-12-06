@@ -1,0 +1,186 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Leaf={label:string;detail?:string;status?:string;meta?:string;aux?:boolean};
+type Group={label:string;meta?:string;children:Leaf[]};
+type Branch={label:string;meta?:string;groups:Group[]};
+type Spec={label:string;mode:string;branches:Branch[];initial:number;finish?:boolean};
+type Own={spec?:Spec;label?:string;branches?:Branch[];initial?:number};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Grouped workflow',mode:'collapsible',branches:[],initial:1} as Spec;
+const {spec=defaultSpec,label=spec.label,branches=spec.branches,initial=spec.initial,class:className,...attributes}=Astro.props;
+const {mode,finish}=spec;
+const phased=mode==='collapsible'||mode==='right';
+const uid='reui-group-'+crypto.randomUUID();
+let item=0,step=0;
+const groups=branches.map(branch=>({...branch,groups:branch.groups.map(group=>({...group,children:group.children.map(leaf=>({
+  ...leaf,item:++item,step:leaf.aux?undefined:++step,context:phased?branch.label:branch.label+' / '+group.label,
+}))}))}));
+const entries=groups.flatMap(branch=>branch.groups.flatMap(group=>group.children));
+const selected=step?Math.max(1,Math.min(step,Number.isFinite(initial)?Math.trunc(initial):1)):0;
+---
+<tui-reui-step-groups {...attributes} class:list={['workflow',className]} data-mode={mode} data-current={selected} data-finish={finish?'true':undefined}>
+  <h3>{label}</h3>
+  {selected ? <>
+    <div class="layout">
+      <nav aria-label={label+' stage choices'}><ol class="branches">
+        {groups.map((branch,index)=><li>
+          <details data-branch open={branch.groups.some(group=>group.children.some(leaf=>leaf.step===selected))}>
+            <summary>
+              <span class="branch-key" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
+              <span>{branch.label}</span>
+              {branch.meta&&<span class="badge">{branch.meta}</span>}
+            </summary>
+            <ol class="groups">
+              {branch.groups.map(group=><li>
+                {phased ? <ol class="leaves">
+                  {group.children.map(leaf=><li><a href={'#'+uid+'-'+leaf.item} data-target={leaf.item} data-step={leaf.step} data-state={leaf.step===selected?'current':undefined} aria-current={leaf.step===selected?'step':undefined}>
+                    <span class="leaf-mark" aria-hidden="true">{leaf.step===selected?'›':'·'}</span>{leaf.label}
+                    <span class="sr-only" data-state-label></span>
+                  </a></li>)}
+                </ol> : <details open={group.children.some(leaf=>leaf.step===selected)}>
+                  <summary>{group.label}{group.meta&&<span class="badge">{group.meta}</span>}</summary>
+                  <ol class="leaves">
+                    {group.children.map(leaf=><li><a href={'#'+uid+'-'+leaf.item} data-target={leaf.item} data-step={leaf.step} data-state={leaf.step===selected?'current':undefined} aria-current={leaf.step===selected?'step':undefined}>
+                      <span class="leaf-mark" aria-hidden="true">{leaf.aux?'↗':leaf.step===selected?'›':'·'}</span>{leaf.label}
+                      {leaf.status&&<span class="badge">{leaf.status}</span>}
+                      <span class="sr-only" data-state-label></span>
+                    </a></li>)}
+                  </ol>
+                </details>}
+              </li>)}
+            </ol>
+          </details>
+        </li>)}
+      </ol></nav>
+      <div class="panels">
+        {entries.map(leaf=><section class="panel" id={uid+'-'+leaf.item} data-panel={leaf.item} aria-labelledby={uid+'-title-'+leaf.item}>
+          <p class="meta">{leaf.context}</p>
+          <h4 id={uid+'-title-'+leaf.item} tabindex="-1">{leaf.label}</h4>
+          <p>{leaf.detail}</p>
+          {leaf.status&&<p class="badge">{leaf.status}</p>}
+        </section>)}
+        {finish&&<section class="panel" data-panel="done" aria-labelledby={uid+'-done'} hidden>
+          <p class="meta">EXAMPLE COMPLETE</p>
+          <h4 id={uid+'-done'} tabindex="-1">{mode==='security'?'Review complete':'All tasks reviewed'}</h4>
+          <p>This only completes the local walkthrough. No external changes were made.</p>
+        </section>}
+      </div>
+    </div>
+    <div class="actions" data-actions hidden><Button type="button" variant="quiet" size="sm" data-prev>Previous</Button><Button type="button" size="sm" data-next>Next</Button></div>
+  </> : <p class="meta">No stages are available.</p>}
+</tui-reui-step-groups>
+
+<script>
+  class ReuiStepperGroups extends HTMLElement {
+    static observedAttributes=['data-current'];
+    #listeners?:AbortController;
+    #render?:()=>void;
+    attributeChangedCallback(){this.#render?.();}
+    connectedCallback(){
+      this.#listeners?.abort();
+      this.#listeners=new AbortController();
+      const {signal}=this.#listeners;
+      const links=[...this.querySelectorAll<HTMLAnchorElement>('[data-target]')];
+      const steps=links.filter(link=>link.hasAttribute('data-step'));
+      const panels=[...this.querySelectorAll<HTMLElement>('[data-panel]')];
+      const prev=this.querySelector<HTMLButtonElement>('[data-prev]');
+      const next=this.querySelector<HTMLButtonElement>('[data-next]');
+      if(!steps.length||!prev||!next)return;
+      const hasFinish=this.dataset.finish==='true';
+      const last=steps.length+(hasFinish?1:0);
+      let preview:string|undefined;
+      const current=()=>{
+        const value=Number(this.dataset.current);
+        return Math.max(1,Math.min(last,Number.isFinite(value)?Math.trunc(value):1));
+      };
+      const panelFor=(id?:string)=>panels.find(panel=>panel.dataset.panel===id);
+      const render=()=>{
+        const n=current();
+        const active=steps[n-1];
+        for(const link of links){
+          const step=Number(link.dataset.step);
+          const aux=!link.hasAttribute('data-step');
+          const state=aux?'related':step<n?(this.dataset.mode==='purchase'?'earlier':'complete'):step===n?'current':'pending';
+          link.dataset.state=state;
+          if(state==='current')link.setAttribute('aria-current','step');
+          else link.removeAttribute('aria-current');
+          if(aux&&link.dataset.target===preview)link.setAttribute('aria-current','true');
+          const mark=link.querySelector('.leaf-mark');
+          if(mark)mark.textContent=aux?'↗':state==='complete'?'✓':state==='current'?'›':'·';
+          const stateLabel=link.querySelector('[data-state-label]');
+          if(stateLabel)stateLabel.textContent=aux?'':', '+state;
+        }
+        for(const branch of this.querySelectorAll<HTMLElement>('[data-branch]')){
+          const branchSteps=[...branch.querySelectorAll<HTMLElement>('[data-step]')];
+          branch.dataset.branchState=active&&branch.contains(active)?'current':branchSteps.length&&branchSteps.every(link=>Number(link.dataset.step)<n)?'visited':'pending';
+        }
+        if(!preview){
+          for(let parent=active?.parentElement;parent&&parent!==this;parent=parent.parentElement){
+            if(parent instanceof HTMLDetailsElement)parent.open=true;
+          }
+        }
+        const focusPanel=preview??active?.dataset.target??'done';
+        for(const panel of panels)panel.hidden=panel.dataset.panel!==focusPanel;
+        prev.disabled=n===1;
+        next.disabled=n===last;
+        next.textContent=hasFinish&&n===last-1?'Finish':'Next';
+      };
+      const change=(requested:number,focus:boolean)=>{
+        const n=Math.max(1,Math.min(last,requested));
+        if(n!==current()&&!this.dispatchEvent(new CustomEvent('questui:step-change',{bubbles:true,cancelable:true,detail:{step:n,previous:current()}})))return;
+        preview=undefined;
+        if(n===current())render();
+        else this.dataset.current=String(n);
+        if(focus)panelFor(steps[n-1]?.dataset.target??'done')?.querySelector<HTMLElement>('h4')?.focus();
+      };
+      this.#render=()=>{preview=undefined;render();};
+      for(const link of links)link.addEventListener('click',event=>{
+        if(event.metaKey||event.altKey||event.ctrlKey||event.shiftKey||event.button!==0)return;
+        event.preventDefault();
+        if(link.hasAttribute('data-step'))change(Number(link.dataset.step),false);
+        else{preview=link.dataset.target;render();}
+      },{signal});
+      prev.addEventListener('click',()=>change(current()-1,true),{signal});
+      next.addEventListener('click',()=>change(current()+1,true),{signal});
+      render();
+      this.querySelector<HTMLElement>('[data-actions]')?.removeAttribute('hidden');
+    }
+    disconnectedCallback(){this.#listeners?.abort();this.#render=undefined;}
+  }
+  if(!customElements.get('tui-reui-step-groups'))customElements.define('tui-reui-step-groups',ReuiStepperGroups);
+</script>
+
+<style>
+  .workflow{display:grid;gap:var(--tui-space-2);padding:var(--tui-space-1);min-inline-size:0;max-inline-size:74ch}
+  [hidden]{display:none}
+  h3,h4{margin:0;font:inherit;font-weight:700}
+  .layout,.panels{display:grid;gap:var(--tui-space-2);min-inline-size:0;align-items:start}
+  .layout{grid-template-columns:repeat(auto-fit,minmax(min(100%,25ch),1fr))}
+  ol{list-style:none;margin:0;padding:0}
+  .branches{display:grid;gap:var(--tui-space-1)}
+  details{border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel);min-inline-size:0}
+  summary{cursor:pointer;min-block-size:var(--tui-control-sm);padding:var(--tui-space-1) .5ch;overflow-wrap:anywhere}
+  summary:hover,a:hover{background:var(--tui-raised)}
+  summary:focus-visible,a:focus-visible,h4:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:1px}
+  [data-branch-state=current]>summary{color:var(--tui-accent);border-inline-start:var(--tui-geometry-emphasis) solid var(--tui-accent)}
+  .branch-key{margin-inline-end:.5ch;color:var(--tui-muted);font-variant-numeric:tabular-nums}
+  .groups{padding-inline-start:1ch}
+  .groups details{border:0;border-block-start:var(--tui-geometry-border) solid var(--tui-line)}
+  .leaves{padding-inline-start:.5ch}
+  .leaves a{display:flex;align-items:center;gap:.5ch;flex-wrap:wrap;min-block-size:var(--tui-control-sm);padding:.25lh .5ch;text-decoration:none;color:var(--tui-fg);border-inline-start:var(--tui-geometry-emphasis) solid transparent;overflow-wrap:anywhere}
+  .leaves a:is([aria-current=step],[aria-current=true]){border-inline-start-color:var(--tui-accent);background:var(--tui-raised)}
+  .leaf-mark{color:var(--tui-muted);min-inline-size:1ch}
+  [data-state=complete] .leaf-mark{color:var(--tui-success)}
+  [data-state=current] .leaf-mark{color:var(--tui-accent)}
+  .panel{display:grid;gap:var(--tui-space-1);border:var(--tui-geometry-border) solid var(--tui-control-line);padding:var(--tui-space-2) 1ch;overflow-wrap:anywhere}
+  .panel p{margin:0}
+  .badge,.meta{color:var(--tui-muted);font-size:var(--tui-type-xs)}
+  .badge{border:var(--tui-geometry-border) solid var(--tui-line);padding-inline:.5ch;inline-size:fit-content}
+  summary .badge{margin-inline-start:.5ch}
+  .actions{display:flex;justify-content:space-between;gap:var(--tui-space-1);flex-wrap:wrap}
+  [data-mode=right] .leaves{max-inline-size:26ch;margin-inline-start:auto;border-inline-start:var(--tui-geometry-border) solid var(--tui-control-line)}
+  [data-mode=collapsible] .leaves{padding-inline-start:2ch}
+  @media(pointer:coarse){summary,.leaves a{min-block-size:44px}}
+</style>

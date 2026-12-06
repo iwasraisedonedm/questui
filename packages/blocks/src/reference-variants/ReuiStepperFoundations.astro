@@ -3,7 +3,7 @@ import type {HTMLAttributes} from 'astro/types';
 import Stepper from '../../../ui/src/components/Stepper.astro';
 import Button from '../../../ui/src/components/Button.astro';
 
-type Step={label:string;detail:string;mark?:string;badge?:string;time?:string;facts?:Array<[string,string]>};
+type Step={label:string;detail:string;mark?:string;badge?:string;time?:string;caption?:string;facts?:Array<[string,string]>};
 type Spec={label:string;mode:string;steps:Step[];initial?:number;controls?:boolean;finish?:boolean;loading?:number};
 type Own={spec?:Spec;label?:string;steps?:Step[];initial?:number;loading?:number};
 type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
@@ -11,14 +11,16 @@ const defaultSpec = {label:'Guided workflow',mode:'basic',steps:[],initial:1} as
 const {spec=defaultSpec,label=spec.label,steps=spec.steps,initial=spec.initial??1,loading=spec.loading,class:className,...attributes}=Astro.props;
 const {mode,controls,finish}=spec;
 const vertical=mode.startsWith('vertical')||mode==='delivery';
+const timed=mode==='checkpoints'||mode==='transit';
+const wide=['truck-route','shipping-route','shipment','phase-track','breadcrumbs','horizontal-cards'].includes(mode)||mode.startsWith('chevron-');
 const current=steps.length?Math.max(1,Math.min(steps.length,Number.isFinite(initial)?Math.trunc(initial):1)):0;
 const uid='reui-step-'+crypto.randomUUID();
 const stateFor=(n:number)=>n<current?'complete':n===current?'current':'pending';
 const key=(n:number)=>String(n).padStart(2,'0');
-const showInfo=['described','vertical-detail'].includes(mode);
+const showInfo=['described','vertical-detail','vertical-cards','horizontal-cards','vertical-status'].includes(mode);
 const compact=['basic','checked','busy','segments','vertical'].includes(mode);
 ---
-<tui-reui-stepper {...attributes} class:list={['workflow',className]} data-mode={mode} data-current={current} data-finish={finish?'true':undefined} data-controls={controls?'true':undefined}>
+<tui-reui-stepper {...attributes} class:list={['workflow',wide&&'wide',className]} data-mode={mode} data-timed={timed?'true':undefined} data-current={current} data-finish={finish?'true':undefined} data-controls={controls?'true':undefined}>
   <h3 class="workflow-title">{label}</h3>
   {steps.length ? <>
     <div data-fallback><Stepper steps={steps.map((item,index)=>({label:item.label,state:stateFor(index+1)}))} label={label} orientation={vertical?'vertical':'horizontal'} /></div>
@@ -36,7 +38,8 @@ const compact=['basic','checked','busy','segments','vertical'].includes(mode);
                 <span class:list={['stage-title',compact&&'sr-only']}>{item.label}</span>
                 {showInfo&&<span class="detail">{item.detail}</span>}
                 {item.badge&&<span class="badge">{item.badge}</span>}
-                {item.time&&<time datetime={item.time}>{item.time}</time>}
+                {item.caption&&<span class="caption">{item.caption}</span>}
+                {item.time&&<time data-stage-time datetime={item.time} hidden={timed&&n>current}>{item.time}</time>}
                 <span data-sr-state class="sr-only">{stateFor(n)}</span>
               </button>
             </li>;
@@ -49,7 +52,8 @@ const compact=['basic','checked','busy','segments','vertical'].includes(mode);
           <h4 id={uid+'-title-'+(index+1)} tabindex="-1">{item.label}</h4>
           <p>{item.detail}</p>
           {loading===index+1&&<p class="badge">Illustrated processing state</p>}
-          {item.time&&<p class="panel-meta">Checkpoint <time datetime={item.time}>{item.time}</time></p>}
+          {item.caption&&<p class="panel-meta">{item.caption}</p>}
+          {item.time&&<p class="panel-meta" data-panel-time hidden={timed&&index+1>current}>Checkpoint <time datetime={item.time}>{item.time}</time></p>}
           {item.facts&&<dl>{item.facts.map(([name,value])=><div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
         </section>)}
         {finish&&<section class="stage-panel" id={uid+'-panel-'+(steps.length+1)} aria-labelledby={uid+'-done'} data-panel={steps.length+1} hidden>
@@ -97,11 +101,18 @@ const compact=['basic','checked','busy','segments','vertical'].includes(mode);
           if(n===index)button.setAttribute('aria-current','step');
           else button.removeAttribute('aria-current');
           const mark=button.querySelector('[data-mark-display]');
-          if(mark)mark.textContent=state==='complete'&&!['basic','below','controlled'].includes(this.dataset.mode??'')?'✓':state==='current'&&button.dataset.loading==='true'?'…':button.dataset.mark??button.dataset.key??'';
+          if(mark)mark.textContent=state==='complete'&&!['basic','below','controlled','truck-route','transit','vertical-icons'].includes(this.dataset.mode??'')?'✓':state==='current'&&button.dataset.loading==='true'?'…':button.dataset.mark??button.dataset.key??'';
+          const time=button.querySelector<HTMLElement>('[data-stage-time]');
+          if(time&&this.dataset.timed==='true')time.hidden=state==='pending';
           const screen=button.querySelector('[data-sr-state]');
           if(screen)screen.textContent=state==='current'&&button.dataset.loading==='true'?'current, processing':state;
         }
-        for(const panel of panels)panel.hidden=Number(panel.dataset.panel)!==index;
+        for(const panel of panels){
+          const n=Number(panel.dataset.panel);
+          panel.hidden=n!==index;
+          const time=panel.querySelector<HTMLElement>('[data-panel-time]');
+          if(time&&this.dataset.timed==='true')time.hidden=n>index;
+        }
         if(prev)prev.disabled=index===1;
         if(next){next.disabled=index===last;next.textContent=this.dataset.finish==='true'&&index===last-1?'Finish':'Next';}
       };
@@ -181,5 +192,54 @@ const compact=['basic','checked','busy','segments','vertical'].includes(mode);
   [data-mode=timeline] .rail{overflow-x:auto;flex-wrap:nowrap;overscroll-behavior-inline:contain;padding:var(--tui-space-1)}
   [data-mode=timeline] .rail li{flex:0 0 12ch}
   [data-mode=timeline] .stage{display:grid;justify-items:start}
+
+  .workflow.wide{max-inline-size:78ch}
+  :is([data-mode=top-bars],[data-mode=bottom-bars],[data-mode=phase-track],[data-mode=checkpoints],[data-mode=transit],[data-mode=chevron-tiles],[data-mode=horizontal-cards]) nav{container-type:inline-size}
+  :is([data-mode=top-bars],[data-mode=bottom-bars],[data-mode=phase-track],[data-mode=checkpoints],[data-mode=transit],[data-mode=chevron-tiles],[data-mode=horizontal-cards]) .rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  @container (min-width:58ch){
+    :is([data-mode=top-bars],[data-mode=bottom-bars],[data-mode=phase-track],[data-mode=checkpoints],[data-mode=transit],[data-mode=chevron-tiles],[data-mode=horizontal-cards]) .rail{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @container (max-width:25ch){
+    :is([data-mode=top-bars],[data-mode=bottom-bars],[data-mode=phase-track],[data-mode=checkpoints],[data-mode=transit],[data-mode=chevron-tiles],[data-mode=horizontal-cards]) .rail{grid-template-columns:1fr}
+  }
+  .caption{color:var(--tui-muted);font-size:var(--tui-type-xs);font-variant-numeric:tabular-nums}
+  :is([data-mode=tiles],[data-mode=vertical-tiles],[data-mode=chevron-tiles],[data-mode=vertical-icons],[data-mode=horizontal-cards],[data-mode=vertical-cards]) .mark{display:grid;place-items:center;align-self:start;min-inline-size:3ch;min-block-size:1.5lh;border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-bg)}
+  :is([data-mode=tiles],[data-mode=chevron-tiles],[data-mode=horizontal-cards]) .stage{display:grid;justify-items:start;text-align:start;align-content:start;min-block-size:4lh}
+  :is([data-mode=tiles],[data-mode=chevron-tiles],[data-mode=horizontal-cards]) .rail li{flex-basis:13ch}
+  :is([data-mode=top-bars],[data-mode=bottom-bars]) .stage{min-block-size:3lh;--chapter-line:var(--tui-fg)}
+  :is([data-mode=top-bars],[data-mode=bottom-bars]) .rail li:nth-child(2) .stage{--chapter-line:var(--tui-warning)}
+  :is([data-mode=top-bars],[data-mode=bottom-bars]) .rail li:nth-child(3) .stage{--chapter-line:var(--tui-accent)}
+  :is([data-mode=top-bars],[data-mode=bottom-bars]) .rail li:nth-child(4) .stage{--chapter-line:var(--tui-success)}
+  [data-mode=top-bars] .stage{border-block-start:var(--tui-geometry-emphasis) solid var(--chapter-line)}
+  [data-mode=bottom-bars] .stage{border-block-end:var(--tui-geometry-emphasis) solid var(--chapter-line)}
+  :is([data-mode=phase-track],[data-mode=checkpoints],[data-mode=transit],[data-mode=truck-route],[data-mode=shipping-route],[data-mode=shipment]) .stage{display:grid;justify-items:start;text-align:start;align-content:start;min-block-size:3lh}
+  :is([data-mode=phase-track],[data-mode=checkpoints],[data-mode=transit],[data-mode=truck-route],[data-mode=shipping-route],[data-mode=shipment]) .rail li{flex-basis:12ch}
+  [data-mode=phase-track] .stage{border-inline-start-width:var(--tui-geometry-emphasis)}
+  [data-mode=phase-track] .caption,[data-mode=shipping-route] .caption{order:-1}
+  :is([data-mode=checkpoints],[data-mode=transit],[data-mode=truck-route],[data-mode=shipping-route],[data-mode=shipment]) .stage{border-block-end:var(--tui-geometry-emphasis) dotted var(--tui-control-line)}
+  :is([data-mode=checkpoints],[data-mode=transit],[data-mode=truck-route],[data-mode=shipping-route],[data-mode=shipment]) [data-state=complete] .stage{border-block-end-style:solid;border-block-end-color:var(--tui-success)}
+  :is([data-mode=checkpoints],[data-mode=transit],[data-mode=truck-route],[data-mode=shipping-route],[data-mode=shipment]) [data-state=current] .stage{border-block-end-style:solid;border-block-end-color:var(--tui-accent)}
+  [data-mode=transit] .stage::after{content:'›' / '';color:var(--tui-muted);grid-area:1/1;justify-self:end}
+  [data-mode=shipping-route] .stage-panel dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,23ch),1fr))}
+  [data-mode=breadcrumbs] .rail li{flex:0 1 auto;display:flex;align-items:center;gap:.5ch}
+  [data-mode=breadcrumbs] .rail li+li::before{content:'/' / '';color:var(--tui-muted)}
+  :is([data-mode=breadcrumbs],[data-mode=compact-track],[data-mode=vertical-status]) .stage{background:transparent;border-color:transparent}
+  :is([data-mode=breadcrumbs],[data-mode=compact-track],[data-mode=vertical-status]) [data-state=current] .stage{border-color:var(--tui-accent);background:var(--tui-raised)}
+  [data-mode=breadcrumbs] .mark,[data-mode=chevron-fill] .mark,[data-mode=chevron-flat] .mark{display:none}
+  [data-mode=compact-track] .rail{gap:0;outline:var(--tui-geometry-border) solid var(--tui-line)}
+  [data-mode=compact-track] .rail li{flex-basis:12ch}
+  [data-mode^=chevron-] .stage{position:relative;text-align:start;justify-content:start;padding-inline-end:2ch}
+  [data-mode^=chevron-] .stage::after{content:'›' / '';position:absolute;inset-inline-end:.5ch;color:var(--tui-muted)}
+  [data-mode^=chevron-] .rail li{flex-basis:12ch}
+  [data-mode=chevron-tiles] .rail li{flex-basis:17ch}
+  [data-mode=chevron-fill] [data-state=complete] .stage{background:var(--tui-raised);border-color:var(--tui-success)}
+  [data-mode=chevron-outline] [data-state=pending] .stage{border-style:dashed}
+  [data-mode=chevron-flat] .stage{border:0;border-block-end:var(--tui-geometry-border) solid var(--tui-line);background:transparent}
+  [data-mode=chevron-flat] [data-state=current] .stage{border-block-end:var(--tui-geometry-emphasis) solid var(--tui-accent)}
+  :is([data-mode=vertical-icons],[data-mode=vertical-bars]) .rail li{border-inline-start:var(--tui-geometry-emphasis) solid var(--tui-control-line);padding-inline-start:.5ch}
+  :is([data-mode=vertical-icons],[data-mode=vertical-bars]) .rail li[data-state=complete]{border-inline-start-color:var(--tui-success)}
+  :is([data-mode=vertical-icons],[data-mode=vertical-bars]) .rail li[data-state=current]{border-inline-start-color:var(--tui-accent)}
+  [data-mode=vertical-bars] .stage{background:transparent;border-color:transparent}
+  [data-mode=vertical-bars] [data-state=current] .stage{background:var(--tui-raised);border-color:var(--tui-control-line)}
   @media(pointer:coarse){.stage{min-block-size:44px}}
 </style>
