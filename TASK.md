@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Item and Marker: all 18 pinned row and marker recipes.
+- [x] ReUI layout controls: complete Carousel, Tabs, and Resizable (30 pinned recipes).
 - [x] ReUI Signature Pad: all 12 pinned local drawing and sample-entry flows.
 - [x] ReUI Color Picker: all 15 pinned color editor examples.
 - [x] ReUI Cascader: all 21 pinned path selection examples.

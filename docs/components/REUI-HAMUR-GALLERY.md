@@ -852,3 +852,11 @@ values are explicit; animation respects reduced motion.
 ## ReUI Signature Pad
 
 [All 12 signature examples](/reference-variants/#reui-signature-pad-1) use fictional data, local drawing, keyboard text entry, and explicit local exports only.
+
+## ReUI Layout Controls
+
+[Carousels](/reference-variants/#reui-carousel-1), [tabs](/reference-variants/#reui-tabs-1), and [resizable panels](/reference-variants/#reui-resizable-1) support native navigation, keyboard split sizing, and reduced motion.
+
+## ReUI Item and Marker
+
+[Items](/reference-variants/#reui-item-1) and [markers](/reference-variants/#reui-marker-1) pair clear labels with local links and sample actions.
