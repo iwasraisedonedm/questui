@@ -1,0 +1,109 @@
+---
+type Kind='navigation'|'sidebar'|'toolbar';
+type Link={label:string;href:string;current?:boolean};
+type Group={label:string;links:Link[];open?:boolean};
+type Action={id:string;label:string;toggle?:boolean;pressed?:boolean;disabled?:boolean};
+type Props={
+  kind?:Kind; label?:string; groups?:Group[]; direct?:Link; toolGroups?:Action[][]; expanded?:boolean;
+};
+const kindDefault = 'navigation' as Kind;
+const {kind=kindDefault,label=kind==='toolbar'?'Formatting':kind==='sidebar'?'Workspace':'Catalog navigation',
+  groups=[],direct,toolGroups=[],expanded=true}=Astro.props;
+const id='hamur-workspace-'+crypto.randomUUID();
+---
+<tui-hamur-workspace class="tui-frame tui-cell-inset tui-flow min-w-0" data-workspace-kind={kind}>
+  {kind==='navigation' ? <nav aria-label={label} class="workspace-nav">
+    {groups.map(group=><details name={id} open={group.open||undefined}>
+      <summary class="tui-contract-control">{group.label}</summary>
+      <ul class="link-group tui-flow">
+        {group.links.map(link=><li><a href={link.href} aria-current={link.current?'page':undefined}>{link.label}</a></li>)}
+      </ul>
+    </details>)}
+    {direct&&<a class="tui-contract-control" href={direct.href} aria-current={direct.current?'page':undefined}>{direct.label}</a>}
+  </nav> : kind==='sidebar' ? <aside aria-label={label} class="workspace-sidebar">
+    <details open={expanded||undefined}>
+      <summary class="tui-contract-control">{label}</summary>
+      <nav aria-label={label+' navigation'} class="tui-flow">
+        {groups.map(group=><details open={group.open||undefined} class="side-group">
+          <summary>{group.label}</summary>
+          <ul class="link-group tui-flow">
+            {group.links.map(link=><li><a href={link.href} aria-current={link.current?'page':undefined}>{link.label}</a></li>)}
+          </ul>
+        </details>)}
+        {direct&&<a class="underline" href={direct.href} aria-current={direct.current?'page':undefined}>{direct.label}</a>}
+      </nav>
+    </details>
+  </aside> : <div class="workspace-tools" role="group" aria-label={label} data-workspace-toolbar>
+    {toolGroups.map((group,i)=><div class="tool-group" role="group" aria-label={'Actions '+(i+1)}>
+      {group.map(item=><button class="tui-contract-control" type="button" disabled data-action={item.id}
+        data-disabled={item.disabled?'true':undefined} aria-pressed={item.toggle?String(!!item.pressed):undefined}>{item.label}</button>)}
+    </div>)}
+    {direct&&<a class="tui-contract-control" href={direct.href}>{direct.label}</a>}
+  </div>}
+</tui-hamur-workspace>
+<script>
+  class TuiHamurWorkspace extends HTMLElement{
+    #controller?:AbortController;
+    connectedCallback(){
+      if(this.#controller)return;
+      this.#controller=new AbortController();
+      const {signal}=this.#controller;
+      this.addEventListener('keydown',event=>{
+        if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||!(event.target instanceof Element))return;
+        const detail=event.target.closest<HTMLDetailsElement>('details[open]');
+        if(!detail||!this.contains(detail))return;
+        event.preventDefault();
+        detail.open=false;
+        detail.querySelector<HTMLElement>(':scope > summary')?.focus();
+      },{signal});
+      const bar=this.querySelector<HTMLElement>('[data-workspace-toolbar]');
+      if(!bar)return;
+      for(const action of bar.querySelectorAll<HTMLButtonElement>('button[data-action]:not([data-disabled])'))action.disabled=false;
+      const items=()=>[...bar.querySelectorAll<HTMLElement>('button:not(:disabled),a[href]')];
+      const active=(item:HTMLElement)=>{for(const candidate of items())candidate.tabIndex=candidate===item?0:-1;};
+      const first=items()[0];
+      if(!first)return;
+      bar.setAttribute('role','toolbar');
+      active(first);
+      bar.addEventListener('focusin',event=>{
+        if(event.target instanceof HTMLElement&&items().includes(event.target))active(event.target);
+      },{signal});
+      bar.addEventListener('keydown',event=>{
+        if(event.defaultPrevented||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||
+          !(event.target instanceof HTMLElement))return;
+        const controls=items(),i=controls.indexOf(event.target);
+        if(i<0)return;
+        const dir=getComputedStyle(bar).direction==='rtl'?-1:1;
+        const step=event.key==='ArrowRight'?dir:event.key==='ArrowLeft'?-dir:0;
+        const next=step?controls[(i+step+controls.length)%controls.length]:event.key==='Home'?controls.at(0):event.key==='End'?controls.at(-1):undefined;
+        if(next){event.preventDefault();next.focus();}
+      },{signal});
+      bar.addEventListener('click',event=>{
+        if(!(event.target instanceof Element))return;
+        const control=event.target.closest<HTMLButtonElement>('button[data-action]');
+        if(!control||control.disabled)return;
+        const pressed=control.hasAttribute('aria-pressed')?control.getAttribute('aria-pressed')!=='true':undefined;
+        const accepted=control.dispatchEvent(new CustomEvent('tui-workspace-action',{
+          detail:{id:control.dataset.action,pressed},bubbles:true,cancelable:true,
+        }));
+        if(accepted&&pressed!==undefined)control.setAttribute('aria-pressed',String(pressed));
+      },{signal});
+    }
+    disconnectedCallback(){this.#controller?.abort();this.#controller=undefined;}
+  }
+  if(!customElements.get('tui-hamur-workspace'))customElements.define('tui-hamur-workspace',TuiHamurWorkspace);
+</script>
+<style>
+  tui-hamur-workspace{display:grid;overflow-wrap:anywhere;}
+  .workspace-nav,.workspace-tools,.tool-group{display:flex;align-items:flex-start;flex-wrap:wrap;gap:var(--tui-space-2);}
+  .workspace-nav details{min-inline-size:0;}
+  .workspace-sidebar{inline-size:min(100%,30ch);}
+  .workspace-sidebar nav,.workspace-nav .link-group{margin-block-start:var(--tui-space-1);}
+  .link-group{border:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-2);min-inline-size:0;}
+  .link-group a{text-decoration:underline;}
+  [aria-current=page]{color:var(--tui-accent);font-weight:600;}
+  .side-group summary{cursor:pointer;min-block-size:var(--tui-control-sm);}
+  .side-group .link-group{margin-inline-start:var(--tui-space-2);border-block:0;border-inline-end:0;}
+  .tool-group{border-inline-end:var(--tui-geometry-border) solid var(--tui-line);padding-inline-end:var(--tui-space-2);}
+  [aria-pressed=true]{background:var(--tui-accent-strong);text-decoration:underline;}
+</style>

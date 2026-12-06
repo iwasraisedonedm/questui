@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] Hamur workspace navigation: source-matched navigation menu, nested sidebar and formatting toolbar with [single-file installers](docs/components/REUI-HAMUR-GALLERY.md#hamur-workspace-navigation).
+
 - [x] Hamur help overlays: two source-matched tooltip variants and a profile hover card with native disclosure fallback. See [the recipe guide](docs/components/REUI-HAMUR-GALLERY.md#hamur-help-overlays).
 
 - [x] Hamur application menus: five source-matched dropdown, context, and menubar variants with single-file Astro installers and [documented keyboard behavior](docs/components/REUI-HAMUR-GALLERY.md#hamur-application-menus).

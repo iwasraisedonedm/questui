@@ -262,3 +262,23 @@ mouse hover previews it; the summary opens it on touch or with Enter/Space,
 leaving its optional link in normal tab order. Escape returns focus when
 the card owns it. The native disclosure remains usable without JavaScript.
 Profile labels, initials, description, and destination belong to the caller.
+
+## Hamur workspace navigation
+
+The [navigation menu](/reference-variants/#hamur-navigation-menu-1),
+[nested sidebar](/reference-variants/#hamur-sidebar-1), and
+[formatting toolbar](/reference-variants/#hamur-toolbar-1) have individual
+screenshots and single-file Astro installers.
+
+The first two use native navigation links and disclosures instead of ARIA
+application menus. Pass `groups` and optional `direct` link props. The
+sidebar accepts `expanded` and groups may open initially; `current` marks a
+link with `aria-current="page"`. Disclosures work without JavaScript; Escape
+closes the nearest open disclosure and restores its summary when enhanced.
+
+For the toolbar, pass `toolGroups`. Commands emit the bubbling, cancelable
+`tui-workspace-action` event with `{ id, pressed }`, where `pressed` is
+provided only for toggles. The toolbar uses one Tab stop, left and right
+arrows with RTL support, Home/End, and skips disabled controls. Command
+buttons are disabled without the script, but the optional direct link still
+works. The gallery formats a local text sample, not a saved document.
