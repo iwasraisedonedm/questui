@@ -21,6 +21,7 @@ import { hamurPickerPresets } from '../../../../packages/blocks/src/reference-va
 import { hamurChoicePresets } from '../../../../packages/blocks/src/reference-variants/hamur-choice-presets.mjs';
 import { hamurFieldPresets } from '../../../../packages/blocks/src/reference-variants/hamur-field-presets.mjs';
 import { deliveryPresets } from '../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
+import { reuiProcessRecipes } from '../../../../packages/blocks/src/reference-variants/reui-process-presets.mjs';
 import { reuiCommandRecipes } from '../../../../packages/blocks/src/reference-variants/reui-command-recipes.mjs';
 import { reuiChartRecipes } from '../../../../packages/blocks/src/reference-variants/reui-chart-presets.mjs';
 import { reuiFieldRecipes } from '../../../../packages/blocks/src/reference-variants/reui-field-recipes.mjs';
@@ -123,6 +124,7 @@ export const variantRecipes = [
   ...hamurChoicePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFieldPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...deliveryPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
+  ...reuiProcessRecipes.map(preset=>({...preset,reuiProcess:true,name:'variant-'+preset.id})),
   ...reuiCommandRecipes.map(preset=>({...preset,reuiCommand:true,name:'variant-'+preset.id})),
   ...reuiChartRecipes.map(preset=>({...preset,reuiChart:true,name:'variant-'+preset.id})),
   ...reuiFieldRecipes.map(preset=>({...preset,reuiField:true,name:'variant-'+preset.id})),
@@ -208,6 +210,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurHint = 'hamurHint' in recipe;
   const hamurWorkspace = 'hamurWorkspace' in recipe;
   const hamurCloseout = 'hamurCloseout' in recipe;
+  const reuiProcess = 'reuiProcess' in recipe;
   const reuiScroll = 'reuiScroll' in recipe;
   const reuiStepper = 'reuiStepper' in recipe;
   const reuiSelect = 'reuiSelect' in recipe;
@@ -258,7 +261,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay || reuiPopover || reuiMenu || reuiValue || reuiTemporal || reuiCalendar || reuiCommand || reuiField || reuiChart || reuiFilter ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay || reuiPopover || reuiMenu || reuiValue || reuiTemporal || reuiCalendar || reuiCommand || reuiField || reuiChart || reuiFilter || reuiProcess ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -269,6 +272,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : reuiProcess ? 'An original terminal timeline, trace, or planning layout.'
       : reuiCommand ? 'An original terminal command palette demo.'
       : reuiChart ? 'An original terminal data visualization.'
       : reuiField ? 'An original terminal field layout or form example.'
@@ -334,6 +338,28 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('reuiProcess' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiProcessRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'timeline',title:'Basic'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Process recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const helper='reui-process-data.mjs';
+    let body=await readFile(resolve(root,source+helper),'utf8');
+    const helperTarget=posix.join(posix.dirname(entry.target),helper);
+    const closure=[];
+    for(const name of ['Timeline', 'AgentTrace', 'GanttChart', 'Button', 'Avatar', 'Badge']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original)&&!body.includes(original))||!files.length)throw Error('Missing Process dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+      body=body.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},{path:source+helper,target:helperTarget,type:'registry:file',content:body},...closure]};
+  }
+
   if ('reuiFileType' in recipe) {
     const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
     const raw=await readFile(resolve(root,source+'ReuiFileTypeRecipes.astro'),'utf8');

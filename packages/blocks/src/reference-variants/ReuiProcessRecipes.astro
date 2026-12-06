@@ -1,0 +1,149 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Timeline from '../../../ui/src/components/Timeline.astro';
+import AgentTrace from '../../../ui/src/components/AgentTrace.astro';
+import GanttChart from '../../../ui/src/components/GanttChart.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Avatar from '../../../ui/src/components/Avatar.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import {timelines,traces} from './reui-process-data.mjs';
+
+type Spec={mode:string;family:string;title:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'basic',family:'timeline',title:'Basic'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family,title}=spec;
+const id='reui-process-'+crypto.randomUUID();
+type TraceState='pending'|'running'|'complete'|'error';
+type TimelineState='complete'|'active'|'pending'|'warning'|'error';
+const human=['09:00','09:08','09:14','09:25'];
+const trace=(traces[mode]??traces.agent).map(([heading,detail],i)=>({
+ title:heading,detail,time:human[i],state:(mode==='error'&&i>0?'error':mode==='webhook'&&i<2?'error':i===0?'complete':i===1?'running':'pending') as TraceState,
+}));
+const timeline=(timelines[mode]??timelines.basic).map(([heading,detail],i)=>({
+ title:heading,detail,date:mode==='leading'||mode==='deploy'?human[i]:'Oct '+(12+i*2),dateTime:mode==='leading'||mode==='deploy'?human[i]:'2026-10-'+(12+i*2),
+ state:(mode==='compact'?'complete':i===0?'complete':i===1?'active':'pending') as TimelineState,
+ stateLabel:mode==='order'?['Received','Packed','Pending delivery'][i]:undefined,
+ action:mode==='items'?{label:'Read sample milestone',href:'#'+id+'-note-'+i}:undefined,
+ open:i===0,
+}));
+const tasks=[
+ {label:'Foundation',start:'2026-10-05',end:'2026-10-22',progress:100,dependencies:[]},
+ {label:'Reference adapters',start:'2026-10-20',end:'2026-11-12',progress:66,dependencies:['Foundation']},
+ {label:'Cross-browser QA',start:'2026-11-06',end:'2026-11-26',progress:45,dependencies:['Reference adapters']},
+ {label:'Release review',start:'2026-12-01',end:'2026-12-01',progress:0,dependencies:['Cross-browser QA']},
+];
+const planned=tasks.map((task,i)=>({...task,start:['2026-10-01','2026-10-16','2026-11-01','2026-11-26'][i],end:['2026-10-18','2026-11-06','2026-11-19','2026-11-26'][i]}));
+---
+<tui-reui-process {...attributes} class:list={['process-example',className]} data-process-family={family} data-process-mode={mode}>
+ {family==='timeline'?(
+  <>
+   {mode==='avatars'&&<div class="process-controls"><Avatar initials="LT" alt="Lee Tang" size="sm" /><Avatar initials="MK" alt="Morgan Kim" size="sm"/><Avatar initials="RS" alt="River Shaw" size="sm"/></div>}
+   <Timeline label={title+' timeline'} events={timeline} layout={mode==='horizontal'?'horizontal':'vertical'} collapsible={['items','milestones','git','deploy'].includes(mode)} showStatus />
+   {mode==='items'&&timeline.map(({title},i)=><p class="process-destination" tabindex="-1" id={id+'-note-'+i}>{title}: sample milestone notes.</p>)}
+  </>
+ ):family==='trace'?(
+  <>
+   {mode==='chat'&&<details><summary>Sample conversation</summary><blockquote>“Could you check that this preview works with a keyboard?”</blockquote></details>}
+   {mode==='workers'&&<div class="process-controls"><Badge tone="accent">Coordinator</Badge><Badge tone="success">2 sample workers</Badge></div>}
+   <AgentTrace label={title+' · sample trace'} events={trace} data-process-track />
+   {['stream','transcode','data'].includes(mode)&&<div class="process-controls">
+    <label>Sample progress <progress max="100" value="0" data-process-progress>0%</progress></label>
+    <Button size="sm" type="button" data-start-trace>Run local preview</Button>
+   </div>}
+   {mode==='approval'&&<div class="process-controls"><Button size="sm" type="button" data-trace-decision="Approved">Approve sample</Button><Button size="sm" type="button" variant="outline" data-trace-decision="Declined">Decline sample</Button></div>}
+   {mode==='sources'&&<nav aria-label="Sample references"><ul><li><a href={'#'+id+'-notes'}>Component source note</a></li><li><a href={'#'+id+'-review'}>Keyboard review note</a></li></ul></nav>}
+   {mode==='spans'&&<ul aria-label="Request timings"><li>Page render: 32 ms</li><li>Cache read: 8 ms</li><li>Component render: 12 ms</li></ul>}
+   {mode==='csv'&&<p>Imported: 24 sample rows · Needs review: 1</p>}
+   {mode==='eval'&&<label>Checks passed <meter max="10" value="8">8 of 10</meter></label>}
+   {mode==='sources'&&<><p class="process-destination" tabindex="-1" id={id+'-notes'}>Component source note: sample metadata.</p><p class="process-destination" tabindex="-1" id={id+'-review'}>Keyboard review note: local example.</p></>}
+  </>
+ ):mode==='reorder'?<section aria-label="Reorder sample tasks"><p>Drag items or use the named Move up and Move down buttons.</p>
+  <ol class="reorder-list" data-process-order>{tasks.map((task,i)=><li draggable="true" data-process-row>
+   <span data-row-label>{task.label}</span><span class="task-meter" style={'--task:'+([35,68,40,12][i])+'%'} aria-hidden="true"></span>
+   <span class="process-controls"><Button size="xs" variant="outline" data-row-move="-1" aria-label={'Move '+task.label+' up'}>↑</Button><Button size="xs" variant="outline" data-row-move="1" aria-label={'Move '+task.label+' down'}>↓</Button></span>
+  </li>)}</ol>
+ </section>:<>
+  {mode==='settings'&&<details><summary>Timeline settings</summary>
+    <fieldset class="process-controls"><legend>Visible chart details</legend>
+     <label><input type="checkbox" data-show-plan /> Show baseline</label>
+     <label><input type="checkbox" data-show-table checked /> Show task table</label>
+    </fieldset>
+  </details>}
+  <GanttChart label={mode==='quarter'?'October–December roadmap':mode==='capacity'?'Team capacity board':mode==='working'?'Working-day schedule':title+' plan'} {tasks}/>
+  {(mode==='baseline'||mode==='settings')&&<div data-plan-detail hidden={mode==='settings'}><GanttChart label="Planned baseline" tasks={planned}/></div>}
+  {['settings','table','dependencies','working','capacity','quarter'].includes(mode)&&<div data-task-detail class="task-table" role="region" tabindex="0" aria-label="Sample task details">
+   <table><caption>{mode==='capacity'?'Sample team allocation':mode==='working'?'Working-day calendar':'Task detail table'}</caption>
+    <thead><tr><th scope="col">Task</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">{mode==='capacity'?'Team':mode==='working'?'Window':'Progress'}</th></tr></thead>
+    <tbody>{tasks.map((task,i)=><tr><th scope="row">{task.label}</th><td>{task.start}</td><td>{task.end}</td><td>{mode==='capacity'?['Design','Engineering','QA','Release'][i]:mode==='working'?'Mon–Fri':task.progress+'%'}</td></tr>)}</tbody>
+   </table>
+  </div>}
+  {mode==='dependencies'&&<ul aria-label="Sample milestones"><li>Reference adapters depend on Foundation.</li><li>Release review depends on Cross-browser QA.</li></ul>}
+ </>}
+ <p data-process-result role="status"></p>
+</tui-reui-process>
+<script>
+ class TuiReuiProcess extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   if(this.events)return;
+   this.events=new AbortController();const {signal}=this.events;
+   const result=this.querySelector<HTMLElement>('[data-process-result]');
+   const output=(text:string)=>{if(result)result.textContent=text;};
+   let timer=0,dragged:HTMLElement|null=null;
+   const order=this.querySelector('[data-process-order]');
+   const reorder=(item:HTMLElement,direction:number)=>{
+    if(!order)return;
+    const next=direction<0?item.previousElementSibling:item.nextElementSibling;
+    if(next)direction<0?order.insertBefore(item,next):order.insertBefore(next,item);
+    const label=item.querySelector('[data-row-label]')?.textContent;
+    output(next?'Moved '+label+'.':label+' is already at the end of this direction.');
+   };
+   this.addEventListener('click',event=>{
+    if(!(event.target instanceof Element))return;
+    const decision=event.target.closest<HTMLElement>('[data-trace-decision]');
+    if(decision)output(decision.dataset.traceDecision+' in this preview. Nothing was changed.');
+    const mover=event.target.closest<HTMLButtonElement>('[data-row-move]');
+    const row=mover?.closest<HTMLElement>('[data-process-row]');
+    if(mover&&row){reorder(row,Number(mover.dataset.rowMove));mover.focus();}
+    const start=event.target.closest<HTMLButtonElement>('[data-start-trace]');
+    const progress=this.querySelector<HTMLProgressElement>('[data-process-progress]');
+    if(start&&progress&&!timer){
+      progress.value=0;start.setAttribute('aria-disabled','true');output('Local sample running.');
+      timer=window.setInterval(()=>{
+       progress.value+=25;
+       if(progress.value>=100){window.clearInterval(timer);timer=0;start.removeAttribute('aria-disabled');output('Local sample complete. Nothing was sent.');}
+      },200);
+    }
+   },{signal});
+   this.addEventListener('change',event=>{
+    const checkbox=event.target;if(!(checkbox instanceof HTMLInputElement))return;
+    if(checkbox.hasAttribute('data-show-plan')){const pane=this.querySelector<HTMLElement>('[data-plan-detail]');if(pane)pane.hidden=!checkbox.checked;}
+    if(checkbox.hasAttribute('data-show-table')){const pane=this.querySelector<HTMLElement>('[data-task-detail]');if(pane)pane.hidden=!checkbox.checked;}
+   },{signal});
+   this.addEventListener('dragstart',event=>{if(event.target instanceof HTMLElement){dragged=event.target.closest('[data-process-row]');if(dragged)event.dataTransfer?.setData('text/plain','sample-task');}},{signal});
+   this.addEventListener('dragover',event=>{if(dragged&&event.target instanceof Element&&event.target.closest('[data-process-row]'))event.preventDefault();},{signal});
+   this.addEventListener('drop',event=>{
+    const target=event.target instanceof Element?event.target.closest('[data-process-row]'):null;
+    if(order&&dragged&&target&&target!==dragged){event.preventDefault();order.insertBefore(dragged,target);output('Moved '+dragged.querySelector('[data-row-label]')?.textContent+'.');}
+    dragged=null;
+   },{signal});
+   this.addEventListener('dragend',()=>{dragged=null;},{signal});
+   signal.addEventListener('abort',()=>window.clearInterval(timer),{once:true});
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-process'))customElements.define('tui-reui-process',TuiReuiProcess);
+</script>
+<style>
+ .process-example{display:grid;gap:var(--tui-space-2);min-inline-size:0;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .process-controls,.reorder-list li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tui-space-2);}
+ .reorder-list li{padding:var(--tui-space-2);border-block-end:var(--tui-geometry-border) solid var(--tui-line);}
+ .task-meter{display:block;flex:1;min-inline-size:14ch;min-block-size:var(--tui-space-3);background:linear-gradient(to right,var(--tui-accent) var(--task),var(--tui-panel) var(--task));}
+ .process-example [hidden],.process-destination:not(:target),[data-process-result]:empty{display:none;}
+ .process-example a{color:var(--tui-accent);text-decoration:underline;}
+ .task-table{overflow-x:auto;}
+ .task-table table{border-collapse:collapse;min-inline-size:max-content;}
+ .task-table :is(th,td){padding:var(--tui-space-2);text-align:start;border-block-end:var(--tui-geometry-border) solid var(--tui-line);}
+ .process-example[data-process-mode=compact] :global(.tui-timeline){padding:var(--tui-space-1);}
+</style>

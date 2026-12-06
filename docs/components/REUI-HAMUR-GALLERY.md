@@ -836,3 +836,7 @@ use the canonical searchable palette with real local sample destinations.
 [All 25 charts](/reference-variants/#reui-chart-1) draw local example data
 with semantic captions, named values, and data tables or legends. Forecast
 values are explicit; animation respects reduced motion.
+
+## ReUI process visuals
+
+[Timeline](/reference-variants/#reui-timeline-1), [Trace](/reference-variants/#reui-trace-1), and [Gantt](/reference-variants/#reui-gantt-4) use local example records. Keyboard controls accompany dragging, and simulated runs make no external changes.
