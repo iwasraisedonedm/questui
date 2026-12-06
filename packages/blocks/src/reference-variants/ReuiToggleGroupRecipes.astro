@@ -1,0 +1,114 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Badge from '../../../ui/src/components/Badge.astro';
+type Option={value:string;label:string;glyph?:string;note?:string};
+type Spec={label:string;mode:string;items:Option[];initial?:string[];multiple?:boolean;vertical?:boolean;outline?:boolean;size?:'sm'|'md'|'lg'};
+type Props=Omit<HTMLAttributes<'div'>,'name'>&{spec?:Spec;name?:string};
+const defaultSpec = {label:'Choose options',mode:'basic',items:[]} as Spec;
+const {spec=defaultSpec,name,class:className,...attributes}=Astro.props;
+const {label,mode,items,initial=[],multiple,vertical,outline,size='md'}=spec;
+const uid=name??'reui-group-'+crypto.randomUUID();
+const sizes=mode==='sizes'?['sm','md']: [size];
+const preview=['format','filter','align','view','theme','font','range','columns','sort','pricing'].includes(mode);
+---
+<tui-reui-toggle-group {...attributes} class:list={['recipe',className]} data-mode={mode}>
+ {sizes.map((controlSize,index)=><fieldset data-choice data-vertical={vertical?'true':undefined} data-outline={outline?'true':undefined} data-size={controlSize}>
+   <legend>{label}{mode==='sizes'?' ('+controlSize+')':''}</legend>
+   <div class="choices">
+     {items.map(option=><label>
+       <input class="sr-only" type={multiple?'checkbox':'radio'} name={sizes.length>1?uid+'-'+index:uid} value={option.value} checked={initial.includes(option.value)} data-title={option.label} />
+       <span class="choice">
+         {option.glyph&&<span aria-hidden="true" class="glyph">{option.glyph}</span>}
+         <span class:list={[option.glyph&&['format','align','view','columns','sort'].includes(mode)&&'sr-only']}>{option.label}</span>
+         {option.note&&<Badge signalTone="success" treatment="light" size="xs">{option.note}</Badge>}
+       </span>
+     </label>)}
+   </div>
+ </fieldset>)}
+ {preview&&<div class="preview" data-example data-align={initial[0]} data-font={initial[0]} data-theme={initial[0]} data-view={initial[0]} data-cols={initial[0]}>
+   {mode==='filter'?<ul>{[['active','Draft interface'],['completed','Audit labels'],['archived','Archive old fixtures']].map(([state,text])=><li data-state={state} hidden={initial[0]!=='all'&&state!==initial[0]}>{text} · {state}</li>)}</ul>:
+    mode==='view'||mode==='columns'?<ul class="tiles"><li>Overview</li><li>Build</li><li>Review</li><li>Publish</li></ul>:
+    mode==='sort'?<ol data-sort><li>Alpha</li><li>Delta</li><li>Zenith</li></ol>:
+    mode==='pricing'?<p data-price>$20 per month · sample price</p>:
+    mode==='range'?<ul>{[[1,'Deploy 1h ago'],[5,'Review 5h ago'],[18,'Check 18h ago'],[36,'Draft 36h ago'],[420,'Note 420h ago']].map(([hours,text])=><li data-hours={hours} hidden={Number(hours)>24}>{text}</li>)}</ul>:
+    <p class="sample">Sample workspace text.</p>}
+ </div>}
+ <p role="status" data-choice-status>{initial.length?'Selected: '+items.filter(item=>initial.includes(item.value)).map(item=>item.label).join(', '):'No choices selected.'}</p>
+</tui-reui-toggle-group>
+<script>
+ class ReuiToggleGroup extends HTMLElement{
+  #binding?:AbortController;
+  connectedCallback(){
+   this.#binding?.abort();this.#binding=new AbortController();
+   const {signal}=this.#binding,mode=this.dataset.mode;
+   const status=this.querySelector<HTMLElement>('[data-choice-status]');
+   const preview=this.querySelector<HTMLElement>('[data-example]');
+   const refresh=(field:HTMLFieldSetElement)=>{
+    const checked=[...field.querySelectorAll<HTMLInputElement>('input:checked')];
+    const value=checked[0]?.value??'';
+    if(status)status.textContent=checked.length?'Selected: '+checked.map(input=>input.dataset.title).join(', '):'No choices selected.';
+    if(!preview)return;
+    if(mode==='format')for(const key of ['bold','italic','underline'])preview.toggleAttribute('data-'+key,checked.some(input=>input.value===key));
+    if(mode==='align')preview.dataset.align=value;
+    if(mode==='font')preview.dataset.font=value;
+    if(mode==='theme')preview.dataset.theme=value;
+    if(mode==='view')preview.dataset.view=value;
+    if(mode==='columns')preview.dataset.cols=value;
+    if(mode==='filter')preview.querySelectorAll<HTMLElement>('[data-state]').forEach(row=>row.hidden=value!=='all'&&row.dataset.state!==value);
+    if(mode==='sort'){
+      const list=preview.querySelector('ol[data-sort]');
+      if(list)list.append(...[...list.children].sort((a,b)=>(a.textContent??'').localeCompare(b.textContent??'')*(value==='desc'?-1:1)));
+    }
+    if(mode==='range'){
+      const ranges:Record<string,number>={'1h':1,'6h':6,'24h':24,'7d':168,'30d':720,all:Infinity};
+      preview.querySelectorAll<HTMLElement>('[data-hours]').forEach(row=>row.hidden=Number(row.dataset.hours)>(ranges[value]??Infinity));
+    }
+    const price=preview.querySelector('[data-price]');
+    if(mode==='pricing'&&price)price.textContent=value==='yearly'?'$192 per year · sample price':'$20 per month · sample price';
+   };
+   for(const field of this.querySelectorAll<HTMLFieldSetElement>('[data-choice]')){
+     field.addEventListener('change',()=>refresh(field),{signal});
+     field.form?.addEventListener('reset',()=>queueMicrotask(()=>{if(!signal.aborted)refresh(field);}),{signal});
+   }
+  }
+  disconnectedCallback(){this.#binding?.abort();}
+ }
+ if(!customElements.get('tui-reui-toggle-group'))customElements.define('tui-reui-toggle-group',ReuiToggleGroup);
+</script>
+<style>
+ .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;padding:var(--tui-space-1);font-size:var(--tui-type-xs)}
+ .recipe [hidden]{display:none}
+ fieldset{min-inline-size:0;margin:0;padding:0;border:0}
+ legend{color:var(--tui-muted);margin-block-end:.25lh}
+ .choices,.choice{display:flex;align-items:center;gap:.5ch;flex-wrap:wrap}
+ [data-vertical=true] .choices{display:grid;grid-template-columns:minmax(0,18ch)}
+ .choice{padding:.25lh 1ch;min-block-size:var(--tui-control-sm);border:var(--tui-geometry-border) solid transparent;background:var(--tui-panel);cursor:pointer}
+ [data-outline=true] .choice{border-color:var(--tui-control-line)}
+ [data-size=sm] .choice{padding-inline:.5ch}
+ [data-size=lg] .choice{padding-inline:2ch;min-block-size:var(--tui-control-lg)}
+ [data-mode=spacing] .choices{gap:2ch}
+ input:checked+.choice{border-color:var(--tui-accent);background:var(--tui-accent-strong);color:var(--tui-fg)}
+ input:focus-visible+.choice{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:var(--tui-geometry-border)}
+ .glyph{min-inline-size:2ch;text-align:center}
+ .preview{padding:.5lh 1ch;border:var(--tui-geometry-border) solid var(--tui-line)}
+ .preview ul,.preview ol{margin:0;padding-inline-start:3ch}
+ .preview[data-bold] .sample{font-weight:700}
+ .preview[data-italic] .sample{font-style:italic}
+ .preview[data-underline] .sample{text-decoration:underline}
+ .preview[data-align=center]{text-align:center}
+ .preview[data-align=right]{text-align:right}
+ .preview[data-align=justify]{text-align:justify;text-align-last:justify}
+ .preview[data-font=s]{font-size:var(--tui-type-xs)}
+ .preview[data-font=l]{font-size:var(--tui-type-base)}
+ .preview[data-font=xl]{font-size:var(--tui-type-lg)}
+ .preview[data-theme=light]{background:var(--tui-fg);color:var(--tui-bg)}
+ .preview[data-theme=dark]{background:var(--tui-bg);color:var(--tui-fg)}
+ .preview .tiles{display:grid;gap:.5ch;list-style:none;padding:0}
+ .tiles li{border:var(--tui-geometry-border) solid var(--tui-line);padding:.25lh .5ch;overflow-wrap:anywhere}
+ .preview[data-view=grid] .tiles,.preview[data-cols="2"] .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .preview[data-view=kanban] .tiles,.preview[data-cols="3"] .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .preview[data-cols="4"] .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+ p{margin:0}
+ [data-choice-status]{color:var(--tui-muted)}
+ @media(pointer:coarse){.choice{min-block-size:44px}}
+</style>
