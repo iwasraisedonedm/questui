@@ -1,0 +1,56 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import SectionFrame from '../../../ui/src/components/SectionFrame.astro';
+type Panel={title:string;body:string|Array<[string,string]>};
+type Spec={label:string;description?:string;mode:string;panels:Panel[];footer?:string};
+type Props=HTMLAttributes<'div'>&{spec?:Spec};
+const defaultSpec = {label:'Section frame',mode:'basic',panels:[]} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {label,description,mode,panels,footer}=spec;
+const content=mode==='content'||mode==='content-stack';
+
+---
+<div {...attributes} class:list={['recipe',className]} data-mode={mode}>
+ {mode==='collapse'?<section aria-label={label}>
+   <details open><summary>{label}</summary>
+     {panels.map(panel=><div class="panel"><h6>{panel.title}</h6><p>{panel.body}</p></div>)}
+   </details>
+ </section>:content?<section aria-label={label} class="panels">
+   {panels.map(panel=><section class="panel"><h6>{panel.title}</h6><p>{panel.body}</p></section>)}
+ </section>:<SectionFrame heading={label} headingLevel={5} density={mode==='dense'||mode==='stack-dense'?'compact':'standard'}>
+   {description&&<p class="description">{description}</p>}
+   <div class="panels">
+     {panels.map(panel=><section class="panel">
+       <h6>{panel.title}</h6>
+       {typeof panel.body==='string'?<p>{panel.body}</p>:<dl>{panel.body.map(([term,value])=><div><dt>{term}</dt><dd>{value}</dd></div>)}</dl>}
+     </section>)}
+   </div>
+   {footer&&<p slot="footer">{footer}</p>}
+ </SectionFrame>}
+</div>
+<style>
+ .recipe{padding:var(--tui-space-1);min-inline-size:0;font-size:var(--tui-type-xs);--panel-space:.5lh;--panel-gap:.5lh}
+ .panels{display:grid;gap:var(--panel-gap)}
+ .panel{min-inline-size:0;padding:var(--panel-space) 1ch;border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-panel)}
+ .description,.panel p,dt{color:var(--tui-muted)}
+ .description{margin-block-end:var(--panel-gap)}
+ h6,p,dl,dd{margin:0}
+ h6{font:inherit;font-weight:700}
+ dl{display:grid;gap:.25lh;font-variant-numeric:tabular-nums}
+ dl div{display:flex;justify-content:space-between;gap:.5ch 1ch;flex-wrap:wrap}
+ :is([data-mode=stack],[data-mode=stack-dense],[data-mode=logs],[data-mode=content-stack]){--panel-gap:0lh}
+ :is([data-mode=stack],[data-mode=stack-dense],[data-mode=logs],[data-mode=content-stack]) .panel+.panel{border-block-start:0}
+ :is([data-mode=stack-dense],[data-mode=dense],[data-mode=xs],[data-mode=edge-xs]){--panel-space:.25lh}
+ :is([data-mode=lg],[data-mode=edge-lg]){--panel-space:1lh}
+ [data-mode=edge-xl]{--panel-space:1.25lh}
+ [data-mode=edge-sm] .panel{border-inline-start-width:var(--tui-geometry-emphasis)}
+ [data-mode=edge-lg] .panel{border-block-start-width:var(--tui-geometry-emphasis)}
+ [data-mode=edge-xl] .panel{outline:var(--tui-geometry-border) dashed var(--tui-line);outline-offset:2px}
+ [data-mode=ghost] :global(.tui-widget){border-color:transparent;background:transparent}
+ [data-mode=ghost] :global(.tui-widget-header){border-color:transparent}
+ details{border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-panel)}
+ details .panel{border:0;border-block-start:var(--tui-geometry-border) solid var(--tui-control-line)}
+ summary{padding:.25lh 1ch;min-block-size:var(--tui-control-sm);font-weight:700;cursor:pointer}
+ summary:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:calc(-1 * var(--tui-geometry-border))}
+ @media(pointer:coarse){summary{min-block-size:44px}}
+</style>
