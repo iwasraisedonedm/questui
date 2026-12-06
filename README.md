@@ -72,7 +72,7 @@ The [Terminal Study](docs/references/AFTERGLOW-CROSSWALK.md) covers Afterglow-in
 
 The [TermCN crosswalk](docs/references/TERMCN-CROSSWALK.md) maps the upstream registry and examples to native TUI patterns, including nine installable templates and six opt-in chart textures.
 
-The [Tuile crosswalk](docs/references/TUILE-CROSSWALK.md) tracks the full upstream widget inventory and the installable Operations Console and AI Composer recipes.
+The [Tuile widget gallery](/blocks/tuile-library/) groups the implementations; the [crosswalk](docs/references/TUILE-CROSSWALK.md) maps all 117 named upstream widgets to installable recipes, including the Ops Console and AI Composer.
 
 Coding agent? Start with the [AI coding guide](docs/components/AI-CODING-GUIDE.md).
 

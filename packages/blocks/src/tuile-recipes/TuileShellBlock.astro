@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import TerminalOutput from '../../../ui/src/components/TerminalOutput.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof TerminalOutput> };
+const { title = "ShellBlock", description, component: input } = Astro.props;
+const component = input ? {...({"searchable":true} as const), ...input} : undefined;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="shell-block">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><TerminalOutput {...component} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

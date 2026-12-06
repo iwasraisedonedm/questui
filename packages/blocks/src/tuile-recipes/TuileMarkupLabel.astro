@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Badge from '../../../ui/src/components/Badge.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof Badge>; segments?: { text: string; tone?: 'accent' | 'warning' | 'neutral' | 'success'; emphasis?: 'strong' | 'italic' }[] };
+const { title = "MarkupLabel", description, component: input, segments = [] } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="markup-label">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><p>{segments.map(part=>part.tone ? <Badge {...component} size="xs" tone={part.tone}>{part.text}</Badge> : part.emphasis === 'strong' ? <strong>{part.text}</strong> : part.emphasis === 'italic' ? <em>{part.text}</em> : <span>{part.text}</span>)}</p></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

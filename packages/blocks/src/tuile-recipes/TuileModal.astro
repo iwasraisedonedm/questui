@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Dialog from '../../../ui/src/components/Dialog.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof Dialog>; text?: string };
+const { title = "Modal", description, component: input, text = '' } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="modal">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><Dialog {...component}>{text}<slot /></Dialog></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

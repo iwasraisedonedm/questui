@@ -1,0 +1,18 @@
+---
+import TypographyBlock from '../../../ui/src/components/TypographyBlock.astro';
+import CodeBlock from '../../../ui/src/components/CodeBlock.astro';
+import ScrollView from '../../../ui/src/components/ScrollView.astro';
+import {markdownBlocks, markdownSpans} from './tuile-glyphs.mjs';
+type Props={title?:string;description?:string;source?:string; rows?:number};
+const {title='Markdown',description,source='',rows=12}=Astro.props;
+const blocks=markdownBlocks(source);
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="markdown">
+  <p class="tui-type-heading">{title}</p>{description&&<p class="tui-type-meta">{description}</p>}
+  {blocks.length ? <ScrollView label="Markdown document" {rows} axis="vertical"><TypographyBlock variant="prose">
+    {blocks.map(block=>block.kind==='code' ? <CodeBlock code={block.text} language={block.language} /> : block.kind==='list' ?
+       <ul>{block.items.map(item=><li>{markdownSpans(item).map(part=>part.kind==='strong'?<strong>{part.text}</strong>:part.kind==='em'?<em>{part.text}</em>:part.kind==='code'?<code>{part.text}</code>:part.text)}</li>)}</ul> :
+       block.kind==='heading' ? <h3>{block.text}</h3> :
+       <p>{markdownSpans(block.text).map(part=>part.kind==='strong'?<strong>{part.text}</strong>:part.kind==='em'?<em>{part.text}</em>:part.kind==='code'?<code>{part.text}</code>:part.text)}</p>)}
+  </TypographyBlock></ScrollView> : <p>No document supplied.</p>}
+</section>

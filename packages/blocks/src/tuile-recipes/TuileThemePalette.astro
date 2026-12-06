@@ -1,0 +1,12 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+type Props={title?:string;description?:string};
+const {title='Theme roles',description}=Astro.props;
+const roles=['bg','panel','raised','fg','muted','line','control-line','accent','accent-strong','info','success','warning','danger'] as const;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="theme-palette">
+  <p class="tui-type-heading">{title}</p>{description && <p class="tui-type-meta">{description}</p>}
+  <ul class="grid grid-cols-1 gap-1 sm:grid-cols-3">
+    {roles.map(role=><li class="tui-inline-flow border border-terminal-line p-1"><span class="w-5 h-5 border border-terminal-line" aria-hidden="true" style={`background:var(--tui-${role})`}></span><Badge size="xs">{role}</Badge></li>)}
+  </ul>
+</section>

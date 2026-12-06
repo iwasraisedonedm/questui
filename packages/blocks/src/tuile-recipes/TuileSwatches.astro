@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import PaletteField from '../../../ui/src/components/PaletteField.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof PaletteField> };
+const { title = "Swatches", description, component: input } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="swatches">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><PaletteField {...component} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

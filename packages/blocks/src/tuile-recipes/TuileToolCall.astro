@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import ToolCall from '../../../ui/src/components/ToolCall.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof ToolCall> };
+const { title = "ToolCall", description, component: input } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="tool-call">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><ToolCall {...component} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

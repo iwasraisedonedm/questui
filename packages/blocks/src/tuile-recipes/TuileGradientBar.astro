@@ -1,0 +1,17 @@
+---
+import Digits from '../../../ui/src/components/Digits.astro';
+type Props = {title?:string;description?:string; start?:string;end?:string; marker?:number};
+const {title='Gradient bar',description,start='Start',end='End',marker}=Astro.props;
+const at = marker !== undefined && Number.isFinite(marker) ? Math.max(0, Math.min(100, marker)) : undefined;
+---
+<figure class="tui-frame tui-cell-inset tui-flow" data-tuile-widget="gradient-bar">
+  <figcaption class="tui-type-heading">{title}</figcaption>
+  {description && <p class="tui-type-meta">{description}</p>}
+  <div class="relative h-4 border border-terminal-line gradient-track" aria-hidden="true">
+    {at !== undefined && <span class="absolute inset-y-0 border-s-2 border-terminal-fg" style={`inset-inline-start:${at}%`}></span>}
+  </div>
+  <div class="flex justify-between gap-2"><span>{start}</span>{at !== undefined && <span>Marker <Digits value={at} />%</span>}<span>{end}</span></div>
+</figure>
+<style>
+  .gradient-track { background:linear-gradient(to right,var(--tui-panel),var(--tui-accent)); }
+</style>

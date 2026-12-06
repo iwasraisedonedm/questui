@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import ToastStack from '../../../ui/src/components/ToastStack.astro';
+import Toast from '../../../ui/src/components/Toast.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof ToastStack>; notices?: (ComponentProps<typeof Toast> & { text: string })[] };
+const { title = "ToastStack", description, component: input, notices = [] } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="toast-stack">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><ToastStack {...component}>{notices.map(({text: body, ...notice})=><Toast {...notice}>{body}</Toast>)}</ToastStack></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

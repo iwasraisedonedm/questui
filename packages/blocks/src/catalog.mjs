@@ -1,3 +1,4 @@
+import { tuileWidgetBlocks } from './tuile-recipes/catalog.mjs';
 import { instrumentBlocks } from './instrument-catalog.mjs';
 import { terminalTemplateBlocks } from './terminal-template-catalog.mjs';
 import { signalStudyBlock } from './signal-study-catalog.mjs';
@@ -285,6 +286,7 @@ export const blocks = [
   ...workbenchBlocks,
   ...tuileBlocks,
   ...tuileComposerBlocks,
+  ...tuileWidgetBlocks,
   ...studioBlocks,
   ...readoutBlocks,
   ...journeyBlocks,

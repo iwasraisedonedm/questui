@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import ModelSelector from '../../../ui/src/components/ModelSelector.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof ModelSelector> };
+const { title = "ModelPicker", description, component: input } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="model-picker">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><ModelSelector {...component} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

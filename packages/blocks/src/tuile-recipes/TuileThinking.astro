@@ -1,0 +1,9 @@
+---
+import Spinner from '../../../ui/src/components/Spinner.astro';
+type Props={title?:string;description?:string;busy?:boolean;detail?:string;elapsed?:string};
+const {title='Thinking',description,busy=false,detail,elapsed}=Astro.props;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="thinking">
+  <p class="tui-type-heading">{title}</p>{description && <p class="tui-type-meta">{description}</p>}
+  <div class="tui-inline-flow">{busy ? <Spinner label="Working" mode="dots-pulse" showLabel /> : <span>Idle</span>}{detail && <span>{detail}</span>}{elapsed && <span class="tui-type-meta">{elapsed}</span>}</div>
+</section>

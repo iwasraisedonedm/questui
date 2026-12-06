@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import AsciiArt from '../../../ui/src/components/AsciiArt.astro';
+import { renderTuileGlyphs } from './tuile-glyphs.mjs';
+type Props = { title?: string; description?: string; component?: Omit<ComponentProps<typeof AsciiArt>, 'art'>; word?: string };
+const { title = "BigTitle", description, component: input, word = '' } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="big-title">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><AsciiArt {...component} art={renderTuileGlyphs(word)} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

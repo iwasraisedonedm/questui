@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import CodeBlock from '../../../ui/src/components/CodeBlock.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof CodeBlock> };
+const { title = "CodeBlock", description, component: input } = Astro.props;
+const component = input ? {...({"lines":true} as const), ...input} : undefined;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="code-block">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><CodeBlock {...component} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

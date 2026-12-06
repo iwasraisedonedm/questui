@@ -1,0 +1,14 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Label from '../../../ui/src/components/Label.astro';
+import Input from '../../../ui/src/components/Input.astro';
+const field = 'tuile-label-' + crypto.randomUUID();
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof Label>; text?: string; name?: string };
+const { title = "Label", description, component: input, text = '', name = 'note' } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="label">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><Label {...component} for={field}>{text}<slot /></Label><Input id={field} {name} required={component.required} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Alert from '../../../ui/src/components/Alert.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof Alert>; text?: string };
+const { title = "InlineAlert", description, component: input, text = '' } = Astro.props;
+const component = input ? {...({"treatment":"rail"} as const), ...input} : undefined;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="inline-alert">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><Alert {...component}>{text}<slot /></Alert></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

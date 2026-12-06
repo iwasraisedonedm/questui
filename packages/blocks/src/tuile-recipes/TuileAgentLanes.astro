@@ -1,0 +1,22 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+type Span={start:number;end?:number;state:'Running'|'Waiting'|'Completed'|'Error';label:string};
+type Props={title?:string;description?:string; duration?:number; lanes?:{name:string; spans:Span[]}[]};
+const {title='Agent lanes',description,duration=60,lanes=[]}=Astro.props;
+const limit=Number.isFinite(duration)&&duration>0?duration:60;
+const clamp=(n:number)=>Math.max(0,Math.min(limit,n));
+const tones={Running:'accent',Waiting:'warning',Completed:'success',Error:'danger'} as const;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="agent-lanes">
+  <p class="tui-type-heading">{title}</p>{description && <p class="tui-type-meta">{description}</p>}
+  <p class="tui-type-meta">0–{limit}s</p>
+  {lanes.length ? <ul class="tui-flow">{lanes.map(lane=><li class="border border-terminal-line p-2">
+    <strong>{lane.name}</strong>
+    <ul class="tui-flow">{lane.spans.filter(span=>Number.isFinite(span.start)&&(span.end===undefined||Number.isFinite(span.end)&&span.end>=span.start)).map(span=>{
+      const offset=clamp(span.start), end=clamp(span.end??limit);
+      return <li><div class="relative border border-terminal-line h-2" aria-hidden="true"><span class="absolute inset-y-0 bg-terminal-accent" style={`inset-inline-start:${offset/limit*100}%;inline-size:${(end-offset)/limit*100}%`}></span></div>
+        <div class="tui-inline-flow"><Badge size="xs" tone={tones[span.state]}>{span.state}</Badge><span>{span.label}</span><span class="tui-type-meta">{offset}s–{span.end===undefined?'ongoing':end+'s'}</span></div>
+      </li>;
+    })}</ul>
+  </li>)}</ul> : <p>No activity reported.</p>}
+</section>

@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Tooltip from '../../../ui/src/components/Tooltip.astro';
+import Button from '../../../ui/src/components/Button.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof Tooltip>; trigger?: string };
+const { title = "Tooltip", description, component: input, trigger = 'Inspect' } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="tooltip">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><Tooltip {...component} placement="top" align="start"><Button size="sm" variant="outline">{trigger}</Button></Tooltip></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

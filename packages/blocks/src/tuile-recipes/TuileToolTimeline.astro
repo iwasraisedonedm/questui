@@ -1,0 +1,13 @@
+---
+import ToolCall from '../../../ui/src/components/ToolCall.astro';
+import type {ComponentProps} from 'astro/types';
+type Event=ComponentProps<typeof ToolCall> & {children?:Event[]};
+type Props={title?:string;description?:string; events?:Event[]; nested?:boolean; depth?:number};
+const {title='Tool timeline', description, events=[],nested=false,depth=0}=Astro.props;
+---
+{nested ? <ol class="tui-flow border-s border-terminal-line ps-2">
+ {events.slice(0,30).map(({children,...event})=><li class="tui-flow"><ToolCall {...event} />{children?.length && depth < 6 ? <Astro.self events={children} nested depth={depth+1} /> : null}</li>)}
+</ol> : <section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="tool-timeline">
+ <p class="tui-type-heading">{title}</p>{description&&<p class="tui-type-meta">{description}</p>}
+ {events.length ? <Astro.self {events} nested /> : <p>No tool events supplied.</p>}
+</section>}

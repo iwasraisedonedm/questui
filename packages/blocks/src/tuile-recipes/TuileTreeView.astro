@@ -1,0 +1,14 @@
+---
+import TreeView from '../../../ui/src/components/TreeView.astro';
+type Node={name:string;href?:string;open?:boolean;children?:Node[]};
+type Props={title?:string;description?:string; nodes?:Node[]; nested?:boolean; depth?:number};
+const {title='Tree view',description,nodes=[],nested=false,depth=0}=Astro.props;
+---
+{nested ? <ul>
+  {nodes.slice(0,100).map(node=><li>{node.children?.length && depth<7 ?
+    <details open={node.open}><summary>{node.name}</summary><Astro.self nodes={node.children} nested depth={depth+1} /></details> :
+    node.href && /^\/(?![\/\\])[^\\\s]*$/.test(node.href) ? <a href={node.href}>{node.name}</a> : node.name}</li>)}
+</ul> : <section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="tree-view">
+  <p class="tui-type-heading">{title}</p>{description&&<p class="tui-type-meta">{description}</p>}
+  {nodes.length ? <TreeView label="Workspace tree"><Astro.self {nodes} nested /></TreeView> : <p>No nodes supplied.</p>}
+</section>}

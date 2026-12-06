@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import CursorBlink from '../../../ui/src/components/CursorBlink.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof CursorBlink> };
+const { title = "Blinker", description, component: input } = Astro.props;
+const component = input ? {...({"active":true} as const), ...input} : undefined;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="blinker">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><CursorBlink {...component} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

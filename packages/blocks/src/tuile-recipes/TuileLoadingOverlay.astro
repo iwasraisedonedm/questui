@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Loader from '../../../ui/src/components/Loader.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof Loader>; text?: string };
+const { title = "LoadingOverlay", description, component: input, text = '' } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="loading-overlay">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><div class="relative min-h-24 tui-frame tui-cell-inset"><div inert aria-hidden="true">{text}<slot /></div><div class="absolute inset-0 flex items-center justify-center bg-terminal-panel tui-cell-inset"><Loader {...component} /></div></div></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

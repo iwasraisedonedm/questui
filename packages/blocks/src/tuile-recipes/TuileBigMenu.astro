@@ -1,0 +1,11 @@
+---
+import AsciiArt from '../../../ui/src/components/AsciiArt.astro';
+import {renderTuileGlyphs} from './tuile-glyphs.mjs';
+type Props={title?:string;description?:string; items?:{label:string;href:string;caption?:string}[]};
+const {title='Big menu',description,items=[]}=Astro.props;
+const safe=items.filter(item=>/^\/(?![\/\\])[^\\\s]*$/.test(item.href));
+---
+<nav class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="big-menu">
+ <p class="tui-type-heading">{title}</p>{description&&<p class="tui-type-meta">{description}</p>}
+ {safe.length ? <ul class="tui-flow">{safe.map(item=><li><a class="tui-frame tui-cell-inset block" href={item.href} aria-label={item.label}><div aria-hidden="true"><AsciiArt label={item.label} art={renderTuileGlyphs(item.label)} {...(item.caption?{caption:item.caption}:{})}/></div></a></li>)}</ul> : <p>No destinations supplied.</p>}
+</nav>

@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import StatusBar from '../../../ui/src/components/StatusBar.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof StatusBar> };
+const { title = "StatusLine", description, component: input } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="status-line">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><StatusBar {...component} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

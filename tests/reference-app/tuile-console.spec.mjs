@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { tuileWidgetBlocks } from '../../packages/blocks/src/tuile-recipes/catalog.mjs';
+const librarySlugs = new Set(tuileWidgetBlocks.map(({ slug }) => slug));
 
 const composerSlugs = new Set(
   [
@@ -39,7 +41,7 @@ test('Tuile recipes have catalog entries and reflow without scripting', async ({
   const response = await request.get('/block-catalog.json');
   expect(response.ok()).toBeTruthy();
   const entries = (await response.json()).blocks.filter(
-    ({ slug }) => slug.startsWith('tuile-') && !composerSlugs.has(slug),
+    ({ slug }) => slug.startsWith('tuile-') && !composerSlugs.has(slug) && !librarySlugs.has(slug),
   );
   expect(entries).toHaveLength(13);
   for (const entry of entries) {
