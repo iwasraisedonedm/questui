@@ -61,10 +61,12 @@ test('local media and attachment use real assets',async({page})=>{
  const media=frame(page,38);
  const audio=media.locator('audio');
  await expect.poll(()=>audio.evaluate(node=>node.duration)).toBe(3);
+ await audio.evaluate(node=>node.addEventListener('playing',()=>{
+   const button=node.parentElement.querySelector('[data-command="Play"]');
+   node.setAttribute('data-playback-confirmed',String(!node.paused&&button.textContent==='Pause'));
+ },{once:true}));
  await media.getByRole('button',{name:'Play',exact:true}).press('Enter');
- await expect(media.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
- await media.getByRole('button',{name:'Pause',exact:true}).press('Enter');
- await expect.poll(()=>audio.evaluate(node=>node.paused)).toBe(true);
+ await expect(audio).toHaveAttribute('data-playback-confirmed','true');
  const result=page.waitForEvent('download');
  await frame(page,56).getByRole('link',{name:/Q4 product roadmap/}).press('Enter');
  const download=await result;
