@@ -1,0 +1,270 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import ButtonGroup from '../../../ui/src/components/ButtonGroup.astro';
+import Button from '../../../ui/src/components/Button.astro';
+type Spec={label:string;mode:string;controls:string[]};
+type Own={spec?:Spec;label?:string;initial?:number};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Dashboard Views',mode:'views',controls:['r:View:Grid|List|Table']} as Spec;
+const {spec=defaultSpec,label=spec.label,initial,class:className,...attributes}=Astro.props;
+const {mode}=spec;
+const uid='reui-group-'+crypto.randomUUID();
+const controls=spec.controls.map((control,index)=>{
+  const [type,name,values]=control.split(':');
+  return {type,name,values:(values??'').split('|').filter(Boolean),id:uid+'-'+index};
+});
+const samples=[
+  {name:'Audit schema',status:'In progress'}, {name:'Close release',status:'Completed'},
+  {name:'Review intake',status:'Pending'}, {name:'Defer export',status:'Cancelled'},
+  {name:'Reject duplicate',status:'Rejected'},
+];
+const count=initial??({followers:128,active:2400,share:42,volume:50,zoom:100,page:1}[mode as 'followers'|'active'|'share'|'volume'|'zoom'|'page']??0);
+const documentText='Q4 product roadmap\n\n1. Validate intake filters\n2. Review inventory roles\n3. Release dashboard refinements\n';
+const inlineAsset='data:text/plain;charset=utf-8,'+encodeURIComponent(documentText);
+
+// A short, original local tone sequence, played only on deliberate activation.
+const makeAudio=()=>{
+  const rate=8000, length=rate*3, wav=Buffer.alloc(44+length);
+  wav.write('RIFF',0);wav.writeUInt32LE(36+length,4);wav.write('WAVEfmt ',8);
+  wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
+  wav.writeUInt32LE(rate,24);wav.writeUInt32LE(rate,28);wav.writeUInt16LE(1,32);wav.writeUInt16LE(8,34);
+  wav.write('data',36);wav.writeUInt32LE(length,40);
+  for(let i=0;i<length;i++){
+    const note=[262,330,392][Math.floor(i/rate)];
+    const edge=Math.min(1,(i%rate)/400,(rate-i%rate)/400);
+    wav[44+i]=128+Math.round(Math.sin(2*Math.PI*note*i/rate)*24*edge);
+  }
+  return 'data:audio/wav;base64,'+wav.toString('base64');
+};
+---
+<tui-reui-advanced-group {...attributes} class:list={['advanced-group',className]} data-mode={mode} data-count={count}>
+  <ButtonGroup {label} orientation={['vertical','nav'].includes(mode)?'vertical':'horizontal'} layout="cluster">
+    {controls.map(control=>{
+      const {type,name,values,id}=control;
+      if(type==='r')return <fieldset class="group-radios">
+        <legend>{name}</legend>
+        <div class="choice-seam">
+          {values.map((value,i)=><label><input type="radio" name={id} {value} checked={i===0} data-choice-field={name} /><span>{value}</span></label>)}
+        </div>
+      </fieldset>;
+      if(type==='s')return <div class="group-labeled"><span><label for={id}>{name}</label></span>
+        <select id={id} data-choice-field={name}>{values.map(value=><option>{value}</option>)}</select>
+      </div>;
+      if(type==='m'||type==='a')return <details class="pick-menu" data-choice-menu>
+        <summary class="tui-contract-control">{name}{type==='m'&&<>: <strong data-selected>{values[0]}</strong></>} <span aria-hidden="true">▾</span></summary>
+        <ul role="list">{values.map(value=><li><button class="tui-contract-control" type="button" data-pick={value} data-category={name}
+          data-kind={type}>{value}</button></li>)}</ul>
+      </details>;
+      if(type==='v')return <div class="group-labeled range-field"><span><label for={id}>{name}</label> <output data-value>{count}%</output></span>
+        <input id={id} type="range" min={mode==='zoom'?50:0} max={mode==='zoom'?200:100} step="5" value={count} data-range />
+      </div>;
+      if(type==='i')return <label class="group-labeled"><span>{name}</span><input type="search" data-search /></label>;
+      if(type==='c')return <span class="value-chip"><span>{name}</span> <output data-count-output>{count}</output></span>;
+      if(type==='n')return <nav aria-label={name} class="route-list">
+        {values.map((value,i)=><a href={'#'+uid+'-route-'+i} aria-current={i===0?'location':undefined} data-route={i}>{value}</a>)}
+      </nav>;
+      if(type==='d')return <a href={inlineAsset} class="tui-contract-control file-download" download={name}>↓ {name}<small>{documentText.length} bytes</small></a>;
+      return <div class="action-seam">{name.split('|').map(value=>{
+        const emphasis=['Approve','Publish','Release','New','Save'].includes(value);
+        const isToggle=(mode==='followers'&&value==='Follow')||(mode==='active'&&value==='Star')||(mode==='volume'&&value==='Mute');
+        return <Button variant={emphasis?'primary':'outline'} size="sm"
+          aria-pressed={mode==='view-switch'?String(value==='List view') as 'true'|'false':isToggle?'false':undefined}
+          aria-current={mode==='page'&&value==='1'?'page':undefined}
+          data-command={value} data-emphasis={emphasis?'':undefined} class="group-button">{value}</Button>;
+      })}</div>;
+    })}
+  </ButtonGroup>
+  {mode==='tasks'&&<ul class="group-readout" role="list" aria-label="Matching tasks">
+    {samples.map((record,i)=><li data-task={record.status} hidden={i!==0}>{record.name} · {record.status}</li>)}
+    <li data-task-empty hidden>No tasks match.</li>
+  </ul>}
+  {mode==='nav'&&<div class="group-readout route-views">
+    {['Dashboard','Analytics','Settings','Help'].map((name,i)=><section id={uid+'-route-'+i} data-route-view={i}>
+      <strong>{name}</strong><p>{['Workspace overview','Local metrics','Workspace preferences','Usage notes'][i]}</p>
+    </section>)}
+  </div>}
+  {mode==='stage'&&<p class="group-readout" data-stage>Prospect · Stage 1 of 5</p>}
+  {mode==='page'&&<p class="group-readout" data-page>Page 1 of 5 · Orders 1–10</p>}
+  {mode==='view-switch'&&<p class="group-readout" data-view>List view</p>}
+  {mode==='zoom'&&<div class="group-readout zoom-specimen"><span data-zoom-preview>Scale preview</span></div>}
+  {mode==='media'&&<audio controls preload="metadata" aria-label="Three-tone sample" src={makeAudio()}></audio>}
+  <output class="group-feedback" aria-live="polite" data-feedback></output>
+</tui-reui-advanced-group>
+
+<script>
+  class ReuiAdvancedGroup extends HTMLElement {
+    #controller?:AbortController;
+    disconnectedCallback(){this.#controller?.abort();this.#controller=undefined;}
+    connectedCallback(){
+      if(this.#controller)return;
+      this.#controller=new AbortController();
+      const {signal}=this.#controller;
+      const find=<T extends HTMLElement>(selector:string)=>this.querySelector<T>(selector);
+      const mode=this.dataset.mode;
+      const feedback=find<HTMLOutputElement>('[data-feedback]');
+      const search=find<HTMLInputElement>('[data-search]');
+      const range=find<HTMLInputElement>('[data-range]');
+      const valueOut=find<HTMLOutputElement>('[data-value]');
+      const audio=this.querySelector('audio');
+      const dynamicCount=find<HTMLOutputElement>('[data-count-output]');
+      const stages=['Prospect','Qualified','Proposal','Negotiation','Closed'];
+      let stage=0,page=1;
+      let muted=false;
+      let count=Number(this.dataset.count);
+      const report=(text:string)=>{if(feedback)feedback.value=text;};
+      const emit=(action:string,value?:string)=>{
+        const controls=Array.from(this.querySelectorAll<HTMLElement>('[data-choice-field], [data-choice-menu]'));
+        const selections=Object.fromEntries(controls.flatMap(control=>{
+          if(control instanceof HTMLInputElement&&!control.checked)return [];
+          const category=control.dataset.choiceField??control.querySelector<HTMLElement>('[data-category]')?.dataset.category;
+          const selected=control instanceof HTMLInputElement||control instanceof HTMLSelectElement?control.value:control.querySelector('[data-selected]')?.textContent;
+          return category&&selected ? [[category,selected]] : [];
+        }));
+        return this.dispatchEvent(new CustomEvent('tui-button-group-action',{bubbles:true,cancelable:true,detail:{action,value,selections}}));
+      };
+      const filterTasks=()=>{
+        const status=find<HTMLSelectElement>('select[data-choice-field]')?.value;
+        const q=search?.value.trim().toLowerCase()??'';
+        const tasks=[...this.querySelectorAll<HTMLElement>('[data-task]')];
+        for(const task of tasks)task.hidden=task.dataset.task!==status||!task.textContent.toLowerCase().includes(q);
+        const empty=find<HTMLElement>('[data-task-empty]');
+        if(empty)empty.hidden=tasks.some(task=>!task.hidden);
+      };
+      const adjust=(next:number)=>{
+        if(!range)return;
+        count=Math.max(Number(range.min),Math.min(Number(range.max),next));
+        range.value=String(count);
+        if(valueOut)valueOut.value=muted?'Muted':count+'%';
+        const specimen=find<HTMLElement>('[data-zoom-preview]');
+        if(specimen)specimen.style.scale=String(count/100);
+      };
+      const updateStage=(index:number)=>{
+        stage=Math.max(0,Math.min(stages.length-1,index));
+        const value=stages[stage];
+        const panel=find<HTMLElement>('[data-stage]');
+        const selected=find<HTMLElement>('[data-selected]');
+        if(panel)panel.textContent=value+' · Stage '+(stage+1)+' of '+stages.length;
+        if(selected)selected.textContent=value;
+      };
+      const updatePage=(next:number)=>{
+        page=Math.max(1,Math.min(5,next));
+        const info=find<HTMLElement>('[data-page]');
+        if(info)info.textContent='Page '+page+' of 5 · Orders '+((page-1)*10+1)+'–'+(page*10);
+        for(const item of this.querySelectorAll('[data-command]')){
+          const key=item.getAttribute('data-command');
+          if(key===String(page))item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');
+          if(key==='Previous page'||key==='Next page')item.setAttribute('aria-disabled',String(key==='Previous page'?page===1:page===5));
+        }
+      };
+      if(mode==='page')updatePage(1);
+      search?.addEventListener('input',filterTasks,{signal});
+      range?.addEventListener('input',()=>adjust(Number(range.value)),{signal});
+      for(const control of this.querySelectorAll<HTMLInputElement|HTMLSelectElement>('[data-choice-field]')){
+        control.addEventListener('change',()=>{
+          if(mode==='tasks')filterTasks();
+          emit('select',control.value);
+          report(control.dataset.choiceField+': '+control.value+'.');
+        },{signal});
+      }
+      for(const detail of this.querySelectorAll<HTMLDetailsElement>('[data-choice-menu]')){
+        const summary=detail.querySelector('summary');
+        detail.addEventListener('keydown',event=>{
+          if(event.key==='Escape'&&detail.open){detail.open=false;summary?.focus();event.preventDefault();event.stopPropagation();}
+        },{signal});
+        for(const pick of detail.querySelectorAll<HTMLButtonElement>('[data-pick]')){
+          pick.addEventListener('click',()=>{
+            const value=pick.dataset.pick??'';
+            if(pick.dataset.kind==='m'){
+              const selected=detail.querySelector('[data-selected]');
+              if(selected)selected.textContent=value;
+              if(mode==='stage')updateStage(stages.indexOf(value));
+              emit('select',value);
+              report(pick.dataset.category+': '+value+'.');
+            }else if(emit('choose',value))report(value+' requested. No external action ran.');
+            detail.open=false;summary?.focus();
+          },{signal});
+        }
+      }
+      for(const link of this.querySelectorAll<HTMLAnchorElement>('[data-route]')){
+        link.addEventListener('click',()=>{
+          for(const item of this.querySelectorAll('[data-route]'))item.removeAttribute('aria-current');
+          link.setAttribute('aria-current','location');
+        },{signal});
+      }
+      const play=find<HTMLButtonElement>('[data-command="Play"]');
+      const describePlayback=()=>{if(play&&audio)play.textContent=audio.paused?'Play':'Pause';};
+      for(const event of ['play','pause','ended'])audio?.addEventListener(event,describePlayback,{signal});
+      for(const button of this.querySelectorAll<HTMLButtonElement>('[data-command]')){
+        button.addEventListener('click',async()=>{
+          const key=button.dataset.command??'';
+          if(button.getAttribute('aria-disabled')==='true')return;
+          if(mode==='page'){updatePage(key==='Previous page'?page-1:key==='Next page'?page+1:Number(key));return;}
+          if(mode==='stage'){updateStage(stage+(key==='Previous stage'?-1:1));return;}
+          if(mode==='view-switch'){
+            for(const item of this.querySelectorAll('[data-command]'))item.setAttribute('aria-pressed',String(item===button));
+            const view=find<HTMLElement>('[data-view]');
+            if(view)view.textContent=key;
+            return;
+          }
+          if(mode==='volume'||mode==='zoom'){
+            if(key==='Mute'){muted=!muted;button.setAttribute('aria-pressed',String(muted));adjust(count);}
+            else adjust(count+(['Decrease volume','Zoom out'].includes(key)?-5:5));
+            return;
+          }
+          if(audio){
+            if(key==='Play'){
+              try{if(audio.paused)await audio.play();else audio.pause();}
+              catch{report('This browser could not play the local sample.');}
+            }else if(Number.isFinite(audio.duration))audio.currentTime=Math.max(0,Math.min(audio.duration,audio.currentTime+(key==='Skip back'?-1:1)));
+            return;
+          }
+          if(button.hasAttribute('aria-pressed')){
+            const on=button.getAttribute('aria-pressed')!=='true';
+            button.setAttribute('aria-pressed',String(on));
+            if(dynamicCount)dynamicCount.value=String(count+(on?1:0));
+            report(on?key+' selected.':key+' removed.');
+            return;
+          }
+          if(key==='Attachment details'){
+            report('Plain text · Q4 product roadmap · three entries.');return;
+          }
+          if(emit(key))report(key+' requested. No external action ran.');
+        },{signal});
+      }
+    }
+  }
+  if(!customElements.get('tui-reui-advanced-group'))customElements.define('tui-reui-advanced-group',ReuiAdvancedGroup);
+</script>
+
+<style>
+  tui-reui-advanced-group {display:grid;justify-items:start;gap:var(--tui-space-2);min-inline-size:0;font-size:var(--tui-type-sm);}
+  tui-reui-advanced-group [hidden] {display:none;}
+  .advanced-group :global(.tui-command-group) {max-inline-size:100%;flex-wrap:wrap;}
+  .action-seam,.choice-seam {display:flex;flex-wrap:wrap;align-items:center;gap:1px;background:var(--tui-line);max-inline-size:100%;}
+  .action-seam :global(.group-button:not([data-emphasis])) {background-color:var(--tui-panel);}
+  .action-seam :global(.group-button[aria-pressed="true"]),.action-seam :global(.group-button[aria-current="page"]) {color:var(--tui-accent);text-decoration:underline;}
+  .action-seam :global(.group-button[aria-disabled="true"]) {color:var(--tui-muted);}
+  [data-mode="vertical"] .action-seam {display:grid;}
+  .group-radios {margin:0;min-inline-size:0;padding:0;border:0;}
+  .group-radios legend,.group-labeled>span,.group-feedback,.value-chip {font-size:var(--tui-type-xs);}
+  .choice-seam label {display:flex;align-items:center;gap:.4ch;min-block-size:var(--tui-control-sm);padding:.25rem .6ch;background:var(--tui-panel);}
+  .choice-seam label:has(input:checked) {background:var(--tui-raised);color:var(--tui-accent);}
+  .group-labeled {display:grid;min-inline-size:0;gap:var(--tui-space-1);}
+  .group-labeled :is(select,input:not([type="range"])) {width:100%;min-block-size:var(--tui-control-sm);padding-inline:.6ch;border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-panel);}
+  .range-field input {accent-color:var(--tui-accent);max-inline-size:100%;inline-size:14ch;}
+  .value-chip,.group-readout {padding:var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel);}
+  .value-chip output {font-variant-numeric:tabular-nums;color:var(--tui-accent);}
+  .pick-menu {max-inline-size:100%;}
+  .pick-menu summary {cursor:pointer;display:flex;flex-wrap:wrap;gap:.5ch;font-size:var(--tui-type-xs);}
+  .pick-menu summary::-webkit-details-marker {display:none;}
+  .pick-menu ul {margin:0;padding:var(--tui-space-1);list-style:none;display:grid;gap:var(--tui-space-1);border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel);}
+  .pick-menu ul button {inline-size:100%;justify-content:start;text-align:start;}
+  .group-feedback:empty {position:absolute;inline-size:1px;block-size:1px;overflow:hidden;}
+  .route-list {display:grid;gap:var(--tui-space-1);}
+  .route-list a {padding:.35rem 1ch;border:var(--tui-geometry-border) solid var(--tui-line);text-decoration:underline;}
+  .route-list [aria-current] {color:var(--tui-accent);}
+  .route-views section:not(:first-child):not(:target),.route-views:has(section:target) section:not(:target) {display:none;}
+  .zoom-specimen {display:grid;place-items:center;min-block-size:4rem;inline-size:min(100%,28ch);overflow:hidden;}
+  audio {max-inline-size:100%;}
+  .file-download {display:flex;flex-wrap:wrap;gap:1ch;color:var(--tui-accent);}
+</style>
