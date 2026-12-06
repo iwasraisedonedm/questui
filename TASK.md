@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] Hamur application menus: five source-matched dropdown, context, and menubar variants with single-file Astro installers and [documented keyboard behavior](docs/components/REUI-HAMUR-GALLERY.md#hamur-application-menus).
+
 - [x] Hamur file intake: three source-matched installable recipes (upload, attachments, cropper) and a local [File Intake Kit](/file-intake/) demo. See [the recipe guide](docs/components/REUI-HAMUR-GALLERY.md#hamur-file-intake).
 
 - [x] Tuile reference library: [117 installable browser-native widget adaptations](docs/references/TUILE-CROSSWALK.md), plus the Operations Console and AI Composer. Native host behavior boundaries are documented.
