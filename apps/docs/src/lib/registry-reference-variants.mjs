@@ -36,6 +36,7 @@ import { hamurCloseoutPresets } from '../../../../packages/blocks/src/reference-
 
 import { reuiScrollPresets } from '../../../../packages/blocks/src/reference-variants/reui-scroll-presets.mjs';
 
+import { reuiAdvancedGroupPresets } from '../../../../packages/blocks/src/reference-variants/reui-advanced-group-presets.mjs';
 import { reuiButtonGroupPresets } from '../../../../packages/blocks/src/reference-variants/reui-button-group-presets.mjs';
 import { reuiButtonPresets } from '../../../../packages/blocks/src/reference-variants/reui-button-presets.mjs';
 import { reuiAvatarPresets } from '../../../../packages/blocks/src/reference-variants/reui-avatar-presets.mjs';
@@ -46,6 +47,7 @@ import { reuiMenuDefaults, reuiNavigationPresets } from '../../../../packages/bl
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...reuiAdvancedGroupPresets.map(preset=>({...preset,reuiButtonGroup:true,advancedGroup:true,name:'variant-'+preset.id})),
   ...reuiButtonGroupPresets.map(preset=>({...preset,reuiButtonGroup:true,name:'variant-'+preset.id})),
   ...reuiButtonPresets.map(preset=>({...preset,reuiButton:true,name:'variant-'+preset.id})),
   ...reuiAvatarPresets.map(preset=>({...preset,reuiAvatar:true,name:'variant-'+preset.id})),
@@ -187,8 +189,9 @@ export async function emitReferenceVariant(root, recipe, names) {
   if ('reuiButtonGroup' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const entry=descriptor.files[0];
-    const raw=await readFile(resolve(root,source+'ReuiButtonGroups.astro'),'utf8');
-    const baseline="const defaultSpec = {label:'Actions',mode:'actions',buttons:['Review','Approve']} as Spec;";
+    const advanced='advancedGroup' in recipe;
+    const raw=await readFile(resolve(root,source+(advanced?'ReuiAdvancedGroups.astro':'ReuiButtonGroups.astro')),'utf8');
+    const baseline=advanced?"const defaultSpec = {label:'Dashboard Views',mode:'views',controls:['r:View:Grid|List|Table']} as Spec;":"const defaultSpec = {label:'Actions',mode:'actions',buttons:['Review','Approve']} as Spec;";
     if (!raw.includes(baseline)) throw Error('Missing ReUI button-group default: '+recipe.id);
     let content=raw.replace(baseline,'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
     const closure=[];

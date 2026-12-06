@@ -427,16 +427,25 @@ example, a host can synchronously call `event.detail.respondWith(promise)`
 during dispatch. Without a host the example validates a sample URL locally, with
 no network request or fabricated server result.
 
-## ReUI Button Group foundation
+## ReUI Button Group
 
 The [first 23 Button Group examples](/reference-variants/#reui-button-group-1)
 have exact Astro installers with the canonical Button and ButtonGroup source.
 This batch covers paired and split actions, inputs, toggles, pagination,
 alignment, image transforms, branch status, filter controls, and tool palettes.
-The remaining 34 source examples are not part of this batch.
+The [remaining 34 compositions](/reference-variants/#reui-button-group-24)
+complete the family with native choices, ranges, multiple independent selectors,
+view and stage switching, clipboard-adjacent host actions, local media controls,
+and an actual text attachment download.
 
 Native buttons use normal tab order. Scope menus are native disclosures with
 Escape focus restoration; alignment uses native radio controls. Pagination,
 types, search, and transforms update local specimens. Listen for the cancelable
 `tui-button-group-action` event to perform application operations. The demo
 never runs a Git command, changes the file system, or sends a message.
+
+The advanced compositions use native radios and selects for selection. Grouped
+menus remain ordinary disclosures. The media specimen plays three local tones;
+no media request leaves the browser. Financial, account, publish, and other
+external actions only raise intent events, with current selections in
+`detail.selections`.
