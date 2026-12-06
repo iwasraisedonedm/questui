@@ -1,0 +1,58 @@
+---
+import TimePicker from '../../../ui/src/components/TimePicker.astro';
+import TimeRangePicker from '../../../ui/src/components/TimeRangePicker.astro';
+import DatePicker from '../../../ui/src/components/DatePicker.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Props={mode:string;family:string;id:string};
+const {mode,family,id}=Astro.props;
+const time=family==='time-picker';
+const locales=[['en-US','English'],['de-DE','Deutsch'],['ar-SA','العربية'],['ja-JP','日本語']];
+const zones=[['UTC','UTC'],['America/Los_Angeles','Los Angeles'],['America/New_York','New York'],['Asia/Tokyo','Tokyo']];
+const slots=['09:00','09:30','10:00','10:30','11:00','12:00','14:00','14:30','15:00','15:30'];
+const booked=['10:00','12:00','14:30','15:00'];
+const minute=mode==='seconds'?25:0;
+const seconds=mode==='seconds'?45:0;
+const two=(n:number)=>String(n).padStart(2,'0');
+const skinnedInput=mode==='type'?'hh:mm':undefined;
+---
+{time?<form method="dialog" data-temporal-form aria-label="Sample time picker">
+ {mode==='range' ? <TimeRangePicker label="Example office window" start="09:00" end="17:00" min="08:00" max="19:00" required />
+ :mode==='seconds'||mode==='hour'?<fieldset><legend>{mode==='seconds'?'12-hour time with seconds':'Hour only'}</legend>
+  <label>Hour <select data-time-hour>{Array.from({length:12},(_,i)=>i+1).map(n=><option value={n} selected={n===2}>{n}</option>)}</select></label>
+  {mode==='seconds'&&<><label>Minutes <select data-time-minute>{Array.from({length:60},(_,i)=>i).map(n=><option value={n} selected={n===minute}>{two(n)}</option>)}</select></label>
+  <label>Seconds <select data-time-second>{Array.from({length:60},(_,i)=>i).map(n=><option value={n} selected={n===seconds}>{two(n)}</option>)}</select></label></>}
+  <label>Period <select data-time-period><option>AM</option><option selected>PM</option></select></label>
+ </fieldset>
+ :mode==='slots'?<fieldset class="slot-grid"><legend>Available sample times</legend>{slots.map((slot,i)=><label data-slot-unavailable={booked.includes(slot)?true:undefined}><input type="radio" name={id+'-slot'} data-time-slot value={slot} disabled={booked.includes(slot)} checked={i===0}/> {slot}{booked.includes(slot)?' · Booked':''}</label>)}</fieldset>
+ :<>
+  {mode==='datetime'&&<DatePicker label="Sample publish date" value="2026-10-14" required />}
+  <TimePicker label={mode==='hours'?'Opening time':mode==='zone'?'Time in UTC':mode==='confirm'?'Draft time':mode==='validate'?'Appointment time':mode==='datetime'?'Sample publish time':'Sample time'}
+   value={mode==='validate'?undefined:mode==='confirm'?'08:00':'14:30'} min={mode==='hours'||mode==='validate'?'09:00':undefined} max={mode==='hours'||mode==='validate'?'17:00':undefined}
+   step={mode==='type'?300:mode==='validate'?1800:mode==='hours'||mode==='confirm'||mode==='datetime'?900:60} placeholder={skinnedInput} required />
+  {mode==='hours'&&<p>Available from 09:00 through 17:00 in 15-minute steps.</p>}
+  {mode==='zone'&&<label>Display zone <select data-temporal-zone>{zones.map(([value,label])=><option value={value}>{label}</option>)}</select></label>}
+  {mode==='localized'&&<label>Display language <select data-temporal-locale>{locales.map(([value,label])=><option value={value}>{label}</option>)}</select></label>}
+ </>}
+ {['confirm','validate','datetime','range'].includes(mode)&&<div class="temporal-actions"><Button data-temporal-submit hidden type="submit" size="sm">{mode==='confirm'?'Apply sample time':mode==='datetime'?'Preview schedule':'Check sample time'}</Button>
+ {(mode==='confirm'||mode==='validate')&&<Button type="reset" size="sm" variant="outline">Reset</Button>}</div>}
+ <output data-temporal-result role="status">{mode==='confirm'?'Applied: 08:00':mode==='slots'?'Selected: 09:00':''}</output>
+</form>:<form method="dialog" data-temporal-form aria-label="Sample date selector">
+ {mode==='locale'&&<label>Display language <select data-temporal-locale>{locales.map(([value,label])=><option value={value}>{label}</option>)}</select></label>}
+ <label>Year, quarter, or date <input type="text" data-period-text placeholder="2026, Q4, or 10/14/2026" aria-describedby={id+'-hint'} /></label>
+ <p id={id+'-hint'}>Try a year, quarter, ISO date, or month/day/year.</p>
+ <DatePicker label="Due date" presentation="inline" value="2026-10-14" />
+ <div class="temporal-actions"><Button data-temporal-submit hidden type="submit" size="sm">Apply sample date</Button><Button type="reset" size="sm" variant="outline">Reset</Button></div>
+ <output role="status" data-temporal-result>No period applied.</output>
+</form>}
+<style>
+ form,fieldset{display:grid;gap:var(--tui-space-2);min-inline-size:0;}
+ fieldset{border:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-2);}
+ fieldset legend{font-weight:600;}
+ form label:has(select),form label:has([data-period-text]){display:flex;flex-wrap:wrap;align-items:center;gap:var(--tui-space-2);}
+ form :is(select,[data-period-text]){border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-bg);color:var(--tui-fg);min-inline-size:0;max-inline-size:100%;padding:var(--tui-space-1);}
+ form [hidden]{display:none;}
+ .slot-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,14ch),1fr));}
+ [data-slot-unavailable]{color:var(--tui-muted);}
+ .temporal-actions{display:flex;flex-wrap:wrap;gap:var(--tui-space-2);}
+</style>

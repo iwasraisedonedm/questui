@@ -803,3 +803,10 @@ The [sliders](/reference-variants/#reui-slider-1), [ratings](/reference-variants
 [sample OTP inputs](/reference-variants/#reui-input-otp-1) use native form
 semantics. They do not submit or store data; verification examples ask for
 fictional input and intentionally disable one-time-code autofill.
+
+## ReUI Time Picker and Date Selector
+
+[Thirteen time pickers](/reference-variants/#reui-time-picker-1) and
+[four date selectors](/reference-variants/#reui-date-selector-1) use native
+inputs, scoped validation, and local sample state. Time zone previews format an
+explicit UTC reference. Date selectors accept years, quarters, and civil dates.
