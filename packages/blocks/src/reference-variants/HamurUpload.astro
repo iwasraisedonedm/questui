@@ -1,0 +1,152 @@
+---
+interface Props {
+  name: string;
+  label?: string;
+  accept?: string;
+  formats?: string;
+  maxFiles?: number;
+  maxBytes?: number;
+  form?: string;
+  required?: boolean;
+  disabled?: boolean;
+}
+const defaultAccept='.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp';
+const {name, label='Choose images', accept=defaultAccept, formats, maxFiles=5, maxBytes=5*1024*1024, form, required=false, disabled=false}=Astro.props;
+const count=Number.isSafeInteger(maxFiles)&&maxFiles>0 ? maxFiles : 5;
+const limit=Number.isSafeInteger(maxBytes)&&maxBytes>0 ? maxBytes : 5*1024*1024;
+const uid='hamur-upload-'+crypto.randomUUID();
+const help=formats??(accept===defaultAccept?'PNG, JPEG or WebP':undefined);
+---
+<tui-hamur-upload class="tui-frame tui-cell-inset tui-flow" data-max-files={count} data-max-bytes={limit}>
+  <div class="intake-drop tui-cell-inset tui-flow" data-drop>
+    <label class="tui-field">
+      <span class="tui-label">{label}</span>
+      <input class="tui-control min-w-0 max-w-full" type="file" {name} {accept} {form} {required} {disabled}
+        {...(count>1?{multiple:true}:{})} aria-describedby={uid} />
+    </label>
+    <p id={uid} class="tui-type-meta">Up to {count} {count===1?'file':'files'}, {new Intl.NumberFormat('en',{maximumFractionDigits:3}).format(limit/1024/1024)} MiB per file. {help&&<>{help}. </>}<span data-drop-hint hidden>You can also drop files here.</span></p>
+  </div>
+  <ul role="list" class="tui-flow" data-picked hidden></ul>
+  <template data-picked-template>
+    <li class="tui-frame tui-cell-inset intake-file">
+      <img alt="" width="48" height="48" hidden />
+      <span class="min-w-0"><strong data-filename></strong><br /><small data-size></small></span>
+      <button class="tui-contract-control" type="button">Remove</button>
+    </li>
+  </template>
+  <p role="status" class="tui-type-meta" data-upload-status>No files selected. Nothing is uploaded here.</p>
+</tui-hamur-upload>
+<script>
+  class TuiHamurUpload extends HTMLElement {
+    #controller?: AbortController;
+    #urls: string[] = [];
+    connectedCallback() {
+      if (this.#controller) return;
+      const field=this.querySelector<HTMLInputElement>('input[type=file]');
+      const zone=this.querySelector<HTMLElement>('[data-drop]');
+      const hint=this.querySelector<HTMLElement>('[data-drop-hint]');
+      const list=this.querySelector<HTMLUListElement>('[data-picked]');
+      const template=this.querySelector<HTMLTemplateElement>('[data-picked-template]');
+      const status=this.querySelector<HTMLElement>('[data-upload-status]');
+      if(!field||!zone||!hint||!list||!template||!status||typeof DataTransfer!=='function') return;
+      this.#controller=new AbortController();
+      const {signal}=this.#controller;
+      const count=Number(this.dataset.maxFiles);
+      const bytes=Number(this.dataset.maxBytes);
+      const accepts=field.accept.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
+      const supportedPreview=new Set(['image/png','image/jpeg','image/webp']);
+      let syncing=false;
+      const acceptsFile=(file:File)=>!accepts.length||accepts.some((rule)=>rule.startsWith('.')
+        ? file.name.toLowerCase().endsWith(rule)
+        : rule.endsWith('/*') ? file.type.startsWith(rule.slice(0,-1)) : file.type===rule);
+      const publish=()=>{
+        syncing=true;
+        field.dispatchEvent(new Event('change',{bubbles:true}));
+        syncing=false;
+      };
+      const assign=(files:File[])=>{
+        const transfer=new DataTransfer();
+        for(const file of files) transfer.items.add(file);
+        field.files=transfer.files;
+      };
+      const render=(files:File[], rejected:string[]=[])=>{
+        this.#release();
+        list.replaceChildren();
+        list.hidden=!files.length;
+        for(const [index,file] of files.entries()){
+          const fragment=template.content.cloneNode(true) as DocumentFragment;
+          const row=fragment.querySelector('li')!;
+          row.querySelector<HTMLElement>('[data-filename]')!.textContent=file.name;
+          row.querySelector<HTMLElement>('[data-size]')!.textContent=new Intl.NumberFormat('en').format(file.size)+' bytes';
+          const image=row.querySelector('img')!;
+          if(supportedPreview.has(file.type)){
+            const url=URL.createObjectURL(file);
+            this.#urls.push(url);
+            image.src=url;
+            image.hidden=false;
+            image.onerror=()=>{image.hidden=true;};
+          }
+          const button=row.querySelector('button')!;
+          button.disabled=field.disabled;
+          button.setAttribute('aria-label','Remove '+file.name);
+          button.onclick=()=>{
+            if(field.disabled) return;
+            const remaining=files.filter((_,i)=>i!==index);
+            assign(remaining);
+            render(remaining);
+            (list.querySelectorAll('button')[Math.min(index,remaining.length-1)]??field).focus();
+            publish();
+          };
+          list.append(fragment);
+        }
+        const selected=files.length ? files.length+' '+(files.length===1?'file':'files')+' ready for the host.' : 'No files selected.';
+        status.textContent=[selected, ...rejected].join(' ');
+      };
+      const validate=(files:File[], fromDrop=false)=>{
+        const accepted:File[]=[];
+        const rejected:string[]=[];
+        for(const file of files){
+          const reason=!acceptsFile(file)?'unsupported type':file.size>bytes?'over the size limit':accepted.length>=count?'over the file limit':'';
+          if(reason) rejected.push(file.name+': '+reason+'.');
+          else accepted.push(file);
+        }
+        if(fromDrop||rejected.length) assign(accepted);
+        render(accepted,rejected);
+        if(fromDrop) publish();
+      };
+      field.addEventListener('change',()=>{if(!syncing)validate([...field.files??[]]);},{signal});
+      field.form?.addEventListener('reset',()=>queueMicrotask(()=>{render([...field.files??[]]);publish();}),{signal});
+      hint.hidden=field.disabled;
+      zone.addEventListener('dragover',event=>{
+        if(!event.dataTransfer?.types.includes('Files'))return;
+        event.preventDefault();
+        if(field.disabled){event.dataTransfer.dropEffect='none';return;}
+        zone.dataset.dragover='';
+      },{signal});
+      zone.addEventListener('dragleave',event=>{
+        if(!(event.relatedTarget instanceof Node)||!zone.contains(event.relatedTarget))delete zone.dataset.dragover;
+      },{signal});
+      zone.addEventListener('drop',event=>{
+        delete zone.dataset.dragover;
+        if(!event.dataTransfer?.files.length)return;
+        event.preventDefault();
+        if(field.disabled)return;
+        validate([...event.dataTransfer.files],true);
+      },{signal});
+      render([...field.files??[]]);
+    }
+    #release(){for(const url of this.#urls)URL.revokeObjectURL(url);this.#urls=[];}
+    disconnectedCallback(){this.#controller?.abort();this.#controller=undefined;this.#release();}
+  }
+  if(!customElements.get('tui-hamur-upload'))customElements.define('tui-hamur-upload',TuiHamurUpload);
+</script>
+<style>
+  tui-hamur-upload{display:grid; min-inline-size:0; overflow-wrap:anywhere;}
+  [hidden]{display:none!important;}
+  .intake-drop{border:var(--tui-geometry-border) dashed var(--tui-control-line);}
+  .intake-drop[data-dragover]{border-color:var(--tui-accent);background:var(--tui-raised);}
+  .intake-file{display:flex;align-items:center;flex-wrap:wrap;gap:var(--tui-space-2);}
+  input::file-selector-button{font:inherit;color:var(--tui-fg);background:var(--tui-raised);border:0;border-inline-end:var(--tui-geometry-border) solid var(--tui-control-line);padding:var(--tui-space-1) var(--tui-space-2);margin-inline-end:var(--tui-space-2);}
+  .intake-file img{object-fit:cover;border:var(--tui-geometry-border) solid var(--tui-line);}
+  .intake-file button{margin-inline-start:auto;}
+</style>

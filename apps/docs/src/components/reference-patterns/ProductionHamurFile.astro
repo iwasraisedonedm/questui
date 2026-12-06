@@ -1,0 +1,15 @@
+---
+import HamurUpload from '../../../../../packages/blocks/src/reference-variants/HamurUpload.astro';
+import HamurAttachment from '../../../../../packages/blocks/src/reference-variants/HamurAttachment.astro';
+import ImageCropper from '../../../../../packages/ui/src/components/ImageCropper.astro';
+import type { hamurFilePresets } from '../../../../../packages/blocks/src/reference-variants/hamur-file-presets.mjs';
+interface Props { kind:(typeof hamurFilePresets)[number]['hamurFile'] }
+const {kind}=Astro.props;
+const art='/reference-assets/hamur-aspect-terminal-landscape.svg';
+---
+{kind==='upload' ? <HamurUpload name="files" />
+  : kind==='attachment' ? <HamurAttachment removable items={[
+    {id:'report',name:'release-report.pdf',note:'84 KiB · sample progress',state:'Uploading',progress:42},
+    {id:'landscape',name:'terminal-landscape.svg',note:'Local preview',state:'Ready',previewSrc:art,href:art},
+  ]}/>
+  : <ImageCropper label="Frame the terminal landscape" src={art} alt="An original terminal landscape with mountains and a square sun." />}

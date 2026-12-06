@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] Hamur file intake: three source-matched installable recipes (upload, attachments, cropper) and a local [File Intake Kit](/file-intake/) demo. See [the recipe guide](docs/components/REUI-HAMUR-GALLERY.md#hamur-file-intake).
+
 - [x] Tuile reference library: [117 installable browser-native widget adaptations](docs/references/TUILE-CROSSWALK.md), plus the Operations Console and AI Composer. Native host behavior boundaries are documented.
 
 Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earlier owner handoff has now been rechecked against current source and the installed private plugin. Reference-guidance registration (02.08) is complete in the verified private TUI Design Architect v3.1.2 release. The program-wide acceptance gates and package publication are separate. See the [track reconciliation](docs/design/ENGINEERING-WORKFLOW.md#track-reconciliation).
