@@ -817,3 +817,10 @@ explicit UTC reference. Date selectors accept years, quarters, and civil dates.
 [five event calendars](/reference-variants/#reui-event-calendar-1) use local
 fixture dates and native calendar controls. Event creation and booking are
 simulations; the drag example also offers two keyboard slot selections.
+
+## ReUI Filters
+
+The eight remaining [filter editors](/reference-variants/#reui-filters-2)
+cover searchable nested paths, a paged local directory, scalar and bounded
+controls, draft editing, rule chips, and translated labels with stable values.
+They complement the four existing grid filter installers.

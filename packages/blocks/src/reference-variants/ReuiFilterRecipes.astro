@@ -1,0 +1,230 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Avatar from '../../../ui/src/components/Avatar.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Slider from '../../../ui/src/components/Slider.astro';
+
+type Spec={mode:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'nested'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode}=spec;
+const id='reui-filters-'+crypto.randomUUID();
+const people=['Lee Tang','Mina Chen','Sam Vega','Morgan Kim','River Shaw','Kai Reed','Aria Lopez','Niko Patel','Noah Lane','Ada Fox','Luca Park','Eli Moss','Casey Bell','Reese Hall','Taylor Cho'];
+const statuses=[['Open','accent'],['In review','warning'],['Resolved','success'],['Archived','neutral'],['Blocked','danger']] as const;
+const priorities=['Urgent','High','Normal','Low'];
+const attributesByGroup=[
+ ['Project',[['project.name','Project › Name','name title'],['project.owner.name','Project › Owner › Name','assignee author teammate'],['project.owner.team','Project › Owner › Team','squad members']]],
+ ['Delivery',[['delivery.status','Delivery › Status','state stage'],['delivery.target.date','Delivery › Target › Date','due deadline schedule'],['delivery.target.region','Delivery › Target › Region','country location']]],
+] as const;
+const editorTypes=[['text','Text'],['number','Number'],['date','Date'],['time','Time'],['email','Email']];
+---
+<tui-reui-filters {...attributes} class:list={['filter-recipe',className]} data-filter-demo={mode}>
+ <form method="dialog" data-filter-form>
+ {mode==='nested'?<>
+  <label>Find an attribute <input type="search" data-attribute-query placeholder="Try owner or deadline" /></label>
+  <label>Attribute <select data-attribute-field>
+   {attributesByGroup.map(([group,options])=><optgroup label={group}>{options.map(([value,label,aliases])=><option value={value} data-filter-aliases={aliases}>{label}</option>)}</optgroup>)}
+  </select></label>
+  <label>Attribute value <input data-filter-value type="text" value="Design systems" required /></label>
+ </>:mode==='badges'?<>
+  <fieldset><legend>Status and priority</legend>
+   <div class="filter-choices">{statuses.slice(0,3).map(([label,tone])=><label><input type="checkbox" value={label} data-filter-check checked={label==='Open'}/><Badge {tone} size="xs">{label}</Badge></label>)}</div>
+   <details><summary>More status and priority options</summary>
+    <div class="filter-choices">{statuses.slice(3).map(([label,tone])=><label><input type="checkbox" value={label} data-filter-check /><Badge {tone} size="xs">{label}</Badge></label>)}</div>
+    <label>Priority <select data-filter-priority>{priorities.map((label,i)=><option selected={i===2}>{label}</option>)}</select></label>
+   </details>
+  </fieldset>
+ </>:mode==='people'?<>
+  <label>Search sample teammates <input type="search" data-person-query /></label>
+  <fieldset><legend>Teammates</legend><ul class="person-list">{people.map((name,i)=><li data-person-row={name.toLowerCase()} hidden={i>4}><label>
+   <input type="checkbox" data-person-check value={'person-'+i} data-person-name={name} /><Avatar initials={name.split(' ').map(n=>n[0]).join('')} size="sm" aria-hidden="true"/>{name}
+  </label></li>)}</ul></fieldset>
+  <p data-person-info>Page 1 of 3</p>
+  <div class="filter-choices"><Button data-person-page="-1" disabled size="xs" variant="outline">Previous page</Button><Button data-person-page="1" size="xs" variant="outline">Next page</Button></div>
+  <output data-person-selection>No teammates selected.</output>
+ </>:mode==='slider'?<>
+  <label>Number operator <select data-filter-operator><option value="at-least">At least</option><option value="between">Between</option><option value="at-most">At most</option></select></label>
+  <Slider label="Minimum cost" value={40} min={0} max={100} data-slider-low />
+  <div data-slider-second hidden><Slider label="Maximum cost" value={80} min={0} max={100} data-slider-high disabled /></div>
+ </>:mode==='choices'?<>
+  <fieldset><legend>Choose editor</legend><div class="filter-choices">
+    <label><input type="radio" name={id+'-editor'} value="flags" data-choice-editor checked/> Flags</label>
+    <label><input type="radio" name={id+'-editor'} value="region" data-choice-editor/> Region</label>
+    <label><input type="radio" name={id+'-editor'} value="level" data-choice-editor/> Level</label>
+  </div></fieldset>
+  <fieldset data-choice-panel="flags"><legend>Feature flags</legend><label><input type="checkbox" data-filter-check value="Preview" checked/> Preview</label><label><input type="checkbox" data-filter-check value="Keyboard help"/> Keyboard help</label></fieldset>
+  <fieldset data-choice-panel="region" hidden disabled><legend>Region</legend><label>Sample region <select data-filter-value><option>US West</option><option>Europe</option><option>Asia Pacific</option></select></label></fieldset>
+  <fieldset data-choice-panel="level" hidden disabled><legend>Access level</legend><label>Minimum access <select data-filter-value><option>Viewer</option><option>Editor</option><option>Owner</option></select></label></fieldset>
+ </>:mode==='typed'?<>
+  <label>Field type <select data-filter-type>{editorTypes.map(([value,label])=><option value={value}>{label}</option>)}</select></label>
+  <label>Draft value <input data-filter-value type="text" value="Sample note" required /></label>
+  <div class="filter-choices"><Button type="reset" size="sm" variant="outline">Cancel draft</Button></div>
+ </>:mode==='builder'?<>
+  <label>Filter attribute <select data-filter-field><option value="status">Status</option><option value="priority">Priority</option><option value="owner">Owner</option></select></label>
+  <label>Operator <select data-filter-operator><option value="is">Is</option><option value="is not">Is not</option><option value="contains">Contains</option></select></label>
+  <label>Filter value <input data-filter-value type="text" required /></label>
+  <ul data-filter-chips aria-label="Applied filters"></ul>
+ </>:<>
+  <label>Display language <select data-filter-language><option value="en">English</option><option value="de">Deutsch</option><option value="ja">日本語</option></select></label>
+  <label><span data-filter-label="status">Status</span> <select data-filter-value><option value="open" data-filter-label="open">Open</option><option value="closed" data-filter-label="closed">Closed</option></select></label>
+  <div class="filter-choices"><Button data-filter-host="closed" variant="outline" size="xs">Set closed from host</Button><Button type="reset" variant="quiet" size="xs">Reset</Button></div>
+ </>}
+ <Button data-filter-submit type="submit" hidden size="sm"><span data-filter-label="apply">{mode==='builder'?'Add rule':'Apply filter'}</span></Button>
+ <output data-filter-applied role="status">No filters applied.</output>
+ </form>
+</tui-reui-filters>
+<script>
+ const translations:Record<string,Record<string,string>>={
+  en:{status:'Status',open:'Open',closed:'Closed',apply:'Apply filter'},
+  de:{status:'Status',open:'Offen',closed:'Geschlossen',apply:'Filter anwenden'},
+  ja:{status:'状態',open:'未解決',closed:'解決済み',apply:'フィルターを適用'},
+ };
+ class TuiReuiFilters extends HTMLElement {
+  private listeners?:AbortController;
+  connectedCallback(){
+   if(this.listeners)return;
+   const form=this.querySelector<HTMLFormElement>('[data-filter-form]');
+   const output=this.querySelector<HTMLOutputElement>('[data-filter-applied]');
+   if(!form||!output)return;
+   this.listeners=new AbortController();const {signal}=this.listeners;
+   const mode=this.dataset.filterDemo;
+   const nodes=<T extends HTMLElement>(selector:string)=>Array.from(form.querySelectorAll<T>(selector));
+   const first=<T extends HTMLElement>(selector:string)=>form.querySelector<T>(selector);
+   const checked=(selector:string)=>nodes<HTMLInputElement>(selector).filter(input=>input.checked&&!input.matches(':disabled')).map(input=>input.value);
+   const rows=nodes<HTMLElement>('[data-person-row]');
+   const search=first<HTMLInputElement>('[data-person-query]');
+   const prev=first<HTMLButtonElement>('[data-person-page="-1"]');
+   const next=first<HTMLButtonElement>('[data-person-page="1"]');
+   const info=first<HTMLElement>('[data-person-info]');
+   const selected=first<HTMLOutputElement>('[data-person-selection]');
+   let page=0;
+   const drawPeople=()=>{
+    if(!search||!prev||!next||!info||!selected)return;
+    const match=rows.filter(row=>row.dataset.personRow?.includes(search.value.trim().toLowerCase()));
+    const pages=Math.max(1,Math.ceil(match.length/5));page=Math.max(0,Math.min(page,pages-1));
+    const active=new Set(match.slice(page*5,page*5+5));
+    rows.forEach(row=>row.hidden=!active.has(row));
+    prev.disabled=page===0;next.disabled=page+1===pages;
+    info.textContent=match.length?'Page '+(page+1)+' of '+pages:'No matching teammates';
+    const people=nodes<HTMLInputElement>('[data-person-check]:checked');
+    selected.value=people.length?people.length+' selected: '+people.map(input=>input.dataset.personName).join(', '):'No teammates selected.';
+   };
+   const query=first<HTMLInputElement>('[data-attribute-query]');
+   const attribute=first<HTMLSelectElement>('[data-attribute-field]');
+   const attrs=attribute?[...attribute.options]:[];
+   const updateAttributes=()=>{
+    if(!attribute||!query)return;
+    const key=query.value.trim().toLowerCase();
+    const current=attribute.value;
+    attrs.forEach(option=>{const match=[option.label,option.value,option.dataset.filterAliases].join(' ').toLowerCase().includes(key);option.hidden=!match;option.disabled=!match;});
+    if(!attrs.some(option=>option.value===current&&!option.disabled))attribute.value=attrs.find(option=>!option.disabled)?.value??'';
+   };
+   const operator=first<HTMLSelectElement>('[data-filter-operator]'),low=first<HTMLInputElement>('[data-slider-low]'),high=first<HTMLInputElement>('[data-slider-high]');
+   const sliderSecond=first<HTMLElement>('[data-slider-second]');
+   const type=first<HTMLSelectElement>('[data-filter-type]');
+   let savedType='text',savedDraft='Sample note';
+   const field=first<HTMLSelectElement>('[data-filter-field]');
+   const value=first<HTMLInputElement|HTMLSelectElement>('[data-filter-value]');
+   const chips=first<HTMLUListElement>('[data-filter-chips]');
+   const language=first<HTMLSelectElement>('[data-filter-language]');
+   const controls=first<HTMLButtonElement>('[data-filter-submit]');
+   if(controls)controls.hidden=false;
+   const syncSlider=()=>{
+    if(mode!=='slider'||!high||!sliderSecond)return;
+    const range=operator?.value==='between';sliderSecond.hidden=!range;high.disabled=!range;
+    const label=low?.closest('.tui-slider')?.querySelector('label');
+    if(label)label.textContent=operator?.value==='at-most'?'Maximum cost':'Minimum cost';
+   };
+   const syncType=()=>{
+    if(!(value instanceof HTMLInputElement)||!type)return;
+    value.type=type.value;value.value='';value.required=true;
+   };
+   const translate=()=>{
+    const words=translations[language?.value??'en'];
+    nodes<HTMLElement>('[data-filter-label]').forEach(node=>{
+     const text=words?.[node.dataset.filterLabel??''];if(text)node.textContent=text;
+    });
+   };
+   let editing:HTMLLIElement|null=null;
+   const addRule=(label:string,op:string,raw:string)=>{
+    if(!chips)return;
+    const item=editing??document.createElement('li');
+    item.dataset.ruleField=label;item.dataset.ruleOperator=op;item.dataset.ruleValue=raw;
+    const text=document.createElement('span');text.textContent=label+' '+op+' '+raw;
+    const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.dataset.editRule='';
+    edit.setAttribute('aria-label','Edit '+text.textContent);
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.dataset.removeRule='';
+    remove.setAttribute('aria-label','Remove '+text.textContent);
+    item.replaceChildren(text,edit,remove);
+    if(!editing)chips.append(item);
+    editing=null;output.value=chips.children.length+' applied filters.';
+    const apply=controls?.querySelector('span');if(apply)apply.textContent='Add rule';
+    if(value instanceof HTMLInputElement){value.value='';value.focus();}
+   };
+   form.addEventListener('input',event=>{
+     if(event.target===search){page=0;drawPeople();}
+     if(event.target===query)updateAttributes();
+     if(event.target===low||event.target===high){
+      if(low&&high&&!high.disabled&&low.valueAsNumber>high.valueAsNumber){
+        const changed=event.target===low?low:high;
+        changed.value=event.target===low?high.value:low.value;
+      }
+     }
+   },{signal});
+   form.addEventListener('change',event=>{
+    const target=event.target;
+    if(target===operator)syncSlider();
+    if(target===type)syncType();
+    if(target===language)translate();
+    if(target instanceof HTMLInputElement&&target.hasAttribute('data-person-check'))drawPeople();
+    if(target instanceof HTMLInputElement&&target.hasAttribute('data-choice-editor'))
+      nodes<HTMLFieldSetElement>('[data-choice-panel]').forEach(panel=>panel.hidden=panel.disabled=panel.dataset.choicePanel!==target.value);
+   },{signal});
+   form.addEventListener('click',event=>{
+    if(!(event.target instanceof Element))return;
+    const pageButton=event.target.closest<HTMLButtonElement>('[data-person-page]');
+    if(pageButton){page+=Number(pageButton.dataset.personPage);drawPeople();const focused=pageButton.disabled?(pageButton===next?prev:next):pageButton;focused?.focus();}
+    const host=event.target.closest<HTMLButtonElement>('[data-filter-host]');
+    if(host&&value){value.value=host.dataset.filterHost??'open';output.value='status='+value.value;}
+    const edit=event.target.closest('[data-edit-rule]'),remove=event.target.closest('[data-remove-rule]');
+    if(edit&&field&&operator&&value){editing=edit.closest('li');field.value=editing?.dataset.ruleField??'';operator.value=editing?.dataset.ruleOperator??'';value.value=editing?.dataset.ruleValue??'';const apply=controls?.querySelector('span');if(apply)apply.textContent='Update rule';value.focus();}
+    if(remove&&chips){const item=remove.closest('li');if(item===editing)editing=null;item?.remove();output.value=chips.children.length+' applied filters.';value?.focus();}
+   },{signal});
+   form.addEventListener('reset',()=>window.setTimeout(()=>{
+    if(signal.aborted)return;
+    if(mode==='typed'){
+     if(type)type.value=savedType;
+     value?.setAttribute('type',savedType);if(value)value.value=savedDraft;
+    }else if(mode==='locale'){translate();output.value='No filters applied.';}
+   },0),{signal});
+   form.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(mode==='nested')output.value=attribute?.value?attribute.value+' = '+value?.value:'Choose a matching attribute.';
+    else if(mode==='badges')output.value=(checked('[data-filter-check]').join(', ')||'Any status')+' · '+(first<HTMLSelectElement>('[data-filter-priority]')?.value??'');
+    else if(mode==='people')output.value=checked('[data-person-check]').join(', ')||'No teammates selected.';
+    else if(mode==='slider')output.value=operator?.value==='between'?(low?.value+'–'+high?.value):(operator?.selectedOptions[0]?.textContent+' '+low?.value);
+    else if(mode==='choices'){const panel=first<HTMLElement>('[data-choice-panel]:not([hidden])');output.value=panel?.querySelector('select')?.value??(checked('[data-filter-check]').join(', ')||'No flags selected.');}
+    else if(mode==='typed'){savedType=type?.value??'text';savedDraft=value?.value??'';output.defaultValue=savedType+' = '+savedDraft;output.value=output.defaultValue;}
+    else if(mode==='builder'&&field&&operator&&value)addRule(field.value,operator.value,value.value);
+    else output.value='status='+value?.value;
+   },{signal});
+  }
+  disconnectedCallback(){this.listeners?.abort();this.listeners=undefined;}
+ }
+ if(!customElements.get('tui-reui-filters'))customElements.define('tui-reui-filters',TuiReuiFilters);
+</script>
+<style>
+ .filter-recipe{display:block;inline-size:min(100%,39rem);margin-inline:auto;min-inline-size:0;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .filter-recipe form,.filter-recipe fieldset{display:grid;gap:var(--tui-space-2);min-inline-size:0;}
+ .filter-recipe fieldset{padding:var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-line);}
+ .filter-recipe :is(label,.filter-choices,[data-filter-chips] li){display:flex;flex-wrap:wrap;gap:var(--tui-space-2);align-items:center;}
+ .filter-recipe legend{font-weight:600;}
+ .filter-recipe :is(input:not([type=checkbox],[type=radio],[type=range]),select){max-inline-size:100%;background:var(--tui-bg);color:var(--tui-fg);border:var(--tui-geometry-border) solid var(--tui-control-line);padding:var(--tui-space-1);}
+ .filter-recipe input:is([type=checkbox],[type=radio]){accent-color:var(--tui-accent);}
+ .filter-recipe [hidden]{display:none;}
+ .person-list{display:grid;gap:var(--tui-space-1);}
+ [data-filter-chips] li{padding:var(--tui-space-1);background:var(--tui-panel);border:var(--tui-geometry-border) solid var(--tui-line);}
+ [data-filter-chips] button{color:var(--tui-accent);text-decoration:underline;}
+</style>
