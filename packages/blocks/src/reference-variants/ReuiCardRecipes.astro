@@ -1,0 +1,103 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Card from '../../../ui/src/components/Card.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import IconTile from '../../../ui/src/components/IconTile.astro';
+type Spec={title:string;description:string;mode:string;action?:string};
+type Props=HTMLAttributes<'div'>&{spec?:Spec;href?:string};
+const defaultSpec = {title:'Card',description:'Sample card body.',mode:'basic'} as Spec;
+const {spec=defaultSpec,href,class:className,...attributes}=Astro.props;
+const {title,description,mode,action}=spec;
+const media=['inset','zoom','full','overlay'].includes(mode);
+const footer=['basic','separate','footer','stack','badge','billing'].includes(mode);
+const id='reui-card-target-'+crypto.randomUUID();
+const self=href??'#'+id;
+---
+<tui-reui-card {...attributes} class:list={['recipe',className]} data-mode={mode}>
+ <Card title={media?undefined:title}>
+   {media&&<figure class="media" tabindex={mode==='zoom'?0:undefined}>
+     <svg viewBox="0 0 240 104" aria-label="Terminal illustration of a relay station" role="img">
+       <rect width="240" height="104" class="back"/>
+       <path d="M0 83H240 M0 92H240 M30 84V48H60V84 M70 84V56H102V84 M135 84V38H180V84 M191 84V62H220V84" class="trace"/>
+       <path d="M147 38V22 H164 V38 M19 83V61 H30 M60 70H70 M102 74H135 M180 64H191" class="signal"/>
+       <circle cx="202" cy="28" r="9" class="signal"/>
+       <text x="12" y="21" class="caption">RELAY MONITOR</text>
+     </svg>
+     {mode==='overlay'&&<figcaption>FIELD REPORT · NEW</figcaption>}
+   </figure>}
+   {media&&<h5>{title}</h5>}
+   <p>{description}</p>
+   {mode==='separate'&&<p class="seam">Content area · local record</p>}
+   {mode==='menu'&&<details><summary>Card actions</summary><ul>
+     <li><a href={self}>View claim information</a></li><li><a href={'#'+id+'-help'}>View support details</a></li>
+   </ul></details>}
+   {mode==='login'&&<form data-demo hidden>
+     <label class="tui-field"><span class="tui-label">Sample email</span><input type="email" class="tui-control" placeholder="person@example.test" required /></label>
+     <label class="tui-field"><span class="tui-label">Sample access code</span><input type="password" class="tui-control" placeholder="Sample only" required autocomplete="off" /></label>
+     <Button size="sm" type="submit">Preview sign in</Button>
+   </form>}
+   {mode==='billing'&&<label class="tui-field"><span class="tui-label">Usage · 90 of 100 units</span><meter min="0" max="100" value="90">90%</meter></label>}
+   {mode==='deploy'&&<dl><div><dt>Build</dt><dd><Badge signalTone="success" treatment="light">Ready</Badge></dd></div><div><dt>Validation</dt><dd>Checks passed</dd></div><div><dt>Environment</dt><dd>Example preview</dd></div></dl>}
+   {mode==='trend'&&<div class="trend" aria-label="Seven daily volumes">
+     {[12,16,15,21,25,22,29].map((value,i)=><span><meter aria-label={'Day '+(i+1)} min="0" max="30" value={value}>{value}</meter>{value}</span>)}
+   </div>}
+   {mode==='badge'&&<div class="row"><Badge signalTone="warning" treatment="light">Review</Badge><span aria-label="Sample reviewers">AL · JS · RV</span></div>}
+   {mode==='label'&&<Badge signalTone="info" treatment="outline">Release</Badge>}
+   {mode==='icon'&&<IconTile label="Guide" glyph="[?]" decorative />}
+   {action&&!footer&&<a class="card-link" href={self}>{action}</a>}
+   {footer&&action&&<a slot="footer" class="card-link" href={self}>{action}</a>}
+ </Card>
+ {!href&&(action||mode==='menu')&&<p id={id} class="destination" tabindex="-1">Sample destination: {title}</p>}
+ {mode==='menu'&&<p id={id+'-help'} class="destination" tabindex="-1">Sample support details. No request was sent.</p>}
+ {mode==='login'&&<p role="status" data-status>Local example only.</p>}
+</tui-reui-card>
+<script>
+ class ReuiCard extends HTMLElement{
+  #binding?:AbortController;
+  connectedCallback(){
+   this.#binding?.abort();this.#binding=new AbortController();
+   const form=this.querySelector<HTMLFormElement>('[data-demo]'),status=this.querySelector<HTMLElement>('[data-status]');
+   if(!form||!status)return;
+   form.hidden=false;
+   form.addEventListener('submit',event=>{
+    event.preventDefault();
+    status.textContent='Sample sign-in fields validated locally. Nothing was sent.';
+    form.reset();
+   },{signal:this.#binding.signal});
+  }
+  disconnectedCallback(){this.#binding?.abort();}
+ }
+ if(!customElements.get('tui-reui-card'))customElements.define('tui-reui-card',ReuiCard);
+</script>
+<style>
+ .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;padding:var(--tui-space-1);font-size:var(--tui-type-xs)}
+ .recipe [hidden]{display:none}
+ .recipe :global(.tui-widget-body){display:grid;gap:.5lh}
+ h5,p,dl,dd,figure{margin:0}
+ h5{font:inherit;font-weight:700}
+ p{color:var(--tui-muted)}
+ [data-mode=header] :global(.tui-widget-header),[data-mode=footer] :global(.tui-widget-header),.seam{border-block-end:var(--tui-geometry-emphasis) solid var(--tui-control-line)}
+ [data-mode=stack] :global(.tui-widget){outline:var(--tui-geometry-border) solid var(--tui-control-line);outline-offset:2px;margin:.25lh .5ch}
+ .media{overflow:hidden;position:relative;min-inline-size:0;border:var(--tui-geometry-border) solid var(--tui-control-line)}
+ .media svg{display:block;inline-size:100%;block-size:auto;transform-origin:center}
+ [data-mode=zoom] .media:is(:hover,:focus-visible) svg{transform:scale(1.12)}
+ @media(prefers-reduced-motion:no-preference){[data-mode=zoom] .media svg{transition:transform .2s ease-out}}
+ [data-mode=full] .media,[data-mode=overlay] .media{border-inline:0}
+ .media figcaption{position:absolute;inset-inline:0;inset-block-end:0;background:var(--tui-bg);color:var(--tui-fg);padding:.25lh .5ch}
+ .back{fill:var(--tui-bg)}
+ .trace{stroke:var(--tui-line);fill:none}
+ .signal{stroke:var(--tui-accent);fill:none}
+ .caption{fill:var(--tui-muted);font-size:8px;font-family:var(--tui-font-mono)}
+ .card-link{color:var(--tui-accent);text-decoration:underline;width:fit-content}
+ .destination{display:none}
+ .destination:target{display:block}
+ .trend,.row{display:flex;gap:.5ch;flex-wrap:wrap}
+ .trend span{display:grid;font-variant-numeric:tabular-nums}
+ .trend meter{inline-size:6ch}
+ dl div{display:flex;justify-content:space-between;gap:1ch;flex-wrap:wrap}
+ summary{min-block-size:var(--tui-control-sm);cursor:pointer}
+ a:focus-visible,summary:focus-visible,.media:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent)}
+ form{display:grid;gap:.5lh}
+ @media(pointer:coarse){summary,.card-link{min-block-size:44px}}
+</style>
