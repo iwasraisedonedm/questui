@@ -449,3 +449,17 @@ menus remain ordinary disclosures. The media specimen plays three local tones;
 no media request leaves the browser. Financial, account, publish, and other
 external actions only raise intent events, with current selections in
 `detail.selections`.
+
+## ReUI Input
+
+[All 31 Input recipes](/reference-variants/#reui-input-1) ship as dedicated
+Astro installers, `variant-reui-input-1` through `variant-reui-input-31`.
+Copy one with the gallery’s **Install this variant** action. Each resource
+includes the canonical Input and depends on the shared theme.
+
+Field labels, errors, file/date/time/number/color/range inputs, and the contact
+form preserve native semantics. The contact form validates locally unless the
+caller supplies an explicit POST `action`. The password hints report simple
+example rule matches, not security guarantees. Pass `recoveryHref` to link to a
+real recovery page and `errors` for caller-owned validation feedback. Search
+uses additional inset within a square field rather than reproducing a pill.

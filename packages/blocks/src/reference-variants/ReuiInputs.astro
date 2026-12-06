@@ -1,0 +1,202 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Input from '../../../ui/src/components/Input.astro';
+
+type Spec = {label:string;type?:HTMLAttributes<'input'>['type'];placeholder?:string;mode?:string;hint?:string;badge?:string;errors?:string[];example?:string};
+type Own = {spec?:Spec; label?:string; name?:string; value?:string; errors?:string[]; recoveryHref?:string; action?:string};
+type Props = Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const defaultSpec = {label:'Project name'} as Spec;
+const {spec=defaultSpec,label=spec.label,name='value',value=spec.example,errors=spec.errors??[],recoveryHref,action,class:className,...attributes}=Astro.props;
+const {mode,type='text',hint,badge,placeholder}=spec;
+const id='reui-input-'+crypto.randomUUID();
+const reveal=mode==='reveal'||mode==='meter';
+const strength=mode==='hint'||mode==='meter';
+const descriptions=[hint||strength?id+'-hint':'',errors.length?id+'-errors':'',mode==='counter'?id+'-count':''].filter(Boolean).join(' ')||undefined;
+const requirements=mode==='meter'
+  ? ['8 or more characters','A number','A lowercase letter','An uppercase letter','A symbol']
+  : ['8 or more characters','A number','A symbol'];
+const rangeDefault=Number(value??50);
+const countryOptions=[['us','United States'],['uk','United Kingdom'],['ca','Canada']];
+---
+<tui-reui-input {...attributes} class:list={['recipe',className]} data-mode={mode}>
+  {mode==='contact' ? (
+    <form method="post" {action} data-contact>
+      <fieldset>
+        <legend>{label}</legend>
+        <div class="contact-columns">
+          <label>Phone<Input size="sm" type="tel" name="phone" autocomplete="tel" placeholder="+1 (555) 123-4567" /></label>
+          <label>Country<select class="tui-native-field" name="country" autocomplete="country">{countryOptions.map(([code,country])=><option value={code}>{country}</option>)}</select></label>
+        </div>
+        <label>Address<Input size="sm" name="address" autocomplete="street-address" required placeholder="123 Main St" /></label>
+        <div class="actions"><button type="reset">Reset</button><button type="submit" disabled={!action}> {action?'Submit':'Validate locally'}</button></div>
+        {!action && <p role="status" class="hint" data-contact-status>Preview only. No contact data is sent.</p>}
+      </fieldset>
+    </form>
+  ) : (
+    <>
+      <div class="title">
+        <label for={id} class:list={[mode==='bare'&&'sr-only']}>{label}{mode==='required'&&<span aria-hidden="true" class="error"> *</span>}</label>
+        {badge && <span class="badge">{badge}</span>}
+        {mode==='counter' && <span id={id+'-count'} data-count>{(value??'').length}/50</span>}
+        {mode==='range' && <span aria-hidden="true" data-range>{rangeDefault}</span>}
+        {mode==='tooltip' && hint && <span class="help"><button type="button" aria-label={'About '+label} aria-describedby={id+'-tooltip'}>?</button><span id={id+'-tooltip'} role="tooltip">{hint}</span></span>}
+        {mode==='reveal' && (recoveryHref ? <a class="help-link" href={recoveryHref}>Password help</a> : <a class="help-link" href={'#'+id+'-help'}>Password help</a>)}
+      </div>
+      <div class="control">
+        <Input size="sm" {id} {name} {type} {placeholder} value={type==='file'?undefined:value} data-field
+          class:list={['recipe-field',errors.length&&'invalid']}
+          aria-describedby={descriptions} aria-invalid={errors.length?'true':undefined}
+          aria-required={mode==='required'?true:undefined} required={mode==='required'}
+          disabled={mode==='disabled'} maxlength={mode==='counter'?50:undefined}
+          autocomplete={type==='password'?(mode==='reveal'||mode===undefined?'current-password':'new-password'):undefined}
+          min={type==='range'?0:undefined} max={type==='range'?100:undefined} />
+        {reveal && <button type="button" data-reveal hidden aria-controls={id} aria-pressed="false">Show password</button>}
+      </div>
+      {hint && <p class="hint" id={id+'-hint'}>{hint}</p>}
+      {mode==='reveal'&&!recoveryHref&&<details id={id+'-help'}><summary>Account recovery guidance</summary><p class="hint">Use your account provider’s recovery page or contact your administrator.</p></details>}
+      {errors.length>0 && <ul class="error errors" id={id+'-errors'}>{errors.map(error=><li><span aria-hidden="true">!</span> {error}</li>)}</ul>}
+      {strength && <div class="strength">
+        {mode==='meter' && <div aria-hidden="true" class="meter">{requirements.map(()=> <i></i>)}</div>}
+        <p id={id+'-hint'} class="hint" data-strength>{mode==='meter'?'0/5 rules met.':'Use 8 or more characters, a number and a symbol.'}</p>
+        {mode==='meter' && <ul aria-label="Example password rules">{requirements.map(rule=><li><span data-mark aria-label="Not met">[ ]</span> {rule}</li>)}</ul>}
+      </div>}
+    </>
+  )}
+</tui-reui-input>
+
+<script>
+  class ReuiInputRecipe extends HTMLElement {
+    private listeners?: AbortController;
+
+    connectedCallback() {
+      this.listeners?.abort();
+      this.listeners=new AbortController();
+      const {signal}=this.listeners;
+      const field=this.querySelector<HTMLInputElement>('[data-field]');
+      const mode=this.dataset.mode;
+      const toggle=this.querySelector<HTMLButtonElement>('[data-reveal]');
+      const form=this.querySelector<HTMLFormElement>('[data-contact]');
+      const localStatus=this.querySelector<HTMLElement>('[data-contact-status]');
+      if(form&&localStatus){
+        const idle=localStatus.textContent;
+        const submit=form.querySelector<HTMLButtonElement>('button[type=submit]');
+        if(submit) submit.disabled=false;
+        form.addEventListener('submit',event=>{
+          event.preventDefault();
+          localStatus.textContent='Local validation passed. No data was sent.';
+        },{signal});
+        for(const event of ['input','reset']) form.addEventListener(event,()=>{localStatus.textContent=idle;},{signal});
+      }
+      const help=this.querySelector('.help');
+      if(help instanceof HTMLElement){
+        help.addEventListener('keydown',event=>{
+          if(event.key==='Escape'&&!help.hasAttribute('data-dismissed')){
+            help.setAttribute('data-dismissed','');
+            event.stopPropagation();
+          }
+        },{signal});
+        for(const event of ['focusout','pointerleave']) help.addEventListener(event,()=>help.removeAttribute('data-dismissed'),{signal});
+        const trigger=help.querySelector('button');
+        trigger?.addEventListener('click',()=>{help.removeAttribute('data-dismissed');trigger.focus();},{signal});
+      }
+      if(!field) return;
+      const readout=this.querySelector('[data-count],[data-range],[data-strength]');
+      const markers=this.querySelectorAll<HTMLElement>('[data-mark]');
+      const segments=this.querySelectorAll('.meter i');
+      const sync=()=>{
+        if(!readout) return;
+        if(mode==='counter'){readout.textContent=field.value.length+'/50';return;}
+        if(mode==='range'){readout.textContent=field.value;return;}
+        const password=field.value;
+        const checks=[password.length>=8,/[0-9]/.test(password),/[a-z]/.test(password),/[A-Z]/.test(password),/[^\p{L}\p{N}\s]/u.test(password)];
+        const count=checks.filter(Boolean).length;
+        if(mode==='hint'){
+          const remaining=['8 or more characters','a number','a symbol'].filter((_,index)=>![checks[0],checks[1],checks[4]][index]);
+          readout.textContent=remaining.length?'Still needed: '+remaining.join(', ')+'.':'All three example rules met.';
+        }else if(mode==='meter'){
+          readout.textContent=count+'/5 rules met.';
+          segments.forEach((segment,index)=>segment.toggleAttribute('data-met',index<count));
+          markers.forEach((mark,index)=>{
+            mark.textContent=checks[index]?'[x]':'[ ]';
+            mark.setAttribute('aria-label',checks[index]?'Met':'Not met');
+          });
+        }
+      };
+      const setRevealed=(shown:boolean)=>{
+        if(!toggle) return;
+        field.type=shown?'text':'password';
+        toggle.setAttribute('aria-pressed',String(shown));
+        toggle.textContent=shown?'Hide password':'Show password';
+      };
+      if(toggle){
+        toggle.hidden=false;
+        toggle.addEventListener('click',()=>setRevealed(field.type==='password'),{signal});
+      }
+      if(mode==='reveal' && !this.querySelector('.help-link:not([href^="#"])')){
+        this.querySelector('.help-link')?.addEventListener('click',()=>{
+          const details=this.querySelector('details');
+          if(details) details.open=true;
+        },{signal});
+      }
+      field.addEventListener('input',sync,{signal});
+      field.form?.addEventListener('reset',()=>queueMicrotask(()=>{setRevealed(false);sync();}),{signal});
+      if(mode!=='hint'||field.value) sync();
+    }
+
+    disconnectedCallback(){this.listeners?.abort();}
+  }
+  if(!customElements.get('tui-reui-input')) customElements.define('tui-reui-input',ReuiInputRecipe);
+</script>
+
+<style>
+  .recipe{display:grid;gap:.375rem;inline-size:100%;max-inline-size:40ch;min-inline-size:0;padding:var(--tui-space-1);color:var(--tui-fg)}
+  .title,.control,.actions{display:flex;align-items:center;gap:.5rem;min-inline-size:0}
+  .title{flex-wrap:wrap}
+  .recipe :is(input,select){min-inline-size:0}
+  .control :global(.recipe-field){flex:1;min-inline-size:0}
+  .title label{font-weight:600}
+  .badge{border:1px solid var(--tui-line);padding-inline:.5ch;font-size:.75em;color:var(--tui-muted)}
+  .hint,[data-count],[data-range]{color:var(--tui-muted);font-size:.875em}
+  [data-count],[data-range],.help-link{margin-inline-start:auto}
+  [data-count],[data-range]{font-variant-numeric:tabular-nums}
+  .error{color:var(--tui-danger)}
+  .errors,.strength ul{display:grid;gap:.125rem;list-style:none;margin:0;padding:0}
+  .errors span{font-weight:700}
+  .recipe :global(.invalid){border-color:var(--tui-danger)}
+  .recipe p{margin:0}
+  .recipe button:not([hidden]),select{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--tui-control-line);background:var(--tui-bg);color:inherit;min-block-size:2rem;padding:.25rem .5rem;font:inherit}
+  .recipe button:disabled{opacity:.65}
+  .recipe :is(button,a,summary,select):focus-visible{outline:2px solid var(--tui-accent);outline-offset:2px}
+  .help-link{text-decoration:underline}
+  .help{position:relative}
+  .help [role="tooltip"]{display:none;position:absolute;inset-block-start:100%;inset-inline-start:0;z-index:1;inline-size:max-content;max-inline-size:23ch;padding:.375rem .5rem;background:var(--tui-bg);border:1px solid var(--tui-line)}
+  .help:not([data-dismissed]):is(:hover,:focus-within) [role="tooltip"]{display:block}
+  .help button{min-inline-size:2rem}
+  .recipe[data-mode=horizontal]{grid-template-columns: minmax(8ch,auto) minmax(0,1fr);align-items:center}
+  .recipe[data-mode=horizontal] > p{grid-column:1/-1}
+  fieldset{display:grid;gap:.5rem;min-inline-size:0;border:1px solid var(--tui-line);padding:.5rem .75rem}
+  legend{padding-inline:.5ch}
+  fieldset label{display:grid;gap:.25rem;min-inline-size:0}
+  .contact-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15ch),1fr));gap:.5rem}
+  .actions{justify-content:flex-end;flex-wrap:wrap}
+  [data-contact-status]{min-block-size:1lh}
+  .strength{display:grid;gap:.375rem}
+  .meter{display:grid;gap:2px;grid-template-columns:repeat(5,1fr)}
+  .meter i{border:1px solid var(--tui-control-line);block-size:.375rem}
+  .meter i[data-met]{background:var(--tui-accent);border-color:var(--tui-accent)}
+  .strength [data-mark]{font-variant-numeric:tabular-nums}
+  .recipe :global(input::file-selector-button){margin-inline-end:1ch;padding-inline:1ch;border:1px solid var(--tui-control-line);background:var(--tui-panel);color:var(--tui-fg);font:inherit}
+  .recipe :global(input[type=color]){max-inline-size:10ch;cursor:pointer}
+  .recipe :global(input[type=range]){accent-color:var(--tui-accent);cursor:pointer}
+  .recipe[data-mode=focus] :global(input:focus-visible){outline:2px solid var(--tui-success);outline-offset:2px}
+  .recipe[data-mode=subtle] :global(input){background:color-mix(in srgb,var(--tui-bg),var(--tui-fg) 6%)}
+  .recipe[data-mode=underline] :global(input){border-block-start-width:0;border-inline-width:0}
+  .recipe[data-mode=search] :global(input){padding-inline:2ch}
+  .recipe[data-mode=inline] :global(input){border-color:transparent;background:transparent}
+  .recipe[data-mode=inline] :global(input:hover){border-color:var(--tui-control-line)}
+  .recipe[data-mode=pulse] :global(input:not(:focus)){background:color-mix(in srgb,var(--tui-bg),var(--tui-accent) 13%)}
+  @media (prefers-reduced-motion:no-preference){
+    .recipe[data-mode=pulse] :global(input:not(:focus)){animation:field-pulse 1.5s ease-in-out 3 alternate;}
+  }
+  @keyframes field-pulse{from{background:var(--tui-bg)}}
+</style>
