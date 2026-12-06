@@ -193,3 +193,29 @@ arrow keys and Home/End switch panels, and Tab moves into the active
 content. Without scripts, both sections remain visible and their links
 jump to the corresponding panel. Put independently submitted forms in
 their own panels rather than wrapping both in one form.
+
+## Hamur file intake
+
+[File Intake Kit](/file-intake/) combines the three source-matched recipes in
+one local workflow. The gallery links an individual specimen screenshot and
+single-file Astro installer for each recipe:
+
+- [File upload](/reference-variants/#hamur-file-upload-1): native file input
+  plus optional drop, thumbnails, removal and type, count and size checks.
+  Picker/drop selections replace the previous set. Validated files stay in
+  the named input for a host multipart form. The fallback is that same native
+  input; type, count, size and file contents must be validated on the server.
+- [Attachments](/reference-variants/#hamur-attachment-1): native list with
+  optional preview and determinate or indeterminate progress supplied by the
+  host. Enable removal to emit the bubbling, cancelable
+  `tui-attachment-remove` event with `{ id }`. Cancel it when the host owns
+  removal or confirmation. The default action removes only the local row and
+  moves focus to a neighboring action or the list heading.
+- [Image cropper](/reference-variants/#hamur-image-cropper-1): the canonical
+  quesTUI fieldset and its four keyboard-operable percentage inputs. Unlike
+  Hamur's full editor, this recipe does not rotate, flip or expose drag
+  handles. The host applies the coordinate values and validates bounds.
+
+The demo makes and downloads a PNG from a sample or a locally chosen image.
+It performs no upload or persistence and does not pretend to report server
+progress. The installable recipes contain no sample assets or upload service.

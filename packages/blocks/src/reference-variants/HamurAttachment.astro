@@ -1,0 +1,76 @@
+---
+interface Props {
+  label?: string;
+  items?: {id:string;name:string;note?:string;state?:'Queued'|'Uploading'|'Ready'|'Failed';progress?:number;previewSrc?:string;href?:string}[];
+  removable?: boolean;
+}
+const {label='Attachments', items=[], removable=false}=Astro.props;
+const heading='hamur-attachments-'+crypto.randomUUID();
+const safe=(value?:string)=>value&&(/^(?:https?:\/\/|\/(?!\/)|\.\.?\/|#)/i).test(value)&&!/[\\\u0000-\u001f]/.test(value) ? value : undefined;
+---
+<tui-hamur-attachments class="block min-w-0">
+  <section class="tui-frame tui-cell-inset tui-flow" aria-labelledby={heading}>
+    <h3 class="tui-type-heading" id={heading} tabindex="-1">{label}</h3>
+    <ul class="tui-flow" role="list" data-attachments>
+      {items.map(({id,name,note,state='Ready',progress,previewSrc,href})=>{
+        const value=typeof progress==='number'&&Number.isFinite(progress)?Math.min(100,Math.max(0,progress)):undefined;
+        const src=safe(previewSrc);
+        const target=safe(href);
+        return <li class="attachment-row tui-frame tui-cell-inset tui-flow" data-attachment-id={id}>
+          <div class="attachment-head">
+            {src?<img src={src} alt="" width="52" height="46" />:<span class="attachment-mark tui-type-meta" aria-hidden="true">[FILE]</span>}
+            <div class="min-w-0">
+              {target?<a class="underline" href={target}>{name}</a>:<strong>{name}</strong>}
+              <p class="tui-type-meta">{state}{note?' · '+note:''}</p>
+            </div>
+            {removable&&<button class="tui-contract-control" type="button" data-remove-attachment aria-label={'Remove '+name} hidden>Remove</button>}
+          </div>
+          {state==='Uploading'&&<div class="tui-inline-flow"><progress class="tui-progress" max="100" value={value} aria-label={name+' upload progress'}></progress>{value!==undefined&&<span class="tui-type-meta" aria-hidden="true">{value}%</span>}</div>}
+        </li>;
+      })}
+    </ul>
+    <p class="tui-type-meta" data-attachment-empty hidden={items.length>0}>No attachments.</p>
+    <p class="tui-type-meta" role="status" data-attachment-status>{items.length ? (items.length===1?'1 attachment.':items.length+' attachments.') : ''}</p>
+  </section>
+</tui-hamur-attachments>
+<script>
+  class TuiHamurAttachments extends HTMLElement{
+    #controller?:AbortController;
+    connectedCallback(){
+      if(this.#controller)return;
+      const list=this.querySelector<HTMLElement>('[data-attachments]');
+      const empty=this.querySelector<HTMLElement>('[data-attachment-empty]');
+      const status=this.querySelector<HTMLElement>('[data-attachment-status]');
+      const heading=this.querySelector<HTMLElement>('h3');
+      if(!list||!empty||!status||!heading)return;
+      this.#controller=new AbortController();
+      const {signal}=this.#controller;
+      for(const button of list.querySelectorAll<HTMLButtonElement>('[data-remove-attachment]'))button.hidden=false;
+      list.addEventListener('click',event=>{
+        if(!(event.target instanceof Element))return;
+        const button=event.target.closest<HTMLButtonElement>('[data-remove-attachment]');
+        const row=button?.closest<HTMLElement>('[data-attachment-id]');
+        if(!row||!button||button.hidden||!list.contains(row))return;
+        const id=row.dataset.attachmentId;
+        const accepted=row.dispatchEvent(new CustomEvent('tui-attachment-remove',{detail:{id},bubbles:true,cancelable:true}));
+        if(!accepted)return;
+        const adjacent=row.nextElementSibling??row.previousElementSibling;
+        row.remove();
+        empty.hidden=list.children.length>0;
+        status.textContent='Attachment removed. '+list.children.length+' remaining.';
+        (adjacent?.querySelector<HTMLButtonElement>('[data-remove-attachment]')??heading).focus();
+      },{signal});
+    }
+    disconnectedCallback(){this.#controller?.abort();this.#controller=undefined;}
+  }
+  if(!customElements.get('tui-hamur-attachments'))customElements.define('tui-hamur-attachments',TuiHamurAttachments);
+</script>
+<style>
+  [hidden]{display:none!important;}
+  .attachment-row{min-inline-size:0;overflow-wrap:anywhere;}
+  .attachment-head{display:flex;align-items:center;flex-wrap:wrap;gap:var(--tui-space-2);}
+  .attachment-head img{object-fit:cover;border:var(--tui-geometry-border) solid var(--tui-line);}
+  .attachment-head button{margin-inline-start:auto;}
+  .attachment-mark{border:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-1);}
+  progress{flex:1;min-inline-size:0;accent-color:var(--tui-accent);}
+</style>
