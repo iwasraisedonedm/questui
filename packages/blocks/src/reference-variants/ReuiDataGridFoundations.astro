@@ -1,0 +1,316 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Table from '../../../ui/src/components/Table.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Select from '../../../ui/src/components/Select.astro';
+
+type Column={key:string;label:string;number?:boolean;icon?:string};
+type Spec={label:string;mode:string;columns:Column[];pageSize?:number};
+type Cell=string|number;
+type Own={spec?:Spec;rows?:Record<string,Cell>[];label?:string};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Example table',mode:'pagination',columns:[]} as Spec;
+const people=[
+  ['Riley Moon','Alameda','Arc Relay','Analyst','Active'],
+  ['Sam Sato','Austin','North Forge','Operator','Active'],
+  ['Drew Vega','Baltimore','Delta Plain','Engineer','Pending'],
+  ['Alex Ellis','Chicago','Cedar Lab','Designer','Active'],
+  ['Jo Emery','Denver','Orbit Works','Coordinator','Inactive'],
+  ['Taylor Moss','Eugene','West Signal','Planner','Active'],
+  ['Rory Kim','Fresno','Roundhouse','Developer','Pending'],
+  ['Casey Ward','Honolulu','Wave Desk','Manager','Active'],
+  ['Quinn Hall','Irvine','Field Office','Specialist','Active'],
+  ['Devin Lane','Knoxville','River Frame','Auditor','Inactive'],
+  ['Jules Cruz','Long Beach','Harbor Loop','Operator','Active'],
+  ['Jamie Owen','Madison','North Forge','Designer','Pending'],
+];
+const sample:Record<string,Cell>[] =people.map(([name,city,company,role,status],i)=>({
+  name,city,company,role,status,email:name.toLowerCase().replace(' ','.')+'@example.test',
+  balance:650+i*137.5,salary:52000+2400*i,transactions:7+(i*13)%46,joined:'2026-'+String(1+i).padStart(2,'0')+'-04',
+}));
+const {spec=defaultSpec,label=spec.label,rows=sample,class:className,...attributes}=Astro.props;
+const {columns,mode,pageSize=5}=spec;
+const controls=mode==='controls'||mode==='card';
+const framed=mode==='card'||mode==='loading';
+const numeric=(key:string)=>rows.map(row=>Number(row[key])).filter(Number.isFinite);
+const balances=numeric('balance'), transactions=numeric('transactions');
+const sum=(values:number[])=>values.reduce((a,b)=>a+b,0);
+const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const average=(values:number[])=>values.length?sum(values)/values.length:0;
+const span=(values:number[])=>values.length?[Math.min(...values),Math.max(...values)]:[0,0];
+const [min,max]=span(balances), [txnMin,txnMax]=span(transactions);
+const id='reui-grid-'+crypto.randomUUID();
+const cash=(value:Cell|undefined)=>typeof value==='number'?money.format(value):value??'—';
+---
+<tui-reui-grid-foundations {...attributes} class:list={['recipe',className]} data-mode={mode} data-page-size={pageSize}>
+  {framed&&<header class="bar">
+    <h3>{label}</h3>
+    {mode==='loading'&&<Button size="sm" type="button" data-load-toggle aria-controls={id+'-skeleton'} aria-pressed="false" hidden>Loading preview</Button>}
+    {mode==='card'&&<details class="add" data-add-panel hidden><summary>Add user</summary>
+      <form data-add>
+        <label class="tui-field"><span class="tui-label">Name</span><input name="user" class="tui-control" required maxlength="48" /></label>
+        <Button type="submit" size="sm">Add sample user</Button>
+      </form>
+    </details>}
+  </header>}
+  {controls&&<details class="settings" data-settings hidden><summary>Column controls</summary>
+    <div class="settings-body">
+      <fieldset>
+        <legend>Visible columns</legend>
+        {columns.map((col,i)=><label><input type="checkbox" data-view={i} checked disabled={i===0} />{col.label}</label>)}
+      </fieldset>
+      <Select label="Column to adjust" data-column-control>
+        {columns.map((col,i)=><option value={i}>{col.label}</option>)}
+      </Select>
+      <label class="tui-field"><span class="tui-label">Column width</span><input type="range" min="96" max="320" value="144" step="8" data-width /></label>
+      <div class="actions">
+        <Button variant="quiet" type="button" size="sm" data-move="previous">Move left</Button>
+        <Button variant="quiet" type="button" size="sm" data-move="next">Move right</Button>
+        <Button variant="quiet" type="button" size="sm" data-pin aria-pressed="false">Pin column</Button>
+      </div>
+      <p role="status" data-column-status>Original column order.</p>
+    </div>
+  </details>}
+  {mode==='loading'&&<div id={id+'-skeleton'} class="skeleton" hidden>
+    <p role="status">Loading preview. These placeholders represent sample records.</p>
+    <div aria-hidden="true" class="skeleton-lines">{Array.from({length:5},()=> <div><i></i><i></i><i></i></div>)}</div>
+  </div>}
+  <div class="viewport" data-table-view tabindex="0" role="region" aria-label={label+' table scroll area'}>
+    <Table caption={label} compact={mode==='dense'}>
+      {controls&&<colgroup>{columns.map((_col,i)=><col data-column={i} />)}</colgroup>}
+      <thead><tr>{columns.map((col,i)=><th scope="col" data-column={i} data-key={col.key}>
+        <span data-header-label>{col.icon&&<span aria-hidden="true" class="icon">{col.icon}</span>}{col.label}</span>
+        <button type="button" class="sort" data-sort={i} data-number={col.number?'true':undefined} hidden aria-label={'Sort by '+col.label}>
+          {col.icon&&<span aria-hidden="true" class="icon">{col.icon}</span>}{col.label}<span aria-hidden="true" data-direction>↕</span>
+        </button>
+      </th>)}</tr></thead>
+      <tbody>
+        {rows.map(row=><tr data-row>{columns.map((col,i)=>{
+          const value=row[col.key];
+          return <td data-column={i} data-sort-value={value??''} data-numeric={col.number?'true':undefined}>
+            {col.key==='status' ? <span class="state" data-state={value}>{value??'—'}</span>
+              : col.key==='balance'||col.key==='salary'?cash(value):value??'—'}
+          </td>;
+        })}</tr>)}
+      </tbody>
+      {mode==='total'&&<tfoot><tr><th scope="row" colspan={3}>Total balance · all records</th><td>{money.format(sum(balances))}</td></tr></tfoot>}
+      {mode==='stats'&&<tfoot>
+        <tr><th scope="row" colspan={2}>Range · all records</th><td>Min {money.format(min)}</td><td>Max {money.format(max)}</td></tr>
+        <tr><th scope="row" colspan={2}>Statistics · all records</th><td>Avg {money.format(average(balances))}</td><td>Active {rows.filter(row=>row.status==='Active').length}</td></tr>
+      </tfoot>}
+      {mode==='aggregate'&&<tfoot><tr>
+        <th scope="row" colspan={2}>All {rows.length} members</th>
+        <td>Avg {money.format(average(balances))}<br />{money.format(min)}–{money.format(max)}</td>
+        <td>Avg {average(transactions).toFixed(1)}<br />{txnMin}–{txnMax}</td>
+      </tr></tfoot>}
+    </Table>
+  </div>
+  <div class="bar pager" data-pager hidden>
+    <Select label="Rows per page" data-page-control>
+      {[5,10,20].map(n=><option value={n} selected={n===pageSize}>{n}</option>)}
+    </Select>
+    <p role="status" data-page-status>{rows.length} rows</p>
+    <div class="actions">
+      <Button type="button" variant="quiet" size="sm" data-page="previous">Previous</Button>
+      <Button type="button" variant="quiet" size="sm" data-page="next">Next</Button>
+    </div>
+  </div>
+</tui-reui-grid-foundations>
+
+<script>
+  class ReuiGridFoundations extends HTMLElement {
+    #bindings?:AbortController;
+    connectedCallback(){
+      this.#bindings?.abort();
+      this.#bindings=new AbortController();
+      const {signal}=this.#bindings;
+      const table=this.querySelector('table'), body=table?.tBodies[0];
+      const status=this.querySelector<HTMLElement>('[data-page-status]');
+      const pageSize=this.querySelector<HTMLSelectElement>('[data-page-control]');
+      const prev=this.querySelector<HTMLButtonElement>('[data-page=previous]');
+      const next=this.querySelector<HTMLButtonElement>('[data-page=next]');
+      const viewport=this.querySelector<HTMLElement>('[data-table-view]');
+      if(!table||!body||!status||!pageSize||!prev||!next||!viewport)return;
+      const selectors=[...table.querySelectorAll<HTMLButtonElement>('[data-sort]')];
+      let current=1,size=Number(pageSize.value)||5,sortKey='',descending=false,pin='';
+      const view=(reset=false)=>{
+        const rows=[...body.rows];
+        const pages=Math.max(1,Math.ceil(rows.length/size));
+        current=Math.max(1,Math.min(current,pages));
+        const start=(current-1)*size,end=Math.min(rows.length,start+size);
+        rows.forEach((row,i)=>row.hidden=i<start||i>=end);
+        prev.setAttribute('aria-disabled',String(current===1));
+        next.setAttribute('aria-disabled',String(current===pages));
+        status.textContent=rows.length?(start+1)+'–'+end+' of '+rows.length+' rows · Page '+current+' of '+pages:'No rows';
+        if(reset)viewport.scrollTop=0;
+      };
+      const sort=()=>{
+        const selector=selectors.find(button=>button.dataset.sort===sortKey);
+        if(!selector)return;
+        const cell=(row:HTMLTableRowElement)=>row.querySelector<HTMLElement>('[data-column="'+sortKey+'"]')?.dataset.sortValue??'';
+        const multiplier=descending?-1:1;
+        const compare=(a:HTMLTableRowElement,b:HTMLTableRowElement)=>selector.dataset.number==='true'?(Number(cell(a))-Number(cell(b)))*multiplier:cell(a).localeCompare(cell(b),undefined,{numeric:true})*multiplier;
+        body.append(...[...body.rows].sort(compare));
+        for(const button of selectors){
+          const active=button===selector;
+          const th=button.closest('th');
+          if(active)th?.setAttribute('aria-sort',descending?'descending':'ascending');
+          else th?.removeAttribute('aria-sort');
+          const direction=button.querySelector('[data-direction]');
+          if(direction)direction.textContent=active?(descending?'↓':'↑'):'↕';
+        }
+      };
+      selectors.forEach(button=>{
+        button.hidden=false;
+        const label=button.previousElementSibling;
+        if(label instanceof HTMLElement)label.hidden=true;
+        button.addEventListener('click',()=>{
+          descending=sortKey===button.dataset.sort?!descending:false;
+          sortKey=button.dataset.sort??'';
+          current=1;sort();view(true);button.focus();
+        },{signal});
+      });
+      prev.addEventListener('click',()=>{if(prev.getAttribute('aria-disabled')!=='true'){current--;view(true);}}, {signal});
+      next.addEventListener('click',()=>{if(next.getAttribute('aria-disabled')!=='true'){current++;view(true);}}, {signal});
+      pageSize.addEventListener('change',()=>{size=Number(pageSize.value)||5;current=1;view(true);},{signal});
+      const settings=this.querySelector<HTMLElement>('[data-settings]');
+      const column=settings?.querySelector<HTMLSelectElement>('[data-column-control]');
+      const width=settings?.querySelector<HTMLInputElement>('[data-width]');
+      const columnStatus=settings?.querySelector<HTMLElement>('[data-column-status]');
+      const pinButton=settings?.querySelector<HTMLButtonElement>('[data-pin]');
+      if(settings&&column&&width&&columnStatus&&pinButton){
+        settings.hidden=false;
+        const cells=(key:string)=>[...table.querySelectorAll<HTMLElement>('[data-column="'+Number(key)+'"]')];
+        const widths=new Map<string,string>();
+        const updatePin=()=>{
+          table.querySelectorAll('[data-pinned]').forEach(el=>el.removeAttribute('data-pinned'));
+          for(const cell of pin?cells(pin):[])if(cell.matches('th,td')&&!cell.hidden)cell.setAttribute('data-pinned','');
+          pinButton.setAttribute('aria-pressed',String(column.value===pin));
+        };
+        const sync=()=>{width.value=widths.get(column.value)??'144';updatePin();};
+        const label=()=>column.selectedOptions[0]?.textContent??'Column';
+        column.addEventListener('change',sync,{signal});
+        width.addEventListener('input',()=>{
+          widths.set(column.value,width.value);
+          cells(column.value).find(el=>el instanceof HTMLTableColElement)?.style.setProperty('width',width.value+'px');
+          columnStatus.textContent=label()+' width: '+width.value+' px.';
+        },{signal});
+        pinButton.addEventListener('click',()=>{
+          pin=pin===column.value?'':column.value;
+          if(pin)for(const cell of cells(pin)){
+            const owner=cell.parentElement;
+            if(owner){const first=owner.firstElementChild; if(first!==cell)owner.prepend(cell);}
+          }
+          updatePin();
+          columnStatus.textContent=pin?label()+' is pinned on the leading edge.':'Column unpinned.';
+        },{signal});
+        settings.querySelectorAll<HTMLInputElement>('[data-view]').forEach(input=>input.addEventListener('change',()=>{
+          const key=input.dataset.view??'';
+          for(const cell of cells(key))cell.hidden=!input.checked;
+          if(!input.checked&&pin===key)pin='';
+          updatePin();columnStatus.textContent=(column.options[Number(key)]?.textContent??'Column')+(input.checked?' shown.':' hidden.');
+        },{signal}));
+        settings.querySelectorAll<HTMLButtonElement>('[data-move]').forEach(button=>button.addEventListener('click',()=>{
+          const chosen=cells(column.value);
+          const delta=button.dataset.move==='previous'?-1:1;
+          const chosenHeader=chosen.find(el=>el.tagName==='TH');
+          if(!chosenHeader||chosenHeader.hidden||chosenHeader.hasAttribute('data-pinned')){columnStatus.textContent='Unpin or show the column before moving it.';return;}
+          const headers=[...chosenHeader.parentElement!.children].filter(el=>!el.hasAttribute('hidden'));
+          const neighbor=headers[headers.indexOf(chosenHeader)+delta];
+          if(!neighbor||neighbor.hasAttribute('data-pinned')){columnStatus.textContent='Column is at the boundary.';return;}
+          const key=neighbor.getAttribute('data-column');
+          for(const cell of chosen){
+            const other=cell.parentElement?.querySelector('[data-column="'+key+'"]');
+            if(other){if(delta<0)other.before(cell);else other.after(cell);}
+          }
+          columnStatus.textContent=label()+' moved '+(delta<0?'left.':'right.');
+        },{signal}));
+      }
+      const add=this.querySelector<HTMLElement>('[data-add-panel]');
+      const form=add?.querySelector('form');
+      if(add&&form){
+        add.hidden=false;
+        form.addEventListener('submit',event=>{
+          event.preventDefault();
+          const name=String(new FormData(form).get('user')??'').trim();
+          if(!name)return;
+          const row=body.insertRow();
+          row.setAttribute('data-row','');
+          for(const th of table.tHead?.rows[0].cells??[]){
+            const cell=row.insertCell();
+            const value=th.dataset.key==='name'?name:th.dataset.key==='status'?'Pending':'—';
+            cell.textContent=value;
+            cell.dataset.sortValue=value;
+            cell.dataset.column=th.dataset.column;
+            cell.hidden=th.hidden;
+            if(th.hasAttribute('data-pinned'))cell.setAttribute('data-pinned','');
+          }
+          sort();
+          current=Math.floor(row.sectionRowIndex/size)+1;
+          view(true);form.reset();
+          status.textContent+=' · Added '+name+' locally.';
+        },{signal});
+      }
+      const load=this.querySelector<HTMLButtonElement>('[data-load-toggle]');
+      const skeleton=this.querySelector<HTMLElement>('.skeleton');
+      const pager=this.querySelector<HTMLElement>('[data-pager]');
+      if(load&&skeleton&&pager){
+        load.hidden=false;
+        load.addEventListener('click',()=>{
+          const loading=skeleton.hidden;
+          skeleton.hidden=!loading;viewport.hidden=loading;pager.hidden=loading;
+          load.setAttribute('aria-pressed',String(loading));
+        },{signal});
+      }
+      if(pager)pager.hidden=false;
+      view();
+    }
+    disconnectedCallback(){this.#bindings?.abort();}
+  }
+  if(!customElements.get('tui-reui-grid-foundations'))customElements.define('tui-reui-grid-foundations',ReuiGridFoundations);
+</script>
+
+<style>
+  .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;padding:var(--tui-space-1);font-size:var(--tui-type-xs)}
+  .recipe [hidden]{display:none}
+  .viewport{overflow:auto;min-inline-size:0;border:var(--tui-geometry-border) solid var(--tui-line)}
+  .viewport :global(.tui-table-wrap){overflow:visible;border:0}
+  .recipe :global(th),.recipe :global(td){white-space:nowrap}
+  .recipe :global(caption){text-align:start;padding:.25lh .5ch;font-weight:700}
+  .recipe :global(table){inline-size:100%;border-collapse:separate;border-spacing:0}
+  .recipe :global([data-numeric]),.recipe :global(tfoot td){font-variant-numeric:tabular-nums;text-align:end}
+  .recipe :global(tfoot th){text-align:start}
+  .recipe :global(tfoot td),.recipe :global(tfoot th){background:var(--tui-raised);border-block-start:var(--tui-geometry-border) solid var(--tui-control-line)}
+  .sort{display:inline-flex;gap:.5ch;align-items:center;min-block-size:var(--tui-control-sm);font:inherit;cursor:pointer;color:var(--tui-fg);background:transparent;text-align:start}
+  .sort:hover{color:var(--tui-accent)}
+  .sort:focus-visible,.viewport:focus-visible,summary:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:calc(-1 * var(--tui-geometry-border))}
+  [aria-sort] .sort,.icon{color:var(--tui-accent)}
+  .icon{margin-inline-end:.5ch}
+  .state{border:var(--tui-geometry-border) solid var(--tui-line);padding-inline:.5ch}
+  .state[data-state=Active]{color:var(--tui-success)}
+  .state[data-state=Pending]{color:var(--tui-warning)}
+  [data-mode=borders] :global(td),[data-mode=borders] :global(th){border-inline-end:var(--tui-geometry-border) solid var(--tui-line)}
+  [data-mode=dense] :global(td){padding-block:0}
+  [data-mode=borderless] .viewport,[data-mode=borderless] :global(td){border:0}
+  [data-mode=striped] :global(tbody tr[data-stripe] td){background:var(--tui-raised)}
+  [data-mode=striped] :global(tbody tr:nth-child(even) td){background:var(--tui-raised)}
+  [data-mode=auto] :global(table){inline-size:max-content;min-inline-size:100%}
+  [data-mode=sticky] .viewport{max-block-size:14lh}
+  [data-mode=sticky] :global(thead th){position:sticky;inset-block-start:0;z-index:1;background:var(--tui-panel)}
+  [data-mode=sticky] :global(caption){caption-side:bottom}
+  .recipe :global([data-pinned]){position:sticky;inset-inline-start:0;z-index:1;background:var(--tui-panel);border-inline-end:var(--tui-geometry-border) solid var(--tui-control-line)}
+  .bar,.actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--tui-space-1)}
+  .pager,.settings,.bar:has(h3),.skeleton{border:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-1) .5ch;background:var(--tui-panel)}
+  h3,p{margin:0}
+  h3{font:inherit;font-weight:700}
+  .pager p,[data-column-status],.skeleton p{color:var(--tui-muted)}
+  .pager :global([aria-disabled=true]){opacity:.55}
+  .settings-body,.add form{display:grid;gap:var(--tui-space-2);padding:var(--tui-space-1)}
+  summary{min-block-size:var(--tui-control-sm);cursor:pointer}
+  fieldset{display:flex;gap:1ch;flex-wrap:wrap;min-inline-size:0;border:var(--tui-geometry-border) solid var(--tui-line)}
+  fieldset label{display:inline-flex;gap:.5ch;align-items:center}
+  .skeleton-lines{display:grid;gap:.5lh;padding-block:.5lh}
+  .skeleton-lines div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1ch}
+  .skeleton-lines i{block-size:.75lh;background:var(--tui-raised);border:var(--tui-geometry-border) dashed var(--tui-control-line)}
+  @media(pointer:coarse){summary,.sort{min-block-size:44px}}
+</style>

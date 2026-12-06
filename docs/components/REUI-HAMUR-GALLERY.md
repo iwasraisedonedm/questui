@@ -576,3 +576,19 @@ with marks and readable names. Item alignment is progressive enhancement;
 permissions and team choices are sample values only. Timezone choices are
 fixed offsets, not daylight-saving rules, and the font preview uses local
 system fonts.
+
+
+## ReUI Data Grid foundations
+
+Fourteen [native table recipes](/reference-variants/#reui-data-grid-1) cover
+pagination, cell borders, density, borderless and striped rows, natural
+width, column icons, a sticky header, column controls, a users frame, a
+loading preview and three aggregate footers. Sort and page controls are
+ordinary buttons, not grid-mode keyboard navigation. Column controls
+provide keyboard-operated equivalents for visibility, ordering, sizing
+and a single leading pin.
+
+No-script readers see the full table. Loading is an explicit local preview,
+not a network request. Adding a sample user affects only the current
+example. Totals and summary ranges use all supplied rows, not just the
+visible page.
