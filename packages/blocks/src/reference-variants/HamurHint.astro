@@ -1,0 +1,94 @@
+---
+type Side='top'|'right'|'bottom'|'left';
+type Hint={label:string;description:string;side?:Side};
+type Props={variant?:'default'|'sides';hints?:Hint[]};
+const presetDefault = 'default' as NonNullable<Props['variant']>;
+const {variant=presetDefault,hints}=Astro.props;
+const sides:Side[]=['top','right','bottom','left'];
+const entries:Hint[]=hints??(variant==='sides'
+  ? sides.map(side=>({label:side[0]!.toUpperCase()+side.slice(1),description:'Preferred placement: '+side+'.',side}))
+  : [{label:'Library help',description:'Browse the reusable components in this library.',side:'top'}]);
+---
+<tui-hamur-hints class="tui-inline-flow">
+  {entries.map(({label,description,side='top'})=>{
+    const id='hamur-hint-'+crypto.randomUUID();
+    return <span data-hamur-hint={side} class="hint-entry">
+      <button type="button" class="tui-contract-control" aria-describedby={id} hidden>{label}</button>
+      <span class="tui-type-label" data-hint-fallback>{label}: </span>
+      <span id={id} class="hint-text" data-hint-text>{description}</span>
+    </span>;
+  })}
+</tui-hamur-hints>
+<script>
+  const opposite={top:'bottom',right:'left',bottom:'top',left:'right'} as const;
+  class TuiHamurHints extends HTMLElement {
+    #connection?:AbortController;
+    connectedCallback(){
+      if(this.#connection||typeof HTMLElement.prototype.showPopover!=='function')return;
+      this.#connection=new AbortController();
+      const {signal}=this.#connection;
+      for(const entry of this.querySelectorAll<HTMLElement>('[data-hamur-hint]')){
+        const button=entry.querySelector('button');
+        const tip=entry.querySelector<HTMLElement>('[data-hint-text]');
+        const fallback=entry.querySelector<HTMLElement>('[data-hint-fallback]');
+        if(!button||!tip||!fallback)continue;
+        let hovering=false, overTip=false, pinned=false, dismissed=false, timer=0;
+        tip.setAttribute('role','tooltip');
+        tip.setAttribute('popover','manual');
+        fallback.hidden=true;
+        button.hidden=false;
+        const shown=()=>tip.matches(':popover-open');
+        const position=()=>{
+          if(!shown())return;
+          const a=button.getBoundingClientRect(), b=tip.getBoundingClientRect();
+          const vw=document.documentElement.clientWidth, vh=document.documentElement.clientHeight;
+          const inset=4,gap=3,x=a.left+(a.width-b.width)/2,y=a.top+(a.height-b.height)/2;
+          const candidate={top:[x,a.top-b.height-gap],bottom:[x,a.bottom+gap],left:[a.left-b.width-gap,y],right:[a.right+gap,y]};
+          const fits=([left,top]:number[])=>left!==undefined&&top!==undefined&&left>=inset&&top>=inset&&left+b.width<=vw-inset&&top+b.height<=vh-inset;
+          const wanted=entry.dataset.hamurHint as keyof typeof candidate;
+          const side=Object.hasOwn(candidate,wanted)?wanted:'top';
+          const order=[side,opposite[side],'bottom','top'] as const;
+          const [left,top]=order.map(name=>candidate[name]).find(fits)??candidate[side];
+          tip.style.left=Math.max(inset,Math.min(left??inset,vw-b.width-inset))+'px';
+          tip.style.top=Math.max(inset,Math.min(top??inset,vh-b.height-inset))+'px';
+        };
+        const open=()=>{if(!dismissed&&!shown()){tip.showPopover();position();}};
+        const close=()=>{if(shown())tip.hidePopover();};
+        const settle=()=>{
+          window.clearTimeout(timer);
+          timer=window.setTimeout(()=>{
+            if(!hovering&&!overTip&&document.activeElement!==button&&!pinned){close();dismissed=false;}
+          },140);
+        };
+        const dismiss=()=>{pinned=false;dismissed=true;overTip=false;close();settle();};
+        button.addEventListener('focus',()=>{dismissed=false;open();},{signal});
+        button.addEventListener('blur',()=>{pinned=false;settle();},{signal});
+        button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovering=true;dismissed=false;open();}},{signal});
+        button.addEventListener('pointerleave',()=>{hovering=false;settle();},{signal});
+        tip.addEventListener('pointerenter',()=>{overTip=true;},{signal});
+        tip.addEventListener('pointerleave',()=>{overTip=false;settle();},{signal});
+        button.addEventListener('click',()=>{if(pinned){dismiss();return;}pinned=true;dismissed=false;open();},{signal});
+        document.addEventListener('pointerdown',e=>{
+          if(shown()&&e.target instanceof Node&&!entry.contains(e.target))dismiss();
+        },{signal});
+        document.addEventListener('keydown',e=>{
+          if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||!shown())return;
+          e.preventDefault();dismiss();
+        },{signal});
+        window.addEventListener('resize',position,{signal,passive:true});
+        document.addEventListener('scroll',position,{signal,passive:true,capture:true});
+        signal.addEventListener('abort',()=>{window.clearTimeout(timer);close();},{once:true});
+      }
+    }
+    disconnectedCallback(){this.#connection?.abort();this.#connection=undefined;}
+  }
+  if(!customElements.get('tui-hamur-hints'))customElements.define('tui-hamur-hints',TuiHamurHints);
+</script>
+<style>
+  tui-hamur-hints{display:flex;flex-wrap:wrap;}
+  [hidden]{display:none!important;}
+  .hint-entry{min-inline-size:0;overflow-wrap:anywhere;}
+  .hint-text[popover]{position:fixed;inset:auto;margin:0;max-inline-size:min(29ch,calc(100vw - 8px));
+    max-block-size:calc(100dvh - 8px);overflow:auto;padding:var(--tui-space-1) var(--tui-space-2);
+    color:var(--tui-fg);background:var(--tui-panel);border:var(--tui-geometry-border) solid var(--tui-control-line);}
+</style>
