@@ -696,3 +696,12 @@ no-script fallback. [Toggle Group](/reference-variants/#reui-toggle-group-1)
 includes 16 native radio or checkbox groups, preserving built-in keyboard
 behavior and independent repeated values. Formatting, filtering, range,
 layout, sorting, and price examples update a local specimen only.
+
+
+## ReUI Icon Tile
+
+[All 17 matched Icon Tile recipes](/reference-variants/#reui-icon-tile-4)
+use canonical IconTile with original local glyphs. Filled, framed and
+soft semantic treatments remain square. Standalone symbols have names;
+decorative symbols in text rows, cards and links do not repeat those
+names. The connection mark also has visible status text.

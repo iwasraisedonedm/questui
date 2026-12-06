@@ -1,0 +1,59 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import IconTile from '../../../ui/src/components/IconTile.astro';
+import EmptyState from '../../../ui/src/components/EmptyState.astro';
+type Tile={label:string;glyph:string;look?:string;tone?:string;size?:string};
+type Spec={label:string;mode?:string;items:Tile[]};
+type Props=HTMLAttributes<'div'>&{spec?:Spec;href?:string};
+const defaultSpec = {label:'Icon tiles',items:[]} as Spec;
+const {spec=defaultSpec,href,class:className,...attributes}=Astro.props;
+const {label,mode,items}=spec;
+const id='reui-icon-target-'+crypto.randomUUID();
+const tile=items[0];
+---
+<div {...attributes} class:list={['recipe',className]} data-mode={mode}>
+ {mode==='empty'&&tile?<EmptyState label={label} description="Files will appear here after they’re added." headingLevel={5} appearance="outline">
+   <IconTile slot="media" decorative label={tile.label} glyph={tile.glyph} data-look={tile.look} data-tile-size={tile.size} />
+ </EmptyState>:mode==='link'&&tile?<>
+   <a href={href??'#'+id} aria-label={label}><IconTile decorative label={tile.label} glyph={tile.glyph} data-look={tile.look} /></a>
+   {!href&&<p id={id} class="destination" tabindex="-1">Sample settings destination</p>}
+ </>:mode==='status'&&tile?<div class="status-example">
+   <span class="status-slot"><IconTile decorative label={tile.label} glyph={tile.glyph} data-look={tile.look} /><span class="status-mark" aria-hidden="true"></span></span>
+   <span>Globe · Online</span>
+ </div>:tile&&(mode==='row'||mode==='card')?<section class:list={['panel',mode==='row'&&'item-row']}>
+   <IconTile decorative label={tile.label} glyph={tile.glyph} data-look={tile.look} data-tile-size={tile.size}/>
+   <div><h5>{label}</h5><p>{mode==='row'?'Updated 2 hours ago by Anna':'See the workspace overview in one place.'}</p></div>
+ </section>:<div class="palette" role="group" aria-label={label}>
+   {items.map(item=><IconTile label={item.label} glyph={item.glyph} data-look={item.look} data-tone={item.tone} data-tile-size={item.size}/>)}
+ </div>}
+</div>
+<style>
+ .recipe{display:grid;gap:var(--tui-space-1);justify-items:start;min-inline-size:0;padding:var(--tui-space-1)}
+ .palette,.item-row,.status-example{display:flex;align-items:center;flex-wrap:wrap;gap:1ch}
+ .panel{border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-panel);padding:.5lh 1ch}
+ .panel:not(.item-row){display:grid;gap:.5lh}
+ h5,p{margin:0;font:inherit}
+ h5{font-weight:700}
+ p,.status-example{color:var(--tui-muted);font-size:var(--tui-type-xs)}
+ .recipe :global(.tui-icon-tile){--tile-signal:var(--tui-accent)}
+ .recipe :global([data-tone=info]){--tile-signal:var(--tui-muted)}
+ .recipe :global([data-tone=success]){--tile-signal:var(--tui-success)}
+ .recipe :global([data-tone=warning]){--tile-signal:var(--tui-warning)}
+ .recipe :global([data-tone=danger]){--tile-signal:var(--tui-danger)}
+ .recipe :global([data-look=outline]){background:transparent;color:var(--tile-signal);border-color:var(--tile-signal)}
+ .recipe :global([data-look=raised]){background:var(--tui-raised);color:var(--tile-signal)}
+ .recipe :global([data-look=soft]){background:color-mix(in srgb,var(--tile-signal) 14%,var(--tui-panel));color:var(--tile-signal);border-color:var(--tile-signal)}
+ .recipe :global([data-look=solid]){background:var(--tile-signal);color:var(--tui-bg)}
+ .recipe :global([data-look=frame]){outline:var(--tui-geometry-border) dashed var(--tui-control-line);outline-offset:2px}
+ .recipe :global([data-tile-size=xs]){inline-size:2.5ch;block-size:1.4lh;font-size:var(--tui-type-xs)}
+ .recipe :global([data-tile-size=sm]){inline-size:4ch;block-size:1.8lh}
+ .recipe :global([data-tile-size=lg]){inline-size:6ch;block-size:2.8lh}
+ .recipe :global([data-tile-size=xl]){inline-size:7ch;block-size:3.4lh}
+ .recipe :global([data-tile-size=custom-a]){inline-size:7ch;block-size:2.5lh}
+ .recipe :global([data-tile-size=custom-b]){inline-size:9ch;block-size:3lh}
+ .status-slot{position:relative}
+ .status-mark{position:absolute;inset-inline-end:0;inset-block-start:0;inline-size:1ch;block-size:1ch;background:var(--tui-success);border:var(--tui-geometry-border) solid var(--tui-panel)}
+ a:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent)}
+ .destination{display:none}
+ .destination:target{display:block}
+</style>
