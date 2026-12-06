@@ -58,6 +58,7 @@ const kinds = new Set([
   'CommandWorkbench',
   'TuileOperationsConsole',
   'TuileComposerDesk',
+  'TuileMonitorDesk',
   'StudioLead',
   'StudioDirectory',
   'StudioNavigation',

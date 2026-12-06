@@ -2,11 +2,54 @@
 import type { ComponentProps } from 'astro/types';
 import Heatmap from '../../../ui/src/components/Heatmap.astro';
 type Props = { title?: string; description?: string; component?: ComponentProps<typeof Heatmap> };
-const { title = "ActivityGraph", description, component: input } = Astro.props;
-const component = input;
+const { title = 'Activity graph', description, component } = Astro.props;
+const columns = component?.columns.slice(0, 52) ?? [];
+const rows = (component?.rows ?? []).slice(0, 7).map(row => ({
+  label: row.label,
+  values: columns.map((_, index) => {
+    const v = row.values[index];
+    return typeof v === 'number' && Number.isFinite(v) ? v : null;
+  }),
+}));
+const levels = [0, 1, 2, 3, 4];
+const level = (value: number | null) => value === null ? 'missing' : String(Math.max(0, Math.min(4, Math.round(value))));
 ---
 <section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="activity-graph">
   <p class="tui-type-heading">{title}</p>
   {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
-  {component ? <Fragment><Heatmap {...component} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+  {component && columns.length && rows.length ? <>
+    <figure class="tui-flow">
+      <figcaption class="tui-type-label">{component.label}</figcaption>
+      <div class="activity-scroll" tabindex="0" role="region" aria-label="Activity grid preview, scroll to see later weeks">
+        <table class="activity-grid" aria-hidden="true">
+          <thead><tr><th></th>{columns.map((label, index) => <th scope="col"><span>{index % 4 === 0 ? label : ''}</span></th>)}</tr></thead>
+          <tbody>{rows.map(row => <tr>
+            <th scope="row">{row.label}</th>
+            {row.values.map((value, index) => <td><span class="activity-cell" data-level={level(value)} title={row.label + ' · ' + columns[index] + ' · ' + (value ?? 'No data')}></span></td>)}
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p class="activity-legend tui-type-meta"><span>Less</span>{levels.map(value => <span class="activity-cell" data-level={value} aria-hidden="true"></span>)}<span>More</span><span>□ = missing</span></p>
+    </figure>
+    <details class="tui-frame tui-cell-inset">
+      <summary class="tui-type-label">View exact activity values</summary>
+      <Heatmap {...component} {columns} {rows} />
+    </details>
+  </> : <p class="tui-type-meta">No input supplied.</p>}
 </section>
+<style>
+  .activity-scroll { overflow-x: auto; max-inline-size: 100%; padding: var(--tui-space-1); }
+  .activity-grid { border-collapse: separate; border-spacing: var(--tui-space-1); inline-size: max-content; }
+  .activity-grid th { text-align: start; font-weight: normal; font-size: var(--tui-type-xs); }
+  .activity-grid tbody th { padding-inline-end: var(--tui-space-2); }
+  .activity-grid thead th { inline-size: var(--tui-space-3); }
+  .activity-grid thead span { display: block; inline-size: var(--tui-space-3); white-space: nowrap; }
+  .activity-cell { display: block; inline-size: var(--tui-space-3); block-size: var(--tui-space-3); border: 1px solid var(--tui-line); background: var(--tui-panel); }
+  .activity-cell[data-level="1"] { background: color-mix(in srgb, var(--tui-accent) 23%, var(--tui-panel)); }
+  .activity-cell[data-level="2"] { background: color-mix(in srgb, var(--tui-accent) 47%, var(--tui-panel)); }
+  .activity-cell[data-level="3"] { background: color-mix(in srgb, var(--tui-accent) 72%, var(--tui-panel)); }
+  .activity-cell[data-level="4"] { background: var(--tui-accent); }
+  .activity-cell[data-level="missing"] { border-color: var(--tui-control-line); background: transparent; }
+  .activity-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tui-space-1); }
+  .activity-scroll:focus-visible { outline: 2px solid var(--tui-accent); outline-offset: 2px; }
+</style>

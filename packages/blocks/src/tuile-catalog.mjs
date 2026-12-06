@@ -46,3 +46,12 @@ export const tuileComposerBlocks = composerEntries.map(([preset, name, descripti
   category: 'Tuile reference library',
   input: 'Caller-owned commands, mentions, attachments, queue, suggestions, status, question, plan or prompt',
 }));
+
+export const tuileMonitorBlock = {
+  slug: 'tuile-monitor-desk',
+  kind: 'TuileMonitorDesk',
+  title: 'Tuile Monitor',
+  description: 'Inspect CPU, memory, processes, network, and storage together in a terminal-style host snapshot.',
+  category: 'Tuile reference library',
+  input: 'Caller-owned host, navigation, CPU, memory, process, network and storage readings',
+};

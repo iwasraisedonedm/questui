@@ -84,6 +84,8 @@ import { examples } from '../../lib/block-examples';
 import { workbenchExamples } from '../../lib/workbench-examples';
 import TuileOperationsConsole from '../../../../../packages/blocks/src/TuileOperationsConsole.astro';
 import TuileComposerDesk from '../../../../../packages/blocks/src/TuileComposerDesk.astro';
+import TuileMonitorDesk from '../../../../../packages/blocks/src/TuileMonitorDesk.astro';
+import {tuileMonitorExample} from '../../lib/tuile-monitor-example.mjs';
 import {tuileComposerExample} from '../../lib/tuile-composer-example.mjs';
 import tuileWidgetExamples from '../../lib/tuile-widget-examples.json';
 import { tuileExample } from '../../lib/tuile-examples.mjs';
@@ -106,11 +108,11 @@ const tuileWidgets = import.meta.glob('../../../../../packages/blocks/src/tuile-
 const TuileWidget = tuileWidgets['../../../../../packages/blocks/src/tuile-recipes/'+block.kind+'.astro'] as (typeof TuileOperationsConsole) | undefined;
 const tuileWidgetFixture = (tuileWidgetExamples as Record<string, object>)[block.slug];
 
-const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData,ReadoutAnalytics,ReadoutOperations,ReadoutPublishing,JourneyBlock,AriaWorkspace,FieldConsole,TerminalIllustration,OperatorConsole,ChartSignalStudy,TerminalTemplate,TuileOperationsConsole,TuileComposerDesk} as const;
+const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData,ReadoutAnalytics,ReadoutOperations,ReadoutPublishing,JourneyBlock,AriaWorkspace,FieldConsole,TerminalIllustration,OperatorConsole,ChartSignalStudy,TerminalTemplate,TuileOperationsConsole,TuileComposerDesk,TuileMonitorDesk} as const;
 const Block=types[block.kind as keyof typeof types];
 const desk=block.kind==='InstrumentDesk' ? block.layout as keyof typeof deskExamples : undefined;
 const landing=block.kind==='InstrumentLanding' ? block.layout as keyof typeof landingExamples : undefined;
-const example:object|undefined=TuileWidget ? tuileWidgetFixture : block.kind === 'TuileOperationsConsole' || block.kind === 'TuileComposerDesk' ? {} : 'scene' in block ? {scene:block.scene} : block.kind === 'OperatorConsole' ? operatorExample : block.kind === 'TerminalTemplate' && block.layout ? terminalTemplateExamples[block.layout as keyof typeof terminalTemplateExamples] : block.kind === 'ChartSignalStudy' ? {
+const example:object|undefined=TuileWidget ? tuileWidgetFixture : block.kind === 'TuileOperationsConsole' || block.kind === 'TuileComposerDesk' || block.kind === 'TuileMonitorDesk' ? {} : 'scene' in block ? {scene:block.scene} : block.kind === 'OperatorConsole' ? operatorExample : block.kind === 'TerminalTemplate' && block.layout ? terminalTemplateExamples[block.layout as keyof typeof terminalTemplateExamples] : block.kind === 'ChartSignalStudy' ? {
   observations: [{label:'Mon',value:15},{label:'Tue',value:6},{label:'Wed',value:13},{label:'Thu',value:24},{label:'Fri',value:18},{label:'Sat',value:23}],
   outcomes: [{label:'Accepted',value:18},{label:'Needs review',value:7},{label:'Deferred',value:5}],
   profile: [{label:'Intake',value:82},{label:'Review',value:62},{label:'Handoff',value:71},{label:'Coverage',value:92},{label:'Traceability',value:78}],
@@ -128,6 +130,7 @@ const data={...example,...(block.layout ? {layout:block.layout} : {}),...('prese
       block.kind === 'TuileOperationsConsole' ? <div data-tuile-preview class="pt-2"><TuileOperationsConsole title={block.title} description={block.description} {...tuileExample} preset={'preset' in block ? block.preset as ComponentProps<typeof TuileOperationsConsole>['preset'] : 'console'} /></div> :
       block.kind === 'TuileComposerDesk' ? <div data-tuile-preview class="pt-2"><TuileComposerDesk title={block.title} description={block.description} {...tuileComposerExample} preset={'preset' in block ? block.preset as ComponentProps<typeof TuileComposerDesk>['preset'] : 'composer-desk'} /></div> :
       TuileWidget ? <div data-tuile-preview class="pt-2"><TuileWidget title={block.title} {...tuileWidgetFixture} /></div> :
+      block.kind === 'TuileMonitorDesk' ? <div data-tuile-preview class="pt-2"><TuileMonitorDesk title={block.title} description={block.description} {...tuileMonitorExample} /></div> :
       <Block title={block.title} description={block.description} {...data} />}
     <details class="tui-frame tui-cell-inset">
       <summary>Install and pass your data</summary>

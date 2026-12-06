@@ -12,9 +12,9 @@ test('pinned Tuile inventory matches the installable catalog one to one', async 
   expect(new Set(links.map((row) => row[2])).size).toBe(117);
   const { blocks } = await (await request.get('/block-catalog.json')).json();
   const entries = blocks.filter(({ slug }) => slug.startsWith('tuile-'));
-  expect(entries).toHaveLength(119);
+  expect(entries).toHaveLength(120);
   expect(new Set(entries.map(({ slug }) => slug))).toEqual(
-    new Set(['tuile-operations-console', 'tuile-composer-desk', ...links.map((row) => row[2])]),
+    new Set(['tuile-operations-console', 'tuile-composer-desk', 'tuile-monitor-desk', ...links.map((row) => row[2])]),
   );
   const known = new Map(tuileWidgetBlocks.map(({ slug, kind }) => [slug, kind]));
   for (const entry of entries) {
@@ -43,8 +43,11 @@ test('Tuile authored mechanics preserve native state, nesting, and fallback', as
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 
   await page.goto('/blocks/tuile-activity-graph/');
+  await page.getByText('View exact activity values', { exact: true }).click();
   await expect(page.getByRole('region', { name: 'Contribution activity values' }).getByRole('table')).toBeVisible();
-  await expect(page.getByText('Sun', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Contribution activity values' }).getByRole('rowheader', { name: 'Sun' }),
+  ).toBeVisible();
 
   await page.goto('/blocks/tuile-markdown/');
   await expect(page.getByRole('heading', { name: 'Release notes' })).toBeVisible();

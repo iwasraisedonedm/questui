@@ -41,7 +41,8 @@ test('Tuile recipes have catalog entries and reflow without scripting', async ({
   const response = await request.get('/block-catalog.json');
   expect(response.ok()).toBeTruthy();
   const entries = (await response.json()).blocks.filter(
-    ({ slug }) => slug.startsWith('tuile-') && !composerSlugs.has(slug) && !librarySlugs.has(slug),
+    ({ slug }) =>
+      slug.startsWith('tuile-') && slug !== 'tuile-monitor-desk' && !composerSlugs.has(slug) && !librarySlugs.has(slug),
   );
   expect(entries).toHaveLength(13);
   for (const entry of entries) {

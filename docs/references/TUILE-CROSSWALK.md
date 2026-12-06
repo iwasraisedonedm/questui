@@ -2,7 +2,7 @@
 
 This crosswalk tracks all 117 named widget rows in [Tuile’s pinned source index](https://github.com/Osyna/tuile/blob/d64dd452e79a4b163adb42fa79dcdbaa47ce6778/docs/src/reference/widget-index.md). Its heading says 116; the table includes an additional MentionPicker entry. The target is a recognizable browser-native adaptation for each widget, not duplication of Rust APIs, a terminal renderer, or new exports for patterns we can compose.
 
-Browse the [complete widget gallery](/blocks/tuile-library/) for the widget families, installable examples and both composed desks.
+Browse the [complete widget gallery](/blocks/tuile-library/) for the widget families, installable examples and the composed desks.
 
 ## Batch 1: Operations Console
 
@@ -25,6 +25,16 @@ All remaining 96 widget names have their own registry entry and preview. Their s
 The scope is browser-native web adaptation, not an upstream API port, exhaustive parity across every Rust option, or copied terminal assets. Browser-native scrollbars, controls and focus take precedence over terminal key bindings. Browser shell/tool/stream widgets only render caller-supplied state. The compact Markdown recipe covers headings, paragraphs, unordered lists, emphasis, inline code and fenced code; it deliberately does not interpret raw HTML or URLs. The ASCII titles use an original small Latin letter/digit glyph set and retain accessible text. Host routes, systems, persistence and provider calls are not installed by these recipes.
 
 Use the component props and any extra recipe fields in the linked registry JSON. A preview can supply several sample states; for production, supply your own values and theme. Individual screenshot links appear in the UI catalog.
+
+## Visual fidelity pass
+
+- **ActivityGraph** uses a compact 7×52 contribution-style grid with semantic levels and a separately disclosed exact-value table. Missing values remain distinct. The grid can be scrolled without panning the page.
+- **AgentLanes** uses one shared timeline and state-colored tracks, stacking overlapping intervals without obscuring them. Exact bounds, ongoing intervals and states remain available in a native disclosure.
+- **AI Composer** keeps explicit Commands and Mentions buttons beside the draft. They move focus into their scoped pickers without taking over normal typing, and selection returns focus to the local draft. Visible focus follows the selected palette.
+
+- **Monitor desk** follows the upstream [Monitor showcase](https://github.com/Osyna/tuile/blob/d64dd452e79a4b163adb42fa79dcdbaa47ce6778/docs/src/screenshots/monitor.png): component rail, full-width CPU meters, then paired memory, process, network and storage panes. At small widths the panes stack. [Preview the Monitor](/blocks/tuile-monitor-desk/) or inspect `block/tuile-monitor-desk`; fixtures are not installed and the host supplies the snapshot.
+
+The three widget refinements preserve the same registry slugs and caller data shapes; the visuals use quesTUI’s Tokyo Night roles instead of upstream assets.
 
 ## Full widget inventory
 

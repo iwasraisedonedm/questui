@@ -10,7 +10,7 @@ import { readoutBlocks } from './readout-catalog.mjs';
 import { platformBlocks } from './platform-catalog.mjs';
 import { roadmap } from './roadmap.mjs';
 import { studioBlocks } from './studio-catalog.mjs';
-import { tuileBlocks, tuileComposerBlocks } from './tuile-catalog.mjs';
+import { tuileBlocks, tuileComposerBlocks, tuileMonitorBlock } from './tuile-catalog.mjs';
 import { workbenchBlocks } from './workbench-catalog.mjs';
 
 /** Each entry is a task-specific composition of shared primitives, not a new UI export. */
@@ -286,6 +286,7 @@ export const blocks = [
   ...workbenchBlocks,
   ...tuileBlocks,
   ...tuileComposerBlocks,
+  tuileMonitorBlock,
   ...tuileWidgetBlocks,
   ...studioBlocks,
   ...readoutBlocks,
