@@ -1,0 +1,40 @@
+---
+interface Props{label?:string}
+const {label='Tools'}=Astro.props;
+const id='hamur-tools-'+crypto.randomUUID();
+---
+<div class="tui-frame tui-cell-inset tui-flow" data-hamur-tools>
+  <details>
+    <summary class="tui-contract-control">Open {label.toLowerCase()}</summary>
+    <section class="tools tui-frame tui-cell-inset tui-flow" aria-labelledby={id}>
+      <header class="tui-inline-flow">
+        <h3 id={id} class="tui-type-label">{label}</h3>
+        <button type="button" class="tui-contract-control" data-tool="min" aria-pressed="false" hidden>Minimize</button>
+        <button type="button" class="tui-contract-control" data-tool="max" aria-pressed="false" hidden>Maximize</button>
+        <button type="button" class="tui-contract-control" data-tool="close" hidden>Close</button>
+      </header>
+      <div class="tui-flow" data-tool-body><slot><label class="tui-field">Opacity <input type="range" min="0" max="100" value="80" /></label></slot></div>
+    </section>
+  </details>
+</div>
+<script>
+  for(const root of document.querySelectorAll('[data-hamur-tools]')){
+    const details=root.querySelector('details'), summary=root.querySelector('summary'), panel=root.querySelector('section'), body=root.querySelector<HTMLElement>('[data-tool-body]');
+    if(!details||!summary||!panel||!body)continue;
+    const close=()=>{details.open=false;summary.focus();};
+    root.addEventListener('keydown',e=>{if(details.open&&e instanceof KeyboardEvent&&e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();close();}});
+    for(const b of panel.querySelectorAll<HTMLButtonElement>('[data-tool]')){
+      b.hidden=false;
+      b.onclick=()=>{
+        if(b.dataset.tool==='close')close();
+        else if(b.dataset.tool==='min'){body.hidden=!body.hidden;b.setAttribute('aria-pressed',String(body.hidden));}
+        else{const state=panel.toggleAttribute('data-maximized');b.setAttribute('aria-pressed',String(state));}
+      };
+    }
+  }
+</script>
+<style>
+  .tools{margin-block-start:var(--tui-space-2);resize:both;overflow:auto;inline-size:min(28ch,100%);max-inline-size:100%;min-inline-size:min(18ch,100%);}
+  .tools[data-maximized]{inline-size:100%;min-block-size:9rem;}
+  [hidden]{display:none!important;}
+</style>

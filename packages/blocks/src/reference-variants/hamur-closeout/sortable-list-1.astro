@@ -1,0 +1,54 @@
+---
+interface Props{label?:string;name?:string;items?:{id:string;label:string}[]}
+const {label='Fruit order',name='fruit',items=['Apple','Banana','Blueberry','Peach','Pineapple'].map(label=>({id:label.toLowerCase(),label}))}=Astro.props;
+---
+<section aria-label={label} class="tui-frame tui-cell-inset tui-flow" data-hamur-sortable>
+  <h3 class="tui-type-label">{label}</h3>
+  <ol class="tui-flow">{items.map(item=><li class="tui-frame tui-cell-inset tui-inline-flow" data-sort-item={item.id} data-sort-label={item.label}>
+    <input type="hidden" {name} value={item.id}/>
+    <span aria-hidden="true">≡</span><span>{item.label}</span>
+    <button type="button" class="tui-contract-control" data-direction="up" aria-label={'Move '+item.label+' up'} hidden>↑</button>
+    <button type="button" class="tui-contract-control" data-direction="down" aria-label={'Move '+item.label+' down'} hidden>↓</button>
+  </li>)}</ol>
+  <p role="status" class="tui-type-meta" data-sort-status>{items.length} items.</p>
+</section>
+<script>
+  for(const root of document.querySelectorAll('[data-hamur-sortable]')){
+    const list=root.querySelector('ol'),status=root.querySelector('[data-sort-status]');
+    if(!list||!status)continue;
+    let grabbed:HTMLElement|undefined;
+    const setEdges=()=>{
+      for(const row of list.querySelectorAll('li')){
+        row.querySelector('button[data-direction=up]')?.setAttribute('aria-disabled',String(!row.previousElementSibling));
+        row.querySelector('button[data-direction=down]')?.setAttribute('aria-disabled',String(!row.nextElementSibling));
+      }
+    };
+    const notify=(row:HTMLElement)=>{
+      setEdges();
+      status.textContent=row.dataset.sortLabel+' moved to position '+([...list.children].indexOf(row)+1)+'.';
+      list.dispatchEvent(new CustomEvent('tui-order-change',{bubbles:true,detail:{ids:[...list.querySelectorAll<HTMLElement>('[data-sort-item]')].map(x=>x.dataset.sortItem)}}));
+    };
+    for(const row of list.querySelectorAll('li')){
+      row.draggable=true;
+      for(const b of row.querySelectorAll('button')){
+        b.hidden=false;
+        b.onclick=()=>{const up=b.dataset.direction==='up',other=up?row.previousElementSibling:row.nextElementSibling;
+          if(!other)return;list.insertBefore(row,up?other:other.nextSibling);b.focus();notify(row);};
+      }
+    }
+    list.addEventListener('dragstart',e=>{const row=(e.target as Element)?.closest<HTMLElement>('[data-sort-item]');if(!row||!e.dataTransfer)return;grabbed=row;e.dataTransfer.setData('text/plain',row.dataset.sortItem??'');});
+    list.addEventListener('dragend',()=>{grabbed=undefined;});
+    list.addEventListener('dragover',e=>{if(grabbed)e.preventDefault();});
+    list.addEventListener('drop',e=>{
+      const row=(e.target as Element)?.closest<HTMLElement>('[data-sort-item]');
+      if(!grabbed||!row||row===grabbed)return;
+      e.preventDefault();
+      const box=row.getBoundingClientRect();list.insertBefore(grabbed,e.clientY>box.top+box.height/2?row.nextSibling:row);notify(grabbed);grabbed=undefined;
+    });
+    setEdges();
+  }
+</script>
+<style>
+  [hidden]{display:none!important;}
+  [aria-disabled=true]{color:var(--tui-muted);cursor:not-allowed;}
+</style>

@@ -1,0 +1,46 @@
+---
+import Stepper from '../../../../ui/src/components/Stepper.astro';
+type Entry={label:string;description:string};
+interface Props {label?:string;orientation?:'horizontal'|'vertical';items?:Entry[];initial?:number}
+const orientationDefault = 'horizontal';
+const {label='Checkout steps',orientation=orientationDefault,items=[
+  {label:'Details',description:'Confirm your contact information.'},{label:'Delivery',description:'Choose how the order should arrive.'},{label:'Review',description:'Review the order before sending it.'},
+],initial=1}=Astro.props;
+const current=Math.max(0,Math.min(items.length-1,Number.isFinite(initial)?Math.trunc(initial):0));
+const steps=items.map((item,i)=>({label:item.label,state:i===current?'current' as const:i<current?'complete' as const:'pending' as const}));
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={label} data-hamur-stepper data-start={current}>
+  <Stepper {label} {orientation} {steps}/>
+  {items.map(item=><section data-step-panel class="tui-frame tui-cell-inset"><h3>{item.label}</h3><p>{item.description}</p></section>)}
+  <div class="tui-inline-flow" data-step-actions hidden>
+    <button class="tui-contract-control" type="button" data-step-delta="-1">Back</button>
+    <button class="tui-contract-control" type="button" data-step-delta="1">Continue</button>
+  </div>
+  <p role="status" class="tui-type-meta" data-step-status>{items.length} steps.</p>
+</section>
+<script>
+  for(const root of document.querySelectorAll<HTMLElement>('[data-hamur-stepper]')){
+    const panels=[...root.querySelectorAll<HTMLElement>('[data-step-panel]')],rows=[...root.querySelectorAll('nav li')];
+    const actions=root.querySelector<HTMLElement>('[data-step-actions]');
+    const back=root.querySelector<HTMLButtonElement>('[data-step-delta="-1"]'),next=root.querySelector<HTMLButtonElement>('[data-step-delta="1"]');
+    const status=root.querySelector('[data-step-status]');
+    if(!panels.length||!actions||!back||!next||!status)continue;
+    let index=Number(root.dataset.start)||0;
+    const paint=()=>{
+      panels.forEach((p,i)=>{p.hidden=i!==index;const row=rows[i];if(!row)return;
+        row.classList.remove('tui-stepper--pending','tui-stepper--current','tui-stepper--complete');
+        const state=i===index?'current':i<index?'complete':'pending';
+        row.classList.add('tui-stepper--'+state);
+        const text=row.querySelector('small');if(text)text.textContent=state;
+        if(i===index)row.setAttribute('aria-current','step');else row.removeAttribute('aria-current');
+      });
+      back.setAttribute('aria-disabled',String(index===0));next.setAttribute('aria-disabled',String(index===panels.length-1));
+      status.textContent='Step '+(index+1)+' of '+panels.length+'.';
+    };
+    const shift=(delta:number)=>{const n=index+delta;if(n<0||n>=panels.length)return;index=n;paint();root.dispatchEvent(new CustomEvent('tui-step-change',{bubbles:true,detail:{index}}));};
+    back.onclick=()=>shift(-1);next.onclick=()=>shift(1);actions.hidden=false;paint();
+  }
+</script>
+<style>
+ [hidden]{display:none!important;} [aria-disabled=true]{color:var(--tui-muted);}
+</style>

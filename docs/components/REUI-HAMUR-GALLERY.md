@@ -282,3 +282,31 @@ provided only for toggles. The toolbar uses one Tab stop, left and right
 arrows with RTL support, Home/End, and skips disabled controls. Command
 buttons are disabled without the script, but the optional direct link still
 works. The gallery formats a local text sample, not a saved document.
+
+## Hamur source-match closeout
+
+The gallery and its machine-readable index now cover all **131** matched
+Hamur examples with dedicated Astro install resources and individual live
+specimens. Additional quesTUI studies are outside that count. The last
+24 resources install the recipe entry point and the complete native source
+closure it uses, with only the shared theme dependency. The catalog uses
+an original media clip and generated preview artwork; consumer media
+sources and user data remain caller-owned.
+
+This is source-match coverage, not a claim of API, every configuration,
+or pixel-for-pixel parity. The selections, compound menus, resizing, command
+search and visible form controls follow quesTUI's native interaction model.
+The weekly scheduler makes real local changes through day and time fields
+rather than duplicating upstream drag mechanics. Its cancelable
+`tui-schedule-edit` event gives the host ownership of saved changes. Payment
+filtering, sorting, selection and column visibility are browser-native;
+pagination, row actions and persistence are left to the host. The media
+player uses the browser's controls and captions. The signature pad keeps
+typed input, a pointer mark, undo and clear. The supplied QR example encodes
+its stated destination and exports a PNG without a logo or remote service.
+The tour uses a native modal with keyboard escape; its controlled example
+accepts a `tui-tour-set-step` event with `{ index }`, and a host may cancel
+`tui-tour-step` requests and apply state itself. The stepper emits
+`tui-step-change` and the sortable list emits `tui-order-change` after
+a local edit. None of these example controls imply a backend operation,
+scheduled appointment, paid order, or submitted signature.

@@ -1,0 +1,13 @@
+---
+import DataGrid from '../../../../ui/src/components/DataGrid.astro';
+import type {ComponentProps} from 'astro/types';
+type Props=Partial<ComponentProps<typeof DataGrid>>;
+const {label='Payment records',columns=[{key:'email',label:'Email'},{key:'status',label:'Status'},{key:'amount',label:'Amount',type:'number'}],
+  rows=[
+    {id:'P-101',cells:{email:'alex@example.test',status:'Paid',amount:316}},
+    {id:'P-102',cells:{email:'emma@example.test',status:'Pending',amount:242}},
+    {id:'P-103',cells:{email:'cameron@example.test',status:'Paid',amount:837}},
+    {id:'P-104',cells:{email:'jamie@example.test',status:'Failed',amount:64}},
+  ],...props}=Astro.props;
+---
+<DataGrid {label} {columns} {rows} columnVisibility bulkSelect {...props} />

@@ -1,0 +1,73 @@
+---
+interface EventRow{id:string;day:string;title:string;start:string;end:string}
+interface Props{label?:string;days?:string[];events?:EventRow[]}
+const {label='Working week',days=['Mon','Tue','Wed','Thu','Fri'],events=[
+  {id:'review',day:'Tue',title:'Design review',start:'09:00',end:'10:30'},
+  {id:'sync',day:'Tue',title:'Team check-in',start:'09:30',end:'11:30'},
+  {id:'review-release',day:'Thu',title:'Release review',start:'14:00',end:'15:00'},
+]}=Astro.props;
+const bounds={min:'08:00',max:'18:00'};
+const uid='hamur-week-'+crypto.randomUUID();
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={label} data-hamur-schedule>
+ <h3 class="tui-type-heading">{label}</h3>
+ <p class="tui-type-meta">Edit a day and time, then apply it locally. Overlapping events stay visible.</p>
+ <div class="schedule-week">
+  {days.map(day=><section class="tui-frame tui-cell-inset" aria-label={day} data-week-day={day}>
+    <strong>{day}</strong>
+    <ul class="tui-flow" role="list">{events.filter(item=>item.day===day).map(({id,title,start,end})=><li data-event-id={id} data-title={title} data-start={start} data-end={end}><span data-event-text>{title} · {start}–{end}</span><small data-overlap hidden>Overlaps</small></li>)}</ul>
+  </section>)}
+ </div>
+ {events.length>0&&<form class="tui-inline-flow" data-week-editor hidden>
+   <div class="tui-field"><label for={uid+'-event'}>Event</label><select id={uid+'-event'} class="tui-control" name="event">{events.map(item=><option value={item.id}>{item.title}</option>)}</select></div>
+   <div class="tui-field"><label for={uid+'-day'}>Day</label><select id={uid+'-day'} class="tui-control" name="day">{days.map(day=><option value={day}>{day}</option>)}</select></div>
+   <label class="tui-field">Start<input class="tui-control" type="time" name="starts" {...bounds} required/></label>
+   <label class="tui-field">End<input class="tui-control" type="time" name="ends" {...bounds} required/></label>
+   <button type="submit" class="tui-contract-control">Apply local change</button>
+ </form>}
+ <p class="tui-type-meta" role="status" data-week-status>No schedule edits made.</p>
+</section>
+<script>
+ for(const root of document.querySelectorAll('[data-hamur-schedule]')){
+  const editor=root.querySelector('form'), status=root.querySelector('[data-week-status]');
+  if(!editor||!status)continue;
+  const day=editor.querySelector<HTMLSelectElement>('select[name=day]'),event=editor.querySelector<HTMLSelectElement>('select[name=event]');
+  const start=editor.querySelector<HTMLInputElement>('input[name=starts]'),end=editor.querySelector<HTMLInputElement>('input[name=ends]');
+  if(!day||!event||!start||!end)continue;
+  const rows=[...root.querySelectorAll<HTMLElement>('[data-event-id]')];
+  const target=(value:string)=>[...root.querySelectorAll<HTMLElement>('[data-week-day]')].find(x=>x.dataset.weekDay===value);
+  const selected=()=>rows.find(x=>x.dataset.eventId===event.value);
+  const overlaps=()=>rows.forEach(row=>{
+    const marker=row.querySelector<HTMLElement>('[data-overlap]');
+    if(marker)marker.hidden=!rows.some(other=>row!==other&&row.parentElement===other.parentElement&&(other.dataset.start??'')<(row.dataset.end??'')&&(row.dataset.start??'')<(other.dataset.end??''));
+  });
+  const init=()=>{
+    const row=selected();if(!row)return;
+    day.value=row.closest<HTMLElement>('[data-week-day]')?.dataset.weekDay??'';
+    start.value=row.dataset.start??'';end.value=row.dataset.end??'';end.setCustomValidity('');
+  };
+  event.addEventListener('change',init);
+  editor.addEventListener('input',()=>end.setCustomValidity(''));
+  editor.addEventListener('submit',e=>{
+    e.preventDefault();
+    const row=selected(), list=target(day.value)?.querySelector('ul');
+    if(!row||!list)return;
+    if(end.value<=start.value){end.setCustomValidity('Choose an end after the start.');end.reportValidity();return;}
+    const detail={id:row.dataset.eventId,day:day.value,start:start.value,end:end.value};
+    if(!root.dispatchEvent(new CustomEvent('tui-schedule-edit',{detail,bubbles:true,cancelable:true})))return;
+    row.dataset.start=start.value;row.dataset.end=end.value;
+    const text=row.querySelector('[data-event-text]');
+    if(text)text.textContent=row.dataset.title+' · '+start.value+'–'+end.value;
+    const next=[...list.querySelectorAll<HTMLElement>('[data-start]')].find(x=>x!==row&&(x.dataset.start??'')>start.value);
+    list.insertBefore(row,next??null);overlaps();
+    status.textContent=row.dataset.title+' moved to '+day.value+' at '+start.value+'. Local preview only.';
+  });
+  editor.hidden=false;init();overlaps();
+ }
+</script>
+<style>
+ .schedule-week{display:grid;gap:var(--tui-space-1);grid-template-columns:repeat(auto-fit,minmax(min(100%,13ch),1fr));}
+ .schedule-week li{overflow-wrap:anywhere;padding:var(--tui-space-1);background:var(--tui-raised);}
+ .schedule-week small{display:block;color:var(--tui-warning);}
+ [hidden]{display:none!important;}
+</style>

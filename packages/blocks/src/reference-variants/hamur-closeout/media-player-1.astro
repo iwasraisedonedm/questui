@@ -1,0 +1,14 @@
+---
+interface Props{label?:string;src?:string;webm?:string;poster?:string;captions?:string;captionLanguage?:string}
+const {label='Workspace player',src,webm,poster,captions,captionLanguage='en'}=Astro.props;
+---
+<figure class="tui-frame tui-cell-inset tui-flow">
+  <figcaption class="tui-type-label">{label}</figcaption>
+  {src||webm?<video {poster} controls playsinline preload="metadata" aria-label={label} class="w-full max-w-full">
+    {webm&&<source src={webm} type="video/webm"/>}
+    {src&&<source {src}/>}
+    {captions&&<track kind="captions" src={captions} srclang={captionLanguage} label={captionLanguage}/>}
+    <a href={src??webm}>Download video</a>
+  </video>:<p>No video source supplied.</p>}
+  <slot name="transcript" />
+</figure>

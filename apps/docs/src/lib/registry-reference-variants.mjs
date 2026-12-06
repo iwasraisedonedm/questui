@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { posix, resolve } from 'node:path';
 import { aspectPresets } from '../../../../packages/blocks/src/reference-variants/aspect-presets.mjs';
 import { separatorPresets } from '../../../../packages/blocks/src/reference-variants/separator-presets.mjs';
 import { keyboardPresets } from '../../../../packages/blocks/src/reference-variants/keyboard-presets.mjs';
@@ -32,9 +32,12 @@ import { hamurHintPresets } from '../../../../packages/blocks/src/reference-vari
 
 import { hamurWorkspaceNavPresets } from '../../../../packages/blocks/src/reference-variants/hamur-workspace-nav-presets.mjs';
 
+import { hamurCloseoutPresets } from '../../../../packages/blocks/src/reference-variants/hamur-closeout-presets.mjs';
+
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...hamurCloseoutPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurWorkspaceNavPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurHintPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurMenuPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
@@ -104,6 +107,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurMenu = 'hamurMenu' in recipe;
   const hamurHint = 'hamurHint' in recipe;
   const hamurWorkspace = 'hamurWorkspace' in recipe;
+  const hamurCloseout = 'hamurCloseout' in recipe;
   const hamurText = 'hamurText' in recipe;
   const hamurUtility = 'hamurUtility' in recipe;
   const hamurOverlay = 'hamurOverlay' in recipe;
@@ -114,7 +118,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -125,6 +129,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : hamurCloseout ? 'Install this source-matched Astro recipe with the shared theme and its native dependencies.'
       : hamurFile || hamurMenu || hamurHint || hamurWorkspace ? recipe.description
       : hamurNavigation ? 'Caller-owned pagination, native scroll regions and keyboard tabs.'
       : hamurText ? 'Native named text inputs with a phone guide or scoped mention suggestions.'
@@ -153,6 +158,22 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('hamurCloseout' in recipe) {
+    const descriptor = referenceVariantDescriptor(recipe);
+    const entry = descriptor.files[0];
+    const path = source+'hamur-closeout/'+recipe.hamurCloseout+'.astro';
+    let content = await readFile(resolve(root, path), 'utf8');
+    if(recipe.id==='hamur-stepper-2')content=content.replace("const orientationDefault = 'horizontal'", "const orientationDefault = 'vertical'");
+    if(recipe.id==='hamur-tour-2')content=content.replace('const controlledDefault = false','const controlledDefault = true');
+    const deps = new Map();
+    for(const match of content.matchAll(/from '\.\.\/\.\.\/\.\.\/\.\.\/ui\/src\/components\/([A-Za-z0-9]+)\.astro'/g)){
+      const files=await emitRegistryModules(root,match[1],names);
+      for(const file of files)deps.set(file.target,file);
+      const installed=posix.relative(posix.dirname(entry.target),files[0].target);
+      content=content.replace(match[0],"from '"+(installed.startsWith('.')?'':'./')+installed+"'");
+    }
+    return {...descriptor, files:[{...entry,content},...deps.values()]};
+  }
   if ('hamurWorkspace' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const raw = await readFile(resolve(root, source+'HamurWorkspaceNavigation.astro'), 'utf8');

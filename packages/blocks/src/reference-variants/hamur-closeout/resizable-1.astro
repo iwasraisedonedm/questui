@@ -1,0 +1,12 @@
+---
+import ResizablePane from '../../../../ui/src/components/ResizablePane.astro';
+interface Props {first?:number;second?:number}
+const {first=34,second=56}=Astro.props;
+---
+<ResizablePane label="Sidebar width" initial={first} min={24} max={70} withHandle>
+  <div slot="primary" class="tui-cell-inset tui-flow"><slot name="sidebar"><strong>Sidebar</strong><span>Workspace</span></slot></div>
+  <ResizablePane label="Main section height" initial={second} axis="block" withHandle>
+    <div slot="primary" class="tui-cell-inset"><slot name="main"><strong>Primary panel</strong></slot></div>
+    <div class="tui-cell-inset"><slot name="inspector"><strong>Secondary panel</strong></slot></div>
+  </ResizablePane>
+</ResizablePane>

@@ -1,0 +1,41 @@
+---
+import type { hamurCloseoutPresets } from '../../../../../packages/blocks/src/reference-variants/hamur-closeout-presets.mjs';
+type Preset=(typeof hamurCloseoutPresets)[number];
+interface Props {preset:Preset}
+const {preset}=Astro.props;
+const modules=import.meta.glob('../../../../../packages/blocks/src/reference-variants/hamur-closeout/*.astro',{eager:true,import:'default'});
+const Recipe=modules['../../../../../packages/blocks/src/reference-variants/hamur-closeout/'+preset.hamurCloseout+'.astro'] as (props:Record<string,unknown>)=>ReturnType<typeof import('../../../../../packages/blocks/src/reference-variants/hamur-closeout/avatar-1.astro').default>;
+const art='/reference-assets/hamur-aspect-terminal-landscape.svg';
+const mediaColors=['#7aa2f7','#e0af68','#9ece6a','#bb9af7','#f7768e'];
+const items=mediaColors.map((fill,i)=>({
+  src:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="#1a1b26"/><path fill="'+fill+'" d="M32 182h192v10H32zm26-32h140v10H58zm41-30h58v10H99z"/><text x="128" y="90" font-family="monospace" text-anchor="middle" fill="'+fill+'" font-size="32">0'+(i+1)+'</text></svg>'),
+  alt:'Terminal artifact '+(i+1),caption:'Specimen '+(i+1),
+}));
+const commands=[
+  {label:'Browse components',href:'/catalog/',group:'Workspace',description:'Open the component directory'},
+  {label:'Reference gallery',href:'/reference-variants/',group:'Workspace'},
+  {label:'Design contract',href:'/design-system/',group:'Help'},
+  {label:'Start with quesTUI',href:'/operations-guide/',group:'Help'},
+];
+const extras=preset.id==='hamur-carousel-1'?{items}
+ :preset.id==='hamur-media-player-1'?{src:'/reference-assets/hamur-terminal-landscape.mp4',webm:'/reference-assets/hamur-terminal-landscape.webm',poster:art,captions:'/reference-assets/hamur-terminal-landscape.vtt'}
+ :preset.id==='hamur-stepper-2'?{orientation:'vertical'}
+ :preset.id==='hamur-tour-2'?{controlled:true}
+ :preset.id==='hamur-command-1'?{commands,presentation:'inline'}
+ :{};
+---
+{preset.id==='hamur-grid-list-4'?<tui-hamur-share-preview class="tui-flow">
+  <Recipe action="/reference-variants/#hamur-grid-list-4" />
+  <p role="status" class="tui-type-meta" data-share-status>Selection is local in this example.</p>
+</tui-hamur-share-preview>:<Recipe {...extras} />}
+<script>
+  for(const root of document.querySelectorAll('tui-hamur-share-preview')){
+    const form=root.querySelector('form'),status=root.querySelector('[data-share-status]');
+    form?.addEventListener('submit',event=>{
+      event.preventDefault();
+      if(!status)return;
+      const file=new FormData(form).get('file');
+      status.textContent=file?'Selected for host sharing: '+file+'. Nothing sent.':'Choose a file first.';
+    });
+  }
+</script>
