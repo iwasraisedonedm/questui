@@ -21,6 +21,7 @@ import { hamurPickerPresets } from '../../../../packages/blocks/src/reference-va
 import { hamurChoicePresets } from '../../../../packages/blocks/src/reference-variants/hamur-choice-presets.mjs';
 import { hamurFieldPresets } from '../../../../packages/blocks/src/reference-variants/hamur-field-presets.mjs';
 import { deliveryPresets } from '../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
+import { reuiPopoverRecipes } from '../../../../packages/blocks/src/reference-variants/reui-popover-presets.mjs';
 import { reuiOverlayRecipes } from '../../../../packages/blocks/src/reference-variants/reui-overlay-presets.mjs';
 import { reuiFileTypeRecipes } from '../../../../packages/blocks/src/reference-variants/reui-file-type-presets.mjs';
 import { reuiVisualRecipes } from '../../../../packages/blocks/src/reference-variants/reui-visual-presets.mjs';
@@ -114,6 +115,7 @@ export const variantRecipes = [
   ...hamurChoicePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFieldPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...deliveryPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
+  ...reuiPopoverRecipes.map(preset=>({...preset,reuiPopover:true,name:'variant-'+preset.id})),
   ...reuiOverlayRecipes.map(preset=>({...preset,reuiOverlay:true,name:'variant-'+preset.id})),
   ...reuiFileTypeRecipes.map(preset=>({...preset,reuiFileType:true,name:'variant-'+preset.id})),
   ...reuiVisualRecipes.map(preset=>({...preset,reuiVisual:true,name:'variant-'+preset.id})),
@@ -203,6 +205,7 @@ export function referenceVariantDescriptor(recipe) {
   const reuiIconTile = 'reuiIconTile' in recipe;
   const reuiCode = 'reuiCode' in recipe;
   const reuiFrame = 'reuiFrame' in recipe;
+  const reuiPopover = 'reuiPopover' in recipe;
   const reuiOverlay = 'reuiOverlay' in recipe;
   const reuiFileType = 'reuiFileType' in recipe;
   const reuiVisual = 'reuiVisual' in recipe;
@@ -231,7 +234,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay || reuiPopover ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -242,6 +245,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : reuiPopover ? 'An original native terminal popover or hover preview.'
       : reuiOverlay ? 'An original native terminal overlay or confirmation.'
       : reuiFileType ? 'An original native terminal file label or file workflow.'
       : reuiVisual ? 'An original terminal loading or icon stack composition.'
@@ -315,6 +319,27 @@ export async function emitReferenceVariant(root, recipe, names) {
       content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
     }
     return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiPopover' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiPopoverRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'popover'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Popover recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const helper='ReuiPopoverBody.astro';
+    let body=await readFile(resolve(root,source+helper),'utf8');
+    const helperTarget=posix.join(posix.dirname(entry.target),helper);
+    const closure=[];
+    for(const name of ['Popover','Dialog','Avatar','Badge','Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original)&&!body.includes(original))||!files.length)throw Error('Missing Popover dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+      body=body.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},{path:source+helper,target:helperTarget,type:'registry:file',content:body},...closure]};
   }
   if ('reuiOverlay' in recipe) {
     const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];

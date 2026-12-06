@@ -1,0 +1,130 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Popover from '../../../ui/src/components/Popover.astro';
+import Dialog from '../../../ui/src/components/Dialog.astro';
+import ReuiPopoverBody from './ReuiPopoverBody.astro';
+
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'basic',family:'popover'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const id='reui-popover-demo-'+crypto.randomUUID();
+const hover=family==='hover-card';
+const labels:Record<string,string>={basic:hover?'Hover or open sample':'Open popover',form:'Edit dimensions',profile:'Morgan Kim',pitch:'What’s new',
+ media:'View relay preview',time:'Show deployment time',controls:'Quick settings',tour:'Open workspace tour',release:'Read release notes',icon:'Instant deployment'};
+const label=labels[mode]??'Open details';
+const positions=mode==='sides'?['top','right','bottom','left']:mode==='align'?['start','center','end']:['bottom'];
+---
+<tui-reui-popovers {...attributes} class:list={['popover-demo',className]} data-popover-mode={mode} data-card-hover={hover?true:undefined}>
+ {mode==='dialog'?<Dialog title={hover?'Hover card in dialog':'Popover in dialog'} trigger="Open preview dialog" description="Open the nested preview with a pointer or keyboard." class="popover-parent-dialog">
+   <div class="dialog-stage">
+    <Popover label="Open nested preview" class="recipe-popover" data-card-side="bottom"><ReuiPopoverBody mode={mode} {hover} id={id+'-inner'} /></Popover>
+   </div>
+ </Dialog>:<div class="popover-positions">
+   {positions.map((side,i)=><Popover label={positions.length>1?side[0].toUpperCase()+side.slice(1):label} placement={side==='end'?'end':'start'} class="recipe-popover" data-card-side={side}>
+     <ReuiPopoverBody mode={mode} {hover} id={id+'-'+i} {side} />
+   </Popover>)}
+ </div>}
+</tui-reui-popovers>
+<script>
+ class TuiReuiPopovers extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   if(this.events)return;
+   this.events=new AbortController();const {signal}=this.events;
+   const cards=[...this.querySelectorAll<HTMLDetailsElement>('.recipe-popover')];
+   const hover=this.hasAttribute('data-card-hover');
+   const format=new Intl.RelativeTimeFormat('en',{numeric:'auto'});
+   for(const card of cards){
+    const summary=card.querySelector<HTMLElement>(':scope > summary');
+    const pane=card.querySelector<HTMLElement>(':scope > .tui-popover__content');
+    if(!summary||!pane)continue;
+    let soft=false,snoozed=false,timer=0,clock=0;
+    const position=()=>{
+     if(!card.open)return;
+     pane.style.removeProperty('--panel-shift');
+     card.dataset.cardResolved=card.dataset.cardSide;
+     const anchor=summary.getBoundingClientRect();
+     const viewport=document.documentElement.clientWidth;
+     const w=pane.getBoundingClientRect().width;
+     if((card.dataset.cardSide==='left'&&anchor.left<w+12)||(card.dataset.cardSide==='right'&&viewport-anchor.right<w+12))card.dataset.cardResolved='bottom';
+     let edges=pane.getBoundingClientRect();
+     if(card.dataset.cardSide==='top'&&edges.top<4){card.dataset.cardResolved='bottom';edges=pane.getBoundingClientRect();}
+     const dx=edges.left<4?4-edges.left:edges.right>viewport-4?viewport-4-edges.right:0;
+     pane.style.setProperty('--panel-shift',dx+'px');
+    };
+    const updateTime=()=>{
+     const time=card.querySelector<HTMLTimeElement>('[data-card-time]');
+     if(!time)return;
+     const minutes=Math.max(0,Math.round((Date.now()-Date.parse(time.dateTime))/60000));
+     time.textContent=minutes<60?format.format(-minutes,'minute'):minutes<1440?format.format(-Math.floor(minutes/60),'hour'):format.format(-Math.floor(minutes/1440),'day');
+    };
+    card.addEventListener('toggle',()=>{
+     window.clearInterval(clock);
+     if(card.open){position();updateTime();if(card.querySelector('[data-card-time]'))clock=window.setInterval(updateTime,30000);}
+     else if(soft){soft=false;snoozed=true;}
+    },{signal});
+    signal.addEventListener('abort',()=>{window.clearTimeout(timer);window.clearInterval(clock);},{once:true});
+    window.addEventListener('resize',position,{signal,passive:true});
+    if(hover){
+     card.addEventListener('pointerenter',event=>{
+      window.clearTimeout(timer);
+      if(event.pointerType!=='mouse'||window.matchMedia('(hover: none)').matches||snoozed||card.open)return;
+      soft=true;card.open=true;position();
+     },{signal});
+     card.addEventListener('pointerleave',()=>{
+      snoozed=false;window.clearTimeout(timer);
+      timer=window.setTimeout(()=>{if(soft&&!card.matches(':hover,:focus-within')){soft=false;card.open=false;}},150);
+     },{signal});
+     card.addEventListener('focusout',()=>{
+      window.clearTimeout(timer);timer=window.setTimeout(()=>{if(soft&&!card.matches(':hover,:focus-within')){soft=false;card.open=false;}},150);
+     },{signal});
+     summary.addEventListener('click',event=>{if(soft){soft=false;event.preventDefault();}},{signal});
+    }
+    card.addEventListener('input',event=>{
+     const slider=event.target;
+     const display=card.querySelector<HTMLOutputElement>('[data-card-volume]');
+     if(display&&slider instanceof HTMLInputElement&&slider.hasAttribute('data-card-range'))display.value=slider.value+'%';
+    },{signal});
+    card.addEventListener('click',event=>{
+     if(!(event.target instanceof Element))return;
+     const close=event.target.closest('[data-card-close]');
+     if(close){soft=false;card.open=false;summary.focus();return;}
+     const action=event.target.closest<HTMLElement>('[data-card-action]');
+     const output=card.querySelector('[data-card-local-status]');
+     if(action&&output)output.textContent=action.dataset.cardAction??'';
+     const move=event.target.closest<HTMLButtonElement>('[data-card-step-move]');
+     if(!move)return;
+     const steps=[...card.querySelectorAll<HTMLElement>('[data-card-step]')];
+     if(!steps.length)return;
+     const index=Math.max(0,Math.min(steps.length-1,steps.findIndex(step=>!step.hidden)+Number(move.dataset.cardStepMove)));
+     steps.forEach((step,i)=>step.hidden=i!==index);
+     const prev=card.querySelector<HTMLButtonElement>('[data-card-step-move="-1"]');
+     const next=card.querySelector<HTMLButtonElement>('[data-card-step-move="1"]');
+     const status=card.querySelector('[data-card-step-status]');
+     if(prev)prev.disabled=index===0;
+     if(next)next.disabled=index===steps.length-1;
+     if(move.disabled)(index===0?next:prev)?.focus();
+     if(status)status.textContent=(index+1)+' of '+steps.length;
+     position();
+    },{signal});
+   }
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-popovers'))customElements.define('tui-reui-popovers',TuiReuiPopovers);
+</script>
+<style>
+ .popover-demo{display:grid;justify-items:center;gap:var(--tui-space-2);padding:var(--tui-space-3);min-inline-size:0;min-block-size:calc(var(--tui-density-control)*6);}
+ .popover-positions,.dialog-stage{display:flex;flex-wrap:wrap;gap:var(--tui-space-2);justify-content:center;align-items:center;min-inline-size:0;}
+ .dialog-stage{min-block-size:calc(var(--tui-density-control)*5);align-items:start;}
+ .popover-demo[data-popover-mode=sides] .popover-positions,.popover-demo[data-popover-mode=tour] .popover-positions{margin-block-start:calc(var(--tui-density-control)*2);}
+ .popover-demo :global(.recipe-popover > .tui-popover__content){inline-size:min(17rem,calc(100vw - var(--tui-space-5)));min-inline-size:0;inset-inline-start:0;inset-inline-end:auto;transform:translateX(var(--panel-shift,0px));max-block-size:60dvh;overflow:auto;}
+ .popover-demo :global(.recipe-popover:is([data-card-side=top]:not([data-card-resolved]),[data-card-resolved=top]) > .tui-popover__content){inset-block-start:auto;inset-block-end:calc(100% + var(--tui-space-1));}
+ .popover-demo :global(.recipe-popover:is([data-card-side=left]:not([data-card-resolved]),[data-card-resolved=left]) > .tui-popover__content){inset-block-start:0;inset-inline-start:auto;inset-inline-end:calc(100% + var(--tui-space-1));}
+ .popover-demo :global(.recipe-popover:is([data-card-side=right]:not([data-card-resolved]),[data-card-resolved=right]) > .tui-popover__content){inset-block-start:0;inset-inline-start:calc(100% + var(--tui-space-1));}
+ .popover-demo :global(.recipe-popover[data-card-side=end] > .tui-popover__content){inset-inline-start:auto;inset-inline-end:0;}
+ .popover-demo :global(.recipe-popover[data-card-side=center] > .tui-popover__content){inset-inline-start:50%;transform:translateX(calc(-50% + var(--panel-shift,0px)));}
+ .popover-demo :global(.recipe-popover summary:focus-visible){outline:var(--tui-geometry-emphasis) solid var(--tui-accent);}
+</style>

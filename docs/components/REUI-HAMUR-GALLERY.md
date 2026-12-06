@@ -781,3 +781,10 @@ The [alert dialogs](/reference-variants/#reui-alert-dialog-1), [dialogs](/refere
 [drawers](/reference-variants/#reui-drawer-1), and [sheets](/reference-variants/#reui-sheet-1)
 share the native modal primitives, accessible names, keyboard dismissal, and
 focus return. Form and confirmation examples only change local preview state.
+
+## ReUI Popover and Hover Card
+
+[Eleven popovers](/reference-variants/#reui-popover-1) and
+[eight hover cards](/reference-variants/#reui-hover-card-1) use native
+summary controls and keep keyboard opening available even when pointer hover
+is supported. Position previews stay in the viewport; sample inputs are local.
