@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Radio Group and Textarea: all 23 pinned examples have [dedicated installers and previews](docs/components/REUI-HAMUR-GALLERY.md#reui-radio-group-and-textarea).
+
 - [x] ReUI Checkbox and Switch: all 36 pinned examples have [dedicated installers and previews](docs/components/REUI-HAMUR-GALLERY.md#reui-checkbox-and-switch).
 
 - [x] ReUI Input Group: all 40 pinned examples have [dedicated installers and previews](docs/components/REUI-HAMUR-GALLERY.md#reui-input-group).

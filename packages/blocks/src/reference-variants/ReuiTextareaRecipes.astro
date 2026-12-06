@@ -1,0 +1,68 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Textarea from '../../../ui/src/components/Textarea.astro';
+
+type Spec={label:string;mode:string;description?:string;error?:string;placeholder?:string};
+type Own={spec?:Spec;label?:string;name?:string;value?:string;error?:string;disabled?:boolean};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Message',mode:'bare'} as Spec;
+const {spec=defaultSpec,label=spec.label,name='message',value,error=spec.error,disabled=spec.mode==='disabled',class:className,...attributes}=Astro.props;
+const id='reui-multiline-'+crypto.randomUUID();
+const {mode,description,placeholder}=spec;
+const count=mode==='counter';
+const note=description||error;
+---
+<tui-reui-textarea {...attributes} class:list={['recipe',className]} data-counter={count?true:undefined}>
+  <label for={id} class={mode==='bare'?'sr-only':undefined}>{label}</label>
+  <Textarea {id} {name} {placeholder} {value} {disabled} size="sm" rows={count?2:3} autosize={count} showCount={count}
+    maxlength={count?280:undefined} aria-invalid={error?'true':undefined} aria-describedby={note?id+'-note':undefined} />
+  {note&&<p id={id+'-note'} class:list={['hint',error&&'error']}>{note}</p>}
+</tui-reui-textarea>
+<script>
+  class ReuiTextareaRecipe extends HTMLElement{
+    #listeners?:AbortController;
+    connectedCallback(){
+      this.#listeners?.abort();
+      if(!this.hasAttribute('data-counter'))return;
+      const field=this.querySelector('textarea');
+      if(!field)return;
+      this.#listeners=new AbortController();
+      const {signal}=this.#listeners;
+      const native=CSS.supports('field-sizing','content');
+      const resize=()=>{
+        const remaining=field.maxLength-field.value.length;
+        this.dataset.limit=remaining===0?'full':remaining<=20?'near':'normal';
+        if(native)return;
+        field.style.blockSize='auto';
+        const style=getComputedStyle(field);
+        const borders=parseFloat(style.borderBlockStartWidth)+parseFloat(style.borderBlockEndWidth);
+        field.style.blockSize=(field.scrollHeight+borders)+'px';
+      };
+      resize();
+      field.addEventListener('input',resize,{signal});
+      field.form?.addEventListener('reset',()=>queueMicrotask(resize),{signal});
+      if(!native){
+        let last=field.clientWidth;
+        const observer=new ResizeObserver(()=>{
+          if(last===field.clientWidth)return;
+          last=field.clientWidth;
+          resize();
+        });
+        observer.observe(field);
+        signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+      }
+    }
+    disconnectedCallback(){this.#listeners?.abort();}
+  }
+  if(!customElements.get('tui-reui-textarea'))customElements.define('tui-reui-textarea',ReuiTextareaRecipe);
+</script>
+<style>
+  .recipe{display:grid;gap:var(--tui-space-1);inline-size:100%;max-inline-size:48ch;min-inline-size:0;padding:var(--tui-space-1)}
+  .recipe label{font-weight:600}
+  .recipe :global(textarea){inline-size:100%;min-inline-size:0;overflow-wrap:anywhere}
+  .recipe[data-counter] :global(textarea){box-sizing:border-box;min-block-size:3lh;max-block-size:24lh}
+  .recipe :global(textarea[aria-invalid=true]){border-color:var(--tui-danger)}
+  .hint{font-size:var(--tui-type-xs);color:var(--tui-muted);margin:0}
+  .error,.recipe[data-limit=full] :global([data-count]){color:var(--tui-danger)}
+  .recipe[data-limit=near] :global([data-count]){color:var(--tui-warning)}
+</style>

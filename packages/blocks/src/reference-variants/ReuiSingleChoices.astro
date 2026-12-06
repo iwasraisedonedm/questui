@@ -1,0 +1,86 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Radio from '../../../ui/src/components/Radio.astro';
+import Tooltip from '../../../ui/src/components/Tooltip.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Option={label:string;value:string;description?:string;badge?:string;mark?:string;tone?:'accent'|'success'|'warning';disabled?:boolean};
+type Spec={label:string;mode:string;options?:Option[];value?:string;description?:string;error?:string};
+type Own={spec?:Spec;label?:string;name?:string;value?:string;options?:Option[];required?:boolean;disabled?:boolean;error?:string};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Display density',mode:'plain',options:[]} as Spec;
+const {spec=defaultSpec,label=spec.label,name,value=spec.value,options=spec.options??[],required,disabled,error=spec.error,class:className,...attributes}=Astro.props;
+const id='reui-single-'+crypto.randomUUID();
+const fieldName=name??id;
+const {mode,description}=spec;
+const nativeRecipe=['plain','swatch','card','list','frame','inline'].includes(mode);
+const descriptions=[description?id+'-description':'',error?id+'-error':''].filter(Boolean).join(' ')||undefined;
+---
+<div {...attributes} class:list={['single',className]} data-mode={mode}>
+  {nativeRecipe ?
+    <Radio name={fieldName} {options} {value} legend={label} {description} {required} {disabled} {error}
+      orientation={mode==='inline'?'horizontal':'vertical'} appearance={mode==='swatch'?'swatch':mode==='card'?'card':mode==='list'?'list':'default'}
+      indicator={mode==='card'||mode==='list'?'end':'start'} class={mode==='frame'?'framed':undefined} />
+  :
+    <>
+      <fieldset aria-describedby={descriptions} {disabled} class="choices">
+        <legend>{label}</legend>
+        {description&&<p id={id+'-description'} class="hint">{description}</p>}
+        <div class="options">{options.map((option,i)=>{
+          const optionId=id+'-'+i;
+          const infoId=option.description||option.badge?optionId+'-detail':undefined;
+          return <div class="row">
+            <label for={optionId}>
+              {option.mark&&<span class="mark" aria-hidden="true">{option.mark}</span>}
+              <span class="copy"><span>{option.label}</span>
+                {infoId&&<span class="detail" id={infoId}>
+                  {option.description&&<span>{option.description}</span>}
+                  {option.badge&&<span class="badge">{option.badge}</span>}
+                </span>}
+              </span>
+              <input type="radio" id={optionId} name={fieldName} value={option.value} checked={value===option.value}
+                disabled={option.disabled} {required} aria-invalid={error?'true':undefined}
+                aria-describedby={[infoId,error?id+'-error':''].filter(Boolean).join(' ')||undefined} aria-label={option.label} />
+            </label>
+            {mode==='tooltip'&&option.description&&<Tooltip placement="bottom" class="help" content={option.description}>
+              <Button type="button" size="sm" variant="quiet" aria-label={'About '+option.label}>?</Button>
+            </Tooltip>}
+          </div>;
+        })}</div>
+      </fieldset>
+      {error&&<p id={id+'-error'} class="hint error">{error}</p>}
+    </>
+  }
+</div>
+<style>
+  .single{display:block;inline-size:100%;max-inline-size:48ch;min-inline-size:0;padding:var(--tui-space-1)}
+  .single :global(.tui-radio-group){min-inline-size:0}
+  .single :global(.tui-radio-group > label){min-block-size:var(--tui-control-sm)}
+  .single :global(.framed){padding:var(--tui-space-1) 1ch;border:var(--tui-geometry-border) solid var(--tui-line)}
+  .choices{margin:0;padding:0;border:0;min-inline-size:0}
+  legend{font-weight:600;padding:0;margin-block-end:var(--tui-space-1)}
+  .hint{font-size:var(--tui-type-xs);color:var(--tui-muted);margin:0 0 var(--tui-space-1);overflow-wrap:anywhere}
+  .error{color:var(--tui-danger)}
+  .options{display:grid;gap:var(--tui-space-1)}
+  .row{display:flex;align-items:center;gap:var(--tui-space-1);min-inline-size:0}
+  .row label{display:flex;align-items:center;flex:1;gap:var(--tui-space-2);min-inline-size:0;min-block-size:var(--tui-control-sm);padding:var(--tui-space-1) .5ch}
+  .row :is(label,input){cursor:pointer}
+  .row label:has(input:disabled){cursor:not-allowed}
+  .row label:has(input:checked){background:var(--tui-raised)}
+  .row input{accent-color:var(--tui-accent);margin:0;flex:none}
+  .row input:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:2px}
+  .row :is(.copy,.detail){display:grid;min-inline-size:0;flex:1;overflow-wrap:anywhere}
+  .row .detail{font-size:var(--tui-type-xs);color:var(--tui-muted)}
+  .badge{justify-self:start;color:var(--tui-fg);font-variant-numeric:tabular-nums;border:var(--tui-geometry-border) solid var(--tui-line);padding-inline:.5ch}
+  .mark{font-variant-numeric:tabular-nums;color:var(--tui-accent)}
+  :is([data-mode=grid],[data-mode=profile],[data-mode=payment],[data-mode=pricing]) .row label{border:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-1) 1ch}
+  [data-mode=icon-list] .options{gap:0;border:var(--tui-geometry-border) solid var(--tui-line)}
+  [data-mode=icon-list] .row+.row{border-block-start:var(--tui-geometry-border) solid var(--tui-line)}
+  [data-mode=grid] .options{grid-template-columns:repeat(auto-fit,minmax(min(100%,17ch),1fr))}
+  [data-mode=profile] .mark{border:var(--tui-geometry-border) solid var(--tui-control-line);padding:var(--tui-space-1) .5ch}
+  :is([data-mode=pricing],[data-mode=badge]) .copy{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:var(--tui-space-1)}
+  [data-mode=pricing] .detail{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--tui-space-1)}
+  [data-mode=badge] .detail{flex:0 1 auto}
+  .help :global(.tui-tooltip__content){inset-inline:auto 0;transform:none;inline-size:min(24ch,65vw);white-space:normal}
+  @media(pointer:coarse){.row label,.single :global(.tui-radio-group > label){min-block-size:44px}}
+</style>
