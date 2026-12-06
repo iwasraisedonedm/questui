@@ -768,3 +768,9 @@ keep their state as sections open and close. No JavaScript is required.
 [Ten skeletons](/reference-variants/#reui-skeleton-1) announce a single named
 loading state per preview. [Six icon stacks](/reference-variants/#reui-icon-stack-1)
 use inline terminal artwork, visible labels, and real local links where needed.
+
+## ReUI File Type
+
+[All 15 File Type recipes](/reference-variants/#reui-file-type-1) share a
+pure local filename and MIME resolver. The catalogue, queue, export picker,
+and attachment links use sample records only and send no data.

@@ -1,0 +1,145 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Button from '../../../ui/src/components/Button.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import {classifyFile,formats} from './reui-file-labels';
+type Spec={mode:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'common'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode}=spec;
+const id='reui-file-type-demo-'+crypto.randomUUID();
+const treatments=['outline','solid','light','mono'];
+const common=['pdf','docx','xlsx','pptx','jpg','mp4','mp3','zip','fig','html'];
+const labels=['CA-1042','DRAFT','FINAL','v2.4','PUBLIC','TEAM'];
+const folderNames=['assets/','Design review.pdf','Release notes.md','Tokens.csv','Board.fig'];
+const attachments=['Proof of concept.pdf','Icon preview.png','Design tokens.zip'];
+const queue=['Release package.zip','Artwork.svg','Walkthrough.mp4'];
+const repoFiles=['.env.local','.gitignore','.dockerignore','Dockerfile','Makefile','wrangler.toml','schema.prisma','main.tf','App.vue','schema.graphql','train.ipynb','model.safetensors'];
+const sample=['Q3 report.pdf','photos/IMG_2041.HEIC','video/quicktime','assets/','.env.local','https://example.com/data.csv?v=2'];
+const groups=Object.entries(formats).map(([family,extensions])=>({family,extensions:extensions.split(',')}));
+const records=mode==='browser'?folderNames:mode==='attachments'?attachments:mode==='queue'?queue:mode==='dotfiles'?repoFiles:['Invoice.pdf','Style guide.fig','Studio recording.mp4'];
+const result=classifyFile(sample[0]);
+const galleryModes=['common','variants','sizes','families','labels','colors','restyled'];
+---
+<tui-reui-file-types {...attributes} class:list={['file-specimen',className]} data-file-mode={mode}>
+ {galleryModes.includes(mode)&&<section aria-label="File label specimens">
+  {mode==='families'?<ul class="file-gallery">{[...groups.map(group=>group.family),'Folder','Blank'].map(family=><li><span class="file-glyph" data-file-family={family} aria-hidden="true">{family==='Blank'?'—':family.slice(0,3).toUpperCase()}</span><span>{family}</span></li>)}</ul>
+   : mode==='variants'?treatments.map(treatment=><div class="file-group"><h3>{treatment}</h3><ul class="file-gallery">{['pdf','xlsx','jpg','zip'].map(ext=><li><span class="file-glyph" data-file-family={classifyFile('x.'+ext).family} data-file-treatment={treatment}>{ext.toUpperCase()}</span></li>)}</ul></div>)
+   : mode==='sizes'?<ul class="file-gallery">{['mini','small','standard','large','extra'].map((size,i)=><li><span class="file-glyph" data-file-family="Document" data-file-size={i} aria-hidden="true">PDF</span><span>{size}</span></li>)}</ul>
+   : <ul class="file-gallery">{(mode==='labels'||mode==='restyled'?labels:mode==='colors'?['pdf','jpg','zip','ts']:common).map((label,i)=><li><span class="file-glyph" data-file-family={classifyFile('x.'+label).family} data-file-tone={mode==='colors'?['success','warning','danger','accent'][i]:undefined} data-file-treatment={mode==='restyled'?treatments[i%4]:'outline'}>{label.toUpperCase()}</span></li>)}</ul>}
+ </section>}
+ {mode==='all'&&<section aria-label="Format catalogue">
+  <fieldset class="file-style-switch" data-file-style hidden><legend>Label treatment</legend>{treatments.map((t,i)=><label><input name={id+'-style'} type="radio" value={t} checked={i===0} /> {t}</label>)}</fieldset>
+  {groups.map(group=><div class="file-group"><h3>{group.family}</h3><ul class="file-gallery">{group.extensions.map(ext=><li><span class="file-glyph" data-file-family={group.family} data-file-treatment="outline">{ext.toUpperCase()}</span></li>)}</ul></div>)}
+ </section>}
+ {['browser','attachments','queue','locked','dotfiles'].includes(mode)&&<section aria-label={mode==='dotfiles'?'Repository files':'Sample files'}>
+  {mode==='browser'&&<label data-file-controls hidden>Sort samples <select data-file-sort><option value="original">Original order</option><option value="name">Name</option><option value="family">Family</option></select></label>}
+  <ul class="record-list" data-file-records>
+   {records.map((name,i)=>{const file=classifyFile(name);return <li data-file-name={name} data-file-family={file.family} data-file-index={i}>
+    <span class="file-glyph" aria-hidden="true" data-file-family={file.family} data-file-size="1">{file.label}</span>
+    <div><span>{name}</span><small>{file.family}</small>
+    {mode==='queue'&&<progress max="100" value={[28,54,100][i]} aria-label={name+' sample progress'}>{[28,54,100][i]}%</progress>}</div>
+    {mode==='attachments'&&<a href={'#'+id+'-'+i}>View sample<span class="sr-only"> {name}</span></a>}
+    {mode==='queue'&&i<2&&<Button data-file-toggle hidden aria-label={'Finish sample '+name} size="sm" variant="outline">Finish sample</Button>}
+    {mode==='locked'&&<Badge size="xs" tone={i===0?'warning':'accent'}>{['Locked','Starred','Read only'][i]}</Badge>}
+   </li>;})}
+  </ul>
+  {mode==='queue'&&<p data-file-queue-status role="status" class="sr-only"></p>}
+  {mode==='attachments'&&records.map((name,i)=><p id={id+'-'+i} tabindex="-1" class="file-destination">{name}: local attachment preview only.</p>)}
+ </section>}
+ {mode==='resolve'&&<section aria-label="File type resolver">
+  <div data-file-controls hidden><label>File name, path, or MIME type <input data-file-query type="text" value={sample[0]} /></label>
+   <div class="sample-buttons">{sample.map(name=><Button data-file-sample={name} size="xs" variant="outline">{name}</Button>)}<Button data-file-sample="" size="xs" variant="quiet">Clear</Button></div>
+  </div>
+  <p data-file-answer role="status">{result.label} · {result.family}</p>
+  <div class="file-gallery">{treatments.map(t=><span aria-hidden="true" class="file-glyph" data-file-result data-file-family={result.family} data-file-treatment={t}>{result.label}</span>)}</div>
+ </section>}
+ {mode==='picker'&&<section aria-label="Export format picker">
+  <fieldset data-file-controls hidden><legend>Sample export format</legend>
+   {['PDF','CSV','XLSX','JSON'].map((type,i)=><label><input type="radio" name={id+'-format'} value={type} checked={i===0} /> <span class="file-glyph" data-file-family={classifyFile('x.'+type).family} data-file-size="1">{type}</span></label>)}
+   <Button data-file-export size="sm">Preview export</Button>
+  </fieldset>
+  <p data-file-answer role="status">The export is a local preview. Nothing is uploaded.</p>
+ </section>}
+</tui-reui-file-types>
+<script>
+ import {classifyFile} from './reui-file-labels';
+ class TuiReuiFileTypes extends HTMLElement {
+  private listeners?:AbortController;
+  connectedCallback(){
+   if(this.listeners)return;
+   this.listeners=new AbortController();const {signal}=this.listeners;
+   this.querySelectorAll<HTMLElement>('[data-file-controls],[data-file-style],[data-file-toggle]').forEach(control=>control.hidden=false);
+   const answer=this.querySelector<HTMLElement>('[data-file-answer]');
+   const input=this.querySelector<HTMLInputElement>('[data-file-query]');
+   const update=()=>{
+    if(!input||!answer)return;
+    const {label,family}=classifyFile(input.value);
+    answer.textContent=label+' · '+family;
+    this.querySelectorAll<HTMLElement>('[data-file-result]').forEach(node=>{node.textContent=label;node.dataset.fileFamily=family;});
+   };
+   input?.addEventListener('input',update,{signal});
+   this.addEventListener('click',event=>{
+    if(!(event.target instanceof Element))return;
+    const sample=event.target.closest<HTMLElement>('[data-file-sample]');
+    if(input&&sample){input.value=sample.dataset.fileSample??'';update();input.focus();}
+    if(event.target.closest('[data-file-export]')&&answer){
+      const selection=this.querySelector<HTMLInputElement>('input[type=radio]:checked')?.value;
+      if(selection)answer.textContent=selection+' selected. No file was sent.';
+    }
+    const finish=event.target.closest<HTMLButtonElement>('[data-file-toggle]');
+    const row=finish?.closest<HTMLElement>('[data-file-name]');
+    const progress=row?.querySelector<HTMLProgressElement>('progress');
+    if(finish&&row&&progress){
+      progress.value=100;finish.textContent='Complete';finish.setAttribute('aria-disabled','true');
+      finish.setAttribute('aria-label',row.dataset.fileName+' complete');
+      const status=this.querySelector('[data-file-queue-status]');
+      if(status)status.textContent=row.dataset.fileName+' sample finished.';
+    }
+   },{signal});
+   this.addEventListener('change',event=>{
+    const field=event.target;
+    if(field instanceof HTMLInputElement&&field.closest('[data-file-style]'))
+      this.querySelectorAll<HTMLElement>('[data-file-treatment]').forEach(glyph=>glyph.dataset.fileTreatment=field.value);
+    if(field instanceof HTMLSelectElement&&field.hasAttribute('data-file-sort')){
+      const list=this.querySelector('[data-file-records]');
+      const rows=[...this.querySelectorAll<HTMLElement>('[data-file-index]')];
+      const key=field.value==='name'?'fileName':'fileFamily';
+      const sorted=rows.sort((a,b)=>field.value==='original'?Number(a.dataset.fileIndex)-Number(b.dataset.fileIndex):(a.dataset[key]??'').localeCompare(b.dataset[key]??''));
+      sorted.forEach(row=>list?.append(row));
+    }
+   },{signal});
+  }
+  disconnectedCallback(){this.listeners?.abort();this.listeners=undefined;}
+ }
+ if(!customElements.get('tui-reui-file-types'))customElements.define('tui-reui-file-types',TuiReuiFileTypes);
+</script>
+<style>
+ .file-specimen { display:grid; gap:var(--tui-space-2); min-inline-size:0; padding:var(--tui-space-3); color:var(--tui-fg); }
+ .file-specimen section,.file-group { display:grid; gap:var(--tui-space-3); min-inline-size:0; }
+ .file-group h3 { font-weight:700; text-transform:capitalize; }
+ .file-gallery,.sample-buttons { display:flex; flex-wrap:wrap; gap:var(--tui-space-2); align-items:center; }
+ .file-gallery li { display:grid; justify-items:center; gap:var(--tui-space-1); }
+ .file-glyph { --glyph-tone:var(--tui-muted); position:relative; display:grid; place-items:center; min-inline-size:8ch; min-block-size:calc(var(--tui-density-control)*1.25); max-inline-size:16ch; padding:var(--tui-space-1) var(--tui-space-2); overflow-wrap:anywhere; border:var(--tui-geometry-border) solid currentColor; background:var(--tui-panel); color:var(--glyph-tone); font-weight:700; text-align:center; }
+ .file-glyph::before { content:''; position:absolute; inline-size:var(--tui-space-2); block-size:var(--tui-space-2); inset-block-start:0; inset-inline-end:0; border-inline-start:var(--tui-geometry-border) solid currentColor; border-block-end:var(--tui-geometry-border) solid currentColor; }
+ [data-file-family=Document],[data-file-family=Config],[data-file-tone=accent] { --glyph-tone:var(--tui-accent); }
+ [data-file-family=Spreadsheet],[data-file-family=Data],[data-file-tone=success] { --glyph-tone:var(--tui-success); }
+ [data-file-family=Video],[data-file-family=Presentation],[data-file-tone=warning] { --glyph-tone:var(--tui-warning); }
+ [data-file-family=Image],[data-file-tone=danger] { --glyph-tone:var(--tui-danger); }
+ [data-file-treatment=solid] { background:var(--glyph-tone); color:var(--tui-bg); border-color:var(--glyph-tone); }
+ [data-file-treatment=light] { background:color-mix(in srgb,var(--glyph-tone) 12%,var(--tui-panel)); }
+ [data-file-treatment=mono] { color:var(--tui-fg); background:var(--tui-bg); }
+ [data-file-size="0"] { min-block-size:var(--tui-space-6); }[data-file-size="1"] { min-block-size:var(--tui-density-control); }
+ [data-file-size="3"] { min-block-size:calc(var(--tui-density-control)*1.5); }[data-file-size="4"] { min-block-size:calc(var(--tui-density-control)*2); }
+ .record-list li { display:flex; flex-wrap:wrap; align-items:center; gap:var(--tui-space-2); border-block-end:var(--tui-geometry-border) solid var(--tui-line); padding-block:var(--tui-space-2); overflow-wrap:anywhere; }
+ .record-list li div { display:grid; flex:1; min-inline-size:min(100%,12ch); }
+ .record-list small { color:var(--tui-muted); }
+ .record-list progress { max-inline-size:100%; accent-color:var(--tui-accent); }
+ .file-specimen :is(select,input[type=text]) { border:var(--tui-geometry-border) solid var(--tui-control-line); color:var(--tui-fg); background:var(--tui-bg); padding:var(--tui-space-1); max-inline-size:100%; }
+ .file-specimen fieldset { display:flex; flex-wrap:wrap; align-items:center; gap:var(--tui-space-2); }
+ .file-specimen fieldset label { display:flex; align-items:center; gap:var(--tui-space-1); }
+ .file-specimen [hidden] { display:none!important; }
+ .file-specimen a { color:var(--tui-accent); text-decoration:underline; }
+ .file-destination:not(:target) { display:none; }
+</style>
