@@ -716,3 +716,12 @@ diffs, diagnostics, search, line selection and references, file switching,
 wrapping, patch download, folding, and ANSI terminal colors. Actions
 apply only to the sample in the browser: they do not run code, edit a
 repository, or contact a model. Source stays readable without scripting.
+
+
+## ReUI Frame
+
+[All 19 Frame recipes](/reference-variants/#reui-frame-1) compose native
+section frames, panel seams, densities, spacing, content-only layouts
+and a script-free disclosure. Upstream rounding treatments are adapted
+as square terminal frame geometry, with different insets and boundary
+accents rather than radius tokens. Header and footer text remain semantic.
