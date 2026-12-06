@@ -1,0 +1,267 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Kind='basic'|'fallback'|'sizes'|'frames'|'custom'|'presence'|'icons'|'badge-inset'|'badge-edge'
+  |'group'|'count'|'plus'|'rings'|'soft'|'solid'|'details'|'mono'|'group-presence'|'outline'|'proof'
+  |'compact'|'lift'|'fan'|'fan-tips'|'bordered-count'|'outline-chip'|'primary-chip'|'empty'|'add'
+  |'loading'|'corners'|'pulse'|'rails'|'multi'|'menu';
+type Presence='Online'|'Away'|'Busy'|'Offline';
+type Tone='accent'|'success'|'warning'|'danger';
+type Person={name:string;initials:string;src?:string;presence?:Presence;badge?:{mark:string;label:string}};
+type MenuLink={label:string;href:string};
+type Own={
+  kind?:Kind; people?:Person[]; overflow?:number; proof?:string; handle?:string; href?:string;
+  job?:string; busy?:boolean; motion?:boolean; notifications?:number; links?:MenuLink[];
+};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultKind = 'basic';
+const {kind=defaultKind,people,overflow,proof,handle='@a.chen',href,job='Infrastructure lead',busy=true,motion=false,
+  notifications=3,links,class:className,...attributes}=Astro.props;
+const roster=[
+  {name:'Avery Chen',initials:'AC'},{name:'Nia Brooks',initials:'NB'},
+  {name:'Sam Rivera',initials:'SR'},{name:'Ellis Park',initials:'EP'},
+];
+const presence:Presence[]=['Online','Away','Busy','Offline'];
+const badgeList=[
+  {mark:'✓',label:'Verified'},{mark:'★',label:'Maintainer'},{mark:'+',label:'Contributor'},{mark:'!',label:'On call'},
+];
+const tones:Tone[]=['accent','success','warning','danger'];
+const portrait=(i:number)=>{
+  const inks=['#7dcfff','#bb9af7','#9ece6a','#e0af68'];
+  const backgrounds=['#172c3c','#302641','#243930','#3c3027'];
+  const hair=['M16 35v-9l9-10h18l8 12v7l-10-9-13 8z','M14 41V25l11-12h21l9 13v19l-11-6V27l-14 2-6 15z',
+    'M16 33V21l11-8h17l9 7v13l-8-7-16 2-6 8z','M13 40V26l12-11h19l10 11v16l-9-8-9-6-12 12z'];
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="'+backgrounds[i]+'" d="M0 0h64v64H0z"/>'+
+    '<path fill="none" stroke="'+inks[i]+'" opacity=".25" d="M0 16h64M0 48h64M16 0v64M48 0v64"/>'+
+    '<path fill="'+inks[i]+'" d="M8 64V59l12-12h24l12 12v5zM19 29l7-7h14l7 7v11l-8 9H27l-8-9z"/>'+
+    '<path fill="#141825" d="'+hair[i]+'M25 34h4v3h-4zM36 34h4v3h-4zM29 41h7v2h-7z"/>'+
+    (i===2?'<path fill="none" stroke="#141825" stroke-width="2" d="M22 32h10v7H22zM34 32h10v7H34zM32 35h2"/>':'')+'</svg>';
+  return 'data:image/svg+xml,'+encodeURIComponent(svg);
+};
+const singles:Kind[]=['basic','details','mono','outline','outline-chip','primary-chip','loading','pulse','rails','multi','menu'];
+const triples:Kind[]=['sizes','group','count','plus','group-presence','empty','add'];
+const hasInitials=['fallback','soft','solid','empty'].includes(kind);
+const defaults:Person[]=roster.slice(0,singles.includes(kind)?1:kind==='fallback'?2:triples.includes(kind)?3:4).map((p,i)=>({
+  ...(kind==='fallback'&&i===1?{name:'Anonymous user',initials:'?'}:p),
+  src:hasInitials?undefined:portrait(['sizes','frames','custom'].includes(kind)?0:i),
+  presence:kind==='presence'?presence[i]:i===0&&['group-presence','pulse','multi'].includes(kind)?'Online':undefined,
+  badge:['icons','badge-inset','badge-edge','corners'].includes(kind)?badgeList[i]:undefined,
+}));
+const profiles=people??defaults;
+const counts:Partial<Record<Kind,number>>={count:4,plus:6,'bordered-count':3,add:5};
+const count=Math.max(0,Math.trunc(overflow ?? counts[kind] ?? 0));
+const tooltip=kind==='lift'||kind==='fan-tips';
+const fan=kind==='fan'||kind==='fan-tips';
+const overlap=['group','count','group-presence','proof','compact','lift','fan','fan-tips','empty','add','bordered-count'].includes(kind);
+const profileAction=['outline','outline-chip','primary-chip'].includes(kind);
+const actionLabel=kind==='outline'?'Open profile '+handle:'View '+handle;
+const uid='reui-avatar-'+crypto.randomUUID();
+const groupLabel=kind==='empty'?'Placeholder profiles':kind==='details'?'Profile details':'Profiles';
+const Tag=profileAction?(href?'a':'button'):'div';
+const sizeAt=(i:number)=>kind==='sizes'?['sm','md','lg'][i%3]:['outline','outline-chip','primary-chip','compact','menu','proof'].includes(kind)?'sm':kind==='corners'?'lg':'md';
+const statusMark={Online:'+',Away:'~',Busy:'!',Offline:'−'};
+---
+<tui-reui-avatars {...attributes} class:list={['avatar-recipe',className]} data-kind={kind} data-motion={motion?'on':undefined}>
+  {kind==='menu'? <details class="account" data-account>
+    <summary class="tui-contract-control">
+      {profiles[0]&&<span class="tui-avatar tui-avatar--sm" aria-hidden="true">
+        {profiles[0].src&&<img src={profiles[0].src} alt="" width="32" height="32" data-avatar-img />}
+        <span data-initials>{profiles[0].initials}</span>
+      </span>}
+      <strong>{profiles[0]?.name ?? 'Account'}</strong><span aria-hidden="true">▾</span>
+    </summary>
+    <section class="account-panel" aria-label="Account options">
+      <p class="avatar-meta">Account</p>
+      {links ? <ul role="list">{links.map(link=><li><a href={link.href}>{link.label}</a></li>)}</ul> :
+        <div class="account-actions" data-local-account hidden>
+          <button type="button" class="tui-contract-control" data-action="profile" aria-expanded="false" aria-controls={uid+'-profile'}>Profile</button>
+          <div id={uid+'-profile'} class="account-view" data-view="profile" hidden>{profiles[0]?.name} · {job}</div>
+          <button type="button" class="tui-contract-control" data-action="settings" aria-expanded="false" aria-controls={uid+'-settings'}>Settings</button>
+          <div id={uid+'-settings'} class="account-view" data-view="settings" hidden><label><input type="checkbox" checked /> Show presence in local preview</label></div>
+          <button type="button" class="tui-contract-control" data-action="teams" aria-expanded="false" aria-controls={uid+'-teams'}>Teams</button>
+          <div id={uid+'-teams'} class="account-view" data-view="teams" hidden><ul role="list"><li>Operations</li><li>Release engineering</li></ul></div>
+          <button type="button" class="tui-contract-control" data-action="invite" aria-expanded="false" aria-controls={uid+'-invite'}>Invite</button>
+          <div id={uid+'-invite'} class="account-view" data-view="invite" hidden><label>Invite draft <input type="email" placeholder="name@example.com" /></label><small class="avatar-meta">Draft only. No message sent.</small></div>
+          <button type="button" class="tui-contract-control avatar-danger" data-action="sign-out">Sign out</button>
+        </div>}
+      {!links&&<noscript><p>Account preview actions require JavaScript.</p></noscript>}
+      <output class="avatar-meta" aria-live="polite" data-avatar-feedback></output>
+    </section>
+  </details> : <div class:list={['avatar-panel',['proof','bordered-count','compact'].includes(kind)&&'avatar-panel-border']}>
+    <Tag {...(profileAction?(href?{href}:{type:'button','data-profile-action':'',disabled:true}):{})}
+      aria-label={profileAction?actionLabel:undefined}
+      class:list={[profileAction&&'tui-contract-control','avatar-profile-wrapper',kind==='primary-chip'&&'avatar-primary']}>
+      <span class:list={['avatar-tiles',overlap&&'avatar-overlap',fan&&'avatar-fan']} role={profileAction?undefined:'group'} aria-label={profileAction?undefined:groupLabel}>
+        {profiles.map((person,i)=>{
+          const badge=person.badge;
+          const readable=[person.name,person.presence,badge?.label].filter(Boolean).join(' · ');
+          const hasLabel=!profileAction&&kind!=='empty'&&kind!=='details';
+          const tipId=uid+'-tip-'+i;
+          return <span class="avatar-item" data-tone={tones[i%4]} data-position={i%4} data-presence={person.presence}
+            tabindex={tooltip||kind==='fan'?0:undefined} role={tooltip?'group':kind==='fan'?'img':undefined} aria-label={tooltip||kind==='fan'?readable:undefined} aria-describedby={tooltip?tipId:undefined} data-hint-anchor={tooltip?'':undefined}>
+            <span class="avatar-tile">
+              <span class:list={['tui-avatar','tui-avatar--'+sizeAt(i),'avatar-face']} role={hasLabel&&!tooltip&&kind!=='fan'?'img':undefined}
+                aria-label={hasLabel?readable:undefined} aria-hidden={!hasLabel?'true':undefined}
+                aria-busy={kind==='loading'&&busy?'true':undefined}>
+                {person.src&&<img src={person.src} width="48" height="48" alt="" data-avatar-img />}
+                <span data-initials>{kind==='empty'?'·':person.initials}</span>
+                {kind==='loading'&&busy&&<span class="avatar-busy" aria-hidden="true">···</span>}
+              </span>
+              {person.presence&&<span class="avatar-badge avatar-presence" aria-hidden="true">{statusMark[person.presence]}</span>}
+              {badge&&<span class="avatar-badge" aria-hidden="true">{badge.mark}</span>}
+              {kind==='multi'&&notifications>0&&<span class="avatar-badge avatar-count-badge" aria-hidden="true">{Math.trunc(notifications)}</span>}
+            </span>
+            {tooltip&&<span class="avatar-tip" id={tipId} role="tooltip">{person.name}</span>}
+            {kind==='presence'&&person.presence&&<small class="avatar-meta" aria-hidden="true">{person.presence}</small>}
+            {kind==='details'&&<span class="avatar-details"><strong>{person.name}</strong>
+              <small class="avatar-meta">{job} · ✓ Verified</small></span>}
+          </span>;
+        })}
+        {count>0&&<span class="avatar-more" aria-label={count+' more people'}>{kind==='plus'?'[+':'+'}{count}{kind==='plus'?']':''}</span>}
+      </span>
+      {profileAction&&<span>{handle}</span>}
+    </Tag>
+    {(kind==='proof'||kind==='compact')&&<span class="avatar-proof">{proof ?? (kind==='proof'?'Example · Trusted by 12k operators':'Example · Joined by 500+ builders')}</span>}
+    {kind==='empty'&&<span><strong>No active collaborators</strong><small class="avatar-meta empty-note">Teammates appear when they join this workspace.</small></span>}
+    {kind==='add'&&<button type="button" class="tui-contract-control" data-add-person disabled><span aria-hidden="true">+</span> Add person</button>}
+    {kind==='loading'&&<span class="avatar-meta" role="status">{busy?'Loading portrait':'Portrait ready'}</span>}
+    {kind==='pulse'&&<span class="avatar-meta">Live presence</span>}
+    {kind==='multi'&&notifications>0&&<span class="avatar-meta">{Math.trunc(notifications)} unread</span>}
+    {kind==='group-presence'&&<span class="avatar-meta">{profiles.filter(person=>person.presence==='Online').length} online</span>}
+    {(profileAction||kind==='add')&&<output class="avatar-meta" aria-live="polite" data-avatar-feedback></output>}
+  </div>}
+</tui-reui-avatars>
+
+<script>
+  class ReuiAvatars extends HTMLElement {
+    #controller?:AbortController;
+    disconnectedCallback(){this.#controller?.abort();this.#controller=undefined;}
+    connectedCallback(){
+      if(this.#controller)return;
+      this.#controller=new AbortController();
+      const {signal}=this.#controller;
+      for(const image of this.querySelectorAll<HTMLImageElement>('[data-avatar-img]')){
+        const fallback=()=>{image.hidden=true;};
+        image.addEventListener('error',fallback,{once:true,signal});
+        if(image.complete&&image.naturalWidth===0)fallback();
+      }
+      for(const item of this.querySelectorAll<HTMLElement>('[data-hint-anchor]')){
+        item.addEventListener('keydown',event=>{
+          if(event.key==='Escape'){event.stopPropagation();item.dataset.tipDismissed='';}
+        },{signal});
+        item.addEventListener('pointerleave',()=>{delete item.dataset.tipDismissed;},{signal});
+        item.addEventListener('blur',()=>{delete item.dataset.tipDismissed;},{signal});
+      }
+      const feedback=this.querySelector<HTMLOutputElement>('[data-avatar-feedback]');
+      const emit=(action:string)=>{
+        const accepted=this.dispatchEvent(new CustomEvent('tui-avatar-action',{bubbles:true,cancelable:true,detail:{action}}));
+        if(accepted&&feedback)feedback.value=action==='sign-out'?'Sign-out request only. No session was changed.':
+          action==='add'?'Add-person request only. No invitation was sent.':'Profile action requested.';
+      };
+      for(const button of this.querySelectorAll<HTMLButtonElement>('[data-profile-action], [data-add-person]')){
+        button.disabled=false;
+        button.addEventListener('click',()=>emit(button.hasAttribute('data-add-person')?'add':'profile'),{signal});
+      }
+      const account=this.querySelector<HTMLDetailsElement>('[data-account]');
+      const summary=account?.querySelector('summary');
+      if(!summary||!account)return;
+      account.addEventListener('keydown',event=>{
+        if(event.key==='Escape'&&account.open){
+          event.stopPropagation(); event.preventDefault(); account.open=false; summary.focus();
+        }
+      },{signal});
+      const local=account.querySelector<HTMLElement>('[data-local-account]');
+      if(!local)return;
+      local.hidden=false;
+      for(const control of local.querySelectorAll<HTMLButtonElement>('[data-action]')){
+        control.addEventListener('click',()=>{
+          const action=control.dataset.action;
+          if(!action)return;
+          if(action==='sign-out'){emit(action);return;}
+          const open=control.getAttribute('aria-expanded')!=='true';
+          for(const panel of local.querySelectorAll<HTMLElement>('[data-view]')) panel.hidden=!open||panel.dataset.view!==action;
+          for(const item of local.querySelectorAll('[aria-expanded]')) item.setAttribute('aria-expanded',String(open&&item===control));
+        },{signal});
+      }
+    }
+  }
+  if(!customElements.get('tui-reui-avatars'))customElements.define('tui-reui-avatars',ReuiAvatars);
+</script>
+
+<style>
+  tui-reui-avatars { display:block; min-inline-size:0; color:var(--tui-fg); font-size:var(--tui-type-sm); }
+  tui-reui-avatars [hidden] { display:none; }
+  .avatar-panel,.avatar-tiles,.avatar-profile-wrapper { display:flex; flex-wrap:wrap; align-items:center; gap:var(--tui-space-3); min-inline-size:0; }
+  .avatar-panel { padding:var(--tui-space-2); overflow-wrap:anywhere; }
+  .avatar-panel-border { border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); }
+  .avatar-proof { font-size:var(--tui-type-xs); }
+  .avatar-meta { font-size:var(--tui-type-xs); color:var(--tui-muted); }
+  .empty-note { display:block; }
+  .avatar-item { position:relative; display:flex; align-items:center; gap:var(--tui-space-2); min-inline-size:0; }
+  .avatar-tile { position:relative; display:grid; flex:none; }
+  .avatar-face,summary .tui-avatar { display:grid; grid-template-areas:"tile"; place-items:center; }
+  .avatar-face>* ,summary .tui-avatar>* { grid-area:tile; }
+  .avatar-face,.avatar-more { font-size:var(--tui-type-xs); }
+  .avatar-face img,summary .tui-avatar img { z-index:1; }
+  .avatar-face [data-initials],summary [data-initials] { white-space:nowrap; overflow:hidden; text-overflow:clip; max-inline-size:100%; }
+  [data-tone="accent"] { --avatar-ink:var(--tui-accent); }
+  [data-tone="success"] { --avatar-ink:var(--tui-success); }
+  [data-tone="warning"] { --avatar-ink:var(--tui-warning); }
+  [data-tone="danger"] { --avatar-ink:var(--tui-danger); }
+  [data-kind="custom"] .avatar-face { inline-size:var(--avatar-size); block-size:var(--avatar-size); }
+  [data-kind="custom"] [data-position="0"] { --avatar-size:2rem; }
+  [data-kind="custom"] [data-position="1"] { --avatar-size:2.75rem; }
+  [data-kind="custom"] [data-position="2"] { --avatar-size:3.5rem; }
+  [data-kind="custom"] [data-position="3"] { --avatar-size:4.25rem; }
+  [data-kind="frames"] [data-position="1"] .avatar-face { border-block-start-color:var(--tui-accent); }
+  [data-kind="frames"] [data-position="2"] .avatar-face { border-style:dashed; }
+  [data-kind="frames"] [data-position="3"] .avatar-face { border-style:double; border-width:3px; }
+  [data-kind="rings"] .avatar-face,[data-kind="pulse"] .avatar-face { outline:var(--tui-geometry-border) solid var(--avatar-ink); outline-offset:2px; }
+  [data-kind="rails"] .avatar-face { outline:var(--tui-geometry-border) solid var(--tui-line); outline-offset:2px;
+    border-color:var(--tui-accent) var(--tui-success) var(--tui-warning) var(--tui-danger); border-width:2px; }
+  [data-kind="soft"] .avatar-face { background:color-mix(in srgb,var(--avatar-ink) 13%,var(--tui-bg)); color:var(--avatar-ink); }
+  [data-kind="solid"] .avatar-face { background:var(--avatar-ink); color:var(--tui-bg); }
+  [data-kind="mono"] .avatar-face img { filter:grayscale(1); }
+  .avatar-overlap { column-gap:0; padding-inline-start:0; }
+  .avatar-overlap .avatar-item + .avatar-item { margin-inline-start:-.5rem; }
+  .avatar-overlap .avatar-face { outline:var(--tui-geometry-border) solid var(--tui-bg); }
+  .avatar-overlap .avatar-item:focus-visible { z-index:4; }
+  .avatar-fan:is(:hover,:focus-within) .avatar-item + .avatar-item { margin-inline-start:var(--tui-space-2); }
+  [data-kind="lift"] .avatar-item:is(:hover,:focus-within) { translate:0 -.25rem; z-index:4; }
+  .avatar-more,.avatar-badge { border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-raised); color:var(--tui-fg); }
+  .avatar-more { display:grid; place-items:center; min-inline-size:4ch; min-block-size:var(--tui-control-sm); padding-inline:.5ch; z-index:3; }
+  .avatar-badge { position:absolute; inset-inline-end:-.2rem; inset-block-end:-.15rem; z-index:2;
+    display:grid; place-items:center; min-inline-size:1.4ch; min-block-size:1.1rem; padding-inline:.3ch; font-size:var(--tui-type-xs); line-height:1; }
+  [data-kind="badge-inset"] .avatar-badge { inset-inline-end:0; inset-block-end:0; border-block-end:0; border-inline-end:0; }
+  [data-kind="badge-edge"] .avatar-badge { inset-inline-end:-.25rem; inset-block-end:-.3rem; border-color:var(--avatar-ink); }
+  [data-kind="corners"] [data-position="0"] .avatar-badge,[data-kind="corners"] [data-position="1"] .avatar-badge { inset-inline-start:-.2rem; inset-inline-end:auto; }
+  [data-kind="corners"] [data-position="1"] .avatar-badge,[data-kind="corners"] [data-position="3"] .avatar-badge,.avatar-count-badge { inset-block-start:-.15rem; inset-block-end:auto; }
+  .avatar-count-badge { color:var(--tui-danger); }
+  [data-presence="Online"] .avatar-presence { color:var(--tui-success); }
+  [data-presence="Busy"] .avatar-presence,.avatar-danger { color:var(--tui-danger); }
+  [data-presence="Away"] .avatar-presence { color:var(--tui-warning); }
+  [data-kind="presence"] .avatar-item,.avatar-details { display:grid; gap:var(--tui-space-1); }
+  :is([data-kind="lift"],[data-kind="fan-tips"]) .avatar-panel { padding-block-end:var(--tui-control-md); }
+  .avatar-tip { visibility:hidden; position:absolute; inset-block-start:100%; inset-inline-start:0; inline-size:max-content; max-inline-size:18ch; overflow-wrap:anywhere; z-index:5;
+    background:var(--tui-raised); border:var(--tui-geometry-border) solid var(--tui-line); padding:var(--tui-space-1) 1ch; font-size:var(--tui-type-xs); }
+  .avatar-item:not([data-tip-dismissed]):is(:hover,:focus-within) .avatar-tip { visibility:visible; }
+  [data-kind="empty"] .avatar-face { border-style:dashed; color:var(--tui-muted); }
+  .avatar-busy { position:relative; display:grid; place-items:center; z-index:2; inline-size:100%; block-size:100%;
+    background:color-mix(in srgb,var(--tui-bg) 78%,transparent); color:var(--tui-fg); }
+  .avatar-primary { background:var(--tui-accent); color:var(--tui-bg); }
+  [data-kind="outline-chip"] .avatar-profile-wrapper,[data-kind="primary-chip"] .avatar-profile-wrapper { padding-inline:var(--tui-space-1) var(--tui-space-3); gap:var(--tui-space-1); }
+  .avatar-panel output:empty,.account-panel output:empty { display:none; }
+  .account { inline-size:min(100%,28ch); padding:var(--tui-space-2); }
+  .account summary { display:flex; align-items:center; justify-content:space-between; gap:var(--tui-space-2); cursor:pointer; }
+  .account summary::-webkit-details-marker { display:none; }
+  .account-panel { display:grid; gap:var(--tui-space-1); margin-block-start:var(--tui-space-1);
+    border:var(--tui-geometry-border) solid var(--tui-line); padding:var(--tui-space-2); background:var(--tui-panel); }
+  .account-actions { display:grid; gap:var(--tui-space-1); }
+  .account-actions button { justify-content:start; text-align:start; }
+  .account-view { padding:var(--tui-space-1); border-inline-start:var(--tui-geometry-border) solid var(--tui-line); }
+  .account-view label,.account-view input[type="email"] { max-inline-size:100%; }
+  .account-panel a { text-decoration:underline; }
+  @media (prefers-reduced-motion:no-preference) {
+    [data-kind="pulse"][data-motion="on"] .avatar-face { animation:avatar-pulse 2s ease-in-out 2; }
+    @keyframes avatar-pulse { 50% { outline-offset:4px; } }
+  }
+</style>
