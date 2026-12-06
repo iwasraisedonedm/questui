@@ -1,0 +1,31 @@
+---
+import DiffView from '../../../ui/src/components/DiffView.astro';
+type Line = { kind: 'add' | 'remove' | 'context'; text: string; number?: number };
+interface Props { path?: string; lines?: Line[] }
+const {path='src/config.ts', lines=[
+ {kind:'context',text:'export const release = {',number:8},
+ {kind:'remove',text:"  environment: 'staging',",number:9},
+ {kind:'add',text:"  environment: 'preview',",number:9},
+ {kind:'add',text:'  verify: true,',number:10},
+ {kind:'context',text:'};',number:11},
+]} = Astro.props;
+---
+<section class="tui-widget typeui-diff-view">
+  <header class="tui-widget-header"><h2>Change viewer</h2><code class="wrap-anywhere">{path}</code></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <label>View <select class="tui-control tui-native-field"><option value="unified">Unified</option><option value="split">Side by side</option></select></label>
+    <div data-view="unified"><DiffView {lines} label="Unified patch" /></div>
+    <div data-view="split" class="grid gap-2 sm:grid-cols-2" hidden>
+      <DiffView lines={lines.filter(line=>line.kind !== 'add')} label="Before" />
+      <DiffView lines={lines.filter(line=>line.kind !== 'remove')} label="After" />
+    </div>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-diff-view')) {
+    const mode = root.querySelector('select')!;
+    mode.addEventListener('change',() => {
+      for (const view of root.querySelectorAll<HTMLElement>('[data-view]')) view.hidden = view.dataset.view !== mode.value;
+    });
+  }
+</script>

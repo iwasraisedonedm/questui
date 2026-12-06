@@ -1,0 +1,36 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const steps = [{title:'Workspace',detail:'Name and describe the workspace.'},{title:'Permissions',detail:'Review who can access it.'},{title:'Finish',detail:'Check configuration before applying.'}];
+---
+<section class="tui-widget typeui-stepper">
+  <header class="tui-widget-header"><h2>Setup stages</h2><span class="tui-type-meta">WORKSPACE</span></header>
+  <div class="tui-widget-body tui-flow">
+    <ol aria-label="Setup stages" class="flex flex-wrap gap-2">
+      {steps.map(({title},i) => <li aria-current={i === 0 ? 'step' : undefined} class="border border-terminal-line px-2 py-1 aria-[current=step]:border-terminal-accent">{i+1} / {title}</li>)}
+    </ol>
+    {steps.map(({detail},i) => <p data-step={i} hidden={i !== 0}>{detail}</p>)}
+    <div class="tui-inline-flow"><Button data-back variant="secondary" disabled>Back</Button><Button data-next>Next</Button></div>
+    <output class="tui-type-meta" aria-live="polite">Step 1 of {steps.length}</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-stepper')) {
+    const labels = [...root.querySelectorAll('li')];
+    const panels = [...root.querySelectorAll<HTMLParagraphElement>('[data-step]')];
+    const back = root.querySelector<HTMLButtonElement>('[data-back]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    let active = 0;
+    function move(index: number) {
+      active = Math.max(0,Math.min(labels.length-1,index));
+      labels.forEach((label,i) => { if (i === active) label.setAttribute('aria-current','step'); else label.removeAttribute('aria-current'); });
+      panels.forEach((panel,i) => { panel.hidden = i !== active; });
+      back.disabled = active === 0;
+      next.disabled = active === labels.length - 1;
+      if (next.disabled && document.activeElement === next) back.focus();
+      if (back.disabled && document.activeElement === back) next.focus();
+      root.querySelector('output')!.value = 'Step ' + (active + 1) + ' of ' + labels.length;
+    }
+    back.addEventListener('click',()=>move(active-1));
+    next.addEventListener('click',()=>move(active+1));
+  }
+</script>

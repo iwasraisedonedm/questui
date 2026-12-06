@@ -1,0 +1,36 @@
+---
+interface Props { bytes?: number[]; filename?: string }
+const { filename = 'boot-record.bin', bytes = Array.from(new TextEncoder().encode('QSTU\0\0\0\x01boot:ready\nnode:edge-04\nbuild:0184\nsignature:DEMO\n\0\0\0\0\0\0\0\0')) } = Astro.props;
+const byte = (value: number) => (value & 255).toString(16).toUpperCase().padStart(2, '0');
+const offset = (value: number) => value.toString(16).toUpperCase().padStart(8, '0');
+const rows = Array.from({length: Math.ceil(bytes.length / 16)}, (_, i) => bytes.slice(i * 16, (i + 1) * 16));
+---
+<section class="tui-widget typeui-hex">
+  <header class="tui-widget-header"><h2>{filename}</h2><span class="tui-type-meta">{bytes.length} BYTES / HEX</span></header>
+  <div class="tui-widget-body tui-flow">
+    <label class="grid gap-1">Find a byte, offset or text <input class="tui-control tui-native-field" type="search" placeholder="51, 00000020 or ready" /></label>
+    <div class="tui-scroll-region" tabindex="0" aria-label="Hex dump">
+      <table class="tui-table whitespace-nowrap text-left">
+        <thead><tr><th scope="col">Offset</th><th scope="col">00–0F</th><th scope="col">ASCII</th></tr></thead>
+        <tbody>{rows.map((row, i) => <tr><th scope="row">{offset(i * 16)}</th><td><code>{row.map(byte).join(' ')}</code></td><td><code>{row.map((value) => value >= 32 && value < 127 ? String.fromCharCode(value) : '·').join('')}</code></td></tr>)}</tbody>
+      </table>
+    </div>
+    <output aria-live="polite" class="tui-type-meta">{rows.length} rows</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-hex')) {
+    const input = root.querySelector('input')!;
+    const rows = [...root.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    input.addEventListener('input', () => {
+      const query = input.value.trim().toLowerCase();
+      let hits = 0;
+      for (const row of rows) {
+        const match = [...row.cells].some((cell) => cell.textContent!.toLowerCase().includes(query));
+        row.hidden = !match;
+        if (match) hits++;
+      }
+      root.querySelector('output')!.value = hits + (hits === 1 ? ' row' : ' rows');
+    });
+  }
+</script>

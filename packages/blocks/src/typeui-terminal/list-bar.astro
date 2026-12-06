@@ -1,0 +1,25 @@
+---
+const contexts = [
+  { key:'render', name:'Render', count:3, items:['Add status rail','Inspect baseline theme','Capture narrow view'] },
+  { key:'review', name:'Review', count:2, items:['Review keyboard path','Verify install assets'] },
+  { key:'ready', name:'Ready', count:1, items:['Publish reference notes'] },
+];
+---
+<section class="tui-widget typeui-list-bar">
+  <header class="tui-widget-header"><h2>Task queue</h2><span class="tui-type-meta">3 CONTEXTS</span></header>
+  <div class="tui-widget-body tui-flow">
+    <label class="grid gap-1">Queue context <select class="tui-control tui-native-field">{contexts.map((context) => <option value={context.key}>{context.name} [{context.count}]</option>)}</select></label>
+    {contexts.map((context,i) => <fieldset hidden={i !== 0} data-queue={context.key} class="tui-frame tui-cell-inset tui-flow">
+      <legend>{context.name}</legend>
+      {context.items.map(item => <label class="block"><input type="checkbox" /> {item}</label>)}
+    </fieldset>)}
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-list-bar')) {
+    const select = root.querySelector('select')!;
+    select.addEventListener('change', () => {
+      for (const queue of root.querySelectorAll<HTMLFieldSetElement>('[data-queue]')) queue.hidden = queue.dataset.queue !== select.value;
+    });
+  }
+</script>

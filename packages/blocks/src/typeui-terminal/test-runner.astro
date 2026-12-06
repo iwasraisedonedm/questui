@@ -1,0 +1,40 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const suites = [
+ ['forms.spec.ts', 'Passed', '12 ms', 'Accepts a valid workspace name'],
+ ['catalog.spec.ts', 'Passed', '34 ms', 'Every entry has a native install manifest'],
+ ['navigation.spec.ts', 'Failed', '21 ms', 'Expected focus to move to active item'],
+ ['release.spec.ts', 'Skipped', '—', 'Deployment smoke is opt-in'],
+];
+---
+<section class="tui-widget typeui-tests">
+  <header class="tui-widget-header"><h2>Test runner</h2><span class="tui-type-meta">LOCAL REPORT</span></header>
+  <div class="tui-widget-body tui-flow">
+    <div class="tui-inline-flow">
+      <label>Result <select class="tui-control tui-native-field"><option>All</option><option>Passed</option><option>Failed</option><option>Skipped</option></select></label>
+      <Button size="sm" data-rerun>Replay report</Button>
+    </div>
+    <div class="tui-flow">
+      {suites.map(([file,result,time,message]) => <details data-result={result} class="tui-frame tui-cell-inset">
+        <summary><code>{file}</code> <span class="tui-type-meta">{result} · {time}</span></summary>
+        <p>{message}</p>
+      </details>)}
+    </div>
+    <output class="tui-type-meta" aria-live="polite">4 suites · 2 passed · 1 failed · 1 skipped</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-tests')) {
+    const select = root.querySelector('select')!;
+    const output = root.querySelector('output')!;
+    const suites = [...root.querySelectorAll<HTMLDetailsElement>('[data-result]')];
+    select.addEventListener('change', () => {
+      suites.forEach(suite => { suite.hidden = select.value !== 'All' && select.value !== suite.dataset.result; });
+      output.value = 'Showing ' + suites.filter(suite => !suite.hidden).length + ' suites.';
+    });
+    root.querySelector('[data-rerun]')!.addEventListener('click', () => {
+      select.value = 'All'; suites.forEach(suite => { suite.open = false; suite.hidden = false; });
+      output.value = 'Replayed local fixture · 2 passed · 1 failed · 1 skipped';
+    });
+  }
+</script>

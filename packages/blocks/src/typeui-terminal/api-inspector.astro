@@ -1,0 +1,37 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const examples = [
+ {path:'/api/status', code:'200 OK', latency:'14 ms', body:'{"state":"ready","region":"edge-04"}'},
+ {path:'/api/releases', code:'200 OK', latency:'28 ms', body:'{"items":[{"version":"0.18.4","state":"preview"}]}'},
+ {path:'/api/missing', code:'404 Not Found', latency:'9 ms', body:'{"error":"sample route unavailable"}'},
+];
+---
+<section class="tui-widget typeui-api">
+  <header class="tui-widget-header"><h2>API inspector</h2><span class="tui-type-meta">MOCK HTTP / NO NETWORK</span></header>
+  <div class="tui-widget-body tui-flow">
+    <form class="tui-inline-flow">
+      <label>Request <select class="tui-control tui-native-field" name="request">{examples.map(({path},i)=> <option value={i}>GET {path}</option>)}</select></label>
+      <Button type="submit" size="sm">Inspect response</Button>
+    </form>
+    <output class="tui-type-meta" aria-live="polite">{examples[0].code} · {examples[0].latency}</output>
+    {examples.map(({body,code,latency},i) => <div class="tui-flow" data-response={i} data-status={code+' · '+latency} hidden={i!==0}>
+      <details><summary>Response headers</summary><dl><dt>Content-Type</dt><dd>application/json</dd><dt>X-Data-Source</dt><dd>local-fixture</dd></dl></details>
+      <details open><summary>Response body</summary>
+        <pre class="tui-scroll-region" tabindex="0" aria-label="JSON response"><code>{JSON.stringify(JSON.parse(body),null,2)}</code></pre>
+      </details>
+    </div>)}
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-api')) {
+    const form = root.querySelector('form')!;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const selected = new FormData(form).get('request');
+      for (const response of root.querySelectorAll<HTMLElement>('[data-response]')) {
+        response.hidden = selected !== response.dataset.response;
+        if (!response.hidden) root.querySelector('output')!.value = response.dataset.status ?? '';
+      }
+    });
+  }
+</script>

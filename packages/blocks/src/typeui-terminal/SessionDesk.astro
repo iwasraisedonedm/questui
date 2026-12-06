@@ -1,0 +1,59 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+interface Props { mode: 'agent' | 'execution' | 'events' | 'stream' }
+const { mode } = Astro.props;
+const variants = {
+  agent: {title:'Agent session',id:'agent_02f8', panes:['Messages','Tool calls'], streams:[['14:06 / User · Check the terminal build.','14:07 / Agent · Fixture render finished. Ready for review.'],['14:06 / inspect_catalog → 101 reference entries','14:07 / render_preview → 2 viewports checked']], run:'Replay session'},
+  execution: {title:'Execution session',id:'exec_012a', panes:['Output','Tasks'], streams:[['$ pnpm build:docs','[astro] reading catalog index','[astro] build complete'],['01 / Compile Astro recipes','02 / Validate links','03 / Write static output']], run:'Replay output'},
+  events: {title:'Event session',id:'events_01bc', panes:['All events','Failures'], streams:[['14:06:12 / INFO catalog:started','14:06:16 / WARN fixture:empty','14:06:21 / ERROR asset:missing'],['14:06:21 / ERROR asset:missing']], run:'Replay events'},
+  stream: {title:'Streaming session',id:'stream_00a4', panes:['Transcript','Trace'], streams:[['Separating source references from installation targets.','Matching the native recipes to the catalog.','The release candidate is ready for review.'],['turn.started / stream_00a4','turn.delta / 3 chunks','turn.completed / stop']], run:'Replay stream'},
+};
+const info = variants[mode];
+---
+<section class="tui-widget typeui-session">
+  <header class="tui-widget-header"><h2>{info.title}</h2><code>{info.id}</code></header>
+  <div class="tui-widget-body tui-flow">
+    <div class="tui-inline-flow">
+      <label>View <select class="tui-control tui-native-field">{info.panes.map((pane,i) => <option value={i}>{pane}</option>)}</select></label>
+      <Button data-session-run size="sm">{info.run}</Button>
+      <Button data-session-stop size="sm" variant="secondary" disabled>Stop replay</Button>
+    </div>
+    {info.streams.map((stream,i) => <ol hidden={i!==0} data-session-pane={i} class="tui-frame tui-cell-inset tui-flow min-h-24">
+      {stream.map(line => <li><code class="[overflow-wrap:anywhere]">{line}</code></li>)}
+    </ol>)}
+    <output class="tui-type-meta" aria-live="polite">Sample session / ready.</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-session')) {
+    const select = root.querySelector('select')!;
+    const run = root.querySelector<HTMLButtonElement>('[data-session-run]')!;
+    const stop = root.querySelector<HTMLButtonElement>('[data-session-stop]')!;
+    const panels = [...root.querySelectorAll<HTMLOListElement>('[data-session-pane]')];
+    const output = root.querySelector('output')!;
+    let timer: number | undefined;
+    function finish(status: string, returnFocus = false) {
+      window.clearTimeout(timer); run.disabled = false; stop.disabled = true; output.value = status;
+      if (returnFocus) run.focus();
+    }
+    select.addEventListener('change', () => {
+      finish('Sample session / ' + select.selectedOptions[0].text + '.');
+      panels.forEach((pane, i) => { pane.hidden = i !== Number(select.value); [...pane.querySelectorAll('li')].forEach(line => { line.hidden = false; }); });
+    });
+    run.addEventListener('click', () => {
+      const lines = [...panels[Number(select.value)].querySelectorAll('li')];
+      let current = 0;
+      lines.forEach(line => { line.hidden = true; });
+      run.disabled = true; stop.disabled = false; stop.focus();
+      output.value = 'Replaying ' + select.selectedOptions[0].text + '.';
+      function emit() {
+        if (!root.isConnected) return;
+        lines[current++].hidden = false;
+        if (current < lines.length) timer = window.setTimeout(emit, 450);
+        else finish('Replay complete · ' + lines.length + ' entries.', true);
+      }
+      emit();
+    });
+    stop.addEventListener('click', () => finish('Replay stopped.', true));
+  }
+</script>

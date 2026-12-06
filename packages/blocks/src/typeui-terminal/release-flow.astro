@@ -1,0 +1,45 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const stages = [
+ { title:'Build', checks:['Astro output exists','Registry index is valid'] },
+ { title:'Review', checks:['Keyboard paths exercised','Screenshots captured'] },
+ { title:'Promote', checks:['Release notes drafted','Preview matches candidate'] },
+];
+---
+<section class="tui-widget typeui-release">
+  <header class="tui-widget-header"><h2>Release flow</h2><code>v0.18.4 / DRY RUN</code></header>
+  <div class="tui-widget-body tui-flow">
+    <ol class="tui-inline-flow" aria-label="Release stages">
+      {stages.map(({title},i) => <li class="border border-terminal-line px-2 py-1 aria-[current=step]:border-terminal-accent" data-stage-label aria-current={i === 0 ? 'step' : undefined}>{i+1} / {title}</li>)}
+    </ol>
+    <form class="tui-flow">
+      {stages.map(({title,checks},i) => <fieldset class="tui-frame tui-cell-inset tui-flow" data-release-stage hidden={i !== 0} disabled={i !== 0}>
+        <legend>{title} checks</legend>
+        {checks.map(check => <label class="block"><input type="checkbox" required /> {check}</label>)}
+      </fieldset>)}
+      <div class="tui-inline-flow"><Button type="submit" data-stage-next>Complete stage</Button><Button type="button" variant="secondary" data-stage-back disabled>Back</Button></div>
+    </form>
+    <output class="tui-type-meta" aria-live="polite">Stage 1 of 3 · Build</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-release')) {
+    const form = root.querySelector('form')!;
+    const panels = [...root.querySelectorAll<HTMLFieldSetElement>('[data-release-stage]')];
+    const labels = [...root.querySelectorAll<HTMLElement>('[data-stage-label]')];
+    const next = root.querySelector<HTMLButtonElement>('[data-stage-next]')!;
+    const back = root.querySelector<HTMLButtonElement>('[data-stage-back]')!;
+    const output = root.querySelector('output')!;
+    let index = 0;
+    function render() {
+      panels.forEach((panel,i) => { panel.hidden = panel.disabled = i !== index; });
+      labels.forEach((label,i) => { if (i === index) label.setAttribute('aria-current','step'); else label.removeAttribute('aria-current'); });
+      next.disabled = index === panels.length;
+      back.disabled = index === 0;
+      output.value = next.disabled ? 'Dry-run release completed. Nothing deployed.' : 'Stage ' + (index + 1) + ' of ' + panels.length;
+      if (next.disabled) back.focus(); else panels[index]?.querySelector('input')?.focus();
+    }
+    form.addEventListener('submit', event => { event.preventDefault(); if (index < panels.length) index++; render(); });
+    back.addEventListener('click', () => { if (index > 0) index--; render(); });
+  }
+</script>

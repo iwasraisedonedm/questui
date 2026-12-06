@@ -1,0 +1,60 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const questions = [
+ { prompt:'What should we call this workspace?', placeholder:'e.g. Northwind', value:'name' },
+ { prompt:'What would you like to build first?', placeholder:'e.g. Release console', value:'goal' },
+ { prompt:'Which view should open first?', placeholder:'e.g. Activity feed', value:'view' },
+];
+---
+<section class="tui-widget typeui-onboard" data-questions={JSON.stringify(questions)}>
+  <header class="tui-widget-header"><h2>Workspace setup</h2><span class="tui-type-meta">GUIDED / LOCAL</span></header>
+  <div class="tui-widget-body tui-flow">
+    <ol class="tui-flow" aria-label="Conversation" data-conversation>
+      <li class="tui-frame tui-cell-inset"><strong>Guide</strong> / {questions[0].prompt}</li>
+    </ol>
+    <form class="tui-flow">
+      <label class="grid gap-1">Your reply <input type="text" class="tui-control tui-native-field" name="reply" required maxlength="90" placeholder={questions[0].placeholder} /></label>
+      <div class="tui-inline-flow"><Button type="submit">Send reply</Button><Button type="reset" variant="secondary">Start over</Button></div>
+    </form>
+    <output aria-live="polite" class="tui-type-meta">Question 1 of {questions.length}.</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.typeui-onboard')) {
+    const form = root.querySelector('form')!;
+    const reply = form.querySelector('input')!;
+    const send = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    const conversation = root.querySelector('ol')!;
+    const output = root.querySelector('output')!;
+    const questions = JSON.parse(root.dataset.questions ?? '[]') as Array<{prompt:string;placeholder:string;value:string}>;
+    const answers: string[] = [];
+    function add(speaker: string,message: string) {
+      const row = document.createElement('li');
+      row.className = 'tui-frame tui-cell-inset';
+      const label = document.createElement('strong');
+      label.textContent = speaker; row.append(label,' / ' + message); conversation.append(row);
+    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const answer = reply.value.trim();
+      if (!answer) { output.value = 'Enter a reply to continue.'; return; }
+      if (answers.length >= questions.length) return;
+      answers.push(answer); add('You',answer); reply.value = '';
+      const next = questions[answers.length];
+      if (next) {
+        add('Guide',next.prompt);
+        reply.placeholder = next.placeholder; output.value = next.prompt; reply.focus();
+      } else {
+        add('Guide','Ready: ' + answers.join(' / '));
+        reply.disabled = send.disabled = true; output.value = 'Sample setup complete. No workspace created.';
+        form.querySelector<HTMLButtonElement>('[type="reset"]')?.focus();
+      }
+    });
+    form.addEventListener('reset', () => {
+      answers.length = 0;
+      conversation.replaceChildren(); add('Guide',questions[0].prompt);
+      reply.disabled = send.disabled = false; reply.placeholder = questions[0].placeholder;
+      output.value = questions[0].prompt; reply.focus();
+    });
+  }
+</script>

@@ -1,0 +1,31 @@
+---
+interface Props { label?: string }
+const { label = 'Scanning workspace' } = Astro.props;
+---
+<section class="tui-widget typeui-sweep">
+  <header class="tui-widget-header"><h2>{label}</h2><span class="tui-type-meta">INDETERMINATE</span></header>
+  <div class="tui-widget-body tui-flow">
+    <div class="sweep" role="progressbar" aria-label={label}><i aria-hidden="true"></i></div>
+    <button type="button" class="tui-control" aria-pressed="false">Pause animation</button>
+  </div>
+</section>
+<style>
+  .sweep { display:flex; overflow:hidden; min-block-size:.85rem; border:1px solid var(--tui-fg); }
+  .sweep i {
+    inline-size:30%; background:repeating-linear-gradient(90deg,var(--tui-accent) 0 2px,transparent 2px 4px);
+    animation: typeui-sweep 2s ease-in-out infinite alternate;
+  }
+  [data-paused] i { animation-play-state:paused; }
+  @keyframes typeui-sweep { to { transform: translateX(233%); } }
+  @media (prefers-reduced-motion: reduce) { .sweep i { animation:none; } }
+  @media (forced-colors: active) { .sweep i { background:Highlight; } }
+</style>
+<script>
+  for (const root of document.querySelectorAll('.typeui-sweep')) {
+    const button = root.querySelector('button')!;
+    button.addEventListener('click', () => {
+      const paused = root.toggleAttribute('data-paused');
+      button.setAttribute('aria-pressed', String(paused));
+    });
+  }
+</script>

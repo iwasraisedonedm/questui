@@ -13,7 +13,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -41,6 +41,16 @@ equalIds(
   ids('starters'),
   readJson('starter-catalog.json').starters.map(({ name }) => name),
 );
+
+const terminal = items(byCategory.get('typeui-terminal'));
+assert.equal(terminal.length, 101);
+assert.equal(new Set(terminal.map(({reference}) => reference)).size, 101);
+for (const {id, reference, registryUrl, screenshot} of terminal) {
+  assert.equal(reference, 'https://www.typeui.sh/terminal-ui/' + id + '?theme=monochrome');
+  assert.ok(screenshot, 'Missing terminal specimen: ' + id);
+  const { files } = readJson(registryUrl.slice(1));
+  assert.ok(files.some(({ target, content }) => target.endsWith('.astro') && content.trim()), id);
+}
 
 const htmlCache = new Map();
 const local = (url) => {

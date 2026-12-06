@@ -1,0 +1,36 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+interface Props { label?: string; resource?: string }
+const {label = 'Discard draft', resource = 'preview-notes.md'} = Astro.props;
+---
+<section class="tui-widget typeui-confirm">
+  <header class="tui-widget-header"><h2>Confirm action</h2><code>{resource}</code></header>
+  <div class="tui-widget-body tui-flow">
+    <div><Button variant="outline" data-trigger>{label}</Button></div>
+    <output class="tui-type-meta" aria-live="polite">Sample draft retained.</output>
+    <dialog class="tui-frame tui-cell-inset bg-terminal-bg text-terminal-fg m-auto max-w-[90vw]" aria-label={label}>
+      <form method="dialog" class="tui-flow">
+        <h3>{label}?</h3>
+        <p>This only affects the local example. No files will change.</p>
+        <div class="tui-inline-flow"><Button type="submit" value="cancel" variant="secondary" autofocus>Cancel</Button><Button type="submit" value="confirm" variant="danger">Confirm</Button></div>
+      </form>
+    </dialog>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-confirm')) {
+    const dialog = root.querySelector('dialog')!;
+    const trigger = root.querySelector<HTMLButtonElement>('[data-trigger]')!;
+    const output = root.querySelector('output')!;
+    trigger.addEventListener('click', () => {
+      dialog.returnValue = '';
+      dialog.showModal();
+    });
+    dialog.addEventListener('close', () => {
+      const confirmed = dialog.returnValue === 'confirm';
+      output.value = confirmed ? 'Confirmed in the sample. No files were changed.' : 'Cancelled. Sample draft retained.';
+      if (confirmed) root.dispatchEvent(new CustomEvent('typeui:confirm',{bubbles:true}));
+      trigger.focus();
+    });
+  }
+</script>

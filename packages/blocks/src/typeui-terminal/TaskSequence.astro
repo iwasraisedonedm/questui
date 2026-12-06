@@ -1,0 +1,44 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+interface Props { title: string; start: string; steps: string[] }
+const {title, start, steps} = Astro.props;
+---
+<section class="tui-widget typeui-sequence" data-start={start}>
+  <header class="tui-widget-header"><h2>{title}</h2><span class="tui-type-meta">LOCAL QUEUE</span></header>
+  <div class="tui-widget-body tui-flow">
+    <ol class="tui-flow">
+      {steps.map((step,i) => <li class="flex justify-between gap-3 border-b border-terminal-line py-1"><span>{String(i+1).padStart(2,'0')} / {step}</span><span class="text-terminal-muted" data-sequence-state>Queued</span></li>)}
+    </ol>
+    <div class="tui-inline-flow"><Button data-sequence-run>{start}</Button><Button data-sequence-cancel variant="secondary" disabled>Cancel</Button></div>
+    <output class="tui-type-meta" aria-live="polite">Waiting for input.</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.typeui-sequence')) {
+    const run = root.querySelector<HTMLButtonElement>('[data-sequence-run]')!;
+    const cancel = root.querySelector<HTMLButtonElement>('[data-sequence-cancel]')!;
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-sequence-state]')];
+    const output = root.querySelector('output')!;
+    let timer: number | undefined;
+    let active = -1;
+    const stop = () => { window.clearTimeout(timer); run.disabled = false; cancel.disabled = true; };
+    function advance() {
+      if (!root.isConnected) { stop(); return; }
+      if (active >= 0) rows[active].textContent = 'Complete';
+      active++;
+      if (active >= rows.length) { output.value = 'All sample tasks completed.'; stop(); run.focus(); return; }
+      rows[active].textContent = 'Running';
+      output.value = 'Running task ' + (active + 1) + ' of ' + rows.length;
+      timer = window.setTimeout(advance, 525);
+    }
+    run.addEventListener('click', () => {
+      active = -1;
+      rows.forEach((row) => { row.textContent = 'Queued'; });
+      run.disabled = true; cancel.disabled = false; cancel.focus(); advance();
+    });
+    cancel.addEventListener('click', () => {
+      if (rows[active]) rows[active].textContent = 'Cancelled';
+      stop(); output.value = 'Queue stopped.'; run.focus();
+    });
+  }
+</script>

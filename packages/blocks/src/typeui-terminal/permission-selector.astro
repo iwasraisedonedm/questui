@@ -1,0 +1,42 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const scopes = ['Read artifacts', 'Review changes', 'Publish releases'];
+---
+<section class="tui-widget typeui-permissions">
+  <header class="tui-widget-header"><h2>Workspace access</h2><span class="tui-type-meta">DRAFT</span></header>
+  <div class="tui-widget-body tui-flow">
+    <form class="tui-flow">
+      <label class="grid gap-1">Subject <select class="tui-control tui-native-field" name="subject"><option>Build reviewers</option><option>Release operators</option></select></label>
+      <fieldset class="tui-frame tui-cell-inset tui-flow">
+        <legend>Grant capabilities</legend>
+        {scopes.map((scope, i) => <label class="block"><input name="scope" type="checkbox" value={scope} checked={i === 0} /> {scope}</label>)}
+      </fieldset>
+      <Button type="submit">Review permissions</Button>
+    </form>
+    <output aria-live="polite" class="tui-type-meta">Draft only.</output>
+    <dialog class="tui-frame tui-cell-inset bg-terminal-bg text-terminal-fg m-auto max-w-[min(90vw,30rem)]" aria-label="Review permissions">
+      <form method="dialog" class="tui-flow">
+        <p class="tui-type-heading">Apply sample access?</p><p data-review></p>
+        <div class="tui-inline-flow"><Button type="submit" value="cancel" variant="secondary" autofocus>Cancel</Button><Button type="submit" value="apply">Apply</Button></div>
+      </form>
+    </dialog>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-permissions')) {
+    const draft = root.querySelector('form')!;
+    const dialog = root.querySelector('dialog')!;
+    let description = '';
+    draft.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(draft);
+      description = data.get('subject') + ': ' + (data.getAll('scope').join(', ') || 'No capabilities');
+      dialog.querySelector('[data-review]')!.textContent = description;
+      dialog.returnValue = '';
+      dialog.showModal();
+    });
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue === 'apply') root.querySelector('output')!.value = 'Applied in sample · ' + description;
+    });
+  }
+</script>

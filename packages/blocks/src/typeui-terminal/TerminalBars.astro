@@ -1,0 +1,63 @@
+---
+interface Props {
+  title: string;
+  orientation?: 'horizontal' | 'vertical';
+  series?: string[];
+  data?: {label: string; values: number[]}[];
+  unit?: string;
+}
+const { title, orientation = 'vertical', series = ['This week'], unit = 'runs',
+  data = [{label:'Build',values:[28,23]},{label:'Review',values:[16,21]},{label:'Test',values:[34,26]},{label:'Ship',values:[12,9]}]
+} = Astro.props;
+const max = Math.max(1, ...data.flatMap(row => row.values.filter(Number.isFinite)));
+const safe = (value: number | undefined) => Number.isFinite(value) ? Math.max(0,value ?? 0) : 0;
+---
+<figure class="tui-widget typeui-bars" data-orientation={orientation}>
+  <figcaption class="tui-widget-header"><span>{title}</span><span class="tui-type-meta">{unit.toUpperCase()} / 0–{max}</span></figcaption>
+  <div class="tui-widget-body tui-flow">
+    <div class="plot">
+      {data.map(({label,values}) => <div class="group">
+        <div class="bars" role="group" aria-label={label}>
+          {series.map((name,i) => <button type="button" class="bar" data-series={i} data-value={label + ' / ' + name + ': ' + safe(values[i]) + ' ' + unit} aria-label={label + ', ' + name + ': ' + safe(values[i]) + ' ' + unit} style={'--portion:' + 100 * safe(values[i]) / max + '%'}><span aria-hidden="true">{safe(values[i])}</span></button>)}
+        </div>
+        <span class="tui-type-meta">{label}</span>
+      </div>)}
+    </div>
+    <ul class="tui-inline-flow" aria-label="Series">{series.map((name,i) => <li><span aria-hidden="true" class="chip" data-series={i}></span> {name}</li>)}</ul>
+    <output aria-live="polite" class="tui-type-meta">Choose a bar to inspect its value.</output>
+    <details><summary>Exact data</summary>
+      <table class="tui-table"><thead><tr><th scope="col">Stage</th>{series.map((name) => <th scope="col">{name}</th>)}</tr></thead>
+      <tbody>{data.map(({label,values}) => <tr><th scope="row">{label}</th>{series.map((_name,i) => <td>{safe(values[i])} {unit}</td>)}</tr>)}</tbody></table>
+    </details>
+  </div>
+</figure>
+<style>
+  .plot { display: grid; gap: .75rem; }
+  [data-orientation="vertical"] .plot { grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); }
+  .group { min-width: 0; display: grid; gap: .25rem; }
+  .bars { display: flex; gap: .25rem; border-block-end: 1px solid var(--tui-line); }
+  [data-orientation="vertical"] .bars { block-size: 8rem; align-items: end; }
+  [data-orientation="horizontal"] .bars { display:grid; }
+  .bar, .chip { background: var(--tui-accent); color: var(--tui-bg); }
+  [data-series="1"].bar, [data-series="1"].chip {
+    background: repeating-linear-gradient(135deg,var(--tui-fg) 0 1px,var(--tui-bg) 1px 4px);
+    box-shadow: inset 0 0 0 1px var(--tui-fg);
+    color: var(--tui-fg);
+  }
+  .chip { display: inline-block; block-size: .65em; inline-size: .9em; }
+  .bar { cursor: pointer; min-inline-size: 1.5rem; min-block-size: 1.5rem; }
+  .bar span { display: inline-block; padding-inline: .2em; background: var(--tui-bg); color: var(--tui-fg); }
+  [data-orientation="vertical"] .bar { flex: 1; block-size: var(--portion); }
+  [data-orientation="horizontal"] .bar { inline-size: var(--portion); text-align: end; }
+  @media (forced-colors: active) {
+    .bar, .chip { border: 1px solid ButtonText; }
+    [data-series="1"].bar, [data-series="1"].chip { border-style: dashed; }
+  }
+</style>
+<script>
+  for (const root of document.querySelectorAll('.typeui-bars')) {
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-value]')) {
+      button.addEventListener('click', () => { root.querySelector('output')!.value = button.dataset.value ?? ''; });
+    }
+  }
+</script>

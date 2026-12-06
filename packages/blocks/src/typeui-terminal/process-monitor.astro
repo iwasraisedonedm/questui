@@ -1,0 +1,42 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const services = [['147','edge-router','18%','124 MB'],['283','image-cache','8%','98 MB'],['518','catalog-build','43%','286 MB'],['607','log-forwarder','2%','42 MB']];
+---
+<section class="tui-widget typeui-processes">
+  <header class="tui-widget-header"><h2>Process monitor</h2><output class="tui-type-meta" aria-live="polite">4 running</output></header>
+  <div class="tui-widget-body tui-flow">
+    <div class="tui-scroll-region" tabindex="0" aria-label="Sample processes">
+      <table class="tui-table">
+        <thead><tr><th scope="col">PID</th><th scope="col">Process</th><th scope="col">CPU</th><th scope="col">Memory</th><th scope="col">Action</th></tr></thead>
+        <tbody>{services.map(([pid,name,cpu,memory]) => <tr><td>{pid}</td><th scope="row"><code>{name}</code></th><td>{cpu}</td><td>{memory}</td><td><Button size="sm" variant="quiet" data-process={name} aria-label={'Stop sample ' + name}>Stop</Button></td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="tui-type-meta">Fixture processes only. Nothing runs on the host.</p>
+    <dialog class="tui-frame tui-cell-inset bg-terminal-bg text-terminal-fg m-auto max-w-[90vw]" aria-label="Stop sample process">
+      <form method="dialog" class="tui-flow">
+        <p data-process-message></p>
+        <div class="tui-inline-flow"><Button type="submit" value="cancel" variant="secondary" autofocus>Cancel</Button><Button type="submit" value="stop">Stop sample</Button></div>
+      </form>
+    </dialog>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-processes')) {
+    const dialog = root.querySelector('dialog')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('button[data-process]')];
+    let selected: HTMLButtonElement | undefined;
+    buttons.forEach(button => button.addEventListener('click', () => {
+      selected = button;
+      dialog.querySelector('[data-process-message]')!.textContent = 'Stop ' + button.dataset.process + ' in this sample?';
+      dialog.returnValue = '';
+      dialog.showModal();
+    }));
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue !== 'stop' || !selected) return;
+      selected.closest('tr')!.hidden = true;
+      const next = buttons.find(button => !button.closest('tr')!.hidden);
+      (next ?? root.querySelector<HTMLElement>('.tui-scroll-region'))?.focus();
+      root.querySelector('output')!.value = buttons.filter(button=>!button.closest('tr')!.hidden).length + ' running';
+    });
+  }
+</script>

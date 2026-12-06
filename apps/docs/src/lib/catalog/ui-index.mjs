@@ -1,5 +1,6 @@
 import components from '../../../public/component-catalog.json';
 import screenshots from './screenshots.json';
+import { typeuiTerminal } from '../registry-typeui.mjs';
 import { blocks } from '../../../../../packages/blocks/src/catalog.mjs';
 import { illustrationFamilies } from '../../../../../packages/blocks/src/illustrations/illustration-catalog.mjs';
 import { widgetRecipes } from '../../../../../packages/widgets/src/catalog.mjs';
@@ -70,7 +71,7 @@ const nameKey = (name) =>
     .replace(/[^\p{L}\p{N}]/gu, '');
 
 /**
- * @typedef {{id: string, title: string, preview: string, registryUrl?: string, codeUrl?: string, note?: string, screenshot?: string}} Item
+ * @typedef {{id: string, title: string, preview: string, reference?: string, registryUrl?: string, codeUrl?: string, note?: string, screenshot?: string}} Item
  * @typedef {Item & {section: string, group: string}} Entry
  */
 
@@ -141,6 +142,21 @@ export function illustrationResource(family, plate, href) {
     codeUrl: href ? workbenchArtifacts.get(href) : undefined,
   };
 }
+
+const nativePreviews = new Map([
+  ...components.components.map(({slug, usageUrl}) => [slug, usageUrl]),
+  ...blocks.map(({name, route}) => [name, route]),
+  ...widgetRecipes.map(({name, route}) => [name, route]),
+]);
+export const typeuiEntries = typeuiTerminal.map(({slug, title, category, source, resource, recipe}) => {
+  const preview = recipe ? '/typeui-terminal/' + slug + '/' : nativePreviews.get(resource);
+  if (!preview) throw new Error('Missing terminal resource: ' + resource);
+  return {
+    id: slug, title, section: category, group: title, reference: source, preview,
+    registryUrl: '/r/' + resource + '.json',
+    note: recipe ? 'Original terminal recipe' : 'Uses an existing quesTUI implementation',
+  };
+});
 
 export const uiDirectories = [
   directory(
@@ -242,6 +258,13 @@ export const uiDirectories = [
       section: 'Applications',
       group: title,
     })),
+  ),
+  directory(
+    'typeui-terminal',
+    'TypeUI terminal',
+    '101 reference patterns translated into Astro-native quesTUI components and workbenches.',
+    '/catalog/typeui-terminal/',
+    typeuiEntries,
   ),
 ];
 
