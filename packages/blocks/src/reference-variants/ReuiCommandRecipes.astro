@@ -1,0 +1,54 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import CommandPalette from '../../../ui/src/components/CommandPalette.astro';
+type Spec={mode:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'basic'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode}=spec;
+const id='reui-commands-'+crypto.randomUUID();
+type Cmd={label:string;description?:string;keywords?:string;group?:string;shortcut?:string;binding?:string;disabled?:boolean;marker?:string;portrait?:{initials:string};status?:{label:string;tone:'accent'|'success'|'warning'};ranks?:Record<string,number>};
+const basic:Cmd[]=[
+ {label:'Open workspace',description:'Go to the sample workspace notes.',keywords:'dashboard',binding:'w',marker:'▣'},
+ {label:'Find an example',description:'Look up the local component reference.',keywords:'search catalog',binding:'f',marker:'◉'},
+ {label:'Open settings',description:'Review sample preferences.',keywords:'configuration',binding:'s',marker:'◆'},
+ {label:'Publish sample',description:'Unavailable in the preview.',disabled:true},
+];
+const office:Cmd[]=[
+ {label:'New note',group:'Create',keywords:'document',marker:'+'},{label:'New issue',group:'Create',keywords:'ticket'},
+ {label:'Activity log',group:'Review',keywords:'history',marker:'▤'},{label:'Open reports',group:'Review',keywords:'analytics'},
+ {label:'Workspace settings',group:'Manage',keywords:'configuration',marker:'◆'},{label:'Member list',group:'Manage',keywords:'users directory'},
+];
+const sources:Record<string,Cmd[]>={
+ groups:office,
+ many:[...office,...['Workspace','Billing','Integrations','Help'].flatMap(group=>[{label:group+' overview',group,description:'Sample reference'},{label:group+' preferences',group,description:'Local settings'}])],
+ files:[
+  {label:'Header.astro',description:'src/components/Header.astro',keywords:'top navigation',group:'Components',marker:'▤'},
+  {label:'Calendar.astro',description:'src/components/Calendar.astro',keywords:'date time',group:'Components',marker:'▤'},
+  {label:'theme.css',description:'src/styles/theme.css',keywords:'design tokens',group:'Styles',marker:'◆'},
+  {label:'release-notes.md',description:'docs/release-notes.md',keywords:'changelog',group:'Documentation',marker:'▣'},
+ ],
+ users:[
+  {label:'Lee Tang',description:'Design systems',keywords:'owner',group:'Team',portrait:{initials:'LT'},status:{label:'Online',tone:'success'}},
+  {label:'Morgan Kim',description:'Interface design',keywords:'editor',group:'Team',portrait:{initials:'MK'},status:{label:'Away',tone:'warning'}},
+  {label:'River Shaw',description:'Quality review',keywords:'reviewer',group:'Team',portrait:{initials:'RS'},status:{label:'Invited',tone:'accent'}},
+ ],
+ actions:[...basic.slice(0,3),{label:'Compare preview themes',keywords:'dark light',binding:'t',marker:'▧'},{label:'Review release checklist',keywords:'build verify',binding:'r',marker:'✓'}],
+ recent:[
+  {label:'Form recipes',group:'Recent',keywords:'input',ranks:{recent:1}},{label:'Release checklist',group:'Recent',keywords:'deploy',ranks:{recent:2}},
+  {label:'Token reference',group:'Favorites',keywords:'theme',ranks:{recent:3}},{label:'Keyboard guide',group:'Favorites',keywords:'focus',ranks:{recent:4}},
+ ],
+};
+const commands=(sources[mode]??basic).map((cmd,index)=>({...cmd,href:'#'+id+'-'+index}));
+const title=mode==='files'?'Find a file':mode==='users'?'Find a teammate':mode==='recent'?'Recent and favorite commands':'Sample command palette';
+---
+<section {...attributes} class:list={['command-demo',className]} data-command-recipe={mode}>
+ <CommandPalette {commands} label={title} trigger="Open sample commands" presentation={mode==='actions'?'dialog':'inline'}
+  scopedShortcuts={mode==='actions'||mode==='shortcuts'} placeholder={mode==='files'?'Search paths…':mode==='users'?'Search team…':'Search commands…'}
+  filters={mode==='recent'} sortOptions={mode==='recent'?[{key:'recent',label:'Most recent'}]:[]} />
+ {commands.filter(command=>!command.disabled).map(command=><p class="command-destination" tabindex="-1" id={command.href.slice(1)}>{command.label}: local sample destination.</p>)}
+</section>
+<style>
+ .command-demo{display:grid;gap:var(--tui-space-2);min-inline-size:0;inline-size:min(100%,42rem);margin-inline:auto;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .command-destination:not(:target){display:none;}
+</style>

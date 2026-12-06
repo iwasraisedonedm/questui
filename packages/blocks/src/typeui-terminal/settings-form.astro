@@ -1,0 +1,35 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+interface Props { workspace?: string; editor?: string; alerts?: boolean; telemetry?: boolean }
+const {workspace = 'Northwind Console', editor = 'code', alerts = true, telemetry = false} = Astro.props;
+---
+<form class="tui-widget typeui-settings">
+  <header class="tui-widget-header"><h2>Workspace settings</h2><span class="tui-type-meta">LOCAL</span></header>
+  <div class="tui-widget-body tui-flow">
+    <label class="grid gap-1">Workspace name <input class="tui-control tui-native-field" name="workspace" value={workspace} maxlength="64" required /></label>
+    <label class="grid gap-1">Default editor
+      <select class="tui-control tui-native-field" name="editor">
+        <option value="code" selected={editor === 'code'}>VS Code</option><option value="vim" selected={editor === 'vim'}>Vim</option><option value="zed" selected={editor === 'zed'}>Zed</option>
+      </select>
+    </label>
+    <fieldset class="tui-frame tui-cell-inset tui-flow">
+      <legend>Preferences</legend>
+      <label class="block"><input type="checkbox" name="alerts" checked={alerts} /> Show build notifications</label>
+      <label class="block"><input type="checkbox" name="telemetry" checked={telemetry} /> Include usage metrics</label>
+    </fieldset>
+    <div class="tui-inline-flow"><Button type="submit">Save settings</Button><Button type="reset" variant="secondary">Reset</Button></div>
+    <output class="tui-type-meta" aria-live="polite">No changes saved yet.</output>
+  </div>
+</form>
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('form.typeui-settings')) {
+    const status = form.querySelector('output')!;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      form.dispatchEvent(new CustomEvent('typeui:settings', { bubbles: true, detail: data }));
+      status.value = 'Saved in this sample: ' + data.get('workspace') + ' / ' + data.get('editor');
+    });
+    form.addEventListener('reset', () => { status.value = 'Original preferences restored.'; });
+  }
+</script>

@@ -1,0 +1,35 @@
+---
+interface Props { workspaces?: { name: string; slug: string; role: string }[] }
+const {workspaces = [{name:'Terminal Lab',slug:'terminal-lab',role:'Owner'},{name:'Release Desk',slug:'release-desk',role:'Editor'},{name:'Docs Review',slug:'docs-review',role:'Viewer'}]} = Astro.props;
+---
+<section class="tui-widget typeui-workspaces">
+  <header class="tui-widget-header"><h2>Workspace switcher</h2><span class="tui-type-meta">LOCAL</span></header>
+  <div class="tui-widget-body tui-flow">
+    <label class="grid gap-1">Find a workspace <input type="search" class="tui-control tui-native-field" placeholder="Name or role" /></label>
+    <ul class="tui-flow" aria-label="Workspaces">
+      {workspaces.map(({name,slug,role},i) => <li data-search={(name+' '+slug+' '+role).toLowerCase()}>
+        <button type="button" class="tui-control flex w-full justify-between gap-2 text-left aria-pressed:border-terminal-accent" data-name={name} data-workspace={slug} aria-pressed={i===0?'true':'false'}><span>{name}</span> <span class="tui-type-meta">{role}</span></button>
+      </li>)}
+    </ul>
+    <p data-empty hidden={workspaces.length > 0}>No matching workspaces.</p>
+    <output class="tui-type-meta" aria-live="polite">{workspaces[0] ? 'Active · '+workspaces[0].name : 'No workspace selected.'}</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-workspaces')) {
+    const input = root.querySelector('input')!;
+    const rows = [...root.querySelectorAll<HTMLLIElement>('li[data-search]')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('button')];
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    input.addEventListener('input', () => {
+      const query = input.value.trim().toLowerCase();
+      rows.forEach(row => { row.hidden = !row.dataset.search?.includes(query); });
+      empty.hidden = rows.some(row=>!row.hidden);
+    });
+    buttons.forEach(button => button.addEventListener('click', () => {
+      buttons.forEach(item => item.setAttribute('aria-pressed',String(button === item)));
+      root.querySelector('output')!.value = 'Active · ' + button.dataset.name;
+      root.dispatchEvent(new CustomEvent('typeui:workspace',{bubbles:true,detail:{slug:button.dataset.workspace}}));
+    }));
+  }
+</script>

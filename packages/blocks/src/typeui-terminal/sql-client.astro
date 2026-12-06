@@ -1,0 +1,52 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const seed = 'SELECT * FROM services;';
+const rows = [
+  ['edge-router','Healthy','13'], ['search-index','Healthy','21'], ['image-cache','Degraded','183'], ['job-queue','Healthy','42'],
+];
+---
+<section class="tui-widget typeui-sql">
+  <header class="tui-widget-header"><h2>Query bench</h2><span class="tui-type-meta">services.db / SAMPLE</span></header>
+  <div class="tui-widget-body tui-flow">
+    <form class="tui-flow">
+      <label class="grid gap-1">SQL query<textarea name="query" class="tui-control tui-native-field min-h-20" rows="3" spellcheck="false" required>{seed}</textarea></label>
+      <p class="tui-type-meta">Sample SELECT supports <code>WHERE status = 'healthy'</code> and <code>LIMIT 2</code>. No database connection.</p>
+      <div class="tui-inline-flow"><Button type="submit">Run query</Button><Button type="reset" variant="secondary">Reset query</Button></div>
+    </form>
+    <output aria-live="polite" class="tui-type-meta">4 rows / services</output>
+    <div class="tui-scroll-region" tabindex="0" aria-label="Query result table">
+      <table class="tui-table">
+        <thead><tr><th scope="col">Service</th><th scope="col">Status</th><th scope="col">Latency (ms)</th></tr></thead>
+        <tbody>{rows.map(([service,status,latency]) => <tr data-status={status.toLowerCase()}><th scope="row">{service}</th><td>{status}</td><td>{latency}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-sql')) {
+    const form = root.querySelector('form')!;
+    const rows = [...root.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    const output = root.querySelector('output')!;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const query = String(new FormData(form).get('query')).trim();
+      const match = /^select\s+\*\s+from\s+services(?:\s+where\s+status\s*=\s*['"](healthy|degraded)['"])?(?:\s+limit\s+(\d+))?\s*;?$/i.exec(query);
+      if (!match) {
+        rows.forEach(row => { row.hidden = true; });
+        output.value = 'Unsupported sample query. Only SELECT * FROM services is available.';
+        return;
+      }
+      const [, status, limit] = match;
+      let count = 0;
+      for (const row of rows) {
+        const show = (!status || row.dataset.status === status.toLowerCase()) && (!limit || count < Number(limit));
+        row.hidden = !show;
+        if (show) count++;
+      }
+      output.value = count + (count === 1 ? ' row' : ' rows') + ' / services';
+    });
+    form.addEventListener('reset', () => {
+      rows.forEach(row => { row.hidden = false; }); output.value = rows.length + ' rows / services';
+    });
+  }
+</script>

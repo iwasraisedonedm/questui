@@ -1,7 +1,8 @@
 import {expect,test} from '@playwright/test';
+const path=process.env.REUI_SONNER_TEST_URL??'/reference-variants/';
 const recipe=(page,n)=>page.locator('[data-variant-frame="reui-sonner-'+n+'"]');
 const notice=f=>f.locator('[data-toast-stack-items] tui-toast');
-test.beforeEach(async({page})=>await page.goto('/'));
+test.beforeEach(async({page})=>await page.goto(path,{waitUntil:'domcontentloaded'}));
 test('creates a named notice and restores focus to its trigger on dismissal',async({page})=>{
  const f=recipe(page,1),trigger=f.getByRole('button',{name:'Create sample event'});
  await trigger.press('Enter'); await expect(notice(f)).toHaveCount(1);
@@ -63,7 +64,7 @@ test('includes local reviewer avatars and does not show idle controls without sc
  await expect(f.getByRole('img',{name:'River Shaw'})).toBeVisible();
  const context=await browser.newContext({javaScriptEnabled:false});
  try{
-  const plain=await context.newPage();await plain.goto('/');
+  const plain=await context.newPage();await plain.goto(path,{waitUntil:'domcontentloaded'});
   await expect(recipe(plain,1).getByRole('button',{name:'Create sample event'})).toBeHidden();
   await expect(recipe(plain,1).getByText(/generated locally/)).toBeVisible();
  }finally{await context.close();}

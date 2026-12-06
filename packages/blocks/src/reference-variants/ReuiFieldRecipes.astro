@@ -1,0 +1,116 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import FormField from '../../../ui/src/components/FormField.astro';
+import InputGroup from '../../../ui/src/components/InputGroup.astro';
+import Input from '../../../ui/src/components/Input.astro';
+import Switch from '../../../ui/src/components/Switch.astro';
+import Slider from '../../../ui/src/components/Slider.astro';
+import OTPInput from '../../../ui/src/components/OTPInput.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Spec={mode:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'groups'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode}=spec;
+const id='reui-field-demo-'+crypto.randomUUID();
+const text=mode==='text'||mode==='settings'||mode==='responsive';
+const responsive=mode==='responsive'?'responsive':mode==='text'?'flow':'stacked';
+const checks=['Build failures','Review requests','Weekly digest'];
+const roles=['Viewer','Editor','Owner'],rights=['Read','Edit','Publish'];
+---
+<tui-reui-fields {...attributes} class:list={['field-demo',className]} data-field-recipe={mode}>
+ <form method="dialog" data-field-form aria-label="Sample form fields">
+  {mode==='groups'&&<>
+   <FormField label="Project address" forId={id+'-address'} description="A local sample URL prefix.">
+    <InputGroup label="Address parts"><span slot="before" aria-hidden="true">https://</span><Input id={id+'-address'} value="preview.example.com" aria-describedby={id+'-address-description'}/><span slot="after" aria-hidden="true">/docs</span></InputGroup>
+   </FormField>
+   <FormField label="Budget" forId={id+'-budget'}><InputGroup><span slot="before" aria-hidden="true">$</span><Input id={id+'-budget'} type="number" min="0" value="25" aria-label="Budget in dollars"/><span slot="after" aria-hidden="true">USD</span></InputGroup></FormField>
+  </>}
+  {text&&<>
+   <FormField label="Workspace name" forId={id+'-workspace'} appearance={responsive} description="Use a short title for the local example." required>
+    <Input id={id+'-workspace'} value="Design systems" required aria-describedby={id+'-workspace-description'} />
+   </FormField>
+   <FormField label="Description" forId={id+'-description'} appearance={responsive} description="Visible only in this preview.">
+    <textarea id={id+'-description'} aria-describedby={id+'-description-description'} rows="3">A sample workspace description.</textarea>
+   </FormField>
+  </>}
+  {['select','settings','responsive'].includes(mode)&&<>
+   <FormField label="Default region" forId={id+'-region'} appearance={responsive} description="The example does not provision infrastructure.">
+    <select id={id+'-region'} aria-describedby={id+'-region-description'}><option>US West</option><option>Europe</option><option>Asia Pacific</option></select>
+   </FormField>
+   {mode==='select'&&<FormField label="Default theme" forId={id+'-theme'}><select id={id+'-theme'}><option>Tokyo Night Dark</option><option>Tokyo Night Light</option></select></FormField>}
+  </>}
+  {mode==='choices'&&<>
+   <fieldset><legend>Delivery channel</legend>{['Workspace','Email','Both'].map((channel,i)=><label><input type="radio" name={id+'-delivery'} value={channel} checked={i===0}/> {channel}</label>)}</fieldset>
+   <fieldset><legend>Events</legend>{checks.map((choice,i)=><label><input type="checkbox" value={choice} checked={i===0}/> {choice}</label>)}</fieldset>
+  </>}
+  {mode==='sliders'&&<>
+   <Slider label="Sample notification level" value={60} min={0} max={100} unit="%" />
+   <Switch label="Show workspace alerts" checked appearance="outline" />
+  </>}
+  {mode==='otp'&&<section><p id={id+'-otp-note'}>Use a made-up verification code. It stays in this example.</p>
+   <OTPInput label="Sample six-digit code" length={6} entryFeedback mirror="split" required autocomplete="off" aria-describedby={id+'-otp-note'}/>
+  </section>}
+  {mode==='settings'&&<Switch label="Enable preview alerts" checked />}
+  {mode==='permissions'&&<fieldset><legend>Sample access matrix</legend><table><thead><tr><th scope="col">Role</th>{rights.map(right=><th scope="col">{right}</th>)}</tr></thead><tbody>
+   {roles.map((role,i)=><tr><th scope="row">{role}</th>{rights.map((right,j)=><td><input type="checkbox" aria-label={role+' '+right.toLowerCase()} checked={j<=i} disabled={role==='Owner'}/></td>)}</tr>)}
+  </tbody></table></fieldset>}
+  {mode==='notifications'&&<fieldset><legend>Notification preferences</legend>{checks.map((choice,i)=><Switch label={choice} checked={i<2} />)}</fieldset>}
+  {mode==='errors'&&<>
+   <FormField label="Contact email" forId={id+'-email'} required description="Use a sample address, not personal information.">
+    <Input id={id+'-email'} type="email" value="sample" required aria-invalid="true" aria-describedby={id+'-email-description '+id+'-email-error'} data-field-invalid />
+    <p data-field-error id={id+'-email-error'}>Enter a complete email address.</p>
+   </FormField>
+   <FormField label="Workspace ID" forId={id+'-slug'} description="Only lowercase letters and hyphens." required>
+    <Input id={id+'-slug'} value="Example ID" type="text" pattern="[a-z]+(?:-[a-z]+)*" required aria-invalid="true" aria-describedby={id+'-slug-description '+id+'-slug-error'} data-field-invalid/>
+    <p data-field-error id={id+'-slug-error'}>Use lowercase letters and hyphens.</p>
+   </FormField>
+  </>}
+  <div class="field-actions"><Button type="submit" hidden data-field-save size="sm">Save sample</Button><Button type="reset" variant="outline" size="sm">Reset</Button></div>
+  <p role="status" data-field-result></p>
+ </form>
+</tui-reui-fields>
+<script>
+ class TuiReuiFields extends HTMLElement {
+  private listeners?:AbortController;
+  connectedCallback(){
+   if(this.listeners)return;
+   const form=this.querySelector<HTMLFormElement>('form[data-field-form]');
+   const status=this.querySelector<HTMLElement>('[data-field-result]');
+   if(!form||!status)return;
+   this.listeners=new AbortController();const {signal}=this.listeners;
+   const button=form.querySelector<HTMLButtonElement>('[data-field-save]');if(button)button.hidden=false;
+   const update=(input:HTMLInputElement)=>{
+    const error=document.getElementById(input.id+'-error');
+    if(!error)return;error.hidden=input.validity.valid;
+    if(error.hidden)input.removeAttribute('aria-invalid');else input.setAttribute('aria-invalid','true');
+   };
+   form.addEventListener('input',event=>{
+    const input=event.target;
+    if(input instanceof HTMLInputElement&&input.hasAttribute('data-field-invalid'))update(input);
+   },{signal});
+   form.addEventListener('submit',event=>{
+    event.preventDefault();status.textContent='Sample saved locally. Nothing was sent.';
+    if(this.dataset.fieldRecipe==='otp')form.reset();
+   },{signal});
+   form.addEventListener('reset',()=>queueMicrotask(()=>{
+    form.querySelectorAll<HTMLInputElement>('[data-field-invalid]').forEach(update);
+    if(this.dataset.fieldRecipe!=='otp')status.textContent='';
+   }),{signal});
+  }
+  disconnectedCallback(){this.listeners?.abort();this.listeners=undefined;}
+ }
+ if(!customElements.get('tui-reui-fields'))customElements.define('tui-reui-fields',TuiReuiFields);
+</script>
+<style>
+ .field-demo{display:block;inline-size:min(100%,38rem);min-inline-size:0;margin-inline:auto;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .field-demo :is(form,fieldset){display:grid;gap:var(--tui-space-3);min-inline-size:0;}
+ .field-demo fieldset{border:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-2);}
+ .field-demo legend{font-weight:600;}
+ .field-demo :is(select,textarea){max-inline-size:100%;background:var(--tui-bg);color:var(--tui-fg);padding:var(--tui-space-1);border:var(--tui-geometry-border) solid var(--tui-control-line);}
+ .field-demo :is(th,td){border-block-end:var(--tui-geometry-border) solid var(--tui-line);text-align:start;padding:var(--tui-space-1);}
+ .field-demo [data-field-error]{color:var(--tui-danger);}
+ .field-actions{display:flex;flex-wrap:wrap;gap:var(--tui-space-2);}
+ .field-demo [hidden],[data-field-result]:empty{display:none;}
+</style>

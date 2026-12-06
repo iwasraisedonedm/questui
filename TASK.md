@@ -20,6 +20,29 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Questionnaire: all seven pinned form recipes.
+- [x] ReUI Bubble, Message, and Message Scroller: all 20 pinned local conversation recipes.
+- [x] ReUI Tree, Sortable, and Kanban: all 21 pinned navigation and arrangement recipes.
+- [x] ReUI Emoji Picker and Phone Input: all 16 native selection and number input recipes.
+- [x] ReUI Item and Marker: all 18 pinned row and marker recipes.
+- [x] ReUI layout controls: complete Carousel, Tabs, and Resizable (30 pinned recipes).
+- [x] ReUI Signature Pad: all 12 pinned local drawing and sample-entry flows.
+- [x] ReUI Color Picker: all 15 pinned color editor examples.
+- [x] ReUI Cascader: all 21 pinned path selection examples.
+- [x] ReUI process visuals: 42 Timeline, Trace, and Gantt examples.
+- [x] ReUI Chart: all 25 pinned bar, area, line, donut, pie, radar, and radial charts.
+- [x] ReUI Field and Command: 19 pinned native form and searchable command examples.
+- [x] ReUI Filters: all 12 pinned recipes have installers, including eight new local editors.
+- [x] ReUI Calendar and Event Calendar: 35 pinned day, range, period, localization, and local scheduling examples.
+- [x] ReUI Time Picker and Date Selector: 17 pinned native date, time, period, and timezone examples.
+- [x] ReUI value controls: 33 slider, rating, number field, and sample verification inputs use native controls.
+- [x] ReUI Dropdown Menu and Context Menu: 28 pinned keyboard-accessible menus, including nested menus and check/radio items.
+- [x] ReUI Popover and Hover Card: 19 pinned panels with native disclosure and local controls.
+- [x] ReUI dialogs and drawers: 33 pinned Alert Dialog, Dialog, Drawer, and Sheet overlays use native modal behavior.
+- [x] ReUI File Type: 15 pinned format labels and file workflows, including local resolution and export previews.
+- [x] ReUI Skeleton and Icon Stack: 16 pinned loading and decorative media patterns.
+- [x] ReUI Accordion and Collapsible: 21 pinned disclosures use native summary and details.
+- [x] ReUI Table: 17 pinned tabular examples use native captions, headers, and terminal controls.
 - [x] ReUI Sonner: 21 pinned notifications, actions, and progress examples use the canonical native ToastStack.
 - [x] ReUI Tooltip: all 16 pinned hints and interactive disclosures have native installers and previews.
 - [x] ReUI Card: all 18 pinned examples have exact native installers and previews.

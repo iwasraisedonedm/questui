@@ -1,0 +1,33 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const {branch='feature/terminal', files = [{path:'src/terminal.astro',kind:'Modified',staged:true},{path:'src/theme.css',kind:'Modified',staged:false},{path:'docs/patterns.md',kind:'Untracked',staged:false}]} = Astro.props;
+---
+<section class="tui-widget typeui-git-status">
+  <header class="tui-widget-header"><h2>Working tree</h2><code>{branch}</code></header>
+  <div class="tui-widget-body tui-flow">
+    <p class="tui-type-meta">Stage sample changes without touching a repository.</p>
+    <ul class="tui-flow">
+      {files.map((file:{path:string;kind:string;staged:boolean}) => <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-terminal-line py-1" data-staged={String(file.staged)}>
+        <div><code class="[overflow-wrap:anywhere]">{file.path}</code><p class="tui-type-meta">{file.kind} · <span data-stage-state>{file.staged?'Staged':'Not staged'}</span></p></div>
+        <Button size="sm" variant="secondary" data-path={file.path} aria-label={(file.staged?'Unstage ':'Stage ')+file.path}>{file.staged?'Unstage':'Stage'}</Button>
+      </li>)}
+    </ul>
+    <output aria-live="polite" class="tui-type-meta">{files.filter((file:{staged:boolean})=>file.staged).length} staged</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-git-status')) {
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-path]')) {
+      button.addEventListener('click', () => {
+        const row = button.closest('li')!;
+        const staged = row.dataset.staged !== 'true';
+        row.dataset.staged = String(staged);
+        const action = staged ? 'Unstage' : 'Stage';
+        button.textContent = action;
+        button.setAttribute('aria-label', action + ' ' + button.dataset.path);
+        row.querySelector('[data-stage-state]')!.textContent = staged ? 'Staged' : 'Not staged';
+        root.querySelector('output')!.value = root.querySelectorAll('[data-staged="true"]').length + ' staged';
+      });
+    }
+  }
+</script>

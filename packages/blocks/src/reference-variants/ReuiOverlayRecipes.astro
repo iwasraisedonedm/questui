@@ -1,0 +1,151 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Dialog from '../../../ui/src/components/Dialog.astro';
+import Drawer from '../../../ui/src/components/Drawer.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'confirm',family:'alert-dialog'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const id='reui-overlay-'+crypto.randomUUID();
+type Alert={heading:string;description:string;action:string;cancel?:string;icon?:string;danger?:boolean};
+const alerts:Record<string,Alert>={
+ confirm:{heading:'Confirm sample action',description:'Continue with the local example? No external data will change.',action:'Continue'},
+ small:{heading:'Apply changes?',description:'Apply the sample settings to this preview.',action:'Apply'},
+ icon:{heading:'Review security setting',description:'Read the sample security change before continuing.',action:'Acknowledge',icon:'◆'},
+ smallIcon:{heading:'Update available',description:'A new version is ready in the local demo.',action:'Review update',icon:'↑'},
+ delete:{heading:'Delete sample record?',description:'This is a destructive-action preview. Nothing outside the example will be deleted.',action:'Delete sample',danger:true},
+ nested:{heading:'Discard draft?',description:'Discard only the local draft preview and return to the editor.',action:'Discard sample',cancel:'Keep editing',danger:true},
+ success:{heading:'Sample check complete',description:'The preview finished checking its local inputs.',action:'Done',cancel:'Close',icon:'✓'},
+ deactivate:{heading:'Deactivate sample account?',description:'This preview does not affect a real account or its data.',action:'Deactivate sample',danger:true},
+ unsaved:{heading:'Leave without saving?',description:'The sample workspace includes edits that have not been applied.',action:'Discard changes',cancel:'Keep editing',danger:true},
+ receipt:{heading:'E-ticket receipt',description:'Review the sample order receipt without contacting an external service.',action:'Done',cancel:'Close',icon:'▤'},
+ update:{heading:'System update available',description:'Review the sample update, then choose whether to continue.',action:'Continue sample',cancel:'Later',icon:'↑'},
+ billing:{heading:'Sample billing notice',description:'Your example plan is near its usage limit. There is no charge.',action:'Acknowledge',icon:'!'},
+ logout:{heading:'End sample session?',description:'This demo does not sign you out of any service.',action:'End sample',cancel:'Stay here'},
+ audit:{heading:'Security audit summary',description:'Review the results of this local demonstration audit.',action:'Acknowledge',icon:'◆'},
+};
+const configs:Record<string,{title:string;description:string;trigger:string}>={
+ profile:{title:'Edit sample profile',description:'Update the display values for this example.',trigger:'Edit profile'},
+ scroll:{title:'Read sample policies',description:'Scroll through the overview, then return to the workspace.',trigger:'Read policies'},
+ sticky:{title:'Review before saving',description:'The action bar remains visible while the details scroll.',trigger:'Review settings'},
+ noClose:{title:'Choose how to proceed',description:'The footer has the close action; there is no header close button.',trigger:'Open close-free header'},
+ customClose:{title:'Preview details',description:'Return using the named footer action.',trigger:'Open custom close example'},
+ full:{title:'Full workspace preview',description:'This modal fills the viewport while keeping a clear exit.',trigger:'Open full-screen preview'},
+ destructive:{title:'Remove sample item?',description:'Confirming changes only the current local example.',trigger:'Review sample removal'},
+ cookies:{title:'Manage sample cookie preferences',description:'This demonstration will not set cookies or contact any provider.',trigger:'Review sample cookies'},
+ keys:{title:'Keyboard shortcuts',description:'Reference shortcuts for the sample workspace.',trigger:'Show shortcuts'},
+ wide:{title:'Complete sample setup',description:'Continue with a full-width action button.',trigger:'Open setup'},
+};
+const config=configs[mode]??configs.profile;
+const alert=alerts[mode]??alerts.confirm;
+const sides=['top','right','bottom','left'] as const;
+const activeSides=mode==='sides'?sides:mode==='left'||mode==='right'||mode==='top'?[mode] as const:
+ family==='sheet'?['right'] as const:['bottom'] as const;
+const panel=family==='drawer'||family==='sheet';
+const allowsScroll=['scroll','sticky','full'].includes(mode);
+const copy=['Setup','Keyboard access','Local data','Review policy','Naming conventions','Workspace access','Theme options','Export controls',
+ 'Sample sessions','Notification settings','Navigation labels','Archive rules','Clear choices','Reference links'];
+---
+<tui-reui-overlays {...attributes} class:list={['overlay-demo',className]} data-overlay-mode={mode} data-overlay-family={family}>
+ {family==='alert-dialog' ? (
+  mode==='nested' ? (
+   <Dialog title="Edit sample note" trigger="Open draft editor" id={id+'-outer'} description="Edit the local example, or review the discard prompt.">
+    <label>Draft note <textarea>Sample workspace note</textarea></label>
+    <Dialog variant="alert" id={id+'-inner'} title={alert.heading} description={alert.description} trigger="Review discard" closeLabel={alert.cancel} class="recipe-alert">
+     <form slot="action" method="dialog"><Button type="submit" variant="danger" value="confirm">{alert.action}</Button></form>
+    </Dialog>
+    <form method="dialog" class="actions"><Button type="submit" variant="outline" value="cancel">Close editor</Button></form>
+   </Dialog>
+  ) : (
+   <Dialog variant="alert" id={id} title={alert.heading} description={alert.description} trigger={mode==='delete'?'Review deletion':'Open '+alert.heading.toLowerCase().replace(/[?]$/,'')} closeLabel={alert.cancel} class={['recipe-alert',['small','smallIcon'].includes(mode)&&'compact-alert'].filter(Boolean).join(' ')}>
+    {alert.icon&&<span aria-hidden="true" class="alert-glyph">{alert.icon}</span>}
+    {mode==='receipt'&&<dl class="metadata"><dt>Reference</dt><dd>Q-1042</dd><dt>Seat</dt><dd>B12</dd><dt>Total</dt><dd>$24.00</dd></dl>}
+    {mode==='billing'&&<label>Sample usage <meter min="0" max="100" value="90">90%</meter></label>}
+    {mode==='audit'&&<ul class="checks"><li><Badge tone="success">Passed</Badge> Access review</li><li><Badge tone="warning">Review</Badge> Session policy</li></ul>}
+    <form slot="action" method="dialog"><Button type="submit" variant={alert.danger?'danger':'primary'} value="confirm">{alert.action}</Button></form>
+   </Dialog>
+  )
+ ) : panel ? (
+  <div class="panel-triggers">
+   {activeSides.map(side=><Drawer side={side} id={id+'-'+side} title={mode==='profile'?'Edit sample profile':mode==='noClose'?'Review panel':mode==='scroll'?'Review panel notes':'Workspace panel: '+side}
+    trigger={mode==='profile'?'Edit profile':mode==='scroll'?'Open scrollable panel':mode==='noClose'?'Open simple sheet':'Open '+side+' panel'}
+    description="This panel is scoped to the local example." class={mode==='noClose'?'hide-header-close':''}>
+    {mode==='profile'&&<div class="fields"><label>Display name <input type="text" value="Morgan Kim" /></label><label>Username <input type="text" value="morgan" /></label></div>}
+    {mode==='scroll'&&<section class="panel-copy" aria-label="Scrollable notes" tabindex="0">{copy.map(label=><p><strong>{label}.</strong> These notes are for the sample workspace and require no external connection.</p>)}</section>}
+    <form method="dialog" class="actions"><Button type="submit" variant={mode==='profile'?'primary':'outline'} value={mode==='profile'?'confirm':'cancel'}>{mode==='profile'?'Save sample profile':'Close panel'}</Button></form>
+   </Drawer>)}
+  </div>
+ ) : (
+   <Dialog id={id} title={config.title} description={config.description} trigger={config.trigger} initialFocus={allowsScroll||mode==='keys'?'heading':undefined}
+    class={['recipe-dialog',['noClose','customClose'].includes(mode)&&'hide-header-close',mode==='full'&&'fullscreen-dialog'].filter(Boolean).join(' ')}>
+    {mode==='profile'&&<div class="fields"><label>Display name <input type="text" value="Morgan Kim" /></label><label>Username <input type="text" value="morgan" /></label></div>}
+    {allowsScroll&&<section class="panel-copy" aria-label="Scrollable details" tabindex="0">{copy.map(label=><p><strong>{label}.</strong> Review this section of the local policy specimen.</p>)}</section>}
+    {mode==='cookies'&&<fieldset class="fields"><legend>Sample preferences</legend><label><input type="checkbox" checked disabled /> Essential (required)</label><label><input type="checkbox" /> Analytics</label><label><input type="checkbox" /> Personalization</label></fieldset>}
+    {mode==='keys'&&<dl class="metadata"><dt>Open help</dt><dd><kbd>?</kbd></dd><dt>Dismiss a dialog</dt><dd><kbd>Esc</kbd></dd><dt>Move between actions</dt><dd><kbd>Tab</kbd></dd></dl>}
+    <form method="dialog" class:list={['actions',mode==='sticky'&&'sticky-actions',mode==='wide'&&'wide-action']}>
+     {['profile','destructive','cookies'].includes(mode)&&<Button type="submit" variant="outline" value="cancel">{mode==='cookies'?'Use essentials only':'Cancel'}</Button>}
+     <Button type="submit" variant={mode==='destructive'?'danger':'primary'} value={['profile','sticky','destructive','cookies','wide'].includes(mode)?'confirm':'cancel'}>
+       {mode==='profile'?'Save sample profile':mode==='sticky'?'Apply settings':mode==='destructive'?'Remove sample':mode==='cookies'?'Save preferences':mode==='customClose'?'Return to preview':mode==='wide'?'Finish sample setup':'Close'}
+     </Button>
+    </form>
+   </Dialog>
+ )}
+ <p class="overlay-result" data-overlay-result role="status"></p>
+</tui-reui-overlays>
+<script>
+ class TuiReuiOverlays extends HTMLElement {
+  private listeners?:AbortController;
+  connectedCallback(){
+   if(this.listeners)return;
+   this.listeners=new AbortController();const {signal}=this.listeners;
+   const result=this.querySelector('[data-overlay-result]');
+   const invokers=new WeakMap<HTMLDialogElement,HTMLElement>();
+   this.addEventListener('click',event=>{
+    if(!(event.target instanceof Element))return;
+    const opener=event.target.closest<HTMLButtonElement>('[commandfor]');
+    const target=opener&&document.getElementById(opener.getAttribute('commandfor')??'');
+    if(opener&&target instanceof HTMLDialogElement&&this.contains(target)&&!target.open){
+      target.returnValue='';
+      invokers.set(target,opener);
+      if(result)result.textContent='';
+    }
+   },{signal});
+   this.addEventListener('close',event=>{
+    const dialog=event.target;
+    if(!(dialog instanceof HTMLDialogElement))return;
+    if(result&&dialog.returnValue==='confirm')result.textContent='Confirmed in this example. Nothing was sent.';
+    const opener=invokers.get(dialog);
+    invokers.delete(dialog);
+    const active=document.activeElement;
+    if(opener?.isConnected&&(active===document.body||dialog.contains(active)))opener.focus();
+   },{signal,capture:true});
+  }
+  disconnectedCallback(){this.listeners?.abort();this.listeners=undefined;}
+ }
+ if(!customElements.get('tui-reui-overlays'))customElements.define('tui-reui-overlays',TuiReuiOverlays);
+</script>
+<style>
+ .overlay-demo { display:grid; justify-items:center; gap:var(--tui-space-2); padding:var(--tui-space-3); min-inline-size:0; color:var(--tui-fg); }
+ .overlay-demo :global(.recipe-alert.compact-alert){inline-size:min(calc(100% - var(--tui-space-4)),24rem);}
+ .overlay-demo :global(.fullscreen-dialog){inline-size:100dvw;block-size:100dvh;max-inline-size:none;max-block-size:none;margin:0;}
+ .overlay-demo :global(.hide-header-close > .tui-dialog__header form){display:none;}
+ .panel-triggers,.actions{display:flex;flex-wrap:wrap;gap:var(--tui-space-2);justify-content:end;}
+ .actions{margin-block-start:var(--tui-space-3);}
+ .wide-action :global(button){inline-size:100%;}
+ .sticky-actions{position:sticky;inset-block-end:0;background:var(--tui-panel);padding-block:var(--tui-space-2);border-block-start:var(--tui-geometry-border) solid var(--tui-line);}
+ .panel-copy{overflow:auto;max-block-size:min(46dvh,22rem);padding:var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-line);}
+ .panel-copy p+p{margin-block-start:var(--tui-space-3);}
+ .fields{display:grid;gap:var(--tui-space-2);margin-block-start:var(--tui-space-2);}
+ .fields label{display:grid;gap:var(--tui-space-1);}
+ .fields label:has(input[type=checkbox]){display:flex;}
+ .overlay-demo :is(input:not([type=checkbox]),textarea){display:block;max-inline-size:100%;border:var(--tui-geometry-border) solid var(--tui-control-line);padding:var(--tui-space-2);background:var(--tui-bg);color:var(--tui-fg);}
+ .overlay-demo input[type=checkbox],.overlay-demo meter{accent-color:var(--tui-accent);}
+ .metadata{margin-block:var(--tui-space-2);display:grid;grid-template-columns:1fr auto;gap:var(--tui-space-2);}
+ .checks li{display:flex;gap:var(--tui-space-2);margin-block:var(--tui-space-1);}
+ .alert-glyph,kbd{display:inline-grid;place-items:center;padding:var(--tui-space-1) var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-raised);}
+ .overlay-result:empty{margin:0;}
+</style>

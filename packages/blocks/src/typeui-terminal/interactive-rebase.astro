@@ -1,0 +1,44 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const commits = [['4e9a012','Set up terminal shell'],['7b21ce4','Add keyboard navigation'],['ca73f85','Render empty queue state'],['39ac0c2','Update preview docs']];
+---
+<section class="tui-widget typeui-rebase">
+  <header class="tui-widget-header"><h2>Interactive rebase</h2><span class="tui-type-meta">4 SAMPLE COMMITS</span></header>
+  <div class="tui-widget-body tui-flow">
+    <form class="tui-flow">
+      <ol class="tui-flow" data-rebase-list>
+        {commits.map(([sha,title]) => <li class="flex flex-wrap items-center gap-2 border-b border-terminal-line py-1" data-sha={sha}>
+          <select class="tui-control tui-native-field w-auto" aria-label={'Action for ' + sha}><option>pick</option><option>reword</option><option>squash</option><option>drop</option></select>
+          <span class="min-w-0 flex-1 wrap-anywhere"><code>{sha}</code> {title}</span>
+          <Button size="sm" variant="quiet" data-move="up" aria-label={'Move ' + sha + ' up'}>↑</Button>
+          <Button size="sm" variant="quiet" data-move="down" aria-label={'Move ' + sha + ' down'}>↓</Button>
+        </li>)}
+      </ol>
+      <Button type="submit">Preview todo</Button>
+    </form>
+    <pre class="tui-scroll-region" tabindex="0" aria-label="Rebase todo preview"><output aria-live="polite">No Git command will be executed.</output></pre>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-rebase')) {
+    const list = root.querySelector('ol')!;
+    const output = root.querySelector('output')!;
+    for (const button of list.querySelectorAll<HTMLButtonElement>('[data-move]')) {
+      button.addEventListener('click', () => {
+        const row = button.closest('li')!;
+        const peer = button.dataset.move === 'up' ? row.previousElementSibling : row.nextElementSibling;
+        if (!peer) { output.value = 'Commit already at the edge of the list.'; return; }
+        if (button.dataset.move === 'up') peer.before(row); else peer.after(row);
+        button.focus(); output.value = 'Moved ' + row.dataset.sha + ' ' + button.dataset.move + '.';
+      });
+    }
+    root.querySelector('form')!.addEventListener('submit', event => {
+      event.preventDefault();
+      const lines = [...list.querySelectorAll('li')].map(row => ({ mode:row.querySelector('select')!.value, sha:row.dataset.sha }));
+      const first = lines.find(line => line.mode !== 'drop');
+      output.value = !first ? 'Keep at least one sample commit.' :
+        first.mode === 'squash' ? 'The first retained commit cannot be squashed.' :
+        lines.map(({mode,sha}) => mode + ' ' + sha).join('\n');
+    });
+  }
+</script>

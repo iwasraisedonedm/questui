@@ -1,6 +1,7 @@
 import {expect,test} from '@playwright/test';
+const path=process.env.REUI_TOOLTIP_TEST_URL??'/reference-variants/';
 const recipe=(page,n)=>page.locator('[data-variant-frame="reui-tooltip-'+n+'"]');
-test.beforeEach(async({page})=>{await page.goto('/');await page.waitForFunction(()=>!document.querySelector('[data-tooltip-recipe="basic"] [data-tui-tooltip]').hasAttribute('tabindex'));});
+test.beforeEach(async({page})=>{await page.goto(path,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!document.querySelector('[data-tooltip-recipe="basic"] [data-tui-tooltip]').hasAttribute('tabindex'));});
 test('focus, accessible description and Escape keep focus on the trigger',async({page})=>{
  const f=recipe(page,1); const button=f.getByRole('button',{name:'Add to library'}); const tip=f.locator('[role=tooltip]');
  await expect(tip).toBeHidden(); await button.focus(); await expect(tip).toBeVisible();
@@ -38,7 +39,7 @@ test('actionable information uses keyboard-accessible native disclosures',async(
 test('no JavaScript leaves native links and disabled hints available',async({browser})=>{
  const context=await browser.newContext({javaScriptEnabled:false});
  try {
-  const page=await context.newPage(); await page.goto('/');
+  const page=await context.newPage(); await page.goto(path,{waitUntil:'domcontentloaded'});
   const panel=recipe(page,10); await panel.locator('summary').press('Enter');
   await expect(panel.getByRole('link',{name:'Compare sample plans'})).toBeVisible();
   const f=recipe(page,12); await f.getByRole('group',{name:'Why deletion is disabled'}).focus();

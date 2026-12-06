@@ -21,6 +21,30 @@ import { hamurPickerPresets } from '../../../../packages/blocks/src/reference-va
 import { hamurChoicePresets } from '../../../../packages/blocks/src/reference-variants/hamur-choice-presets.mjs';
 import { hamurFieldPresets } from '../../../../packages/blocks/src/reference-variants/hamur-field-presets.mjs';
 import { deliveryPresets } from '../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
+import { reuiQuestionnaireRecipes } from '../../../../packages/blocks/src/reference-variants/reui-questionnaire-recipes.mjs';
+import { reuiConversationRecipes } from '../../../../packages/blocks/src/reference-variants/reui-conversation-recipes.mjs';
+import { reuiArrangeRecipes } from '../../../../packages/blocks/src/reference-variants/reui-arrange-recipes.mjs';
+import { reuiAccessoryRecipes } from '../../../../packages/blocks/src/reference-variants/reui-accessory-recipes.mjs';
+import { reuiItemRecipes } from '../../../../packages/blocks/src/reference-variants/reui-item-recipes.mjs';
+import { reuiLayoutRecipes } from '../../../../packages/blocks/src/reference-variants/reui-layout-recipes.mjs';
+import { reuiSignatureRecipes } from '../../../../packages/blocks/src/reference-variants/reui-signature-recipes.mjs';
+import { reuiColorRecipes } from '../../../../packages/blocks/src/reference-variants/reui-color-recipes.mjs';
+import { reuiCascaderRecipes } from '../../../../packages/blocks/src/reference-variants/reui-cascader-recipes.mjs';
+import { reuiProcessRecipes } from '../../../../packages/blocks/src/reference-variants/reui-process-presets.mjs';
+import { reuiCommandRecipes } from '../../../../packages/blocks/src/reference-variants/reui-command-recipes.mjs';
+import { reuiChartRecipes } from '../../../../packages/blocks/src/reference-variants/reui-chart-presets.mjs';
+import { reuiFieldRecipes } from '../../../../packages/blocks/src/reference-variants/reui-field-recipes.mjs';
+import { reuiFilterRecipes } from '../../../../packages/blocks/src/reference-variants/reui-filter-recipes.mjs';
+import { reuiCalendarRecipes } from '../../../../packages/blocks/src/reference-variants/reui-calendar-presets.mjs';
+import { reuiTemporalRecipes } from '../../../../packages/blocks/src/reference-variants/reui-temporal-presets.mjs';
+import { reuiValueRecipes } from '../../../../packages/blocks/src/reference-variants/reui-value-presets.mjs';
+import { reuiMenuRecipes } from '../../../../packages/blocks/src/reference-variants/reui-menu-presets.mjs';
+import { reuiPopoverRecipes } from '../../../../packages/blocks/src/reference-variants/reui-popover-presets.mjs';
+import { reuiOverlayRecipes } from '../../../../packages/blocks/src/reference-variants/reui-overlay-presets.mjs';
+import { reuiFileTypeRecipes } from '../../../../packages/blocks/src/reference-variants/reui-file-type-presets.mjs';
+import { reuiVisualRecipes } from '../../../../packages/blocks/src/reference-variants/reui-visual-presets.mjs';
+import { reuiExpanderRecipes } from '../../../../packages/blocks/src/reference-variants/reui-expander-presets.mjs';
+import { reuiTableRecipes } from '../../../../packages/blocks/src/reference-variants/reui-table-presets.mjs';
 import { reuiSonnerRecipes } from '../../../../packages/blocks/src/reference-variants/reui-sonner-presets.mjs';
 import { reuiTooltipRecipes } from '../../../../packages/blocks/src/reference-variants/reui-tooltip-presets.mjs';
 import { reuiCardRecipes } from '../../../../packages/blocks/src/reference-variants/reui-card-presets.mjs';
@@ -109,6 +133,30 @@ export const variantRecipes = [
   ...hamurChoicePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFieldPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...deliveryPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
+  ...reuiQuestionnaireRecipes.map(preset=>({...preset,reuiQuestionnaire:true,name:'variant-'+preset.id})),
+  ...reuiConversationRecipes.map(preset=>({...preset,reuiConversation:true,name:'variant-'+preset.id})),
+  ...reuiArrangeRecipes.map(preset=>({...preset,reuiArrange:true,name:'variant-'+preset.id})),
+  ...reuiAccessoryRecipes.map(preset=>({...preset,reuiAccessory:true,name:'variant-'+preset.id})),
+  ...reuiItemRecipes.map(preset=>({...preset,reuiItem:true,name:'variant-'+preset.id})),
+  ...reuiLayoutRecipes.map(preset=>({...preset,reuiLayout:true,name:'variant-'+preset.id})),
+  ...reuiSignatureRecipes.map(preset=>({...preset,reuiSignature:true,name:'variant-'+preset.id})),
+  ...reuiColorRecipes.map(preset=>({...preset,reuiColor:true,name:'variant-'+preset.id})),
+  ...reuiCascaderRecipes.map(preset=>({...preset,reuiCascader:true,name:'variant-'+preset.id})),
+  ...reuiProcessRecipes.map(preset=>({...preset,reuiProcess:true,name:'variant-'+preset.id})),
+  ...reuiCommandRecipes.map(preset=>({...preset,reuiCommand:true,name:'variant-'+preset.id})),
+  ...reuiChartRecipes.map(preset=>({...preset,reuiChart:true,name:'variant-'+preset.id})),
+  ...reuiFieldRecipes.map(preset=>({...preset,reuiField:true,name:'variant-'+preset.id})),
+  ...reuiFilterRecipes.map(preset=>({...preset,reuiFilter:true,name:'variant-'+preset.id})),
+  ...reuiCalendarRecipes.map(preset=>({...preset,reuiCalendar:true,name:'variant-'+preset.id})),
+  ...reuiTemporalRecipes.map(preset=>({...preset,reuiTemporal:true,name:'variant-'+preset.id})),
+  ...reuiValueRecipes.map(preset=>({...preset,reuiValue:true,name:'variant-'+preset.id})),
+  ...reuiMenuRecipes.map(preset=>({...preset,reuiMenu:true,name:'variant-'+preset.id})),
+  ...reuiPopoverRecipes.map(preset=>({...preset,reuiPopover:true,name:'variant-'+preset.id})),
+  ...reuiOverlayRecipes.map(preset=>({...preset,reuiOverlay:true,name:'variant-'+preset.id})),
+  ...reuiFileTypeRecipes.map(preset=>({...preset,reuiFileType:true,name:'variant-'+preset.id})),
+  ...reuiVisualRecipes.map(preset=>({...preset,reuiVisual:true,name:'variant-'+preset.id})),
+  ...reuiExpanderRecipes.map(preset=>({...preset,reuiExpander:true,name:'variant-'+preset.id})),
+  ...reuiTableRecipes.map(preset=>({...preset,reuiTable:true,name:'variant-'+preset.id})),
   ...reuiSonnerRecipes.map(preset=>({...preset,reuiSonner:true,name:'variant-'+preset.id})),
   ...reuiTooltipRecipes.map(preset=>({...preset,reuiTooltip:true,name:'variant-'+preset.id})),
   ...reuiCardRecipes.map(preset=>({...preset,reuiCard:true,name:'variant-'+preset.id})),
@@ -180,6 +228,16 @@ export function referenceVariantDescriptor(recipe) {
   const hamurHint = 'hamurHint' in recipe;
   const hamurWorkspace = 'hamurWorkspace' in recipe;
   const hamurCloseout = 'hamurCloseout' in recipe;
+  const reuiQuestionnaire = 'reuiQuestionnaire' in recipe;
+  const reuiConversation = 'reuiConversation' in recipe;
+  const reuiArrange = 'reuiArrange' in recipe;
+  const reuiAccessory = 'reuiAccessory' in recipe;
+  const reuiItem = 'reuiItem' in recipe;
+  const reuiLayout = 'reuiLayout' in recipe;
+  const reuiSignature = 'reuiSignature' in recipe;
+  const reuiColor = 'reuiColor' in recipe;
+  const reuiCascader = 'reuiCascader' in recipe;
+  const reuiProcess = 'reuiProcess' in recipe;
   const reuiScroll = 'reuiScroll' in recipe;
   const reuiStepper = 'reuiStepper' in recipe;
   const reuiSelect = 'reuiSelect' in recipe;
@@ -193,6 +251,20 @@ export function referenceVariantDescriptor(recipe) {
   const reuiIconTile = 'reuiIconTile' in recipe;
   const reuiCode = 'reuiCode' in recipe;
   const reuiFrame = 'reuiFrame' in recipe;
+  const reuiCommand = 'reuiCommand' in recipe;
+  const reuiChart = 'reuiChart' in recipe;
+  const reuiField = 'reuiField' in recipe;
+  const reuiFilter = 'reuiFilter' in recipe;
+  const reuiCalendar = 'reuiCalendar' in recipe;
+  const reuiTemporal = 'reuiTemporal' in recipe;
+  const reuiValue = 'reuiValue' in recipe;
+  const reuiMenu = 'reuiMenu' in recipe;
+  const reuiPopover = 'reuiPopover' in recipe;
+  const reuiOverlay = 'reuiOverlay' in recipe;
+  const reuiFileType = 'reuiFileType' in recipe;
+  const reuiVisual = 'reuiVisual' in recipe;
+  const reuiExpander = 'reuiExpander' in recipe;
+  const reuiTable = 'reuiTable' in recipe;
   const reuiSonner = 'reuiSonner' in recipe;
   const reuiTooltip = 'reuiTooltip' in recipe;
   const reuiCard = 'reuiCard' in recipe;
@@ -216,7 +288,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay || reuiPopover || reuiMenu || reuiValue || reuiTemporal || reuiCalendar || reuiCommand || reuiField || reuiChart || reuiFilter || reuiProcess || reuiCascader || reuiColor || reuiSignature || reuiLayout || reuiItem || reuiAccessory || reuiArrange || reuiConversation || reuiQuestionnaire ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -227,6 +299,30 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : reuiQuestionnaire ? 'An original terminal guided form example.'
+      : reuiConversation ? 'An original terminal chat or scroll example.'
+      : reuiArrange ? 'An original terminal tree, sortable list, or board.'
+      : reuiAccessory ? 'An original terminal phone or symbol input.'
+      : reuiItem ? 'An original terminal item or status marker.'
+      : reuiLayout ? 'An original native terminal layout interaction.'
+      : reuiSignature ? 'An original terminal sample signature editor.'
+      : reuiColor ? 'An original terminal color control example.'
+      : reuiCascader ? 'An original terminal path selection example.'
+      : reuiProcess ? 'An original terminal timeline, trace, or planning layout.'
+      : reuiCommand ? 'An original terminal command palette demo.'
+      : reuiChart ? 'An original terminal data visualization.'
+      : reuiField ? 'An original terminal field layout or form example.'
+      : reuiFilter ? 'An original terminal filter editor using local sample data.'
+      : reuiCalendar ? 'An original native terminal calendar or event workflow.'
+      : reuiTemporal ? 'An original terminal date or time picker.'
+      : reuiValue ? 'An original terminal input or rating example.'
+      : reuiMenu ? 'An original terminal menu using native popover and keyboard behavior.'
+      : reuiPopover ? 'An original native terminal popover or hover preview.'
+      : reuiOverlay ? 'An original native terminal overlay or confirmation.'
+      : reuiFileType ? 'An original native terminal file label or file workflow.'
+      : reuiVisual ? 'An original terminal loading or icon stack composition.'
+      : reuiExpander ? 'An original native terminal disclosure recipe.'
+      : reuiTable ? 'An original native terminal data table.'
       : reuiSonner ? 'An original terminal notification composition.'
       : reuiTooltip ? 'An original native terminal contextual hint or disclosure.'
       : reuiCard ? 'An original native terminal card composition.'
@@ -278,6 +374,471 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('reuiQuestionnaire' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiQuestionnaireRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'guided'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Questionnaire recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Questionnaire']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original))||!files.length)throw Error('Missing Questionnaire dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+
+  if ('reuiConversation' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiConversationRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'alignment',family:'bubble'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Conversation recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Message', 'ChatMessage', 'MessageScroller', 'Avatar', 'Badge', 'Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original))||!files.length)throw Error('Missing Conversation dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+
+  if ('reuiArrange' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiArrangeRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'tree'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Arrange recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['TreeView', 'KanbanBoard', 'Button', 'Badge']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original))||!files.length)throw Error('Missing Arrange dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+
+  if ('reuiAccessory' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiAccessoryRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'phone-input'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Accessory recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['PhoneInput', 'EmojiPicker', 'Badge', 'Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original))||!files.length)throw Error('Missing Accessory dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+
+  if ('reuiItem' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiItemRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'variants',family:'item'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Item recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Avatar', 'Badge', 'Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original))||!files.length)throw Error('Missing Item dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+
+  if ('reuiLayout' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiLayoutRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'carousel'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Layout recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Carousel', 'Tabs', 'PanelGroup', 'Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original))||!files.length)throw Error('Missing Layout dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+
+  if ('reuiSignature' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiSignatureRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'pinned'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Signature recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const helper='ReuiSignatureSurface.astro';
+    let body=await readFile(resolve(root,source+helper),'utf8');
+    const helperTarget=posix.join(posix.dirname(entry.target),helper);
+    const closure=[];
+    for(const name of ['Dialog', 'Button', 'Badge']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original)&&!body.includes(original))||!files.length)throw Error('Missing Signature dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+      body=body.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},{path:source+helper,target:helperTarget,type:'registry:file',content:body},...closure]};
+  }
+
+  if ('reuiColor' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiColorRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'inline'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Color recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const helper='ReuiColorPanel.astro';
+    let body=await readFile(resolve(root,source+helper),'utf8');
+    const helperTarget=posix.join(posix.dirname(entry.target),helper);
+    const closure=[];
+    for(const name of ['Popover', 'ColorPicker', 'ColorField', 'ColorChannels', 'Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original)&&!body.includes(original))||!files.length)throw Error('Missing Color dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+      body=body.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},{path:source+helper,target:helperTarget,type:'registry:file',content:body},...closure]};
+  }
+
+  if ('reuiCascader' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiCascaderRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'attribute'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Cascader recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Cascader', 'Popover', 'Avatar', 'Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original))||!files.length)throw Error('Missing Cascader dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+
+  if ('reuiProcess' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiProcessRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'timeline',title:'Basic'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Process recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const helper='reui-process-data.mjs';
+    let body=await readFile(resolve(root,source+helper),'utf8');
+    const helperTarget=posix.join(posix.dirname(entry.target),helper);
+    const closure=[];
+    for(const name of ['Timeline', 'AgentTrace', 'GanttChart', 'Button', 'Avatar', 'Badge']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original)&&!body.includes(original))||!files.length)throw Error('Missing Process dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+      body=body.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},{path:source+helper,target:helperTarget,type:'registry:file',content:body},...closure]};
+  }
+
+  if ('reuiFileType' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiFileTypeRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'common'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing File Type recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const helper='reui-file-labels.ts';
+    const closure=[{path:source+helper,target:posix.join(posix.dirname(entry.target),helper),type:'registry:file',
+      content:await readFile(resolve(root,source+helper),'utf8')}];
+    for(const name of ['Button','Badge']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing File Type dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiCalendar' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiCalendarRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'calendar'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Calendar recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const helper='ReuiCalendarPane.astro';
+    let body=await readFile(resolve(root,source+helper),'utf8');
+    const helperTarget=posix.join(posix.dirname(entry.target),helper);
+    const closure=[];
+    for(const name of ['Popover','Calendar','RangeCalendar','DatePicker','PeriodCalendar','TimeRangePicker','Button','Badge','Dialog']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original)&&!body.includes(original))||!files.length)throw Error('Missing Calendar dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+      body=body.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},{path:source+helper,target:helperTarget,type:'registry:file',content:body},...closure]};
+  }
+  if ('reuiChart' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiChartRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'bars'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Chart recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['BarChart','AreaChart','SeriesChart','DonutChart','PieChart','RadarChart']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Chart dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiCommand' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiCommandRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Command recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['CommandPalette']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Command dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiField' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiFieldRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'groups'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Field recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['FormField','InputGroup','Input','Switch','Slider','OTPInput','Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Field dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiFilter' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiFilterRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'nested'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Filter recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Avatar','Badge','Button','Slider']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Filter dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiValue' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiValueRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'slider'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Value recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Slider','Rating','RatingDisplay','NumberInput','OTPInput','Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Value dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiTemporal' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiTemporalRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'inline',family:'time-picker'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Temporal recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const helper='ReuiTemporalFields.astro';
+    let body=await readFile(resolve(root,source+helper),'utf8');
+    const helperTarget=posix.join(posix.dirname(entry.target),helper);
+    const closure=[];
+    for(const name of ['Popover','Dialog','TimePicker','TimeRangePicker','DatePicker','Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original)&&!body.includes(original))||!files.length)throw Error('Missing Temporal dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+      body=body.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},{path:source+helper,target:helperTarget,type:'registry:file',content:body},...closure]};
+  }
+  if ('reuiValue' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiValueRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'slider'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Value recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Slider','Rating','RatingDisplay','NumberInput','OTPInput','Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Value dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiPopover' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiPopoverRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'popover'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Popover recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const helper='ReuiPopoverBody.astro';
+    let body=await readFile(resolve(root,source+helper),'utf8');
+    const helperTarget=posix.join(posix.dirname(entry.target),helper);
+    const closure=[];
+    for(const name of ['Popover','Dialog','Avatar','Badge','Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original)&&!body.includes(original))||!files.length)throw Error('Missing Popover dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+      body=body.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},{path:source+helper,target:helperTarget,type:'registry:file',content:body},...closure]};
+  }
+  if ('reuiValue' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiValueRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'slider'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Value recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Slider','Rating','RatingDisplay','NumberInput','OTPInput','Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Value dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiMenu' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiMenuRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'dropdown-menu'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Menu recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Menu','ContextMenu','Dialog','Avatar']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Menu dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiOverlay' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiOverlayRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'confirm',family:'alert-dialog'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Overlay recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Dialog','Drawer','Button','Badge']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Overlay dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiVisual' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiVisualRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'avatar',family:'skeleton'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Visual recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Skeleton','EmptyState','Badge','Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Visual dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiExpander' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiExpanderRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'single',family:'accordion'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Expander recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Accordion','Badge','Avatar']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Expander dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiTable' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiTableRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {caption:'Sample records',headers:['Record','Value'],rows:[['Index','Example']]} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Table recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Table','Badge','Avatar']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Table dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
   if ('reuiSonner' in recipe) {
     const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
     const raw=await readFile(resolve(root,source+'ReuiSonnerRecipes.astro'),'utf8');

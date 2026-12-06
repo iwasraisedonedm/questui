@@ -1,0 +1,33 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const packages = [
+  { name:'@console/theme', installed:'2.4.1', next:'2.5.0', note:'Adds terminal focus tokens' },
+  { name:'astro', installed:'7.4.13', next:'7.4.13', note:'Already current' },
+  { name:'preview-kit', installed:'1.8.0', next:'1.9.1', note:'Improves narrow viewport fixtures' },
+];
+---
+<section class="tui-widget typeui-packages">
+  <header class="tui-widget-header"><h2>Package manager</h2><span class="tui-type-meta">LOCKFILE PREVIEW</span></header>
+  <div class="tui-widget-body tui-flow">
+    <form class="tui-flow">
+      <fieldset class="tui-flow"><legend>Choose sample updates</legend>
+        {packages.map(({name,installed,next,note}) => <label class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 border-b border-terminal-line py-1">
+          <input name="package" type="checkbox" value={name+' → '+next} disabled={installed === next} />
+          <span><code>{name}</code><span class="block tui-type-meta">{installed} {installed !== next && '→ '+next} · {note}</span></span>
+        </label>)}
+      </fieldset>
+      <Button type="submit">Preview update plan</Button>
+    </form>
+    <output aria-live="polite" class="tui-type-meta">No changes selected.</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-packages')) {
+    const form = root.querySelector('form')!;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const plan = new FormData(form).getAll('package');
+      root.querySelector('output')!.value = plan.length ? 'Plan only: ' + plan.join(' / ') : 'No changes selected.';
+    });
+  }
+</script>

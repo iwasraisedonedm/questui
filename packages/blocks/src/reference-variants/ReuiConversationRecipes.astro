@@ -1,0 +1,127 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Message from '../../../ui/src/components/Message.astro';
+import ChatMessage from '../../../ui/src/components/ChatMessage.astro';
+import MessageScroller from '../../../ui/src/components/MessageScroller.astro';
+import Avatar from '../../../ui/src/components/Avatar.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Button from '../../../ui/src/components/Button.astro';
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'alignment',family:'bubble'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const id='reui-chat-'+crypto.randomUUID();
+const scroller=family==='message-scroller';
+const samples=[
+ ['Morgan','09:10','Does the sample layout work on phones?'],
+ ['Lee','09:11','Yes. The preview keeps the main controls in view.'],
+ ['Lee','09:12','The keyboard focus remains visible across the example.'],
+ ['Morgan','09:15','Great. Please review the dark theme as well.'],
+];
+const thread=Array.from({length:12},(_,i)=>({who:i%2===0?'Morgan':'Lee',time:'09:'+String(10+i).padStart(2,'0'),text:samples[i%samples.length][2]}));
+const shown=mode==='groups'?[samples[0],samples[1],samples[2]]:samples.slice(0,2);
+const outerTone=mode==='variants'?'system':'default';
+---
+<tui-reui-conversation {...attributes} class:list={['conversation-demo',className]} data-conversation-mode={mode} data-conversation-family={family}>
+ {scroller?<section aria-label="Sample conversation">
+  {(mode==='navigate'||mode==='anchor')&&<nav class="conversation-actions" aria-label="Thread jumps">
+   <Button size="xs" variant="outline" type="button" data-chat-jump="0">First message</Button>
+   <Button size="xs" variant="outline" type="button" data-chat-jump="6">Middle message</Button>
+   <Button size="xs" variant="outline" type="button" data-chat-jump="11">Latest message</Button>
+  </nav>}
+  {mode==='earlier'&&<Button size="xs" variant="outline" type="button" data-chat-earlier>Load earlier sample messages</Button>}
+  <MessageScroller label="Sample message history" rows={8} live={mode==='stream'} follow={!['anchor','opening','earlier','navigate'].includes(mode)}>
+   {thread.map((entry,i)=><Message author={entry.who} time={entry.time} tone={i%2===0?'accent':'default'} data-chat-row={i} tabindex="-1"><p>{entry.text}</p></Message>)}
+  </MessageScroller>
+ </section>:<div class="chat-list" aria-label="Sample conversation">
+  {shown.map(([who,time,text],i)=><div class:list={['chat-row',i===0&&'outgoing',mode==='groups'&&i===2&&'continuation']}>
+   {mode==='avatars'&&<Avatar initials={who==='Morgan'?'MK':'LT'} size="sm" aria-hidden="true" />}
+   <Message author={mode==='groups'&&i===2?undefined:who} time={mode==='groups'&&i===2?undefined:time} tone={mode==='variants'&&i===0?'accent':outerTone}><p>{text}</p>
+    {mode==='status'&&<Badge size="xs" tone={i===0?'success':'neutral'}>{i===0?'Delivered':'Received'}</Badge>}
+   </Message>
+  </div>)}
+  {mode==='variants'&&<Message author="System" tone="system"><p>Sample workspace update recorded.</p></Message>}
+  {mode==='more'&&<details><summary>Show more sample context</summary><p>The example includes local keyboard notes and release decisions.</p></details>}
+  {mode==='format'&&<Message author="Lee" tone="accent"><h3>Sample review notes</h3><ul><li>Use an accessible label.</li><li>Keep native focus behavior.</li></ul><p><code>pnpm design:check</code> is shown as a reference, not executed.</p></Message>}
+  {mode==='files'&&<Message author="Morgan"><a href={'#'+id+'-attachment'}>Release-notes.txt</a><Badge size="xs">4 KB</Badge><p class="chat-destination" tabindex="-1" id={id+'-attachment'}>Local specimen attachment details only.</p></Message>}
+  {mode==='stream'&&<ChatMessage speaker="Lee" timestamp="09:17" streaming><span data-stream-inline>Ready for sample reply.</span></ChatMessage>}
+ </div>}
+ <div class="conversation-actions">
+  {mode==='reactions'&&<><Button type="button" size="xs" variant="outline" aria-pressed="false" data-chat-action="Agree">Agree <span data-chat-count>0</span></Button>
+   <Button type="button" size="xs" variant="outline" aria-pressed="false" data-chat-action="Helpful">Helpful <span data-chat-count>0</span></Button></>}
+  {mode==='reply'&&<><Button type="button" size="xs" variant="outline" data-chat-action="Reply draft opened">Reply</Button><Button type="button" size="xs" variant="outline" data-chat-action="Sample bookmarked">Bookmark sample</Button></>}
+  {mode==='quick'&&['Looks good','Show details','Try again'].map(text=><Button type="button" size="xs" variant="outline" data-chat-action={text}>{text}</Button>)}
+  {mode==='stream'&&<Button type="button" size="xs" variant="outline" data-chat-stream>Run sample reply</Button>}
+ </div>
+ {mode==='reply'&&<label data-chat-draft hidden>Sample reply <textarea rows="2"></textarea></label>}
+ <p role="status" data-chat-result></p>
+</tui-reui-conversation>
+<script>
+ class TuiReuiConversation extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   if(this.events)return;this.events=new AbortController();const {signal}=this.events;
+   const result=this.querySelector('[data-chat-result]');
+   const say=(text:string)=>{if(result)result.textContent=text;};
+   const mode=this.dataset.conversationMode;
+   const scroll=this.querySelector<HTMLElement>('[data-scroll-messages]');
+   const content=this.querySelector<HTMLElement>('[data-scroll-content]');
+   const rows=[...this.querySelectorAll<HTMLElement>('[data-chat-row]')];
+   let timer=0,older=0;
+   const jump=(index:number)=>{
+    if(!scroll)return;const row=rows[index];
+    if(row){scroll.scrollTop+=row.getBoundingClientRect().top-scroll.getBoundingClientRect().top;row.focus({preventScroll:true});}
+   };
+   if(mode==='opening'&&scroll)requestAnimationFrame(()=>{if(!signal.aborted){const row=rows[3];if(row)scroll.scrollTop+=row.getBoundingClientRect().top-scroll.getBoundingClientRect().top;}});
+   this.addEventListener('click',event=>{
+    if(!(event.target instanceof Element))return;
+    const jumpButton=event.target.closest<HTMLElement>('[data-chat-jump]');
+    if(jumpButton){jump(Number(jumpButton.dataset.chatJump));return;}
+    const previous=event.target.closest<HTMLButtonElement>('[data-chat-earlier]');
+    if(previous&&scroll&&content){
+     const old=scroll.scrollHeight;
+     const paragraph=document.createElement('p');paragraph.textContent='Earlier '+(++older)+': sample workspace notes.';
+     content.prepend(paragraph);scroll.scrollTop+=scroll.scrollHeight-old;
+     say('Earlier sample loaded locally.');if(older===3)previous.disabled=true;
+    }
+    const action=event.target.closest<HTMLButtonElement>('[data-chat-action]');
+    if(action){
+     const counter=action.querySelector('[data-chat-count]');
+     if(counter){const on=action.getAttribute('aria-pressed')!=='true';action.setAttribute('aria-pressed',String(on));counter.textContent=on?'1':'0';}
+     const draft=this.querySelector<HTMLElement>('[data-chat-draft]');
+     if(draft&&action.dataset.chatAction?.includes('draft')){draft.hidden=false;draft.querySelector('textarea')?.focus();}
+     say(action.dataset.chatAction+' · local sample only.');
+    }
+    const stream=event.target.closest<HTMLButtonElement>('[data-chat-stream]');
+    if(stream&&!timer){
+     let destination=this.querySelector<HTMLElement>('[data-stream-inline]');
+     if(content){destination=document.createElement('p');content.append(destination);}
+     if(!destination)return;
+     const chunks=['Checked the preview.',' Keyboard focus is visible.',' The sample reply is complete.'];
+     destination.textContent='';let index=0;stream.disabled=true;
+     timer=window.setInterval(()=>{
+      destination.textContent+=chunks[index++];
+      if(index===chunks.length){window.clearInterval(timer);timer=0;stream.disabled=false;say('Sample reply complete. Nothing was sent.');}
+     },240);
+    }
+   },{signal});
+   signal.addEventListener('abort',()=>window.clearInterval(timer),{once:true});
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-conversation'))customElements.define('tui-reui-conversation',TuiReuiConversation);
+</script>
+<style>
+ .conversation-demo,.conversation-demo section,.chat-list{display:grid;gap:var(--tui-space-2);min-inline-size:0;}
+ .conversation-demo{inline-size:min(100%,42rem);margin-inline:auto;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .conversation-actions,.chat-row{display:flex;flex-wrap:wrap;align-items:start;gap:var(--tui-space-2);}
+ .chat-row.outgoing{justify-content:end;}
+ .chat-row :global(.tui-message){max-inline-size:90%;border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel);padding:var(--tui-space-2);}
+ .chat-row.outgoing :global(.tui-message){border-inline-start:var(--tui-geometry-emphasis) solid var(--tui-accent);}
+ .continuation{margin-block-start:calc(-1 * var(--tui-space-1));}
+ .conversation-demo :global([data-scroll-content]){display:grid;gap:var(--tui-space-3);}
+ .conversation-demo :is(a,summary){color:var(--tui-accent);cursor:pointer;}
+ .chat-destination:not(:target),[data-chat-result]:empty,.conversation-demo [hidden]{display:none;}
+ [data-chat-draft] textarea{display:block;inline-size:100%;border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-bg);}
+</style>

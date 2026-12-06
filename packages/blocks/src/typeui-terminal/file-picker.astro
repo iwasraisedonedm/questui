@@ -1,0 +1,53 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+interface Props { files?: { path: string; size: string }[] }
+const { files = [
+  {path:'src/layouts/Terminal.astro',size:'1.2 KB'},{path:'src/styles/terminal.css',size:'3.1 KB'},
+  {path:'docs/catalog.md',size:'880 B'},{path:'package.json',size:'620 B'},
+] } = Astro.props;
+---
+<section class="tui-widget typeui-file-pick">
+  <header class="tui-widget-header"><h2>Select workspace file</h2><span class="tui-type-meta">VIRTUAL PATHS</span></header>
+  <div class="tui-widget-body tui-flow">
+    <form class="tui-flow">
+      <label class="grid gap-1">Filter paths <input class="tui-control tui-native-field" type="search" placeholder="src/" /></label>
+      <fieldset class="tui-frame tui-cell-inset tui-flow">
+        <legend>Workspace</legend>
+        {files.map(({path,size}) => <label class="block [overflow-wrap:anywhere]" data-path={path}><input type="radio" name="file" value={path} required /> <code>{path}</code> <span class="tui-type-meta">{size}</span></label>)}
+        <p data-no-files hidden>No matching paths.</p>
+      </fieldset>
+      <Button type="submit">Select file</Button>
+    </form>
+    <output class="tui-type-meta" aria-live="polite">No file selected.</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-file-pick')) {
+    const form = root.querySelector('form')!;
+    const filter = form.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const rows = [...form.querySelectorAll<HTMLLabelElement>('[data-path]')];
+    const empty = form.querySelector<HTMLElement>('[data-no-files]')!;
+    const button = form.querySelector<HTMLButtonElement>('button')!;
+    const output = root.querySelector('output')!;
+    button.disabled = !rows.length;
+    empty.hidden = Boolean(rows.length);
+    filter.addEventListener('input', () => {
+      const query = filter.value.trim().toLowerCase();
+      rows.forEach(row => {
+        row.hidden = !row.dataset.path?.toLowerCase().includes(query);
+        const radio = row.querySelector('input')!;
+        radio.disabled = row.hidden;
+        if (row.hidden) radio.checked = false;
+      });
+      empty.hidden = rows.some(row=>!row.hidden);
+      button.disabled = !empty.hidden;
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const path = new FormData(form).get('file');
+      if (typeof path !== 'string') return;
+      form.dispatchEvent(new CustomEvent('typeui:file-picked',{bubbles:true,detail:{path}}));
+      output.value = 'Selected ' + path + ' (sample only).';
+    });
+  }
+</script>

@@ -1,0 +1,13 @@
+---
+interface Props { hook?: string; exit?: number; duration?: string; lines?: string[] }
+const { hook = 'after-render', exit = 0, duration = '24 ms', lines = ['reading local catalog','checking source links','101 references checked'] } = Astro.props;
+---
+<section class="tui-widget">
+  <header class="tui-widget-header"><h2>Hook / {hook}</h2><span class:list={[exit === 0 ? 'text-terminal-accent' : 'text-terminal-danger']}>exit {exit}</span></header>
+  <div class="tui-widget-body tui-flow">
+    <details open>
+      <summary>Standard output · {duration}</summary>
+      <pre class="tui-scroll-region" tabindex="0" aria-label="Hook output"><code>{lines.join('\n')}</code></pre>
+    </details>
+  </div>
+</section>

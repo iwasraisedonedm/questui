@@ -1,0 +1,97 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Avatar from '../../../ui/src/components/Avatar.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'variants',family:'item'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const id='reui-item-demo-'+crypto.randomUUID();
+type Tone='accent'|'success'|'warning'|'neutral'|'danger';
+type Row={label:string;detail:string;mark?:string;tone?:Tone;value?:string};
+const profiles=[{label:'Lee Tang',detail:'Component maintainer',mark:'LT',value:'Owner'},{label:'Morgan Kim',detail:'Design systems',mark:'MK',value:'Editor'},{label:'River Shaw',detail:'Accessibility review',mark:'RS',value:'Reviewer'}];
+const itemRows:Record<string,Row[]>={
+ variants:[{label:'Default item',detail:'A quiet square terminal row.',mark:'·'},{label:'Outlined item',detail:'One control-line border.',mark:'□'},{label:'Muted item',detail:'Raised neutral fill.',mark:'▧'}],
+ icons:[{label:'Release checklist',detail:'Review the local publication steps.',mark:'▣'},{label:'Theme preview',detail:'Inspect the terminal theme choices.',mark:'◉'}],
+ follow:profiles,roles:profiles,
+ navigation:[{label:'Workspace overview',detail:'Open the local workspace panel.',mark:'›'},{label:'Token reference',detail:'Review local UI variables.',mark:'›'},{label:'Keyboard help',detail:'See the sample keyboard guide.',mark:'›'}],
+ status:[{label:'Registry tests',detail:'The sample installer built cleanly.',value:'Passed',tone:'success'},{label:'Release metadata',detail:'Waiting for preview review.',value:'Active',tone:'accent'},{label:'Remote integration',detail:'Not connected in this sample.',value:'Needs review',tone:'warning'}],
+ files:[{label:'Release-notes.md',detail:'Text · 4 KB',mark:'▤'},{label:'Tokens.css',detail:'Stylesheet · 8 KB',mark:'▧'},{label:'Keyboard-guide.txt',detail:'Text · 2 KB',mark:'◇'}],
+ keys:[{label:'Open palette',detail:'Shown for reference, not a global shortcut.',value:'Alt + K'},{label:'Move focus',detail:'Use the next focusable element.',value:'Tab'},{label:'Dismiss panel',detail:'Close an active local panel.',value:'Esc'}],
+ counts:[{label:'Unread reviews',detail:'Sample review queue.',value:'3',tone:'accent'},{label:'Tasks in review',detail:'Sample delivery items.',value:'12',tone:'success'},{label:'Alerts',detail:'No real alerts are connected.',value:'0',tone:'neutral'}],
+ framed:[{label:'Interface refresh',detail:'Native terminal profile layout.',tone:'accent',value:'In review'},{label:'Installer checks',detail:'Clean Astro consumer succeeded.',tone:'success',value:'Complete'}],
+ integrations:[{label:'Workspace calendar',detail:'Simulated calendar integration.',mark:'▣',value:'Connected',tone:'success'},{label:'Issue tracker',detail:'Simulated issue integration.',mark:'↗',value:'Not enabled',tone:'neutral'}],
+ activity:[{label:'Lee Tang updated tokens',detail:'09:12 UTC · Typography',mark:'LT'},{label:'River Shaw reviewed accessibility',detail:'09:42 UTC · Focus patterns',mark:'RS'},{label:'Morgan Kim prepared release notes',detail:'10:03 UTC · Catalog',mark:'MK'}],
+};
+const markerRows:Record<string,Row[]>={
+ variants:[{label:'Information',detail:'Neutral record',mark:'i',tone:'neutral'},{label:'Success',detail:'Checks passed',mark:'✓',tone:'success'},{label:'Attention',detail:'Review needed',mark:'!',tone:'warning'},{label:'Error',detail:'Fixture failed',mark:'×',tone:'danger'}],
+ tools:[{label:'Read local notes',detail:'Sample command · 43 ms',mark:'›',tone:'accent'},{label:'Build specimen',detail:'Sample command · 120 ms',mark:'›',tone:'success'},{label:'Verify keyboard focus',detail:'Sample check · not started',mark:'·',tone:'neutral'}],
+ runs:[{label:'Queued',detail:'Waiting for the local preview.',mark:'·',tone:'neutral'},{label:'Running',detail:'Sample checks underway.',mark:'▣',tone:'accent'},{label:'Complete',detail:'The preview finished locally.',mark:'✓',tone:'success'}],
+ phases:[{label:'Plan',detail:'Select an example scope.',mark:'01',tone:'accent'},{label:'Build',detail:'Compose native elements.',mark:'02',tone:'success'},{label:'Review',detail:'Verify the sample.',mark:'03',tone:'warning'}],
+ changed:[{label:'src/Header.astro',detail:'Sample component added',mark:'+',tone:'success'},{label:'src/Theme.css',detail:'Sample stylesheet modified',mark:'~',tone:'warning'},{label:'draft/OldMenu.astro',detail:'Sample file removed',mark:'−',tone:'danger'}],
+ links:[{label:'Read sample reference',detail:'Open an actual local note.',mark:'↗',tone:'accent'},{label:'Acknowledge sample',detail:'Report a local selection.',mark:'✓',tone:'success'}],
+};
+const marker=family==='marker';
+const rows=(marker?markerRows:itemRows)[mode]??itemRows.variants;
+const actionModes=['icons','framed','links','follow','integrations'];
+const linkModes=['navigation','files','links'];
+---
+<tui-reui-items {...attributes} class:list={['item-demo',className]} data-reui-item-family={family} data-reui-item-mode={mode}>
+ {mode==='framed'&&<header><h3>Sample work queue</h3><p>Two preview records in the current checklist.</p></header>}
+ <ul class="item-rows">
+ {rows.map((row,i)=><li class="item-row">
+  {(row.mark||marker)&&(['follow','roles','activity'].includes(mode)?<Avatar initials={row.mark??''} aria-hidden="true" size="sm"/>
+   :<span aria-hidden="true" class="row-mark" data-mark-tone={row.tone??'neutral'}>{row.mark??'·'}</span>)}
+  <div class="row-main">
+   {linkModes.includes(mode)&&!(mode==='links'&&i===1)?<a href={'#'+id+'-local-'+i}>{row.label}</a>:<strong>{row.label}</strong>}
+   <p>{row.detail}</p>
+  </div>
+  {mode==='keys'?<kbd>{row.value}</kbd>:row.value?<Badge tone={'tone' in row?row.tone:undefined} size="xs">{row.value}</Badge>:null}
+  {actionModes.includes(mode)&&!(mode==='links'&&i===0)&&<Button type="button" variant="outline" size="xs" data-item-action={row.label} aria-pressed={mode==='follow'||mode==='integrations'?'false':undefined}>
+    {mode==='follow'?'Follow':mode==='integrations'?'Toggle sample':mode==='links'?'Acknowledge':'Inspect'}
+   </Button>}
+ </li>)}
+ </ul>
+ {mode==='framed'&&<footer>Showing two local records · no data sent.</footer>}
+ {linkModes.includes(mode)&&rows.map(({label},i)=><p class="item-destination" id={id+'-local-'+i} tabindex="-1">{label}: local sample details.</p>)}
+ <p role="status" data-item-result></p>
+</tui-reui-items>
+<script>
+ class TuiReuiItems extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   if(this.events)return;this.events=new AbortController();
+   const mode=this.dataset.reuiItemMode;
+   const result=this.querySelector('[data-item-result]');
+   this.addEventListener('click',event=>{
+    const button=event.target instanceof Element?event.target.closest<HTMLButtonElement>('[data-item-action]'):null;
+    if(!button||!result)return;
+    const record=button.dataset.itemAction??'Sample';
+    if(button.hasAttribute('aria-pressed')){
+      const chosen=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(chosen));
+      if(mode==='follow')button.textContent=chosen?'Unfollow':'Follow';
+      result.textContent=record+(chosen?' selected locally.':' cleared locally.');
+    }else result.textContent=record+' inspected locally.';
+   },{signal:this.events.signal});
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-items'))customElements.define('tui-reui-items',TuiReuiItems);
+</script>
+<style>
+ .item-demo,.item-rows,.row-main{display:grid;gap:var(--tui-space-2);min-inline-size:0;}
+ .item-demo{inline-size:min(100%,39rem);margin-inline:auto;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .item-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tui-space-2);padding:var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel);}
+ .row-main{gap:var(--tui-space-1);flex:1;}
+ .row-main p{color:var(--tui-muted);}
+ .row-mark,kbd{display:grid;place-items:center;min-inline-size:var(--tui-density-control);min-block-size:var(--tui-space-5);border:var(--tui-geometry-border) solid currentColor;padding:var(--tui-space-1);color:var(--tui-muted);}
+ [data-mark-tone=accent]{color:var(--tui-accent);}[data-mark-tone=success]{color:var(--tui-success);}[data-mark-tone=warning]{color:var(--tui-warning);}[data-mark-tone=danger]{color:var(--tui-danger);}
+ [data-reui-item-mode=variants][data-reui-item-family=item] .item-row:nth-child(1){border-color:transparent;}
+ [data-reui-item-mode=variants][data-reui-item-family=item] .item-row:nth-child(3){background:var(--tui-raised);}
+ [data-reui-item-mode=phases] .item-row{border-width:var(--tui-geometry-border) 0 0;}
+ .row-main a{color:var(--tui-accent);text-decoration:underline;}
+ .item-destination:not(:target),[data-item-result]:empty{display:none;}
+</style>

@@ -19,7 +19,7 @@ const sourceLink = sourceLinks[directory.id as keyof typeof sourceLinks];
   <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
     <nav class="tui-inline-flow" aria-label="Catalog navigation">
       <a class="underline" href="/catalog/">UI catalog</a>
-      <a class="underline" href={directory.gallery}>Original gallery</a>
+      {directory.gallery !== "/catalog/" + directory.id + "/" && <a class="underline" href={directory.gallery}>Original gallery</a>}
       <a class="underline" href="/ui-catalog.json">Catalog JSON</a>
       <a class="underline" href="/r/registry.json">Install registry</a>
       {sourceLink && <a class="underline" href={'https://github.com/iwasraisedonedm/quesTUI/tree/main/' + sourceLink[1]}>{sourceLink[0]}</a>}
@@ -46,6 +46,7 @@ const sourceLink = sourceLinks[directory.id as keyof typeof sourceLinks];
                   {items[0].registryUrl && <a class="tui-type-meta underline" href={items[0].registryUrl} aria-label={'Install JSON for ' + name}>Install JSON</a>}
                   {items[0].screenshot && <a class="tui-type-meta underline" href={items[0].screenshot} aria-label={'Screenshot of ' + name}>Screenshot</a>}
                   {(items[0].codeUrl || items[0].registryUrl) && <div id={'code-'+items[0].id} data-catalog-code class="min-w-0 scroll-mt-4"><CodeResource registry={(items[0].codeUrl || items[0].registryUrl)!} label={name} screenshot={items[0].screenshot} /></div>}
+                  {items[0].reference && <a class="tui-type-meta underline" href={items[0].reference}>Public reference</a>}
                   {items[0].note && <span class="tui-type-meta">{items[0].note}</span>}
                 </div>
               ) : (
@@ -59,6 +60,7 @@ const sourceLink = sourceLinks[directory.id as keyof typeof sourceLinks];
                         {item.registryUrl && <a class="tui-type-meta underline block" href={item.registryUrl} aria-label={'Install JSON for ' + item.title + ' (' + item.id + ')'}>Install JSON</a>}
                         {item.screenshot && <a class="tui-type-meta underline block" href={item.screenshot} aria-label={'Screenshot of ' + item.title + ' (' + item.id + ')'}>Screenshot</a>}
                         {(item.codeUrl || item.registryUrl) && <div id={'code-'+item.id} data-catalog-code class="min-w-0 scroll-mt-4"><CodeResource registry={(item.codeUrl || item.registryUrl)!} label={item.title + ' (' + item.id + ')'} screenshot={item.screenshot} /></div>}
+                        {item.reference && <a class="tui-type-meta underline" href={item.reference}>Public reference</a>}
                         {item.note && <span class="tui-type-meta block">{item.note}</span>}
                       </li>
                     ))}

@@ -1,0 +1,46 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const operations = [
+  { line:'const pending = jobs.length;', local: 'jobs = [render, verify]' },
+  { line:'const draft = jobs[0];', local: 'pending = 2; draft = render' },
+  { line:'return report(draft);', local: 'report = { stage: render }' },
+];
+---
+<section class="tui-widget typeui-debugger">
+  <header class="tui-widget-header"><h2>Debugger</h2><code>queue.ts</code></header>
+  <div class="tui-widget-body tui-flow">
+    <div class="tui-inline-flow"><Button size="sm" data-debug-step>Step over</Button><Button size="sm" variant="secondary" data-debug-reset>Reset</Button></div>
+    <div class="grid gap-2 md:grid-cols-[2fr_1fr]">
+      <ol class="tui-frame tui-cell-inset tui-flow" aria-label="Sample source">
+        {operations.map(({ line,local },i) => <li class="border-l-2 border-transparent pl-2 aria-[current=step]:border-terminal-accent aria-[current=step]:bg-terminal-surface" aria-current={i === 0 ? 'step' : undefined} data-local={local}><code>{i+11} {line}</code></li>)}
+      </ol>
+      <div class="tui-frame tui-cell-inset tui-flow">
+        <label class="grid gap-1">Call stack <select class="tui-control tui-native-field"><option value="drain">drain()</option><option value="main">main()</option></select></label>
+        <p>Locals</p><code data-debug-local>{operations[0].local}</code>
+      </div>
+    </div>
+    <output aria-live="polite" class="tui-type-meta">Paused at line 11.</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-debugger')) {
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-local]')];
+    const select = root.querySelector('select')!;
+    const output = root.querySelector('output')!;
+    const step = root.querySelector<HTMLButtonElement>('[data-debug-step]')!;
+    let index = 0;
+    function showLocals() {
+      root.querySelector('[data-debug-local]')!.textContent = select.value === 'main' ? 'args = ["--preview"]' : (rows[index]?.dataset.local ?? 'No active frame');
+    }
+    function render() {
+      rows.forEach((row,i) => { if (i === index) row.setAttribute('aria-current','step'); else row.removeAttribute('aria-current'); });
+      step.disabled = index >= rows.length;
+      if (step.disabled) root.querySelector<HTMLButtonElement>('[data-debug-reset]')?.focus();
+      output.value = step.disabled ? 'Sample execution finished.' : 'Paused at line ' + (index + 11) + '.';
+      showLocals();
+    }
+    select.addEventListener('change', showLocals);
+    step.addEventListener('click', () => { index++; render(); });
+    root.querySelector('[data-debug-reset]')!.addEventListener('click', () => { index = 0; render(); });
+  }
+</script>

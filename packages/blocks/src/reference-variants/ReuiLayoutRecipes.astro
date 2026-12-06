@@ -1,0 +1,157 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Carousel from '../../../ui/src/components/Carousel.astro';
+import Tabs from '../../../ui/src/components/Tabs.astro';
+import PanelGroup from '../../../ui/src/components/PanelGroup.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'basic',family:'carousel'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const id='reui-layout-'+crypto.randomUUID();
+const pictures=[
+ ['Relay station','#264670','#83aff5'],['Forest signal','#295548','#77c5a2'],['After-hours marker','#52415e','#c4a5e0'],['Amber tower','#634923','#e8bf73'],
+];
+const slides=pictures.map(([label,bg,fg],i)=>({alt:'Abstract terminal illustration: '+label,caption:label,src:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 160"><rect width="420" height="160" fill="'+bg+'"/><path d="M0 140 78 91 134 123 202 42 264 100 331 78 420 143" fill="none" stroke="'+fg+'" stroke-width="4"/><rect x="'+(38+i*19)+'" y="41" width="25" height="25" fill="'+fg+'"/></svg>')}));
+const tabData=[
+ {id:'overview',label:mode==='counts'?'Overview (3)':'Overview',content:'Review the current terminal workspace.'},
+ {id:'details',label:mode==='counts'?'Details (5)':'Details',content:'Read the local design and keyboard details.'},
+ {id:'activity',label:mode==='counts'?'Activity (2)':'Activity',content:'Inspect the sample activity log.'},
+];
+const verticalTabs=['vertical','verticalLine','sideIcons'].includes(mode);
+const nested=['mixed','nested','nestedPills','three'].includes(mode);
+const animated=['animated','spring','expand','nestedPills'].includes(mode);
+---
+<tui-reui-layout {...attributes} class:list={['layout-preview',className]} data-reui-layout-family={family} data-reui-layout-mode={mode}>
+ {family==='carousel'?<>
+  {mode==='autoplay'&&<Button type="button" size="sm" variant="outline" data-auto-play aria-pressed="false" hidden>Play slides</Button>}
+  <Carousel label="Sample illustration carousel" items={slides} orientation={mode==='vertical'?'vertical':'horizontal'}
+   perView={mode==='multiple'?2:mode==='responsive'?undefined:1} loop={mode==='autoplay'}
+   navigation={mode==='thumbs'||mode==='overlayThumbs'?'thumbnails':mode==='dots'?'none':'arrows'} />
+  {mode==='dots'&&<div class="layout-actions" role="group" aria-label="Carousel positions" data-slide-dots hidden>
+   {slides.map((sample,i)=><button aria-label={'Show '+sample.caption} aria-current={i===0?'true':undefined} data-slide-dot={i} type="button">■</button>)}
+  </div>}
+ </>:family==='tabs'?<div data-vertical-tabs={verticalTabs?true:undefined}>
+  <Tabs tabs={tabData} label="Workspace tabs" appearance={['line','verticalLine'].includes(mode)?'underline':'boxed'} animated={mode==='segmented'}>
+   <p slot="overview">{tabData[0].content}</p><p slot="details">{tabData[1].content}</p><p slot="activity">{tabData[2].content}</p>
+  </Tabs>
+ </div>:<>
+  <PanelGroup orientation={mode==='vertical'?'vertical':'horizontal'} class="split-sample" data-layout-split data-split-axis={mode==='vertical'?'y':'x'} data-split-motion={animated?mode:undefined}>
+   <section class="split-panel" aria-label="First panel"><h3>{mode==='expand'?'Collapsed details':'First panel'}</h3><p>Local project list.</p></section>
+   <div role="separator" tabindex="0" data-split-grip aria-orientation={mode==='vertical'?'horizontal':'vertical'}
+    aria-label="Resize between first and second panel" aria-valuenow="45" aria-valuemin="20" aria-valuemax="75" aria-controls={id+'-panel-b'}><span aria-hidden="true"></span></div>
+   <section class="split-panel" id={id+'-panel-b'} aria-label="Second panel"><h3>Second panel</h3>
+    {nested?<PanelGroup class="split-sample" data-layout-split data-split-axis={mode==='three'?'x':'y'} data-split-motion={mode==='nestedPills'?'animated':undefined}>
+     <section class="split-panel" aria-label={mode==='three'?'Second panel contents':'Nested upper panel'}>{mode==='three'?'Outline':'Upper section'}</section>
+     <div role="separator" tabindex="0" data-split-grip aria-label="Resize nested panels" aria-orientation={mode==='three'?'vertical':'horizontal'} aria-valuenow="45" aria-valuemin="20" aria-valuemax="75"><span aria-hidden="true"></span></div>
+     <section class="split-panel" aria-label={mode==='three'?'Third panel':'Nested lower panel'}>{mode==='three'?'Notes':'Lower section'}</section>
+    </PanelGroup>:<p>Local detail preview.</p>}
+   </section>
+  </PanelGroup>
+  {mode==='expand'&&<Button type="button" size="xs" variant="outline" data-expand-panel>Expand first panel</Button>}
+  <p role="status" data-split-readout>{mode==='tracking'?'First panel 45%':''}</p>
+ </>}
+</tui-reui-layout>
+<script>
+ class TuiReuiLayout extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   if(this.events)return;
+   this.events=new AbortController();const {signal}=this.events;
+   const splits=[...this.querySelectorAll<HTMLElement>('[data-layout-split]')];
+   const status=this.querySelector<HTMLElement>('[data-split-readout]');
+   for(const split of splits){
+    const grip=split.querySelector<HTMLElement>(':scope > [data-split-grip]');if(!grip)continue;
+    let value=45,pointer:number|undefined;
+    const vertical=split.dataset.splitAxis==='y';
+    const set=(next:number)=>{
+      value=Math.max(20,Math.min(75,Math.round(next)));
+      split.style.setProperty('--split-first',value+'%');grip.setAttribute('aria-valuenow',String(value));
+      if(status)status.textContent='First panel '+value+'%';
+    };
+    grip.addEventListener('keydown',event=>{
+      const forward=vertical?'ArrowDown':'ArrowRight',back=vertical?'ArrowUp':'ArrowLeft';
+      if(![forward,back,'Home','End'].includes(event.key))return;
+      event.preventDefault();set(event.key==='Home'?20:event.key==='End'?75:value+(event.key===forward?5:-5));
+    },{signal});
+    grip.addEventListener('pointerdown',event=>{
+     if(event.button!==0||pointer!==undefined)return;
+     pointer=event.pointerId;grip.setPointerCapture(pointer);split.setAttribute('data-split-dragging','');
+    },{signal});
+    grip.addEventListener('pointermove',event=>{
+      if(event.pointerId!==pointer)return;
+      const r=split.getBoundingClientRect(),fraction=vertical?(event.clientY-r.top)/r.height:(event.clientX-r.left)/r.width;
+      if(Number.isFinite(fraction))set(fraction*100);
+    },{signal});
+    const release=(event:PointerEvent)=>{if(event.pointerId===pointer){pointer=undefined;split.removeAttribute('data-split-dragging');}};
+    for(const event of ['pointerup','pointercancel','lostpointercapture'] as const)grip.addEventListener(event,release,{signal});
+    this.querySelector('[data-expand-panel]')?.addEventListener('click',()=>set(value>=70?20:75),{signal});
+   }
+   const tab=this.querySelector('[data-vertical-tabs]');
+   if(tab){
+    const list=tab.querySelector('[role=tablist]');list?.setAttribute('aria-orientation','vertical');
+    tab.addEventListener('keydown',event=>{
+     if(!(event instanceof KeyboardEvent)||!['ArrowUp','ArrowDown'].includes(event.key)||!(event.target instanceof HTMLButtonElement)||event.target.getAttribute('role')!=='tab')return;
+     const items=[...tab.querySelectorAll<HTMLButtonElement>('[role=tab]:not(:disabled)')],index=items.indexOf(event.target);
+     const next=items[(index+(event.key==='ArrowDown'?1:-1)+items.length)%items.length];
+     if(next){event.preventDefault();next.click();next.focus();}
+    },{signal});
+   }
+   const car=this.querySelector('tui-scroll-carousel'),auto=this.querySelector<HTMLButtonElement>('[data-auto-play]');
+   const dots=this.querySelector<HTMLElement>('[data-slide-dots]');
+   const track=car?.querySelector<HTMLElement>('[data-carousel-track]'),slides=[...(car?.querySelectorAll<HTMLElement>('[data-carousel-slide]')??[])];
+   if(auto&&car){
+    auto.hidden=false;let play=0;
+    const stop=()=>{window.clearInterval(play);play=0;auto.textContent='Play slides';auto.setAttribute('aria-pressed','false');};
+    auto.addEventListener('click',()=>{
+     if(play){stop();return;}
+     auto.textContent='Pause slides';auto.setAttribute('aria-pressed','true');
+     play=window.setInterval(()=>{if(!document.hidden&&!car.matches(':focus-within,:hover'))car.querySelector<HTMLButtonElement>('[data-carousel-next]')?.click();},4200);
+    },{signal});
+    signal.addEventListener('abort',stop,{once:true});
+   }
+   if(dots&&track){
+    dots.hidden=false;
+    dots.addEventListener('click',event=>{
+     const button=event.target instanceof Element?event.target.closest<HTMLElement>('[data-slide-dot]'):null;
+     if(button)slides[Number(button.dataset.slideDot)]?.scrollIntoView({block:'nearest',inline:'start'});
+    },{signal});
+    track.addEventListener('scroll',()=>{
+     const box=track.getBoundingClientRect();
+     const nearest=slides.map((slide,i)=>({i,d:Math.abs(slide.getBoundingClientRect().left-box.left)})).sort((a,b)=>a.d-b.d)[0]?.i??0;
+     dots.querySelectorAll<HTMLElement>('[data-slide-dot]').forEach(item=>{if(Number(item.dataset.slideDot)===nearest)item.setAttribute('aria-current','true');else item.removeAttribute('aria-current');});
+    },{signal,passive:true});
+   }
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-layout'))customElements.define('tui-reui-layout',TuiReuiLayout);
+</script>
+<style>
+ .layout-preview{display:grid;gap:var(--tui-space-2);min-inline-size:0;inline-size:min(100%,42rem);margin-inline:auto;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .layout-preview [hidden]{display:none;}
+ .layout-actions{display:flex;gap:var(--tui-space-2);}
+ .layout-actions button{min-inline-size:var(--tui-density-control);min-block-size:var(--tui-density-control);border:var(--tui-geometry-border) solid var(--tui-control-line);}
+ .layout-actions [aria-current]{color:var(--tui-accent);}
+ [data-reui-layout-mode=center] :global([data-carousel-slide]){scroll-snap-align:center;}
+ [data-reui-layout-mode=spacing] :global([data-carousel-track]){gap:var(--tui-space-4);}
+ [data-reui-layout-mode=overlay] :global([data-carousel-slide] figure),[data-reui-layout-mode=overlayThumbs] :global([data-carousel-slide] figure){position:relative;}
+ [data-reui-layout-mode=overlay] :global([data-carousel-slide] figcaption),[data-reui-layout-mode=overlayThumbs] :global([data-carousel-slide] figcaption){position:absolute;inset:auto 0 0;background:var(--tui-panel);}
+ [data-vertical-tabs] :global(.tui-tabs){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--tui-space-2);}
+ [data-vertical-tabs] :global([role=tablist]){display:grid;gap:var(--tui-space-1);}
+ :is([data-reui-layout-mode=icons],[data-reui-layout-mode=full],[data-reui-layout-mode=sideIcons]) :global([role=tab]::before){content:'';display:inline-block;inline-size:var(--tui-space-2);block-size:var(--tui-space-2);margin-inline-end:var(--tui-space-1);border:var(--tui-geometry-border) solid currentColor;}
+ [data-reui-layout-mode=full] :global([role=tab]){flex:1;}
+ .layout-preview :global(.split-sample){--split-first:45%;display:grid;grid-template-columns:minmax(0,var(--split-first)) var(--tui-space-3) minmax(0,1fr);min-inline-size:0;min-block-size:calc(var(--tui-density-control)*4);}
+ .layout-preview :global(.split-sample[data-split-axis=y]){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--split-first)) var(--tui-space-3) minmax(0,1fr);}
+ .split-panel{padding:var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel);overflow:auto;min-inline-size:0;min-block-size:0;}
+ [data-split-grip]{display:grid;place-items:center;touch-action:none;cursor:col-resize;background:var(--tui-raised);}
+ .layout-preview :global([data-split-axis=y]) > [data-split-grip]{cursor:row-resize;}
+ [data-split-grip]>span{display:block;inline-size:var(--tui-space-1);block-size:var(--tui-space-3);background:var(--tui-accent);}
+ [data-split-grip]:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);}
+ @media(prefers-reduced-motion:no-preference){
+  .layout-preview :global([data-split-motion]:not([data-split-dragging])){transition:grid-template-columns .2s ease-out,grid-template-rows .2s ease-out;}
+  .layout-preview :global([data-split-motion=spring]:not([data-split-dragging])){transition-timing-function:cubic-bezier(.2,.8,.2,1.05);}
+ }
+</style>

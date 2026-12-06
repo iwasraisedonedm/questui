@@ -1,0 +1,104 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Popover from '../../../ui/src/components/Popover.astro';
+import Dialog from '../../../ui/src/components/Dialog.astro';
+import ReuiTemporalFields from './ReuiTemporalFields.astro';
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'inline',family:'time-picker'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const time=family==='time-picker';
+const id='reui-temporal-'+crypto.randomUUID();
+---
+<tui-reui-temporal {...attributes} class:list={['time-demo',className]} data-temporal-mode={mode} data-temporal-family={family}>
+ {mode==='popover'?<Popover label={time?'Open time panel':'Open date selector'} class="time-popover">
+  <ReuiTemporalFields {mode} {family} {id} />
+ </Popover>:mode==='dialog'?<Dialog title="Select a sample due date" trigger="Open date dialog" description="Choose a period or an exact day. This example makes no external change.">
+  <ReuiTemporalFields {mode} {family} {id} />
+ </Dialog>:<ReuiTemporalFields {mode} {family} {id} />}
+</tui-reui-temporal>
+<script>
+ const two=(part:number)=>String(part).padStart(2,'0');
+ const parsePeriod=(raw:string):{kind:'year'|'quarter'|'date';value:string}|null=>{
+  const text=raw.trim(),year=/^([1-9][0-9]{3})$/.exec(text),quarter=/^Q([1-4])(?:\s+([1-9][0-9]{3}))?$/i.exec(text);
+  if(year)return {kind:'year',value:year[1]};
+  if(quarter)return {kind:'quarter',value:'Q'+quarter[1]+' '+(quarter[2]??'2026')};
+  const iso=/^([1-9][0-9]{3})-([0-9]{2})-([0-9]{2})$/.exec(text);
+  const us=/^([0-9]{1,2})\/([0-9]{1,2})\/([1-9][0-9]{3})$/.exec(text);
+  if(!iso&&!us)return null;
+  const parts=iso?[iso[1],iso[2],iso[3]]:[us![3],us![1],us![2]];
+  const [y,m,d]=parts.map(Number),key=y+'-'+two(m)+'-'+two(d);
+  const date=new Date(Date.UTC(y,m-1,d,12));
+  return date.toISOString().startsWith(key)?{kind:'date',value:key}:null;
+ };
+ class TuiReuiTemporal extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   const form=this.querySelector<HTMLFormElement>('[data-temporal-form]');
+   const output=form?.querySelector<HTMLOutputElement>('[data-temporal-result]');
+   if(!form||!output||this.events)return;
+   this.events=new AbortController();const {signal}=this.events;
+   const mode=this.dataset.temporalMode;
+   const family=this.dataset.temporalFamily;
+   const time=form.querySelector<HTMLInputElement>('input[type=time]');
+   const date=form.querySelector<HTMLInputElement>('input[type=date]');
+   const text=form.querySelector<HTMLInputElement>('[data-period-text]');
+   const reference='2026-10-14';
+   const locale=()=>form.querySelector<HTMLSelectElement>('[data-temporal-locale]')?.value??'en-US';
+   const zone=()=>form.querySelector<HTMLSelectElement>('[data-temporal-zone]')?.value??'UTC';
+   const fmtDate=(value:string)=>new Intl.DateTimeFormat(locale(),{dateStyle:'long',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z'));
+   const renderTime=()=>{
+    if(mode==='seconds'||mode==='hour'){
+     const read=(key:string)=>form.querySelector<HTMLSelectElement>('[data-time-'+key+']')?.value??'00';
+     output.value=two(Number(read('hour')))+':'+two(Number(read('minute')))+(mode==='seconds'?':'+two(Number(read('second'))):'')+' '+read('period');return;
+    }
+    if(mode==='slots'){const slot=form.querySelector<HTMLInputElement>('[data-time-slot]:checked');output.value=slot?'Selected: '+slot.value:'Select an available time.';return;}
+    if(['confirm','validate','range','datetime'].includes(mode??''))return;
+    if(!time?.value){output.value='Choose a sample time.';return;}
+    const value=new Date(reference+'T'+time.value+'Z');
+    output.value=(mode==='zone'||mode==='localized')?new Intl.DateTimeFormat(locale(),{hour:'numeric',minute:'2-digit',timeZone:zone(),timeZoneName:mode==='zone'?'short':undefined}).format(value):'Selected: '+time.value;
+   };
+   if(family==='time-picker')renderTime();
+   form.querySelectorAll<HTMLElement>('[data-temporal-submit]').forEach(el=>el.hidden=false);
+   form.addEventListener('change',event=>{
+    if(family==='time-picker'){renderTime();return;}
+    if(event.target===date&&text)text.value=date?.value??'';
+    if(mode==='locale'&&date?.value)output.value=fmtDate(date.value);
+   },{signal});
+   form.addEventListener('input',event=>{
+    if(event.target===text)text?.setCustomValidity('');
+    if(family==='time-picker')renderTime();
+   },{signal});
+   form.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(family==='date-selector'){
+     const value=parsePeriod(text?.value.trim()||date?.value||'');
+     if(!value){text?.setCustomValidity('Enter a valid year, quarter, or date.');text?.reportValidity();return;}
+     if(value.kind==='date'&&date){date.value=value.value;date.dispatchEvent(new Event('change',{bubbles:true}));}
+     output.value=value.kind==='date'?fmtDate(value.value):value.value;
+     return;
+    }
+    if(mode==='range'){const inputs=[...form.querySelectorAll<HTMLInputElement>('input[type=time]')];output.value='Sample range: '+inputs.map(i=>i.value).join('–');}
+    else if(mode==='datetime'&&date?.value&&time?.value)output.value='Sample schedule: '+fmtDate(date.value)+' at '+time.value+'. Nothing was scheduled.';
+    else if(time?.value)output.value=(mode==='confirm'?'Applied: ':'Sample checked: ')+time.value;
+   },{signal});
+   form.addEventListener('reset',()=>{
+    text?.setCustomValidity('');
+    queueMicrotask(()=>{
+     if(family==='date-selector')output.value='No period applied.';
+     else if(mode==='confirm')output.value='Applied: 08:00';
+     else if(mode==='validate')output.value='';
+     else renderTime();
+    });
+   },{signal});
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-temporal'))customElements.define('tui-reui-temporal',TuiReuiTemporal);
+</script>
+<style>
+ .time-demo{display:grid;gap:var(--tui-space-2);min-inline-size:0;inline-size:min(100%,35rem);margin-inline:auto;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .time-demo :global(.time-popover > .tui-popover__content){inline-size:min(23rem,calc(100vw - var(--tui-space-5)));min-inline-size:0;max-block-size:60dvh;overflow:auto;}
+ .time-demo[data-temporal-mode=popover]{min-block-size:calc(var(--tui-density-control)*5);justify-items:start;align-items:start;}
+</style>

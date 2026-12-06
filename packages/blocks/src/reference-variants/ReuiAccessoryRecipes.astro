@@ -1,0 +1,107 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import PhoneInput from '../../../ui/src/components/PhoneInput.astro';
+import EmojiPicker from '../../../ui/src/components/EmojiPicker.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Button from '../../../ui/src/components/Button.astro';
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'basic',family:'phone-input'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const id='reui-accessory-'+crypto.randomUUID();
+const codes=[
+ {value:'+1',label:'United States +1',rule:{groups:[3,3,4],leading:'23456789'}},
+ {value:'+44',label:'United Kingdom +44',rule:{groups:[2,4,4],trunk:'0'}},
+ {value:'+81',label:'Japan +81',rule:{groups:[2,4,4],trunk:'0'}},
+];
+const emoji=[
+ {value:'🙂',label:'Smile',keywords:':smile: likable happy',group:'People'},
+ {value:'👋',label:'Wave',keywords:':wave: hello hi',group:'People'},
+ {value:'🎉',label:'Celebrate',keywords:':party: confetti',group:'Objects'},
+ {value:'🧩',label:'Puzzle',keywords:':puzzle: piece project',group:'Objects'},
+ {value:'✅',label:'Check',keywords:':check: done approval',group:'Symbols'},
+ {value:'⭐',label:'Star',keywords:':star: favorite',group:'Symbols'},
+];
+const options=mode==='custom'?[...emoji,{value:'▣',label:'Terminal ready',keywords:':terminal: custom team',group:'Team'},
+ {value:'◇',label:'Review',keywords:':review: custom team',group:'Team'}]:mode==='safe'?emoji.filter(option=>['Wave','Check','Star'].includes(option.label))
+ :mode==='locale'?emoji.map((option,i)=>({...option,label:['Lächeln','Winken','Feier','Puzzle','Haken','Stern'][i],group:i<2?'Menschen':i<4?'Objekte':'Symbole'})):emoji;
+---
+<tui-reui-accessory {...attributes} class:list={['accessory-demo',className]} data-accessory-family={family} data-accessory-mode={mode}>
+ {family==='phone-input'?<form method="dialog" data-phone-sample-form>
+  <PhoneInput label={mode==='country'?'Example UK number':'Sample phone number'} id={id+'-phone'} autocomplete="off"
+   callingCode={mode==='readonly'?undefined:{name:'sampleCallingCode',label:'Country calling code',options:codes,value:mode==='country'?'+44':'+1'}}
+   value={mode==='preset'||mode==='readonly'?'+1 202 555 0149':mode==='country'?'020 7946 0958':mode==='error'?'12':undefined}
+   disabled={mode==='disabled'} readonly={mode==='readonly'} showFormats={mode!=='readonly'} format={mode==='country'?'national':'international'}
+   formatError="Choose a sample number matching the selected country." aria-invalid={mode==='error'?'true':undefined}
+   aria-describedby={id+'-hint'} placeholder="202 555 0149" required={mode==='error'} />
+  <p id={id+'-hint'}>Use a fictional number. No call or text will be sent.</p>
+  {mode==='error'&&<Button type="submit" hidden data-phone-submit size="sm">Check sample number</Button>}
+ </form>:<section aria-label="Local emoji sample">
+  {mode==='compose'&&<label>Sample draft <textarea rows="3" data-emoji-draft>Nice work </textarea></label>}
+  {mode==='reactions'&&<div class="accessory-message"><span>Sample message: the preview is ready.</span><Badge data-reaction-count tone="accent">0 reactions</Badge></div>}
+  {mode==='icon'&&<div class="accessory-message"><span data-page-glyph aria-hidden="true">▣</span><h3>Local project page</h3></div>}
+  {mode==='shortcode'&&<>
+   <label>Type a sample shortcode <input type="text" data-shortcode placeholder="Try :smile or :check" /></label>
+   <ul data-shortcode-results aria-label="Shortcode suggestions"></ul>
+  </>}
+  <EmojiPicker name={id+'-emoji'} label={mode==='locale'?'Emoji auswählen':'Sample emoji'} options={options} layout="grid"
+   navigation={mode==='shortcode'?'combobox':'cells'} presentation={['compose','reactions','icon','shortcode'].includes(mode)?'popover':'inline'}
+   trigger={mode==='reactions'?'Add sample reaction':mode==='icon'?'Change sample icon':'Choose an emoji'}
+   triggerAppearance={mode==='icon'?'square-glyph':'plain'} searchLabel={mode==='locale'?'Emoji suchen':'Search emoji'} />
+ </section>}
+ <p role="status" data-accessory-result></p>
+</tui-reui-accessory>
+<script>
+ const symbols=[['smile','🙂'],['wave','👋'],['party','🎉'],['puzzle','🧩'],['check','✅'],['star','⭐']];
+ class TuiReuiAccessory extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   if(this.events)return;this.events=new AbortController();const {signal}=this.events;
+   const result=this.querySelector<HTMLElement>('[data-accessory-result]');
+   const draft=this.querySelector<HTMLTextAreaElement>('[data-emoji-draft]');
+   const reaction=this.querySelector<HTMLElement>('[data-reaction-count]');
+   const icon=this.querySelector<HTMLElement>('[data-page-glyph]');
+   const shortcode=this.querySelector<HTMLInputElement>('[data-shortcode]');
+   const suggestion=this.querySelector('[data-shortcode-results]');
+   let reactions=0;
+   const update=(glyph:string)=>{
+     if(!glyph)return;
+     if(draft){const end=draft.selectionEnd??draft.value.length;draft.setRangeText(glyph,draft.selectionStart??end,end,'end');}
+     if(reaction)reaction.textContent=(++reactions)+' '+(reactions===1?'reaction':'reactions');
+     if(icon)icon.textContent=glyph;
+     if(result)result.textContent='Selected '+glyph+' in this example.';
+   };
+   this.addEventListener('change',event=>{
+    const option=event.target;
+    if(option instanceof HTMLSelectElement&&option.closest('tui-emoji-grid'))update(option.value);
+   },{signal});
+   shortcode?.addEventListener('input',()=>{
+    if(!suggestion)return;
+    const text=shortcode.value.trim().replace(/^:/,'').toLowerCase();
+    suggestion.replaceChildren(...(text?symbols.filter(([word])=>word.startsWith(text)):[]).map(([word,glyph])=>{
+      const li=document.createElement('li'),btn=document.createElement('button');btn.type='button';btn.textContent=':'+word+': '+glyph;btn.dataset.shortChoice=glyph;li.append(btn);return li;
+    }));
+   },{signal});
+   this.addEventListener('click',event=>{
+    const button=event.target instanceof Element?event.target.closest<HTMLElement>('[data-short-choice]'):null;
+    if(button&&shortcode){shortcode.value=button.dataset.shortChoice??'';update(shortcode.value);suggestion?.replaceChildren();shortcode.focus();}
+   },{signal});
+   const submit=this.querySelector<HTMLButtonElement>('[data-phone-submit]');
+   if(submit)submit.hidden=false;
+   this.addEventListener('submit',event=>{if(event.target instanceof HTMLFormElement&&event.target.hasAttribute('data-phone-sample-form')){event.preventDefault();if(result)result.textContent='Valid local number. Nothing was sent.';}},{signal});
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-accessory'))customElements.define('tui-reui-accessory',TuiReuiAccessory);
+</script>
+<style>
+ .accessory-demo,.accessory-demo :is(form,section){display:grid;gap:var(--tui-space-2);min-inline-size:0;}
+ .accessory-demo{inline-size:min(100%,38rem);margin-inline:auto;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .accessory-demo :is(textarea,input[data-shortcode]){display:block;max-inline-size:100%;border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-bg);color:var(--tui-fg);padding:var(--tui-space-1);}
+ .accessory-message{display:flex;gap:var(--tui-space-2);align-items:center;border:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-2);}
+ [data-accessory-mode=small] :global([data-phone-field]){min-block-size:var(--tui-control-sm);font-size:var(--tui-type-xs);}
+ [data-accessory-mode=large] :global([data-phone-field]){min-block-size:var(--tui-control-lg);font-size:var(--tui-type-lg);}
+ [data-shortcode-results] button{color:var(--tui-accent);text-decoration:underline;}
+ [data-accessory-result]:empty,.accessory-demo [hidden]{display:none;}
+</style>

@@ -1,0 +1,99 @@
+---
+import Calendar from '../../../ui/src/components/Calendar.astro';
+import RangeCalendar from '../../../ui/src/components/RangeCalendar.astro';
+import DatePicker from '../../../ui/src/components/DatePicker.astro';
+import PeriodCalendar from '../../../ui/src/components/PeriodCalendar.astro';
+import TimeRangePicker from '../../../ui/src/components/TimeRangePicker.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Dialog from '../../../ui/src/components/Dialog.astro';
+
+type Props={mode:string;family:string;id:string};
+const {mode,family,id}=Astro.props;
+const base='2026-10-14', month='2026-10-01', next='2026-11-01';
+const lower='2026-10-01',upper='2028-12-31';
+const presets=[{label:'Oct 14',date:base},{label:'Tomorrow',date:'2026-10-15'},{label:'Next week',date:'2026-10-21'}];
+const rangeChoices=[{label:'This sample week',start:'2026-10-12',end:'2026-10-18'},{label:'Next sample week',start:'2026-10-19',end:'2026-10-25'},{label:'Book through next month',start:'2026-10-29',end:'2026-11-03'}];
+const events=[
+ {id:'a',date:base,title:mode==='rooms'?'Studio A booked':'Design review',start:'09:00',end:'10:00',description:'Review sample terminal patterns.'},
+ {id:'b',date:base,title:mode==='rooms'?'Studio B booked':'Build verification',start:'14:00',end:'15:00',description:'Check the example production candidate.'},
+ {id:'c',date:'2026-10-16',title:'Demo handoff',start:'11:30',end:'12:00',description:'Sample handoff notes.'},
+];
+const range=['range','rangeMarkers','rangePresets','pricing','twoRange','rangePicker','rangePresetPicker','datetime'].includes(mode);
+const isEvent=family==='event-calendar'||mode==='events';
+const price={
+ '2026-10-13':{text:'$84',label:'84 dollars, sample price'},
+ '2026-10-14':{text:'$98',label:'98 dollars, sample price'},
+ '2026-10-15':{text:'$89',label:'89 dollars, sample price'},
+ '2026-10-16':{text:'$106',label:'106 dollars, sample price'},
+};
+const displayModes=['month','week','day'] as const;
+const modeAt=mode==='rooms'?'week':'month';
+const slots=['09:00','09:30','10:00','10:30','11:00','11:30','13:00','13:30'];
+---
+{isEvent?(
+ <div class="event-specimen">
+  {mode==='views'||mode==='rooms'?<fieldset class="choices"><legend>{mode==='rooms'?'Room booking views':'Calendar views'}</legend>
+   {displayModes.map(view=><label><input type="radio" name={id+'-view'} data-event-view value={view} checked={view===modeAt}/>{view}</label>)}
+  </fieldset>:null}
+  {(mode==='views'||mode==='rooms')?displayModes.map(view=><div data-event-panel={view} hidden={view!==modeAt}><Calendar mode={view} date={base} today={base} firstDay={1} events={events} label={view+' calendar'}/></div>)
+   : <Calendar mode={mode==='events'||mode==='chips'?'week':'day'} date={base} today={base} firstDay={1} events={events} label="Sample events" />}
+  {mode==='chips'&&<ul class="chip-rows" aria-label="Event categories">
+   <li><Badge tone="accent">Review</Badge> Design review · 09:00</li><li><Badge tone="success">Validation</Badge> Build verification · 14:00</li>
+   <li><Badge tone="warning">Handoff</Badge> Demo handoff · 11:30</li>
+  </ul>}
+  {mode==='create'&&<><Dialog title="Add a sample event" trigger="New sample event" description="Create an event only in this preview.">
+   <form method="dialog" data-event-create><label>Event title <input type="text" data-event-title maxlength="48" required /></label>
+    <label>Time <input type="time" data-event-time value="10:30" required /></label>
+    <div class="actions"><Button size="sm" type="submit" value="save">Add sample event</Button><Button size="sm" type="submit" value="cancel" formnovalidate variant="outline">Cancel</Button></div>
+   </form>
+  </Dialog><ul data-added-events aria-label="Locally added sample events"></ul></>}
+  {mode==='drag'&&<section aria-label="Sample booking slots"><p>Drag across time slots, or select the first and last slot with your keyboard.</p>
+   <div class="choices slot-choices">{slots.map((slot,i)=><Button type="button" size="sm" variant="outline" data-book-slot={i}>{slot}</Button>)}</div>
+  </section>}
+ </div>
+):range?(
+ <div class="calendar-body">
+  {mode==='rangePresets'||mode==='rangePresetPicker'?<fieldset class="choices"><legend>Sample date ranges</legend>
+   {rangeChoices.map(({label,start,end})=><Button data-range-preset={start+'|'+end} variant="outline" type="button" size="xs">{label}</Button>)}
+  </fieldset>:null}
+  <RangeCalendar month={month} label={mode==='pricing'?'Sample daily prices':mode==='datetime'?'Choose sample dates':'Sample date range'}
+   interactiveNavigation start={base} end="2026-10-18" min={lower} max={upper} today={base} caption={mode==='rangePicker'?'dropdown':'label'}
+   dayDetails={mode==='pricing'?price:{}} firstDay={1} />
+  {mode==='twoRange'&&<Calendar mode="compact" date={next} label="November range endpoint" min="2026-11-01" max="2026-11-30" selection="single" name={id+'-endpoint'} class="range-endpoint" />}
+  {mode==='datetime'&&<TimeRangePicker label="Sample times" start="09:00" end="17:00" required />}
+ </div>
+):mode==='appointment'?<div class="calendar-body">
+ <Calendar mode="compact" presentation="dialog" date={month} name={id+'-appointment'} label="Appointment date" description="Choose a sample appointment date" value={base} min={lower} max={upper} today={base}/>
+ <fieldset class="choices"><legend>Available times</legend>{slots.slice(0,4).map((slot,i)=><label><input type="radio" name={id+'-slot'} value={slot} data-schedule-slot checked={i===0}/> {slot}</label>)}</fieldset>
+</div>:mode==='year'||mode==='yearPicker'||mode==='yearSelect'?<div class="calendar-body">
+ <PeriodCalendar label="Choose a sample year" name={id+'-year'} year={2024} value="2026" unit="year"/>
+ {mode==='year'&&<div class="calendar-wall">{Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')).map(part=><Calendar mode="compact" date={'2026-'+part+'-01'} label={'2026 month '+part} today={base} />)}</div>}
+</div>:mode==='datePicker'||mode==='disabled'?<DatePicker label={mode==='disabled'?'Available date':'Sample date'} presentation={mode==='disabled'?'inline':'popup'} value={base} min={lower} max={upper} unavailableDates={mode==='disabled'?['2026-10-15','2026-10-16','2026-10-21']:[]} />
+:mode==='localized'?<Calendar mode="compact" calendarSystem="persian" date={month} label="تقویم فارسی" name={id+'-persian'} value={base} today={base} min={lower} max={upper} />
+:<div class="calendar-body">
+ {mode==='current'||mode==='today'?<div class="actions"><Button data-calendar-jump={mode} type="button" variant="outline" size="xs">{mode==='current'?'Return to sample month':'Select sample today'}</Button></div>:null}
+ <div class:list={['calendar-wall',mode==='two'&&'dual-calendar']}>
+  <Calendar mode="compact" date={month} label="October calendar" name={id+'-date'} selection={mode==='multiple'?'multiple':'single'}
+   values={mode==='multiple'?[base,'2026-10-17','2026-10-20']:[base]} min={mode==='future'?base:lower} max={mode==='two'?'2026-10-31':upper} today={base}
+   class={mode==='rightNav'?'end-calendar-nav':''} caption={['monthYear','current','today','future'].includes(mode)?'dropdown':'label'} captionYears={mode==='monthYear'?'bounded':'nearby'}
+   weekNumbers={mode==='weeks'} firstDay={mode==='weeks'?1:0} showOutsideDays={mode==='weeks'} presets={['presets','future','presetPicker'].includes(mode)?presets:[]} />
+  {mode==='two'&&<Calendar mode="compact" date={next} label="November calendar" name={id+'-date'} selection="single" min="2026-11-01" max="2026-11-30" today={base}/>}
+ </div>
+ {(mode==='times'||mode==='timePicker')&&<fieldset class="choices"><legend>Sample slots</legend>{slots.map((slot,i)=><label><input type="radio" name={id+'-slot'} value={slot} data-schedule-slot checked={i===0} disabled={i===3}/> {slot}</label>)}</fieldset>}
+</div>}
+<style>
+ .calendar-body,.event-specimen,form{display:grid;gap:var(--tui-space-2);min-inline-size:0;}
+ .calendar-wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--tui-space-2);}
+ .actions,.choices{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tui-space-2);}
+ .choices{border:var(--tui-geometry-border) solid var(--tui-line);padding:var(--tui-space-2);}
+ .choices label{display:flex;align-items:center;gap:var(--tui-space-1);text-transform:capitalize;}
+ input[type=radio]{accent-color:var(--tui-accent);}
+ .chip-rows{display:grid;gap:var(--tui-space-2);}
+ .chip-rows li{display:flex;align-items:center;gap:var(--tui-space-2);flex-wrap:wrap;}
+ form input {border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-bg);color:var(--tui-fg);padding:var(--tui-space-1);}
+ [data-event-panel][hidden]{display:none;}
+ .calendar-body :global(.end-calendar-nav > header [data-month-label]){order:-2;margin-inline-end:auto;}
+ .calendar-body :global(.end-calendar-nav > header){display:flex;}
+ .slot-choices :global([aria-pressed=true]){background:var(--tui-accent);color:var(--tui-bg);}
+</style>

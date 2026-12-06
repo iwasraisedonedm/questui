@@ -1,0 +1,38 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+const changes = [
+ {action:'Create',target:'edge.route.preview', detail:'Add an isolated route for the static build.'},
+ {action:'Update',target:'cache.policy.catalog', detail:'Change max age from 60 seconds to 300 seconds.'},
+ {action:'Remove',target:'storage.temp_snapshots', detail:'Retire the unused sample snapshot store.'},
+];
+---
+<section class="tui-widget typeui-infra">
+  <header class="tui-widget-header"><h2>Infrastructure plan</h2><span class="tui-type-meta">PREVIEW / NO APPLY</span></header>
+  <div class="tui-widget-body tui-flow">
+    <label>Action <select class="tui-control tui-native-field"><option>All</option><option>Create</option><option>Update</option><option>Remove</option></select></label>
+    <div class="tui-flow">
+      {changes.map(({action,target,detail}) => <details class="tui-frame tui-cell-inset" data-change={action}><summary><strong>{action}</strong> <code>{target}</code></summary><p>{detail}</p></details>)}
+    </div>
+    <div><Button size="sm" data-expand-plan variant="secondary" aria-pressed="false">Expand visible changes</Button></div>
+    <output class="tui-type-meta" aria-live="polite">1 create · 1 update · 1 remove</output>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-infra')) {
+    const rows = [...root.querySelectorAll<HTMLDetailsElement>('[data-change]')];
+    const select = root.querySelector('select')!;
+    const expand = root.querySelector<HTMLButtonElement>('[data-expand-plan]')!;
+    const status = root.querySelector('output')!;
+    select.addEventListener('change', () => {
+      rows.forEach(row => { row.hidden = select.value !== 'All' && select.value !== row.dataset.change; });
+      expand.setAttribute('aria-pressed','false');
+      rows.forEach(row => { row.open = false; });
+      status.value = rows.filter(row=>!row.hidden).length + ' sample changes visible.';
+    });
+    expand.addEventListener('click', () => {
+      const show = expand.getAttribute('aria-pressed') !== 'true';
+      expand.setAttribute('aria-pressed',String(show));
+      rows.forEach(row => { if (!row.hidden) row.open = show; });
+    });
+  }
+</script>

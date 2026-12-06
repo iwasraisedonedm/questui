@@ -96,6 +96,7 @@ writeFileSync(
     '',
     '- [Coding agent guide](https://github.com/iwasraisedonedm/quesTUI/blob/main/docs/components/AI-CODING-GUIDE.md)',
     '- [UI catalog by asset type](/catalog/) and [machine-readable UI index](/ui-catalog.json)',
+    '- [TypeUI terminal studies and code](/catalog/typeui-terminal/)',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',

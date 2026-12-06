@@ -1,0 +1,35 @@
+---
+interface Props { label?: string; segments?: number; initial?: number }
+const {label='Release verification',segments=12,initial=7} = Astro.props;
+const maximum = Math.max(1,Math.min(40,Math.floor(segments) || 1));
+const value = Math.max(0,Math.min(maximum,Math.floor(initial) || 0));
+---
+<section class="tui-widget typeui-segments">
+  <header class="tui-widget-header"><h2>{label}</h2><output class="tui-type-meta">{value}/{maximum} complete</output></header>
+  <div class="tui-widget-body tui-flow">
+    <div class="segments" role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemax={maximum} aria-valuemin="0">
+      {Array.from({length:maximum},(_,i) => <i aria-hidden="true" data-complete={String(i < value)}></i>)}
+    </div>
+    <label class="grid gap-1">Preview completed segments <input type="range" min="0" max={maximum} value={value} /></label>
+  </div>
+</section>
+<style>
+  .segments { display: flex; gap: 2px; }
+  .segments i { flex:1; block-size:.9em; border:1px solid var(--tui-line); }
+  .segments i[data-complete="true"] { background:var(--tui-accent); border-color:var(--tui-accent); }
+  @media (forced-colors: active) { .segments i[data-complete="true"] { background: Highlight; border-color: Highlight; } }
+</style>
+<script>
+  for (const root of document.querySelectorAll('.typeui-segments')) {
+    const slider = root.querySelector('input')!;
+    const output = root.querySelector('output')!;
+    const progress = root.querySelector('[role="progressbar"]')!;
+    const segments = [...progress.querySelectorAll<HTMLElement>('i')];
+    slider.addEventListener('input', () => {
+      const amount = slider.valueAsNumber;
+      progress.setAttribute('aria-valuenow', slider.value);
+      segments.forEach((segment,i) => { segment.dataset.complete = String(i < amount); });
+      output.value = amount + '/' + segments.length + ' complete';
+    });
+  }
+</script>

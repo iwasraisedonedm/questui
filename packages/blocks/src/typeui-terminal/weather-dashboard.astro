@@ -1,0 +1,34 @@
+---
+import LineChart from '../../../ui/src/components/LineChart.astro';
+
+interface Day { label: string; condition: string; high: number; low: number; rain: number; hourly: {label: string; value: number}[] }
+interface Props { location?: string; days?: Day[] }
+const hourly = (values: number[]) => values.map((value,i) => ({label:String(6 + i*3).padStart(2,'0') + ':00',value}));
+const { location = 'Port Alder', days = [
+  {label:'Mon',condition:'Overcast',high:19,low:11,rain:30,hourly:hourly([11,14,17,19,17,13])},
+  {label:'Tue',condition:'Showers',high:16,low:10,rain:78,hourly:hourly([10,13,15,16,14,11])},
+  {label:'Wed',condition:'Clear',high:23,low:12,rain:5,hourly:hourly([12,15,20,23,19,14])},
+  {label:'Thu',condition:'Partly cloudy',high:21,low:13,rain:18,hourly:hourly([13,16,20,21,19,15])},
+  {label:'Fri',condition:'Rain',high:17,low:11,rain:92,hourly:hourly([11,14,16,17,15,12])},
+]} = Astro.props;
+---
+<section class="tui-widget typeui-weather">
+  <header class="tui-widget-header"><h2>{location} weather</h2><span class="tui-type-meta">FORECAST / SAMPLE</span></header>
+  <div class="tui-widget-body tui-flow">
+    {days.length ? <label>Forecast day <select class="tui-control tui-native-field">{days.map(({label},i) => <option value={i}>{label}</option>)}</select></label> : <p>No forecast days available.</p>}
+    {days.map(({label,condition,high,low,rain,hourly},i) => <div class="tui-flow" data-day={i} hidden={i !== 0}>
+      <dl class="grid grid-cols-2 gap-2 md:grid-cols-4">
+        {[['Conditions',condition],['High',high+' °C'],['Low',low+' °C'],['Rain',rain+'%']].map(([key,value]) => <div class="tui-frame tui-cell-inset"><dt class="tui-type-meta">{key}</dt><dd>{value}</dd></div>)}
+      </dl>
+      <LineChart label={label + ' hourly temperature (°C)'} data={hourly} texture="dither" />
+    </div>)}
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-weather')) {
+    const select = root.querySelector('select');
+    select?.addEventListener('change', () => {
+      for (const day of root.querySelectorAll<HTMLElement>('[data-day]')) day.hidden = day.dataset.day !== select.value;
+    });
+  }
+</script>

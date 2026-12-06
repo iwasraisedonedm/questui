@@ -1,0 +1,63 @@
+---
+import Avatar from '../../../ui/src/components/Avatar.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Props={mode:string;hover:boolean;id:string;side?:string};
+const {mode,hover,id,side}=Astro.props;
+const deployed=new Date(Date.now()-40*60*1000).toISOString();
+const steps=mode==='release'?[['Keyboard polish','Focus returns to the appropriate control.'],['Theme consistency','Status labels remain visible across themes.'],['Smaller installers','Installers include only their local dependencies.']]
+ :[['Choose a workspace','Pick the example layout that matches your work.'],['Set preferences','Choose the features to turn on in the local preview.'],['Review and finish','Confirm your selections before closing the example.']];
+const titles:Record<string,string>={basic:'Workspace preview',sides:'Placement preview',form:'Dimensions',align:'Alignment preview',dialog:'Panel inside dialog',
+ profile:'Morgan Kim',pitch:'Try the workspace assistant',media:'Relay station preview',time:'Deployment time',controls:'Quick settings',tour:'Workspace tour',release:'Release notes',icon:'Instant deployment'};
+---
+<div class="detail-body" data-popover-body={mode} aria-labelledby={id+'-heading'}>
+ <h3 id={id+'-heading'}>{titles[mode]??'Sample details'}</h3>
+ {mode==='profile'?<>
+  <div class="identity"><Avatar initials="MK" alt="Morgan Kim" size="md"/><span>Design systems</span><Badge tone="success">Available</Badge></div>
+  <p>Maintains the terminal interface library and accessibility examples.</p>
+  {!hover&&<Button href={'#'+id+'-more'} variant="outline" size="sm">View sample profile</Button>}
+ </>:mode==='form'?<>
+  <fieldset class="inline-fields"><legend>Sample dimensions</legend><label>Width <input type="text" value="100%" /></label><label>Height <input type="text" value="25px" /></label></fieldset>
+  <Button data-card-action="Dimensions applied locally." size="sm">Apply dimensions</Button>
+ </>:mode==='pitch'?<>
+  <Badge tone="accent">Preview</Badge><p>Get a local example of a workspace assistant. Nothing will be connected.</p>
+  <div class="actions"><Button data-card-action="Feature shown in the sample." size="sm">Preview feature</Button><Button data-card-close size="sm" variant="outline">Not now</Button></div>
+ </>:mode==='media'?<>
+  <svg viewBox="0 0 232 84" role="img" aria-label="Stylized relay station at night" class="relay">
+   <rect width="232" height="84" fill="var(--tui-bg)"/>
+   <path d="M0 68 44 42 70 56 109 26 134 52 167 43 232 79M150 73V23m-9 14h18m-14-7h10" fill="none" stroke="var(--tui-accent)" stroke-width="2"/>
+   <path d="M23 22h2m33-3h2m18 17h2m94-16h2m28 11h2" stroke="var(--tui-muted)" stroke-width="3"/>
+  </svg>
+  <p>Inline artwork. This preview loads no external image.</p>
+  {!hover&&<div class="actions"><Button href={'#'+id+'-more'} size="sm">Read sample caption</Button><Button data-card-close size="sm" variant="outline">Close preview</Button></div>}
+ </>:mode==='time'?<>
+  <p><time datetime={deployed} data-card-time>About 40 minutes ago</time></p>
+  <p data-card-exact>{deployed.slice(0,16).replace('T',' ')} UTC</p>
+ </>:mode==='controls'?<>
+  <fieldset class="inline-fields"><legend>Sample workspace controls</legend>
+   <label><input type="checkbox" /> Dark preference</label><label><input type="checkbox" checked /> Notifications</label>
+   <label>Volume <input type="range" min="0" max="100" value="75" data-card-range /><output data-card-volume>75%</output></label>
+  </fieldset>
+ </>:mode==='tour'||mode==='release'?<>
+  <ol class="step-list">{steps.map(([title,note],i)=><li data-card-step={i} hidden={i!==0}><strong>{title}</strong><p>{note}</p></li>)}</ol>
+  <p role="status" data-card-step-status>1 of 3</p>
+  <div class="actions"><Button size="xs" variant="outline" data-card-step-move="-1" disabled>Previous</Button><Button size="xs" data-card-step-move="1">Next</Button></div>
+ </>:mode==='icon'?<>
+  <Badge tone="success">Ready</Badge><p>Sample deployments update once a verified release is ready.</p>
+ </>:<p>{mode==='sides'?'Requested side: '+side+'.':mode==='align'?'Panel alignment: '+side+'.':mode==='dialog'?'The nested panel closes before its parent dialog.':'A named preview of the local workspace.'}</p>}
+ {['form','pitch'].includes(mode)&&<p role="status" data-card-local-status></p>}
+ {['profile','media'].includes(mode)&&!hover&&<p class="local-target" tabindex="-1" id={id+'-more'}>Sample details only. No service was contacted.</p>}
+</div>
+<style>
+ .detail-body{display:grid;gap:var(--tui-space-2);color:var(--tui-fg);min-inline-size:0;overflow-wrap:anywhere;}
+ .detail-body h3{font-weight:700;}
+ .identity,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tui-space-2);}
+ .inline-fields{display:grid;gap:var(--tui-space-2);}
+ .inline-fields legend{font-weight:600;}
+ .inline-fields label{display:flex;align-items:center;flex-wrap:wrap;gap:var(--tui-space-2);}
+ .inline-fields input[type=text]{max-inline-size:100%;min-inline-size:0;padding:var(--tui-space-1);border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-bg);color:var(--tui-fg);}
+ .inline-fields input:is([type=range],[type=checkbox]){accent-color:var(--tui-accent);}
+ .relay{inline-size:100%;border:var(--tui-geometry-border) solid var(--tui-line);}
+ .local-target:not(:target),.step-list [hidden]{display:none;}
+</style>

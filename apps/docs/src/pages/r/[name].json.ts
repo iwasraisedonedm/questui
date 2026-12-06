@@ -8,6 +8,8 @@ import { emitRegistryModules } from '../../lib/registry-dependencies.mjs';
 import { emitReferenceVariant, variantRecipes } from '../../lib/registry-reference-variants.mjs';
 import { emitIllustrationPlate, illustrationPlates } from '../../lib/registry-illustration-plates.mjs';
 
+import { emitTypeuiRecipe, terminalRecipes } from '../../lib/registry-typeui.mjs';
+
 export const prerender = true;
 
 export function getStaticPaths() {
@@ -15,6 +17,7 @@ export function getStaticPaths() {
     { params: { name: 'theme' } },
     ...blocks.map(({ name }) => ({ params: { name } })),
     ...widgetRecipes.map(({ name }) => ({ params: { name } })),
+    ...terminalRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...variantRecipes.map(({ name }) => ({ params: { name } })),
     ...illustrationPlates.map(({ name }) => ({ params: { name } })),
     ...registryComponents.map(({ name }) => ({ params: { name } })),
@@ -23,6 +26,12 @@ export function getStaticPaths() {
 
 export async function GET({ params }: { params: { name?: string } }) {
   const name = params.name;
+  const terminal = terminalRecipes.find(({ resource }) => resource === name);
+  if (terminal) {
+    const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
+    const manifest = await emitTypeuiRecipe(resolve(process.cwd(), '../../'), terminal, names);
+    return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
+  }
   const isTheme = name === 'theme';
   const component = registryComponents.find((entry) => entry.name === name);
   const widget = widgetRecipes.find((entry) => entry.name === name);

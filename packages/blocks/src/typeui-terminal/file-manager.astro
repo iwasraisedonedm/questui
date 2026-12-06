@@ -1,0 +1,38 @@
+---
+const files = [
+  {folder:'src',name:'console.astro',bytes:'64 B',text:'<main aria-label="Terminal">Ready</main>'},
+  {folder:'src',name:'theme.css',bytes:'79 B',text:'.console { color: var(--tui-fg); }'},
+  {folder:'docs',name:'README.md',bytes:'52 B',text:'# Terminal\nUse the local fixture to preview the catalog.'},
+  {folder:'docs',name:'changes.txt',bytes:'48 B',text:'Added keyboard access and a terminal theme.'},
+];
+---
+<section class="tui-widget typeui-files">
+  <header class="tui-widget-header"><h2>File manager</h2><span class="tui-type-meta">VIRTUAL FILESYSTEM</span></header>
+  <div class="tui-widget-body grid min-w-0 gap-2 md:grid-cols-[1fr_2fr]">
+    <div class="tui-frame tui-cell-inset tui-flow">
+      <label class="grid gap-1">Folder <select class="tui-control tui-native-field"><option value="src">/workspace/src</option><option value="docs">/workspace/docs</option></select></label>
+      {files.map(({folder,name,bytes,text},i) => <button type="button" class="block w-full border border-terminal-line px-2 py-1 text-left aria-pressed:border-terminal-accent" data-folder={folder} data-filename={name} data-contents={text} aria-pressed={i===0?'true':'false'} hidden={folder!=='src'}>{name} <span class="tui-type-meta">{bytes}</span></button>)}
+    </div>
+    <div class="tui-frame tui-cell-inset tui-flow min-w-0">
+      <h3 data-file-title>{files[0].name}</h3>
+      <pre class="tui-scroll-region" tabindex="0" aria-label="File preview"><code>{files[0].text}</code></pre>
+    </div>
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-files')) {
+    const selector = root.querySelector('select')!;
+    const items = [...root.querySelectorAll<HTMLButtonElement>('[data-folder]')];
+    function open(item: HTMLButtonElement) {
+      items.forEach(p => p.setAttribute('aria-pressed',String(p === item)));
+      root.querySelector('[data-file-title]')!.textContent = item.dataset.filename ?? '';
+      root.querySelector('pre code')!.textContent = item.dataset.contents ?? '';
+    }
+    selector.addEventListener('change', () => {
+      items.forEach(item => { item.hidden = item.dataset.folder !== selector.value; });
+      const item = items.find(item => !item.hidden);
+      if (item) open(item);
+    });
+    items.forEach(item => item.addEventListener('click', () => open(item)));
+  }
+</script>

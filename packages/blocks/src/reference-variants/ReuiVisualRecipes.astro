@@ -1,0 +1,97 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Skeleton from '../../../ui/src/components/Skeleton.astro';
+import EmptyState from '../../../ui/src/components/EmptyState.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'avatar',family:'skeleton'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const loading=family==='skeleton';
+const id='reui-visual-'+crypto.randomUUID();
+const phrases:Record<string,string>={
+ avatar:'profile summary',card:'card',paragraphs:'article',form:'form fields',table:'data table',
+ stats:'statistics',actions:'action list',grid:'card grid',profile:'profile page',chat:'messages',
+};
+const presentation=mode==='sizes'?[{name:'Small',size:'sm',tone:'accent'},{name:'Medium',size:'md',tone:'accent'},{name:'Large',size:'lg',tone:'accent'}]
+ :mode==='colors'?[{name:'Accent',size:'md',tone:'accent'},{name:'Success',size:'md',tone:'success'},{name:'Caution',size:'md',tone:'warning'}]
+ :[{name:'Package stack',size:'lg',tone:'accent'}];
+---
+<section {...attributes} class:list={['visual-specimen',className]} data-visual-mode={mode} aria-label={loading?'Loading example':'Icon stack example'}>
+ {loading ? (
+  <>
+   <Skeleton lines={mode==='paragraphs'?4:mode==='avatar'?2:1} label={'Loading '+(phrases[mode]??'content')} animated class={mode==='paragraphs'?'paragraph-line':'specimen-status'} />
+   {mode!=='paragraphs'&&<div aria-hidden="true" class:list={['loading-layout','layout-'+mode]}>
+    {mode==='avatar'&&<><span class="shape portrait"></span><div class="column"><span class="line short"></span><span class="line"></span></div></>}
+    {mode==='card'&&<><span class="shape cover"></span><div class="column"><span class="line medium"></span><span class="line"></span><span class="line short"></span></div></>}
+    {mode==='form'&&<>{[1,2,3].map(i=><div class="column"><span class="line short"></span><span class:list={['shape field',i===3&&'half']}></span></div>)}<span class="shape control"></span></>}
+    {mode==='table'&&<>{[0,1,2,3].map(i=><div class:list={['mock-row',i===0&&'mock-header']}><span class="line"></span><span class="line medium"></span><span class="line short"></span></div>)}</>}
+    {mode==='stats'&&<>{[1,2,3].map(()=> <div class="column mock-card"><span class="line short"></span><span class="shape metric"></span><span class="line medium"></span></div>)}</>}
+    {mode==='actions'&&<>{[1,2,3].map(()=> <div class="mock-row row-action"><span class="shape avatar"></span><span class="line medium"></span><span class="shape control"></span></div>)}</>}
+    {mode==='grid'&&<>{[1,2,3,4].map(()=> <div class="column mock-card"><span class="shape cover"></span><span class="line medium"></span><span class="line"></span></div>)}</>}
+    {mode==='profile'&&<><span class="shape cover"></span><div class="summary"><span class="shape portrait"></span><div class="column"><span class="line short"></span><span class="line"></span></div></div><div class="mock-row"><span class="shape field"></span><span class="shape field"></span><span class="shape field"></span></div></>}
+    {mode==='chat'&&<>{[1,2,3].map(i=><div class:list={['message-row',i===2&&'message-out']}><span class="shape avatar"></span><span class="shape message"><span class="line"></span><span class="line short"></span></span></div>)}</>}
+   </div>}
+  </>
+ ) : (
+  <>
+   <svg class="definitions" aria-hidden="true" focusable="false"><defs><symbol id={id+'-pile'} viewBox="0 0 96 84">
+    <path d="M8 54 48 34 88 54 48 75Z" fill="var(--tui-panel)" stroke="currentColor" stroke-width="2"/>
+    <path d="M8 42 48 22 88 42 48 63Z" fill="var(--tui-raised)" stroke="currentColor" stroke-width="2"/>
+    <path d="M8 30 48 10 88 30 48 51Z" fill="var(--tui-panel)" stroke="currentColor" stroke-width="2"/>
+    <path d="m40 30 6 4 12-7" fill="none" stroke="currentColor" stroke-width="2"/>
+   </symbol></defs></svg>
+   {mode==='empty'?<EmptyState label="Workspace is ready" appearance="outline" description="Add your first package or browse the local usage guide.">
+    <svg slot="media" data-stack-size="lg" data-stack-tone="accent" viewBox="0 0 96 84" aria-hidden="true" focusable="false"><use href={'#'+id+'-pile'}/></svg>
+    <Fragment slot="actions"><Button href={'#'+id+'-start'} size="sm">Add a sample</Button><Button href={'#'+id+'-guide'} size="sm" variant="outline">Read usage guide</Button></Fragment>
+   </EmptyState>:mode==='item'?<article class="media-item">
+    <svg data-stack-size="sm" data-stack-tone="accent" viewBox="0 0 96 84" aria-hidden="true" focusable="false"><use href={'#'+id+'-pile'}/></svg>
+    <div><h3>Registry package ready</h3><p>Inspect the install notes for this example.</p><a href={'#'+id+'-guide'}>Open package notes</a></div>
+    <Badge tone="success">Ready</Badge>
+   </article>:<div class="pile-gallery">
+    {presentation.map(p=><figure class="pile">
+     <svg data-stack-size={p.size} data-stack-tone={p.tone} viewBox="0 0 96 84" aria-hidden="true" focusable="false"><use href={'#'+id+'-pile'}/></svg>
+     <figcaption>{p.name}{mode==='badge'&&<Badge tone="success" size="xs">3 packages</Badge>}</figcaption>
+    </figure>)}
+   </div>}
+   {mode==='empty'&&<p class="visual-destination" tabindex="-1" id={id+'-start'}>Sample package setup. No package was installed.</p>}
+   {['empty','item'].includes(mode)&&<p class="visual-destination" tabindex="-1" id={id+'-guide'}>Sample usage notes for the native registry package.</p>}
+  </>
+ )}
+</section>
+<style>
+ .visual-specimen { display:grid; gap:var(--tui-space-2); min-inline-size:0; inline-size:100%; padding:var(--tui-space-3); color:var(--tui-fg); }
+ .visual-specimen :global(.specimen-status > .tui-skeleton__line) { display:none; }
+ .visual-specimen :global(.paragraph-line) { inline-size:min(100%,36rem); margin-inline:auto; }
+ .column,.loading-layout { display:grid; gap:var(--tui-space-2); min-inline-size:0; }
+ .loading-layout { inline-size:min(100%,40rem); margin-inline:auto; }
+ .shape,.line { display:block; border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-raised); min-inline-size:0; }
+ .line { min-block-size:var(--tui-space-2); }
+ .short { inline-size:42%; }.medium { inline-size:68%; }.half { inline-size:50%; }
+ .avatar { inline-size:var(--tui-density-control); aspect-ratio:1; }
+ .portrait { inline-size:calc(var(--tui-density-control)*1.5); aspect-ratio:1; }
+ .cover { block-size:calc(var(--tui-density-control)*2); }
+ .field,.control { min-block-size:var(--tui-density-control); }.control { inline-size:min(100%,8ch); }
+ .metric { min-block-size:var(--tui-space-5); }
+ .layout-avatar,.summary { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--tui-space-3); align-items:center; }
+ .layout-card,.mock-card { border:var(--tui-geometry-border) solid var(--tui-line); padding:var(--tui-space-2); }
+ .layout-grid,.layout-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ @media (min-width:36rem){.layout-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }}
+ .mock-row { display:grid; grid-template-columns:1fr 1fr 1fr; align-items:center; gap:var(--tui-space-3); border-block-end:var(--tui-geometry-border) solid var(--tui-line); padding-block:var(--tui-space-2); }
+ .mock-header { background:var(--tui-panel); }
+ .row-action { grid-template-columns:auto minmax(0,1fr) auto; }
+ .message-row { display:flex; gap:var(--tui-space-2); max-inline-size:80%; }.message-out { flex-direction:row-reverse; margin-inline-start:auto; min-inline-size:60%; }
+ .message { display:grid; flex:1; gap:var(--tui-space-1); padding:var(--tui-space-2); }
+ .definitions { position:absolute; inline-size:0; block-size:0; }
+ .pile-gallery,.pile,figcaption { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:var(--tui-space-3); }
+ .pile { flex-direction:column; position:relative; }
+ [data-visual-mode=badge] figcaption :global([data-badge-size]) { position:absolute; inset-block-start:var(--tui-space-1); inset-inline-end:calc(-1 * var(--tui-space-2)); background:var(--tui-panel); }
+ [data-stack-size=sm] { inline-size:calc(var(--tui-density-control)*1.5); }[data-stack-size=md] { inline-size:calc(var(--tui-density-control)*2); }[data-stack-size=lg] { inline-size:calc(var(--tui-density-control)*3); }
+ [data-stack-tone=accent]{color:var(--tui-accent);}[data-stack-tone=success]{color:var(--tui-success);}[data-stack-tone=warning]{color:var(--tui-warning);}
+ .media-item { display:flex; flex-wrap:wrap; padding:var(--tui-space-3); gap:var(--tui-space-3); align-items:center; border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); }
+ .media-item h3{font-weight:600;}.media-item a{color:var(--tui-accent);text-decoration:underline;}
+ .visual-destination:not(:target){display:none;}
+</style>

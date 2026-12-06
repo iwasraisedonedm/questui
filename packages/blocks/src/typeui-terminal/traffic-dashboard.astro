@@ -1,0 +1,34 @@
+---
+import LineChart from '../../../ui/src/components/LineChart.astro';
+import BarChart from '../../../ui/src/components/BarChart.astro';
+interface Range { label: string; views: number; users: number; bounce: string; trend: {label: string; value: number}[]; sources: {label: string; value: number}[] }
+interface Props { site?: string; ranges?: Range[] }
+const {site = 'catalog.local',ranges = [
+  {label:'7 days',views:8624,users:3810,bounce:'28%',trend:[420,865,980,1102,1512,1921,1824].map((value,i) => ({ label:'Day '+(i+1),value })),sources:[{label:'Search',value:4330},{label:'Direct',value:2541},{label:'Referrals',value:1753}]},
+  {label:'30 days',views:32218,users:13829,bounce:'31%',trend:[5930,7320,8940,10028].map((value,i) => ({label:'Week '+(i+1),value})),sources:[{label:'Search',value:16212},{label:'Direct',value:10001},{label:'Referrals',value:6005}]},
+]} = Astro.props;
+const format = new Intl.NumberFormat('en-US');
+---
+<section class="tui-widget typeui-traffic">
+  <header class="tui-widget-header"><h2>Traffic analytics</h2><code>{site}</code></header>
+  <div class="tui-widget-body tui-flow">
+    {ranges.length ? <label>Date range <select class="tui-control tui-native-field">{ranges.map(({label},i) => <option value={i}>{label}</option>)}</select></label> : <p>No traffic ranges available.</p>}
+    {ranges.map(({label,views,users,bounce,trend,sources},i) => <div class="tui-flow" data-range={i} hidden={i !== 0}>
+      <dl class="grid grid-cols-3 gap-2">
+        {[['Page views',format.format(views)],['Visitors',format.format(users)],['Bounce rate',bounce]].map(([name,value]) => <div class="tui-frame tui-cell-inset"><dt class="tui-type-meta">{name}</dt><dd>{value}</dd></div>)}
+      </dl>
+      <div class="grid min-w-0 gap-2 md:grid-cols-2">
+        <LineChart label={'Page views / '+label} data={trend} texture="dither" />
+        <BarChart label="Acquisition channels" data={sources} unit="views" texture="hatched" showScale />
+      </div>
+    </div>)}
+  </div>
+</section>
+<script>
+  for (const root of document.querySelectorAll('.typeui-traffic')) {
+    const select = root.querySelector('select');
+    select?.addEventListener('change', () => {
+      for (const range of root.querySelectorAll<HTMLElement>('[data-range]')) range.hidden = range.dataset.range !== select.value;
+    });
+  }
+</script>

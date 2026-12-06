@@ -748,3 +748,131 @@ remains disabled, with a separate focusable explanation.
 canonical ToastStack. Preview positions are local to the example. Timed demos
 pause under a pointer or keyboard focus and offer a persistent alternative.
 Actions, upload progress, and promise settlement use only local sample data.
+
+## ReUI Table
+
+[All 17 Table recipes](/reference-variants/#reui-table-1) use native tables
+with captions and scoped headings. Named horizontal scroll regions keep wide
+tables usable on narrow screens. Links and details work without JavaScript,
+and the sample order updates its sum locally when the quantities change.
+
+## ReUI Accordion and Collapsible
+
+[Eleven accordion recipes](/reference-variants/#reui-accordion-1) and
+[ten collapsibles](/reference-variants/#reui-collapsible-1) use native
+disclosures. This includes single-open sets, nested folders, and forms that
+keep their state as sections open and close. No JavaScript is required.
+
+## ReUI Skeleton and Icon Stack
+
+[Ten skeletons](/reference-variants/#reui-skeleton-1) announce a single named
+loading state per preview. [Six icon stacks](/reference-variants/#reui-icon-stack-1)
+use inline terminal artwork, visible labels, and real local links where needed.
+
+## ReUI File Type
+
+[All 15 File Type recipes](/reference-variants/#reui-file-type-1) share a
+pure local filename and MIME resolver. The catalogue, queue, export picker,
+and attachment links use sample records only and send no data.
+
+## ReUI native overlays
+
+The [alert dialogs](/reference-variants/#reui-alert-dialog-1), [dialogs](/reference-variants/#reui-dialog-1),
+[drawers](/reference-variants/#reui-drawer-1), and [sheets](/reference-variants/#reui-sheet-1)
+share the native modal primitives, accessible names, keyboard dismissal, and
+focus return. Form and confirmation examples only change local preview state.
+
+## ReUI Popover and Hover Card
+
+[Eleven popovers](/reference-variants/#reui-popover-1) and
+[eight hover cards](/reference-variants/#reui-hover-card-1) use native
+summary controls and keep keyboard opening available even when pointer hover
+is supported. Position previews stay in the viewport; sample inputs are local.
+
+## ReUI menu recipes
+
+[Eighteen dropdown menus](/reference-variants/#reui-dropdown-menu-1) and
+[ten context menus](/reference-variants/#reui-context-menu-1) use the canonical
+menu system for keyboard navigation, nested items, and local selection state.
+Each also exposes a real sample-note link without JavaScript.
+
+## ReUI value controls
+
+The [sliders](/reference-variants/#reui-slider-1), [ratings](/reference-variants/#reui-rating-1),
+[number fields](/reference-variants/#reui-number-field-1), and
+[sample OTP inputs](/reference-variants/#reui-input-otp-1) use native form
+semantics. They do not submit or store data; verification examples ask for
+fictional input and intentionally disable one-time-code autofill.
+
+## ReUI Time Picker and Date Selector
+
+[Thirteen time pickers](/reference-variants/#reui-time-picker-1) and
+[four date selectors](/reference-variants/#reui-date-selector-1) use native
+inputs, scoped validation, and local sample state. Time zone previews format an
+explicit UTC reference. Date selectors accept years, quarters, and civil dates.
+
+## ReUI Calendar and Event Calendar
+
+[Thirty calendar patterns](/reference-variants/#reui-calendar-1) and
+[five event calendars](/reference-variants/#reui-event-calendar-1) use local
+fixture dates and native calendar controls. Event creation and booking are
+simulations; the drag example also offers two keyboard slot selections.
+
+## ReUI Filters
+
+The eight remaining [filter editors](/reference-variants/#reui-filters-2)
+cover searchable nested paths, a paged local directory, scalar and bounded
+controls, draft editing, rule chips, and translated labels with stable values.
+They complement the four existing grid filter installers.
+
+## ReUI Field and Command
+
+[Eleven field recipes](/reference-variants/#reui-field-1) use associated labels,
+terminal controls, and local form validation. [Eight command palettes](/reference-variants/#reui-command-1)
+use the canonical searchable palette with real local sample destinations.
+
+## ReUI Chart
+
+[All 25 charts](/reference-variants/#reui-chart-1) draw local example data
+with semantic captions, named values, and data tables or legends. Forecast
+values are explicit; animation respects reduced motion.
+
+## ReUI process visuals
+
+[Timeline](/reference-variants/#reui-timeline-1), [Trace](/reference-variants/#reui-trace-1), and [Gantt](/reference-variants/#reui-gantt-4) use local example records. Keyboard controls accompany dragging, and simulated runs make no external changes.
+
+## ReUI Cascader
+
+[All 21 cascaders](/reference-variants/#reui-cascader-1) use local sample options and stable selected values.
+
+## ReUI Color Picker
+
+[All 15 color controls](/reference-variants/#reui-color-picker-1) use native inputs, named channels, local conversion, and real contrast math.
+
+## ReUI Signature Pad
+
+[All 12 signature examples](/reference-variants/#reui-signature-pad-1) use fictional data, local drawing, keyboard text entry, and explicit local exports only.
+
+## ReUI Layout Controls
+
+[Carousels](/reference-variants/#reui-carousel-1), [tabs](/reference-variants/#reui-tabs-1), and [resizable panels](/reference-variants/#reui-resizable-1) support native navigation, keyboard split sizing, and reduced motion.
+
+## ReUI Item and Marker
+
+[Items](/reference-variants/#reui-item-1) and [markers](/reference-variants/#reui-marker-1) pair clear labels with local links and sample actions.
+
+## ReUI Emoji Picker and Phone Input
+
+[Phone](/reference-variants/#reui-phone-input-1) and [emoji](/reference-variants/#reui-emoji-picker-1) controls use fictional examples, named inputs, and local selection.
+
+## ReUI Tree, Sortable, and Kanban
+
+[Trees](/reference-variants/#reui-tree-1), [sortable lists](/reference-variants/#reui-sortable-1), and [boards](/reference-variants/#reui-kanban-1) expose keyboard alternatives to drag. Persistence, where shown, stores only fixture IDs locally.
+
+## ReUI conversation widgets
+
+[Bubbles](/reference-variants/#reui-bubble-1), [messages](/reference-variants/#reui-message-1), and [scrollers](/reference-variants/#reui-message-scroller-1) operate on fictional local content only.
+
+## ReUI Questionnaire
+
+[All seven questionnaire recipes](/reference-variants/#reui-questionnaire-1) use native controls, optional steps, branches, and local validation.
