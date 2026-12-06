@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI scroll references: all five Scroll Area and both ScrollSpy source examples have [dedicated installers](docs/components/REUI-HAMUR-GALLERY.md#reui-scroll-areas-and-scrollspy).
+
 - [x] Hamur source-match closeout: all 131 matched upstream records now have dedicated Astro install resources and live specimens. See [the closeout notes](docs/components/REUI-HAMUR-GALLERY.md#hamur-source-match-closeout).
 
 - [x] Hamur workspace navigation: source-matched navigation menu, nested sidebar and formatting toolbar with [single-file installers](docs/components/REUI-HAMUR-GALLERY.md#hamur-workspace-navigation).

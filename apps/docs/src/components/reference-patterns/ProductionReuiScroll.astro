@@ -1,0 +1,27 @@
+---
+import Area from '../../../../../packages/blocks/src/reference-variants/ReuiScrollArea.astro';
+import Spy from '../../../../../packages/blocks/src/reference-variants/ReuiScrollSpy.astro';
+import type {reuiScrollPresets} from '../../../../../packages/blocks/src/reference-variants/reui-scroll-presets.mjs';
+interface Props {kind:(typeof reuiScrollPresets)[number]['reuiScroll']}
+const {kind}=Astro.props;
+const rows=['Application','Auth','Browser','Catalog','Database','Edge','Forms','Guide','Hooks','Intake','Jobs','Keyboard','Ledger','Media','Navigation','Operations'];
+const panels=['Overview','Commands','Reference','Preview','Settings'];
+const labels={basic:'Component index',horizontal:'Artifact rail',both:'Release matrix',fade:'Clipped artifact matrix',gutter:'Stable-gutter index'} as const;
+---
+{kind==='vertical-spy'||kind==='horizontal-spy' ? <Spy orientation={kind==='vertical-spy'?'vertical':'horizontal'} /> :
+ <Area {kind} label={labels[kind]}>
+   {kind==='horizontal'?<ul class="scroll-cards">
+      {panels.map((panel,i)=><li class="tui-frame tui-cell-inset tui-flow"><span class="tui-type-meta text-terminal-muted">ARTIFACT 0{i+1}</span><strong>{panel}</strong><span>Local specimen</span></li>)}
+    </ul>:kind==='both'||kind==='fade'?<table class="scroll-table">
+      <caption class="sr-only">{labels[kind]}</caption>
+      <thead><tr><th scope="col">Artifact</th><th scope="col">Status</th><th scope="col">Owner</th><th scope="col">Revision</th><th scope="col">Last check</th></tr></thead>
+      <tbody>{rows.map((row,i)=><tr><th scope="row">{row}</th><td>{i%3===0?'Queued':'Ready'}</td><td>Workspace {i%3+1}</td><td>build-0{i+20}</td><td>08:{String(i).padStart(2,'0')}</td></tr>)}</tbody>
+    </table>:<ul class="tui-flow vertical-index">{rows.map(row=><li>{row}</li>)}</ul>}
+ </Area>}
+<style>
+ .scroll-cards{display:flex;gap:var(--tui-space-2);padding:var(--tui-space-2);}
+ .scroll-cards li{inline-size:16ch;min-block-size:6lh;align-content:start;}
+ .scroll-table{min-inline-size:49ch;text-align:start;}
+ .scroll-table :is(td,th){padding:var(--tui-space-1) var(--tui-space-2);text-align:start;border-block-end:var(--tui-geometry-border) solid var(--tui-line);}
+ .vertical-index li{padding:var(--tui-space-1) var(--tui-space-2);border-block-end:var(--tui-geometry-border) solid var(--tui-line);}
+</style>
