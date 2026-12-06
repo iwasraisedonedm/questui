@@ -49,7 +49,7 @@ const Field=mode==='submit'?'form':'div';
       <li data-account="inactive"><span>Harbor Labs</span><span>Inactive</span></li>
       <li data-account="active"><span>North Workshop</span><span>Active</span></li>
     </ul>
-    <p role="status" class="sr-only" data-filter-status></p>
+    <p role="status" class="sr-only" data-filter-status>3 matching accounts</p>
     <p data-empty hidden>No accounts match.</p>
   </>}
 </tui-reui-select>
@@ -90,6 +90,7 @@ const Field=mode==='submit'?'form':'div';
         };
         query.addEventListener('input',filter,{signal});
         select.addEventListener('change',filter,{signal});
+        if(select.value||query.value)filter();
       }
       const error=this.querySelector<HTMLElement>('[data-selection-error]');
       if(error){

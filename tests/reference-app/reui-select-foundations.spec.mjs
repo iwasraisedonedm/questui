@@ -61,6 +61,7 @@ test('inline search and status act together and announce the scoped result',asyn
   await page.setViewportSize({width:360,height:800});
   const f=frame(page,'select-13');
   const search=f.getByRole('searchbox',{name:'Search sample accounts'});
+  await expect(f.getByRole('status')).toHaveText('3 matching accounts');
   await search.fill('harbor');
   await expect(f.getByText('Harbor Labs')).toBeVisible();
   await expect(f.getByText('Atlas Systems')).toBeHidden();
