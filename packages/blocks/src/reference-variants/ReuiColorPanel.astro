@@ -1,0 +1,44 @@
+---
+import ColorPicker from '../../../ui/src/components/ColorPicker.astro';
+import ColorField from '../../../ui/src/components/ColorField.astro';
+import ColorChannels from '../../../ui/src/components/ColorChannels.astro';
+import Button from '../../../ui/src/components/Button.astro';
+type Props={mode:string};
+const {mode}=Astro.props;
+const controlled=['wheel','channels','inline'].includes(mode);
+const presets=[['Terminal blue','#4877c8'],['Soft green','#45b696'],['Amber','#d59c41'],['Plum','#a075c3'],['Slate','#697284']];
+---
+<form method="dialog" data-color-form aria-label="Sample color editor">
+  {controlled?<ColorChannels label="Color channels" appearance={mode==='inline'?'plane':mode==='wheel'?'wheel':'channels'} value={{hue:217,saturation:54,lightness:53}}/>
+  :<div class="color-fields">
+   <ColorPicker label={mode==='contrast'?'Text color':'Sample color'} value={mode==='contrast'?'#101828':'#4877c8'} data-color-picker/>
+   <ColorField label="Hex color" value={mode==='contrast'?'#101828':'#4877c8'} data-color-hex required />
+   {['text','contrast'].includes(mode)&&<ColorPicker label="Background color" value={mode==='contrast'?'#ffffff':'#d7e1f6'} data-color-bg/>}
+  </div>}
+  {mode==='opacity'&&<label>Opacity <input type="range" min="0" max="100" value="72" data-color-alpha /><output data-alpha-readout>72%</output></label>}
+  {['presets','recent','scale'].includes(mode)&&<div class="presets" aria-label="Sample color presets">
+   {presets.map(([name,value])=><Button type="button" size="xs" variant="outline" data-color-preset={value}><span class="preset-mark" aria-hidden="true" style={'--preset:'+value}></span>{name}</Button>)}
+  </div>}
+  {mode==='recent'&&<><Button data-save-color size="xs" type="button">Remember sample color</Button><ul data-color-recent aria-label="Recent sample colors"></ul></>}
+  <div class="preview-swatch" data-color-preview style="--sample:#4877c8;--sample-bg:#d7e1f6" aria-hidden={['text','contrast'].includes(mode)?undefined:true}>
+   {['text','contrast'].includes(mode)&&<span>Sample terminal text</span>}
+  </div>
+  {mode==='scale'&&<ol class="brand-steps">{[20,40,60,80,100].map(step=><li><span data-color-step={step} style={'--step:'+step+'%'} aria-hidden="true"></span>{step}% base</li>)}</ol>}
+  {['oklch','convert','inspect'].includes(mode)&&<dl class="color-readouts">
+   <dt>HEX</dt><dd data-color-format="hex"></dd><dt>RGB</dt><dd data-color-format="rgb"></dd><dt>HSL</dt><dd data-color-format="hsl"></dd><dt>OKLCH</dt><dd data-color-format="oklch"></dd>
+  </dl>}
+  {mode==='validate'&&<Button type="submit" data-color-submit hidden size="sm">Check sample color</Button>}
+  <p role="status" data-color-status></p>
+</form>
+<style>
+ form{display:grid;gap:var(--tui-space-2);min-inline-size:0;}
+ form [hidden]{display:none;}
+ .color-fields,.presets,.brand-steps{display:flex;flex-wrap:wrap;gap:var(--tui-space-2);align-items:center;}
+ .preset-mark{inline-size:var(--tui-space-3);block-size:var(--tui-space-3);background:var(--preset);border:var(--tui-geometry-border) solid var(--tui-control-line);}
+ .preview-swatch{display:grid;place-items:center;min-block-size:calc(var(--tui-density-control)*2);padding:var(--tui-space-2);background:var(--sample);border:var(--tui-geometry-border) solid var(--tui-control-line);}
+ .preview-swatch:has(span){color:var(--sample);background:var(--sample-bg);}
+ .brand-steps li{display:grid;gap:var(--tui-space-1);}
+ .brand-steps span{display:block;inline-size:var(--tui-density-control);block-size:var(--tui-density-control);border:var(--tui-geometry-border) solid var(--tui-line);background:color-mix(in srgb,var(--sample) var(--step),var(--tui-panel));}
+ .color-readouts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--tui-space-2);}
+ .color-readouts dd{overflow-wrap:anywhere;}
+</style>

@@ -1,0 +1,195 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Cascader from '../../../ui/src/components/Cascader.astro';
+import Popover from '../../../ui/src/components/Popover.astro';
+import Avatar from '../../../ui/src/components/Avatar.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Spec={mode:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'attribute'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode}=spec;
+const id='reui-cascade-'+crypto.randomUUID();
+type Branch={label:string;value?:string;children?:Branch[]};
+const group=(label:string,children:Branch[]):Branch=>({label,children});
+const entry=(label:string,value:string):Branch=>({label,value});
+const tree:Branch[]=[
+ group('Workspace',[group('Owner',[entry('Lee Tang','owner.lee'),entry('Morgan Kim','owner.morgan'),entry('River Shaw','owner.river')]),group('Settings',[entry('Notifications','settings.alerts'),entry('Language','settings.language')])]),
+ group('Delivery',[group('Reference',[entry('Components','delivery.components'),entry('Registry','delivery.registry')]),group('Production',[entry('Review','delivery.review'),entry('Preview','delivery.preview')])]),
+];
+const flat=[entry('Components','delivery.components'),entry('Review','delivery.review'),entry('Morgan Kim','owner.morgan')];
+const rows=[
+ {value:'owner.lee',name:'Lee Tang',path:'Workspace / Owner / Lee Tang',alias:'team maintainer',initials:'LT',tone:'accent'},
+ {value:'owner.morgan',name:'Morgan Kim',path:'Workspace / Owner / Morgan Kim',alias:'design editor',initials:'MK',tone:'accent'},
+ {value:'owner.river',name:'River Shaw',path:'Workspace / Owner / River Shaw',alias:'review qa',initials:'RS',tone:'accent'},
+ {value:'settings.alerts',name:'Notifications',path:'Workspace / Settings / Notifications',alias:'updates alerts',initials:'NT',tone:'warning'},
+ {value:'settings.language',name:'Language',path:'Workspace / Settings / Language',alias:'translation language',initials:'LN',tone:'warning'},
+ {value:'delivery.components',name:'Components',path:'Delivery / Reference / Components',alias:'ui controls',initials:'CP',tone:'success'},
+ {value:'delivery.registry',name:'Registry',path:'Delivery / Reference / Registry',alias:'install packages',initials:'RG',tone:'success'},
+ {value:'delivery.review',name:'Review',path:'Delivery / Production / Review',alias:'approval release',initials:'RE',tone:'danger'},
+ {value:'delivery.preview',name:'Preview',path:'Delivery / Production / Preview',alias:'staging verification',initials:'PR',tone:'danger'},
+];
+const multi=['cap','chips','treeMulti'].includes(mode);
+const search=['search','avatars','twoLine','global','colors','inherit','async'].includes(mode);
+const canonical=['attribute','paths','embedded','flat','controlled','localized','form','columns'].includes(mode);
+---
+<tui-reui-cascade {...attributes} data-cascade-mode={mode} data-cascade-id={id} class:list={['cascade-demo',className]}>
+ {canonical?<form method="dialog" data-cascade-form>
+  {mode==='localized'&&<label>Display language <select data-cascade-locale><option value="en">English</option><option value="de">Deutsch</option><option value="ja">日本語</option></select></label>}
+  <Cascader label={mode==='attribute'?'Pick an attribute':'Workspace path'} nodes={mode==='flat'?flat:tree} name="samplePath" value={mode==='paths'||mode==='localized'?'delivery.registry':undefined} required={mode==='form'} showPath />
+  {(mode==='controlled'||mode==='form')&&<div class="cascade-actions">
+   {mode==='controlled'&&<Button size="sm" type="button" variant="outline" data-host-choice="delivery.registry">Select Registry from host</Button>}
+   <Button type="submit" size="sm" data-cascade-submit hidden>Apply sample path</Button><Button type="reset" variant="outline" size="sm">Reset</Button>
+  </div>}
+ </form>:mode==='footer'?<Popover label="Open workspace flyout" class="cascade-flyout">
+  <Cascader label="Workspace path" nodes={tree} name={id+'-flyout'} showPath />
+  <div class="cascade-actions"><Button type="button" size="sm" data-cascade-close="Applied">Apply</Button><Button type="button" size="sm" variant="outline" data-cascade-close="Cancelled">Cancel</Button></div>
+ </Popover>:mode==='tree'?<nav aria-label="Workspace paths">
+  {tree.map(section=><details><summary>{section.label}</summary>{section.children?.map(child=><details><summary>{child.label}</summary>
+   <ul>{child.children?.map(option=><li><Button size="xs" type="button" variant="quiet" data-cascade-row={option.value}>{option.label}</Button></li>)}</ul></details>)}</details>)}
+ </nav>:mode==='virtual'?<section aria-label="Windowed paths">
+  <p id={id+'-help'}>Scroll through 180 sample rows, or use the arrow keys, Home, and End.</p>
+  <div tabindex="0" class="cascade-window" role="listbox" aria-label="Project paths" aria-describedby={id+'-help'} data-window>
+   <div class="cascade-spacer" data-window-spacer><div data-window-rows></div></div>
+  </div>
+  <noscript><p>Enable JavaScript to browse the windowed list.</p></noscript>
+ </section>:multi?<fieldset class="cascade-picks"><legend>{mode==='cap'?'Choose up to three paths':'Select paths'}</legend>
+  {(mode==='treeMulti'?['Workspace','Delivery']:['All sample paths']).map(groupName=><details open><summary>{groupName}</summary>
+   <ul>{rows.filter(row=>groupName==='All sample paths'||row.path.startsWith(groupName)).map(row=><li><label><input type="checkbox" value={row.value} data-cascade-check data-cascade-name={row.name}/> {row.name}</label></li>)}</ul>
+  </details>)}
+  <ul aria-label="Selected paths" data-cascade-chips></ul>
+ </fieldset>:search?<section aria-label="Searchable sample paths">
+  {mode==='async'&&<Button type="button" data-load-rows size="sm">Load sample paths</Button>}
+  <label>Search paths and aliases <input type="search" data-cascade-query placeholder={mode==='global'?'Try registry or design':'Find a branch or item'} /></label>
+  <ul class="cascade-matches" data-cascade-matches hidden={mode==='async'}>
+   {rows.map(row=><li data-cascade-match={(row.path+' '+row.alias).toLowerCase()}>
+    <Button type="button" variant="outline" size="sm" data-cascade-row={row.value} data-cascade-name={row.name}>
+     {mode==='avatars'&&<Avatar initials={row.initials} aria-hidden="true" size="sm"/>}
+     {(mode==='colors'||mode==='inherit')&&<span aria-hidden="true" class="color-dot" data-cascade-color={mode==='inherit'?(row.path.startsWith('Workspace')?'accent':'success'):row.tone}></span>}
+     <span>{row.name}{['twoLine','global','inherit'].includes(mode)&&<small>{row.path}</small>}</span>
+    </Button>
+   </li>)}
+  </ul>
+  <p data-cascade-empty hidden>No matching paths.</p>
+ </section>:null}
+ <output data-cascade-output role="status">No sample path applied.</output>
+</tui-reui-cascade>
+<script>
+ class TuiReuiCascade extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   if(this.events)return;
+   this.events=new AbortController();const {signal}=this.events;
+   const output=this.querySelector<HTMLOutputElement>('[data-cascade-output]');
+   const mode=this.dataset.cascadeMode;
+   const result=(copy:string)=>{if(output)output.value=copy;};
+   const checkboxes=[...this.querySelectorAll<HTMLInputElement>('[data-cascade-check]')];
+   const chips=this.querySelector('[data-cascade-chips]');
+   const updateChips=()=>{
+    if(!chips)return;
+    const picked=checkboxes.filter(input=>input.checked);
+    chips.replaceChildren();
+    for(const input of picked){
+     const li=document.createElement('li'),button=document.createElement('button');
+     const name=input.dataset.cascadeName??input.value;
+     button.type='button';button.dataset.removePath=input.value;button.setAttribute('aria-label','Remove '+name);
+     button.textContent=name+' ×';li.append(button);chips.append(li);
+    }
+    if(mode==='cap')checkboxes.forEach(input=>input.disabled=picked.length>=3&&!input.checked);
+    result(picked.length+' selected'+(mode==='cap'?' (max 3)':'')+'.');
+   };
+   const source=this.querySelector<HTMLSelectElement>('[data-path-source] select');
+   const query=this.querySelector<HTMLInputElement>('[data-cascade-query]');
+   const list=this.querySelector<HTMLElement>('[data-cascade-matches]');
+   const empty=this.querySelector<HTMLElement>('[data-cascade-empty]');
+   const updateResults=()=>{
+    const search=query?.value.trim().toLowerCase()??'';
+    const matches=[...this.querySelectorAll<HTMLElement>('[data-cascade-match]')];
+    matches.forEach(row=>row.hidden=!search.split(/\s+/).every(word=>row.dataset.cascadeMatch?.includes(word)));
+    if(empty)empty.hidden=Boolean(list?.hidden)||matches.some(row=>!row.hidden);
+   };
+   this.querySelectorAll<HTMLElement>('[data-cascade-submit]').forEach(button=>button.hidden=false);
+   this.addEventListener('change',event=>{
+    const target=event.target;
+    if(target instanceof HTMLInputElement&&target.hasAttribute('data-cascade-check'))updateChips();
+    if(target instanceof HTMLSelectElement&&target.hasAttribute('data-cascade-locale')){
+     this.dataset.cascadeLocale=target.value;
+     const label=this.querySelector('legend');
+     if(label)label.textContent=({en:'Workspace path',de:'Arbeitsbereichspfad',ja:'ワークスペースのパス'} as Record<string,string>)[target.value];
+    }
+    if(target===source&&source?.value)result('Sample value: '+source.value);
+   },{signal});
+   query?.addEventListener('input',updateResults,{signal});
+   this.addEventListener('click',event=>{
+    if(!(event.target instanceof Element))return;
+    const row=event.target.closest<HTMLButtonElement>('[data-cascade-row]');
+    const remove=event.target.closest<HTMLButtonElement>('[data-remove-path]');
+    const load=event.target.closest<HTMLButtonElement>('[data-load-rows]');
+    const close=event.target.closest<HTMLButtonElement>('[data-cascade-close]');
+    const host=event.target.closest<HTMLButtonElement>('[data-host-choice]');
+    if(row)result('Sample value: '+row.dataset.cascadeRow);
+    if(remove){const input=checkboxes.find(candidate=>candidate.value===remove.dataset.removePath);if(input){input.checked=false;updateChips();input.focus();}}
+    if(load&&list){load.disabled=true;result('Loading local sample paths…');setTimeout(()=>{if(signal.aborted)return;list.hidden=false;updateResults();result('Nine sample paths loaded.');query?.focus();},280);}
+    if(close){const card=close.closest('details');if(card){card.open=false;card.querySelector('summary')?.focus();}result(close.dataset.cascadeClose+' locally.');}
+    if(host&&source){
+     const values=['Delivery','Reference','Registry'];
+     for(const [i,choice] of values.entries()){
+      const select=this.querySelectorAll<HTMLSelectElement>('[data-path-levels] select')[i];
+      if(select){select.value=choice;select.dispatchEvent(new Event('change',{bubbles:true}));}
+     }
+    }
+   },{signal});
+   this.addEventListener('submit',event=>{if(event.target instanceof HTMLFormElement&&event.target.hasAttribute('data-cascade-form')){event.preventDefault();result(source?.value?'Sample value: '+source.value:'Choose a path first.');}},{signal});
+   const windowEl=this.querySelector<HTMLElement>('[data-window]');
+   const shell=this.querySelector<HTMLElement>('[data-window-spacer]');
+   const rendered=this.querySelector<HTMLElement>('[data-window-rows]');
+   if(windowEl&&shell&&rendered){
+    const height=32,count=180;
+    shell.style.blockSize=(height*count)+'px';
+    let active=0,chosen=-1;
+    const paint=()=>{
+     const start=Math.max(0,Math.min(count-10,Math.floor(windowEl.scrollTop/height)));
+     rendered.style.transform='translateY('+(start*height)+'px)';
+     rendered.replaceChildren(...Array.from({length:10},(_,i)=>{
+      const index=start+i,node=document.createElement('div');
+      node.id=this.dataset.cascadeId+'-option-'+index;node.dataset.windowIndex=String(index);node.setAttribute('role','option');node.setAttribute('aria-selected',String(index===chosen));node.toggleAttribute('data-window-active',index===active);
+      node.textContent='Workspace / Project '+String(index+1).padStart(3,'0');return node;
+     }));
+     const selected=rendered.querySelector<HTMLElement>('[data-window-active]');
+     if(selected)windowEl.setAttribute('aria-activedescendant',selected.id);else windowEl.removeAttribute('aria-activedescendant');
+    };
+    const choose=()=>{chosen=active;paint();result('Sample value: project-'+(active+1));};
+    windowEl.addEventListener('scroll',paint,{signal,passive:true});
+    windowEl.addEventListener('keydown',event=>{
+     const next=event.key==='ArrowDown'?active+1:event.key==='ArrowUp'?active-1:event.key==='Home'?0:event.key==='End'?count-1:null;
+     if(next===null){if(event.key==='Enter'||event.key===' '){event.preventDefault();choose();}return;}
+     event.preventDefault();active=Math.max(0,Math.min(count-1,next));
+     if(active*height<windowEl.scrollTop||(active+1)*height>windowEl.scrollTop+windowEl.clientHeight)windowEl.scrollTop=active*height;
+     paint();
+    },{signal});
+    windowEl.addEventListener('click',event=>{const option=event.target instanceof Element?event.target.closest<HTMLElement>('[data-window-index]'):null;if(option){active=Number(option.dataset.windowIndex);choose();windowEl.focus();}},{signal});
+    paint();
+   }
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-cascade'))customElements.define('tui-reui-cascade',TuiReuiCascade);
+</script>
+<style>
+ .cascade-demo{display:grid;gap:var(--tui-space-2);min-inline-size:0;inline-size:min(100%,38rem);margin-inline:auto;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .cascade-demo :is(form,section,nav,fieldset){display:grid;gap:var(--tui-space-2);min-inline-size:0;}
+ .cascade-demo :is(input[type=search],select){max-inline-size:100%;background:var(--tui-bg);color:var(--tui-fg);border:var(--tui-geometry-border) solid var(--tui-control-line);padding:var(--tui-space-1);}
+ .cascade-demo summary{cursor:pointer;}
+ .cascade-demo [hidden]{display:none;}
+ .cascade-actions,.cascade-matches,[data-cascade-chips]{display:flex;flex-wrap:wrap;gap:var(--tui-space-2);}
+ .cascade-matches small{display:block;color:var(--tui-muted);}
+ .cascade-picks ul{display:grid;gap:var(--tui-space-1);}
+ .cascade-demo :global(.cascade-flyout > .tui-popover__content){position:static;margin-block-start:var(--tui-space-2);inline-size:min(32rem,100%);}
+ .color-dot{display:block;inline-size:var(--tui-space-2);block-size:var(--tui-space-2);background:var(--tui-accent);}
+ [data-cascade-color=success]{background:var(--tui-success);}[data-cascade-color=warning]{background:var(--tui-warning);}[data-cascade-color=danger]{background:var(--tui-danger);}
+ .cascade-window{block-size:calc(32px * 7);overflow:auto;border:var(--tui-geometry-border) solid var(--tui-line);}
+ .cascade-window :global([role=option]){display:grid;align-items:center;box-sizing:border-box;block-size:32px;padding-inline:var(--tui-space-2);cursor:pointer;}
+ .cascade-window :global([data-window-active]){background:var(--tui-raised);outline:var(--tui-geometry-border) solid var(--tui-accent);}
+ .cascade-window :global([aria-selected=true]){color:var(--tui-success);}
+</style>

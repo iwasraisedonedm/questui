@@ -840,3 +840,15 @@ values are explicit; animation respects reduced motion.
 ## ReUI process visuals
 
 [Timeline](/reference-variants/#reui-timeline-1), [Trace](/reference-variants/#reui-trace-1), and [Gantt](/reference-variants/#reui-gantt-4) use local example records. Keyboard controls accompany dragging, and simulated runs make no external changes.
+
+## ReUI Cascader
+
+[All 21 cascaders](/reference-variants/#reui-cascader-1) use local sample options and stable selected values.
+
+## ReUI Color Picker
+
+[All 15 color controls](/reference-variants/#reui-color-picker-1) use native inputs, named channels, local conversion, and real contrast math.
+
+## ReUI Signature Pad
+
+[All 12 signature examples](/reference-variants/#reui-signature-pad-1) use fictional data, local drawing, keyboard text entry, and explicit local exports only.

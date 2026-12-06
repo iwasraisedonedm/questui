@@ -1,0 +1,49 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+type Props={mode:string;id:string};
+const {mode,id}=Astro.props;
+const showExample=['workspace','agreement','delivery'].includes(mode);
+---
+<form method="dialog" data-signature-form aria-label="Sample signature">
+ <p id={id+'-hint'}>Use a made-up name or mark. Nothing is uploaded, sent, or stored.</p>
+ {showExample&&<aside class="sample-agreement"><Badge tone="accent">Example only</Badge>
+  <h3>{mode==='delivery'?'Sample delivery receipt':mode==='agreement'?'Sample agreement':'Sample signing workspace'}</h3>
+  <p>Reference Q-1042. This example does not create a binding agreement.</p></aside>}
+ {mode==='clauses'&&<fieldset class="signature-clauses"><legend>Initial sample clauses</legend>
+   <label>A · Preview review <input type="text" maxlength="4" data-sample-initial required /></label>
+   <label>B · Local specimen <input type="text" maxlength="4" data-sample-initial required /></label>
+ </fieldset>}
+ <label>{mode==='clauses'?'Sample full name':'Type a sample name'} <input type="text" data-sample-signature maxlength="48" autocomplete="off" aria-describedby={id+'-hint'} /></label>
+ <div data-signature-pad hidden>
+   {mode==='stylus'&&<p>Pen marks use pressure; a mouse or keyboard works too.</p>}
+   <svg viewBox="0 0 560 170" data-signature-drawing aria-hidden="true" class="signature-drawing"></svg>
+   <div class:list={['signature-toolbar',mode==='pinned'&&'sticky-signature']}>
+    <Button variant="outline" size="xs" type="button" data-signature-undo disabled>Undo</Button>
+    <Button variant="outline" size="xs" type="button" data-signature-redo disabled>Redo</Button>
+    <Button variant="outline" size="xs" type="button" data-signature-clear disabled>Clear mark</Button>
+   </div>
+ </div>
+ {mode==='upload'&&<div data-signature-file-wrap hidden>
+   <label>Load a sample image <input type="file" accept="image/png,image/jpeg,image/webp" data-signature-file /></label>
+   <img alt="Local sample image" data-sample-image hidden />
+ </div>}
+ {mode==='export'&&<div class="signature-toolbar">
+   {['SVG','PNG','JSON'].map(format=><Button type="button" size="xs" variant="outline" data-signature-export={format} disabled>Download {format}</Button>)}
+ </div>}
+ <div class="signature-toolbar"><Button data-signature-submit hidden type="submit" size="sm">Confirm sample mark</Button>
+ <Button type="reset" size="sm" variant="outline">Reset</Button></div>
+ <p role="status" data-signature-result></p>
+</form>
+<style>
+ form,.sample-agreement,.signature-clauses{display:grid;gap:var(--tui-space-2);min-inline-size:0;}
+ form [hidden]{display:none;}
+ .signature-toolbar{display:flex;flex-wrap:wrap;gap:var(--tui-space-2);align-items:center;}
+ form :is(input,svg,img){max-inline-size:100%;}
+ form input[type=text]{border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-bg);color:var(--tui-fg);padding:var(--tui-space-1);}
+ .sample-agreement{border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel);padding:var(--tui-space-2);}
+ .signature-drawing{inline-size:100%;block-size:auto;border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-panel);touch-action:none;color:var(--tui-accent);}
+ .sticky-signature{position:sticky;inset-block-end:0;background:var(--tui-panel);padding:var(--tui-space-1);}
+ [data-sample-image]{max-block-size:16rem;}
+ [data-signature-result]:empty{display:none;}
+</style>

@@ -20,6 +20,9 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Signature Pad: all 12 pinned local drawing and sample-entry flows.
+- [x] ReUI Color Picker: all 15 pinned color editor examples.
+- [x] ReUI Cascader: all 21 pinned path selection examples.
 - [x] ReUI process visuals: 42 Timeline, Trace, and Gantt examples.
 - [x] ReUI Chart: all 25 pinned bar, area, line, donut, pie, radar, and radial charts.
 - [x] ReUI Field and Command: 19 pinned native form and searchable command examples.
