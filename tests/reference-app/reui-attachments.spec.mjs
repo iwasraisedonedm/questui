@@ -81,3 +81,23 @@ test('removing selections updates the native file input read by the host', async
   await expect(input).toBeFocused();
   expect(await input.evaluate(node=>node.files.length)).toBe(0);
 });
+
+test('form reset clears the file list after the native field resets', async ({page})=>{
+  const view=frame(page,6);
+  await view.locator('tui-reui-attachments').evaluate(node=>{
+    const form = document.createElement('form');
+    const reset = document.createElement('button');
+    reset.type = 'reset';
+    reset.textContent = 'Reset files';
+    node.replaceWith(form);
+    form.append(node,reset);
+  });
+  const input=view.getByLabel('Choose files to attach');
+  await input.setInputFiles(files);
+  await view.getByRole('button',{name:'Remove test.png'}).click();
+  const names=await view.locator('form').evaluate(form=>new FormData(form).getAll('attachments').map(file=>file.name));
+  expect(names).toEqual(['analysis.csv']);
+  await view.getByRole('button',{name:'Reset files'}).click();
+  await expect(view.getByRole('list',{name:'Selected files'})).toBeHidden();
+  expect(await input.evaluate(node=>node.files.length)).toBe(0);
+});
