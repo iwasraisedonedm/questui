@@ -1,0 +1,185 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Stepper from '../../../ui/src/components/Stepper.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Step={label:string;detail:string;mark?:string;badge?:string;time?:string;facts?:Array<[string,string]>};
+type Spec={label:string;mode:string;steps:Step[];initial?:number;controls?:boolean;finish?:boolean;loading?:number};
+type Own={spec?:Spec;label?:string;steps?:Step[];initial?:number;loading?:number};
+type Props=Omit<HTMLAttributes<'div'>,keyof Own>&Own;
+const defaultSpec = {label:'Guided workflow',mode:'basic',steps:[],initial:1} as Spec;
+const {spec=defaultSpec,label=spec.label,steps=spec.steps,initial=spec.initial??1,loading=spec.loading,class:className,...attributes}=Astro.props;
+const {mode,controls,finish}=spec;
+const vertical=mode.startsWith('vertical')||mode==='delivery';
+const current=steps.length?Math.max(1,Math.min(steps.length,Number.isFinite(initial)?Math.trunc(initial):1)):0;
+const uid='reui-step-'+crypto.randomUUID();
+const stateFor=(n:number)=>n<current?'complete':n===current?'current':'pending';
+const key=(n:number)=>String(n).padStart(2,'0');
+const showInfo=['described','vertical-detail'].includes(mode);
+const compact=['basic','checked','busy','segments','vertical'].includes(mode);
+---
+<tui-reui-stepper {...attributes} class:list={['workflow',className]} data-mode={mode} data-current={current} data-finish={finish?'true':undefined} data-controls={controls?'true':undefined}>
+  <h3 class="workflow-title">{label}</h3>
+  {steps.length ? <>
+    <div data-fallback><Stepper steps={steps.map((item,index)=>({label:item.label,state:stateFor(index+1)}))} label={label} orientation={vertical?'vertical':'horizontal'} /></div>
+    <div class:list={['layout',vertical&&'vertical']}>
+      <nav aria-label={label+' stage choices'} data-controls-list hidden>
+        <ol class="rail">
+          {steps.map((item,index)=>{
+            const n=index+1;
+            return <li data-state={stateFor(n)}>
+              <button class="stage" type="button" data-step={n} data-key={key(n)} data-mark={item.mark}
+                data-loading={loading===n?'true':undefined}
+                aria-current={n===current?'step':undefined} aria-controls={uid+'-panel-'+n}
+                aria-label={compact?'Step '+n+': '+item.label:undefined}>
+                <span class="mark" aria-hidden="true" data-mark-display>{item.mark??key(n)}</span>
+                <span class:list={['stage-title',compact&&'sr-only']}>{item.label}</span>
+                {showInfo&&<span class="detail">{item.detail}</span>}
+                {item.badge&&<span class="badge">{item.badge}</span>}
+                {item.time&&<time datetime={item.time}>{item.time}</time>}
+                <span data-sr-state class="sr-only">{stateFor(n)}</span>
+              </button>
+            </li>;
+          })}
+        </ol>
+      </nav>
+      <div class="panels">
+        {steps.map((item,index)=><section class="stage-panel" id={uid+'-panel-'+(index+1)} aria-labelledby={uid+'-title-'+(index+1)} data-panel={index+1}>
+          <p class="panel-meta">STEP {key(index+1)} / {key(steps.length)}</p>
+          <h4 id={uid+'-title-'+(index+1)} tabindex="-1">{item.label}</h4>
+          <p>{item.detail}</p>
+          {loading===index+1&&<p class="badge">Illustrated processing state</p>}
+          {item.time&&<p class="panel-meta">Checkpoint <time datetime={item.time}>{item.time}</time></p>}
+          {item.facts&&<dl>{item.facts.map(([name,value])=><div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
+        </section>)}
+        {finish&&<section class="stage-panel" id={uid+'-panel-'+(steps.length+1)} aria-labelledby={uid+'-done'} data-panel={steps.length+1} hidden>
+          <p class="panel-meta">EXAMPLE COMPLETE</p>
+          <h4 id={uid+'-done'} tabindex="-1">{mode==='delivery'?'Route reviewed':'All steps reviewed'}</h4>
+          <p>This only completes the local walkthrough. No external changes were made.</p>
+        </section>}
+      </div>
+    </div>
+    {controls&&<div class="actions" data-actions hidden><Button type="button" variant="quiet" size="sm" data-prev>Previous</Button><Button type="button" size="sm" data-next>Next</Button></div>}
+  </> : <p class="panel-meta">No stages are available.</p>}
+</tui-reui-stepper>
+
+<script>
+  class ReuiStepperFoundations extends HTMLElement {
+    static observedAttributes=['data-current'];
+    #listeners?:AbortController;
+    #render?:()=>void;
+
+    attributeChangedCallback(){this.#render?.();}
+
+    connectedCallback(){
+      this.#listeners?.abort();
+      this.#listeners=new AbortController();
+      const {signal}=this.#listeners;
+      const steps=[...this.querySelectorAll<HTMLButtonElement>('[data-step]')];
+      const panels=[...this.querySelectorAll<HTMLElement>('[data-panel]')];
+      const nav=this.querySelector<HTMLElement>('[data-controls-list]');
+      const fallback=this.querySelector<HTMLElement>('[data-fallback]');
+      const actions=this.querySelector<HTMLElement>('[data-actions]');
+      const prev=this.querySelector<HTMLButtonElement>('[data-prev]');
+      const next=this.querySelector<HTMLButtonElement>('[data-next]');
+      if(!steps.length||!nav)return;
+      const last=this.dataset.finish==='true'?steps.length+1:steps.length;
+      const current=()=>{
+        const index=Number(this.dataset.current);
+        return Math.max(1,Math.min(last,Number.isFinite(index)?Math.trunc(index):1));
+      };
+      const render=()=>{
+        const index=current();
+        for(const button of steps){
+          const n=Number(button.dataset.step);
+          const state=n<index?'complete':n===index?'current':'pending';
+          button.closest('li')?.setAttribute('data-state',state);
+          if(n===index)button.setAttribute('aria-current','step');
+          else button.removeAttribute('aria-current');
+          const mark=button.querySelector('[data-mark-display]');
+          if(mark)mark.textContent=state==='complete'&&!['basic','below','controlled'].includes(this.dataset.mode??'')?'✓':state==='current'&&button.dataset.loading==='true'?'…':button.dataset.mark??button.dataset.key??'';
+          const screen=button.querySelector('[data-sr-state]');
+          if(screen)screen.textContent=state==='current'&&button.dataset.loading==='true'?'current, processing':state;
+        }
+        for(const panel of panels)panel.hidden=Number(panel.dataset.panel)!==index;
+        if(prev)prev.disabled=index===1;
+        if(next){next.disabled=index===last;next.textContent=this.dataset.finish==='true'&&index===last-1?'Finish':'Next';}
+      };
+      const change=(requested:number,fromControls:boolean)=>{
+        const target=Math.max(1,Math.min(last,requested));
+        if(target===current())return;
+        if(!this.dispatchEvent(new CustomEvent('questui:step-change',{bubbles:true,cancelable:true,detail:{step:target,previous:current()}})))return;
+        this.dataset.current=String(target);
+        if(fromControls){
+          const panel=panels.find(section=>Number(section.dataset.panel)===target);
+          panel?.querySelector<HTMLElement>('h4')?.focus();
+        }
+        if(this.dataset.mode==='timeline'){
+          const button=steps[target-1];
+          const rail=button?.closest<HTMLElement>('.rail');
+          if(button&&rail){
+            const moved=button.getBoundingClientRect();
+            const visible=rail.getBoundingClientRect();
+            if(moved.left<visible.left||moved.right>visible.right){
+              rail.scrollBy({left:moved.left<visible.left?moved.left-visible.left:moved.right-visible.right,behavior:'instant'});
+            }
+          }
+        }
+      };
+      this.#render=render;
+      for(const button of steps)button.addEventListener('click',()=>change(Number(button.dataset.step),false),{signal});
+      prev?.addEventListener('click',()=>change(current()-1,true),{signal});
+      next?.addEventListener('click',()=>change(current()+1,true),{signal});
+      render();
+      nav.hidden=false;
+      if(fallback)fallback.hidden=true;
+      if(actions)actions.hidden=false;
+    }
+
+    disconnectedCallback(){this.#listeners?.abort();this.#render=undefined;}
+  }
+  if(!customElements.get('tui-reui-stepper'))customElements.define('tui-reui-stepper',ReuiStepperFoundations);
+</script>
+
+<style>
+  .workflow{display:grid;gap:var(--tui-space-2);max-inline-size:52ch;min-inline-size:0;padding:var(--tui-space-1)}
+  .workflow [hidden]{display:none}
+  .workflow-title,.stage-panel h4{font:inherit;font-weight:700;margin:0}
+  .layout,.panels{display:grid;gap:var(--tui-space-2);min-inline-size:0}
+  .layout nav{min-inline-size:0}
+  .layout.vertical{grid-template-columns:repeat(auto-fit,minmax(min(100%,20ch),1fr));align-items:start}
+  .rail{list-style:none;display:flex;flex-wrap:wrap;padding:0;margin:0;gap:var(--tui-space-1)}
+  .rail li{min-inline-size:0;flex:1 1 8ch}
+  .stage{display:flex;align-items:center;justify-content:center;gap:.5ch;flex-wrap:wrap;inline-size:100%;min-block-size:var(--tui-control-sm);padding:var(--tui-space-1) .5ch;border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-panel);color:var(--tui-fg);font:inherit;text-align:center;cursor:pointer;overflow-wrap:anywhere}
+  .stage:hover{background:var(--tui-raised)}
+  .stage:focus-visible,.stage-panel h4:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:1px}
+  [data-state=current] .stage{border-color:var(--tui-accent);background:var(--tui-raised)}
+  .mark{min-inline-size:2ch;font-variant-numeric:tabular-nums}
+  [data-state=complete] .mark{color:var(--tui-success)}
+  [data-state=current] .mark{color:var(--tui-accent)}
+  .stage-title{font-weight:600}
+  .detail,.badge,time,.panel-meta{color:var(--tui-muted);font-size:var(--tui-type-xs)}
+  .badge{border:var(--tui-geometry-border) solid var(--tui-line);padding-inline:.5ch;inline-size:fit-content}
+  time,.panel-meta{font-variant-numeric:tabular-nums}
+  .stage-panel{display:grid;gap:var(--tui-space-1);padding:var(--tui-space-2) 1ch;border:var(--tui-geometry-border) solid var(--tui-line);min-inline-size:0;overflow-wrap:anywhere}
+  .stage-panel p,.stage-panel dl,.stage-panel dd{margin:0}
+  dl{display:grid;gap:var(--tui-space-1)}
+  dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5ch;padding-block-start:var(--tui-space-1);border-block-start:var(--tui-geometry-border) solid var(--tui-line)}
+  dt{color:var(--tui-muted)}
+  .actions{display:flex;justify-content:space-between;gap:var(--tui-space-1);flex-wrap:wrap}
+  :is([data-mode=below],[data-mode=described],[data-mode=caption]) .stage{display:grid;justify-items:center}
+  :is([data-mode=left],[data-mode=inline],[data-mode=badged]) .stage,.vertical .stage{justify-content:start;text-align:start}
+  [data-mode=left] .rail li{flex-basis:13ch}
+  .vertical .rail{display:grid}
+  .vertical .stage .detail{flex-basis:100%}
+  [data-mode=delivery] .stage{justify-content:space-between}
+  :is([data-mode=bar],[data-mode=segments],[data-mode=dotted]) .stage{border-block-start-width:var(--tui-geometry-emphasis)}
+  [data-mode=bar] .rail{gap:0}
+  [data-mode=bar] .rail li+li .stage{border-inline-start:0}
+  [data-mode=segments] .stage{min-block-size:var(--tui-control-sm)}
+  [data-mode=dotted] .stage{border-block-start-style:dotted}
+  [data-mode=timeline] .rail{overflow-x:auto;flex-wrap:nowrap;overscroll-behavior-inline:contain;padding:var(--tui-space-1)}
+  [data-mode=timeline] .rail li{flex:0 0 12ch}
+  [data-mode=timeline] .stage{display:grid;justify-items:start}
+  @media(pointer:coarse){.stage{min-block-size:44px}}
+</style>
