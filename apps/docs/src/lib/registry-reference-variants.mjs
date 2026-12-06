@@ -21,6 +21,7 @@ import { hamurPickerPresets } from '../../../../packages/blocks/src/reference-va
 import { hamurChoicePresets } from '../../../../packages/blocks/src/reference-variants/hamur-choice-presets.mjs';
 import { hamurFieldPresets } from '../../../../packages/blocks/src/reference-variants/hamur-field-presets.mjs';
 import { deliveryPresets } from '../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
+import { reuiCodeRecipes } from '../../../../packages/blocks/src/reference-variants/reui-code-presets.mjs';
 import { reuiIconTileRecipes } from '../../../../packages/blocks/src/reference-variants/reui-icon-tile-presets.mjs';
 import { reuiToggleRecipes } from '../../../../packages/blocks/src/reference-variants/reui-toggle-presets.mjs';
 import { reuiToggleGroupRecipes } from '../../../../packages/blocks/src/reference-variants/reui-toggle-group-presets.mjs';
@@ -104,6 +105,7 @@ export const variantRecipes = [
   ...hamurChoicePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFieldPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...deliveryPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
+  ...reuiCodeRecipes.map(preset=>({...preset,reuiCode:true,name:'variant-'+preset.id})),
   ...reuiIconTileRecipes.map(preset=>({...preset,reuiIconTile:true,name:'variant-'+preset.id})),
   ...reuiToggleRecipes.map(preset=>({...preset,reuiToggle:true,name:'variant-'+preset.id})),
   ...reuiToggleGroupRecipes.map(preset=>({...preset,reuiToggle:true,reuiToggleGroup:true,name:'variant-'+preset.id})),
@@ -181,6 +183,7 @@ export function referenceVariantDescriptor(recipe) {
   const reuiPagination = 'reuiPagination' in recipe;
   const reuiToggle = 'reuiToggle' in recipe;
   const reuiIconTile = 'reuiIconTile' in recipe;
+  const reuiCode = 'reuiCode' in recipe;
   const reuiSingle = 'reuiSingle' in recipe;
   const reuiBinary = 'reuiBinary' in recipe;
   const reuiInputGroup = 'reuiInputGroup' in recipe;
@@ -201,7 +204,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -212,6 +215,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : reuiCode ? 'An installable code and terminal specimen with local interactions.'
       : reuiIconTile ? 'An installable native icon tile composition.'
       : reuiToggle ? 'An installable native pressed or grouped choice pattern.'
       : reuiPagination ? 'An installable pagination pattern with native links and local sample pages.'
@@ -258,6 +262,22 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('reuiCode' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiCodeRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {label:'Source example',mode:'basic',code:'',filename:'example.ts'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Code Block recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['CodeBlock','Button','Select']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Code Block dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
   if ('reuiIconTile' in recipe) {
     const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
     const raw=await readFile(resolve(root,source+'ReuiIconTileRecipes.astro'),'utf8');

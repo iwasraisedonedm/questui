@@ -1,0 +1,199 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import CodeBlock from '../../../ui/src/components/CodeBlock.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Select from '../../../ui/src/components/Select.astro';
+type Spec={label:string;mode:string;code:string;filename:string;language?:string;other?:string;otherFile?:string;high?:number[]};
+type Props=HTMLAttributes<'div'>&{spec?:Spec};
+const defaultSpec = {label:'Source example',mode:'basic',code:'',filename:'example.ts'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {label,mode,code,filename,language='typescript',other,otherFile,high=[]}=spec;
+const clean=code.replace(/\x1b\[[0-9;]*m/g,'');
+const split=clean.split('\n');
+const diff=['summary','diff','patch','decision'].includes(mode);
+const mono=language==='text';
+const lineModes=['select','references'].includes(mode);
+---
+<tui-reui-code {...attributes} class:list={['recipe',className]} data-mode={mode} data-source={code} data-other={other} data-file={filename} data-second-file={otherFile} data-high={high.join(',')} data-wrap={mode==='wrap'?'true':undefined}>
+  {mode==='chat'&&<div class="chat"><p><strong>User:</strong> Show me how to total the entries.</p><p><strong>Example reply:</strong> Here’s a local snippet.</p></div>}
+  <div class="toolbar" data-enhance hidden>
+    <Button type="button" variant="quiet" size="sm" data-copy>Copy source</Button>
+    {(mode==='stream'||mode==='chat')&&<Button type="button" variant="quiet" size="sm" data-replay>Replay sample stream</Button>}
+    {(mode==='terminal'||mode==='wrap')&&<Button type="button" variant="quiet" size="sm" data-wrap-toggle aria-pressed={mode==='wrap'?'true':'false'}>Wrap lines</Button>}
+    {mode==='long'&&<Button type="button" variant="quiet" size="sm" data-expand aria-expanded="false">Expand file</Button>}
+    {mode==='focus'&&<div class="toolbar" aria-label="Walkthrough steps">{['Input','Processing','Result'].map((step,i)=><Button type="button" size="sm" variant="quiet" data-step={i} aria-pressed={i===0?'true':'false'}>{step}</Button>)}</div>}
+    {mode==='search'&&<label class="tui-field"><span class="tui-label">Search in file</span><input class="tui-control" type="search" data-search /></label>}
+    {mode==='search'&&<Button type="button" size="sm" variant="quiet" data-next>Next match</Button>}
+    {mode==='files'&&<div class="toolbar" aria-label="Open files">
+      <Button type="button" size="sm" variant="quiet" data-file-index="0" aria-pressed="true">{filename}</Button>
+      <Button type="button" size="sm" variant="quiet" data-file-index="1" aria-pressed="false">{otherFile}</Button>
+    </div>}
+    {lineModes&&<Select label="Line" data-line-picker>{split.map((_,i)=><option value={i+1}>Line {i+1}</option>)}</Select>}
+    {lineModes&&<Button type="button" variant="quiet" size="sm" data-pick>{mode==='select'?'Toggle line selection':'Add reference'}</Button>}
+    {lineModes&&<Button type="button" variant="quiet" size="sm" data-clear>Clear lines</Button>}
+    {mode==='select'&&<Button type="button" variant="quiet" size="sm" data-copy-picked>Copy selected lines</Button>}
+    {mode==='patch'&&<Button type="button" variant="quiet" size="sm" data-download>Download patch</Button>}
+    {mode==='theme'&&<Button type="button" variant="quiet" size="sm" data-theme aria-pressed="false">Invert sample theme</Button>}
+    {mode==='decision'&&<><Button type="button" size="sm" data-review="accept">Accept sample patch</Button><Button type="button" size="sm" variant="quiet" data-review="reject">Reject sample patch</Button><Button type="button" size="sm" variant="quiet" data-review="reset">Reset review</Button></>}
+    {mode==='fold'&&<><Button type="button" size="sm" variant="quiet" data-fold="true">Fold lines 4–20</Button><Button type="button" size="sm" variant="quiet" data-fold="false">Expand all</Button></>}
+    {mode==='fix'&&<Button type="button" size="sm" data-fix>Apply sample fix</Button>}
+    {mode==='diagnostic'&&<Button type="button" size="sm" variant="quiet" data-diagnostic aria-expanded="false">Show diagnostic</Button>}
+  </div>
+  {mode==='summary'&&<p class="summary">Patch summary: +{split.filter(l=>l.startsWith('+')).length} / −{split.filter(l=>l.startsWith('-')).length}</p>}
+  {mode==='diagnostic'&&<p data-diagnostic-note hidden>Line 3: guard against non-finite values before formatting.</p>}
+  <div class="panel" data-code-panel data-tui-theme={mode==='dark'||mode==='dark-terminal'?'tokyo-night-dark':undefined}>
+    <CodeBlock {filename} {language} lines={!mono} tabindex="0">
+      {split.map((line,i)=><span data-line={i+1} data-highlight={high.includes(i+1)?'true':undefined} data-diff={diff&&line.startsWith('+')?'add':diff&&line.startsWith('-')?'remove':undefined} data-syntax={mode==='syntax'&&(i===0||i===4)?'keyword':undefined}>{line||' '}</span>)}
+    </CodeBlock>
+    {(mode==='before'||mode==='external')&&<CodeBlock filename={otherFile} {language} code={other} lines tabindex="0" />}
+  </div>
+  {mode==='references'&&<ul data-refs aria-label="Line references"></ul>}
+  <p role="status" data-status>{label}. Local specimen.</p>
+</tui-reui-code>
+<script>
+ class ReuiCodeRecipes extends HTMLElement{
+  #binding?:AbortController;
+  #timer?:number;
+  connectedCallback(){
+   this.#binding?.abort();this.#binding=new AbortController();
+   const {signal}=this.#binding,root=this.ownerDocument,mode=this.dataset.mode;
+   const main=this.querySelector<HTMLElement>('[data-code-panel] code'),status=this.querySelector<HTMLElement>('[data-status]');
+   if(!main||!status)return;
+   const original=this.dataset.source??'',alternate=this.dataset.other??'';
+   const originalName=this.dataset.file??'example.ts';
+   let source=original,matchIndex=-1;
+   const picked=new Set<number>();
+   const lines=()=>[...main.querySelectorAll<HTMLElement>('[data-line]')];
+   const tell=(message:string)=>{status.textContent=message;};
+   const setCode=(data:string)=>{
+     source=data;let tone='';
+     main.replaceChildren(...data.split('\n').map((line,i)=>{
+       const row=root.createElement('span');row.dataset.line=String(i+1);
+       if(['summary','diff','patch','decision'].includes(mode??'')){if(line.startsWith('+'))row.dataset.diff='add';else if(line.startsWith('-'))row.dataset.diff='remove';}
+       if(mode==='ansi'){
+         let cursor=0;
+         for(const match of line.matchAll(/\x1b\[([0-9;]*)m/g)){
+           const segment=root.createElement('span');segment.textContent=line.slice(cursor,match.index);
+           if(tone)segment.dataset.ansi=tone;
+           row.append(segment);
+           const colors:Record<string,string>={'32':'success','33':'warning','36':'accent','31':'danger'};
+           for(const value of match[1].split(';')){if(value==='0'||!value)tone='';else if(colors[value])tone=colors[value];}
+           cursor=(match.index??0)+match[0].length;
+         }
+         const tail=root.createElement('span');tail.textContent=line.slice(cursor);
+         if(tone)tail.dataset.ansi=tone;row.append(tail);
+       }else row.textContent=line||' ';
+       return row;
+     }));
+   };
+   const copy=async(text:string)=>{try{await navigator.clipboard.writeText(text);tell('Copied source.');}catch{tell('Clipboard unavailable. Select the source to copy it.');}};
+   const mark=(ids:Iterable<number>)=>{const active=new Set(ids);lines().forEach(row=>row.toggleAttribute('data-marked',active.has(Number(row.dataset.line))));};
+   const clip=(next:string)=>{const name=this.querySelector('figcaption');if(name)name.firstChild!.textContent=next;};
+   this.querySelector('[data-enhance]')?.removeAttribute('hidden');
+   if(mode==='ansi')setCode(source);
+   this.querySelector('[data-copy]')?.addEventListener('click',()=>copy(source),{signal});
+   this.querySelector('[data-copy-picked]')?.addEventListener('click',()=>{
+     if(!picked.size){tell('Choose a line first.');return;}
+     copy(source.split('\n').filter((_,i)=>picked.has(i+1)).join('\n'));
+   },{signal});
+   this.querySelector('[data-replay]')?.addEventListener('click',()=>{
+     window.clearInterval(this.#timer);const sample=original.split('\n');let i=0;
+     setCode('');tell('Replaying local sample…');
+     this.#timer=window.setInterval(()=>{
+       i++;setCode(sample.slice(0,i).join('\n'));
+       if(i===sample.length){window.clearInterval(this.#timer);tell('Local sample stream complete.');}
+     },110);
+   },{signal});
+   const toggles=(selector:string,key:string,aria:string)=>{
+     this.querySelector<HTMLButtonElement>(selector)?.addEventListener('click',event=>{
+       const button=event.currentTarget as HTMLButtonElement;
+       const state=this.dataset[key]!=='true';this.dataset[key]=String(state);button.setAttribute(aria,String(state));
+       if(key==='expanded')button.textContent=state?'Collapse file':'Expand file';
+     },{signal});
+   };
+   toggles('[data-wrap-toggle]','wrap','aria-pressed');
+   toggles('[data-expand]','expanded','aria-expanded');
+   toggles('[data-theme]','inverted','aria-pressed');
+   for(const button of this.querySelectorAll<HTMLButtonElement>('[data-step]'))button.addEventListener('click',()=>{
+     const i=Number(button.dataset.step);
+     this.querySelectorAll('[data-step]').forEach(node=>node.setAttribute('aria-pressed',String(node===button)));
+     mark(i===0?[1,2]:i===1?[3]:[4,5]);tell('Walkthrough: '+button.textContent+'.');
+   },{signal});
+   if(mode==='focus')mark([1,2]);
+   const field=this.querySelector<HTMLInputElement>('[data-search]');
+   const find=()=>{
+     const q=field?.value.trim().toLocaleLowerCase()??'';
+     return q?lines().filter(row=>row.textContent?.toLocaleLowerCase().includes(q)):[];
+   };
+   field?.addEventListener('input',()=>{const hits=find();mark(hits.map(row=>Number(row.dataset.line)));matchIndex=-1;tell(hits.length+' matching lines.');},{signal});
+   this.querySelector('[data-next]')?.addEventListener('click',()=>{
+     const hits=find();if(!hits.length){tell('No matching lines.');return;}
+     matchIndex=(matchIndex+1)%hits.length;const row=hits[matchIndex];
+     mark([Number(row.dataset.line)]);row.scrollIntoView({block:'nearest'});tell('Match '+(matchIndex+1)+' of '+hits.length+'.');
+   },{signal});
+   for(const button of this.querySelectorAll<HTMLButtonElement>('[data-file-index]'))button.addEventListener('click',()=>{
+     const second=button.dataset.fileIndex==='1';setCode(second?alternate:original);clip(second?(this.dataset.secondFile??'Second file'):originalName);
+     this.querySelectorAll('[data-file-index]').forEach(node=>node.setAttribute('aria-pressed',String(node===button)));
+     tell('Showing '+button.textContent+'.');
+   },{signal});
+   const choice=this.querySelector<HTMLSelectElement>('[data-line-picker]'),refs=this.querySelector<HTMLElement>('[data-refs]');
+   const showLines=()=>{
+     mark(picked);
+     if(refs)refs.replaceChildren(...[...picked].sort((a,b)=>a-b).map(n=>{
+       const item=root.createElement('li');item.textContent=originalName+':'+n+' ';
+       const remove=root.createElement('button');remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove reference to line '+n);
+       remove.addEventListener('click',()=>{picked.delete(n);showLines();choice?.focus();},{signal});item.append(remove);return item;
+     }));
+     tell(picked.size+' '+(mode==='references'?'references.':'lines selected.'));
+   };
+   this.querySelector('[data-pick]')?.addEventListener('click',()=>{
+     const n=Number(choice?.value);if(!Number.isInteger(n)||n<1)return;
+     if(mode==='select'&&picked.has(n))picked.delete(n);else picked.add(n);showLines();
+   },{signal});
+   this.querySelector('[data-clear]')?.addEventListener('click',()=>{picked.clear();showLines();},{signal});
+   this.querySelector('[data-download]')?.addEventListener('click',()=>{
+     const url=URL.createObjectURL(new Blob([source],{type:'text/plain'}));
+     const a=root.createElement('a');a.href=url;a.download='sample.patch';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),0);tell('Patch download requested.');
+   },{signal});
+   for(const button of this.querySelectorAll<HTMLButtonElement>('[data-review]'))button.addEventListener('click',()=>{
+     const action=button.dataset.review;
+     setCode(action==='reset'?original:original.split('\n').filter(line=>action==='accept'?!line.startsWith('-'):!line.startsWith('+')).map(line=>/^[ +\-]/.test(line)?line.slice(1):line).join('\n'));
+     tell(action==='reset'?'Sample review reset.':action==='accept'?'Sample patch accepted locally.':'Sample patch rejected locally.');
+   },{signal});
+   for(const button of this.querySelectorAll<HTMLButtonElement>('[data-fold]'))button.addEventListener('click',()=>{
+     const fold=button.dataset.fold==='true';
+     lines().forEach(row=>{const n=Number(row.dataset.line);row.hidden=fold&&n>=4&&n<=20;});
+     tell(fold?'Lines 4–20 folded.':'All lines shown.');
+   },{signal});
+   this.querySelector('[data-fix]')?.addEventListener('click',()=>{setCode(alternate);tell('Illustrative fix applied locally; no AI request was made.');},{signal});
+   const diagnostic=this.querySelector<HTMLElement>('[data-diagnostic-note]');
+   const diagnosticButton=this.querySelector<HTMLButtonElement>('[data-diagnostic]');
+   diagnosticButton?.addEventListener('click',()=>{if(diagnostic){diagnostic.hidden=!diagnostic.hidden;diagnosticButton.setAttribute('aria-expanded',String(!diagnostic.hidden));}},{signal});
+  }
+  disconnectedCallback(){this.#binding?.abort();window.clearInterval(this.#timer);}
+ }
+ if(!customElements.get('tui-reui-code'))customElements.define('tui-reui-code',ReuiCodeRecipes);
+</script>
+<style>
+ .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;padding:var(--tui-space-1);font-size:var(--tui-type-xs)}
+ .recipe [hidden]{display:none}
+ .toolbar{display:flex;align-items:end;flex-wrap:wrap;gap:.5ch}
+ .recipe :global(figure){margin:0;min-inline-size:0}
+ .recipe :global(pre){margin:0;min-inline-size:0;overflow:auto}
+ .recipe :global([data-line]){display:block;min-inline-size:0}
+ .recipe :global([data-line][hidden]){display:none}
+ .recipe :global([data-highlight=true]),.recipe :global([data-marked]){background:var(--tui-accent-strong);box-shadow:inset var(--tui-geometry-emphasis) 0 var(--tui-accent)}
+ .recipe :global([data-diff=add]),.recipe :global([data-ansi=success]){color:var(--tui-success)}
+ .recipe :global([data-diff=remove]),.recipe :global([data-ansi=danger]){color:var(--tui-danger)}
+ .recipe :global([data-ansi=warning]){color:var(--tui-warning)}
+ .recipe :global([data-ansi=accent]),.recipe :global([data-syntax=keyword]){color:var(--tui-accent)}
+ [data-mode=pinned] .toolbar{position:sticky;inset-block-start:0;z-index:1;background:var(--tui-panel)}
+ [data-mode=long]:not([data-expanded=true]) .panel{max-block-size:12lh;overflow:auto}
+ [data-mode=external] .panel{max-block-size:16lh;overflow:auto}
+ [data-wrap=true] :global(pre){white-space:pre-wrap;overflow-wrap:anywhere}
+ :is([data-mode=dark],[data-mode=dark-terminal]) .panel{background:var(--tui-bg);color:var(--tui-fg)}
+ :is([data-mode=dark],[data-mode=dark-terminal]) .panel :global(pre){background:inherit;color:inherit}
+ [data-inverted=true] .panel :global(pre){background:var(--tui-fg);color:var(--tui-bg)}
+ .chat,.summary{padding:.25lh .5ch;border:var(--tui-geometry-border) solid var(--tui-line)}
+ p{margin:0;color:var(--tui-muted)}
+</style>

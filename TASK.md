@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Code Block: all 27 pinned examples have exact native installers and previews.
+
 - [x] ReUI Icon Tile: all 17 matched upstream examples have exact native installers and previews.
 
 - [x] ReUI Toggle and Toggle Group: all 30 pinned examples have exact native installers and previews.

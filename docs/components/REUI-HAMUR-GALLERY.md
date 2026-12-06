@@ -705,3 +705,14 @@ use canonical IconTile with original local glyphs. Filled, framed and
 soft semantic treatments remain square. Standalone symbols have names;
 decorative symbols in text rows, cards and links do not repeat those
 names. The connection mark also has visible status text.
+
+
+## ReUI Code Block
+
+[All 27 Code Block recipes](/reference-variants/#reui-code-block-1) use
+the canonical code surface plus original, local sample files. They
+cover exact-source copying, sample stream replay, highlights and steps,
+diffs, diagnostics, search, line selection and references, file switching,
+wrapping, patch download, folding, and ANSI terminal colors. Actions
+apply only to the sample in the browser: they do not run code, edit a
+repository, or contact a model. Source stays readable without scripting.
