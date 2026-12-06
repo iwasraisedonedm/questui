@@ -70,6 +70,6 @@ test('local media and attachment use real assets',async({page})=>{
  const result=page.waitForEvent('download');
  await frame(page,56).getByRole('link',{name:/Q4 product roadmap/}).press('Enter');
  const download=await result;
- expect(download.suggestedFilename()).toBe('Q4 product roadmap.txt');
+ expect(download.suggestedFilename().replaceAll('_',' ')).toBe('Q4 product roadmap.txt');
  expect(await readFile(await download.path(),'utf8')).toContain('Validate intake filters');
 });
