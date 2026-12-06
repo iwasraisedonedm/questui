@@ -1,0 +1,113 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Popover from '../../../ui/src/components/Popover.astro';
+import ReuiCalendarPane from './ReuiCalendarPane.astro';
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'basic',family:'calendar'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const id='reui-calendar-demo-'+crypto.randomUUID();
+const popup=['rangePicker','yearPicker','timePicker','presetPicker','rangePresetPicker','datetime'].includes(mode);
+---
+<tui-reui-calendars {...attributes} class:list={['calendar-example',className]} data-calendar-demo={mode} data-calendar-family={family}>
+ {popup?<Popover label={mode==='datetime'?'Choose dates and times':mode==='yearPicker'?'Choose year':'Open sample calendar'} class="calendar-popup">
+  <ReuiCalendarPane {mode} {family} {id} />
+ </Popover>:<ReuiCalendarPane {mode} {family} {id} />}
+ <p data-calendar-result role="status"></p>
+</tui-reui-calendars>
+<script>
+ class TuiReuiCalendars extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   if(this.events)return;
+   this.events=new AbortController();const {signal}=this.events;
+   const result=this.querySelector<HTMLElement>('[data-calendar-result]');
+   const output=(text:string)=>{if(result)result.textContent=text;};
+   const mode=this.dataset.calendarDemo;
+   const rangeInputs=(start:string,end:string)=>{
+    const left=this.querySelector<HTMLInputElement>('tui-range-calendar [data-start]');
+    const right=this.querySelector<HTMLInputElement>('tui-range-calendar [data-end]');
+    if(!left||!right)return;
+    left.value=start;right.value=end;
+    left.dispatchEvent(new Event('input',{bubbles:true}));right.dispatchEvent(new Event('change',{bubbles:true}));
+    output('Sample range: '+start+' to '+end);
+   };
+   const marks=[...this.querySelectorAll<HTMLButtonElement>('[data-book-slot]')];
+   let start:number|null=null,down:number|null=null,ignore=false;
+   const select=(a:number,b:number)=>{
+    const lo=Math.min(a,b),hi=Math.max(a,b);
+    marks.forEach((button,i)=>button.setAttribute('aria-pressed',String(i>=lo&&i<=hi)));
+    output('Sample booking: '+marks[lo].textContent?.trim()+' to '+marks[hi].textContent?.trim()+'. Nothing was booked.');
+   };
+   marks.forEach(button=>button.setAttribute('aria-pressed','false'));
+   const slot=(target:EventTarget|null)=>target instanceof Element?target.closest<HTMLButtonElement>('[data-book-slot]'):null;
+   this.addEventListener('pointerdown',event=>{
+    const hit=slot(event.target);
+    if(hit&&event.button===0)down=Number(hit.dataset.bookSlot);
+   },{signal});
+   this.addEventListener('pointerup',event=>{
+    const hit=slot(event.target),end=hit?Number(hit.dataset.bookSlot):null;
+    if(down!==null&&end!==null&&down!==end){select(down,end);start=null;ignore=true;window.setTimeout(()=>ignore=false,0);}
+    down=null;
+   },{signal});
+   this.addEventListener('pointercancel',()=>{down=null;},{signal});
+   this.addEventListener('click',event=>{
+    if(!(event.target instanceof Element))return;
+    const preset=event.target.closest<HTMLElement>('[data-range-preset]');
+    if(preset){const [a,b]=(preset.dataset.rangePreset??'').split('|');if(a&&b)rangeInputs(a,b);}
+    const jump=event.target.closest<HTMLElement>('[data-calendar-jump]');
+    if(jump){
+     const calendar=this.querySelector('tui-compact-calendar');
+     const year=calendar?.querySelector<HTMLSelectElement>('[data-calendar-year]');
+     const month=calendar?.querySelector<HTMLSelectElement>('[data-calendar-month]');
+     if(year&&month){year.value='2026';year.dispatchEvent(new Event('change',{bubbles:true}));month.value='9';month.dispatchEvent(new Event('change',{bubbles:true}));}
+     if(jump.dataset.calendarJump==='today')calendar?.querySelector<HTMLInputElement>('input[value="2026-10-14"]')?.click();
+     output(jump.dataset.calendarJump==='today'?'Selected sample today: 2026-10-14.':'Returned to October 2026.');
+    }
+    const hit=slot(event.target);
+    if(hit&&!ignore){
+     const index=Number(hit.dataset.bookSlot);
+     if(start===null){start=index;marks.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));output('Start selected. Choose the last slot.');}
+     else{select(start,index);start=null;}
+    }
+   },{signal});
+   this.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&slot(event.target)){start=null;marks.forEach(button=>button.setAttribute('aria-pressed','false'));output('Sample booking cleared.');}
+   },{signal});
+   this.addEventListener('change',event=>{
+    const input=event.target;
+    if(!(input instanceof HTMLInputElement))return;
+    if(input.hasAttribute('data-event-view'))
+     this.querySelectorAll<HTMLElement>('[data-event-panel]').forEach(panel=>panel.hidden=panel.dataset.eventPanel!==input.value);
+    if(input.hasAttribute('data-schedule-slot'))output('Selected sample time: '+input.value);
+    if(mode==='yearSelect'&&input.closest('.tui-period-grid'))output('Selected year: '+input.value);
+    if(mode==='twoRange'&&input.closest('.range-endpoint')){
+     const start=this.querySelector<HTMLInputElement>('tui-range-calendar [data-start]')?.value??'2026-10-14';
+     rangeInputs(start<input.value?start:input.value,input.value);
+    }
+   },{signal});
+   this.addEventListener('submit',event=>{
+    const form=event.target;
+    if(!(form instanceof HTMLFormElement)||!form.hasAttribute('data-event-create')||!(event instanceof SubmitEvent)||event.submitter?.getAttribute('value')==='cancel')return;
+    event.preventDefault();
+    const title=form.querySelector<HTMLInputElement>('[data-event-title]')?.value.trim();
+    const time=form.querySelector<HTMLInputElement>('[data-event-time]')?.value;
+    const list=this.querySelector('[data-added-events]');
+    if(!title||!time||!list)return;
+    const item=document.createElement('li');item.textContent=time+' · '+title;list.append(item);
+    output('Sample event added locally. Nothing was scheduled.');
+    form.reset();form.closest('dialog')?.close();
+   },{signal});
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-calendars'))customElements.define('tui-reui-calendars',TuiReuiCalendars);
+</script>
+<style>
+ .calendar-example{display:grid;gap:var(--tui-space-2);min-inline-size:0;padding:var(--tui-space-3);color:var(--tui-fg);}
+ [data-calendar-result]:empty{display:none;}
+ .calendar-example :global(.calendar-popup > .tui-popover__content){position:static;min-inline-size:0;inline-size:min(40rem,100%);margin-block-start:var(--tui-space-2);max-block-size:65dvh;overflow:auto;}
+ .calendar-example[data-calendar-demo=dayMarkers] :global(.compact-calendar label span){outline:var(--tui-geometry-border) solid var(--tui-line);outline-offset:calc(-1 * var(--tui-geometry-border));}
+ .calendar-example[data-calendar-demo=rangeMarkers] :global([data-calendar-cell] [data-pick-date]){outline:var(--tui-geometry-border) solid var(--tui-line);outline-offset:calc(-1 * var(--tui-geometry-border));}
+</style>

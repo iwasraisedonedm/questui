@@ -810,3 +810,10 @@ fictional input and intentionally disable one-time-code autofill.
 [four date selectors](/reference-variants/#reui-date-selector-1) use native
 inputs, scoped validation, and local sample state. Time zone previews format an
 explicit UTC reference. Date selectors accept years, quarters, and civil dates.
+
+## ReUI Calendar and Event Calendar
+
+[Thirty calendar patterns](/reference-variants/#reui-calendar-1) and
+[five event calendars](/reference-variants/#reui-event-calendar-1) use local
+fixture dates and native calendar controls. Event creation and booking are
+simulations; the drag example also offers two keyboard slot selections.

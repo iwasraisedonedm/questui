@@ -21,6 +21,7 @@ import { hamurPickerPresets } from '../../../../packages/blocks/src/reference-va
 import { hamurChoicePresets } from '../../../../packages/blocks/src/reference-variants/hamur-choice-presets.mjs';
 import { hamurFieldPresets } from '../../../../packages/blocks/src/reference-variants/hamur-field-presets.mjs';
 import { deliveryPresets } from '../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
+import { reuiCalendarRecipes } from '../../../../packages/blocks/src/reference-variants/reui-calendar-presets.mjs';
 import { reuiTemporalRecipes } from '../../../../packages/blocks/src/reference-variants/reui-temporal-presets.mjs';
 import { reuiValueRecipes } from '../../../../packages/blocks/src/reference-variants/reui-value-presets.mjs';
 import { reuiMenuRecipes } from '../../../../packages/blocks/src/reference-variants/reui-menu-presets.mjs';
@@ -118,6 +119,7 @@ export const variantRecipes = [
   ...hamurChoicePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFieldPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...deliveryPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
+  ...reuiCalendarRecipes.map(preset=>({...preset,reuiCalendar:true,name:'variant-'+preset.id})),
   ...reuiTemporalRecipes.map(preset=>({...preset,reuiTemporal:true,name:'variant-'+preset.id})),
   ...reuiValueRecipes.map(preset=>({...preset,reuiValue:true,name:'variant-'+preset.id})),
   ...reuiMenuRecipes.map(preset=>({...preset,reuiMenu:true,name:'variant-'+preset.id})),
@@ -211,6 +213,7 @@ export function referenceVariantDescriptor(recipe) {
   const reuiIconTile = 'reuiIconTile' in recipe;
   const reuiCode = 'reuiCode' in recipe;
   const reuiFrame = 'reuiFrame' in recipe;
+  const reuiCalendar = 'reuiCalendar' in recipe;
   const reuiTemporal = 'reuiTemporal' in recipe;
   const reuiValue = 'reuiValue' in recipe;
   const reuiMenu = 'reuiMenu' in recipe;
@@ -243,7 +246,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay || reuiPopover || reuiMenu || reuiValue || reuiTemporal ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay || reuiPopover || reuiMenu || reuiValue || reuiTemporal || reuiCalendar ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -254,6 +257,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : reuiCalendar ? 'An original native terminal calendar or event workflow.'
       : reuiTemporal ? 'An original terminal date or time picker.'
       : reuiValue ? 'An original terminal input or rating example.'
       : reuiMenu ? 'An original terminal menu using native popover and keyboard behavior.'
@@ -327,6 +331,43 @@ export async function emitReferenceVariant(root, recipe, names) {
       const original="'../../../ui/src/components/"+name+".astro'";
       const files=await emitRegistryModules(root,name,names);
       if(!content.includes(original)||!files.length)throw Error('Missing File Type dependency: '+name);
+      closure.push(...files);
+      content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
+  if ('reuiCalendar' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiCalendarRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'calendar'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Calendar recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const helper='ReuiCalendarPane.astro';
+    let body=await readFile(resolve(root,source+helper),'utf8');
+    const helperTarget=posix.join(posix.dirname(entry.target),helper);
+    const closure=[];
+    for(const name of ['Popover','Calendar','RangeCalendar','DatePicker','PeriodCalendar','TimeRangePicker','Button','Badge','Dialog']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if((!content.includes(original)&&!body.includes(original))||!files.length)throw Error('Missing Calendar dependency: '+name);
+      closure.push(...files);
+      const resolved=JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target));
+      content=content.replace(original,resolved);
+      body=body.replace(original,resolved);
+    }
+    return {...descriptor,files:[{...entry,content},{path:source+helper,target:helperTarget,type:'registry:file',content:body},...closure]};
+  }
+  if ('reuiValue' in recipe) {
+    const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];
+    const raw=await readFile(resolve(root,source+'ReuiValueRecipes.astro'),'utf8');
+    const baseline="const defaultSpec = {mode:'basic',family:'slider'} as Spec;";
+    if(!raw.includes(baseline))throw Error('Missing Value recipe: '+recipe.id);
+    let content=raw.replace(baseline,()=>'const defaultSpec = '+JSON.stringify(recipe.spec)+' as Spec;');
+    const closure=[];
+    for(const name of ['Slider','Rating','RatingDisplay','NumberInput','OTPInput','Button']){
+      const original="'../../../ui/src/components/"+name+".astro'";
+      const files=await emitRegistryModules(root,name,names);
+      if(!content.includes(original)||!files.length)throw Error('Missing Value dependency: '+name);
       closure.push(...files);
       content=content.replace(original,JSON.stringify(posix.relative(posix.dirname(entry.target),files[0].target)));
     }
