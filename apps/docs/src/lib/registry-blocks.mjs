@@ -165,6 +165,7 @@ export async function emitBlockFiles(root, block, names) {
     'StudioFrame.astro',
     'workbench-links.ts',
     'tuile-glyphs.mjs',
+    'TuileTokenStrip.astro',
     'field-console-types.ts',
     'operator-console-types.ts',
     'illustration-scene.ts',

@@ -1,0 +1,59 @@
+---
+type Series = {key:string;label:string};
+type Props = {label:string; series:Series[]; values:Record<string,number>; capacity?:number};
+const { label, series, values, capacity } = Astro.props;
+const format = new Intl.NumberFormat('en-US');
+const unit = (value:unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? BigInt(value) : undefined;
+const colors = ['accent','success','warning','info','danger','muted'] as const;
+const present = new Set<string>();
+const records = series.flatMap(({ key, label: source }) => {
+  if (!key || !source || present.has(key)) return [];
+  present.add(key);
+  return [{ key, label:source, count:Object.hasOwn(values,key) ? unit(values[key]) : undefined, color:colors[(present.size-1)%colors.length] }];
+});
+const reported = records.filter(row => row.count !== undefined);
+const total = reported.reduce((sum,row) => sum + (row.count ?? 0n), 0n);
+const complete = records.length > 0 && reported.length === records.length;
+const limit = unit(capacity);
+const usableLimit = limit !== undefined && limit > 0n ? limit : undefined;
+const remaining = complete && usableLimit !== undefined && total < usableLimit ? usableLimit-total : undefined;
+const overage = usableLimit !== undefined && total > usableLimit ? total-usableLimit : undefined;
+const basis = usableLimit !== undefined && usableLimit > total ? usableLimit : total;
+const width = (count:bigint) => basis === 0n ? 0 : (Number(count) / Number(basis)) * 100;
+---
+<figure class="tui-frame tui-cell-inset tui-flow token-strip" data-token-strip>
+  <figcaption class="token-head">
+    <strong class="tui-type-label">{label}</strong>
+    {reported.length > 0 && <span class="tui-type-meta">{format.format(total)}{usableLimit !== undefined ? ' / '+format.format(usableLimit) : ''} tokens{!complete ? ' reported' : ''}</span>}
+  </figcaption>
+  {records.length > 0 ? <>
+    {basis > 0n && <div aria-hidden="true" class="token-rail">
+      {reported.filter(row => row.count !== 0n).map(row => <span data-role={row.color} class="token-swatch" style={`inline-size:${width(row.count ?? 0n)}%`}></span>)}
+    </div>}
+    <dl class="token-legend" aria-label="Token counts by source">
+      {records.map(row => <div><dt><span aria-hidden="true" class="token-key token-swatch" data-role={row.color}></span>{row.label}</dt>
+        <dd>{row.count === undefined ? 'Not reported' : format.format(row.count)}</dd></div>)}
+      {remaining !== undefined && <div><dt><span class="token-key token-slot" aria-hidden="true"></span>Remaining</dt><dd>{format.format(remaining)}</dd></div>}
+    </dl>
+    {!complete && <p class="tui-type-meta text-terminal-muted">Some counts are missing.</p>}
+    {overage !== undefined && <p class="tui-type-meta text-terminal-warning">{complete ? 'Over capacity by ' : 'Reported overage: at least '}{format.format(overage)} tokens.</p>}
+  </> : <p class="tui-type-meta">No token counts supplied.</p>}
+</figure>
+<style>
+  .token-strip { min-inline-size:0; overflow-wrap:anywhere; }
+  .token-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:var(--tui-space-1) var(--tui-space-2); align-items:baseline; }
+  .token-rail { display:flex; block-size:var(--tui-space-3); background:var(--tui-panel); border:1px solid var(--tui-line); overflow:hidden; }
+  .token-rail > span { display:block; flex:none; }
+  .token-legend { display:flex; flex-wrap:wrap; gap: var(--tui-space-1) var(--tui-space-3); }
+  .token-legend > div,.token-legend dt { display:flex; align-items:baseline; gap:var(--tui-space-1); min-inline-size:0; }
+  .token-legend dd { font-variant-numeric:tabular-nums; color:var(--tui-fg); }
+  .token-legend dt { color:var(--tui-muted); }
+  .token-key { display:inline-block; flex:none; inline-size:.75ch; block-size:.75ch; min-inline-size:var(--tui-space-2); }
+  .token-slot { border:1px solid var(--tui-control-line); }
+  .token-swatch[data-role="accent"] { background:var(--tui-accent); }
+  .token-swatch[data-role="success"] { background:var(--tui-success); }
+  .token-swatch[data-role="warning"] { background:var(--tui-warning); }
+  .token-swatch[data-role="info"] { background:var(--tui-info); }
+  .token-swatch[data-role="danger"] { background:var(--tui-danger); }
+  .token-swatch[data-role="muted"] { background:var(--tui-muted); }
+</style>

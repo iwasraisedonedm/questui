@@ -32,6 +32,7 @@ Use the component props and any extra recipe fields in the linked registry JSON.
 - **AgentLanes** uses one shared timeline and state-colored tracks, stacking overlapping intervals without obscuring them. Exact bounds, ongoing intervals and states remain available in a native disclosure.
 - **AI Composer** keeps explicit Commands and Mentions buttons beside the draft. They move focus into their scoped pickers without taking over normal typing, and selection returns focus to the local draft. Visible focus follows the selected palette.
 
+- **Context Map and Token Meter** use a one-line stacked strip with a text legend. Context Map accepts a caller-supplied capacity and distinguishes unused space, overage and missing counts. Token Meter shows reported zero counts and expects disjoint categories; it does not infer provider totals or billing. Multi-sample layouts keep the existing chart.
 - **Monitor desk** follows the upstream [Monitor showcase](https://github.com/Osyna/tuile/blob/d64dd452e79a4b163adb42fa79dcdbaa47ce6778/docs/src/screenshots/monitor.png): component rail, full-width CPU meters, then paired memory, process, network and storage panes. At small widths the panes stack. [Preview the Monitor](/blocks/tuile-monitor-desk/) or inspect `block/tuile-monitor-desk`; fixtures are not installed and the host supplies the snapshot.
 
 The three widget refinements preserve the same registry slugs and caller data shapes; the visuals use quesTUI’s Tokyo Night roles instead of upstream assets.

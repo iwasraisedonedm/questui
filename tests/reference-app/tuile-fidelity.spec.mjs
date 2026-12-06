@@ -88,3 +88,39 @@ test('Monitor keeps the process tree and readings readable at 320px without Java
     await context.close();
   }
 });
+
+test('token strips expose capacity and reported zero without relying on color or JavaScript', async ({
+  browser,
+  request,
+}) => {
+  for (const slug of ['context-map', 'token-meter']) {
+    const response = await request.get('/r/block-tuile-' + slug + '.json');
+    expect(response.ok()).toBeTruthy();
+    const spec = await response.json();
+    expect(
+      spec.files.some(
+        ({ target, content }) =>
+          target.endsWith('/TuileTokenStrip.astro') && content.includes('Token counts by source'),
+      ),
+    ).toBeTruthy();
+  }
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 860 } });
+  try {
+    const page = await context.newPage();
+    await page.goto('/blocks/tuile-context-map/');
+    let strip = page.locator('[data-token-strip]');
+    await expect(strip.getByText('6,490 / 8,192 tokens', { exact: true })).toBeVisible();
+    await expect(strip.getByText('Remaining', { exact: true })).toBeVisible();
+    await expect(strip.getByText('1,702', { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+    await page.goto('/blocks/tuile-token-meter/');
+    strip = page.locator('[data-token-strip]');
+    await expect(strip.getByText('Cache write', { exact: true })).toBeVisible();
+    await expect(strip.getByText('0', { exact: true })).toBeVisible();
+    await expect(strip.getByText('Remaining', { exact: true })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  } finally {
+    await context.close();
+  }
+});
