@@ -1,0 +1,110 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import EmptyState from '../../../ui/src/components/EmptyState.astro';
+import Button from '../../../ui/src/components/Button.astro';
+type Spec={title:string;description:string;mode:string;art?:string[];primary?:string;secondary?:string;field?:string};
+type Props=HTMLAttributes<'div'>&{spec?:Spec};
+const defaultSpec = {title:'Nothing here yet',description:'Try another view.',mode:'basic'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {title,description,mode,art,primary,secondary,field}=spec;
+const drop=mode==='upload';
+const id='reui-empty-'+crypto.randomUUID();
+const search=mode==='retry'||mode==='search';
+const hasTools=Boolean(primary||secondary||search);
+---
+<tui-reui-empty-recipe {...attributes} class:list={['recipe',className]} data-mode={mode}>
+ <EmptyState label={title} {description} appearance={drop?'default':mode==='document'||mode==='team'||mode==='task'?'card':'outline'} headingLevel={5} data-drop={drop?'true':undefined}>
+   <div slot="media" class="art" aria-hidden="true">
+     {art?.map(part=><span>{part}</span>)}
+   </div>
+   {hasTools&&<div slot="actions" class="tools">
+     {drop?<label class="tui-field"><span class="tui-label">{primary}</span><input type="file" class="tui-control" multiple data-file /></label>:
+      primary&&<Button type="button" size="sm" data-main aria-expanded="false" aria-controls={id+'-main'} hidden>{primary}</Button>}
+     {mode==='project'?<label class="tui-field"><span class="tui-label">{secondary}</span><input type="file" class="tui-control" data-file /></label>:
+      secondary&&<Button type="button" size="sm" variant="quiet" data-help aria-expanded="false" aria-controls={id+'-help'} hidden>{secondary}</Button>}
+     {search&&<form data-search hidden id={id+'-main'}>
+       <label class="tui-field"><span class="tui-label">Search sample pages</span><input class="tui-control" type="search" name="query" required /></label>
+       <Button type="submit" size="sm">Search</Button>
+     </form>}
+   </div>}
+ </EmptyState>
+ {!search&&!drop&&primary&&<div id={id+'-main'} class="panel" data-panel hidden>
+   {field?<form data-draft>
+     <label class="tui-field"><span class="tui-label">{field}</span><input class="tui-control" name="draft" required maxlength="80" /></label>
+     {mode==='event'&&<label class="tui-field"><span class="tui-label">Event date</span><input type="date" class="tui-control" name="when" required /></label>}
+     <Button type="submit" size="sm">Preview local draft</Button>
+   </form>:mode==='payment'?<p>Sample methods: card or bank transfer. No payment details are requested or stored.</p>:<ul><li>Source catalog</li><li>Calendar feed</li><li>Document inbox</li></ul>}
+ </div>}
+ {secondary&&mode!=='project'&&<div class="panel" id={id+'-help'} hidden>
+   <p>{search?'Try “projects”, “documents”, or “settings”. No message goes to support.':'This is a local preview. A connection would require a separate, authorized setup.'}</p>
+ </div>}
+ {hasTools&&<p role="status" data-result>{drop?'No local files selected.':'This example has no records yet.'}</p>}
+</tui-reui-empty-recipe>
+<script>
+  class ReuiEmptyRecipe extends HTMLElement{
+    #bindings?:AbortController;
+    connectedCallback(){
+      this.#bindings?.abort();this.#bindings=new AbortController();
+      const {signal}=this.#bindings;
+      const status=this.querySelector<HTMLElement>('[data-result]');
+      const main=this.querySelector<HTMLButtonElement>('[data-main]'),help=this.querySelector<HTMLButtonElement>('[data-help]');
+      if(!status)return;
+      if(this.dataset.mode==='search')this.querySelector('[data-search]')?.removeAttribute('hidden');
+      for(const button of [main,help]){
+        if(!button)continue;button.hidden=false;
+        button.addEventListener('click',()=>{
+          const content=this.ownerDocument.getElementById(button.getAttribute('aria-controls')??'');
+          if(!content||!this.contains(content))return;
+          content.hidden=!content.hidden;
+          button.setAttribute('aria-expanded',String(!content.hidden));
+          if(!content.hidden)content.querySelector('input')?.focus();
+        },{signal});
+      }
+      this.querySelector<HTMLFormElement>('form[data-search]')?.addEventListener('submit',event=>{
+        const form=event.currentTarget as HTMLFormElement;
+        event.preventDefault();
+        const q=String(new FormData(form).get('query')??'').trim().toLowerCase();
+        const results=['Projects','Documents','Settings'].filter(label=>label.toLowerCase().includes(q));
+        status.textContent=q&&results.length?'Sample pages: '+results.join(', '):'No sample pages match.';
+      },{signal});
+      this.querySelector<HTMLFormElement>('form[data-draft]')?.addEventListener('submit',event=>{
+        event.preventDefault();
+        const form=event.currentTarget as HTMLFormElement;
+        const data=new FormData(form),value=String(data.get('draft')??'').trim(),when=data.get('when');
+        if(value)status.textContent='Local draft: '+value+(when?' on '+when:'')+'. Nothing was sent or saved externally.';
+      },{signal});
+      const list=(files:FileList|null)=>{
+        if(!files?.length){status.textContent='No local files selected.';return;}
+        status.textContent=files.length+' local '+(files.length===1?'file':'files')+': '+Array.from(files).slice(0,6).map(file=>file.name).join(', ')+(files.length>6?' and more':'')+'. Nothing was uploaded.';
+      };
+      this.querySelectorAll<HTMLInputElement>('[data-file]').forEach(input=>input.addEventListener('change',()=>list(input.files),{signal}));
+      const surface=this.querySelector<HTMLElement>('[data-drop]');
+      if(surface){
+        surface.addEventListener('dragover',event=>{if(event.dataTransfer?.types.includes('Files'))event.preventDefault();},{signal});
+        surface.addEventListener('drop',event=>{if(event.dataTransfer?.files.length){event.preventDefault();list(event.dataTransfer.files);}},{signal});
+      }
+    }
+    disconnectedCallback(){this.#bindings?.abort();}
+  }
+  if(!customElements.get('tui-reui-empty-recipe'))customElements.define('tui-reui-empty-recipe',ReuiEmptyRecipe);
+</script>
+<style>
+ .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;padding:var(--tui-space-1)}
+ .recipe [hidden]{display:none}
+ .art{display:grid;justify-items:center;gap:.25lh;color:var(--tui-muted);font-size:var(--tui-type-sm)}
+ .art span{white-space:pre-wrap;overflow-wrap:anywhere}
+ :is([data-mode=team],[data-mode=files]) .art{display:flex;flex-wrap:wrap;justify-content:center}
+ :is([data-mode=team],[data-mode=products],[data-mode=files],[data-mode=comments],[data-mode=chat],[data-mode=payment],[data-mode=integrations],[data-mode=event]) .art span{
+   border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-raised);padding:.25lh .5ch;
+ }
+ [data-mode=products] .art span:nth-child(2),[data-mode=chat] .art span:nth-child(2){margin-inline-start:2ch}
+ [data-mode=products] .art span:nth-child(3){margin-inline-start:4ch}
+ [data-mode=chat] .art span:nth-child(2){color:var(--tui-accent)}
+ [data-mode=payment] .art{border:var(--tui-geometry-border) solid var(--tui-accent);padding:.5lh 1ch;justify-items:start}
+ [data-mode=event] .art{gap:0;border-top:var(--tui-geometry-emphasis) solid var(--tui-accent);font-variant-numeric:tabular-nums}
+ [data-mode=integrations] .art span:nth-child(2){color:var(--tui-accent)}
+ .tools,form{display:flex;justify-content:center;align-items:end;flex-wrap:wrap;gap:.5lh 1ch;min-inline-size:0}
+ .panel{padding:var(--tui-space-2);border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel)}
+ .recipe :global(input){min-inline-size:0;max-inline-size:100%}
+ p{margin:0;color:var(--tui-muted);font-size:var(--tui-type-xs);overflow-wrap:anywhere}
+</style>
