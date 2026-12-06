@@ -795,3 +795,11 @@ is supported. Position previews stay in the viewport; sample inputs are local.
 [ten context menus](/reference-variants/#reui-context-menu-1) use the canonical
 menu system for keyboard navigation, nested items, and local selection state.
 Each also exposes a real sample-note link without JavaScript.
+
+## ReUI value controls
+
+The [sliders](/reference-variants/#reui-slider-1), [ratings](/reference-variants/#reui-rating-1),
+[number fields](/reference-variants/#reui-number-field-1), and
+[sample OTP inputs](/reference-variants/#reui-input-otp-1) use native form
+semantics. They do not submit or store data; verification examples ask for
+fictional input and intentionally disable one-time-code autofill.

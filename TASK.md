@@ -20,6 +20,7 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI value controls: 33 slider, rating, number field, and sample verification inputs use native controls.
 - [x] ReUI Dropdown Menu and Context Menu: 28 pinned keyboard-accessible menus, including nested menus and check/radio items.
 - [x] ReUI Popover and Hover Card: 19 pinned panels with native disclosure and local controls.
 - [x] ReUI dialogs and drawers: 33 pinned Alert Dialog, Dialog, Drawer, and Sheet overlays use native modal behavior.

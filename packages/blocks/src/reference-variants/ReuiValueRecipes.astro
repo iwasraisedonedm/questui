@@ -1,0 +1,151 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Slider from '../../../ui/src/components/Slider.astro';
+import Rating from '../../../ui/src/components/Rating.astro';
+import RatingDisplay from '../../../ui/src/components/RatingDisplay.astro';
+import NumberInput from '../../../ui/src/components/NumberInput.astro';
+import OTPInput from '../../../ui/src/components/OTPInput.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Spec={mode:string;family:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'basic',family:'slider'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode,family}=spec;
+const id='reui-value-'+crypto.randomUUID();
+const mood=[{value:1,label:'Very poor',glyph:'☹'},{value:2,label:'Poor',glyph:'◔'},{value:3,label:'Okay',glyph:'–'},{value:4,label:'Good',glyph:'◡'},{value:5,label:'Excellent',glyph:'★'}];
+const multi=mode==='range'||mode==='multi';
+const thumbs=mode==='range'?[20,80]:[20,50,80];
+const temp=mode==='temperature';
+const stars=mode==='decimal'?3.5:mode==='value'?4.4:4;
+const review=[{level:5,total:44},{level:4,total:25},{level:3,total:12},{level:2,total:7},{level:1,total:3}];
+const pin=mode==='pin',mixed=mode==='mixed',otpLength=pin?4:mode==='split'?9:6;
+---
+<tui-reui-values {...attributes} class:list={['value-specimen',className]} data-value-mode={mode} data-value-family={family}>
+ {family==='slider'?(
+   multi?<fieldset class="paired" data-value-paired><legend>{mode==='range'?'Price range':'Multiple control points'}</legend>
+    <div class="thumb-names">{thumbs.map((value,i)=><output data-range-text={i}>{['Minimum','Middle','Maximum'][thumbs.length===2&&i===1?2:i]}: {value}</output>)}</div>
+    <div class="thumb-overlay">{thumbs.map((value,i)=><Slider label={thumbs.length===2?(i===0?'Minimum price':'Maximum price'):['Lower point','Middle point','Upper point'][i]} data-range-point={i} value={value} min={0} max={100} showValue={false}/>)}</div>
+   </fieldset>:<div class:list={['slider-layout',temp&&'temperature',mode==='tip'&&'tooltip-output']} data-value-slider>
+    <Slider label={temp?'Color temperature':mode==='emoji'?'Mood rating':mode==='controlled'?'Preview density':mode==='ticks'?'Step value':mode==='number'?'Level slider':mode==='vertical'?'Vertical gain':'Preview level'}
+     min={temp?1800:mode==='emoji'?1:0} max={temp?7800:mode==='emoji'?5:100} unit={temp?' K':mode==='basic'?'%':''}
+     step={temp?100:mode==='ticks'?10:1} value={temp?4600:mode==='emoji'?3:mode==='ticks'?30:55}
+     disabled={mode==='disabled'} orientation={mode==='vertical'?'vertical':'horizontal'}
+     numberLabel={mode==='number'?'Numeric level':undefined}
+     valueLabels={mode==='emoji'?mood:mode==='labels'?[{value:0,label:'Low'},{value:50,label:'Medium'},{value:100,label:'High'}]:undefined} />
+    {mode==='ticks'&&<div class="tick-legend" aria-label="Step markers"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>}
+    {mode==='disabled'&&<p>This example slider is unavailable.</p>}
+    {temp&&<div class="temp-labels"><span>Warm</span><span>Neutral</span><span>Cool</span></div>}
+    {mode==='controlled'&&<div class="actions" data-value-controls hidden>{[25,50,75].map(value=><Button size="xs" variant="outline" data-set-value={value}>Set {value}</Button>)}</div>}
+   </div>
+ ) : family==='rating'?(
+   mode==='edit'?<Rating name={id+'-stars'} presentation="star" value={3} allowClear label="Edit rating"/>
+   : mode==='half'||mode==='emoji'?<fieldset class="review-choices"><legend>{mode==='half'?'Rate in half steps':'Choose a reaction'}</legend>
+    {mode==='half'?Array.from({length:10},(_,i)=>(i+1)/2).map(value=><label><input type="radio" name={id+'-rating'} value={value} checked={value===3.5}/> <span>{value} <span aria-hidden="true">★</span></span></label>)
+    : mood.map(({value,label,glyph})=><label><input type="radio" name={id+'-reaction'} value={value} checked={value===3}/> <span aria-hidden="true">{glyph}</span> {label}</label>)}
+    </fieldset>
+   : mode==='sizes'?<ul class="rating-sizes">{['Small','Standard','Large'].map((size,i)=><li data-rating-size={i}><RatingDisplay value={4} label={size+' rating'} /></li>)}</ul>
+   : mode==='summary'?<div class="review-summary"><RatingDisplay value={4.4} label="Average from 91 sample reviews"/>
+       <ul>{review.map(item=><li><label>{item.level} stars <meter min="0" max="50" value={item.total}>{item.total}</meter> {item.total}</label></li>)}</ul></div>
+   : mode==='text'?<blockquote class="review-summary"><RatingDisplay value={5} label="Sample review"/><p>“The reference patterns retain their names and work with a keyboard.”</p><cite>Sample reviewer</cite></blockquote>
+   : <div class="star-display" style={'--review-fill:'+stars*20+'%'}>
+      <span class="stars" aria-hidden="true">☆☆☆☆☆<span>★★★★★</span></span>
+      <span>{mode==='value'?'Customer rating':'Rating'}: {stars} / 5</span>
+     </div>
+ ) : family==='number-field'?(
+   mode==='validate'?<form data-value-form><NumberInput label="Sample quantity" value={2} min={1} max={9} required controls="split" /><Button type="submit" data-value-controls hidden size="sm">Check sample quantity</Button><p role="status" data-value-result></p></form>
+   : <NumberInput label={mode==='small'?'Small quantity':mode==='large'?'Large quantity':'Quantity'} value={3} min={0} max={12}
+     size={mode==='small'?'sm':mode==='large'?'lg':'md'} controls={mode==='end'?'end':mode==='stacked'?'stacked':'split'} />
+ ) : (
+   <section class:list={['otp-preview',mode==='verify'&&'verify-card']} aria-label="Sample verification entry">
+    {mode==='verify'&&<h3>Verify a sample code</h3>}
+    <p id={id+'-note'}>Use a made-up code. Nothing is sent or stored.</p>
+    <form data-value-form data-otp-form>
+     <OTPInput id={id+'-code'} label={pin?'Sample PIN':mode==='mixed'?'Sample alphanumeric code':'Sample verification code'}
+      length={otpLength} autocomplete="off" inputmode={mixed?'text':'numeric'} pattern={mixed?'[A-Za-z0-9]{6}':undefined}
+      entryFeedback mirror={mode==='split'?'outlined':mode==='digits'?'joined':'split'} required aria-describedby={id+'-note'} />
+     {mode==='verify'&&<Button type="submit" data-value-controls hidden size="sm">Verify sample</Button>}
+     <p role="status" data-value-result></p>
+    </form>
+   </section>
+ )}
+</tui-reui-values>
+<script>
+ class TuiReuiValues extends HTMLElement {
+  private listeners?:AbortController;
+  connectedCallback(){
+   if(this.listeners)return;
+   this.listeners=new AbortController();const {signal}=this.listeners;
+   this.querySelectorAll<HTMLElement>('[data-value-controls]').forEach(el=>el.hidden=false);
+   const slider=this.querySelector<HTMLInputElement>('[data-value-slider] input[type=range]');
+   this.addEventListener('click',event=>{
+    const button=event.target instanceof Element?event.target.closest<HTMLElement>('[data-set-value]'):null;
+    if(button&&slider){slider.value=button.dataset.setValue??slider.value;slider.dispatchEvent(new Event('input',{bubbles:true}));}
+   },{signal});
+   const points=[...this.querySelectorAll<HTMLInputElement>('[data-range-point]')];
+   this.addEventListener('input',event=>{
+    const input=event.target;
+    if(!(input instanceof HTMLInputElement))return;
+    if(input.hasAttribute('data-otp-field')){
+     const allowed=this.dataset.valueMode==='mixed'?/[^A-Za-z0-9]/g:/[^0-9]/g;
+     const value=input.value.replace(allowed,'');
+     if(value!==input.value){const caret=(input.selectionStart??input.value.length);const offset=input.value.slice(0,caret).replace(allowed,'').length;input.value=value;input.setSelectionRange(offset,offset);}
+     return;
+    }
+    const i=points.indexOf(input);
+    if(i<0)return;
+    const previous=points[i-1]?.valueAsNumber??0,next=points[i+1]?.valueAsNumber??100;
+    input.value=String(Math.max(previous,Math.min(next,input.valueAsNumber)));
+    const result=this.querySelector<HTMLOutputElement>('[data-range-text="'+i+'"]');
+    if(result)result.value=(points.length===2?(i===0?'Minimum':'Maximum'):['Minimum','Middle','Maximum'][i])+': '+input.value;
+    const track=this.querySelector<HTMLElement>('.thumb-overlay');
+    if(track){track.style.setProperty('--range-start',points[0].value+'%');track.style.setProperty('--range-end',points.at(-1)?.value+'%');}
+   },{signal});
+   this.addEventListener('submit',event=>{
+    const form=event.target;
+    if(!(form instanceof HTMLFormElement)||!form.hasAttribute('data-value-form'))return;
+    event.preventDefault();
+    const result=form.querySelector<HTMLElement>('[data-value-result]');
+    if(result)result.textContent=form.hasAttribute('data-otp-form')?'Sample code accepted locally. Nothing was sent.':'Sample quantity is valid.';
+    if(form.hasAttribute('data-otp-form'))form.reset();
+   },{signal});
+   this.addEventListener('keydown',event=>{
+    if(!event.defaultPrevented&&event.target instanceof HTMLInputElement&&event.target.type==='range'&&['Home','End'].includes(event.key)){
+     event.preventDefault();
+     event.target.value=event.key==='Home'?event.target.min||'0':event.target.max||'100';
+     event.target.dispatchEvent(new Event('input',{bubbles:true}));
+     event.target.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    if(event.key==='Enter'&&event.target instanceof HTMLInputElement&&event.target.closest('[data-otp-form]')&&!event.target.closest('form')?.querySelector('button[type=submit]'))event.preventDefault();
+   },{signal});
+  }
+  disconnectedCallback(){this.listeners?.abort();this.listeners=undefined;}
+ }
+ if(!customElements.get('tui-reui-values'))customElements.define('tui-reui-values',TuiReuiValues);
+</script>
+<style>
+ .value-specimen{display:grid;gap:var(--tui-space-2);min-inline-size:0;inline-size:min(100%,36rem);margin-inline:auto;padding:var(--tui-space-3);color:var(--tui-fg);}
+ .value-specimen :is(form,.slider-layout,.review-summary,.otp-preview){display:grid;gap:var(--tui-space-2);min-inline-size:0;}
+ .value-specimen [hidden]{display:none;}
+ .actions,.tick-legend,.temp-labels,.thumb-names,.review-choices,.rating-sizes{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--tui-space-2);}
+ .temperature .temp-labels{border-block-start:var(--tui-geometry-emphasis) solid var(--tui-warning);}
+ .tooltip-output :global(output){padding:var(--tui-space-1);border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel);}
+ .paired,.review-choices,.verify-card{padding:var(--tui-space-2);min-inline-size:0;border:var(--tui-geometry-border) solid var(--tui-line);background:var(--tui-panel);}
+ .thumb-overlay{--range-start:20%;--range-end:80%;position:relative;min-block-size:var(--tui-density-control);display:grid;align-items:center;}
+ .thumb-overlay::before{content:'';position:absolute;inset-inline:0;block-size:var(--tui-space-1);background:linear-gradient(to right,var(--tui-line) 0 var(--range-start),var(--tui-accent) var(--range-start) var(--range-end),var(--tui-line) var(--range-end));}
+ .thumb-overlay :global(.tui-slider){grid-area:1 / 1;display:block;pointer-events:none;min-inline-size:0;}
+ .thumb-overlay :global(.tui-slider-label-row){position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);}
+ .thumb-overlay :global(input[type=range]){inline-size:100%;background:transparent;pointer-events:none;}
+ .thumb-overlay :global(input[type=range]::-webkit-slider-runnable-track){background:transparent;border-color:transparent;}
+ .thumb-overlay :global(input[type=range]::-webkit-slider-thumb){pointer-events:auto;}
+ .thumb-overlay :global(input[type=range]::-moz-range-thumb){pointer-events:auto;}
+ .thumb-overlay :global(input[type=range]:focus-visible){outline-offset:var(--tui-space-1);}
+ .stars{position:relative;white-space:nowrap;color:var(--tui-muted);font-size:1.35em;letter-spacing:.075ch;}
+ .stars>span{position:absolute;inset-inline-start:0;inline-size:var(--review-fill);overflow:hidden;color:var(--tui-accent);}
+ .star-display,.rating-sizes li{display:grid;gap:var(--tui-space-1);}
+ [data-rating-size="0"]{font-size:.875em;}[data-rating-size="2"]{font-size:1.25em;}
+ .review-summary li label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--tui-space-2);align-items:center;}
+ .review-summary meter{inline-size:100%;}
+ .review-choices input{accent-color:var(--tui-accent);}
+ .value-specimen[data-value-mode=split] :global([data-otp-cell]:is(:nth-child(3),:nth-child(6))){margin-inline-end:var(--tui-space-3);}
+</style>
