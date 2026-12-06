@@ -644,3 +644,13 @@ match names, roles and departments. The async result example uses an
 abortable local fixture, with loading, empty and error states and no
 network requests. Without JavaScript, the text input and static datalist
 remain available.
+
+
+## ReUI Badge
+
+[All 25 Badge recipes](/reference-variants/#reui-badge-1) use canonical
+quesTUI treatments and semantic signals. The rounded source counter
+becomes a square counter and label matrix in the terminal design.
+Dismissible and avatar badges provide a real named form action or a local
+dismiss/restore demonstration. Linked badges remain links. Initials,
+status marks and the flag use local markup without external assets.

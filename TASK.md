@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [x] ReUI Badge: all 25 pinned examples have exact native installers and previews.
+
 - [x] ReUI Autocomplete: all 12 pinned examples have exact native installers and previews.
 
 - [x] ReUI Combobox: all 28 pinned recipes have exact installers and previews.
