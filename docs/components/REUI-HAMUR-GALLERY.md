@@ -602,3 +602,15 @@ caller row IDs and remain at the top or bottom across pages and sorts.
 Tree rows stay with their parent and preserve independent expansion.
 No-JavaScript readers get the full data and branches in reading order.
 These are native tables with buttons, not ARIA grids or treegrids.
+
+
+[Data Grid data workflows](/reference-variants/#reui-data-grid-22) complete
+all 34 pinned Data Grid recipes. Admin and framed directories can create,
+edit, remove and undo sample records in memory. Scroll windows bound their
+mounted rows; the matrix also bounds its visible metric columns and uses
+logical row and column indexes. The remote stream and server pager are
+explicit local fixtures: no request leaves the browser. Reset cancels the
+pending load; retry uses the current stream. The server pager debounces
+search, resets on sort/filter, and renders only the requested result page.
+The order table updates controls, headings, statuses and formatted values
+together for English, German and Japanese.

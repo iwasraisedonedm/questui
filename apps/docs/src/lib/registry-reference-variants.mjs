@@ -21,6 +21,7 @@ import { hamurPickerPresets } from '../../../../packages/blocks/src/reference-va
 import { hamurChoicePresets } from '../../../../packages/blocks/src/reference-variants/hamur-choice-presets.mjs';
 import { hamurFieldPresets } from '../../../../packages/blocks/src/reference-variants/hamur-field-presets.mjs';
 import { deliveryPresets } from '../../../../packages/blocks/src/reference-variants/delivery-presets.mjs';
+import { reuiGridData } from '../../../../packages/blocks/src/reference-variants/reui-grid-data-presets.mjs';
 import { reuiGridStructure } from '../../../../packages/blocks/src/reference-variants/reui-grid-structure-presets.mjs';
 import { reuiGridFoundations } from '../../../../packages/blocks/src/reference-variants/reui-grid-foundation-presets.mjs';
 import { gridPresets } from '../../../../packages/blocks/src/reference-variants/grid-presets.mjs';
@@ -93,6 +94,7 @@ export const variantRecipes = [
   ...hamurChoicePresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurFieldPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...deliveryPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
+  ...reuiGridData.map(preset=>({...preset,reuiGrid:true,gridData:true,name:'variant-'+preset.id})),
   ...reuiGridStructure.map(preset=>({...preset,reuiGrid:true,gridStructure:true,name:'variant-'+preset.id})),
   ...reuiGridFoundations.map(preset=>({...preset,reuiGrid:true,name:'variant-'+preset.id})),
   ...gridPresets.map((preset) => ({...preset,name:'variant-'+preset.id})),
@@ -223,9 +225,14 @@ export async function emitReferenceVariant(root, recipe, names) {
   if ('reuiGrid' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const entry = descriptor.files[0];
-    const structure = 'gridStructure' in recipe;
-    const raw = await readFile(resolve(root, source + (structure?'ReuiDataGridStructure.astro':'ReuiDataGridFoundations.astro')), 'utf8');
-    const baseline = structure ? "const defaultSpec = {label:'Structured table',mode:'details',columns:[]} as Spec;" : "const defaultSpec = {label:'Example table',mode:'pagination',columns:[]} as Spec;";
+    const structure = 'gridStructure' in recipe, data = 'gridData' in recipe;
+    const windowed = data && ['local','remote','matrix'].includes(recipe.spec.mode);
+    const filename=structure?'ReuiDataGridStructure':windowed?'ReuiDataGridWindow':data?'ReuiDataGridRecords':'ReuiDataGridFoundations';
+    const raw = await readFile(resolve(root, source + filename+'.astro'), 'utf8');
+    const baseline = structure ? "const defaultSpec = {label:'Structured table',mode:'details',columns:[]} as Spec;"
+      : windowed ? "const defaultSpec = {mode:'local',label:'Local employee stream'} as Spec;"
+      : data ? "const defaultSpec = {mode:'admin',label:'Admin directory'} as Spec;"
+      : "const defaultSpec = {label:'Example table',mode:'pagination',columns:[]} as Spec;";
     if (!raw.includes(baseline)) throw Error('Missing data grid recipe: ' + recipe.id);
     let content = raw.replace(baseline, ()=>'const defaultSpec = ' + JSON.stringify(recipe.spec) + ' as Spec;');
     const closure = [];
