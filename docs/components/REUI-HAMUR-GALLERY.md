@@ -633,3 +633,14 @@ keyboard behavior in a searchable disclosure, and submit repeated values
 under one field name. A native multiple select remains usable without
 scripts. The date recipe writes real local dates; the assignee recipe can
 preview an invitation draft without sending it.
+
+
+## ReUI Autocomplete
+
+[All 12 Autocomplete recipes](/reference-variants/#reui-autocomplete-1)
+use the canonical editable text/autocomplete field. Ordinary suggestions
+do not require a match; the explicit form example does. Grouped people
+match names, roles and departments. The async result example uses an
+abortable local fixture, with loading, empty and error states and no
+network requests. Without JavaScript, the text input and static datalist
+remain available.
