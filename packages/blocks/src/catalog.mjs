@@ -308,6 +308,7 @@ export const blocks = [
   ...(layout ? { layout } : {}),
   ...('scene' in extras ? { scene: extras.scene } : {}),
   ...('preset' in extras ? { preset: extras.preset } : {}),
+  ...('upstreamModule' in extras ? { upstreamModule: extras.upstreamModule } : {}),
   name: 'block-' + slug,
   route: '/blocks/' + slug + '/',
 }));

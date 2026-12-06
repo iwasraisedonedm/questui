@@ -31,6 +31,40 @@ test('pinned Tuile inventory matches the installable catalog one to one', async 
   }
 });
 
+test('gallery lists every widget under its upstream family and links back from previews', async ({ page, request }) => {
+  const crosswalk = await readFile(new URL('../../docs/references/TUILE-CROSSWALK.md', import.meta.url), 'utf8');
+  const groups = new Map();
+  for (const [, family, slug] of crosswalk.matchAll(
+    /^\| \w+ \| `(\w+)` \| \[Installable adaptation\]\(\/blocks\/(tuile-[\w-]+)\/\) \|$/gm,
+  )) {
+    groups.set(family, [...(groups.get(family) ?? []), '/blocks/' + slug + '/']);
+  }
+  await page.setViewportSize({ width: 320, height: 860 });
+  await page.goto('/blocks/tuile-library/');
+  await expect(page.locator('main a[href^="/blocks/tuile-"]')).toHaveCount(120);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const actual = await page.locator('main section[aria-labelledby^="tuile-"]').evaluateAll((sections) =>
+    Object.fromEntries(sections.map((section) => [
+      section.getAttribute('aria-labelledby').slice('tuile-'.length),
+      [...section.querySelectorAll('a[href^="/blocks/tuile-"]')].map((link) => link.getAttribute('href')).sort(),
+    ])),
+  );
+  expect(actual.desks).toEqual([
+    '/blocks/tuile-composer-desk/', '/blocks/tuile-monitor-desk/', '/blocks/tuile-operations-console/',
+  ]);
+  delete actual.desks;
+  expect(actual).toEqual(Object.fromEntries([...groups].map(([family, routes]) => [family, routes.sort()])));
+
+  await page.locator('section[aria-labelledby="tuile-header"]').getByRole('link', { name: 'AppHeader' }).click();
+  const screenshot = await page.getByRole('link', { name: 'View specimen screenshot' }).getAttribute('href');
+  expect(screenshot).toBe('/catalog-visuals/blocks/block-tuile-app-header.webp');
+  expect((await request.head(screenshot)).headers()['content-type']).toContain('image/webp');
+  await page.getByText('Install and pass your data', { exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Inspect registry JSON' })).toHaveAttribute('href', '/r/block-tuile-app-header.json');
+  await page.getByRole('link', { name: 'Tuile widget library', exact: true }).click();
+  await expect(page).toHaveURL(/\/blocks\/tuile-library\/$/);
+});
+
 test('Tuile authored mechanics preserve native state, nesting, and fallback', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 860 });
   await page.goto('/blocks/tuile-option-list/');

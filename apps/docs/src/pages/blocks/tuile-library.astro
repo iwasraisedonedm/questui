@@ -1,23 +1,23 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { blocks } from '../../../../../packages/blocks/src/catalog.mjs';
-import { tuileWidgetBlocks } from '../../../../../packages/blocks/src/tuile-recipes/catalog.mjs';
 
 const recipes = blocks.filter(item=>item.category === 'Tuile reference library');
-const bySlug = new Map(tuileWidgetBlocks.map(item=>[item.slug,item]));
 const deskOrder = ['tuile-operations-console','tuile-composer-desk','tuile-monitor-desk'];
 const desks=deskOrder.map(slug=>recipes.find(item=>item.slug===slug)!);
 const widgets=recipes.filter(item=>!deskOrder.includes(item.slug));
 const groups: Map<string, typeof widgets> = new Map();
 for (const item of widgets) {
-  const family=bySlug.get(item.slug)?.upstreamModule ?? (item.kind==='TuileComposerDesk'?'ai_compose':'operations');
+  if (!('upstreamModule' in item) || typeof item.upstreamModule !== 'string' || !item.upstreamModule) throw Error('Missing Tuile widget family for '+item.slug);
+  const family=item.upstreamModule;
   const list=groups.get(family)??[];
   list.push(item);
   groups.set(family,list);
 }
 const sections=[...groups].sort(([a],[b])=>a.localeCompare(b));
 const title='Tuile widget library';
-const description='Browser-native quesTUI recipes for the pinned Tuile widget index.';
+const description='Browser-native quesTUI recipes for the complete Tuile widget index.';
+const upstream='https://github.com/Osyna/tuile/blob/d64dd452e79a4b163adb42fa79dcdbaa47ce6778/docs/src/reference/widget-index.md';
 ---
 <SiteLayout {title} {description}>
   <main class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells data-tui-density="compact">
@@ -25,7 +25,7 @@ const description='Browser-native quesTUI recipes for the pinned Tuile widget in
     <header class="tui-frame tui-cell-inset tui-flow">
       <h1 id="main-content" tabindex="-1" class="tui-type-page">{title}</h1>
       <p>{description} {widgets.length} widgets and {desks.length} composed desks.</p>
-      <p class="tui-type-meta">Every item has a preview, screenshot and copy-source installer. Rust runtime, terminal input and service integrations are outside this browser library.</p>
+      <p class="tui-type-meta">Each preview links to its screenshot and copy-source installer. Compare coverage against the <a class="underline" href={upstream}>pinned Tuile widget index</a>. Rust runtime, terminal input and service integrations are outside this browser library.</p>
     </header>
     <section class="tui-frame tui-cell-inset tui-flow" aria-labelledby="tuile-desks">
       <h2 id="tuile-desks" class="tui-type-heading">Composed desks</h2>
