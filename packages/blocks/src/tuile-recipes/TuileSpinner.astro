@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Spinner from '../../../ui/src/components/Spinner.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof Spinner> };
+const { title = "Spinner", description, component: input } = Astro.props;
+const component = input ? {...({"mode":"bars-scale","showLabel":true} as const), ...input} : undefined;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="spinner">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><Spinner {...component} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

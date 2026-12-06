@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import ScatterPlot from '../../../ui/src/components/ScatterPlot.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof ScatterPlot> };
+const { title = "ScatterPlot", description, component: input } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="scatter-plot">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><ScatterPlot {...component} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

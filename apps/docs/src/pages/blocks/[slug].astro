@@ -82,6 +82,13 @@ import { readoutExamples } from '../../lib/readout-examples';
 import { studioExamples } from '../../lib/studio-examples';
 import { examples } from '../../lib/block-examples';
 import { workbenchExamples } from '../../lib/workbench-examples';
+import TuileOperationsConsole from '../../../../../packages/blocks/src/TuileOperationsConsole.astro';
+import TuileComposerDesk from '../../../../../packages/blocks/src/TuileComposerDesk.astro';
+import TuileMonitorDesk from '../../../../../packages/blocks/src/TuileMonitorDesk.astro';
+import {tuileMonitorExample} from '../../lib/tuile-monitor-example.mjs';
+import {tuileComposerExample} from '../../lib/tuile-composer-example.mjs';
+import tuileWidgetExamples from '../../lib/tuile-widget-examples.json';
+import { tuileExample } from '../../lib/tuile-examples.mjs';
 import type { ComponentProps } from 'astro/types';
 type Example<T> = Omit<T, 'title' | 'description'>;
 const checkedWorkbenches: Record<string, object> = workbenchExamples satisfies {
@@ -97,11 +104,16 @@ export function getStaticPaths() {
   return blocks.map(block=>({params:{slug:block.slug},props:{block}}));
 }
 const {block}=Astro.props;
-const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData,ReadoutAnalytics,ReadoutOperations,ReadoutPublishing,JourneyBlock,AriaWorkspace,FieldConsole,TerminalIllustration,OperatorConsole,ChartSignalStudy,TerminalTemplate} as const;
+const isTuile=block.category==='Tuile reference library';
+const tuileWidgets = import.meta.glob('../../../../../packages/blocks/src/tuile-recipes/*.astro', { import:'default', eager:true });
+const TuileWidget = tuileWidgets['../../../../../packages/blocks/src/tuile-recipes/'+block.kind+'.astro'] as (typeof TuileOperationsConsole) | undefined;
+const tuileWidgetFixture = (tuileWidgetExamples as Record<string, object>)[block.slug];
+
+const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData,ReadoutAnalytics,ReadoutOperations,ReadoutPublishing,JourneyBlock,AriaWorkspace,FieldConsole,TerminalIllustration,OperatorConsole,ChartSignalStudy,TerminalTemplate,TuileOperationsConsole,TuileComposerDesk,TuileMonitorDesk} as const;
 const Block=types[block.kind as keyof typeof types];
 const desk=block.kind==='InstrumentDesk' ? block.layout as keyof typeof deskExamples : undefined;
 const landing=block.kind==='InstrumentLanding' ? block.layout as keyof typeof landingExamples : undefined;
-const example:object|undefined='scene' in block ? {scene:block.scene} : block.kind === 'OperatorConsole' ? operatorExample : block.kind === 'TerminalTemplate' && block.layout ? terminalTemplateExamples[block.layout as keyof typeof terminalTemplateExamples] : block.kind === 'ChartSignalStudy' ? {
+const example:object|undefined=TuileWidget ? tuileWidgetFixture : block.kind === 'TuileOperationsConsole' || block.kind === 'TuileComposerDesk' || block.kind === 'TuileMonitorDesk' ? {} : 'scene' in block ? {scene:block.scene} : block.kind === 'OperatorConsole' ? operatorExample : block.kind === 'TerminalTemplate' && block.layout ? terminalTemplateExamples[block.layout as keyof typeof terminalTemplateExamples] : block.kind === 'ChartSignalStudy' ? {
   observations: [{label:'Mon',value:15},{label:'Tue',value:6},{label:'Wed',value:13},{label:'Thu',value:24},{label:'Fri',value:18},{label:'Sat',value:23}],
   outcomes: [{label:'Accepted',value:18},{label:'Needs review',value:7},{label:'Deferred',value:5}],
   profile: [{label:'Intake',value:82},{label:'Review',value:62},{label:'Handoff',value:71},{label:'Coverage',value:92},{label:'Traceability',value:78}],
@@ -111,12 +123,17 @@ const data={...example,...(block.layout ? {layout:block.layout} : {}),...('prese
 ---
 <SiteLayout title={block.title} description={block.description}>
   <main class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells data-tui-density="compact">
-    <nav class="tui-inline-flow" aria-label="Block breadcrumb"><a class="underline" href="/blocks/">Blocks library</a><a class="underline" href="/design-system/">Design system</a></nav>
+    <nav class="tui-inline-flow" aria-label="Block breadcrumb"><a class="underline" href="/blocks/">Blocks library</a>{isTuile && <a class="underline" href="/blocks/tuile-library/">Tuile widget library</a>}<a class="underline" href="/design-system/">Design system</a></nav>
     <header class="tui-frame tui-cell-inset"><p class="tui-type-meta text-terminal-muted">{block.category}</p><h1 id="main-content" tabindex="-1" class="tui-type-page">{block.title}</h1></header>
     <p class="tui-type-meta">Fixture data only. No account, network service or external action is connected.</p>
     {desk ? <InstrumentDesk title={block.title} description={block.description} layout={desk} {...deskExamples[desk]} /> :
       landing ? <InstrumentLanding title={block.title} description={block.description} layout={landing} {...landingExamples[landing]} /> :
+      block.kind === 'TuileOperationsConsole' ? <div data-tuile-preview class="pt-2"><TuileOperationsConsole title={block.title} description={block.description} {...tuileExample} preset={'preset' in block ? block.preset as ComponentProps<typeof TuileOperationsConsole>['preset'] : 'console'} /></div> :
+      block.kind === 'TuileComposerDesk' ? <div data-tuile-preview class="pt-2"><TuileComposerDesk title={block.title} description={block.description} {...tuileComposerExample} preset={'preset' in block ? block.preset as ComponentProps<typeof TuileComposerDesk>['preset'] : 'composer-desk'} /></div> :
+      TuileWidget ? <div data-tuile-preview class="pt-2"><TuileWidget title={block.title} {...tuileWidgetFixture} /></div> :
+      block.kind === 'TuileMonitorDesk' ? <div data-tuile-preview class="pt-2"><TuileMonitorDesk title={block.title} description={block.description} {...tuileMonitorExample} /></div> :
       <Block title={block.title} description={block.description} {...data} />}
+    {isTuile && <p class="tui-type-meta"><a class="underline" href={'/catalog-visuals/blocks/'+block.name+'.webp'}>View specimen screenshot</a></p>}
     <details class="tui-frame tui-cell-inset">
       <summary>Install and pass your data</summary>
       <p>{block.input}. {'scene' in block ? 'The starter includes a static sample; pass your scene to replace it.' : 'Supply caller-owned data; omitted props render an explicit empty state.'}</p>

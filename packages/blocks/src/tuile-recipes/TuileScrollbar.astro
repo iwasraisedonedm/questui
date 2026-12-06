@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import ScrollView from '../../../ui/src/components/ScrollView.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof ScrollView>; lines?: string[] };
+const { title = "Scrollbar", description, component: input, lines = [] } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="scrollbar">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><ScrollView {...component}><ol class="tui-flow">{lines.map(line=><li>{line}</li>)}</ol><slot /></ScrollView></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

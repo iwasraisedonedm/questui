@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Button from '../../../ui/src/components/Button.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof Button>; text?: string };
+const { title = "Link", description, component: input, text = '' } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="link">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><Button {...component}>{text}<slot /></Button></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

@@ -1,0 +1,72 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Span = { start: number; end?: number; state: 'Running' | 'Waiting' | 'Completed' | 'Error'; label: string };
+type Props = { title?: string; description?: string; duration?: number; lanes?: { name: string; spans: Span[] }[] };
+const { title = 'Agent lanes', description, duration = 60, lanes = [] } = Astro.props;
+const limit = Number.isFinite(duration) && duration > 0 ? duration : 60;
+const clamp = (n: number) => Math.max(0, Math.min(limit, n));
+const tones = { Running: 'accent', Waiting: 'warning', Completed: 'success', Error: 'danger' } as const;
+const format = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const ticks = Array.from({ length: 5 }, (_, index) => format(limit * index / 4));
+const rendered = lanes.map(lane => {
+  const ends: number[] = [];
+  const spans = lane.spans
+    .filter(span => Number.isFinite(span.start) && span.start >= 0 && span.start <= limit &&
+      (span.end === undefined || Number.isFinite(span.end) && span.end >= span.start) && Object.hasOwn(tones, span.state))
+    .slice()
+    .sort((a, b) => a.start - b.start)
+    .map(span => {
+      const offset = clamp(span.start);
+      const end = clamp(span.end ?? limit);
+      const free = ends.findIndex(previousEnd => previousEnd <= offset);
+      const track = free === -1 ? ends.length : free;
+      ends[track] = end;
+      return { ...span, offset, end, track, ongoing: span.end === undefined };
+    });
+  return { ...lane, spans, tracks: Math.max(1, ends.length) };
+});
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="agent-lanes">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta">{description}</p>}
+  {rendered.length ? <>
+    <p class="tui-type-meta">Shared time axis: 0–{format(limit)}s</p>
+    <ul class="lane-legend tui-type-meta" aria-label="Timeline states">
+      {Object.entries(tones).map(([state, tone]) => <li><Badge size="xs" {tone}>{state}</Badge></li>)}
+    </ul>
+    <div class="lane-board" aria-hidden="true">
+      <span></span><div class="lane-ticks" data-tuile-axis>{ticks.map(tick => <span>{tick}s</span>)}</div>
+      {rendered.map(lane => <>
+        <strong class="lane-name">{lane.name}</strong>
+        <div class="lane-track" style={`--lanes:${lane.tracks}`}>
+          {lane.spans.map(span => <span class="lane-segment" data-state={span.state}
+            title={span.label + ' · ' + span.state + ' · ' + format(span.offset) + 's'}
+            style={`--track:${span.track};inset-inline-start:${span.offset / limit * 100}%;inline-size:${(span.end - span.offset) / limit * 100}%`}></span>)}
+        </div>
+      </>)}
+    </div>
+    <details class="tui-frame tui-cell-inset">
+      <summary class="tui-type-label">View exact activity intervals</summary>
+      <ul class="tui-flow">{rendered.map(lane => <li>
+        <strong>{lane.name}</strong>
+        {lane.spans.length ? <ul class="tui-flow">{lane.spans.map(span => <li class="tui-inline-flow">
+          <Badge size="xs" tone={tones[span.state]}>{span.state}</Badge>
+          <span>{span.label}</span><span class="tui-type-meta">{format(span.offset)}s–{span.ongoing ? 'ongoing' : format(span.end) + 's'}</span>
+        </li>)}</ul> : <p>No intervals reported.</p>}
+      </li>)}</ul>
+    </details>
+  </> : <p>No activity reported.</p>}
+</section>
+<style>
+  .lane-legend { display: flex; flex-wrap: wrap; gap: var(--tui-space-1); list-style: none; padding: 0; }
+  .lane-board { display: grid; grid-template-columns: minmax(4rem, 10rem) minmax(0, 1fr); align-items: center; gap: var(--tui-space-1) var(--tui-space-2); }
+  .lane-ticks { display: flex; justify-content: space-between; font-size: var(--tui-type-xs); }
+  .lane-name { overflow-wrap: anywhere; }
+  .lane-track { --line-height: var(--tui-space-3); position: relative; min-block-size: calc(var(--lanes) * var(--line-height) + var(--tui-space-1)); border: 1px solid var(--tui-line); background: var(--tui-panel); overflow: hidden; }
+  .lane-segment { position: absolute; inset-block-start: calc(var(--track) * var(--line-height) + 2px); block-size: calc(var(--line-height) - 3px); min-inline-size: 2px; background: var(--tui-accent); }
+  .lane-segment[data-state="Waiting"] { background: var(--tui-warning); }
+  .lane-segment[data-state="Completed"] { background: var(--tui-success); }
+  .lane-segment[data-state="Error"] { background: var(--tui-danger); }
+  @media (max-width: 30rem) { .lane-board { grid-template-columns: minmax(3.5rem, 28%) minmax(0, 1fr); } }
+</style>

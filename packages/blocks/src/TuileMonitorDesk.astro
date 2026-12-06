@@ -1,0 +1,84 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Badge from '../../ui/src/components/Badge.astro';
+import BrailleChart from '../../ui/src/components/BrailleChart.astro';
+import DirectoryTree from '../../ui/src/components/DirectoryTree.astro';
+import Meter from '../../ui/src/components/Meter.astro';
+import StatusBar from '../../ui/src/components/StatusBar.astro';
+
+type Gauge = {label:string; value:number; max?:number; unit?:string};
+type Props = {
+  title?:string;
+  description?:string;
+  host?:string;
+  capturedAt?:string;
+  destinations?:{label:string;href:string;current?:boolean}[];
+  cpu?:Gauge[];
+  memory?:Gauge[];
+  disks?:Gauge[];
+  network?:{label:string; samples:number[]}[];
+  processes?:ComponentProps<typeof DirectoryTree>['nodes'];
+};
+const {
+  title = 'Monitor', description, host, capturedAt, destinations = [], cpu = [], memory = [], disks = [],
+  network = [], processes = [],
+} = Astro.props;
+const sameOrigin = (href:string) => /^\/(?![\/\\])[^\\\s]*$/.test(href);
+const navigation = destinations.filter(item=>sameOrigin(item.href));
+const id = 'tui-monitor-' + crypto.randomUUID();
+---
+<section class="tui-frame tui-frame--workspace tui-cell-inset tui-flow monitor" aria-labelledby={id} data-tuile-monitor>
+  <h2 id={id} class="tui-frame-title">{title}</h2>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  <div class="monitor-status tui-inline-flow"><Badge size="xs" tone="accent">Snapshot</Badge>{host && <span>{host}</span>}{capturedAt && <span>{capturedAt}</span>}</div>
+  <div class="monitor-shell">
+    {navigation.length>0 && <nav aria-label="Tuile workspaces" class="monitor-nav">
+      <p class="tui-type-label">Components</p>
+      <ul>{navigation.map(link=><li><a href={link.href} aria-current={link.current?'page':undefined}>{link.label}</a></li>)}</ul>
+    </nav>}
+    <section class="tui-frame tui-frame--region monitor-main" aria-label="System snapshot">
+      <section aria-labelledby={id+'-cpu'} class="monitor-cell monitor-cpu">
+        <h3 id={id+'-cpu'}>CPU</h3>
+        {cpu.length ? <ul class="meter-grid">{cpu.map(m=><li><Meter {...m} /></li>)}</ul> : <p>No CPU samples.</p>}
+      </section>
+      <section aria-labelledby={id+'-memory'} class="monitor-cell">
+        <h3 id={id+'-memory'}>Memory</h3>
+        {memory.length ? <ul>{memory.map(m=><li><Meter {...m} /></li>)}</ul> : <p>No memory samples.</p>}
+      </section>
+      <section aria-labelledby={id+'-process'} class="monitor-cell">
+        <h3 id={id+'-process'}>Processes</h3>
+        {processes.length ? <DirectoryTree label="Processes by parent" nodes={processes} /> : <p>No process snapshot supplied.</p>}
+      </section>
+      <section aria-labelledby={id+'-network'} class="monitor-cell">
+        <h3 id={id+'-network'}>Network</h3>
+        {network.length ? network.map(s=><BrailleChart label={s.label} values={s.samples} height={6} />) : <p>No network samples.</p>}
+      </section>
+      <section aria-labelledby={id+'-disk'} class="monitor-cell">
+        <h3 id={id+'-disk'}>Storage</h3>
+        {disks.length ? <ul>{disks.map(m=><li><Meter {...m} /></li>)}</ul> : <p>No disk samples.</p>}
+      </section>
+    </section>
+  </div>
+  <StatusBar label="Snapshot status" items={[{label:'Data',value:'Caller-provided snapshot'},{label:'Live feed',value:'Not connected'}]} />
+</section>
+<style>
+  .monitor { container-type:inline-size; min-inline-size:0; overflow-wrap:anywhere; }
+  .monitor-status { background:var(--tui-raised); padding:var(--tui-space-1) var(--tui-space-2); }
+  .monitor-shell { display:grid; min-inline-size:0; grid-template-columns:minmax(0,1fr); gap:var(--tui-space-1); }
+  .monitor-nav { min-inline-size:0; background:var(--tui-panel); padding:var(--tui-space-2); border:1px solid var(--tui-line); }
+  .monitor-nav a { display:block; padding:var(--tui-space-1); text-decoration:underline; }
+  .monitor-nav a[aria-current="page"] { color:var(--tui-bg); background:var(--tui-accent); font-weight:700; }
+  .monitor-main { display:grid; min-inline-size:0; grid-template-columns:minmax(0,1fr); gap:1px; background:var(--tui-line); }
+  .monitor-cell { min-inline-size:0; background:var(--tui-panel); padding:var(--tui-space-2); }
+  .monitor-cell h3 { font-weight:700; border-block-end:1px solid var(--tui-line); padding-block-end:var(--tui-space-1); margin-block-end:var(--tui-space-1); }
+  .monitor-cell li + li { margin-block-start:var(--tui-space-1); }
+  .meter-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--tui-space-1); }
+  @container (min-width:38rem) {
+    .monitor-main,.meter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .monitor-cpu { grid-column:1/-1; }
+    .meter-grid li + li { margin-block-start:0; }
+  }
+  @container (min-width:58rem) {
+    .monitor-shell:has(.monitor-nav) { grid-template-columns:minmax(8rem,12rem) minmax(0,1fr); }
+  }
+</style>

@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Accordion from '../../../ui/src/components/Accordion.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof Accordion>; text?: string };
+const { title = "Collapsible", description, component: input, text = '' } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="collapsible">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><Accordion {...component}>{text}<slot /></Accordion></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

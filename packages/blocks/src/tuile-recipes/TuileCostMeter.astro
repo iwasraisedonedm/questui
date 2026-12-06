@@ -1,0 +1,13 @@
+---
+import Meter from '../../../ui/src/components/Meter.astro';
+type Props={title?:string;description?:string; spend?:number; budget?:number; rate?:string};
+const {title='Cost meter',description,spend,budget,rate}=Astro.props;
+const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:4});
+const hasSpend=typeof spend==='number'&&Number.isFinite(spend)&&spend>=0;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="cost-meter">
+  <p class="tui-type-heading">{title}</p>{description && <p class="tui-type-meta">{description}</p>}
+  {hasSpend ? <p>{usd.format(spend!)} spent{typeof budget==='number'&&budget>0&&Number.isFinite(budget) && <> of {usd.format(budget)}</>}</p> : <p>No spend reported.</p>}
+  {hasSpend && typeof budget==='number'&&Number.isFinite(budget)&&budget>0 && <Meter label="Budget used" value={Math.min(spend!,budget)} max={budget} unit=" USD" />}
+  {rate && <p class="tui-type-meta">Rate: {rate}</p>}
+</section>

@@ -1,0 +1,30 @@
+---
+import Checkbox from '../../../ui/src/components/Checkbox.astro';
+import Select from '../../../ui/src/components/Select.astro';
+import NumberInput from '../../../ui/src/components/NumberInput.astro';
+type Row = { name: string; label: string; hint?: string } & (
+  { kind:'switch'; value:boolean } | { kind:'select'; value:string; choices:{label:string;value:string}[] } |
+  { kind:'number'; value:number; min?:number; max?:number } | { kind:'readout'; value:string } |
+  { kind:'action'; value:string; destination:string }
+);
+type Props = {title?:string;description?:string; groups?:{label:string; rows:Row[]}[]; form?:string};
+const {title='Option list', description, groups=[], form}=Astro.props;
+const id='tuile-options-'+crypto.randomUUID();
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="option-list">
+  <p class="tui-type-heading">{title}</p>{description && <p class="tui-type-meta">{description}</p>}
+  {groups.length > 0 ? <>
+    <nav class="tui-inline-flow" aria-label="Settings groups">{groups.map((group,i)=><a class="underline" href={'#'+id+'-'+i}>{group.label}</a>)}</nav>
+    {groups.map((group,i)=><fieldset class="tui-frame tui-cell-inset" id={id+'-'+i}>
+      <legend class="tui-type-heading">{group.label}</legend>
+      {group.rows.map(row=><div class="border-b border-terminal-line py-1">
+        {row.kind === 'switch' ? <Checkbox name={row.name} label={row.label} checked={row.value} {form} /> :
+          row.kind === 'select' ? <Select name={row.name} label={row.label} richOptions={row.choices} selectedValue={row.value} {form} /> :
+          row.kind === 'number' ? <NumberInput name={row.name} label={row.label} value={row.value} min={row.min} max={row.max} controls="split" {form} /> :
+          row.kind === 'action' && /^\/(?![\/\\])[^\\\s]*$/.test(row.destination) ? <a class="underline" href={row.destination}>{row.label}: {row.value}</a> :
+          <p>{row.label}: <strong>{row.value}</strong></p>}
+        {row.hint && <p class="tui-type-meta text-terminal-muted">{row.hint}</p>}
+      </div>)}
+    </fieldset>)}
+  </> : <p>No settings supplied.</p>}
+</section>

@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import ChatThread from '../../../ui/src/components/ChatThread.astro';
+import ChatMessage from '../../../ui/src/components/ChatMessage.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof ChatThread>; messages?: (ComponentProps<typeof ChatMessage> & { text: string })[] };
+const { title = "ChatView", description, component: input, messages = [] } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="chat-view">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><ChatThread {...component}>{messages.map(({text: body, ...message})=><ChatMessage {...message}>{body}</ChatMessage>)}</ChatThread></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

@@ -1,3 +1,4 @@
+import { tuileWidgetBlocks } from './tuile-recipes/catalog.mjs';
 import { instrumentBlocks } from './instrument-catalog.mjs';
 import { terminalTemplateBlocks } from './terminal-template-catalog.mjs';
 import { signalStudyBlock } from './signal-study-catalog.mjs';
@@ -9,6 +10,7 @@ import { readoutBlocks } from './readout-catalog.mjs';
 import { platformBlocks } from './platform-catalog.mjs';
 import { roadmap } from './roadmap.mjs';
 import { studioBlocks } from './studio-catalog.mjs';
+import { tuileBlocks, tuileComposerBlocks, tuileMonitorBlock } from './tuile-catalog.mjs';
 import { workbenchBlocks } from './workbench-catalog.mjs';
 
 /** Each entry is a task-specific composition of shared primitives, not a new UI export. */
@@ -282,6 +284,10 @@ export const blocks = [
   ...roadmap,
   ...platformBlocks,
   ...workbenchBlocks,
+  ...tuileBlocks,
+  ...tuileComposerBlocks,
+  tuileMonitorBlock,
+  ...tuileWidgetBlocks,
   ...studioBlocks,
   ...readoutBlocks,
   ...journeyBlocks,
@@ -302,6 +308,7 @@ export const blocks = [
   ...(layout ? { layout } : {}),
   ...('scene' in extras ? { scene: extras.scene } : {}),
   ...('preset' in extras ? { preset: extras.preset } : {}),
+  ...('upstreamModule' in extras ? { upstreamModule: extras.upstreamModule } : {}),
   name: 'block-' + slug,
   route: '/blocks/' + slug + '/',
 }));

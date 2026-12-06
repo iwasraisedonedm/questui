@@ -1,3 +1,4 @@
+import { tuileWidgetBlocks } from '../../../../packages/blocks/src/tuile-recipes/catalog.mjs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { blocks } from '../../../../packages/blocks/src/catalog.mjs';
@@ -55,6 +56,9 @@ const kinds = new Set([
   'DocsWorkbench',
   'AccessAuditWorkbench',
   'CommandWorkbench',
+  'TuileOperationsConsole',
+  'TuileComposerDesk',
+  'TuileMonitorDesk',
   'StudioLead',
   'StudioDirectory',
   'StudioNavigation',
@@ -76,6 +80,7 @@ const kinds = new Set([
   'InstrumentLanding',
   'TerminalIllustration',
 ]);
+const tuileRecipeKinds = new Set(tuileWidgetBlocks.map(({ kind }) => kind));
 const install = 'src/components/tui/blocks/';
 const source = 'packages/blocks/src/';
 const imports = /^import (\w+) from ['"](?:\.\.\/){2,3}ui\/src\/components\/(\w+)\.astro['"];?$/gm;
@@ -101,9 +106,11 @@ export function blockDescriptor(block) {
 
 /** @param {string} root @param {typeof blocks[number]} block @param {Map<string,string>} names */
 export async function emitBlockFiles(root, block, names) {
-  if (!kinds.has(block.kind) || !/^[-a-z0-9]+$/.test(block.slug)) throw Error('Invalid canonical block');
+  if (!(kinds.has(block.kind) || tuileRecipeKinds.has(block.kind)) || !/^[-a-z0-9]+$/.test(block.slug))
+    throw Error('Invalid canonical block');
   const read = (path) => readFile(resolve(root, source, path), 'utf8');
-  const patternDir = block.kind === 'TerminalIllustration' ? 'illustrations/' : '';
+  const patternDir =
+    block.kind === 'TerminalIllustration' ? 'illustrations/' : tuileRecipeKinds.has(block.kind) ? 'tuile-recipes/' : '';
   const pattern = await read(patternDir + block.kind + '.astro');
   const remapped = new Map();
   const files = new Map();
@@ -157,6 +164,8 @@ export async function emitBlockFiles(root, block, names) {
     'WorkbenchFrame.astro',
     'StudioFrame.astro',
     'workbench-links.ts',
+    'tuile-glyphs.mjs',
+    'TuileTokenStrip.astro',
     'field-console-types.ts',
     'operator-console-types.ts',
     'illustration-scene.ts',

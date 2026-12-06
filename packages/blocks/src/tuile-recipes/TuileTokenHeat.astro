@@ -1,0 +1,12 @@
+---
+import Badge from '../../../ui/src/components/Badge.astro';
+type Props={title?:string;description?:string;tokens?:{text:string;probability?:number}[]};
+const {title='Token confidence',description,tokens=[]}=Astro.props;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="token-heat">
+  <p class="tui-type-heading">{title}</p>{description && <p class="tui-type-meta">{description}</p>}
+  {tokens.length ? <ul class="tui-inline-flow">{tokens.map(token=>{
+    const chance=typeof token.probability==='number'&&Number.isFinite(token.probability)&&token.probability>=0&&token.probability<=1?Math.round(token.probability*100):undefined;
+    return <li><Badge tone={chance===undefined?'neutral':chance>=75?'accent':chance>=40?'warning':'danger'}><code>{token.text}</code> <span>{chance===undefined?'Unknown':chance+'%'}</span></Badge></li>;
+  })}</ul> : <p>No token probabilities supplied.</p>}
+</section>

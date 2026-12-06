@@ -1,0 +1,12 @@
+---
+import FileChange from '../../../ui/src/components/FileChange.astro';
+import type {ComponentProps} from 'astro/types';
+type Props={title?:string;description?:string; files?: ComponentProps<typeof FileChange>[]};
+const {title='Change set',description,files=[]}=Astro.props;
+const additions=files.reduce((n,file)=>n+(file.additions??0),0);
+const deletions=files.reduce((n,file)=>n+(file.deletions??0),0);
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="change-set">
+  <p class="tui-type-heading">{title}</p>{description && <p class="tui-type-meta">{description}</p>}
+  {files.length ? <><p>{files.length} files · {additions} added · {deletions} removed</p><ul class="tui-flow">{files.map(item=><li><FileChange {...item} /></li>)}</ul></> : <p>No changes supplied.</p>}
+</section>

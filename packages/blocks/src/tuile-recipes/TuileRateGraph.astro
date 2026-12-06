@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Sparkline from '../../../ui/src/components/Sparkline.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof Sparkline> };
+const { title = "RateGraph", description, component: input } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="rate-graph">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><Sparkline {...component} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

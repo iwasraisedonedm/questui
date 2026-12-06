@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Callout from '../../../ui/src/components/Callout.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof Callout>; text?: string };
+const { title = "Callout", description, component: input, text = '' } = Astro.props;
+const component = input ? {...({"tone":"info"} as const), ...input} : undefined;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="callout">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><Callout {...component}>{text}<slot /></Callout></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

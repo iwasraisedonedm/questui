@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Pagination from '../../../ui/src/components/Pagination.astro';
+type Props = { title?: string; description?: string; component?: Omit<ComponentProps<typeof Pagination>, 'hrefForPage' | 'totalPages'>; pages?: string[] };
+const { title = "Paginator", description, component: input, pages = [] } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="paginator">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment>{pages.length > 0 && <Pagination {...component} totalPages={pages.length} hrefForPage={page => pages[page - 1] ?? '#'} />}</Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

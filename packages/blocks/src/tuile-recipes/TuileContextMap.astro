@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import StackedBarChart from '../../../ui/src/components/StackedBarChart.astro';
+import TuileTokenStrip from './TuileTokenStrip.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof StackedBarChart>; capacity?: number };
+const { title = "ContextMap", description, component, capacity } = Astro.props;
+const sample = component?.data.length === 1 ? component.data[0] : undefined;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="context-map">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component && sample ? <TuileTokenStrip label={component.label} series={component.series} values={sample.values} {capacity} /> : component && component.data.length > 1 ? <StackedBarChart {...component} /> : <p class="tui-type-meta">No token counts supplied.</p>}
+</section>

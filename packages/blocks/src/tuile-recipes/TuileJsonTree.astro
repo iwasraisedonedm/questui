@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from 'astro/types';
+import DirectoryTree from '../../../ui/src/components/DirectoryTree.astro';
+import { makeTuileJsonTree } from './tuile-glyphs.mjs';
+type Props = { title?: string; description?: string; component?: Omit<ComponentProps<typeof DirectoryTree>, 'nodes'>; value?: unknown };
+const { title = "JsonTree", description, component: input, value } = Astro.props;
+const component = input;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="json-tree">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><DirectoryTree {...component} nodes={makeTuileJsonTree(value)} /></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>

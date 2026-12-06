@@ -1,0 +1,12 @@
+---
+import Alert from '../../../ui/src/components/Alert.astro';
+import Timer from '../../../ui/src/components/Timer.astro';
+type Props={title?:string;description?:string;reason?:string;seconds?:number};
+const {title='Retry notice',description,reason,seconds}=Astro.props;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="retry-notice">
+  <p class="tui-type-heading">{title}</p>{description && <p class="tui-type-meta">{description}</p>}
+  <Alert tone="warning" treatment="outline">{reason ?? 'No retry is scheduled.'}
+    {typeof seconds==='number'&&Number.isFinite(seconds)&&seconds>=0 && <Timer label="Retry countdown" mode="countdown" {seconds} />}
+  </Alert>
+</section>

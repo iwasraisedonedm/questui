@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Badge from '../../../ui/src/components/Badge.astro';
+type Props = { title?: string; description?: string; component?: ComponentProps<typeof Badge>; text?: string };
+const { title = "Pill", description, component: input, text = '' } = Astro.props;
+const component = input ? {...({"treatment":"solid","size":"xs"} as const), ...input} : undefined;
+---
+<section class="tui-frame tui-cell-inset tui-flow" aria-label={title} data-tuile-widget="pill">
+  <p class="tui-type-heading">{title}</p>
+  {description && <p class="tui-type-meta text-terminal-muted">{description}</p>}
+  {component ? <Fragment><Badge {...component}>{text}<slot /></Badge></Fragment> : <p class="tui-type-meta">No input supplied.</p>}
+</section>
