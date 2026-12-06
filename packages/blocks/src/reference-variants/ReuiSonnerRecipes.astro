@@ -1,0 +1,179 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import ToastStack from '../../../ui/src/components/ToastStack.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Avatar from '../../../ui/src/components/Avatar.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+
+type Spec={mode:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'basic'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode}=spec;
+const title:Record<string,string>={
+ basic:'Create sample event',description:'Show event details',undo:'Archive sample',promise:'Run sample build',confirm:'Review deletion',
+ rich:'Show membership notice',progress:'Simulate upload',status:'Show service status',accent:'Show permission change',
+ success:'Show success',error:'Show error',info:'Show information',warning:'Show warning',avatars:'Show reviewers',
+ corner:'Show file uploaded',integration:'Show integration update',updatable:'Start staged upload',
+};
+const multi:Record<string,string[]>={
+ positions:['Top left','Top center','Top right','Bottom left','Bottom center','Bottom right'],
+ variants:['Default','Success','Error','Warning','Information'],
+ duration:['2 seconds','5 seconds','10 seconds','Keep open'],
+ icons:['Message sent','Download complete','Bookmark added'],
+};
+const choices=multi[mode]??[title[mode]??'Show sample notification'];
+const timed=mode==='duration';
+const progress=mode==='progress'||mode==='updatable';
+const invert=['success','error','info','warning','avatars'].includes(mode);
+---
+<tui-reui-notices {...attributes} class:list={['notice-demo',className]} data-notice-mode={mode} data-notice-inverted={invert?true:undefined}>
+ <section aria-label="Notification example" class="notice-controls" hidden>
+   <div role="group" aria-label={timed?'Example durations':'Notification controls'}>{choices.map((label,index)=><Button type="button" variant="outline" size="sm" data-notice-trigger={index}>{label}</Button>)}</div>
+   {timed&&<p>Timed notices pause on hover or focus. Choose Keep open for no limit.</p>}
+ </section>
+ <ToastStack label="Example notifications" appearance={mode==='accent'?'line':'tinted'} />
+ {progress&&<label class="upload-meter" hidden><span>Sample upload progress</span><progress max="100" value="0">0%</progress></label>}
+ {(mode==='avatars'||mode==='rich')&&<template data-notice-decoration>
+  <span class="avatars" aria-label={mode==='avatars'?'Reviewers':'Sample member'}>
+   <Avatar size="sm" initials="LT" alt="Lee Tang" />
+   {mode==='avatars'&&<><Avatar size="sm" initials="MK" alt="Morgan Kim" /><Avatar size="sm" initials="RS" alt="River Shaw" /></>}
+  </span>
+ </template>}
+ {(mode==='status'||mode==='integration')&&<template data-notice-decoration><Badge tone={mode==='status'?'warning':'accent'} size="xs">{mode==='status'?'Monitoring':'Connected'}</Badge></template>}
+ <noscript><p>Example notifications are generated locally when JavaScript is enabled.</p></noscript>
+</tui-reui-notices>
+<script>
+ type Tone='info'|'success'|'warning'|'danger';
+ type Notice={heading:string;message:string;tone:Tone;action?:{label:string;run:()=>void;dismissOnResolve:true}};
+ const copy=(heading:string,message='',tone:Tone='info'):Notice=>({heading,message:message||'This sample did not change any external data.',tone});
+ class TuiReuiNotices extends HTMLElement {
+  private events?:AbortController;
+  connectedCallback(){
+   const mode=this.dataset.noticeMode??'basic';
+   const stack=this.querySelector<HTMLElement>('tui-toast-stack');
+   const controls=this.querySelector<HTMLElement>('.notice-controls');
+   const items=stack?.querySelector<HTMLElement>('[data-toast-stack-items]');
+   if(this.events||!stack||!items||!controls)return;
+   this.events=new AbortController();
+   const {signal}=this.events;
+   let running=false;
+   const emit=(name:string,detail:unknown)=>stack.dispatchEvent(new CustomEvent(name,{detail}));
+   const push=(notice:Notice)=>{
+    emit('tui-toast',notice);
+    return items.lastElementChild as HTMLElement|null;
+   };
+   const action=(notice:Notice,label:string,run:()=>void):Notice=>({...notice,action:{label,run,dismissOnResolve:true}});
+   const record=(label:string)=>push(copy(label,'Local sample only.','success'));
+   const decorate=(node:HTMLElement|null,text?:string)=>{
+    const panel=node?.querySelector('[data-toast-panel]');
+    const title=node?.querySelector('[data-toast-heading]');
+    const decoration=this.querySelector<HTMLTemplateElement>('[data-notice-decoration]');
+    if(!panel||!title)return;
+    if(text){
+      const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.dataset.noticeMarker='';icon.textContent=text;panel.prepend(icon);
+    }
+    if(decoration)title.after(decoration.content.cloneNode(true));
+   };
+   const expire=(node:HTMLElement|null,duration:number)=>{
+    if(!node||!duration)return;
+    let last=performance.now(),remaining=duration;
+    const timer=window.setInterval(()=>{
+      if(signal.aborted||!node.isConnected){window.clearInterval(timer);return;}
+      const now=performance.now();
+      if(!node.matches(':hover,:focus-within')&&!document.hidden)remaining-=now-last;
+      last=now;
+      if(remaining<=0){window.clearInterval(timer);node.querySelector<HTMLButtonElement>('[data-toast-dismiss]')?.click();}
+    },120);
+   };
+   const start=(trigger:HTMLButtonElement)=>{
+    if(running)return;
+    running=true;trigger.setAttribute('aria-disabled','true');
+    const meter=this.querySelector<HTMLProgressElement>('progress');
+    const meterBlock=this.querySelector<HTMLElement>('.upload-meter');
+    const upload=mode!=='promise';
+    if(meter&&meterBlock){meter.value=0;meterBlock.hidden=false;}
+    const task=new Promise<void>((resolve,reject)=>{
+     let step=0;
+     const timer=window.setInterval(()=>{
+      if(signal.aborted){window.clearInterval(timer);reject(new Error('Sample removed'));return;}
+      const value=[30,70,100][step++];
+      if(meter){meter.value=value;meter.textContent=value+'%';}
+      if(step===3){window.clearInterval(timer);resolve();}
+     },300);
+    });
+    emit('tui-toast-task',{task,pending:copy(upload?'Uploading sample files':'Building sample','Working locally…'),
+      success:copy(upload?'Upload complete':'Sample build complete','No external request was sent.','success'),
+      error:copy('Sample stopped','Try again.','danger')});
+    void task.then(()=>{},()=>{}).finally(()=>{running=false;trigger.removeAttribute('aria-disabled');});
+   };
+   const show=(event:Event)=>{
+    const button=event.target instanceof Element?event.target.closest<HTMLButtonElement>('[data-notice-trigger]'):null;
+    if(!button||!controls.contains(button))return;
+    const index=Number(button.dataset.noticeTrigger);
+    if(['promise','progress','updatable'].includes(mode)){start(button);return;}
+    const label=button.textContent?.trim()??'Sample notification';
+    if(mode==='positions'){
+     stack.dataset.noticePosition=String(index);
+     items.querySelectorAll<HTMLButtonElement>('tui-toast [data-toast-dismiss]').forEach(close=>close.click());
+     push(copy(label,'Position is scoped to this example.'));
+    }else if(mode==='variants'){
+     const tones:Tone[]=['info','success','danger','warning','info'];
+     decorate(push(copy(label,'A named terminal notification.',tones[index])),['·','✓','×','!','i'][index]);
+    }else if(mode==='duration'){
+     expire(push(copy(label,index===3?'This notice stays until you dismiss it.':'Hover or focus pauses this sample timer.')),[2000,5000,10000,0][index]);
+    }else if(mode==='icons'){
+     decorate(push(copy(label,'A named notification with a decorative glyph.')),['↗','↓','◆'][index]);
+    }else if(mode==='undo'){
+     push(action(copy('Sample archived','Undo is available.'),'Undo archive',()=>record('Sample restored')));
+    }else if(mode==='confirm'){
+     const node=push(action(copy('Confirm sample deletion','Nothing is deleted unless you choose Confirm.','warning'),'Confirm deletion',()=>record('Sample deletion confirmed')));
+     node?.querySelector('[data-toast-dismiss]')?.setAttribute('aria-label','Cancel sample deletion');
+    }else if(mode==='warning'){
+     decorate(push(action(copy('Sample session expiring','Extend the example session, or dismiss this notice.','warning'),'Extend sample session',()=>record('Sample session extended'))),'!');
+    }else if(mode==='error'){
+     decorate(push(action(copy('Sample sync failed','No external service was contacted.','danger'),'Try sample again',()=>record('Sample retry complete'))),'×');
+    }else if(mode==='rich'||mode==='avatars'){
+     decorate(push(action(copy(mode==='avatars'?'Three reviewers are ready':'New workspace member','Review the sample workspace details.','info'),'Acknowledge',()=>record('Sample reviewed'))));
+    }else if(mode==='status'||mode==='integration'||mode==='accent'){
+     const descriptions:Record<string,[string,string,Tone]>={status:['Service latency elevated','Monitoring the sample service.','warning'],integration:['Calendar integration connected','This integration is a visual sample.','success'],accent:['Workspace access changed','The change is for this example only.','info']};
+     const [heading,message,tone]=descriptions[mode];
+     decorate(push(action(copy(heading,message,tone),'Acknowledge',()=>record('Notice acknowledged'))),mode==='status'?'!':undefined);
+    }else if(mode==='corner'){
+     const node=push(copy('Sample file uploaded','Dismiss from the top right.','success'));
+     decorate(node,'✓');
+    }else{
+     const includeDate=mode==='description',success=mode==='success';
+     const node=push(copy(includeDate?'Event created':success?'Sample checks passed':mode==='info'?'Sample update available':'Event created',includeDate?'Friday at 10:00 AM.':success?'All local checks finished.':mode==='info'?'Release notes are ready.':'Local sample only.',success?'success':'info'));
+     if(success||mode==='info')decorate(node,success?'✓':'i');
+    }
+   };
+   void customElements.whenDefined('tui-toast-stack').then(()=>{
+    if(signal.aborted)return;
+    controls.hidden=false;
+    controls.addEventListener('click',show,{signal});
+   });
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-reui-notices'))customElements.define('tui-reui-notices',TuiReuiNotices);
+</script>
+<style>
+ .notice-demo { display:grid; gap:var(--tui-space-3); min-inline-size:0; min-block-size:calc(var(--tui-density-control) * 3); padding:var(--tui-space-3); color:var(--tui-fg); }
+ .notice-controls>div { display:flex; flex-wrap:wrap; gap:var(--tui-space-2); align-items:center; }
+ .notice-controls p,.notice-demo noscript { margin-block-start:var(--tui-space-2); color:var(--tui-muted); }
+ .notice-demo [hidden] { display:none; }
+ .notice-demo :global([data-toast-stack-items]) { display:grid; gap:var(--tui-space-2); min-inline-size:0; }
+ .notice-demo[data-notice-mode=positions] { min-block-size:calc(var(--tui-density-control) * 7); }
+ [data-notice-mode=positions] :global(tui-toast-stack) { display:grid; min-block-size:calc(var(--tui-density-control) * 4); }
+ [data-notice-mode=positions] :global([data-toast-stack-items]) { align-self:start; justify-self:start; }
+ [data-notice-mode=positions] :global([data-notice-position="1"] [data-toast-stack-items]),[data-notice-mode=positions] :global([data-notice-position="4"] [data-toast-stack-items]) { justify-self:center; }
+ [data-notice-mode=positions] :global([data-notice-position="2"] [data-toast-stack-items]),[data-notice-mode=positions] :global([data-notice-position="5"] [data-toast-stack-items]) { justify-self:end; }
+ [data-notice-mode=positions] :global(:is([data-notice-position="3"],[data-notice-position="4"],[data-notice-position="5"]) [data-toast-stack-items]) { align-self:end; }
+ [data-notice-inverted] :global([data-toast-panel]) { border-block-start:var(--tui-geometry-emphasis) solid var(--tui-feedback-tone); color:var(--tui-fg); background:var(--tui-bg); }
+ .notice-demo :global([data-notice-marker]) { display:grid; place-items:center; flex:none; inline-size:var(--tui-density-control); block-size:var(--tui-density-control); border:var(--tui-geometry-border) solid currentColor; color:var(--tui-feedback-tone); }
+ .avatars,.upload-meter { display:flex; flex-wrap:wrap; gap:var(--tui-space-2); align-items:center; }
+ .upload-meter progress { inline-size:min(100%,16rem); accent-color:var(--tui-accent); }
+ [data-notice-mode=corner] :global([data-toast-panel]) { position:relative; padding-inline-end:calc(var(--tui-density-control) + var(--tui-space-3)); }
+ [data-notice-mode=corner] :global([data-toast-dismiss]) { position:absolute; inset-block-start:0; inset-inline-end:0; }
+</style>
