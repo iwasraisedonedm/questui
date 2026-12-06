@@ -685,3 +685,14 @@ links and current-page state. Go-to-page bounds, native page and size
 selectors, and actual record ranges update together. The page-size choice
 keeps the first visible record on the new page. Without scripting, the
 native canonical links reveal the matching static sample page.
+
+
+## ReUI Toggle and Toggle Group
+
+[Toggle](/reference-variants/#reui-toggle-1) includes 14 distinct
+pressable controls using native buttons with stable accessible names and
+pressed state. Form values live in native checkboxes, which also provide a
+no-script fallback. [Toggle Group](/reference-variants/#reui-toggle-group-1)
+includes 16 native radio or checkbox groups, preserving built-in keyboard
+behavior and independent repeated values. Formatting, filtering, range,
+layout, sorting, and price examples update a local specimen only.

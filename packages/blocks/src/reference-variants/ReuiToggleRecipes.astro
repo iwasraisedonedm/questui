@@ -1,0 +1,72 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Tooltip from '../../../ui/src/components/Tooltip.astro';
+type Toggle={label:string;key:string;glyph?:string;onGlyph?:string;offText?:string;onText?:string;size?:'sm'|'md'|'lg';outline?:boolean;pressed?:boolean;disabled?:boolean;count?:number;hint?:string;plain?:boolean};
+type Spec={label:string;mode?:string;items:Toggle[]};
+type Props=HTMLAttributes<'div'>&{spec?:Spec;name?:string};
+const defaultSpec = {label:'Toggle buttons',items:[]} as Spec;
+const {spec=defaultSpec,name='pressed',class:className,...attributes}=Astro.props;
+const {label,mode,items}=spec;
+---
+<tui-reui-toggle-recipe {...attributes} class:list={['recipe',className]} data-mode={mode}>
+  <div class="row" role="group" aria-label={label}>
+    {items.map(item=>{
+      const Shell=item.hint?Tooltip:'span';
+      return <span class="control">
+        {!item.plain&&<label data-fallback><input type="checkbox" name={name} value={item.key} checked={item.pressed} disabled={item.disabled} data-checkbox />{item.label}</label>}
+        <Shell content={item.hint??''} placement={item.hint?'bottom':undefined}>
+          <Button type="button" size={item.size??'sm'} variant={item.outline?'outline':'quiet'} aria-label={item.label} aria-pressed={item.plain?undefined:String(Boolean(item.pressed)) as 'true'|'false'}
+            disabled={item.disabled} data-toggle={item.key} data-plain={item.plain?'true':undefined} hidden>
+            {item.glyph&&<span aria-hidden="true" data-glyph data-off={item.glyph} data-on={item.onGlyph??item.glyph}>{item.pressed?item.onGlyph??item.glyph:item.glyph}</span>}
+            {item.offText&&<span data-label data-off={item.offText} data-on={item.onText??item.offText}>{item.pressed?item.onText??item.offText:item.offText}</span>}
+            {item.count!==undefined&&<span data-count hidden={item.pressed}><Badge signalTone="danger" treatment="outline" size="xs">{item.count}</Badge></span>}
+          </Button>
+        </Shell>
+      </span>;
+    })}
+  </div>
+  {mode==='comparison'&&<p role="status" data-toggle-status>Ready for a local action.</p>}
+</tui-reui-toggle-recipe>
+<script>
+  class ReuiToggleRecipes extends HTMLElement{
+    #binding?:AbortController;
+    connectedCallback(){
+      this.#binding?.abort();this.#binding=new AbortController();
+      const {signal}=this.#binding;
+      const status=this.querySelector<HTMLElement>('[data-toggle-status]');
+      for(const control of this.querySelectorAll<HTMLElement>('.control')){
+        const button=control.querySelector<HTMLButtonElement>('[data-toggle]');
+        const fallback=control.querySelector<HTMLElement>('[data-fallback]');
+        const check=control.querySelector<HTMLInputElement>('[data-checkbox]');
+        if(!button)continue;
+        button.hidden=false;
+        if(fallback)fallback.hidden=true;
+        const render=()=>{
+          if(!check)return;
+          button.setAttribute('aria-pressed',String(check.checked));
+          for(const node of button.querySelectorAll<HTMLElement>('[data-off][data-on]'))node.textContent=(check.checked?node.dataset.on:node.dataset.off)??'';
+          const count=button.querySelector<HTMLElement>('[data-count]');
+          if(count)count.hidden=check.checked;
+        };
+        button.addEventListener('click',()=>{
+          if(check){check.checked=!check.checked;render();check.dispatchEvent(new Event('change',{bubbles:true}));}
+          if(status)status.textContent=(button.getAttribute('aria-label')??'Control')+(check?(check.checked?' pressed.':' released.'):' activated locally.');
+        },{signal});
+        check?.form?.addEventListener('reset',()=>queueMicrotask(()=>{if(!signal.aborted)render();}),{signal});
+      }
+    }
+    disconnectedCallback(){this.#binding?.abort();}
+  }
+  if(!customElements.get('tui-reui-toggle-recipe'))customElements.define('tui-reui-toggle-recipe',ReuiToggleRecipes);
+</script>
+<style>
+ .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;padding:var(--tui-space-1)}
+ .recipe [hidden]{display:none}
+ .row{display:flex;align-items:center;flex-wrap:wrap;gap:var(--tui-space-1)}
+ .recipe :global([data-toggle][aria-pressed=true]){background:var(--tui-accent-strong);border-color:var(--tui-accent-strong);color:var(--tui-fg)}
+ .recipe :global([data-toggle]>span+span){margin-inline-start:.5ch}
+ [data-fallback]{display:flex;gap:.5ch;align-items:center}
+ p{margin:0;color:var(--tui-muted);font-size:var(--tui-type-xs)}
+</style>
