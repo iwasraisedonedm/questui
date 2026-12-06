@@ -1,0 +1,71 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import ComboBox from '../../../ui/src/components/ComboBox.astro';
+import Dialog from '../../../ui/src/components/Dialog.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Option={value:string;label:string;description?:string;group?:string;initials?:string;disabled?:boolean};
+type Spec={label:string;placeholder?:string;mode?:string;items:Option[];initial?:string;disabled?:boolean;invalid?:boolean;clear?:boolean;highlight?:boolean;popup?:boolean;portrait?:boolean};
+type Props=Omit<HTMLAttributes<'div'>,'name'>&{spec?:Spec;name?:string;value?:string;action?:string};
+const defaultSpec = {label:'Choose a value',items:[]} as Spec;
+const {spec=defaultSpec,name=spec.mode==='form'?'framework':'choice',value=spec.initial,action,class:className,...attributes}=Astro.props;
+const mode=spec.mode??'basic';
+const box={
+  label:spec.label,placeholder:spec.placeholder,options:spec.items,name,value,
+  disabled:spec.disabled,required:mode==='form',
+  autoHighlight:spec.highlight??false,
+  placement:spec.popup?'popup' as const:'inline' as const,
+  optionLayout:spec.portrait?'portrait' as const:mode==='status'?'details' as const:'default' as const,
+  clearLabel:spec.clear?'Clear selection':undefined,
+  controlAppearance:mode==='icon'?'framed' as const:'default' as const,
+  error:spec.invalid?'Choose a framework before continuing.':undefined,
+};
+---
+<tui-reui-combobox-foundation {...attributes} class:list={['recipe',className]} data-mode={mode}>
+  {mode==='dialog'?<Dialog title="Framework picker" trigger="Open framework picker" description="Choose a framework for this sample project." initialFocus="heading">
+    <ComboBox {...box}/>
+  </Dialog>:mode==='form'?<form action={action} data-demo={action?undefined:'true'}>
+    <ComboBox {...box}/>
+    <Button type="submit" size="sm">Submit</Button>
+    {!action&&<output data-submission aria-live="polite" hidden />}
+  </form>:<ComboBox {...box}/>}
+  {(mode==='zones'||mode==='separated')&&<p>Fixed UTC offsets for this sample; daylight-saving rules are not applied.</p>}
+</tui-reui-combobox-foundation>
+<script>
+  class ReuiComboboxFoundation extends HTMLElement {
+    #bindings?:AbortController;
+    connectedCallback(){
+      this.#bindings?.abort();
+      this.#bindings=new AbortController();
+      const form=this.querySelector<HTMLFormElement>('form[data-demo]');
+      const output=this.querySelector<HTMLOutputElement>('[data-submission]');
+      if(!form||!output)return;
+      form.addEventListener('submit',event=>{
+        event.preventDefault();
+        const native=form.querySelector<HTMLSelectElement>('[data-tui-combobox-native]');
+        if(!native?.name)return;
+        const value=new FormData(form).get(native.name);
+        output.hidden=false;
+        output.textContent='Sample framework: '+String(value??'');
+      },{signal:this.#bindings.signal});
+    }
+    disconnectedCallback(){this.#bindings?.abort();}
+  }
+  if(!customElements.get('tui-reui-combobox-foundation'))customElements.define('tui-reui-combobox-foundation',ReuiComboboxFoundation);
+</script>
+<style>
+  .recipe{display:grid;gap:var(--tui-space-1);min-inline-size:0;max-inline-size:43ch;padding:var(--tui-space-1)}
+  .recipe [hidden]{display:none}
+  form{display:grid;gap:var(--tui-space-1);justify-items:start}
+  form :global([data-tui-combobox]){inline-size:100%}
+  p,output{margin:0;color:var(--tui-muted);font-size:var(--tui-type-xs)}
+  [data-mode=separated] :global([data-combobox-group]+[data-combobox-group]){border-block-start:var(--tui-geometry-border) solid var(--tui-control-line)}
+  [data-mode=trigger] :global([data-combobox-trigger]>span[aria-hidden=true]){font-size:0}
+  [data-mode=trigger] :global([data-combobox-trigger]>span[aria-hidden=true])::before{content:'⇅' / '';font-size:var(--tui-type-sm)}
+  [data-mode=priority] :global([data-tui-combobox-option]::before){content:'·' / '';color:var(--tui-muted)}
+  [data-mode=priority] :global([data-value=urgent]::before){content:'!' / '';color:var(--tui-danger)}
+  [data-mode=priority] :global([data-value=high]::before){content:'↑' / '';color:var(--tui-warning)}
+  [data-mode=status] :global([data-tui-combobox-option]::before){content:'□' / '';color:var(--tui-muted)}
+  [data-mode=status] :global([data-value=completed]::before){content:'✓' / '';color:var(--tui-success)}
+  [data-mode=status] :global([data-value=in-progress]::before){content:'›' / '';color:var(--tui-accent)}
+</style>
