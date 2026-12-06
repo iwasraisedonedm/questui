@@ -1,0 +1,326 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Kind = 'basic'|'avatar'|'drop'|'gallery'|'progress'|'table'|'product'|'sortable'|'cards'|'cover';
+type Transfer = { name:string; state:'queued'|'uploading'|'complete'|'failed'; progress?:number; detail?:string };
+type Own = {
+  kind?:Kind;
+  name?:string;
+  label?:string;
+  accept?:string;
+  maxFiles?:number;
+  maxBytes?:number;
+  form?:string;
+  required?:boolean;
+  disabled?:boolean;
+  transfers?:Transfer[];
+};
+type Props = Omit<HTMLAttributes<'div'>,keyof Own> & Own;
+const defaultKind = 'basic';
+const {kind=defaultKind, name='files', label, accept, maxFiles, maxBytes, form, required=false, disabled=false,
+  transfers, class:className, ...attributes}=Astro.props;
+const defaults:Record<Kind,{count:number; mib:number; label:string; image:boolean}> = {
+  basic:{count:1,mib:5,label:'Choose an image',image:true},
+  avatar:{count:1,mib:2,label:'Choose an avatar',image:true},
+  drop:{count:3,mib:2,label:'Choose images',image:true},
+  gallery:{count:10,mib:5,label:'Choose gallery images',image:true},
+  progress:{count:5,mib:10,label:'Choose files for transfer',image:false},
+  table:{count:10,mib:50,label:'Choose files for the table',image:false},
+  product:{count:10,mib:2,label:'Choose product images',image:true},
+  sortable:{count:5,mib:10,label:'Choose images to order',image:true},
+  cards:{count:10,mib:50,label:'Choose files to preview',image:false},
+  cover:{count:1,mib:5,label:'Choose a cover image',image:true},
+};
+const preset=defaults[kind];
+const count=preset.count===1 ? 1 : (maxFiles && Number.isSafeInteger(maxFiles) && maxFiles>0 ? maxFiles : preset.count);
+const bytes=maxBytes && Number.isSafeInteger(maxBytes) && maxBytes>0 ? maxBytes : preset.mib*1024*1024;
+const formats=accept ?? (preset.image ? 'image/*' : '');
+const uid='reui-upload-'+crypto.randomUUID();
+const mode=kind==='table'?'table':kind==='gallery'||kind==='product'||kind==='sortable'||kind==='cards'?'tiles':'list';
+const sample:Transfer[]=[
+  {name:'inventory.csv',state:'queued'}, {name:'capture.png',state:'uploading',progress:46},
+  {name:'release-notes.txt',state:'complete'}, {name:'archive.zip',state:'failed',detail:'Connection lost'},
+];
+const queue=transfers ?? sample;
+const stateLabels={queued:'Queued',uploading:'Uploading',complete:'Complete',failed:'Failed'};
+---
+<tui-reui-upload {...attributes} class:list={['tui-frame',className]} data-kind={kind} data-mode={mode} data-limit={count} data-bytes={bytes}>
+  <div class="upload-field" data-drop>
+    <label for={uid}>{label ?? preset.label}</label>
+    <input id={uid} type="file" {name} {form} accept={formats || undefined}
+      multiple={count>1} {required} {disabled} aria-describedby={uid+'-hint'} />
+    <p id={uid+'-hint'} class="upload-meta">
+      Up to {count} {count===1?'file':'files'}, {new Intl.NumberFormat('en',{maximumFractionDigits:2}).format(bytes/1048576)} MiB each.
+      {formats==='image/*'?' Images only.':formats && ' '+formats+'.'}
+      <span data-drop-hint hidden> You can also drop files here.</span>
+    </p>
+  </div>
+  <div class="upload-body">
+    <output class="upload-meta" aria-live="polite" data-status>No files selected. Nothing uploads here.</output>
+    {kind==='cover'&&<p class="upload-meta">Use a wide image. The preview crops to 16:5.</p>}
+    {kind==='product'&&<p class="upload-meta">The first selected image is the lead photo.</p>}
+    {kind==='sortable'&&<p class="upload-meta">Drag the handle or use Earlier and Later. The form submits this order.</p>}
+    {mode==='table' ?
+      <div class="upload-scroll" data-results hidden tabindex="0" role="region" aria-label="File table scroll area">
+        <table>
+          <caption class="sr-only">Selected files</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Size</th><th scope="col">Actions</th></tr></thead>
+          <tbody data-files></tbody>
+        </table>
+      </div>
+    : <ul class="upload-files" aria-label="Selected files" role="list" data-results data-files hidden></ul>}
+    {['table','cards'].includes(kind)&&<button class="tui-contract-control clear" type="button" data-clear hidden>Remove all</button>}
+    {kind==='progress' && <section aria-labelledby={uid+'-queue'} class="transfer-box">
+      <header><strong id={uid+'-queue'}>Transfer queue</strong>{!transfers&&<span class="upload-meta">Sample states</span>}</header>
+      {queue.length ? <ul role="list">{queue.map(item=><li>
+        <div><strong>{item.name}</strong> <span class="upload-meta">{stateLabels[item.state]}{item.detail&&' · '+item.detail}</span></div>
+        {item.state==='uploading'&&<progress max="100" value={item.progress} aria-label={item.name+' transfer progress'} />}
+      </li>)}</ul> : <p>No transfers reported.</p>}
+    </section>}
+  </div>
+
+  {mode==='table' ? <template data-row>
+    <tr><th scope="row" data-name></th><td data-type></td><td data-size></td>
+      <td><button type="button" class="tui-contract-control" data-remove>Remove</button></td></tr>
+  </template> : <template data-row>
+    <li class="file-item">
+      <div class="file-media" data-media>
+        <img width="96" height="72" alt="" hidden />
+        <span class="upload-meta" data-type></span>
+      </div>
+      <div class="file-information"><strong data-name></strong> <small class="upload-meta" data-size></small>
+        <strong class="upload-meta" data-lead hidden>Lead image</strong>
+      </div>
+      <div class="file-actions">
+        {kind==='sortable'&&<>
+          <span class="upload-meta drag-handle" draggable="true" data-drag aria-hidden="true">↕</span>
+          <button type="button" class="tui-contract-control" data-move="-1">Earlier</button>
+          <button type="button" class="tui-contract-control" data-move="1">Later</button>
+        </>}
+        <button type="button" class="tui-contract-control" data-remove>Remove</button>
+      </div>
+    </li>
+  </template>}
+</tui-reui-upload>
+
+<script>
+  class ReuiFileUpload extends HTMLElement {
+    #controller?:AbortController;
+    #urls:string[]=[];
+    #release(){
+      for(const url of this.#urls) URL.revokeObjectURL(url);
+      this.#urls=[];
+    }
+    disconnectedCallback(){ this.#controller?.abort(); this.#controller=undefined; this.#release(); }
+    connectedCallback(){
+      if(this.#controller) return;
+      const field=this.querySelector<HTMLInputElement>('input[type=file]');
+      const zone=this.querySelector<HTMLElement>('[data-drop]');
+      const filesNode=this.querySelector<HTMLElement>('[data-files]');
+      const results=this.querySelector<HTMLElement>('[data-results]');
+      const template=this.querySelector<HTMLTemplateElement>('[data-row]');
+      const hint=this.querySelector<HTMLElement>('[data-drop-hint]');
+      const status=this.querySelector<HTMLOutputElement>('[data-status]');
+      const clear=this.querySelector<HTMLButtonElement>('[data-clear]');
+      if(!field||!zone||!filesNode||!results||!template||!status||typeof DataTransfer!=='function') return;
+      this.#controller=new AbortController();
+      const {signal}=this.#controller;
+      const kind=this.dataset.kind;
+      const limit=Number(this.dataset.limit);
+      const bytes=Number(this.dataset.bytes);
+      const accepts=field.accept.toLowerCase().split(',').map(rule=>rule.trim()).filter(Boolean);
+      const current=()=>Array.from(field.files??[]);
+      const format=new Intl.NumberFormat(undefined,{maximumFractionDigits:1});
+      const unit=(size:number)=>size>=1048576?format.format(size/1048576)+' MiB':size>=1024?format.format(size/1024)+' KiB':format.format(size)+' B';
+      const matches=(file:File)=>!accepts.length||accepts.some(rule=>rule.startsWith('.')
+        ?file.name.toLowerCase().endsWith(rule):rule.endsWith('/*')?file.type.startsWith(rule.slice(0,-1)):file.type===rule);
+      const enabled=()=>!field.matches(':disabled');
+      let publishing=false;
+      let dragged:number|undefined;
+      const publish=()=>{
+        publishing=true;
+        field.dispatchEvent(new Event('change',{bubbles:true}));
+        publishing=false;
+      };
+      const setFiles=(items:File[])=>{
+        try {
+          const transfer=new DataTransfer();
+          for(const item of items) transfer.items.add(item);
+          field.files=transfer.files;
+          return true;
+        } catch {
+          status.value='This browser cannot edit selections. Choose the files again to replace them.';
+          return false;
+        }
+      };
+      const select=(items:File[], fromDrop=false)=>{
+        if(!enabled()) return;
+        const kept:File[]=[];
+        const rejected:string[]=[];
+        for(const file of items){
+          const reason=!matches(file)?'unsupported type':file.size>bytes?'over '+unit(bytes):kept.length>=limit?'file limit reached':'';
+          if(reason) rejected.push(file.name+': '+reason+'.');
+          else kept.push(file);
+        }
+        if((fromDrop||rejected.length)&&!setFiles(kept)) return;
+        paint();
+        if(rejected.length) status.value+=' '+rejected.join(' ');
+        if(fromDrop) publish();
+      };
+      const focusRow=(index:number,preferred:string)=>{
+        const row=filesNode.children[index];
+        const choices=[preferred,'[data-move]:not(:disabled)','[data-remove]'];
+        const target=choices.map(selector=>row?.querySelector<HTMLButtonElement>(selector)).find(control=>control&&!control.disabled);
+        (target??field).focus();
+      };
+      const edit=(items:File[],note:string,index:number,preferred:string)=>{
+        if(!enabled()||!setFiles(items)) return;
+        paint();
+        status.value=note+' '+status.value;
+        focusRow(index,preferred);
+        publish();
+      };
+      const reorder=(from:number,to:number,preferred:string)=>{
+        const items=current();
+        if(from===to||from<0||to<0||from>=items.length||to>=items.length) return;
+        const [item]=items.splice(from,1);
+        if(!item) return;
+        items.splice(to,0,item);
+        edit(items,item.name+' moved to position '+(to+1)+'.',to,preferred);
+      };
+      const paint=()=>{
+        this.#release();
+        const items=current();
+        filesNode.replaceChildren();
+        results.hidden=!items.length;
+        if(clear){clear.hidden=!items.length; clear.disabled=!enabled();}
+        for(const [index,file] of items.entries()){
+          const fragment=template.content.cloneNode(true) as DocumentFragment;
+          const row=fragment.firstElementChild!;
+          const ext=file.name.includes('.') ? file.name.split('.').pop()?.toUpperCase() : undefined;
+          const kindText=(kind==='table'||kind==='cards'?file.type:ext)||ext||'File';
+          fragment.querySelector('[data-name]')!.textContent=file.name;
+          fragment.querySelector('[data-size]')!.textContent=unit(file.size);
+          const type=fragment.querySelector<HTMLElement>('[data-type]')!;
+          type.textContent=kindText;
+          const image=fragment.querySelector('img');
+          if(image&&/^image\/(avif|bmp|gif|jpeg|png|webp)$/.test(file.type)){
+            const url=URL.createObjectURL(file);
+            this.#urls.push(url);
+            image.src=url;
+            image.hidden=false;
+            type.hidden=true;
+            image.onerror=()=>{image.hidden=true; type.hidden=false;};
+          }
+          const lead=fragment.querySelector<HTMLElement>('[data-lead]');
+          if(kind==='product'&&index===0&&lead){lead.hidden=false;row.setAttribute('data-featured','');}
+          const remove=fragment.querySelector<HTMLButtonElement>('[data-remove]')!;
+          remove.setAttribute('aria-label','Remove '+file.name);
+          remove.disabled=!enabled();
+          remove.onclick=()=>edit(items.filter((_,i)=>i!==index),'Removed '+file.name+'.',Math.min(index,items.length-2),'[data-remove]');
+          for(const move of fragment.querySelectorAll<HTMLButtonElement>('[data-move]')){
+            const step=Number(move.dataset.move);
+            move.setAttribute('aria-label','Move '+file.name+(step<0?' earlier':' later'));
+            move.disabled=!enabled()||index+step<0||index+step>=items.length;
+            move.onclick=()=>reorder(index,index+step,'[data-move="'+step+'"]');
+          }
+          const drag=fragment.querySelector<HTMLElement>('[data-drag]');
+          if(drag){
+            drag.ondragstart=(event)=>{
+              if(!enabled()||!event.dataTransfer){event.preventDefault();return;}
+              dragged=index;
+              event.dataTransfer.effectAllowed='move';
+              event.dataTransfer.setData('text/plain',file.name);
+            };
+            drag.ondragend=()=>{dragged=undefined;};
+            row.addEventListener('dragover',event=>{if(dragged!==undefined&&enabled())event.preventDefault();});
+            row.addEventListener('drop',event=>{
+              if(dragged===undefined||!enabled())return;
+              event.preventDefault();
+              const from=dragged; dragged=undefined;
+              reorder(from,index,'[data-remove]');
+            });
+          }
+          filesNode.append(fragment);
+        }
+        status.value=items.length ? items.length+(items.length===1?' file selected.':' files selected.') : 'No files selected. Nothing uploads here.';
+      };
+      field.addEventListener('change',()=>{if(!publishing)select(current());},{signal});
+      field.form?.addEventListener('reset',event=>setTimeout(()=>{
+        if(!signal.aborted&&!event.defaultPrevented)paint();
+      },0),{signal});
+      clear?.addEventListener('click',()=>edit([],'Removed all selected files.',-1,'[data-remove]'),{signal});
+      if(kind!=='basic'){
+        if(hint)hint.hidden=!enabled();
+        zone.addEventListener('dragover',event=>{
+          if(!event.dataTransfer?.types.includes('Files'))return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect=enabled()?'copy':'none';
+          if(enabled())zone.dataset.dragover='';
+        },{signal});
+        zone.addEventListener('dragleave',event=>{
+          if(!(event.relatedTarget instanceof Node)||!zone.contains(event.relatedTarget))delete zone.dataset.dragover;
+        },{signal});
+        zone.addEventListener('drop',event=>{
+          delete zone.dataset.dragover;
+          if(!event.dataTransfer?.files.length)return;
+          event.preventDefault();
+          select([...event.dataTransfer.files],true);
+        },{signal});
+      }
+      paint();
+    }
+  }
+  if(!customElements.get('tui-reui-upload'))customElements.define('tui-reui-upload',ReuiFileUpload);
+</script>
+
+<style>
+  tui-reui-upload { display:block; min-inline-size:0; font-size:var(--tui-type-sm); overflow-wrap:anywhere; }
+  tui-reui-upload [hidden] { display:none; }
+  .upload-field,.upload-body { display:grid; min-inline-size:0; gap:var(--tui-space-2); padding:var(--tui-space-3); }
+  .upload-field { border-block-end:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); }
+  .upload-field[data-dragover] { background:var(--tui-raised); outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:-2px; }
+  label { font-weight:600; }
+  input { inline-size:100%; min-inline-size:0; }
+  input::file-selector-button {
+    min-block-size:var(--tui-control-sm); font:inherit; color:var(--tui-fg); background:var(--tui-raised);
+    border:var(--tui-geometry-border) solid var(--tui-control-line); margin-inline-end:1ch; padding-inline:1ch;
+  }
+  .upload-meta { font-size:var(--tui-type-xs); color:var(--tui-muted); }
+  .upload-files,.transfer-box ul { margin:0; padding:0; list-style:none; }
+  .upload-files { display:grid; gap:var(--tui-space-2); }
+  .file-item { display:flex; flex-wrap:wrap; align-items:center; gap:var(--tui-space-2);
+    padding:var(--tui-space-2); border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); min-inline-size:0; }
+  .file-media { inline-size:8ch; min-block-size:var(--tui-control-sm); display:grid; place-items:center;
+    border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-bg); padding:var(--tui-space-1); }
+  .file-media img { display:block; inline-size:100%; block-size:100%; aspect-ratio:4/3; object-fit:cover; }
+  .file-information { flex:1 1 12ch; display:grid; min-inline-size:0; }
+  .file-actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--tui-space-1); }
+  [data-mode="tiles"] .upload-files { grid-template-columns:repeat(auto-fit,minmax(min(100%,17ch),1fr)); }
+  [data-mode="tiles"] .file-item { display:grid; align-content:start; }
+  [data-mode="tiles"] .file-media { inline-size:100%; aspect-ratio:3/2; padding:0; }
+  [data-mode="tiles"] .file-media img { aspect-ratio:3/2; }
+  [data-kind="product"] [data-featured] { grid-column:1/-1; }
+  [data-kind="product"] [data-featured] .file-media,
+  [data-kind="product"] [data-featured] img { aspect-ratio:5/2; max-block-size:14rem; }
+  [data-kind="avatar"] .file-media { inline-size:13ch; aspect-ratio:1; }
+  [data-kind="avatar"] .file-media img { aspect-ratio:1; }
+  [data-kind="cover"] .file-media { flex:1 0 100%; inline-size:100%; aspect-ratio:16/5; padding:0; }
+  [data-kind="cover"] .file-media img { aspect-ratio:16/5; }
+  .drag-handle { min-inline-size:var(--tui-control-sm); min-block-size:var(--tui-control-sm); display:grid; place-items:center;
+    cursor:grab; border:var(--tui-geometry-border) solid var(--tui-line); }
+  .upload-scroll { overflow:auto; }
+  table { border-collapse:collapse; inline-size:100%; min-inline-size:36ch; text-align:start; }
+  th,td { padding:var(--tui-space-1) var(--tui-space-2); border-block-end:var(--tui-geometry-border) solid var(--tui-line); text-align:start; }
+  thead { background:var(--tui-panel); }
+  td:nth-child(3),td:last-child button { white-space:nowrap; }
+  .clear { justify-self:start; }
+  .transfer-box { border:var(--tui-geometry-border) solid var(--tui-line); }
+  .transfer-box header,.transfer-box li { padding:var(--tui-space-2); border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+  .transfer-box header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--tui-space-2); background:var(--tui-panel); }
+  .transfer-box li:last-child { border-block-end:0; }
+  progress { display:block; inline-size:min(100%,22ch); block-size:.55rem; margin-block-start:var(--tui-space-1); appearance:none; background:var(--tui-bg); border:var(--tui-geometry-border) solid var(--tui-line); }
+  progress::-webkit-progress-bar { background:var(--tui-bg); }
+  progress::-webkit-progress-value { background:var(--tui-accent); }
+  progress::-moz-progress-bar { background:var(--tui-accent); }
+  @media (forced-colors:active) { progress { appearance:auto; } }
+</style>
