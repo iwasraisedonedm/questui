@@ -20,6 +20,8 @@ Historical baseline: README previously documented 49 exports and nine themes; pa
 
 ## Progress
 
+- [ ] Tuile reference library: [117-row inventory and Operations Console batch](docs/references/TUILE-CROSSWALK.md). Audit the remaining upstream IDs before claiming coverage.
+
 Final 12-step batch complete (top-level steps 51–62, 08.01–09.05). The earlier owner handoff has now been rechecked against current source and the installed private plugin. Reference-guidance registration (02.08) is complete in the verified private TUI Design Architect v3.1.2 release. The program-wide acceptance gates and package publication are separate. See the [track reconciliation](docs/design/ENGINEERING-WORKFLOW.md#track-reconciliation).
 
 ### Verified integration checkpoint

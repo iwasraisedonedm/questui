@@ -1,0 +1,114 @@
+---
+import type { ComponentProps } from 'astro/types';
+import CommandPalette from '../../ui/src/components/CommandPalette.astro';
+import DataGrid from '../../ui/src/components/DataGrid.astro';
+import DiffView from '../../ui/src/components/DiffView.astro';
+import DirectoryTree from '../../ui/src/components/DirectoryTree.astro';
+import KeyboardShortcuts from '../../ui/src/components/KeyboardShortcuts.astro';
+import NotificationCenter from '../../ui/src/components/NotificationCenter.astro';
+import ResizablePane from '../../ui/src/components/ResizablePane.astro';
+import TerminalOutput from '../../ui/src/components/TerminalOutput.astro';
+import ToolApproval from '../../ui/src/components/ToolApproval.astro';
+import WorkbenchFrame from './WorkbenchFrame.astro';
+
+type Preset = 'console' | 'app-header' | 'key-footer' | 'panel' | 'split' | 'command-palette' | 'data-table' | 'log-view' | 'notification-center' | 'agent-tree' | 'diff-view' | 'approval' | 'prompt-composer';
+type Props = {
+  title?: string;
+  description?: string;
+  preset?: Preset;
+  session?: { name: string; state: string; detail?: string };
+  shortcuts?: ComponentProps<typeof KeyboardShortcuts>['items'];
+  records?: { columns: ComponentProps<typeof DataGrid>['columns']; rows: ComponentProps<typeof DataGrid>['rows'] };
+  commands?: ComponentProps<typeof CommandPalette>['commands'];
+  agents?: ComponentProps<typeof DirectoryTree>['nodes'];
+  logs?: ComponentProps<typeof TerminalOutput>['lines'];
+  notices?: ComponentProps<typeof NotificationCenter>['items'];
+  diff?: ComponentProps<typeof DiffView>['lines'];
+  approval?: { requestId: string; tool: string; action: string };
+  prompt?: { action?: string; name?: string; value?: string };
+};
+const {
+  title = 'Tuile operations console', description = 'Inspect an operator session.', preset = 'console',
+  session, shortcuts = [], records, commands = [], agents = [], logs = [], notices = [], diff = [], approval, prompt,
+} = Astro.props;
+const promptAction = prompt?.action;
+const canSubmit = !!promptAction && /^\/(?![\/\\])[^\\\s]*$/.test(promptAction);
+const labelId = 'tui-tuile-' + crypto.randomUUID();
+---
+{preset === 'console' ? (
+  <WorkbenchFrame {title} {description} task="Operations / live view">
+    <Astro.self slot="header" preset="app-header" {session} />
+    <div slot="rail" class="tui-flow">
+      <Astro.self preset="agent-tree" {agents} />
+      <Astro.self preset="notification-center" {notices} />
+    </div>
+    <Astro.self preset="command-palette" {commands} />
+    <Astro.self preset="split" {records} {logs} />
+    <div slot="inspector" class="tui-flow">
+      <Astro.self preset="diff-view" {diff} />
+      <Astro.self preset="approval" {approval} />
+      <Astro.self preset="prompt-composer" {prompt} />
+    </div>
+    <Astro.self slot="footer" preset="key-footer" {shortcuts} />
+  </WorkbenchFrame>
+) : preset === 'app-header' ? (
+  <div class="tuile-strip tui-frame tui-cell-inset" role="group" aria-label="Session">
+    <strong class="tui-type-label">{session?.name ?? title}</strong>
+    <span class="tuile-state">{session?.state ?? 'No session'}</span>
+    {session?.detail && <span class="tui-type-meta text-terminal-muted">{session.detail}</span>}
+  </div>
+) : preset === 'key-footer' ? (
+  <div class="tuile-keys tui-frame tui-cell-inset tui-flow" role="group" aria-labelledby={labelId}>
+    <p id={labelId} class="tui-type-label">Keyboard</p>
+    {shortcuts.length ? <KeyboardShortcuts items={shortcuts} /> : <p class="tui-type-meta">No application shortcuts configured.</p>}
+  </div>
+) : preset === 'panel' ? (
+  <section class="tui-frame tui-cell-inset tui-flow" aria-labelledby={labelId}>
+    <h2 id={labelId} class="tui-type-heading">{title}</h2>
+    <p>{description}</p>
+    <Astro.self preset="log-view" {logs} />
+  </section>
+) : preset === 'split' ? (
+  <ResizablePane class="tuile-split" label="Record pane width" initial={58} min={35} max={72}>
+    <div slot="primary" class="tuile-pane"><Astro.self preset="data-table" {records} /></div>
+    <div class="tuile-pane"><Astro.self preset="panel" title="Runtime output" description="Review recorded operator events." {logs} /></div>
+  </ResizablePane>
+) : preset === 'command-palette' ? (
+  <CommandPalette label="Operations commands" trigger="Open commands" {commands} resultsSize="compact" />
+) : preset === 'data-table' ? (
+  records?.columns.length ? <DataGrid label="Operations records" columns={records.columns} rows={records.rows} selection={false} /> :
+    <p class="tui-frame tui-cell-inset">No operations records supplied.</p>
+) : preset === 'log-view' ? (
+  <TerminalOutput label="Recorded log" lines={logs} searchable />
+) : preset === 'notification-center' ? (
+  <NotificationCenter label="Notifications" items={notices} open />
+) : preset === 'agent-tree' ? (
+  <DirectoryTree label="Agent tree" nodes={agents} />
+) : preset === 'diff-view' ? (
+  <DiffView label="Change preview" lines={diff} />
+) : preset === 'approval' ? (
+  approval ? <ToolApproval label="Approval" {...approval} /> : <p class="tui-frame tui-cell-inset">No request awaiting approval.</p>
+) : (
+  <form method="post" action={canSubmit ? promptAction : undefined} class="tui-frame tui-cell-inset tui-flow">
+    <label class="tui-flow">
+      <span class="tui-type-label">Prompt</span>
+      <textarea class="tui-control w-full" name={prompt?.name ?? 'prompt'} rows="3" required>{prompt?.value ?? ''}</textarea>
+    </label>
+    <button type="submit" class="tui-dev-button" disabled={!canSubmit}>Send prompt</button>
+    {!canSubmit && <p class="tui-type-meta">No submission endpoint configured. Text stays on this page.</p>}
+  </form>
+)}
+<style>
+  .tuile-strip { display:flex; gap:var(--tui-space-2); align-items:baseline; flex-wrap:wrap; overflow-wrap:anywhere; }
+  .tuile-state { color:var(--tui-accent); border-inline-start:var(--tui-semantic-border-normal) solid var(--tui-line); padding-inline-start:var(--tui-space-2); }
+  .tuile-keys { display:flex; flex-wrap:wrap; gap:var(--tui-space-2); align-items:baseline; background:var(--tui-raised); }
+  .tuile-keys :global(.tui-shortcuts) { display:flex; flex-wrap:wrap; gap:var(--tui-space-2); }
+  .tuile-keys :global(.tui-shortcuts > div) { display:flex; align-items:baseline; border:0; padding:0; }
+  .tuile-keys :global(kbd) { color:var(--tui-accent); }
+  .tuile-pane { min-inline-size:0; }
+  .tuile-split { container-type:inline-size; }
+  @container (max-width: 35rem) {
+    .tuile-split :global(.tui-resizable-pane__layout) { grid-template-columns:minmax(0,1fr); }
+    .tuile-split :global(.tui-resizable-pane__controls) { display:none; }
+  }
+</style>

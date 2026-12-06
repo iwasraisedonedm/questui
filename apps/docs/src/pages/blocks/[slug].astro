@@ -82,6 +82,8 @@ import { readoutExamples } from '../../lib/readout-examples';
 import { studioExamples } from '../../lib/studio-examples';
 import { examples } from '../../lib/block-examples';
 import { workbenchExamples } from '../../lib/workbench-examples';
+import TuileOperationsConsole from '../../../../../packages/blocks/src/TuileOperationsConsole.astro';
+import { tuileExample } from '../../lib/tuile-examples.mjs';
 import type { ComponentProps } from 'astro/types';
 type Example<T> = Omit<T, 'title' | 'description'>;
 const checkedWorkbenches: Record<string, object> = workbenchExamples satisfies {
@@ -97,11 +99,11 @@ export function getStaticPaths() {
   return blocks.map(block=>({params:{slug:block.slug},props:{block}}));
 }
 const {block}=Astro.props;
-const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData,ReadoutAnalytics,ReadoutOperations,ReadoutPublishing,JourneyBlock,AriaWorkspace,FieldConsole,TerminalIllustration,OperatorConsole,ChartSignalStudy,TerminalTemplate} as const;
+const types={Nav,Queue,Records,Measure,History,Facts,Checklist,Changes,Transfers,Draft,EditorialProfile,EditorialWork,EditorialActivity,EditorialColophon,LinedHero,LinedPartners,LinedSocial,LinedMetrics,LinedTeam,LinedTestimonials,LinedJournal,LinedRecovery,LinedSignIn,PlatformBoard,PlatformCalendar,PlatformCommerce,PlatformComparison,PlatformConversation,PlatformForm,PlatformGrid,PlatformHelp,PlatformInspector,PlatformOrder,PlatformPricing,PlatformProfile,PlatformRoadmap,PlatformShell,PlatformSignals,PlatformTopology,PlatformAccess,PlatformAction,PlatformProduct,PlatformState,PlatformUpload,RepositoryWorkbench,RunLogWorkbench,AgentRunWorkbench,ReleaseWorkbench,DocsWorkbench,AccessAuditWorkbench,CommandWorkbench,StudioLead,StudioDirectory,StudioNavigation,StudioForms,StudioDesk,StudioSignals,StudioCommerce,StudioData,ReadoutAnalytics,ReadoutOperations,ReadoutPublishing,JourneyBlock,AriaWorkspace,FieldConsole,TerminalIllustration,OperatorConsole,ChartSignalStudy,TerminalTemplate,TuileOperationsConsole} as const;
 const Block=types[block.kind as keyof typeof types];
 const desk=block.kind==='InstrumentDesk' ? block.layout as keyof typeof deskExamples : undefined;
 const landing=block.kind==='InstrumentLanding' ? block.layout as keyof typeof landingExamples : undefined;
-const example:object|undefined='scene' in block ? {scene:block.scene} : block.kind === 'OperatorConsole' ? operatorExample : block.kind === 'TerminalTemplate' && block.layout ? terminalTemplateExamples[block.layout as keyof typeof terminalTemplateExamples] : block.kind === 'ChartSignalStudy' ? {
+const example:object|undefined=block.kind === 'TuileOperationsConsole' ? {} : 'scene' in block ? {scene:block.scene} : block.kind === 'OperatorConsole' ? operatorExample : block.kind === 'TerminalTemplate' && block.layout ? terminalTemplateExamples[block.layout as keyof typeof terminalTemplateExamples] : block.kind === 'ChartSignalStudy' ? {
   observations: [{label:'Mon',value:15},{label:'Tue',value:6},{label:'Wed',value:13},{label:'Thu',value:24},{label:'Fri',value:18},{label:'Sat',value:23}],
   outcomes: [{label:'Accepted',value:18},{label:'Needs review',value:7},{label:'Deferred',value:5}],
   profile: [{label:'Intake',value:82},{label:'Review',value:62},{label:'Handoff',value:71},{label:'Coverage',value:92},{label:'Traceability',value:78}],
@@ -116,6 +118,7 @@ const data={...example,...(block.layout ? {layout:block.layout} : {}),...('prese
     <p class="tui-type-meta">Fixture data only. No account, network service or external action is connected.</p>
     {desk ? <InstrumentDesk title={block.title} description={block.description} layout={desk} {...deskExamples[desk]} /> :
       landing ? <InstrumentLanding title={block.title} description={block.description} layout={landing} {...landingExamples[landing]} /> :
+      block.kind === 'TuileOperationsConsole' ? <div data-tuile-preview class="pt-2"><TuileOperationsConsole title={block.title} description={block.description} {...tuileExample} preset={'preset' in block ? block.preset as ComponentProps<typeof TuileOperationsConsole>['preset'] : 'console'} /></div> :
       <Block title={block.title} description={block.description} {...data} />}
     <details class="tui-frame tui-cell-inset">
       <summary>Install and pass your data</summary>
