@@ -748,3 +748,10 @@ remains disabled, with a separate focusable explanation.
 canonical ToastStack. Preview positions are local to the example. Timed demos
 pause under a pointer or keyboard focus and offer a persistent alternative.
 Actions, upload progress, and promise settlement use only local sample data.
+
+## ReUI Table
+
+[All 17 Table recipes](/reference-variants/#reui-table-1) use native tables
+with captions and scoped headings. Named horizontal scroll regions keep wide
+tables usable on narrow screens. Links and details work without JavaScript,
+and the sample order updates its sum locally when the quantities change.

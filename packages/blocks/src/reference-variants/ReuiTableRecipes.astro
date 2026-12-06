@@ -1,0 +1,95 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Table from '../../../ui/src/components/Table.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Avatar from '../../../ui/src/components/Avatar.astro';
+
+type Cell=string|{text:string;kind:'badge'|'code'|'avatar'|'amount'|'qty'|'action'|'link';tone?:'neutral'|'accent'|'success'|'warning'|'danger';value?:number};
+type Spec={caption:string;headers:string[];rows:Cell[][];footer?:Cell[];dataset?:'attributes'|'order'};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {caption:'Sample records',headers:['Record','Value'],rows:[['Index','Example']]} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const rowsAreAttributes=spec.dataset==='attributes';
+const editable=spec.dataset==='order';
+const id='reui-table-demo-'+crypto.randomUUID();
+const text=(entry:Cell)=>typeof entry==='string'?entry:entry.text;
+const initials=(name:string)=>name.split(' ').map(part=>part[0]).join('').slice(0,2);
+const links=spec.rows.flatMap((row,index)=>row.filter(cell=>typeof cell!=='string'&&cell.kind==='link').map(cell=>({index,name:text(cell)})));
+---
+<tui-reui-table {...attributes} class:list={['native-table',className]} data-table-example={spec.dataset??'records'}>
+ <div role="region" tabindex="0" aria-label={spec.caption+' table scroller'} class="scroller">
+  <Table caption={spec.caption} compact>
+   {spec.headers.length>0&&<thead><tr>{spec.headers.map(header=><th scope="col" class:list={[['Amount','Price','Score','Billing'].includes(header)&&'numeric']}>{header}</th>)}</tr></thead>}
+   <tbody>{spec.rows.map((row,rowIndex)=><tr data-demo-row>
+    <th scope="row" class:list={[rowsAreAttributes&&'label-cell']}>
+     {typeof row[0]!=='string'&&row[0].kind==='avatar'?<span class="identity"><Avatar initials={initials(row[0].text)} size="sm" aria-hidden="true" />{row[0].text}</span>
+     :typeof row[0]!=='string'&&row[0].kind==='link'?<a href={'#'+id+'-'+rowIndex}>{row[0].text}</a>
+     :typeof row[0]!=='string'&&row[0].kind==='code'?<code>{row[0].text}</code>:text(row[0])}
+    </th>
+    {row.slice(1).map(cell=><td class:list={[typeof cell!=='string'&&cell.kind==='amount'&&'numeric']}>
+      {typeof cell==='string'?cell
+       :cell.kind==='badge'?<Badge tone={cell.tone} size="xs">{cell.text}</Badge>
+       :cell.kind==='avatar'?<span class="identity"><Avatar initials={initials(cell.text)} aria-hidden="true" size="sm" />{cell.text}</span>
+       :cell.kind==='code'?<code>{cell.text}</code>
+       :cell.kind==='amount'?<span data-unit-cents={editable?cell.value:undefined}>{cell.text}</span>
+       :cell.kind==='qty'?<><span data-quantity-fallback>{cell.text}</span><input type="number" data-table-quantity hidden min="0" max="99" step="1" value={cell.value} aria-label={text(row[0])+' quantity'} /></>
+       :cell.kind==='action'?<details class="row-actions"><summary aria-label={cell.text+' for '+text(row[0])}>{cell.text}</summary><p>{text(row[0])}: sample details only.</p></details>
+       :cell.kind==='link'?<a href={'#'+id+'-'+rowIndex}>{cell.text}</a>:null}
+    </td>)}
+   </tr>)}</tbody>
+   {spec.footer&&<tfoot><tr>{spec.footer.map((cell,i)=>i===0?<th scope="row">{text(cell)}</th>:<td class:list={[i===spec.footer!.length-1&&'numeric']}>{editable&&i===spec.footer!.length-1?<output data-order-total aria-label="Order total">{text(cell)}</output>:text(cell)}</td>)}</tr></tfoot>}
+  </Table>
+ </div>
+ {links.map(({index,name})=><p class="linked-record" id={id+'-'+index} tabindex="-1">{name}: sample record details.</p>)}
+</tui-reui-table>
+<script>
+ class TuiReuiTable extends HTMLElement {
+  private controller?:AbortController;
+  connectedCallback(){
+   const total=this.querySelector<HTMLOutputElement>('[data-order-total]');
+   if(this.controller||!total)return;
+   this.controller=new AbortController();
+   const rows=[...this.querySelectorAll<HTMLElement>('[data-demo-row]')];
+   for(const row of rows){
+    const input=row.querySelector<HTMLInputElement>('[data-table-quantity]');
+    const fallback=row.querySelector<HTMLElement>('[data-quantity-fallback]');
+    if(input&&fallback){input.hidden=false;fallback.hidden=true;}
+   }
+   const update=()=>{
+    const cents=rows.reduce((sum,row)=>{
+     const input=row.querySelector<HTMLInputElement>('[data-table-quantity]');
+     const amount=Number(row.querySelector<HTMLElement>('[data-unit-cents]')?.dataset.unitCents??0);
+     const raw=input?.valueAsNumber??0;
+     const quantity=Number.isFinite(raw)?Math.min(99,Math.max(0,Math.floor(raw))):0;
+     return sum+amount*quantity;
+    },0);
+    total.value=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
+   };
+   this.addEventListener('input',update,{signal:this.controller.signal});
+   this.addEventListener('change',event=>{
+    const input=event.target;
+    if(!(input instanceof HTMLInputElement)||!input.hasAttribute('data-table-quantity'))return;
+    input.value=String(Math.min(99,Math.max(0,Math.floor(input.valueAsNumber||0))));
+    update();
+   },{signal:this.controller.signal});
+  }
+  disconnectedCallback(){this.controller?.abort();this.controller=undefined;}
+ }
+ if(!customElements.get('tui-reui-table'))customElements.define('tui-reui-table',TuiReuiTable);
+</script>
+<style>
+ .native-table { display:grid; gap:var(--tui-space-2); min-inline-size:0; inline-size:100%; padding:var(--tui-space-3); color:var(--tui-fg); }
+ .scroller { min-inline-size:0; overflow-x:auto; }
+ .scroller :global(.tui-table-wrap) { overflow:visible; }
+ .scroller :global(table) { min-inline-size:max-content; }
+ .scroller :global(caption) { background:var(--tui-panel); color:var(--tui-fg); text-align:start; padding:var(--tui-space-2); font-weight:600; }
+ .identity { display:inline-flex; align-items:center; gap:var(--tui-space-2); white-space:nowrap; }
+ .numeric { text-align:end; font-variant-numeric:tabular-nums; }
+ .label-cell,tfoot { background:var(--tui-raised); }
+ .native-table a { color:var(--tui-accent); text-decoration:underline; }
+ .native-table :is(a,summary,input,.scroller):focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:calc(-1 * var(--tui-geometry-border)); }
+ summary { cursor:pointer; text-decoration:underline; color:var(--tui-accent); }
+ .row-actions p { max-inline-size:18ch; margin-block-start:var(--tui-space-2); white-space:normal; }
+ .native-table input { inline-size:8ch; border:var(--tui-geometry-border) solid var(--tui-control-line); background:var(--tui-bg); color:var(--tui-fg); padding:var(--tui-space-1); }
+ .linked-record:not(:target) { display:none; }
+</style>
