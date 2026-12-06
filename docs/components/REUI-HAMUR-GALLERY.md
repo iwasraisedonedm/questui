@@ -310,3 +310,22 @@ accepts a `tui-tour-set-step` event with `{ index }`, and a host may cancel
 `tui-step-change` and the sortable list emits `tui-order-change` after
 a local edit. None of these example controls imply a backend operation,
 scheduled appointment, paid order, or submitted signature.
+
+## ReUI scroll areas and ScrollSpy
+
+ReUI's [five scroll areas](/reference-variants/#reui-scroll-area-1) and
+[two ScrollSpy layouts](/reference-variants/#reui-scrollspy-1) have exact
+install resources and individual rendered specimens.
+
+Scroll areas accept slotted content. The named region is keyboard-focusable
+and keeps native scrollbars, local overflow and browser scrolling. The gutter
+variant reserves the vertical scrollbar's space where the platform supports
+it. The fade variant adds only a decorative cue for undisplayed content
+on each overflowing edge; it disappears when that edge is reached and is
+not needed to operate the region. The fade is omitted in forced colors.
+
+The two ScrollSpy recipes compose the canonical Astro component with a
+named pane, real fragment links and caller-owned `sections`. The active
+link follows the pane without moving focus. Normal activation scrolls the
+local pane without changing the page URL; without script, the links still
+act as native fragments. The installer includes the native dependency.

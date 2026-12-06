@@ -1,0 +1,73 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Kind='basic'|'horizontal'|'both'|'fade'|'gutter';
+type Props=Omit<HTMLAttributes<'div'>,'id'|'role'|'aria-label'|'tabindex'>&{kind?:Kind;label?:string;rows?:number;id?:string;tabindex?:number};
+const kindDefault = 'basic' as Kind;
+const {kind=kindDefault,label='Scrollable content',rows=8,id,tabindex=0,class:className,style,...props}=Astro.props;
+const size=Number.isFinite(rows)?Math.max(2,Math.min(40,Math.trunc(rows))):8;
+const vertical=kind==='basic'||kind==='gutter';
+---
+<tui-reui-scroll-area class:list={['tui-frame',className]} data-scroll-kind={kind}>
+  <div {...props} {id} role="region" aria-label={label} {tabindex} data-scroll-viewport
+    style={`--reui-scroll-size:${size}lh;${style??''}`} class:list={['scroll-viewport',vertical?'axis-y':kind==='horizontal'?'axis-x':'axis-both']}>
+    <div data-scroll-content><slot /></div>
+  </div>
+  {kind==='fade'&&<div class="scroll-edges" aria-hidden="true">
+    <i data-edge="top"></i><i data-edge="bottom"></i><i data-edge="start"></i><i data-edge="end"></i>
+  </div>}
+</tui-reui-scroll-area>
+<script>
+  class TuiReuiScrollArea extends HTMLElement{
+    #controller?:AbortController;
+    #resize?:ResizeObserver;
+    #frame=0;
+    connectedCallback(){
+      const viewport=this.querySelector<HTMLElement>('[data-scroll-viewport]');
+      const content=this.querySelector<HTMLElement>('[data-scroll-content]');
+      if(this.#controller||this.dataset.scrollKind!=='fade'||!viewport||!content)return;
+      this.#controller=new AbortController();
+      const {signal}=this.#controller;
+      const update=()=>{
+        this.#frame=0;
+        const y=Math.max(0,viewport.scrollTop), x=Math.abs(viewport.scrollLeft);
+        this.toggleAttribute('data-more-top',y>1);
+        this.toggleAttribute('data-more-bottom',viewport.scrollHeight-viewport.clientHeight-y>1);
+        this.toggleAttribute('data-more-start',x>1);
+        this.toggleAttribute('data-more-end',viewport.scrollWidth-viewport.clientWidth-x>1);
+      };
+      const schedule=()=>{if(!this.#frame)this.#frame=requestAnimationFrame(update);};
+      viewport.addEventListener('scroll',schedule,{passive:true,signal});
+      this.#resize=new ResizeObserver(schedule);
+      this.#resize.observe(viewport);this.#resize.observe(content);
+      schedule();
+    }
+    disconnectedCallback(){
+      this.#resize?.disconnect();this.#resize=undefined;
+      this.#controller?.abort();this.#controller=undefined;
+      if(this.#frame)cancelAnimationFrame(this.#frame);this.#frame=0;
+    }
+  }
+  if(!customElements.get('tui-reui-scroll-area'))customElements.define('tui-reui-scroll-area',TuiReuiScrollArea);
+</script>
+<style>
+  tui-reui-scroll-area{display:block;position:relative;max-inline-size:100%;min-inline-size:0;background:var(--tui-panel);}
+  .scroll-viewport{max-inline-size:100%;max-block-size:var(--reui-scroll-size);overflow:auto;overscroll-behavior:contain;}
+  .scroll-viewport:focus-visible{outline:var(--tui-geometry-emphasis) solid var(--tui-accent);outline-offset:calc(-1 * var(--tui-geometry-emphasis));}
+  .axis-y{overflow-x:hidden;overflow-wrap:anywhere;}
+  .axis-x{overflow-y:hidden;max-block-size:none;}
+  :is(.axis-x,.axis-both)>[data-scroll-content]{inline-size:max-content;min-inline-size:100%;}
+  [data-scroll-kind=gutter] .scroll-viewport{scrollbar-gutter:stable;padding-inline:var(--tui-space-1);}
+  .scroll-edges{position:absolute;inset:0;pointer-events:none;--edge:var(--tui-space-2);}
+  [data-edge]{position:absolute;display:none;}
+  [data-edge=top],[data-edge=bottom]{inset-inline:0;block-size:var(--edge);}
+  [data-edge=start],[data-edge=end]{inset-block:0;inline-size:var(--edge);}
+  [data-edge=top]{inset-block-start:0;background:linear-gradient(to bottom,var(--tui-panel),transparent);}
+  [data-edge=bottom]{inset-block-end:0;background:linear-gradient(to top,var(--tui-panel),transparent);}
+  [data-edge=start]{inset-inline-start:0;background:linear-gradient(to right,var(--tui-panel),transparent);}
+  [data-edge=end]{inset-inline-end:0;background:linear-gradient(to left,var(--tui-panel),transparent);}
+  :dir(rtl) [data-edge=start]{background:linear-gradient(to left,var(--tui-panel),transparent);}
+  :dir(rtl) [data-edge=end]{background:linear-gradient(to right,var(--tui-panel),transparent);}
+  [data-more-top] [data-edge=top],[data-more-bottom] [data-edge=bottom],
+  [data-more-start] [data-edge=start],[data-more-end] [data-edge=end]{display:block;}
+  @media (forced-colors:active){.scroll-edges{display:none;}}
+</style>

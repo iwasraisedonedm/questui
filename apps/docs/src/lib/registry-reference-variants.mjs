@@ -34,9 +34,12 @@ import { hamurWorkspaceNavPresets } from '../../../../packages/blocks/src/refere
 
 import { hamurCloseoutPresets } from '../../../../packages/blocks/src/reference-variants/hamur-closeout-presets.mjs';
 
+import { reuiScrollPresets } from '../../../../packages/blocks/src/reference-variants/reui-scroll-presets.mjs';
+
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...reuiScrollPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurCloseoutPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurWorkspaceNavPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
   ...hamurHintPresets.map(preset=>({...preset,name:'variant-'+preset.id})),
@@ -108,6 +111,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurHint = 'hamurHint' in recipe;
   const hamurWorkspace = 'hamurWorkspace' in recipe;
   const hamurCloseout = 'hamurCloseout' in recipe;
+  const reuiScroll = 'reuiScroll' in recipe;
   const hamurText = 'hamurText' in recipe;
   const hamurUtility = 'hamurUtility' in recipe;
   const hamurOverlay = 'hamurOverlay' in recipe;
@@ -118,7 +122,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -129,6 +133,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : reuiScroll ? recipe.description
       : hamurCloseout ? 'Install this source-matched Astro recipe with the shared theme and its native dependencies.'
       : hamurFile || hamurMenu || hamurHint || hamurWorkspace ? recipe.description
       : hamurNavigation ? 'Caller-owned pagination, native scroll regions and keyboard tabs.'
@@ -158,6 +163,23 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('reuiScroll' in recipe) {
+    const descriptor = referenceVariantDescriptor(recipe);
+    const entry = descriptor.files[0];
+    const spy = recipe.reuiScroll.endsWith('-spy');
+    const path = source+(spy?'ReuiScrollSpy.astro':'ReuiScrollArea.astro');
+    let content = await readFile(resolve(root,path),'utf8');
+    const defaults = spy ? "const directionDefault = 'vertical'" : "const kindDefault = 'basic'";
+    if(!content.includes(defaults))throw Error('Missing ReUI scroll preset: '+recipe.id);
+    content=content.replace(defaults,(spy?'const directionDefault = ':'const kindDefault = ')+JSON.stringify(recipe.reuiScroll.replace(/-spy$/, '')));
+    if(!spy)return {...descriptor,files:[{...entry,content}]};
+    const files=await emitRegistryModules(root,'ScrollSpy',names);
+    const importTarget=posix.relative(posix.dirname(entry.target),files[0].target);
+    const match="'../../../ui/src/components/ScrollSpy.astro'";
+    if(!content.includes(match))throw Error('Missing ReUI scrollspy dependency');
+    content=content.replace(match,JSON.stringify(importTarget));
+    return {...descriptor,files:[{...entry,content},...files]};
+  }
   if ('hamurCloseout' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const entry = descriptor.files[0];
