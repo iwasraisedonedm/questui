@@ -1,0 +1,101 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Tooltip from '../../../ui/src/components/Tooltip.astro';
+import Button from '../../../ui/src/components/Button.astro';
+import Badge from '../../../ui/src/components/Badge.astro';
+import Avatar from '../../../ui/src/components/Avatar.astro';
+
+type Spec={mode:string};
+type Props=HTMLAttributes<'section'>&{spec?:Spec};
+const defaultSpec = {mode:'basic'} as Spec;
+const {spec=defaultSpec,class:className,...attributes}=Astro.props;
+const {mode}=spec;
+const id='reui-hint-'+crypto.randomUUID();
+const sides=['top','left','right','bottom'] as const;
+const formatting=[['Bold','B'],['Italic','I'],['Underline','U'],['Insert Image','▧']];
+const hints:Record<string,{label:string;marker:string;text:string}>={
+ info:{label:'More information',marker:'i',text:'Use this panel to inspect the current workspace.'},
+ shortcut:{label:'Save changes',marker:'↓',text:'Save changes'},
+ status:{label:'System status',marker:'◉',text:'System status'},
+ domain:{label:'docs.example.com',marker:'✓',text:'Domain ownership has been confirmed.'},
+ warning:{label:'Warning',marker:'!',text:'This action cannot be undone.'},
+ role:{label:'Emma Wilson',marker:'EW',text:'Emma Wilson, administrator.'},
+ online:{label:'James Davis',marker:'JD',text:'James Davis is online now.'},
+ file:{label:'Release-notes.pdf',marker:'▤',text:'Release-notes.pdf, 2.4 MB, added 3 days ago.'},
+ labels:{label:'Issue labels',marker:'≡',text:'Issue labels'},
+};
+const hint=hints[mode];
+const panel=mode==='notificationPanel'||mode==='unreadPanel'||mode==='upgrade';
+const upgrade=mode==='upgrade';
+const demo=mode==='basic'?'Add to library':'Show tooltip';
+---
+<section {...attributes} class:list={['tooltip-demo',className]} data-tooltip-recipe={mode} aria-label="Tooltip example">
+ {mode==='basic'&&<Tooltip content="Add to library"><Button size="sm" variant="outline" type="button">{demo}</Button></Tooltip>}
+ {mode==='sides'&&<div class="placement-grid" aria-label="Tooltip placements">
+  {sides.map(side=><Tooltip content="Add to library" placement={side} class={'placement-'+side}><Button size="sm" variant="outline" type="button">{side[0].toUpperCase()+side.slice(1)}</Button></Tooltip>)}
+ </div>}
+ {mode==='toolbar'&&<div role="group" aria-label="Formatting actions" class="toolbar">
+  {formatting.map(([label,marker])=><Tooltip content={label}><Button type="button" size="sm" variant="quiet" iconOnly aria-label={label}><span aria-hidden="true">{marker}</span></Button></Tooltip>)}
+ </div>}
+ {mode==='disabled'&&<Tooltip role="group" aria-label="Why deletion is disabled" content="You need admin access to delete projects.">
+   <Button variant="outline" size="sm" disabled>Delete project</Button>
+ </Tooltip>}
+ {hint&&<Tooltip content={hint.text} class="rich-tip">
+   {mode==='role'||mode==='online'?<span class="identity"><Avatar initials={hint.marker} size="sm" alt={hint.label} />{mode==='online'&&<span class="online" aria-hidden="true"></span>}</span>
+    : mode==='info'||mode==='shortcut'||mode==='warning'?<Button type="button" size="sm" variant="outline" iconOnly aria-label={hint.label}><span aria-hidden="true">{hint.marker}</span></Button>
+    : <span class="identity"><span aria-hidden="true">{hint.marker}</span>{hint.label}</span>}
+   <span slot="content" class="hint-text">
+    {hint.text}
+    {mode==='shortcut'&&<kbd aria-label="S">S</kbd>}
+    {mode==='status'&&<><span>Gateway <Badge size="xs" tone="success">Operational</Badge></span><span>Storage <Badge size="xs" tone="success">Operational</Badge></span><span>Worker <Badge size="xs" tone="warning">Degraded</Badge></span><span>Sample update: 2 minutes ago.</span></>}
+    {mode==='domain'&&<Badge tone="success" size="xs">Verified</Badge>}
+    {mode==='role'&&<><Badge tone="accent" size="xs">Admin</Badge><span>emma@example.com</span></>}
+    {mode==='online'&&<Badge tone="success" size="xs">Online now</Badge>}
+    {mode==='file'&&<><Badge tone="accent" size="xs">PDF</Badge><Badge tone="success" size="xs">Verified</Badge></>}
+    {mode==='labels'&&<><Badge tone="danger" size="xs">Bug</Badge><Badge tone="accent" size="xs">Frontend</Badge><Badge tone="warning" size="xs">High priority</Badge></>}
+   </span>
+ </Tooltip>}
+ {panel&&<details class="hint-disclosure" data-tooltip-disclosure>
+  <summary aria-label={upgrade?'Pro feature':mode==='notificationPanel'?'Notifications, 3 new':'Notifications, unread'}>
+   <span aria-hidden="true">{upgrade?'↑':'♬'}</span>
+   {mode==='notificationPanel'&&<Badge tone="danger" size="xs">3</Badge>}
+   {mode==='unreadPanel'&&<span class="unread" aria-hidden="true"></span>}
+  </summary>
+  <div class="hint-panel">
+   <strong>{upgrade?'Advanced analytics':'3 new notifications'}</strong>
+   {upgrade?<><Badge tone="accent" size="xs">Pro</Badge><p>Preview detailed insights, custom reports, and live dashboards.</p></>
+    :mode==='notificationPanel'?<ul><li>A review is ready</li><li>Build #421 completed</li><li>A team member joined</li></ul>:<p>Updates from your sample workspace.</p>}
+   <a href={'#'+id}>{upgrade?'Compare sample plans':'View all notifications'}</a>
+   <p class="linked-detail" tabindex="-1" id={id}>{upgrade?'Sample plan details. No changes were made.':'Sample inbox. No data was sent.'}</p>
+  </div>
+ </details>}
+</section>
+<script>
+ for(const disclosure of document.querySelectorAll<HTMLDetailsElement>('[data-tooltip-disclosure]')){
+   disclosure.addEventListener('keydown',event=>{
+     if(event.key!=='Escape'||!disclosure.open||event.defaultPrevented)return;
+     event.preventDefault();disclosure.open=false;disclosure.querySelector('summary')?.focus();
+   });
+ }
+</script>
+<style>
+ .tooltip-demo { display:grid; place-items:center; gap:var(--tui-space-3); min-inline-size:0; min-block-size:calc(var(--tui-density-control) * 5); padding:var(--tui-space-4); color:var(--tui-fg); }
+ .placement-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); justify-items:center; gap:var(--tui-space-3); }
+ .placement-top { grid-column:2; }.placement-left { grid-column:1; }.placement-right { grid-column:3; }.placement-bottom { grid-column:2; }
+ .toolbar { display:flex; flex-wrap:wrap; padding:var(--tui-space-1); border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); }
+ .identity,.hint-text { display:inline-flex; flex-wrap:wrap; align-items:center; gap:var(--tui-space-2); }
+ .identity { position:relative; max-inline-size:100%; font-weight:600; }
+ .online,.unread { inline-size:var(--tui-space-2); block-size:var(--tui-space-2); background:var(--tui-success); }
+ .online { position:absolute; inset-inline-end:0; inset-block-end:0; }.unread { background:var(--tui-warning); }
+ .rich-tip :global(.tui-tooltip__content) { inline-size:max-content; max-inline-size:min(16rem,calc(100vw - var(--tui-space-5))); white-space:normal; overflow-wrap:anywhere; }
+ .hint-text>span { display:inline-flex; flex-wrap:wrap; align-items:center; gap:var(--tui-space-1); }
+ kbd { border:var(--tui-geometry-border) solid currentColor; padding-inline:var(--tui-space-1); font:inherit; }
+ .hint-disclosure { display:grid; max-inline-size:min(100%,24rem); justify-items:center; }
+ summary { display:flex; align-items:center; gap:var(--tui-space-2); inline-size:max-content; min-block-size:var(--tui-density-control); padding-inline:var(--tui-space-3); border:var(--tui-geometry-border) solid var(--tui-control-line); cursor:pointer; }
+ summary::-webkit-details-marker { display:none; }
+ summary:focus-visible,a:focus-visible { outline:var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset:var(--tui-geometry-border); }
+ .hint-panel { display:grid; gap:var(--tui-space-2); padding:var(--tui-space-3); margin-block-start:var(--tui-space-2); border:var(--tui-geometry-border) solid var(--tui-line); background:var(--tui-panel); overflow-wrap:anywhere; }
+ .hint-panel ul { padding-inline-start:var(--tui-space-4); list-style:square; }
+ a { color:var(--tui-accent); text-decoration:underline; }
+ .linked-detail:not(:target) { display:none; }
+</style>
