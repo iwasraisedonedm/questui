@@ -1,0 +1,144 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import Select from '../../../ui/src/components/Select.astro';
+import Input from '../../../ui/src/components/Input.astro';
+import Button from '../../../ui/src/components/Button.astro';
+
+type Option={value:string;label:string;glyph?:string;detail?:string;disabled?:boolean};
+type Spec={label:string;placeholder?:string;mode?:string;items?:Option[];groups?:Array<{label:string;items:Option[]}>;selected?:string;compact?:boolean;disabled?:boolean;invalid?:boolean;showLabel?:boolean;clear?:boolean};
+type Own={spec?:Spec;label?:string;selected?:string;name?:string;action?:string;disabled?:boolean};
+type Props=Omit<HTMLAttributes<'section'>,keyof Own>&Own;
+const defaultSpec = {label:'Choose a value',items:[]} as Spec;
+const {spec=defaultSpec,label=spec.label,selected=spec.selected??'',name=spec.mode==='submit'?'fruit':'choice',action,disabled=spec.disabled,class:className,...attributes}=Astro.props;
+const mode=spec.mode??'native';
+const items=spec.items??[];
+const options:Option[]=spec.placeholder?[{value:'',label:spec.placeholder},...items]:items;
+const rich=mode==='rich'||mode==='plan';
+const richOptions=rich?options.map(option=>({...option,label:option.detail?option.label+' — '+option.detail:option.label})):undefined;
+const fieldId='reui-choice-'+crypto.randomUUID();
+const Field=mode==='submit'?'form':'div';
+---
+<tui-reui-select {...attributes} class:list={['select-recipe',className]} data-mode={mode}>
+  <Field class="field-group" action={mode==='submit'?action:undefined} data-demo={mode==='submit'&&!action?'true':undefined}>
+    {mode==='filter'&&<Input type="search" size="sm" aria-label="Search sample accounts" placeholder="Search accounts" data-account-query />}
+    <div class="picker">
+      <Select id={fieldId} class:list={[spec.compact&&'compact',mode==='separators'&&'partitioned']} name={name}
+        label={spec.showLabel?label:undefined} aria-label={!spec.showLabel?label:undefined}
+        clearLabel={spec.clear?'Clear selection':undefined}
+        aria-invalid={spec.invalid?'true':undefined} aria-describedby={spec.invalid?fieldId+'-error':undefined}
+        required={mode==='submit'} disabled={disabled} richOptions={richOptions} selectedValue={selected}>
+        {!rich&&(spec.groups?.length ? <>
+          {spec.placeholder&&<option value="" selected={selected===''}>{spec.placeholder}</option>}
+          {spec.groups.map((group,i)=><>
+            {i>0&&mode==='separators'&&<hr />}
+            <optgroup label={group.label}>
+              {group.items.map(item=><option value={item.value} selected={item.value===selected} disabled={item.disabled}>{item.label}</option>)}
+            </optgroup>
+          </>)}
+        </> : options.map(item=><option value={item.value} selected={item.value===selected} disabled={item.disabled}>{item.label}</option>))}
+      </Select>
+      {mode==='chevrons'&&<span class="chevrons" aria-hidden="true">⌃<br/>⌄</span>}
+    </div>
+    {mode==='submit'&&<Button type="submit" size="sm">Submit</Button>}
+  </Field>
+  {spec.invalid&&<p id={fieldId+'-error'} data-selection-error>Choose an option to clear this example error.</p>}
+  {mode==='submit'&&!action&&<output aria-live="polite" data-submission hidden />}
+  {mode==='filter'&&<>
+    <ul class="accounts" aria-label="Sample accounts">
+      <li data-account="active"><span>Atlas Systems</span><span>Active</span></li>
+      <li data-account="inactive"><span>Harbor Labs</span><span>Inactive</span></li>
+      <li data-account="active"><span>North Workshop</span><span>Active</span></li>
+    </ul>
+    <p role="status" class="sr-only" data-filter-status></p>
+    <p data-empty hidden>No accounts match.</p>
+  </>}
+</tui-reui-select>
+
+<script>
+  class ReuiSelectFoundations extends HTMLElement{
+    #bindings?:AbortController;
+    connectedCallback(){
+      this.#bindings?.abort();
+      this.#bindings=new AbortController();
+      const {signal}=this.#bindings;
+      const select=this.querySelector('select');
+      if(!select)return;
+      const form=this.querySelector<HTMLFormElement>('form[data-demo]');
+      const output=this.querySelector<HTMLOutputElement>('[data-submission]');
+      if(form&&output)form.addEventListener('submit',event=>{
+        event.preventDefault();
+        const value=new FormData(form).get(select.name);
+        output.hidden=false;
+        output.textContent='Sample selection: '+String(value??'');
+      },{signal});
+      const query=this.querySelector<HTMLInputElement>('[data-account-query]');
+      const status=this.querySelector<HTMLElement>('[data-filter-status]');
+      const empty=this.querySelector<HTMLElement>('[data-empty]');
+      if(query&&status&&empty){
+        const rows=[...this.querySelectorAll<HTMLElement>('[data-account]')];
+        const filter=()=>{
+          const search=query.value.trim().toLocaleLowerCase();
+          let count=0;
+          for(const row of rows){
+            const matchesText=row.textContent?.toLocaleLowerCase().includes(search);
+            const matchesStatus=!select.value||select.value==='all'||select.value===row.dataset.account;
+            row.hidden=!(matchesText&&matchesStatus);
+            if(!row.hidden)count++;
+          }
+          empty.hidden=count!==0;
+          status.textContent=count+' matching '+(count===1?'account':'accounts');
+        };
+        query.addEventListener('input',filter,{signal});
+        select.addEventListener('change',filter,{signal});
+      }
+      const error=this.querySelector<HTMLElement>('[data-selection-error]');
+      if(error){
+        const sync=()=>{
+          error.hidden=select.value!=='';
+          if(error.hidden){
+            select.removeAttribute('aria-invalid');
+            select.removeAttribute('aria-describedby');
+          }else{
+            select.setAttribute('aria-invalid','true');
+            select.setAttribute('aria-describedby',error.id);
+          }
+        };
+        select.addEventListener('change',sync,{signal});
+        sync();
+      }
+    }
+    disconnectedCallback(){this.#bindings?.abort();}
+  }
+  if(!customElements.get('tui-reui-select'))customElements.define('tui-reui-select',ReuiSelectFoundations);
+</script>
+
+<style>
+  .select-recipe{display:grid;gap:var(--tui-space-2);min-inline-size:0;max-inline-size:45ch;padding:var(--tui-space-1)}
+  [hidden]{display:none}
+  .field-group{display:grid;gap:var(--tui-space-1);min-inline-size:0}
+  .picker{min-inline-size:0;position:relative}
+  [data-mode=submit] .field-group{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  [data-mode=filter] .field-group{grid-template-columns:repeat(auto-fit,minmax(min(100%,16ch),1fr));align-items:end}
+  .picker :global(select){inline-size:100%;min-inline-size:0}
+  .picker :global(.compact){min-block-size:var(--tui-control-sm);font-size:var(--tui-type-xs);padding-block:var(--tui-space-1)}
+  .picker :global([aria-invalid=true]){border-color:var(--tui-danger)}
+  [data-mode=chevrons] .picker :global(select){appearance:none;padding-inline-end:3ch}
+  .chevrons{position:absolute;inset-inline-end:1ch;inset-block-start:var(--tui-space-1);line-height:1;color:var(--tui-muted);pointer-events:none}
+  .picker :global([data-tui-select-clear]){justify-self:start}
+  p,output{margin:0;font-size:var(--tui-type-xs);color:var(--tui-muted)}
+  [data-selection-error]{color:var(--tui-danger)}
+  .accounts{display:grid;list-style:none;padding:0;margin:0;border:var(--tui-geometry-border) solid var(--tui-line)}
+  .accounts li:not([hidden]){display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--tui-space-1);padding:var(--tui-space-1) .5ch}
+  .accounts li+li{border-block-start:var(--tui-geometry-border) solid var(--tui-line)}
+  .accounts li span+span{color:var(--tui-muted)}
+  @supports (appearance:base-select){
+    .picker :global(.partitioned),.picker :global(.partitioned::picker(select)){appearance:base-select}
+    .picker :global(.partitioned::picker(select)){border:var(--tui-geometry-border) solid var(--tui-control-line);background:var(--tui-panel);color:var(--tui-fg)}
+    .picker :global(.partitioned hr){border:0;border-block-start:var(--tui-geometry-border) solid var(--tui-line)}
+  }
+  @media(pointer:coarse){.picker :global(.compact){min-block-size:44px}}
+  @media(forced-colors:active){
+    [data-mode=chevrons] .picker :global(select){appearance:auto}
+    .chevrons{display:none}
+  }
+</style>

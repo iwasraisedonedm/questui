@@ -37,6 +37,7 @@ import { hamurCloseoutPresets } from '../../../../packages/blocks/src/reference-
 import { reuiScrollPresets } from '../../../../packages/blocks/src/reference-variants/reui-scroll-presets.mjs';
 
 import { reuiStepperPresets } from '../../../../packages/blocks/src/reference-variants/reui-stepper-presets.mjs';
+import { reuiSelectFoundations } from '../../../../packages/blocks/src/reference-variants/reui-select-foundation-presets.mjs';
 import { reuiStepperGroups } from '../../../../packages/blocks/src/reference-variants/reui-stepper-groups.mjs';
 import { reuiSinglePresets } from '../../../../packages/blocks/src/reference-variants/reui-single-presets.mjs';
 import { reuiBinaryPresets } from '../../../../packages/blocks/src/reference-variants/reui-binary-presets.mjs';
@@ -54,6 +55,7 @@ import { reuiMenuDefaults, reuiNavigationPresets } from '../../../../packages/bl
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
+  ...reuiSelectFoundations.map(preset=>({...preset,reuiSelect:true,name:'variant-'+preset.id})),
   ...reuiStepperGroups.map(preset=>({...preset,reuiStepper:true,grouped:true,name:'variant-'+preset.id})),
   ...reuiStepperPresets.map(preset=>({...preset,reuiStepper:true,name:'variant-'+preset.id})),
   ...reuiSinglePresets.map(preset=>({...preset,reuiSingle:true,name:'variant-'+preset.id})),
@@ -142,6 +144,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurCloseout = 'hamurCloseout' in recipe;
   const reuiScroll = 'reuiScroll' in recipe;
   const reuiStepper = 'reuiStepper' in recipe;
+  const reuiSelect = 'reuiSelect' in recipe;
   const reuiSingle = 'reuiSingle' in recipe;
   const reuiBinary = 'reuiBinary' in recipe;
   const reuiInputGroup = 'reuiInputGroup' in recipe;
@@ -162,7 +165,7 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper ? '' : ' separator composition'),
+    title: recipe.title + (aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
     meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
@@ -173,6 +176,7 @@ export function referenceVariantDescriptor(recipe) {
       : patternRule ? 'A production rule layout with native list, navigation, or metrics semantics.'
       : progress ? 'Native progress, data and status driven by the caller.'
       : spinner ? 'A native loading state with caller-owned busy state and actions.'
+      : reuiSelect ? 'A dedicated Astro selection recipe backed by a native named select.'
       : reuiStepper ? 'A dedicated native Astro stepper with a guided local panel and an ordered no-script fallback.'
       : reuiSingle ? 'A dedicated Astro single-choice or multiline input with native form semantics.'
       : reuiBinary ? 'A dedicated Astro checkbox or switch pattern with named native selections and local demo state.'
@@ -210,6 +214,23 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('reuiSelect' in recipe) {
+    const descriptor = referenceVariantDescriptor(recipe);
+    const entry = descriptor.files[0];
+    const raw = await readFile(resolve(root, source + 'ReuiSelectFoundations.astro'), 'utf8');
+    const baseline = "const defaultSpec = {label:'Choose a value',items:[]} as Spec;";
+    if (!raw.includes(baseline)) throw Error('Missing Select recipe: ' + recipe.id);
+    let content = raw.replace(baseline, ()=>'const defaultSpec = ' + JSON.stringify(recipe.spec) + ' as Spec;');
+    const closure = [];
+    for (const name of ['Select','Input','Button']) {
+      const imported = "'../../../ui/src/components/" + name + ".astro'";
+      if (!content.includes(imported)) throw Error('Missing Select dependency: ' + name);
+      const files = await emitRegistryModules(root, name, names);
+      closure.push(...files);
+      content = content.replace(imported, JSON.stringify(posix.relative(posix.dirname(entry.target), files[0].target)));
+    }
+    return {...descriptor,files:[{...entry,content},...closure]};
+  }
   if ('reuiStepper' in recipe) {
     const descriptor = referenceVariantDescriptor(recipe);
     const entry = descriptor.files[0];

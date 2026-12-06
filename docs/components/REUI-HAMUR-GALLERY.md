@@ -549,3 +549,20 @@ Supply `steps`, `initial` and, for an illustrated processing state, a
 An integrator may prevent the default, then set `data-current` after
 its own checks. A finish panel completes the local walkthrough only.
 No backend operation, elapsed progress, delivery or payment is inferred.
+
+
+## ReUI Select and Native Select
+
+[Select foundations](/reference-variants/#reui-select-1) adapts 15 pinned
+examples: simple, icon, grouped and separated lists; long lists; compact
+fruit and size controls; plans; labeled, invalid and disabled fields;
+an account search/filter pair; a submit form; and custom chevrons with a
+separate clear button. All six [Native Select examples](/reference-variants/#reui-native-select-1)
+use browser-owned select interactions, labels, real optgroups and native
+disabled options.
+
+These recipes deliberately keep a named HTML select as the source of
+form values. The submit example confirms a local selection unless an
+integrator supplies an `action`. Search filters only the sample rows.
+Browsers without customizable select support still get complete text
+labels and the original named controls.
