@@ -1,0 +1,34 @@
+---
+
+---
+<tui-el-comments class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Local Comments</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<p class="border-s border-terminal-accent ps-2">“Sources belong beside the claim they support.”</p>
+<ul role="list" data-comments class="tui-flow" aria-label="Comments"><li><strong>Editor:</strong> Keep the example short.</li></ul>
+<form class="tui-flow"><label>Comment <textarea required maxlength="240" rows="2" class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"></textarea></label><button class="tui-action min-h-8 px-2 border border-terminal-control-line">Add local comment</button></form><p role="status" data-status class="text-terminal-muted">Ready.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Add a written note on a fixture section without storing or syncing it.</footer>
+</tui-el-comments>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const form=this.querySelector('form'), field=this.querySelector('textarea');
+      const list=this.querySelector('[data-comments]'), output=this.querySelector('[data-status]');
+      if(!form||!field||!list||!output) return;
+      form.addEventListener('submit', event=>{
+        event.preventDefault();
+        const value=field.value.trim();
+        if(!value){output.textContent='Enter a comment.';return;}
+        const entry=document.createElement('li');
+        entry.className='break-words border-t border-terminal-line pt-1';
+        entry.textContent='You: '+value;
+        list.append(entry); field.value=''; field.focus();
+        output.textContent='Comment added locally.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-comments')) customElements.define('tui-el-comments', ElementsRecipe);
+</script>

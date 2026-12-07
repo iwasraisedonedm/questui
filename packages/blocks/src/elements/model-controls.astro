@@ -1,0 +1,32 @@
+---
+
+---
+<tui-el-model-controls class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Model Controls</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Model profile <select data-model class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"><option>Compact</option><option>Extended</option></select></label>
+<dl class="tui-flow"><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Context capacity</dt><dd class="break-words"><span data-capacity>16,384 tokens</span></dd></div><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Capabilities</dt><dd class="break-words">Structured output, tools</dd></div></dl>
+<label>Temperature <input data-temperature type="range" min="0" max="1" step="0.1" value="0.3" class="w-full accent-terminal-accent" /></label><p role="status" data-status class="text-terminal-muted">Temperature: 0.3 · balanced.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Choose a fixture profile and adjust its temperature.</footer>
+</tui-el-model-controls>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const select = this.querySelector<HTMLSelectElement>('[data-model]');
+      const capacity = this.querySelector('[data-capacity]');
+      const range = this.querySelector<HTMLInputElement>('[data-temperature]');
+      const output = this.querySelector('[data-status]');
+      select?.addEventListener('change', () => {
+        if(capacity) capacity.textContent = select.value === 'Compact' ? '16,384 tokens' : '65,536 tokens';
+      });
+      range?.addEventListener('input', () => {
+        if(output) output.textContent = 'Temperature: ' + range.value + ' · ' +
+          (range.valueAsNumber < 0.3 ? 'precise.' : range.valueAsNumber <= 0.6 ? 'balanced.' : 'varied.');
+      });
+    }
+  }
+  if (!customElements.get('tui-el-model-controls')) customElements.define('tui-el-model-controls', ElementsRecipe);
+</script>

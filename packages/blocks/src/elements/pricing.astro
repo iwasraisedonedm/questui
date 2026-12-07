@@ -1,0 +1,26 @@
+---
+
+---
+<tui-el-pricing class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Pricing and Subscription</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Billing period <select class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"><option>Monthly</option><option>Yearly</option></select></label>
+<dl class="tui-flow"><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Plan</dt><dd class="break-words">Workbench Plus</dd></div><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Price</dt><dd class="break-words"><span data-price>$12 per month</span></dd></div><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Status</dt><dd class="break-words">Active · sample subscription</dd></div></dl>
+<ul role="list" class="grid gap-1"><li>· Working previews</li><li>· Package tools</li><li>· Changelog archive</li></ul><p role="status" data-status class="text-terminal-muted">Monthly billing selected.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Compare billing periods without a checkout or payment.</footer>
+</tui-el-pricing>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const select=this.querySelector('select'), price=this.querySelector('[data-price]'), output=this.querySelector('[data-status]');
+      select?.addEventListener('change',()=>{
+        if(price) price.textContent=select.value==='Monthly'?'$12 per month':'$120 per year';
+        if(output) output.textContent=select.value+' billing selected. No checkout is connected.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-pricing')) customElements.define('tui-el-pricing', ElementsRecipe);
+</script>

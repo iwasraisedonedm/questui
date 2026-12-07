@@ -1,0 +1,31 @@
+---
+
+---
+<tui-el-stream-replay class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Stream Replay</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<pre data-log aria-label="Captured output" tabindex="0" class="min-h-24 max-h-52 overflow-auto whitespace-pre-wrap break-words border border-terminal-line p-2">[empty]</pre>
+<div class="tui-inline-flow"><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Next frame</button><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Reset</button></div><p role="status" data-status class="text-terminal-muted">Frame 0 of 4.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Step through deterministic local output without live AI.</footer>
+</tui-el-stream-replay>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const frames = ['open · 0ms','delta · 48ms · Reading recipe metadata','delta · 110ms · Checking preview','close · 160ms · Complete'];
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>('button')];
+      const log=this.querySelector('[data-log]'), status=this.querySelector('[data-status]');
+      if(!log||!status||buttons.length!==2) return;
+      let current=0;
+      const update=()=>{
+        log.textContent=frames.slice(0,current).join('\n') || '[empty]';
+        status.textContent='Frame '+current+' of '+frames.length+'.';
+      };
+      buttons[0].addEventListener('click',()=> { current=Math.min(frames.length,current+1); update(); });
+      buttons[1].addEventListener('click',()=> { current=0; update(); });
+    }
+  }
+  if (!customElements.get('tui-el-stream-replay')) customElements.define('tui-el-stream-replay', ElementsRecipe);
+</script>

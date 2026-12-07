@@ -1,0 +1,27 @@
+---
+
+---
+<tui-el-text-diff class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Text Diff</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>View <select class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"><option value="unified">Unified</option><option value="split">Split</option></select></label>
+<div data-unified class="tui-flow"><p><code>  Title: Release brief</code></p><p class="text-terminal-danger"><code>− Output: Notes only</code></p><p class="text-terminal-success"><code>+ Output: Notes and sources</code></p></div>
+<div data-split hidden class="gap-3 sm:grid-cols-2"><p class="border border-terminal-line p-2"><strong>Before</strong><br />Output: Notes only</p><p class="border border-terminal-line p-2"><strong>After</strong><br />Output: Notes and sources</p></div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Compare before and after with explicit addition and removal marks.</footer>
+</tui-el-text-diff>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const select=this.querySelector('select'), unified=this.querySelector<HTMLElement>('[data-unified]'), split=this.querySelector<HTMLElement>('[data-split]');
+      if(!unified||!split) return;
+      select?.addEventListener('change',()=>{
+        unified.hidden=select.value==='split'; split.hidden=!unified.hidden;
+        split.classList.toggle('grid', !split.hidden);
+      });
+    }
+  }
+  if (!customElements.get('tui-el-text-diff')) customElements.define('tui-el-text-diff', ElementsRecipe);
+</script>

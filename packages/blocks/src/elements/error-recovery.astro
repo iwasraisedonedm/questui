@@ -1,0 +1,25 @@
+---
+
+---
+<tui-el-error-recovery class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Error Recovery</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<div data-error><p class="text-terminal-danger">Could not load the saved fixture.</p><details class="min-w-0 border border-terminal-line px-2"><summary class="min-h-8 cursor-pointer py-1">Error details</summary><div class="pb-2"><code>FIXTURE_UNAVAILABLE · read offset 0</code></div></details></div>
+<button type="button" data-act class="tui-action min-h-8 px-2 border border-terminal-control-line">Retry local load</button><p role="status" data-status class="text-terminal-muted">Waiting for retry.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Retry a simulated recoverable error without reloading.</footer>
+</tui-el-error-recovery>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const error=this.querySelector<HTMLElement>('[data-error]'), output=this.querySelector('[data-status]');
+      this.querySelector('button')?.addEventListener('click',()=>{
+        if(error) error.hidden=true;
+        if(output) output.textContent='Local fixture loaded: 8 entries available.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-error-recovery')) customElements.define('tui-el-error-recovery', ElementsRecipe);
+</script>

@@ -1,0 +1,27 @@
+---
+
+---
+<tui-el-identity-console class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Identity Console</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Workspace <select class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"><option>Personal</option><option>Documentation</option><option>Release review</option></select></label>
+<dl class="tui-flow"><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Profile</dt><dd class="break-words">Alex · example.invalid</dd></div><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Role</dt><dd class="break-words"><span data-role>Owner</span></dd></div></dl>
+<details class="min-w-0 border border-terminal-line px-2"><summary class="min-h-8 cursor-pointer py-1">Profile settings</summary><div class="pb-2"><p>Display name: Alex. Preference: compact.</p></div></details><p role="status" data-status class="text-terminal-muted">Personal workspace selected.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Switch fixture workspaces and inspect their role and profile.</footer>
+</tui-el-identity-console>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const roles=['Owner','Editor','Viewer'];
+      const select=this.querySelector('select'), role=this.querySelector('[data-role]'), output=this.querySelector('[data-status]');
+      select?.addEventListener('change',()=>{
+        if(role) role.textContent=roles[select.selectedIndex];
+        if(output) output.textContent=select.value+' workspace selected locally.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-identity-console')) customElements.define('tui-el-identity-console', ElementsRecipe);
+</script>

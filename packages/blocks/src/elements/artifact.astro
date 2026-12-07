@@ -1,0 +1,29 @@
+---
+
+---
+<tui-el-artifact class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Artifact Viewer</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<pre tabindex="0" aria-label="Artifact source" data-artifact class="overflow-auto whitespace-pre-wrap break-words border border-terminal-line p-2"># Release notes
+- Keyboard inspection verified
+- Install bundle checked
+- No new runtime dependencies</pre>
+<button type="button" data-act class="tui-action min-h-8 px-2 border border-terminal-control-line">Copy artifact</button><p role="status" data-status class="text-terminal-muted">Ready.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Inspect and copy an original release-note fixture.</footer>
+</tui-el-artifact>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const source=this.querySelector('[data-artifact]'), output=this.querySelector('[data-status]');
+      this.querySelector('button')?.addEventListener('click', async () => {
+        if(!source || !output) return;
+        try { await navigator.clipboard.writeText(source.textContent ?? ''); output.textContent='Artifact copied.'; }
+        catch { output.textContent='Copy unavailable. Select the source text instead.'; }
+      });
+    }
+  }
+  if (!customElements.get('tui-el-artifact')) customElements.define('tui-el-artifact', ElementsRecipe);
+</script>

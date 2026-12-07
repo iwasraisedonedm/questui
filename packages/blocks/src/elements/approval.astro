@@ -1,0 +1,29 @@
+---
+
+---
+<tui-el-approval class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Tool Approval</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<p>Proposed action: export a release summary.</p>
+<dl class="tui-flow"><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Tool</dt><dd class="break-words">export_summary</dd></div><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Destination</dt><dd class="break-words">Local preview</dd></div><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Changes</dt><dd class="break-words">None to the repository</dd></div></dl>
+<div class="tui-inline-flow"><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Approve preview</button><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Reject preview</button></div><p role="status" data-status class="text-terminal-muted">Awaiting decision.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Review a fixture action and explicitly record a local decision.</footer>
+</tui-el-approval>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const output = this.querySelector('[data-status]');
+      if(!output) return;
+      const controls = [...this.querySelectorAll<HTMLButtonElement>('[data-choice]')];
+      controls.forEach((button, index) => button.addEventListener('click', () => {
+        output.textContent = index === 0 ? 'Approved locally. No tool was run.' : 'Rejected locally. No tool was run.';
+        for(const control of controls) control.disabled = true;
+        output.setAttribute('tabindex', '-1'); (output as HTMLElement).focus();
+      }));
+    }
+  }
+  if (!customElements.get('tui-el-approval')) customElements.define('tui-el-approval', ElementsRecipe);
+</script>

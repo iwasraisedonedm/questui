@@ -1,0 +1,38 @@
+---
+
+---
+<tui-el-motion-panel class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Motion Panel</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Indicator <select class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"><option>Spinner</option><option>Matrix</option><option>Signal</option><option>Decode</option><option>Text reveal</option></select></label>
+<p class="border border-terminal-line p-2"><code data-frame aria-hidden="true">[|]</code></p>
+<div class="tui-inline-flow"><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Next frame</button><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Reset</button></div><p role="status" data-status class="text-terminal-muted">Spinner, frame 1 of 4.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Inspect bounded motion frames without flashing or automatic playback.</footer>
+</tui-el-motion-panel>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const patterns:Record<string,string[]>={
+        Spinner:['[|]','[/]','[-]','[\\]'],Matrix:['····','+···','++··','+++·'],
+        Signal:['|···','||··','|||·','||||'],Decode:['????','R???','RE??','READY'],
+        'Text reveal':['V','Ve','Veri','Verified']
+      };
+      const choose=this.querySelector('select'), frame=this.querySelector('[data-frame]'), output=this.querySelector('[data-status]');
+      const [next,reset]=this.querySelectorAll('button');
+      if(!choose||!frame||!output) return;
+      let step=0;
+      const render=()=>{
+        const values=patterns[choose.value]??patterns.Spinner;
+        frame.textContent=values[step];
+        output.textContent=choose.value+', frame '+(step+1)+' of '+values.length+'.';
+      };
+      next?.addEventListener('click',()=>{step=(step+1)%4;render();});
+      reset?.addEventListener('click',()=>{step=0;render();});
+      choose.addEventListener('change',()=>{step=0;render();});
+    }
+  }
+  if (!customElements.get('tui-el-motion-panel')) customElements.define('tui-el-motion-panel', ElementsRecipe);
+</script>

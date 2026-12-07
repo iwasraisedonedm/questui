@@ -1,0 +1,27 @@
+---
+
+---
+<tui-el-token-budget class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Token Budget</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<dl class="tui-flow"><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Input</dt><dd class="break-words">1,408</dd></div><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Output</dt><dd class="break-words">640</dd></div><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Total</dt><dd class="break-words">2,048</dd></div></dl>
+<label>Budget <select class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"><option value="4096">4,096</option><option value="8192">8,192</option><option value="16384">16,384</option></select></label>
+<progress class="w-full accent-terminal-accent" aria-label="Token usage" value="2048" max="4096"></progress><p role="status" data-status class="text-terminal-muted">2,048 tokens remaining.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Inspect exact usage and adjust an illustrative budget.</footer>
+</tui-el-token-budget>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const select=this.querySelector('select'), meter=this.querySelector('progress'), output=this.querySelector('[data-status]');
+      select?.addEventListener('change', () => {
+        const budget=Number(select.value);
+        if(meter) meter.max=budget;
+        if(output) output.textContent=new Intl.NumberFormat('en-US').format(budget-2048)+' tokens remaining.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-token-budget')) customElements.define('tui-el-token-budget', ElementsRecipe);
+</script>

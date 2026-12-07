@@ -1,0 +1,26 @@
+---
+
+---
+<tui-el-file-card class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">File Card</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<div data-file><dl class="tui-flow"><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">File</dt><dd class="break-words">release-notes.txt</dd></div><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Access</dt><dd class="break-words">Local sample</dd></div></dl>
+<div class="tui-inline-flow"><a download="release-notes.txt" class="underline min-h-8" href="data:text/plain,Release%20checks%20complete.">Download sample</a><button type="button" data-act class="tui-action min-h-8 px-2 border border-terminal-control-line">Remove from preview</button></div></div>
+<p role="status" data-status class="text-terminal-muted">1 file in preview.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Download a local fixture or remove its preview.</footer>
+</tui-el-file-card>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const file=this.querySelector<HTMLElement>('[data-file]'), output=this.querySelector<HTMLElement>('[data-status]');
+      this.querySelector('button')?.addEventListener('click',()=>{
+        if(file) file.hidden=true;
+        if(output) { output.textContent='File removed from this preview.'; output.tabIndex=-1; output.focus(); }
+      });
+    }
+  }
+  if (!customElements.get('tui-el-file-card')) customElements.define('tui-el-file-card', ElementsRecipe);
+</script>

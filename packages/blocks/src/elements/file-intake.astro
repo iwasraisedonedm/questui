@@ -1,0 +1,50 @@
+---
+
+---
+<tui-el-file-intake class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">File Intake</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label data-drop class="grid min-w-0 grid-cols-1 gap-1 border border-terminal-line p-2">Choose or drop up to five files (maximum 5 MB each)
+  <input type="file" multiple class="min-h-8 w-full min-w-0 max-w-full" />
+</label>
+<label>Paste a file here <input data-paste type="text" readonly class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2" /></label>
+<progress value="0" max="1" aria-label="Files checked" class="w-full accent-terminal-accent"></progress>
+<ul role="list" data-files class="tui-flow" aria-label="File validation results"></ul><p role="status" data-status class="text-terminal-muted">No files selected.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Pick, drop, or paste files to validate locally; nothing uploads.</footer>
+</tui-el-file-intake>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const input=this.querySelector<HTMLInputElement>('input[type=file]'), drop=this.querySelector<HTMLLabelElement>('[data-drop]');
+      const paste=this.querySelector<HTMLInputElement>('[data-paste]'), files=this.querySelector('[data-files]');
+      const output=this.querySelector('[data-status]'), progress=this.querySelector('progress');
+      if(!input||!drop||!paste||!files||!output||!progress) return;
+      const receive=(incoming: FileList)=>{
+        files.replaceChildren();
+        let accepted=0;
+        for(const file of Array.from(incoming).slice(0,5)){
+          const valid=file.size<=5_000_000;
+          if(valid) accepted++;
+          const item=document.createElement('li');
+          item.className='break-all';
+          item.textContent=file.name+' · '+file.size.toLocaleString()+' bytes · '+(valid?'ready':'too large');
+          files.append(item);
+        }
+        progress.max=Math.max(1,Math.min(incoming.length,5)); progress.value=Math.min(incoming.length,5);
+        output.textContent=accepted+(accepted===1?' file ready locally.':' files ready locally.')+(incoming.length>5?' Only the first five were checked.':'');
+      };
+      input.addEventListener('change',()=>{if(input.files) receive(input.files);});
+      drop.addEventListener('dragover',event=>event.preventDefault());
+      drop.addEventListener('drop',event=>{
+        event.preventDefault(); if(event.dataTransfer?.files.length) receive(event.dataTransfer.files);
+      });
+      paste.addEventListener('paste',event=>{
+        if(event.clipboardData?.files.length){event.preventDefault();receive(event.clipboardData.files);}
+      });
+    }
+  }
+  if (!customElements.get('tui-el-file-intake')) customElements.define('tui-el-file-intake', ElementsRecipe);
+</script>

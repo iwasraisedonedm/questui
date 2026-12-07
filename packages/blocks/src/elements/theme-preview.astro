@@ -1,0 +1,27 @@
+---
+
+---
+<tui-el-theme-preview class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Theme Preview</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Preview palette <select class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"><option value="tokyo-night-dark">Tokyo Night</option><option value="tokyo-night-light">Tokyo Light</option></select></label>
+<div data-palette data-tui-theme="tokyo-night-dark" class="border border-terminal-line bg-terminal-bg p-2 text-terminal-text tui-flow">
+<p class="text-terminal-accent">SYSTEM / PREVIEW</p><p>Body text and <strong>strong text</strong>.</p><p class="text-terminal-muted">Muted metadata · fixture only.</p></div>
+<p role="status" data-status class="text-terminal-muted">Tokyo Night selected.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Switch the existing quesTUI palette on this sample only.</footer>
+</tui-el-theme-preview>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const select=this.querySelector('select'), palette=this.querySelector<HTMLElement>('[data-palette]'), output=this.querySelector('[data-status]');
+      select?.addEventListener('change',()=>{
+        if(palette) palette.dataset.tuiTheme=select.value;
+        if(output) output.textContent=(select.selectedOptions[0]?.textContent??'Palette')+' selected locally.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-theme-preview')) customElements.define('tui-el-theme-preview', ElementsRecipe);
+</script>
