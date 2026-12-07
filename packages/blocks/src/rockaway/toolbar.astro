@@ -1,0 +1,21 @@
+---
+import Toolbar from '../../../ui/src/components/Toolbar.astro';
+import Button from '../../../ui/src/components/Button.astro';
+---
+
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg font-mono text-sm" data-tui-cells aria-label="Toolbar specimen">
+  <header class="border-b border-terminal-line bg-terminal-panel px-2 py-1 text-xs text-terminal-muted">NAVIGATION / TOOLBAR</header>
+  <div class="tui-flow min-w-0 p-2"><form data-rk-action class="tui-flow"><Toolbar label="Capture commands" navigation="roving" justify="start"><Button size="sm" type="submit" value="Opened capture.">Open</Button><Button size="sm" type="submit" value="Manifest copied in sample." variant="outline">Copy</Button><Button size="sm" type="submit" value="Manifest checked." variant="outline">Verify</Button></Toolbar><details class="border border-terminal-line p-2"><summary>More commands</summary><div class="tui-inline-flow"><Button size="sm" type="submit" value="Job queued.">Queue sample</Button><Button size="sm" type="submit" value="Draft archived locally." variant="outline">Archive draft</Button></div></details><p role="status">Workspace ready.</p></form></div>
+</section>
+
+<script>
+for (const form of document.querySelectorAll<HTMLFormElement>('[data-rk-action]')) {
+  if (form.dataset.sampleBound) continue;
+  form.dataset.sampleBound = 'true';
+  form.addEventListener('submit',(event)=>{
+    event.preventDefault();
+    const message=form.querySelector('[role="status"]');
+    if(message && event.submitter instanceof HTMLButtonElement) message.textContent=event.submitter.value;
+  });
+}
+</script>

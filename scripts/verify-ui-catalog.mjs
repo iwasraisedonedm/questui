@@ -1,3 +1,4 @@
+import { rockawayRecipes } from '../packages/blocks/src/rockaway/catalog.mjs';
 import { textualWidgets } from '../packages/blocks/src/textual/catalog.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -14,7 +15,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -68,6 +69,19 @@ for (const { id, reference, registryUrl, screenshot } of textual) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/textual/' + id + '.astro' && content.trim()), id);
 }
 
+const rockaway = items(byCategory.get('rockaway'));
+assert.equal(rockaway.length, 46);
+assert.equal(rockawayRecipes.filter(({ section }) => section === 'Compositions').length, 7);
+equalIds(rockaway.map(({ id }) => id), rockawayRecipes.map(({ slug }) => slug));
+equalIds(registry.items.filter(({ name }) => name.startsWith('rockaway-')).map(({ name }) => name), rockawayRecipes.map(({ resource }) => resource));
+for (const { id, reference, registryUrl, screenshot } of rockaway) {
+  const recipe = rockawayRecipes.find(({ slug }) => slug === id);
+  assert.equal(reference, recipe.source);
+  assert.equal(screenshot, '/catalog-visuals/rockaway/' + id + '.webp');
+  const manifest = readJson(registryUrl.slice(1));
+  assert.equal(manifest.meta.docsUrl, '/rockaway/' + id + '/');
+  assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/rockaway/' + id + '.astro' && content.trim()), id);
+}
 const htmlCache = new Map();
 const local = (url) => {
   assert.match(url, /^\/(?!\/)/);

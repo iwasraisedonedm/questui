@@ -1,0 +1,23 @@
+---
+import FieldsetFrame from '../../../ui/src/components/FieldsetFrame.astro';
+import Input from '../../../ui/src/components/Input.astro';
+import Button from '../../../ui/src/components/Button.astro';
+const id = 'rk-form-' + crypto.randomUUID();
+---
+
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg font-mono text-sm" data-tui-cells aria-label="Form specimen">
+  <header class="border-b border-terminal-line bg-terminal-panel px-2 py-1 text-xs text-terminal-muted">INPUT / FORM</header>
+  <div class="tui-flow min-w-0 p-2"><form data-rk-action class="tui-flow"><FieldsetFrame legend="CAPTURE INTAKE"><div class="grid items-center gap-2 p-2 sm:grid-cols-[15ch_minmax(0,1fr)]"><label for={id+'-relay'}>Relay</label><Input id={id+'-relay'} name="relay" required placeholder="north-07" /><label for={id+'-window'}>Window</label><Input id={id+'-window'} type="number" name="window" min="1" max="60" value="12" /></div></FieldsetFrame><div><Button type="submit" size="sm" value="Sample intake validated.">Validate intake</Button></div><p role="status" class="text-xs">No changes have been saved.</p></form></div>
+</section>
+
+<script>
+for (const form of document.querySelectorAll<HTMLFormElement>('[data-rk-action]')) {
+  if (form.dataset.sampleBound) continue;
+  form.dataset.sampleBound = 'true';
+  form.addEventListener('submit',(event)=>{
+    event.preventDefault();
+    const message=form.querySelector('[role="status"]');
+    if(message && event.submitter instanceof HTMLButtonElement) message.textContent=event.submitter.value;
+  });
+}
+</script>

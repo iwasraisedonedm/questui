@@ -1,0 +1,216 @@
+---
+import RockawayKeys from './RockawayKeys.astro';
+import Button from '../../../ui/src/components/Button.astro';
+const files = [
+  { path: 'src/relay.ts', from: 'const sampleWindow = 8;', to: 'const sampleWindow = 12;', initial: false },
+  { path: 'src/metrics.ts', from: 'export const units = "raw";', to: 'export const units = "ms";', initial: true },
+  { path: 'README.md', from: 'Run the receiver.', to: 'Dry-run the receiver before export.', initial: false },
+];
+const uid = 'rk-git-' + crypto.randomUUID();
+---
+
+<RockawayKeys label="Git workbench shortcuts">
+  <rockaway-git class="tui-contract rock-git block min-w-0 border border-terminal-line bg-terminal-panel text-sm">
+    <header class="flex flex-wrap justify-between gap-2 border-b border-terminal-line bg-terminal-raised px-3 py-2">
+      <strong class="text-terminal-accent">RELAY / GIT WORKBENCH</strong><span class="text-terminal-muted">main · sample repository</span>
+    </header>
+    <div data-git-tabs class="git-tabs border-b border-terminal-line px-2 py-1" aria-label="Visible workspace pane">
+      {['Files','Diff','Commit'].map((label) => <button class="tui-dev-button" type="button" data-git-tab={label.toLowerCase()} aria-pressed={label === 'Files'}>{label}</button>)}
+    </div>
+    <div class="git-panes" data-git-active="files">
+      <section class="git-pane min-w-0" data-git-pane="files" aria-label="Changed files">
+        <h3 class="git-title">WORKING TREE</h3>
+        <div class="p-2">
+          <details open>
+            <summary class="cursor-pointer">src/</summary>
+            <ul class="ms-2 border-s border-terminal-line ps-2">
+              {files.filter((file) => file.path.startsWith('src/')).map((file, index) => <li>
+                <button type="button" class="git-file" data-file={file.path} data-before={file.from} data-after={file.to} data-staged={file.initial ? 'true' : 'false'} aria-pressed={index === 0}><span data-file-mark class="text-terminal-accent">{file.initial ? 'S' : 'M'}</span> {file.path.slice(4)}</button>
+              </li>)}
+            </ul>
+          </details>
+          <ul>
+            {files.filter((file) => !file.path.startsWith('src/')).map((file) => <li>
+              <button type="button" class="git-file" data-file={file.path} data-before={file.from} data-after={file.to} data-staged="false" aria-pressed="false"><span data-file-mark class="text-terminal-accent">M</span> {file.path}</button>
+            </li>)}
+          </ul>
+          <p class="mt-2 text-xs text-terminal-muted">M modified · S staged</p>
+        </div>
+      </section>
+      <section class="git-pane min-w-0" data-git-pane="diff" aria-label="Current diff">
+        <h3 class="git-title break-all">DIFF / <span data-file-path>{files[0].path}</span></h3>
+        <div class="grid min-w-0 gap-2 p-2">
+          <pre class="m-0 min-w-0 whitespace-pre-wrap break-words text-terminal-danger" data-file-before>{'− ' + files[0].from}</pre>
+          <pre class="m-0 min-w-0 whitespace-pre-wrap break-words text-terminal-success" data-file-after>{'+ ' + files[0].to}</pre>
+          <div class="flex flex-wrap gap-2" data-diff-actions>
+            <Button size="sm" variant="outline" data-git-stage data-rock-key="alt+s" data-rock-key-label="Stage or unstage the current file" aria-pressed="false">Stage file</Button>
+            <Button size="sm" variant="quiet" data-git-discard data-rock-key="alt+backspace" data-rock-key-label="Review discard">Discard…</Button>
+          </div>
+        </div>
+      </section>
+      <section class="git-pane min-w-0" data-git-pane="commit" aria-label="Commit staged files">
+        <h3 class="git-title">COMMIT / <span data-stage-count>1 staged</span></h3>
+        <form data-git-form class="grid gap-2 p-2">
+          <label class="grid gap-1"><span>Commit message</span><input class="tui-contract-control w-full" data-git-message required maxlength="80" autocomplete="off" placeholder="Summarize the staged change" /></label>
+          <Button type="submit" size="sm" data-git-commit data-rock-key="mod+enter" data-rock-key-label="Commit staged changes">Commit staged</Button>
+        </form>
+        <h4 class="border-t border-terminal-line px-2 py-1 text-xs text-terminal-muted">LOCAL HISTORY</h4>
+        <ol class="grid gap-1 break-words p-2 text-xs" data-git-history><li>91c2e0a · Initialize sample receiver</li></ol>
+      </section>
+    </div>
+    <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-terminal-line bg-terminal-raised px-2 py-1">
+      <p role="status" data-git-status class="text-xs">Sample worktree ready.</p>
+      <Button size="xs" variant="quiet" data-git-help data-rock-key="?" data-rock-key-label="Open shortcut help">? Keys</Button>
+    </footer>
+    <dialog data-git-dialog class="git-dialog" aria-labelledby={uid + '-discard'}>
+      <form method="dialog" class="grid gap-2 p-3">
+        <h3 id={uid + '-discard'} class="font-semibold">Discard sample changes?</h3>
+        <p data-discard-content class="break-all">This removes the selected sample diff.</p>
+        <div class="flex flex-wrap gap-2">
+          <Button size="sm" variant="secondary" type="submit" value="cancel" autofocus>Cancel</Button>
+          <Button size="sm" variant="danger" type="submit" value="discard">Discard changes</Button>
+        </div>
+      </form>
+    </dialog>
+    <dialog data-git-help-dialog class="git-dialog" aria-labelledby={uid + '-keys'}>
+      <div class="grid gap-3 p-3"><h3 id={uid + '-keys'} class="font-semibold">Workbench keys</h3>
+        <dl data-rock-keys-help class="grid grid-cols-[max-content_1fr] gap-x-2 gap-y-1"></dl>
+        <form method="dialog"><Button type="submit" size="sm" variant="secondary">Close</Button></form>
+      </div>
+    </dialog>
+  </rockaway-git>
+</RockawayKeys>
+
+<style>
+  .rock-git { container-type: inline-size; }
+  .git-title { border-block-end: 1px solid var(--tui-line); padding: .4rem .5rem; font-size: .75rem; }
+  .git-file { text-align: start; width: 100%; padding: .25rem; }
+  .git-file[aria-pressed="true"], .git-tabs [aria-pressed="true"] { background: var(--tui-raised); color: var(--tui-accent); text-decoration: underline; }
+  .git-file:focus-visible { outline: 2px solid var(--tui-accent); outline-offset: -2px; }
+  .git-panes { display: grid; grid-template-columns: minmax(10ch,1fr) minmax(18ch,2fr) minmax(17ch,2fr); }
+  .git-pane + .git-pane { border-inline-start: 1px solid var(--tui-line); }
+  .git-tabs { display: none; }
+  .git-dialog { box-sizing: border-box; margin: auto; max-inline-size: min(35rem, calc(100% - 1rem)); color: var(--tui-fg); background: var(--tui-panel); border: 1px solid var(--tui-control-line); }
+  .git-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+  @container (width < calc(60ch - 0.05px)) {
+    .git-tabs { display: flex; flex-wrap: wrap; gap: .25rem; }
+    .git-panes { grid-template-columns: minmax(0,1fr); }
+    .git-pane + .git-pane { border-inline-start: 0; }
+    .git-panes[data-git-active='files'] > :not([data-git-pane='files']),
+    .git-panes[data-git-active='diff'] > :not([data-git-pane='diff']),
+    .git-panes[data-git-active='commit'] > :not([data-git-pane='commit']) { display: none; }
+  }
+</style>
+
+<script>
+  class RockawayGit extends HTMLElement {
+    #stop?: AbortController;
+    connectedCallback() {
+      const fileButtons = [...this.querySelectorAll<HTMLButtonElement>('[data-file]')];
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[data-git-tab]')];
+      const diff = this.querySelector<HTMLElement>('[data-git-active]');
+      const stage = this.querySelector<HTMLButtonElement>('[data-git-stage]');
+      const discard = this.querySelector<HTMLButtonElement>('[data-git-discard]');
+      const dialog = this.querySelector<HTMLDialogElement>('[data-git-dialog]');
+      const help = this.querySelector<HTMLDialogElement>('[data-git-help-dialog]');
+      const form = this.querySelector<HTMLFormElement>('[data-git-form]');
+      const message = this.querySelector<HTMLInputElement>('[data-git-message]');
+      const log = this.querySelector<HTMLOListElement>('[data-git-history]');
+      const commit = this.querySelector<HTMLButtonElement>('[data-git-commit]');
+      if (!diff || !stage || !discard || !dialog || !help || !form || !message || !log || !commit) return;
+      this.#stop = new AbortController();
+      const opts = { signal: this.#stop.signal };
+      let current = fileButtons[0];
+      let pending: HTMLButtonElement | undefined;
+      let serial = 1;
+      const live = (selector: string, value: string) => {
+        const node = this.querySelector(selector);
+        if (node) node.textContent = value;
+      };
+      const available = () => fileButtons.filter((file) => !file.closest('li')?.hidden);
+      const staged = () => available().filter((file) => file.dataset.staged === 'true');
+      const render = () => {
+        if (!current || !available().includes(current)) current = available()[0];
+        for (const file of fileButtons) {
+          file.setAttribute('aria-pressed', String(file === current));
+          const mark = file.querySelector('[data-file-mark]');
+          if (mark) mark.textContent = file.dataset.staged === 'true' ? 'S' : 'M';
+        }
+        const activeStage = current?.dataset.staged === 'true';
+        stage.setAttribute('aria-pressed', String(activeStage));
+        stage.textContent = activeStage ? 'Unstage file' : 'Stage file';
+        stage.disabled = discard.disabled = !current;
+        commit.disabled = !staged().length;
+        live('[data-file-path]', current?.dataset.file ?? 'No modified files');
+        live('[data-file-before]', current ? '− ' + current.dataset.before : 'Worktree clear.');
+        live('[data-file-after]', current ? '+ ' + current.dataset.after : '');
+        live('[data-stage-count]', staged().length + ' staged');
+      };
+      const pane = (name: string) => {
+        diff.dataset.gitActive = name;
+        for (const button of tabs) button.setAttribute('aria-pressed', String(button.dataset.gitTab === name));
+      };
+      const hide = (button: HTMLButtonElement) => {
+        const row = button.closest('li');
+        if (row) row.hidden = true;
+      };
+      for (const tab of tabs) tab.addEventListener('click', () => pane(tab.dataset.gitTab ?? 'files'), opts);
+      for (const file of fileButtons) {
+        file.addEventListener('focus', () => { current = file; render(); }, opts);
+        file.addEventListener('click', () => {
+          current = file;
+          render();
+          if (tabs[0]?.getClientRects().length) { pane('diff'); stage.focus(); }
+        }, opts);
+        file.addEventListener('keydown', (event) => {
+          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+          const rows = available().filter((button) => button.getClientRects().length);
+          const index = rows.indexOf(file) + (event.key === 'ArrowDown' ? 1 : -1);
+          if (rows[index]) { event.preventDefault(); rows[index].focus(); }
+        }, opts);
+      }
+      stage.addEventListener('click', () => {
+        if (!current) return;
+        current.dataset.staged = current.dataset.staged === 'true' ? 'false' : 'true';
+        live('[data-git-status]', (current.dataset.staged === 'true' ? 'Staged ' : 'Unstaged ') + current.dataset.file);
+        render();
+      }, opts);
+      discard.addEventListener('click', () => {
+        pending = current;
+        if (!pending) return;
+        live('[data-discard-content]', 'Remove changes to ' + pending.dataset.file + ' from the sample?');
+        dialog.returnValue = '';
+        dialog.showModal();
+      }, opts);
+      dialog.addEventListener('close', () => {
+        const removing = dialog.returnValue === 'discard' && pending;
+        if (removing) {
+          hide(removing);
+          live('[data-git-status]', 'Discarded ' + removing.dataset.file);
+          render();
+          pane('files');
+          (current ?? tabs[0])?.focus();
+        } else discard.focus();
+        pending = undefined;
+      }, opts);
+      this.querySelector('[data-git-help]')?.addEventListener('click', () => help.showModal(), opts);
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const selected = staged();
+        const subject = message.value.trim();
+        if (!selected.length || !subject) { message.focus(); return; }
+        const row = document.createElement('li');
+        row.textContent = 'local-' + String(serial++).padStart(2, '0') + ' · ' + subject + ' (' + selected.length + ')';
+        log.prepend(row);
+        selected.forEach(hide);
+        message.value = '';
+        live('[data-git-status]', 'Committed ' + selected.length + ' sample file(s).');
+        render();
+        message.focus();
+      }, opts);
+      render();
+    }
+    disconnectedCallback() { this.#stop?.abort(); }
+  }
+  if (!customElements.get('rockaway-git')) customElements.define('rockaway-git', RockawayGit);
+</script>

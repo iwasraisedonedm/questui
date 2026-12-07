@@ -1,5 +1,6 @@
 import components from '../../../public/component-catalog.json';
 import screenshots from './screenshots.json';
+import { rockawayRecipes } from '../registry-rockaway.mjs';
 import { textualWidgets } from '../registry-textual.mjs';
 import { typeuiTerminal } from '../registry-typeui.mjs';
 import { blocks } from '../../../../../packages/blocks/src/catalog.mjs';
@@ -278,6 +279,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/textual/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'rockaway',
+    'Rockaway',
+    'All 39 documented components and seven compositions, rebuilt in native Astro using quesTUI styling.',
+    '/catalog/rockaway/',
+    rockawayRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/rockaway/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),

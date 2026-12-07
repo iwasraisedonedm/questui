@@ -1,0 +1,87 @@
+---
+interface Props { label: string }
+const { label } = Astro.props;
+---
+
+<rockaway-keys aria-label={label} class="block">
+  <slot />
+</rockaway-keys>
+
+<script>
+  class RockawayKeys extends HTMLElement {
+    #stop?: AbortController;
+    #prefix = '';
+    #until = 0;
+
+    connectedCallback() {
+      this.#stop = new AbortController();
+      const options = { signal: this.#stop.signal };
+      this.addEventListener('keydown', this.onKey, options);
+      this.addEventListener('focusout', (event) => {
+        if (!(event.relatedTarget instanceof Node) || !this.contains(event.relatedTarget)) this.#prefix = '';
+      }, options);
+      for (const list of this.querySelectorAll<HTMLElement>('[data-rock-keys-help]')) {
+        const scope = list.closest('[data-rock-key-scope]') ?? this;
+        const bindings = [...scope.querySelectorAll<HTMLButtonElement>('button[data-rock-key]')].filter((button) =>
+          (button.closest('[data-rock-key-scope]') ?? this) === scope && button.closest('rockaway-keys') === this
+        );
+        list.replaceChildren(...bindings.flatMap((button) => {
+          const spec = (button.dataset.rockKey ?? '').trim();
+          const label = button.dataset.rockKeyLabel ?? button.textContent?.trim() ?? '';
+          const key = document.createElement('kbd');
+          key.textContent = spec;
+          const term = document.createElement('dt');
+          const detail = document.createElement('dd');
+          term.append(key);
+          detail.textContent = label;
+          if (!spec.includes(' ')) {
+            button.setAttribute('aria-keyshortcuts', spec.split('+').map((part) => ({
+              mod: /Mac|iPhone|iPad/.test(navigator.platform) ? 'Meta' : 'Control',
+              alt: 'Alt', ctrl: 'Control', shift: 'Shift', space: 'Space', enter: 'Enter',
+              backspace: 'Backspace',
+            })[part] ?? part.toUpperCase()).join('+'));
+          }
+          return [term, detail];
+        }));
+      }
+    }
+
+    disconnectedCallback() { this.#stop?.abort(); this.#prefix = ''; }
+
+    onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat || !(event.target instanceof HTMLElement)
+        || event.target.closest('rockaway-keys') !== this) return;
+      const { target } = event;
+      const dialogs = [...this.querySelectorAll<HTMLDialogElement>('dialog:modal')];
+      if (dialogs.length && !dialogs.some((dialog) => dialog.contains(target))) return;
+      const chord = event.ctrlKey || event.metaKey || event.altKey;
+      if (!chord && target.closest('input,select,textarea,[contenteditable]:not([contenteditable="false"])')) {
+        this.#prefix = '';
+        return;
+      }
+      if (!chord && (event.key === 'Enter' || event.key === ' ') && target.closest('button,a[href],summary')) return;
+      if (!chord && event.key.length === 1 && target.closest('[role="tree"],[role="listbox"],[role="menu"]')) return;
+      const key = event.key === ' ' ? 'space' : event.key.toLowerCase();
+      const signature = [(event.ctrlKey || event.metaKey) && 'mod', event.altKey && 'alt', event.shiftKey && key.length > 1 && 'shift', key].filter(Boolean).join('+');
+      const scope = target.closest('[data-rock-key-scope]');
+      const modal = target.closest('dialog:modal');
+      const bindings = [...(scope ?? this).querySelectorAll<HTMLButtonElement>('button[data-rock-key]:not(:disabled)')].filter((button) =>
+        button.closest('rockaway-keys') === this && button.closest('[data-rock-key-scope]') === scope &&
+        button.closest('dialog:modal') === modal && button.getClientRects().length > 0
+      );
+      const now = performance.now();
+      const spec = this.#prefix && now < this.#until ? this.#prefix + ' ' + signature : signature;
+      this.#prefix = '';
+      const exact = bindings.find((button) => button.dataset.rockKey === spec);
+      if (exact) {
+        event.preventDefault();
+        exact.click();
+      } else if (bindings.some((button) => button.dataset.rockKey?.startsWith(signature + ' '))) {
+        event.preventDefault();
+        this.#prefix = signature;
+        this.#until = now + 1000;
+      }
+    };
+  }
+  if (!customElements.get('rockaway-keys')) customElements.define('rockaway-keys', RockawayKeys);
+</script>
