@@ -1,3 +1,4 @@
+import { bubbleTeaRecipes } from '../registry-bubble-tea.mjs';
 import components from '../../../public/component-catalog.json';
 import screenshots from './screenshots.json';
 import { lipGlossRecipes } from '../registry-lip-gloss.mjs';
@@ -310,6 +311,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/lip-gloss/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'bubble-tea',
+    'Bubble Tea',
+    'All 65 pinned Bubble Tea examples, rebuilt in native Astro with the quesTUI theme.',
+    '/catalog/bubble-tea/',
+    bubbleTeaRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/bubble-tea/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),

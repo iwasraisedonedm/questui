@@ -1,3 +1,4 @@
+import { emitBubbleTeaRecipe, bubbleTeaRecipes } from '../../lib/registry-bubble-tea.mjs';
 import { blocks, blockDescriptor } from '../../lib/registry-blocks.mjs';
 import { registryComponents } from '../../lib/registry-components';
 import { registryStyles } from '../../lib/registry-styles';
@@ -38,6 +39,10 @@ export async function GET() {
     const item = await emitLipGlossRecipe(root, recipe, names);
     return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
   }));
+  const bubbleTea = await Promise.all(bubbleTeaRecipes.map(async (recipe) => {
+    const item = await emitBubbleTeaRecipe(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }));
   const items = [
     {
       name: 'theme',
@@ -66,6 +71,7 @@ export async function GET() {
     ...textual,
     ...rockaway,
     ...lipGloss,
+    ...bubbleTea,
     ...illustrationPlates.map(illustrationPlateDescriptor),
     ...widgets,
   ];

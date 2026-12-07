@@ -100,6 +100,7 @@ writeFileSync(
     '- [Textual widget studies and code](/catalog/textual/)',
     '- [Rockaway component and composition studies](/catalog/rockaway/)',
     '- [Lip Gloss native Astro examples](/catalog/lip-gloss/)',
+    '- [Bubble Tea native Astro examples](/catalog/bubble-tea/)',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',

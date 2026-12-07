@@ -1,0 +1,139 @@
+---
+import StudyFrame from './StudyFrame.astro';
+interface Props { mode: string; title: string; summary: string }
+const {mode,title,summary} = Astro.props;
+const h = 12, w = 30;
+const pixel = ['cellbuffer','doom-fire','space','splash','canvas'].includes(mode);
+const art: Record<string,string> = {
+  'canvas':'Three-pane grid with overlapping signal, mask and relay layers.',
+  'cellbuffer':'Cell array with a moving diamond marker.',
+  'doom-fire':'Heat field with an illuminated base and rising embers.',
+  'space':'Starfield with a planet and orbiting specks.',
+  'splash':'Full-grid emblem with an expanding perimeter.',
+};
+const tones = ['var(--tui-bg)','var(--tui-line)','var(--tui-muted)','var(--tui-accent)','var(--tui-success)','var(--tui-warning)','var(--tui-danger)','var(--tui-fg)'];
+function cell(x:number,y:number) {
+  if (mode==='cellbuffer') return Math.abs(x-5)+Math.abs(y-5)===3?3:(x%5===0&&y%3===0?1:0);
+  if (mode==='doom-fire') return y>=8+((x*11)%7)/2?6:y>=5+(x*5)%7?5:(x*y)%17===0&&y>2?1:0;
+  if (mode==='space') {const dist=(x-18)**2+(y-5)**2*2.2;return dist<13?(x<17?3:4):((x*17+y*31)%23===0?7:0);}
+  if (mode==='splash') return Math.abs(x-14)+Math.abs(y-5)*2===9?3:x>=12&&x<=16&&y>=4&&y<=6?4:0;
+  return x>=16&&x<=27&&y>=2&&y<=9?(x===16||x===27||y===2||y===9?4:0):x>=2&&x<=18&&y>=1&&y<=8?(x===2||x===18||y===1||y===8?3:0):0;
+}
+---
+<StudyFrame {title} {summary} section="CANVAS / PRESENTATION">
+  <bubble-canvas class="tui-flow block min-w-0" data-mode={mode}>
+    {pixel&&<figure class="tui-flow">
+      <svg viewBox={'0 0 '+w+' '+h} role="img" aria-label={art[mode]} shape-rendering="crispEdges" class="block w-full max-w-2xl border border-terminal-line">
+        {Array.from({length:h*w},(_,i)=><rect x={i%w} y={Math.floor(i/w)} width="1" height="1" fill={tones[cell(i%w,Math.floor(i/w))]} />)}
+      </svg>
+      <figcaption class="tui-type-meta text-terminal-muted">{art[mode]}</figcaption>
+    </figure>}
+    {mode==='canvas'&&<label class="grid gap-1">Visible layers <select class="tui-contract-control" data-layer><option value="all">Signal + relay</option><option value="signal">Signal only</option><option value="relay">Relay only</option></select></label>}
+    {mode==='eyes'&&<svg viewBox="0 0 160 55" role="img" aria-label="Two illustrated eyes that can look left, ahead, or right" class="block w-full max-w-md border border-terminal-line bg-terminal-bg text-terminal-accent" fill="none" stroke="currentColor">
+      <rect x="20" y="12" width="50" height="30"/><rect x="90" y="12" width="50" height="30"/>
+      <rect data-pupil x="40" y="20" width="10" height="14" fill="currentColor"/><rect data-pupil x="110" y="20" width="10" height="14" fill="currentColor"/>
+    </svg>}
+    {mode==='eyes'&&<div class="flex flex-wrap gap-2">{['Left','Center','Right','Blink'].map((v,i)=><button class="tui-dev-button" type="button" data-eye={i}>{v}</button>)}</div>}
+    {mode==='colorprofile'&&<div class="tui-flow">
+      <label class="grid gap-1">Simulated color profile <select class="tui-contract-control" data-color><option>True color</option><option>ANSI 256</option><option>ANSI 16</option><option>Monochrome</option></select></label>
+      <div class="grid grid-cols-4 gap-1">{tones.slice(2).map((tone,i)=><div class="grid gap-1"><span data-swatch class="block h-6 border border-terminal-line" aria-hidden="true" style={'background:'+tone}></span><span class="tui-type-meta">Tone {i+1}</span></div>)}</div>
+    </div>}
+    {mode==='cursor-style'&&<div class="tui-flow">
+      <p class="border border-terminal-line bg-terminal-bg p-2">relay &gt; <span data-caret aria-hidden="true" class="text-terminal-accent">█</span></p>
+      <label class="grid gap-1">Preview cursor <select class="tui-contract-control" data-cursor><option>Block</option><option>Beam</option><option>Underline</option></select></label>
+    </div>}
+    {mode==='glamour'&&<div class="tui-flow">
+      <label class="grid gap-1">View <select class="tui-contract-control" data-format><option>Rendered guide</option><option>Markdown source</option></select></label>
+      <article data-formatted class="tui-flow border border-terminal-line p-2"><h3 class="tui-type-label text-terminal-accent">Relay quickstart</h3><p>Check the local <strong>fixture</strong> first.</p><ol class="list-decimal pl-5"><li>Open the workspace.</li><li>Inspect the capture.</li></ol><blockquote class="border-s border-terminal-line ps-2">No remote calls required.</blockquote></article>
+      <pre hidden data-markdown class="whitespace-pre-wrap break-words border border-terminal-line p-2">{'# Relay quickstart\n\nCheck the local **fixture** first.\n\n1. Open the workspace.\n2. Inspect the capture.\n\n> No remote calls required.'}</pre>
+    </div>}
+    {mode==='simple'&&<div class="tui-flow"><p class="border border-terminal-line p-2 text-terminal-accent" data-count aria-label="Seconds remaining">5</p><button class="tui-dev-button" type="button" data-countdown>Start countdown</button></div>}
+    {pixel&&mode!=='canvas'&&<div class="flex flex-wrap gap-2">
+      <button class="tui-dev-button" type="button" data-step>Step frame</button><button class="tui-dev-button" type="button" data-run aria-pressed="false">Play frames</button>
+    </div>}
+    <p role="status" data-status class="min-h-[1lh] text-terminal-muted">{pixel?'Frame 1 · paused.':'Ready.'}</p>
+  </bubble-canvas>
+</StudyFrame>
+
+<script>
+const canvasTones=['var(--tui-bg)','var(--tui-line)','var(--tui-muted)','var(--tui-accent)','var(--tui-success)','var(--tui-warning)','var(--tui-danger)','var(--tui-fg)'];
+class BubbleCanvas extends HTMLElement {
+  private abort?:AbortController;
+  private timer=0;
+  connectedCallback(){
+    this.abort?.abort(); this.abort=new AbortController();
+    const listen={signal:this.abort.signal};
+    const one=<T extends HTMLElement>(q:string)=>this.querySelector<T>(q);
+    const mode=this.dataset.mode;
+    const status=(s:string)=>{const e=one('[data-status]');if(e)e.textContent=s;};
+    const cells=[...this.querySelectorAll<SVGRectElement>('svg rect')];
+    let frame=0;
+    const draw=(layer='all')=>{
+      for(const [i,el] of cells.entries()){
+        const x=i%30,y=Math.floor(i/30);
+        let t=0;
+        if(mode==='cellbuffer')t=Math.abs(x-(5+frame%20))+Math.abs(y-5)===3?3:x%5===0&&y%3===0?1:0;
+        else if(mode==='doom-fire')t=y>=8+((x*11+frame)%7)/2?6:y>=5+(x*5+frame*3)%7?5:((x*y+frame)%17===0&&y>2?1:0);
+        else if(mode==='space'){
+          const dist=(x-18)**2+(y-5)**2*2.2;
+          t=dist<13?(x<17?3:4):(x*17+y*31+frame)%23===0?7:0;
+        }else if(mode==='splash')t=Math.abs(x-14)+Math.abs(y-5)*2===9+frame%5?3:x>=12&&x<=16&&y>=4&&y<=6?4:0;
+        else if(mode==='canvas'){
+          const signal=layer!=='relay'&&x>=2&&x<=18&&y>=1&&y<=8&&(x===2||x===18||y===1||y===8);
+          const relay=layer!=='signal'&&x>=16&&x<=27&&y>=2&&y<=9;
+          t=relay?(x===16||x===27||y===2||y===9?4:0):signal?3:0;
+        }
+        el.setAttribute('fill',canvasTones[t]);
+      }
+    };
+    const run=one<HTMLButtonElement>('[data-run]');
+    const next=()=>{frame++;draw();};
+    const pause=()=>{clearInterval(this.timer);if(run){run.textContent='Play frames';run.setAttribute('aria-pressed','false');}};
+    one('[data-step]')?.addEventListener('click',()=>{pause();next();status('Frame '+(frame+1)+' · paused.');},listen);
+    run?.addEventListener('click',()=>{
+      if(run.getAttribute('aria-pressed')==='true'){pause();status('Frame '+(frame+1)+' · paused.');return;}
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){next();status('Frame '+(frame+1)+' · manual step for reduced motion.');return;}
+      run.setAttribute('aria-pressed','true');run.textContent='Pause frames';
+      status('Playing frames.');next();this.timer=window.setInterval(next,400);
+    },listen);
+    const layer=one<HTMLSelectElement>('[data-layer]');
+    layer?.addEventListener('change',()=>{draw(layer.value);status(layer.selectedOptions[0].text+' visible.');},listen);
+    const pupils=[...this.querySelectorAll<SVGRectElement>('[data-pupil]')];
+    for(const button of this.querySelectorAll<HTMLButtonElement>('[data-eye]'))button.addEventListener('click',()=>{
+      const n=Number(button.dataset.eye);
+      pupils.forEach((el,i)=>{el.setAttribute('x',String(40+70*i+(n===0?-10:n===2?10:0)));el.setAttribute('y',n===3?'26':'20');el.setAttribute('height',n===3?'2':'14');});
+      status(n===3?'Eyes briefly closed.':'Gaze: '+button.textContent+'.');
+      window.clearTimeout(this.timer);
+      if(n===3)this.timer=window.setTimeout(()=>{pupils.forEach(el=>{el.setAttribute('y','20');el.setAttribute('height','14');});status('Eyes open.');},280);
+    },listen);
+    const color=one<HTMLSelectElement>('[data-color]');
+    color?.addEventListener('change',()=>{
+      const limited=[[2,3,4,5,6,7],[2,3,3,5,6,7],[1,2,3,5,6,7],[1,2,2,7,7,7]][color.selectedIndex];
+      this.querySelectorAll<HTMLElement>('[data-swatch]').forEach((el,i)=>el.style.background=canvasTones[limited[i]]);
+      status(color.value+' fixture profile.'); 
+    },listen);
+    const cursor=one<HTMLSelectElement>('[data-cursor]');
+    cursor?.addEventListener('change',()=>{const caret=one('[data-caret]');if(caret)caret.textContent=['█','▏','_'][cursor.selectedIndex];status(cursor.value+' cursor preview.');},listen);
+    const format=one<HTMLSelectElement>('[data-format]');
+    format?.addEventListener('change',()=>{
+      const render=one('[data-formatted]'),source=one('[data-markdown]');
+      if(render&&source){render.hidden=format.selectedIndex!==0;source.hidden=format.selectedIndex===0;}
+      status(format.value+'.');
+    },listen);
+    const count=one('[data-count]');
+    const countdown=one<HTMLButtonElement>('[data-countdown]');
+    countdown?.addEventListener('click',()=>{
+      let n=5;
+      if(count)count.textContent=String(n);
+      status('Countdown running.');
+      countdown.disabled=true;
+      this.timer=window.setInterval(()=>{
+        n--;if(count)count.textContent=String(n);
+        if(n===0){clearInterval(this.timer);countdown.disabled=false;status('Countdown finished.');}
+      },1000);
+    },listen);
+  }
+  disconnectedCallback(){this.abort?.abort();clearTimeout(this.timer);}
+}
+if(!customElements.get('bubble-canvas'))customElements.define('bubble-canvas',BubbleCanvas);
+</script>

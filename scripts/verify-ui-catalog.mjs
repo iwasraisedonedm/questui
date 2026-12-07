@@ -1,3 +1,4 @@
+import { bubbleTeaRecipes } from '../packages/blocks/src/bubble-tea/catalog.mjs';
 import { lipGlossRecipes } from '../packages/blocks/src/lip-gloss/catalog.mjs';
 import { rockawayRecipes } from '../packages/blocks/src/rockaway/catalog.mjs';
 import { textualWidgets } from '../packages/blocks/src/textual/catalog.mjs';
@@ -16,7 +17,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -95,6 +96,19 @@ for (const { id, reference, registryUrl, screenshot } of lipGloss) {
   const manifest = readJson(registryUrl.slice(1));
   assert.equal(manifest.meta.docsUrl, '/lip-gloss/' + id + '/');
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/lip-gloss/' + id + '.astro' && content.trim()), id);
+}
+const bubbleTea = items(byCategory.get('bubble-tea'));
+assert.equal(bubbleTea.length, 65);
+assert.equal(new Set(bubbleTeaRecipes.map(({ source }) => source)).size, 65);
+equalIds(bubbleTea.map(({ id }) => id), bubbleTeaRecipes.map(({ slug }) => slug));
+equalIds(registry.items.filter(({ name }) => name.startsWith('bubble-tea-')).map(({ name }) => name), bubbleTeaRecipes.map(({ resource }) => resource));
+for (const { id, reference, registryUrl, screenshot } of bubbleTea) {
+  const recipe = bubbleTeaRecipes.find(({ slug }) => slug === id);
+  assert.equal(reference, recipe.source);
+  assert.equal(screenshot, '/catalog-visuals/bubble-tea/' + id + '.webp');
+  const manifest = readJson(registryUrl.slice(1));
+  assert.equal(manifest.meta.docsUrl, '/bubble-tea/' + id + '/');
+  assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/bubble-tea/' + id + '.astro' && content.trim()), id);
 }
 
 const htmlCache = new Map();
