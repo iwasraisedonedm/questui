@@ -1,3 +1,4 @@
+import { chartGalleryRecipes } from '../packages/blocks/src/chart-gallery/catalog.mjs';
 import { tuiRsRecipes } from '../packages/blocks/src/tui-rs/catalog.mjs';
 import { promptuiRecipes } from '../packages/blocks/src/promptui/catalog.mjs';
 import { webtuiRecipes } from '../packages/blocks/src/webtui/catalog.mjs';
@@ -26,7 +27,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl', 'termcn', 'webtui', 'promptui', 'tui-rs'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl', 'termcn', 'webtui', 'promptui', 'tui-rs', 'chart-gallery'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -236,6 +237,19 @@ for (const { id, reference, registryUrl, screenshot } of tuiRs) {
   assert.equal(manifest.meta.docsUrl, '/tui-rs/' + id + '/');
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/tui-rs/' + id + '.astro' && content.trim()), id);
 }
+const chartGallery = items(byCategory.get('chart-gallery'));
+assert.equal(chartGallery.length, 24);
+assert.equal(new Set(chartGalleryRecipes.map(({ source }) => source)).size, 24);
+equalIds(chartGallery.map(({ id }) => id), chartGalleryRecipes.map(({ slug }) => slug));
+equalIds(registry.items.filter(({ name }) => name.startsWith('chart-gallery-')).map(({ name }) => name), chartGalleryRecipes.map(({ resource }) => resource));
+for (const { id, reference, registryUrl, screenshot } of chartGallery) {
+  const recipe = chartGalleryRecipes.find(({ slug }) => slug === id);
+  assert.equal(reference, recipe.source);
+  assert.equal(screenshot, '/catalog-visuals/chart-gallery/' + id + '.webp');
+  const manifest = readJson(registryUrl.slice(1));
+  assert.equal(manifest.meta.docsUrl, '/chart-gallery/' + id + '/');
+  assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/chart-gallery/' + id + '.astro' && content.trim()), id);
+}
 
 const htmlCache = new Map();
 const local = (url) => {
@@ -281,6 +295,16 @@ assert.equal(tuiRsCoverage.counterparts.length,10);
 equalIds(tuiRsCoverage.patterns.map(({id})=>id),tuiRsRecipes.map(({slug})=>slug));
 assert.equal(new Set(tuiRsCoverage.counterparts.map(({id})=>id)).size,10);
 for (const {preview,registry:install,screenshot} of [...tuiRsCoverage.patterns,...tuiRsCoverage.counterparts]) {
+  local(preview);
+  local(install);
+  local(screenshot);
+}
+const nativeCharts=readJson('chart-gallery-coverage.json');
+assert.equal(nativeCharts.groups.length,45);
+assert.equal(nativeCharts.groups.filter(({kind})=>kind==='native').length,24);
+assert.equal(new Set(nativeCharts.groups.flatMap(({examples})=>examples)).size,331);
+assert.equal(nativeCharts.groups.map(({examples})=>examples.length).reduce((a,b)=>a+b,0),331);
+for (const {preview,registry:install,screenshot} of nativeCharts.groups) {
   local(preview);
   local(install);
   local(screenshot);

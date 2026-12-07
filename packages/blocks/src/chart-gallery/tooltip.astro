@@ -1,0 +1,50 @@
+---
+import PlotFrame from './PlotFrame.astro';
+const rows=[['Mon',41],['Tue',50],['Wed',45],['Thu',64],['Fri',58],['Sat',76]] as [string,number][];
+const xpos=(i:number)=>35+i*58;
+const ypos=(n:number)=>130-n;
+---
+<chart-gallery-tooltip>
+  <PlotFrame title="Chart Tooltip" description="Hover a chart point or move the native cursor with the arrow keys. The same value appears in the callout." headings={['Day','Jobs']} {rows}>
+    <svg aria-hidden="true" viewBox="0 0 360 160" class="block w-full font-mono">
+      <path d="M35 30H325M35 80H325M35 130H325" stroke="var(--tui-line)" fill="none" />
+      <polyline points={rows.map((r,i)=>xpos(i)+','+ypos(r[1])).join(' ')} stroke="var(--tui-accent)" stroke-width="2" fill="none" />
+      <line data-crosshair x1="35" x2="35" y1="26" y2="130" stroke="var(--tui-warning)" stroke-dasharray="3 3" />
+      {rows.map(([day,n],i)=><g>
+        <circle cx={xpos(i)} cy={ypos(n)} r="4" fill="var(--tui-accent)" />
+        <rect x={xpos(i)-20} y="12" width="40" height="120" fill="transparent" data-index={i} />
+        <text x={xpos(i)} y="148" text-anchor="middle" font-size="10" fill="var(--tui-muted)">{day}</text>
+      </g>)}
+    </svg>
+    <div data-cursor hidden class="grid gap-1 border-t border-terminal-line p-2">
+      <label class="grid gap-1 text-xs">Inspect point <input type="range" min="0" max="5" value="0" class="accent-terminal-accent" /></label>
+      <output class="border-s border-terminal-accent bg-terminal-bg p-2 text-xs" data-readout>Mon / 41 jobs</output>
+    </div>
+  </PlotFrame>
+</chart-gallery-tooltip>
+<script>
+  class ChartGalleryTooltip extends HTMLElement {
+    connectedCallback(){
+      const range=this.querySelector<HTMLInputElement>('input'), panel=this.querySelector<HTMLElement>('[data-cursor]');
+      const cursor=this.querySelector('[data-crosshair]'), out=this.querySelector('[data-readout]');
+      const spots=[...this.querySelectorAll<SVGElement>('[data-index]')];
+      const rows=this.querySelectorAll<HTMLTableRowElement>('tbody tr');
+      if(!range||!panel?.hidden||!out||!cursor)return;
+      const show=(i:number)=>{
+        const row=rows[i];
+        if(!row)return;
+        const text=row.cells[0].textContent+' / '+row.cells[1].textContent+' jobs';
+        out.textContent=text;range.setAttribute('aria-valuetext',text);
+        range.value=String(i);
+        cursor.setAttribute('x1',String(35+i*58));cursor.setAttribute('x2',String(35+i*58));
+      };
+      range.addEventListener('input',()=>show(range.valueAsNumber));
+      for(const spot of spots){
+        const select=()=>show(Number(spot.dataset.index));
+        spot.addEventListener('pointerenter',select);spot.addEventListener('click',select);
+      }
+      panel.hidden=false;show(0);
+    }
+  }
+  if(!customElements.get('chart-gallery-tooltip'))customElements.define('chart-gallery-tooltip',ChartGalleryTooltip);
+</script>

@@ -1,0 +1,59 @@
+---
+import PlotFrame from './PlotFrame.astro';
+const initial=[32,45,38,52,45,60,56,63,53,67,59,72];
+const headings=['Sample','Jobs'];
+const rows=initial.map((value,i)=>[i+1,value]);
+const plot=(series:number[])=>series.map((v,i)=>(25+i*28)+','+(133-v*1.14)).join(' ');
+---
+<chart-gallery-live>
+  <PlotFrame title="Live Line Chart" description="A bounded live sample stream with play, pause and single-step. Values are generated locally." {headings} {rows}>
+    <svg aria-hidden="true" viewBox="0 0 360 160" class="block w-full">
+      <path d="M25 19H333M25 76H333M25 133H333" stroke="var(--tui-line)" fill="none" />
+      <polyline data-track points={plot(initial)} stroke="var(--tui-accent)" stroke-width="2" fill="none" />
+      <text x="25" y="151" font-size="10" fill="var(--tui-muted)">ROLLING WINDOW / 12 SAMPLES</text>
+    </svg>
+    <div hidden data-controls class="flex flex-wrap items-center gap-2 border-t border-terminal-line p-2">
+      <button type="button" class="tui-dev-button min-h-8" data-toggle>Play stream</button>
+      <button type="button" class="tui-dev-button min-h-8" data-step>Step sample</button>
+      <span data-readout class="text-xs text-terminal-muted">Latest / 72 jobs</span>
+    </div>
+    <p role="status" class="sr-only" data-announcement>Stream paused.</p>
+  </PlotFrame>
+</chart-gallery-live>
+<script>
+  class ChartGalleryLive extends HTMLElement {
+    private timer?:number;
+    private lifecycle?:AbortController;
+    connectedCallback(){
+      if(this.lifecycle)return;
+      const path=this.querySelector('polyline'), toggler=this.querySelector<HTMLButtonElement>('[data-toggle]');
+      const step=this.querySelector<HTMLButtonElement>('[data-step]'), output=this.querySelector('[data-readout]');
+      const live=this.querySelector('[data-announcement]'), controls=this.querySelector<HTMLElement>('[data-controls]');
+      const rows=[...this.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+      if(!path||!toggler||!step||!output||!live||!controls||rows.length!==12)return;
+      const signal=(this.lifecycle=new AbortController()).signal;
+      let seq=rows.map(row=>Number(row.cells[1]?.textContent)), tick=12;
+      const sample=()=>{
+        const value=Math.max(12,Math.min(95,Math.round(54+Math.sin(tick*.73)*22+Math.cos(tick*.31)*12)));
+        tick++;
+        seq=[...seq.slice(1),value];
+        path.setAttribute('points',seq.map((v,i)=>(25+i*28)+','+(133-v*1.14)).join(' '));
+        output.textContent='Latest / '+value+' jobs';
+        rows.forEach((row,i)=>{row.cells[0].textContent=String(tick-11+i);row.cells[1].textContent=String(seq[i]);});
+        return value;
+      };
+      const pause=()=>{
+        window.clearInterval(this.timer);this.timer=undefined;toggler.textContent='Play stream';
+      };
+      toggler.addEventListener('click',()=>{
+        if(this.timer!==undefined){pause();live.textContent='Stream paused.';return;}
+        this.timer=window.setInterval(sample,850);toggler.textContent='Pause stream';live.textContent='Stream playing.';
+      },{signal});
+      step.addEventListener('click',()=>{pause();live.textContent='Stepped to '+sample()+' jobs.';},{signal});
+      document.addEventListener('visibilitychange',()=>{if(document.hidden&&this.timer!==undefined){pause();live.textContent='Stream paused.';}},{signal});
+      controls.hidden=false;
+    }
+    disconnectedCallback(){window.clearInterval(this.timer);this.timer=undefined;this.lifecycle?.abort();this.lifecycle=undefined;}
+  }
+  if(!customElements.get('chart-gallery-live'))customElements.define('chart-gallery-live',ChartGalleryLive);
+</script>
