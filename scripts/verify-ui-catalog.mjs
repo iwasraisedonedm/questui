@@ -188,8 +188,8 @@ for (const { id, reference, registryUrl, screenshot } of srcl) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/srcl/' + id + '.astro' && content.trim()), id);
 }
 const termcn = items(byCategory.get('termcn'));
-assert.equal(termcn.length, 16);
-assert.equal(new Set(termcnRecipes.map(({ source }) => source)).size, 16);
+assert.equal(termcn.length, 29);
+assert.equal(new Set(termcnRecipes.map(({ source }) => source)).size, 29);
 equalIds(termcn.map(({ id }) => id), termcnRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('termcn-')).map(({ name }) => name), termcnRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of termcn) {
@@ -240,8 +240,8 @@ for (const { id, reference, registryUrl, screenshot } of tuiRs) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/tui-rs/' + id + '.astro' && content.trim()), id);
 }
 const chartGallery = items(byCategory.get('chart-gallery'));
-assert.equal(chartGallery.length, 99);
-assert.equal(new Set(chartGalleryRecipes.map(({ source }) => source)).size, 99);
+assert.equal(chartGallery.length, 140);
+assert.equal(new Set(chartGalleryRecipes.map(({ source }) => source)).size, 140);
 equalIds(chartGallery.map(({ id }) => id), chartGalleryRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('chart-gallery-')).map(({ name }) => name), chartGalleryRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of chartGallery) {
@@ -289,6 +289,15 @@ const termcnCoverage = readJson('termcn/coverage.json');
 assert.equal(termcnCoverage.registry.length,179);
 assert.equal(termcnCoverage.registry.filter(({registry})=>registry).length,179);
 assert.equal(termcnCoverage.examples.length,172);
+const termcnGradients = termcnRecipes.filter(({ section }) => section === 'Visual examples');
+assert.equal(termcnGradients.length, 13);
+for (const { slug, resource } of termcnGradients) {
+  const example = termcnCoverage.examples.find(entry => entry.id === slug);
+  assert.equal(example?.preview, '/termcn/' + slug + '/');
+  assert.equal(example?.registry, '/r/' + resource + '.json');
+  assert.equal(example?.screenshot, '/catalog-visuals/termcn/' + slug + '.webp');
+}
+
 assert.equal(new Set(termcnCoverage.registry.map(({id})=>id)).size,179);
 assert.equal(new Set(termcnCoverage.examples.map(({id})=>id)).size,172);
 assert.equal(termcnCoverage.registry.reduce((n,{engines})=>n+engines.length,0),344);
@@ -322,7 +331,7 @@ for (const {preview,registry:install,screenshot} of [...tuiRsCoverage.patterns,.
 }
 const nativeCharts=readJson('chart-gallery-coverage.json');
 assert.equal(nativeCharts.groups.length,45);
-assert.equal(nativeCharts.variants.length,75);
+assert.equal(nativeCharts.variants.length,116);
 const chartExampleIds = new Set(nativeCharts.groups.flatMap(({examples})=>examples));
 for (const variant of nativeCharts.variants) {
   assert.ok(chartExampleIds.has(variant.slug),variant.slug);
