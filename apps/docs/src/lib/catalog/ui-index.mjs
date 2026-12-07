@@ -1,3 +1,4 @@
+import { tuiRsRecipes } from '../registry-tui-rs.mjs';
 import { promptuiRecipes } from '../registry-promptui.mjs';
 import { webtuiRecipes } from '../registry-webtui.mjs';
 import { termcnRecipes } from '../registry-termcn.mjs';
@@ -454,6 +455,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/promptui/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'tui-rs',
+    'tui-rs',
+    'Coverage of all 20 documented TuiRs components and two native CSS-first workbench recipes.',
+    '/catalog/tui-rs/',
+    tuiRsRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/tui-rs/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),

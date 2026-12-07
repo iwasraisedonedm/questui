@@ -1,0 +1,31 @@
+---
+const id='tui-rs-layout-'+crypto.randomUUID();
+---
+<section class="layout-example tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Responsive Layout</h2>
+  <p class="tui-type-meta text-terminal-muted">Three rows with fixed header and status chrome. Wider panes can split the middle region into columns.</p>
+  <fieldset class="tui-inline-flow"><legend class="tui-type-label mb-1">Arrangement</legend>
+    <label class="flex min-h-8 cursor-pointer items-center gap-2"><input type="radio" name={id} value="rows" checked class="accent-terminal-accent" /> Rows</label>
+    <label class="flex min-h-8 cursor-pointer items-center gap-2"><input type="radio" name={id} value="columns" class="accent-terminal-accent" /> Split middle</label>
+  </fieldset>
+  <div class="grid min-w-0 border border-terminal-line">
+    <div class="border-b border-terminal-line bg-terminal-raised p-2 text-xs font-semibold">01 / HEADER</div>
+    <div class="layout-middle min-w-0">
+      <section class="grid gap-1 p-2"><h3 class="tui-type-label text-terminal-accent">02 / QUEUE</h3><p>14 records waiting</p></section>
+      <section class="grid gap-1 p-2"><h3 class="tui-type-label text-terminal-accent">03 / WORKERS</h3><p>3 workers ready</p></section>
+    </div>
+    <div class="border-t border-terminal-line bg-terminal-raised p-2 text-xs">04 / STATUS · READY</div>
+  </div>
+</section>
+<style>
+  .layout-example { container: tui-rs-layout / inline-size; }
+  .layout-middle { display:grid; }
+  .layout-middle > section + section { border-block-start:var(--tui-geometry-border) solid var(--tui-line); }
+  @container tui-rs-layout (min-width:25rem) {
+    .layout-example:has(input[value=columns]:checked) .layout-middle { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+    .layout-example:has(input[value=columns]:checked) .layout-middle > section + section {
+      border-block-start:0;
+      border-inline-start:var(--tui-geometry-border) solid var(--tui-line);
+    }
+  }
+</style>

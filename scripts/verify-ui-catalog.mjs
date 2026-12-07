@@ -1,3 +1,4 @@
+import { tuiRsRecipes } from '../packages/blocks/src/tui-rs/catalog.mjs';
 import { promptuiRecipes } from '../packages/blocks/src/promptui/catalog.mjs';
 import { webtuiRecipes } from '../packages/blocks/src/webtui/catalog.mjs';
 import { termcnRecipes } from '../packages/blocks/src/termcn/catalog.mjs';
@@ -25,7 +26,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl', 'termcn', 'webtui', 'promptui'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl', 'termcn', 'webtui', 'promptui', 'tui-rs'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -222,6 +223,19 @@ for (const { id, reference, registryUrl, screenshot } of promptui) {
   assert.equal(manifest.meta.docsUrl, '/promptui/' + id + '/');
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/promptui/' + id + '.astro' && content.trim()), id);
 }
+const tuiRs = items(byCategory.get('tui-rs'));
+assert.equal(tuiRs.length, 6);
+assert.equal(new Set(tuiRsRecipes.map(({ source }) => source)).size, 6);
+equalIds(tuiRs.map(({ id }) => id), tuiRsRecipes.map(({ slug }) => slug));
+equalIds(registry.items.filter(({ name }) => name.startsWith('tui-rs-')).map(({ name }) => name), tuiRsRecipes.map(({ resource }) => resource));
+for (const { id, reference, registryUrl, screenshot } of tuiRs) {
+  const recipe = tuiRsRecipes.find(({ slug }) => slug === id);
+  assert.equal(reference, recipe.source);
+  assert.equal(screenshot, '/catalog-visuals/tui-rs/' + id + '.webp');
+  const manifest = readJson(registryUrl.slice(1));
+  assert.equal(manifest.meta.docsUrl, '/tui-rs/' + id + '/');
+  assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/tui-rs/' + id + '.astro' && content.trim()), id);
+}
 
 const htmlCache = new Map();
 const local = (url) => {
@@ -257,6 +271,16 @@ assert.equal(new Set(webtuiCoverage.components.map(({id})=>id)).size,20);
 equalIds(webtuiCoverage.patterns.map(({id})=>id), webtuiRecipes.map(({slug})=>slug));
 assert.equal(webtuiCoverage.exclusions.length,7);
 for (const {preview, registry:install, screenshot} of [...webtuiCoverage.components, ...webtuiCoverage.patterns]) {
+  local(preview);
+  local(install);
+  local(screenshot);
+}
+const tuiRsCoverage = readJson('tui-rs-coverage.json');
+assert.equal(tuiRsCoverage.patterns.length,6);
+assert.equal(tuiRsCoverage.counterparts.length,10);
+equalIds(tuiRsCoverage.patterns.map(({id})=>id),tuiRsRecipes.map(({slug})=>slug));
+assert.equal(new Set(tuiRsCoverage.counterparts.map(({id})=>id)).size,10);
+for (const {preview,registry:install,screenshot} of [...tuiRsCoverage.patterns,...tuiRsCoverage.counterparts]) {
   local(preview);
   local(install);
   local(screenshot);

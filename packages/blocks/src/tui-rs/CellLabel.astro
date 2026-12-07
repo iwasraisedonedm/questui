@@ -1,0 +1,15 @@
+---
+interface Props { text:string; columns?:number; }
+const {text,columns=16}=Astro.props;
+const width=Number.isFinite(columns)?Math.min(80,Math.max(4,Math.round(columns))):16;
+---
+<span class="cell-label block min-w-0 border border-terminal-line bg-terminal-raised px-2 py-1 text-xs" style={'--tui-rs-label-width:'+width+'ch'} title={text}>{text}</span>
+<style>
+  .cell-label {
+    inline-size:calc(var(--tui-rs-label-width) + var(--tui-space-4));
+    max-inline-size:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+</style>

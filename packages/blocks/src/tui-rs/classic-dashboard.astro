@@ -1,0 +1,82 @@
+---
+import Tabs from '../../../ui/src/components/Tabs.astro';
+import Progress from '../../../ui/src/components/Progress.astro';
+import Table from '../../../ui/src/components/Table.astro';
+
+const tabs=[
+  {id:'graphs',label:'Graphs',content:'Graph and log fixtures'},
+  {id:'servers',label:'Servers',content:'Server and map fixtures'},
+  {id:'colors',label:'Colors',content:'Semantic color grid'},
+];
+const runs=[21,38,32,48,42,57,51,33,43,64,58,72];
+const logs=[
+  ['14:21','INFO','Worker pool ready'],
+  ['14:22','WARN','Queue is above target'],
+  ['14:23','INFO','Snapshot verified'],
+];
+const nodes=[
+  {name:'West',state:'Ready',region:'North America',point:[54,42]},
+  {name:'Central',state:'Busy',region:'Europe',point:[130,40]},
+  {name:'East',state:'Ready',region:'East Asia',point:[209,46]},
+];
+const colors=[
+  {label:'Canvas',class:'bg-terminal-bg text-terminal-fg'},
+  {label:'Panel',class:'bg-terminal-panel text-terminal-fg'},
+  {label:'Raised',class:'bg-terminal-raised text-terminal-fg'},
+  {label:'Accent',class:'bg-terminal-bg text-terminal-accent'},
+  {label:'Success',class:'bg-terminal-bg text-terminal-success'},
+  {label:'Warning',class:'bg-terminal-bg text-terminal-warning'},
+  {label:'Danger',class:'bg-terminal-bg text-terminal-danger'},
+  {label:'Muted',class:'bg-terminal-bg text-terminal-muted'},
+];
+---
+<section class="tui-contract tui-frame tui-frame--workspace tui-flow grid min-w-0" data-tui-cells>
+  <h2 class="tui-frame-title tui-type-heading">Classic Dashboard</h2>
+  <div class="flex flex-wrap justify-between gap-2 border border-terminal-line bg-terminal-bg p-2">
+    <strong class="tui-type-label text-terminal-accent">Operations / Overview</strong>
+    <span class="tui-type-meta text-terminal-muted">LOCAL FIXTURES / 03 NODES</span>
+  </div>
+  <Tabs {tabs} appearance="boxed" label="Dashboard views">
+    <div slot="graphs" class="grid min-w-0 gap-3 pt-2 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <section class="tui-frame tui-frame--region tui-flow grid min-w-0">
+        <h3 class="tui-frame-title tui-type-heading">Graphs</h3>
+        <div class="grid gap-1 p-2"><p>Bundle verification / 64%</p><Progress label="Bundle verification" value={64} max={100} /></div>
+        <figure class="m-0 grid gap-2 border border-terminal-line bg-terminal-bg p-2">
+          <figcaption class="tui-type-label text-terminal-accent">Job throughput / 12 periods</figcaption>
+          <div aria-hidden="true" class="flex h-24 items-end gap-1 border-b border-terminal-line">
+            {runs.map(n=><span class="min-w-0 flex-1 bg-terminal-accent" style={`height:${n}%`}></span>)}
+          </div>
+          <details><summary class="min-h-8 cursor-pointer py-1 underline">Read sample values</summary><p class="break-words">{runs.join(', ')} jobs</p></details>
+        </figure>
+      </section>
+      <section class="tui-frame tui-frame--region tui-flow grid min-w-0">
+        <h3 class="tui-frame-title tui-type-heading">Logs</h3>
+        <ul role="list" class="grid divide-y divide-terminal-line bg-terminal-bg">
+          {logs.map(([time,level,message])=><li class="grid gap-1 p-2">
+            <p class="text-xs text-terminal-muted">{time} / <span class:list={[level==='WARN'?'text-terminal-warning':'text-terminal-accent']}>{level}</span></p>
+            <p>{message}</p>
+          </li>)}
+        </ul>
+      </section>
+    </div>
+    <div slot="servers" class="grid min-w-0 gap-3 pt-2 md:grid-cols-2">
+      <Table compact caption="Fleet inventory">
+        <thead><tr><th scope="col">Node</th><th scope="col">State</th></tr></thead>
+        <tbody>{nodes.map(({name,state})=><tr><th scope="row">{name}</th><td>{state}</td></tr>)}</tbody>
+      </Table>
+      <figure class="m-0 grid gap-2 border border-terminal-line bg-terminal-bg p-2">
+        <figcaption class="tui-type-label text-terminal-accent">World / schematic</figcaption>
+        <svg aria-hidden="true" viewBox="0 0 260 110" class="w-full bg-terminal-raised">
+          <path d="M0 35H260M0 65H260M0 95H260M40 0V110M90 0V110M140 0V110M190 0V110M240 0V110" class="stroke-terminal-line" />
+          <path d="M21 32l13-11 24-6 29 5 2 13-14 7-15 19-12-4-7-12-20-4z M62 58l17 3 16 12-5 13-14 17-9-9-3-18z M107 35l9-12 31-11 29 8 27-6 31 11 9 14-18 9-10 9-17 5-8 14-12-5-2-15-24-7-21 4-18-8z M113 51l25 2 14 13-10 24-16-5-10-14z M199 78l18-5 18 9-4 13-24 3-10-8z" class="fill-terminal-line" />
+          {nodes.map(({point})=><circle cx={point[0]} cy={point[1]} r="4" class="fill-terminal-accent stroke-terminal-fg" />)}
+        </svg>
+        <ul role="list" class="grid gap-1 text-xs">{nodes.map(({name,region})=><li>{name} / {region}</li>)}</ul>
+      </figure>
+    </div>
+    <div slot="colors" class="grid grid-cols-2 gap-2 pt-2 sm:grid-cols-4">
+      {colors.map(({label,class:classes})=><div class:list={['grid min-h-14 place-items-center border border-terminal-line px-1 text-center text-xs',classes]}>{label}</div>)}
+    </div>
+  </Tabs>
+  <p class="tui-status-strip block px-2 py-1 text-xs">Read-only sample data. No host or telemetry connection.</p>
+</section>
