@@ -7,6 +7,7 @@ import { illustrationPlates, illustrationPlateDescriptor } from '../../lib/regis
 import { indexWidget, widgetRecipes } from '../../lib/registry-widgets.mjs';
 import { resolve } from 'node:path';
 
+import { emitLipGlossRecipe, lipGlossRecipes } from '../../lib/registry-lip-gloss.mjs';
 import { emitRockawayRecipe, rockawayRecipes } from '../../lib/registry-rockaway.mjs';
 import { emitTextualRecipe, textualWidgets } from '../../lib/registry-textual.mjs';
 import { emitTypeuiRecipe, terminalRecipes } from '../../lib/registry-typeui.mjs';
@@ -31,6 +32,10 @@ export async function GET() {
   }));
   const rockaway = await Promise.all(rockawayRecipes.map(async (recipe) => {
     const item = await emitRockawayRecipe(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }));
+  const lipGloss = await Promise.all(lipGlossRecipes.map(async (recipe) => {
+    const item = await emitLipGlossRecipe(root, recipe, names);
     return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
   }));
   const items = [
@@ -60,6 +65,7 @@ export async function GET() {
     ...terminal,
     ...textual,
     ...rockaway,
+    ...lipGloss,
     ...illustrationPlates.map(illustrationPlateDescriptor),
     ...widgets,
   ];

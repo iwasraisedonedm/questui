@@ -1,0 +1,54 @@
+---
+const id = 'lip-canvas-' + crypto.randomUUID();
+---
+
+<lip-canvas class="canvas-study tui-contract block min-w-0 border border-terminal-line bg-terminal-bg" data-focus-layer="signal">
+  <header class="flex flex-wrap justify-between gap-2 border-b border-terminal-line bg-terminal-panel px-3 py-2 text-xs">
+    <strong class="text-terminal-accent">CANVAS / NIGHT RELAY</strong><span class="text-terminal-muted">03 PANELS · LOCAL STUDY</span>
+  </header>
+  <fieldset class="flex flex-wrap gap-x-3 gap-y-2 px-3 py-2 text-xs">
+    <legend class="px-1 text-terminal-muted">Highlight layer</legend>
+    {['Signal','Readout','Note'].map((name,n)=><label class="flex items-center gap-1"><input type="radio" name={id} value={name.toLowerCase()} class="accent-terminal-accent" checked={n===0} /> {name}</label>)}
+  </fieldset>
+  <div class="canvas-stack min-w-0 border-t border-terminal-line">
+    <section data-layer="signal" aria-label="Signal layer" class="signal-layer">
+      <h3>01 / Signal field</h3>
+      <svg viewBox="0 0 460 100" width="460" height="100" role="img" aria-label="Ten signal samples, climbing to a peak then returning to baseline">
+        <path d="M0 25H460M0 50H460M0 75H460M80 0V100M160 0V100M240 0V100M320 0V100M400 0V100" stroke="var(--tui-line)" fill="none"/>
+        <polyline points="0,75 38,72 76,77 114,64 152,70 190,51 228,60 266,31 304,45 342,14 380,53 420,65 460,72" fill="none" stroke="var(--tui-accent)" stroke-width="2"/>
+      </svg>
+      <p>CH 12 · SAMPLE WINDOW 14:36</p>
+    </section>
+    <section data-layer="readout" aria-label="Readout layer" class="readout-layer">
+      <h3>02 / Capture</h3>
+      <dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1"><dt>Frames</dt><dd>1,208</dd><dt>Dropped</dt><dd>3</dd><dt>State</dt><dd class="text-terminal-success">READY</dd></dl>
+    </section>
+    <section data-layer="note" aria-label="Operator note layer" class="note-layer">
+      <h3>03 / Handoff</h3>
+      <p>Check the manifest before archiving the sample.</p>
+    </section>
+  </div>
+</lip-canvas>
+<style>
+  .canvas-study { container-type:inline-size; }
+  .canvas-stack { display:grid; gap:.5rem; padding:.75rem; }
+  .canvas-stack section { min-width:0; border:1px solid var(--tui-line); background:var(--tui-panel); padding:.7rem; overflow-wrap:anywhere; }
+  .canvas-stack h3 { border-block-end:1px solid var(--tui-line); margin-block-end:.5rem; padding-block-end:.35rem; font-size:.75rem; font-weight:bold; }
+  .canvas-stack svg { display:block; height:auto; max-width:100%; }
+  .canvas-stack p,.canvas-stack dl { font-size:.75rem; }
+  [data-focus-layer="signal"] [data-layer="signal"],[data-focus-layer="readout"] [data-layer="readout"],[data-focus-layer="note"] [data-layer="note"] { border-color:var(--tui-accent); }
+  @container (width >= 42rem) {
+    .canvas-stack { grid-template-columns:repeat(12,minmax(0,1fr)); grid-template-rows:1.5rem auto 2.25rem auto; gap:0; }
+    .signal-layer { grid-area:1 / 1 / 4 / 9; z-index:1; }
+    .readout-layer { grid-area:2 / 9 / 4 / 13; margin-inline-start:-.6rem; margin-block-end:.85rem; z-index:2; }
+    .note-layer { grid-area:3 / 7 / 5 / 13; margin-block-start:1.95rem; z-index:3; }
+  }
+</style>
+<script>
+  class LipCanvas extends HTMLElement {
+    connectedCallback() { this.addEventListener('change',this.update); }
+    disconnectedCallback() { this.removeEventListener('change',this.update); }
+    update = (event: Event) => { if(event.target instanceof HTMLInputElement && event.target.checked) this.dataset.focusLayer = event.target.value; };
+  }
+  if(!customElements.get('lip-canvas')) customElements.define('lip-canvas',LipCanvas);
+</script>

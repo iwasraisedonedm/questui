@@ -1,0 +1,95 @@
+---
+interface Props { study: 'line' | 'plane' | 'brightness' | 'border'; live?: boolean }
+const { study, live = false } = Astro.props;
+const samples = Array.from({length:17},(_,n)=>Math.round(100*n/16));
+const id = 'lip-color-' + crypto.randomUUID();
+const set = [
+  {label:'Signal / Cool',from:'var(--tui-accent)',to:'var(--tui-success)'},
+  {label:'Alarm / Warm',from:'var(--tui-danger)',to:'var(--tui-warning)'},
+  {label:'Quiet / Contrast',from:'var(--tui-muted)',to:'var(--tui-fg)'},
+];
+---
+<lip-color class="color-study tui-flow block min-w-0" data-mode={study} data-running="false" style="--sweep:0deg;--intensity:80%;--stop-a:var(--tui-accent);--stop-b:var(--tui-success);--stop-c:var(--tui-danger);--stop-d:var(--tui-warning)">
+  {study==='line' && <div class="tui-flow">
+    {set.map(({from,to,label})=><figure class="tui-flow">
+      <figcaption>{label}</figcaption>
+      <div class="point-strip" aria-hidden="true" style={'--from:'+from+';--to:'+to}>
+        {samples.map((n)=><i style={'--n:'+n+'%'} />)}
+      </div>
+    </figure>)}
+  </div>}
+  {study==='plane' && <div class:list={['plane-set', live && 'is-live']}>
+    {(live?[{label:'Adjustable field',angle:0}]:[{label:'Horizontal / 0°',angle:0},{label:'Diagonal / 45°',angle:45},{label:'Vertical / 90°',angle:90},{label:'Reversed / 180°',angle:180}]).map(({label,angle})=><figure class="tui-flow">
+      <figcaption>{label}</figcaption><div class="color-plane" aria-hidden="true" style={live?undefined:'--sweep:'+angle+'deg'}></div>
+    </figure>)}
+  </div>}
+  {study==='brightness' && <div class="tui-flow">
+    {set.map(({from,label})=><figure class="tui-flow"><figcaption>{label.split(' / ')[0]}</figcaption>
+      <div class="point-strip" aria-hidden="true" style={'--source:'+from}>
+        {samples.map((n)=><i style={'--n:'+Math.abs(n-50)+'%;--end:'+ (n<50?'var(--tui-bg)':'var(--tui-fg)')} />)}
+      </div>
+    </figure>)}
+    <p class="text-xs text-terminal-muted">Darker ← base → lighter</p>
+  </div>}
+  {study==='border' && <div class="border-stage">
+    <section class="border-sample p-3" aria-label="Border color specimen"><h3>RELAY / EDGE SWEEP</h3><p class="text-xs text-terminal-muted">Watch the accents move around one continuous frame.</p></section>
+  </div>}
+  {live && <div class="flex flex-wrap items-end gap-3 border-t border-terminal-line pt-2">
+    {study==='plane' && <label for={id+'-angle'} class="grid gap-1">Angle <input id={id+'-angle'} data-angle type="range" min="0" max="360" step="5" value="0" class="max-w-full accent-terminal-accent" /></label>}
+    {study==='line' && <label for={id+'-strength'} class="grid gap-1">Color strength <input id={id+'-strength'} data-strength type="range" min="20" max="100" value="80" class="max-w-full accent-terminal-accent" /></label>}
+    {(study==='line'||study==='plane') && <label class="grid gap-1">Stops <select data-stops class="tui-contract-control"><option value="signal">Signal</option><option value="alarm">Alarm</option><option value="quiet">Quiet</option></select></label>}
+    {study==='border' && <button type="button" class="tui-dev-button" aria-pressed="false" data-spin>Animate border</button>}
+    <p class="text-xs text-terminal-muted" role="status" data-color-value>{study==='plane'?'0° · Signal stops':study==='line'?'80% · Signal stops':'Border motion paused.'}</p>
+  </div>}
+</lip-color>
+
+<style>
+  @property --lip-border-angle { syntax:"<angle>"; initial-value:0deg; inherits:false; }
+  .point-strip { display:grid; grid-template-columns:repeat(17,minmax(0,1fr)); height:1.1rem; border:1px solid var(--tui-line); }
+  .point-strip i { background:color-mix(in oklch,color-mix(in oklch,var(--to) var(--n),var(--from)) var(--intensity),var(--tui-bg)); }
+  [data-mode="brightness"] .point-strip i { background:color-mix(in oklch,var(--end) var(--n),var(--source)); }
+  [data-mode="line"]:has([data-stops]) figure:first-child .point-strip i { --from:var(--stop-a);--to:var(--stop-b); }
+  .plane-set { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.7rem; }
+  .plane-set.is-live { display:block; }
+  .color-plane { height:4.5rem; border:1px solid var(--tui-control-line); background:linear-gradient(calc(90deg + var(--sweep)), var(--stop-a), transparent 72%),linear-gradient(calc(15deg + var(--sweep)),var(--stop-b), var(--stop-c) 62%, var(--stop-d)); }
+  .is-live .color-plane { height:7rem; }
+  .border-stage { padding:3px; background:conic-gradient(from var(--lip-border-angle),var(--tui-accent),var(--tui-success),var(--tui-danger),var(--tui-accent)); }
+  .border-sample { background:var(--tui-panel); }
+  [data-running="true"] .border-stage { animation:lip-edge 5s linear infinite; }
+  @keyframes lip-edge { to { --lip-border-angle:360deg; } }
+  @media (prefers-reduced-motion:reduce) { [data-running="true"] .border-stage { animation:none; } }
+</style>
+<script>
+  class LipColor extends HTMLElement {
+    connectedCallback(){
+      this.addEventListener('input',this.render);
+      this.addEventListener('click',this.toggle);
+    }
+    disconnectedCallback(){
+      this.removeEventListener('input',this.render);
+      this.removeEventListener('click',this.toggle);
+    }
+    toggle = (event: MouseEvent)=>{
+      if(!(event.target instanceof HTMLButtonElement) || !event.target.matches('[data-spin]')) return;
+      const live = this.dataset.running !== 'true';
+      this.dataset.running = String(live);
+      event.target.setAttribute('aria-pressed',String(live));
+      const status = this.querySelector('[data-color-value]');
+      if(status) status.textContent=!live ? 'Border motion paused.' : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'Motion not shown: reduced motion is enabled.' : 'Border motion enabled.';
+    };
+    render = ()=>{
+      const angle = this.querySelector<HTMLInputElement>('[data-angle]');
+      const strength = this.querySelector<HTMLInputElement>('[data-strength]');
+      const select = this.querySelector<HTMLSelectElement>('[data-stops]');
+      const themes:Record<string,string[]> = {signal:['accent','success','danger','warning'],alarm:['warning','danger','accent','success'],quiet:['muted','fg','panel','line']};
+      const tokens = themes[select?.value ?? 'signal'] ?? themes.signal;
+      ['a','b','c','d'].forEach((key,n)=>this.style.setProperty('--stop-'+key,'var(--tui-'+tokens[n]+')'));
+      if(angle) this.style.setProperty('--sweep',angle.value+'deg');
+      if(strength) this.style.setProperty('--intensity',strength.value+'%');
+      const status = this.querySelector('[data-color-value]');
+      const label = select?.selectedOptions[0]?.textContent?.trim() ?? 'Signal';
+      if(status && (angle || strength)) status.textContent=(angle ? angle.value+'°' : strength?.value+'%')+' · '+label+' stops';
+    };
+  }
+  if(!customElements.get('lip-color')) customElements.define('lip-color',LipColor);
+</script>

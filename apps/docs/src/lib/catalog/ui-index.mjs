@@ -1,5 +1,6 @@
 import components from '../../../public/component-catalog.json';
 import screenshots from './screenshots.json';
+import { lipGlossRecipes } from '../registry-lip-gloss.mjs';
 import { rockawayRecipes } from '../registry-rockaway.mjs';
 import { textualWidgets } from '../registry-textual.mjs';
 import { typeuiTerminal } from '../registry-typeui.mjs';
@@ -294,6 +295,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/rockaway/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'lip-gloss',
+    'Lip Gloss',
+    'All 32 pinned Lip Gloss examples, rebuilt in native Astro with the quesTUI theme.',
+    '/catalog/lip-gloss/',
+    lipGlossRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/lip-gloss/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),

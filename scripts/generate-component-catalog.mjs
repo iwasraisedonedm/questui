@@ -99,6 +99,7 @@ writeFileSync(
     '- [TypeUI terminal studies and code](/catalog/typeui-terminal/)',
     '- [Textual widget studies and code](/catalog/textual/)',
     '- [Rockaway component and composition studies](/catalog/rockaway/)',
+    '- [Lip Gloss native Astro examples](/catalog/lip-gloss/)',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',

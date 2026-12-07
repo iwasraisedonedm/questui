@@ -1,0 +1,17 @@
+---
+const pieces:Record<string,[string,string]>={'0:4':['♚','Black king'],'1:2':['♟','Black pawn'],'1:5':['♟','Black pawn'],'2:7':['♜','Black rook'],'4:4':['♕','White queen'],'5:1':['♖','White rook'],'6:3':['♙','White pawn'],'7:6':['♔','White king']};
+---
+
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg font-mono text-sm" data-tui-cells aria-label="Chessboard Table specimen">
+  <header class="border-b border-terminal-line bg-terminal-panel px-2 py-1 text-xs text-terminal-muted">TABLE STUDY / CHESSBOARD TABLE</header>
+  <div class="tui-flow min-w-0 p-2"><table class="chess-board border-collapse" aria-label="Chessboard sample position"><caption class="text-start text-xs text-terminal-muted">LOCAL / CHECKPOINT BOARD</caption><thead><tr><td></td>{Array.from('ABCDEFGH').map((file)=><th scope="col">{file}</th>)}</tr></thead><tbody>{Array.from({length:8},(_,rank)=><tr><th scope="row">{8-rank}</th>{Array.from({length:8},(_,file)=>{const p=pieces[rank+':'+file];return <td data-square={(rank+file)%2===0?'light':'dark'}>{p?<span role="img" aria-label={p[1]}>{p[0]}</span>:<span class="sr-only">Empty</span>}</td>})}</tr>)}</tbody></table></div>
+</section>
+
+<style>
+.chess-board{max-inline-size:100%;color:var(--tui-fg)}
+.chess-board th{font-size:.7rem;font-weight:400;padding:.2rem}
+.chess-board td[data-square]{inline-size:clamp(1.25rem,6vw,2.5rem);block-size:clamp(1.25rem,6vw,2.5rem);text-align:center;border:1px solid var(--tui-line);font-size:1rem;}
+.chess-board [data-square="light"]{background:var(--tui-raised)}
+.chess-board [data-square="dark"]{background:var(--tui-bg)}
+.chess-board [role="img"]{color:var(--tui-accent)}
+</style>

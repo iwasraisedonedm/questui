@@ -8,6 +8,7 @@ import { emitRegistryModules } from '../../lib/registry-dependencies.mjs';
 import { emitReferenceVariant, variantRecipes } from '../../lib/registry-reference-variants.mjs';
 import { emitIllustrationPlate, illustrationPlates } from '../../lib/registry-illustration-plates.mjs';
 
+import { emitLipGlossRecipe, lipGlossRecipes } from '../../lib/registry-lip-gloss.mjs';
 import { emitRockawayRecipe, rockawayRecipes } from '../../lib/registry-rockaway.mjs';
 import { emitTextualRecipe, textualWidgets } from '../../lib/registry-textual.mjs';
 import { emitTypeuiRecipe, terminalRecipes } from '../../lib/registry-typeui.mjs';
@@ -19,6 +20,7 @@ export function getStaticPaths() {
     { params: { name: 'theme' } },
     ...blocks.map(({ name }) => ({ params: { name } })),
     ...widgetRecipes.map(({ name }) => ({ params: { name } })),
+    ...lipGlossRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...rockawayRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...textualWidgets.map(({ resource: name }) => ({ params: { name } })),
     ...terminalRecipes.map(({ resource: name }) => ({ params: { name } })),
@@ -30,6 +32,12 @@ export function getStaticPaths() {
 
 export async function GET({ params }: { params: { name?: string } }) {
   const name = params.name;
+  const lipGloss = lipGlossRecipes.find(({ resource }) => resource === name);
+  if (lipGloss) {
+    const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
+    const manifest = await emitLipGlossRecipe(resolve(process.cwd(), '../../'), lipGloss, names);
+    return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
+  }
   const rockaway = rockawayRecipes.find(({ resource }) => resource === name);
   if (rockaway) {
     const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));

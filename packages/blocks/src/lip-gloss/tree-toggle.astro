@@ -1,0 +1,18 @@
+---
+
+---
+
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg font-mono text-sm" data-tui-cells aria-label="Tree · Toggle Branches specimen">
+  <header class="border-b border-terminal-line bg-terminal-panel px-2 py-1 text-xs text-terminal-muted">TREE STUDY / TREE · TOGGLE BRANCHES</header>
+  <div class="tui-flow min-w-0 p-2"><div data-lip-tree class="tui-flow"><div class="tui-inline-flow"><button type="button" class="tui-dev-button" data-tree-expand>Expand all</button><button type="button" class="tui-dev-button" data-tree-collapse>Collapse all</button></div><details open><summary class="cursor-pointer">receiver/</summary><div class="ms-2 border-s border-terminal-line ps-2"><details><summary class="cursor-pointer">channels/</summary><ul class="ms-2 border-s border-terminal-line ps-2"><li>north-07</li><li>west-12</li></ul></details><details><summary class="cursor-pointer">archive/</summary><p class="ms-2">latest-manifest.json</p></details></div></details><p role="status" data-tree-status class="text-xs text-terminal-muted">Toggle a branch or use the controls.</p></div></div>
+</section>
+
+<script>
+for(const root of document.querySelectorAll('[data-lip-tree]')){
+  const branches=root.querySelectorAll('details');
+  const status=root.querySelector('[data-tree-status]');
+  const set=(open:boolean)=>{for(const branch of branches)branch.open=open;if(status)status.textContent=open?'All sample branches expanded.':'All sample branches collapsed.';};
+  root.querySelector('[data-tree-expand]')?.addEventListener('click',()=>set(true));
+  root.querySelector('[data-tree-collapse]')?.addEventListener('click',()=>set(false));
+}
+</script>

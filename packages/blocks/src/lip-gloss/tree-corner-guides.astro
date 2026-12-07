@@ -1,0 +1,23 @@
+---
+const groups = [
+  { name: 'Routes', rows: ['North field','West field'] },
+  { name: 'Archive', rows: ['Today','Yesterday'] },
+];
+---
+
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg font-mono text-sm" data-tui-cells aria-label="Tree with curved guides specimen">
+  <header class="border-b border-terminal-line bg-terminal-panel px-2 py-1 text-xs text-terminal-muted">TREE STUDY / CURVED GUIDES</header>
+  <div class="tui-flow min-w-0 p-2">
+    <ul class="curve-tree ms-1 grid gap-1">
+      {groups.map(({ name,rows }) => <li><details open><summary class="cursor-pointer">{name}</summary><ul class="ms-3 grid gap-1">
+        {rows.map((label) => <li><svg viewBox="0 0 12 12" aria-hidden="true" width="12" height="12"><path d="M1 0v4a5 5 0 0 0 5 5h6" fill="none" stroke="currentColor" /></svg>{label}</li>)}
+      </ul></details></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .curve-tree details ul{border-inline-start:1px solid var(--tui-line);padding-inline-start:.55rem}
+  .curve-tree details li{position:relative;padding-inline-start:.4rem}
+  .curve-tree svg{position:absolute;inset-inline-start:-.65rem;inset-block-start:0;color:var(--tui-accent)}
+</style>
