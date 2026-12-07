@@ -7,6 +7,7 @@ import { illustrationPlates, illustrationPlateDescriptor } from '../../lib/regis
 import { indexWidget, widgetRecipes } from '../../lib/registry-widgets.mjs';
 import { resolve } from 'node:path';
 
+import { emitTextualRecipe, textualWidgets } from '../../lib/registry-textual.mjs';
 import { emitTypeuiRecipe, terminalRecipes } from '../../lib/registry-typeui.mjs';
 
 export const prerender = true;
@@ -21,6 +22,10 @@ export async function GET() {
   }));
   const terminal = await Promise.all(terminalRecipes.map(async (recipe) => {
     const item = await emitTypeuiRecipe(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }));
+  const textual = await Promise.all(textualWidgets.map(async (recipe) => {
+    const item = await emitTextualRecipe(root, recipe, names);
     return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
   }));
   const items = [
@@ -48,6 +53,7 @@ export async function GET() {
     ...blocks.map(blockDescriptor),
     ...variants,
     ...terminal,
+    ...textual,
     ...illustrationPlates.map(illustrationPlateDescriptor),
     ...widgets,
   ];

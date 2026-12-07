@@ -1,0 +1,28 @@
+---
+import MaskedInput from '../../../ui/src/components/MaskedInput.astro';
+import Button from '../../../ui/src/components/Button.astro';
+---
+
+<div class="tui-contract tui-flow min-w-0 font-mono text-sm" data-tui-cells>
+  <form class="tui-flow" data-mask-form><MaskedInput label="Station key" format="AA-000" name="station" pattern="[A-Z]{2}-[0-9]{3}" placeholder="NW-007" maxlength={6} required /><Button size="sm" type="submit">Validate key</Button><p class="text-terminal-muted" role="status">Enter a station key to check its format.</p></form>
+</div>
+
+<script>
+for (const form of document.querySelectorAll<HTMLFormElement>('[data-mask-form]')) {
+  const input = form.querySelector('input');
+  input?.addEventListener('input', () => {
+    const [prefix, number = ''] = input.value.toUpperCase().split('-', 2);
+    const letters = prefix.replace(/[^A-Z]/g, '').slice(0, 2);
+    const digits = (prefix.replace(/[^0-9]/g, '') + number.replace(/[^0-9]/g, '')).slice(0, 3);
+    const formatted = letters + (letters.length === 2 && digits ? '-' + digits : '');
+    if (input.value !== formatted) input.value = formatted;
+    const status = form.querySelector('[role="status"]');
+    if (status && status.textContent === 'Station key validated.') status.textContent = 'Enter a station key to check its format.';
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const status = form.querySelector('[role="status"]');
+    if (status) status.textContent = 'Station key validated.';
+  });
+}
+</script>

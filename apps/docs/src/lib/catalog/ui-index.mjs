@@ -1,5 +1,6 @@
 import components from '../../../public/component-catalog.json';
 import screenshots from './screenshots.json';
+import { textualWidgets } from '../registry-textual.mjs';
 import { typeuiTerminal } from '../registry-typeui.mjs';
 import { blocks } from '../../../../../packages/blocks/src/catalog.mjs';
 import { illustrationFamilies } from '../../../../../packages/blocks/src/illustrations/illustration-catalog.mjs';
@@ -265,6 +266,21 @@ export const uiDirectories = [
     '101 reference patterns translated into Astro-native quesTUI components and workbenches.',
     '/catalog/typeui-terminal/',
     typeuiEntries,
+  ),
+  directory(
+    'textual',
+    'Textual widgets',
+    '37 widget studies rebuilt as original Astro recipes with quesTUI styling and browser-native behavior.',
+    '/catalog/textual/',
+    textualWidgets.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/textual/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
   ),
 ];
 

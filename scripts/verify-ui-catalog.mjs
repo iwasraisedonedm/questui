@@ -1,3 +1,4 @@
+import { textualWidgets } from '../packages/blocks/src/textual/catalog.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +14,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -50,6 +51,21 @@ for (const {id, reference, registryUrl, screenshot} of terminal) {
   assert.ok(screenshot, 'Missing terminal specimen: ' + id);
   const { files } = readJson(registryUrl.slice(1));
   assert.ok(files.some(({ target, content }) => target.endsWith('.astro') && content.trim()), id);
+}
+
+const textual = items(byCategory.get('textual'));
+assert.equal(textual.length, 37);
+assert.equal(new Set(textual.map(({ reference }) => reference)).size, 37);
+equalIds(textual.map(({ id }) => id), textualWidgets.map(({ slug }) => slug));
+equalIds(registry.items.filter(({ name }) => name.startsWith('textual-')).map(({ name }) => name), textualWidgets.map(({ resource }) => resource));
+for (const { id, reference, registryUrl, screenshot } of textual) {
+  const recipe = textualWidgets.find(({ slug }) => slug === id);
+  assert.equal(reference, recipe.source);
+  assert.equal(screenshot, '/catalog-visuals/textual/' + id + '.webp');
+  const manifest = readJson(registryUrl.slice(1));
+  assert.equal(manifest.meta.docsUrl, '/textual/' + id + '/');
+  assert.ok(manifest.registryDependencies.includes('@questui/theme'), id);
+  assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/textual/' + id + '.astro' && content.trim()), id);
 }
 
 const htmlCache = new Map();

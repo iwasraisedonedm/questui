@@ -1,0 +1,25 @@
+---
+import KeyChord from '../../../ui/src/components/KeyChord.astro';
+---
+
+<div class="tui-contract tui-flow min-w-0 font-mono text-sm" data-tui-cells>
+  <form data-bindings class="tui-flow"><p class="border border-terminal-line p-3" role="status" data-binding-status>Queue ready.</p><footer class="tui-inline-flow border-y border-terminal-line bg-terminal-panel p-2" aria-label="Workspace actions"><button type="submit" name="action" value="inspect" class="tui-dev-button" aria-keyshortcuts="Alt+I"><KeyChord keys={['Alt','I']} /> Inspect</button><button type="submit" name="action" value="refresh" class="tui-dev-button" aria-keyshortcuts="Alt+R"><KeyChord keys={['Alt','R']} /> Refresh</button></footer></form>
+</div>
+
+<script>
+for (const form of document.querySelectorAll<HTMLFormElement>('[data-bindings]')) {
+  const status = form.querySelector('[data-binding-status]');
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (status && event.submitter instanceof HTMLButtonElement)
+      status.textContent = event.submitter.value === 'inspect' ? 'Capture 07 selected.' : 'Queue refreshed.';
+  });
+  form.addEventListener('keydown', (event) => {
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'i' && key !== 'r') return;
+    event.preventDefault();
+    form.querySelector<HTMLButtonElement>(key === 'i' ? '[value="inspect"]' : '[value="refresh"]')?.click();
+  });
+}
+</script>

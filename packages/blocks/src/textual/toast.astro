@@ -1,0 +1,26 @@
+---
+import Toast from '../../../ui/src/components/Toast.astro';
+import Button from '../../../ui/src/components/Button.astro';
+---
+
+<div class="tui-contract tui-flow min-w-0 font-mono text-sm" data-tui-cells>
+  <div class="tui-flow" data-toast-demo><Button size="sm" data-toast-trigger>Confirm archive save</Button><p role="status" class="sr-only" data-toast-announcer>Manifest saved.</p><div class="border-t border-terminal-line pt-2"><Toast heading="Manifest saved" tone="success">Relay 07 is ready for review.</Toast></div></div>
+</div>
+
+<script>
+for (const root of document.querySelectorAll('[data-toast-demo]')) {
+  const trigger = root.querySelector<HTMLButtonElement>('[data-toast-trigger]');
+  const toast = root.querySelector<HTMLElement>('tui-toast');
+  const panel = toast?.querySelector<HTMLElement>('[data-toast-panel]');
+  const status = root.querySelector('[data-toast-announcer]');
+  if (!trigger || !toast || !panel || !status) continue;
+  trigger.addEventListener('click', () => {
+    toast.hidden = panel.hidden = false;
+    status.textContent = 'Manifest saved. Relay 07 is ready for review.';
+  });
+  toast.addEventListener('tui-dismiss', () => {
+    trigger.focus();
+    status.textContent = '';
+  });
+}
+</script>

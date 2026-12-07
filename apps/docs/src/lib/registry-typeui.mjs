@@ -4,13 +4,29 @@ import { typeuiTerminal } from '../../../../packages/blocks/src/typeui-terminal/
 
 export { typeuiTerminal };
 export const terminalRecipes = typeuiTerminal.filter(({ recipe }) => recipe);
-const source = 'packages/blocks/src/typeui-terminal/';
-const target = 'src/components/tui/typeui/';
 const local = /^import \w+ from ['"]\.\/(\w[\w-]*\.astro)['"];?$/gm;
 const ui = /^import (\w+) from ['"]\.\.\/\.\.\/\.\.\/ui\/src\/components\/(\w+)\.astro['"];?$/gm;
 
 /** @param {string} root @param {typeof terminalRecipes[number]} recipe @param {Map<string,string>} names */
-export async function emitTypeuiRecipe(root, recipe, names) {
+export function emitTypeuiRecipe(root, recipe, names) {
+  return emitThemedRecipe(root, recipe, names, {
+    source: 'packages/blocks/src/typeui-terminal/',
+    target: 'src/components/tui/typeui/',
+    docs: '/typeui-terminal/',
+    family: 'TypeUI terminal',
+    description: recipe.title + ' terminal recipe in original Astro and quesTUI tokens.',
+    category: recipe.category,
+  });
+}
+
+/**
+ * @param {string} root
+ * @param {{slug: string, title: string, resource: string, source: string}} recipe
+ * @param {Map<string,string>} names
+ * @param {{source: string, target: string, docs: string, family: string, description: string, category: string}} config
+ */
+export async function emitThemedRecipe(root, recipe, names, config) {
+  const { source, target, docs, family, description, category } = config;
   const dependencies = new Set(['@questui/theme']);
   const files = new Map();
   async function visit(/** @type {string} */ filename) {
@@ -29,9 +45,9 @@ export async function emitTypeuiRecipe(root, recipe, names) {
   await visit(recipe.slug + '.astro');
   return {
     name: recipe.resource, type: 'registry:item', title: recipe.title,
-    description: recipe.title + ' terminal recipe in original Astro and quesTUI tokens.',
-    categories: ['TypeUI terminal', recipe.category],
-    meta: { docsUrl: '/typeui-terminal/' + recipe.slug + '/', referenceUrl: recipe.source },
+    description,
+    categories: [family, category],
+    meta: { docsUrl: docs + recipe.slug + '/', referenceUrl: recipe.source },
     registryDependencies: [...dependencies],
     files: [...files.values()],
   };

@@ -1,0 +1,17 @@
+---
+import Select from '../../../ui/src/components/Select.astro';
+---
+
+<div class="tui-contract tui-flow min-w-0 font-mono text-sm" data-tui-cells>
+  <div data-content-switcher class="tui-flow"><Select label="Active workspace" data-view-select><option value="queue">Queue</option><option value="inspect">Inspect</option><option value="history">History</option></Select><div data-view-panel="queue" class="border border-terminal-line p-3"><strong>Queue</strong><p>Two captures are awaiting review.</p></div><div data-view-panel="inspect" class="border border-terminal-line p-3" hidden><strong>Inspect</strong><p>Latest capture: Relay 07, channel 12.</p></div><div data-view-panel="history" class="border border-terminal-line p-3" hidden><strong>History</strong><p>Last transfer completed at 14:36 UTC.</p></div></div>
+</div>
+
+<script>
+for (const root of document.querySelectorAll('[data-content-switcher]')) {
+  const select = root.querySelector('select');
+  const panels = root.querySelectorAll<HTMLElement>('[data-view-panel]');
+  select?.addEventListener('change', () => {
+    for (const panel of panels) panel.hidden = panel.dataset.viewPanel !== select.value;
+  });
+}
+</script>
