@@ -1,3 +1,4 @@
+import { emitSrclRecipe, srclRecipes } from '../../lib/registry-srcl.mjs';
 import { emitTuimorphicRecipe, tuimorphicRecipes } from '../../lib/registry-tuimorphic.mjs';
 import { emitRatatuiRecipe, ratatuiRecipes } from '../../lib/registry-ratatui.mjs';
 import { emitTextfoxRecipe, textfoxRecipes } from '../../lib/registry-textfox.mjs';
@@ -63,6 +64,10 @@ export async function GET() {
     const item = await emitTuimorphicRecipe(root, recipe, names);
     return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
   }));
+  const srcl = await Promise.all(srclRecipes.map(async (recipe) => {
+    const item = await emitSrclRecipe(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }));
   const items = [
     {
       name: 'theme',
@@ -96,6 +101,7 @@ export async function GET() {
     ...textfox,
     ...ratatui,
     ...tuimorphic,
+    ...srcl,
     ...illustrationPlates.map(illustrationPlateDescriptor),
     ...widgets,
   ];

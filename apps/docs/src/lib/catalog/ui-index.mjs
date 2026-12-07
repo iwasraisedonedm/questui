@@ -1,3 +1,4 @@
+import { srclRecipes } from '../registry-srcl.mjs';
 import { tuimorphicRecipes } from '../registry-tuimorphic.mjs';
 import { ratatuiRecipes } from '../registry-ratatui.mjs';
 import { textfoxRecipes } from '../registry-textfox.mjs';
@@ -390,6 +391,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/tuimorphic/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'srcl',
+    'SRCL',
+    'An original terminal workspace and its three reusable patterns, built with Astro and Tailwind v4.',
+    '/catalog/srcl/',
+    srclRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/srcl/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),

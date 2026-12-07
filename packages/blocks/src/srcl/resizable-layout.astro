@@ -1,0 +1,24 @@
+---
+import ResizablePane from '../../../ui/src/components/ResizablePane.astro';
+---
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Resizable Layout</h2>
+  <p class="tui-type-meta text-terminal-muted">Drag the pane handle or use the width slider. On small screens the two panes stack.</p>
+  <ResizablePane label="Pane width" initial={36} min={24} max={56} withHandle class="srcl-split-study">
+    <div slot="primary" class="tui-cell-inset min-w-0">
+      <h3 class="tui-type-heading">Index</h3>
+      <ul role="list" class="grid gap-1"><li>01 / Intake</li><li>02 / Verify</li><li>03 / Archive</li></ul>
+    </div>
+    <div class="tui-cell-inset min-w-0 border border-terminal-line">
+      <h3 class="tui-type-heading">Record</h3>
+      <p>Bundle verified locally. Three checkpoints passed, no pending work.</p>
+    </div>
+  </ResizablePane>
+</section>
+<style>
+  @media (max-width:47.99rem) {
+    :global(.srcl-split-study .tui-resizable-pane__controls),
+    :global(.srcl-split-study [data-pane-handle]) { display:none; }
+    :global(.srcl-split-study .tui-resizable-pane__layout) { grid-template-columns:minmax(0,1fr); }
+  }
+</style>

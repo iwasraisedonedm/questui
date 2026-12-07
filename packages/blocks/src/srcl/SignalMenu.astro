@@ -1,0 +1,22 @@
+---
+import Menu from '../../../ui/src/components/Menu.astro';
+import Toolbar from '../../../ui/src/components/Toolbar.astro';
+const { label = 'Signal commands' } = Astro.props;
+---
+<Toolbar {label} compact>
+  <Menu label="Signal" actions={[
+    {kind:'heading',label:'Display'},
+    {kind:'submenu',label:'Pattern',items:[
+      {kind:'action',label:'Pulse trace',name:'mode',value:'trace'},
+      {kind:'action',label:'Orbital scan',name:'mode',value:'scope'},
+      {kind:'action',label:'Channel bars',name:'mode',value:'bins'},
+    ]},
+    {kind:'separator'},
+    {kind:'action',label:'Reset signal',name:'mode',value:'trace'},
+  ]}/>
+  <Menu label="Session" actions={[
+    {kind:'action',label:'Export snapshot',name:'snapshot',value:'export'},
+    {kind:'action',label:'About this workspace',name:'about',value:'open'},
+  ]} />
+  <span slot="end" class="tui-type-meta text-terminal-muted">LOCAL SESSION</span>
+</Toolbar>
