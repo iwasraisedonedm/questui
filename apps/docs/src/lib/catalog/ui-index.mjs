@@ -1,3 +1,4 @@
+import { termcnRecipes } from '../registry-termcn.mjs';
 import { srclRecipes } from '../registry-srcl.mjs';
 import { tuimorphicRecipes } from '../registry-tuimorphic.mjs';
 import { ratatuiRecipes } from '../registry-ratatui.mjs';
@@ -406,6 +407,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/srcl/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'termcn',
+    'TermCN',
+    'A searchable crosswalk for 179 pinned registry names, 172 examples, and an Astro AI Session Workbench.',
+    '/catalog/termcn/',
+    termcnRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/termcn/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),

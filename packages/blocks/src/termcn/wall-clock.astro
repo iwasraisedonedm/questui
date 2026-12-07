@@ -1,0 +1,45 @@
+---
+const zones=[['UTC','UTC'],['Los Angeles','America/Los_Angeles'],['Tokyo','Asia/Tokyo']];
+---
+<termcn-wall-clock class="tui-contract tui-flow block border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Wall Clock</h2>
+  <p class="tui-type-meta text-terminal-muted">Local time display with an explicit time zone. No network request.</p>
+  <label hidden class="flex flex-wrap items-center gap-2">Time zone
+    <select class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2" data-zone>
+      {zones.map(([name,val])=><option value={val}>{name}</option>)}
+    </select>
+  </label>
+  <div class="grid gap-1 bg-terminal-raised p-2">
+    <time class="text-terminal-accent tabular-nums">Enable JavaScript for a live clock.</time>
+    <span class="tui-type-meta text-terminal-muted" data-zone-name>UTC</span>
+  </div>
+</termcn-wall-clock>
+<script>
+  class TermcnWallClock extends HTMLElement {
+    private life?:AbortController;
+    private timer?:number;
+    connectedCallback(){
+      if(this.life)return;
+      const zone=this.querySelector<HTMLSelectElement>('[data-zone]'), label=zone?.closest('label');
+      const time=this.querySelector('time'), name=this.querySelector('[data-zone-name]');
+      if(!zone||!label||!time||!name)return;
+      const signal=(this.life=new AbortController()).signal;
+      const sync=()=>{
+        const now=new Date();
+        time.dateTime=now.toISOString();
+        time.textContent=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'medium',timeZone:zone.value}).format(now);
+        name.textContent=zone.selectedOptions[0]?.textContent??'UTC';
+      };
+      label.hidden=false;
+      zone.addEventListener('change',sync,{signal});
+      const visibility=()=>{
+        window.clearInterval(this.timer);
+        if(!document.hidden){sync();this.timer=window.setInterval(sync,1000);}
+      };
+      document.addEventListener('visibilitychange',visibility,{signal});
+      sync();visibility();
+    }
+    disconnectedCallback(){window.clearInterval(this.timer);this.life?.abort();this.life=undefined;}
+  }
+  if(!customElements.get('termcn-wall-clock'))customElements.define('termcn-wall-clock',TermcnWallClock);
+</script>
