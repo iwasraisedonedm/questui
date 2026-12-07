@@ -1,0 +1,61 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Mon", 34, 11], ["Tue", 25, 18], ["Wed", 44, 16], ["Thu", 52, 21], ["Fri", 38, 15]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Period", "Build", "Test"];
+const kind='synced';
+const stacked=['stacked','squares-legend'].includes(kind);
+const low=Math.min(0,...rows.map(([,a=0,b=0])=>Math.min(a,b)));
+const high=Math.max(1,...rows.map(([,a=0,b=0])=>stacked?a+b:Math.max(a,b)));
+const scale=(v:number)=>(v-low)/(high-low);
+const py=(v:number)=>118-scale(v)*94;
+const hop=256/Math.max(1,rows.length);
+const center=(i:number)=>60+hop*i;
+const hue=(a:number,j:number)=>a<0?'var(--tui-warning)':j===0?'var(--tui-accent)':'var(--tui-success)';
+---
+<tui-synced-bars class="block min-w-0"><section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Bar: Synchronized Day Inspection</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Choose a day to highlight the same category in both views.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><div class="tui-flow p-2"><label>Inspect day
+<select class="min-h-8 border border-terminal-control-line bg-terminal-raised" data-days>{rows.map(([label],i)=><option value={i}>{label}</option>)}</select></label>
+<div class="grid gap-2 sm:grid-cols-2">{[1,2].map(col=><div class="tui-frame tui-cell-inset">
+<p class="tui-type-label">{col===1?'Build':'Test'}</p>
+<svg aria-hidden="true" viewBox="0 0 360 144" class="block w-full font-mono">{rows.map(([label,...values],i)=><g>
+<text x={center(i)} y="138" text-anchor="middle" fill="var(--tui-fg)" font-size="9">{label}</text>
+<rect data-day={i} x={center(i)-12} y={py(values[col-1]??0)} width="24" height={py(0)-py(values[col-1]??0)} fill={hue(1,col-1)} opacity={i===0?1:.38}/></g>)}</svg>
+</div>)}</div>
+<p role="status" data-sync-status>Choose a day to highlight both panels.</p>
+</div></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Bar: Synchronized Day Inspection table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Bar: Synchronized Day Inspection exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>
+</tui-synced-bars>
+<script>
+  class SyncedBars extends HTMLElement {
+    connectedCallback() {
+      const select=this.querySelector<HTMLSelectElement>('[data-days]');
+      const out=this.querySelector('[data-sync-status]');
+      if(!select||!out||select.hasAttribute('data-ready'))return;
+      select.setAttribute('data-ready','');
+      const paint=()=>{
+        for(const bar of this.querySelectorAll('[data-day]'))bar.setAttribute('opacity',bar.getAttribute('data-day')===select.value?'1':'.38');
+        out.textContent='Both charts highlight '+(select.selectedOptions[0]?.textContent??'the selected day')+'.';
+      };
+      select.addEventListener('change',paint);paint();
+    }
+  }
+  if(!customElements.get('tui-synced-bars'))customElements.define('tui-synced-bars',SyncedBars);
+</script>

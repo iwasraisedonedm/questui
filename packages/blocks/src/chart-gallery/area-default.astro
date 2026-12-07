@@ -1,0 +1,75 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Wed", 28], ["Thu", 41], ["Fri", 39], ["Sat", 48], ["Sun", 54], ["Mon", 71], ["Tue", 63]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Period", "Build jobs"];
+const mode='normal';
+const has=(...options:string[])=>options.includes(mode);
+const uid=crypto.randomUUID();
+const left=36, right=331, top=18, bottom=118;
+const px=(i:number)=>left+(right-left)*i/Math.max(rows.length-1,1);
+const maxA=Math.max(85,...rows.map(r=>Number(r[1])));
+const maxB=Math.max(1,...rows.map(r=>Number(r[2]??0)));
+const scale=(value:number,axis=0)=>bottom-(bottom-top)*Math.max(0,value)/(axis===0?maxA:maxB);
+const points=(col:number,axis=0)=>rows.map((row,i)=>[px(i),scale(Number(row[col]??0),axis)] as const);
+const first=points(1), seconds=points(2,1);
+const trace=(points:readonly (readonly [number,number])[],step=false)=>points.length?points.map(([x,y],i)=>i?(step?'H'+x+'V'+y:'L'+x+' '+y):'M'+x+' '+y).join(''):'';
+const filled=(points:readonly (readonly [number,number])[],step=false)=>points.length?trace(points,step)+'L'+points.at(-1)?.[0]+' '+bottom+'H'+left+'Z':'';
+const linearTrend=()=>{
+ const n=rows.length;
+ const xs=rows.map((_,i)=>i), ys=rows.map(row=>Number(row[1]));
+ const sx=xs.reduce((a,b)=>a+b,0), sy=ys.reduce((a,b)=>a+b,0);
+ const slope=(n*xs.reduce((a,x,i)=>a+x*ys[i],0)-sx*sy)/Math.max(1,n*xs.reduce((a,x)=>a+x*x,0)-sx*sx);
+ const offset=(sy-slope*sx)/Math.max(1,n);
+ return [offset,offset+slope*(n-1)];
+};
+const trend=linearTrend();
+const areaFill=has('gradient','bottom-fade')?'url(#'+uid+'-fill)':has('pattern','pattern-fade','mixed')?'url(#'+uid+'-pattern)':'var(--tui-accent)';
+const stride=(right-left)/Math.max(1,rows.length-1);
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Area: Daily Workload</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Daily workload against a shared zero-based axis.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 150" class="block w-full font-mono">
+<defs>
+  <linearGradient id={uid+'-fill'} x1="0" y1="0" x2="0" y2="100%"><stop offset="0" stop-color="var(--tui-accent)" stop-opacity={has('bottom-fade')?.56:.80}/><stop offset="1" stop-color="var(--tui-accent)" stop-opacity={has('bottom-fade')?0:.13}/></linearGradient>
+  <pattern id={uid+'-pattern'} width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1l3 -3M0 7l7 -7M6 8l3 -3" stroke="var(--tui-accent)" stroke-width="1.1"/></pattern>
+  <pattern id={uid+'-background'} width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10h10V0" fill="none" stroke="var(--tui-line)"/></pattern>
+  <linearGradient id={uid+'-mask-fill'} x1="0" y1="0" x2="0" y2="100%"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+  <mask id={uid+'-mask'}><rect width="360" height="150" fill={'url(#'+uid+'-mask-fill)'}/></mask>
+</defs>
+{has('background')&&<rect x={left} y={top} width={right-left} height={bottom-top} fill={'url(#'+uid+'-background)'}/>}
+{has('target')&&<g><rect x={left} y={scale(58)} width={right-left} height={scale(43)-scale(58)} fill="var(--tui-success)" opacity=".28"/><text x={left+6} y={scale(58)-3} fill="var(--tui-fg)" font-size="9">Target 43–58</text></g>}
+{has('range','selection')&&<rect data-range x={px(1)} y={top} width={px(3)-px(1)} height={bottom-top} fill="var(--tui-accent)" opacity=".18"/>}
+{has('dates')&&<g>{rows.map(([label],i)=>['Sat','Sun'].includes(label)?<rect x={px(i)-stride*.48} y={top} width={stride*.96} height={bottom-top} fill="var(--tui-line)" opacity=".65"/>:null)}
+{rows.map(([label],i)=>label==='Mon'?<g><path d={'M'+px(i)+' '+top+'V'+bottom} stroke="var(--tui-warning)" stroke-dasharray="3 2"/><text x={px(i)-6} y="13" text-anchor="end" fill="var(--tui-fg)" font-size="9">Deadline</text></g>:null)}</g>}
+<path d={'M'+left+' '+top+'V'+bottom+'H'+right} stroke="var(--tui-line)" fill="none"/>
+<text x="29" y={top+4} text-anchor="end" fill="var(--tui-fg)" font-size="9">{maxA}</text>
+<text x="29" y={bottom+4} text-anchor="end" fill="var(--tui-fg)" font-size="9">0</text>
+{has('dual')&&<g><path d={'M'+right+' '+top+'V'+bottom} stroke="var(--tui-muted)"/><text x="356" y={top+4} text-anchor="end" fill="var(--tui-fg)" font-size="9">{maxB}</text><text x="356" y={bottom+4} text-anchor="end" fill="var(--tui-fg)" font-size="9">0</text></g>}
+{has('mixed','dual')&&<g><path d={filled(seconds)} fill="var(--tui-success)" fill-opacity=".24"/><path d={trace(seconds)} stroke="var(--tui-success)" fill="none" stroke-dasharray="4 2"/></g>}
+{!has('forecast')&&<path d={filled(first,has('steps'))} fill={areaFill} fill-opacity={has('gradient','bottom-fade','pattern','pattern-fade','mixed')?1:.38} mask={has('pattern-fade')?'url(#'+uid+'-mask)':undefined}/>}
+{has('forecast')&&<g><path d={filled(first.slice(0,4))} fill="var(--tui-accent)" fill-opacity=".32"/><path d={filled(first.slice(3)).replace('H'+left+'Z','H'+px(3)+'Z')} fill="var(--tui-warning)" fill-opacity=".18"/><path d={trace(first.slice(0,4))} stroke="var(--tui-accent)" fill="none" stroke-width="2"/><path d={trace(first.slice(3))} stroke="var(--tui-warning)" fill="none" stroke-dasharray="5 3" stroke-width="2"/></g>}
+{!has('fill','forecast')&&<path d={trace(first,has('steps'))} stroke="var(--tui-accent)" fill="none" stroke-width="2"/>}
+{has('trend')&&<path d={'M'+left+' '+scale(trend[0])+'L'+right+' '+scale(trend[1])} stroke="var(--tui-fg)" stroke-dasharray="5 4" fill="none"/>}
+{rows.map(([label,value=0],i)=><g>
+<text x={px(i)} y="138" text-anchor="middle" fill="var(--tui-fg)" font-size="9">{label}</text>
+{has('labels','custom-labels')&&<text x={px(i)} y={scale(value)-5} text-anchor="middle" fill="var(--tui-fg)" font-size="9">{has('custom-labels')?value+' jobs':value}</text>}
+</g>)}
+</svg></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Area: Daily Workload table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Area: Daily Workload exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>
