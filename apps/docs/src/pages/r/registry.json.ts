@@ -1,3 +1,4 @@
+import { emitWebTUIRecipe, webtuiRecipes } from '../../lib/registry-webtui.mjs';
 import { emitTermCNRecipe, termcnRecipes } from '../../lib/registry-termcn.mjs';
 import { emitSrclRecipe, srclRecipes } from '../../lib/registry-srcl.mjs';
 import { emitTuimorphicRecipe, tuimorphicRecipes } from '../../lib/registry-tuimorphic.mjs';
@@ -73,6 +74,10 @@ export async function GET() {
     const item = await emitTermCNRecipe(root, recipe, names);
     return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
   }));
+  const webtui = await Promise.all(webtuiRecipes.map(async (recipe) => {
+    const item = await emitWebTUIRecipe(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }));
   const items = [
     {
       name: 'theme',
@@ -108,6 +113,7 @@ export async function GET() {
     ...tuimorphic,
     ...srcl,
     ...termcn,
+    ...webtui,
     ...illustrationPlates.map(illustrationPlateDescriptor),
     ...widgets,
   ];

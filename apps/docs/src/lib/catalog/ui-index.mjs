@@ -1,3 +1,4 @@
+import { webtuiRecipes } from '../registry-webtui.mjs';
 import { termcnRecipes } from '../registry-termcn.mjs';
 import { srclRecipes } from '../registry-srcl.mjs';
 import { tuimorphicRecipes } from '../registry-tuimorphic.mjs';
@@ -422,6 +423,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/termcn/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'webtui',
+    'WebTUI',
+    'Coverage of all 20 documented WebTUI components and two native CSS-first workbench recipes.',
+    '/catalog/webtui/',
+    webtuiRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/webtui/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),

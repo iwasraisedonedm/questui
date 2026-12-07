@@ -1,3 +1,4 @@
+import { webtuiRecipes } from '../packages/blocks/src/webtui/catalog.mjs';
 import { termcnRecipes } from '../packages/blocks/src/termcn/catalog.mjs';
 import { srclRecipes } from '../packages/blocks/src/srcl/catalog.mjs';
 import { tuimorphicRecipes } from '../packages/blocks/src/tuimorphic/catalog.mjs';
@@ -23,7 +24,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl', 'termcn'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl', 'termcn', 'webtui'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -194,6 +195,19 @@ for (const { id, reference, registryUrl, screenshot } of termcn) {
   assert.equal(manifest.meta.docsUrl, '/termcn/' + id + '/');
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/termcn/' + id + '.astro' && content.trim()), id);
 }
+const webtui = items(byCategory.get('webtui'));
+assert.equal(webtui.length, 2);
+assert.equal(new Set(webtuiRecipes.map(({ source }) => source)).size, 2);
+equalIds(webtui.map(({ id }) => id), webtuiRecipes.map(({ slug }) => slug));
+equalIds(registry.items.filter(({ name }) => name.startsWith('webtui-')).map(({ name }) => name), webtuiRecipes.map(({ resource }) => resource));
+for (const { id, reference, registryUrl, screenshot } of webtui) {
+  const recipe = webtuiRecipes.find(({ slug }) => slug === id);
+  assert.equal(reference, recipe.source);
+  assert.equal(screenshot, '/catalog-visuals/webtui/' + id + '.webp');
+  const manifest = readJson(registryUrl.slice(1));
+  assert.equal(manifest.meta.docsUrl, '/webtui/' + id + '/');
+  assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/webtui/' + id + '.astro' && content.trim()), id);
+}
 
 const htmlCache = new Map();
 const local = (url) => {
@@ -222,6 +236,16 @@ for (const {preview,registry:install,screenshot} of [...termcnCoverage.registry,
   local(preview);
   if (install) local(install);
   if (screenshot) local(screenshot);
+}
+const webtuiCoverage = readJson('webtui-coverage.json');
+assert.equal(webtuiCoverage.components.length, 20);
+assert.equal(new Set(webtuiCoverage.components.map(({id})=>id)).size,20);
+equalIds(webtuiCoverage.patterns.map(({id})=>id), webtuiRecipes.map(({slug})=>slug));
+assert.equal(webtuiCoverage.exclusions.length,7);
+for (const {preview, registry:install, screenshot} of [...webtuiCoverage.components, ...webtuiCoverage.patterns]) {
+  local(preview);
+  local(install);
+  local(screenshot);
 }
 const entries = new Map();
 const screenshots = new Set();
