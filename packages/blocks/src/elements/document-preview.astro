@@ -1,28 +1,228 @@
 ---
-
+interface Props { allowAdapter?:boolean; allowSameOriginUrl?:boolean }
+const {allowAdapter=false,allowSameOriginUrl=false}=Astro.props;
+const utility=false;
 ---
-<tui-el-document-preview class="tui-widget min-w-0">
-  <header class="tui-widget-header"><h2 class="tui-type-heading">Document Preview</h2></header>
-  <div class="tui-widget-body tui-flow min-w-0">
-<label>Page <select class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"><option value="notice">1 · Notice</option><option value="checklist">2 · Checklist</option></select></label>
-<article data-page="notice" class="tui-frame tui-cell-inset tui-flow"><h3>Release Notice</h3><p>The preview is ready for keyboard and mobile verification.</p></article>
-<article data-page="checklist" hidden class="tui-frame tui-cell-inset tui-flow"><h3>Release Checklist</h3><ol class="ps-4 list-decimal"><li>Open the preview.</li><li>Copy the Astro source.</li><li>Run the local build.</li></ol></article>
-<p role="status" data-status class="text-terminal-muted">Page 1 of 2.</p>
+<tui-elements-document-viewer class="tui-widget min-w-0" data-adapter={allowAdapter?'true':'false'} data-utility={utility?'true':'false'}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">PDF Document Preview</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Open, navigate and fit an actual portable document using single, continuous or cover-and-pairs layouts. The built-in engine handles simple uncompressed Courier text PDFs only. General PDFs require a caller-owned adapter. File input stays local by default.</p>
+  <div class="grid gap-2 sm:grid-cols-2">
+   <label class="grid min-w-0 gap-1">Local PDF file<input data-file type="file" accept="application/pdf,.pdf" class="min-w-0 w-full border border-terminal-control-line p-1" /></label>
+   <button type="button" data-fixture class="tui-action min-h-8 border border-terminal-control-line px-2">Load original PDF sample</button>
   </div>
-  <footer class="tui-widget-footer text-terminal-muted">Local example · Read two bundled text pages using a local page selector; no PDF parser.</footer>
-</tui-el-document-preview>
+  {allowSameOriginUrl&&<div class="tui-inline-flow">
+   <label class="grid gap-1">Same-origin PDF path<input data-url class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2" /></label>
+   <button type="button" data-download-source class="tui-action min-h-8 border border-terminal-control-line px-2">Load PDF from URL</button>
+  </div>}
+  <p data-status role="status">No document loaded.</p>
+  <section data-workspace hidden class="tui-flow min-w-0" aria-label="Document controls">
+   <p data-info></p>
+   <div class="tui-inline-flow items-end">
+    <label class="grid gap-1">Page <input data-page type="number" min="1" value="1" step="1" class="w-20 min-h-8 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+    {utility?<label class="grid gap-1">Find text <input data-search type="search" class="min-w-0 max-w-full min-h-8 border border-terminal-control-line bg-terminal-raised px-2"/></label>:<>
+      <label class="grid gap-1">View <select data-view class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2"><option value="single">Single page</option><option value="scroll">Continuous</option><option value="book">Cover and pairs</option></select></label>
+      <label class="grid gap-1">Zoom <select data-zoom class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2"><option value="fit">Fit width</option><option value="100">100%</option><option value="150">150%</option><option value="200">200%</option></select></label>
+      <button data-prev class="tui-action min-h-8 border border-terminal-control-line px-2" type="button">Previous</button>
+      <button data-next class="tui-action min-h-8 border border-terminal-control-line px-2" type="button">Next</button>
+    </>}
+   </div>
+   {utility&&<>
+    <div data-matches class="tui-inline-flow" role="group" aria-label="Matching pages"></div>
+    <div class="tui-inline-flow">
+      <button data-png type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Capture page PNG</button>
+      <button data-thumb type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Show page thumbnails</button>
+      <label>First page <input data-from type="number" value="1" min="1" class="w-16 border border-terminal-control-line bg-terminal-raised px-1"/></label>
+      <label>Last page <input data-to type="number" value="1" min="1" class="w-16 border border-terminal-control-line bg-terminal-raised px-1"/></label>
+      <button data-export type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Export PDF range</button>
+    </div>
+    <div data-thumbs class="tui-inline-flow flex-wrap" role="group" aria-label="Page thumbnails"></div>
+    <p data-extracted class="break-words"></p>
+   </>}
+   <div data-pages class="grid min-w-0 gap-2 overflow-auto border border-terminal-line bg-terminal-panel p-2"></div>
+  </section>
+ </div>
+</tui-elements-document-viewer>
+<style> [data-workspace][hidden]{display:none;} </style>
 <script>
-  class ElementsRecipe extends HTMLElement {
-    connectedCallback() {
-      if (this.hasAttribute('data-ready')) return;
-      this.setAttribute('data-ready', '');
-const select=this.querySelector('select'), output=this.querySelector('[data-status]');
-      const pages=[...this.querySelectorAll<HTMLElement>('[data-page]')];
-      select?.addEventListener('change',()=>{
-        for(const page of pages)page.hidden=page.dataset.page!==select.value;
-        if(output)output.textContent='Page '+(select.selectedIndex+1)+' of '+pages.length+'.';
-      });
+ type Line={x:number;y:number;size:number;text:string};
+ type Page={w:number;h:number;rot:number;lines:Line[]};
+ type DocumentData={title:string;pages:Page[];adapter?:boolean;draw?:(index:number,canvas:HTMLCanvasElement)=>void;export?: (first:number,last:number)=>Promise<Uint8Array<ArrayBuffer>>};
+ const esc=(text:string)=>text.replace(/[^\x20-\x7e]/g,'?').replace(/[()\\]/g,c=>'\\'+c);
+ const unesc=(text:string)=>text.replace(/\\([()\\])/g,'$1');
+ const pdf=(doc:DocumentData)=>{
+  const parts:string[]=[];
+  parts[1]='<< /Type /Catalog /Pages 2 0 R >>';
+  parts[2]='<< /Type /Pages /Count '+doc.pages.length+' /Kids ['+doc.pages.map((_,i)=>(5+i*2)+' 0 R').join(' ')+'] >>';
+  parts[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>';
+  parts[4]='<< /Title ('+esc(doc.title)+') >>';
+  doc.pages.forEach((p,i)=>{
+   const id=5+i*2,body=p.lines.map(l=>'BT /F1 '+l.size+' Tf 1 0 0 1 '+l.x+' '+l.y+' Tm ('+esc(l.text)+') Tj ET').join('\n');
+   parts[id]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+p.w+' '+p.h+'] /Rotate '+p.rot+' /Resources << /Font << /F1 3 0 R >> >> /Contents '+(id+1)+' 0 R >>';
+   parts[id+1]='<< /Length '+body.length+' >>\nstream\n'+body+'\nendstream';
+  });
+  let text='%PDF-1.4\n';const offsets=[0];
+  for(let n=1;n<parts.length;n++){offsets[n]=text.length;text+=n+' 0 obj\n'+parts[n]+'\nendobj\n';}
+  const start=text.length;
+  text+='xref\n0 '+parts.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(x=>String(x).padStart(10,'0')+' 00000 n ').join('\n')+
+   '\ntrailer\n<< /Size '+parts.length+' /Root 1 0 R /Info 4 0 R >>\nstartxref\n'+start+'\n%%EOF\n';
+  return new TextEncoder().encode(text);
+ };
+ const sample=()=>{
+  const pages=[['Native PDF sample','Inspector alpha'],['Selection review','Allocation beta'],['Final fixture','Delivery gamma'],['Rotation check','Inspector alpha'],['Unpaired page','Ready to export']];
+  return pdf({title:'quesTUI document fixture',pages:pages.map((lines,i)=>({w:i===1?450:360,h:280,rot:i===3?90:0,lines:lines.map((text,k)=>({x:28,y:218-k*42,size:k?14:20,text}))}))});
+ };
+ const parse=(bytes:Uint8Array):DocumentData=>{
+  if(bytes.length<8||bytes.length>1200000||bytes.some(c=>c===0||c>126))throw Error('Built-in text PDF mode needs uncompressed ASCII PDF data under 1.2 MB. Use an adapter for other PDFs.');
+  const text=new TextDecoder().decode(bytes);
+  if(!text.startsWith('%PDF-')||/\/Encrypt\b|\/ObjStm\b/.test(text))throw Error('Load an unencrypted classic PDF or connect an adapter.');
+  const objects=new Map([...text.matchAll(/(?:^|[\r\n])(\d+) 0 obj\s*([\s\S]*?)\s*endobj\b/g)].map(m=>[Number(m[1]),m[2]]));
+  const catalog=[...objects.values()].find(s=>/\/Type\s*\/Catalog\b/.test(s));
+  const target=Number(catalog?.match(/\/Pages\s+(\d+) 0 R/)?.[1]);
+  const visit=new Set<number>(),pages:Page[]=[];
+  const walk=(n:number)=>{
+   const body=objects.get(n);if(!body||visit.has(n)||visit.size>=96)throw Error('Unsupported PDF page tree.');
+   visit.add(n);
+   if(/\/Type\s*\/Pages\b/.test(body)){
+    const next=body.match(/\/Kids\s*\[([^\]]+)\]/)?.[1];if(!next)throw Error('Missing page tree.');
+    for(const m of next.matchAll(/(\d+) 0 R/g))walk(Number(m[1]));return;
+   }
+   const bounds=body.match(/\/MediaBox\s*\[0\s+0\s+(\d+)\s+(\d+)\]/),stream=objects.get(Number(body.match(/\/Contents\s+(\d+) 0 R/)?.[1]));
+   const font=objects.get(Number(body.match(/\/F1\s+(\d+) 0 R/)?.[1]));
+   if(!/\/Type\s*\/Page\b/.test(body)||!bounds||!stream||!font?.includes('/BaseFont /Courier')||/\/Filter/.test(stream)||pages.length>=48)throw Error('This page requires a PDF adapter (supported subset: direct Courier, MediaBox and uncompressed stream).');
+   const w=Number(bounds[1]),h=Number(bounds[2]),rot=Number(body.match(/\/Rotate\s+(-?\d+)\b/)?.[1]??0);
+   if(![0,90,180,270].includes(rot))throw Error('Unsupported page rotation.');
+   if(w<72||h<72||w>2000||h>2000)throw Error('Page dimensions are outside this fixture engine’s supported range.');
+   const content=stream.match(/stream\r?\n([\s\S]*?)\r?\nendstream/)?.[1];
+   if(content===undefined)throw Error('Invalid page stream.');
+   const re=/BT\s*\/F1\s+([\d.]+)\s+Tf\s+1\s+0\s+0\s+1\s+([\d.]+)\s+([\d.]+)\s+Tm\s+\(((?:\\[()\\]|[^()\\])*)\)\s*Tj\s*ET/g;
+   const tokens=[...content.matchAll(re)];
+   if(content.replace(re,'').trim())throw Error('This page has operators outside this text-only engine. Connect an adapter.');
+   const lines=tokens.map(t=>({size:Number(t[1]),x:Number(t[2]),y:Number(t[3]),text:unesc(t[4])}));
+   if(lines.some(x=>!Number.isFinite(x.size)||x.size<1||x.size>180||x.text.length>4000))throw Error('Unsupported text metrics.');
+   pages.push({w,h,rot,lines});
+  };
+  walk(target);
+  if(!pages.length)throw Error('No supported pages found.');
+  const t=text.match(/\/Title\s*\(((?:\\[()\\]|[^()\\])*)\)/)?.[1];
+  return {title:t?unesc(t):'Local PDF',pages};
+ };
+ function raster(page:Page,canvas:HTMLCanvasElement){
+  const turned=page.rot===90||page.rot===270;
+  canvas.width=turned?page.h:page.w;canvas.height=turned?page.w:page.h;
+  const c=canvas.getContext('2d');if(!c)return;
+  c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#111';
+  if(page.rot===90){c.translate(canvas.width,0);c.rotate(Math.PI/2);}
+  if(page.rot===180){c.translate(canvas.width,canvas.height);c.rotate(Math.PI);}
+  if(page.rot===270){c.translate(0,canvas.height);c.rotate(-Math.PI/2);}
+  for(const line of page.lines){c.font=line.size+'px Courier, monospace';c.fillText(line.text,line.x,page.h-line.y);}
+ }
+ class PdfWorkbench extends HTMLElement{
+  connectedCallback(){
+   const q=<T extends Element>(selector:string)=>this.querySelector<T>(selector);
+   const pages=q('[data-pages]'),space=q<HTMLElement>('[data-workspace]'),input=q<HTMLInputElement>('[data-page]');
+   const status=q('[data-status]'),info=q('[data-info]');
+   const view=q<HTMLSelectElement>('[data-view]'),zoom=q<HTMLSelectElement>('[data-zoom]');
+   const search=q<HTMLInputElement>('[data-search]'),matches=q('[data-matches]'),extracted=q('[data-extracted]'),thumbs=q('[data-thumbs]');
+   if(!pages||!space||!input||!status||!info||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   let doc:DocumentData|undefined,current=0,epoch=0;
+   const paint=(index:number,thumb=false)=>{
+    const p=doc!.pages[index],c=document.createElement('canvas');
+    c.setAttribute('role','img');c.setAttribute('aria-label',(thumb?'Thumbnail ':'Page ')+(index+1));
+    c.className=thumb?'block max-w-24 border border-terminal-line':'block border border-terminal-line';
+    if(doc?.draw)doc.draw(index,c);else raster(p,c);
+    if(!thumb){
+     if(zoom?.value==='fit'||!zoom)c.style.maxWidth='100%';
+     else c.style.width=Math.max(1,c.width*Number(zoom.value)/100)+'px';
     }
+    return c;
+   };
+   const render=()=>{
+    if(!doc)return;
+    const p=doc.pages[current],book=view?.value==='book';
+    const start=book&&current>0?(current%2?current:current-1):current;
+    const indexes=view?.value==='scroll'?doc.pages.map((_,i)=>i):book&&start>0?[start,start+1].filter(i=>i<doc!.pages.length):[start];
+    pages.classList.toggle('sm:grid-cols-2',book&&indexes.length===2);
+    pages.replaceChildren(...indexes.map(i=>{const f=document.createElement('figure');f.dataset.pdfPage=String(i+1);const caption=document.createElement('figcaption');caption.textContent='Page '+(i+1);f.append(paint(i),caption);return f;}));
+    info.textContent=doc.title+' · '+doc.pages.length+' pages · page '+(current+1)+': '+p.w+' × '+p.h+' pt, '+p.rot+'° rotation.';
+    if(extracted)extracted.textContent=p.lines.map(x=>x.text).join(' ');
+    input.value=String(current+1);
+   };
+   const move=(index:number)=>{
+    if(!doc)return;current=Math.max(0,Math.min(doc.pages.length-1,index));render();
+    if(view?.value==='scroll')pages.querySelector('[data-pdf-page="'+(current+1)+'"]')?.scrollIntoView({block:'nearest'});
+   };
+   const activate=async(bytes:Uint8Array,token=++epoch)=>{
+    try{
+     let d:DocumentData;
+     try{d=parse(bytes);}catch(e){
+      if(this.dataset.adapter!=='true')throw e;
+      let answer:Promise<DocumentData>|undefined;
+      this.dispatchEvent(new CustomEvent('questui-pdf-open',{bubbles:true,detail:{bytes,respondWith:(p:Promise<DocumentData>)=>{answer=p;}}}));
+      if(!answer)throw Error('No PDF adapter is connected. Load a supported text fixture.');
+      d=await answer;
+      if(!Array.isArray(d.pages)||!d.pages.length||d.pages.length>48||typeof d.draw!=='function'||typeof d.export!=='function')throw Error('The adapter must return pages, a raster function and a range exporter.');
+     }
+     if(token!==epoch)return;
+     doc=d;current=0;input.max=String(d.pages.length);space.hidden=false;
+     if(search)search.value='';matches?.replaceChildren();thumbs?.replaceChildren();
+     for(const e of this.querySelectorAll<HTMLInputElement>('[data-from],[data-to]')){e.max=String(d.pages.length);e.value='1';}
+     status.textContent='Loaded '+d.pages.length+' local PDF pages.';render();
+    }catch(e){
+     if(token!==epoch)return;
+     doc=undefined;space.hidden=true;pages.replaceChildren();matches?.replaceChildren();thumbs?.replaceChildren();
+     status.textContent=e instanceof Error?e.message:'Could not open the PDF.';
+    }
+   };
+   q('[data-fixture]')?.addEventListener('click',()=>{void activate(sample());});
+   const file=q<HTMLInputElement>('[data-file]');
+   file?.addEventListener('change',async()=>{
+    const f=file.files?.[0];if(!f)return;
+    if(f.size>1200000){status.textContent='Select a PDF file under 1.2 MB for this workbench.';return;}
+    const token=++epoch;const bytes=new Uint8Array(await f.arrayBuffer());if(token===epoch)await activate(bytes,token);
+   });
+   q('[data-download-source]')?.addEventListener('click',async()=>{
+    const p=q<HTMLInputElement>('[data-url]')?.value.trim()??'';
+    if(!/^\/(?!\/)[\w./-]+$/.test(p)||p.split('/').includes('..')){status.textContent='Use a relative same-origin PDF path.';return;}
+    const token=++epoch;
+    try{
+     const r=await fetch(p,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(10000)});
+     if(!r.ok)throw Error('Unable to load the same-origin PDF.');
+     const reader=r.body?.getReader(),chunks:Uint8Array[]=[];let n=0;
+     if(reader)while(true){const c=await reader.read();if(c.done)break;n+=c.value.length;if(n>1200000){await reader.cancel();throw Error('PDF exceeds the workbench size limit.');}chunks.push(c.value);}
+     const bytes=new Uint8Array(n);let at=0;for(const c of chunks){bytes.set(c,at);at+=c.length;}if(token===epoch)await activate(bytes,token);
+    }catch(e){if(token===epoch)status.textContent=e instanceof Error?e.message:'Unable to load PDF.';}
+   });
+   input.addEventListener('change',()=>move(Math.floor(Number(input.value)||1)-1));
+   zoom?.addEventListener('change',render);view?.addEventListener('change',render);
+   q('[data-prev]')?.addEventListener('click',()=>move(current-1));q('[data-next]')?.addEventListener('click',()=>move(current+1));
+   search?.addEventListener('input',()=>{
+    if(!doc||!matches)return;const query=search.value.trim().toLowerCase();
+    const indices=query?doc.pages.map((p,i)=>p.lines.some(x=>x.text.toLowerCase().includes(query))?i:-1).filter(i=>i>=0):[];
+    matches.replaceChildren(...indices.map(i=>{const b=document.createElement('button');b.type='button';b.className='tui-action min-h-8 border border-terminal-control-line px-2';b.textContent='Page '+(i+1);b.onclick=()=>move(i);return b;}));
+    status.textContent=query?indices.length+' matching pages.':'Search cleared.';
+   });
+   q('[data-thumb]')?.addEventListener('click',()=>{
+    if(!doc||!thumbs)return;
+    thumbs.replaceChildren(...doc.pages.map((_,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Open thumbnail '+(i+1));b.append(paint(i,true));b.onclick=()=>move(i);return b;}));
+    status.textContent=doc.pages.length+' thumbnails rendered.';
+   });
+   const save=(blob:Blob,name:string)=>{
+    const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+   };
+   q('[data-png]')?.addEventListener('click',()=>{if(doc){const page=current;paint(page).toBlob(blob=>{if(blob){save(blob,'page-'+(page+1)+'.png');status.textContent='PNG prepared for page '+(page+1)+'.';}},'image/png');}});
+   q('[data-export]')?.addEventListener('click',async()=>{
+    if(!doc)return;const active=doc,first=Number(q<HTMLInputElement>('[data-from]')?.value),last=Number(q<HTMLInputElement>('[data-to]')?.value);
+    if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last<first||last>active.pages.length){status.textContent='Choose a valid inclusive page range.';return;}
+    try{
+     const bytes=active.export?await active.export(first,last):pdf({title:active.title+' pages '+first+'-'+last,pages:active.pages.slice(first-1,last)});
+     if(new TextDecoder().decode(bytes.subarray(0,5))!=='%PDF-')throw Error('Invalid adapter output.');
+     save(new Blob([bytes],{type:'application/pdf'}),'pages-'+first+'-'+last+'.pdf');status.textContent='Prepared '+(last-first+1)+' PDF pages.';
+    }catch{status.textContent='The page range could not be exported.';}
+   });
+   void activate(sample());
   }
-  if (!customElements.get('tui-el-document-preview')) customElements.define('tui-el-document-preview', ElementsRecipe);
+ }
+ if(!customElements.get('tui-elements-document-viewer'))customElements.define('tui-elements-document-viewer',PdfWorkbench);
 </script>

@@ -471,17 +471,7 @@ export const elementsRecipes = [
       "env-editor"
     ]
   },
-  {
-    "slug": "document-preview",
-    "title": "Document Preview",
-    "section": "Documents",
-    "resource": "elements-document-preview",
-    "source": "https://www.tryelements.dev/r/pdf-viewer.json",
-    "description": "Read two bundled text pages using a local page selector; no PDF parser.",
-    "refs": [
-      "pdf-viewer"
-    ]
-  },
+  {"slug": "document-preview", "title": "PDF Document Preview", "section": "Document capabilities", "resource": "elements-document-preview", "source": "https://www.tryelements.dev/r/pdf-viewer.json", "description": "Open, navigate and fit an actual portable document using single, continuous or cover-and-pairs layouts. Built-in uncompressed Courier subset; broader PDFs require an explicit host adapter.", "refs": ["pdf-viewer"]},
   {"slug": "theme-switcher-button", "resource": "elements-theme-switcher-button", "title": "Palette Cycle Button", "section": "Theme", "source": "https://www.tryelements.dev/r/theme-switcher-button.json", "description": "Switch the palette on the local preview with the published quesTUI tokens.", "refs": ["theme-switcher-button"]},
   {"slug": "theme-switcher-classic", "resource": "elements-theme-switcher-classic", "title": "Classic Light and Dark Switch", "section": "Theme", "source": "https://www.tryelements.dev/r/theme-switcher-classic.json", "description": "Switch the palette on the local preview with the published quesTUI tokens.", "refs": ["theme-switcher-classic"]},
   {"slug": "theme-switcher-multi-button", "resource": "elements-theme-switcher-multi-button", "title": "Palette Button Group", "section": "Theme", "source": "https://www.tryelements.dev/r/theme-switcher-multi-button.json", "description": "Switch the palette on the local preview with the published quesTUI tokens.", "refs": ["theme-switcher-multi-button"]},
@@ -600,4 +590,5 @@ export const elementsRecipes = [
   {"slug": "typescript-logo", "title": "TypeScript Terminal Symbol", "section": "Developer identity symbols", "resource": "elements-typescript-logo", "source": "https://www.tryelements.dev/r/typescript-logo.json", "description": "Original terminal pictogram for Typed JavaScript language. This is not official logo artwork.", "refs": ["typescript-logo"]},
   {"slug": "package-managers", "title": "Package Manager Symbol Index", "section": "Developer identity symbols", "resource": "elements-package-managers", "source": "https://www.tryelements.dev/r/package-managers.json", "description": "An original searchable terminal symbol collection with a monochrome option.", "refs": ["package-managers"]},
   {"slug": "programming-languages", "title": "Programming Language Symbol Index", "section": "Developer identity symbols", "resource": "elements-programming-languages", "source": "https://www.tryelements.dev/r/programming-languages.json", "description": "An original searchable terminal symbol collection with a monochrome option.", "refs": ["programming-languages"]},
+  {"slug": "pdf-utils", "title": "PDF Utility Workbench", "section": "Document capabilities", "resource": "elements-pdf-utils", "source": "https://www.tryelements.dev/r/pdf-utils.json", "description": "Inspect metadata, search actual text, generate PNGs and export valid PDF page ranges. Built-in uncompressed Courier subset; broader PDFs require an explicit host adapter.", "refs": ["pdf-utils"]},
 ];
