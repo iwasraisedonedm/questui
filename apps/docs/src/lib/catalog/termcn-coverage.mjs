@@ -1,3 +1,4 @@
+import { termcnRecipes } from '../registry-termcn.mjs';
 import inventory from '../../../../../docs/references/TERMCN-CROSSWALK.md?raw';
 import examples from '../../../../../docs/references/TERMCN-EXAMPLES.tsv?raw';
 import catalog from '../../../public/component-catalog.json';
@@ -12,13 +13,18 @@ const byRoute = new Map(blocks.map(row => [row.route, row]));
 const images = /** @type {Record<string,Record<string,string>>} */ (screenshots);
 const forComponent = slug => ['components','primitives','animations'].map(key => images[key]?.[slug]).find(Boolean);
 
+const recipesBySlug=new Map(termcnRecipes.map(recipe=>[recipe.slug,recipe]));
 const standalone = new Map([
+  ...termcnRecipes.filter(({ section })=>section==='Native browser patterns').map(({slug})=>[slug,slug]),
   ['clock','wall-clock'], ['clock-demo','wall-clock'],
   ['error-retry','recoverable-read'], ['error-retry-demo','recoverable-read'],
 ]);
 const upgrade = id => {
   const slug=standalone.get(id);
-  return slug ? {
+  const recipe=slug?recipesBySlug.get(slug):undefined;
+  return recipe ? {
+    adaptation:'native Astro recipe',
+    notes:recipe.description,
     preview:'/termcn/'+slug+'/',
     registry:'/r/termcn-'+slug+'.json',
     screenshot:'/catalog-visuals/termcn/'+slug+'.webp',
@@ -26,6 +32,8 @@ const upgrade = id => {
 };
 
 function resourceFor(preview) {
+  const slug=preview.match(/^\/termcn\/([a-z0-9-]+)\/$/)?.[1];
+  if(slug) return upgrade(slug) ?? {};
   const component = previews.get(preview) ?? slugs.get(preview.split('#')[1]?.replace(/^(usage|component)-/,''));
   if (component && preview.startsWith('/components/')) return {
     registry: component.registryUrl,

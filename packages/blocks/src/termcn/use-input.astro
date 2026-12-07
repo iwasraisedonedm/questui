@@ -1,0 +1,26 @@
+---
+
+---
+<tui-termcn-use-input class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Native Input Handling</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<form class="tui-flow"><label>Record label <input required maxlength="64" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2" /></label><button class="tui-action min-h-8 px-2 border border-terminal-control-line">Apply label</button></form>
+<p role="status" data-status class="text-terminal-muted">No label applied.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Submit locally with Enter; typing and composition stay native.</footer>
+</tui-termcn-use-input>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const form=this.querySelector('form'), field=this.querySelector('input'), out=this.querySelector('[data-status]');
+      form?.addEventListener('submit',event=>{
+        event.preventDefault();
+        const value=field?.value.trim();
+        if(out)out.textContent=value?'Current label: '+value+'.':'Enter a label.';
+      });
+    }
+  }
+  if (!customElements.get('tui-termcn-use-input')) customElements.define('tui-termcn-use-input',Recipe);
+</script>

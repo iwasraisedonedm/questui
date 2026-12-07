@@ -1,3 +1,4 @@
+import { extendedRecipes } from '../apps/docs/src/lib/registry-reference-extended.mjs';
 import { elementsRecipes } from '../packages/blocks/src/elements/catalog.mjs';
 import { chartGalleryRecipes } from '../packages/blocks/src/chart-gallery/catalog.mjs';
 import { tuiRsRecipes } from '../packages/blocks/src/tui-rs/catalog.mjs';
@@ -187,8 +188,8 @@ for (const { id, reference, registryUrl, screenshot } of srcl) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/srcl/' + id + '.astro' && content.trim()), id);
 }
 const termcn = items(byCategory.get('termcn'));
-assert.equal(termcn.length, 3);
-assert.equal(new Set(termcnRecipes.map(({ source }) => source)).size, 3);
+assert.equal(termcn.length, 16);
+assert.equal(new Set(termcnRecipes.map(({ source }) => source)).size, 16);
 equalIds(termcn.map(({ id }) => id), termcnRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('termcn-')).map(({ name }) => name), termcnRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of termcn) {
@@ -200,8 +201,8 @@ for (const { id, reference, registryUrl, screenshot } of termcn) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/termcn/' + id + '.astro' && content.trim()), id);
 }
 const webtui = items(byCategory.get('webtui'));
-assert.equal(webtui.length, 2);
-assert.equal(new Set(webtuiRecipes.map(({ source }) => source)).size, 2);
+assert.equal(webtui.length, 9);
+assert.equal(new Set(webtuiRecipes.map(({ source }) => source)).size, 9);
 equalIds(webtui.map(({ id }) => id), webtuiRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('webtui-')).map(({ name }) => name), webtuiRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of webtui) {
@@ -252,8 +253,8 @@ for (const { id, reference, registryUrl, screenshot } of chartGallery) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/chart-gallery/' + id + '.astro' && content.trim()), id);
 }
 const elements = items(byCategory.get('elements'));
-assert.equal(elements.length, 40);
-assert.equal(new Set(elementsRecipes.map(({ source }) => source)).size, 40);
+assert.equal(elements.length, 50);
+assert.equal(new Set(elementsRecipes.map(({ source }) => source)).size, 50);
 equalIds(elements.map(({ id }) => id), elementsRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('elements-')).map(({ name }) => name), elementsRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of elements) {
@@ -286,6 +287,7 @@ const local = (url) => {
 };
 const termcnCoverage = readJson('termcn/coverage.json');
 assert.equal(termcnCoverage.registry.length,179);
+assert.equal(termcnCoverage.registry.filter(({registry})=>registry).length,179);
 assert.equal(termcnCoverage.examples.length,172);
 assert.equal(new Set(termcnCoverage.registry.map(({id})=>id)).size,179);
 assert.equal(new Set(termcnCoverage.examples.map(({id})=>id)).size,172);
@@ -300,7 +302,9 @@ const webtuiCoverage = readJson('webtui-coverage.json');
 assert.equal(webtuiCoverage.components.length, 20);
 assert.equal(new Set(webtuiCoverage.components.map(({id})=>id)).size,20);
 equalIds(webtuiCoverage.patterns.map(({id})=>id), webtuiRecipes.map(({slug})=>slug));
-assert.equal(webtuiCoverage.exclusions.length,7);
+assert.equal(webtuiCoverage.exclusions.length,0);
+assert.equal(webtuiCoverage.plugins.length,7);
+assert.ok(webtuiCoverage.plugins.every(({recipe, registry, screenshot})=>registry&&screenshot&&webtuiRecipes.some(({slug})=>slug===recipe)));
 for (const {preview, registry:install, screenshot} of [...webtuiCoverage.components, ...webtuiCoverage.patterns]) {
   local(preview);
   local(install);
@@ -329,10 +333,19 @@ for (const {preview,registry:install,screenshot} of nativeCharts.groups) {
 const elementsCoverage = readJson('elements-coverage.json');
 assert.equal(elementsCoverage.items.length, 360);
 assert.equal(new Set(elementsCoverage.items.map(({ id }) => id)).size, 360);
-assert.equal(elementsCoverage.items.filter(({ recipe }) => recipe).length, 81);
+assert.equal(elementsCoverage.items.filter(({ recipe }) => recipe).length, 91);
 equalIds(elementsCoverage.recipes.map(({ slug }) => slug), elementsRecipes.map(({ slug }) => slug));
 for (const { preview, registry: install, screenshot } of elementsCoverage.recipes) {
   local(preview); local(install); local(screenshot);
+}
+const referenceStudies = readJson('reference-variants.json').families.flatMap(({ variants }) => variants);
+for (const { id, name } of extendedRecipes) {
+  const study = referenceStudies.find(row => row.id === id);
+  assert.equal(study?.install, '/r/' + name + '.json', id);
+  local(study.preview); local(study.screenshot); local(study.install);
+  const manifest = readJson(study.install.slice(1));
+  assert.equal(manifest.meta.docsUrl, study.preview, id);
+  assert.ok(manifest.files.length >= 2 && manifest.files[0].content.trim(), id);
 }
 const entries = new Map();
 const screenshots = new Set();

@@ -1,0 +1,13 @@
+---
+interface Props { repository?: string; stars?: number }
+const { repository = 'withastro/astro', stars = 0 } = Astro.props;
+const url=/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/i.test(repository)&&repository.split('/').every(part=>part!=='.'&&part!=='..')?'https://github.com/'+repository:undefined;
+---
+<tui-elements-repository-star class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Repository Star Action</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<p class="break-words"><strong>{repository}</strong> · {stars.toLocaleString('en-US')} stars</p>
+{url ? <a class="underline tui-inline-flow min-h-8" href={url}>Open on GitHub to star</a> : <p>Invalid repository slug.</p>}
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Open a configured repository and show its caller-supplied star count.</footer>
+</tui-elements-repository-star>

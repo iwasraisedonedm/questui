@@ -1,0 +1,23 @@
+---
+
+---
+<tui-termcn-unicode-provider class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Local Character Set</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Characters <select class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"><option>Unicode</option><option>ASCII</option></select></label>
+<p class="tui-frame tui-cell-inset"><code data-symbol aria-hidden="true">│ ▸ ✓</code> Build complete</p>
+<p class="text-terminal-muted">The readable status remains the same in both modes.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Scope character style to one component and keep adjacent content unchanged.</footer>
+</tui-termcn-unicode-provider>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const select=this.querySelector('select'), symbol=this.querySelector('[data-symbol]');
+      select?.addEventListener('change',()=>{if(symbol)symbol.textContent=select.value==='ASCII'?'| > [+]':'│ ▸ ✓';});
+    }
+  }
+  if (!customElements.get('tui-termcn-unicode-provider')) customElements.define('tui-termcn-unicode-provider',Recipe);
+</script>

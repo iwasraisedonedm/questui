@@ -6,13 +6,13 @@ Reference: [TermCN](https://www.termcn.dev/llms.txt), [MIT source pin `5a02dae`]
 - The [example crosswalk](TERMCN-EXAMPLES.tsv) indexes **342** example filenames separately. Each original lives at `apps/web/examples/<engine>/<example>.tsx` in the pin above. All 52 distinct non-default states now have dedicated live specimens: [visual style](/terminal-patterns/style/), [controls](/terminal-patterns/controls/), and [charts](/terminal-patterns/charts/). Five default demos now have dedicated equivalents too: live wall clock, native confirmation, semantic Markdown output, a guarded data read, and bounded retry. Browser failure examples do not install a React error boundary or a host retry service. Engine copies share the same Astro specimen. The remaining default examples point to existing live components or related patterns; the status column distinguishes these from standalone adaptations and flags known gaps.
 - **Nine** [template patterns](/terminal-patterns/) are independently installable. The six dither families use additive `texture="dither"` variants of existing charts and a [signal-study block](/blocks/signal-study/). Chart defaults and exact-value alternatives are unchanged. The chart variation page includes solid, ordered dots, hatching and stepped fills, dashed traces, and both stacked specimens. The [setup variant](/blocks/terminal-template-setup/) includes a connected step rail and a keyboard-operable multi-select, with optional form ownership passed by the caller.
 - The [shell variant](/blocks/terminal-template-shell/) follows the header, full-width prompt, scrollable transcript and hints anatomy. It reads a fixed caller-supplied command table with local history. A page with scripting disabled can still disclose all recorded responses. The [welcome layout](/blocks/terminal-template-welcome/) separates application identity and version from quick destinations.
-- Styles and the 40 upstream palette families are accounted for under the project's [typography, surface and motion design](/terminal-study/), not imported. Tokyo Night Night and Day remain canonical. No live PTY, Ink key handling, React contexts, terminal waveform buffers, or server-auth workflow. The existing [source registry and starters](/starters/) are the install surface.
+- Styles and the 40 upstream palette families are accounted for under the project's [typography, surface and motion design](/terminal-study/), not imported. Tokyo Night Night and Day remain canonical. No live PTY, Ink key handling, React contexts, terminal waveform buffers, or server-auth workflow. The existing [source registry and starters](/starters/) are the install surface. Thirteen browser-first specimens replace prior guidance-only mappings; distinct upstream color schemes are not independently ported by this change.
 
 ## Registry
 
 | Upstream name | Engine coverage | Canonical Astro implementation | Boundary |
 | --- | --- | --- | --- |
-| `accessibility` | ink | [native equivalent](/design-system/) | Use native DOM and the project ARIA Authoring Practices contract. |
+| `accessibility` | ink | [native Astro recipe](/termcn/accessibility/) | Standalone browser-native behavior with preview, source and screenshot. |
 | `alert` | ink, opentui | [existing Astro component](/components/browse/actions-status/#usage-alert) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `app-shell` | ink, opentui | [new template](/blocks/terminal-template-shell/) | One Astro composition replaces the two terminal-engine implementations. |
 | `aspect-ratio` | ink, opentui | [existing Astro component](/components/browse/layout-navigation/#usage-aspect-ratio) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
@@ -70,7 +70,7 @@ Reference: [TermCN](https://www.termcn.dev/llms.txt), [MIT source pin `5a02dae`]
 | `help-screen` | ink, opentui | [new template](/blocks/terminal-template-help/) | One Astro composition replaces the two terminal-engine implementations. |
 | `image` | ink, opentui | [existing Astro component](/components/browse/media-expansion/#usage-image) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `info-box` | ink, opentui | [new template](/blocks/terminal-template-info/) | One Astro composition replaces the two terminal-engine implementations. |
-| `interaction` | ink | [native equivalent](/design-system/) | Use native focus, local events and documented component keys. |
+| `interaction` | ink | [native Astro recipe](/termcn/interaction/) | Standalone browser-native behavior with preview, source and screenshot. |
 | `json` | ink, opentui | [existing Astro component](/components/browse/developer-data/#usage-json-view) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `key-value` | ink, opentui | [existing Astro component](/components/browse/developer-data/#usage-key-value) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `keyboard-shortcuts` | ink, opentui | [existing Astro component](/components/browse/developer-data/#usage-keyboard-shortcuts) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
@@ -84,7 +84,7 @@ Reference: [TermCN](https://www.termcn.dev/llms.txt), [MIT source pin `5a02dae`]
 | `menu` | ink, opentui | [existing Astro component](/components/browse/layout-navigation/#usage-menu) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `modal` | ink, opentui | [existing Astro component](/components/browse/overlays-data/#usage-dialog) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `model-selector` | ink, opentui | [existing Astro component](/components/browse/advanced-ai/#usage-model-selector) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
-| `motion-provider` | ink, opentui | [native equivalent](/terminal-study/#motion) | Use browser motion preferences and opt-in effects, not global terminal context. |
+| `motion-provider` | ink, opentui | [native Astro recipe](/termcn/motion-provider/) | Standalone browser-native behavior with preview, source and screenshot. |
 | `multi-progress` | ink, opentui | [existing Astro component](/components/browse/actions-status/#usage-multi-progress) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `multi-select` | ink, opentui | [existing Astro component](/components/browse/forms/#usage-checkbox-group) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `notification-badge` | opentui | [existing Astro component](/components/browse/actions-status/#usage-badge) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
@@ -119,9 +119,9 @@ Reference: [TermCN](https://www.termcn.dev/llms.txt), [MIT source pin `5a02dae`]
 | `tabs` | opentui, ink | [existing Astro component](/components/browse/layout-navigation/#usage-tabs) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `tag` | opentui, ink | [existing Astro component](/components/browse/typography-content/#usage-tag) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `tag-input` | opentui, ink | [existing Astro component](/components/browse/forms/#usage-tag-input) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
-| `terminal-style` | ink | [native equivalent](/design-system/) | Use explicit frame, text and surface roles, not renderer-specific style flags. |
-| `terminal-symbols` | ink | [native equivalent](/design-system/) | Use readable labels alongside decorative marks; CSS geometry does not depend on glyph widths. |
-| `terminal-text` | ink | [native equivalent](/terminal-study/#typeset) | Use normal text flow and the existing typography roles, not terminal cell clipping. |
+| `terminal-style` | ink | [native Astro recipe](/termcn/terminal-style/) | Standalone browser-native behavior with preview, source and screenshot. |
+| `terminal-symbols` | ink | [native Astro recipe](/termcn/terminal-symbols/) | Standalone browser-native behavior with preview, source and screenshot. |
+| `terminal-text` | ink | [native Astro recipe](/termcn/terminal-text/) | Standalone browser-native behavior with preview, source and screenshot. |
 | `text-area` | opentui, ink | [existing Astro component](/components/browse/forms/#usage-textarea) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `text-input` | opentui, ink | [existing Astro component](/components/browse/forms/#usage-input) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `theme-amoled` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
@@ -176,18 +176,18 @@ Reference: [TermCN](https://www.termcn.dev/llms.txt), [MIT source pin `5a02dae`]
 | `tooltip` | opentui, ink | [existing Astro component](/components/browse/overlays-data/#usage-tooltip) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `tree` | opentui, ink | [existing Astro component](/components/browse/overlays-data/#usage-tree-view) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `tree-select` | opentui, ink | [existing Astro component](/components/browse/forms/#usage-tree-select) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
-| `types` | ink, opentui | [native equivalent](/components/browse/) | Use local Astro and TypeScript types instead of sharing terminal renderer types. |
-| `unicode-provider` | ink, opentui | [native equivalent](/design-system/) | No app-wide glyph substitution; authored readable and decorative text stay separate. |
+| `types` | ink, opentui | [native Astro recipe](/termcn/types/) | Standalone browser-native behavior with preview, source and screenshot. |
+| `unicode-provider` | ink, opentui | [native Astro recipe](/termcn/unicode-provider/) | Standalone browser-native behavior with preview, source and screenshot. |
 | `usage-monitor` | opentui, ink | [new template](/blocks/terminal-template-usage/) | One Astro composition replaces the two terminal-engine implementations. |
-| `use-animation` | ink | [native equivalent](/terminal-study/#motion) | CSS keyframes for explicit sequences; no global animation loop. |
+| `use-animation` | ink | [native Astro recipe](/termcn/use-animation/) | Standalone browser-native behavior with preview, source and screenshot. |
 | `use-clipboard` | ink | [existing Astro component](/components/browse/developer-tooling/#usage-clipboard) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
-| `use-focus` | ink | [native equivalent](/design-system/) | Use native focus, focus-visible and APG composite patterns. |
-| `use-input` | ink | [native equivalent](/design-system/) | Keep native fields and scoped keyboard events. |
+| `use-focus` | ink | [native Astro recipe](/termcn/use-focus/) | Standalone browser-native behavior with preview, source and screenshot. |
+| `use-input` | ink | [native Astro recipe](/termcn/use-input/) | Standalone browser-native behavior with preview, source and screenshot. |
 | `use-interval` | ink | [native equivalent](/components/browse/actions-status/#usage-timer) | Use the existing measured timer for elapsed/countdown; no global interval hook. |
-| `use-motion` | ink, opentui | [native equivalent](/terminal-study/#motion) | Use CSS media queries and the optional one-shot examples. |
+| `use-motion` | ink, opentui | [native Astro recipe](/termcn/use-motion/) | Standalone browser-native behavior with preview, source and screenshot. |
 | `use-notifications` | ink | [existing Astro component](/components/browse/actions-status/#usage-notification-center) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `use-theme` | ink, opentui | [native equivalent](/terminal-study/#theming) | Use scoped semantic CSS variables with the existing theme selector. |
-| `use-unicode` | ink, opentui | [native equivalent](/design-system/) | Keep accessible text independent of decorative glyphs. |
+| `use-unicode` | ink, opentui | [native Astro recipe](/termcn/use-unicode/) | Standalone browser-native behavior with preview, source and screenshot. |
 | `virtual-list` | opentui, ink | [existing Astro component](/components/browse/advanced-data/#usage-virtual-list) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `welcome-screen` | opentui, ink | [new template](/blocks/terminal-template-welcome/) | One Astro composition replaces the two terminal-engine implementations. |
 | `wizard` | opentui, ink | [existing Astro component](/components/browse/advanced-forms/#usage-staged-form) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |

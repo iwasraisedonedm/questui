@@ -1,0 +1,28 @@
+---
+interface Props { priorities?: string[] }
+const { priorities = ['Normal','High','Urgent'] } = Astro.props;
+const group = 'priority-' + crypto.randomUUID();
+---
+<tui-termcn-interaction class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Scoped Interaction</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<fieldset class="tui-flow"><legend>Review priority</legend>
+  {priorities.map(priority=><label class="tui-inline-flow"><input type="radio" name={group} value={priority} checked={priority==='Normal'} />{priority}</label>)}
+</fieldset><button type="button" data-apply class="tui-action min-h-8 px-2 border border-terminal-control-line">Apply</button><p role="status" data-status class="text-terminal-muted">Current priority: Normal.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Activate a focused action; other controls keep their native shortcut behavior.</footer>
+</tui-termcn-interaction>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const output=this.querySelector('[data-status]');
+      this.querySelector('button')?.addEventListener('click',()=>{
+        const chosen=this.querySelector<HTMLInputElement>('input:checked');
+        if(chosen&&output)output.textContent='Current priority: '+chosen.value+'.';
+      });
+    }
+  }
+  if (!customElements.get('tui-termcn-interaction')) customElements.define('tui-termcn-interaction',Recipe);
+</script>

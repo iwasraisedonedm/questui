@@ -434,7 +434,7 @@ export const uiDirectories = [
   directory(
     'webtui',
     'WebTUI',
-    'Coverage of all 20 documented WebTUI components and two native CSS-first workbench recipes.',
+    'All 20 core components and seven plugin equivalents, plus two native layout workbenches.',
     '/catalog/webtui/',
     webtuiRecipes.map(({ slug, title, section, source, resource }) => ({
       id: slug,
@@ -494,7 +494,7 @@ export const uiDirectories = [
   directory(
     'elements',
     'Elements',
-    '40 native Astro recipes adapted from TryElements, with a complete registry crosswalk.',
+    '50 native Astro recipes adapted from TryElements, with individual previews and copyable source.',
     '/catalog/elements/',
     elementsRecipes.map(({ slug, title, section, source, resource }) => ({
       id: slug,
