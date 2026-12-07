@@ -1,0 +1,87 @@
+---
+interface Props { enableAdapter?: boolean }
+const { enableAdapter=false }=Astro.props;
+---
+<tui-elements-avatar adapter={enableAdapter?'enabled':undefined} class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Avatar Style Workbench</h2></header>
+ <div class="tui-widget-body tui-flow">
+  <p>Compare local image styles or connect a caller-owned generator. This example uses reversible canvas color transforms, not an AI model. Photos stay in this browser unless the caller explicitly enables an adapter.</p>
+  <label class="grid min-w-0 gap-1">Local source image <input data-image type="file" accept="image/png,image/jpeg,image/webp" class="min-w-0 w-full border border-terminal-control-line p-1"/></label>
+  <label class="tui-inline-flow">Avatar style <select data-style class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2"><option value="pixel">Pixel art</option><option value="anime">Pop colors</option><option value="cartoon">Posterized</option><option value="realistic">Natural</option><option value="sketch">Monochrome</option></select></label>
+  <canvas data-preview width="128" height="128" role="img" aria-label="Locally styled avatar" class="block w-full max-w-32 border border-terminal-line"></canvas>
+  <div class="tui-inline-flow">
+   <button type="button" data-local class="tui-action min-h-8 border border-terminal-control-line px-2">Render local style</button>
+   {enableAdapter&&<button type="button" data-adapter class="tui-action min-h-8 border border-terminal-control-line px-2">Request connected generator</button>}
+   <button type="button" data-export class="tui-action min-h-8 border border-terminal-control-line px-2">Save PNG</button>
+  </div>
+  <p role="status" data-status>Sample avatar ready. No image uploaded.</p>
+ </div>
+</tui-elements-avatar>
+<script>
+ class AvatarWorkbench extends HTMLElement {
+  connectedCallback(){
+   const canvas=this.querySelector<HTMLCanvasElement>('[data-preview]'),file=this.querySelector<HTMLInputElement>('[data-image]');
+   const style=this.querySelector<HTMLSelectElement>('[data-style]'),status=this.querySelector('[data-status]');
+   const ctx=canvas?.getContext('2d');
+   if(!canvas||!ctx||!file||!style||!status||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const source=document.createElement('canvas');source.width=source.height=128;const s=source.getContext('2d');
+   if(!s)return;
+   let sequence=0;
+   const sample=()=>{
+    const css=getComputedStyle(this);
+    s.fillStyle=css.getPropertyValue('--tui-panel').trim();s.fillRect(0,0,128,128);
+    s.fillStyle=css.getPropertyValue('--tui-accent').trim();s.fillRect(34,25,60,60);s.fillRect(18,91,92,27);
+    s.fillStyle=css.getPropertyValue('--tui-bg').trim();s.fillRect(47,50,9,9);s.fillRect(74,50,9,9);s.fillRect(51,68,26,4);
+   };
+   const load=async(blob:Blob,valid:()=>boolean)=>{
+    if(blob.size>8*1024*1024||!/^(image\/png|image\/jpeg|image\/webp)$/.test(blob.type))throw Error('Use a PNG, JPEG, or WebP image under 8 MB.');
+    const img=new Image(),url=URL.createObjectURL(blob);
+    try{
+     img.src=url;await img.decode();if(!valid())return;
+     const scale=Math.max(128/img.naturalWidth,128/img.naturalHeight);
+     s.drawImage(img,(128-img.naturalWidth*scale)/2,(128-img.naturalHeight*scale)/2,img.naturalWidth*scale,img.naturalHeight*scale);
+    }finally{URL.revokeObjectURL(url);}
+   };
+   const render=()=>{
+    ctx.clearRect(0,0,128,128);
+    if(style.value==='pixel'){
+     const small=document.createElement('canvas');small.width=small.height=16;small.getContext('2d')?.drawImage(source,0,0,16,16);
+     ctx.imageSmoothingEnabled=false;ctx.drawImage(small,0,0,128,128);ctx.imageSmoothingEnabled=true;return;
+    }
+    ctx.drawImage(source,0,0);
+    if(style.value==='realistic')return;
+    const pixels=ctx.getImageData(0,0,128,128),a=pixels.data;
+    for(let i=0;i<a.length;i+=4){
+     const average=(a[i]+a[i+1]+a[i+2])/3;
+     for(let j=0;j<3;j++){
+      const n=a[i+j];a[i+j]=style.value==='sketch'?Math.round(average/28)*28:style.value==='cartoon'?Math.round(n/64)*64:average+(n-average)*1.65;
+     }
+    }
+    ctx.putImageData(pixels,0,0);
+   };
+   sample();render();
+   this.querySelector('[data-local]')?.addEventListener('click',async()=>{
+    const id=++sequence;
+    try{
+     const blob=file.files?.[0];
+     if(blob)await load(blob,()=>id===sequence);else sample();
+     if(id!==sequence)return;render();status.textContent='Local '+style.selectedOptions[0].textContent+' preview ready. No image uploaded.';
+    }catch(e){status.textContent=e instanceof Error?e.message:'The image could not be read.';}
+   });
+   this.querySelector('[data-adapter]')?.addEventListener('click',async()=>{
+    const blob=file.files?.[0];if(!blob){status.textContent='Select a source image before requesting a generator.';return;}
+    let answer:Promise<Blob>|undefined;
+    this.dispatchEvent(new CustomEvent('ques-avatar-request',{bubbles:true,detail:{image:blob,style:style.value,respondWith:(result:Promise<Blob>)=>{answer=result;}}}));
+    if(!answer){status.textContent='No caller-owned avatar adapter is connected.';return;}
+    const id=++sequence;try{await load(await answer,()=>id===sequence);if(id!==sequence)return;ctx.clearRect(0,0,128,128);ctx.drawImage(source,0,0);status.textContent='Avatar returned by the connected adapter.';}
+    catch{status.textContent='The connected adapter did not return a usable image.';}
+   });
+   this.querySelector('[data-export]')?.addEventListener('click',()=>canvas.toBlob(blob=>{
+    if(!blob)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='quest-avatar.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    status.textContent='PNG saved locally.';
+   },'image/png'));
+  }
+ }
+ if(!customElements.get('tui-elements-avatar'))customElements.define('tui-elements-avatar',AvatarWorkbench);
+</script>

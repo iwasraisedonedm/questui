@@ -1,0 +1,112 @@
+---
+const kind=String("waitlist"),oauth=kind==='oauth',join=kind==='signup',wait=kind==='waitlist';
+const providers=[['google','Google','G'],['github','GitHub','GH'],['apple','Apple','A'],['microsoft','Microsoft','MS']];
+---
+<tui-elements-clerk-waitlist class="tui-widget min-w-0" data-kind={kind}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Local Waitlist Flow</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Join a deterministic sample waitlist and inspect the queue position. This is a browser-local fixture. Use sample values only; no credentials are sent or stored.</p>
+  {oauth&&<div class="tui-inline-flow items-end">
+   <label class="grid gap-1">Layout <select data-layout class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2"><option>Horizontal</option><option>Vertical</option></select></label>
+   <label class="grid gap-1">Treatment <select data-style class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2"><option>Default</option><option>Outline</option><option>Icon only</option></select></label>
+  </div>}
+  {(oauth||kind==='signin')&&<div data-providers role="group" aria-label="Sample identity providers" class="tui-inline-flow flex-wrap">
+   {providers.map(([id,label,glyph])=><button type="button" data-provider={id} data-name={label} aria-label={'Continue with '+label} class="tui-action min-h-8 border border-terminal-control-line bg-terminal-raised px-2">
+    <span aria-hidden="true" class="me-1 text-terminal-accent">[{glyph}]</span><span data-provider-text>{label}</span>
+   </button>)}
+  </div>}
+  {!oauth&&<form data-sample method="get" autocomplete="off" class="min-w-0 tui-flow max-w-lg">
+    <fieldset data-step="account" class="grid min-w-0 gap-2">
+     <legend class="tui-type-label">{wait?'Waiting list':'Sample account'}</legend>
+     {join&&<label class="grid gap-1">Name <input data-name-input type="text" value="Sample Person" required class="min-h-8 min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>}
+     <label class="grid gap-1">Sample email <input data-email type="email" value="ops@example.invalid" required class="min-h-8 min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+     <button type="submit" data-phase="account" class="tui-action min-h-8 border border-terminal-control-line px-2">{wait?'Join sample queue':'Continue'}</button>
+    </fieldset>
+    {!wait&&<fieldset data-step="password" hidden disabled class="min-w-0">
+     <legend class="tui-type-label">Sample password</legend>
+     <div class="grid gap-2">
+      <label class="grid gap-1">Sample password <input data-password type="password" minlength="10" autocomplete="new-password" required class="min-h-8 min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+      <p class="text-terminal-muted">Try samplepass24. Do not use a real password.</p>
+      {join&&<label class="grid gap-1">Sample strength <meter data-strength min="0" max="3" value="0"></meter></label>}
+      {kind==='signin'&&<button type="button" data-reset class="tui-action min-h-8 border border-terminal-control-line px-2">Preview password reset</button>}
+      <div class="tui-inline-flow">
+       <button type="button" data-back="account" class="tui-action min-h-8 border border-terminal-control-line px-2">Back</button>
+       <button type="submit" data-phase="password" class="tui-action min-h-8 border border-terminal-control-line px-2">{join?'Create sample account':'Try sample sign-in'}</button>
+      </div>
+     </div>
+    </fieldset>}
+    {join&&<fieldset data-step="verify" hidden disabled class="min-w-0">
+     <legend class="tui-type-label">Sample verification</legend>
+     <div class="grid gap-2">
+      <p class="text-terminal-muted">Use sample code 482619. No email was sent.</p>
+      <label class="grid gap-1">Six-digit sample code <input data-pin inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required class="min-h-8 min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+      <button type="submit" data-phase="verify" class="tui-action min-h-8 border border-terminal-control-line px-2">Verify sample code</button>
+     </div>
+    </fieldset>}
+    <section data-step="done" hidden class="tui-frame tui-cell-inset tui-flow">
+     <h3 class="tui-type-heading">Local sample complete</h3>
+     <p data-completion></p>
+     <button type="button" data-back="account" class="tui-action min-h-8 border border-terminal-control-line px-2">Reset sample</button>
+    </section>
+  </form>}
+  <p role="status" data-status>Ready for a local example.</p>
+  <p class="text-terminal-muted">For production, connect the controls to the host’s authentication service. This component does not create real accounts, sessions, reset messages, or provider callbacks.</p>
+ </div>
+</tui-elements-clerk-waitlist>
+<script>
+ class IdentitySpecimen extends HTMLElement {
+  connectedCallback(){
+   const state=this.querySelector('[data-status]');if(!state||this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+   const kind=this.dataset.kind, form=this.querySelector<HTMLFormElement>('[data-sample]');
+   const layouts=this.querySelector<HTMLSelectElement>('[data-layout]'),style=this.querySelector<HTMLSelectElement>('[data-style]');
+   const providers=this.querySelector('[data-providers]');
+   const buttons=[...this.querySelectorAll<HTMLButtonElement>('[data-provider]')];
+   for(const button of buttons)button.addEventListener('click',()=>{
+    state.textContent='Selected '+button.dataset.name+'. No OAuth request was sent.';
+    this.dispatchEvent(new CustomEvent('ques-oauth-intent',{bubbles:true,detail:{provider:button.dataset.provider}}));
+   });
+   layouts?.addEventListener('change',()=>{providers?.classList.toggle('flex-col',layouts.value==='Vertical');providers?.classList.toggle('items-start',layouts.value==='Vertical');});
+   style?.addEventListener('change',()=>{for(const b of buttons){b.classList.toggle('bg-terminal-raised',style.value==='Default');const label=b.querySelector<HTMLElement>('[data-provider-text]');if(label)label.hidden=style.value==='Icon only';}});
+   if(!form)return;
+   const email=form.querySelector<HTMLInputElement>('[data-email]'),pass=form.querySelector<HTMLInputElement>('[data-password]'),pin=form.querySelector<HTMLInputElement>('[data-pin]');
+   const completion=form.querySelector('[data-completion]');
+   const steps=[...form.querySelectorAll<HTMLElement>('[data-step]')];
+   const meter=form.querySelector<HTMLMeterElement>('[data-strength]');
+   let stage='account';
+   const show=(name:string,announce:string)=>{
+    for(const step of steps){step.hidden=step.dataset.step!==name;if(step instanceof HTMLFieldSetElement)step.disabled=step.hidden;}
+    stage=name;state.textContent=announce;
+    steps.find(step=>step.dataset.step===name)?.querySelector<HTMLElement>('input,button')?.focus();
+   };
+   const finish=(text:string)=>{if(completion)completion.textContent=text;show('done',text);};
+   pass?.addEventListener('input',()=>{if(meter){const p=pass.value;meter.value=Number(p.length>=10)+Number(/[A-Za-z]/.test(p))+Number(/\d/.test(p));}});
+   form.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(stage==='account'){
+     if(!email?.value.toLowerCase().endsWith('@example.invalid')){state.textContent='Use an address ending in @example.invalid for this sample.';email?.focus();return;}
+     if(kind==='waitlist'){finish('Sample waitlist joined at position 4. Nothing was submitted.');return;}
+     show('password','Sample account accepted. Continue to the local password step.');
+    }else if(stage==='password'){
+     const valid=pass?.value==='samplepass24';
+     if(pass)pass.value='';
+     if(meter)meter.value=0;
+     if(!valid){state.textContent='For this fixture, enter the displayed sample password.';pass?.focus();return;}
+     if(kind==='signin'){finish('Local sign-in flow complete. No account session was created.');return;}
+     show('verify','Local verification ready. No message was sent.');
+    }else if(stage==='verify'){
+     const verified=pin?.value==='482619';if(pin)pin.value='';
+     if(!verified){state.textContent='The sample code does not match.';pin?.focus();return;}
+     finish('Sample verification passed. No real account was created.');
+    }
+   });
+   form.querySelector('[data-reset]')?.addEventListener('click',()=>{state.textContent='This fixture does not send reset email. Return to the sample account step to start again.';});
+   for(const button of form.querySelectorAll('[data-back]'))button.addEventListener('click',()=>{
+    if(pass)pass.value='';if(pin)pin.value='';if(meter)meter.value=0;show('account','Ready for a local example.');
+   });
+  }
+ }
+ if(!customElements.get('tui-elements-clerk-waitlist'))customElements.define('tui-elements-clerk-waitlist',IdentitySpecimen);
+</script>
+<style>
+ [data-step][hidden] { display:none; }
+</style>

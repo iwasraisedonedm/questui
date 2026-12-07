@@ -1,0 +1,68 @@
+---
+interface Props { endpoint?: string }
+const { endpoint }:Props=Astro.props;
+const safePath=endpoint&&/^\/(?!\/)[\w./-]+$/.test(endpoint)&&!endpoint.split('/').includes('..')?endpoint:'';
+---
+<tui-elements-request-preview class="tui-widget min-w-0" data-endpoint={safePath}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Webhook Request Workbench</h2></header>
+ <div class="tui-widget-body tui-flow">
+  <p>Build a request and inspect headers, body, and response. {safePath?'Only the configured same-origin endpoint can receive requests.':'Fixture mode. A caller must configure an explicit same-origin endpoint to enable actual requests.'}</p>
+  <div class="grid gap-2 sm:grid-cols-2">
+   <label class="grid gap-1">Method <select data-method class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2"><option>GET</option><option>POST</option><option>PATCH</option><option>PUT</option><option>DELETE</option></select></label>
+   <label class="grid min-w-0 gap-1">URL path <input data-path type="text" value={safePath||'/examples/webhook'} maxlength="180" class="min-h-8 min-w-0 w-full border border-terminal-control-line bg-terminal-raised px-2"/></label>
+  </div>
+  <label class="grid gap-1">Headers JSON <textarea data-headers rows="2" maxlength="2000" class="w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2">{'{"content-type":"application/json"}'}</textarea></label>
+  <label class="grid gap-1">JSON body <textarea data-body rows="2" maxlength="8000" class="w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2">{'{"event":"sample.ready"}'}</textarea></label>
+  <button type="button" data-run class="tui-action min-h-8 border border-terminal-control-line px-2">{safePath?'Send to configured endpoint':'Run fixture'}</button>
+  <p role="status" data-status>{safePath?'Ready for an explicit request.':'Ready for an offline fixture.'}</p>
+  <pre tabindex="0" aria-label="Response output" class="tui-frame tui-cell-inset max-h-60 overflow-auto whitespace-pre-wrap break-words" data-result>No response yet.</pre>
+ </div>
+</tui-elements-request-preview>
+<script>
+ class RequestWorkbench extends HTMLElement{
+  connectedCallback(){
+   const endpoint=this.dataset.endpoint??'',status=this.querySelector('[data-status]'),result=this.querySelector('[data-result]');
+   const method=this.querySelector<HTMLSelectElement>('[data-method]'),path=this.querySelector<HTMLInputElement>('[data-path]');
+   const headers=this.querySelector<HTMLTextAreaElement>('[data-headers]'),body=this.querySelector<HTMLTextAreaElement>('[data-body]'),run=this.querySelector<HTMLButtonElement>('[data-run]');
+   if(!status||!result||!method||!path||!headers||!body||!run||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const toggle=()=>{body.disabled=method.value==='GET';};
+   method.addEventListener('change',toggle);toggle();
+   run.addEventListener('click',async()=>{
+    const target=path.value.trim(),verb=method.value;
+    let h:Headers, payload:string|undefined;
+    try{
+     if(!/^\/(?!\/)[\w./-]+$/.test(target)||target.split('/').includes('..'))throw Error('Enter a relative same-origin path.');
+     const raw=JSON.parse(headers.value||'{}') as unknown;
+     if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.values(raw).some(v=>typeof v!=='string'))throw Error('Headers must be a JSON object of string values.');
+     h=new Headers();
+     for(const [k,v] of Object.entries(raw)){
+      if(!/^(accept|content-type|x-request-id)$/i.test(k))throw Error('Only Accept, Content-Type, and X-Request-ID are accepted by this workbench.');
+      h.set(k,v as string);
+     }
+     if(verb!=='GET'&&body.value.trim())payload=JSON.stringify(JSON.parse(body.value));
+     if(endpoint&&target!==endpoint)throw Error('Only the configured endpoint is allowed.');
+    }catch(error){status.textContent=error instanceof Error?error.message:'Invalid request.';result.textContent='No request sent.';return;}
+    if(!endpoint){
+     const fixture={mode:'offline fixture',request:{method:verb,path:target,headers:Object.fromEntries(h),body:payload?JSON.parse(payload):null},response:{accepted:true,id:'sample-001'}};
+     result.textContent=JSON.stringify(fixture,null,2);status.textContent='Offline fixture response. No network request was sent.';return;
+    }
+    run.disabled=true;status.textContent='Request in progress.';
+    try{
+     const response=await fetch(endpoint,{method:verb,headers:h,body:payload,credentials:'omit',redirect:'error',signal:AbortSignal.timeout(10000)});
+     const reader=response.body?.getReader(),decoder=new TextDecoder();let text='',bytes=0;
+     if(reader)while(true){
+      const chunk=await reader.read();if(chunk.done)break;
+      const remaining=32768-bytes;bytes+=chunk.value.length;text+=decoder.decode(chunk.value.subarray(0,Math.max(0,remaining)),{stream:true});
+      if(bytes>=32768){await reader.cancel();text+='\n[Response truncated at 32 KiB.]';break;}
+     }
+     text+=decoder.decode();
+     result.textContent='HTTP '+response.status+' '+response.statusText+'\n\n'+text;
+     status.textContent='Received HTTP '+response.status+'.';
+    }catch{result.textContent='No response received.';status.textContent='The configured endpoint did not respond.';}
+    finally{run.disabled=false;}
+   });
+  }
+ }
+ if(!customElements.get('tui-elements-request-preview'))customElements.define('tui-elements-request-preview',RequestWorkbench);
+</script>
