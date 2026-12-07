@@ -1,0 +1,424 @@
+---
+import BrowserPage from './BrowserPage.astro';
+import Sidebar from '../../../ui/src/components/Sidebar.astro';
+import Toolbar from '../../../ui/src/components/Toolbar.astro';
+
+const key='tf-'+crypto.randomUUID();
+const routes=[
+  ['/', 'New tab'],
+  ['/guide','Field guide'],
+  ['/signals','Signal register'],
+  ['/settings','Settings'],
+  ['/about','About'],
+];
+---
+<textfox-workspace class="tf-workspace tui-contract block min-w-0 text-terminal-fg" data-tui-cells data-prefix={key} data-density="standard">
+  <section aria-labelledby={key+'-title'} class="tui-frame tui-frame--workspace min-w-0 bg-terminal-bg">
+    <header class="tf-caption flex flex-wrap items-baseline justify-between gap-x-2 border-b border-terminal-line px-2 py-1">
+      <h2 id={key+'-title'} class="tui-type-label text-terminal-accent">TEXTFOX / BROWSER WORKSPACE</h2>
+      <span class="tui-type-meta text-terminal-muted">LOCAL MODE</span>
+    </header>
+    <div class="tf-layout">
+      <Sidebar label="Workspace sidebar" class="tf-sidebar min-w-0">
+        <details open data-sidebar>
+          <summary class="tf-summary cursor-pointer px-2 py-2 tui-type-label">Tabs <span data-count class="text-terminal-muted">1</span></summary>
+          <div class="tf-tab-area px-1 pb-2">
+            <div role="tablist" aria-label="Workspace tabs" aria-orientation="vertical" data-tablist>
+              <button type="button" class="tf-tab tui-dev-button" role="tab" id={key+'-tab-1'} aria-selected="true" aria-controls={key+'-panel-1'} data-tab="1">
+                <span class="tf-dot" aria-hidden="true">▸</span><span data-tab-title>New tab</span><span class="tf-index text-terminal-muted" aria-hidden="true">01</span>
+              </button>
+            </div>
+            <button type="button" class="tui-dev-button mt-1 w-full" data-action="add" disabled>New tab</button>
+          </div>
+        </details>
+      </Sidebar>
+      <div class="tf-main min-w-0">
+        <div class="tf-toolbar border-b border-terminal-line">
+          <Toolbar label="Workspace navigation" navigation="native" compact justify="start" class="border-0">
+            <button type="button" class="tui-dev-button" data-action="back" aria-label="Go back" title="Go back" disabled>←</button>
+            <button type="button" class="tui-dev-button" data-action="forward" aria-label="Go forward" title="Go forward" disabled>→</button>
+            <button type="button" class="tui-dev-button" data-route="/" aria-label="Go to start page" title="Go to start page" disabled>⌂</button>
+            <button type="button" class="tui-dev-button" data-action="find" aria-expanded="false" aria-controls={key+'-find'} disabled>Find</button>
+            <button type="button" class="tui-dev-button" data-action="close" disabled>Close tab</button>
+            <details data-menu class="tf-menu">
+              <summary class="tui-dev-button cursor-pointer">Menu</summary>
+              <div class="tf-menu-actions grid border border-terminal-line bg-terminal-panel p-1" aria-label="Workspace commands" role="group">
+                <button type="button" class="tui-dev-button justify-start" data-action="add" disabled>New tab</button>
+                <button type="button" class="tui-dev-button justify-start" data-route="/settings" disabled>Settings</button>
+                <button type="button" class="tui-dev-button justify-start" data-route="/about" disabled>About</button>
+              </div>
+            </details>
+          </Toolbar>
+          <form data-address-form class="grid min-w-0 px-2 pb-2">
+            <fieldset data-address-controls disabled class="tf-address min-w-0">
+              <label class="tui-type-meta text-terminal-muted" for={key+'-address'}>Local address</label>
+              <div class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-1">
+                <input id={key+'-address'} class="tui-contract-control min-w-0 w-full" data-address value="/" maxlength="80" spellcheck="false" autocomplete="off" aria-describedby={key+'-address-help'}/>
+                <button class="tui-dev-button" type="submit">Go</button>
+              </div>
+              <span id={key+'-address-help'} class="sr-only">Available paths: /, /guide, /signals, /settings and /about.</span>
+            </fieldset>
+          </form>
+        </div>
+        <nav aria-label="Local bookmarks" data-bookmarks class="tf-bookmarks flex flex-wrap gap-1 border-b border-terminal-line px-2 py-1">
+          <button type="button" class="tui-dev-button" data-route="/guide" disabled>Field guide</button>
+          <button type="button" class="tui-dev-button" data-route="/signals" disabled>Signal register</button>
+        </nav>
+        <section id={key+'-find'} aria-label="Find in active tab" data-findbar hidden class="tf-find border-b border-terminal-line px-2 py-2">
+          <label for={key+'-query'} class="tui-type-meta text-terminal-muted">Find in active tab</label>
+          <div class="mt-1 flex flex-wrap items-center gap-1">
+            <input id={key+'-query'} type="search" data-query class="tui-contract-control min-w-0 grow" maxlength="80" autocomplete="off" />
+            <button type="button" class="tui-dev-button" data-action="previous-match" aria-label="Previous match" disabled>↑</button>
+            <button type="button" class="tui-dev-button" data-action="next-match" aria-label="Next match" disabled>↓</button>
+            <button type="button" class="tui-dev-button" data-action="close-find">Close find</button>
+          </div>
+          <p class="mt-1 tui-type-meta text-terminal-muted" role="status" data-find-status>Type to search this tab.</p>
+        </section>
+        <div data-panels class="tf-panels min-w-0">
+          <section id={key+'-panel-1'} role="tabpanel" aria-labelledby={key+'-tab-1'} tabindex="0" data-panel="1">
+            <BrowserPage route="/" />
+          </section>
+        </div>
+        <noscript><p class="border-t border-terminal-line p-2 tui-type-meta text-terminal-muted">Enable JavaScript to navigate this local workspace.</p></noscript>
+      </div>
+    </div>
+    <footer class="flex flex-wrap justify-between gap-x-2 border-t border-terminal-line px-2 py-1">
+      <p data-status role="status" class="tui-type-meta text-terminal-muted">Local workspace ready.</p>
+      <span class="tui-type-meta text-terminal-muted">NO EXTERNAL REQUESTS</span>
+    </footer>
+  </section>
+  {routes.map(([path,title])=><template data-page={path} data-title={title}><BrowserPage route={path} /></template>)}
+</textfox-workspace>
+
+<style>
+  :where(.tf-workspace) { container: tf-workspace / inline-size; }
+  .tf-layout { display:grid; grid-template-columns:minmax(0,1fr); }
+  .tf-sidebar { border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+  .tf-caption { background:var(--tui-panel); }
+  .tf-main, .tf-tab-area { min-inline-size:0; }
+  .tf-address { display:grid; min-inline-size:0; gap:var(--tui-space-1); }
+  .tf-tab {
+    display:grid; grid-template-columns:2ch minmax(0,1fr) 3ch; align-items:center;
+    gap:var(--tui-space-1); inline-size:100%; min-block-size:var(--tui-control-md);
+    text-align:start; border-inline-start-color:transparent;
+  }
+  .tf-tab[aria-selected="true"] { border-inline-start-color:var(--tui-accent); color:var(--tui-accent); background:var(--tui-panel); }
+  .tf-dot { visibility:hidden; }
+  .tf-tab[aria-selected="true"] .tf-dot { visibility:visible; }
+  .tf-index { text-align:end; }
+  .tf-workspace[data-density="compact"] .tf-tab { min-block-size:var(--tui-control-sm); }
+  .tf-summary { min-block-size:var(--tui-control-md); }
+  .tf-menu { position:relative; }
+  .tf-menu-actions { z-index:2; min-inline-size:13ch; }
+  .tf-tab-area [role="tablist"] { max-block-size:12lh; overflow:auto; padding:var(--tui-space-1); }
+  .tf-panels { min-block-size:20lh; }
+  .tf-panels :global(mark[data-tf-match]) { color:var(--tui-bg); background:var(--tui-accent); }
+  .tf-panels :global(mark[data-tf-current]) { outline:var(--tui-geometry-border) solid var(--tui-fg); outline-offset:var(--tui-geometry-border); }
+  @container tf-workspace (min-width:44rem) {
+    .tf-layout { grid-template-columns:minmax(16ch,22ch) minmax(0,1fr); }
+    .tf-sidebar { border-inline-end:var(--tui-geometry-border) solid var(--tui-line); border-block-end:0; }
+    .tf-menu-actions { position:absolute; inset-block-start:100%; inset-inline-end:0; }
+  }
+</style>
+
+<script>
+interface BrowserTab {
+  id: number;
+  history: string[];
+  cursor: number;
+  node: HTMLButtonElement;
+  panel: HTMLElement;
+  query: string;
+  match: number;
+  matches: HTMLElement[];
+}
+class TextfoxWorkspace extends HTMLElement {
+  private mounted = false;
+  connectedCallback() {
+    if (this.mounted) return;
+    this.mounted = true;
+    const get = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
+    const templates = new Map([...this.querySelectorAll<HTMLTemplateElement>('template[data-page]')].map(node => [node.dataset.page!, node]));
+    const sidebar = get<HTMLDetailsElement>('[data-sidebar]');
+    const tablist = get('[data-tablist]');
+    const tabPrototype = get<HTMLButtonElement>('[data-tab]');
+    const panelRoot = get('[data-panels]');
+    const panelPrototype = get('[data-panel]');
+    const cloneTab = tabPrototype.cloneNode(true) as HTMLButtonElement;
+    const clonePanel = panelPrototype.cloneNode(false) as HTMLElement;
+    const addressForm = get<HTMLFormElement>('[data-address-form]');
+    const address = get<HTMLInputElement>('[data-address]');
+    const findbar = get('[data-findbar]');
+    const query = get<HTMLInputElement>('[data-query]');
+    const findToggle = get<HTMLButtonElement>('[data-action="find"]');
+    const previousMatch = get<HTMLButtonElement>('[data-action="previous-match"]');
+    const nextMatch = get<HTMLButtonElement>('[data-action="next-match"]');
+    const closeTab = get<HTMLButtonElement>('[data-action="close"]');
+    const back = get<HTMLButtonElement>('[data-action="back"]');
+    const forward = get<HTMLButtonElement>('[data-action="forward"]');
+    const status = get('[data-status]');
+    const findStatus = get('[data-find-status]');
+    const tabCount = get('[data-count]');
+    const bookmarks = get('[data-bookmarks]');
+    const menu = get<HTMLDetailsElement>('[data-menu]');
+    const menuToggle = menu.querySelector('summary')!;
+    const prefix = this.dataset.prefix!;
+    const maxTabs = 8;
+    let nextId = 1;
+    let active = 1;
+    let showBookmarks = true;
+    let density = 'standard';
+    let findOpen = false;
+    const tabs: BrowserTab[] = [{
+      id:nextId, history:['/'], cursor:0, node:tabPrototype, panel:panelPrototype, query:'', match:-1, matches:[],
+    }];
+    const selected = () => tabs.find(tab => tab.id === active)!;
+    const route = (tab:BrowserTab) => tab.history[tab.cursor];
+    const tell = (message:string) => { status.textContent = message; };
+    const tabLabel = (tab:BrowserTab) => templates.get(route(tab))?.dataset.title ?? 'New tab';
+
+    for (const control of this.querySelectorAll<HTMLButtonElement>('button[data-route],button[data-action="add"]')) control.disabled=false;
+    get<HTMLFieldSetElement>('[data-address-controls]').disabled=false;
+    findToggle.disabled=false;
+
+    function enablePage(root:ParentNode) {
+      for(const button of root.querySelectorAll<HTMLButtonElement>('button[data-route]'))button.disabled=false;
+    }
+    function preferences(root:ParentNode) {
+      const bookmarkControl = root.querySelector<HTMLInputElement>('[data-pref="bookmarks"]');
+      const densityControl = root.querySelector<HTMLSelectElement>('[data-pref="density"]');
+      if(bookmarkControl) bookmarkControl.checked=showBookmarks;
+      if(densityControl) densityControl.value=density;
+    }
+    function paintTab(tab:BrowserTab) {
+      tab.node.querySelector('[data-tab-title]')!.textContent=tabLabel(tab);
+      const focused = tab.id===active;
+      tab.node.tabIndex=focused?0:-1;
+      tab.node.setAttribute('aria-selected',String(focused));
+      tab.panel.hidden=!focused;
+    }
+    function paintChrome() {
+      const tab=selected();
+      tabs.forEach(paintTab);
+      address.value=route(tab);
+      address.removeAttribute('aria-invalid');
+      back.disabled=tab.cursor===0;
+      forward.disabled=tab.cursor===tab.history.length-1;
+      closeTab.disabled=tabs.length===1;
+      tabCount.textContent=String(tabs.length);
+      for(const button of tablist.parentElement!.querySelectorAll<HTMLButtonElement>('[data-action="add"]'))button.disabled=tabs.length>=maxTabs;
+      menu.querySelector<HTMLButtonElement>('[data-action="add"]')!.disabled=tabs.length>=maxTabs;
+    }
+    function focusTab(tab:BrowserTab) {
+      if(sidebar.open)tab.node.focus();else sidebar.querySelector('summary')?.focus();
+    }
+    function clearMarks(tab:BrowserTab) {
+      const parents = new Set<Node>();
+      for(const mark of tab.matches){
+        if(mark.parentNode)parents.add(mark.parentNode);
+        mark.replaceWith(document.createTextNode(mark.textContent??''));
+      }
+      for(const parent of parents)parent.normalize();
+      tab.matches=[];
+    }
+    function paintMatch(tab:BrowserTab, scroll=false) {
+      tab.matches.forEach((mark,index)=>mark.toggleAttribute('data-tf-current',index===tab.match));
+      const n=tab.matches.length;
+      findStatus.textContent=!tab.query.trim()?'Type to search this tab.':n?'Match '+(tab.match+1)+' of '+n+'.':'No matches in this tab.';
+      previousMatch.disabled=nextMatch.disabled=n===0;
+      if(scroll&&tab.match>=0)tab.matches[tab.match]?.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+    function setMatches(tab:BrowserTab, preserve=false) {
+      clearMarks(tab);
+      const phrase=tab.query.trim();
+      const body=tab.panel.querySelector('[data-readable]');
+      if(phrase&&body){
+        const special=String.fromCharCode(92)+'^$.*+?()[]{}|';
+        const escape=String.fromCharCode(92);
+        const pattern=new RegExp([...phrase].map(ch=>special.includes(ch)?escape+ch:ch).join(''),'giu');
+        const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT,{
+          acceptNode(node){ return node.parentElement?.closest('button,input,select,textarea,[hidden],[aria-hidden="true"],.sr-only')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT; },
+        });
+        const nodes:Text[]=[];
+        while(walker.nextNode())nodes.push(walker.currentNode as Text);
+        for(const node of nodes){
+          const text=node.data;
+          const hits=[...text.matchAll(pattern)];
+          if(!hits.length)continue;
+          const fragment=document.createDocumentFragment();
+          let cursor=0;
+          for(const hit of hits){
+            const start=hit.index??0;
+            fragment.append(document.createTextNode(text.slice(cursor,start)));
+            const mark=document.createElement('mark');
+            mark.dataset.tfMatch='';
+            mark.textContent=hit[0];
+            fragment.append(mark);
+            tab.matches.push(mark);
+            cursor=start+hit[0].length;
+          }
+          fragment.append(document.createTextNode(text.slice(cursor)));
+          node.replaceWith(fragment);
+        }
+      }
+      tab.match=tab.matches.length?(preserve?Math.max(0,Math.min(tab.match,tab.matches.length-1)):0):-1;
+      paintMatch(tab);
+    }
+    function syncFind() {
+      findbar.hidden=!findOpen;
+      findToggle.setAttribute('aria-expanded',String(findOpen));
+      if(!findOpen)return;
+      const tab=selected();
+      query.value=tab.query;
+      setMatches(tab,true);
+    }
+    function choose(tab:BrowserTab, moveFocus=false) {
+      if(active!==tab.id)clearMarks(selected());
+      active=tab.id;
+      paintChrome();
+      syncFind();
+      if(moveFocus)focusTab(tab);
+    }
+    function render(tab:BrowserTab) {
+      clearMarks(tab);
+      const page=templates.get(route(tab))!;
+      tab.panel.replaceChildren(page.content.cloneNode(true));
+      enablePage(tab.panel);
+      preferences(tab.panel);
+      paintChrome();
+      syncFind();
+    }
+    function visit(path:string, origin:'address'|'command'|'page') {
+      const tab=selected();
+      if(!templates.has(path)){
+        tell('Unknown local address. Try /guide, /signals, /settings, or /about.');
+        address.setAttribute('aria-invalid','true');
+        address.focus();
+        return;
+      }
+      if(path!==route(tab)) {
+        tab.history=tab.history.slice(0,tab.cursor+1);
+        tab.history.push(path);
+        tab.cursor=tab.history.length-1;
+        tab.match=-1;
+        render(tab);
+      } else paintChrome();
+      tell(tabLabel(tab)+' opened.');
+      if(origin==='page')tab.panel.focus();
+    }
+    function travel(delta:number, invoker:HTMLButtonElement) {
+      const tab=selected();
+      const newCursor=tab.cursor+delta;
+      if(newCursor<0||newCursor>=tab.history.length)return;
+      tab.cursor=newCursor;
+      tab.match=-1;
+      render(tab);
+      tell(tabLabel(tab)+' opened.');
+      if(invoker.disabled)address.focus();
+    }
+    function newTab() {
+      if(tabs.length>=maxTabs){tell('Eight tabs are already open.');return;}
+      const id=++nextId;
+      const node=cloneTab.cloneNode(true) as HTMLButtonElement, panel=clonePanel.cloneNode(false) as HTMLElement;
+      node.id=prefix+'-tab-'+id;
+      panel.id=prefix+'-panel-'+id;
+      node.dataset.tab=panel.dataset.panel=String(id);
+      node.setAttribute('aria-controls',panel.id);
+      panel.setAttribute('aria-labelledby',node.id);
+      node.querySelector('[aria-hidden].tf-index')!.textContent=String(id).padStart(2,'0');
+      panel.append(templates.get('/')!.content.cloneNode(true));
+      enablePage(panel);
+      const tab={id,history:['/'],cursor:0,node,panel,query:'',match:-1,matches:[]};
+      tabs.push(tab);tablist.append(node);panelRoot.append(panel);
+      choose(tab);
+      if(sidebar.open)focusTab(tab);else address.focus();
+      tell('New tab opened. '+tabs.length+' tabs.');
+    }
+    function remove(tab:BrowserTab) {
+      if(tabs.length===1){tell('Keep at least one tab open.');return;}
+      const index=tabs.indexOf(tab);
+      if(tab.id===active)choose(tabs[index+1]??tabs[index-1]);
+      tab.node.remove();
+      tab.panel.remove();
+      tabs.splice(index,1);
+      paintChrome();
+      focusTab(selected());
+      tell('Tab closed. '+tabs.length+' '+(tabs.length===1?'tab.':'tabs.'));
+    }
+    function findStep(delta:number) {
+      const tab=selected(), n=tab.matches.length;
+      if(!n)return;
+      tab.match=(tab.match+delta+n)%n;
+      paintMatch(tab,true);
+    }
+    function closeFind() {
+      findOpen=false;
+      clearMarks(selected());
+      syncFind();
+      findToggle.focus();
+    }
+    addressForm.addEventListener('submit',e=>{
+      e.preventDefault();
+      const raw=address.value.trim();
+      const value=raw.startsWith('/')?raw:'/'+raw;
+      visit(value==='/'?value:value.replace(/\/$/,''),'address');
+    });
+    address.addEventListener('input',()=>address.removeAttribute('aria-invalid'));
+    query.addEventListener('input',()=>{const tab=selected();tab.query=query.value;setMatches(tab);});
+    query.addEventListener('keydown',e=>{
+      if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.key!=='Enter')return;
+      e.preventDefault();findStep(e.shiftKey?-1:1);
+    });
+    tablist.addEventListener('keydown',e=>{
+      if(!(e.target instanceof HTMLButtonElement)||!e.target.matches('[data-tab]')||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+      const index=tabs.findIndex(tab=>tab.node===e.target);
+      if(index<0)return;
+      const n=tabs.length;
+      const next=e.key==='ArrowDown'?(index+1)%n:e.key==='ArrowUp'?(index+n-1)%n:e.key==='Home'?0:e.key==='End'?n-1:-1;
+      if(next>=0){e.preventDefault();choose(tabs[next],true);}
+      else if(e.key==='Delete'){e.preventDefault();remove(tabs[index]);}
+    });
+    this.addEventListener('keydown',e=>{
+      if(e.key!=='Escape'||e.isComposing||e.defaultPrevented||!(e.target instanceof HTMLElement))return;
+      if(menu.open&&menu.contains(e.target)){e.preventDefault();menu.open=false;menuToggle.focus();}
+      else if(findOpen&&findbar.contains(e.target)){e.preventDefault();closeFind();}
+    });
+    this.addEventListener('change',e=>{
+      if(e.target instanceof HTMLInputElement&&e.target.dataset.pref==='bookmarks'){
+        showBookmarks=e.target.checked;bookmarks.hidden=!showBookmarks;tell(showBookmarks?'Bookmark rail shown.':'Bookmark rail hidden.');
+      }else if(e.target instanceof HTMLSelectElement&&e.target.dataset.pref==='density'){
+        density=e.target.value;this.dataset.density=density;tell(density==='compact'?'Compact tab density applied.':'Standard tab density applied.');
+      }else return;
+      tabs.forEach(tab=>preferences(tab.panel));
+    });
+    this.addEventListener('click',e=>{
+      if(!(e.target instanceof Element))return;
+      const button=e.target.closest<HTMLButtonElement>('button');
+      if(menu.open&&!menu.contains(e.target))menu.open=false;
+      if(!button||button.closest('textfox-workspace')!==this)return;
+      const tab=tabs.find(item=>item.node===button);
+      if(tab){choose(tab);return;}
+      if(button.dataset.route){
+        const fromMenu=menu.contains(button), fromPage=panelRoot.contains(button);
+        if(fromMenu)menu.open=false;
+        visit(button.dataset.route,fromPage?'page':'command');
+        if(fromMenu)menuToggle.focus();
+        return;
+      }
+      switch(button.dataset.action){
+        case 'back':travel(-1,button);break;
+        case 'forward':travel(1,button);break;
+        case 'add':menu.open=false;newTab();break;
+        case 'close':remove(selected());break;
+        case 'find':if(findOpen){closeFind();}else{findOpen=true;syncFind();query.focus();}break;
+        case 'close-find':closeFind();break;
+        case 'next-match':findStep(1);break;
+        case 'previous-match':findStep(-1);break;
+      }
+    });
+    paintChrome();
+  }
+
+}
+if(!customElements.get('textfox-workspace'))customElements.define('textfox-workspace',TextfoxWorkspace);
+</script>

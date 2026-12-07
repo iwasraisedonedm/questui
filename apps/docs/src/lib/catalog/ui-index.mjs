@@ -1,3 +1,4 @@
+import { textfoxRecipes } from '../registry-textfox.mjs';
 import { openTuiRecipes } from '../registry-opentui.mjs';
 import { bubbleTeaRecipes } from '../registry-bubble-tea.mjs';
 import components from '../../../public/component-catalog.json';
@@ -342,6 +343,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/opentui/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'textfox',
+    'Textfox',
+    'A working Textfox-inspired browser workspace with vertical tabs, local history, and find.',
+    '/catalog/textfox/',
+    textfoxRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/textfox/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),

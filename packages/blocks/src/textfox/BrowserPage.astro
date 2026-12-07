@@ -1,0 +1,67 @@
+---
+interface Props { route: string }
+const { route } = Astro.props;
+const documents = [
+  { path:'/', title:'New tab', description:'Open a local fixture or enter its path in the address bar.', label:'START / WORKSPACE' },
+  { path:'/guide', title:'Field guide', description:'A small documentation fixture with predictable text for local search.', label:'LIBRARY / GUIDE' },
+  { path:'/signals', title:'Signal register', description:'An in-memory station log for testing navigation and find.', label:'STATION / TRACE' },
+  { path:'/settings', title:'Settings', description:'These preferences apply to this preview only. They do not change your browser.', label:'WORKSPACE / PREFERENCES' },
+  { path:'/about', title:'About this workspace', description:'A browser-shaped composition made from semantic Astro markup and quesTUI tokens.', label:'WORKSPACE / PROVENANCE' },
+];
+const record = documents.find(item => item.path === route)!;
+const entries = [
+  ['01', '/guide', 'Field guide', 'Local onboarding notes'],
+  ['02', '/signals', 'Signal register', 'Status and event fixture'],
+  ['03', '/settings', 'Settings', 'Workspace display controls'],
+  ['04', '/about', 'About', 'Scope and source'],
+];
+---
+<article class="tui-flow min-w-0 p-3" data-readable>
+  <header class="tui-flow border-b border-terminal-line pb-3">
+    <p class="tui-type-label text-terminal-accent">{record.label}</p>
+    <h3 class="tui-type-section">{record.title}</h3>
+    <p class="tui-type-meta text-terminal-muted">{record.description}</p>
+  </header>
+  {route==='/'&&<>
+    <section class="tui-flow" aria-label="Quick launch">
+      <h4 class="tui-type-label text-terminal-muted">QUICK LAUNCH</h4>
+      <ul class="grid border border-terminal-line">
+        {entries.map(([index,path,title,note])=><li class="min-w-0 border-b border-terminal-line last:border-b-0">
+          <button type="button" data-route={path} disabled class="tf-launch tui-dev-button grid w-full min-w-0 grid-cols-[3ch_minmax(0,1fr)_2ch] items-center gap-x-2 border-0 text-left">
+            <span aria-hidden="true" class="text-terminal-muted">{index}</span>
+            <span><span class="block text-terminal-accent">{title}</span><span class="block tui-type-meta text-terminal-muted">{note}</span></span>
+            <span aria-hidden="true" class="text-terminal-muted">↗</span>
+          </button>
+        </li>)}
+      </ul>
+    </section>
+    <p class="tui-type-meta text-terminal-muted">Local sandbox. It does not load external websites.</p>
+  </>}
+  {route==='/guide'&&<>
+    <section class="tui-flow"><h4 class="tui-type-label text-terminal-accent">01 / Signal workflow</h4><p>Start with a known signal. Check the route, capture the value, and write a short observation.</p></section>
+    <section class="tui-flow"><h4 class="tui-type-label text-terminal-accent">02 / Record review</h4><p>Review the signal in context. Compare it with the previous capture before making a change.</p></section>
+    <button type="button" class="tui-dev-button" data-route="/signals" disabled>Open the signal register</button>
+  </>}
+  {route==='/signals'&&<section class="tui-flow">
+    <h4 class="tui-type-label text-terminal-accent">RECENT EVENTS</h4>
+    <ol class="grid border border-terminal-line">
+      <li class="border-b border-terminal-line px-2 py-1"><code class="text-terminal-muted">14:30</code> · Relay sample received.</li>
+      <li class="border-b border-terminal-line px-2 py-1"><code class="text-terminal-muted">14:32</code> · Relay sample verified.</li>
+      <li class="px-2 py-1"><code class="text-terminal-muted">14:35</code> · Local buffer archived.</li>
+    </ol>
+    <button type="button" class="tui-dev-button" data-route="/guide" disabled>Read the field guide</button>
+  </section>}
+  {route==='/settings'&&<fieldset class="grid gap-2 border border-terminal-line p-2">
+    <legend class="px-2 tui-type-label">Display preferences</legend>
+    <label class="flex items-center gap-2"><input type="checkbox" data-pref="bookmarks" checked/> Show bookmark rail</label>
+    <label class="flex flex-wrap items-center gap-2">Tab density <select class="tui-contract-control" data-pref="density"><option value="standard">Standard</option><option value="compact">Compact</option></select></label>
+  </fieldset>}
+  {route==='/about'&&<>
+    <dl class="grid gap-0 border border-terminal-line">
+      <div class="grid gap-1 border-b border-terminal-line p-2 sm:grid-cols-[16ch_minmax(0,1fr)]"><dt class="text-terminal-muted">Runtime</dt><dd>Astro and browser APIs</dd></div>
+      <div class="grid gap-1 border-b border-terminal-line p-2 sm:grid-cols-[16ch_minmax(0,1fr)]"><dt class="text-terminal-muted">Scope</dt><dd>Local routes, per-tab history and find</dd></div>
+      <div class="grid gap-1 p-2 sm:grid-cols-[16ch_minmax(0,1fr)]"><dt class="text-terminal-muted">Reference</dt><dd>Textfox source and screenshots, adapted without importing Firefox CSS</dd></div>
+    </dl>
+    <button type="button" class="tui-dev-button" data-route="/" disabled>Return to the start page</button>
+  </>}
+</article>
