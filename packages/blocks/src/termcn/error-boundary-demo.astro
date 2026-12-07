@@ -1,0 +1,18 @@
+<section class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Recoverable Error Boundary</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>An invalid sample is isolated so the surrounding controls remain available.</p><tui-termcn-error-boundary-demo class="tui-flow"><p data-out>Fixture rendered: 3 records.</p><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-run>Run invalid fixture</button><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-retry hidden>Retry with valid fixture</button><p role="status" data-status>Fixture ready.</p></tui-termcn-error-boundary-demo></div></section>
+<script>
+
+  class Control extends HTMLElement{connectedCallback(){
+   if(this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+   const status=this.querySelector('[data-status]');
+   
+const out=this.querySelector('[data-out]'),run=this.querySelector<HTMLButtonElement>('[data-run]'),retry=this.querySelector<HTMLButtonElement>('[data-retry]');
+if(!out||!run||!retry||!status)return;
+const render=(rows:unknown)=>{try{if(!Array.isArray(rows))throw Error('Expected a list of records.');
+ out.textContent='Fixture rendered: '+rows.length+' records.';status.textContent='Fixture ready.';if(document.activeElement===retry)run.focus();retry.hidden=true;
+}catch(e){out.textContent='Fixture could not render.';retry.hidden=false;status.textContent=e instanceof Error?e.message:'Invalid fixture.';}};
+run.addEventListener('click',()=>render(null));retry.addEventListener('click',()=>render(['id','name','type']));
+
+  }}
+  if(!customElements.get('tui-termcn-error-boundary-demo'))customElements.define('tui-termcn-error-boundary-demo',Control);
+ 
+</script>

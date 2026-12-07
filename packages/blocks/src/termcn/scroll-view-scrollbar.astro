@@ -1,0 +1,13 @@
+<section class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Scrollable Terminal Pane</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>Scroll a bounded native region using its scrollbar or the keyboard.</p><tui-termcn-scroll-view-scrollbar class="tui-flow"><div tabindex="0" role="region" aria-label="Capture rows" class="tui-frame tui-cell-inset max-h-40 overflow-y-scroll"><ol class="list-decimal ps-6">{Array.from({length:16},(_,i)=><li class="py-1">Captured record {i+1}</li>)}</ol></div><p role="status" data-status>First of 16 records.</p></tui-termcn-scroll-view-scrollbar></div></section>
+<script>
+
+  class Control extends HTMLElement{connectedCallback(){
+   if(this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+   const status=this.querySelector('[data-status]');
+   
+const region=this.querySelector<HTMLElement>('[role="region"]');if(!region||!status)return;region.addEventListener('scroll',()=>{const end=region.scrollHeight-region.clientHeight;status.textContent=end&&region.scrollTop>=end-2?'Last record visible.':'Scrolled '+Math.round(100*region.scrollTop/Math.max(1,end))+'%.';},{passive:true});
+
+  }}
+  if(!customElements.get('tui-termcn-scroll-view-scrollbar'))customElements.define('tui-termcn-scroll-view-scrollbar',Control);
+ 
+</script>

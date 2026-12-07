@@ -1,0 +1,121 @@
+---
+interface Props{eventText?:string}
+const {eventText='Review the local sample before continuing.'}=Astro.props;
+const mode=String("notify-slack");
+const branch=mode==='guard-branch',secrets=mode==='guard-secrets',danger=mode==='guard-destructive';
+const audio=mode==='cat-sounds'||mode==='notify-sound';
+const notify=['notify-discord','notify-macos','notify-slack','notify-telegram'].includes(mode);
+const fmt=mode==='auto-format',summary=mode==='session-summary',context=mode==='context-monitor';
+---
+<tui-elements-hook-notify-slack class="tui-widget min-w-0" data-mode={mode}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Slack Notification Recipe</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Generate a Slack-shaped event payload locally. Nothing is sent.</p>
+  {(notify||audio)&&<label class="tui-inline-flow">Event
+   <select data-event class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2"><option value="needs-input">Needs input</option><option value="completed">Completed</option></select>
+  </label>}
+  {notify&&<label class="grid gap-1">Message <input data-message type="text" value={eventText} maxlength="240" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>}
+  {branch&&<label class="grid gap-1">Branch <input data-input type="text" value="main" autocomplete="off" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>}
+  {secrets&&<label class="grid gap-1">Candidate path <input data-input type="text" value=".env.local" autocomplete="off" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>}
+  {danger&&<label class="tui-inline-flow">Proposed operation
+   <select data-input class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2"><option value="browse">List workspace files</option><option value="recursive-delete">Recursive removal</option><option value="force-reset">Force reset</option><option value="drop-table">Drop a table</option></select>
+  </label>}
+  {context&&<label class="grid gap-1">Remaining context, percent
+   <input data-input type="range" min="0" max="100" step="1" value="54"/>
+  </label>}
+  {fmt&&<label class="grid gap-1">Sample JSON
+   <textarea data-input rows="3" class="w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2">{'{"name":"quesTUI","checks":["build","preview"],"ok":true}'}</textarea>
+  </label>}
+  {summary&&<label class="grid gap-1">Session activities, one per line
+   <textarea data-input rows="4" class="w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2">{'Started catalog review\nChecked keyboard navigation\nRecorded a rendered preview'}</textarea>
+  </label>}
+  <button type="button" data-run class="tui-action min-h-8 border border-terminal-control-line px-2">
+   {audio?'Play local cue':notify?'Build notification payload':fmt?'Format sample':summary?'Build summary':'Evaluate sample'}
+  </button>
+  <p role="status" data-status>Ready to preview locally.</p>
+  {context&&<p>Thresholds: 40% advisory · 25% warning · 15% urgent.</p>}
+  {(notify||fmt||summary)&&<pre tabindex="0" aria-label="Slack payload" data-output class="tui-frame tui-cell-inset max-h-60 overflow-auto whitespace-pre-wrap break-words">No output yet.</pre>}
+  {(notify||branch||secrets||danger||fmt)&&<p class="text-terminal-muted">A host must wire this fixture to its own integration or enforcement layer. This preview does not call a service, change a file, or enforce policy.</p>}
+ </div>
+</tui-elements-hook-notify-slack>
+<script>
+  class HookSpecimen extends HTMLElement{
+    audio:AudioContext|undefined;
+    connectedCallback(){
+      const run=this.querySelector<HTMLButtonElement>('[data-run]'),status=this.querySelector('[data-status]');
+      if(!run||!status||this.hasAttribute('data-ready'))return;
+      this.setAttribute('data-ready','');
+      const mode=this.dataset.mode,event=this.querySelector<HTMLSelectElement>('[data-event]'),message=this.querySelector<HTMLInputElement>('[data-message]');
+      const input=this.querySelector<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>('[data-input]');
+      const out=this.querySelector('[data-output]');
+      const send=(name:string,payload:unknown)=>{
+        this.dispatchEvent(new CustomEvent(name,{bubbles:true,detail:payload}));
+      };
+      const contextBudget=(raw:string)=>{
+        const n=Math.min(100,Math.max(0,Number(raw)));
+        const level=n<=15?'Urgent':n<=25?'Warning':n<=40?'Advisory':'Healthy';
+        status.textContent=n+'% remaining. '+level+'.';
+        send('ques-context-budget',{remaining:n,level});
+      };
+      if(mode==='context-monitor')input?.addEventListener('input',()=>contextBudget(input.value));
+      run.addEventListener('click',async()=>{
+        const action=event?.value??'needs-input';
+        const value=input?.value??'';
+        let result:string|undefined;
+        if(mode==='context-monitor'){contextBudget(value);return;}
+        if(mode==='guard-branch'){
+          const branch=value.trim().replace(/^refs\/heads\//,'').toLowerCase();
+          const blocked=!branch||['main','master','production'].includes(branch);
+          status.textContent=blocked?'Blocked: '+(branch||'missing branch')+'.':'Allowed in this sample: '+branch+'.';
+          send('ques-hook-decision',{kind:'branch',blocked});return;
+        }
+        if(mode==='guard-secrets'){
+          const components=value.trim().toLowerCase().replaceAll('\\','/').split('/');
+          const blocked=components.some(x=>/^\.env(?:\.|$)|^\.aws$|^\.ssh$|^credentials(?:\.|$)|^(?:id_rsa|id_ed25519)(?:\.|$)|\.pem$/.test(x));
+          status.textContent=!value.trim()?'Enter a path.':blocked?'Blocked: sensitive path class. No file was opened.':'Allowed in this sample. No file was opened.';
+          send('ques-hook-decision',{kind:'path',blocked});return;
+        }
+        if(mode==='guard-destructive'){
+          const blocked=value!=='browse';
+          status.textContent=blocked?'Blocked: destructive operation class.':'Allowed: read-only listing.';
+          send('ques-hook-decision',{kind:'action',blocked});return;
+        }
+        if(mode==='cat-sounds'||mode==='notify-sound'){
+          try{
+            this.audio??=new AudioContext();
+            await this.audio.resume();
+            const ac=this.audio,t=ac.currentTime;
+            const beep=(start:number,f1:number,f2:number,duration:number)=>{
+              const o=ac.createOscillator(),g=ac.createGain();
+              o.type=mode==='cat-sounds'?'triangle':'sine';o.frequency.setValueAtTime(f1,t+start);o.frequency.exponentialRampToValueAtTime(f2,t+start+duration);
+              g.gain.setValueAtTime(.001,t+start);g.gain.exponentialRampToValueAtTime(.075,t+start+.03);g.gain.exponentialRampToValueAtTime(.001,t+start+duration);
+              o.connect(g).connect(ac.destination);o.start(t+start);o.stop(t+start+duration+.01);
+            };
+            if(mode==='cat-sounds'){beep(0,410,640,.19);beep(.17,530,265,.37);}
+            else if(action==='completed'){beep(0,520,520,.12);beep(.11,680,680,.25);}
+            else {beep(0,575,415,.25);}
+            status.textContent='Playing local '+(mode==='cat-sounds'?'chirp':'event cue')+'.';
+          }catch{status.textContent='Audio unavailable in this browser.';}
+          return;
+        }
+        if(mode==='auto-format'){
+          try{result=JSON.stringify(JSON.parse(value),null,2);status.textContent='Formatted valid JSON. No file was changed.';}
+          catch{status.textContent='Invalid JSON. Nothing was changed.';if(out)out.textContent='No valid output.';return;}
+        }else if(mode==='session-summary'){
+          const lines=value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,20);
+          result='Session summary: '+lines.length+' activities.\n'+lines.map(x=>'• '+x).join('\n');
+          status.textContent='Local summary prepared.';
+        }else{
+          const title=action==='completed'?'Task completed':'Input needed', text=message?.value.trim()??'';
+          const body=mode==='notify-discord'?{content:title+': '+text}:mode==='notify-macos'?{title,message:text}:mode==='notify-telegram'?{text:title+'\n'+text,disable_web_page_preview:true}:{text:title+': '+text,mrkdwn:false};
+          result=JSON.stringify(body,null,2);
+          status.textContent='Payload prepared. No message was sent.';
+          send('ques-hook-payload',{provider:mode?.replace('notify-',''),event:action,body});
+        }
+        if(out)out.textContent=result??'';
+      });
+    }
+    disconnectedCallback(){void this.audio?.close().catch(()=>{});this.audio=undefined;}
+  }
+  if(!customElements.get('tui-elements-hook-notify-slack'))customElements.define('tui-elements-hook-notify-slack',HookSpecimen);
+</script>

@@ -1,0 +1,120 @@
+---
+const mode=String("default");
+const minimal=mode==='minimal',wide=mode==='colors',custom=mode==='crosshair'||mode==='pattern';
+const count=mode==='range'?90:wide?12:30;
+const samples=Array.from({length:count},(_,i)=>{
+ const open=79+Math.round(Math.sin(i*.22)*10+i*.12),close=open+((i*7%13)-6);
+ return {label:wide?'Week '+(i+1):'Day '+(i+1),open,close,high:Math.max(open,close)+2+(i%3),low:Math.min(open,close)-2-(i%2)};
+});
+const low=Math.min(...samples.map(r=>r.low))-2, high=Math.max(...samples.map(r=>r.high))+2;
+const y=(n:number)=>123-100*(n-low)/(high-low);
+const x=(i:number,total:number)=>38+286*(i+.5)/Math.max(total,1);
+const width=(total:number)=>wide?18:Math.min(9,Math.max(2,180/total));
+const id='c'+crypto.randomUUID();
+const paint=(kind:string,up:boolean)=>{
+ const token=up?'var(--tui-success)':'var(--tui-danger)';
+ return kind==='crosshair'||kind==='pattern'?'url(#'+id+'-'+Number(up)+')':wide?up?'var(--tui-accent)':'var(--tui-warning)':token;
+};
+---
+<tui-chart-candlestick-default class="tui-widget min-w-0" data-mode={mode} data-id={id} data-low={low} data-high={high} data-samples={JSON.stringify(samples)}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Candlestick Chart</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>A month of daily synthetic OHLC samples with exact keyboard and pointer inspection.</p>
+  {mode==='range'&&<div role="group" aria-label="Visible range" class="tui-inline-flow">
+    {[90,30,14].map(n=><button type="button" data-window={n} aria-pressed={n===90} class="tui-action min-h-8 border border-terminal-control-line px-2">{n} days</button>)}
+  </div>}
+  <div class="tui-frame tui-cell-inset bg-terminal-panel">
+   <svg viewBox="0 0 360 148" data-candle-chart aria-hidden="true" class:list={['block w-full font-mono',minimal&&'h-80']}>
+    {custom&&<defs>{[false,true].map(up=>{
+      const c=up?'var(--tui-success)':'var(--tui-danger)';
+      return mode==='pattern'
+        ? <pattern id={id+'-'+Number(up)} width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5l5-5m-1 6 2-2" stroke={c} stroke-width="1"/></pattern>
+        : <linearGradient id={id+'-'+Number(up)} x2="0" y2="1"><stop stop-color={c}/><stop offset="1" stop-color="var(--tui-panel)"/></linearGradient>;
+    })}</defs>}
+    {!minimal&&[0,1,2,3,4].map(i=>{
+      const item=low+(high-low)*i/4;
+      return <g><path d={'M33 '+y(item)+'H332'} stroke="var(--tui-line)"/>
+       <text x="29" y={y(item)+3} text-anchor="end" font-size="7" fill="var(--tui-fg)">{Math.round(item)}</text></g>;
+    })}
+    <g data-candles>{samples.map(({open,close,high:peak,low:floor},i)=>{
+      const cx=x(i,count),w=width(count),up=close>=open;
+      const stroke=wide?up?'var(--tui-accent)':'var(--tui-warning)':up?'var(--tui-success)':'var(--tui-danger)';
+      return <g data-candle={i}><path d={'M'+cx+' '+y(floor)+'V'+y(peak)} stroke={stroke}/>
+        <rect x={cx-w/2} y={y(Math.max(open,close))} height={Math.max(1,Math.abs(y(open)-y(close)))} width={w} fill={paint(mode,up)} stroke={stroke}/></g>;
+    })}</g>
+    <g data-axis><text x="38" y="142" font-size="8" fill="var(--tui-fg)">{samples[0].label}</text><text x="325" y="142" text-anchor="end" font-size="8" fill="var(--tui-fg)">{samples.at(-1)?.label}</text></g>
+    {mode==='crosshair'&&<path data-candle-crosshair fill="none" stroke-width=".8" stroke-dasharray="3 2"/>}
+   </svg>
+  </div>
+  <label class="grid gap-1">Candle index <input type="range" data-inspect min="1" max={count} step="1" value={count}/></label>
+  <p data-exact role="status">{count} samples; {samples.at(-1)?.label}, close {samples.at(-1)?.close}. Recorded example only.</p>
+  <details><summary class="min-h-8 cursor-pointer py-1 underline">Exact prices</summary>
+   <div tabindex="0" role="region" aria-label="OHLC prices" class="max-h-72 overflow-auto">
+    <table class="tui-table tui-table--compact w-full"><caption class="sr-only">Daily open, high, low and close</caption>
+     <thead><tr><th scope="col">Period</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th></tr></thead>
+     <tbody>{samples.map(r=><tr><th scope="row">{r.label}</th><td>{r.open}</td><td>{r.high}</td><td>{r.low}</td><td>{r.close}</td></tr>)}</tbody>
+    </table>
+   </div>
+  </details>
+ </div>
+</tui-chart-candlestick-default>
+<script>
+  type Candle={label:string;open:number;high:number;low:number;close:number};
+  class CandleSpecimen extends HTMLElement{
+   connectedCallback(){
+    const svg=this.querySelector<SVGSVGElement>('[data-candle-chart]'),canvas=this.querySelector<SVGGElement>('[data-candles]');
+    const status=this.querySelector('[data-exact]'),input=this.querySelector<HTMLInputElement>('[data-inspect]');
+    if(!svg||!canvas||!status||!input||this.hasAttribute('data-ready'))return;
+    this.setAttribute('data-ready','');
+    const axis=this.querySelector('[data-axis]'),cross=this.querySelector('[data-candle-crosshair]');
+    const table=this.querySelector('tbody');
+    const ns='http://www.w3.org/2000/svg', mode=this.dataset.mode;
+    const rows=JSON.parse(this.dataset.samples??'[]') as Candle[];
+    const low=Number(this.dataset.low),high=Number(this.dataset.high);
+    let visible=rows,active=-1;
+    const y=(n:number)=>123-100*(n-low)/(high-low), x=(i:number)=>38+286*(i+.5)/visible.length;
+    const tone=(up:boolean)=>mode==='colors'?up?'var(--tui-accent)':'var(--tui-warning)':up?'var(--tui-success)':'var(--tui-danger)';
+    const pick=(i:number)=>{
+     const r=visible[i];if(!r||active===i)return;
+     active=i;input.value=String(i+1);
+     status.textContent=visible.length+' samples; '+r.label+': open '+r.open+', high '+r.high+', low '+r.low+', close '+r.close+'.';
+     [...canvas.children].forEach((item,j)=>item.setAttribute('opacity',i===j?'1':'.43'));
+     cross?.setAttribute('d','M'+x(i)+' 18V125M34 '+y(r.close)+'H333');
+     cross?.setAttribute('stroke',tone(r.close>=r.open));
+    };
+    const make=(k:string,props:Record<string,string|number>)=>{
+     const el=document.createElementNS(ns,k);
+     for(const [a,b] of Object.entries(props))el.setAttribute(a,String(b));
+     return el;
+    };
+    const switchRange=(n:number)=>{
+     visible=rows.slice(-n);active=-1;
+     const w=Math.min(9,Math.max(2,180/visible.length));
+     canvas.replaceChildren(...visible.map((r,i)=>{
+      const cx=x(i),g=make('g',{'data-candle':i}),color=tone(r.close>=r.open);
+      g.append(make('path',{d:'M'+cx+' '+y(r.low)+'V'+y(r.high),stroke:color}),
+       make('rect',{x:cx-w/2,y:y(Math.max(r.open,r.close)),height:Math.max(1,Math.abs(y(r.open)-y(r.close))),width:w,fill:color,stroke:color}));
+      return g;
+     }));
+     if(axis?.firstElementChild)axis.firstElementChild.textContent=visible[0].label;
+     if(axis?.lastElementChild)axis.lastElementChild.textContent=visible.at(-1)?.label??'';
+     if(table)table.replaceChildren(...visible.map(r=>{
+      const tr=document.createElement('tr'),row=document.createElement('th');row.scope='row';row.textContent=r.label;tr.append(row);
+      for(const n of [r.open,r.high,r.low,r.close]){const td=document.createElement('td');td.textContent=String(n);tr.append(td);}
+      return tr;
+     }));
+     input.max=String(n);input.value=String(n);
+     status.textContent=n+' samples; '+visible.at(-1)?.label+'. Recorded example only.';
+     for(const button of this.querySelectorAll<HTMLButtonElement>('[data-window]'))button.setAttribute('aria-pressed',String(Number(button.dataset.window)===n));
+    };
+    input.addEventListener('input',()=>pick(Number(input.value)-1));
+    for(const button of this.querySelectorAll<HTMLButtonElement>('[data-window]'))button.addEventListener('click',()=>switchRange(Number(button.dataset.window)));
+    svg.addEventListener('pointermove',e=>{
+     const matrix=svg.getScreenCTM();if(!matrix)return;
+     const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+     pick(Math.min(visible.length-1,Math.max(0,Math.floor((local.x-38)/286*visible.length))));
+    });
+   }
+  }
+  if(!customElements.get('tui-chart-candlestick-default'))customElements.define('tui-chart-candlestick-default',CandleSpecimen);
+</script>

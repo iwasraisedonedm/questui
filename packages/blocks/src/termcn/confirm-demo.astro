@@ -1,0 +1,17 @@
+<section class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Confirmation Prompt</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>Confirm or cancel a temporary change to the local fixture.</p><tui-termcn-confirm-demo class="tui-flow"><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-open>Review sample change</button>
+<dialog aria-label="Apply sample change?" class="tui-frame tui-cell-inset bg-terminal-panel text-terminal-fg">
+ <form method="dialog" class="tui-flow"><p>Apply the temporary sample change?</p><div class="tui-inline-flow"><button autofocus class="tui-action min-h-8 border border-terminal-control-line px-2" value="cancel">Cancel</button><button class="tui-action min-h-8 border border-terminal-control-line px-2" value="apply">Apply sample change</button></div></form>
+</dialog><p role="status" data-status>No sample change applied.</p></tui-termcn-confirm-demo></div></section>
+<script>
+
+  class Control extends HTMLElement{connectedCallback(){
+   if(this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+   const status=this.querySelector('[data-status]');
+   
+const open=this.querySelector<HTMLButtonElement>('[data-open]'),d=this.querySelector('dialog');if(!open||!d||!status)return;
+open.addEventListener('click',()=>{d.returnValue='cancel';d.showModal();});
+d.addEventListener('close',()=>{status.textContent=d.returnValue==='apply'?'Sample change applied.':'Sample change canceled.';open.focus();});
+  }}
+  if(!customElements.get('tui-termcn-confirm-demo'))customElements.define('tui-termcn-confirm-demo',Control);
+ 
+</script>

@@ -1,0 +1,12 @@
+<section class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Text Input Placeholder</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>The placeholder is a hint, not the accessible label.</p><tui-termcn-text-input-placeholder class="tui-flow"><label class="grid gap-1">Filter records<input type="text" data-text placeholder="Type a source name" value="" maxlength="40" class="min-h-8 min-w-0 w-full border border-terminal-control-line bg-terminal-raised px-2"/></label><p role="status" data-status>0 of 40 characters.</p></tui-termcn-text-input-placeholder></div></section>
+<script>
+
+  class Control extends HTMLElement{connectedCallback(){
+   if(this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+   const status=this.querySelector('[data-status]');
+   
+const input=this.querySelector<HTMLInputElement>('[data-text]');if(input&&status)input.addEventListener('input',()=>{status.textContent=input.value.length+' of 40 characters.';});
+  }}
+  if(!customElements.get('tui-termcn-text-input-placeholder'))customElements.define('tui-termcn-text-input-placeholder',Control);
+ 
+</script>

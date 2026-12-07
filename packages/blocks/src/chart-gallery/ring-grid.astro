@@ -1,0 +1,101 @@
+---
+interface Props{records?: {label:string;value:number;goal:number}[]}
+const mode=String("grid"),custom=mode==='center-custom',legend=mode==='legend';
+const half=mode==='semicircle',arc=mode==='arc',grid=mode==='grid'||half;
+const {records=[
+ {label:'Direct',value:146,goal:custom?180:200},
+ {label:'Search',value:112,goal:custom?130:200},
+ {label:'Email',value:83,goal:custom?115:200},
+ {label:'Partner',value:65,goal:custom?90:200},
+ {label:'Referral',value:37,goal:custom?80:200},
+]}=Astro.props;
+const rows=records.filter(r=>r.label&&Number.isFinite(r.value)&&Number.isFinite(r.goal)&&r.goal>0&&r.value>=0).slice(0,6);
+const total=rows.reduce((n,r)=>n+r.value,0);
+const colors=['accent','success','warning','danger','muted','fg'];
+const tone=(j:number)=>'var(--tui-'+colors[j%colors.length]+')';
+const radius=(i:number)=>68-8.4*i;
+const start=half?180:grid?105:arc?135:270;
+const sweep=half?180:grid?305:arc?270:359.99;
+const cx=half?137:120,cy=half?94:78;
+const pt=(deg:number,r:number)=>[cx+r*Math.cos(deg*Math.PI/180),cy+r*Math.sin(deg*Math.PI/180)] as const;
+const path=(r:number,cap:number)=>{
+ const from=pt(start,r),to=pt(start+Math.max(.00001,cap),r);
+ return 'M'+from.join(' ')+'A'+r+' '+r+' 0 '+(cap>180?1:0)+' 1 '+to.join(' ');
+};
+const data=rows.map((r,i)=>({...r,color:tone(i),percent:Math.round(r.value/r.goal*100),remain:Math.max(0,r.goal-r.value)}));
+const spokes=half?[0,.5,1]:[0,.25,.5,.75,1];
+const unit=arc?' GB':'';
+---
+<tui-chart-ring-grid class="tui-widget min-w-0" data-records={JSON.stringify(data)} data-mode={mode} data-unit={unit} data-total={total}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Ring Chart with Progress Grid</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Read each labeled ring against the quarter-goal spokes.</p>
+  {!data.length?<p>No valid ring records.</p>:
+   <div class="grid min-w-0 gap-2 sm:grid-cols-2">
+    <div class="tui-frame tui-cell-inset min-w-0 bg-terminal-panel">
+     <svg viewBox={half?'0 10 240 100':'0 0 240 156'} aria-hidden="true" class="block w-full font-mono">
+      {data.map(({color,value,goal,label},i)=>{
+        const r=radius(i),pos=pt(start,r);
+        return <g data-ring={i}>
+         <path d={path(r,sweep)} stroke="var(--tui-control-line)" stroke-width="4.4" fill="none"/>
+         {value>0&&<path data-stroke d={path(r,Math.min(1,value/goal)*sweep)} stroke={color} stroke-width="4.4" stroke-linecap="square" fill="none"/>}
+         {grid&&<text x={half?63:pos[0]-3} y={half?36+i*9:pos[1]+5} text-anchor={half?'end':'middle'} fill={color} font-size="6.4">{label}</text>}
+        </g>;
+      })}
+      {grid&&spokes.map(rate=>{
+       const angle=start+rate*sweep,p=pt(angle,24),q=pt(angle,72),t=pt(angle,78);
+       return <g data-spoke={rate}><path d={'M'+p.join(' ')+'L'+q.join(' ')} stroke="var(--tui-muted)" stroke-opacity=".6" stroke-dasharray="2 2"/>
+        <text x={t[0]} y={t[1]+(half&&rate!==.5?3:0)} text-anchor="middle" fill="var(--tui-fg)" font-size="7">{rate*100}%</text></g>;
+      })}
+      {!half&&<g pointer-events="none">
+       <text x={cx} y={cy} text-anchor="middle" fill="var(--tui-fg)" font-size="13" data-summary>{total}{unit}</text>
+       <text x={cx} y={cy+11} text-anchor="middle" fill="var(--tui-muted)" font-size="7" data-ring-label>Total</text>
+      </g>}
+     </svg>
+    </div>
+    <div role="group" aria-label="Ring readings" class="tui-flow min-w-0">
+     {data.map(({label,color,value,goal,percent},i)=><button type="button" data-ring-button={i} aria-pressed="false" class="tui-action grid min-h-8 w-full min-w-0 gap-1 border border-terminal-control-line px-2 py-1 text-left">
+      <span class="flex min-w-0 items-center justify-between gap-1">
+       <span class="break-words"><span class="me-1 inline-block h-2 w-2" style={{background:color}} aria-hidden="true"></span>{label}</span>
+       <span class="shrink-0">{value}{unit} / {goal}{unit}</span>
+      </span>
+      {legend&&<span class="flex items-center gap-2"><progress value={Math.min(value,goal)} max={goal} aria-label={label+' progress'} class="w-full">{percent}%</progress>{percent}%</span>}
+     </button>)}
+     <button type="button" data-clear class="tui-action min-h-8 border border-terminal-control-line px-2">Clear ring focus</button>
+    </div>
+   </div>}
+  <p data-report role="status">Total: {total}{unit}.</p>
+ </div>
+</tui-chart-ring-grid>
+<script>
+ class RingSpecimen extends HTMLElement{
+  connectedCallback(){
+   const status=this.querySelector('[data-report]');
+   if(!status||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const rows=JSON.parse(this.dataset.records??'[]') as {label:string;value:number;goal:number;percent:number;remain:number;color:string}[];
+   const sums=this.querySelector('[data-summary]'),sub=this.querySelector('[data-ring-label]');
+   const ranges=[...this.querySelectorAll<SVGGElement>('[data-ring]')];
+   const buttons=[...this.querySelectorAll<HTMLButtonElement>('[data-ring-button]')];
+   const unit=this.dataset.unit??'',total=this.dataset.total??'0',custom=this.dataset.mode==='center-custom';
+   let chosen=-1;
+   const show=(i:number)=>{
+    const r=rows[i];
+    ranges.forEach((g,j)=>g.setAttribute('opacity',!r||j===i?'1':'.38'));
+    buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(chosen===j));b.classList.toggle('bg-terminal-raised',Boolean(r)&&j===i);});
+    if(sums)sums.textContent=r?(custom?r.percent+'%':r.value+unit):total+unit;
+    if(sub)sub.textContent=r?r.label:'Total';
+    status.textContent=r?r.label+': '+r.value+unit+' of '+r.goal+unit+' ('+r.percent+'%); '+r.remain+unit+' remaining.':'Total: '+total+unit+'.';
+   };
+   for(const [i,g] of ranges.entries()){
+    const target=g.querySelector('[data-stroke]');
+    target?.addEventListener('pointerenter',()=>show(i));target?.addEventListener('pointerleave',()=>show(chosen));
+    const button=buttons[i];
+    button?.addEventListener('pointerenter',()=>show(i));button?.addEventListener('pointerleave',()=>show(chosen));
+    button?.addEventListener('click',()=>{chosen=chosen===i?-1:i;show(chosen);});
+   }
+   this.querySelector('[data-clear]')?.addEventListener('click',()=>{chosen=-1;show(-1);});
+  }
+ }
+ if(!customElements.get('tui-chart-ring-grid'))customElements.define('tui-chart-ring-grid',RingSpecimen);
+</script>

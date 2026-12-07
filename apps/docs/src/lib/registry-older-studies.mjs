@@ -86,6 +86,438 @@ export const olderStudyRecipes = [
     "name": "variant-uiable-typography-h6",
     "title": "Typography H6",
     "studyComponent": "Heading"
+  },
+  {
+    "id": "uiable-progress-solid-danger",
+    "title": "Progress Solid Danger",
+    "name": "variant-uiable-progress-solid-danger",
+    "studyComponent": "Progress"
+  },
+  {
+    "id": "uiable-progress-solid-dark",
+    "title": "Progress Solid Dark",
+    "name": "variant-uiable-progress-solid-dark",
+    "studyComponent": "Progress"
+  },
+  {
+    "id": "uiable-progress-solid-info",
+    "title": "Progress Solid Info",
+    "name": "variant-uiable-progress-solid-info",
+    "studyComponent": "Progress"
+  },
+  {
+    "id": "uiable-progress-solid-primary",
+    "title": "Progress Solid Primary",
+    "name": "variant-uiable-progress-solid-primary",
+    "studyComponent": "Progress"
+  },
+  {
+    "id": "uiable-progress-solid-secondary",
+    "title": "Progress Solid Secondary",
+    "name": "variant-uiable-progress-solid-secondary",
+    "studyComponent": "Progress"
+  },
+  {
+    "id": "uiable-progress-solid-success",
+    "title": "Progress Solid Success",
+    "name": "variant-uiable-progress-solid-success",
+    "studyComponent": "Progress"
+  },
+  {
+    "id": "uiable-progress-solid-warning",
+    "title": "Progress Solid Warning",
+    "name": "variant-uiable-progress-solid-warning",
+    "studyComponent": "Progress"
+  },
+  {
+    "id": "uiable-alert-border-left-danger",
+    "title": "Alert Border Left Danger",
+    "name": "variant-uiable-alert-border-left-danger",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-border-left-dark",
+    "title": "Alert Border Left Dark",
+    "name": "variant-uiable-alert-border-left-dark",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-icon-danger",
+    "title": "Alert Icon Danger",
+    "name": "variant-uiable-alert-icon-danger",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-icon-dark",
+    "title": "Alert Icon Dark",
+    "name": "variant-uiable-alert-icon-dark",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-icon-info",
+    "title": "Alert Icon Info",
+    "name": "variant-uiable-alert-icon-info",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-icon-primary",
+    "title": "Alert Icon Primary",
+    "name": "variant-uiable-alert-icon-primary",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-icon-secondary",
+    "title": "Alert Icon Secondary",
+    "name": "variant-uiable-alert-icon-secondary",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-icon-success",
+    "title": "Alert Icon Success",
+    "name": "variant-uiable-alert-icon-success",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-icon-warning",
+    "title": "Alert Icon Warning",
+    "name": "variant-uiable-alert-icon-warning",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-light-danger",
+    "title": "Alert Light Danger",
+    "name": "variant-uiable-alert-light-danger",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-light-dark",
+    "title": "Alert Light Dark",
+    "name": "variant-uiable-alert-light-dark",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-light-info",
+    "title": "Alert Light Info",
+    "name": "variant-uiable-alert-light-info",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-light-primary",
+    "title": "Alert Light Primary",
+    "name": "variant-uiable-alert-light-primary",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-light-secondary",
+    "title": "Alert Light Secondary",
+    "name": "variant-uiable-alert-light-secondary",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-light-success",
+    "title": "Alert Light Success",
+    "name": "variant-uiable-alert-light-success",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-light-warning",
+    "title": "Alert Light Warning",
+    "name": "variant-uiable-alert-light-warning",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-outlined-danger",
+    "title": "Alert Outlined Danger",
+    "name": "variant-uiable-alert-outlined-danger",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-outlined-dark",
+    "title": "Alert Outlined Dark",
+    "name": "variant-uiable-alert-outlined-dark",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-outlined-info",
+    "title": "Alert Outlined Info",
+    "name": "variant-uiable-alert-outlined-info",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-outlined-primary",
+    "title": "Alert Outlined Primary",
+    "name": "variant-uiable-alert-outlined-primary",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-outlined-secondary",
+    "title": "Alert Outlined Secondary",
+    "name": "variant-uiable-alert-outlined-secondary",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-outlined-success",
+    "title": "Alert Outlined Success",
+    "name": "variant-uiable-alert-outlined-success",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-outlined-warning",
+    "title": "Alert Outlined Warning",
+    "name": "variant-uiable-alert-outlined-warning",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-solid-danger",
+    "title": "Alert Solid Danger",
+    "name": "variant-uiable-alert-solid-danger",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-solid-dark",
+    "title": "Alert Solid Dark",
+    "name": "variant-uiable-alert-solid-dark",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-solid-info",
+    "title": "Alert Solid Info",
+    "name": "variant-uiable-alert-solid-info",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-solid-primary",
+    "title": "Alert Solid Primary",
+    "name": "variant-uiable-alert-solid-primary",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-solid-secondary",
+    "title": "Alert Solid Secondary",
+    "name": "variant-uiable-alert-solid-secondary",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-solid-success",
+    "title": "Alert Solid Success",
+    "name": "variant-uiable-alert-solid-success",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-alert-solid-warning",
+    "title": "Alert Solid Warning",
+    "name": "variant-uiable-alert-solid-warning",
+    "studyComponent": "Alert"
+  },
+  {
+    "id": "uiable-badge-light-danger",
+    "title": "Badge Light Danger",
+    "name": "variant-uiable-badge-light-danger",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-light-dark",
+    "title": "Badge Light Dark",
+    "name": "variant-uiable-badge-light-dark",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-light-info",
+    "title": "Badge Light Info",
+    "name": "variant-uiable-badge-light-info",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-light-primary",
+    "title": "Badge Light Primary",
+    "name": "variant-uiable-badge-light-primary",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-light-secondary",
+    "title": "Badge Light Secondary",
+    "name": "variant-uiable-badge-light-secondary",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-light-success",
+    "title": "Badge Light Success",
+    "name": "variant-uiable-badge-light-success",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-light-warning",
+    "title": "Badge Light Warning",
+    "name": "variant-uiable-badge-light-warning",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-outline-danger",
+    "title": "Badge Outline Danger",
+    "name": "variant-uiable-badge-outline-danger",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-outline-dark",
+    "title": "Badge Outline Dark",
+    "name": "variant-uiable-badge-outline-dark",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-outline-info",
+    "title": "Badge Outline Info",
+    "name": "variant-uiable-badge-outline-info",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-outline-primary",
+    "title": "Badge Outline Primary",
+    "name": "variant-uiable-badge-outline-primary",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-outline-secondary",
+    "title": "Badge Outline Secondary",
+    "name": "variant-uiable-badge-outline-secondary",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-outline-success",
+    "title": "Badge Outline Success",
+    "name": "variant-uiable-badge-outline-success",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-outline-warning",
+    "title": "Badge Outline Warning",
+    "name": "variant-uiable-badge-outline-warning",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-pill-danger",
+    "title": "Badge Pill Danger",
+    "name": "variant-uiable-badge-pill-danger",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-pill-dark",
+    "title": "Badge Pill Dark",
+    "name": "variant-uiable-badge-pill-dark",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-pill-info",
+    "title": "Badge Pill Info",
+    "name": "variant-uiable-badge-pill-info",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-pill-primary",
+    "title": "Badge Pill Primary",
+    "name": "variant-uiable-badge-pill-primary",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-pill-secondary",
+    "title": "Badge Pill Secondary",
+    "name": "variant-uiable-badge-pill-secondary",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-pill-success",
+    "title": "Badge Pill Success",
+    "name": "variant-uiable-badge-pill-success",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-pill-warning",
+    "title": "Badge Pill Warning",
+    "name": "variant-uiable-badge-pill-warning",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-solid-danger",
+    "title": "Badge Solid Danger",
+    "name": "variant-uiable-badge-solid-danger",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-solid-dark",
+    "title": "Badge Solid Dark",
+    "name": "variant-uiable-badge-solid-dark",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-solid-info",
+    "title": "Badge Solid Info",
+    "name": "variant-uiable-badge-solid-info",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-solid-primary",
+    "title": "Badge Solid Primary",
+    "name": "variant-uiable-badge-solid-primary",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-solid-secondary",
+    "title": "Badge Solid Secondary",
+    "name": "variant-uiable-badge-solid-secondary",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-solid-success",
+    "title": "Badge Solid Success",
+    "name": "variant-uiable-badge-solid-success",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-badge-solid-warning",
+    "title": "Badge Solid Warning",
+    "name": "variant-uiable-badge-solid-warning",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "uiable-spinner-bars-scale",
+    "title": "Spinner Bars Scale",
+    "name": "variant-uiable-spinner-bars-scale",
+    "studyComponent": "Spinner"
+  },
+  {
+    "id": "uiable-spinner-border",
+    "title": "Spinner Border",
+    "name": "variant-uiable-spinner-border",
+    "studyComponent": "Spinner"
+  },
+  {
+    "id": "uiable-spinner-capsule-track",
+    "title": "Spinner Capsule Track",
+    "name": "variant-uiable-spinner-capsule-track",
+    "studyComponent": "Spinner"
+  },
+  {
+    "id": "uiable-spinner-dots-pulse",
+    "title": "Spinner Dots Pulse",
+    "name": "variant-uiable-spinner-dots-pulse",
+    "studyComponent": "Spinner"
+  },
+  {
+    "id": "uiable-spinner-growing",
+    "title": "Spinner Growing",
+    "name": "variant-uiable-spinner-growing",
+    "studyComponent": "Spinner"
+  },
+  {
+    "id": "uiable-spinner-segmented-aperture",
+    "title": "Spinner Segmented Aperture",
+    "name": "variant-uiable-spinner-segmented-aperture",
+    "studyComponent": "Spinner"
+  },
+  {
+    "id": "uiable-spinner-wave-helix",
+    "title": "Spinner Wave Helix",
+    "name": "variant-uiable-spinner-wave-helix",
+    "studyComponent": "Spinner"
   }
 ];
 

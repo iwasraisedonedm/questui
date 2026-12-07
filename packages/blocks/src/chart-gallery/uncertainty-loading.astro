@@ -1,0 +1,109 @@
+---
+const mode=String("loading");
+const forest=mode==='forest',ribbon=mode==='ribbon',forecast=mode==='forecast',fan=ribbon||forecast,loading=mode==='loading';
+const experiment=[['Control',4.8,4.2,5.5],['Compact',5.1,4.5,5.9],['Guided',6.3,5.6,7.1],['Minimal',4.2,3.4,5.0]] as const;
+const effects=[['Welcome',-.8,-2.1,.5],['Checklist',1.5,.4,2.6],['Inline help',.5,-.4,1.4],['Quick start',2.3,1.3,3.5],['Examples',1.1,-.2,2.4],['Skip setup',-1.7,-3.1,-.2]] as const;
+const rows=forest?effects:experiment;
+const actual=[53,57,60,64,67,72];
+const predictions=[72,74,77,80,85,89,91];
+const timeline=ribbon
+ ? Array.from({length:30},(_,i)=>{const med=77+Math.round(Math.sin(i*.39)*17+i%4*3),spread=8+i%5;return [med,med-spread,med+spread,med-spread*2,med+spread*2];})
+ : [...actual.slice(0,-1).map(value=>[value,value,value,value,value]),...predictions.map((med,i)=>[med,med-i*1.5,med+i*1.5,med-i*2.6,med+i*2.6])];
+const low=forest?-4:fan?forecast?40:28:0, high=forest?4:fan?forecast?118:130:8;
+const span=(value:number)=>24+(value-low)*298/(high-low);
+const y=(value:number)=>122-(value-low)*107/(high-low);
+const x=(i:number,count:number)=>36+i*290/Math.max(1,count-1);
+const pos=(i:number)=>28+i*17;
+const band=(j:number,k:number,skip:number)=>{
+ const idx=timeline.slice(skip).map((_,i)=>i+skip);
+ return idx.map((i,n)=>(n?'L':'M')+x(i,timeline.length)+' '+y(timeline[i][j])).join('')+
+  idx.reverse().map(i=>'L'+x(i,timeline.length)+' '+y(timeline[i][k])).join('')+'Z';
+};
+const curve=(start:number,end:number)=>timeline.slice(start,end).map(([med],i)=>(i?'L':'M')+x(i+start,timeline.length)+' '+y(med)).join('');
+---
+<tui-chart-uncertainty-loading class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Error Bar Chart Loading State</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>The empty plot holds its size until the locally recorded confidence intervals are loaded.</p>
+  {loading&&<>
+   <p data-state role="status">Waiting for an estimate.</p>
+   <button type="button" data-fetch class="tui-action min-h-8 border border-terminal-control-line px-2">Load sample intervals</button>
+   <div data-placeholder aria-hidden="true" class="tui-frame tui-cell-inset">
+    <svg viewBox="0 0 360 145" class="block w-full">
+     {[0,1,2,3].map(i=><rect x={53+i*75} y={26+i*6} width="14" height={70-i*4} fill="var(--tui-control-line)" class="motion-safe:animate-pulse"/>)}
+    </svg>
+   </div>
+  </>}
+  <div data-result hidden={loading}>
+   <div class="tui-frame tui-cell-inset bg-terminal-panel">
+    <svg viewBox="0 0 360 145" aria-hidden="true" class="block w-full font-mono">
+     {forest?<>
+      <path d={'M'+(60+span(0)*.82)+' 12V126'} stroke="var(--tui-muted)" stroke-dasharray="3 2"/>
+      {rows.map(([name,center,a,b],i)=><g>
+       <text x="13" y={pos(i)+3} fill="var(--tui-fg)" font-size="7">{name}</text>
+       <path data-interval d={'M'+(60+span(a)*.82)+' '+pos(i)+'H'+(60+span(b)*.82)} stroke={a>0?'var(--tui-success)':b<0?'var(--tui-warning)':'var(--tui-accent)'} stroke-width="2"/>
+       <rect x={60+span(center)*.82-2} y={pos(i)-2} width="4" height="4" fill="var(--tui-fg)"/>
+      </g>)}
+      <text x={60+span(0)*.82} y="140" text-anchor="middle" fill="var(--tui-fg)" font-size="8">0</text>
+     </>:<>
+      {[0,1,2,3,4].map(i=>{const n=low+(high-low)*i/4;return <g>
+       <path d={'M34 '+y(n)+'H330'} stroke="var(--tui-line)"/>
+       <text x="30" y={y(n)+2} text-anchor="end" fill="var(--tui-fg)" font-size="7">{Math.round(n*10)/10}{fan?'':'%'}</text>
+      </g>;})}
+      {fan?<>
+       <path data-band="outer" d={band(3,4,forecast?5:0)} fill="var(--tui-accent)" fill-opacity=".16"/>
+       <path data-band="inner" d={band(1,2,forecast?5:0)} fill="var(--tui-accent)" fill-opacity=".36"/>
+       <path d={curve(0,forecast?6:timeline.length)} fill="none" stroke="var(--tui-fg)" stroke-width="1.6"/>
+       {forecast&&<path data-forecast d={curve(5,timeline.length)} fill="none" stroke="var(--tui-accent)" stroke-width="1.7" stroke-dasharray="4 2"/>}
+       <text x="36" y="139" fill="var(--tui-fg)" font-size="8">{forecast?'Month 1':'Day 1'}</text>
+       <text x="326" y="139" text-anchor="end" fill="var(--tui-fg)" font-size="8">{forecast?'Month 12':'Day 30'}</text>
+      </>:<>
+       <path d={'M33 '+y(experiment[0][1])+'H330'} stroke="var(--tui-muted)" stroke-dasharray="4 2"/>
+       {experiment.map(([name,center,a,b],i)=>{
+        const px=x(i,experiment.length)*.84+35;
+        return <g><path data-interval d={'M'+px+' '+y(a)+'V'+y(b)+'m-4 0h8m-8 '+(y(a)-y(b))+'h8'} stroke="var(--tui-accent)" stroke-width="1.6"/>
+         <rect x={px-2.4} y={y(center)-2.4} width="4.8" height="4.8" fill="var(--tui-fg)"/>
+         <text x={px} y="139" text-anchor="middle" fill="var(--tui-fg)" font-size="7">{name}</text></g>;
+       })}
+      </>}
+     </>}
+    </svg>
+   </div>
+   {fan&&<p class="text-terminal-muted">{forecast?'Inner band: 80%. Outer band: 95%. Solid: actual; dashed: forecast.':'Inner band: p25–p75. Outer band: p10–p90. Line: median latency in milliseconds.'}</p>}
+   <details>
+    <summary class="min-h-8 cursor-pointer py-1 underline">Exact values</summary>
+    <div tabindex="0" role="region" aria-label="Exact estimate bounds" class="max-h-72 overflow-auto">
+     <table class="tui-table tui-table--compact w-full">
+      <caption class="sr-only">Estimates and intervals</caption>
+      <thead><tr><th scope="col">{fan?(forecast?'Month':'Day'):'Experiment'}</th>
+       <th scope="col">{fan?(forecast?'Revenue':'Median'):'Estimate'}</th><th scope="col">{fan?'Inner low':'Low'}</th><th scope="col">{fan?'Inner high':'High'}</th>
+       {fan&&<><th scope="col">Outer low</th><th scope="col">Outer high</th></>}</tr></thead>
+      <tbody>
+       {fan?timeline.map((values,i)=><tr data-forecast-row={forecast&&i>=6?'true':undefined}><th scope="row">{i+1}{forecast&&i>=6?' (forecast)':''}</th>{values.map((n,j)=><td>{forecast&&i<6&&j>0?'—':Math.round(n*100)/100}</td>)}</tr>):
+        rows.map(([name,center,a,b])=><tr><th scope="row">{name}</th>{[center,a,b].map(value=><td>{value}{forest?'':'%'}</td>)}</tr>)}
+      </tbody>
+     </table>
+    </div>
+   </details>
+  </div>
+ </div>
+</tui-chart-uncertainty-loading>
+<script>
+  class IntervalSpecimen extends HTMLElement{
+   connectedCallback(){
+    const load=this.querySelector<HTMLButtonElement>('[data-fetch]'),result=this.querySelector<HTMLElement>('[data-result]'),placeholder=this.querySelector<HTMLElement>('[data-placeholder]'),state=this.querySelector('[data-state]');
+    if(!load||!result||!placeholder||!state||this.hasAttribute('data-ready'))return;
+    this.setAttribute('data-ready','');
+    load.addEventListener('click',()=>{
+      const waiting=result.hidden;
+      result.hidden=!waiting;placeholder.hidden=waiting;load.textContent=waiting?'Reset to loading':'Load sample intervals';
+      state.textContent=waiting?'Sample intervals loaded.':'Waiting for an estimate.';
+      if(waiting&&!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const interval of result.querySelectorAll<SVGPathElement>('[data-interval]')){
+        const length=interval.getTotalLength();
+        interval.animate([{strokeDasharray:length+' '+length,strokeDashoffset:length},{strokeDasharray:length+' '+length,strokeDashoffset:0}],{duration:250,easing:'ease-out'});
+      }
+    });
+   }
+  }
+  if(!customElements.get('tui-chart-uncertainty-loading'))customElements.define('tui-chart-uncertainty-loading',IntervalSpecimen);
+</script>

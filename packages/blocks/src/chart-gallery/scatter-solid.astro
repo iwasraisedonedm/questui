@@ -1,0 +1,132 @@
+---
+const mode=String("solid");
+const big=mode==='large-data';
+const plain=mode==='solid';
+const jitter=mode==='jitter';
+const outline=mode==='outline';
+const rings=mode==='rings';
+const sampleCount=plain?60:jitter?42:24;
+const label=outline?'Conversion rate':plain?'Latency':jitter?'Pull requests':'Signups';
+const unit=outline?'%':plain?' ms':'';
+const max=outline?20:plain?180:jitter?30:100;
+const samples=Array.from({length:sampleCount},(_,i)=>{
+ const period=plain?i+1:jitter?Math.floor(i/7)+1:Math.floor(i/2)+1;
+ const bins=plain?60:jitter?6:12;
+ const channel=plain||jitter?0:i%2;
+ const value=outline?3+(i*13%14):plain?38+(i*67%130):jitter?4+(i*7%20):18+(i*19%72);
+ const bump=jitter?((i%7)-3)*3.3:0;
+ const x=43+(period-1)*270/Math.max(1,bins-1)+bump;
+ const y=116-value/max*95;
+ return {period,channel,value,x,y};
+});
+const markColor=(n:number)=>n?'var(--tui-success)':'var(--tui-accent)';
+const xTicks=jitter?6:plain?5:6;
+---
+<tui-chart-scatter-solid class="tui-widget min-w-0" data-form={mode} data-category={label} data-unit={unit} data-points={JSON.stringify(samples)}>
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Scatter Chart with Solid Dots</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Sixty days of local latency samples form a dense cloud.</p>
+    {big&&<label class="tui-inline-flow">Observation count
+      <select data-count class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2"><option value="10000">10,000</option><option value="50000">50,000</option></select>
+    </label>}
+    <div class="tui-frame tui-cell-inset min-w-0 bg-terminal-panel">
+      {big ? <canvas width="360" height="142" data-dense aria-hidden="true" class="block h-auto w-full"></canvas> :
+      <svg viewBox="0 0 360 142" data-scatter aria-hidden="true" class="block w-full font-mono">
+        {[0,1,2,3,4].map(i=>{
+          const y=116-95*i/4;
+          return <g><path d={'M34 '+y+'H330'} stroke="var(--tui-line)"/>
+            <text x="29" y={y+3} text-anchor="end" font-size="8" fill="var(--tui-fg)">{Math.round(max*i/4)}{outline?'%':''}</text>
+          </g>;
+        })}
+        {Array.from({length:xTicks},(_,i)=><text x={43+i*270/(xTicks-1)} y="132" text-anchor="middle" font-size="8" fill="var(--tui-muted)">{jitter?'M'+(i+1):plain?'D'+Math.round(1+59*i/(xTicks-1)):'W'+Math.round(1+11*i/(xTicks-1))}</text>)}
+        {samples.map(({x,y,channel,period},i)=><g data-dot-index={i} data-period={period}>
+          {!plain&&!jitter&&<circle cx={x} cy={y} r={rings?5.5:outline?4.2:4.5} fill="none" stroke={outline?'var(--tui-muted)':markColor(channel)} stroke-width={outline?'.8':'1'}/>}
+          <circle cx={x} cy={y} r={rings?2.9:plain?2:jitter?2.3:2.5} fill={outline?'var(--tui-panel)':markColor(channel)} stroke={outline?markColor(channel):'none'} stroke-width="1"/>
+        </g>)}
+      </svg>}
+    </div>
+    {!big&&!plain&&!jitter&&<p>Channel A and Channel B are also named in the exact values below.</p>}
+    <label class="grid gap-1">Sample index <input data-inspect type="range" min="1" max={big?10000:sampleCount} step="1" value="1"/></label>
+    <p data-summary role="status">{big?'10,000 locally generated observations.':label+': '+samples[0].value+unit+'.'}</p>
+    {!big&&<details>
+      <summary class="min-h-8 cursor-pointer py-1 underline">Exact values</summary>
+      <div tabindex="0" role="region" aria-label="Exact scatter observations" class="max-h-52 overflow-auto">
+        <table class="tui-table tui-table--compact w-full"><caption class="sr-only">Every observation</caption><thead><tr><th scope="col">Period</th><th scope="col">Series</th><th scope="col">{label}</th></tr></thead>
+        <tbody>{samples.map(row=><tr><th scope="row">{row.period}</th><td>{plain?'Latency':jitter?'Pull requests':row.channel?'Channel B':'Channel A'}</td><td>{row.value}{unit}</td></tr>)}</tbody></table>
+      </div>
+    </details>}
+  </div>
+</tui-chart-scatter-solid>
+<script>
+  type Entry={period:number;channel:number;value:number;x:number;y:number};
+  class ScatterSpecimen extends HTMLElement {
+    connectedCallback(){
+      const status=this.querySelector('[data-summary]'),input=this.querySelector<HTMLInputElement>('[data-inspect]');
+      if(!status||!input||this.hasAttribute('data-ready'))return;
+      this.setAttribute('data-ready','');
+      const mode=this.dataset.form,unit=this.dataset.unit??'';
+      const label=this.dataset.category??'Value';
+      const svg=this.querySelector<SVGSVGElement>('[data-scatter]');
+      const canvas=this.querySelector<HTMLCanvasElement>('[data-dense]');
+      const count=this.querySelector<HTMLSelectElement>('[data-count]');
+      const dots=[...this.querySelectorAll<SVGGElement>('[data-dot-index]')];
+      let points=JSON.parse(this.dataset.points??'[]') as Entry[];
+      const context=canvas?.getContext('2d');
+      let saved:ImageData|undefined,last=-1;
+      const bins=new Map<number,number[]>();
+      const key=(x:number,y:number)=>Math.floor(x/12)*512+Math.floor(y/12);
+      const produce=(n:number)=>{
+        const total=n===50000?50000:10000;
+        const seed=(i:number,j:number)=>{const x=Math.sin((i+17)*(j*317.77+17.71))*129713.85;return x-Math.floor(x);};
+        points=Array.from({length:total},(_,i)=>{
+          const hours=seed(i,4)*168,p=34+seed(i,9)*130+Math.sin(hours/6)*20;
+          return {period:Math.floor(hours),channel:i%2,value:Math.round(p),x:28+hours*303/168,y:116-p*92/190};
+        });
+        bins.clear();
+        if(context&&canvas){
+          const dry=getComputedStyle(this);
+          context.clearRect(0,0,canvas.width,canvas.height);
+          context.strokeStyle=dry.getPropertyValue('--tui-line').trim();
+          for(const y of [25,55,85,116]){
+            context.beginPath();context.moveTo(28,y);context.lineTo(332,y);context.stroke();
+          }
+          context.fillStyle=dry.getPropertyValue('--tui-accent').trim();
+          context.globalAlpha=.17;
+          points.forEach(({x,y},i)=>{context.fillRect(x,y,1.12,1.12);const id=key(x,y);const bucket=bins.get(id);if(bucket)bucket.push(i);else bins.set(id,[i]);});
+          context.globalAlpha=1;saved=context.getImageData(0,0,canvas.width,canvas.height);
+        }
+        input.max=String(total);
+        last=-1;pick(0);
+      };
+      const pick=(i:number)=>{
+        const row=points[i];
+        if(!row||last===i)return;
+        last=i;input.value=String(i+1);
+        if(canvas){
+          status.textContent=points.length.toLocaleString('en-US')+' observations. Sample '+(i+1)+': '+row.value+' ms, hour '+row.period+'.';
+          if(context&&saved){context.putImageData(saved,0,0);context.strokeStyle=getComputedStyle(this).getPropertyValue('--tui-fg').trim();context.strokeRect(row.x-3,row.y-3,6,6);}
+        }else{
+          status.textContent=(mode==='jitter'?'Month ':mode==='solid'?'Day ':'Week ')+row.period+': '+label.toLowerCase()+' '+row.value+unit+(mode!=='jitter'&&mode!=='solid'?', Channel '+(row.channel?'B':'A'):'')+'.';
+          for(const dot of dots)dot.setAttribute('opacity',Number(dot.dataset.period)===row.period?'1':mode==='rings'?'.27':'.48');
+        }
+      };
+      const nearest=(event:PointerEvent)=>{
+        const frame=svg??canvas;if(!frame)return;
+        const rect=frame.getBoundingClientRect();
+        const x=(event.clientX-rect.left)*360/rect.width,y=(event.clientY-rect.top)*142/rect.height;
+        const available=canvas?Array.from({length:9},(_,i)=>bins.get(key(x+(i%3-1)*12,y+(Math.floor(i/3)-1)*12))??[]).flat():points.map((_,i)=>i);
+        let best=-1,dist=Infinity;
+        for(const i of available){
+          const row=points[i];const d=(x-row.x)**2+(y-row.y)**2;
+          if(d<dist){dist=d;best=i;}
+        }
+        if(best>=0&&dist<=24**2)pick(best);
+      };
+      input.addEventListener('input',()=>pick(Number(input.value)-1));
+      svg?.addEventListener('pointermove',nearest);
+      canvas?.addEventListener('pointermove',nearest);
+      if(canvas){produce(Number(count?.value??10000));count?.addEventListener('change',()=>produce(Number(count.value)));}
+    }
+  }
+  if(!customElements.get('tui-chart-scatter-solid'))customElements.define('tui-chart-scatter-solid',ScatterSpecimen);
+</script>

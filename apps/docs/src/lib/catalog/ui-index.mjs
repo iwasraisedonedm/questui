@@ -479,7 +479,7 @@ export const uiDirectories = [
   directory(
     'chart-gallery',
     'Chart Gallery',
-    '44 chart types, one tooltip pattern, and 141 separate native variants. The full gallery includes 21 existing quesTUI examples.',
+    `44 chart types, one tooltip pattern, and ${chartGalleryRecipes.filter(({ section }) => section === 'Chart variants').length} separate native variants. The full gallery includes 21 existing quesTUI examples.`,
     '/catalog/chart-gallery/',
     chartGalleryRecipes.map(({ slug, title, section, source, resource }) => ({
       id: slug,
@@ -494,7 +494,7 @@ export const uiDirectories = [
   directory(
     'elements',
     'Elements',
-    '70 native Astro recipes adapted from TryElements, with individual previews and copyable source.',
+    `${elementsRecipes.length} native Astro recipes adapted from TryElements, with individual previews and copyable source.`,
     '/catalog/elements/',
     elementsRecipes.map(({ slug, title, section, source, resource }) => ({
       id: slug,
