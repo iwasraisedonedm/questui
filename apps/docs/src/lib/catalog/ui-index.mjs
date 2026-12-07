@@ -1,3 +1,4 @@
+import { ratatuiRecipes } from '../registry-ratatui.mjs';
 import { textfoxRecipes } from '../registry-textfox.mjs';
 import { openTuiRecipes } from '../registry-opentui.mjs';
 import { bubbleTeaRecipes } from '../registry-bubble-tea.mjs';
@@ -358,6 +359,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/textfox/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'ratatui',
+    'Ratatui',
+    'All 13 official built-in widgets, adapted for Astro and Tailwind v4.',
+    '/catalog/ratatui/',
+    ratatuiRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/ratatui/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),

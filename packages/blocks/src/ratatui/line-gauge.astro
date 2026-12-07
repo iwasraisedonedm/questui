@@ -1,0 +1,21 @@
+---
+const signals = [{ label: 'CPU', value: 64 }, { label: 'RAM', value: 42 }, { label: 'Disk', value: 81 }];
+---
+<section class="tui-contract tui-flow border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">LineGauge</h2>
+  <p class="tui-type-meta text-terminal-muted">Snapshot / Host utilization</p>
+  <ul role="list" class="divide-y divide-terminal-line border-y border-terminal-line">
+    {signals.map(({label, value}) => (
+      <li class="grid grid-cols-[5ch_minmax(0,1fr)_4ch] items-center gap-2 py-2">
+        <span>{label}</span><meter class="track" min={0} max={100} value={value} aria-label={label + ' utilization'}></meter>
+        <span class="text-end tabular-nums" aria-hidden="true">{value}%</span>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .track { appearance: none; inline-size: 100%; block-size: var(--tui-space-1); background: var(--tui-raised); border-block-end: var(--tui-geometry-border) solid var(--tui-line); }
+  .track::-webkit-meter-bar { background: transparent; border: 0; border-radius: 0; block-size: 100%; }
+  .track::-webkit-meter-optimum-value { background: var(--tui-accent); border-radius: 0; }
+  .track::-moz-meter-bar { background: var(--tui-accent); border-radius: 0; }
+</style>

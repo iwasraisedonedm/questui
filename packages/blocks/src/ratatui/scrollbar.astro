@@ -1,0 +1,57 @@
+---
+const messages = [
+  'Read manifest and validate fixture', 'Open the west relay', 'Use local cache for the lookup',
+  'Compare installed and expected snapshots', 'Route metrics to the staging console',
+  'Record checksum for each fixture', 'Verify upstream replica state', 'Close idle client connection',
+  'Collect the secondary test trace', 'Validate queue generation', 'Verify catalog image bytes',
+  'Archive completed transcript', 'Synchronize the output counter', 'Complete diagnostic run',
+];
+---
+<ratatui-scrollbar class="tui-contract tui-flow block border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Scrollbar</h2>
+  <p class="tui-type-meta text-terminal-muted">Scroll vertically through the run log or horizontally across a long command.</p>
+  <div role="region" aria-label="Diagnostic run log" tabindex="0" data-scroll-area class="h-32 overflow-auto border border-terminal-line bg-terminal-raised focus-visible:outline">
+    <ol role="list" class="divide-y divide-terminal-line">
+      {messages.map((message,index) => <li class="flex gap-2 px-2 py-1">
+        <span class="tabular-nums text-terminal-muted">{String(index+1).padStart(2,'0')}</span>{message}
+      </li>)}
+    </ol>
+  </div>
+  <div role="region" aria-label="Full diagnostic command" tabindex="0" class="overflow-auto border border-terminal-line bg-terminal-raised px-2 py-1 focus-visible:outline">
+    <code class="whitespace-nowrap">inspect --source relay-west --output ./fixtures/verification/run-014.txt --checksum --mode local</code>
+  </div>
+  <div hidden data-scroll-controls class="grid gap-1">
+    <progress max="100" value="0" aria-label="Vertical log position" class="tui-progress"></progress>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="tui-dev-button min-h-8" data-scroll-edge="start">Top</button>
+      <button type="button" class="tui-dev-button min-h-8" data-scroll-edge="end">Bottom</button>
+    </div>
+  </div>
+</ratatui-scrollbar>
+<style>
+  [role="region"] { scrollbar-color: var(--tui-accent) var(--tui-raised); }
+</style>
+<script>
+  class RatatuiScrollbar extends HTMLElement {
+    connectedCallback() {
+      const region = this.querySelector<HTMLElement>('[data-scroll-area]');
+      const controls = this.querySelector<HTMLElement>('[data-scroll-controls]');
+      const meter = controls?.querySelector('progress');
+      if (!region || !controls?.hidden || !meter) return;
+      const update = () => {
+        const distance = region.scrollHeight - region.clientHeight;
+        meter.value = distance > 0 ? Math.round(region.scrollTop / distance * 100) : 0;
+      };
+      region.addEventListener('scroll', update, {passive:true});
+      for (const button of controls.querySelectorAll<HTMLButtonElement>('button')) {
+        button.addEventListener('click', () => {
+          region.scrollTop = button.dataset.scrollEdge === 'end' ? region.scrollHeight : 0;
+          update();
+        });
+      }
+      controls.hidden = false;
+      update();
+    }
+  }
+  if (!customElements.get('ratatui-scrollbar')) customElements.define('ratatui-scrollbar', RatatuiScrollbar);
+</script>

@@ -1,3 +1,4 @@
+import { emitRatatuiRecipe, ratatuiRecipes } from '../../lib/registry-ratatui.mjs';
 import { emitTextfoxRecipe, textfoxRecipes } from '../../lib/registry-textfox.mjs';
 import { emitOpenTuiRecipe, openTuiRecipes } from '../../lib/registry-opentui.mjs';
 import { emitBubbleTeaRecipe, bubbleTeaRecipes } from '../../lib/registry-bubble-tea.mjs';
@@ -53,6 +54,10 @@ export async function GET() {
     const item = await emitTextfoxRecipe(root, recipe, names);
     return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
   }));
+  const ratatui = await Promise.all(ratatuiRecipes.map(async (recipe) => {
+    const item = await emitRatatuiRecipe(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }));
   const items = [
     {
       name: 'theme',
@@ -84,6 +89,7 @@ export async function GET() {
     ...bubbleTea,
     ...openTui,
     ...textfox,
+    ...ratatui,
     ...illustrationPlates.map(illustrationPlateDescriptor),
     ...widgets,
   ];

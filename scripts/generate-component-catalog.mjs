@@ -103,6 +103,7 @@ writeFileSync(
     '- [Bubble Tea native Astro examples](/catalog/bubble-tea/)',
     '- [OpenTUI native Astro examples](/catalog/opentui/)',
     '- [Textfox browser workspace](/catalog/textfox/)',
+    '- [Ratatui built-in widget studies](/catalog/ratatui/)',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',

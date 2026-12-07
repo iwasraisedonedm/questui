@@ -1,0 +1,25 @@
+---
+import Card from '../../../ui/src/components/Card.astro';
+const frames = [
+  ['Solid', 'solid', 'processes: 12'],
+  ['Double', 'double', 'uptime: 7d 03h'],
+  ['Heavy', 'heavy', 'memory: 64%'],
+  ['Partial', 'partial', 'region: west'],
+];
+---
+<section class="tui-contract tui-flow border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Block</h2>
+  <div class="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+    {frames.map(([title, edge, detail]) => (
+      <Card title={title} data-edge={edge}>
+        <p class="text-terminal-fg">{detail}</p>
+      </Card>
+    ))}
+  </div>
+  <p class="tui-type-meta text-terminal-muted">Four border treatments. Titles and content use the same cell rhythm.</p>
+</section>
+<style>
+  [data-edge="double"] { border: var(--tui-semantic-border-double) double var(--tui-line); }
+  [data-edge="heavy"] { border-width: var(--tui-geometry-emphasis); }
+  [data-edge="partial"] { border-inline-width: 0; }
+</style>

@@ -1,0 +1,14 @@
+---
+import Progress from '../../../ui/src/components/Progress.astro';
+const stages = [{ name: 'Download', value: 96 }, { name: 'Verify', value: 72 }, { name: 'Unpack', value: 38 }];
+---
+<section class="tui-contract tui-flow border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Gauge</h2>
+  <p class="tui-type-meta text-terminal-muted">Snapshot / Release pipeline</p>
+  <div class="grid gap-2">
+    {stages.map(({name, value}) => <div class="grid gap-1 border border-terminal-line p-2">
+      <div class="flex justify-between gap-2"><span>{name}</span><span class="tabular-nums" aria-hidden="true">{value}%</span></div>
+      <Progress label={name} value={value} max={100} size="lg" />
+    </div>)}
+  </div>
+</section>
