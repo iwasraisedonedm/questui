@@ -102,6 +102,7 @@ writeFileSync(
     '- [Lip Gloss native Astro examples](/catalog/lip-gloss/)',
     '- [Bubble Tea native Astro examples](/catalog/bubble-tea/)',
     '- [OpenTUI native Astro examples](/catalog/opentui/)',
+    '- [Textfox browser workspace](/catalog/textfox/)',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',
