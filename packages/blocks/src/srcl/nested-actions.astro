@@ -1,0 +1,34 @@
+---
+import Menu from '../../../ui/src/components/Menu.astro';
+import Toolbar from '../../../ui/src/components/Toolbar.astro';
+const labels={trace:'Pulse trace',scope:'Orbital scan',bins:'Channel bars'};
+---
+<srcl-nested-actions class="tui-contract tui-flow block min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Nested Actions</h2>
+  <p class="tui-type-meta text-terminal-muted">Use arrow keys to navigate, Enter to apply, and Escape to return to the trigger.</p>
+  <Toolbar label="Local command bar" compact>
+    <Menu label="Commands" actions={[
+      {kind:'heading',label:'Signal options'},
+      {kind:'submenu',label:'Set pattern',items:Object.entries(labels).map(([value,label])=>({kind:'action',label,name:'pattern',value}))},
+      {kind:'action',label:'Reset to trace',name:'pattern',value:'trace'},
+      {kind:'action',label:'Read only',name:'pattern',value:'trace',disabled:true},
+    ]} />
+    <span slot="end" class="tui-type-meta text-terminal-muted">LOCAL</span>
+  </Toolbar>
+  <p role="status" class="border-s border-terminal-accent bg-terminal-raised p-2">Pattern: Pulse trace</p>
+</srcl-nested-actions>
+<script>
+  class SrclNestedActions extends HTMLElement {
+    connectedCallback(){
+      if(this.dataset.ready)return;
+      this.dataset.ready='true';
+      const output=this.querySelector('[role="status"]');
+      const names={trace:'Pulse trace',scope:'Orbital scan',bins:'Channel bars'};
+      this.addEventListener('questui:menu-action',event=>{
+        const {name,value}=(event as CustomEvent<{name:string;value:keyof typeof names}>).detail;
+        if(output&&name==='pattern'&&Object.hasOwn(names,value))output.textContent='Pattern: '+names[value];
+      });
+    }
+  }
+  if(!customElements.get('srcl-nested-actions'))customElements.define('srcl-nested-actions',SrclNestedActions);
+</script>

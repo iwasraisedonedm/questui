@@ -1,3 +1,4 @@
+import { emitSrclRecipe, srclRecipes } from '../../lib/registry-srcl.mjs';
 import { emitTuimorphicRecipe, tuimorphicRecipes } from '../../lib/registry-tuimorphic.mjs';
 import { emitRatatuiRecipe, ratatuiRecipes } from '../../lib/registry-ratatui.mjs';
 import { emitTextfoxRecipe, textfoxRecipes } from '../../lib/registry-textfox.mjs';
@@ -31,6 +32,7 @@ export function getStaticPaths() {
     ...textfoxRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...ratatuiRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...tuimorphicRecipes.map(({ resource: name }) => ({ params: { name } })),
+    ...srclRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...rockawayRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...textualWidgets.map(({ resource: name }) => ({ params: { name } })),
     ...terminalRecipes.map(({ resource: name }) => ({ params: { name } })),
@@ -76,6 +78,12 @@ export async function GET({ params }: { params: { name?: string } }) {
   if (tuimorphic) {
     const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
     const manifest = await emitTuimorphicRecipe(resolve(process.cwd(), '../../'), tuimorphic, names);
+    return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
+  }
+  const srcl = srclRecipes.find(({ resource }) => resource === name);
+  if (srcl) {
+    const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
+    const manifest = await emitSrclRecipe(resolve(process.cwd(), '../../'), srcl, names);
     return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
   }
   const rockaway = rockawayRecipes.find(({ resource }) => resource === name);

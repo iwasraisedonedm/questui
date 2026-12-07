@@ -1,0 +1,118 @@
+---
+import Dialog from '../../../ui/src/components/Dialog.astro';
+import ResizablePane from '../../../ui/src/components/ResizablePane.astro';
+import SignalMenu from './SignalMenu.astro';
+import SignalCanvas from './SignalCanvas.astro';
+const { label = 'Signal desk' } = Astro.props;
+const id='srcl-workspace-'+crypto.randomUUID();
+const relays=[
+  {key:'west',name:'West relay',marker:'READY',rate:'240/min',latency:'18 ms',queue:'03',pattern:'trace',message:'Snapshot and checksum verified.'},
+  {key:'east',name:'East relay',marker:'BUSY',rate:'175/min',latency:'32 ms',queue:'08',pattern:'scope',message:'Worker pool processing staged jobs.'},
+  {key:'north',name:'North relay',marker:'IDLE',rate:'12/min',latency:'48 ms',queue:'00',pattern:'bins',message:'Maintenance window active.'},
+];
+---
+<srcl-workbench class="block min-w-0" data-snapshot={JSON.stringify(relays)}>
+  <section class="tui-contract tui-frame tui-frame--workspace tui-flow grid min-w-0" data-tui-cells aria-labelledby={id+'-title'}>
+    <h2 id={id+'-title'} class="tui-frame-title tui-type-heading">{label} / SRCL</h2>
+    <SignalMenu />
+    <ResizablePane label="Sidebar width" initial={31} min={24} max={48} withHandle class="srcl-split">
+      <div slot="primary" class="grid min-w-0 gap-2">
+        <fieldset class="min-w-0 border border-terminal-line bg-terminal-bg p-2" data-relays disabled>
+          <legend class="px-1 text-xs font-semibold text-terminal-accent">Relay directory</legend>
+          <div class="grid">
+            {relays.map(({key,name,marker},i)=><label class="grid min-h-8 min-w-0 cursor-pointer grid-cols-[auto_1fr] items-center gap-2 border-b border-terminal-line px-1 py-1 last:border-0 has-checked:bg-terminal-raised">
+              <input type="radio" name={id+'-relay'} value={key} checked={i===0} class="accent-terminal-accent" />
+              <span class="min-w-0"><span class="block break-words">{name}</span><span class="text-xs text-terminal-muted">{marker}</span></span>
+            </label>)}
+          </div>
+        </fieldset>
+        <details class="border border-terminal-line bg-terminal-bg p-2">
+          <summary class="cursor-pointer underline">Local runbook</summary>
+          <p class="mt-2 text-terminal-muted">Pick a relay to inspect its readings. Use Signal for canvas patterns, and Session to download the selected snapshot.</p>
+        </details>
+      </div>
+      <section class="tui-frame tui-frame--region tui-flow grid min-w-0" aria-label="Relay instrumentation">
+        <h3 class="tui-frame-title tui-type-heading">Instrumentation</h3>
+        <header class="grid min-w-0 gap-2">
+          <div class="flex flex-wrap justify-between gap-2">
+            <h4 data-relay-name class="font-semibold">{relays[0].name}</h4>
+            <span data-relay-marker class="border border-terminal-line px-1 text-xs text-terminal-accent">{relays[0].marker}</span>
+          </div>
+          <dl class="grid grid-cols-3 divide-x divide-terminal-line border border-terminal-line bg-terminal-bg text-xs">
+            <div class="grid min-w-0 gap-1 p-1"><dt class="text-terminal-muted">Rate</dt><dd data-rate class="break-words tabular-nums">{relays[0].rate}</dd></div>
+            <div class="grid min-w-0 gap-1 p-1"><dt class="text-terminal-muted">Latency</dt><dd data-latency class="tabular-nums">{relays[0].latency}</dd></div>
+            <div class="grid min-w-0 gap-1 p-1"><dt class="text-terminal-muted">Queued</dt><dd data-queue class="tabular-nums">{relays[0].queue}</dd></div>
+          </dl>
+        </header>
+        <SignalCanvas compact />
+      </section>
+    </ResizablePane>
+    <p role="status" class="tui-status-strip block break-words px-2 py-1 text-xs" data-workspace-status>{relays[0].message}</p>
+    <div class="srcl-about">
+      <Dialog id={id+'-about'} title="About Signal Desk" trigger="About Signal Desk" description="Original Astro and Tailwind workspace inspired by SRCL. All telemetry is local fixture data.">
+        <p>No commands are executed, and no external services or devices are connected.</p>
+      </Dialog>
+    </div>
+  </section>
+</srcl-workbench>
+<script>
+  class SrclWorkbench extends HTMLElement {
+    private life?:AbortController;
+    connectedCallback(){
+      if(this.life)return;
+      const controls=this.querySelector<HTMLFieldSetElement>('[data-relays]');
+      const status=this.querySelector('[data-workspace-status]');
+      const canvas=this.querySelector('srcl-signal-canvas');
+      const dialog=this.querySelector<HTMLDialogElement>('dialog');
+      const about=this.querySelector<HTMLButtonElement>('[data-tui-dialog-open]');
+      if(!controls||!status||!canvas||!dialog||!about)return;
+      const signal=(this.life=new AbortController()).signal;
+      const relays=JSON.parse(this.dataset.snapshot??'[]') as Array<{
+        key:string;name:string;marker:string;rate:string;latency:string;queue:string;pattern:string;message:string;
+      }>;
+      const choose=()=>relays.find(r=>r.key===controls.querySelector<HTMLInputElement>('input:checked')?.value)??relays[0];
+      const put=(key:string,value:string)=>{const target=this.querySelector('[data-'+key+']');if(target)target.textContent=value;};
+      const draw=(key:string)=>canvas.dispatchEvent(new CustomEvent('srcl:canvas-mode',{detail:key}));
+      let returnFocus:HTMLElement|undefined;
+      const update=()=>{
+        const relay=choose();if(!relay)return;
+        for(const [key,value] of Object.entries({'relay-name':relay.name,'relay-marker':relay.marker,rate:relay.rate,latency:relay.latency,queue:relay.queue}))put(key,value);
+        status.textContent=relay.name+' / '+relay.message;
+        draw(relay.pattern);
+      };
+      controls.disabled=false;
+      controls.addEventListener('change',update,{signal});
+      this.addEventListener('questui:menu-action',event=>{
+        const {name,value}=(event as CustomEvent<{name:string;value:string}>).detail;
+        if(name==='mode'){
+          draw(value);status.textContent='Signal pattern updated.';
+        }else if(name==='about'){
+          const menu=event.target instanceof Element?event.target.closest('tui-action-menus'):null;
+          returnFocus=menu?.querySelector<HTMLButtonElement>('[data-app-triggers] button')??undefined;
+          if(!dialog.open)dialog.showModal();
+        }else if(name==='snapshot'){
+          const relay=choose();if(!relay)return;
+          const json=JSON.stringify({relay:relay.key,rate:relay.rate,latency:relay.latency,queued:Number(relay.queue),status:relay.marker},null,2);
+          const url=URL.createObjectURL(new Blob([json+'\n'],{type:'application/json'}));
+          const link=Object.assign(document.createElement('a'),{href:url,download:'signal-'+relay.key+'.json'});
+          this.append(link);link.click();link.remove();
+          window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+          status.textContent='Downloaded '+relay.name+' fixture as JSON.';
+        }
+      },{signal});
+      dialog.addEventListener('close',()=>{if(returnFocus?.isConnected)returnFocus.focus();returnFocus=undefined;},{signal});
+    }
+    disconnectedCallback(){this.life?.abort();this.life=undefined;}
+  }
+  if(!customElements.get('srcl-workbench'))customElements.define('srcl-workbench',SrclWorkbench);
+</script>
+<style>
+  .srcl-about { justify-self:start; }
+  srcl-workbench :global(.srcl-split .tui-resizable-pane__secondary) { align-self:start; }
+  srcl-workbench :global(.srcl-split .tui-resizable-pane__layout) { gap:var(--tui-space-2); }
+  @media (max-width: 47.99rem) {
+    srcl-workbench :global(.srcl-split .tui-resizable-pane__controls),
+    srcl-workbench :global(.srcl-split [data-pane-handle]) { display:none; }
+    srcl-workbench :global(.srcl-split .tui-resizable-pane__layout) { grid-template-columns:minmax(0,1fr); }
+  }
+</style>

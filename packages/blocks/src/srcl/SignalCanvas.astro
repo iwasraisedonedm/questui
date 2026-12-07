@@ -1,0 +1,116 @@
+---
+const { compact = false } = Astro.props;
+const modes = [
+  {key:'trace', name:'Pulse trace', description:'A moving pulse along a sampled signal line.'},
+  {key:'scope', name:'Orbital scan', description:'A moving marker on a two-ring sweep.'},
+  {key:'bins', name:'Channel bars', description:'Ten binned signals at changing relative levels.'},
+] as const;
+
+function framesFor(mode: string) {
+  return Array.from({length:12}, (_, tick) => {
+    const cols=29, rows=9;
+    const grid: string[][]=Array.from({length:rows}, (_, row) =>
+      Array.from({length:cols}, (_, col) => row%2===0 && col%4===0 ? '·' : ' '));
+    if(mode==='trace'){
+      for(let x=0;x<cols;x++){
+        const row=4+Math.round(Math.sin((x-tick)*.45)*2+Math.sin(x*.85)*.75);
+        grid[row][x]=x===(tick*2)%cols?'@':'*';
+      }
+    }else if(mode==='scope'){
+      for(const r of [2.15,3.65]){
+        for(let i=0;i<24;i++){
+          const angle=i*Math.PI/12;
+          const x=Math.round(14+Math.cos(angle)*r*2.2), y=Math.round(4+Math.sin(angle)*r);
+          grid[y][x]=i===tick*2?'@':'+';
+        }
+      }
+      grid[4][14]='o';
+    }else{
+      for(let i=0;i<10;i++){
+        const height=1+Math.round((Math.sin((i+tick/2)*1.25)+1)*3);
+        for(let y=rows-1;y>=rows-height;y--)grid[y][i*3]=y===rows-height?'#':'|';
+      }
+    }
+    return grid.map(row=>row.join('')).join('\n');
+  });
+}
+const sequences=Object.fromEntries(modes.map(({key})=>[key,framesFor(key)]));
+const lookup=Object.fromEntries(modes.map(({key, description})=>[key,description]));
+---
+<srcl-signal-canvas class="tui-flow grid min-w-0" data-frames={JSON.stringify(sequences)} data-labels={JSON.stringify(lookup)}>
+  <figure class="signal-screen m-0 grid min-w-0 gap-2 border border-terminal-line bg-terminal-bg p-2">
+    <figcaption class="flex flex-wrap justify-between gap-x-4 gap-y-1">
+      <span class="tui-type-label text-terminal-accent">ASCII / Signal monitor</span>
+      <span aria-hidden="true" data-frame-marker class="tui-type-meta text-terminal-muted">FRAME 01 / 12</span>
+    </figcaption>
+    <pre aria-hidden="true" data-plot class="m-0 min-w-0 overflow-x-auto border-y border-terminal-line px-1 py-2 font-mono text-xs leading-tight text-terminal-accent">{sequences.trace[0]}</pre>
+    <p data-description class="tui-type-meta text-terminal-muted">{modes[0].description}</p>
+  </figure>
+  <div hidden data-canvas-controls class:list={['flex min-w-0 flex-wrap items-end gap-2', !compact && 'border-t border-terminal-line pt-2']}>
+    <label class="grid gap-1 text-xs">Signal pattern
+      <select class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2 text-terminal-fg" data-signal>
+        {modes.map(({key,name})=><option value={key}>{name}</option>)}
+      </select>
+    </label>
+    <button type="button" class="tui-dev-button min-h-8" data-play>Play</button>
+    <button type="button" class="tui-dev-button min-h-8" data-step>Step frame</button>
+  </div>
+  <p role="status" class="sr-only" data-canvas-status>Animation paused at frame 1.</p>
+</srcl-signal-canvas>
+<script>
+  class SrclSignalCanvas extends HTMLElement {
+    private life?: AbortController;
+    private timer?: number;
+    connectedCallback(){
+      if(this.life)return;
+      const plot=this.querySelector<HTMLElement>('[data-plot]'), controls=this.querySelector<HTMLElement>('[data-canvas-controls]');
+      const play=this.querySelector<HTMLButtonElement>('[data-play]'), step=this.querySelector<HTMLButtonElement>('[data-step]');
+      const select=this.querySelector<HTMLSelectElement>('[data-signal]'), description=this.querySelector('[data-description]');
+      const marker=this.querySelector('[data-frame-marker]'), status=this.querySelector('[data-canvas-status]');
+      if(!plot||!controls||!play||!step||!select||!description||!marker||!status)return;
+      const signal=(this.life=new AbortController()).signal;
+      const frames=JSON.parse(this.dataset.frames??'{}') as Record<string,string[]>;
+      const labels=JSON.parse(this.dataset.labels??'{}') as Record<string,string>;
+      let index=0;
+      const set=()=>{
+        const set=frames[select.value];
+        if(!set?.length)return;
+        index=(index+set.length)%set.length;
+        plot.textContent=set[index];
+        marker.textContent='FRAME '+String(index+1).padStart(2,'0')+' / '+set.length;
+        description.textContent=labels[select.value]??'';
+      };
+      const stop=()=>{
+        window.clearInterval(this.timer);
+        this.timer=undefined;
+        play.textContent='Play';
+      };
+      const announce=(prefix:string)=>{status.textContent=prefix+' '+(index+1)+'.';};
+      controls.hidden=false;
+      select.addEventListener('change',()=>{index=0;set();announce('Pattern changed. Frame');},{signal});
+      play.addEventListener('click',()=>{
+        if(this.timer!==undefined){stop();announce('Paused at frame');return;}
+        play.textContent='Pause';
+        announce('Playing from frame');
+        this.timer=window.setInterval(()=>{index++;set();},180);
+      },{signal});
+      step.addEventListener('click',()=>{stop();index++;set();announce('Paused at frame');},{signal});
+      document.addEventListener('visibilitychange',()=>{if(document.hidden&&this.timer!==undefined){stop();announce('Paused at frame');}},{signal});
+      this.addEventListener('srcl:canvas-mode',event=>{
+        const value=(event as CustomEvent<string>).detail;
+        if(!Object.hasOwn(frames,value))return;
+        select.value=value; index=0; stop(); set(); announce('Pattern changed. Frame');
+      },{signal});
+      set();
+    }
+    disconnectedCallback(){window.clearInterval(this.timer);this.timer=undefined;this.life?.abort();this.life=undefined;}
+  }
+  if(!customElements.get('srcl-signal-canvas'))customElements.define('srcl-signal-canvas',SrclSignalCanvas);
+</script>
+<style>
+  .signal-screen { container-type:inline-size; }
+  [data-plot] {
+    font-size:min(var(--tui-type-sm), 5.1cqi);
+    text-align:center;
+  }
+</style>
