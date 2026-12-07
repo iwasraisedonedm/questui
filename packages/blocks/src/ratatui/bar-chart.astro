@@ -1,0 +1,46 @@
+---
+const groups = [
+  { label: 'Mon', values: [24, 19] }, { label: 'Tue', values: [42, 29] },
+  { label: 'Wed', values: [37, 35] }, { label: 'Thu', values: [52, 38] },
+  { label: 'Fri', values: [49, 46] },
+];
+const maximum = 60;
+---
+<section class="tui-contract tui-flow border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">BarChart</h2>
+  <p class="tui-type-meta text-terminal-muted">Queued and completed jobs by day</p>
+  <div aria-hidden="true" class="grid min-w-0 grid-cols-[auto_1fr] gap-2 text-xs">
+    <div class="flex h-40 flex-col justify-between pb-2 text-terminal-muted"><span>60</span><span>30</span><span>0</span></div>
+    <div class="min-w-0">
+      <div class="grid h-40 grid-cols-5 gap-2 border-s border-b border-terminal-line px-1">
+        {groups.map(({values}) => <div class="flex min-w-0 items-end justify-center gap-1">
+          {values.map((value, index) => <div class:list={['w-full max-w-8 border border-terminal-accent', index ? 'bg-terminal-accent' : 'bg-terminal-raised']} style={`height:${value / maximum * 100}%`}></div>)}
+        </div>)}
+      </div>
+      <div class="grid grid-cols-5 gap-2 px-1 text-center">{groups.map(({label}) => <span>{label}</span>)}</div>
+    </div>
+    <p class="col-span-2 flex flex-wrap gap-x-4 gap-y-1">
+      <span><span class="text-terminal-accent">□</span> Queued</span>
+      <span><span class="text-terminal-accent">■</span> Completed</span>
+    </p>
+  </div>
+  <div aria-hidden="true" class="grid gap-1 border-t border-terminal-line pt-2 text-xs">
+    <p class="text-terminal-muted">Weekly totals / horizontal view</p>
+    {[{name:'Queued', index:0}, {name:'Done', index:1}].map(({name, index}) => {
+      const total = groups.reduce((sum, group) => sum + group.values[index], 0);
+      return <div class="grid grid-cols-[6ch_minmax(0,1fr)_3ch] items-center gap-2">
+        <span>{name}</span>
+        <div class="border-s border-terminal-line"><div class:list={['h-3 border border-terminal-accent', index ? 'bg-terminal-accent' : 'bg-terminal-raised']} style={`width:${total / (maximum * groups.length) * 100}%`}></div></div>
+        <span>{total}</span>
+      </div>;
+    })}
+  </div>
+  <details class="border-t border-terminal-line pt-1">
+    <summary class="min-h-8 cursor-pointer py-1 underline">Job counts</summary>
+    <table class="tui-table tui-table--compact">
+      <thead><tr><th scope="col">Day</th><th scope="col">Queued</th><th scope="col">Done</th></tr></thead>
+      <tbody>{groups.map(({label, values}) => <tr><th scope="row">{label}</th>{values.map(value => <td>{value}</td>)}</tr>)}</tbody>
+      <tfoot><tr><th scope="row">Total</th>{[0,1].map(i => <td>{groups.reduce((sum, group) => sum + group.values[i], 0)}</td>)}</tr></tfoot>
+    </table>
+  </details>
+</section>

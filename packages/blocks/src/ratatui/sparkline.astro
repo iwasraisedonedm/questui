@@ -1,0 +1,22 @@
+---
+const streams = [
+  { name: 'I/O', unit: 'MB/s', samples: [5, 10, 8, 16, 10, 21, 26, 18, 31, 25, 29, 35, 24, 30, 37, 32] },
+  { name: 'P95', unit: 'ms', samples: [12, 14, 19, 34, 31, 22, 15, 16, 13, 19, 24, 18, 13, 12, 15, 14] },
+  { name: 'Queue', unit: 'jobs', samples: [28, 23, 21, 25, 14, 19, 10, 8, 13, 16, 8, 5, 4, 10, 8, 5] },
+];
+---
+<section class="tui-contract tui-flow border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Sparkline</h2>
+  <p class="tui-type-meta text-terminal-muted">16 samples per stream, oldest to newest</p>
+  <div class="grid gap-2">
+    {streams.map(({name, samples, unit}) => (
+      <figure class="grid gap-1 border border-terminal-line p-2">
+        <figcaption class="flex justify-between gap-2"><strong>{name}</strong><span>{samples.at(-1)} {unit}</span></figcaption>
+        <div aria-hidden="true" class="flex h-9 items-end gap-1 border-b border-terminal-line">
+          {samples.map(value => <span class="min-w-0 flex-1 bg-terminal-accent" style={`height:${value / Math.max(...samples) * 100}%`}></span>)}
+        </div>
+        <details><summary class="min-h-8 cursor-pointer py-1 underline">{name} samples</summary><p class="break-words text-terminal-muted">{samples.join(', ')} {unit}</p></details>
+      </figure>
+    ))}
+  </div>
+</section>

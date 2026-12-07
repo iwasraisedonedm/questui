@@ -1,0 +1,30 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import CodeResource from '../../components/catalog/CodeResource.astro';
+import { ratatuiRecipes } from '../../lib/registry-ratatui.mjs';
+
+export function getStaticPaths() {
+  return ratatuiRecipes.map((recipe) => ({ params: { slug: recipe.slug }, props: { recipe } }));
+}
+const { recipe } = Astro.props;
+const demos = import.meta.glob('../../../../../packages/blocks/src/ratatui/*.astro', { eager: true, import: 'default' });
+const Demo = demos['../../../../../packages/blocks/src/ratatui/' + recipe.slug + '.astro'] as typeof import('../../../../../packages/blocks/src/ratatui/block.astro').default;
+if (!Demo) throw new Error('Missing terminal recipe: ' + recipe.slug);
+const registry = '/r/' + recipe.resource + '.json';
+---
+<SiteLayout title={recipe.title + ' · Ratatui example'}>
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-6xl p-3" data-tui-cells>
+    <nav class="tui-inline-flow" aria-label="Ratatui example">
+      <a class="underline" href="/catalog/">UI catalog</a>
+      <a class="underline" href="/catalog/ratatui/">Ratatui example collection</a>
+      <a class="underline" href={recipe.source}>Public reference</a>
+    </nav>
+    <header class="tui-cell-inset tui-flow">
+      <p class="tui-type-label text-terminal-accent">RATATUI STUDY / {recipe.section}</p>
+      <h1 class="tui-type-page">{recipe.title}</h1>
+      <p class="tui-type-meta text-terminal-muted">Original web adaptation using local examples and quesTUI tokens.</p>
+    </header>
+    <div data-ratatui-preview class="mx-auto w-full max-w-2xl min-w-0 bg-terminal-bg p-2"><Demo /></div>
+    <CodeResource registry={registry} label={recipe.title} />
+  </main>
+</SiteLayout>

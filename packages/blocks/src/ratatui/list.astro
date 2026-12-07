@@ -1,0 +1,44 @@
+---
+import ActionList from '../../../ui/src/components/ActionList.astro';
+const name = 'rat-list-' + crypto.randomUUID();
+const tasks = [
+  {name:'Collect metrics', status:'Ready', agent:'relay-a'},
+  {name:'Build snapshot', status:'Running', agent:'relay-b'},
+  {name:'Verify checksum', status:'Queued', agent:'relay-b'},
+  {name:'Archive bundle', status:'Queued', agent:'relay-c'},
+];
+---
+<ratatui-list class="tui-contract tui-flow block border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">List</h2>
+  <fieldset>
+    <legend class="pb-2 text-terminal-muted">Select a job to inspect</legend>
+    <ActionList role="list">
+      {tasks.map((job, i) => <li>
+        <label class="grid min-h-8 cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-2 px-2 py-1 has-checked:bg-terminal-raised">
+          <input type="radio" {name} checked={i===0} data-job={i} class="accent-terminal-accent" />
+          <span>{job.name}</span><span class="text-terminal-muted">{job.status}</span>
+        </label>
+      </li>)}
+    </ActionList>
+  </fieldset>
+  <div role="status" class="border-s border-terminal-accent bg-terminal-raised p-2">
+    {tasks.map((job, i) => <p data-job-detail={i}>{job.name} / worker <strong>{job.agent}</strong></p>)}
+  </div>
+</ratatui-list>
+<script>
+  class RatatuiList extends HTMLElement {
+    connectedCallback() {
+      const fields = this.querySelector('fieldset');
+      if (!fields || this.dataset.ready) return;
+      this.dataset.ready = 'true';
+      const details = this.querySelectorAll<HTMLElement>('[data-job-detail]');
+      const update = () => {
+        const input = fields.querySelector<HTMLInputElement>('input:checked');
+        for (const detail of details) detail.hidden = detail.dataset.jobDetail !== input?.dataset.job;
+      };
+      fields.addEventListener('change', update);
+      update();
+    }
+  }
+  if (!customElements.get('ratatui-list')) customElements.define('ratatui-list', RatatuiList);
+</script>

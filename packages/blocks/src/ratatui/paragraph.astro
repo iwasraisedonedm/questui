@@ -1,0 +1,17 @@
+---
+const lines = [
+  'Signal green on the west relay. Keep the terminal open while the staging snapshot syncs.',
+  'Use the compact view for scanning. The same text wraps naturally as the pane narrows.',
+];
+const selections = ['start', 'center', 'end'] as const;
+---
+<section class="tui-contract tui-flow border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Paragraph</h2>
+  {selections.map((alignment) => <section class="border border-terminal-line">
+    <h3 class="border-b border-terminal-line bg-terminal-raised px-2 py-1 text-xs uppercase">{alignment} / wrapped</h3>
+    <div class:list={['grid gap-1 p-2', alignment === 'center' ? 'text-center' : alignment === 'end' ? 'text-end' : 'text-start']}>
+      <p><strong class="text-terminal-accent">STATUS</strong> {lines[0]}</p>
+      <p class="text-terminal-muted">{lines[1]}</p>
+    </div>
+  </section>)}
+</section>

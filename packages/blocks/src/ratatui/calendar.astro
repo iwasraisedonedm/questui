@@ -1,0 +1,61 @@
+---
+const year = 2026;
+const months = [10, 11, 12];
+const labels = ['October', 'November', 'December'];
+const week = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const events = [{day:4, label:'Snapshot'}, {day:12, label:'Review'}, {day:21, label:'Release'}];
+const cells = (month: number) => {
+  const offset = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return Array.from({ length: Math.ceil((offset + count) / 7) }, (_, row) =>
+    Array.from({length:7}, (_, col) => {
+      const day = row * 7 + col - offset + 1;
+      return day > 0 && day <= count ? day : null;
+    }));
+};
+---
+<ratatui-calendar class="tui-contract tui-flow block border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Calendar</h2>
+  <p class="tui-type-meta text-terminal-muted">Release calendar / Q4 {year}</p>
+  <label hidden class="flex flex-wrap items-center gap-2">
+    Month <select class="min-h-8 border border-terminal-line bg-terminal-raised px-2" data-month-select>
+      {months.map((month, i) => <option value={month} selected={i===1}>{labels[i]}</option>)}
+    </select>
+  </label>
+  <div class="grid gap-2">
+    {months.map((month, i) => <section data-month-panel={month} class="min-w-0 border border-terminal-line bg-terminal-raised p-2">
+      <table class="w-full table-fixed border-collapse text-center tabular-nums">
+        <caption class="py-1 text-start font-semibold">{labels[i]} {year}</caption>
+        <thead class="border-b border-terminal-line">
+          <tr>{week.map(day => <th scope="col" abbr={day} class="py-1 text-xs">{day.slice(0,2)}</th>)}</tr>
+        </thead>
+        <tbody>
+          {cells(month).map(row => <tr>{row.map(day => {
+            const event = events.find(event => event.day === day);
+            return <td class:list={['py-1', event && 'font-semibold text-terminal-accent underline']}>
+              {day}{event && <span class="sr-only">{': ' + event.label}</span>}
+            </td>;
+          })}</tr>)}
+        </tbody>
+      </table>
+      <ul role="list" class="mt-1 flex flex-wrap gap-x-3 gap-y-1 border-t border-terminal-line pt-2 text-xs">
+        {events.map(({day,label}) => <li><span class="text-terminal-accent underline">{day}</span> {label}</li>)}
+      </ul>
+    </section>)}
+  </div>
+</ratatui-calendar>
+<script>
+  class RatatuiCalendar extends HTMLElement {
+    connectedCallback() {
+      const select = this.querySelector<HTMLSelectElement>('[data-month-select]');
+      const label = select?.closest('label');
+      if (!select || !label?.hidden) return;
+      const panels = this.querySelectorAll<HTMLElement>('[data-month-panel]');
+      const update = () => { for (const panel of panels) panel.hidden = panel.dataset.monthPanel !== select.value; };
+      select.addEventListener('change', update);
+      label.hidden = false;
+      update();
+    }
+  }
+  if (!customElements.get('ratatui-calendar')) customElements.define('ratatui-calendar', RatatuiCalendar);
+</script>

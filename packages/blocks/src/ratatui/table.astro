@@ -1,0 +1,45 @@
+---
+import Table from '../../../ui/src/components/Table.astro';
+const nodes = [
+  ['relay-a', 'Ready', 18], ['relay-b', 'Busy', 45], ['relay-c', 'Ready', 27],
+  ['relay-d', 'Idle', 9], ['relay-e', 'Busy', 52],
+];
+---
+<ratatui-table class="tui-contract tui-flow block border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Table</h2>
+  <Table compact caption="Relay latency / local sample">
+    <thead><tr>
+      <th scope="col">Node</th><th scope="col">State</th>
+      <th scope="col">
+        <span data-sort-fallback>ms</span>
+        <button type="button" hidden data-sort class="min-h-8 cursor-pointer underline">Latency <span data-sort-mark aria-hidden="true">↕</span></button>
+      </th>
+    </tr></thead>
+    <tbody>{nodes.map(([name,state,latency]) => <tr data-latency={latency}>
+      <th scope="row">{name}</th><td>{state}</td><td class="tabular-nums">{latency}</td>
+    </tr>)}</tbody>
+  </Table>
+</ratatui-table>
+<script>
+  class RatatuiTable extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector<HTMLButtonElement>('[data-sort]');
+      const fallback = this.querySelector<HTMLElement>('[data-sort-fallback]');
+      const body = this.querySelector('tbody');
+      const header = button?.closest('th');
+      const mark = this.querySelector('[data-sort-mark]');
+      if (!button?.hidden || !fallback || !body || !header || !mark) return;
+      const rows = [...body.querySelectorAll<HTMLTableRowElement>('tr')];
+      button.addEventListener('click', () => {
+        const descending = header.getAttribute('aria-sort') === 'ascending';
+        header.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
+        mark.textContent = descending ? '↓' : '↑';
+        rows.sort((a,b) => (Number(a.dataset.latency) - Number(b.dataset.latency)) * (descending ? -1 : 1));
+        body.append(...rows);
+      });
+      fallback.hidden = true;
+      button.hidden = false;
+    }
+  }
+  if (!customElements.get('ratatui-table')) customElements.define('ratatui-table', RatatuiTable);
+</script>

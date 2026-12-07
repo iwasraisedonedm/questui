@@ -1,0 +1,67 @@
+---
+const slots = ['09:00', '09:15', '09:30', '09:45', '10:00', '10:15', '10:30'];
+const series = [
+  { label: 'Baseline', kind: 'line', points: [25, 30, 45, 40, 47, 61, 54] },
+  { label: 'Probes', kind: 'scatter', points: [18, 24, 34, 49, 38, 54, 68] },
+];
+const x = (i: number) => 28 + i * 45;
+const y = (value: number) => 140 - value * 1.5;
+const id = 'rat-chart-' + crypto.randomUUID();
+---
+<ratatui-chart class="tui-contract tui-flow block border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Chart</h2>
+  <p class="tui-type-meta text-terminal-muted">Baseline line and probe scatter / latency in ms</p>
+  <fieldset hidden class="flex flex-wrap gap-x-4">
+    <legend class="sr-only">Visible latency series</legend>
+    {series.map(({label, kind}) => <label class="flex min-h-8 cursor-pointer items-center gap-2">
+      <input type="checkbox" checked data-series-toggle={kind} class="accent-terminal-accent" />
+      <span aria-hidden="true">{kind === 'line' ? '─' : '◆'}</span> {label}
+    </label>)}
+  </fieldset>
+  <svg aria-hidden="true" viewBox="0 0 320 165" class="w-full border border-terminal-line bg-terminal-raised">
+    {[0, 20, 40, 60, 80].map(tick => (
+      <g>
+        <path d={`M28 ${y(tick)}H298`} class="stroke-terminal-line" />
+        <text x="23" y={y(tick)+4} text-anchor="end" class="fill-terminal-muted text-xs">{tick}</text>
+      </g>
+    ))}
+    <path d="M28 20V140H298" fill="none" class="stroke-terminal-muted" />
+    {[0,3,6].map(i => <text x={x(i)} y="156" text-anchor={i === 6 ? 'end' : i === 0 ? 'start' : 'middle'} class="fill-terminal-muted text-xs">{slots[i]}</text>)}
+    <g data-series="line" class="stroke-terminal-accent">
+      <polyline points={series[0].points.map((value, i) => x(i)+','+y(value)).join(' ')} fill="none" stroke-width="2" />
+    </g>
+    <g data-series="scatter" class="fill-terminal-fg">
+      {series[1].points.map((value, i) => <path d={`M${x(i)} ${y(value)-4}l4 4-4 4-4-4z`} />)}
+    </g>
+  </svg>
+  <p data-chart-status class="sr-only" role="status">2 of 2 plotted series visible.</p>
+  <details class="border-t border-terminal-line pt-1">
+    <summary class="min-h-8 cursor-pointer py-1 underline">Latency data</summary>
+    <table aria-labelledby={id} class="tui-table tui-table--compact">
+      <caption id={id} class="sr-only">Recorded latency in milliseconds</caption>
+      <thead><tr><th scope="col">Time</th><th scope="col">Baseline</th><th scope="col">Probes</th></tr></thead>
+      <tbody>{slots.map((time, i) => <tr><th scope="row">{time}</th>{series.map(({points}) => <td>{points[i]}</td>)}</tr>)}</tbody>
+    </table>
+  </details>
+</ratatui-chart>
+<script>
+  class RatatuiChart extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector('fieldset');
+      if (!controls?.hidden) return;
+      const inputs = [...controls.querySelectorAll<HTMLInputElement>('input')];
+      const status = this.querySelector('[data-chart-status]');
+      const update = () => {
+        for (const input of inputs) {
+          const plot = this.querySelector(`[data-series="${input.dataset.seriesToggle}"]`);
+          if (plot) plot.setAttribute('visibility', input.checked ? 'visible' : 'hidden');
+        }
+        if (status) status.textContent = `${inputs.filter(input => input.checked).length} of ${inputs.length} plotted series visible.`;
+      };
+      controls.addEventListener('change', update);
+      controls.hidden = false;
+      update();
+    }
+  }
+  if (!customElements.get('ratatui-chart')) customElements.define('ratatui-chart', RatatuiChart);
+</script>
