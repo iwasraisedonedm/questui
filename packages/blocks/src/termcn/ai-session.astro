@@ -1,0 +1,140 @@
+---
+import ChatMessage from '../../../ui/src/components/ChatMessage.astro';
+import DiffView from '../../../ui/src/components/DiffView.astro';
+import ToolApproval from '../../../ui/src/components/ToolApproval.astro';
+const id='termcn-session-'+crypto.randomUUID();
+const result={
+  summary:'The anchor could not be found because the preview and catalog used different IDs.',
+  change:'Use one shared section ID for the heading and its link.',
+  check:'Open the component page and follow the in-page link with the keyboard.',
+};
+const diff=[
+  {kind:'context',number:7,text:'<section aria-labelledby="options">'},
+  {kind:'remove',number:8,text:'  <h2 id="settings">Options</h2>'},
+  {kind:'add',number:8,text:'  <h2 id="options">Options</h2>'},
+] as const;
+---
+<termcn-session class="block min-w-0">
+  <section class="tui-contract tui-frame tui-frame--workspace tui-flow grid min-w-0" data-tui-cells aria-labelledby={id+'-title'}>
+    <h2 id={id+'-title'} class="tui-frame-title tui-type-heading">AI Session Workbench</h2>
+    <p class="tui-type-meta text-terminal-muted">Local simulation. No model, tool, or file service is connected.</p>
+    <form data-composer hidden class="grid min-w-0 gap-2 border border-terminal-line bg-terminal-bg p-2">
+      <div class="flex flex-wrap items-end gap-2">
+        <label class="grid gap-1 text-xs">Model
+          <select data-model class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2">
+            <option value="quick">Quick review</option><option value="deep">Deep review</option>
+          </select>
+        </label>
+        <button type="submit" class="tui-dev-button min-h-8" data-send>Run review</button>
+        <button type="button" class="tui-dev-button min-h-8" data-stop disabled>Stop reply</button>
+      </div>
+      <label class="grid min-w-0 gap-1 text-xs">Review prompt
+        <input data-prompt maxlength="140" required value="Why does the Options link miss its target?" class="min-h-8 min-w-0 border border-terminal-control-line bg-terminal-raised px-2" />
+      </label>
+    </form>
+    <div class="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <section class="tui-frame tui-frame--region tui-flow grid min-w-0">
+        <h3 class="tui-frame-title tui-type-heading">Conversation</h3>
+        <ChatMessage speaker="You"><p data-user-message class="break-words">Why does the Options link miss its target?</p></ChatMessage>
+        <ChatMessage speaker="Fixture assistant">
+          <article class="grid gap-2" aria-label="Review response">
+            <section data-part><h4 class="font-semibold text-terminal-accent">Finding</h4><p>{result.summary}</p></section>
+            <section data-part><h4 class="font-semibold text-terminal-accent">Change</h4><p>{result.change}</p></section>
+            <section data-part><h4 class="font-semibold text-terminal-accent">Verify</h4><ul role="list" class="grid"><li>› {result.check}</li></ul></section>
+            <section data-part data-extended hidden><h4 class="font-semibold text-terminal-accent">Follow-up</h4><p>Check for duplicate section IDs before adding a second Options panel.</p></section>
+          </article>
+        </ChatMessage>
+        <details class="min-w-0 border border-terminal-line bg-terminal-bg p-2">
+          <summary class="min-h-8 cursor-pointer underline">Proposed diff</summary>
+          <DiffView label="Options anchor" lines={[...diff]} class="min-w-0 [overflow-wrap:anywhere]" />
+        </details>
+      </section>
+      <aside class="tui-flow grid min-w-0 content-start gap-2" aria-label="Run details">
+        <div data-tool hidden>
+          <ToolApproval tool="Preview fixture change" action="Allow a local preview of the proposed heading change. Nothing is written." requestId={id} approveLabel="Allow preview" rejectLabel="Decline preview" />
+        </div>
+        <div data-approved hidden class="border-s border-terminal-accent bg-terminal-raised p-2 text-xs">
+          <p class="font-semibold">Preview after change</p><p><code>&lt;h2 id="options"&gt;Options&lt;/h2&gt;</code></p>
+        </div>
+        <section class="border border-terminal-line bg-terminal-bg p-2">
+          <h3 class="tui-type-label text-terminal-accent">Token usage / fixture</h3>
+          <dl class="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 py-2 tabular-nums">
+            <dt>Input</dt><dd data-input-count>48</dd>
+            <dt>Output</dt><dd data-output-count>92</dd>
+            <dt>Total</dt><dd data-total-count>140</dd>
+          </dl>
+          <meter aria-label="Fixture context used" data-budget min="0" max="512" value="140" class="tui-native-meter w-full"></meter>
+        </section>
+      </aside>
+    </div>
+    <p role="status" data-run-status class="tui-status-strip block break-words px-2 py-1 text-xs">Example review ready.</p>
+  </section>
+</termcn-session>
+<script>
+  class TermcnSession extends HTMLElement {
+    private life?:AbortController;
+    private next?:number;
+    connectedCallback(){
+      if(this.life)return;
+      const form=this.querySelector<HTMLFormElement>('[data-composer]');
+      const model=this.querySelector<HTMLSelectElement>('[data-model]');
+      const prompt=this.querySelector<HTMLInputElement>('[data-prompt]');
+      const send=this.querySelector<HTMLButtonElement>('[data-send]');
+      const stop=this.querySelector<HTMLButtonElement>('[data-stop]');
+      const workspaceStatus=this.querySelector('[data-run-status]');
+      const userMessage=this.querySelector('[data-user-message]');
+      const tool=this.querySelector<HTMLElement>('[data-tool]');
+      const approved=this.querySelector<HTMLElement>('[data-approved]');
+      const budget=this.querySelector<HTMLMeterElement>('[data-budget]');
+      const parts=[...this.querySelectorAll<HTMLElement>('[data-part]')];
+      if(!form||!model||!prompt||!send||!stop||!workspaceStatus||!userMessage||!tool||!approved||!budget)return;
+      const signal=(this.life=new AbortController()).signal;
+      const put=(name:string,value:number)=>{
+        const node=this.querySelector('[data-'+name+'-count]');
+        if(node)node.textContent=String(value);
+      };
+      const showUsage=(input:number,output:number)=>{
+        put('input',input);put('output',output);put('total',input+output);budget.value=input+output;
+      };
+      const finish=(message:string)=>{
+        if(this.next!==undefined)window.clearTimeout(this.next);
+        this.next=undefined;send.disabled=false;
+        if(document.activeElement===stop)send.focus();
+        stop.disabled=true;workspaceStatus.textContent=message;
+      };
+      form.addEventListener('submit',event=>{
+        event.preventDefault();
+        if(this.next!==undefined)return;
+        const request=prompt.value.trim();
+        if(!request){prompt.focus();return;}
+        const deep=model.value==='deep';
+        const active=parts.filter(p=>deep||!p.hasAttribute('data-extended'));
+        const input=12+request.split(/\s+/).length*3;
+        let shown=0;
+        userMessage.textContent=request;
+        parts.forEach(p=>p.hidden=true);
+        showUsage(input,0);
+        send.disabled=true;stop.disabled=false;
+        if(document.activeElement===send)stop.focus();
+        workspaceStatus.textContent=(deep?'Deep':'Quick')+' local review streaming.';
+        const tick=()=>{
+          active[shown++].hidden=false;
+          showUsage(input,shown*24);
+          if(shown===active.length)finish('Fixture review complete. The proposed diff is available.');
+          else this.next=window.setTimeout(tick,340);
+        };
+        this.next=window.setTimeout(tick,220);
+      },{signal});
+      stop.addEventListener('click',()=>finish('Reply stopped. The sections already shown are kept.'),{signal});
+      this.addEventListener('tui-tool-decision',event=>{
+        const {requestId,decision}=(event as CustomEvent<{requestId:string;decision:string}>).detail;
+        if(event.target!==tool.querySelector('tui-tool-approval')||!requestId.startsWith('termcn-session-'))return;
+        approved.hidden=decision!=='approve';
+        workspaceStatus.textContent=decision==='approve'?'Local preview unlocked. No change was written.':'Preview request declined. No change was written.';
+      },{signal});
+      form.hidden=false;tool.hidden=false;
+    }
+    disconnectedCallback(){if(this.next!==undefined)window.clearTimeout(this.next);this.next=undefined;this.life?.abort();this.life=undefined;}
+  }
+  if(!customElements.get('termcn-session'))customElements.define('termcn-session',TermcnSession);
+</script>

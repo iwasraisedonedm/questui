@@ -1,0 +1,54 @@
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Recoverable Read</h2>
+  <p class="tui-type-meta text-terminal-muted">A bounded local read with explicit retry and an accessible error state.</p>
+  <termcn-recoverable-read class="grid gap-2">
+    <div class="tui-inline-flow" data-actions hidden>
+      <button type="button" data-retry class="tui-dev-button min-h-8">Read fixture</button>
+      <button type="button" data-reset class="tui-dev-button min-h-8" disabled>Reset</button>
+    </div>
+    <p role="status" class="border-s border-terminal-accent bg-terminal-raised p-2" data-status>Ready for a local read.</p>
+    <pre data-result hidden class="m-0 whitespace-pre-wrap text-terminal-muted"></pre>
+  </termcn-recoverable-read>
+</section>
+<script>
+  class TermcnRecoverableRead extends HTMLElement {
+    private life?:AbortController;
+    private timer?:number;
+    connectedCallback(){
+      if(this.life)return;
+      const actions=this.querySelector<HTMLElement>('[data-actions]');
+      const run=this.querySelector<HTMLButtonElement>('[data-retry]');
+      const reset=this.querySelector<HTMLButtonElement>('[data-reset]');
+      const status=this.querySelector<HTMLElement>('[data-status]');
+      const result=this.querySelector<HTMLElement>('[data-result]');
+      if(!actions||!run||!reset||!status||!result)return;
+      const signal=(this.life=new AbortController()).signal;
+      let attempt=0;
+      run.addEventListener('click',()=>{
+        if(run.getAttribute('aria-disabled')==='true')return;
+        attempt++;
+        run.setAttribute('aria-disabled','true');reset.disabled=false;
+        status.textContent='Reading fixture, attempt '+attempt+' of 2.';
+        this.timer=window.setTimeout(()=>{
+          if(attempt===1){
+            run.textContent='Retry read';run.removeAttribute('aria-disabled');
+            status.textContent='Read failed: fixture unavailable on first attempt. Retry is available.';
+          }else{
+            status.textContent='Read complete on attempt 2 of 2.';
+            result.textContent=JSON.stringify({fixture:'status',value:'ready'},null,2);
+            result.hidden=false;
+          }
+        },450);
+      },{signal});
+      reset.addEventListener('click',()=>{
+        window.clearTimeout(this.timer);
+        attempt=0;result.hidden=true;result.textContent='';
+        run.textContent='Read fixture';run.removeAttribute('aria-disabled');run.focus();
+        reset.disabled=true;status.textContent='Ready for a local read.';
+      },{signal});
+      actions.hidden=false;
+    }
+    disconnectedCallback(){window.clearTimeout(this.timer);this.life?.abort();this.life=undefined;}
+  }
+  if(!customElements.get('termcn-recoverable-read'))customElements.define('termcn-recoverable-read',TermcnRecoverableRead);
+</script>

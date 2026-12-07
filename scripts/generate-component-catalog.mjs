@@ -106,6 +106,7 @@ writeFileSync(
     '- [Ratatui built-in widget studies](/catalog/ratatui/)',
     '- [Tuimorphic native component studies](/catalog/tuimorphic/)',
     '- [SRCL Signal Desk](/catalog/srcl/)',
+    '- [TermCN coverage and AI Session Workbench](/catalog/termcn/)',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',

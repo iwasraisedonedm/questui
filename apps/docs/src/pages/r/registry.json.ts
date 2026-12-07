@@ -1,3 +1,4 @@
+import { emitTermCNRecipe, termcnRecipes } from '../../lib/registry-termcn.mjs';
 import { emitSrclRecipe, srclRecipes } from '../../lib/registry-srcl.mjs';
 import { emitTuimorphicRecipe, tuimorphicRecipes } from '../../lib/registry-tuimorphic.mjs';
 import { emitRatatuiRecipe, ratatuiRecipes } from '../../lib/registry-ratatui.mjs';
@@ -68,6 +69,10 @@ export async function GET() {
     const item = await emitSrclRecipe(root, recipe, names);
     return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
   }));
+  const termcn = await Promise.all(termcnRecipes.map(async (recipe) => {
+    const item = await emitTermCNRecipe(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }));
   const items = [
     {
       name: 'theme',
@@ -102,6 +107,7 @@ export async function GET() {
     ...ratatui,
     ...tuimorphic,
     ...srcl,
+    ...termcn,
     ...illustrationPlates.map(illustrationPlateDescriptor),
     ...widgets,
   ];

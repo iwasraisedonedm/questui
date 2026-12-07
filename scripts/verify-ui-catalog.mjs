@@ -1,3 +1,4 @@
+import { termcnRecipes } from '../packages/blocks/src/termcn/catalog.mjs';
 import { srclRecipes } from '../packages/blocks/src/srcl/catalog.mjs';
 import { tuimorphicRecipes } from '../packages/blocks/src/tuimorphic/catalog.mjs';
 import { ratatuiRecipes } from '../packages/blocks/src/ratatui/catalog.mjs';
@@ -22,7 +23,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl', 'termcn'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -180,6 +181,19 @@ for (const { id, reference, registryUrl, screenshot } of srcl) {
   assert.equal(manifest.meta.docsUrl, '/srcl/' + id + '/');
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/srcl/' + id + '.astro' && content.trim()), id);
 }
+const termcn = items(byCategory.get('termcn'));
+assert.equal(termcn.length, 3);
+assert.equal(new Set(termcnRecipes.map(({ source }) => source)).size, 3);
+equalIds(termcn.map(({ id }) => id), termcnRecipes.map(({ slug }) => slug));
+equalIds(registry.items.filter(({ name }) => name.startsWith('termcn-')).map(({ name }) => name), termcnRecipes.map(({ resource }) => resource));
+for (const { id, reference, registryUrl, screenshot } of termcn) {
+  const recipe = termcnRecipes.find(({ slug }) => slug === id);
+  assert.equal(reference, recipe.source);
+  assert.equal(screenshot, '/catalog-visuals/termcn/' + id + '.webp');
+  const manifest = readJson(registryUrl.slice(1));
+  assert.equal(manifest.meta.docsUrl, '/termcn/' + id + '/');
+  assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/termcn/' + id + '.astro' && content.trim()), id);
+}
 
 const htmlCache = new Map();
 const local = (url) => {
@@ -197,6 +211,18 @@ const local = (url) => {
     assert.ok(htmlCache.get(path).has(decodeURIComponent(hash.slice(1))), 'Missing preview anchor: ' + url);
   }
 };
+const termcnCoverage = readJson('termcn/coverage.json');
+assert.equal(termcnCoverage.registry.length,179);
+assert.equal(termcnCoverage.examples.length,172);
+assert.equal(new Set(termcnCoverage.registry.map(({id})=>id)).size,179);
+assert.equal(new Set(termcnCoverage.examples.map(({id})=>id)).size,172);
+assert.equal(termcnCoverage.registry.reduce((n,{engines})=>n+engines.length,0),344);
+assert.equal(termcnCoverage.examples.reduce((n,{engines})=>n+engines.length,0),342);
+for (const {preview,registry:install,screenshot} of [...termcnCoverage.registry,...termcnCoverage.examples]) {
+  local(preview);
+  if (install) local(install);
+  if (screenshot) local(screenshot);
+}
 const entries = new Map();
 const screenshots = new Set();
 const key = (name) =>
