@@ -15,7 +15,7 @@ const forComponent = slug => ['components','primitives','animations'].map(key =>
 
 const recipesBySlug=new Map(termcnRecipes.map(recipe=>[recipe.slug,recipe]));
 const standalone = new Map([
-  ...termcnRecipes.filter(({ section })=>['Native browser patterns','Visual examples','Theme palettes','Feedback examples'].includes(section)).map(({slug})=>[slug,slug]),
+  ...termcnRecipes.filter(({ section })=>['Native browser patterns','Visual examples','Theme palettes','Feedback examples','Style examples','Dither chart examples','Control examples'].includes(section)).map(({slug})=>[slug,slug]),
   ['clock','wall-clock'], ['clock-demo','wall-clock'],
   ['error-retry','recoverable-read'], ['error-retry-demo','recoverable-read'],
 ]);

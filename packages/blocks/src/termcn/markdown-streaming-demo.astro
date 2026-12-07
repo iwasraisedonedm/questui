@@ -1,0 +1,19 @@
+<section class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Streaming Markdown</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>Start and reset the incremental reveal of a local sample.</p><tui-termcn-markdown-streaming-demo class="tui-flow"><div class="tui-inline-flow"><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-run>Start sample</button><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-reset>Reset</button></div>
+<div class="tui-frame tui-cell-inset tui-flow"><h3 class="tui-type-heading" data-line hidden>Capture synchronized</h3><p data-line hidden><strong>Queue:</strong> 3 records ready.</p><ul data-line hidden><li>Manifest recorded</li><li>Preview verified</li></ul></div><p role="status" data-status>Stream stopped.</p></tui-termcn-markdown-streaming-demo></div></section>
+<script>
+
+  class Control extends HTMLElement{connectedCallback(){
+   if(this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+   const status=this.querySelector('[data-status]');
+   
+const run=this.querySelector<HTMLButtonElement>('[data-run]'),reset=this.querySelector('[data-reset]'),rows=[...this.querySelectorAll<HTMLElement>('[data-line]')];
+if(!run||!reset||!status)return;let timer:ReturnType<typeof setTimeout>|undefined;
+const stop=()=>{if(timer)clearTimeout(timer);timer=undefined;rows.forEach(row=>row.hidden=true);run.disabled=false;};
+run.addEventListener('click',()=>{stop();run.disabled=true;let i=0;status.textContent='Streaming a local sample.';
+ const next=()=>{if(!this.isConnected)return;const row=rows[i++];if(!row){run.disabled=false;status.textContent='Sample complete.';return;}row.hidden=false;timer=setTimeout(next,420);};next();});
+reset.addEventListener('click',()=>{stop();status.textContent='Stream reset.';});
+
+  }}
+  if(!customElements.get('tui-termcn-markdown-streaming-demo'))customElements.define('tui-termcn-markdown-streaming-demo',Control);
+ 
+</script>

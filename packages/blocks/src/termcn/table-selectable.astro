@@ -1,0 +1,17 @@
+---
+const data=[{label:'Relay',records:12},{label:'Archive',records:31},{label:'Index',records:8}];
+---
+<section class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Selectable Table</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>Select one or more rows; the header checkbox represents the mixed state.</p><tui-termcn-table-selectable class="tui-flow"><table class="tui-table tui-table--compact w-full"><caption class="sr-only">Capture records</caption><thead><tr><th scope="col"><label><span class="sr-only">Select all rows</span><input type="checkbox" data-all/></label></th><th scope="col">Source</th><th scope="col">Records</th></tr></thead><tbody>{data.map(({label,records})=><tr><td><label><span class="sr-only">Select {label}</span><input type="checkbox" data-row/></label></td><th scope="row" data-label>{label}</th><td data-records>{records}</td></tr>)}</tbody></table><p role="status" data-status>Original record order.</p></tui-termcn-table-selectable></div></section>
+<script>
+
+  class Control extends HTMLElement{connectedCallback(){
+   if(this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+   const status=this.querySelector('[data-status]');
+   
+const all=this.querySelector<HTMLInputElement>('[data-all]'),rows=[...this.querySelectorAll<HTMLInputElement>('[data-row]')];if(!all||!status)return;
+const update=()=>{const n=rows.filter(x=>x.checked).length;all.checked=n===rows.length;all.indeterminate=n>0&&n<rows.length;status.textContent=n+' of '+rows.length+' rows selected.';};
+all.addEventListener('change',()=>{rows.forEach(r=>r.checked=all.checked);update();});rows.forEach(r=>r.addEventListener('change',update));update();
+  }}
+  if(!customElements.get('tui-termcn-table-selectable'))customElements.define('tui-termcn-table-selectable',Control);
+ 
+</script>

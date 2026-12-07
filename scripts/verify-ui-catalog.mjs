@@ -189,8 +189,8 @@ for (const { id, reference, registryUrl, screenshot } of srcl) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/srcl/' + id + '.astro' && content.trim()), id);
 }
 const termcn = items(byCategory.get('termcn'));
-assert.equal(termcn.length, 80);
-assert.equal(new Set(termcnRecipes.map(({ source }) => source)).size, 80);
+assert.equal(termcn.length, 113);
+assert.equal(new Set(termcnRecipes.map(({ source }) => source)).size, 113);
 equalIds(termcn.map(({ id }) => id), termcnRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('termcn-')).map(({ name }) => name), termcnRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of termcn) {
@@ -303,6 +303,15 @@ const termcnFeedback = termcnRecipes.filter(({ section }) => section === 'Feedba
 assert.equal(termcnFeedback.length,9);
 for (const { slug, resource } of termcnFeedback) {
   const example = termcnCoverage.examples.find(({ id }) => id === slug);
+  assert.equal(example?.preview, '/termcn/' + slug + '/');
+  assert.equal(example?.registry, '/r/' + resource + '.json');
+  assert.equal(example?.screenshot, '/catalog-visuals/termcn/' + slug + '.webp');
+}
+const completedExamples = termcnRecipes.filter(({ section }) => ['Style examples','Dither chart examples','Control examples'].includes(section));
+assert.equal(completedExamples.length,33);
+assert.equal(termcnCoverage.examples.filter(({ registry, screenshot }) => registry && screenshot).length,172);
+for (const {slug,resource} of completedExamples) {
+  const example = termcnCoverage.examples.find(({id}) => id === slug);
   assert.equal(example?.preview, '/termcn/' + slug + '/');
   assert.equal(example?.registry, '/r/' + resource + '.json');
   assert.equal(example?.screenshot, '/catalog-visuals/termcn/' + slug + '.webp');

@@ -1,0 +1,14 @@
+<section class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Error Toast</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>A simulated failed export announces a dismissible local error.</p><tui-termcn-toast-error class="tui-flow"><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-show>Simulate failed export</button><div data-toast hidden class="tui-frame tui-cell-inset tui-flow"><p>Export unavailable. Retry when the manifest is ready.</p><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-dismiss>Dismiss error</button></div><p role="alert" data-status class="sr-only">No export error.</p></tui-termcn-toast-error></div></section>
+<script>
+
+  class Control extends HTMLElement{connectedCallback(){
+   if(this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+   const status=this.querySelector('[data-status]');
+   
+const show=this.querySelector<HTMLButtonElement>('[data-show]'),dismiss=this.querySelector('[data-dismiss]'),toast=this.querySelector<HTMLElement>('[data-toast]');if(!show||!dismiss||!toast||!status)return;
+show.addEventListener('click',()=>{toast.hidden=false;status.textContent='Export unavailable. Retry when the manifest is ready.';});dismiss.addEventListener('click',()=>{show.focus();toast.hidden=true;status.textContent='Error dismissed.';});
+
+  }}
+  if(!customElements.get('tui-termcn-toast-error'))customElements.define('tui-termcn-toast-error',Control);
+ 
+</script>

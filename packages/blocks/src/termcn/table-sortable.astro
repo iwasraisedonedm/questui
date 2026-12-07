@@ -1,0 +1,21 @@
+---
+const data=[{label:'Relay',records:12},{label:'Archive',records:31},{label:'Index',records:8}];
+---
+<section class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Sortable Table</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>Sort by source name or numeric record count with a native table.</p><tui-termcn-table-sortable class="tui-flow"><table class="tui-table tui-table--compact w-full"><caption class="sr-only">Capture records</caption><thead><tr><th scope="col"><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-sort="label">Source</button></th><th scope="col"><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-sort="records">Records</button></th></tr></thead><tbody>{data.map(({label,records})=><tr><th scope="row" data-label>{label}</th><td data-records>{records}</td></tr>)}</tbody></table><p role="status" data-status>Original record order.</p></tui-termcn-table-sortable></div></section>
+<script>
+
+  class Control extends HTMLElement{connectedCallback(){
+   if(this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+   const status=this.querySelector('[data-status]');
+   
+const body=this.querySelector('tbody'),headers=[...this.querySelectorAll<HTMLButtonElement>('[data-sort]')];if(!body||!status)return;
+let previous='',asc=true;
+for(const b of headers)b.addEventListener('click',()=>{const k=b.dataset.sort==='label'?'label':'records';asc=k===previous?!asc:true;previous=k;
+ const get=(r:HTMLElement)=>r.querySelector('[data-'+k+']')?.textContent?.trim()??'';
+ for(const row of [...body.rows].sort((a,b)=>(asc?1:-1)*(k==='label'?get(a).localeCompare(get(b)):Number(get(a))-Number(get(b)))))body.append(row);
+ headers.forEach(h=>h.parentElement?.removeAttribute('aria-sort'));b.parentElement?.setAttribute('aria-sort',asc?'ascending':'descending');
+ status.textContent=b.textContent+' sorted '+(asc?'ascending.':'descending.');});
+  }}
+  if(!customElements.get('tui-termcn-table-sortable'))customElements.define('tui-termcn-table-sortable',Control);
+ 
+</script>

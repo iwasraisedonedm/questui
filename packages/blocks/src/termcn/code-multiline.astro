@@ -1,0 +1,11 @@
+---
+const capture='scope: recorded\nchannel: archive\nstate: read-only';
+---
+<section class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Multiline Code</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>Read or copy a three-line local terminal capture.</p><tui-termcn-copy class="tui-frame tui-cell-inset tui-flow"><strong>capture.txt</strong><pre tabindex="0" aria-label="Capture source" class="max-w-full overflow-auto"><code data-code>{capture}</code></pre><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Copy capture</button><p role="status">Ready to copy.</p></tui-termcn-copy></div></section>
+<script>
+class Capture extends HTMLElement{
+ connectedCallback(){const button=this.querySelector('button'),code=this.querySelector('[data-code]'),status=this.querySelector('[role=status]');
+ if(!button||!code||!status||this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+ button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code.textContent??'');status.textContent='Capture copied.';}catch{status.textContent='Select the capture to copy it manually.';}});
+ }}if(!customElements.get('tui-termcn-copy'))customElements.define('tui-termcn-copy',Capture);
+</script>

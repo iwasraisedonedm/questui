@@ -1,0 +1,82 @@
+---
+const family=String("area"),stack=family.endsWith('-stack'),bar=family.startsWith('bar'),pie=family==='pie',radar=family==='radar',line=family==='line';
+const styles=stack?['Stacked','Percent']:line?['Solid','Dashed']:['Gradient','Dotted','Hatched','Solid'];
+const values=[25,37,32,46,38,58],secondary=[15,28,22,18,39,28];
+const totals=values.map((n,i)=>n+secondary[i]);const shares=[38,28,22,12],scores=[69,88,57,91,76,64];
+const sectors=['Direct','Email','Search','Social'],axes=['Speed','Quality','Reach','Cost','Load','Coverage'];
+const tone=['var(--tui-accent)','var(--tui-success)','var(--tui-warning)','var(--tui-danger)'];
+const id='d'+crypto.randomUUID();
+const x=(i:number)=>25+i*31;
+const y=(v:number,scale:number)=>105-83*v/scale;
+const curve=(vs:number[],limit:number)=>vs.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v,limit)).join('');
+const polar=(deg:number,r:number)=>[106+Math.sin(deg)*r,58-Math.cos(deg)*r];
+const polygon=(v:number[])=>v.map((n,i)=>(i?'L':'M')+polar(i/6*2*Math.PI,.4*n).join(' ')).join('')+'Z';
+const density=['111111','111110','111010','101010','101000','100000'];
+const cells=Array.from({length:36},(_,i)=>density[Math.min(5,Math.floor(i/6))]);
+---
+<tui-termcn-dither-area-chart-variants class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Dither Area Chart Variants</h2></header>
+ <div class="tui-widget-body tui-flow">
+  <p>Compare dotted, hatched, solid and graduated dither fills using one series.</p>
+  {line&&<><label class="tui-inline-flow">Highlighted sample <input data-scrub type="range" min="1" max="6" value="6"/></label><p role="status" data-readout>Sample 6: 58.</p></>}
+  <div class="grid min-w-0 gap-2 sm:grid-cols-2">
+   {styles.map((style,i)=>{
+    const pct=style==='Percent',scale=stack?(pct?100:Math.max(...totals)):100;
+    const primary=pct?values.map((v,j)=>100*v/totals[j]):values,whole=pct?values.map(()=>100):totals;
+    const fill=(mode:string,j:number)=>mode==='solid'?tone[j]:'url(#'+id+'-'+i+'-'+j+'-'+mode+')';
+    const kind=style.toLowerCase();
+    const shape=(upper:number[],lower:number[],mode:string,j:number)=>{const path=curve(upper,scale)+[...lower].reverse().map((v,i)=>'L'+x(lower.length-1-i)+' '+y(v,scale)).join('')+'Z';return <path d={path} fill={fill(mode,j)} stroke={tone[j]}/>;};
+    const bars=(upper:number[],lower:number[],mode:string,j:number)=>upper.map((v,k)=><rect data-column data-top={v} x={x(k)-6} y={y(v,scale)} width="12" height={y(lower[k],scale)-y(v,scale)} fill={fill(mode,j)} stroke={tone[j]} stroke-width=".7"/>);
+    return <figure class="tui-frame tui-cell-inset min-w-0 bg-terminal-panel">
+     <figcaption class="tui-type-label">{style}</figcaption>
+     <svg aria-hidden="true" viewBox={family==='spark'?'0 19 212 92':'0 0 212 118'} class="block w-full font-mono">
+      <defs>{tone.map((color,j)=><>
+       <pattern id={id+'-'+i+'-'+j+'-gradient'} width="12" height="108" patternUnits="userSpaceOnUse">{cells.map((row,k)=>[...row].map((v,q)=>v==='1'&&<rect x={q*2} y={k*3} width="1.5" height="1.5" fill={color}/>))}</pattern>
+       <pattern id={id+'-'+i+'-'+j+'-dotted'} width="5" height="5" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="1.5" height="1.5" fill={color}/></pattern>
+       <pattern id={id+'-'+i+'-'+j+'-hatched'} width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6l6-6m-2 8 4-4" stroke={color} stroke-width=".9"/></pattern>
+      </>)}</defs>
+      {!pie&&!radar&&family!=='spark'&&<path d="M17 22V105H195M17 51H195M17 78H195M17 22H195" fill="none" stroke="var(--tui-line)"/>}
+      {bar&&bars(primary,values.map(()=>0),stack?'gradient':kind,0)}
+      {bar&&stack&&bars(whole,primary,'hatched',1)}
+      {!bar&&!line&&!pie&&!radar&&shape(primary,values.map(()=>0),stack?'gradient':kind,0)}
+      {family==='area-stack'&&shape(whole,primary,'dotted',1)}
+      {line&&<>
+       <path d={curve(values,scale)} fill="none" stroke={tone[0]} stroke-width="1.7" stroke-dasharray={kind==='dashed'?'4 2':undefined}/>
+       {values.map((v,j)=><circle cx={x(j)} cy={y(v,scale)} r="2" fill="var(--tui-panel)" stroke={tone[0]}/>)}
+       <circle data-active cx={x(5)} cy={y(values[5],scale)} r="3.5" fill={tone[1]}/>
+      </>}
+      {pie&&shares.map((v,j)=>{
+       const left=shares.slice(0,j).reduce((sum,n)=>sum+n,0);
+       const a=polar(left*2*Math.PI/100,42),b=polar((left+v)*2*Math.PI/100,42);
+       return <path data-sector={v} d={'M106 58L'+a.join(' ')+'A42 42 0 0 1 '+b.join(' ')+'Z'} fill={fill(kind,j)} stroke={tone[j]}/>;
+      })}
+      {radar&&<>
+       {[25,50,75,100].map(n=><path d={polygon(scores.map(()=>n))} stroke="var(--tui-line)" fill="none"/>)}
+       {axes.map((name,j)=>{const [x,y]=polar(j/6*2*Math.PI,48);return <text {x} y={y+2} text-anchor="middle" fill="var(--tui-fg)" font-size="6.5">{name}</text>;})}
+       <path d={polygon(scores)} fill={fill(kind,0)} stroke={tone[0]} stroke-width="1.3"/>
+      </>}
+      {stack&&<text x="22" y="16" font-size="8" fill="var(--tui-fg)">{pct?'100%':String(scale)}</text>}
+     </svg>
+    </figure>;
+   })}
+  </div>
+  <details><summary class="min-h-8 cursor-pointer py-1 underline">Exact values</summary>
+   {pie?<ul>{sectors.map((s,i)=><li>{s}: {shares[i]}%</li>)}</ul>:radar?<ul>{axes.map((s,i)=><li>{s}: {scores[i]}</li>)}</ul>:<p>Primary: {values.join(', ')}{stack&&' · Secondary: '+secondary.join(', ')}</p>}
+  </details>
+ </div>
+</tui-termcn-dither-area-chart-variants>
+<script>
+ class DitherSpecimen extends HTMLElement{
+  connectedCallback(){
+   const input=this.querySelector<HTMLInputElement>('[data-scrub]'),readout=this.querySelector('[data-readout]');
+   if(!input||!readout||this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+   const values=[25,37,32,46,38,58];
+   input.addEventListener('input',()=>{
+    const i=Number(input.value)-1;
+    for(const dot of this.querySelectorAll('[data-active]')){dot.setAttribute('cx',String(25+i*31));dot.setAttribute('cy',String(105-values[i]*.83));}
+    readout.textContent='Sample '+(i+1)+': '+values[i]+'.';
+   });
+  }
+ }
+ if(!customElements.get('tui-termcn-dither-area-chart-variants'))customElements.define('tui-termcn-dither-area-chart-variants',DitherSpecimen);
+</script>
