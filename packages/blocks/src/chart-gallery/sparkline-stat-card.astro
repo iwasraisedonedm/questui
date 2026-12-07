@@ -1,0 +1,65 @@
+---
+interface Props { series?: number[][] }
+const mode: string = 'stat-card';
+const { series }=Astro.props;
+const multi=['grid','table','synced'].includes(mode);
+const labels=['Request time','Render time','Cache hits','Delivery rate'];
+const baseline=[38,35,42,41,44,38,54,50,54,59,47,61];
+const data=(series??(multi?[baseline,[25,27,33,29,37,38,45,46,40,50,58,54],[45,40,50,51,48,53,61,58,63,59,70,74],[55,60,61,54,49,54,58,64,55,57,65,68]]:[mode==='bar-negative'?[-14,-8,5,8,-5,10,6,16,-11,12,19,22]:baseline])).slice(0,multi?4:1).map(row=>row.filter(Number.isFinite).slice(0,24));
+const across=data.flat();
+const minimum=Math.min(mode.startsWith('bar')?0:Infinity,...across);
+const maximum=Math.max(mode.startsWith('bar')?0:-Infinity,...across);
+const low=Number.isFinite(minimum)?minimum-3:0;
+const high=Number.isFinite(maximum)?Math.max(low+1,maximum+3):1;
+const w=240,h=53;
+const marks=['grid','end-dot','stat-card'].includes(mode);
+const bars=mode.startsWith('bar');
+const area=mode.startsWith('area');
+const cross=['crosshairs','hover-feel','synced'].includes(mode);
+const interpolate=(size:number,i:number)=>10+(w-20)*i/Math.max(1,size-1);
+const y=(value:number)=>5+(h-10)*(high-value)/(high-low);
+const commonRange=mode==='range';
+const hintLow=low+(high-low)*.28;
+const hintHigh=low+(high-low)*.68;
+const rows=data.map((value,i)=>{
+ const points=value.map((v,i)=>[interpolate(value.length,i),y(v),v] as const);
+ const line=points.map(([x,cy],j)=>j?(mode==='step'?`H${x}V${cy}`:`L${x} ${cy}`):`M${x} ${cy}`).join('');
+ const floor=h-5;
+ const areaShape=points.length?`${line}V${floor}H${points[0]?.[0]??0}Z`:'';
+ return {name:labels[i]??'Series',value,points,line,areaShape,first:value[0],last:value.at(-1)};
+});
+const columns=Math.max(0,...rows.map(x=>x.value.length));
+---
+<tui-chart-sparkline-stat-card class="block min-w-0">
+<section class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Sparkline Stat Card</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>The last value and its change from the first sample sit beside a visual trend.</p>
+  {cross&&columns>0&&<div class="tui-inline-flow items-center"><label>Inspect sample <select data-sample class="min-h-8 border border-terminal-control-line bg-terminal-raised px-1">{Array.from({length:columns},(_,i)=><option value={i}>{i+1}</option>)}</select></label><p data-readout aria-live="polite">Choose or point to a sample.</p></div>}
+  {mode==='stat-card'&&<div class="tui-inline-flow items-baseline"><strong class="text-terminal-accent">{rows[0]?.last??'No data'}</strong><span>{rows[0]?.first!==undefined&&rows[0]?.last!==undefined?`${rows[0].last-rows[0].first>=0?'+':''}${rows[0].last-rows[0].first} vs. first sample`:'No change available'}</span></div>}
+  {mode==='table'?<table class="tui-table tui-table--compact w-full">
+   <caption class="sr-only">Weekly metric trends</caption><thead><tr><th scope="col">Metric</th><th scope="col">Trend</th><th scope="col">Last</th></tr></thead>
+   <tbody>{rows.map(({name,value,line,last})=><tr><th scope="row">{name}</th><td><svg class="block w-full" aria-hidden="true" viewBox={`0 0 ${w} ${h}`}><path d={line} fill="none" stroke="var(--tui-accent)" stroke-width="2"/></svg><span class="sr-only">{value.join(', ')}</span></td><td>{last??'—'}</td></tr>)}</tbody>
+  </table>:<div class:list={['grid min-w-0 gap-2',mode==='grid'&&'sm:grid-cols-2']}>
+   {rows.map(({name,points,line,areaShape,first,last})=><figure class="min-w-0 border border-terminal-line bg-terminal-raised p-1" data-series={name}>
+    {multi&&<figcaption class="text-terminal-fg">{name}</figcaption>}
+    <svg class="block w-full" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+     {commonRange&&<rect x="8" y={y(hintHigh)} width={w-16} height={y(hintLow)-y(hintHigh)} fill="var(--tui-success)" fill-opacity=".18" stroke="var(--tui-success)" stroke-opacity=".6"/>}
+     {mode==='bar-negative'&&<path d={`M6 ${y(0)}H234`} stroke="var(--tui-fg)" stroke-width=".8"/>}
+     {area&&<path d={areaShape} fill="var(--tui-accent)" fill-opacity={mode==='area-solid'?'.72':'.22'}/>}
+     {bars?points.map(([x,cy,n])=><rect data-bar x={x-3} y={Math.min(y(0),cy)} width="6" height={Math.max(1,Math.abs(cy-y(0)))} fill={n<0?'var(--tui-warning)':'var(--tui-accent)'}/>):<path d={line} stroke="var(--tui-accent)" stroke-width={mode==='line'?2:1.6} fill="none"/>}
+     {marks&&points.length>0&&<circle data-end cx={points.at(-1)?.[0]} cy={points.at(-1)?.[1]} r="3" fill="var(--tui-success)" stroke="var(--tui-fg)" stroke-width=".7"/>}
+     {cross&&<g data-pointer visibility="hidden">{mode!=='hover-feel'&&<line data-guide y1="3" y2={h-3} stroke="var(--tui-fg)" stroke-dasharray="3 2"/>}{mode==='crosshairs'&&<line data-horizontal x1="6" x2={w-6} stroke="var(--tui-fg)" stroke-dasharray="3 2"/>}<circle data-focus-point r="3" fill="var(--tui-fg)"/></g>}
+     {cross&&points.map(([x,cy,n],j)=><rect data-probe data-x={x} data-y={cy} data-index={j} data-value={n} x={x-(w-20)/Math.max(2,points.length-1)/2} y="0" width={(w-20)/Math.max(2,points.length-1)} height={h} fill="transparent"/>)}
+    </svg>
+    {!multi&&mode==='default'&&<figcaption>First: {first??'—'} · Last: {last??'—'}</figcaption>}
+   </figure>)}
+  </div>}
+  {commonRange&&<p>Target range: {Math.round(hintLow)}–{Math.round(hintHigh)}.</p>}
+  <details class="border-t border-terminal-line pt-1"><summary class="min-h-8 cursor-pointer py-1 underline">View exact samples</summary>
+   <ul role="list" class="tui-flow">{rows.map(({name,value})=><li><strong>{name}:</strong> {value.length?value.join(', '):'No data'}</li>)}</ul>
+  </details>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original local trend samples.</footer>
+</section>
+</tui-chart-sparkline-stat-card>

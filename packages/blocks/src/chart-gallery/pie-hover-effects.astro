@@ -1,0 +1,124 @@
+---
+interface Props { segments?: { label: string; value: number }[]; centerLabel?: string }
+const mode: string = 'hover-effects';
+const { segments,centerLabel='Source mix' }=Astro.props;
+const defaultSegments=[{label:'Search',value:41},{label:'Direct',value:29},{label:'Referrals',value:17},{label:'Other',value:13}];
+const source=(segments??defaultSegments).filter(v=>Number.isFinite(v.value)&&v.value>0).slice(0,8).map(v=>({label:v.label.slice(0,32),value:Math.min(v.value,1000000)}));
+const total=source.reduce((a,v)=>a+v.value,0);
+const half=mode==='half-donut';
+const donut=['center','center-custom','center-share','half-donut','donut-grow'].includes(mode);
+const hover=['hover-legend','hover-effects','donut-grow','glow','center-share'].includes(mode);
+const textured=mode.startsWith('pattern');
+const gradual=mode==='gradients';
+const center=half?100:90;
+const cx=150;
+const cy=center;
+const radius=70;
+const inner=donut?42:0;
+const options=['var(--tui-accent)','var(--tui-success)','var(--tui-warning)','var(--tui-danger)','var(--tui-muted)'];
+const circle=(r:number,a:number)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)] as const;
+const arc=(a:number,b:number)=>{
+ const outer0=circle(radius,a),outer1=circle(radius,b),inner0=circle(inner,a),inner1=circle(inner,b);
+ const large=b-a>Math.PI?1:0;
+ return `M${outer0.join(' ')}A${radius} ${radius} 0 ${large} 1 ${outer1.join(' ')}`+
+   (inner?`L${inner1.join(' ')}A${inner} ${inner} 0 ${large} 0 ${inner0.join(' ')}Z`:`L${cx} ${cy}Z`);
+};
+const id='pie-'+crypto.randomUUID();
+const span=half?Math.PI:2*Math.PI;
+const offset=half?Math.PI:-Math.PI/2;
+let begin=offset;
+const rendered=source.map(({label,value},i)=>{
+ const start=begin,end=start+span*value/(total||1);
+ begin=end;
+ const path=end-start>=2*Math.PI-1e-6?arc(start,start+Math.PI)+arc(start+Math.PI,end):arc(start,end);
+ const angle=(start+end)/2;
+ const color=options[i%options.length]??options[0];
+ const painted=mode!=='pattern'||i===0;
+ const patternKind=mode==='pattern-tile'?i%2+2:mode==='patterns'?[3,0,2,1][i%4]:mode==='pattern-presets'?i%4:0;
+ return {i,label,value,share:Math.round(1000*value/(total||1))/10,path,color,painted,patternKind,tx:5*Math.cos(angle),ty:5*Math.sin(angle)};
+});
+---
+<tui-chart-pie-hover-effects data-mode={mode} class="block min-w-0">
+<section class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Pie with Sector Emphasis</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Move the active sector apart from its neighbors without changing its value.</p>
+  {total>0?<div class="min-w-0 border border-terminal-line bg-terminal-raised">
+   <svg aria-hidden="true" class="block w-full font-mono" viewBox={`0 0 300 ${half?125:180}`}>
+    <defs>
+     {textured&&rendered.map(({i,patternKind})=><pattern id={id+'-p-'+i} patternUnits="userSpaceOnUse" width={mode==='pattern-tile'?10:mode==='patterns'?6:7} height={mode==='pattern-tile'?10:mode==='patterns'?6:7}>
+       {patternKind===0?<path d="M0 6L6 0M3 7L7 3" stroke="var(--tui-bg)" stroke-opacity=".6" fill="none"/>:patternKind===1?<circle cx="3" cy="3" r="1.2" fill="var(--tui-bg)" fill-opacity=".72"/>:patternKind===2?<path d="M0 0H8V8" stroke="var(--tui-bg)" stroke-opacity=".68" stroke-width="2" fill="none"/>:<path d="M0 3H7M3 0V7" stroke="var(--tui-bg)" stroke-opacity=".6" fill="none"/>}
+     </pattern>)}
+     {gradual&&rendered.map(({i,color})=><radialGradient id={id+'-g-'+i}><stop offset="0%" stop-color={color} stop-opacity=".38"/><stop offset="80%" stop-color={color} stop-opacity="1"/><stop offset="100%" stop-color={color} stop-opacity=".74"/></radialGradient>)}
+     {mode==='glow'&&<filter id={id+'-glow'} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>}
+    </defs>
+    {rendered.map(({i,label,path,color,painted,tx,ty})=><g data-sector={i} data-x={tx} data-y={ty}>
+     {mode==='glow'&&<path data-halo d={path} fill="none" stroke={color} stroke-width="6" filter={`url(#${id}-glow)`} opacity="0"/>}
+     <path data-wedge d={path} fill={gradual?`url(#${id}-g-${i})`:color} stroke="var(--tui-bg)" stroke-width="1.6"><title>{label}</title></path>
+     {textured&&painted&&<path pointer-events="none" d={path} fill={`url(#${id}-p-${i})`}/>}
+    </g>)}
+    {donut&&<g><text data-center-value x={cx} y={cy-1} text-anchor="middle" fill="var(--tui-fg)" font-size={mode==='center-custom'?17:19} font-weight="700">{mode==='center-share'?(rendered[0]?.share??0)+'%':total}</text>
+     <text data-center-label x={cx} y={cy+14} text-anchor="middle" fill="var(--tui-fg)" font-size="9">{mode==='center-custom'?centerLabel.slice(0,15):mode==='center-share'?rendered[0]?.label:'Total sessions'}</text></g>}
+   </svg>
+  </div>:<p>No positive observations to plot.</p>}
+  {total>0&&<ul role="list" class="tui-inline-flow" aria-label="Sources">
+   {rendered.map(({i,label,value,share,color})=><li>{hover?<button type="button" data-toggle={i} data-label={label} data-share={share} data-value={value} aria-pressed={mode==='center-share'&&i===0?'true':'false'} class="tui-action min-h-8 max-w-full break-words border border-terminal-control-line px-1"><span aria-hidden="true" style={'color:'+color}>■</span> {label}: {share}%</button>:<span><span aria-hidden="true" style={'color:'+color}>■</span> {label}: {share}%</span>}</li>)}
+  </ul>}
+  {hover&&total>0&&<p data-reading aria-live="polite">{mode==='center-share'&&rendered[0]?`${rendered[0].label}: ${rendered[0].value} sessions (${rendered[0].share}%)`:'Choose a source to highlight its exact share.'}</p>}
+  <details class="border-t border-terminal-line pt-1"><summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+   <ul role="list" class="tui-flow">{rendered.map(({label,value,share})=><li><strong>{label}:</strong> {value} sessions, {share}%</li>)}</ul>
+  </details>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original sample of acquisition sources.</footer>
+</section>
+</tui-chart-pie-hover-effects>
+<script>
+ class PieSpecimen extends HTMLElement {
+  connectedCallback(){
+   const reading=this.querySelector('[data-reading]');
+   const controls=[...this.querySelectorAll<HTMLButtonElement>('[data-toggle]')];
+   const sectors=[...this.querySelectorAll<SVGGElement>('[data-sector]')];
+   if(!reading||!controls.length||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const mode=this.dataset.mode??'';
+   let selected=['center-share','glow'].includes(mode)?'0':mode==='donut-grow'?'1':mode==='hover-effects'?'2':'';
+   if(!controls.some(button=>button.dataset.toggle===selected))selected='';
+   const render=(index:string)=>{
+    for(const group of sectors){
+     const active=group.dataset.sector===index;
+     group.setAttribute('opacity',index&& !active && mode!=='glow'?'.42':'1');
+     const dx=Number(group.dataset.x)||0,dy=Number(group.dataset.y)||0;
+     group.setAttribute('transform',active&&mode==='donut-grow'?
+       'translate('+dx+' '+dy+') translate(150 90) scale(1.06) translate(-150 -90)':
+       active&&mode==='hover-effects'?'translate('+dx+' '+dy+')':'translate(0 0)');
+     group.querySelector('[data-halo]')?.setAttribute('opacity',active?'1':'0');
+    }
+    const matched=controls.find(button=>button.dataset.toggle===index);
+    if(matched){
+     reading.textContent=`${matched.dataset.label}: ${matched.dataset.value} sessions (${matched.dataset.share}%)`;
+     const value=this.querySelector('[data-center-value]'),label=this.querySelector('[data-center-label]');
+     if(mode==='center-share'&&value&&label){
+      value.textContent=matched.dataset.share+'%';
+      label.textContent=(matched.dataset.label??'').slice(0,14);
+     }
+    }else reading.textContent='Choose a source to highlight its exact share.';
+    for(const button of controls)button.setAttribute('aria-pressed',String(button.dataset.toggle===selected));
+   };
+   const commit=(id:string)=>{selected=selected===id&&mode!=='center-share'?'':id;render(selected);};
+   for(const group of sectors){
+    group.addEventListener('pointerenter',()=>render(group.dataset.sector??''));
+    group.addEventListener('pointerleave',()=>render(selected));
+    group.addEventListener('click',()=>commit(group.dataset.sector??''));
+   }
+   for(const button of controls){
+    button.addEventListener('click',()=>commit(button.dataset.toggle??''));
+    if(mode==='hover-legend'){
+     button.addEventListener('pointerenter',()=>render(button.dataset.toggle??''));
+     button.addEventListener('pointerleave',()=>render(selected));
+    }
+   }
+   render(selected);
+  }
+ }
+ if(!customElements.get('tui-chart-pie-hover-effects'))customElements.define('tui-chart-pie-hover-effects',PieSpecimen);
+</script>
