@@ -1,0 +1,50 @@
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Panic Recovery</h2>
+  <p class="tui-type-meta text-terminal-muted">A browser-native counterpart to recovering a terminal after a failed task. The fault is contained to this local preview.</p>
+  <tui-rs-recovery class="tui-flow block">
+    <div class="grid gap-2 sm:grid-cols-2">
+      <div class="tui-flow border border-terminal-line bg-terminal-raised p-2">
+        <p class="tui-type-label text-terminal-accent">TASK / READ FIXTURE</p>
+        <div class="tui-inline-flow">
+          <button disabled type="button" data-fail class="tui-dev-button min-h-8">Run broken fixture</button>
+          <button disabled type="button" data-retry class="tui-dev-button min-h-8">Retry with valid fixture</button>
+        </div>
+        <p role="status" data-result class="break-words">Task ready.</p>
+      </div>
+      <div class="tui-flow border border-terminal-line bg-terminal-raised p-2">
+        <p class="tui-type-label text-terminal-accent">WORKSPACE / AVAILABLE</p>
+        <details><summary class="min-h-8 cursor-pointer underline">Read the runbook</summary>
+          <p>Open this note while the task is failed. Recovery only replaces the fixture result.</p>
+        </details>
+      </div>
+    </div>
+  </tui-rs-recovery>
+</section>
+<script>
+  class TuiRsRecovery extends HTMLElement {
+    connectedCallback(){
+      const fail=this.querySelector<HTMLButtonElement>('[data-fail]'),retry=this.querySelector<HTMLButtonElement>('[data-retry]');
+      const result=this.querySelector('[data-result]');
+      if(!fail?.disabled||!retry||!result)return;
+      fail.disabled=false;
+      const run=(fixture:string)=>{
+        try{
+          const data=JSON.parse(fixture) as {records:number};
+          result.textContent='Recovered: '+data.records+' records loaded.';
+          result.removeAttribute('data-failed');
+          if(document.activeElement===retry)fail.focus();
+          retry.disabled=true;
+        }catch{
+          result.textContent='Read failed: malformed fixture. The workspace is still available.';
+          result.setAttribute('data-failed','');retry.disabled=false;
+        }
+      };
+      fail.addEventListener('click',()=>run('{invalid fixture}'));
+      retry.addEventListener('click',()=>run('{"records":14}'));
+    }
+  }
+  if(!customElements.get('tui-rs-recovery'))customElements.define('tui-rs-recovery',TuiRsRecovery);
+</script>
+<style>
+  [data-failed] { color:var(--tui-danger); }
+</style>

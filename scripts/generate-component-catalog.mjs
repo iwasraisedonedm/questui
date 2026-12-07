@@ -109,6 +109,7 @@ writeFileSync(
     '- [TermCN coverage and AI Session Workbench](/catalog/termcn/)',
     '- [WebTUI coverage and layout workbench](/catalog/webtui/)',
     '- [Promptui native prompt and selector examples](/catalog/promptui/)',
+    '- [tui-rs classic examples](/catalog/tui-rs/)',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',

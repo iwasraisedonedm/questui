@@ -1,0 +1,43 @@
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">User Input</h2>
+  <p class="tui-type-meta text-terminal-muted">Enter adds a local note. Escape clears the draft when the input has focus.</p>
+  <tui-rs-input class="tui-flow block">
+    <form class="grid min-w-0 gap-2">
+      <label class="grid min-w-0 gap-1 text-xs">New message
+        <input disabled maxlength="120" required autocomplete="off" class="min-h-8 min-w-0 border border-terminal-control-line bg-terminal-raised px-2" />
+      </label>
+      <div class="tui-inline-flow"><button type="submit" disabled class="tui-dev-button min-h-8">Add message</button></div>
+    </form>
+    <section class="grid min-w-0 gap-2 border border-terminal-line bg-terminal-raised p-2" aria-label="Message history">
+      <p class="tui-type-label text-terminal-accent">MESSAGE HISTORY</p>
+      <ol role="list" class="grid min-w-0 gap-1" data-history><li class="break-words">Workspace opened locally.</li></ol>
+    </section>
+    <p role="status" class="border-s border-terminal-accent bg-terminal-raised p-2 text-xs" data-status>1 message in history.</p>
+  </tui-rs-input>
+</section>
+<script>
+  class TuiRsInput extends HTMLElement {
+    connectedCallback(){
+      const form=this.querySelector('form'),input=this.querySelector('input'),send=form?.querySelector('button');
+      const history=this.querySelector('[data-history]'),status=this.querySelector('[data-status]');
+      if(!form||!input?.disabled||!send||!history||!status)return;
+      input.disabled=false;send.disabled=false;
+      form.addEventListener('submit',event=>{
+        event.preventDefault();
+        const value=input.value.trim();
+        if(!value){status.textContent='Enter a message first.';input.focus();return;}
+        const row=document.createElement('li');
+        row.className='break-words';row.textContent=value;history.append(row);
+        if(history.children.length>20)history.firstElementChild?.remove();
+        input.value='';input.focus();
+        status.textContent='Message added. '+history.children.length+' in history.';
+      });
+      input.addEventListener('keydown',event=>{
+        if(event.key==='Escape'&&!event.isComposing&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&input.value){
+          event.preventDefault();input.value='';status.textContent='Draft cleared.';
+        }
+      });
+    }
+  }
+  if(!customElements.get('tui-rs-input'))customElements.define('tui-rs-input',TuiRsInput);
+</script>
