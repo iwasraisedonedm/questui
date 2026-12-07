@@ -1,0 +1,119 @@
+---
+type Item={label:string;value:number;children?:Item[]};
+const mode=String("drilldown"),portfolio=mode==='portfolio',waiting=mode==='loading';
+const groups=['Runtime','Data','Delivery','Platform','Support'];
+const services=['Compute','Storage','Requests'];
+const table=groups.map((label,i)=>{
+ const children=services.map((service,j)=>{
+  const value=19+(i*25+j*17)%87;
+  if(mode==='drilldown'){
+   const a=Math.floor(value*.58);
+   return {label:service,value,children:[{label:'North',value:a},{label:'West',value:value-a}]};
+  }
+  return {label:service,value};
+ });
+ return {label,value:children.reduce((sum,row)=>sum+row.value,0),children};
+});
+const root:Item={label:portfolio?'Portfolio':'Cloud costs',value:0,children:portfolio?
+  [{label:'Index',value:38},{label:'Core',value:27},{label:'Bonds',value:15},{label:'International',value:12},{label:'Cash',value:8}]:table};
+root.value=root.children!.reduce((sum,r)=>sum+r.value,0);
+---
+<tui-chart-treemap-drilldown class="tui-widget min-w-0" data-fixture={JSON.stringify(root)} data-mode={mode}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Treemap with Drill-Down</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Inspect a three-level portfolio with an explicit path and Back control.</p>
+  {waiting&&<button type="button" data-load class="tui-action min-h-8 border border-terminal-control-line px-2">Load sample allocations</button>}
+  {waiting&&<div data-placeholder aria-hidden="true" class="grid h-52 grid-cols-3 gap-1 border border-terminal-line">
+   <span class="bg-terminal-raised motion-safe:animate-pulse"></span><span class="bg-terminal-panel motion-safe:animate-pulse"></span><span class="bg-terminal-raised motion-safe:animate-pulse"></span>
+  </div>}
+  <div data-loaded hidden={waiting} class="tui-flow">
+   <div class="tui-inline-flow"><button type="button" data-back disabled class="tui-action min-h-8 border border-terminal-control-line px-2">Back one level</button><p data-path>{root.label}</p></div>
+   <div data-tile-plot class="relative h-52 min-w-0 border border-terminal-line bg-terminal-panel" role="group" aria-label="Allocation tiles"></div>
+   <noscript><p>Enable JavaScript to explore tile geometry. The source values are below.</p></noscript>
+   <details><summary class="min-h-8 cursor-pointer py-1 underline">Exact allocation values</summary>
+    <ul data-values>{root.children!.map(({label,value})=><li>{label}: {value}</li>)}</ul>
+   </details>
+  </div>
+  <p role="status" data-status>{waiting?'Waiting for local allocations.':'Select a tile to read its exact allocation.'}</p>
+ </div>
+</tui-chart-treemap-drilldown>
+<script>
+  type Item={label:string;value:number;children?:Item[]};
+  type Tile={r:Item;x:number;y:number;w:number;h:number};
+  class TreemapSpecimen extends HTMLElement{
+   connectedCallback(){
+    const area=this.querySelector<HTMLElement>('[data-tile-plot]'),path=this.querySelector('[data-path]');
+    const status=this.querySelector('[data-status]'),back=this.querySelector<HTMLButtonElement>('[data-back]');
+    const output=this.querySelector('[data-values]');
+    if(!area||!path||!status||!back||!output||this.hasAttribute('data-ready'))return;
+    this.setAttribute('data-ready','');
+    const root=JSON.parse(this.dataset.fixture??'{}') as Item;
+    const portfolio=this.dataset.mode==='portfolio';
+    const parents=[root];
+    const colors=['accent','success','warning','danger','muted'];
+    const split=(rows:Item[],x:number,y:number,w:number,h:number):Tile[]=>{
+     if(rows.length===0)return [];
+     if(rows.length===1)return [{r:rows[0],x,y,w,h}];
+     const sum=rows.reduce((a,r)=>a+r.value,0);
+     let left=rows[0].value,i=1;
+     while(i<rows.length-1&&Math.abs(left+rows[i].value-sum/2)<Math.abs(left-sum/2)){left+=rows[i].value;i++;}
+     const share=left/sum, seg1=rows.slice(0,i),seg2=rows.slice(i);
+     return w>=h?[...split(seg1,x,y,w*share,h),...split(seg2,x+w*share,y,w*(1-share),h)]:
+       [...split(seg1,x,y,w,h*share),...split(seg2,x,y+h*share,w,h*(1-share))];
+    };
+    const paint=()=>{
+     const group=parents.at(-1)!;
+     const rows=group.children??[];
+     path.textContent=parents.map(x=>x.label).join(' / ');
+     back.disabled=parents.length<=1;
+     output.replaceChildren(...rows.map(item=>{const li=document.createElement('li');li.textContent=item.label+': '+item.value;return li;}));
+     const items=split([...rows].sort((a,b)=>b.value-a.value),0,0,100,100);
+     area.replaceChildren(...items.map(({r,x,y,w,h},i)=>{
+      const button=document.createElement('button');
+      const percent=Math.round(r.value/group.value*1000)/10;
+      button.type='button';
+      const label=document.createElement('span');label.className='block truncate';label.textContent=r.label;button.append(label);
+      if(r.children?.length && h>=18 && w>=12){
+       const childLayer=document.createElement('span');childLayer.className='mt-1 flex h-2 w-full gap-px';childLayer.setAttribute('aria-hidden','true');
+       for(const [j,child] of r.children.entries()){
+        const block=document.createElement('i');block.style.flexGrow=String(child.value);
+        block.style.background='var(--tui-'+colors[j%colors.length]+')';
+        childLayer.append(block);
+       }
+       button.append(childLayer);
+      }
+      button.setAttribute('aria-label',r.label+': '+r.value+' ('+percent+' percent)'+(r.children?.length?', inspect group':''));
+      button.dataset.tile='';button.dataset.share=String(r.value/group.value);
+      button.className='absolute overflow-hidden border border-terminal-line px-1 py-1 text-left text-terminal-fg focus-visible:z-10';
+      Object.assign(button.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%',background:'color-mix(in srgb,var(--tui-'+colors[i%colors.length]+') 15%,var(--tui-panel))'});
+      const inspect=()=>{status.textContent=r.label+': '+r.value+' ('+percent+'% of '+group.label+').';};
+      button.addEventListener('pointerenter',inspect);
+      button.addEventListener('focus',inspect);
+      button.addEventListener('click',()=>{
+       inspect();
+       if(!portfolio&&r.children?.length){
+        parents.push(r);paint();back.focus();
+       }
+      });
+      return button;
+     }));
+    };
+    back.addEventListener('click',()=>{
+     if(parents.length<2)return;
+     const old=parents.pop();paint();
+     const button=[...area.querySelectorAll<HTMLButtonElement>('[data-tile]')].find(e=>e.textContent===old?.label);
+     button?.focus();
+    });
+    const load=this.querySelector<HTMLButtonElement>('[data-load]');
+    const loaded=this.querySelector<HTMLElement>('[data-loaded]'),placeholder=this.querySelector<HTMLElement>('[data-placeholder]');
+    if(load&&loaded&&placeholder)load.addEventListener('click',()=>{
+     const active=loaded.hidden;loaded.hidden=!active;placeholder.hidden=active;
+     load.textContent=active?'Reset placeholders':'Load sample allocations';
+     status.textContent=active?'Local allocations loaded.':'Waiting for local allocations.';
+     if(active){parents.splice(1);paint();}
+    });
+    paint();
+   }
+  }
+  if(!customElements.get('tui-chart-treemap-drilldown'))customElements.define('tui-chart-treemap-drilldown',TreemapSpecimen);
+</script>
