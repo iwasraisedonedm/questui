@@ -1,0 +1,16 @@
+---
+import Table from '../../../ui/src/components/Table.astro';
+import Checkbox from '../../../ui/src/components/Checkbox.astro';
+const rows=[['West','Ready','03'],['East','Busy','02'],['North','Idle','01']];
+---
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Table</h2>
+  <p class="tui-type-meta text-terminal-muted">A compact native table with row selection, states and a summary footer.</p>
+  <Table compact caption="Relay inventory / local fixture">
+    <thead><tr><th scope="col">Pick</th><th scope="col">Relay</th><th scope="col">State</th><th scope="col">Jobs</th></tr></thead>
+    <tbody>{rows.map(([name,state,jobs]) => <tr class="has-checked:bg-terminal-raised">
+      <td><Checkbox aria-label={'Select '+name} checked={name==='West'} /></td><th scope="row">{name}</th><td>{state}</td><td>{jobs}</td>
+    </tr>)}</tbody>
+    <tfoot><tr><th scope="row" colspan="3">Jobs total</th><td>06</td></tr></tfoot>
+  </Table>
+</section>

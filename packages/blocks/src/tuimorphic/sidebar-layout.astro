@@ -1,0 +1,41 @@
+---
+import SidebarLayout from '../../../ui/src/components/SidebarLayout.astro';
+const id='tuimorphic-sidebar-'+crypto.randomUUID();
+---
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">SidebarLayout</h2>
+  <p class="tui-type-meta text-terminal-muted">A connected two-pane layout with a collapsible sidebar.</p>
+  <tuimorphic-sidebar class="block">
+    <div class="tui-inline-flow mb-2"><button type="button" aria-controls={id} aria-expanded="true" class="tui-dev-button" hidden>Hide sidebar</button></div>
+    <SidebarLayout mainTag="div" sidebarWidth="11rem" density="compact" class="border border-terminal-line">
+      <nav id={id} slot="sidebar" aria-label="Job sections"><ul role="list" class="grid gap-1 p-2">
+        <li><a class="underline" href={'#'+id+'-overview'}>Overview</a></li>
+        <li><a class="underline" href={'#'+id+'-jobs'}>Jobs</a></li>
+      </ul></nav>
+      <div class="grid gap-2 p-2"><h3 id={id+'-overview'} class="font-semibold">West relay</h3>
+        <p id={id+'-jobs'}>3 pending jobs, 12 available workers.</p></div>
+    </SidebarLayout>
+  </tuimorphic-sidebar>
+</section>
+<script>
+  class TuimorphicSidebar extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button');
+      const layout = this.querySelector<HTMLElement>('.tui-sidebar-layout');
+      const aside = layout?.querySelector('aside');
+      if (!button?.hidden || !layout || !aside) return;
+      button.addEventListener('click', () => {
+        aside.hidden = !aside.hidden;
+        layout.toggleAttribute('data-sidebar-closed', aside.hidden);
+        button.setAttribute('aria-expanded', String(!aside.hidden));
+        button.textContent = aside.hidden ? 'Show sidebar' : 'Hide sidebar';
+      });
+      button.hidden = false;
+    }
+  }
+  if (!customElements.get('tuimorphic-sidebar')) customElements.define('tuimorphic-sidebar', TuimorphicSidebar);
+</script>
+<style>
+  tuimorphic-sidebar :global([data-sidebar-closed]) { grid-template-columns: minmax(0,1fr); }
+  tuimorphic-sidebar :global([data-sidebar-closed] > .tui-sidebar-layout__main) { border-inline-start: 0; }
+</style>

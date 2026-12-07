@@ -1,3 +1,4 @@
+import { emitTuimorphicRecipe, tuimorphicRecipes } from '../../lib/registry-tuimorphic.mjs';
 import { emitRatatuiRecipe, ratatuiRecipes } from '../../lib/registry-ratatui.mjs';
 import { emitTextfoxRecipe, textfoxRecipes } from '../../lib/registry-textfox.mjs';
 import { emitOpenTuiRecipe, openTuiRecipes } from '../../lib/registry-opentui.mjs';
@@ -58,6 +59,10 @@ export async function GET() {
     const item = await emitRatatuiRecipe(root, recipe, names);
     return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
   }));
+  const tuimorphic = await Promise.all(tuimorphicRecipes.map(async (recipe) => {
+    const item = await emitTuimorphicRecipe(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }));
   const items = [
     {
       name: 'theme',
@@ -90,6 +95,7 @@ export async function GET() {
     ...openTui,
     ...textfox,
     ...ratatui,
+    ...tuimorphic,
     ...illustrationPlates.map(illustrationPlateDescriptor),
     ...widgets,
   ];

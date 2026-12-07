@@ -1,3 +1,4 @@
+import { tuimorphicRecipes } from '../packages/blocks/src/tuimorphic/catalog.mjs';
 import { ratatuiRecipes } from '../packages/blocks/src/ratatui/catalog.mjs';
 import { textfoxRecipes } from '../packages/blocks/src/textfox/catalog.mjs';
 import { openTuiRecipes } from '../packages/blocks/src/opentui/catalog.mjs';
@@ -20,7 +21,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui', 'tuimorphic'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -151,6 +152,19 @@ for (const { id, reference, registryUrl, screenshot } of ratatui) {
   const manifest = readJson(registryUrl.slice(1));
   assert.equal(manifest.meta.docsUrl, '/ratatui/' + id + '/');
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/ratatui/' + id + '.astro' && content.trim()), id);
+}
+const tuimorphic = items(byCategory.get('tuimorphic'));
+assert.equal(tuimorphic.length, 39);
+assert.equal(new Set(tuimorphicRecipes.map(({ source }) => source)).size, 39);
+equalIds(tuimorphic.map(({ id }) => id), tuimorphicRecipes.map(({ slug }) => slug));
+equalIds(registry.items.filter(({ name }) => name.startsWith('tuimorphic-')).map(({ name }) => name), tuimorphicRecipes.map(({ resource }) => resource));
+for (const { id, reference, registryUrl, screenshot } of tuimorphic) {
+  const recipe = tuimorphicRecipes.find(({ slug }) => slug === id);
+  assert.equal(reference, recipe.source);
+  assert.equal(screenshot, '/catalog-visuals/tuimorphic/' + id + '.webp');
+  const manifest = readJson(registryUrl.slice(1));
+  assert.equal(manifest.meta.docsUrl, '/tuimorphic/' + id + '/');
+  assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/tuimorphic/' + id + '.astro' && content.trim()), id);
 }
 
 const htmlCache = new Map();
