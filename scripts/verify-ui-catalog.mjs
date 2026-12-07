@@ -240,8 +240,8 @@ for (const { id, reference, registryUrl, screenshot } of tuiRs) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/tui-rs/' + id + '.astro' && content.trim()), id);
 }
 const chartGallery = items(byCategory.get('chart-gallery'));
-assert.equal(chartGallery.length, 68);
-assert.equal(new Set(chartGalleryRecipes.map(({ source }) => source)).size, 68);
+assert.equal(chartGallery.length, 99);
+assert.equal(new Set(chartGalleryRecipes.map(({ source }) => source)).size, 99);
 equalIds(chartGallery.map(({ id }) => id), chartGalleryRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('chart-gallery-')).map(({ name }) => name), chartGalleryRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of chartGallery) {
@@ -322,7 +322,7 @@ for (const {preview,registry:install,screenshot} of [...tuiRsCoverage.patterns,.
 }
 const nativeCharts=readJson('chart-gallery-coverage.json');
 assert.equal(nativeCharts.groups.length,45);
-assert.equal(nativeCharts.variants.length,44);
+assert.equal(nativeCharts.variants.length,75);
 const chartExampleIds = new Set(nativeCharts.groups.flatMap(({examples})=>examples));
 for (const variant of nativeCharts.variants) {
   assert.ok(chartExampleIds.has(variant.slug),variant.slug);

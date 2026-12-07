@@ -1,0 +1,68 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Mon", 34, 11], ["Tue", 25, 18], ["Wed", 44, 16], ["Thu", 52, 21], ["Fri", 38, 15]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Period", "Build", "Test"];
+const kind='squares-legend';
+const stacked=['stacked','squares-legend'].includes(kind);
+const side=['horizontal'].includes(kind);
+const blocks=['squares','squares-legend'].includes(kind);
+const depth=['depth'].includes(kind);
+const labels=['values','signed','horizontal'].includes(kind);
+const two=['grouped','stacked','squares-legend','synced'].includes(kind);
+const low=Math.min(0,...rows.map(([,a=0,b=0])=>Math.min(a,b)));
+const high=Math.max(1,...rows.map(([,a=0,b=0])=>stacked?a+b:Math.max(a,b)));
+const scale=(v:number)=>(v-low)/(high-low);
+const py=(v:number)=>118-scale(v)*94;
+const px=(v:number)=>83+scale(v)*221;
+const hop=256/Math.max(1,rows.length);
+const center=(i:number)=>60+hop*i;
+const rowAt=(i:number)=>18+i*94/Math.max(1,rows.length);
+const hue=(a:number,j:number)=>a<0?'var(--tui-warning)':j===0?'var(--tui-accent)':'var(--tui-success)';
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Bar: Square Units with Legend</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Each square uses a fixed unit, grouped by workload with a visible legend.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 146" class="block w-full font-mono">
+{side?<path d={'M'+px(0)+' 7V128'} stroke="var(--tui-line)"/>:<path d={'M41 '+py(0)+'H332'} stroke="var(--tui-muted)"/>}
+{rows.map(([label,a=0,b=0],i)=>{
+ const x=center(i),y=rowAt(i),w=Math.min(32,hop*.61);
+ return side?<g><text x="75" y={y+9} text-anchor="end" fill="var(--tui-fg)" font-size="10">{label}</text>
+ <rect x={Math.min(px(0),px(a))} y={y} width={Math.abs(px(a)-px(0))} height="12" fill={hue(a,0)}/>
+ <text x={px(a)+5} y={y+9} fill="var(--tui-fg)" font-size="9">{a}</text></g>:
+ <g>
+ <text x={x} y="136" text-anchor="middle" fill="var(--tui-fg)" font-size="9">{label}</text>
+ {(two?[a,b]:[a]).map((v,j)=>{
+   const floor=j&&stacked?a:0;
+   const lo=Math.min(py(floor),py(floor+v)), hi=Math.max(py(floor),py(floor+v));
+   const sw=two&&!stacked?w*.46:w;
+   const left=two&&!stacked?x-w/2+j*(w*.54):x-w/2;
+   const color=hue(v,j);
+   return <g>
+   {blocks?Array.from({length:Math.ceil(Math.abs(v)/((high-low)/12))},(_,k)=>{
+     const unit=(high-low)/12, top=py(floor+(k+1)*unit);
+     return <rect x={x-3} y={top} width="6" height="6" fill={color}/>;
+   }):<rect x={left} y={lo} width={sw} height={hi-lo} fill={color}/>}
+   {depth&&<><path d={'M'+left+' '+lo+'l6 -5h'+sw+'l-6 5Z'} fill={color} opacity=".6" stroke="var(--tui-fg)"/><path d={'M'+(left+sw)+' '+lo+'l6 -5v'+(hi-lo)+'l-6 5Z'} fill={color} opacity=".4" stroke="var(--tui-fg)"/></>}
+   {labels&&<text x={x} y={v<0?hi+11:lo-3} text-anchor="middle" fill="var(--tui-fg)" font-size="9">{v}</text>}
+   </g>;
+ })}
+ </g>;
+})}
+</svg><p class="p-1">Build: accent · Test: secondary · Each full square is {((high-low)/12).toFixed(1)} units.</p></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Bar: Square Units with Legend table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Bar: Square Units with Legend exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>

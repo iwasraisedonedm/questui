@@ -1,0 +1,35 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Wed", 23, 155], ["Thu", 34, 120], ["Fri", 29, 89], ["Sat", 46, 175], ["Sun", 51, 119], ["Mon", 67, 206], ["Tue", 71, 192]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Period", "Build jobs", "Elapsed (ms)"];
+const left=36, right=331, top=18, bottom=118;
+const px=(i:number)=>left+(right-left)*i/Math.max(rows.length-1,1);
+const maxA=Math.max(85,...rows.map(r=>Number(r[1])));
+const maxB=Math.max(1,...rows.map(r=>Number(r[2]??0)));
+const scale=(value:number,axis=0)=>bottom-(bottom-top)*Math.max(0,value)/(axis===0?maxA:maxB);
+const points=(col:number,axis=0)=>rows.map((row,i)=>[px(i),scale(Number(row[col]??0),axis)] as const);
+const first=points(1), seconds=points(2,1);
+const trace=(points:readonly (readonly [number,number])[],step=false)=>points.length?points.map(([x,y],i)=>i?(step?'H'+x+'V'+y:'L'+x+' '+y):'M'+x+' '+y).join(''):'';
+const filled=(points:readonly (readonly [number,number])[],step=false)=>points.length?trace(points,step)+'L'+points.at(-1)?.[0]+' '+bottom+'H'+left+'Z':'';
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Area: Small Multiples</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Split two related series into separate small panels on the same horizontal labels.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><div class="grid gap-2 p-1 sm:grid-cols-2">{[first,seconds].map((series,i)=><figure class="tui-frame tui-cell-inset"><figcaption>{i?'Elapsed milliseconds':'Build jobs'}</figcaption><svg aria-hidden="true" viewBox="0 0 360 145" class="block w-full font-mono"><path d={filled(series)} fill={i?'var(--tui-success)':'var(--tui-accent)'} fill-opacity=".37"/><path d={trace(series)} stroke={i?'var(--tui-success)':'var(--tui-accent)'} stroke-width="2" fill="none"/>{rows.map(([label],j)=><text x={px(j)} y="136" fill="var(--tui-fg)" text-anchor="middle" font-size="9">{label}</text>)}</svg></figure>)}</div></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Area: Small Multiples table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Area: Small Multiples exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>
