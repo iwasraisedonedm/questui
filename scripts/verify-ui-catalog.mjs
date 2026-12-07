@@ -254,8 +254,8 @@ for (const { id, reference, registryUrl, screenshot } of chartGallery) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/chart-gallery/' + id + '.astro' && content.trim()), id);
 }
 const elements = items(byCategory.get('elements'));
-assert.equal(elements.length, 137);
-assert.equal(new Set(elementsRecipes.map(({ source }) => source)).size, 137);
+assert.equal(elements.length, 158);
+assert.equal(new Set(elementsRecipes.map(({ source }) => source)).size, 158);
 equalIds(elements.map(({ id }) => id), elementsRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('elements-')).map(({ name }) => name), elementsRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of elements) {
@@ -390,7 +390,7 @@ assert.ok(cloudSymbols.every(({ slug, refs }) => slug.startsWith('aws-') && refs
 const elementsCoverage = readJson('elements-coverage.json');
 assert.equal(elementsCoverage.items.length, 360);
 assert.equal(new Set(elementsCoverage.items.map(({ id }) => id)).size, 360);
-assert.equal(elementsCoverage.items.filter(({ recipe }) => recipe).length, 178);
+assert.equal(elementsCoverage.items.filter(({ recipe }) => recipe).length, 199);
 equalIds(elementsCoverage.recipes.map(({ slug }) => slug), elementsRecipes.map(({ slug }) => slug));
 for (const { preview, registry: install, screenshot } of elementsCoverage.recipes) {
   local(preview); local(install); local(screenshot);
@@ -405,8 +405,8 @@ for (const { id, name } of extendedRecipes) {
   assert.ok(manifest.files.length >= 2 && manifest.files[0].content.trim(), id);
 }
 const olderPatterns = readJson('reference-patterns.json').patterns;
-assert.equal(olderStudyRecipes.length,86);
-assert.equal(olderPatterns.filter(({resource})=>resource).length,92);
+assert.equal(olderStudyRecipes.length,121);
+assert.equal(olderPatterns.filter(({resource})=>resource).length,127);
 for (const {id,name} of olderStudyRecipes) {
   const study = olderPatterns.find(row=>row.id === id);
   assert.equal(study?.resource?.registry,'/r/'+name+'.json',id);

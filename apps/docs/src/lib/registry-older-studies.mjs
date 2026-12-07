@@ -518,6 +518,216 @@ export const olderStudyRecipes = [
     "title": "Spinner Wave Helix",
     "name": "variant-uiable-spinner-wave-helix",
     "studyComponent": "Spinner"
+  },
+  {
+    "id": "uiable-button-icon-danger",
+    "title": "Button Icon Danger",
+    "name": "variant-uiable-button-icon-danger",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-icon-dark",
+    "title": "Button Icon Dark",
+    "name": "variant-uiable-button-icon-dark",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-icon-info",
+    "title": "Button Icon Info",
+    "name": "variant-uiable-button-icon-info",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-icon-primary",
+    "title": "Button Icon Primary",
+    "name": "variant-uiable-button-icon-primary",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-icon-secondary",
+    "title": "Button Icon Secondary",
+    "name": "variant-uiable-button-icon-secondary",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-icon-success",
+    "title": "Button Icon Success",
+    "name": "variant-uiable-button-icon-success",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-icon-warning",
+    "title": "Button Icon Warning",
+    "name": "variant-uiable-button-icon-warning",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-light-danger",
+    "title": "Button Light Danger",
+    "name": "variant-uiable-button-light-danger",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-light-dark",
+    "title": "Button Light Dark",
+    "name": "variant-uiable-button-light-dark",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-light-info",
+    "title": "Button Light Info",
+    "name": "variant-uiable-button-light-info",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-light-primary",
+    "title": "Button Light Primary",
+    "name": "variant-uiable-button-light-primary",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-light-secondary",
+    "title": "Button Light Secondary",
+    "name": "variant-uiable-button-light-secondary",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-light-success",
+    "title": "Button Light Success",
+    "name": "variant-uiable-button-light-success",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-light-warning",
+    "title": "Button Light Warning",
+    "name": "variant-uiable-button-light-warning",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-outline-danger",
+    "title": "Button Outline Danger",
+    "name": "variant-uiable-button-outline-danger",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-outline-dark",
+    "title": "Button Outline Dark",
+    "name": "variant-uiable-button-outline-dark",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-outline-info",
+    "title": "Button Outline Info",
+    "name": "variant-uiable-button-outline-info",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-outline-primary",
+    "title": "Button Outline Primary",
+    "name": "variant-uiable-button-outline-primary",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-outline-secondary",
+    "title": "Button Outline Secondary",
+    "name": "variant-uiable-button-outline-secondary",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-outline-success",
+    "title": "Button Outline Success",
+    "name": "variant-uiable-button-outline-success",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-outline-warning",
+    "title": "Button Outline Warning",
+    "name": "variant-uiable-button-outline-warning",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-solid-danger",
+    "title": "Button Solid Danger",
+    "name": "variant-uiable-button-solid-danger",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-solid-dark",
+    "title": "Button Solid Dark",
+    "name": "variant-uiable-button-solid-dark",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-solid-info",
+    "title": "Button Solid Info",
+    "name": "variant-uiable-button-solid-info",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-solid-primary",
+    "title": "Button Solid Primary",
+    "name": "variant-uiable-button-solid-primary",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-solid-secondary",
+    "title": "Button Solid Secondary",
+    "name": "variant-uiable-button-solid-secondary",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-solid-success",
+    "title": "Button Solid Success",
+    "name": "variant-uiable-button-solid-success",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "uiable-button-solid-warning",
+    "title": "Button Solid Warning",
+    "name": "variant-uiable-button-solid-warning",
+    "studyComponent": "Button"
+  },
+  {
+    "id": "nine-badge-demo",
+    "title": "Badge",
+    "name": "variant-nine-badge-demo",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "nine-badge-outline-demo",
+    "title": "Badge outline",
+    "name": "variant-nine-badge-outline-demo",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "nine-badge-secondary-demo",
+    "title": "Badge secondary",
+    "name": "variant-nine-badge-secondary-demo",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "nine-badge-success-demo",
+    "title": "Badge success",
+    "name": "variant-nine-badge-success-demo",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "nine-badge-warning-demo",
+    "title": "Badge warning",
+    "name": "variant-nine-badge-warning-demo",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "nine-badge-info-demo",
+    "title": "Badge info",
+    "name": "variant-nine-badge-info-demo",
+    "studyComponent": "Badge"
+  },
+  {
+    "id": "nine-badge-danger-demo",
+    "title": "Badge danger",
+    "name": "variant-nine-badge-danger-demo",
+    "studyComponent": "Badge"
   }
 ];
 
