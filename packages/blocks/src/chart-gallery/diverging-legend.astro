@@ -1,0 +1,33 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["UI", 16], ["Docs", -12], ["Build", 21], ["QA", -5], ["Ops", 12]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Category", "Change"];
+const extent=Math.max(1,...rows.map(row=>Math.abs(Number(row[1]))));
+const height=(rows.length+1)*23;
+const width=(v:number)=>Math.abs(v)*105/extent;
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Diverging Bars: Direction Legend</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Signed values extend on opposing sides of zero, with each category’s precise value in the data table.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox={'0 0 360 '+height} class="block w-full font-mono">
+<path d={'M179 8V'+(height-13)} stroke="var(--tui-muted)"/>
+{rows.map(([name,value=0],i)=>{const size=width(value),y=7+i*23;return <g><text x="8" y={y+11} fill="var(--tui-fg)" font-size="10">{name}</text><rect x={value<0?179-size:179} y={y} width={size} height="14" fill={value<0?'var(--tui-warning)':'var(--tui-accent)'}/><text x={value<0?173-size:185+size} y={y+11} text-anchor={value<0?'end':'start'} fill="var(--tui-fg)" font-size="10">{value}</text></g>;})}
+<text x="179" y={height-2} text-anchor="middle" fill="var(--tui-fg)" font-size="9">0</text>
+</svg><ul role="list" class="tui-inline-flow p-1"><li>− Left: decrease</li><li>+ Right: increase</li></ul></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Diverging Bars: Direction Legend table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Diverging Bars: Direction Legend exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>

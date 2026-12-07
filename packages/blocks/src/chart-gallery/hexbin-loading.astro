@@ -1,0 +1,73 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["A", 4, 31], ["B", 15, 73], ["C", 8, 42], ["D", 12, 87], ["E", 5, 55], ["F", 10, 32], ["G", 7, 62]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Bin", "Points", "Mean latency (ms)"];
+const average=false;
+const inspect=false;
+const instance=inspect?crypto.randomUUID():'';
+const peaks=Math.max(1,...rows.map(([,count=0,ms=0])=>average?ms:count));
+const slots=[[70,64],[123,64],[176,64],[229,64],[282,64],[149.5,112],[202.5,112]];
+const regions=rows.slice(0,slots.length).map(([id,count=0,ms=0],i)=>{
+ const [x,y]=slots[i];
+ const points=Array.from({length:6},(_,j)=>{const a=Math.PI*(j+.5)/3;return (x+30*Math.cos(a))+','+(y+30*Math.sin(a));}).join(' ');
+ return {id,count,ms,x,y,points,alpha:0.22+0.76*Math.min(1,(average?ms:count)/peaks)};
+});
+---
+<tui-chart-hexbin-loading class="block min-w-0">
+
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Hexbin: Loading</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Hexagonal bins aggregate request observations by approximate coordinates.</p>
+    <div data-placeholder class="tui-frame tui-cell-inset tui-flow" aria-hidden="true">
+      <span class="block h-3 w-1/2 bg-terminal-control-line"></span>
+      <span class="block h-3 w-3/4 bg-terminal-control-line"></span>
+      <span class="block h-3 w-1/3 bg-terminal-control-line"></span>
+    </div>
+    <p role="status" data-status>Loading chart data. No values are shown.</p>
+    <button type="button" data-load class="tui-action min-h-8 border border-terminal-control-line px-2">Load sample data</button>
+    <noscript><p>Sample data requires JavaScript in this loading example.</p></noscript>
+    <div data-plot hidden class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><div class="tui-flow p-1">
+<svg aria-hidden="true" viewBox="0 0 360 151" class="block w-full font-mono">
+{regions.map(region=><g><polygon points={region.points} fill="var(--tui-accent)" fill-opacity={region.alpha} stroke="var(--tui-fg)" stroke-width="1"/><text x={region.x} y={region.y+3} text-anchor="middle" fill="var(--tui-fg)" stroke="var(--tui-bg)" stroke-width="2" paint-order="stroke" font-size="10">{region.id}</text></g>)}
+</svg>
+{inspect&&<ul role="list" class="tui-inline-flow">{regions.map(region=><li class="group relative"><button type="button" aria-describedby={instance+'-'+region.id} class="tui-action min-h-8 border border-terminal-control-line px-2">Bin {region.id}</button><p id={instance+'-'+region.id} role="tooltip" class="sr-only group-hover:not-sr-only group-focus-within:not-sr-only group-hover:z-10 group-focus-within:z-10 border border-terminal-control-line bg-terminal-bg p-2">{region.count} observations · mean {region.ms} ms.</p></li>)}</ul>}
+<p>{average?'Shade represents average latency.':'Shade represents number of observations.'}</p>
+</div></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Hexbin: Loading table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Hexbin: Loading exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>
+</tui-chart-hexbin-loading>
+<script>
+  class Sample extends HTMLElement {
+    connectedCallback() {
+      const button=this.querySelector<HTMLButtonElement>('[data-load]');
+      const placeholder=this.querySelector<HTMLElement>('[data-placeholder]');
+      const plot=this.querySelector<HTMLElement>('[data-plot]');
+      const status=this.querySelector('[data-status]');
+      if(!button||!placeholder||!plot||!status||button.hasAttribute('data-ready'))return;
+      button.setAttribute('data-ready','');
+      button.addEventListener('click',()=>{
+        const waiting=plot.hidden;
+        placeholder.hidden=waiting;
+        plot.hidden=!waiting;
+        button.textContent=waiting?'Reset loading state':'Load sample data';
+        status.textContent=waiting?'Sample data loaded. Exact values are available.':'Loading chart data. No values are shown.';
+      });
+    }
+  }
+  if(!customElements.get('tui-chart-hexbin-loading'))customElements.define('tui-chart-hexbin-loading',Sample);
+</script>

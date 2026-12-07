@@ -1,0 +1,38 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["West", 35, 15, 10], ["Central", 15, 17, 8], ["East", 22, 15, 13], ["North", 18, 8, 9]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Market", "Core", "Pro", "Support"];
+const colors=['var(--tui-accent)','var(--tui-success)','var(--tui-warning)'];
+const columns=rows.map(([label,...vals])=>{const values=vals.slice(0,3).map(n=>Math.max(0,n));return {label,values,total:values.reduce((a,b)=>a+b,0)};});
+const sum=columns.reduce((n,r)=>n+r.total,0)||1;
+let left=20;
+const regions=columns.map(({label,values,total})=>{
+ const x=left,w=320*total/sum;
+ left+=w;
+ let top=14;
+ return {label,x,w,parts:values.map((n,i)=>{const height=105*n/Math.max(1,total),y=top;top+=height;return {y,height,color:colors[i]};})};
+});
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Marimekko: Revenue Mix</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Column width represents market volume. Segment height represents the product share within that market.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 146" class="block w-full font-mono">
+{regions.map(region=><g>{region.parts.map(part=><rect x={region.x} y={part.y} width={region.w} height={part.height} fill={part.color} stroke="var(--tui-bg)" stroke-width="1"/>)}<text x={region.x+region.w/2} y="137" text-anchor="middle" fill="var(--tui-fg)" font-size="10">{region.label}</text></g>)}
+</svg></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Marimekko: Revenue Mix table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Marimekko: Revenue Mix exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>
