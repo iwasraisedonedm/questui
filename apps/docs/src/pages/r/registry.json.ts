@@ -1,3 +1,4 @@
+import { emitOpenTuiRecipe, openTuiRecipes } from '../../lib/registry-opentui.mjs';
 import { emitBubbleTeaRecipe, bubbleTeaRecipes } from '../../lib/registry-bubble-tea.mjs';
 import { blocks, blockDescriptor } from '../../lib/registry-blocks.mjs';
 import { registryComponents } from '../../lib/registry-components';
@@ -42,6 +43,10 @@ export async function GET() {
   const bubbleTea = await Promise.all(bubbleTeaRecipes.map(async (recipe) => {
     const item = await emitBubbleTeaRecipe(root, recipe, names);
     return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }))
+  const openTui = await Promise.all(openTuiRecipes.map(async (recipe) => {
+    const item = await emitOpenTuiRecipe(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
   }));
   const items = [
     {
@@ -72,6 +77,7 @@ export async function GET() {
     ...rockaway,
     ...lipGloss,
     ...bubbleTea,
+    ...openTui,
     ...illustrationPlates.map(illustrationPlateDescriptor),
     ...widgets,
   ];

@@ -1,0 +1,35 @@
+---
+import Frame from './Frame.astro';
+---
+<Frame title="Time to First Draw" summary="Measure a new specimen across browser animation frames. This is not an OpenTUI renderer benchmark." section="DIAGNOSTICS">
+  <open-tui-draw class="tui-flow block">
+    <div class="grid grid-cols-2 border border-terminal-line bg-terminal-bg"><p class="p-2">Scope<br /><strong>Local frame</strong></p><p class="border-s border-terminal-line p-2">Elapsed<br /><strong data-sample>Not measured</strong></p></div>
+    <button class="tui-dev-button" data-run type="button">Measure next draw</button>
+    <p class="tui-type-meta text-terminal-muted" role="status" data-status>Ready.</p>
+  </open-tui-draw>
+</Frame>
+<script>
+class OpenTuiDraw extends HTMLElement{
+  private listeners?:AbortController;
+  private frame=0;
+  connectedCallback(){
+    this.listeners?.abort();this.listeners=new AbortController();
+    const btn=this.querySelector<HTMLButtonElement>('[data-run]'),sample=this.querySelector('[data-sample]'),status=this.querySelector('[data-status]');
+    btn?.addEventListener('click',()=>{
+      const start=performance.now();
+      btn.disabled=true;
+      if(sample)sample.textContent='Measuring';
+      this.frame=requestAnimationFrame(()=>{
+        this.frame=requestAnimationFrame(()=>{
+          const elapsed=(performance.now()-start).toFixed(1)+' ms';
+          if(sample)sample.textContent=elapsed;
+          if(status)status.textContent='Local browser draw measured: '+elapsed+'.';
+          btn.disabled=false;
+        });
+      });
+    },{signal:this.listeners.signal});
+  }
+  disconnectedCallback(){this.listeners?.abort();cancelAnimationFrame(this.frame);}
+}
+if(!customElements.get('open-tui-draw'))customElements.define('open-tui-draw',OpenTuiDraw);
+</script>

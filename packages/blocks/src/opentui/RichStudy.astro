@@ -1,0 +1,88 @@
+---
+import Frame from './Frame.astro';
+interface Props { mode:string; title:string; summary:string }
+const {mode,title,summary}=Astro.props;
+const source=['export function report(sample) {','  const label = "relay";','  // Local fixture, no I/O.','  return { label, sample };','}'];
+const tokens=(line:string)=>line.split(/("[^"]*"|\/\/.*|\b(?:export|function|const|return)\b)/g).map(value=>({value,tone:value.startsWith('"')?'text-terminal-success':value.startsWith('//')?'text-terminal-muted':/^(export|function|const|return)$/.test(value)?'text-terminal-accent':undefined}));
+const before=['const channel = "relay";','const rate = 30;','console.log(channel, rate);'];
+const after =['const channel = "relay";','const rate = 45;','const mode = "local";','console.log(channel, rate);'];
+const unified=[
+  [' ','1','1',before[0]], ['−','2','',before[1]], ['+','','2',after[1]], ['+','','3',after[2]], [' ','3','4',before[2]],
+];
+const diffId='open-diff-'+crypto.randomUUID();
+const md='# Relay handoff\n\nReview the **local** capture before continuing.\n\n1. Open the buffer.\n2. Inspect the newest frame.\n\n> Workflow uses fixture data.\n\n```text\nrelay · ready\n```';
+const tableRows=[['Relay 04',9,'Ready'],['Signal 12',31,'Review'],['Archive 03',14,'Ready'],['Buffer 21',4,'Idle']];
+---
+<Frame {title} {summary} section="RICH CONTENT">
+  <open-tui-rich class="tui-flow block min-w-0" data-mode={mode}>
+    {['code','line-number'].includes(mode)&&<figure class="min-w-0 border border-terminal-line bg-terminal-bg">
+      <figcaption class="flex flex-wrap items-center justify-between gap-2 border-b border-terminal-line px-2 py-1"><span>report.js · fixture</span>{mode==='line-number'&&<label class="flex items-center gap-2"><input data-gutter type="checkbox" checked/> Show gutter</label>}</figcaption>
+      <section tabindex="0" aria-label="Scrollable code specimen" class="overflow-auto p-2">
+        <pre class="m-0"><code>{source.map((line,i)=><span class="block">
+          {mode==='line-number'&&<span data-num aria-hidden="true" class:list={['inline-block min-w-[5ch] border-e border-terminal-line pe-2 text-right',i===2?'text-terminal-warning':'text-terminal-muted']}>{i===2?'! ':''}{i+1}</span>}
+          <span class:list={[mode==='line-number'&&'ps-2']}>{tokens(line).map(({value,tone})=><span class={tone}>{value}</span>)}</span>
+        </span>)}</code></pre>
+      </section>
+      {mode==='line-number'&&<p class="border-t border-terminal-line px-2 py-1 tui-type-meta text-terminal-muted">! Review note on line 3.</p>}
+    </figure>}
+    {mode==='markdown'&&<div class="tui-flow min-w-0">
+      <label class="grid gap-1">Document view <select data-view class="tui-contract-control"><option value="rendered">Rendered document</option><option value="source">Markdown source</option></select></label>
+      <article data-rendered class="tui-flow border border-terminal-line bg-terminal-bg p-2">
+        <h3 class="tui-type-label text-terminal-accent">Relay handoff</h3><p>Review the <strong>local</strong> capture before continuing.</p>
+        <ol class="list-decimal ps-5"><li>Open the buffer.</li><li>Inspect the newest frame.</li></ol><blockquote class="border-s border-terminal-line ps-2">Workflow uses fixture data.</blockquote>
+        <pre class="whitespace-pre-wrap border border-terminal-line p-2"><code>relay · ready</code></pre>
+      </article>
+      <pre class="whitespace-pre-wrap break-words border border-terminal-line bg-terminal-bg p-2" data-source hidden><code>{md}</code></pre>
+    </div>}
+    {mode==='diff'&&<div class="tui-flow min-w-0">
+      <label class="grid gap-1">Patch layout <select data-view class="tui-contract-control" aria-controls={diffId}><option value="unified">Unified</option><option value="split">Side by side</option></select></label>
+      <div id={diffId} class="min-w-0">
+        <section data-unified tabindex="0" aria-label="Unified patch" class="overflow-auto border border-terminal-line bg-terminal-bg">
+          <table class="w-full border-collapse text-left whitespace-pre"><caption class="border-b border-terminal-line px-2 py-1 text-left">relay.js · one removal and two additions</caption>
+            <thead><tr><th scope="col" class="px-2">Old</th><th scope="col" class="px-2">New</th><th scope="col" class="px-2">Patch</th></tr></thead>
+            <tbody>{unified.map(([sign,oldLine,newLine,code])=><tr class:list={['border-t border-terminal-line',sign==='+'?'text-terminal-success':sign==='−'?'text-terminal-danger':undefined]}><td class="px-2">{oldLine}</td><td class="px-2">{newLine}</td><td class="px-2"><span class="inline-block w-[2ch]" aria-hidden="true">{sign}</span><span class="sr-only">{sign==='+'?'Added: ':sign==='−'?'Removed: ':'Context: '}</span><code>{code}</code></td></tr>)}</tbody>
+          </table>
+        </section>
+        <div data-split hidden class="grid min-w-0 border border-terminal-line bg-terminal-bg md:grid-cols-2">
+          {[['Before',before,1],['After',after,2]].map(([label,lines,changed],idx)=><section class:list={['min-w-0',idx===1&&'border-t border-terminal-line md:border-s md:border-t-0']}>
+            <h3 class="border-b border-terminal-line px-2 py-1 tui-type-label">{label}</h3>
+            <ol class="divide-y divide-terminal-line">{(lines as string[]).map((line,j)=><li class:list={['min-w-0 break-words px-2 py-1 font-mono',j>0&&j<=Number(changed)&&(idx===0?'text-terminal-danger':'text-terminal-success')]}><span class="tui-type-meta">{j+1} · {j>0&&j<=Number(changed)?(idx===0?'Removed: ':'Added: '):''}</span><code>{line}</code></li>)}</ol>
+          </section>)}
+        </div>
+      </div>
+    </div>}
+    {mode==='text-table'&&<div class="min-w-0 overflow-auto border border-terminal-line bg-terminal-bg">
+      <table class="w-full border-collapse text-left"><caption class="border-b border-terminal-line px-2 py-1 text-left">Fixture relay readings</caption>
+        <thead><tr><th scope="col" class="px-2 py-1">Channel</th><th scope="col" aria-sort="none" class="px-2 py-1"><button type="button" class="tui-dev-button" data-sort>Latency (ms)</button></th><th scope="col" class="px-2 py-1">State</th></tr></thead>
+        <tbody>{tableRows.map(([name,ms,state])=><tr data-ms={ms} class="border-t border-terminal-line"><th scope="row" class="px-2 py-1">{name}</th><td class="px-2 py-1 tabular-nums">{ms}</td><td class:list={['px-2 py-1',state==='Review'?'text-terminal-warning':state==='Ready'?'text-terminal-success':'text-terminal-muted']}>{state}</td></tr>)}</tbody>
+      </table>
+    </div>}
+  </open-tui-rich>
+</Frame>
+<script>
+class OpenTuiRich extends HTMLElement {
+  private listeners?:AbortController;
+  connectedCallback(){
+    this.listeners?.abort();this.listeners=new AbortController();
+    const one=<T extends HTMLElement>(s:string)=>this.querySelector<T>(s);
+    const watch={signal:this.listeners.signal}, view=one<HTMLSelectElement>('[data-view]');
+    view?.addEventListener('change',()=>{
+      const shown=view.value;
+      const pairs=[['[data-source]','source'],['[data-rendered]','rendered'],['[data-unified]','unified'],['[data-split]','split']];
+      for(const [sel,name] of pairs){const el=one(sel);if(el)el.hidden=shown!==name;}
+    },watch);
+    const gutter=one<HTMLInputElement>('[data-gutter]');
+    gutter?.addEventListener('change',()=>this.querySelectorAll<HTMLElement>('[data-num]').forEach(el=>el.hidden=!gutter.checked),watch);
+    const sort=one<HTMLButtonElement>('[data-sort]');
+    sort?.addEventListener('click',()=>{
+      const header=sort.closest('th'),body=one('tbody');
+      if(!body||!header)return;
+      const asc=header.getAttribute('aria-sort')!=='ascending';
+      const sorted=[...body.querySelectorAll<HTMLElement>('[data-ms]')].sort((a,b)=>(Number(a.dataset.ms)-Number(b.dataset.ms))*(asc?1:-1));
+      body.append(...sorted);header.setAttribute('aria-sort',asc?'ascending':'descending');
+    },watch);
+  }
+  disconnectedCallback(){this.listeners?.abort();}
+}
+if(!customElements.get('open-tui-rich'))customElements.define('open-tui-rich',OpenTuiRich);
+</script>

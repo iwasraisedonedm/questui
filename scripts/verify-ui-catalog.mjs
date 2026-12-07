@@ -1,3 +1,4 @@
+import { openTuiRecipes } from '../packages/blocks/src/opentui/catalog.mjs';
 import { bubbleTeaRecipes } from '../packages/blocks/src/bubble-tea/catalog.mjs';
 import { lipGlossRecipes } from '../packages/blocks/src/lip-gloss/catalog.mjs';
 import { rockawayRecipes } from '../packages/blocks/src/rockaway/catalog.mjs';
@@ -17,7 +18,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -109,6 +110,19 @@ for (const { id, reference, registryUrl, screenshot } of bubbleTea) {
   const manifest = readJson(registryUrl.slice(1));
   assert.equal(manifest.meta.docsUrl, '/bubble-tea/' + id + '/');
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/bubble-tea/' + id + '.astro' && content.trim()), id);
+}
+const openTui = items(byCategory.get('opentui'));
+assert.equal(openTui.length, 24);
+assert.equal(new Set(openTuiRecipes.map(({ source }) => source)).size, 22);
+equalIds(openTui.map(({ id }) => id), openTuiRecipes.map(({ slug }) => slug));
+equalIds(registry.items.filter(({ name }) => name.startsWith('opentui-')).map(({ name }) => name), openTuiRecipes.map(({ resource }) => resource));
+for (const { id, reference, registryUrl, screenshot } of openTui) {
+  const recipe = openTuiRecipes.find(({ slug }) => slug === id);
+  assert.equal(reference, recipe.source);
+  assert.equal(screenshot, '/catalog-visuals/opentui/' + id + '.webp');
+  const manifest = readJson(registryUrl.slice(1));
+  assert.equal(manifest.meta.docsUrl, '/opentui/' + id + '/');
+  assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/opentui/' + id + '.astro' && content.trim()), id);
 }
 
 const htmlCache = new Map();

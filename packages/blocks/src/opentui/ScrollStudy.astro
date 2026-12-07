@@ -1,0 +1,47 @@
+---
+import Frame from './Frame.astro';
+interface Props { mode:string; title:string; summary:string }
+const {mode,title,summary}=Astro.props;
+const id='open-viewport-'+crypto.randomUUID();
+const names=['Relay connection','Cache snapshot','Signal calibration','Queue check','Frame count','Operator note'];
+const rows=Array.from({length:30},(_,i)=>[String(100+i),names[i%names.length],i%7===0?'Review':'Ready']);
+---
+<Frame {title} {summary} section="SCROLLING">
+  <open-tui-viewport class="tui-flow block min-w-0">
+    {mode==='scrollbar'&&<label class="grid gap-1">External scroll position <input data-range aria-controls={id} class="w-full accent-terminal-accent" type="range" min="0" max="100" value="0" step="1" /></label>}
+    <section id={id} data-view tabindex="0" aria-label="Scrollable fixture records" class="h-44 overflow-auto border border-terminal-line bg-terminal-bg">
+      <ul class="divide-y divide-terminal-line">{rows.map(([i,name,state])=><li class="flex flex-wrap items-baseline justify-between gap-x-3 px-2 py-1"><span>{i} / {name}</span><span class:list={['tui-type-meta',state==='Review'?'text-terminal-warning':'text-terminal-muted']}>{state}</span></li>)}</ul>
+    </section>
+    <div class="flex flex-wrap items-center gap-2">
+      {mode==='scrollbox'&&<><button class="tui-dev-button" type="button" data-page="-1">Page up</button><button class="tui-dev-button" type="button" data-page="1">Page down</button></>}
+      <p class="tui-type-meta text-terminal-muted"><span data-value>0%</span> scrolled · 30 fixture records</p>
+    </div>
+  </open-tui-viewport>
+</Frame>
+<script>
+class OpenTuiViewport extends HTMLElement {
+  private listeners?:AbortController;
+  connectedCallback(){
+    this.listeners?.abort();
+    this.listeners=new AbortController();
+    const listen={signal:this.listeners.signal};
+    const view=this.querySelector<HTMLElement>('[data-view]');
+    const range=this.querySelector<HTMLInputElement>('[data-range]');
+    const value=this.querySelector<HTMLElement>('[data-value]');
+    if(!view)return;
+    const max=()=>Math.max(0,view.scrollHeight-view.clientHeight);
+    const report=()=>{
+      const percent=Math.round(100*view.scrollTop/Math.max(1,max()));
+      if(value)value.textContent=percent+'%';
+      if(range&&range.value!==String(percent))range.value=String(percent);
+    };
+    view.addEventListener('scroll',report,listen);
+    range?.addEventListener('input',()=>{view.scrollTop=max()*Number(range.value)/100;report();},listen);
+    for(const button of this.querySelectorAll<HTMLButtonElement>('[data-page]')){
+      button.addEventListener('click',()=>view.scrollBy(0,view.clientHeight*Number(button.dataset.page)),listen);
+    }
+  }
+  disconnectedCallback(){this.listeners?.abort();}
+}
+if(!customElements.get('open-tui-viewport'))customElements.define('open-tui-viewport',OpenTuiViewport);
+</script>

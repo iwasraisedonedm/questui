@@ -1,0 +1,23 @@
+---
+import Frame from './Frame.astro';
+import Text from '../../../ui/src/components/Text.astro';
+interface Props { mode:string; title:string; summary:string }
+const {mode,title,summary}=Astro.props;
+---
+<Frame {title} {summary} section="DISPLAY / LAYOUT">
+  {mode==='box'&&<div class="tui-frame tui-frame--workspace min-w-0 bg-terminal-bg">
+    <p class="border-b border-terminal-line px-3 py-2 tui-type-label text-terminal-accent">SIGNAL / WORKSPACE</p>
+    <div class="grid min-w-0 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div class="border-b border-terminal-line p-3 md:border-b-0 md:border-e"><h3 class="tui-type-label">Inputs</h3><p>relay · queue · archive</p></div>
+      <div class="p-3"><h3 class="tui-type-label text-terminal-accent">Inspection</h3><p>One seam per pane. CSS handles wrapping and stacking when columns no longer fit.</p></div>
+    </div>
+  </div>}
+  {mode==='text'&&<div class="tui-flow border border-terminal-line bg-terminal-bg p-3">
+    <Text tone="accent">RELAY / SIGNAL HEALTH</Text>
+    <Text>Endpoints report a steady response. Inspect the trace for individual readings.</Text>
+    <Text tone="muted">Local fixture · last sample 14:32 UTC</Text>
+  </div>}
+  {mode==='inline-styling'&&<Text class="border border-terminal-line bg-terminal-bg p-3"><strong>Primary relay</strong> · <em>awaiting trace</em> · <u>manual review</u> · <span class="text-terminal-accent">ready to inspect</span></Text>}
+  {mode==='line-break'&&<Text class="border border-terminal-line bg-terminal-bg p-3">Station 04<br />North channel<br />Next sample: on demand</Text>}
+  {mode==='hyperlink'&&<Text class="border border-terminal-line bg-terminal-bg p-3">Inspect the <a class="text-terminal-accent underline" href="https://opentui.com/docs/components/#inline-text-elements">inline text reference</a> for browser-link semantics and the upstream terminal behavior.</Text>}
+</Frame>
