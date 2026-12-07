@@ -1,0 +1,25 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+---
+
+<form class="tui-contract tui-flow" data-tui-cells data-textual-button-form>
+  <div class="tui-inline-flow">
+    <Button size="sm" type="submit" name="command" value="Scan queued">Queue scan</Button>
+    <Button size="sm" type="submit" name="command" value="Scan held" variant="secondary">Hold</Button>
+    <Button size="sm" type="submit" name="command" value="Scan aborted" variant="danger">Abort</Button>
+    <Button size="sm" disabled>Locked</Button>
+  </div>
+  <p role="status" class="text-terminal-muted">Awaiting command.</p>
+</form>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-textual-button-form]')) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const status = form.querySelector('[role="status"]');
+      if (status && event.submitter instanceof HTMLButtonElement) {
+        status.textContent = event.submitter.value + '.';
+      }
+    });
+  }
+</script>

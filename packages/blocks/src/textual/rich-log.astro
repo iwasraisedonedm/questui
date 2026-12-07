@@ -1,0 +1,27 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+---
+
+<div class="tui-contract tui-flow min-w-0 font-mono text-sm" data-tui-cells>
+  <div class="tui-flow" data-rich-log><div class="max-h-40 overflow-auto border border-terminal-line bg-terminal-bg p-2" role="log" aria-label="Formatted capture stream" tabindex="0"><ul class="space-y-2"><li><b class="text-terminal-success">PASS</b> Receiver attached</li><li><b class="text-terminal-warning">WARN</b> Clock drift near limit</li><li><strong>CAPTURE SUMMARY</strong><dl class="ml-2 grid grid-cols-[max-content_1fr] gap-x-2"><dt>Relay</dt><dd>NORTH-07</dd><dt>Packets</dt><dd>1,208</dd></dl></li></ul></div><Button size="sm" variant="outline" data-append-rich>Append receipt</Button></div>
+</div>
+
+<script>
+for (const demo of document.querySelectorAll('[data-rich-log]')) {
+  const list = demo.querySelector('ul');
+  const view = demo.querySelector<HTMLElement>('[role="log"]');
+  let receipts = 0;
+  demo.querySelector('[data-append-rich]')?.addEventListener('click', () => {
+    if (!list || !view) return;
+    const follow = view.scrollHeight - view.scrollTop - view.clientHeight <= 2;
+    const line = document.createElement('li');
+    const badge = document.createElement('b');
+    badge.className = 'text-terminal-success';
+    badge.textContent = 'PASS';
+    line.append(badge, ' Receipt ' + ++receipts + ' signed');
+    list.append(line);
+    if (list.children.length > 50) list.firstElementChild?.remove();
+    if (follow) view.scrollTop = view.scrollHeight;
+  });
+}
+</script>

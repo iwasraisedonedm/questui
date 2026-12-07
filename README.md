@@ -9,7 +9,7 @@ An Astro-native component framework for terminal-inspired interfaces. Components
 - `packages/blocks` owns composable sections and illustrations; `packages/widgets` owns task panels and diagram recipes.
 - `templates` owns page layouts and complete application starters.
 
-Browse the UI by type and name at `/catalog/` (machine-readable: `/ui-catalog.json`). The [TypeUI terminal collection](https://questui-git-main-questiclessss.vercel.app/catalog/typeui-terminal/) groups 101 terminal reference patterns with live previews, original source, and screenshots. See the [UI architecture and naming rules](docs/components/UI-ARCHITECTURE.md).
+Browse the UI by type and name at `/catalog/` (machine-readable: `/ui-catalog.json`). The [TypeUI terminal collection](https://questui-git-main-questiclessss.vercel.app/catalog/typeui-terminal/) groups 101 terminal reference patterns with live previews, original source, and screenshots. The [Textual widget collection](https://questui-git-main-questiclessss.vercel.app/catalog/textual/) covers all 37 documented widgets. See the [UI architecture and naming rules](docs/components/UI-ARCHITECTURE.md).
 
 ## Get started
 

@@ -1,0 +1,24 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+---
+
+<div class="tui-contract tui-flow min-w-0 font-mono text-sm" data-tui-cells>
+  <div class="tui-flow" data-plain-log><div class="max-h-32 overflow-auto border border-terminal-line bg-terminal-bg p-2" role="log" aria-label="Capture stream" tabindex="0"><ul class="font-mono" data-log-lines><li>14:31:02 · Receiver initialized</li><li>14:31:05 · Queue subscribed</li><li>14:31:08 · Relay 07 handshake accepted</li></ul></div><Button size="sm" variant="outline" data-next-line>Append sample line</Button></div>
+</div>
+
+<script>
+for (const demo of document.querySelectorAll('[data-plain-log]')) {
+  const lines = demo.querySelector('[data-log-lines]');
+  const viewport = demo.querySelector<HTMLElement>('[role="log"]');
+  let index = 0;
+  demo.querySelector('[data-next-line]')?.addEventListener('click', () => {
+    if (!lines || !viewport) return;
+    const follow = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 2;
+    const line = document.createElement('li');
+    line.textContent = 'SAMPLE ' + String(++index).padStart(2, '0') + ' · Heartbeat verified';
+    lines.append(line);
+    if (lines.children.length > 50) lines.firstElementChild?.remove();
+    if (follow) viewport.scrollTop = viewport.scrollHeight;
+  });
+}
+</script>
