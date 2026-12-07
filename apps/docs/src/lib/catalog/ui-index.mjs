@@ -1,3 +1,4 @@
+import { promptuiRecipes } from '../registry-promptui.mjs';
 import { webtuiRecipes } from '../registry-webtui.mjs';
 import { termcnRecipes } from '../registry-termcn.mjs';
 import { srclRecipes } from '../registry-srcl.mjs';
@@ -438,6 +439,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/webtui/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'promptui',
+    'Promptui',
+    'Coverage of all 20 documented Promptui components and two native CSS-first workbench recipes.',
+    '/catalog/promptui/',
+    promptuiRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/promptui/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),
