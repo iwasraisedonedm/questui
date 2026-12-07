@@ -1,0 +1,50 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+interface Props { label: string; requiresName?: boolean }
+const {label,requiresName = false} = Astro.props;
+const title = 'rk-confirm-' + crypto.randomUUID();
+---
+
+<rockaway-confirm class="tui-flow block">
+  <Button size="sm" variant="outline" data-confirm-open>{label}…</Button>
+  <p role="status" class="mt-2 text-xs text-terminal-muted">No sample changes made.</p>
+  <dialog aria-labelledby={title} class="m-auto w-[min(30rem,calc(100%-1rem))] border border-terminal-line bg-terminal-panel p-3 text-terminal-fg backdrop:bg-black/60">
+    <form method="dialog" class="tui-flow">
+      <h3 id={title} class="text-terminal-danger">{label}?</h3>
+      <p>This only affects the local specimen.</p>
+      {requiresName && <label class="grid gap-1">Type <code>relay-archive</code> to continue.<input data-confirm-word autocomplete="off" class="tui-contract-control w-full" /></label>}
+      <div class="flex flex-wrap gap-2">
+        <Button size="sm" variant="secondary" type="submit" value="cancel" autofocus>Cancel</Button>
+        <Button size="sm" variant="danger" type="submit" value="confirm" disabled={requiresName} data-confirm-apply>{label}</Button>
+      </div>
+    </form>
+  </dialog>
+</rockaway-confirm>
+<script>
+  class RockawayConfirm extends HTMLElement {
+    #stop?: AbortController;
+    connectedCallback() {
+      const dialog=this.querySelector('dialog');
+      const trigger=this.querySelector<HTMLButtonElement>('[data-confirm-open]');
+      const apply=this.querySelector<HTMLButtonElement>('[data-confirm-apply]');
+      const input=this.querySelector<HTMLInputElement>('[data-confirm-word]');
+      const status=this.querySelector('[role="status"]');
+      if (!dialog || !trigger || !apply || !status) return;
+      this.#stop = new AbortController();
+      const opts={signal:this.#stop.signal};
+      trigger.addEventListener('click', () => {
+        if (input) { input.value=''; apply.disabled=true; }
+        dialog.returnValue='';
+        dialog.showModal();
+      },opts);
+      input?.addEventListener('input',()=>{ apply.disabled=input.value!=='relay-archive'; },opts);
+      dialog.addEventListener('close',()=>{
+        if(dialog.returnValue==='confirm' && (!input || input.value==='relay-archive')) status.textContent='Sample change confirmed.';
+        else status.textContent='No sample changes made.';
+        trigger.focus();
+      },opts);
+    }
+    disconnectedCallback() {this.#stop?.abort();}
+  }
+  if(!customElements.get('rockaway-confirm')) customElements.define('rockaway-confirm',RockawayConfirm);
+</script>

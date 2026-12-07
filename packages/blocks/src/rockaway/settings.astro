@@ -1,0 +1,128 @@
+---
+import RockawayKeys from './RockawayKeys.astro';
+import Button from '../../../ui/src/components/Button.astro';
+const uid = 'rk-settings-' + crypto.randomUUID();
+---
+
+<RockawayKeys label="Settings shortcuts">
+  <rockaway-settings class="tui-contract block min-w-0 border border-terminal-line bg-terminal-panel text-sm">
+    <header class="flex flex-wrap justify-between gap-2 border-b border-terminal-line bg-terminal-raised p-2"><strong class="text-terminal-accent">RELAY / SETTINGS</strong><span class="text-terminal-muted">Local workspace</span></header>
+    <div class="grid divide-y divide-terminal-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+      <form data-rk-settings-form class="grid content-start gap-3 p-3">
+        <fieldset class="grid gap-2 border border-terminal-line p-2">
+          <legend class="px-1">PROFILE</legend>
+          <label class="grid gap-1">Workspace name<input name="workspace" id={uid + '-workspace'} class="tui-contract-control" value="relay-archive" required maxlength="32" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby={uid + '-hint'} /></label>
+          <p id={uid + '-hint'} class="text-xs text-terminal-muted">Lowercase letters, numbers, and single hyphens.</p>
+          <label class="flex items-center gap-2"><input type="checkbox" name="summaries" class="accent-terminal-accent" checked /> Show capture summaries</label>
+        </fieldset>
+        <fieldset class="grid gap-2 border border-terminal-line p-2">
+          <legend class="px-1">APPEARANCE</legend>
+          <label class="grid gap-1">Palette<select name="palette" class="tui-contract-control"><option value="tokyo-night-night">Tokyo Night</option><option value="catppuccin-mocha">Catppuccin Mocha</option><option value="rose-pine">Rosé Pine</option></select></label>
+          <label class="grid gap-1">Mode<select name="mode" class="tui-contract-control"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+          <label class="grid gap-1">Density<select name="density" class="tui-contract-control"><option value="compact">Compact</option><option value="comfortable">Comfortable</option></select></label>
+        </fieldset>
+        <div class="flex flex-wrap gap-2">
+          <Button size="sm" type="submit" data-rk-settings-save data-rock-key="mod+s" disabled>Save settings</Button>
+          <Button size="sm" variant="secondary" data-rk-settings-reset disabled>Reset draft</Button>
+        </div>
+        <p role="status" class="text-xs" data-rk-settings-status>Draft matches saved settings.</p>
+      </form>
+      <div class="grid content-start gap-3 p-3">
+        <section data-rk-settings-preview data-density="compact" data-tui-theme="tokyo-night-night" class="settings-preview grid gap-2 border border-terminal-line bg-terminal-bg text-terminal-fg" aria-label="Appearance preview">
+          <p class="text-xs text-terminal-muted">APPEARANCE PREVIEW</p>
+          <strong data-rk-settings-name>relay-archive</strong>
+          <p data-rk-settings-summary>✓ Capture summaries visible</p>
+        </section>
+        <section class="grid gap-2 border border-terminal-line p-2" aria-label="Local danger zone">
+          <strong class="text-terminal-danger">DANGER ZONE</strong>
+          <p class="text-terminal-muted">Clear the demo workspace fields without affecting other settings.</p>
+          <div><Button size="sm" variant="danger" data-rk-settings-clear>Clear workspace…</Button></div>
+        </section>
+      </div>
+    </div>
+    <dialog data-rk-settings-dialog class="m-auto w-[min(30rem,calc(100%-1rem))] border border-terminal-line bg-terminal-panel p-3 text-terminal-fg backdrop:bg-black/60" aria-labelledby={uid + '-clear'}>
+      <form method="dialog" class="grid gap-2">
+        <h3 id={uid + '-clear'} class="font-semibold">Clear local workspace?</h3>
+        <label class="grid gap-1">Type <strong data-rk-settings-token>relay-archive</strong> to confirm.<input data-rk-settings-typed class="tui-contract-control" autocomplete="off" /></label>
+        <div class="flex flex-wrap gap-2">
+          <Button size="sm" type="submit" value="cancel" variant="secondary" autofocus>Cancel</Button>
+          <Button size="sm" type="submit" value="clear" variant="danger" data-rk-settings-confirm disabled>Clear local workspace</Button>
+        </div>
+      </form>
+    </dialog>
+  </rockaway-settings>
+</RockawayKeys>
+
+<style>
+  .settings-preview { padding: .65rem; }
+  .settings-preview[data-density='comfortable'] { padding: 1.3rem; gap: 1rem; }
+</style>
+
+<script>
+  class RockawaySettings extends HTMLElement {
+    #stop?: AbortController;
+    connectedCallback() {
+      const form = this.querySelector<HTMLFormElement>('[data-rk-settings-form]');
+      const save = this.querySelector<HTMLButtonElement>('[data-rk-settings-save]');
+      const reset = this.querySelector<HTMLButtonElement>('[data-rk-settings-reset]');
+      const view = this.querySelector<HTMLElement>('[data-rk-settings-preview]');
+      const open = this.querySelector<HTMLButtonElement>('[data-rk-settings-clear]');
+      const dialog = this.querySelector<HTMLDialogElement>('[data-rk-settings-dialog]');
+      const typed = this.querySelector<HTMLInputElement>('[data-rk-settings-typed]');
+      const confirm = this.querySelector<HTMLButtonElement>('[data-rk-settings-confirm]');
+      if (!form || !save || !reset || !view || !open || !dialog || !typed || !confirm) return;
+      const workspace = form.elements.namedItem('workspace');
+      const summaries = form.elements.namedItem('summaries');
+      const palette = form.elements.namedItem('palette');
+      const mode = form.elements.namedItem('mode');
+      const density = form.elements.namedItem('density');
+      if (!(workspace instanceof HTMLInputElement) || !(summaries instanceof HTMLInputElement)
+        || !(palette instanceof HTMLSelectElement) || !(mode instanceof HTMLSelectElement) || !(density instanceof HTMLSelectElement)) return;
+      this.#stop = new AbortController();
+      const opts = {signal:this.#stop.signal};
+      const values = () => [workspace.value, summaries.checked ? 'true' : 'false',palette.value,mode.value,density.value] as const;
+      let saved = values();
+      let token = saved[0];
+      const setText = (selector: string, text: string) => { const target = this.querySelector(selector); if (target) target.textContent = text; };
+      const render = (message?: string) => {
+        const draft = values();
+        const dirty = draft.some((value,index) => saved[index] !== value);
+        save.disabled = reset.disabled = !dirty;
+        const light = { 'tokyo-night-night':'tokyo-night-light', 'catppuccin-mocha':'catppuccin-latte', 'rose-pine':'rose-pine-dawn' };
+        view.dataset.tuiTheme = draft[3] === 'light' ? light[draft[2] as keyof typeof light] : draft[2];
+        view.dataset.density = draft[4];
+        setText('[data-rk-settings-name]',draft[0] || 'Untitled workspace');
+        setText('[data-rk-settings-summary]',draft[1] === 'true' ? '✓ Capture summaries visible' : 'Capture summaries hidden');
+        setText('[data-rk-settings-status]',message ?? (dirty ? 'Unsaved changes.' : 'Draft matches saved settings.'));
+      };
+      form.addEventListener('input', () => render(),opts);
+      form.addEventListener('submit', (event) => { event.preventDefault(); if (form.reportValidity()) { saved = values(); render('Saved locally.'); } },opts);
+      reset.addEventListener('click', () => {
+        [workspace.value,,palette.value,mode.value,density.value] = saved;
+        summaries.checked = saved[1] === 'true';
+        render('Draft reset.');
+        workspace.focus();
+      },opts);
+      open.addEventListener('click', () => {
+        token = saved[0] || 'relay-archive';
+        typed.value = '';
+        confirm.disabled = true;
+        setText('[data-rk-settings-token]',token);
+        dialog.returnValue = '';
+        dialog.showModal();
+      },opts);
+      typed.addEventListener('input', () => { confirm.disabled = typed.value !== token; },opts);
+      dialog.addEventListener('close', () => {
+        if (dialog.returnValue === 'clear' && typed.value === token) {
+          workspace.value = '';
+          summaries.checked = false;
+          saved = values();
+          render('Local workspace cleared.');
+        }
+        open.focus();
+      },opts);
+    }
+    disconnectedCallback() { this.#stop?.abort(); }
+  }
+  if (!customElements.get('rockaway-settings')) customElements.define('rockaway-settings',RockawaySettings);
+</script>

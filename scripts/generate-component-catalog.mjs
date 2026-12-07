@@ -98,6 +98,7 @@ writeFileSync(
     '- [UI catalog by asset type](/catalog/) and [machine-readable UI index](/ui-catalog.json)',
     '- [TypeUI terminal studies and code](/catalog/typeui-terminal/)',
     '- [Textual widget studies and code](/catalog/textual/)',
+    '- [Rockaway component and composition studies](/catalog/rockaway/)',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',

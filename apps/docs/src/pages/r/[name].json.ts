@@ -8,6 +8,7 @@ import { emitRegistryModules } from '../../lib/registry-dependencies.mjs';
 import { emitReferenceVariant, variantRecipes } from '../../lib/registry-reference-variants.mjs';
 import { emitIllustrationPlate, illustrationPlates } from '../../lib/registry-illustration-plates.mjs';
 
+import { emitRockawayRecipe, rockawayRecipes } from '../../lib/registry-rockaway.mjs';
 import { emitTextualRecipe, textualWidgets } from '../../lib/registry-textual.mjs';
 import { emitTypeuiRecipe, terminalRecipes } from '../../lib/registry-typeui.mjs';
 
@@ -18,6 +19,7 @@ export function getStaticPaths() {
     { params: { name: 'theme' } },
     ...blocks.map(({ name }) => ({ params: { name } })),
     ...widgetRecipes.map(({ name }) => ({ params: { name } })),
+    ...rockawayRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...textualWidgets.map(({ resource: name }) => ({ params: { name } })),
     ...terminalRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...variantRecipes.map(({ name }) => ({ params: { name } })),
@@ -28,6 +30,12 @@ export function getStaticPaths() {
 
 export async function GET({ params }: { params: { name?: string } }) {
   const name = params.name;
+  const rockaway = rockawayRecipes.find(({ resource }) => resource === name);
+  if (rockaway) {
+    const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
+    const manifest = await emitRockawayRecipe(resolve(process.cwd(), '../../'), rockaway, names);
+    return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
+  }
   const textual = textualWidgets.find(({ resource }) => resource === name);
   if (textual) {
     const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));

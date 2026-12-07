@@ -1,0 +1,30 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+import RockawayKeys from './RockawayKeys.astro';
+---
+
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg font-mono text-sm" data-tui-cells aria-label="Keymap specimen">
+  <header class="border-b border-terminal-line bg-terminal-panel px-2 py-1 text-xs text-terminal-muted">NAVIGATION / KEYMAP</header>
+  <div class="tui-flow min-w-0 p-2"><RockawayKeys label="Sample local keymap"><div data-rk-keymap class="tui-flow">
+  <div class="tui-inline-flow"><Button size="sm" data-rock-key="g h" data-rk-key-result="Overview opened.">Overview</Button><Button size="sm" variant="outline" data-rock-key="mod+k" data-rk-key-result="Command rail opened.">Command rail</Button><Button size="sm" variant="secondary" data-rk-modal-open>Open modal scope</Button></div>
+  <label class="grid gap-1">Try typing a shortcut here<input class="tui-contract-control" placeholder="g h" /></label>
+  <details open class="border border-terminal-line p-2"><summary>Active shortcuts</summary><dl data-rock-keys-help class="grid grid-cols-[max-content_1fr] gap-x-2"></dl></details>
+  <section data-rock-key-scope class="border border-terminal-line p-2"><p>Nested scope (focus inside)</p><Button size="sm" data-rock-key="g h" data-rk-key-result="Nested overview opened.">Nested overview</Button><dl data-rock-keys-help class="grid grid-cols-[max-content_1fr] gap-x-2"></dl></section>
+  <p role="status">Keymap ready.</p>
+  <dialog class="m-auto max-w-[calc(100%-1rem)] border border-terminal-line bg-terminal-panel p-3 text-terminal-fg backdrop:bg-black/60" aria-label="Modal shortcut scope"><div class="tui-flow" data-rock-key-scope><Button size="sm" data-rock-key="g h" data-rk-key-result="Modal command accepted." autofocus>Modal overview</Button><dl data-rock-keys-help class="grid grid-cols-[max-content_1fr] gap-x-2"></dl><p data-rk-modal-result role="status">Modal scope active.</p><form method="dialog"><Button type="submit" size="sm" variant="secondary">Close</Button></form></div></dialog>
+  </div></RockawayKeys></div>
+</section>
+
+<script>
+for(const box of document.querySelectorAll('[data-rk-keymap]')) {
+  const dialog=box.querySelector('dialog');
+  const status=box.querySelector('[role="status"]');
+  box.querySelector('[data-rk-modal-open]')?.addEventListener('click',()=>dialog?.showModal());
+  for(const button of box.querySelectorAll<HTMLButtonElement>('[data-rk-key-result]')) {
+    button.addEventListener('click',()=>{
+      const live=button.closest('dialog')?.querySelector('[data-rk-modal-result]') ?? status;
+      if(live) live.textContent=button.dataset.rkKeyResult ?? 'Command accepted.';
+    });
+  }
+}
+</script>

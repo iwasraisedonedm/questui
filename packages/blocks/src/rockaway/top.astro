@@ -1,0 +1,164 @@
+---
+import RockawayKeys from './RockawayKeys.astro';
+import Button from '../../../ui/src/components/Button.astro';
+const processes = [
+  { pid: 210, name: 'relay-sampler', cpu: 29, memory: 182, state: 'RUN' },
+  { pid: 412, name: 'archive-writer', cpu: 18, memory: 256, state: 'RUN' },
+  { pid: 635, name: 'checksum', cpu: 13, memory: 89, state: 'WAIT' },
+  { pid: 702, name: 'capture-index', cpu: 7, memory: 127, state: 'WAIT' },
+  { pid: 851, name: 'retention', cpu: 3, memory: 62, state: 'IDLE' },
+];
+const uid = 'rk-top-' + crypto.randomUUID();
+---
+
+<RockawayKeys label="System monitor keys">
+  <rockaway-monitor class="rock-monitor tui-contract block min-w-0 border border-terminal-line bg-terminal-panel text-sm">
+    <header class="flex flex-wrap justify-between gap-2 border-b border-terminal-line bg-terminal-raised p-2"><strong class="text-terminal-accent">RELAY / SYSTEM MONITOR</strong><span class="text-terminal-muted">SIMULATED NODE</span></header>
+    <div class="monitor-meters">
+      {['Core 1','Memory','Core 2','Swap'].map((slot, n) => <label class:list={['grid min-w-0 gap-1 border-b border-terminal-line p-2', n > 1 && 'monitor-extra']}><span>{slot}</span><progress data-monitor-meter={n} class="monitor-meter w-full" max="100" value={[44,35,19,8][n]} /><span data-monitor-value class="text-xs text-terminal-muted">{[44,35,19,8][n]}%</span></label>)}
+    </div>
+    <figure class="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,24ch)] items-center gap-2 border-b border-terminal-line p-2">
+      <figcaption><strong>Core 1 / Recent load</strong><span class="block text-xs text-terminal-muted" data-monitor-load>Current load 44%.</span></figcaption>
+      <svg viewBox="0 0 110 40" width="110" height="40" aria-hidden="true" class="block w-full text-terminal-accent">
+        <path d="M0 36H110" stroke="var(--tui-line)" fill="none" />
+        <polyline data-monitor-trace points="0,28 10,26 20,30 30,25 40,21 50,24 60,17 70,20 80,26 90,23 100,21 110,22" fill="none" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+    </figure>
+    <div class="flex flex-wrap items-end gap-2 border-b border-terminal-line p-2">
+      <label class="grid max-w-full gap-1"><span>Filter processes</span><input data-monitor-filter class="tui-contract-control w-full" placeholder="Name or PID" /></label>
+      <Button size="sm" variant="outline" data-monitor-pause data-rock-key="p" aria-pressed="false">Pause samples</Button>
+      <Button size="sm" variant="quiet" data-monitor-end disabled>Stop selected…</Button>
+    </div>
+    <table class="w-full table-fixed text-start text-xs" aria-label="Sample process list">
+      <thead class="border-b border-terminal-line bg-terminal-raised">
+        <tr>
+          {['pid','name','cpu','memory','state'].map((column, i) => <th scope="col" class:list={['p-2 text-start',i > 2 && 'monitor-extra']} aria-sort={column==='cpu'?'descending':undefined}><button type="button" data-monitor-sort={column} class="underline" aria-label={'Sort by ' + ['PID','process','CPU','memory','state'][i]}>{['PID','PROCESS','CPU','MEM','STATE'][i]}</button></th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {processes.map((p) => <tr class="border-b border-terminal-line" data-monitor-row={p.pid} data-cpu={p.cpu} data-name={p.name} data-memory={p.memory} data-state={p.state}>
+          <td class="p-2">{p.pid}</td>
+          <th scope="row" class="break-words p-2 text-start font-normal"><button class="text-start underline" data-monitor-select type="button" aria-pressed="false">{p.name}</button></th>
+          <td data-cpu-cell class="p-2">{p.cpu}%</td><td class="monitor-extra p-2">{p.memory}M</td><td class="monitor-extra p-2">{p.state}</td>
+        </tr>)}
+      </tbody>
+    </table>
+    <footer class="flex flex-wrap items-center justify-between gap-2 p-2 text-xs"><p role="status" data-monitor-status>Five sample processes. Sort: CPU descending.</p><span data-monitor-tick>Sample 0</span></footer>
+    <dialog data-monitor-dialog class="m-auto max-w-[calc(100%-1rem)] border border-terminal-line bg-terminal-panel p-3 text-terminal-fg backdrop:bg-black/60" aria-labelledby={uid + '-title'}>
+      <form method="dialog" class="grid gap-2"><h3 id={uid + '-title'} class="font-semibold">Stop simulated process?</h3><p data-monitor-dialog-note>Only the sample table changes.</p>
+        <div class="flex flex-wrap gap-2"><Button size="sm" type="submit" value="cancel" variant="secondary" autofocus>Cancel</Button><Button size="sm" type="submit" value="stop" variant="danger">Stop sample process</Button></div>
+      </form>
+    </dialog>
+  </rockaway-monitor>
+</RockawayKeys>
+
+<style>
+  .rock-monitor { container-type: inline-size; }
+  .monitor-meters { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .monitor-meter { appearance: none; height: .55rem; border: 0; color: var(--tui-accent); background: var(--tui-raised); }
+  .monitor-meter::-webkit-progress-bar { background: var(--tui-raised); }
+  .monitor-meter::-webkit-progress-value { background: var(--tui-accent); }
+  .monitor-meter::-moz-progress-bar { background: var(--tui-accent); }
+  .monitor-meters label + label { border-inline-start: 1px solid var(--tui-line); }
+  [data-monitor-select][aria-pressed='true'] { color: var(--tui-accent); font-weight: 700; }
+  @container (width < calc(60ch - 0.05px)) {
+    .monitor-meters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .monitor-extra { display: none; }
+  }
+</style>
+
+<script>
+  class RockawayMonitor extends HTMLElement {
+    #stop?: AbortController;
+    #timer?: ReturnType<typeof setInterval>;
+    connectedCallback() {
+      const filter = this.querySelector<HTMLInputElement>('[data-monitor-filter]');
+      const pause = this.querySelector<HTMLButtonElement>('[data-monitor-pause]');
+      const end = this.querySelector<HTMLButtonElement>('[data-monitor-end]');
+      const body = this.querySelector('tbody');
+      const dialog = this.querySelector<HTMLDialogElement>('[data-monitor-dialog]');
+      if (!filter || !pause || !body || !end || !dialog) return;
+      this.#stop = new AbortController();
+      const opts = { signal: this.#stop.signal };
+      const rows = [...body.querySelectorAll<HTMLTableRowElement>('tr')];
+      const meters = [...this.querySelectorAll<HTMLProgressElement>('[data-monitor-meter]')];
+      const values = [...this.querySelectorAll('[data-monitor-value]')];
+      const headers = [...this.querySelectorAll<HTMLButtonElement>('[data-monitor-sort]')];
+      const trace = this.querySelector('[data-monitor-trace]');
+      const history = [28,34,22,37,50,41,63,53,34,44,50,44];
+      let paused = false, tick = 0, key = 'cpu', descending = true;
+      let selected: HTMLTableRowElement | undefined;
+      const say = (text: string, selector = '[data-monitor-status]') => { const p = this.querySelector(selector); if (p) p.textContent = text; };
+      const select = (row?: HTMLTableRowElement) => {
+        selected = row;
+        end.disabled = !row;
+        for (const item of rows) item.querySelector('[data-monitor-select]')?.setAttribute('aria-pressed', String(row === item));
+      };
+      const number = (row: HTMLTableRowElement, field: string) => Number(field === 'pid' ? row.dataset.monitorRow : row.dataset[field]);
+      for (const header of headers) header.addEventListener('click', () => {
+        const field = header.dataset.monitorSort ?? 'cpu';
+        descending = field === key ? !descending : field === 'cpu' || field === 'memory';
+        key = field;
+        const scalar = (a: HTMLTableRowElement,b: HTMLTableRowElement) => field === 'name' || field === 'state'
+          ? (a.dataset[field] ?? '').localeCompare(b.dataset[field] ?? '')
+          : number(a,field)-number(b,field);
+        body.append(...rows.filter((row) => body.contains(row)).sort((a,b) => scalar(a,b) * (descending ? -1 : 1)));
+        for (const item of headers) item.closest('th')?.removeAttribute('aria-sort');
+        header.closest('th')?.setAttribute('aria-sort',descending?'descending':'ascending');
+        say('Sort: ' + field + ' ' + (descending ? 'descending.' : 'ascending.'));
+      },opts);
+      filter.addEventListener('input', () => {
+        const query = filter.value.toLowerCase().trim();
+        for (const row of rows) row.hidden = !(row.dataset.monitorRow + ' ' + row.dataset.name).toLowerCase().includes(query);
+        if (selected?.hidden) select();
+        say(rows.filter((row) => body.contains(row) && !row.hidden).length + ' matching processes.');
+      },opts);
+      pause.addEventListener('click', () => {
+        paused = !paused;
+        pause.setAttribute('aria-pressed',String(paused));
+        pause.textContent = paused ? 'Resume samples' : 'Pause samples';
+        say(paused ? 'Sampling paused.' : 'Sampling resumed.');
+      },opts);
+      for (const row of rows) row.querySelector('[data-monitor-select]')?.addEventListener('click', () => {
+        select(row); say('Selected ' + row.dataset.name + '.');
+      },opts);
+      end.addEventListener('click', () => {
+        if (!selected) return;
+        say('Only ' + selected.dataset.name + ' in the sample table will be stopped.', '[data-monitor-dialog-note]');
+        dialog.returnValue = '';
+        dialog.showModal();
+      },opts);
+      dialog.addEventListener('close', () => {
+        if (dialog.returnValue === 'stop' && selected) {
+          say('Stopped sample ' + selected.dataset.name + '.');
+          selected.remove();
+          select();
+          filter.focus();
+        } else end.focus();
+      },opts);
+      this.#timer = setInterval(() => {
+        if (paused || !this.isConnected || document.hidden) return;
+        tick++;
+        say('Sample '+tick,'[data-monitor-tick]');
+        rows.forEach((row,index) => {
+          if (!body.contains(row)) return;
+          const value = 2 + ((tick * (index + 3) + index * 7) % (30 - index * 2));
+          row.dataset.cpu = String(value);
+          const cell = row.querySelector('[data-cpu-cell]');
+          if (cell) cell.textContent = value + '%';
+        });
+        const cpu = 8 + (tick * 3) % 69;
+        history.shift();
+        history.push(cpu);
+        trace?.setAttribute('points', history.map((sample,index) => index*10 + ',' + (36 - sample*.3)).join(' '));
+        say('Current load '+cpu+'%.','[data-monitor-load]');
+        meters.forEach((meter,index) => {
+          meter.value = 8 + (tick * (index+3) + index*11) % 69;
+          if (values[index]) values[index].textContent = meter.value + '%';
+        });
+      },2500);
+    }
+    disconnectedCallback() { this.#stop?.abort(); clearInterval(this.#timer); }
+  }
+  if (!customElements.get('rockaway-monitor')) customElements.define('rockaway-monitor',RockawayMonitor);
+</script>
