@@ -1,0 +1,228 @@
+---
+import StudyFrame from './StudyFrame.astro';
+interface Props { mode: string; title: string; summary: string }
+const { mode, title, summary } = Astro.props;
+const teaGroup='tea-'+crypto.randomUUID();
+const timed = ['stopwatch','timer'].includes(mode);
+const spin = ['spinner','spinners'].includes(mode);
+const flow = mode === 'composable-views';
+const queue = mode === 'package-manager';
+const log = ['sequence','send-msg','realtime','tui-daemon-combo','package-manager'].includes(mode);
+const progress = ['progress-bar','progress-static','progress-animated','progress-download','package-manager','tui-daemon-combo'].includes(mode);
+const status = mode === 'http';
+const initial = mode === 'progress-bar' ? 25 : 0;
+---
+<StudyFrame {title} {summary} section="ASYNC / TIMING">
+  <bubble-async class="tui-flow block min-w-0" data-mode={mode}>
+    {mode === 'debounce' && <label class="grid gap-1">Filter local index <input type="search" data-search placeholder="Try “editor”" class="tui-contract-control w-full"/></label>}
+    {mode === 'result' && <fieldset class="tui-flow border border-terminal-line p-2"><legend>Choose a tea</legend>{['Jasmine','Oolong','Roasted barley'].map((tea,i) => <label class="flex items-center gap-2"><input type="radio" name={teaGroup} value={tea} checked={i===0}/>{tea}</label>)}</fieldset>}
+    {status && <label class="grid gap-1">Response fixture <select data-http class="tui-contract-control"><option>Success · 200</option><option>Error · 503</option></select></label>}
+    {status && <dl class="grid grid-cols-[auto_1fr] gap-x-3 border border-terminal-line p-2"><dt>Target</dt><dd>/health · fixture</dd><dt>Response</dt><dd data-result>Not checked</dd></dl>}
+    {queue && <ol class="grid divide-y divide-terminal-line border border-terminal-line">{['relay-core','terminal-grid','event-index','local-cache','key-router'].map(name => <li class="flex flex-wrap justify-between gap-x-3 px-2 py-1"><code>{name}</code><span data-package>Queued</span></li>)}</ol>}
+    {progress && <label class="grid min-w-0 gap-1">
+      <span class="flex flex-wrap justify-between gap-x-2"><span>{mode==='progress-download'?'Fixture transfer':queue?'Queue progress':'Progress'}</span><span data-percent>{initial}%</span></span>
+      <progress class:list={['w-full accent-terminal-accent',mode==='progress-animated'&&'bubble-animated']} value={initial} max="100">{initial}%</progress>
+    </label>}
+    {timed && <p class="border border-terminal-line bg-terminal-bg p-2 text-terminal-accent" data-clock>{mode==='timer'?'00:10.0':'00:00.0'}</p>}
+    {mode === 'spinners' && <label class="grid gap-1">Indicator style <select class="tui-contract-control" data-style><option>Dots</option><option>Line</option><option>Blocks</option></select></label>}
+    {spin && <p class="flex gap-2 border border-terminal-line p-2"><span class="text-terminal-accent" data-spin aria-hidden="true">·</span><span>Fixture loader</span></p>}
+    {flow && <div class="tui-flow">
+      <label class="grid gap-1">View type <select class="tui-contract-control" data-type><option>Timer</option><option>Spinner</option></select></label>
+      <ol aria-label="Active child views" class="grid gap-2" data-views></ol>
+    </div>}
+    {mode==='send-msg' && <label class="grid gap-1">Message kind <select data-kind class="tui-contract-control"><option>Capture available</option><option>Worker warning</option><option>Queue drained</option></select></label>}
+    {log && <section aria-label="Event trace" class="tui-flow border border-terminal-line bg-terminal-bg p-2"><p class="tui-type-label text-terminal-muted">Event trace</p><ol data-events class="m-0 max-h-40 overflow-auto break-words pl-5"><li>{queue?'Five fixtures queued.':'Waiting for local events.'}</li></ol></section>}
+    <div class="flex flex-wrap gap-2">
+      {mode === 'progress-bar' ? <><button class="tui-dev-button" data-step="-10" type="button">−10%</button><button class="tui-dev-button" data-step="10" type="button">+10%</button></> :
+       mode === 'result' ? <button class="tui-dev-button" data-submit type="button">Confirm choice</button> :
+       mode === 'send-msg' ? <button class="tui-dev-button" data-send type="button">Emit local message</button> :
+       flow ? <button class="tui-dev-button" data-add type="button">Add view</button> :
+       mode !== 'debounce' && <><button class="tui-dev-button" data-start type="button">{queue?'Install fixtures':status?'Check fixture':timed?'Start':spin?'Start indicator':'Run fixture'}</button><button class="tui-dev-button" data-stop type="button" disabled>{timed?'Pause':'Cancel'}</button><button class="tui-dev-button" data-reset type="button">Reset</button></>}
+    </div>
+    <p role="status" data-status class="min-h-[1lh] text-terminal-muted">{mode==='debounce'?'Type to search local sample records.':mode==='result'?'No selection confirmed.':'Ready.'}</p>
+  </bubble-async>
+</StudyFrame>
+
+<style>
+  @media (prefers-reduced-motion:no-preference) {
+    .bubble-animated::-webkit-progress-value { transition: inline-size var(--tui-motion-normal), width var(--tui-motion-normal); }
+  }
+</style>
+
+<script>
+class BubbleAsync extends HTMLElement {
+  private abort?: AbortController;
+  private timer = 0;
+  private elapsed = 0;
+  private startTime = 0;
+  private count = 0;
+  private viewTicker = 0;
+  connectedCallback() {
+    this.abort?.abort();
+    this.abort = new AbortController();
+    const listen = { signal: this.abort.signal };
+    const mode = this.dataset.mode;
+    const one = <T extends HTMLElement>(q: string) => this.querySelector<T>(q);
+    const status = (s: string) => { const el = one('[data-status]'); if (el) el.textContent = s; };
+    const start = one<HTMLButtonElement>('[data-start]');
+    const stop = one<HTMLButtonElement>('[data-stop]');
+    const reset = one<HTMLButtonElement>('[data-reset]');
+    const progress = one<HTMLProgressElement>('progress');
+    const percent = one('[data-percent]');
+    const packages = Array.from(this.querySelectorAll<HTMLElement>('[data-package]'));
+    const events = one<HTMLOListElement>('[data-events]');
+    const clock = one('[data-clock]');
+    const spin = one('[data-spin]');
+    const result = one('[data-result]');
+    const search = one<HTMLInputElement>('[data-search]');
+    const timed = mode === 'stopwatch' || mode === 'timer';
+    const announce = (t: string) => {
+      if (!events) return;
+      const li = document.createElement('li');
+      li.textContent = t;
+      events.append(li);
+      if (events.children.length > 8) events.firstElementChild?.remove();
+    };
+    const value = (n: number) => {
+      if (!progress || !percent) return;
+      progress.value = Math.max(0, Math.min(100,n));
+      percent.textContent = progress.value + '%';
+    };
+    const stopTimer = () => {
+      window.clearTimeout(this.timer);
+      if (start) start.disabled = false;
+      if (stop) stop.disabled = true;
+      const fixture=one<HTMLSelectElement>('[data-http]');
+      if(fixture)fixture.disabled=false;
+    };
+    function clockFace(ms: number) {
+      const total = Math.floor(Math.max(0, ms) / 100);
+      return String(Math.floor(total/600)).padStart(2,'0') + ':' + String(Math.floor(total/10)%60).padStart(2,'0') + '.' + total%10;
+    }
+    const paint = (ms: number) => { if (clock) clock.textContent = clockFace(mode==='timer'?10000-ms:ms); };
+    const frames = [['·','⠂','⠒','⠲','⠴','⠔'],['|','/','−','\\'],['▁','▂','▃','▄','▅','▆']];
+    let trace: string[] = [];
+    const write = (text: string) => { if (!trace.includes(text)) { trace.push(text); announce(text); } };
+    const tick = () => {
+      const ms = performance.now()-this.startTime+this.elapsed;
+      if (timed) {
+        paint(ms);
+        if (mode==='timer' && ms>=10000) { this.elapsed=0; stopTimer(); status('Timer finished.'); return; }
+      }
+      if (spin && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const style = one<HTMLSelectElement>('[data-style]')?.selectedIndex ?? 0;
+        const glyphs = frames[style] ?? frames[0];
+        spin.textContent = glyphs[Math.floor(ms/120)%glyphs.length];
+      }
+      if (mode==='realtime') {
+        const n = [270,720,970,1500,1900,2420,2700,3300].filter(t=>ms>=t).length;
+        if (n>this.count) { while(this.count<n){this.count++;announce('Signal #' + this.count + ' received');} if (n===8) { stopTimer(); status('Eight fixture signals received.'); return; } }
+      }
+      if (mode==='sequence') {
+        if (ms>=200) write('01 · Prepare workspace');
+        if (ms>=650) write('02a · Index completed');
+        if (ms>=950) write('02b · Cache completed');
+        if (ms>=1300) { write('03 · Publish after both branches'); stopTimer(); status('Sequence complete.'); return; }
+      }
+      if (mode==='http' && ms>=750) {
+        const failed=one<HTMLSelectElement>('[data-http]')?.selectedIndex===1;
+        if (result) result.textContent=failed?'503 Service Unavailable · sample response':'200 OK · sample response';
+        stopTimer(); status(failed?'Fixture check failed. Choose another response and retry.':'Fixture check complete. No network request was made.'); return;
+      }
+      if (progress) {
+        const duration = mode==='package-manager'?3250:mode==='tui-daemon-combo'?2150:2400;
+        const raw=Math.min(100,Math.floor(ms/duration*100));
+        value(['progress-animated','progress-static'].includes(mode ?? '')?Math.floor(raw/25)*25:raw);
+        if (packages.length) {
+          const done = Math.floor(raw/20);
+          for (const [i,p] of packages.entries()) {
+            p.textContent=i<done?'Installed':i===done?'Installing':'Queued';
+            if (i<done) write('Installed ' + p.previousElementSibling?.textContent);
+          }
+        }
+        if (mode==='tui-daemon-combo') { if (raw>=15) write('Simulated worker claimed job'); if (raw>=60) write('Progress snapshot received'); }
+        if (raw===100) {
+          if (mode==='tui-daemon-combo') write('Simulated worker released job');
+          stopTimer(); status(packages.length?'All five fixtures installed.':mode==='progress-download'?'Fixture transfer complete. No file was downloaded.':'Complete.'); return;
+        }
+      }
+      this.timer=window.setTimeout(tick, timed?75:100);
+    };
+    start?.addEventListener('click', () => {
+      if (start.disabled) return;
+      this.startTime=performance.now();
+      if (!timed) {
+        this.count=0; trace=[];
+        events?.replaceChildren();
+        if (progress) value(0);
+      }
+      if (result) result.textContent='Waiting for fixture';
+      const fixture=one<HTMLSelectElement>('[data-http]');
+      if(fixture)fixture.disabled=true;
+      start.disabled=true;
+      if (stop) stop.disabled=false;
+      status(timed?'Clock running.':spin?'Indicator running.':'Running local fixture.');
+      tick();
+    }, listen);
+    stop?.addEventListener('click', () => {
+      if (timed) this.elapsed += performance.now()-this.startTime;
+      stopTimer();
+      if (spin) spin.textContent='·';
+      if (result) result.textContent='Cancelled';
+      packages.filter(p=>p.textContent==='Installing').forEach(p=>p.textContent='Cancelled');
+      status(timed?'Paused at '+clockFace(mode==='timer'?10000-this.elapsed:this.elapsed)+'.':'Cancelled.');
+    }, listen);
+    reset?.addEventListener('click', () => {
+      stopTimer(); this.elapsed=0; this.count=0; trace=[];
+      events?.replaceChildren(); announce(packages.length?'Five fixtures queued.':'Waiting for local events.');
+      packages.forEach(p=>p.textContent='Queued');
+      if (result) result.textContent='Not checked';
+      if (spin) spin.textContent='·';
+      value(0); paint(0); status('Reset. Ready.');
+    }, listen);
+    for (const button of this.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+      button.addEventListener('click',()=>{ if(progress) { value(progress.value+Number(button.dataset.step)); status('Progress '+progress.value+'%.'); } },listen);
+    }
+    one('[data-submit]')?.addEventListener('click',()=>{const tea=one<HTMLInputElement>('input:checked'); if (tea) status('Result saved locally: '+tea.value+'.');},listen);
+    one('[data-send]')?.addEventListener('click',()=>{ this.count+=1; announce('Message '+this.count+' · '+(one<HTMLSelectElement>('[data-kind]')?.value??'Capture available')); status(this.count+' local messages received.'); },listen);
+    const views=one<HTMLOListElement>('[data-views]');
+    const add=one<HTMLButtonElement>('[data-add]');
+    const paintViews=()=>{
+      const now=performance.now();
+      views?.querySelectorAll<HTMLElement>('[data-born]').forEach(el=>{
+        const ms=now-Number(el.dataset.born);
+        el.textContent=el.dataset.kind==='Timer'?clockFace(ms):matchMedia('(prefers-reduced-motion: reduce)').matches?'Running':frames[0][Math.floor(ms/150)%frames[0].length]+' Running';
+      });
+    };
+    const addView=(type:string,feedback=true)=>{
+      if(!views||!add)return;
+      if(views.children.length>=6){status('Six views are already mounted. Remove one before adding another.');return;}
+      this.count+=1;
+      const li=document.createElement('li'),label=document.createElement('span'),value=document.createElement('span'),remove=document.createElement('button');
+      li.className='flex flex-wrap items-center gap-x-3 border border-terminal-line px-2 py-1';
+      label.textContent=type+' '+this.count;
+      value.dataset.born=String(performance.now());value.dataset.kind=type;value.className='text-terminal-accent';
+      remove.type='button';remove.className='tui-dev-button';remove.textContent='Remove';
+      remove.setAttribute('aria-label','Remove '+label.textContent);
+      remove.addEventListener('click',()=>{li.remove();add.focus();status(label.textContent+' removed.');},listen);
+      li.append(label,value,remove);views.append(li);
+      paintViews();
+      if(feedback)status(label.textContent+' mounted.');
+    };
+    if(views){addView('Timer',false);addView('Spinner',false);this.viewTicker=window.setInterval(paintViews,160);}
+    add?.addEventListener('click',()=>addView(one<HTMLSelectElement>('[data-type]')?.value??'Timer'),listen);
+    const index = ['editor','event log','event relay','canvas','viewport','terminal','timer'];
+    search?.addEventListener('input',()=>{
+      window.clearTimeout(this.timer);
+      const query=search.value.trim().toLowerCase();
+      status('Waiting for input to settle.');
+      this.timer=window.setTimeout(()=>{
+        const matches=index.filter(label=>label.includes(query));
+        status(query?(matches.length?matches.join(' · '):'No matches.'):'Type to search local sample records.');
+      },300);
+    },listen);
+  }
+  disconnectedCallback() { this.abort?.abort(); window.clearTimeout(this.timer); window.clearInterval(this.viewTicker); }
+}
+if (!customElements.get('bubble-async')) customElements.define('bubble-async',BubbleAsync);
+</script>

@@ -1,0 +1,169 @@
+---
+import StudyFrame from './StudyFrame.astro';
+interface Props { mode: string; title: string; summary: string }
+const {mode,title,summary} = Astro.props;
+const uid='bubble-terminal-'+crypto.randomUUID();
+const formModes=['capability','query-term','pipe','set-window-title','set-terminal-color'];
+const alternates=['altscreen-toggle','fullscreen'];
+const states=['Idle','Working','Waiting for input','Succeeded','Failed'];
+---
+<StudyFrame {title} {summary} section="TERMINAL / LIFECYCLE">
+  <bubble-terminal class="tui-flow block min-w-0" data-mode={mode}>
+    <p class="tui-type-meta text-terminal-accent">LOCAL PREVIEW · no host terminal is connected</p>
+    {formModes.includes(mode)&&<form data-form class="tui-flow"><fieldset class="tui-flow min-w-0" data-enable disabled>
+      {mode==='capability'&&<label class="grid gap-1">Fixture capability <select name="query" class="tui-contract-control"><option>Colors</option><option>Cursor visibility</option><option>Mouse tracking</option><option>Unknown capability</option></select></label>}
+      {mode==='query-term'&&<label class="grid gap-1">Fixture query <select name="query" class="tui-contract-control"><option>Device attributes</option><option>Cursor position</option><option>Foreground color</option><option>Unsupported query</option></select></label>}
+      {mode==='pipe'&&<label class="grid gap-1">Sample standard input <textarea name="query" rows="3" maxlength="500" class="tui-contract-control min-w-0 w-full resize-y" required>relay ready</textarea></label>}
+      {mode==='set-window-title'&&<label class="grid gap-1">Preview window title <input name="query" value="Relay console" maxlength="70" required class="tui-contract-control w-full"/></label>}
+      {mode==='set-terminal-color'&&<div class="grid gap-2 sm:grid-cols-2"><label class="grid gap-1">Color role <select name="target" class="tui-contract-control"><option>Foreground</option><option>Background</option><option>Cursor</option></select></label><label class="grid gap-1">Preview color <input name="query" type="color" value="#9ece6a" class="tui-contract-control w-full"/></label></div>}
+      <div class="flex flex-wrap gap-2">
+        <button class="tui-dev-button" type="submit">{mode==='pipe'?'Read fixture input':mode==='set-window-title'?'Apply preview title':mode==='set-terminal-color'?'Apply preview color':'Request fixture response'}</button>
+        <button class="tui-dev-button" type="reset">Reset</button>
+      </div>
+    </fieldset></form>}
+    {mode==='exec'&&<div class="tui-flow">
+      <p data-sample class="whitespace-pre-wrap break-words border border-terminal-line p-2"># Relay draft.{String.fromCharCode(10)}First local capture.</p>
+      <button type="button" data-editor class="tui-dev-button">Open local editor</button>
+    </div>}
+    {mode==='exec'&&<dialog aria-labelledby={uid+'-edit'} class="m-auto w-[min(90%,32rem)] border border-terminal-line bg-terminal-bg p-3 text-terminal-fg backdrop:bg-terminal-bg/80"><form method="dialog" class="tui-flow">
+      <h3 id={uid+'-edit'}>Local text editor</h3>
+      <label class="grid gap-1">Fixture document <textarea class="tui-contract-control min-w-0 w-full resize-y" rows="5" maxlength="600" autofocus /></label>
+      <div class="flex flex-wrap gap-2"><button class="tui-dev-button" value="save">Save and return</button><button class="tui-dev-button" value="cancel">Cancel</button></div>
+    </form></dialog>}
+    {alternates.includes(mode)&&<div class="tui-flow">
+      <p class="border border-terminal-line p-2">Inline view · local relay console</p>
+      <button class="tui-dev-button" type="button" data-alt>{mode==='fullscreen'?'Open countdown overlay':'Open alternate screen'}</button>
+      <dialog aria-labelledby={uid+'-alt'} class="m-auto w-[min(90%,42rem)] border border-terminal-line bg-terminal-bg p-3 text-terminal-fg backdrop:bg-terminal-bg/80">
+        <form method="dialog" class="tui-flow">
+          <h3 id={uid+'-alt'}>{mode==='fullscreen'?'Countdown overlay':'Alternate screen preview'}</h3>
+          <p data-overlay>{mode==='fullscreen'?'5 seconds remaining':'Alternate view · close to return to the inline buffer.'}</p>
+          <button class="tui-dev-button" autofocus>Return to inline view</button>
+        </form>
+      </dialog>
+    </div>}
+    {mode==='program-status'&&<div class="tui-flow">
+      <label class="grid gap-1">Program state <select data-state class="tui-contract-control">{states.map(s=><option>{s}</option>)}</select></label><p class="border border-terminal-line p-2" data-state-panel>Idle · Waiting for instructions</p>
+    </div>}
+    {mode==='program-resume'&&<div class="tui-flow">
+      <div class="grid grid-cols-2 border border-terminal-line"><p class="p-2">Counter <strong data-counter class="block text-terminal-accent">0</strong></p><p class="border-s border-terminal-line p-2">Snapshot <strong data-snapshot class="block">None</strong></p></div>
+      <div class="flex flex-wrap gap-2"><button class="tui-dev-button" data-delta="-1" type="button">Decrease</button><button class="tui-dev-button" data-delta="1" type="button">Increase</button><button class="tui-dev-button" data-save type="button">Save snapshot</button><button class="tui-dev-button" data-restart type="button">Simulate restart</button></div>
+    </div>}
+    {mode==='suspend'&&<div class="tui-flow">
+      <p class="border border-terminal-line p-2">Session ticks: <strong data-ticks>0</strong></p>
+      <div class="flex flex-wrap gap-2"><button class="tui-dev-button" type="button" data-suspend aria-pressed="false">Suspend session</button><button class="tui-dev-button" type="button" data-tick>Advance tick</button></div>
+    </div>}
+    {mode==='vanish'&&<div class="tui-flow"><div data-buffer class="border border-terminal-line bg-terminal-bg p-2"><p>Transient buffer · nothing is written to history.</p><button type="button" class="tui-dev-button" data-vanish>Dismiss buffer</button></div><button type="button" class="tui-dev-button" data-restore hidden>Restore buffer</button></div>}
+    {mode==='window-size'&&<div class="tui-flow"><dl class="grid grid-cols-2 border border-terminal-line"><div class="p-2"><dt>Inline</dt><dd data-inline>—</dd></div><div class="border-s border-terminal-line p-2"><dt>Block</dt><dd data-block>—</dd></div></dl><button type="button" class="tui-dev-button" data-measure>Measure preview</button></div>}
+    {formModes.includes(mode)&&<section aria-label="Fixture result" class="tui-flow border border-terminal-line bg-terminal-bg p-2">
+      <p class="tui-type-label text-terminal-muted">Fixture result</p>
+      {mode==='set-terminal-color'&&<div class="flex items-center gap-2"><span data-color-patch class="size-6 border border-terminal-line" aria-hidden="true"></span><span>Local swatch only</span></div>}
+      <pre data-result class="whitespace-pre-wrap break-words">{mode==='set-window-title'?'Preview title · not set':'Awaiting input.'}</pre>
+    </section>}
+    <p role="status" data-status class="min-h-[1lh] text-terminal-muted">Ready.</p>
+  </bubble-terminal>
+</StudyFrame>
+
+<script>
+class BubbleTerminal extends HTMLElement {
+  private abort?:AbortController;
+  private observer?:ResizeObserver;
+  private timer=0;
+  connectedCallback(){
+    this.abort?.abort();this.abort=new AbortController();
+    const listen={signal:this.abort.signal};
+    const one=<T extends HTMLElement>(q:string)=>this.querySelector<T>(q);
+    const mode=this.dataset.mode;
+    const status=(s:string)=>{const e=one('[data-status]');if(e)e.textContent=s;};
+    const result=one('[data-result]');
+    const form=one<HTMLFormElement>('[data-form]');
+    const controls=one<HTMLFieldSetElement>('[data-enable]');
+    if(controls)controls.disabled=false;
+    const patch=one('[data-color-patch]');
+    const responses:Record<string,string>={
+      'Colors':'256 colors · fixture response','Cursor visibility':'Supported · fixture response','Mouse tracking':'Basic tracking · fixture response','Unknown capability':'Not supported in this fixture',
+      'Device attributes':'Device class: local emulator fixture','Cursor position':'Row 6 · column 12 · sample','Foreground color':'Theme foreground · sample','Unsupported query':'No response available in this fixture',
+    };
+    form?.addEventListener('submit',e=>{
+      e.preventDefault();
+      const data=new FormData(form);
+      const q=String(data.get('query')??'').trim();
+      if(!q||!result){status('Enter sample input first.');return;}
+      if(mode==='pipe')result.textContent=q;
+      else if(mode==='set-window-title')result.textContent='Preview title · '+q;
+      else if(mode==='set-terminal-color'&&patch){
+        patch.style.backgroundColor=q;result.textContent=String(data.get('target'))+' · '+q.toUpperCase();
+      } else result.textContent=responses[q]??'No matching fixture.';
+      status(mode==='pipe'?'Fixture input received.':'Preview updated.');
+    },listen);
+    form?.addEventListener('reset',()=>{
+      if(result)result.textContent=mode==='set-window-title'?'Preview title · not set':'Awaiting input.';
+      patch?.style.removeProperty('background-color');status('Preview reset.');
+    },listen);
+    const dialog=one<HTMLDialogElement>('dialog');
+    const editor=one<HTMLButtonElement>('[data-editor]');
+    const sample=one('[data-sample]');
+    const draft=dialog?.querySelector('textarea');
+    const alt=one<HTMLButtonElement>('[data-alt]');
+    const overlay=one('[data-overlay]');
+    editor?.addEventListener('click',()=>{
+      if(!dialog||!draft||!sample)return;
+      dialog.returnValue='';draft.value=sample.textContent??'';dialog.showModal();
+    },listen);
+    alt?.addEventListener('click',()=>{
+      if(!dialog)return;
+      dialog.returnValue='';dialog.showModal();
+      if(mode==='fullscreen'&&overlay){
+        let n=5;overlay.textContent='5 seconds remaining';
+        this.timer=window.setInterval(()=>{n--;overlay.textContent=n+' seconds remaining';if(n===0){clearInterval(this.timer);dialog.close('complete');}},1000);
+      }
+    },listen);
+    dialog?.addEventListener('close',()=>{
+      clearInterval(this.timer);
+      if(editor&&sample&&draft&&dialog.returnValue==='save'){sample.textContent=draft.value;status('Saved in this preview.');}
+      else status(dialog.returnValue==='complete'?'Countdown finished. Inline view restored.':editor?'Returned without saving.':'Inline view restored.');
+      (editor??alt)?.focus();
+    },listen);
+    const state=one<HTMLSelectElement>('[data-state]');
+    state?.addEventListener('change',()=>{
+      const panel=one('[data-state-panel]');
+      const messages=['Waiting for instructions','Building fixture','Confirm sample action','Fixture build finished','Fixture build failed'];
+      if(panel)panel.textContent=state.value+' · '+messages[state.selectedIndex];
+      status('Local state: '+state.value+'.');
+    },listen);
+    let count=0, saved:number|undefined, ticks=0, suspended=false;
+    const counter=one('[data-counter]'), snapshot=one('[data-snapshot]');
+    for(const button of this.querySelectorAll<HTMLButtonElement>('[data-delta]'))button.addEventListener('click',()=>{
+      count+=Number(button.dataset.delta);if(counter)counter.textContent=String(count);
+      status('Counter '+count+'.');
+    },listen);
+    one('[data-save]')?.addEventListener('click',()=>{saved=count;if(snapshot)snapshot.textContent=String(saved);status('Snapshot saved in memory.');},listen);
+    one('[data-restart]')?.addEventListener('click',()=>{
+      count=saved??0;if(counter)counter.textContent=String(count);
+      status(saved===undefined?'Restarted without a snapshot.':'Restarted from snapshot '+saved+'.');
+    },listen);
+    const suspend=one<HTMLButtonElement>('[data-suspend]'),tick=one<HTMLButtonElement>('[data-tick]');
+    suspend?.addEventListener('click',()=>{
+      suspended=!suspended;suspend.setAttribute('aria-pressed',String(suspended));suspend.textContent=suspended?'Resume session':'Suspend session';
+      if(tick)tick.disabled=suspended;status(suspended?'Session suspended. Tick count retained.':'Session resumed.');
+    },listen);
+    tick?.addEventListener('click',()=>{if(suspended)return;ticks++;const n=one('[data-ticks]');if(n)n.textContent=String(ticks); status('Session tick '+ticks+'.');},listen);
+    const buffer=one('[data-buffer]'),vanish=one('[data-vanish]'),restore=one('[data-restore]');
+    vanish?.addEventListener('click',()=>{if(buffer&&restore){buffer.hidden=true;restore.hidden=false;restore.focus();status('Buffer dismissed.');}},listen);
+    restore?.addEventListener('click',()=>{if(buffer&&vanish){buffer.hidden=false;restore.hidden=true;vanish.focus();status('Buffer restored.');}},listen);
+    const measure=one('[data-measure]');
+    const paint=(announce=false)=>{
+      const r=this.getBoundingClientRect(),w=one('[data-inline]'),h=one('[data-block]');
+      if(w)w.textContent=Math.round(r.width)+' px';
+      if(h)h.textContent=Math.round(r.height)+' px';
+      if(announce)status('Preview measured.');
+    };
+    if(measure){
+      this.observer=new ResizeObserver(()=>paint());
+      this.observer.observe(this);
+      measure.addEventListener('click',()=>paint(true),listen);
+    }
+  }
+  disconnectedCallback(){this.abort?.abort();this.observer?.disconnect();clearInterval(this.timer);}
+}
+if(!customElements.get('bubble-terminal'))customElements.define('bubble-terminal',BubbleTerminal);
+</script>

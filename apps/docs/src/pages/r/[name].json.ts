@@ -1,3 +1,4 @@
+import { emitBubbleTeaRecipe, bubbleTeaRecipes } from '../../lib/registry-bubble-tea.mjs';
 import { blocks, blockDescriptor, emitBlockFiles } from '../../lib/registry-blocks.mjs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -21,6 +22,7 @@ export function getStaticPaths() {
     ...blocks.map(({ name }) => ({ params: { name } })),
     ...widgetRecipes.map(({ name }) => ({ params: { name } })),
     ...lipGlossRecipes.map(({ resource: name }) => ({ params: { name } })),
+    ...bubbleTeaRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...rockawayRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...textualWidgets.map(({ resource: name }) => ({ params: { name } })),
     ...terminalRecipes.map(({ resource: name }) => ({ params: { name } })),
@@ -36,6 +38,12 @@ export async function GET({ params }: { params: { name?: string } }) {
   if (lipGloss) {
     const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
     const manifest = await emitLipGlossRecipe(resolve(process.cwd(), '../../'), lipGloss, names);
+    return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
+  }
+  const bubbleTea = bubbleTeaRecipes.find(({ resource }) => resource === name);
+  if (bubbleTea) {
+    const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
+    const manifest = await emitBubbleTeaRecipe(resolve(process.cwd(), '../../'), bubbleTea, names);
     return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
   }
   const rockaway = rockawayRecipes.find(({ resource }) => resource === name);

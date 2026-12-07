@@ -1,0 +1,274 @@
+---
+import StudyFrame from './StudyFrame.astro';
+interface Props { mode: string; title: string; summary: string }
+const {mode,title,summary} = Astro.props;
+const uid='bubble-input-'+crypto.randomUUID();
+const textModes = ['autocomplete','textinput','textinputs','isbn-form','textarea','dynamic-textarea','chat','split-editors','views','prevent-quit'];
+const keyboard = ['help','focus-blur','keyboard-enhancements','print-key','mouse'];
+const listing = ['list-simple','list-fancy','list-default','file-picker','paginator'];
+const table = ['table','table-resize'].includes(mode);
+const listRows = ({
+  'list-simple':['Miso noodles','Rice bowl','Soba salad','Curry toast'],
+  'list-fancy':['Apples|Produce','Black tea|Pantry','Brown rice|Pantry','Chard|Produce','Limes|Produce','Sesame oil|Pantry'],
+  'list-default':['Tape deck','Desk lamp','Rail map','Pocket radio','Field journal','Weather station'],
+  'file-picker':['docs/overview.md','fixtures/relay.json','notes/session.txt','src/clock.ts','src/grid.ts'],
+  'paginator':Array.from({length:15},(_,i)=>'Record '+String(i+1).padStart(2,'0')),
+} as Record<string,string[]>)[mode] ?? [];
+const tableRows = [
+  ['R01','Oslo','Norway','634','North'],['R02','Kyoto','Japan','842','East'],
+  ['R03','Lima','Peru','368','West'],['R04','Accra','Ghana','455','South'],
+];
+const panels = [['Signal','Receiver is active. No messages pending.'],['Buffer','Three frames stored in local memory.'],['Trace','Most recent fixture event: session opened.']];
+const reading = ['Open relay; confirm the local namespace.','Check the receive buffer and queue depth.','Store one trace before resetting the viewport.','Use the inspect pane to verify inputs.','Focus the command line to resume entry.','Read recorded events in order of arrival.','Mark the final capture for review.','Use Home or End to move within the guide.','Close the viewport when finished.'];
+---
+<StudyFrame {title} {summary} section="INPUT / NAVIGATION">
+  <bubble-input class="tui-flow block min-w-0" data-mode={mode}>
+    {textModes.includes(mode) && <form class="tui-flow" data-form><fieldset class="tui-flow min-w-0" data-enable disabled>
+      {mode==='autocomplete' && <label class="grid gap-1">Charm repository <input class="tui-contract-control w-full" list={uid+'-suggestions'} name="value" placeholder="Type a project name" required/><datalist id={uid+'-suggestions'}>{['bubbletea','bubbles','lipgloss','glamour','huh','wish'].map(v=><option value={v}/>)}</datalist></label>}
+      {mode==='textinput' && <label class="grid gap-1">Favorite Pokémon <input class="tui-contract-control w-full" name="value" placeholder="Pikachu" required maxlength="60"/></label>}
+      {mode==='textinputs' && <div class="grid gap-2 sm:grid-cols-2">
+        <label class="grid gap-1">Nickname <input class="tui-contract-control w-full" name="value" autocomplete="off" maxlength="60" required/></label>
+        <label class="grid gap-1">Sample email <input class="tui-contract-control w-full" name="email" type="email" value="sample@example.test" required/></label>
+        <label class="grid gap-1">Demo passphrase <input class="tui-contract-control w-full" name="passphrase" type="password" autocomplete="off" minlength="4" required/></label>
+      </div>}
+      {mode==='isbn-form' && <div class="grid gap-2 sm:grid-cols-2"><label class="grid gap-1">ISBN <input class="tui-contract-control w-full" name="isbn" placeholder="978-0-306-40615-7" spellcheck="false" maxlength="24" required /></label><label class="grid gap-1">Book title <input class="tui-contract-control w-full" name="value" required maxlength="100"/></label></div>}
+      {mode==='chat' && <ol aria-label="Local transcript" data-chat class="grid max-h-44 gap-1 overflow-auto break-words border border-terminal-line p-2"><li>relay &gt; Local chat is ready.</li></ol>}
+      {['textarea','dynamic-textarea','chat','prevent-quit','split-editors'].includes(mode) && <div class:list={['grid gap-2',mode==='split-editors'&&'sm:grid-cols-2']} data-editors={mode==='split-editors'?true:undefined}>
+        <label class="grid gap-1">
+          {mode==='chat'?'Message':mode==='split-editors'?'Draft editor':mode==='prevent-quit'?'Scratch notes':'Story'}
+          <textarea name="value" data-pane data-editor rows={mode==='chat'?2:4} maxlength="600" class="tui-contract-control min-w-0 w-full resize-y" required={mode!=='prevent-quit'}>{mode==='prevent-quit'?'Keep a note on the relay.':''}</textarea>
+        </label>
+        {mode==='split-editors' && <label class="grid gap-1">Review editor <textarea name="review" data-pane rows="4" class="tui-contract-control min-w-0 w-full resize-y" maxlength="600"></textarea></label>}
+      </div>}
+      {mode==='dynamic-textarea' && <p class="tui-type-meta text-terminal-muted" data-size>4 visible lines · 0 characters</p>}
+      {mode==='views' && <fieldset class="grid gap-1 border border-terminal-line p-2"><legend>Choose an activity</legend>{['Plant carrots','Visit the market','Read a book','Meet friends'].map((v,i)=><label class="flex gap-2"><input name="value" type="radio" value={v} checked={i===0}/>{v}</label>)}</fieldset>}
+      <div class="flex flex-wrap gap-2">
+        <button class="tui-dev-button" type="submit">{mode==='chat'?'Send locally':mode==='views'?'Advance':mode==='prevent-quit'?'Save locally':mode==='split-editors'?'Copy draft to review':'Confirm'}</button>
+        {mode==='prevent-quit' && <button class="tui-dev-button" data-quit type="button">Leave editor</button>}
+        {mode==='split-editors' && <>
+          <button class="tui-dev-button" type="button" data-focus-review>Next editor</button>
+          <button class="tui-dev-button" type="button" data-add-editor>Add editor</button>
+          <button class="tui-dev-button" type="button" data-remove-editor disabled>Remove extra editor</button>
+        </>}
+      </div>
+    </fieldset></form>}
+    {mode==='views' && <p class="border border-terminal-line p-2" data-view>01 · Choose</p>}
+    {mode==='prevent-quit' && <dialog aria-labelledby={uid+'-quit'} class="m-auto w-[min(90%,28rem)] border border-terminal-line bg-terminal-bg p-3 text-terminal-fg backdrop:bg-terminal-bg/80">
+      <form method="dialog" class="tui-flow"><h3 id={uid+'-quit'}>Leave with unsaved changes?</h3><p>Only this preview’s notes would be discarded.</p><div class="flex flex-wrap gap-2"><button class="tui-dev-button" value="keep" autofocus>Keep editing</button><button class="tui-dev-button" value="leave">Discard and leave</button></div></form>
+    </dialog>}
+    {listing.includes(mode) && <div class="tui-flow">
+      {['list-fancy','list-default'].includes(mode)&&<label class="grid gap-1">Filter list <input data-filter type="search" class="tui-contract-control w-full" /></label>}
+      <ul class="grid divide-y divide-terminal-line border border-terminal-line" data-list aria-label={title}>
+        {listRows.map((line,i)=>{
+          const [name,detail]=line.split('|');
+          return <li data-row hidden={mode==='paginator'&&i>=5}>
+            <button aria-current={i===0?'true':undefined} type="button" data-pick={name} class="tui-dev-button flex w-full min-w-0 flex-wrap justify-between gap-x-3 border-0 text-left"><span class="break-all">{name}</span>{detail&&<span class="text-terminal-muted">{detail}</span>}</button>
+          </li>;
+        })}
+      </ul>
+      {mode==='paginator'&&<div class="flex flex-wrap items-center gap-2"><button type="button" class="tui-dev-button" data-page="-1" disabled>Previous page</button><span data-page-number>1 / 3</span><button type="button" class="tui-dev-button" data-page="1">Next page</button></div>}
+    </div>}
+    {table && <div class="tui-flow">
+      {mode==='table-resize'&&<label class="grid gap-1">Table width <input data-width type="range" min="45" max="100" value="100" class="max-w-full accent-terminal-accent" /></label>}
+      <div class="max-w-full overflow-auto border border-terminal-line" data-table tabindex="0" aria-label="City sample table">
+        <table class="w-full border-collapse text-left"><caption class="sr-only">Local city data</caption><thead class="bg-terminal-bg"><tr>{['ID','City','Country','Score','Sector'].map(col=><th scope="col" class="border-b border-terminal-line p-2">{col}</th>)}</tr></thead><tbody>{tableRows.map(row=><tr>{row.map((cell,i)=>i===0?<th scope="row" class="border-b border-terminal-line p-2"><button type="button" class="tui-dev-button" data-pick={row[1]}>{cell}</button></th>:<td class="border-b border-terminal-line p-2">{cell}</td>)}</tr>)}</tbody></table>
+      </div>
+    </div>}
+    {keyboard.includes(mode)&&<div class="tui-flow">
+      {mode==='help' ? <details class="border border-terminal-line p-2"><summary class="cursor-pointer">Show key reference</summary><dl class="grid grid-cols-[auto_1fr] gap-x-3 py-2"><dt><kbd>Tab</kbd></dt><dd>Next control</dd><dt><kbd>Enter</kbd></dt><dd>Activate</dd><dt><kbd>?</kbd></dt><dd>Toggle this guide while focused</dd></dl></details> :
+       <button class="tui-dev-button min-h-16 w-full" data-key-zone type="button">{mode==='mouse'?'Click or move inside the pointer surface':mode==='focus-blur'?'Focus here, then Tab away':'Focus here and press a key'}</button>}
+      {mode==='keyboard-enhancements'&&<p class="tui-type-meta text-terminal-muted">Key, physical code, repeat and modifier flags are browser events. No terminal mode is changed.</p>}
+      {mode==='mouse'&&<p data-pointer class="text-terminal-accent">x: — · y: —</p>}
+    </div>}
+    {mode==='pager'&&<div class="tui-flow">
+      <div data-pager tabindex="0" aria-label="Fixture operations guide" class="max-h-36 overflow-auto border border-terminal-line p-2"><ol class="grid gap-2 pl-6">{reading.map(line=><li>{line}</li>)}</ol></div>
+      <div class="flex flex-wrap gap-2"><button class="tui-dev-button" type="button" data-scroll="-1">Page up</button><button class="tui-dev-button" type="button" data-scroll="1">Page down</button><span data-scroll-percent>0%</span></div>
+    </div>}
+    {mode==='clickable'&&<div class="tui-flow">
+      <div data-spawns class="grid grid-cols-3 gap-2 border border-terminal-line p-2 sm:grid-cols-6" aria-label="Spawn surface"><button type="button" data-spawn class="tui-dev-button text-terminal-accent" aria-label="Spawn from node 1">01 +</button></div>
+      <button type="button" data-clear class="tui-dev-button">Clear extra nodes</button>
+    </div>}
+    {mode==='tabs'&&<div class="tui-flow">
+      <div role="tablist" aria-label="Relay views" class="flex flex-wrap gap-1">{panels.map(([name],i)=><button id={uid+'-tab-'+i} aria-controls={uid+'-panel-'+i} role="tab" aria-selected={i===0?'true':'false'} tabindex={i===0?0:-1} class:list={['tui-dev-button',i===0&&'text-terminal-accent']} type="button">{name}</button>)}</div>
+      {panels.map(([name,body],i)=><section id={uid+'-panel-'+i} aria-labelledby={uid+'-tab-'+i} role="tabpanel" tabindex="0" hidden={i!==0} class="border border-terminal-line p-2"><h3 class="tui-type-label">{name}</h3><p>{body}</p></section>)}
+    </div>}
+    <p role="status" data-status class="min-h-[1lh] text-terminal-muted">Ready.</p>
+  </bubble-input>
+</StudyFrame>
+
+<script>
+class BubbleInput extends HTMLElement {
+  private abort?: AbortController;
+  connectedCallback() {
+    this.abort?.abort();
+    this.abort = new AbortController();
+    const listen = {signal:this.abort.signal};
+    const mode=this.dataset.mode;
+    const one = <T extends HTMLElement>(q:string) => this.querySelector<T>(q);
+    const status=(s:string)=>{const el=one('[data-status]'); if(el)el.textContent=s;};
+    const form=one<HTMLFormElement>('[data-form]');
+    const controls=one<HTMLFieldSetElement>('[data-enable]');
+    if(controls)controls.disabled=false;
+    const editor=one<HTMLTextAreaElement>('[data-editor]');
+    const review=one<HTMLTextAreaElement>('[name="review"]');
+    const size=one('[data-size]');
+    const chat=one('[data-chat]');
+    const view=one('[data-view]');
+    const quit=one<HTMLButtonElement>('[data-quit]');
+    const dialog=one<HTMLDialogElement>('dialog');
+    let saved=editor?.value;
+    let step=0;
+    let page=0;
+    function isbnValid(input:string) {
+      const v=input.replace(/[ -]/g,'').toUpperCase();
+      if (/^\d{13}$/.test(v)) return [...v].reduce((a,b,i)=>a+Number(b)*(i%2===0?1:3),0)%10===0;
+      if (/^\d{9}[\dX]$/.test(v)) return [...v].reduce((a,b,i)=>a+(b==='X'?10:Number(b))*(10-i),0)%11===0;
+      return false;
+    }
+    form?.addEventListener('submit',e=>{
+      e.preventDefault();
+      const values=new FormData(form);
+      const v=String(values.get('value')??'').trim();
+      if(mode==='isbn-form'&&!isbnValid(String(values.get('isbn')??''))) {status('Enter a valid ISBN-10 or ISBN-13 checksum.'); one<HTMLInputElement>('[name="isbn"]')?.focus(); return;}
+      if(mode==='chat'&&v&&chat&&editor){
+        const li=document.createElement('li'); li.textContent='you > '+v; chat.append(li);
+        if (chat.children.length>12) chat.firstElementChild?.remove();
+        chat.scrollTop=chat.scrollHeight; editor.value=''; editor.focus(); status('Message appended locally.'); return;
+      }
+      if(mode==='views'&&view){
+        step=(step+1)%3; view.textContent=step===1?'02 · Prepare resources for '+v:step===2?'03 · '+v+' plan ready':'01 · Choose';
+        status('View '+(step+1)+' of 3.'); return;
+      }
+      if(mode==='split-editors'&&editor&&review) { review.value=editor.value; review.focus(); status('Draft copied to review editor.'); return; }
+      if(mode==='prevent-quit') { saved=editor?.value; status('Notes saved for this session.'); return; }
+      if(mode==='textinputs'){status('Local form accepted for '+v+'. No data was transmitted.'); return;}
+      status(v?(mode==='isbn-form'?'ISBN validated for ':'Accepted: ')+v+'.':'Enter a value first.');
+    },listen);
+    editor?.addEventListener('input',()=>{
+      if (size) { editor.rows=Math.min(9,Math.max(4,editor.value.split('\n').length)); size.textContent=editor.rows+' visible lines · '+editor.value.length+' characters'; }
+    },listen);
+    const editors=one('[data-editors]');
+    const panes=()=>[...editors?.querySelectorAll<HTMLTextAreaElement>('[data-pane]')??[]];
+    const removeEditor=one<HTMLButtonElement>('[data-remove-editor]');
+    let lastFocused=editor;
+    let extra=0;
+    editors?.addEventListener('focusin',e=>{
+      if(e.target instanceof HTMLTextAreaElement)lastFocused=e.target;
+    },listen);
+    one('[data-focus-review]')?.addEventListener('click',()=>{
+      const fields=panes();
+      if(fields.length)fields[(fields.indexOf(lastFocused??fields[0])+1)%fields.length].focus();
+    },listen);
+    one('[data-add-editor]')?.addEventListener('click',()=>{
+      if(!editors)return;
+      if(panes().length>=6){status('Six editors are open. Remove an extra editor to add another.');return;}
+      extra++;
+      const label=document.createElement('label'),field=document.createElement('textarea');
+      label.className='grid gap-1';label.dataset.extra='';
+      label.append('Extra editor '+extra);field.dataset.pane='';
+      field.className='tui-contract-control min-w-0 w-full resize-y';
+      field.rows=4;field.maxLength=600;
+      label.append(field);editors.append(label);
+      if(removeEditor)removeEditor.disabled=false;
+      field.focus();status('Editor '+extra+' added.');
+    },listen);
+    removeEditor?.addEventListener('click',()=>{
+      const extras=[...editors?.querySelectorAll<HTMLElement>('[data-extra]')??[]];
+      const target=lastFocused?.closest('[data-extra]')??extras.at(-1);
+      if(!target)return;
+      target.remove();
+      removeEditor.disabled=extras.length<=1;
+      (review??editor)?.focus();status('Extra editor removed.');
+    },listen);
+    quit?.addEventListener('click',()=>{
+      if (editor?.value!==saved && dialog) { dialog.returnValue=''; dialog.showModal(); }
+      else status('Editor may be closed. Nothing to discard.');
+    },listen);
+    dialog?.addEventListener('close',()=>{
+      if(dialog.returnValue==='leave'&&editor){editor.value=saved??'';status('Unsaved changes discarded.');}
+      quit?.focus();
+    },listen);
+    const rows=[...this.querySelectorAll<HTMLElement>('[data-row]')];
+    const choices=[...this.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    const changePick=(button:HTMLButtonElement) => {
+      for(const other of choices) { if(other===button)other.setAttribute('aria-current','true'); else other.removeAttribute('aria-current'); }
+      status((mode==='file-picker'?'Selected fixture: ':'Selected: ')+(button.dataset.pick??'')+'.');
+    };
+    for(const button of choices) {
+      button.addEventListener('click',()=>changePick(button),listen);
+      button.addEventListener('keydown',e=>{
+        if (e.key!=='ArrowUp'&&e.key!=='ArrowDown') return;
+        const visible=choices.filter(item=>!item.closest('[hidden]'));
+        const index=visible.indexOf(button);
+        if(index<0)return;
+        e.preventDefault(); visible[(index+(e.key==='ArrowUp'?-1:1)+visible.length)%visible.length]?.focus();
+      },listen);
+    }
+    const filter=one<HTMLInputElement>('[data-filter]');
+    filter?.addEventListener('input',()=>{
+      for(const row of rows)row.hidden=!row.textContent?.toLowerCase().includes(filter.value.trim().toLowerCase());
+      status(rows.filter(row=>!row.hidden).length+' results.');
+    },listen);
+    const pages=[...this.querySelectorAll<HTMLButtonElement>('[data-page]')];
+    const pageNumber=one('[data-page-number]');
+    for(const button of pages)button.addEventListener('click',()=>{
+      page=Math.max(0,Math.min(2,page+Number(button.dataset.page)));
+      rows.forEach((row,i)=>row.hidden=Math.floor(i/5)!==page);
+      if(pageNumber)pageNumber.textContent=(page+1)+' / 3';
+      pages[0].disabled=page===0; pages[1].disabled=page===2;
+      if(button.disabled)pages.find(b=>!b.disabled)?.focus();
+      status('Page '+(page+1)+' of 3.');
+    },listen);
+    const width=one<HTMLInputElement>('[data-width]');
+    width?.addEventListener('input',()=>{one('[data-table]')?.style.setProperty('inline-size',width.value+'%');status('Table width '+width.value+'%.');},listen);
+    const key=one('[data-key-zone]');
+    if(mode==='focus-blur'){
+      key?.addEventListener('focus',()=>status('Surface focused.'),listen);
+      key?.addEventListener('blur',()=>status('Surface blurred.'),listen);
+    } else if(mode==='mouse'){
+      key?.addEventListener('pointermove',e=>{const pointer=one('[data-pointer]'); if(pointer)pointer.textContent='x: '+Math.round(e.offsetX)+' · y: '+Math.round(e.offsetY);},listen);
+      key?.addEventListener('click',()=>status('Pointer surface activated.'),listen);
+    } else {
+      key?.addEventListener('keydown',e=>{
+        if(e.key==='Tab')return;
+        const parts=[e.ctrlKey&&'Ctrl',e.altKey&&'Alt',e.shiftKey&&'Shift',e.metaKey&&'Meta',e.key===' '?'Space':e.key].filter(Boolean);
+        status(parts.join(' + ')+(mode==='keyboard-enhancements'?' · '+e.code+(e.repeat?' · repeat':' · first press'):''));
+      },listen);
+    }
+    const help=one<HTMLDetailsElement>('details');
+    help?.addEventListener('keydown',e=>{if(e.key==='?'){e.preventDefault();help.open=!help.open;}},listen);
+    const pager=one('[data-pager]'), ratio=one('[data-scroll-percent]');
+    for(const button of this.querySelectorAll<HTMLButtonElement>('[data-scroll]'))button.addEventListener('click',()=>pager?.scrollBy(0,Number(button.dataset.scroll)*pager.clientHeight),listen);
+    pager?.addEventListener('scroll',()=>{if(ratio)ratio.textContent=Math.round(100*pager.scrollTop/Math.max(1,pager.scrollHeight-pager.clientHeight))+'%';},listen);
+    const spawns=one('[data-spawns]');
+    spawns?.addEventListener('click',e=>{
+      if(!(e.target instanceof HTMLButtonElement)||!e.target.hasAttribute('data-spawn'))return;
+      const count=spawns.children.length;
+      if(count>=12){status('All 12 nodes are visible.');return;}
+      const button=document.createElement('button');
+      button.type='button';button.className='tui-dev-button text-terminal-accent';button.dataset.spawn='';
+      button.setAttribute('aria-label','Spawn from node '+(count+1));button.textContent=String(count+1).padStart(2,'0')+' +';
+      spawns.append(button); status((count+1)+' of 12 nodes.');
+    },listen);
+    one('[data-clear]')?.addEventListener('click',()=>{ while((spawns?.children.length??0)>1)spawns?.lastElementChild?.remove();status('Extra nodes cleared.'); },listen);
+    const tabs=[...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels=[...this.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const select=(n:number,focus=false)=>{
+      tabs.forEach((tab,i)=>{
+        tab.tabIndex=i===n?0:-1;tab.setAttribute('aria-selected',String(i===n));tab.classList.toggle('text-terminal-accent',i===n);
+        panels[i].hidden=i!==n;
+      });
+      if(focus)tabs[n].focus();
+    };
+    tabs.forEach((tab,i)=>{
+      tab.addEventListener('click',()=>select(i),listen);
+      tab.addEventListener('keydown',e=>{
+        const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:e.key==='ArrowRight'?(i+1)%tabs.length:e.key==='ArrowLeft'?(i+tabs.length-1)%tabs.length:-1;
+        if(next>=0){e.preventDefault();select(next,true);}
+      },listen);
+    });
+  }
+  disconnectedCallback(){this.abort?.abort();}
+}
+if(!customElements.get('bubble-input'))customElements.define('bubble-input',BubbleInput);
+</script>
