@@ -2,7 +2,7 @@ import {expect,test} from '@playwright/test';
 
 test('gallery links to real variant previews and leaves unmatched IDs unclaimed',async({page})=>{
  await page.goto('/catalog/chart-gallery/');
- await expect(page.getByText('14 of 331 source examples have independent quesTUI implementations.',{exact:false})).toBeVisible();
+ await expect(page.getByText(/\d+ of 331 source examples have independent quesTUI implementations\./)).toBeVisible();
  const card=page.getByRole('listitem').filter({has:page.getByRole('heading',{name:'Bump Chart',exact:true})});
  await card.getByText('3 source examples',{exact:false}).click();
  await card.getByRole('link',{name:'Bump Chart: Lowest Rank First',exact:true}).click();

@@ -1,0 +1,42 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["0\u201319", 2, 6], ["20\u201339", 8, 11], ["40\u201359", 14, 9], ["60\u201379", 9, 5], ["80\u201399", 3, 2]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Response time", "Release A", "Release B"];
+const layout = 'stacked';
+const stacked = ['stacked'].includes(layout);
+const compared = !['single'].includes(layout);
+const max=Math.max(1,...rows.map(([,a=0,b=0])=>stacked?a+b:Math.max(a,b)));
+const height=(value:number)=>Math.max(0,value)*96/max;
+const start=(i:number)=>48+i*264/Math.max(1,rows.length);
+const width=252/Math.max(1,rows.length);
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Histogram: Stack by Release</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Stack release counts in common bins; total height is the combined count.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 146" class="block w-full font-mono">
+<path d="M35 119H327 M35 23V119" stroke="var(--tui-muted)" fill="none"/>
+<text x="29" y="26" text-anchor="end" fill="var(--tui-fg)" font-size="9">{max}</text>
+<text x="29" y="121" text-anchor="end" fill="var(--tui-fg)" font-size="9">0</text>
+{rows.map(([range,a=0,b=0],i)=><g>
+<rect x={start(i)} y={119-height(a)} width={width-2} height={height(a)} fill="var(--tui-accent)" fill-opacity={compared && !stacked ? .58 : 1}/>
+{compared&&<rect x={start(i)+(stacked?0:3)} y={119-height(b)-(stacked?height(a):0)} width={width-(stacked?2:8)} height={height(b)} fill="var(--tui-success)" fill-opacity={stacked?1:.48} stroke="var(--tui-fg)" stroke-dasharray="3 2"/>}
+<text x={start(i)+width/2} y="137" text-anchor="middle" fill="var(--tui-fg)" font-size="9">{range}</text>
+</g>)}
+</svg><p class="p-1">Release A: solid bars · Release B: dashed outline.</p></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Histogram: Stack by Release table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Histogram: Stack by Release exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>

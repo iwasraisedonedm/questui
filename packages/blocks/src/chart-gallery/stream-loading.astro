@@ -1,0 +1,77 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Mon", 18, 10, 5], ["Tue", 32, 24, 8], ["Wed", 42, 31, 22], ["Thu", 20, 11, 28], ["Fri", 34, 28, 15]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Period", "Build", "Tests", "Publish"];
+const normalized=false;
+const markets=rows.map(row=>row.slice(1,4).map(x=>Math.max(0,Number(x))));
+const totals=markets.map(values=>values.reduce((a,b)=>a+b,0));
+const ceiling=Math.max(1,...totals);
+const x=(i:number)=>36+i*286/Math.max(1,rows.length-1);
+const locate=(column:number,series:number)=>{
+ const selected=markets[column]??[];
+ const total=totals[column]??0;
+ const ratio=normalized?100/Math.max(1,total):100/ceiling;
+ const before=selected.slice(0,series).reduce((a,b)=>a+b,0);
+ const value=selected[series]??0;
+ const base=normalized?119:72+ratio*total/2;
+ return {top:base-(before+value)*ratio,bottom:base-before*ratio};
+};
+const colors=['var(--tui-accent)','var(--tui-success)','var(--tui-warning)'];
+---
+<tui-chart-stream-loading class="block min-w-0">
+
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Stream: Loading</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Stack absolute workloads around the center line. Band thickness shows raw volume.</p>
+    <div data-placeholder class="tui-frame tui-cell-inset tui-flow" aria-hidden="true">
+      <span class="block h-3 w-1/2 bg-terminal-control-line"></span>
+      <span class="block h-3 w-3/4 bg-terminal-control-line"></span>
+      <span class="block h-3 w-1/3 bg-terminal-control-line"></span>
+    </div>
+    <p role="status" data-status>Loading chart data. No values are shown.</p>
+    <button type="button" data-load class="tui-action min-h-8 border border-terminal-control-line px-2">Load sample data</button>
+    <noscript><p>Sample data requires JavaScript in this loading example.</p></noscript>
+    <div data-plot hidden class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 146" class="block w-full font-mono">
+<path d={normalized?'M24 119H340 M24 19H340':'M24 72H340'} stroke="var(--tui-line)" fill="none"/>
+{normalized&&<text x="5" y="16" fill="var(--tui-fg)" font-size="9">100%</text>}
+{colors.map((color,series)=><polygon points={[...rows.map((_,i)=>x(i)+','+locate(i,series).top),...rows.map((_,i)=>x(i)+','+locate(i,series).bottom).reverse()].join(' ')} fill={color} stroke="var(--tui-bg)" stroke-width="1"/>)}
+{rows.map(([period],i)=><text x={x(i)} y="141" text-anchor="middle" fill="var(--tui-fg)" font-size="9">{period}</text>)}
+</svg><ul role="list" class="tui-inline-flow p-1">{headings.slice(1).map((label,i)=><li><span aria-hidden="true" style={'color:'+colors[i]}>■</span> {label}</li>)}</ul></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Stream: Loading table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Stream: Loading exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>
+</tui-chart-stream-loading>
+<script>
+  class Sample extends HTMLElement {
+    connectedCallback() {
+      const button=this.querySelector<HTMLButtonElement>('[data-load]');
+      const placeholder=this.querySelector<HTMLElement>('[data-placeholder]');
+      const plot=this.querySelector<HTMLElement>('[data-plot]');
+      const status=this.querySelector('[data-status]');
+      if(!button||!placeholder||!plot||!status||button.hasAttribute('data-ready'))return;
+      button.setAttribute('data-ready','');
+      button.addEventListener('click',()=>{
+        const waiting=plot.hidden;
+        placeholder.hidden=waiting;
+        plot.hidden=!waiting;
+        button.textContent=waiting?'Reset loading state':'Load sample data';
+        status.textContent=waiting?'Sample data loaded. Exact values are available.':'Loading chart data. No values are shown.';
+      });
+    }
+  }
+  if(!customElements.get('tui-chart-stream-loading'))customElements.define('tui-chart-stream-loading',Sample);
+</script>
