@@ -1,0 +1,52 @@
+---
+const services = [{"slug":"aws-ec2","title":"Amazon EC2","group":"compute","usage":"Virtual machines","path":"M5 5h14v14H5zm4 4h6v6H9zM8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3","color":"accent"},{"slug":"aws-ecs","title":"Amazon ECS","group":"compute","usage":"Container orchestration","path":"M3 6l5-3 5 3v6l-5 3-5-3V6Zm10 4 5-3 3 2v7l-5 3-3-2m-8 1 3 3 5-3","color":"accent"},{"slug":"aws-eks","title":"Amazon EKS","group":"compute","usage":"Kubernetes clusters","path":"M12 3 21 9v7l-9 5-9-5V9l9-6Zm0 4v10m4-8-4 4 5 4M7 11h3m5-4h2","color":"accent"},{"slug":"aws-elastic-beanstalk","title":"AWS Elastic Beanstalk","group":"compute","usage":"Application platform","path":"M12 21V9m0 4C7 13 5 9 5 6c4 0 7 2 7 7Zm0 3c0-5 3-8 7-8 0 4-2 8-7 8ZM8 21h8","color":"accent"}];
+const styles: Record<string,string> = {accent:'text-terminal-accent',success:'text-terminal-success',warning:'text-terminal-warning',danger:'text-terminal-danger'};
+---
+<tui-elements-aws-compute class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">AWS Compute</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Original quesTUI artwork; no AWS branding assets.</p>
+    <label class="grid gap-1">Filter services<input type="search" data-service-query class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+    <label class="tui-inline-flow"><input type="checkbox" data-service-tone/> Monochrome</label>
+    <p role="status" data-service-count>{services.length} services</p>
+    <ul class="grid min-w-0 gap-2 sm:grid-cols-2">
+      {services.map(row => <li class="min-w-0" data-service-card data-match={row.title+' '+row.group+' '+row.usage}>
+        <div class="tui-inline-flow min-w-0 border border-terminal-line bg-terminal-panel p-2">
+          <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" class:list={['shrink-0',styles[row.color]]} data-service-tone-class={styles[row.color]}>
+            <path d={row.path} fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="square" stroke-linejoin="miter"/>
+          </svg>
+          <p class="min-w-0 break-words"><strong>{row.title}</strong><br/><span class="text-terminal-muted">{row.usage}</span></p>
+        </div>
+      </li>)}
+    </ul>
+  </div>
+</tui-elements-aws-compute>
+<script>
+  class ServiceIndex extends HTMLElement {
+    connectedCallback() {
+      const query = this.querySelector<HTMLInputElement>('[data-service-query]');
+      const toggle = this.querySelector<HTMLInputElement>('[data-service-tone]');
+      const status = this.querySelector('[data-service-count]');
+      if (!query || !toggle || !status || this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+      const cards = [...this.querySelectorAll<HTMLElement>('[data-service-card]')];
+      query.addEventListener('input', () => {
+        const text = query.value.trim().toLowerCase();
+        let count = 0;
+        for (const card of cards) {
+          card.hidden = !(card.dataset.match ?? '').toLowerCase().includes(text);
+          if (!card.hidden) count++;
+        }
+        status.textContent = count ? count+(count===1?' service':' services') : 'No services match.';
+      });
+      toggle.addEventListener('change', () => {
+        for (const symbol of this.querySelectorAll<SVGElement>('[data-service-tone-class]')) {
+          const original = symbol.dataset.serviceToneClass;
+          if (original) symbol.classList.toggle(original,!toggle.checked);
+          symbol.classList.toggle('text-terminal-fg',toggle.checked);
+        }
+      });
+    }
+  }
+  if (!customElements.get('tui-elements-aws-compute')) customElements.define('tui-elements-aws-compute', ServiceIndex);
+</script>

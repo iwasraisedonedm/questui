@@ -1,0 +1,40 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["SEA", 3, 6, 90, 13], ["DEN", 7, 4, 45, 17], ["MSP", 10, 7, 25, 7], ["ORD", 13, 5, 105, 22], ["BOS", 17, 7, 145, 18], ["MIA", 16, 2, 195, 29]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Position", "Grid X", "Grid Y", "Heading (\u00b0)", "Speed"];
+const stations=true;
+const positions=rows.filter(r=>r.length>=5).map(([name,gx=0,gy=0,heading=0,speed=0])=>{
+ const x=32+17*gx, y=124-13*gy, angle=(heading-90)*Math.PI/180;
+ const length=Math.min(29,Math.max(2,speed));
+ const xx=x+Math.cos(angle)*length, yy=y+Math.sin(angle)*length;
+ const tip='M'+(xx-5*Math.cos(angle-.5))+' '+(yy-5*Math.sin(angle-.5))+'L'+xx+' '+yy+'L'+(xx-5*Math.cos(angle+.5))+' '+(yy-5*Math.sin(angle+.5));
+ return {name,x,y,xx,yy,tip};
+});
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Vector Field: Weather Stations</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Arrow orientation represents heading and arrow length represents magnitude. Station IDs label the weather observations.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 150" class="block w-full font-mono">
+{[26,54,82,110,138].map(y=><path d={'M20 '+y+'H340'} stroke="var(--tui-line)"/>)}{[20,73,126,179,232,285,340].map(x=><path d={'M'+x+' 26V138'} stroke="var(--tui-line)"/>)}
+{positions.map(({name,x,y,xx,yy,tip})=><g>
+<circle cx={x} cy={y} r="2" fill="var(--tui-fg)"/><line x1={x} y1={y} x2={xx} y2={yy} stroke="var(--tui-accent)" stroke-width="2"/><path d={tip} stroke="var(--tui-accent)" stroke-width="2" fill="none"/>
+{stations&&<text x={x} y={y+13} fill="var(--tui-fg)" font-size="9">{name}</text>}
+</g>)}
+</svg></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Vector Field: Weather Stations table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Vector Field: Weather Stations exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>

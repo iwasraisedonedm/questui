@@ -1,0 +1,108 @@
+---
+interface Cue {
+  id:string; label:string; duration:number; start:number; end:number;
+  wave:'sine'|'triangle'|'square'; envelope:'out'|'in'|'bell'|'pulse';
+  noise:number; beats:number; harmonic:number;
+}
+const cues:Cue[]=[{"id":"reverse-whoosh","label":"Reverse whoosh","duration":0.54,"start":100,"end":400,"wave":"triangle","envelope":"in","noise":0.72,"beats":1,"harmonic":0}];
+const mode=String("cue");
+const first=cues[0];
+---
+<tui-elements-sfx-reverse-whoosh class="tui-widget min-w-0" data-cues={JSON.stringify(cues)}>
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Reverse Whoosh SFX</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>An original synthesized reverse whoosh cue, with a visual envelope and an explicit play control.</p>
+    <div class="tui-inline-flow">
+      {cues.length>1&&<label>Sound <select data-select class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2">{cues.map(cue=><option value={cue.id}>{cue.label}</option>)}</select></label>}
+      {mode==='engine'&&<label>Audio level <input data-level type="range" min="0" max="6" value="3" /></label>}
+    </div>
+    <p data-details class="text-terminal-muted">{first.label} · {Math.round(first.duration*1000)} ms · {first.wave} · {first.envelope}</p>
+    <svg viewBox="0 0 320 64" aria-hidden="true" class="block w-full border border-terminal-line bg-terminal-bg">
+      <path d="M5 32H315" stroke="var(--tui-line)" />
+      <path data-wave d="M5 32H315" stroke="var(--tui-accent)" stroke-width="1.5" fill="none"/>
+    </svg>
+    {mode==='contract'&&<details class="border border-terminal-line p-1"><summary class="cursor-pointer">Cue parameter record</summary><pre data-json class="max-w-full overflow-auto">{JSON.stringify(first,null,2)}</pre></details>}
+    <div class="tui-inline-flow">
+      <button type="button" data-play class="tui-action min-h-8 border border-terminal-control-line px-2">{mode==='action'?'Run preview action':'Play sound'}</button>
+      <button type="button" data-stop class="tui-action min-h-8 border border-terminal-control-line px-2" disabled>Stop</button>
+    </div>
+    <p role="status" data-status>Ready. No audio has played.</p>
+  </div>
+</tui-elements-sfx-reverse-whoosh>
+
+<script>
+type Cue = { id:string; label:string; duration:number; start:number; end:number; wave:string; envelope:string; noise:number; beats:number; harmonic:number };
+class ElementAudio extends HTMLElement {
+ private audio?: AudioContext;
+ private playing?: AudioBufferSourceNode;
+ disconnectedCallback(){
+  this.playing?.stop();
+  this.playing=undefined;
+  void this.audio?.close();
+  this.audio=undefined;
+ }
+ connectedCallback(){
+  if(this.hasAttribute('data-ready'))return;
+  this.setAttribute('data-ready','');
+  const cues=JSON.parse(this.dataset.cues??'[]') as Cue[];
+  const select=this.querySelector<HTMLSelectElement>('[data-select]'), status=this.querySelector('[data-status]');
+  const details=this.querySelector('[data-details]'), wave=this.querySelector('[data-wave]'), params=this.querySelector('[data-json]');
+  const play=this.querySelector<HTMLButtonElement>('[data-play]'), stop=this.querySelector<HTMLButtonElement>('[data-stop]');
+  const level=this.querySelector<HTMLInputElement>('[data-level]');
+  if(!cues.length||!status||!play||!stop)return;
+  const active=()=>cues.find(cue=>cue.id===select?.value)??cues[0];
+  const samples=(cue:Cue,rate:number)=>{
+   const n=Math.floor(rate*cue.duration), data=new Float32Array(n);
+   let phase=0, random=12345;
+   for(let i=0;i<n;i++){
+    const t=i/Math.max(1,n-1), ramp=cue.start+(cue.end-cue.start)*t;
+    phase+=ramp/rate*Math.PI*2;
+    random=(Math.imul(random,1664525)+1013904223)>>>0;
+    const noise=random/4294967295*2-1;
+    const sin=Math.sin(phase);
+    const tone=cue.wave==='square'?(sin<0?-.55:.55):cue.wave==='triangle'?2/Math.PI*Math.asin(sin):sin;
+    const gate=cue.envelope==='pulse'?Math.max(0,1-(t*cue.beats%1)*2.5)*(1-t):cue.envelope==='in'?Math.pow(t,2)*(1-t)*4:cue.envelope==='bell'?Math.sin(Math.PI*t)**2:Math.exp(-4.5*t);
+    const ends=Math.min(1,i/180,(n-1-i)/180);
+    data[i]=Math.max(-1,Math.min(1,((1-cue.noise)*tone+cue.noise*noise+cue.harmonic*.18*Math.sin(phase*1.5))*gate*ends));
+   }
+   return data;
+  };
+  const paint=()=>{
+   const cue=active();
+   const values=samples(cue,8000);
+   const n=250;
+   if(wave)wave.setAttribute('d',Array.from({length:n},(_,i)=>(i?'L':'M')+(5+i*(310/(n-1))).toFixed(1)+' '+(32-26*values[Math.min(values.length-1,Math.floor(i*values.length/n))]).toFixed(1)).join(''));
+   if(details)details.textContent=cue.label+' · '+Math.round(cue.duration*1000)+' ms · '+cue.wave+' · '+cue.envelope;
+   if(params)params.textContent=JSON.stringify(cue,null,2);
+   status.textContent='Ready: '+cue.label+'.';
+  };
+  const silence=()=>{
+   const playing=this.playing;this.playing=undefined;stop.disabled=true;
+   if(playing){playing.onended=null;playing.stop();playing.disconnect();}
+  };
+  select?.addEventListener('change',()=>{silence();paint();});
+  stop.addEventListener('click',()=>{silence();status.textContent='Playback stopped.';play.focus();});
+  play.addEventListener('click',async()=>{
+   if(play.disabled)return;
+   play.disabled=true;
+   try{
+    const cue=active();
+    this.audio??=new AudioContext();
+    await this.audio.resume();
+    silence();
+    const signal=samples(cue,this.audio.sampleRate), buf=this.audio.createBuffer(1,signal.length,this.audio.sampleRate);
+    buf.getChannelData(0).set(signal);
+    const source=this.audio.createBufferSource(), gain=this.audio.createGain();
+    gain.gain.value=Math.min(.06,Math.max(0,Number(level?.value??3)/100));
+    source.buffer=buf;source.connect(gain).connect(this.audio.destination);
+    this.playing=source;stop.disabled=false;
+    source.onended=()=>{if(this.playing===source){this.playing=undefined;stop.disabled=true;status.textContent='Finished: '+cue.label+'.';}source.disconnect();};
+    source.start();status.textContent='Playing: '+cue.label+'.';
+   }catch{status.textContent='Audio is not available in this browser.';}
+   finally{play.disabled=false;}
+  });
+  paint();
+ }
+}
+if(!customElements.get('tui-elements-sfx-reverse-whoosh'))customElements.define('tui-elements-sfx-reverse-whoosh',ElementAudio);
+</script>

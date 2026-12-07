@@ -1,0 +1,23 @@
+---
+interface Props { heading?: string }
+const { heading = "Palette: Orng" } = Astro.props;
+const colors = {"bg":"#0a0a0a","panel":"#131313","raised":"#1c1c1c","fg":"#eeeeee","muted":"#868686","line":"#808080","control-line":"#808080","focus":"#ec5b2b","accent":"#fff7f1","success":"#6ba1e6","warning":"#ec5b2b","danger":"#e06c75"};
+const style = Object.fromEntries(Object.entries(colors).map(([role,color])=>['--tui-'+role,color]));
+---
+<section aria-label={heading} style={style} class="tui-widget min-w-0 bg-terminal-bg text-terminal-fg">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">{heading}</h2></header>
+  <div class="tui-widget-body tui-flow bg-terminal-panel">
+    <p>Primary workspace content</p>
+    <p class="text-terminal-muted">Secondary operator note</p>
+    <div class="tui-inline-flow">
+      <strong class="text-terminal-accent">[ INFO ]</strong>
+      <strong class="text-terminal-success">[ READY ]</strong>
+      <strong class="text-terminal-warning">[ WAIT ]</strong>
+      <strong class="text-terminal-danger">[ ERROR ]</strong>
+    </div>
+    <label class="grid gap-1">Local example field
+      <input type="text" value="snapshot" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2 text-terminal-fg" />
+    </label>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Scoped palette · original browser specimen</footer>
+</section>

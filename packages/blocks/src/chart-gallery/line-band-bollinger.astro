@@ -1,0 +1,46 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Wed", 88], ["Thu", 90], ["Fri", 85], ["Sat", 87], ["Sun", 92], ["Mon", 91], ["Tue", 95]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Day", "Price"];
+const floating=false;
+const raw=rows.map(r=>Number(r[1]));
+const bands=raw.map((v,i)=>{
+ const window=raw.slice(Math.max(0,i-2),i+1);
+ const mean=window.reduce((sum,n)=>sum+n,0)/window.length;
+ const sd=Math.sqrt(window.reduce((sum,n)=>sum+(n-mean)**2,0)/window.length);
+ return {v, mean, lo:mean-2*sd, hi:mean+2*sd};
+});
+const lo=floating?Math.min(...bands.map(row=>row.lo))-1:0;
+const hi=Math.max(1,...bands.map(row=>row.hi))+1;
+const x=(i:number)=>42+i*280/Math.max(1,rows.length-1);
+const y=(v:number)=>117-91*(v-lo)/Math.max(1,hi-lo);
+const path=(k:'v'|'mean'|'lo'|'hi')=>bands.map((r,i)=>(i?'L':'M')+x(i)+' '+y(r[k])).join('');
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Line: Bollinger Band</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Three-period mean and two population standard deviations computed from the recorded prices.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 145" class="block w-full font-mono">
+<path d="M42 20V117H323" stroke="var(--tui-muted)" fill="none"/>
+<text x="36" y="24" text-anchor="end" fill="var(--tui-fg)" font-size="9">{hi.toFixed(1)}</text><text x="36" y="120" text-anchor="end" fill="var(--tui-fg)" font-size="9">{lo.toFixed(1)}</text>
+<path d={path('hi')+bands.map((r,i)=>'L'+x(i)+' '+y(r.lo)).reverse().join('')+'Z'} fill="var(--tui-accent)" opacity=".2"/>
+<path d={path('mean')} fill="none" stroke="var(--tui-warning)" stroke-width="1.5" stroke-dasharray="5 3"/>
+<path d={path('v')} fill="none" stroke="var(--tui-accent)" stroke-width="2"/>
+{rows.map(([day],i)=><text x={x(i)} y="138" text-anchor="middle" fill="var(--tui-fg)" font-size="9">{day}</text>)}
+</svg><p class="p-1">Solid: price · dashed: three-period mean · shaded: ±2σ{floating?' · floating y-axis':''}.</p></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Line: Bollinger Band table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Line: Bollinger Band exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>

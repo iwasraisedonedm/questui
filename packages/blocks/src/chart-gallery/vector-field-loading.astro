@@ -1,0 +1,71 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Point 1", 1, 2, 35, 6], ["Point 2", 6, 2, 62, 10], ["Point 3", 11, 2, 89, 14], ["Point 4", 16, 2, 116, 18], ["Point 5", 1, 6, 143, 22], ["Point 6", 6, 6, 170, 6], ["Point 7", 11, 6, 197, 10], ["Point 8", 16, 6, 224, 14]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Position", "Grid X", "Grid Y", "Heading (\u00b0)", "Speed"];
+const stations=false;
+const positions=rows.filter(r=>r.length>=5).map(([name,gx=0,gy=0,heading=0,speed=0])=>{
+ const x=32+17*gx, y=124-13*gy, angle=(heading-90)*Math.PI/180;
+ const length=Math.min(29,Math.max(2,speed));
+ const xx=x+Math.cos(angle)*length, yy=y+Math.sin(angle)*length;
+ const tip='M'+(xx-5*Math.cos(angle-.5))+' '+(yy-5*Math.sin(angle-.5))+'L'+xx+' '+yy+'L'+(xx-5*Math.cos(angle+.5))+' '+(yy-5*Math.sin(angle+.5));
+ return {name,x,y,xx,yy,tip};
+});
+---
+<tui-chart-vector-field-loading class="block min-w-0">
+
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Vector Field: Loading</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Arrow orientation represents heading and arrow length represents magnitude.</p>
+    <div data-placeholder class="tui-frame tui-cell-inset tui-flow" aria-hidden="true">
+      <span class="block h-3 w-1/2 bg-terminal-control-line"></span>
+      <span class="block h-3 w-3/4 bg-terminal-control-line"></span>
+      <span class="block h-3 w-1/3 bg-terminal-control-line"></span>
+    </div>
+    <p role="status" data-status>Loading chart data. No values are shown.</p>
+    <button type="button" data-load class="tui-action min-h-8 border border-terminal-control-line px-2">Load sample data</button>
+    <noscript><p>Sample data requires JavaScript in this loading example.</p></noscript>
+    <div data-plot hidden class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 150" class="block w-full font-mono">
+{[26,54,82,110,138].map(y=><path d={'M20 '+y+'H340'} stroke="var(--tui-line)"/>)}{[20,73,126,179,232,285,340].map(x=><path d={'M'+x+' 26V138'} stroke="var(--tui-line)"/>)}
+{positions.map(({name,x,y,xx,yy,tip})=><g>
+<circle cx={x} cy={y} r="2" fill="var(--tui-fg)"/><line x1={x} y1={y} x2={xx} y2={yy} stroke="var(--tui-accent)" stroke-width="2"/><path d={tip} stroke="var(--tui-accent)" stroke-width="2" fill="none"/>
+{stations&&<text x={x} y={y+13} fill="var(--tui-fg)" font-size="9">{name}</text>}
+</g>)}
+</svg></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Vector Field: Loading table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Vector Field: Loading exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>
+</tui-chart-vector-field-loading>
+<script>
+  class Sample extends HTMLElement {
+    connectedCallback() {
+      const button=this.querySelector<HTMLButtonElement>('[data-load]');
+      const placeholder=this.querySelector<HTMLElement>('[data-placeholder]');
+      const plot=this.querySelector<HTMLElement>('[data-plot]');
+      const status=this.querySelector('[data-status]');
+      if(!button||!placeholder||!plot||!status||button.hasAttribute('data-ready'))return;
+      button.setAttribute('data-ready','');
+      button.addEventListener('click',()=>{
+        const waiting=plot.hidden;
+        placeholder.hidden=waiting;
+        plot.hidden=!waiting;
+        button.textContent=waiting?'Reset loading state':'Load sample data';
+        status.textContent=waiting?'Sample data loaded. Exact values are available.':'Loading chart data. No values are shown.';
+      });
+    }
+  }
+  if(!customElements.get('tui-chart-vector-field-loading'))customElements.define('tui-chart-vector-field-loading',Sample);
+</script>

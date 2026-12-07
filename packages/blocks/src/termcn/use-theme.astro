@@ -1,0 +1,38 @@
+---
+const mode=String("read");
+---
+<tui-termcn-use-theme class="tui-widget min-w-0" data-mode={mode}>
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Read Active Theme</h2></header>
+  <div class="tui-widget-body tui-flow">
+    <p>Read back the actual scoped palette and refresh when its state changes.</p>
+    <label class="grid gap-1">Scope palette
+      <select data-select class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2">
+        <option value="tokyo-night-dark">Tokyo Night</option><option value="tokyo-night-light">Tokyo Day</option>
+      </select>
+    </label>
+    <div data-palette data-tui-theme="tokyo-night-dark" class="tui-frame tui-cell-inset tui-flow bg-terminal-bg text-terminal-fg">
+      <p class="tui-type-label text-terminal-accent">SCOPED PREVIEW</p>
+      <slot><p>Sample content follows the applied palette.</p></slot>
+    </div>
+    {mode==='provider'&&<div data-unchanged data-tui-theme="tokyo-night-dark" class="tui-frame tui-cell-inset bg-terminal-bg text-terminal-fg">Sibling scope remains Tokyo Night.</div>}
+    <p data-status role="status">Active palette: tokyo-night-dark.</p>
+  </div>
+</tui-termcn-use-theme>
+<script>
+class PaletteScope extends HTMLElement {
+ connectedCallback(){
+  const select=this.querySelector<HTMLSelectElement>('[data-select]'),palette=this.querySelector<HTMLElement>('[data-palette]'), status=this.querySelector('[data-status]');
+  if(!select||!palette||!status||select.hasAttribute('data-ready'))return;
+  select.setAttribute('data-ready','');
+  const show=()=>{status.textContent='Active palette: '+(palette.dataset.tuiTheme??'unknown')+'.';};
+  select.addEventListener('change',()=>{
+    palette.dataset.tuiTheme=select.value;
+    this.dispatchEvent(new CustomEvent('tui-theme-change',{bubbles:true,detail:{theme:select.value}}));
+    show();
+  });
+  if(this.dataset.mode==='read')new MutationObserver(show).observe(palette,{attributes:true,attributeFilter:['data-tui-theme']});
+  show();
+ }
+}
+if(!customElements.get('tui-termcn-use-theme'))customElements.define('tui-termcn-use-theme',PaletteScope);
+</script>

@@ -1,0 +1,75 @@
+---
+interface Route { path: string; label: string; category: string; image?: string }
+interface Props { routes?: Route[] }
+const fixture = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#24283b"/><path stroke="#7aa2f7" stroke-width="8" d="M65 85h1070v460H65z" fill="none"/><text x="120" y="330" fill="#c0caf5" font-size="62" font-family="monospace">quesTUI / RELEASE NOTES</text></svg>');
+const broken = 'data:image/png;base64,AA==';
+const { routes = [
+  {path:'/docs/releases/',label:'Release notes',category:'Documentation',image:fixture},
+  {path:'/docs/install/',label:'Installation',category:'Documentation'},
+  {path:'/catalog/new/',label:'New components',category:'Catalog',image:broken},
+] } = Astro.props;
+const groups = [...new Set(routes.map(route => route.category))];
+---
+<tui-elements-og-explorer class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">OG Image Explorer</h2></header>
+  <div class="tui-widget-body tui-flow">
+    <p>Audit the image attached to each route. The default fixture uses only local examples.</p>
+    <label class="grid gap-1">Filter routes
+      <input type="search" data-filter maxlength="120" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2" />
+    </label>
+    <p role="status" data-count>{routes.length} routes</p>
+    {groups.map(category => (
+      <section data-route-group class="tui-frame tui-cell-inset tui-flow min-w-0">
+        <h3 class="tui-type-heading">{category}</h3>
+        <ul class="grid gap-2 sm:grid-cols-2">
+          {routes.filter(route=>route.category===category).map(({ path, label, image }) => (
+            <li data-route-card data-search={category+' '+label+' '+path} class="grid min-w-0 gap-1 break-words border border-terminal-line bg-terminal-panel p-2">
+              <strong>{label}</strong><code>{path}</code>
+              {image&&<img width="1200" height="630" data-route-image src={image} alt={'Share preview for '+label} class="h-auto w-full border border-terminal-line" />}
+              <span data-image-status>{image?'Checking image…':'No image configured'}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</tui-elements-og-explorer>
+<style>
+  [data-route-card][hidden], [data-route-group][hidden] { display:none; }
+</style>
+<script>
+  class OgExplorer extends HTMLElement {
+    connectedCallback() {
+      const filter = this.querySelector<HTMLInputElement>('[data-filter]');
+      const count = this.querySelector('[data-count]');
+      if (!filter || !count || this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+      const groups = [...this.querySelectorAll<HTMLElement>('[data-route-group]')];
+      const cards = [...this.querySelectorAll<HTMLElement>('[data-route-card]')];
+      for (const card of cards) {
+        const img = card.querySelector<HTMLImageElement>('[data-route-image]');
+        const status = card.querySelector<HTMLElement>('[data-image-status]');
+        if (!img || !status) continue;
+        const check = () => {
+          if (!img.complete) return;
+          const loaded = img.naturalWidth > 0;
+          img.hidden = !loaded;
+          status.textContent = loaded ? 'Loaded · ' + img.naturalWidth + ' × ' + img.naturalHeight : 'Broken image';
+          status.classList.toggle('text-terminal-success', loaded);
+          status.classList.toggle('text-terminal-danger', !loaded);
+        };
+        img.addEventListener('load', check);
+        img.addEventListener('error', check);
+        check();
+      }
+      filter.addEventListener('input', () => {
+        const query = filter.value.trim().toLowerCase();
+        for (const card of cards) card.hidden = !(card.dataset.search ?? '').toLowerCase().includes(query);
+        for (const group of groups) group.hidden = !group.querySelector('[data-route-card]:not([hidden])');
+        const n = cards.filter(card => !card.hidden).length;
+        count.textContent = n + (n===1?' route':' routes');
+      });
+    }
+  }
+  if (!customElements.get('tui-elements-og-explorer')) customElements.define('tui-elements-og-explorer', OgExplorer);
+</script>

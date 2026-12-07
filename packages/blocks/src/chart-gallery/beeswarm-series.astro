@@ -1,0 +1,56 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["A1", 42, 0], ["A2", 43, 0], ["A3", 42, 0], ["A4", 43, 0], ["A5", 43, 0], ["A6", 47, 0], ["B1", 39, 1], ["B2", 42, 1], ["B3", 42, 1], ["B4", 43, 1], ["B5", 49, 1], ["B6", 53, 1]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,12);
+const headings=["Observation", "Value", "Series"];
+const grouped=true, vertical=false;
+const values=rows.map(row=>Number(row[1]));
+const low=Math.floor((Math.min(0,...values)-1)/5)*5;
+const high=Math.ceil((Math.max(5,...values)+1)/5)*5;
+const small=values.length>0&&Math.min(...values)>0?Math.floor((Math.min(...values)-1)/5)*5:low;
+const length=vertical?106:278;
+const meter=(value:number)=>length*(value-small)/(high-small);
+const points:{ along:number; shift:number; state:number }[]=[];
+for(const [,value=0,group=0] of [...rows].sort((a,b)=>Number(a[1])-Number(b[1]))){
+ const along=meter(value);
+ const state=grouped&&group===1?1:0;
+ const base=grouped?(state===0?58:104):81;
+ let shift=base;
+ for(let i=0;i<=rows.length;i++){
+  shift=base+(i%2?1:-1)*Math.ceil(i/2)*10;
+  if(points.every(p=>Math.hypot(p.along-along,p.shift-shift)>=9.99))break;
+ }
+ points.push({along,shift,state});
+}
+const ticks=Array.from({length:5},(_,i)=>Math.round(small+(high-small)*i/4));
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Beeswarm with Two Series</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Each mark is one observation. Its measured position is exact; nearby marks spread sideways to avoid overlap.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 166" class="block w-full font-mono">
+ {ticks.map(t=>vertical
+   ?<g><path d={'M105 '+(133-meter(t))+'H252'} stroke="var(--tui-line)"/><text x="95" y={136-meter(t)} font-size="9" fill="var(--tui-fg)" text-anchor="end">{t}</text></g>
+   :<g><path d={'M'+(41+meter(t))+' 24V135'} stroke="var(--tui-line)"/><text x={41+meter(t)} y="150" font-size="9" fill="var(--tui-fg)" text-anchor="middle">{t}</text></g>)}
+ {points.map(({along,shift,state})=>{
+   const [x,y]=vertical?[180+shift-81,133-along]:[41+along,shift];
+   return state
+     ?<path data-observation d={'M'+x+' '+(y-4)+'l4 4-4 4-4-4Z'} fill="var(--tui-panel)" stroke="var(--tui-success)" stroke-width="1.3"/>
+     :<circle data-observation cx={x} cy={y} r="4" fill="var(--tui-accent)"/>;
+ })}
+ </svg> <p class="px-2 pb-1">Circle: series 0 · Diamond: series 1.</p></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Beeswarm with Two Series table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Beeswarm with Two Series exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>

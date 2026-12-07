@@ -1,0 +1,52 @@
+---
+const services = [{"slug":"aws-s3","title":"Amazon S3","group":"storage","usage":"Object storage","path":"M5 6h14l-2 14H7L5 6Zm-1 0h16M7 9c0 2 10 2 10 0m-5-6v2m-3 9h6m-5 3h4","color":"warning"}];
+const styles: Record<string,string> = {accent:'text-terminal-accent',success:'text-terminal-success',warning:'text-terminal-warning',danger:'text-terminal-danger'};
+---
+<tui-elements-aws-storage class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">AWS Storage</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Original quesTUI artwork; no AWS branding assets.</p>
+    <label class="grid gap-1">Filter services<input type="search" data-service-query class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+    <label class="tui-inline-flow"><input type="checkbox" data-service-tone/> Monochrome</label>
+    <p role="status" data-service-count>{services.length} services</p>
+    <ul class="grid min-w-0 gap-2 sm:grid-cols-2">
+      {services.map(row => <li class="min-w-0" data-service-card data-match={row.title+' '+row.group+' '+row.usage}>
+        <div class="tui-inline-flow min-w-0 border border-terminal-line bg-terminal-panel p-2">
+          <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" class:list={['shrink-0',styles[row.color]]} data-service-tone-class={styles[row.color]}>
+            <path d={row.path} fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="square" stroke-linejoin="miter"/>
+          </svg>
+          <p class="min-w-0 break-words"><strong>{row.title}</strong><br/><span class="text-terminal-muted">{row.usage}</span></p>
+        </div>
+      </li>)}
+    </ul>
+  </div>
+</tui-elements-aws-storage>
+<script>
+  class ServiceIndex extends HTMLElement {
+    connectedCallback() {
+      const query = this.querySelector<HTMLInputElement>('[data-service-query]');
+      const toggle = this.querySelector<HTMLInputElement>('[data-service-tone]');
+      const status = this.querySelector('[data-service-count]');
+      if (!query || !toggle || !status || this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+      const cards = [...this.querySelectorAll<HTMLElement>('[data-service-card]')];
+      query.addEventListener('input', () => {
+        const text = query.value.trim().toLowerCase();
+        let count = 0;
+        for (const card of cards) {
+          card.hidden = !(card.dataset.match ?? '').toLowerCase().includes(text);
+          if (!card.hidden) count++;
+        }
+        status.textContent = count ? count+(count===1?' service':' services') : 'No services match.';
+      });
+      toggle.addEventListener('change', () => {
+        for (const symbol of this.querySelectorAll<SVGElement>('[data-service-tone-class]')) {
+          const original = symbol.dataset.serviceToneClass;
+          if (original) symbol.classList.toggle(original,!toggle.checked);
+          symbol.classList.toggle('text-terminal-fg',toggle.checked);
+        }
+      });
+    }
+  }
+  if (!customElements.get('tui-elements-aws-storage')) customElements.define('tui-elements-aws-storage', ServiceIndex);
+</script>

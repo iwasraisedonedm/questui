@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'span'> & { from?: 'fg' | 'muted' | 'accent' | 'success' | 'warning'; to?: 'fg' | 'muted' | 'accent' | 'success' | 'warning' };
+const { from = 'success', to = 'fg', style, class: className, ...attributes } = Astro.props;
+const tokens = { fg: 'var(--tui-fg)', muted: 'var(--tui-muted)', accent: 'var(--tui-accent)', success: 'var(--tui-success)', warning: 'var(--tui-warning)' };
+---
+<section aria-label="Gradient Text: Retro" class="tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3">
+  <h2 class="tui-type-heading">Gradient Text: Retro</h2>
+  <span {...attributes} style={`--tui-gradient-from:${tokens[from]};--tui-gradient-to:${tokens[to]};${style ?? ''}`} class:list={['tui-gradient-text tui-type-heading font-semibold', className]}><slot>RETRO / TERMINAL</slot></span>
+</section>

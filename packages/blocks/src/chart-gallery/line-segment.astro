@@ -1,0 +1,153 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Dec 03", 31], ["Dec 04", 42], ["Dec 05", 36], ["Dec 06", 48], ["Dec 07", 58], ["Dec 08", 52], ["Dec 09", 69]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Day", "Jobs"];
+const mode=String("segment");
+const overlay=rows.map(([label,value=0,second])=>({label,value,second}));
+const max=Math.max(85,...overlay.flatMap(row=>[row.value,row.second??0]));
+const x=(i:number)=>39+282*i/Math.max(1,rows.length-1), y=(n:number)=>118-84*n/max;
+const trace=(col:'value'|'second'='value')=>overlay.map((row,i)=>(i?'L':'M')+x(i)+' '+y(row[col]??0)).join('');
+---
+<tui-line-segment class="block min-w-0"><section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Line: Segment Inspection</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Pick a two-point segment and inspect its exact change.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><div class="tui-flow p-1" data-line-fixture={JSON.stringify(overlay)} data-mode={mode}>
+<div class="tui-inline-flow"><label>{mode==='segment'?'Select segment':'Inspect date'} <select data-mark>{overlay.slice(0,mode==='segment'?-1:undefined).map(({label},i)=><option value={i}>{mode==='segment'?label+' → '+overlay[i+1].label:label}</option>)}</select></label></div>
+<div class={mode==='sync'||mode==='linked-brush'?'grid gap-2 sm:grid-cols-2':'grid gap-1'}>
+{Array.from({length:mode==='sync'||mode==='linked-brush'?2:1},(_,panel)=><figure>
+<figcaption class="tui-type-label">{panel?(mode==='sync'?'Tests':'Brushed detail'):'Jobs'}</figcaption>
+<svg data-panel={panel} aria-hidden="true" viewBox="0 0 360 145" class="block w-full font-mono">
+{mode==='dates-brush'&&overlay.map(({label},i)=>i===2||i===3?<rect x={x(i)-20} y="20" width="40" height="98" fill="var(--tui-line)" opacity=".55"/>:label==='Dec 08'?<path d={'M'+x(i)+' 15V118'} stroke="var(--tui-warning)" stroke-dasharray="3 2"/>:null)}
+<path d="M39 19V118H321" stroke="var(--tui-muted)" fill="none"/>
+<rect data-brushed x="39" y="19" width="0" height="99" fill="var(--tui-accent)" opacity=".18"/>
+<path data-main-trace d={trace(panel&&mode==='sync'?'second':'value')} fill="none" stroke={panel?'var(--tui-success)':'var(--tui-accent)'} stroke-width="2"/>
+<path data-projected d="" fill="none" stroke="var(--tui-warning)" stroke-dasharray="5 3" stroke-width="2"/>
+<path data-highlight d="" fill="none" stroke="var(--tui-fg)" stroke-width="1"/>
+<circle data-dot cx="39" cy="118" r="0" fill="var(--tui-fg)"/>
+<text x="39" y="136" fill="var(--tui-fg)" font-size="9" data-min-date>{overlay[0]?.label}</text>
+<text x="321" y="136" text-anchor="end" fill="var(--tui-fg)" font-size="9" data-max-date>{overlay.at(-1)?.label}</text>
+</svg></figure>)}
+</div>
+<p role="status" data-reading>Select a value to inspect the chart.</p>
+</div></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Line: Segment Inspection table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Line: Segment Inspection exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>
+</tui-line-segment>
+<script>
+  type Point={label:string,value:number,second?:number};
+  class LocalLineView extends HTMLElement {
+    connectedCallback() {
+      const setup=this.querySelector<HTMLElement>('[data-line-fixture]'), status=this.querySelector<HTMLElement>('[data-reading]');
+      if(!setup||!status||setup.hasAttribute('data-ready'))return;
+      setup.setAttribute('data-ready','');
+      const input=JSON.parse(setup.dataset.lineFixture??'[]') as Point[], mode=setup.dataset.mode;
+      const data:Point[]=mode==='large'?Array.from({length:1024},(_,i)=>({label:'Sample '+(i+1),value:Math.round(45+16*Math.sin(i/13)+9*Math.cos(i/23))})):input;
+      const panels=[...this.querySelectorAll<SVGElement>('[data-panel]')];
+      const start=this.querySelector<HTMLInputElement|HTMLSelectElement>('[data-start]'),end=this.querySelector<HTMLInputElement|HTMLSelectElement>('[data-end]');
+      const focus=this.querySelector<HTMLSelectElement>('[data-mark]'), projection=this.querySelector<HTMLInputElement>('[data-projection]'), windowField=this.querySelector<HTMLInputElement>('[data-window]');
+      let lo=mode==='zoom'?1:0, hi=mode==='zoom'?5:data.length-1;
+      const x=(i:number,len:number)=>39+282*i/Math.max(1,len-1);
+      const max=Math.max(85,...data.flatMap(p=>[p.value,p.second??0]));
+      const y=(n:number,scale=max)=>118-84*n/scale;
+      const draw=(panel:SVGElement,data:Point[],col:'value'|'second'='value',scale=max)=>{
+        const path=data.map((p,i)=>(i?'L':'M')+x(i,data.length)+' '+y(p[col]??0,scale)).join('');
+        panel.querySelector('[data-main-trace]')?.setAttribute('d',path);
+        const from=panel.querySelector('[data-min-date]'), to=panel.querySelector('[data-max-date]');
+        if(from)from.textContent=data[0]?.label??'';
+        if(to)to.textContent=data.at(-1)?.label??'';
+      };
+      const say=()=>{
+        let idx=Number(focus?.value??0);
+        if(mode==='time'||mode?.includes('brush')){
+          const a=Number(start?.value??0),b=Number(end?.value??hi);
+          lo=Math.min(a,b);hi=Math.max(a,b);
+          const area=panels[0]?.querySelector('[data-brushed]');
+          area?.setAttribute('x',String(x(lo,data.length)));area?.setAttribute('width',String(Math.max(2,x(hi,data.length)-x(lo,data.length))));
+          if(mode==='linked-brush'&&panels[1])draw(panels[1],data.slice(lo,hi+1));
+          status.textContent='Selected '+data[lo].label+' through '+data[hi].label+'.';
+        }else if(mode==='large'||mode==='zoom'){
+          if(mode==='large'){lo=Number(windowField?.value??0);hi=Math.min(data.length-1,lo+63);}
+          const visible=data.slice(lo,hi+1);
+          draw(panels[0],visible);
+          if(mode==='large'){
+            const table=this.querySelector('tbody');
+            table?.replaceChildren(...visible.map(point=>{
+              const row=document.createElement('tr'), name=document.createElement('th'), value=document.createElement('td');
+              name.scope='row';name.textContent=point.label;value.textContent=String(point.value);
+              row.append(name,value);return row;
+            }));
+          }
+          status.textContent='Showing '+(hi-lo+1)+' of '+data.length+' records: '+data[lo].label+' to '+data[hi].label+'.';
+        }else if(mode==='manual'){
+          const amount=Math.max(-15,Math.min(15,Number(projection?.value??5)));
+          const end=data.at(-1)!;const a=Math.max(0,end.value+amount), b=Math.max(0,end.value+2*amount);
+          const adjustedMax=Math.max(max,a,b);
+          const forecast=[...data,{label:'Forecast 1',value:a},{label:'Forecast 2',value:b}];
+          const pts=forecast.map((p,i)=>x(i,forecast.length)+' '+y(p.value,adjustedMax));
+          panels[0].querySelector('[data-main-trace]')?.setAttribute('d','M'+pts.slice(0,data.length).join('L'));
+          panels[0].querySelector('[data-projected]')?.setAttribute('d','M'+pts.slice(-3).join('L'));
+          status.textContent='Projected values: '+a+' and '+b+' jobs.';
+        }else if(mode!=='export'){
+          idx=Math.max(0,Math.min(data.length-1,idx));
+          const current=data[idx], xx=x(idx,data.length);
+          for(const [i,panel] of panels.entries()){
+            const yy=y((i?current.second:current.value)??0);
+            const mark=panel.querySelector('[data-highlight]');
+            if(mode==='segment'&&data[idx+1]){
+              const next=data[idx+1];
+              mark?.setAttribute('d','M'+xx+' '+yy+'L'+x(idx+1,data.length)+' '+y(next.value));
+              mark?.setAttribute('stroke-width','3');
+            }else mark?.setAttribute('d','M'+xx+' 20V118'+(mode==='crosshair'?'M39 '+yy+'H321':''));
+            const dot=panel.querySelector('[data-dot]');
+            dot?.setAttribute('cx',String(xx));dot?.setAttribute('cy',String(yy));dot?.setAttribute('r','3');
+          }
+          if(mode==='linked-table'){
+            const exact=this.querySelector('details');if(exact)exact.open=true;
+            for(const [i,row] of [...this.querySelectorAll('tbody tr')].entries()){
+              row.classList.toggle('bg-terminal-raised',i===idx);
+              if(i===idx)row.setAttribute('aria-current','true');else row.removeAttribute('aria-current');
+            }
+          }
+          status.textContent=mode==='segment'&&data[idx+1]?'Segment '+current.label+' to '+data[idx+1].label+': change '+(data[idx+1].value-current.value)+'.':current.label+': '+current.value+' jobs'+(current.second===undefined?'':' and '+current.second+' tests')+'.';
+        }
+      };
+      for(const field of [start,end,focus,projection,windowField])field?.addEventListener('input',say);
+      for(const action of this.querySelectorAll<HTMLButtonElement>('[data-command]'))action.addEventListener('click',()=>{
+        const command=action.dataset.command, last=data.length-1;
+        if(command==='export'){
+          const quote=(s:string)=>{
+            const risky=['=','+','-','@'].includes(s[0])||[9,13].includes(s.charCodeAt(0));
+            return '"'+(risky?"'"+s:s).replaceAll('"','""')+'"';
+          };
+          const csv='Day,Jobs\n'+data.map(r=>quote(r.label)+','+r.value).join('\n')+'\n';
+          const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+          const link=document.createElement('a');link.href=url;link.download='questui-line-data.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+          status.textContent='CSV download started.';return;
+        }
+        if(command==='in'&&hi-lo>1){if(lo<hi-1)lo++;if(hi-lo>1)hi--;}
+        if(command==='out'){lo=Math.max(0,lo-1);hi=Math.min(last,hi+1);}
+        if(command==='left'&&lo>0){lo--;hi--;}
+        if(command==='right'&&hi<last){lo++;hi++;}
+        if(command==='reset'){lo=0;hi=last;}
+        say();
+      });
+      say();
+    }
+  }
+  if(!customElements.get('tui-line-segment'))customElements.define('tui-line-segment',LocalLineView);
+</script>

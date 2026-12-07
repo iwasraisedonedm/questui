@@ -1,0 +1,75 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Wed", 26], ["Thu", 41], ["Fri", 34], ["Sat", 51], ["Sun", 61], ["Mon", 54], ["Tue", 75]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Day", "Jobs"];
+const mode='trend';
+const has=(...options:string[])=>options.includes(mode);
+const uid=crypto.randomUUID();
+const x0=38,x1=322,y0=22,y1=119;
+const leftBound=has('pnl','pnl-legend')?Math.min(-10,...rows.map(r=>Number(r[1]))):0;
+const rightBound=has('fixed')?100:Math.max(80,...rows.flatMap(r=>(has('dual')?r.slice(1,2):r.slice(1)).map(Number)));
+const duration=Math.max(1,...rows.map(row=>Number(row[2]??0)));
+const x=(i:number)=>x0+(x1-x0)*i/Math.max(1,rows.length-1);
+const y=(v:number,scale=0)=>y1-(y1-y0)*(v-(scale===0?leftBound:0))/Math.max(1,scale===0?rightBound-leftBound:duration);
+const points=(col:number,scale=0)=>rows.map((row,i)=>[x(i),y(Number(row[col]??0),scale)] as const);
+const main=points(1);
+const line=(arr:readonly (readonly [number,number])[],step=false)=>arr.map(([xx,yy],i)=>i?(step?'H'+xx+'V'+yy:'L'+xx+' '+yy):'M'+xx+' '+yy).join('');
+const smooth=(arr:typeof main)=>arr.map(([xx,yy],i)=>{
+ if(!i)return 'M'+xx+' '+yy;
+ const [ax,ay]=arr[i-1], mid=(ax+xx)/2;
+ return 'C'+mid+' '+ay+' '+mid+' '+yy+' '+xx+' '+yy;
+}).join('');
+const bounds=(lo:number,hi:number)=>rows.map((_,i)=>[x(i),y(i%2?hi+3:hi)] as const).concat(rows.map((_,i)=>[x(i),y(i%2?lo-2:lo)] as const).reverse());
+const segment=(a:readonly [number,number],b:readonly [number,number])=>'M'+a.join(' ')+'L'+b.join(' ');
+const stride=(x1-x0)/Math.max(1,rows.length-1);
+const latest=rows.length-1;
+const series=rows.map(r=>Number(r[1]));
+const sx=series.reduce((s,_,i)=>s+i,0), sy=series.reduce((s,v)=>s+v,0);
+const m=(series.length*series.reduce((s,v,i)=>s+v*i,0)-sx*sy)/Math.max(1,series.length*series.reduce((s,_,i)=>s+i*i,0)-sx*sx);
+const b=(sy-m*sx)/Math.max(series.length,1);
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Line: Least-Squares Trend</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Compare the observations with their least-squares trend.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 147" class="block w-full font-mono">
+<defs><pattern id={uid+'-hatch'} width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8l8 -8" stroke="var(--tui-warning)" stroke-width="1"/></pattern><linearGradient id={uid+'-fade'} x1="0" y1="0" x2="0" y2="100%"><stop offset="0" stop-color="var(--tui-accent)" stop-opacity=".6"/><stop offset="1" stop-color="var(--tui-accent)" stop-opacity=".03"/></linearGradient></defs>
+{has('weekends')&&rows.map(([p],i)=>['Sat','Sun'].includes(p)?<rect x={x(i)-stride*.47} y={y0} width={stride*.94} height={y1-y0} fill="var(--tui-line)" opacity=".65"/>:null)}
+{has('deadline-fills')&&<g><rect x={x0} y={y0} width={x(5)-x0} height={y1-y0} fill="var(--tui-success)" opacity=".17"/><rect x={x(5)} y={y0} width={x1-x(5)} height={y1-y0} fill="var(--tui-warning)" opacity=".25"/></g>}
+{has('deadline','deadline-fills')&&<g><path d={'M'+x(5)+' '+y0+'V'+y1} stroke="var(--tui-warning)" stroke-dasharray="3 2"/><text x={x(5)-5} y="13" text-anchor="end" fill="var(--tui-fg)" font-size="9">Deadline</text></g>}
+{has('grid')&&<g>{[20,40,60,80].map(v=><path d={'M'+x0+' '+y(v)+'H'+x1} stroke="var(--tui-line)"/>)}{rows.map((_,i)=><path d={'M'+x(i)+' '+y0+'V'+y1} stroke="var(--tui-line)"/>)}</g>}
+{has('bands')&&<path d={line(bounds(35,61))+'Z'} fill="var(--tui-success)" opacity=".3"/>}
+{has('band-range','band-ranges','band-fill','band-fade')&&<path d={line([...points(3),...points(2).reverse()])+'Z'} fill={has('band-fill')?'url(#'+uid+'-hatch)':has('band-fade')?'url(#'+uid+'-fade)':'var(--tui-accent)'} fill-opacity={has('band-fill','band-fade')?1:.24}/>}
+{has('band-ranges','band-fill')&&<path d={line([...points(2),...points(1).reverse()])+'Z'} fill="var(--tui-success)" fill-opacity=".32"/>}
+{has('band-edges')&&[2,3].map(col=><path d={line(points(col))} stroke="var(--tui-warning)" stroke-dasharray="3 2" fill="none"/>)}
+<path d={'M'+x0+' '+y0+'V'+y1+'H'+x1} fill="none" stroke="var(--tui-muted)"/>
+<text x="32" y={y0+4} text-anchor="end" fill="var(--tui-fg)" font-size="9">{rightBound}</text><text x="32" y={y1+4} text-anchor="end" fill="var(--tui-fg)" font-size="9">{leftBound}</text>
+{has('dual')&&<g><path d={'M'+x1+' '+y0+'V'+y1} stroke="var(--tui-muted)"/><text x="358" y={y0+4} text-anchor="end" fill="var(--tui-fg)" font-size="9">{duration}</text><text x="358" y={y1+4} text-anchor="end" fill="var(--tui-fg)" font-size="9">0</text></g>}
+{has('threshold')&&<g><path d={'M'+x0+' '+y(52)+'H'+x1} stroke="var(--tui-warning)" stroke-dasharray="4 2"/><text x={x0+3} y={y(52)-4} fill="var(--tui-fg)" font-size="9">Threshold 52</text></g>}
+{has('dual','legend')&&<path d={line(points(2,has('dual')?1:0))} fill="none" stroke="var(--tui-success)" stroke-width="2" stroke-dasharray="3 2"/>}
+{has('glow')&&<path d={line(main)} fill="none" stroke="var(--tui-accent)" stroke-width="8" opacity=".22"/>}
+{has('pnl','pnl-legend')?<g>
+<path d={'M'+x0+' '+y(0)+'H'+x1} stroke="var(--tui-line)"/>
+{main.slice(1).map((p,i)=>{const prev=main[i], av=series[i], bv=series[i+1], ca=av<0?'var(--tui-warning)':'var(--tui-accent)', cb=bv<0?'var(--tui-warning)':'var(--tui-accent)';if(ca===cb)return <path d={segment(prev,p)} stroke={ca} fill="none" stroke-width="2"/>; const cross=[prev[0]+(p[0]-prev[0])*Math.abs(av)/(Math.abs(av)+Math.abs(bv)),y(0)] as const;
+return <g><path d={segment(prev,cross)} stroke={ca} stroke-width="2"/><path d={segment(cross,p)} stroke={cb} stroke-width="2"/></g>;})}
+</g>:has('projection')?<g><path d={line(main.slice(0,-2))} fill="none" stroke="var(--tui-accent)" stroke-width="2"/><path d={line(main.slice(-3))} fill="none" stroke="var(--tui-warning)" stroke-width="2" stroke-dasharray="5 3"/></g>:<path d={has('basic')?smooth(main):line(main)} fill="none" stroke="var(--tui-accent)" stroke-width="2" stroke-dasharray={has('dashed')?'6 4':undefined}/>}
+{has('trend')&&<path d={'M'+x0+' '+y(b)+'L'+x1+' '+y(b+m*latest)} stroke="var(--tui-fg)" stroke-dasharray="4 3" fill="none"/>}
+{has('points','markers')&&main.map(([xx,yy],i)=>has('markers')?(i===2||i===5?<g><rect x={xx-4} y={yy-4} width="8" height="8" fill="var(--tui-warning)"/><text x={xx-6} y={yy-7} text-anchor="end" fill="var(--tui-fg)" font-size="9">{i===2?'Review':'Release'}</text></g>:null):<circle cx={xx} cy={yy} r="3" fill="var(--tui-fg)"/>)}
+{rows.map(([label],i)=><text x={x(i)} y="137" text-anchor="middle" fill="var(--tui-fg)" font-size="9">{label}</text>)}
+</svg></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Line: Least-Squares Trend table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Line: Least-Squares Trend exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>

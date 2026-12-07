@@ -1,0 +1,27 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Wed", 26], ["Thu", 41], ["Fri", 34], ["Sat", 51], ["Sun", 61]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Day", "Jobs"];
+
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Line: Exact Data Table</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Inspect the source values in a semantic table with explicit units.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><p class="p-2">The table provides a readable non-graphical chart view. The first column identifies each date and the second contains the exact job count.</p></div>
+      <details open class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Line: Exact Data Table table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Line: Exact Data Table exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>

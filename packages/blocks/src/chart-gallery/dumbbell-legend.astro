@@ -1,0 +1,42 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Ingest", 28, 44], ["Queue", 51, 36], ["Index", 19, 29], ["Serve", 38, 51], ["Archive", 31, 31]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,12);
+const headings=["Service", "Baseline", "Current"];
+const vertical=false;
+const min=Math.min(0,...rows.flatMap(row=>row.slice(1).map(Number)));
+const max=Math.max(min+1,...rows.flatMap(row=>row.slice(1).map(Number)));
+const at=(n:number)=>(vertical?100:221)*(n-min)/(max-min);
+const valid=rows.filter(row=>row.length>=3).slice(0,6);
+const step=(vertical?300:116)/Math.max(valid.length,1);
+const positions=valid.map(([label,a=0,b=0],i)=>({label,a,b,band:(vertical?30:20)+step*(i+.5)}));
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Dumbbell Chart with Legend</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Compare baseline and current values across categories. Shared endpoints retain both symbols.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 166" class="block w-full font-mono">
+ <path d={vertical?'M28 128H337':'M100 17V146'} stroke="var(--tui-line)"/>
+ {positions.map(({a,b,label,band})=>{
+   const [x1,y1,x2,y2]=vertical?[band,128-at(a),band,128-at(b)]:[100+at(a),band,100+at(b),band];
+   return <g><line data-pair x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--tui-muted)" stroke-width="2"/>
+     <circle cx={x1} cy={y1} r="5.5" fill="var(--tui-accent)"/>
+     <rect x={x2-3} y={y2-3} width="6" height="6" fill="var(--tui-panel)" stroke="var(--tui-success)" stroke-width="1.4"/>
+     <text x={vertical?band:8} y={vertical?146:band+3} text-anchor={vertical?'middle':'start'} fill="var(--tui-fg)" font-size="9">{label}</text></g>;
+ })}
+ </svg> <p class="px-2 pb-1">● Baseline · □ Current.</p></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Dumbbell Chart with Legend table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Dumbbell Chart with Legend exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>

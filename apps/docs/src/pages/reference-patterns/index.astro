@@ -52,6 +52,7 @@ const choices = [
   {label: 'Dry run', href: '#dry-run'},
   {label: 'Schedule window', href: '#schedule-window'},
 ];
+const olderStudies = import.meta.glob('../../../../../packages/blocks/src/older-studies/*.astro',{eager:true,import:'default'});
 ---
 <SiteLayout title="Reference patterns · quesTUI" description="Original quesTUI implementations of disclosure, grouped action and resizable layout references.">
   <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
@@ -74,6 +75,7 @@ const choices = [
       {patterns.map(({ id, title, description, registry, reference, family }) => {
         const production = referenceProduction(id);
         const resource = referencePatternResource(id);
+        const ExactStudy = olderStudies['../../../../../packages/blocks/src/older-studies/'+id+'.astro'] as typeof import('../../../../../packages/blocks/src/older-studies/uiable-typography-h1.astro').default | undefined;
         const avatarRecipe = referenceAvatar(id);
         return (
         <section id={id} class="tui-widget min-w-0 scroll-mt-4" aria-labelledby={id + '-title'}>
@@ -105,7 +107,7 @@ const choices = [
               {id === 'actions-single-selection' && (
                 <SegmentedControl name="reference-run-mode" legend="Execution mode" value="dry" options={[{value: 'dry', label: 'Dry run'}, {value: 'scheduled', label: 'Scheduled'}, {value: 'now', label: 'Immediate'}]} />
               )}
-              {resource ? <PatternRulesStudy {id} /> : avatarRecipe ? <AvatarPatterns variant={avatarRecipe.variant} />
+              {ExactStudy ? <ExactStudy /> : resource ? <PatternRulesStudy {id} /> : avatarRecipe ? <AvatarPatterns variant={avatarRecipe.variant} />
                 : id.startsWith('panes-') ? <Panes id={id} />
                 : id.startsWith('nine-carousel-') ? <NineCarousel {id} />
                 : ['select','slider','tabs'].some(family => id.startsWith('nine-'+family+'-')) ? <NineUiChoices id={id.slice(5)} />

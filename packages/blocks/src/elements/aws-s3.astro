@@ -1,0 +1,19 @@
+---
+interface Props {
+  presentation?: 'icon' | 'labeled';
+  tone?: 'semantic' | 'monochrome';
+  label?: string;
+}
+const { presentation = 'labeled', tone = 'semantic', label = "Amazon S3" } = Astro.props;
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">{label}</h2></header>
+  <div class="tui-widget-body tui-flow"><figure class="tui-inline-flow min-w-0 border border-terminal-line bg-terminal-panel p-2" data-service-symbol="aws-s3">
+  <svg width="32" height="32" viewBox="0 0 24 24" role={presentation==='icon'?'img':undefined}
+    aria-label={presentation==='icon'?label:undefined} aria-hidden={presentation!=='icon'?'true':undefined}
+    class:list={['shrink-0', tone==='semantic'?'text-terminal-warning':'text-terminal-fg']}>
+    <path d="M5 6h14l-2 14H7L5 6Zm-1 0h16M7 9c0 2 10 2 10 0m-5-6v2m-3 9h6m-5 3h4" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="square" stroke-linejoin="miter" />
+  </svg>
+  {presentation==='labeled'&&<figcaption class="min-w-0 break-words"><strong>{label}</strong><br/><span class="text-terminal-muted">Object storage</span></figcaption>}
+</figure></div>
+</section>

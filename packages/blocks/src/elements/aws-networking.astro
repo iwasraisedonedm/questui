@@ -1,0 +1,52 @@
+---
+const services = [{"slug":"aws-api-gateway","title":"Amazon API Gateway","group":"networking","usage":"API gateway","path":"M3 8h5l4 4-4 4H3m18-8h-5l-4 4 4 4h5M12 4v4m0 8v4","color":"accent"},{"slug":"aws-appsync","title":"AWS AppSync","group":"networking","usage":"GraphQL synchronization","path":"M12 3l8 4v10l-8 4-8-4V7l8-4Zm0 0v18M4 7l16 10M4 17 20 7","color":"accent"},{"slug":"aws-cloudfront","title":"Amazon CloudFront","group":"networking","usage":"Content distribution","path":"M12 12m-4 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0M12 8V3m4 9h5m-9 4v5m-4-9H3M9 9 5 5m10 10 4 4","color":"accent"},{"slug":"aws-route53","title":"Amazon Route 53","group":"networking","usage":"Domain name routing","path":"M12 3v17m0-12H4l-2 2 2 2h8m0-5h8l2-2-2-2h-8m0 11h5l3 2-3 2h-5","color":"accent"},{"slug":"aws-vpc","title":"Amazon VPC","group":"networking","usage":"Private network boundary","path":"M3 3h18v18H3zM7 7h4v4H7zm6 6h4v4h-4zm-2-2 2 2M9 11v5m8-7h-4","color":"accent"}];
+const styles: Record<string,string> = {accent:'text-terminal-accent',success:'text-terminal-success',warning:'text-terminal-warning',danger:'text-terminal-danger'};
+---
+<tui-elements-aws-networking class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">AWS Networking</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Original quesTUI artwork; no AWS branding assets.</p>
+    <label class="grid gap-1">Filter services<input type="search" data-service-query class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+    <label class="tui-inline-flow"><input type="checkbox" data-service-tone/> Monochrome</label>
+    <p role="status" data-service-count>{services.length} services</p>
+    <ul class="grid min-w-0 gap-2 sm:grid-cols-2">
+      {services.map(row => <li class="min-w-0" data-service-card data-match={row.title+' '+row.group+' '+row.usage}>
+        <div class="tui-inline-flow min-w-0 border border-terminal-line bg-terminal-panel p-2">
+          <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" class:list={['shrink-0',styles[row.color]]} data-service-tone-class={styles[row.color]}>
+            <path d={row.path} fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="square" stroke-linejoin="miter"/>
+          </svg>
+          <p class="min-w-0 break-words"><strong>{row.title}</strong><br/><span class="text-terminal-muted">{row.usage}</span></p>
+        </div>
+      </li>)}
+    </ul>
+  </div>
+</tui-elements-aws-networking>
+<script>
+  class ServiceIndex extends HTMLElement {
+    connectedCallback() {
+      const query = this.querySelector<HTMLInputElement>('[data-service-query]');
+      const toggle = this.querySelector<HTMLInputElement>('[data-service-tone]');
+      const status = this.querySelector('[data-service-count]');
+      if (!query || !toggle || !status || this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+      const cards = [...this.querySelectorAll<HTMLElement>('[data-service-card]')];
+      query.addEventListener('input', () => {
+        const text = query.value.trim().toLowerCase();
+        let count = 0;
+        for (const card of cards) {
+          card.hidden = !(card.dataset.match ?? '').toLowerCase().includes(text);
+          if (!card.hidden) count++;
+        }
+        status.textContent = count ? count+(count===1?' service':' services') : 'No services match.';
+      });
+      toggle.addEventListener('change', () => {
+        for (const symbol of this.querySelectorAll<SVGElement>('[data-service-tone-class]')) {
+          const original = symbol.dataset.serviceToneClass;
+          if (original) symbol.classList.toggle(original,!toggle.checked);
+          symbol.classList.toggle('text-terminal-fg',toggle.checked);
+        }
+      });
+    }
+  }
+  if (!customElements.get('tui-elements-aws-networking')) customElements.define('tui-elements-aws-networking', ServiceIndex);
+</script>
