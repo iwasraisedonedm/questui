@@ -241,8 +241,8 @@ for (const { id, reference, registryUrl, screenshot } of tuiRs) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/tui-rs/' + id + '.astro' && content.trim()), id);
 }
 const chartGallery = items(byCategory.get('chart-gallery'));
-assert.equal(chartGallery.length, 176);
-assert.equal(new Set(chartGalleryRecipes.map(({ source }) => source)).size, 176);
+assert.equal(chartGallery.length, 188);
+assert.equal(new Set(chartGalleryRecipes.map(({ source }) => source)).size, 188);
 equalIds(chartGallery.map(({ id }) => id), chartGalleryRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('chart-gallery-')).map(({ name }) => name), chartGalleryRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of chartGallery) {
@@ -254,8 +254,8 @@ for (const { id, reference, registryUrl, screenshot } of chartGallery) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/chart-gallery/' + id + '.astro' && content.trim()), id);
 }
 const elements = items(byCategory.get('elements'));
-assert.equal(elements.length, 119);
-assert.equal(new Set(elementsRecipes.map(({ source }) => source)).size, 119);
+assert.equal(elements.length, 131);
+assert.equal(new Set(elementsRecipes.map(({ source }) => source)).size, 131);
 equalIds(elements.map(({ id }) => id), elementsRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('elements-')).map(({ name }) => name), elementsRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of elements) {
@@ -349,7 +349,7 @@ for (const {preview,registry:install,screenshot} of [...tuiRsCoverage.patterns,.
 }
 const nativeCharts=readJson('chart-gallery-coverage.json');
 assert.equal(nativeCharts.groups.length,45);
-assert.equal(nativeCharts.variants.length,152);
+assert.equal(nativeCharts.variants.length,164);
 
 const comparisonVariants = nativeCharts.variants.filter(({ slug }) => /^(beeswarm|dumbbell|waterfall)-/.test(slug));
 equalIds(comparisonVariants.map(({ slug }) => slug), [
@@ -359,6 +359,8 @@ equalIds(comparisonVariants.map(({ slug }) => slug), [
 ]);
 assert.equal(nativeCharts.variants.filter(({ slug }) => slug.startsWith('scatter-')).length,6);
 assert.equal(nativeCharts.variants.filter(({ slug }) => slug.startsWith('uncertainty-')).length,5);
+assert.equal(nativeCharts.variants.filter(({ slug }) => slug.startsWith('candlestick-')).length,6);
+assert.equal(nativeCharts.variants.filter(({ slug }) => slug.startsWith('ring-')).length,6);
 const chartExampleIds = new Set(nativeCharts.groups.flatMap(({examples})=>examples));
 for (const variant of nativeCharts.variants) {
   assert.ok(chartExampleIds.has(variant.slug),variant.slug);
@@ -378,7 +380,7 @@ assert.ok(cloudSymbols.every(({ slug, refs }) => slug.startsWith('aws-') && refs
 const elementsCoverage = readJson('elements-coverage.json');
 assert.equal(elementsCoverage.items.length, 360);
 assert.equal(new Set(elementsCoverage.items.map(({ id }) => id)).size, 360);
-assert.equal(elementsCoverage.items.filter(({ recipe }) => recipe).length, 160);
+assert.equal(elementsCoverage.items.filter(({ recipe }) => recipe).length, 172);
 equalIds(elementsCoverage.recipes.map(({ slug }) => slug), elementsRecipes.map(({ slug }) => slug));
 for (const { preview, registry: install, screenshot } of elementsCoverage.recipes) {
   local(preview); local(install); local(screenshot);
