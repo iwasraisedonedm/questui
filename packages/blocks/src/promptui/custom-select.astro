@@ -1,0 +1,99 @@
+---
+const items=[
+  ['Sweet bell','0','Mild'],['Banana','100','Mild'],['Poblano','1,000','Mild'],
+  ['Jalapeño','3,500','Medium'],['Aleppo','10,000','Medium'],['Tabasco','30,000','Hot'],
+  ['Malagueta','50,000','Hot'],['Habanero','100,000','Very hot'],['Red Savina','350,000','Very hot'],['Ghost pepper','855,000','Extreme'],
+];
+const id='promptui-peppers-'+crypto.randomUUID();
+---
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Custom Select</h2>
+  <p class="tui-type-meta text-terminal-muted">Search the fixture list and inspect four options per page. Heat readings are sample values, not cooking guidance.</p>
+  <promptui-peppers class="tui-flow block min-w-0">
+    <label hidden class="grid gap-1 text-xs">Find pepper
+      <input type="search" data-search class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2" />
+    </label>
+    <div class="grid gap-2 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <fieldset disabled class="grid gap-1 border border-terminal-line p-2">
+        <legend class="px-1 text-xs">Pepper choices</legend>
+        {items.map(([name,heat,band],i)=><label data-option data-name={name} data-heat={heat} data-band={band} hidden={i>=4} class="flex min-h-8 min-w-0 cursor-pointer items-center gap-2 px-2 py-1 has-checked:bg-terminal-raised">
+          <input type="radio" name={id} value={name} checked={i===0} class="accent-terminal-accent" />
+          <span class="min-w-0 break-words">{name}</span>
+        </label>)}
+        <p data-empty hidden class="p-2">No matching peppers.</p>
+      </fieldset>
+      <section class="grid content-start gap-2 border border-terminal-line bg-terminal-raised p-2" aria-label="Pepper details">
+        <p class="tui-type-label text-terminal-accent">DETAILS / FIXTURE</p>
+        <dl class="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 text-xs">
+          <dt>Pepper</dt><dd data-detail-name>{items[0][0]}</dd>
+          <dt>Heat</dt><dd data-detail-heat>{items[0][1]} SHU</dd>
+          <dt>Band</dt><dd data-detail-band>{items[0][2]}</dd>
+        </dl>
+      </section>
+    </div>
+    <div hidden class="tui-inline-flow" data-controls>
+      <button type="button" class="tui-dev-button min-h-8" data-prev>Previous page</button>
+      <button type="button" class="tui-dev-button min-h-8" data-next>Next page</button>
+      <span data-page class="text-terminal-muted">Page 1 of 3</span>
+      <button type="button" class="tui-dev-button min-h-8" data-choose>Choose pepper</button>
+    </div>
+    <p role="status" data-choice-status class="border-s border-terminal-accent bg-terminal-raised p-2">No pepper chosen.</p>
+  </promptui-peppers>
+</section>
+<script>
+  class PromptuiPeppers extends HTMLElement {
+    connectedCallback(){
+      if(this.dataset.ready)return;
+      const fields=this.querySelector('fieldset');
+      const query=this.querySelector<HTMLInputElement>('[data-search]'), searchLabel=query?.closest('label');
+      const rows=[...this.querySelectorAll<HTMLLabelElement>('[data-option]')];
+      const prev=this.querySelector<HTMLButtonElement>('[data-prev]'),next=this.querySelector<HTMLButtonElement>('[data-next]');
+      const choose=this.querySelector<HTMLButtonElement>('[data-choose]');
+      const controls=this.querySelector<HTMLElement>('[data-controls]'), empty=this.querySelector<HTMLElement>('[data-empty]');
+      const pageLabel=this.querySelector('[data-page]'),status=this.querySelector('[data-choice-status]');
+      if(!fields||!query||!searchLabel||!prev||!next||!choose||!controls||!empty||!pageLabel||!status)return;
+      this.dataset.ready='true';
+      const normalize=(s:string)=>s.normalize('NFKD').replace(/[\p{Diacritic}\s]/gu,'').toLowerCase();
+      const radio=(row:HTMLElement)=>row.querySelector<HTMLInputElement>('input')!;
+      let page=0, selection=rows[0];
+      const showDetail=()=>{
+        for(const key of ['name','heat','band']){
+          const el=this.querySelector('[data-detail-'+key+']');
+          const value=selection?.dataset[key];
+          if(el)el.textContent=value?value+(key==='heat'?' SHU':''):'Not selected';
+        }
+      };
+      const render=(announce=false)=>{
+        const matching=rows.filter(row=>normalize(row.dataset.name??'').includes(normalize(query.value)));
+        const pages=Math.ceil(matching.length/4);
+        page=Math.min(Math.max(0,page),Math.max(0,pages-1));
+        const visible=matching.slice(page*4,page*4+4);
+        if(!visible.includes(selection))selection=visible[0];
+        for(const row of rows){
+          row.hidden=!visible.includes(row);
+          radio(row).disabled=row.hidden;
+          radio(row).checked=row===selection;
+        }
+        showDetail();
+        prev.setAttribute('aria-disabled',String(page===0));
+        next.setAttribute('aria-disabled',String(page>=pages-1));
+        choose.setAttribute('aria-disabled',String(!selection));
+        empty.hidden=visible.length>0;
+        pageLabel.textContent=pages?'Page '+(page+1)+' of '+pages:'No pages';
+        if(announce)status.textContent=matching.length+' matches. '+pageLabel.textContent+'.';
+      };
+      query.addEventListener('input',()=>{page=0;render(true);});
+      fields.addEventListener('change',event=>{
+        if(event.target instanceof HTMLInputElement){const row=event.target.closest<HTMLLabelElement>('[data-option]');if(row){selection=row;showDetail();}}
+      });
+      prev.addEventListener('click',()=>{if(prev.getAttribute('aria-disabled')==='false'){page--;render(true);}});
+      next.addEventListener('click',()=>{if(next.getAttribute('aria-disabled')==='false'){page++;render(true);}});
+      choose.addEventListener('click',()=>{if(selection)status.textContent='Chosen: '+selection.dataset.name+'.';});
+      fields.disabled=false;searchLabel.hidden=false;controls.hidden=false;render();
+    }
+  }
+  if(!customElements.get('promptui-peppers'))customElements.define('promptui-peppers',PromptuiPeppers);
+</script>
+<style>
+  [data-controls] [aria-disabled="true"] { opacity:.65; cursor:not-allowed; }
+</style>

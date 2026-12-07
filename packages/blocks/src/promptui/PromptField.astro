@@ -1,0 +1,69 @@
+---
+type Props={kind:'number'|'spice'|'default'|'masked';title:string;label:string;hint:string;initial?:string};
+const {kind,title,label,hint,initial=''}=Astro.props;
+const id='promptui-field-'+crypto.randomUUID();
+const masked=kind==='masked';
+---
+<promptui-field class="tui-contract tui-flow block min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells data-kind={kind}>
+  <h2 class="tui-type-heading">{title}</h2>
+  <form class="tui-flow">
+    <label for={id} class="tui-type-label">{label}</label>
+    <p id={id+'-hint'} class="tui-type-meta text-terminal-muted">{hint}</p>
+    <div class="flex flex-wrap items-center gap-2 border border-terminal-line bg-terminal-raised p-2">
+      <span aria-hidden="true" class="text-terminal-accent">›</span>
+      <input id={id} disabled required data-answer type={masked?'password':'text'} inputmode={kind==='spice'||kind==='number'?'decimal':undefined} value={initial} autocomplete={masked?'new-password':'off'} spellcheck="false" maxlength={masked?96:48} aria-describedby={id+'-hint '+id+'-status'} class="min-h-8 min-w-0 flex-1 border border-terminal-control-line bg-terminal-bg px-2" />
+      <button type="submit" disabled class="tui-dev-button min-h-8">Accept</button>
+      <button type="reset" disabled class="tui-dev-button min-h-8">Reset</button>
+    </div>
+    <p id={id+'-status'} role="status" data-field-status class="border-s border-terminal-accent bg-terminal-raised p-2 text-xs">Ready for local input.</p>
+    <noscript><p class="text-terminal-muted">Enable JavaScript to validate this local example.</p></noscript>
+  </form>
+</promptui-field>
+<script>
+  class PromptuiField extends HTMLElement {
+    connectedCallback(){
+      if(this.dataset.ready)return;
+      const form=this.querySelector('form');
+      const input=this.querySelector<HTMLInputElement>('[data-answer]');
+      const status=this.querySelector('[data-field-status]');
+      if(!form||!input||!status)return;
+      this.dataset.ready='true';
+      const kind=this.dataset.kind;
+      const error=()=>{
+        const value=input.value.trim();
+        if(kind==='masked')return input.value.length<6?'Enter at least six sample characters.':'';
+        if(kind==='default')return value.length<3?'Enter at least three characters.':'';
+        const isDecimal=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value);
+        if(!isDecimal||!Number.isFinite(Number(value)))return 'Enter a finite number.';
+        return kind==='spice'&&(Number(value)<0||Number(value)>10)?'Choose a number from 0 through 10.':'';
+      };
+      const show=(message:string,invalid=false)=>{
+        status.textContent=message;
+        input.setAttribute('aria-invalid',String(invalid));
+        this.dataset.state=invalid?'invalid':'valid';
+      };
+      input.addEventListener('input',()=>{
+        const failure=error();
+        show(failure||'Valid input. Press Accept to continue.',Boolean(failure));
+      });
+      form.noValidate=true;
+      form.addEventListener('submit',event=>{
+        event.preventDefault();
+        const failure=error();
+        if(failure){show(failure,true);input.focus();return;}
+        if(kind==='masked'){
+          input.value='';
+          show('Sample accepted and cleared. The value is not displayed, saved or sent.');
+        }else show('Accepted: '+input.value.trim());
+      });
+      form.addEventListener('reset',()=>{input.removeAttribute('aria-invalid');status.textContent='Ready for local input.';delete this.dataset.state;});
+      input.disabled=false;
+      for(const button of form.querySelectorAll('button'))button.disabled=false;
+    }
+  }
+  if(!customElements.get('promptui-field'))customElements.define('promptui-field',PromptuiField);
+</script>
+<style>
+  [data-state="invalid"] [data-field-status] { border-color:var(--tui-danger); color:var(--tui-danger); }
+  [data-kind="spice"][data-state="valid"] [data-field-status] { border-color:var(--tui-success); color:var(--tui-success); }
+</style>

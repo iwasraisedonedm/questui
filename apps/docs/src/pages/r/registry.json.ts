@@ -1,3 +1,4 @@
+import { emitPromptuiRecipe, promptuiRecipes } from '../../lib/registry-promptui.mjs';
 import { emitWebTUIRecipe, webtuiRecipes } from '../../lib/registry-webtui.mjs';
 import { emitTermCNRecipe, termcnRecipes } from '../../lib/registry-termcn.mjs';
 import { emitSrclRecipe, srclRecipes } from '../../lib/registry-srcl.mjs';
@@ -78,6 +79,10 @@ export async function GET() {
     const item = await emitWebTUIRecipe(root, recipe, names);
     return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
   }));
+  const promptui = await Promise.all(promptuiRecipes.map(async (recipe) => {
+    const item = await emitPromptuiRecipe(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }));
   const items = [
     {
       name: 'theme',
@@ -114,6 +119,7 @@ export async function GET() {
     ...srcl,
     ...termcn,
     ...webtui,
+    ...promptui,
     ...illustrationPlates.map(illustrationPlateDescriptor),
     ...widgets,
   ];

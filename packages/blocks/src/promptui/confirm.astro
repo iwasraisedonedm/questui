@@ -1,0 +1,47 @@
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Confirm Prompt</h2>
+  <p class="tui-type-meta text-terminal-muted">Decide whether to clear a local draft. Nothing outside this specimen is affected.</p>
+  <promptui-confirm class="tui-flow block">
+    <div class="border border-terminal-line bg-terminal-raised p-2" data-draft>draft.txt / 01 unsaved note</div>
+    <button type="button" disabled data-open class="tui-dev-button min-h-8">Review clear request</button>
+    <dialog class="tui-dialog" aria-label="Clear local draft?">
+      <div class="tui-dialog__body tui-flow">
+        <p>Remove the sample draft from this preview?</p>
+        <form method="dialog" class="tui-inline-flow">
+          <button type="submit" value="keep" autofocus class="tui-dev-button min-h-8">Keep draft</button>
+          <button type="submit" value="clear" class="tui-dev-button min-h-8">Clear draft</button>
+        </form>
+      </div>
+    </dialog>
+    <button type="button" disabled data-restore class="tui-dev-button min-h-8">Restore draft</button>
+    <p role="status" class="border-s border-terminal-accent bg-terminal-raised p-2" data-status>No decision yet.</p>
+  </promptui-confirm>
+</section>
+<script>
+  class PromptuiConfirm extends HTMLElement {
+    connectedCallback(){
+      if(this.dataset.ready)return;
+      const open=this.querySelector<HTMLButtonElement>('[data-open]');
+      const restore=this.querySelector<HTMLButtonElement>('[data-restore]');
+      const dialog=this.querySelector('dialog');
+      const draft=this.querySelector<HTMLElement>('[data-draft]');
+      const status=this.querySelector('[data-status]');
+      if(!open||!restore||!dialog||!draft||!status)return;
+      this.dataset.ready='true';
+      open.disabled=false;
+      open.addEventListener('click',()=>{dialog.returnValue='keep';dialog.showModal();});
+      dialog.addEventListener('close',()=>{
+        const cleared=dialog.returnValue==='clear';
+        draft.hidden=cleared;
+        open.disabled=cleared;restore.disabled=!cleared;
+        status.textContent=cleared?'Sample draft cleared.':'Draft kept.';
+        (cleared?restore:open).focus();
+      });
+      restore.addEventListener('click',()=>{
+        draft.hidden=false;open.disabled=false;restore.disabled=true;open.focus();
+        status.textContent='Sample draft restored.';
+      });
+    }
+  }
+  if(!customElements.get('promptui-confirm'))customElements.define('promptui-confirm',PromptuiConfirm);
+</script>

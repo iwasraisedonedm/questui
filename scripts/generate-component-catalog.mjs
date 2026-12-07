@@ -108,6 +108,7 @@ writeFileSync(
     '- [SRCL Signal Desk](/catalog/srcl/)',
     '- [TermCN coverage and AI Session Workbench](/catalog/termcn/)',
     '- [WebTUI coverage and layout workbench](/catalog/webtui/)',
+    '- [Promptui native prompt and selector examples](/catalog/promptui/)',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',

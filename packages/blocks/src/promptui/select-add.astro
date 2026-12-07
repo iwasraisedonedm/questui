@@ -1,0 +1,55 @@
+---
+const editors=['Vim','Emacs','Sublime Text','VS Code','Helix'];
+---
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Select or Add</h2>
+  <p class="tui-type-meta text-terminal-muted">Choose a fixture editor, or add one to this session’s options.</p>
+  <promptui-select-add class="tui-flow block">
+    <form data-pick class="tui-flow">
+      <label class="grid gap-1 text-xs">Text editor
+        <select disabled class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2" data-editor>
+          {editors.map(editor=><option>{editor}</option>)}
+        </select>
+      </label>
+      <button disabled type="submit" class="tui-dev-button min-h-8">Choose editor</button>
+    </form>
+    <details hidden class="border border-terminal-line bg-terminal-raised p-2">
+      <summary class="min-h-8 cursor-pointer underline">Other editor</summary>
+      <form data-add class="tui-flow">
+        <label class="grid gap-1 text-xs">New editor
+          <input required maxlength="36" class="min-h-8 border border-terminal-control-line bg-terminal-bg px-2" />
+        </label>
+        <button type="submit" class="tui-dev-button min-h-8">Add to list</button>
+      </form>
+    </details>
+    <p role="status" data-status class="border-s border-terminal-accent bg-terminal-raised p-2">No editor chosen.</p>
+  </promptui-select-add>
+</section>
+<script>
+  class PromptuiSelectAdd extends HTMLElement {
+    connectedCallback(){
+      const select=this.querySelector<HTMLSelectElement>('[data-editor]');
+      const pick=this.querySelector<HTMLFormElement>('[data-pick]');
+      const add=this.querySelector<HTMLFormElement>('[data-add]');
+      const details=this.querySelector('details');
+      const input=add?.querySelector('input');
+      const button=pick?.querySelector('button');
+      const status=this.querySelector('[data-status]');
+      if(!select?.disabled||!pick||!add||!input||!details||!status||!button)return;
+      select.disabled=false;button.disabled=false;details.hidden=false;
+      pick.addEventListener('submit',event=>{event.preventDefault();status.textContent='Chosen: '+select.value+'.';});
+      add.addEventListener('submit',event=>{
+        event.preventDefault();
+        const label=input.value.trim();
+        if(!label){status.textContent='Enter an editor name.';input.focus();return;}
+        const prior=[...select.options].find(option=>option.value.toLowerCase()===label.toLowerCase());
+        if(!prior&&select.options.length>=20){status.textContent='The local list is full.';return;}
+        if(!prior)select.add(new Option(label,label));
+        select.value=prior?.value??label;
+        input.value='';details.open=false;select.focus();
+        status.textContent=prior?'Already listed: '+prior.value+'. Selected for review.':'Added '+label+'. Choose editor to confirm.';
+      });
+    }
+  }
+  if(!customElements.get('promptui-select-add'))customElements.define('promptui-select-add',PromptuiSelectAdd);
+</script>

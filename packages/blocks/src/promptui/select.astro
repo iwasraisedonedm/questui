@@ -1,0 +1,30 @@
+---
+const id='promptui-day-'+crypto.randomUUID();
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+---
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Day Select</h2>
+  <p class="tui-type-meta text-terminal-muted">Use a native selector to choose one day, then confirm the selection.</p>
+  <promptui-day class="tui-flow block">
+    <form class="tui-flow">
+      <div class="grid gap-2"><label for={id}>Day</label>
+        <select {id} disabled class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2">
+          {days.map(day=><option>{day}</option>)}
+        </select>
+      </div>
+      <button type="submit" disabled class="tui-dev-button min-h-8">Choose day</button>
+    </form>
+    <p role="status" class="border-s border-terminal-accent bg-terminal-raised p-2">No day chosen.</p>
+  </promptui-day>
+</section>
+<script>
+  class PromptuiDay extends HTMLElement {
+    connectedCallback(){
+      const form=this.querySelector('form'),select=this.querySelector('select'),button=this.querySelector('button'),status=this.querySelector('[role="status"]');
+      if(!form||!select?.disabled||!button||!status)return;
+      form.addEventListener('submit',event=>{event.preventDefault();status.textContent='Chosen: '+select.value;});
+      select.disabled=false;button.disabled=false;
+    }
+  }
+  if(!customElements.get('promptui-day'))customElements.define('promptui-day',PromptuiDay);
+</script>

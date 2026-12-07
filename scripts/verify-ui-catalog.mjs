@@ -1,3 +1,4 @@
+import { promptuiRecipes } from '../packages/blocks/src/promptui/catalog.mjs';
 import { webtuiRecipes } from '../packages/blocks/src/webtui/catalog.mjs';
 import { termcnRecipes } from '../packages/blocks/src/termcn/catalog.mjs';
 import { srclRecipes } from '../packages/blocks/src/srcl/catalog.mjs';
@@ -24,7 +25,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl', 'termcn', 'webtui'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl', 'termcn', 'webtui', 'promptui'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -207,6 +208,19 @@ for (const { id, reference, registryUrl, screenshot } of webtui) {
   const manifest = readJson(registryUrl.slice(1));
   assert.equal(manifest.meta.docsUrl, '/webtui/' + id + '/');
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/webtui/' + id + '.astro' && content.trim()), id);
+}
+const promptui = items(byCategory.get('promptui'));
+assert.equal(promptui.length, 8);
+assert.equal(new Set(promptuiRecipes.map(({ source }) => source)).size, 8);
+equalIds(promptui.map(({ id }) => id), promptuiRecipes.map(({ slug }) => slug));
+equalIds(registry.items.filter(({ name }) => name.startsWith('promptui-')).map(({ name }) => name), promptuiRecipes.map(({ resource }) => resource));
+for (const { id, reference, registryUrl, screenshot } of promptui) {
+  const recipe = promptuiRecipes.find(({ slug }) => slug === id);
+  assert.equal(reference, recipe.source);
+  assert.equal(screenshot, '/catalog-visuals/promptui/' + id + '.webp');
+  const manifest = readJson(registryUrl.slice(1));
+  assert.equal(manifest.meta.docsUrl, '/promptui/' + id + '/');
+  assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/promptui/' + id + '.astro' && content.trim()), id);
 }
 
 const htmlCache = new Map();
