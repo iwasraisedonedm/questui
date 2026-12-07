@@ -1,3 +1,4 @@
+import { chartGalleryRecipes } from '../registry-chart-gallery.mjs';
 import { tuiRsRecipes } from '../registry-tui-rs.mjs';
 import { promptuiRecipes } from '../registry-promptui.mjs';
 import { webtuiRecipes } from '../registry-webtui.mjs';
@@ -462,7 +463,7 @@ export const uiDirectories = [
   directory(
     'tui-rs',
     'tui-rs',
-    'Coverage of all 20 documented TuiRs components and two native CSS-first workbench recipes.',
+    'Six original tui-rs examples and ten reused Ratatui counterparts.',
     '/catalog/tui-rs/',
     tuiRsRecipes.map(({ slug, title, section, source, resource }) => ({
       id: slug,
@@ -470,6 +471,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/tui-rs/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'chart-gallery',
+    'Chart Gallery',
+    'Six original chart-gallery examples and ten reused Ratatui counterparts.',
+    '/catalog/chart-gallery/',
+    chartGalleryRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/chart-gallery/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),

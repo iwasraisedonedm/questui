@@ -1,3 +1,4 @@
+import { emitChartGalleryRecipe, chartGalleryRecipes } from '../../lib/registry-chart-gallery.mjs';
 import { emitTuiRsRecipe, tuiRsRecipes } from '../../lib/registry-tui-rs.mjs';
 import { emitPromptuiRecipe, promptuiRecipes } from '../../lib/registry-promptui.mjs';
 import { emitWebTUIRecipe, webtuiRecipes } from '../../lib/registry-webtui.mjs';
@@ -41,6 +42,7 @@ export function getStaticPaths() {
     ...webtuiRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...promptuiRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...tuiRsRecipes.map(({ resource: name }) => ({ params: { name } })),
+    ...chartGalleryRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...rockawayRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...textualWidgets.map(({ resource: name }) => ({ params: { name } })),
     ...terminalRecipes.map(({ resource: name }) => ({ params: { name } })),
@@ -116,6 +118,12 @@ export async function GET({ params }: { params: { name?: string } }) {
   if (tuiRs) {
     const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
     const manifest = await emitTuiRsRecipe(resolve(process.cwd(), '../../'), tuiRs, names);
+    return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
+  }
+  const chartGallery = chartGalleryRecipes.find(({ resource }) => resource === name);
+  if (chartGallery) {
+    const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
+    const manifest = await emitChartGalleryRecipe(resolve(process.cwd(), '../../'), chartGallery, names);
     return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
   }
   const rockaway = rockawayRecipes.find(({ resource }) => resource === name);

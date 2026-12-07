@@ -1,0 +1,21 @@
+---
+type Props = {title:string; description:string; headings:string[]; rows:(string | number)[][]};
+const {title,description,headings,rows}=Astro.props;
+---
+<section class="tui-contract tui-flow grid min-w-0 grid-cols-[minmax(0,1fr)] border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <header class="grid gap-1">
+    <h2 class="tui-type-heading">{title}</h2>
+    <p class="tui-type-meta text-terminal-muted">{description}</p>
+  </header>
+  <div class="min-w-0 border border-terminal-line bg-terminal-raised"><slot /></div>
+  <details class="min-w-0 border-t border-terminal-line pt-1">
+    <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+    <div class="min-w-0 overflow-auto" tabindex="0" role="region" aria-label={title+" data scroll area"}>
+      <table class="tui-table tui-table--compact w-full break-words">
+      <caption class="sr-only">{title} exact data</caption>
+      <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+      <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  </details>
+</section>
