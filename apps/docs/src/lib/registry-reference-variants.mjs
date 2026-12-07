@@ -95,12 +95,14 @@ import { reuiFileUploadPresets } from '../../../../packages/blocks/src/reference
 import { reuiAttachmentPresets } from '../../../../packages/blocks/src/reference-variants/reui-attachment-presets.mjs';
 import { reuiMenuDefaults, reuiNavigationPresets } from '../../../../packages/blocks/src/reference-variants/reui-navigation-presets.mjs';
 
+import { olderStudyRecipes, emitOlderStudy } from './registry-older-studies.mjs';
 import { extendedRecipes, emitExtendedVariant } from './registry-reference-extended.mjs';
 
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
 export const variantRecipes = [
   ...extendedRecipes,
+  ...olderStudyRecipes,
   ...reuiSelectAdvanced.map(preset=>({...preset,reuiSelect:true,advancedSelect:true,name:'variant-'+preset.id})),
   ...reuiSelectFoundations.map(preset=>({...preset,reuiSelect:true,name:'variant-'+preset.id})),
   ...reuiStepperGroups.map(preset=>({...preset,reuiStepper:true,grouped:true,name:'variant-'+preset.id})),
@@ -201,7 +203,7 @@ export function referenceVariantRegistry(id) {
   return recipe ? '/r/' + recipe.name + '.json' : undefined;
 }
 
-const patternIds = new Set(patternRulePresets.map(({id})=>id));
+const patternIds = new Set([...patternRulePresets, ...olderStudyRecipes].map(({id})=>id));
 /** @param {string} id */
 export function referencePatternResource(id) {
   if (!patternIds.has(id)) return undefined;
@@ -216,6 +218,7 @@ export function referenceVariantDescriptor(recipe) {
   const aspect = 'width' in recipe;
   const alert = 'key' in recipe;
   const keyboard = 'keyboard' in recipe;
+  const olderStudy = 'studyComponent' in recipe;
   const patternRule = 'patternRule' in recipe;
   const progress = 'progressLayout' in recipe;
   const spinner = 'spinnerLayout' in recipe;
@@ -291,11 +294,11 @@ export function referenceVariantDescriptor(recipe) {
   const hamurPeriod = 'hamurPeriod' in recipe;
   return {
     name: recipe.name,
-    title: recipe.title + ('extendedFamily' in recipe ? '' : aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay || reuiPopover || reuiMenu || reuiValue || reuiTemporal || reuiCalendar || reuiCommand || reuiField || reuiChart || reuiFilter || reuiProcess || reuiCascader || reuiColor || reuiSignature || reuiLayout || reuiItem || reuiAccessory || reuiArrange || reuiConversation || reuiQuestionnaire ? '' : ' separator composition'),
+    title: recipe.title + (olderStudy || 'extendedFamily' in recipe ? '' : aspect ? ' aspect-ratio frame' : alert ? ' notice' : keyboard || patternRule || progress || spinner || label || grid || delivery || hamurField || hamurChoice || hamurPicker || hamurPeriod || hamurDay || hamurNative || hamurFeedback || hamurPrimitive || hamurOverlay || hamurUtility || hamurText || hamurNavigation || hamurFile || hamurMenu || hamurHint || hamurWorkspace || hamurCloseout || reuiScroll || reuiNavigation || reuiAttachment || reuiFileUpload || reuiAvatar || reuiButton || reuiButtonGroup || reuiInput || reuiInputGroup || reuiBinary || reuiSingle || reuiStepper || reuiSelect || reuiCombo || reuiAuto || reuiBadge || reuiEmpty || reuiCrumb || reuiPagination || reuiToggle || reuiIconTile || reuiCode || reuiFrame || reuiCard || reuiTooltip || reuiSonner || reuiTable || reuiExpander || reuiVisual || reuiFileType || reuiOverlay || reuiPopover || reuiMenu || reuiValue || reuiTemporal || reuiCalendar || reuiCommand || reuiField || reuiChart || reuiFilter || reuiProcess || reuiCascader || reuiColor || reuiSignature || reuiLayout || reuiItem || reuiAccessory || reuiArrange || reuiConversation || reuiQuestionnaire ? '' : ' separator composition'),
     type: 'registry:block',
     categories: ['reference-variants'],
-    meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
-    description: 'extendedFamily' in recipe ? 'An installable Astro composition of the exact existing preview.' : aspect
+    meta: { docsUrl: delivery ? '/delivery-workbench/'+recipe.deliveryLayout+'/' : (patternRule || olderStudy ? '/reference-patterns/#' : '/reference-variants/#') + recipe.id },
+    description: olderStudy ? 'An exact native composition of the public reference-pattern preview.' : 'extendedFamily' in recipe ? 'An installable Astro composition of the exact existing preview.' : aspect
       ? 'A square-edged ' + recipe.width + ':' + recipe.height + ' frame for caller-provided media.'
       : alert ? 'A native notice layout with caller-owned labels, links and form actions.'
       : keyboard ? 'A native shortcut guide with caller-owned keys, search field or action.'
@@ -377,6 +380,7 @@ export function referenceVariantDescriptor(recipe) {
 
 /** @param {string} root @param {typeof variantRecipes[number]} recipe @param {Map<string,string>} names */
 export async function emitReferenceVariant(root, recipe, names) {
+  if ('studyComponent' in recipe) return emitOlderStudy(root, recipe, names, referenceVariantDescriptor(recipe));
   if ('extendedFamily' in recipe) return emitExtendedVariant(root, recipe, names, referenceVariantDescriptor(recipe));
   if ('reuiQuestionnaire' in recipe) {
     const descriptor=referenceVariantDescriptor(recipe),entry=descriptor.files[0];

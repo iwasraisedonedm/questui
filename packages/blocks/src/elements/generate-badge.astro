@@ -1,0 +1,96 @@
+---
+interface Props { initialLabel?: string; initialValue?: string }
+const { initialLabel = 'build', initialValue = 'passing' } = Astro.props;
+---
+<tui-elements-generate-badge class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Generate Badge</h2></header>
+  <div class="tui-widget-body tui-flow">
+    <p>Compose a status badge and download a PNG or JPEG. Text and images stay in this browser.</p>
+    <div class="grid gap-2 sm:grid-cols-2">
+      <label class="grid gap-1">Key<input data-badge-label type="text" value={initialLabel.slice(0,24)} maxlength="24" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+      <label class="grid gap-1">Value<input data-badge-value type="text" value={initialValue.slice(0,24)} maxlength="24" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+    </div>
+    <div class="tui-frame tui-cell-inset" role="img" aria-label={initialLabel + ': ' + initialValue} data-badge-preview>
+      <span aria-hidden="true" class="tui-inline-flow"><span data-label-text class="border-r border-terminal-line pe-2 break-all text-terminal-fg">{initialLabel}</span><strong data-value-text class="break-all text-terminal-success">{initialValue}</strong></span>
+    </div>
+    <label>Format <select data-badge-format class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2">
+      <option value="png">PNG</option><option value="jpeg">JPEG</option>
+    </select></label>
+    <button type="button" data-badge-export class="tui-action min-h-8 border border-terminal-control-line px-2">Download badge</button>
+    <p role="status" data-badge-status>Ready to export.</p>
+  </div>
+</tui-elements-generate-badge>
+<script>
+  class BadgeExport extends HTMLElement {
+    connectedCallback() {
+      const key = this.querySelector<HTMLInputElement>('[data-badge-label]');
+      const val = this.querySelector<HTMLInputElement>('[data-badge-value]');
+      const preview = this.querySelector('[data-badge-preview]');
+      const keyText = this.querySelector('[data-label-text]');
+      const valueText = this.querySelector('[data-value-text]');
+      const format = this.querySelector<HTMLSelectElement>('[data-badge-format]');
+      const button = this.querySelector<HTMLButtonElement>('[data-badge-export]');
+      const status = this.querySelector('[data-badge-status]');
+      if (!key || !val || !preview || !keyText || !valueText || !format || !button || !status || this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+      const labels = () => [key.value.trim() || 'key', val.value.trim() || 'value'] as const;
+      const update = () => {
+        const [left, right] = labels();
+        keyText.textContent = left;
+        valueText.textContent = right;
+        preview.setAttribute('aria-label', left + ': ' + right);
+      };
+      key.addEventListener('input', update);
+      val.addEventListener('input', update);
+      update();
+      button.addEventListener('click', () => {
+        const [left, right] = labels();
+        const styles = getComputedStyle(this);
+        const token = (name: string) => styles.getPropertyValue('--tui-' + name).trim();
+        const probe = document.createElement('canvas').getContext('2d');
+        if (!probe) { status.textContent = 'Image export is not available in this browser.'; return; }
+        probe.font = '24px monospace';
+        const seam = Math.ceil(probe.measureText(left).width) + 34;
+        const width = seam + Math.ceil(probe.measureText(right).width) + 34;
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', String(width)); svg.setAttribute('height', '52');
+        const add = (name: string, attrs: Record<string, string>, label?: string) => {
+          const node = document.createElementNS(ns, name);
+          for (const [n, v] of Object.entries(attrs)) node.setAttribute(n, v);
+          if (label) node.textContent = label;
+          svg.append(node);
+        };
+        add('rect', { width: String(width), height: '52', fill: token('panel') });
+        add('rect', { x: String(seam), width: String(width - seam), height: '52', fill: token('raised') });
+        add('path', { d: 'M' + seam + ' 0v52', stroke: token('line') });
+        add('text', { x: '17', y: '34', 'font-family': 'monospace', 'font-size': '24', fill: token('fg') }, left);
+        add('text', { x: String(seam + 17), y: '34', 'font-family': 'monospace', 'font-size': '24', fill: token('success') }, right);
+        const mime = format.value === 'jpeg' ? 'jpeg' : 'png';
+        const image = new Image();
+        const source = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml;charset=utf-8'}));
+        button.disabled = true;
+        const finish = (message: string) => { button.disabled = false; status.textContent = message; URL.revokeObjectURL(source); };
+        image.onerror = () => finish('Could not render the badge.');
+        image.onload = () => {
+          const canvas = probe.canvas;
+          canvas.width = width;
+          canvas.height = 52;
+          probe.drawImage(image, 0, 0);
+          canvas.toBlob(blob => {
+            if (!blob) { finish('Could not export the badge.'); return; }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'badge.' + mime;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            finish(mime.toUpperCase() + ' badge ready.');
+          }, 'image/' + mime, .92);
+        };
+        image.src = source;
+      });
+    }
+  }
+  if (!customElements.get('tui-elements-generate-badge')) customElements.define('tui-elements-generate-badge', BadgeExport);
+</script>

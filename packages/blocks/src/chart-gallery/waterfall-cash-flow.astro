@@ -1,0 +1,44 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Open", 0, 38, 1], ["Sales", 38, 62, 0], ["Wages", 62, 28, 0], ["Rent", 28, 12, 0], ["Capex", 12, -9, 0], ["Loan", -9, 10, 0], ["Close", 0, 10, 1]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,12);
+const headings=["Event", "From", "To", "Reported (1/0)"];
+const pairs=rows.filter(row=>row.length>=3).slice(0,8).map(([label,from=0,to=0,reported=0])=>({label,from,to,total:reported===1}));
+const low=Math.min(0,...pairs.flatMap(p=>[p.from,p.to]));
+const high=Math.max(low+1,...pairs.flatMap(p=>[p.from,p.to]));
+const y=(n:number)=>126-104*(n-low)/(high-low);
+const interval=306/Math.max(1,pairs.length);
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Cash Flow Waterfall Chart</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Follow signed movements between running balances. The example moves through an overdraft and ends at the closing balance.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 166" class="block w-full font-mono">
+ <path d={'M30 '+y(0)+'H338'} stroke="var(--tui-muted)" stroke-dasharray="2 2"/>
+ <text x="8" y={y(0)+3} fill="var(--tui-fg)" font-size="9">0</text>
+ {pairs.map(({label,from,to,total},i)=>{
+   const x=35+i*interval, top=Math.min(y(from),y(to));
+   const tone=total?'var(--tui-accent)':to>=from?'var(--tui-success)':'var(--tui-warning)';
+   return <g>
+     {i<pairs.length-1&&<path d={'M'+(x+interval*.55)+' '+y(to)+'h'+(interval*.45)} stroke="var(--tui-muted)" stroke-dasharray="2 2"/>}
+     <rect data-ledger-bar x={x} y={top} width={interval*.55} height={Math.max(1,Math.abs(y(to)-y(from)))} fill={total?tone:'none'} stroke={tone}/>
+     <text x={x+interval*.27} y={Math.max(13,top-4)} text-anchor="middle" font-size="8" fill="var(--tui-fg)">{total?to:(to>=from?'+':'')+(to-from)}</text>
+     <text x={x+interval*.27} y="145" text-anchor="middle" fill="var(--tui-fg)" font-size="8">{label}</text>
+   </g>;
+ })}
+ </svg> <p class="px-2 pb-1">Solid bar: reported balance · outlined bar: signed movement.</p></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Cash Flow Waterfall Chart table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Cash Flow Waterfall Chart exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>

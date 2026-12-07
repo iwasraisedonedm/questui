@@ -1,0 +1,69 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["London", 51.51, -0.13, 26], ["Paris", 48.86, 2.35, 16], ["Cairo", 30.04, 31.24, 34], ["Nairobi", -1.29, 36.82, 22], ["New York", 40.71, -74.01, 41], ["Tokyo", 35.68, 139.69, 29]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["City", "Latitude", "Longitude", "Volume"];
+const sized=false;
+const points=rows.filter(r=>r.length>=4).map(([label,lat=0,lon=0,volume=0])=>({label,lat,lon,volume}));
+const preset=JSON.stringify(points);
+const rings=Array.from({length:7},(_,i)=>i-3);
+---
+<tui-orthographic-default class="block min-w-0"><section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Globe: Fixed-Size Markers</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Inspect an orthographic globe. Turn its longitude with the keyboard. Fixed-size markers locate each city.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><div data-globe-data={preset} data-sized={sized?'1':'0'} class="tui-flow p-2">
+<label>Center longitude <input type="range" data-turn min="-180" max="180" step="15" value="0" /></label>
+<p role="status" data-globe-status>Center longitude: 0°. Visible points depend on hemisphere.</p>
+<svg aria-hidden="true" viewBox="0 0 360 160" class="block w-full font-mono">
+<circle cx="180" cy="80" r="66" stroke="var(--tui-accent)" fill="var(--tui-panel)"/>
+{rings.map(i=><ellipse cx="180" cy="80" rx={Math.max(1,Math.cos(i*Math.PI/7)*66)} ry="66" stroke="var(--tui-line)" fill="none"/>)}
+{rings.map(i=><path d={'M'+(180-Math.sqrt(4356-(i*17)**2))+' '+(80+i*17)+'H'+(180+Math.sqrt(4356-(i*17)**2))} stroke="var(--tui-line)"/>)}
+{points.map((point,i)=><g data-globe-node={i} visibility="hidden"><circle r="3" fill="var(--tui-success)"/><text x="6" y="-4" fill="var(--tui-fg)" font-size="8">{point.label}</text></g>)}
+</svg></div></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Globe: Fixed-Size Markers table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Globe: Fixed-Size Markers exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>
+</tui-orthographic-default>
+
+<script>
+class OrthographicView extends HTMLElement {
+ connectedCallback(){
+  const area=this.querySelector<HTMLElement>('[data-globe-data]');
+  const range=this.querySelector<HTMLInputElement>('[data-turn]');
+  const status=this.querySelector('[data-globe-status]');
+  if(!area||!range||!status||area.hasAttribute('data-ready'))return;
+  area.setAttribute('data-ready','');
+  const points=JSON.parse(area.dataset.globeData??'[]') as {label:string;lat:number;lon:number;volume:number}[];
+  const max=Math.max(1,...points.map(p=>p.volume)), rad=(deg:number)=>deg*Math.PI/180, tilt=rad(18);
+  const paint=()=>{
+   const longitude=Number(range.value), names:string[]=[];
+   for(const [i,node] of [...this.querySelectorAll<SVGGElement>('[data-globe-node]')].entries()){
+    const point=points[i]; if(!point)continue;
+    const lat=rad(point.lat),delta=rad(point.lon-longitude);
+    const near=Math.cos(tilt)*Math.cos(lat)*Math.cos(delta)+Math.sin(tilt)*Math.sin(lat);
+    node.setAttribute('visibility',near>=0?'visible':'hidden');
+    const x=180+66*Math.cos(lat)*Math.sin(delta), y=80-66*(Math.cos(tilt)*Math.sin(lat)-Math.sin(tilt)*Math.cos(lat)*Math.cos(delta));
+    node.setAttribute('transform','translate('+x+' '+y+')');
+    node.querySelector('circle')?.setAttribute('r',area.dataset.sized==='1'?String(9*Math.sqrt(point.volume/max)):'3');
+    if(near>=0)names.push(point.label);
+   }
+   status.textContent='Center longitude: '+longitude+'°. Visible: '+(names.join(', ')||'none')+'.';
+  };
+  range.addEventListener('input',paint);paint();
+ }
+}
+if(!customElements.get('tui-orthographic-default'))customElements.define('tui-orthographic-default',OrthographicView);
+</script>

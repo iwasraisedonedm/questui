@@ -1,0 +1,87 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Observation 1", 40], ["Observation 2", 42], ["Observation 3", 43], ["Observation 4", 43], ["Observation 5", 43], ["Observation 6", 44], ["Observation 7", 42], ["Observation 8", 45], ["Observation 9", 45], ["Observation 10", 45], ["Observation 11", 49], ["Observation 12", 54]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,12);
+const headings=["Observation", "Value"];
+const grouped=false, vertical=false;
+const values=rows.map(row=>Number(row[1]));
+const low=Math.floor((Math.min(0,...values)-1)/5)*5;
+const high=Math.ceil((Math.max(5,...values)+1)/5)*5;
+const small=values.length>0&&Math.min(...values)>0?Math.floor((Math.min(...values)-1)/5)*5:low;
+const length=vertical?106:278;
+const meter=(value:number)=>length*(value-small)/(high-small);
+const points:{ along:number; shift:number; state:number }[]=[];
+for(const [,value=0,group=0] of [...rows].sort((a,b)=>Number(a[1])-Number(b[1]))){
+ const along=meter(value);
+ const state=grouped&&group===1?1:0;
+ const base=grouped?(state===0?58:104):81;
+ let shift=base;
+ for(let i=0;i<=rows.length;i++){
+  shift=base+(i%2?1:-1)*Math.ceil(i/2)*10;
+  if(points.every(p=>Math.hypot(p.along-along,p.shift-shift)>=9.99))break;
+ }
+ points.push({along,shift,state});
+}
+const ticks=Array.from({length:5},(_,i)=>Math.round(small+(high-small)*i/4));
+---
+<tui-chart-beeswarm-loading class="block min-w-0">
+
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Beeswarm Loading State</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Each mark is one observation. Its measured position is exact; nearby marks spread sideways to avoid overlap.</p>
+    <div data-placeholder class="tui-frame tui-cell-inset tui-flow" aria-hidden="true">
+      <span class="block h-3 w-1/2 bg-terminal-control-line"></span>
+      <span class="block h-3 w-3/4 bg-terminal-control-line"></span>
+      <span class="block h-3 w-1/3 bg-terminal-control-line"></span>
+    </div>
+    <p role="status" data-status>Loading chart data. No values are shown.</p>
+    <button type="button" data-load class="tui-action min-h-8 border border-terminal-control-line px-2">Load sample data</button>
+    <noscript><p>Sample data requires JavaScript in this loading example.</p></noscript>
+    <div data-plot hidden class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 166" class="block w-full font-mono">
+ {ticks.map(t=>vertical
+   ?<g><path d={'M105 '+(133-meter(t))+'H252'} stroke="var(--tui-line)"/><text x="95" y={136-meter(t)} font-size="9" fill="var(--tui-fg)" text-anchor="end">{t}</text></g>
+   :<g><path d={'M'+(41+meter(t))+' 24V135'} stroke="var(--tui-line)"/><text x={41+meter(t)} y="150" font-size="9" fill="var(--tui-fg)" text-anchor="middle">{t}</text></g>)}
+ {points.map(({along,shift,state})=>{
+   const [x,y]=vertical?[180+shift-81,133-along]:[41+along,shift];
+   return state
+     ?<path data-observation d={'M'+x+' '+(y-4)+'l4 4-4 4-4-4Z'} fill="var(--tui-panel)" stroke="var(--tui-success)" stroke-width="1.3"/>
+     :<circle data-observation cx={x} cy={y} r="4" fill="var(--tui-accent)"/>;
+ })}
+ </svg></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Beeswarm Loading State table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Beeswarm Loading State exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>
+</tui-chart-beeswarm-loading>
+<script>
+  class Sample extends HTMLElement {
+    connectedCallback() {
+      const button=this.querySelector<HTMLButtonElement>('[data-load]');
+      const placeholder=this.querySelector<HTMLElement>('[data-placeholder]');
+      const plot=this.querySelector<HTMLElement>('[data-plot]');
+      const status=this.querySelector('[data-status]');
+      if(!button||!placeholder||!plot||!status||button.hasAttribute('data-ready'))return;
+      button.setAttribute('data-ready','');
+      button.addEventListener('click',()=>{
+        const waiting=plot.hidden;
+        placeholder.hidden=waiting;
+        plot.hidden=!waiting;
+        button.textContent=waiting?'Reset loading state':'Load sample data';
+        status.textContent=waiting?'Sample data loaded. Exact values are available.':'Loading chart data. No values are shown.';
+      });
+    }
+  }
+  if(!customElements.get('tui-chart-beeswarm-loading'))customElements.define('tui-chart-beeswarm-loading',Sample);
+</script>

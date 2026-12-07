@@ -1,0 +1,19 @@
+---
+interface Props {
+  presentation?: 'icon' | 'labeled';
+  tone?: 'semantic' | 'monochrome';
+  label?: string;
+}
+const { presentation = 'labeled', tone = 'semantic', label = "AWS CodePipeline" } = Astro.props;
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">{label}</h2></header>
+  <div class="tui-widget-body tui-flow"><figure class="tui-inline-flow min-w-0 border border-terminal-line bg-terminal-panel p-2" data-service-symbol="aws-codepipeline">
+  <svg width="32" height="32" viewBox="0 0 24 24" role={presentation==='icon'?'img':undefined}
+    aria-label={presentation==='icon'?label:undefined} aria-hidden={presentation!=='icon'?'true':undefined}
+    class:list={['shrink-0', tone==='semantic'?'text-terminal-accent':'text-terminal-fg']}>
+    <path d="M3 4h5v5H3zm6 7h5v5H9zm7 5h5v5h-5zM8 6h4v5m2 3h4v2" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="square" stroke-linejoin="miter" />
+  </svg>
+  {presentation==='labeled'&&<figcaption class="min-w-0 break-words"><strong>{label}</strong><br/><span class="text-terminal-muted">Continuous delivery</span></figcaption>}
+</figure></div>
+</section>

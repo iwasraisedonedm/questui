@@ -1,0 +1,23 @@
+---
+interface Props { heading?: string }
+const { heading = "Palette: Zenburn" } = Astro.props;
+const colors = {"bg":"#3f3f3f","panel":"#454545","raised":"#4c4c4a","fg":"#dcdccc","muted":"#c1c1c1","line":"#9f9f9f","control-line":"#9f9f9f","focus":"#f0dfaf","accent":"#93e0e3","success":"#b2c5b2","warning":"#f0dfaf","danger":"#deb9b9"};
+const style = Object.fromEntries(Object.entries(colors).map(([role,color])=>['--tui-'+role,color]));
+---
+<section aria-label={heading} style={style} class="tui-widget min-w-0 bg-terminal-bg text-terminal-fg">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">{heading}</h2></header>
+  <div class="tui-widget-body tui-flow bg-terminal-panel">
+    <p>Primary workspace content</p>
+    <p class="text-terminal-muted">Secondary operator note</p>
+    <div class="tui-inline-flow">
+      <strong class="text-terminal-accent">[ INFO ]</strong>
+      <strong class="text-terminal-success">[ READY ]</strong>
+      <strong class="text-terminal-warning">[ WAIT ]</strong>
+      <strong class="text-terminal-danger">[ ERROR ]</strong>
+    </div>
+    <label class="grid gap-1">Local example field
+      <input type="text" value="snapshot" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2 text-terminal-fg" />
+    </label>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Scoped palette · original browser specimen</footer>
+</section>

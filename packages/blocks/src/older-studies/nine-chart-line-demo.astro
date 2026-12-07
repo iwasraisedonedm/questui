@@ -1,0 +1,9 @@
+---
+import SeriesChart from '../../../ui/src/components/SeriesChart.astro';
+const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+const volume = [44, 51, 48, 63, 72, 81];
+const trend = volume.map((value, i) => ({ label: month[i], value }));
+const cost = [27, 30, 31, 37, 44, 42];
+const series = trend.map(({ label, value }, i) => ({ label, values: { active: value, returning: cost[i] } }));
+---
+<SeriesChart label="Monthly client growth" series={[{key:"active",label:"Active"},{key:"returning",label:"Returning"}]} data={series} inspect />

@@ -1,3 +1,4 @@
+import { olderStudyRecipes } from '../apps/docs/src/lib/registry-older-studies.mjs';
 import { extendedRecipes } from '../apps/docs/src/lib/registry-reference-extended.mjs';
 import { elementsRecipes } from '../packages/blocks/src/elements/catalog.mjs';
 import { chartGalleryRecipes } from '../packages/blocks/src/chart-gallery/catalog.mjs';
@@ -188,8 +189,8 @@ for (const { id, reference, registryUrl, screenshot } of srcl) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/srcl/' + id + '.astro' && content.trim()), id);
 }
 const termcn = items(byCategory.get('termcn'));
-assert.equal(termcn.length, 29);
-assert.equal(new Set(termcnRecipes.map(({ source }) => source)).size, 29);
+assert.equal(termcn.length, 80);
+assert.equal(new Set(termcnRecipes.map(({ source }) => source)).size, 80);
 equalIds(termcn.map(({ id }) => id), termcnRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('termcn-')).map(({ name }) => name), termcnRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of termcn) {
@@ -240,8 +241,8 @@ for (const { id, reference, registryUrl, screenshot } of tuiRs) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/tui-rs/' + id + '.astro' && content.trim()), id);
 }
 const chartGallery = items(byCategory.get('chart-gallery'));
-assert.equal(chartGallery.length, 140);
-assert.equal(new Set(chartGalleryRecipes.map(({ source }) => source)).size, 140);
+assert.equal(chartGallery.length, 165);
+assert.equal(new Set(chartGalleryRecipes.map(({ source }) => source)).size, 165);
 equalIds(chartGallery.map(({ id }) => id), chartGalleryRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('chart-gallery-')).map(({ name }) => name), chartGalleryRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of chartGallery) {
@@ -253,8 +254,8 @@ for (const { id, reference, registryUrl, screenshot } of chartGallery) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/chart-gallery/' + id + '.astro' && content.trim()), id);
 }
 const elements = items(byCategory.get('elements'));
-assert.equal(elements.length, 50);
-assert.equal(new Set(elementsRecipes.map(({ source }) => source)).size, 50);
+assert.equal(elements.length, 119);
+assert.equal(new Set(elementsRecipes.map(({ source }) => source)).size, 119);
 equalIds(elements.map(({ id }) => id), elementsRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('elements-')).map(({ name }) => name), elementsRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of elements) {
@@ -288,7 +289,24 @@ const local = (url) => {
 const termcnCoverage = readJson('termcn/coverage.json');
 assert.equal(termcnCoverage.registry.length,179);
 assert.equal(termcnCoverage.registry.filter(({registry})=>registry).length,179);
+assert.equal(termcnCoverage.registry.filter(({ screenshot }) => screenshot).length,179);
 assert.equal(termcnCoverage.examples.length,172);
+const themeRecipes = termcnRecipes.filter(({ section }) => section === 'Theme palettes');
+assert.equal(themeRecipes.length,42);
+for (const { slug, resource } of themeRecipes) {
+  const row = termcnCoverage.registry.find(({ id }) => id === slug);
+  assert.equal(row?.preview, '/termcn/' + slug + '/');
+  assert.equal(row?.registry, '/r/' + resource + '.json');
+  assert.equal(row?.screenshot, '/catalog-visuals/termcn/' + slug + '.webp');
+}
+const termcnFeedback = termcnRecipes.filter(({ section }) => section === 'Feedback examples');
+assert.equal(termcnFeedback.length,9);
+for (const { slug, resource } of termcnFeedback) {
+  const example = termcnCoverage.examples.find(({ id }) => id === slug);
+  assert.equal(example?.preview, '/termcn/' + slug + '/');
+  assert.equal(example?.registry, '/r/' + resource + '.json');
+  assert.equal(example?.screenshot, '/catalog-visuals/termcn/' + slug + '.webp');
+}
 const termcnGradients = termcnRecipes.filter(({ section }) => section === 'Visual examples');
 assert.equal(termcnGradients.length, 13);
 for (const { slug, resource } of termcnGradients) {
@@ -331,7 +349,14 @@ for (const {preview,registry:install,screenshot} of [...tuiRsCoverage.patterns,.
 }
 const nativeCharts=readJson('chart-gallery-coverage.json');
 assert.equal(nativeCharts.groups.length,45);
-assert.equal(nativeCharts.variants.length,116);
+assert.equal(nativeCharts.variants.length,141);
+
+const comparisonVariants = nativeCharts.variants.filter(({ slug }) => /^(beeswarm|dumbbell|waterfall)-/.test(slug));
+equalIds(comparisonVariants.map(({ slug }) => slug), [
+  'beeswarm-default', 'beeswarm-series', 'beeswarm-vertical', 'beeswarm-loading',
+  'dumbbell-default', 'dumbbell-legend', 'dumbbell-vertical', 'dumbbell-loading',
+  'waterfall-default', 'waterfall-subtotals', 'waterfall-cash-flow', 'waterfall-loading',
+]);
 const chartExampleIds = new Set(nativeCharts.groups.flatMap(({examples})=>examples));
 for (const variant of nativeCharts.variants) {
   assert.ok(chartExampleIds.has(variant.slug),variant.slug);
@@ -345,10 +370,13 @@ for (const {preview,registry:install,screenshot} of nativeCharts.groups) {
   local(install);
   local(screenshot);
 }
+const cloudSymbols = elementsRecipes.filter(({ section }) => section === 'Cloud service symbols');
+assert.equal(cloudSymbols.length,47);
+assert.ok(cloudSymbols.every(({ slug, refs }) => slug.startsWith('aws-') && refs.length === 1 && refs[0] === slug));
 const elementsCoverage = readJson('elements-coverage.json');
 assert.equal(elementsCoverage.items.length, 360);
 assert.equal(new Set(elementsCoverage.items.map(({ id }) => id)).size, 360);
-assert.equal(elementsCoverage.items.filter(({ recipe }) => recipe).length, 91);
+assert.equal(elementsCoverage.items.filter(({ recipe }) => recipe).length, 160);
 equalIds(elementsCoverage.recipes.map(({ slug }) => slug), elementsRecipes.map(({ slug }) => slug));
 for (const { preview, registry: install, screenshot } of elementsCoverage.recipes) {
   local(preview); local(install); local(screenshot);
@@ -361,6 +389,19 @@ for (const { id, name } of extendedRecipes) {
   const manifest = readJson(study.install.slice(1));
   assert.equal(manifest.meta.docsUrl, study.preview, id);
   assert.ok(manifest.files.length >= 2 && manifest.files[0].content.trim(), id);
+}
+const olderPatterns = readJson('reference-patterns.json').patterns;
+assert.equal(olderStudyRecipes.length,14);
+assert.equal(olderPatterns.filter(({resource})=>resource).length,20);
+for (const {id,name} of olderStudyRecipes) {
+  const study = olderPatterns.find(row=>row.id === id);
+  assert.equal(study?.resource?.registry,'/r/'+name+'.json',id);
+  assert.equal(study?.resource?.screenshot,'/catalog-visuals/reference-production/'+id+'.webp',id);
+  local(study.resource.registry); local(study.resource.screenshot);
+  const manifest=readJson(study.resource.registry.slice(1));
+  assert.equal(manifest.meta.docsUrl,'/reference-patterns/#'+id,id);
+  assert.equal(manifest.files.length,2,id);
+  assert.ok(manifest.files[0].content.trim(),id);
 }
 const entries = new Map();
 const screenshots = new Set();
