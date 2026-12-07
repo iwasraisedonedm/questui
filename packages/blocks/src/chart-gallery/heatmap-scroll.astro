@@ -1,0 +1,113 @@
+---
+interface Props { counts?: number[]; start?: string }
+const mode: string = 'scroll';
+const weekdays=mode==='weekdays';
+const scroll=mode==='scroll';
+const quarters=mode==='quarters';
+const loading=mode==='loading';
+const gradient=mode==='gradient-legend';
+const dots=mode==='dots';
+const pattern=mode==='patterns';
+const separators=mode.startsWith('separators-');
+const dash=mode==='separators-dashed';
+const activeScale=mode==='active-scale';
+const weeks=scroll?28:quarters?14:12;
+const { counts,start }=Astro.props;
+const startValue=typeof start==='string'&&/^20\d\d-\d\d-\d\d$/.test(start)?Date.parse(start+'T00:00:00Z'):NaN;
+const beginning=Number.isFinite(startValue)?startValue:Date.UTC(2026,2,2);
+const first=new Date(beginning);
+const monday=beginning-((first.getUTCDay()+6)%7)*86400000;
+const labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const dayFormatter=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const monthFormatter=new Intl.DateTimeFormat('en',{month:'short',timeZone:'UTC'});
+const origin=weekdays?44:18;
+const pitch=18;
+const boxes=Array.from({length:weeks*7},(_,i)=>{
+ const day=i%7,week=Math.floor(i/7),date=new Date(monday+i*86400000);
+ const input=counts?.[i];
+ const number=typeof input==='number'&&Number.isFinite(input)?Math.min(100000,Math.max(0,Math.round(input))):Math.max(0,(i*23+week*7)%36-8-(day>=5?13:0));
+ return {i,day,week,date,number,label:dayFormatter.format(date),x:origin+week*pitch,};
+}).filter(d=>!weekdays||d.day<5);
+const max=Math.max(1,...boxes.map(d=>d.number));
+const extent=origin+weeks*pitch+12;
+const legend=['None','Low','Medium','High','Peak'];
+const scale=(number:number)=>number===0?0:Math.min(4,Math.ceil(4*number/max));
+const tone=(number:number)=>number===0?'var(--tui-raised)':`color-mix(in srgb,var(--tui-accent) ${gradient?Math.max(14,number/max*100):26+scale(number)*17}%,var(--tui-raised))`;
+const patternId='activity-'+crypto.randomUUID();
+const lookup=boxes[0];
+const cols=boxes.filter(d=>d.day===0).filter((d,i,a)=>i===0||d.date.getUTCMonth()!==a[i-1]?.date.getUTCMonth());
+const cellY=(day:number)=>29+day*pitch;
+---
+<tui-chart-heatmap-scroll class="block min-w-0">
+<section class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Scrollable Heatmap</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Keyboard-focusable horizontal scrolling exposes 28 full weeks without shrinking the calendar cells.</p>
+  {loading&&<>
+   <div data-loading-skeleton aria-hidden="true" class="tui-frame tui-cell-inset tui-flow"><span class="block h-3 w-1/2 bg-terminal-control-line"></span><span class="block h-3 w-3/4 bg-terminal-control-line"></span><span class="block h-3 w-1/3 bg-terminal-control-line"></span></div>
+   <p role="status" data-loading-status>Waiting for activity data.</p>
+   <button type="button" data-load class="tui-action min-h-8 border border-terminal-control-line px-2">Load activity</button>
+  </>}
+  <div data-result hidden={loading} class="tui-flow min-w-0">
+   <div class="tui-inline-flow items-center">
+    <label>Inspect day <select data-day class="min-h-8 border border-terminal-control-line bg-terminal-raised px-1">{boxes.map(({i,label,number})=><option value={String(i)}>{label} · {number}</option>)}</select></label>
+    <p data-reading aria-live="polite">{lookup?.label}: {lookup?.number} events</p>
+   </div>
+   <div data-heatmap-scroll tabindex={scroll?0:undefined} role={scroll?'region':undefined} aria-label={scroll?'Scrollable calendar':undefined} class:list={['min-w-0 border border-terminal-line bg-terminal-raised',scroll&&'overflow-x-auto']}>
+    <svg aria-hidden="true" viewBox={`0 0 ${extent} ${weekdays?128:166}`} class:list={['block font-mono',scroll?'min-w-max':'w-full']} width={scroll?extent:undefined}>
+     {pattern&&<defs><pattern id={patternId} width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 4L4 0M3 5L5 3" fill="none" stroke="var(--tui-fg)" stroke-opacity=".55"/></pattern></defs>}
+     {cols.map(({date,x})=><text x={x} y="19" fill="var(--tui-fg)" font-size="10">{quarters?`Q${Math.floor(date.getUTCMonth()/3)+1} · ${monthFormatter.format(date)}`:monthFormatter.format(date)}</text>)}
+     {weekdays&&labels.slice(0,5).map((v,i)=><text x="6" y={cellY(i)+11} fill="var(--tui-fg)" font-size="10">{v}</text>)}
+     {separators&&cols.slice(1).map(({x})=><path data-separator d={`M${x-2} 25V156`} fill="none" stroke="var(--tui-fg)" stroke-dasharray={dash?'3 3':undefined}/>)}
+     {boxes.map(({i,day,number,label,x})=><g data-cell data-index={i} data-count={number} data-label={label} data-level={scale(number)}>
+      <rect data-outline x={x+1} y={cellY(day)} width="14" height="14" fill={dots?'var(--tui-raised)':tone(number)} stroke="var(--tui-line)"/>
+      {dots&&number>0&&<circle cx={x+8} cy={cellY(day)+7} r={Math.max(1.5,6*Math.sqrt(number/max))} fill="var(--tui-accent)" />}
+      {pattern&&number>0&&<rect x={x+1} y={cellY(day)} width="14" height="14" fill={`url(#${patternId})`} opacity={scale(number)/4}/>}
+     </g>)}
+    </svg>
+   </div>
+   {gradient&&<div aria-label={`Activity scale, zero through ${max} events`} class="tui-flow"><div class="h-3 border border-terminal-line" style="background:linear-gradient(90deg,var(--tui-raised),var(--tui-accent))"></div><p>0 events to {max} events</p></div>}
+   {activeScale&&<fieldset class="tui-inline-flow min-w-0"><legend>Activity level</legend>{legend.map((label,i)=><label class="inline-flex min-h-8 items-center gap-1"><input type="radio" name={patternId} value={i} data-scale/>{label}</label>)}<label class="inline-flex min-h-8 items-center gap-1"><input type="radio" name={patternId} value="all" data-scale checked/>All</label></fieldset>}
+   {!gradient&&!activeScale&&<p>Intensity: zero through {max} events. The day selector exposes every exact value.</p>}
+  </div>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original synthetic activity records, grouped in UTC.</footer>
+</section>
+</tui-chart-heatmap-scroll>
+<script>
+ class ActivityCalendar extends HTMLElement {
+  connectedCallback(){
+   const select=this.querySelector<HTMLSelectElement>('[data-day]');
+   const reading=this.querySelector<HTMLElement>('[data-reading]');
+   const cells=[...this.querySelectorAll<SVGGElement>('[data-cell]')];
+   if(!select||!reading||select.hasAttribute('data-ready'))return;
+   select.setAttribute('data-ready','');
+   const inspect=(index:string)=>{
+    const active=cells.find(cell=>cell.dataset.index===index);
+    if(!active)return;
+    select.value=index;
+    for(const cell of cells)cell.querySelector('[data-outline]')?.setAttribute('stroke',cell===active?'var(--tui-fg)':'var(--tui-line)');
+    reading.textContent=active.dataset.label+': '+active.dataset.count+' events';
+   };
+   select.addEventListener('change',()=>inspect(select.value));
+   for(const cell of cells)cell.addEventListener('pointerenter',()=>inspect(cell.dataset.index??''));
+   const filter=(level:string)=>{
+    for(const cell of cells)cell.setAttribute('opacity',level==='all'||cell.dataset.level===level?'1':'.24');
+   };
+   for(const input of this.querySelectorAll<HTMLInputElement>('[data-scale]'))input.addEventListener('change',()=>{if(input.checked)filter(input.value);});
+   const button=this.querySelector<HTMLButtonElement>('[data-load]');
+   const skeleton=this.querySelector<HTMLElement>('[data-loading-skeleton]');
+   const status=this.querySelector<HTMLElement>('[data-loading-status]');
+   const result=this.querySelector<HTMLElement>('[data-result]');
+   button?.addEventListener('click',()=>{
+    if(!skeleton||!status||!result)return;
+    const reveal=result.hidden;
+    result.hidden=!reveal;
+    skeleton.hidden=reveal;
+    button.textContent=reveal?'Reset loading state':'Load activity';
+    status.textContent=reveal?'Activity data loaded.':'Waiting for activity data.';
+   });
+  }
+ }
+ if(!customElements.get('tui-chart-heatmap-scroll'))customElements.define('tui-chart-heatmap-scroll',ActivityCalendar);
+</script>

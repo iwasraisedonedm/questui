@@ -358,7 +358,7 @@ for (const {preview,registry:install,screenshot} of [...tuiRsCoverage.patterns,.
 }
 const nativeCharts=readJson('chart-gallery-coverage.json');
 assert.equal(nativeCharts.groups.length,45);
-assert.equal(nativeCharts.variants.length,183);
+assert.equal(nativeCharts.variants.length,206);
 
 const comparisonVariants = nativeCharts.variants.filter(({ slug }) => /^(beeswarm|dumbbell|waterfall)-/.test(slug));
 equalIds(comparisonVariants.map(({ slug }) => slug), [
@@ -373,6 +373,9 @@ assert.equal(nativeCharts.variants.filter(({ slug }) => slug.startsWith('ring-')
 assert.equal(nativeCharts.variants.filter(({ slug }) => slug.startsWith('treemap-')).length,4);
 assert.equal(nativeCharts.variants.filter(({slug}) => slug.startsWith('radar-')).length,9);
 assert.equal(nativeCharts.variants.filter(({ slug }) => slug.startsWith('sunburst-')).length,6);
+for (const [prefix, expected] of [['gantt-',4],['violin-',4],['box-plot-',4],['heatmap-',11]]) {
+  assert.equal(nativeCharts.variants.filter(({ slug }) => slug.startsWith(prefix)).length, expected, prefix);
+}
 const chartExampleIds = new Set(nativeCharts.groups.flatMap(({examples})=>examples));
 for (const variant of nativeCharts.variants) {
   assert.ok(chartExampleIds.has(variant.slug),variant.slug);
