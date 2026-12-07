@@ -479,7 +479,7 @@ export const uiDirectories = [
   directory(
     'chart-gallery',
     'Chart Gallery',
-    '44 chart types and one tooltip pattern: 24 new recipes are indexed here, and 21 existing quesTUI examples join them in the full gallery.',
+    '44 chart types, one tooltip pattern, and 14 separate native variants. The full gallery includes 21 existing quesTUI examples.',
     '/catalog/chart-gallery/',
     chartGalleryRecipes.map(({ slug, title, section, source, resource }) => ({
       id: slug,

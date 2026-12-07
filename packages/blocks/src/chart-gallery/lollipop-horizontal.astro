@@ -1,0 +1,43 @@
+---
+interface Props { data?: (readonly [string, ...number[]])[] }
+const { data = [["Intake", 25], ["Design", 48], ["QA", 69], ["Live", 58]] } = Astro.props;
+const rows = data.filter(row=>row.length>1&&row.slice(1).every(Number.isFinite)).slice(0,8);
+const headings=["Category", "Value"];
+const horizontal=true;
+const min=Math.min(0,...rows.map(([,v])=>Number(v)));
+const max=Math.max(1,...rows.map(([,v])=>Number(v)));
+const percent=(v:number)=>(v-min)/(max-min);
+const x=(v:number)=>77+percent(v)*230;
+const y=(v:number)=>112-percent(v)*86;
+const lane=(i:number)=>29+i*94/Math.max(rows.length,1);
+const column=(i:number)=>65+i*238/Math.max(1,rows.length-1);
+---
+<section class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Lollipop Chart: Horizontal</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+    <p>Each category is one stem with a labeled endpoint.</p>
+    <div data-plot class="tui-flow min-w-0">
+      <div class="min-w-0 border border-terminal-line bg-terminal-raised"><svg aria-hidden="true" viewBox="0 0 360 145" class="block w-full font-mono">
+{horizontal?<path d={'M'+x(0)+' 10V124'} stroke="var(--tui-muted)"/>:<path d={'M40 '+y(0)+'H330'} stroke="var(--tui-muted)"/>}
+{rows.map(([label,value=0],i)=>{const tone=value<0?'var(--tui-warning)':'var(--tui-accent)';return horizontal?<g>
+<text x="70" y={lane(i)+3} text-anchor="end" fill="var(--tui-fg)" font-size="10">{label}</text>
+<line x1={x(0)} x2={x(value)} y1={lane(i)} y2={lane(i)} stroke={tone} stroke-width="2"/><circle cx={x(value)} cy={lane(i)} r="4" fill={tone}/>
+<text x={x(value)+9} y={lane(i)+3} fill="var(--tui-fg)" font-size="10">{value}</text></g>:<g>
+<text x={column(i)} y="135" text-anchor="middle" fill="var(--tui-fg)" font-size="9">{label}</text>
+<line x1={column(i)} x2={column(i)} y1={y(0)} y2={y(value)} stroke={tone} stroke-width="2"/><circle cx={column(i)} cy={y(value)} r="4" fill={tone}/>
+<text x={column(i)+7} y={y(value)+3} fill="var(--tui-fg)" font-size="10">{value}</text></g>;})}
+</svg></div>
+      <details class="min-w-0 border-t border-terminal-line pt-1">
+        <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+        <div tabindex="0" class="overflow-auto" role="region" aria-label="Lollipop Chart: Horizontal table scroll area">
+          <table class="tui-table tui-table--compact w-full break-words">
+            <caption class="sr-only">Lollipop Chart: Horizontal exact data</caption>
+            <thead><tr>{headings.map(heading=><th scope="col">{heading}</th>)}</tr></thead>
+            <tbody>{rows.map(([label,...values])=><tr><th scope="row">{label}</th>{values.map(value=><td>{value}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>

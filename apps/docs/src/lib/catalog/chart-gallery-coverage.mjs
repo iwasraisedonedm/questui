@@ -6,6 +6,10 @@ import { chartGalleryRecipes } from '../registry-chart-gallery.mjs';
 export const chartReference = 'https://www.shadcn.io/charts';
 const images = /** @type {Record<string,Record<string,string>>} */ (screenshots);
 const native = new Map(chartGalleryRecipes.map(recipe=>[recipe.slug,recipe]));
+export const chartVariants = chartGalleryRecipes.filter(recipe=>recipe.section==='Chart variants').map(recipe=>({
+  ...recipe, preview:'/chart-gallery/'+recipe.slug+'/', registry:'/r/'+recipe.resource+'.json',
+  screenshot:'/catalog-visuals/chart-gallery/'+recipe.slug+'.webp',
+}));
 const existing = new Map(catalog.components.map(row=>[row.slug,row]));
 export const chartGroups = inventory.map(group=>{
   if(group.kind==='native'){
@@ -20,5 +24,8 @@ export const chartGroups = inventory.map(group=>{
   return {...group,description:'Existing quesTUI '+row.name+' primitive and example.',preview:row.usageUrl,registry:row.registryUrl,screenshot};
 });
 export const chartCount = chartGroups.reduce((count,group)=>count+group.examples.length,0);
+const ids=new Set(chartGroups.flatMap(group=>group.examples));
+if(new Set(chartVariants.map(({slug})=>slug)).size!==chartVariants.length||chartVariants.some(({slug})=>!ids.has(slug)))
+  throw Error('Invalid native chart variant coverage');
 if(chartGroups.length!==45||chartCount!==331||new Set(chartGroups.flatMap(group=>group.examples)).size!==331)
   throw Error('Chart source snapshot changed unexpectedly');

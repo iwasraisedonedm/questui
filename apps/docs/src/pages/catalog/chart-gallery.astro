@@ -1,7 +1,8 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import CodeResource from '../../components/catalog/CodeResource.astro';
-import { chartCount, chartGroups, chartReference } from '../../lib/catalog/chart-gallery-coverage.mjs';
+import { chartCount, chartGroups, chartReference, chartVariants } from '../../lib/catalog/chart-gallery-coverage.mjs';
+const variants = new Map(chartVariants.map(variant=>[variant.slug,variant]));
 ---
 <SiteLayout title="Chart Gallery · UI catalog">
   <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
@@ -14,7 +15,7 @@ import { chartCount, chartGroups, chartReference } from '../../lib/catalog/chart
       <p class="tui-type-label text-terminal-accent">quesTUI / CHART LIBRARY</p>
       <h1 class="tui-type-page">Chart Gallery</h1>
       <p>44 chart types and one tooltip pattern with native Astro previews, screenshots, and copyable source.</p>
-      <p class="tui-type-meta text-terminal-muted">The {chartCount} source examples are indexed by type. Those links are references, not separate quesTUI implementations. Our gallery uses the shared Tailwind v4 theme, original fixtures, and exact-value alternatives.</p>
+      <p class="tui-type-meta text-terminal-muted">{chartVariants.length} of {chartCount} source examples have independent quesTUI implementations. The rest are marked not implemented. Our gallery uses the shared Tailwind v4 theme, original fixtures, and exact-value alternatives.</p>
     </header>
     <tui-chart-filter class="tui-flow block">
       <div data-filter-box hidden class="tui-frame tui-cell-inset tui-flow">
@@ -38,7 +39,16 @@ import { chartCount, chartGroups, chartReference } from '../../lib/catalog/chart
             <details class="min-w-0 border-t border-terminal-line pt-1">
               <summary class="min-h-8 cursor-pointer py-1 underline">{row.examples.length} source examples <span class="sr-only">for {row.title}</span></summary>
               <ul role="list" class="grid gap-1 text-xs">
-                {row.examples.map(id=><li><a class="break-words underline" href={'https://www.shadcn.io/examples/'+id}>{id}</a></li>)}
+                        {row.examples.map(id=>{
+                  const variant=variants.get(id);
+                  return <li class="border-b border-terminal-line pb-1">
+                    {variant?<>
+                      <a class="break-words underline text-terminal-accent" href={variant.preview}>{variant.title}</a>
+                      <span> · </span><a class="underline" href={variant.registry} aria-label={'Install '+variant.title}>Install</a>
+                      <span> · </span><a class="underline" href={variant.screenshot} aria-label={'Screenshot of '+variant.title}>Screenshot</a>
+                    </>:<><span>{id}</span> <span class="text-terminal-muted">(not implemented)</span></>}
+                  </li>;
+                })}
               </ul>
             </details>
           </div>
