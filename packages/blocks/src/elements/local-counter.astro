@@ -1,0 +1,26 @@
+---
+
+---
+<tui-el-local-counter class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Local Counter</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<div class="tui-inline-flow"><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Decrease</button><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Increase</button><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Reset</button></div><p role="status" data-status class="text-terminal-muted">Count: 12.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Increase, decrease, or reset a local integer.</footer>
+</tui-el-local-counter>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const output=this.querySelector('[data-status]');
+      if(!output) return;
+      let count=12;
+      const [down,up,reset]=this.querySelectorAll('button');
+      const set=(next:number)=>{count=next;output.textContent='Count: '+count+'.';};
+      down?.addEventListener('click',()=>set(count-1)); up?.addEventListener('click',()=>set(count+1));
+      reset?.addEventListener('click',()=>set(0));
+    }
+  }
+  if (!customElements.get('tui-el-local-counter')) customElements.define('tui-el-local-counter', ElementsRecipe);
+</script>

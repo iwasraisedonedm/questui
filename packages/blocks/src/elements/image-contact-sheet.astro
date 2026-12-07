@@ -1,0 +1,38 @@
+---
+
+---
+<tui-el-image-contact-sheet class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Image Contact Sheet</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Image file <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="min-h-8 w-full min-w-0 max-w-full" /></label>
+<img data-preview hidden class="max-h-64 max-w-full border border-terminal-line" alt="Selected local image" />
+<button type="button" data-act class="tui-action min-h-8 px-2 border border-terminal-control-line">Clear selection</button><p role="status" data-status class="text-terminal-muted">No image selected.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Choose a local image to preview and clear it without uploading.</footer>
+</tui-el-image-contact-sheet>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const input = this.querySelector<HTMLInputElement>('input'), image = this.querySelector<HTMLImageElement>('img');
+      const status = this.querySelector('[data-status]');
+      if(!input||!image||!status)return;
+      let local = '';
+      const release = () => { if(local) URL.revokeObjectURL(local); local=''; image.removeAttribute('src'); image.hidden=true; };
+      this.querySelector('button')?.addEventListener('click',()=>{release(); input.value=''; status.textContent='Selection cleared.';});
+      input.addEventListener('change',()=>{
+        release();
+        const file=input.files?.[0];
+        if(!file){status.textContent='No image selected.';return;}
+        if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>5_000_000){
+          status.textContent='Choose a PNG, JPEG, WebP, or GIF up to 5 MB.'; return;
+        }
+        local=URL.createObjectURL(file);image.src=local;image.hidden=false;
+        status.textContent='Preview available locally. No upload occurred.';
+      });
+      image.addEventListener('error',()=>{release();status.textContent='Could not read that image.';});
+    }
+  }
+  if (!customElements.get('tui-el-image-contact-sheet')) customElements.define('tui-el-image-contact-sheet', ElementsRecipe);
+</script>

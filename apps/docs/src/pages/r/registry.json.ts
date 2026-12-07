@@ -1,3 +1,4 @@
+import { emitElementsRecipe, elementsRecipes } from '../../lib/registry-elements.mjs';
 import { emitChartGalleryRecipe, chartGalleryRecipes } from '../../lib/registry-chart-gallery.mjs';
 import { emitTuiRsRecipe, tuiRsRecipes } from '../../lib/registry-tui-rs.mjs';
 import { emitPromptuiRecipe, promptuiRecipes } from '../../lib/registry-promptui.mjs';
@@ -93,6 +94,10 @@ export async function GET() {
     const item = await emitChartGalleryRecipe(root, recipe, names);
     return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
   }));
+  const elements = await Promise.all(elementsRecipes.map(async (recipe) => {
+    const item = await emitElementsRecipe(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }));
   const items = [
     {
       name: 'theme',
@@ -132,6 +137,7 @@ export async function GET() {
     ...promptui,
     ...tuiRs,
     ...chartGallery,
+    ...elements,
     ...illustrationPlates.map(illustrationPlateDescriptor),
     ...widgets,
   ];

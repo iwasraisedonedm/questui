@@ -111,6 +111,7 @@ writeFileSync(
     '- [Promptui native prompt and selector examples](/catalog/promptui/)',
     '- [tui-rs classic examples](/catalog/tui-rs/)',
     '- [Native chart gallery](/catalog/chart-gallery/)',
+    '- [Elements recipes and registry crosswalk](/catalog/elements/)',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',

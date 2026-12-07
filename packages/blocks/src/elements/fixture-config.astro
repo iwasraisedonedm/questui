@@ -1,0 +1,32 @@
+---
+
+---
+<tui-el-fixture-config class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Fixture Configuration</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<form data-config class="tui-flow">
+<label>Channel <select class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"><option>preview</option><option>local</option></select></label>
+<label>Record limit <input type="number" min="1" max="100" value="25" required class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2" /></label>
+<button class="tui-action min-h-8 px-2 border border-terminal-control-line">Update example</button>
+</form><pre data-value tabindex="0" aria-label="Configuration output" class="border border-terminal-line p-2 overflow-auto">CHANNEL=preview
+LIMIT=25</pre><p role="status" data-status class="text-terminal-muted">Sample values only.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Edit a local configuration with no secret fields.</footer>
+</tui-el-fixture-config>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const form=this.querySelector('form'), select=this.querySelector('select'), number=this.querySelector('input');
+      const value=this.querySelector('[data-value]'), status=this.querySelector('[data-status]');
+      form?.addEventListener('submit',event=>{
+        event.preventDefault();
+        if(!select||!number||!value||!status)return;
+        value.textContent='CHANNEL='+select.value+'\nLIMIT='+number.valueAsNumber;
+        status.textContent='Local configuration updated.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-fixture-config')) customElements.define('tui-el-fixture-config', ElementsRecipe);
+</script>

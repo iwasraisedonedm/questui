@@ -1,0 +1,28 @@
+---
+
+---
+<tui-el-document-preview class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Document Preview</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Page <select class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"><option value="notice">1 · Notice</option><option value="checklist">2 · Checklist</option></select></label>
+<article data-page="notice" class="tui-frame tui-cell-inset tui-flow"><h3>Release Notice</h3><p>The preview is ready for keyboard and mobile verification.</p></article>
+<article data-page="checklist" hidden class="tui-frame tui-cell-inset tui-flow"><h3>Release Checklist</h3><ol class="ps-4 list-decimal"><li>Open the preview.</li><li>Copy the Astro source.</li><li>Run the local build.</li></ol></article>
+<p role="status" data-status class="text-terminal-muted">Page 1 of 2.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Read two bundled text pages using a local page selector; no PDF parser.</footer>
+</tui-el-document-preview>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const select=this.querySelector('select'), output=this.querySelector('[data-status]');
+      const pages=[...this.querySelectorAll<HTMLElement>('[data-page]')];
+      select?.addEventListener('change',()=>{
+        for(const page of pages)page.hidden=page.dataset.page!==select.value;
+        if(output)output.textContent='Page '+(select.selectedIndex+1)+' of '+pages.length+'.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-document-preview')) customElements.define('tui-el-document-preview', ElementsRecipe);
+</script>

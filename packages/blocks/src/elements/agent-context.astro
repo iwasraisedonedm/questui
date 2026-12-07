@@ -1,0 +1,31 @@
+---
+
+---
+<tui-el-agent-context class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Agent Context</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Find a context record <input type="search" data-filter class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2" /></label>
+<div data-record="project"><details class="min-w-0 border border-terminal-line px-2"><summary class="min-h-8 cursor-pointer py-1">Project / app</summary><div class="pb-2"><code>docs-workbench</code> · active workspace</div></details></div>
+<div data-record="memory"><details class="min-w-0 border border-terminal-line px-2"><summary class="min-h-8 cursor-pointer py-1">Memory / preferred format</summary><div class="pb-2">Use short, source-backed release notes.</div></details></div>
+<div data-record="limits"><details class="min-w-0 border border-terminal-line px-2"><summary class="min-h-8 cursor-pointer py-1">Limits / budget</summary><div class="pb-2"><code>messages: 25</code> · <code>network: false</code></div></details></div>
+<p role="status" data-status class="text-terminal-muted">3 context records.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Filter and inspect structured workspace records.</footer>
+</tui-el-agent-context>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const input = this.querySelector<HTMLInputElement>('[data-filter]');
+      const output = this.querySelector('[data-status]');
+      const rows = [...this.querySelectorAll<HTMLElement>('[data-record]')];
+      input?.addEventListener('input', () => {
+        const term = input.value.trim().toLowerCase();
+        for(const row of rows) row.hidden = !row.textContent?.toLowerCase().includes(term);
+        if(output) output.textContent = rows.filter(row => !row.hidden).length + ' context records.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-agent-context')) customElements.define('tui-el-agent-context', ElementsRecipe);
+</script>

@@ -1,0 +1,28 @@
+---
+
+---
+<tui-el-license-display class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">License Display</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<p>License: <code data-key>•••• · •••• · ••••</code></p>
+<button type="button" class="tui-action min-h-8 px-2 border border-terminal-control-line" aria-pressed="false">Show sample license</button><p role="status" data-status class="text-terminal-muted">Sample hidden.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Toggle visibility of a non-secret example license.</footer>
+</tui-el-license-display>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const button=this.querySelector('button'), key=this.querySelector('[data-key]'), output=this.querySelector('[data-status]');
+      if(!button||!key||!output) return;
+      button.addEventListener('click',()=>{
+        const show=button.getAttribute('aria-pressed')==='false';
+        button.setAttribute('aria-pressed',String(show));
+        key.textContent=show?'DEMO-ONLY-0000':'•••• · •••• · ••••';
+        output.textContent=show?'Sample visible.':'Sample hidden.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-license-display')) customElements.define('tui-el-license-display', ElementsRecipe);
+</script>

@@ -1,0 +1,42 @@
+---
+
+---
+<tui-el-local-chat class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Local Chat</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<ol role="list" data-messages class="tui-flow max-h-64 overflow-y-auto" aria-label="Conversation"><li><strong>Guide:</strong> Type a note or insert a suggested action.</li></ol>
+<div class="tui-inline-flow"><button type="button" data-suggest class="tui-action min-h-8 px-2 border border-terminal-control-line">Summarize the release</button><button type="button" data-suggest class="tui-action min-h-8 px-2 border border-terminal-control-line">List open checks</button></div>
+<form class="tui-flow" data-compose><label>Message <textarea rows="2" required maxlength="400" class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"></textarea></label><button class="tui-action min-h-8 px-2 border border-terminal-control-line">Send locally</button></form>
+<p role="status" data-status class="text-terminal-muted">Ready.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Compose fixture messages with no model calls.</footer>
+</tui-el-local-chat>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const form = this.querySelector<HTMLFormElement>('form');
+      const field = this.querySelector('textarea');
+      const list = this.querySelector('[data-messages]');
+      const out = this.querySelector('[data-status]');
+      if(!form || !field || !list || !out) return;
+      for(const button of this.querySelectorAll<HTMLButtonElement>('[data-suggest]')) button.addEventListener('click', () => {
+        field.value = button.textContent?.trim() ?? ''; field.focus();
+      });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const value = field.value.trim();
+        if(!value) { out.textContent = 'Enter a message.'; return; }
+        const item = document.createElement('li');
+        item.className = 'break-words border-t border-terminal-line pt-1';
+        item.textContent = 'You: ' + value;
+        list.append(item);
+        list.scrollTop = list.scrollHeight;
+        field.value = ''; field.focus();
+        out.textContent = 'Message added locally. No model is connected.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-local-chat')) customElements.define('tui-el-local-chat', ElementsRecipe);
+</script>

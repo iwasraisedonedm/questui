@@ -1,3 +1,4 @@
+import { elementsRecipes } from '../registry-elements.mjs';
 import { chartGalleryRecipes } from '../registry-chart-gallery.mjs';
 import { tuiRsRecipes } from '../registry-tui-rs.mjs';
 import { promptuiRecipes } from '../registry-promptui.mjs';
@@ -448,7 +449,7 @@ export const uiDirectories = [
   directory(
     'promptui',
     'Promptui',
-    'Coverage of all 20 documented Promptui components and two native CSS-first workbench recipes.',
+    'Eight native prompt recipes covering confirmation, validation, editable defaults, masking, and selection.',
     '/catalog/promptui/',
     promptuiRecipes.map(({ slug, title, section, source, resource }) => ({
       id: slug,
@@ -478,7 +479,7 @@ export const uiDirectories = [
   directory(
     'chart-gallery',
     'Chart Gallery',
-    'Six original chart-gallery examples and ten reused Ratatui counterparts.',
+    '44 chart types and one tooltip pattern: 24 new recipes are indexed here, and 21 existing quesTUI examples join them in the full gallery.',
     '/catalog/chart-gallery/',
     chartGalleryRecipes.map(({ slug, title, section, source, resource }) => ({
       id: slug,
@@ -486,6 +487,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/chart-gallery/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'elements',
+    'Elements',
+    '40 native Astro recipes adapted from TryElements, with a complete registry crosswalk.',
+    '/catalog/elements/',
+    elementsRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/elements/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),

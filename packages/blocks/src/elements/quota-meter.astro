@@ -1,0 +1,31 @@
+---
+
+---
+<tui-el-quota-meter class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Quota and Cache</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<dl class="tui-flow"><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Cache</dt><dd class="break-words"><span data-cache>HIT · warm fixture</span></dd></div><div class="border-b border-terminal-line pb-1"><dt class="tui-type-label">Window</dt><dd class="break-words">10 local requests</dd></div></dl>
+<progress aria-label="Used requests" max="10" value="3" class="w-full accent-terminal-accent"></progress>
+<div class="tui-inline-flow"><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Use one request</button><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Reset window</button></div><p role="status" data-status class="text-terminal-muted">7 of 10 requests remaining.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Simulate consuming a bounded quota and resetting a cache.</footer>
+</tui-el-quota-meter>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const meter=this.querySelector('progress'), output=this.querySelector('[data-status]'), cache=this.querySelector('[data-cache]');
+      const [use,reset]=this.querySelectorAll('button');
+      if(!meter||!output||!cache) return;
+      const update=(next:number)=>{
+        meter.value=next;
+        cache.textContent=next===0?'MISS · cold fixture':'HIT · warm fixture';
+        output.textContent=(10-next)+' of 10 requests remaining.'+(next===10?' Limit reached.':'');
+      };
+      use?.addEventListener('click',()=>update(Math.min(10,meter.value+1)));
+      reset?.addEventListener('click',()=>update(0));
+    }
+  }
+  if (!customElements.get('tui-el-quota-meter')) customElements.define('tui-el-quota-meter', ElementsRecipe);
+</script>

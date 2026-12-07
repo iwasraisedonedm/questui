@@ -1,0 +1,29 @@
+---
+const agents = [['Index','Active','Build the search index'],['Audit','Waiting','Review a plan'],['Publish','Idle','No assigned job']];
+---
+<tui-el-agent-roster class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Agent Roster</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Filter by state <select class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2" data-filter><option>All</option><option>Active</option><option>Waiting</option><option>Idle</option></select></label>
+<ul role="list" class="tui-flow">
+{agents.map(([name,state,task])=><li data-state={state} class="border-b border-terminal-line pb-2"><strong>{name}</strong> · {state}<p>{task}</p></li>)}
+</ul><p role="status" data-status class="text-terminal-muted">3 agents.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Filter named agents by explicit state.</footer>
+</tui-el-agent-roster>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const select = this.querySelector<HTMLSelectElement>('[data-filter]');
+      const rows = [...this.querySelectorAll<HTMLElement>('[data-state]')];
+      const output = this.querySelector('[data-status]');
+      select?.addEventListener('change', () => {
+        for (const row of rows) row.hidden = select.value !== 'All' && row.dataset.state !== select.value;
+        if (output) output.textContent = rows.filter(row => !row.hidden).length + ' agents.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-agent-roster')) customElements.define('tui-el-agent-roster', ElementsRecipe);
+</script>

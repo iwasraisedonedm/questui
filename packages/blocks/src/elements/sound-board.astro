@@ -1,0 +1,43 @@
+---
+
+---
+<tui-el-sound-board class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Sound Board</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<div class="tui-inline-flow"><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Click</button><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Success</button><button type="button" data-choice class="tui-action min-h-8 px-2 border border-terminal-control-line">Error</button></div><p role="status" data-status class="text-terminal-muted">Audio off until a cue is selected.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Play three original synthesized cues on request; nothing autoplays.</footer>
+</tui-el-sound-board>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const output=this.querySelector('[data-status]');
+      const buttons=[...this.querySelectorAll('button')];
+      let audio: AudioContext|undefined;
+      let last=0;
+      const cues=[[450],[440,660],[240,180]];
+      buttons.forEach((button,index)=>button.addEventListener('click',async()=>{
+        const now=performance.now();
+        if(now-last<300&&last>0)return;
+        last=now;
+        try{
+          audio??=new AudioContext();
+          await audio.resume();
+          const start=audio.currentTime;
+          cues[index].forEach((frequency,i)=>{
+            const begin=start+i*0.085;
+            const tone=audio!.createOscillator(), gain=audio!.createGain();
+            tone.frequency.value=frequency; gain.gain.setValueAtTime(0.035,begin);
+            gain.gain.exponentialRampToValueAtTime(0.001,begin+0.08);
+            tone.connect(gain).connect(audio!.destination);
+            tone.start(begin);tone.stop(begin+0.085);
+          });
+          if(output)output.textContent=(button.textContent??'Cue')+' cue played.';
+        }catch{if(output)output.textContent='Audio is unavailable in this browser.';}
+      }));
+    }
+  }
+  if (!customElements.get('tui-el-sound-board')) customElements.define('tui-el-sound-board', ElementsRecipe);
+</script>

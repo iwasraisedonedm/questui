@@ -1,0 +1,27 @@
+---
+const lines=[['Info','Read 8 input records'],['Warn','One optional field omitted'],['Info','Rendered 8 fixtures']];
+---
+<tui-el-terminal-log class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Terminal Log</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Log level <select class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"><option>All</option><option>Info</option><option>Warn</option></select></label>
+<ol role="list" class="tui-flow">{lines.map(([level, text])=><li data-level={level} class="border-b border-terminal-line pb-1"><code>{level} · {text}</code></li>)}</ol>
+<p role="status" data-status class="text-terminal-muted">3 lines.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Local example · Filter local output by severity.</footer>
+</tui-el-terminal-log>
+<script>
+  class ElementsRecipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+const select=this.querySelector('select'), output=this.querySelector('[data-status]');
+      const rows=[...this.querySelectorAll<HTMLElement>('[data-level]')];
+      select?.addEventListener('change',()=>{
+        for(const row of rows) row.hidden=select.value!=='All'&&row.dataset.level!==select.value;
+        if(output) output.textContent=rows.filter(row=>!row.hidden).length+' lines.';
+      });
+    }
+  }
+  if (!customElements.get('tui-el-terminal-log')) customElements.define('tui-el-terminal-log', ElementsRecipe);
+</script>
