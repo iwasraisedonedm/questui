@@ -1,0 +1,47 @@
+---
+import Frame from './Frame.astro';
+import Input from '../../../ui/src/components/Input.astro';
+import Textarea from '../../../ui/src/components/Textarea.astro';
+import Tabs from '../../../ui/src/components/Tabs.astro';
+interface Props { mode:string; title:string; summary:string }
+const {mode,title,summary}=Astro.props;
+const group='open-ui-'+crypto.randomUUID();
+const presets=[['Scan','Collect a local signal sample.'],['Inspect','Inspect relay 04.'],['Archive','Record a snapshot.'],['Pause','Keep the current selection unchanged.']];
+---
+<Frame {title} {summary} section="INPUT / SELECTION">
+  <open-tui-control class="tui-flow block min-w-0" data-mode={mode}>
+    {mode==='input'&&<label class="grid gap-1">Station alias <Input data-field type="text" maxlength={40} value="relay-west" /></label>}
+    {mode==='textarea'&&<label class="grid gap-1">Operator notes <Textarea data-field rows={4} maxlength={300} value={'Inspect relay 04.\nCapture the edge sample.'} showCount /></label>}
+    {mode==='slider'&&<label class="grid min-w-0 gap-1">Throttle <input class="w-full accent-terminal-accent" data-throttle type="range" min="0" max="100" value="40" step="5"/></label>}
+    {mode==='select'&&<fieldset class="grid gap-1 border border-terminal-line bg-terminal-bg p-2"><legend>Relay action</legend>
+      {presets.map(([name,desc],i)=><label class="flex min-w-0 items-start gap-2 border-b border-terminal-line p-2 last:border-b-0"><input type="radio" name={group} value={name} checked={i===0} /><span><strong class="block">{name}</strong><span class="tui-type-meta text-terminal-muted">{desc}</span></span></label>)}
+    </fieldset>}
+    {mode==='tab-select'&&<Tabs label="Relay inspection" appearance="boxed" tabs={[
+      {id:'signal',label:'Signal',content:'Relay 04 reports a steady signal.'},
+      {id:'buffer',label:'Buffer',content:'Four local samples are waiting.'},
+      {id:'trace',label:'Trace',content:'Last event: fixture opened.'},
+    ]} />}
+    {mode!=='tab-select'&&<p class="tui-type-meta text-terminal-muted" role="status" data-status>{mode==='slider'?'Throttle 40%.':mode==='select'?'Selected: Scan.':mode==='input'?'10 characters.':'2 lines.'}</p>}
+  </open-tui-control>
+</Frame>
+<script>
+class OpenTuiControl extends HTMLElement {
+  private listeners?:AbortController;
+  connectedCallback(){
+    this.listeners?.abort();
+    this.listeners=new AbortController();
+    const listen={signal:this.listeners.signal};
+    const field=this.querySelector<HTMLInputElement|HTMLTextAreaElement>('[data-field],[data-throttle]');
+    const status=this.querySelector<HTMLElement>('[data-status]');
+    field?.addEventListener('input',()=>{
+      if(!status)return;
+      status.textContent=field.hasAttribute('data-throttle')?'Throttle '+field.value+'%.':field instanceof HTMLTextAreaElement?field.value.split('\n').length+' lines.':field.value.length+' characters.';
+    },listen);
+    this.addEventListener('change',(e)=>{
+      if(e.target instanceof HTMLInputElement&&e.target.type==='radio'&&status)status.textContent='Selected: '+e.target.value+'.';
+    },listen);
+  }
+  disconnectedCallback(){this.listeners?.abort();}
+}
+if(!customElements.get('open-tui-control'))customElements.define('open-tui-control',OpenTuiControl);
+</script>

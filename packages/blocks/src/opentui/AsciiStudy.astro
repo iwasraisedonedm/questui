@@ -1,0 +1,56 @@
+---
+import Frame from './Frame.astro';
+interface Props { title:string; summary:string }
+const {title,summary}=Astro.props;
+// Each digit encodes one original three-pixel row. Font data is local to this specimen.
+const glyphs:Record<string,string>={
+ A:'25755', B:'65656', C:'34443', D:'65556', E:'74647', F:'74644', G:'34553', H:'55755', I:'72227', J:'11152',
+ K:'55655', L:'44447', M:'57755', N:'57775', O:'25552', P:'65644', Q:'25573', R:'65655', S:'34216', T:'72222',
+ U:'55557', V:'55552', W:'55775', X:'55255', Y:'55222', Z:'71247',
+ '0':'25552','1':'26227','2':'61247','3':'61216','4':'55711','5':'74616','6':'34653','7':'71112','8':'25252','9':'65316',
+ '?':'61202','!':'22202','-':'00700','.':'00002',' ':'00000',
+};
+const row = (bits:string,fill:string,blank:string)=>[4,2,1].map(n=>Number(bits)&n?fill:blank).join('');
+const initial='RELAY';
+const initialArt=Array.from({length:5},(_,i)=>[...initial].map(c=>row(glyphs[c][i],'█',' ')).join(' ')).join('\n');
+---
+<Frame {title} {summary} section="GRAPHICS / MEDIA">
+  <open-tui-ascii class="tui-flow block min-w-0" data-glyphs={JSON.stringify(glyphs)}>
+    <div class="grid gap-2 sm:grid-cols-2">
+      <label class="grid gap-1">Banner text <input data-text type="text" class="tui-contract-control w-full" value={initial} maxlength="20"/></label>
+      <label class="grid gap-1">Glyph style <select data-style class="tui-contract-control"><option>Block</option><option>Compact</option><option>Shaded</option><option>Outline</option><option>Wide</option><option>Grid</option><option>Stencil</option></select></label>
+    </div>
+    <figure class="tui-flow min-w-0">
+      <section tabindex="0" aria-label="Scrollable ASCII banner" class="overflow-auto border border-terminal-line bg-terminal-bg p-2"><pre aria-hidden="true" data-art class="m-0 whitespace-pre leading-tight text-terminal-accent">{initialArt}</pre></section>
+      <figcaption class="tui-type-meta text-terminal-muted">Banner text: <span data-cleartext>{initial}</span></figcaption>
+    </figure>
+    <p class="tui-type-meta text-terminal-muted">A–Z, 0–9, and basic punctuation. Unsupported glyphs show as question marks; the plain text remains visible.</p>
+  </open-tui-ascii>
+</Frame>
+<script>
+class OpenTuiAscii extends HTMLElement {
+  private listeners?:AbortController;
+  connectedCallback(){
+    this.listeners?.abort();this.listeners=new AbortController();
+    const listen={signal:this.listeners.signal};
+    const text=this.querySelector<HTMLInputElement>('[data-text]'),style=this.querySelector<HTMLSelectElement>('[data-style]');
+    const art=this.querySelector<HTMLElement>('[data-art]'),clear=this.querySelector<HTMLElement>('[data-cleartext]');
+    const glyphs:Record<string,string>=JSON.parse(this.dataset.glyphs??'{}');
+    if(!text||!style||!art||!clear)return;
+    const faces=[
+      ['█',' ',1,[0,1,2,3,4]],['#',' ',1,[0,2,4]],['▓',' ',1,[0,1,2,3,4]],
+      ['□',' ',1,[0,1,2,3,4]],['█',' ',2,[0,0,1,1,2,2,3,3,4,4]],['■','·',1,[0,1,2,3,4]],['+',' ',1,[0,1,2,3,4]],
+    ] as const;
+    const redraw=()=>{
+      const plain=text.value.trim();
+      clear.textContent=plain||'(empty)';
+      const glyphList=[...plain.toUpperCase()].slice(0,20).map(c=>glyphs[c]??glyphs['?']);
+      const [fill,empty,repeat,rows]=faces[style.selectedIndex]??faces[0];
+      art.textContent=rows.map(y=>glyphList.map((g)=>[4,2,1].map(n=>(Number(g[y])&n?fill:empty).repeat(repeat)).join('')).join(' '.repeat(repeat))).join('\n');
+    };
+    text.addEventListener('input',redraw,listen);style.addEventListener('change',redraw,listen);
+  }
+  disconnectedCallback(){this.listeners?.abort();}
+}
+if(!customElements.get('open-tui-ascii'))customElements.define('open-tui-ascii',OpenTuiAscii);
+</script>

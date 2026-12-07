@@ -1,0 +1,55 @@
+---
+import Frame from './Frame.astro';
+interface Props { title:string; summary:string }
+const {title,summary}=Astro.props;
+const escape=String.fromCharCode(27);
+const initial=escape+'[36mrelay-04'+escape+'[0m > local transcript';
+const samples=[escape+'[32mREADY'+escape+'[0m  signal stable',escape+'[33mNOTE'+escape+'[0m   capture queued',escape+'[31mGAP'+escape+'[0m    frame 42 unavailable',escape+'[1mDONE'+escape+'[0m   fixture trace complete'];
+---
+<Frame {title} {summary} section="GRAPHICS / MEDIA">
+  <open-tui-terminal class="tui-flow block min-w-0" data-fixtures={JSON.stringify(samples)}>
+    <section tabindex="0" aria-label="Embedded terminal preview" class="max-h-52 overflow-auto border border-terminal-line bg-terminal-bg p-2">
+      <ol class="grid gap-1 whitespace-pre-wrap break-words" data-lines data-initial={initial}><li><span class="text-terminal-accent">relay-04</span> &gt; local transcript</li><li><span class="text-terminal-success">READY</span>  signal stable</li></ol>
+    </section>
+    <div class="flex flex-wrap gap-2"><button class="tui-dev-button" data-step type="button">Feed next fixture line</button><button class="tui-dev-button" data-clear type="button">Clear scrollback</button></div>
+    <p data-status role="status" class="tui-type-meta text-terminal-muted">Fixture transcript. No shell, process, remote connection, or terminal input.</p>
+  </open-tui-terminal>
+</Frame>
+<script>
+class OpenTuiTerminal extends HTMLElement {
+  private listeners?:AbortController;
+  connectedCallback(){
+    this.listeners?.abort();this.listeners=new AbortController();
+    const listen={signal:this.listeners.signal};
+    const lines=this.querySelector<HTMLOListElement>('[data-lines]'),status=this.querySelector('[data-status]');
+    const fixtures:string[]=JSON.parse(this.dataset.fixtures??'[]');
+    if(!lines||!status||!fixtures.length)return;
+    const esc=String.fromCharCode(27);
+    const delimiter=new RegExp(esc+'\\[([0-9;]*)m','g');
+    const classes:Record<string,string>={'31':'text-terminal-danger','32':'text-terminal-success','33':'text-terminal-warning','36':'text-terminal-accent','1':'font-semibold'};
+    let next=1;
+    const add=(line:string)=>{
+      const li=document.createElement('li');
+      let style='',start=0;
+      for(const match of line.matchAll(delimiter)){
+        if((match.index??0)>start)emit(line.slice(start,match.index),style);
+        style=(match[1]||'0').split(';').map(n=>classes[n]??'').join(' ');
+        start=(match.index??0)+match[0].length;
+      }
+      emit(line.slice(start),style);
+      function emit(value:string,tone:string){
+        if(!value)return;
+        const span=document.createElement('span');
+        span.className=tone;span.textContent=value;li.append(span);
+      }
+      lines.append(li);
+      if(lines.children.length>24)lines.firstElementChild?.remove();
+      const view=lines.parentElement;if(view)view.scrollTop=view.scrollHeight;
+    };
+    this.querySelector('[data-step]')?.addEventListener('click',()=>{add(fixtures[next%fixtures.length]);next++;status.textContent=lines.children.length+' local lines in scrollback.';},listen);
+    this.querySelector('[data-clear]')?.addEventListener('click',()=>{lines.replaceChildren();add(lines.dataset.initial??'');next=0;status.textContent='Scrollback cleared.';},listen);
+  }
+  disconnectedCallback(){this.listeners?.abort();}
+}
+if(!customElements.get('open-tui-terminal'))customElements.define('open-tui-terminal',OpenTuiTerminal);
+</script>

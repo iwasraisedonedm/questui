@@ -1,3 +1,4 @@
+import { openTuiRecipes } from '../registry-opentui.mjs';
 import { bubbleTeaRecipes } from '../registry-bubble-tea.mjs';
 import components from '../../../public/component-catalog.json';
 import screenshots from './screenshots.json';
@@ -326,6 +327,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/bubble-tea/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'opentui',
+    'OpenTUI',
+    'The 20 OpenTUI components, three inline text patterns, and first-draw diagnostic, adapted in native Astro.',
+    '/catalog/opentui/',
+    openTuiRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/opentui/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),

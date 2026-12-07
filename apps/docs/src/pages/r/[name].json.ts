@@ -1,3 +1,4 @@
+import { emitOpenTuiRecipe, openTuiRecipes } from '../../lib/registry-opentui.mjs';
 import { emitBubbleTeaRecipe, bubbleTeaRecipes } from '../../lib/registry-bubble-tea.mjs';
 import { blocks, blockDescriptor, emitBlockFiles } from '../../lib/registry-blocks.mjs';
 import { readFile } from 'node:fs/promises';
@@ -23,6 +24,7 @@ export function getStaticPaths() {
     ...widgetRecipes.map(({ name }) => ({ params: { name } })),
     ...lipGlossRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...bubbleTeaRecipes.map(({ resource: name }) => ({ params: { name } })),
+    ...openTuiRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...rockawayRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...textualWidgets.map(({ resource: name }) => ({ params: { name } })),
     ...terminalRecipes.map(({ resource: name }) => ({ params: { name } })),
@@ -44,6 +46,12 @@ export async function GET({ params }: { params: { name?: string } }) {
   if (bubbleTea) {
     const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
     const manifest = await emitBubbleTeaRecipe(resolve(process.cwd(), '../../'), bubbleTea, names);
+    return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
+  }
+  const openTui = openTuiRecipes.find(({ resource }) => resource === name);
+  if (openTui) {
+    const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
+    const manifest = await emitOpenTuiRecipe(resolve(process.cwd(), '../../'), openTui, names);
     return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
   }
   const rockaway = rockawayRecipes.find(({ resource }) => resource === name);
