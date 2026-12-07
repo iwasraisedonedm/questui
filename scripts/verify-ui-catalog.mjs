@@ -391,8 +391,8 @@ for (const { id, name } of extendedRecipes) {
   assert.ok(manifest.files.length >= 2 && manifest.files[0].content.trim(), id);
 }
 const olderPatterns = readJson('reference-patterns.json').patterns;
-assert.equal(olderStudyRecipes.length,14);
-assert.equal(olderPatterns.filter(({resource})=>resource).length,20);
+assert.equal(olderStudyRecipes.length,86);
+assert.equal(olderPatterns.filter(({resource})=>resource).length,92);
 for (const {id,name} of olderStudyRecipes) {
   const study = olderPatterns.find(row=>row.id === id);
   assert.equal(study?.resource?.registry,'/r/'+name+'.json',id);
