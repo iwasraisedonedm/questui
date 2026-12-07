@@ -1,0 +1,46 @@
+---
+
+---
+<tui-elements-theme-switcher-toggle class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Palette Toggle Button</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<button type="button" aria-pressed="false" class="tui-action min-h-8 px-2 border border-terminal-control-line" data-toggle>Light palette</button>
+<div data-sample data-tui-theme="tokyo-night-dark" class="tui-frame tui-cell-inset tui-flow bg-terminal-bg text-terminal-fg">
+  <p class="tui-type-label text-terminal-accent">Theme surface</p>
+  <p>Primary text · <strong class="text-terminal-success">[READY]</strong> · <span class="text-terminal-muted">Metadata</span></p>
+</div><p role="status" data-status class="text-terminal-muted">Night palette selected.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Switch the palette on the local preview with the published quesTUI tokens.</footer>
+</tui-elements-theme-switcher-toggle>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const surface=this.querySelector<HTMLElement>('[data-sample]'), output=this.querySelector('[data-status]');
+      const system=matchMedia('(prefers-color-scheme: light)');
+      if(!surface||!output)return;
+      let mode='dark';
+      const render=(next:string)=>{
+        mode=next;
+        const light=mode==='light'||(mode==='system'&&system.matches);
+        surface.dataset.tuiTheme=light?'tokyo-night-light':'tokyo-night-dark';
+        output.textContent=({dark:'Night',light:'Day',system:'System'} as Record<string,string>)[mode]+' palette selected.';
+        for(const action of this.querySelectorAll<HTMLButtonElement>('[data-system],[data-dark],[data-light][type=button]'))
+          action.setAttribute('aria-pressed',String(action.hasAttribute('data-'+mode)));
+      };
+      this.querySelector('[data-act]')?.addEventListener('click',()=>render(mode==='dark'?'light':mode==='light'?'system':'dark'));
+      const light=this.querySelector<HTMLInputElement>('input[data-light]');
+      light?.addEventListener('change',()=>render(light.checked?'light':'dark'));
+      for(const option of ['system','dark','light'])
+        this.querySelector('button[data-'+option+']')?.addEventListener('click',()=>render(option));
+      this.querySelector('[data-toggle]')?.addEventListener('click',event=>{
+        const button=event.currentTarget as HTMLButtonElement;
+        const pressed=button.getAttribute('aria-pressed')==='true';
+        button.setAttribute('aria-pressed',String(!pressed));render(pressed?'dark':'light');
+      });
+      render(mode);
+    }
+  }
+  if (!customElements.get('tui-elements-theme-switcher-toggle')) customElements.define('tui-elements-theme-switcher-toggle',Recipe);
+</script>

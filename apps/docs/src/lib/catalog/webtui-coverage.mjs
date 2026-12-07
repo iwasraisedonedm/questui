@@ -41,10 +41,11 @@ export const webtuiComponents=core.map(([id,title,slug,note])=>{
 export const webtuiPatterns=webtuiRecipes.map(({slug,title,description,source,resource})=>({
   id:slug,title,note:description,source,preview:'/webtui/'+slug+'/',registry:'/r/'+resource+'.json',screenshot:'/catalog-visuals/webtui/'+slug+'.webp',
 }));
-export const webtuiBoundaries=[
-  {id:'nerd-font',title:'Nerd Font',source:origin+'/plugins/plugin-nf/',note:'Optional upstream icon font, not installed. This collection uses visible labels and system monospace; icons are not required.'},
-  ...['catppuccin','everforest','gruvbox','nord','osmium','vitesse'].map(id=>({
-    id,title:id[0].toUpperCase()+id.slice(1),source:origin+'/plugins/theme-'+id+'/',
-    note:id==='catppuccin'?'Use quesTUI’s existing Catppuccin presets. No WebTUI stylesheet.':'References only. Keep quesTUI’s current semantic theme presets.',
-  })),
-];
+const pluginNames=new Map([
+  ['glyph-set','nerd-font'],
+  ...['catppuccin','everforest','gruvbox','nord','osmium','vitesse'].map(id=>['theme-'+id,id]),
+]);
+export const webtuiPlugins=webtuiPatterns.flatMap(row=>{
+  const plugin=pluginNames.get(row.id);
+  return plugin ? [{...row, id:plugin, recipe:row.id}] : [];
+});

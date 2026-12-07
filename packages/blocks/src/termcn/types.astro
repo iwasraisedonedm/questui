@@ -1,0 +1,17 @@
+---
+interface Capacity { name: string; used: number; limit: number }
+interface Props { entries?: Capacity[] }
+const { entries = [{name:'Queue',used:5,limit:10},{name:'Artifacts',used:8,limit:12}] } = Astro.props;
+---
+<tui-termcn-types class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Typed Status Row</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<ul role="list" class="tui-flow">
+  {entries.map(({ name, used, limit })=><li class="tui-flow border-b border-terminal-line pb-1">
+    <p>{name} · {used} of {limit}</p>
+    <meter class="w-full" aria-label={name+' utilization'} value={used} min="0" max={limit}>{used} of {limit}</meter>
+  </li>)}
+</ul>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Supply typed records and use browser-native meter semantics.</footer>
+</tui-termcn-types>

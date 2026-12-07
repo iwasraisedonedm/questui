@@ -1,0 +1,28 @@
+---
+
+---
+<tui-termcn-motion-provider class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Scoped Motion Preference</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label class="tui-inline-flow"><input type="checkbox" data-static /> Disable local motion</label>
+<button type="button" data-act class="tui-action min-h-8 px-2 border border-terminal-control-line">Pulse once</button>
+<p data-sample class="tui-frame tui-cell-inset">[READY] One-shot signal</p><p role="status" data-status class="text-terminal-muted">Default: respects system motion preference.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Choose system or off for this surface without changing the page preference.</footer>
+</tui-termcn-motion-provider>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const control=this.querySelector<HTMLInputElement>('[data-static]'), sample=this.querySelector<HTMLElement>('[data-sample]'), output=this.querySelector('[data-status]');
+      if(!control||!sample||!output)return;
+      this.querySelector('button')?.addEventListener('click',()=>{
+        const staticFrame=control.checked||matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if(!staticFrame){sample.getAnimations().forEach(animation=>animation.cancel());sample.animate([{opacity:0.55},{opacity:1}],{duration:160});}
+        output.textContent=staticFrame?'Signal shown without motion.':'Signal pulsed once.';
+      });
+    }
+  }
+  if (!customElements.get('tui-termcn-motion-provider')) customElements.define('tui-termcn-motion-provider',Recipe);
+</script>

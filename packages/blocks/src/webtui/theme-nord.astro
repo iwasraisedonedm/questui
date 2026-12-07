@@ -1,0 +1,35 @@
+---
+interface Props { theme?: string; comparison?: string }
+const { theme = 'nord', comparison = 'light' } = Astro.props;
+---
+<tui-webtui-theme-nord data-comparison={comparison} class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Nord Palette</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<div data-palette data-tui-theme={theme} class="tui-frame tui-cell-inset tui-flow bg-terminal-bg text-terminal-fg">
+  <p class="tui-type-label text-terminal-accent">PALETTE / <span data-name>Nord</span></p>
+  <p>Build checklist <strong class="text-terminal-success">[PASS]</strong></p>
+  <p class="text-terminal-muted">Surface, seam, body text, and semantic states.</p>
+  <label>Sample field <input class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2" value="preview" /></label>
+  <label class="tui-inline-flow"><input type="checkbox" data-compare /> Compare with a light palette</label>
+</div>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Try the quesTUI preset on terminal controls and contrast against the fallback.</footer>
+</tui-webtui-theme-nord>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const palette=this.querySelector<HTMLElement>('[data-palette]');
+      const control=this.querySelector<HTMLInputElement>('[data-compare]');
+      const name=this.querySelector('[data-name]');
+      if(!palette||!control||!name)return;
+      const initial=palette.dataset.tuiTheme??'nord';
+      control.addEventListener('change',()=>{
+        palette.dataset.tuiTheme=control.checked?this.getAttribute('data-comparison')??'light':initial;
+        name.textContent=control.checked?'Light comparison':'Nord';
+      });
+    }
+  }
+  if (!customElements.get('tui-webtui-theme-nord')) customElements.define('tui-webtui-theme-nord',Recipe);
+</script>

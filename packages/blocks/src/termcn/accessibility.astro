@@ -1,0 +1,25 @@
+---
+
+---
+<tui-termcn-accessibility class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Accessible Action</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label class="tui-inline-flow"><input type="checkbox" data-enable /> Enable confirmation</label>
+<button type="button" data-confirm disabled class="tui-action min-h-8 px-2 border border-terminal-control-line">Confirm preview</button>
+<p role="status" data-status class="text-terminal-muted">Confirmation is unavailable until enabled.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Use visible labels, native disabled state, and a named status.</footer>
+</tui-termcn-accessibility>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const input=this.querySelector<HTMLInputElement>('[data-enable]'), button=this.querySelector('button'), output=this.querySelector('[data-status]');
+      if(!input||!button||!output)return;
+      input.addEventListener('change',()=>{button.disabled=!input.checked;output.textContent=input.checked?'Confirmation is available.':'Confirmation is disabled.';});
+      button.addEventListener('click',()=>{output.textContent='Preview confirmed.';});
+    }
+  }
+  if (!customElements.get('tui-termcn-accessibility')) customElements.define('tui-termcn-accessibility',Recipe);
+</script>

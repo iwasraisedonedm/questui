@@ -1,0 +1,13 @@
+---
+interface Props { items?: { label: string; mark: string }[] }
+const { items = [{label:'Queued',mark:'[ ]'},{label:'Ready',mark:'[+]'},{label:'Attention required',mark:'[!]'}] } = Astro.props;
+---
+<tui-termcn-terminal-symbols class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Semantic Symbols</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<ul role="list" class="tui-flow">
+  {items.map(({ label, mark })=><li class="tui-inline-flow border-b border-terminal-line pb-1"><code aria-hidden="true">{mark}</code><span>{label}</span></li>)}
+</ul>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Pair caller-provided status marks with visible text.</footer>
+</tui-termcn-terminal-symbols>

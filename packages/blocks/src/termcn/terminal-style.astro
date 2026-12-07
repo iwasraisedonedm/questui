@@ -1,0 +1,32 @@
+---
+
+---
+<tui-termcn-terminal-style class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Terminal Style</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Message treatment <select class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"><option value="note">Note</option><option value="success">Success</option><option value="caution">Caution</option></select></label>
+<p data-surface class="tui-frame tui-cell-inset"><strong data-kind>Note:</strong> Review the preview before publishing.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Choose a semantic style without changing or removing the underlying message.</footer>
+</tui-termcn-terminal-style>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const treatments={note:['Note','text-terminal-fg'],success:['Success','text-terminal-success'],caution:['Caution','text-terminal-warning']};
+      const menu=this.querySelector('select'), surface=this.querySelector('[data-surface]'), kind=this.querySelector('[data-kind]');
+      if(!menu||!surface||!kind)return;
+      menu.addEventListener('change',()=>{
+        const next=treatments[menu.value as keyof typeof treatments];
+        if(!next)return;
+        for(const [,token] of Object.values(treatments))surface.classList.remove(token);
+        surface.classList.add(next[1]);kind.textContent=next[0]+':';
+      });
+    }
+  }
+  if (!customElements.get('tui-termcn-terminal-style')) customElements.define('tui-termcn-terminal-style',Recipe);
+</script>
+<style>
+[data-surface] { overflow-wrap: anywhere; }
+</style>

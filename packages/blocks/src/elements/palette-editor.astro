@@ -1,0 +1,51 @@
+---
+
+---
+<tui-elements-palette-editor class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Palette Role Editor</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<div class="tui-inline-flow"><label>Foreground <input type="color" data-role="fg" /></label><label>Background <input type="color" data-role="bg" /></label></div>
+<div data-sample data-tui-theme="tokyo-night-dark" class="tui-frame tui-cell-inset bg-terminal-bg text-terminal-fg">Build complete · 8 checks passed.</div>
+<button type="button" data-copy class="tui-action min-h-8 px-2 border border-terminal-control-line">Copy CSS</button> <button type="button" data-reset class="tui-action min-h-8 px-2 border border-terminal-control-line">Reset palette</button>
+<pre data-css tabindex="0" aria-label="Generated theme CSS" class="overflow-auto border border-terminal-line p-2"></pre>
+<p role="status" data-status class="text-terminal-muted">Contrast ratio will appear after connection.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Edit foreground and background roles, inspect contrast, and copy the scoped CSS.</footer>
+</tui-elements-palette-editor>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const sample=this.querySelector<HTMLElement>('[data-sample]'), css=this.querySelector('[data-css]'), out=this.querySelector('[data-status]');
+      const controls=[...this.querySelectorAll<HTMLInputElement>('input[type=color]')];
+      if(!sample||!css||!out)return;
+      const computed=getComputedStyle(sample);
+      const initial=controls.map(input=>computed.getPropertyValue('--tui-'+input.dataset.role).trim());
+      const ratio=([foreground,background]:string[])=>{
+        const luminance=(hex:string)=>{
+          const channels=hex.slice(1).match(/.{2}/g)?.map(pair=>parseInt(pair,16)/255)??[0,0,0];
+          const v=channels.map(c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4);
+          return v[0]*0.2126+v[1]*0.7152+v[2]*0.0722;
+        };
+        const tones=[luminance(foreground),luminance(background)].sort((a,b)=>b-a);
+        return (tones[0]+0.05)/(tones[1]+0.05);
+      };
+      const update=()=>{
+        for(const input of controls)sample.style.setProperty('--tui-'+input.dataset.role,input.value);
+        const hues=controls.map(input=>input.value), contrast=ratio(hues);
+        css.textContent='[data-tui-theme="custom"] {\n  --tui-fg: '+hues[0]+';\n  --tui-bg: '+hues[1]+';\n}';
+        out.textContent='Contrast: '+contrast.toFixed(2)+':1.'+(contrast>=4.5?' Meets the normal-text AA minimum.':' Below the normal-text AA minimum.');
+      };
+      const reset=()=>{controls.forEach((input,i)=>{if(/^#[0-9a-f]{6}$/i.test(initial[i]))input.value=initial[i];});update();};
+      for(const input of controls)input.addEventListener('input',update);
+      this.querySelector('[data-reset]')?.addEventListener('click',reset);
+      this.querySelector('[data-copy]')?.addEventListener('click',async()=>{
+        try{await navigator.clipboard.writeText(css.textContent??'');out.textContent+=' CSS copied.';}
+        catch{out.textContent+=' Copy unavailable. Select the CSS instead.';}
+      });
+      reset();
+    }
+  }
+  if (!customElements.get('tui-elements-palette-editor')) customElements.define('tui-elements-palette-editor',Recipe);
+</script>

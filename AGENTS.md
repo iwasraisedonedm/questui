@@ -8,6 +8,11 @@ For scoped task briefs and project-specific reading, see [Contributing](CONTRIBU
 
 For coding agents consuming the library in another repo, start at [the AI coding guide](docs/components/AI-CODING-GUIDE.md). Use live catalog and registry output from the selected provider revision, not a bundled list.
 
+
+## Reference coverage
+
+A provenance link is not a release deliverable. Count an upstream entry as implemented only when its quesTUI version demonstrates the named behavior, exposes runnable Astro source with its declared dependencies, and has a working preview and its own rendered screenshot for a distinct shipped variant. A shared implementation is fine when it actually renders the named behavior or state; a generic fallback, screenshot-only item, or documentation link is not. Keep unimplemented IDs visible in the relevant coverage inventory and do not describe that collection as complete. Keep provider accounts, external credentials, and third-party assets out of previews; describe any caller integration requirements explicitly.
+
 ## Lean engineering
 
 External references inform layouts and behavior only; implement them in original Astro markup, native browser APIs and the shared Tailwind/TUI tokens. Do not import their code, install their packages, or require their runtime assets. An individual component is ready when it works as one copyable Astro file with the shared theme, no sibling component imports and no additional runtime packages. Existing multi-file components are migration work, not standalone-ready. Compositions can use other quesTUI components only when the full native source is included in the copy/install resource. Do not add new reference families until existing resources have verified working code and screenshots in the repository.

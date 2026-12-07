@@ -481,5 +481,15 @@ export const elementsRecipes = [
     "refs": [
       "pdf-viewer"
     ]
-  }
+  },
+  {"slug": "theme-switcher-button", "resource": "elements-theme-switcher-button", "title": "Palette Cycle Button", "section": "Theme", "source": "https://www.tryelements.dev/r/theme-switcher-button.json", "description": "Switch the palette on the local preview with the published quesTUI tokens.", "refs": ["theme-switcher-button"]},
+  {"slug": "theme-switcher-classic", "resource": "elements-theme-switcher-classic", "title": "Classic Light and Dark Switch", "section": "Theme", "source": "https://www.tryelements.dev/r/theme-switcher-classic.json", "description": "Switch the palette on the local preview with the published quesTUI tokens.", "refs": ["theme-switcher-classic"]},
+  {"slug": "theme-switcher-multi-button", "resource": "elements-theme-switcher-multi-button", "title": "Palette Button Group", "section": "Theme", "source": "https://www.tryelements.dev/r/theme-switcher-multi-button.json", "description": "Switch the palette on the local preview with the published quesTUI tokens.", "refs": ["theme-switcher-multi-button"]},
+  {"slug": "theme-switcher-switch", "resource": "elements-theme-switcher-switch", "title": "Accessible Theme Switch", "section": "Theme", "source": "https://www.tryelements.dev/r/theme-switcher-switch.json", "description": "Switch the palette on the local preview with the published quesTUI tokens.", "refs": ["theme-switcher-switch"]},
+  {"slug": "theme-switcher-toggle", "resource": "elements-theme-switcher-toggle", "title": "Palette Toggle Button", "section": "Theme", "source": "https://www.tryelements.dev/r/theme-switcher-toggle.json", "description": "Switch the palette on the local preview with the published quesTUI tokens.", "refs": ["theme-switcher-toggle"]},
+  {"slug": "palette-editor", "resource": "elements-palette-editor", "title": "Palette Role Editor", "section": "Theme", "source": "https://www.tryelements.dev/r/tinte-editor.json", "description": "Edit foreground and background roles, inspect contrast, and copy the scoped CSS.", "refs": ["tinte-editor"]},
+  {"slug": "phase-text", "resource": "elements-phase-text", "title": "Phase Text Indicator", "section": "Motion", "source": "https://www.tryelements.dev/r/loader-glitch-text.json", "description": "Trigger one bounded motion cycle or present the equivalent static signal.", "refs": ["loader-glitch-text"]},
+  {"slug": "helix-indicator", "resource": "elements-helix-indicator", "title": "Helix Indicator", "section": "Motion", "source": "https://www.tryelements.dev/r/loader-helix.json", "description": "Trigger one bounded motion cycle or present the equivalent static signal.", "refs": ["loader-helix"]},
+  {"slug": "morph-indicator", "resource": "elements-morph-indicator", "title": "Morph Indicator", "section": "Motion", "source": "https://www.tryelements.dev/r/loader-morphing-blob.json", "description": "Trigger one bounded motion cycle or present the equivalent static signal.", "refs": ["loader-morphing-blob"]},
+  {"slug": "repository-star", "resource": "elements-repository-star", "title": "Repository Star Action", "section": "GitHub", "source": "https://www.tryelements.dev/r/github-star-button.json", "description": "Open a configured repository and show its caller-supplied star count.", "refs": ["github-star-button"]},
 ];

@@ -1,0 +1,29 @@
+---
+interface Props { marks?: [string, string, string][] }
+const { marks = [['Complete','✓','[+]'],['Pending','◌','[..]'],['Warning','△','[!]'],['Open','↗','[>]']] } = Astro.props;
+---
+<tui-webtui-glyph-set class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Terminal Glyph Set</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label class="tui-inline-flow"><input type="checkbox" data-ascii /> ASCII-only marks</label>
+<ul role="list" class="tui-flow">
+  {marks.map(([label,glyph,ascii])=><li class="tui-inline-flow"><code data-glyph={glyph} data-ascii-mark={ascii} aria-hidden="true">{glyph}</code><span>{label}</span></li>)}
+</ul><p role="status" data-status class="text-terminal-muted">Unicode marks displayed. Labels remain visible.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Switch between Unicode symbols and an ASCII-only fallback without loading a font.</footer>
+</tui-webtui-glyph-set>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const input=this.querySelector<HTMLInputElement>('[data-ascii]'), output=this.querySelector('[data-status]');
+      input?.addEventListener('change',()=>{
+        for(const mark of this.querySelectorAll<HTMLElement>('[data-glyph]'))
+          mark.textContent=(input.checked?mark.dataset.asciiMark:mark.dataset.glyph)??'';
+        if(output)output.textContent=input.checked?'ASCII marks displayed.':'Unicode marks displayed.';
+      });
+    }
+  }
+  if (!customElements.get('tui-webtui-glyph-set')) customElements.define('tui-webtui-glyph-set',Recipe);
+</script>

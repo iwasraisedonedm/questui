@@ -1,0 +1,33 @@
+---
+
+---
+<tui-termcn-use-animation class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Steppable Sequence</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<p class="tui-frame tui-cell-inset"><code data-mark aria-hidden="true">[···]</code> <span data-label>Queued</span></p>
+<div class="tui-inline-flow"><button type="button" data-previous class="tui-action min-h-8 px-2 border border-terminal-control-line">Previous frame</button><button type="button" data-next class="tui-action min-h-8 px-2 border border-terminal-control-line">Next frame</button><button type="button" data-reset class="tui-action min-h-8 px-2 border border-terminal-control-line">Reset sequence</button></div>
+<p role="status" data-status class="text-terminal-muted">Frame 1 of 4.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Inspect individual frames without a global timer or autoplay.</footer>
+</tui-termcn-use-animation>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const frames=[['[···]','Queued'],['[#··]','Reading'],['[##·]','Checking'],['[###]','Complete']];
+      const out=this.querySelector('[data-status]'), mark=this.querySelector('[data-mark]'), label=this.querySelector('[data-label]');
+      let index=0;
+      const show=(next:number)=>{
+        index=(next+frames.length)%frames.length;
+        if(mark)mark.textContent=frames[index][0];
+        if(label)label.textContent=frames[index][1];
+        if(out)out.textContent='Frame '+(index+1)+' of '+frames.length+'.';
+      };
+      this.querySelector('[data-previous]')?.addEventListener('click',()=>show(index-1));
+      this.querySelector('[data-next]')?.addEventListener('click',()=>show(index+1));
+      this.querySelector('[data-reset]')?.addEventListener('click',()=>show(0));
+    }
+  }
+  if (!customElements.get('tui-termcn-use-animation')) customElements.define('tui-termcn-use-animation',Recipe);
+</script>

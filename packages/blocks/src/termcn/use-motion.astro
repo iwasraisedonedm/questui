@@ -1,0 +1,23 @@
+---
+
+---
+<tui-termcn-use-motion class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Motion Preference Monitor</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<p role="status" data-status class="text-terminal-muted">Motion preference will appear after connection.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Read the current browser motion preference and update on change.</footer>
+</tui-termcn-use-motion>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const out=this.querySelector('[data-status]');
+      const match=matchMedia('(prefers-reduced-motion: reduce)');
+      const show=()=>{if(out)out.textContent=match.matches?'Browser preference: reduce motion.':'Browser preference: no preference.';};
+      show();match.addEventListener('change',show);
+    }
+  }
+  if (!customElements.get('tui-termcn-use-motion')) customElements.define('tui-termcn-use-motion',Recipe);
+</script>

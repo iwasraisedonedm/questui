@@ -1,0 +1,23 @@
+---
+interface Props { message?: string }
+const { message = 'QUEUE:   12 pending\nSTATUS:  review is ready' } = Astro.props;
+---
+<tui-termcn-terminal-text class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Terminal Text Flow</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label class="tui-inline-flow"><input type="checkbox" data-literal /> Preserve deliberate spacing</label>
+<p data-sample class="tui-frame tui-cell-inset break-words">{message}</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Switch whitespace modes and preserve readable text at narrow widths.</footer>
+</tui-termcn-terminal-text>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const control=this.querySelector<HTMLInputElement>('[data-literal]'), sample=this.querySelector('[data-sample]');
+      control?.addEventListener('change',()=>{sample?.classList.toggle('whitespace-pre-wrap',control.checked);});
+    }
+  }
+  if (!customElements.get('tui-termcn-terminal-text')) customElements.define('tui-termcn-terminal-text',Recipe);
+</script>

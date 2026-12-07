@@ -1,0 +1,25 @@
+---
+
+---
+<tui-termcn-use-focus class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Focus Handoff</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<button type="button" data-act class="tui-action min-h-8 px-2 border border-terminal-control-line">Open inspector</button>
+<dialog aria-label="Release inspector" class="tui-frame bg-terminal-bg text-terminal-fg p-3 max-w-[90vw]">
+  <p>Release checks are ready to inspect.</p>
+  <form method="dialog"><button class="tui-action min-h-8 px-2 border border-terminal-control-line" autofocus>Close inspector</button></form>
+</dialog>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Inspect a named modal and return focus to its invoking button.</footer>
+</tui-termcn-use-focus>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const dialog=this.querySelector('dialog');
+      this.querySelector('[data-act]')?.addEventListener('click',()=>dialog?.showModal());
+    }
+  }
+  if (!customElements.get('tui-termcn-use-focus')) customElements.define('tui-termcn-use-focus',Recipe);
+</script>

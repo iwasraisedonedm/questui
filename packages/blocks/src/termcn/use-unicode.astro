@@ -1,0 +1,28 @@
+---
+
+---
+<tui-termcn-use-unicode class="tui-widget min-w-0">
+  <header class="tui-widget-header"><h2 class="tui-type-heading">Unicode Text Inspector</h2></header>
+  <div class="tui-widget-body tui-flow min-w-0">
+<label>Text to inspect <input data-value class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2" value="café" maxlength="120" /></label>
+<p role="status" data-status class="text-terminal-muted">4 graphemes · 4 code points.</p>
+  </div>
+  <footer class="tui-widget-footer text-terminal-muted">Count graphemes independently from code points, including combining marks.</footer>
+</tui-termcn-use-unicode>
+<script>
+  class Recipe extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready','');
+const field=this.querySelector<HTMLInputElement>('[data-value]'), out=this.querySelector('[data-status]');
+      if(!field||!out)return;
+      const counters = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined,{granularity:'grapheme'}) : null;
+      const update=()=>{
+        const count=[...field.value].length;
+        out.textContent=counters?[...counters.segment(field.value)].length+' graphemes · '+count+' code points.':count+' code points; grapheme counting is unsupported.';
+      };
+      field.addEventListener('input',update);update();
+    }
+  }
+  if (!customElements.get('tui-termcn-use-unicode')) customElements.define('tui-termcn-use-unicode',Recipe);
+</script>
