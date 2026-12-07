@@ -1,0 +1,34 @@
+---
+const { initial = 'Ready for a local action.' } = Astro.props;
+---
+<tuimorphic-action-feedback class="tui-flow block min-w-0">
+  <slot />
+  <p role="status" class="border-s border-terminal-accent bg-terminal-raised p-2">{initial}</p>
+</tuimorphic-action-feedback>
+<script>
+  class TuimorphicActionFeedback extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = 'true';
+      const status = this.querySelector('[role="status"]');
+      const run = (target: HTMLButtonElement) => {
+        if (status && target.dataset.feedback) status.textContent = target.dataset.feedback;
+      };
+      this.addEventListener('click', event => {
+        const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-feedback]') : null;
+        if (target && !target.disabled) run(target);
+      });
+      this.addEventListener('keydown', event => {
+        if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          !(event.target instanceof HTMLButtonElement)) return;
+        const buttons = [...this.querySelectorAll<HTMLButtonElement>('button[data-demo-key]:not(:disabled)')];
+        if (!buttons.includes(event.target)) return;
+        const next = buttons.find(button => button.dataset.demoKey === event.key.toLowerCase());
+        if (!next) return;
+        event.preventDefault();
+        next.click();
+      });
+    }
+  }
+  if (!customElements.get('tuimorphic-action-feedback')) customElements.define('tuimorphic-action-feedback', TuimorphicActionFeedback);
+</script>

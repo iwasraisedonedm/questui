@@ -1,0 +1,16 @@
+---
+import Grid from '../../../ui/src/components/Grid.astro';
+import GridItem from '../../../ui/src/components/GridItem.astro';
+const metrics=[{label:'Workers',value:'12'},{label:'Latency',value:'18 ms'},{label:'Requests',value:'240/min'}];
+---
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">Grid</h2>
+  <p class="tui-type-meta text-terminal-muted">An auto-fit cell grid and a row-spanning summary.</p>
+  <Grid columns="auto" connected>
+    {metrics.map(({label,value}) => <GridItem class="tui-widget p-2"><p class="text-terminal-muted">{label}</p><strong>{value}</strong></GridItem>)}
+  </Grid>
+  <Grid columns={3}>
+    <GridItem span={2} class="border border-terminal-line p-2">Queue / 03 pending</GridItem>
+    <GridItem class="border border-terminal-line p-2">Ready</GridItem>
+  </Grid>
+</section>

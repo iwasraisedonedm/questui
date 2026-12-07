@@ -1,3 +1,4 @@
+import { tuimorphicRecipes } from '../registry-tuimorphic.mjs';
 import { ratatuiRecipes } from '../registry-ratatui.mjs';
 import { textfoxRecipes } from '../registry-textfox.mjs';
 import { openTuiRecipes } from '../registry-opentui.mjs';
@@ -374,6 +375,21 @@ export const uiDirectories = [
       section,
       group: title,
       preview: '/ratatui/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+  ),
+  directory(
+    'tuimorphic',
+    'Tuimorphic',
+    'All 39 documented components, adapted for Astro and Tailwind v4.',
+    '/catalog/tuimorphic/',
+    tuimorphicRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/tuimorphic/' + slug + '/',
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),
