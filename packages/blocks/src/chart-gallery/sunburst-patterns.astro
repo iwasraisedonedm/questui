@@ -1,0 +1,126 @@
+---
+const mode=String("patterns");
+const groups=mode==='breadcrumb'?['Runtime','Data','Network','Tools']:mode==='legend'?['Operations','Design','Delivery','Support']:['Direct','One-off','Social','Referral'];
+const branches=groups.map((label,i)=>({label,children:['Core','Growth','Legacy'].map((bucket,j)=>({label:bucket,children:['East','West'].map((zone,k)=>({label:zone,children:['Basic','Plus'].map((tier,n)=>({label:tier,value:5+(i*23+j*17+k*11+n*7)%24}))}))}))}));
+const data={label:mode==='breadcrumb'?'Cloud spend':mode==='legend'?'Departments':'Revenue mix',children:branches};
+const key='s'+crypto.randomUUID();
+---
+<tui-chart-sunburst-patterns class="tui-widget min-w-0" data-mode={mode} data-key={key} data-tree={JSON.stringify(data)}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Sunburst Chart with Patterns</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>One-off revenue uses original striped sectors through the full branch.</p>
+  {mode==='breadcrumb'&&<nav data-breadcrumb aria-label="Sunburst levels" class="tui-inline-flow flex-wrap"></nav>}
+  <div class="grid min-w-0 gap-2 sm:grid-cols-2">
+   <div class="tui-frame tui-cell-inset bg-terminal-panel">
+    <svg data-sunburst aria-hidden="true" viewBox="0 0 224 206" class="block w-full font-mono">
+     <defs><pattern id={key+'-diagonal'} width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="var(--tui-panel)"/><path d="M0 6l6-6m-2 8 4-4" fill="none" stroke="var(--tui-warning)" stroke-width="1.3"/></pattern></defs>
+     <g data-arcs></g><g data-labels pointer-events="none"></g>
+     <g data-up-arcs><circle cx="112" cy="102" r="19" fill="var(--tui-panel)" stroke="var(--tui-control-line)"/><text x="112" y="105" text-anchor="middle" fill="var(--tui-fg)" font-size="8" data-center>{data.label}</text></g>
+    </svg>
+   </div>
+   <div class="tui-flow min-w-0">
+    <p data-path>{data.label}</p>
+    <div data-list role="group" aria-label="Zoom into child segments" class="tui-flow"></div>
+    <button type="button" data-back class="tui-action min-h-8 border border-terminal-control-line px-2">Back one level</button>
+   </div>
+  </div>
+  <p data-report role="status">Choose a segment to read its cost and share.</p>
+  <noscript><p>Enable JavaScript for the local chart. The four parent groups are {groups.join(', ')}.</p></noscript>
+ </div>
+</tui-chart-sunburst-patterns>
+<script>
+ type Tree={label:string;value?:number;children?:Tree[]};
+ type Slice={node:Tree;branch:number;level:number;start:number;end:number;key:string};
+ class SunburstSpecimen extends HTMLElement{
+  connectedCallback(){
+   if(this.hasAttribute('data-ready'))return;
+   const layer=this.querySelector<SVGGElement>('[data-arcs]'),list=this.querySelector('[data-list]'),status=this.querySelector('[data-report]');
+   const path=this.querySelector('[data-path]'),back=this.querySelector<HTMLButtonElement>('[data-back]');
+   if(!layer||!list||!status||!path||!back)return;
+   this.setAttribute('data-ready','');
+   const mode=this.dataset.mode,key=this.dataset.key,root=JSON.parse(this.dataset.tree??'{}') as Tree;
+   const crumbs=this.querySelector('[data-breadcrumb]'),center=this.querySelector('[data-center]'),labels=this.querySelector('[data-labels]');
+   const parents:Tree[]=mode==='breadcrumb'&&root.children?.[0]?[root,root.children[0]]:[root];
+   const total=(item:Tree):number=>item.value??(item.children??[]).reduce((s,child)=>s+total(child),0);
+   const ns='http://www.w3.org/2000/svg';
+   const tone=['var(--tui-accent)','var(--tui-warning)','var(--tui-success)','var(--tui-danger)'];
+   const px=(a:number,r:number)=>[112+Math.cos(a)*r,102+Math.sin(a)*r];
+   const shape=(a:number,b:number,inner:number,outer:number)=>{
+    const aa=px(a,outer),bb=px(b,outer),cc=px(b,inner),dd=px(a,inner),large=b-a>Math.PI?1:0;
+    return 'M'+aa.join(' ')+'A'+outer+' '+outer+' 0 '+large+' 1 '+bb.join(' ')+'L'+cc.join(' ')+'A'+inner+' '+inner+' 0 '+large+' 0 '+dd.join(' ')+'Z';
+   };
+   const upcoming=(item:Tree,branch:number,level:number,a:number,b:number,id:string):Slice[]=>{
+    let start=a;const weight=total(item);
+    return (item.children??[]).flatMap((child,i)=>{
+     const end=start+(b-a)*total(child)/Math.max(1,weight),tag=id+'-'+i;
+     const owner=branch<0?i:branch;
+     const slice={node:child,branch:owner,level,start,end,key:tag};
+     start=end;
+     return [slice,...upcoming(child,owner,level+1,slice.start,slice.end,tag)];
+    });
+   };
+   const makeButton=(label:string)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className='tui-action min-h-8 border border-terminal-control-line px-2 text-left';return b;};
+   const show=()=>{
+    const group=parents.at(-1)!;
+    const globalBranch=parents.length>1?root.children?.indexOf(parents[1])??-1:-1;
+    const nodes=upcoming(group,globalBranch,0,-Math.PI/2,Math.PI*1.5-.0001,'s');
+    const rings=1+Math.max(0,...nodes.map(x=>x.level)), step=Math.min(25,69/rings), start=23;
+    const diameter=(slice:Slice)=>({inner:start+step*slice.level,outer:start+step*(slice.level+1)-1});
+    const arcGeom=(slice:Slice,inner:number,outer:number)=>{const gap=Math.min(.015,(slice.end-slice.start)/4);return shape(slice.start+gap,slice.end-gap,inner,outer);};
+    const fill=(slice:Slice)=>mode==='segment-colors'&&slice.branch!==2?'var(--tui-muted)':
+     mode==='patterns'&&slice.branch===1?'url(#'+key+'-diagonal)':tone[slice.branch%tone.length];
+    path.textContent=parents.map(x=>x.label).join(' / ');
+    back.disabled=parents.length<2;
+    if(center)center.textContent=group.label.length>12?group.label.slice(0,11)+'…':group.label;
+    const clear=()=>{
+     for(const [i,arc] of [...layer.children].entries()){const d=diameter(nodes[i]);arc.setAttribute('opacity','1');arc.setAttribute('d',arcGeom(nodes[i],d.inner,d.outer));}
+     status.textContent='Choose a segment to read its cost and share.';
+    };
+    const inspect=(slice:Slice)=>{
+     const share=Math.round(total(slice.node)/Math.max(1,total(group))*1000)/10;
+     status.textContent=slice.node.label+': '+total(slice.node)+' units, '+share+'% of '+group.label+'.';
+     for(const [i,arc] of [...layer.children].entries()){
+      const row=nodes[i],hit=row.key===slice.key||row.key.startsWith(slice.key+'-'); const d=diameter(row);
+      arc.setAttribute('opacity',hit?'1':'.42');arc.setAttribute('d',arcGeom(row,d.inner,d.outer+(hit?2:0)));
+     }
+    };
+    const zoom=(node:Tree)=>{
+     if(!node.children?.length)return;
+     parents.push(node);show();back.focus();
+    };
+    layer.replaceChildren(...nodes.map(slice=>{
+     const d=diameter(slice),p=document.createElementNS(ns,'path');
+     p.setAttribute('d',arcGeom(slice,d.inner,d.outer));p.setAttribute('fill',fill(slice));p.setAttribute('stroke','var(--tui-bg)');p.setAttribute('stroke-width','.8');
+     p.dataset.level=String(slice.level);p.dataset.segment=slice.node.label;
+     p.addEventListener('pointerenter',()=>inspect(slice));p.addEventListener('pointerleave',clear);
+     p.addEventListener('click',()=>{
+      if(!slice.node.children?.length){inspect(slice);return;}
+      const trail=nodes.filter(n=>n.key===slice.key||slice.key.startsWith(n.key+'-')).sort((a,b)=>a.level-b.level);
+      for(const r of trail)parents.push(r.node);
+      show();back.focus();
+     });
+     return p;
+    }));
+    labels?.replaceChildren(...(mode==='custom-hint'?[]:nodes.filter(n=>n.level===0&&n.end-n.start>.38).map(n=>{
+     const text=document.createElementNS(ns,'text'),d=diameter(n),[x,y]=px((n.start+n.end)/2,(d.inner+d.outer)/2);
+     text.setAttribute('x',String(x));text.setAttribute('y',String(y+2));text.setAttribute('text-anchor','middle');
+     text.setAttribute('font-size','6');text.setAttribute('paint-order','stroke');text.setAttribute('stroke','var(--tui-panel)');text.setAttribute('stroke-width','2');text.setAttribute('fill','var(--tui-fg)');
+     text.textContent=n.node.label;return text;
+    })));
+    list.replaceChildren(...nodes.filter(x=>x.level===0).map(n=>{
+     const b=makeButton(n.node.label+' · '+total(n.node));b.dataset.child=n.node.label;
+     b.addEventListener('focus',()=>inspect(n));b.addEventListener('pointerenter',()=>inspect(n));b.addEventListener('pointerleave',clear);
+     b.addEventListener('click',()=>{if(n.node.children?.length)zoom(n.node);else inspect(n);});return b;
+    }));
+    if(crumbs)crumbs.replaceChildren(...parents.map((g,i)=>{
+     const b=makeButton(g.label);b.disabled=i===parents.length-1;
+     b.addEventListener('click',()=>{parents.splice(i+1);show();(list.querySelector('button')??back).focus();});return b;
+    }));
+    clear();
+   };
+   const up=()=>{if(parents.length<2)return;const previous=parents.pop();show();[...list.querySelectorAll<HTMLButtonElement>('button')].find(b=>b.dataset.child===previous?.label)?.focus();};
+   back.addEventListener('click',up);this.querySelector('[data-up-arcs]')?.addEventListener('click',up);show();
+  }
+ }
+ if(!customElements.get('tui-chart-sunburst-patterns'))customElements.define('tui-chart-sunburst-patterns',SunburstSpecimen);
+</script>

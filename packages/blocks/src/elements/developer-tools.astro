@@ -1,0 +1,45 @@
+---
+const items=[{"id":"postgresql-logo","label":"PostgreSQL","use":"Relational database and query table","group":"tool","shape":"M3 5h18v14H3zm0 4h18M9 9v10m6-10v10M3 14h18"},{"id":"mongodb-logo","label":"MongoDB","use":"Document store with indexed fields","group":"tool","shape":"M6 3h9l3 3v15H6zm9 0v4h3M9 10h6m-6 3h5m-5 3h6"},{"id":"redis-logo","label":"Redis","use":"Cache keyed by expiration","group":"tool","shape":"M3 8l9-4 9 4-9 4zm0 4 9 4 9-4m-18 4 9 4 9-4m-9-9v2h2"},{"id":"neon-logo","label":"Neon","use":"Branchable database environment","group":"tool","shape":"M4 4h7v6H4zm9 10h7v6h-7zM7 10v7h6m2-7V4h5v6h-5zm-3-3h3"},{"id":"supabase-logo","label":"Supabase","use":"Application data and identity service","group":"tool","shape":"M4 4h16v16H4zM4 12h16M12 4v16m-6-2 2-2m0-2 2 2-2 2m6-9h4m-2-2v4"},{"id":"biome-logo","label":"Biome","use":"Code formatter and lint checks","group":"tool","shape":"M4 4h16v16H4zM7 8h10M7 12h6m-6 4h5m2-1 2 2 3-4"},{"id":"vite-logo","label":"Vite","use":"Frontend development feedback","group":"tool","shape":"M3 5h18v14H3zm0 4h18m-15-2h1m3 0h1m2 3-3 3h3l-2 3"},{"id":"storybook-logo","label":"Storybook","use":"Interactive component specimens","group":"tool","shape":"M3 5h8l1 2 1-2h8v14h-8l-1 2-1-2H3zm9 2v14M6 9h3m-3 3h3m6-3h3m-3 3h3"},{"id":"figma-logo","label":"Figma","use":"Shared interface layout and design","group":"tool","shape":"M3 4h18v16H3zM8 4v16m8-16v16M3 9h18M3 15h18M9 10h6v4H9z"},{"id":"github-logo","label":"GitHub","use":"Source repository and review","group":"tool","shape":"M5 3h4v4H5zm10 1h4v4h-4zm-5 13h4v4h-4zM7 7v4l5 4v2m5-9v3l-5 4"},{"id":"gitlab-logo","label":"GitLab","use":"Integrated pipeline and source review","group":"tool","shape":"M3 5h5v4H3zm6 5h6v4H9zm7 5h5v4h-5zM8 7h4v3m3 2h3v3m-6-1v5h4"},{"id":"sentry-logo","label":"Sentry","use":"Exceptions and error tracing","group":"tool","shape":"M4 4h16v16H4zM7 8h3l2 6 2-4h3m-5 6v1m4-10h2v2"}];
+---
+<tui-elements-developer-tools class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Developer Tooling Symbol Index</h2></header>
+ <div class="tui-widget-body tui-flow">
+  <p>Browse original terminal pictograms. No official logo assets are redistributed.</p>
+  <label class="grid min-w-0 gap-1">Filter symbols<input data-filter type="search" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+  <label class="tui-inline-flow"><input type="checkbox" data-mono/> Monochrome</label>
+  <p role="status" data-status>{items.length} symbols</p>
+  <ul role="list" class="grid min-w-0 gap-2 sm:grid-cols-2">
+   {items.map(({id,label,use,shape})=><li data-mark={id} data-search={label+' '+use} class="min-w-0">
+    <div class="tui-inline-flow min-w-0 border border-terminal-line bg-terminal-panel p-2">
+     <svg data-symbol viewBox="0 0 24 24" width="32" height="32" class="shrink-0 text-terminal-accent" aria-hidden="true">
+      <path d={shape} fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square"/>
+     </svg>
+     <p class="min-w-0 break-words"><strong>{label}</strong><br/><span class="text-terminal-muted">{use}</span></p>
+    </div>
+   </li>)}
+  </ul>
+ </div>
+</tui-elements-developer-tools>
+<script>
+ class IndexSpecimen extends HTMLElement{
+  connectedCallback(){
+   const query=this.querySelector<HTMLInputElement>('[data-filter]'),mono=this.querySelector<HTMLInputElement>('[data-mono]'),status=this.querySelector('[data-status]');
+   if(!query||!mono||!status||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const rows=[...this.querySelectorAll<HTMLElement>('[data-mark]')];
+   query.addEventListener('input',()=>{
+    const value=query.value.trim().toLowerCase();
+    for(const row of rows)row.hidden=!(row.dataset.search??'').toLowerCase().includes(value);
+    const visible=rows.filter(r=>!r.hidden).length;
+    status.textContent=visible?visible+(visible===1?' symbol':' symbols'):'No symbols match.';
+   });
+   mono.addEventListener('change',()=>{
+    for(const symbol of this.querySelectorAll('[data-symbol]')){
+     symbol.classList.toggle('text-terminal-accent',!mono.checked);
+     symbol.classList.toggle('text-terminal-fg',mono.checked);
+    }
+   });
+  }
+ }
+ if(!customElements.get('tui-elements-developer-tools'))customElements.define('tui-elements-developer-tools',IndexSpecimen);
+</script>

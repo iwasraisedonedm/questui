@@ -1,0 +1,45 @@
+---
+const items=[{"id":"bash-logo","label":"Bash","use":"Command shell","group":"language","shape":"M3 4h18v16H3zM6 8l4 4-4 4m7 0h5"},{"id":"cplusplus-logo","label":"C++","use":"Systems language","group":"language","shape":"M12 6H8a6 6 0 0 0 0 12h4m4-7v6m-3-3h6m2-3v6m-2-3h4"},{"id":"css-logo","label":"CSS","use":"Presentation rules","group":"language","shape":"M4 4h16l-2 15-6 2-6-2-2-15Zm5 5h7l-1 5H9m1 3 2 1 3-1"},{"id":"go-logo","label":"Go","use":"Concurrent systems language","group":"language","shape":"M3 9h5m-5 3h4m-3 3h3m7-7h-2a3 3 0 0 0 0 6h2v-3h-2m5-1a2 2 0 0 1 4 0v2a2 2 0 0 1-4 0z"},{"id":"html-logo","label":"HTML","use":"Semantic document markup","group":"language","shape":"M5 4h14l-1 15-6 2-6-2-1-15Zm5 5-3 3 3 3m4-6 3 3-3 3m-2-7-1 8"},{"id":"java-logo","label":"Java","use":"Virtual-machine language","group":"language","shape":"M4 12h13v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-3Zm13 1h2a2 2 0 1 1 0 4h-3m-7-7c-3-3 4-3 1-6m4 6c-3-3 4-3 1-6"},{"id":"javascript-logo","label":"JavaScript","use":"Browser and server language","group":"language","shape":"M3 4h18v16H3zm4 5v6a2 2 0 0 0 4 0V9m7 1c-4-3-6 1-2 3s2 6-2 4"},{"id":"json-logo","label":"JSON","use":"Structured interchange format","group":"language","shape":"M9 4H7v5l-2 3 2 3v5h2m6-16h2v5l2 3-2 3v5h-2m-4-8h2"},{"id":"kotlin-logo","label":"Kotlin","use":"JVM and multiplatform language","group":"language","shape":"M4 4h6v16H4zm6 8 9-8h2l-8 8 8 8h-3z"},{"id":"python-logo","label":"Python","use":"General-purpose scripting language","group":"language","shape":"M6 6h10v5H9v7H5v-7h6V6m0 2h2m-3 8h2m1-4h6v7H9v-5h7V6"},{"id":"ruby-logo","label":"Ruby","use":"General-purpose dynamic language","group":"language","shape":"M4 9l4-5h8l4 5-8 12-8-12Zm0 0h16m-12-5 4 17 4-17m-8 5 4-5 4 5"},{"id":"rust-logo","label":"Rust","use":"Memory-safe systems language","group":"language","shape":"M6 19V5h7a4 4 0 0 1 0 8H6m6 0 5 6m-15-7h3m15 0h3M12 2v2m0 16v2"},{"id":"sql-logo","label":"SQL","use":"Relational query language","group":"language","shape":"M4 7c0-4 16-4 16 0v10c0 4-16 4-16 0V7Zm0 0c0 4 16 4 16 0M4 12c0 4 16 4 16 0m-7 2-2 2 2 2"},{"id":"swift-logo","label":"Swift","use":"Compiled application language","group":"language","shape":"M3 6l8 6L7 5l10 7 4 5-7-2-4 2L3 6Zm10 9 4 4"},{"id":"typescript-logo","label":"TypeScript","use":"Typed JavaScript language","group":"language","shape":"M3 4h18v16H3zm2 5h8m-4 0v8m9-7c-4-2-6 1-2 3s2 6-2 4"}];
+---
+<tui-elements-programming-languages class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Programming Language Symbol Index</h2></header>
+ <div class="tui-widget-body tui-flow">
+  <p>Browse original terminal pictograms. No official logo assets are redistributed.</p>
+  <label class="grid min-w-0 gap-1">Filter symbols<input data-filter type="search" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+  <label class="tui-inline-flow"><input type="checkbox" data-mono/> Monochrome</label>
+  <p role="status" data-status>{items.length} symbols</p>
+  <ul role="list" class="grid min-w-0 gap-2 sm:grid-cols-2">
+   {items.map(({id,label,use,shape})=><li data-mark={id} data-search={label+' '+use} class="min-w-0">
+    <div class="tui-inline-flow min-w-0 border border-terminal-line bg-terminal-panel p-2">
+     <svg data-symbol viewBox="0 0 24 24" width="32" height="32" class="shrink-0 text-terminal-accent" aria-hidden="true">
+      <path d={shape} fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square"/>
+     </svg>
+     <p class="min-w-0 break-words"><strong>{label}</strong><br/><span class="text-terminal-muted">{use}</span></p>
+    </div>
+   </li>)}
+  </ul>
+ </div>
+</tui-elements-programming-languages>
+<script>
+ class IndexSpecimen extends HTMLElement{
+  connectedCallback(){
+   const query=this.querySelector<HTMLInputElement>('[data-filter]'),mono=this.querySelector<HTMLInputElement>('[data-mono]'),status=this.querySelector('[data-status]');
+   if(!query||!mono||!status||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const rows=[...this.querySelectorAll<HTMLElement>('[data-mark]')];
+   query.addEventListener('input',()=>{
+    const value=query.value.trim().toLowerCase();
+    for(const row of rows)row.hidden=!(row.dataset.search??'').toLowerCase().includes(value);
+    const visible=rows.filter(r=>!r.hidden).length;
+    status.textContent=visible?visible+(visible===1?' symbol':' symbols'):'No symbols match.';
+   });
+   mono.addEventListener('change',()=>{
+    for(const symbol of this.querySelectorAll('[data-symbol]')){
+     symbol.classList.toggle('text-terminal-accent',!mono.checked);
+     symbol.classList.toggle('text-terminal-fg',mono.checked);
+    }
+   });
+  }
+ }
+ if(!customElements.get('tui-elements-programming-languages'))customElements.define('tui-elements-programming-languages',IndexSpecimen);
+</script>

@@ -1,0 +1,97 @@
+---
+const mode=String("minimal"),triangle=['triangle','grid-only'].includes(mode),fill=mode==='fill-only';
+const minimal=mode==='minimal',isSingle=['minimal','single','levels'].includes(mode);
+const axes=triangle?(mode==='grid-only'?['Coverage','Speed','Resolution']:['Capacity','Uptime','Value']):fill?['Volume','Quality','Reach','Velocity','Retention','Cost']:['Volume','Quality','Reach','Velocity','Retention'];
+const labels=mode==='hover'?['Infrastructure','App platform','Support','Delivery']:mode==='hover-legend'?['Launch','Search','Mail','Social']:triangle?mode==='grid-only'?['Standard','Extended']:['Essential','Compute']:['Direct','Search','Email','Referral'];
+const rows=[[55,78,56,91,60,83],[73,59,84,61,71,48],[82,53,47,78,89,58],[44,87,66,62,72,67]]
+ .slice(0,isSingle?1:fill||triangle?2:4).map((v,i)=>({name:labels[i],scores:v.slice(0,axes.length),tone:['accent','success','warning','danger'][i]}));
+const rays=!minimal&&!fill&&!['levels','grid-only'].includes(mode);
+const rings=minimal?[]:mode==='levels'?[33,66,100]:[20,40,60,80,100];
+const values=!minimal&&!fill&&mode!=='levels';
+const dots=!minimal&&!fill&&!['levels','single'].includes(mode);
+const cx=130,cy=81;
+const point=(i:number,score:number)=>[cx+Math.sin(i/axes.length*2*Math.PI)*.58*score,cy-Math.cos(i/axes.length*2*Math.PI)*.58*score];
+const geometry=(scores:number[])=>scores.map((s,i)=>(i?'L':'M')+point(i,s).join(' ')).join('')+'Z';
+const key='r'+crypto.randomUUID();
+---
+<tui-chart-radar-minimal class="tui-widget min-w-0" data-mode={mode} data-axes={JSON.stringify(axes)} data-rows={JSON.stringify(rows)}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Minimal Radar Chart</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>One labeled profile, with no grid, spokes, or entrance motion.</p>
+  <div class="grid min-w-0 gap-2 sm:grid-cols-2">
+   <div class="tui-frame tui-cell-inset bg-terminal-panel">
+    <svg data-radar aria-hidden="true" viewBox="0 0 260 162" class="block w-full font-mono">
+     {mode==='default'&&<defs><filter id={key}><feGaussianBlur stdDeviation="2"/></filter></defs>}
+     {rings.map(n=><path data-ring d={geometry(axes.map(()=>n))} stroke="var(--tui-line)" fill="none"/>)}
+     {axes.map((axis,i)=>{
+      const [x,y]=point(i,100),[lx,ly]=point(i,126);
+      return <g>{rays&&<path data-spoke d={'M130 81L'+x+' '+y} stroke="var(--tui-line)"/>}
+       <text data-axis={i} x={lx} y={ly+2.5} fill="var(--tui-fg)" text-anchor={i===0?'middle':lx<cx?'end':'start'} font-size="7.3">{axis}</text></g>;
+     })}
+     {values&&rings.map(n=><text x="134" y={81-.58*n+2.3} font-size="6.1" fill="var(--tui-muted)">{n}</text>)}
+     {rows.map(({scores,tone},i)=>{
+      const color='var(--tui-'+tone+')';
+      return <g data-series={i}>
+       {mode==='default'&&<path data-glow d={geometry(scores)} fill="none" stroke={color} stroke-width="3" opacity="0" filter={'url(#'+key+')'}/>}
+       <path data-profile d={geometry(scores)} fill={color} fill-opacity={fill?'.48':'.2'} stroke={fill?'none':color} stroke-width="1.55"/>
+       {dots&&scores.map((score,j)=>{const [x,y]=point(j,score);return <rect x={x-2} y={y-2} width="4" height="4" fill={color}/>;})}
+      </g>;
+     })}
+    </svg>
+   </div>
+   <div class="tui-flow min-w-0" role="group" aria-label="Radar profiles">
+    {rows.map(({name,tone,scores},i)=><button type="button" aria-pressed="false" data-pick={i} class="tui-action flex min-h-8 w-full min-w-0 items-center justify-between gap-2 border border-terminal-control-line px-2 text-left">
+     <span class="min-w-0 break-words"><span class="me-1 inline-block h-2 w-2" style={{background:'var(--tui-'+tone+')'}} aria-hidden="true"></span>{name}</span>
+     {mode==='hover-legend'&&<span class="shrink-0">Mean {Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)}</span>}
+    </button>)}
+    {mode==='hover'&&<label class="grid gap-1">Metric<select data-metric class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2">{axes.map((axis,i)=><option value={i}>{axis}</option>)}</select></label>}
+    <button type="button" data-clear class="tui-action min-h-8 border border-terminal-control-line px-2">Clear focus</button>
+   </div>
+  </div>
+  <p role="status" data-report>Choose a profile to inspect its scores.</p>
+  <details><summary class="min-h-8 cursor-pointer py-1 underline">Exact values</summary>
+   <div role="region" tabindex="0" aria-label="Radar scores" class="min-w-0 overflow-auto">
+    <table class="tui-table tui-table--compact w-full"><caption class="sr-only">Sample scores out of 100</caption><thead><tr><th scope="col">Profile</th>{axes.map(a=><th scope="col">{a}</th>)}</tr></thead>
+    <tbody>{rows.map(r=><tr><th scope="row">{r.name}</th>{r.scores.map(n=><td>{n}</td>)}</tr>)}</tbody></table>
+   </div>
+  </details>
+ </div>
+</tui-chart-radar-minimal>
+<script>
+ class RadarSpecimen extends HTMLElement{
+  connectedCallback(){
+   const status=this.querySelector('[data-report]');if(!status||this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+   const groups=[...this.querySelectorAll<SVGGElement>('[data-series]')],buttons=[...this.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+   const metric=this.querySelector<HTMLSelectElement>('[data-metric]'),mode=this.dataset.mode;
+   const axes=JSON.parse(this.dataset.axes??'[]') as string[],rows=JSON.parse(this.dataset.rows??'[]') as {name:string;scores:number[]}[];
+   let chosen=-1,shown=-1,axis=-1;
+   const paint=(active:number)=>{
+    shown=active;
+    for(const [i,group] of groups.entries()){
+     const hit=i===active;
+     group.setAttribute('opacity',active<0||hit?'1':'.35');
+     group.setAttribute('transform',hit&&mode==='default'?'translate(130 81) scale(1.034) translate(-130 -81)':'');
+     group.querySelector('[data-glow]')?.setAttribute('opacity',hit?'.6':'0');
+     buttons[i]?.classList.toggle('bg-terminal-raised',hit);buttons[i]?.setAttribute('aria-pressed',String(i===chosen));
+    }
+    for(const [i,text] of [...this.querySelectorAll('[data-axis]')].entries())text.setAttribute('font-weight',i===axis?'700':'400');
+    const row=rows[active];
+    status.textContent=row?axis>=0?row.name+', '+axes[axis]+': '+row.scores[axis]+' of 100.':row.name+': '+row.scores.map((n,i)=>axes[i]+' '+n).join(', ')+'.':'Choose a profile to inspect its scores.';
+   };
+   for(const [i,g] of groups.entries()){
+    const profile=g.querySelector('[data-profile]');profile?.addEventListener('pointerenter',()=>paint(i));profile?.addEventListener('pointerleave',()=>paint(chosen));
+    if(mode==='hover')profile?.addEventListener('pointermove',event=>{
+     const e=event as PointerEvent,svg=g.ownerSVGElement,m=svg?.getScreenCTM();if(!m)return;
+     const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+     axis=Math.round(((Math.atan2(p.x-130,81-p.y)+Math.PI*2)%(Math.PI*2))*axes.length/(Math.PI*2))%axes.length;
+     if(metric)metric.value=String(axis);paint(i);
+    });
+    const button=buttons[i];button?.addEventListener('pointerenter',()=>paint(i));button?.addEventListener('pointerleave',()=>paint(chosen));
+    button?.addEventListener('click',()=>{chosen=chosen===i?-1:i;paint(chosen);});
+   }
+   metric?.addEventListener('change',()=>{axis=Number(metric.value);paint(shown<0?0:shown);});
+   this.querySelector('[data-clear]')?.addEventListener('click',()=>{chosen=-1;axis=-1;paint(-1);});
+  }
+ }
+ if(!customElements.get('tui-chart-radar-minimal'))customElements.define('tui-chart-radar-minimal',RadarSpecimen);
+</script>
