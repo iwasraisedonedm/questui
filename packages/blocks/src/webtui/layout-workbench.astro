@@ -1,0 +1,83 @@
+---
+const id='webtui-layout-'+crypto.randomUUID();
+const files = [
+  { key:'layout', name:'layout.astro', folder:'src/', mode:'ASTRO', lines:[
+    '<section class="workbench">','  <aside>File index</aside>','  <article>Preview pane</article>','  <footer>Local status</footer>','</section>',
+  ] },
+  { key:'theme', name:'theme.css', folder:'src/', mode:'CSS', lines:[
+    '.workbench {','  background: var(--tui-panel);','  color: var(--tui-fg);','  border-color: var(--tui-line);','}',
+  ] },
+  { key:'notes', name:'README.md', folder:'./', mode:'TEXT', lines:[
+    '# Local workspace','Choose a file in the index.','Settings are scoped to this desk.','This example never reads your disk.',
+  ] },
+] as const;
+---
+<section class="webtui-desk tui-contract tui-frame tui-frame--workspace tui-flow grid min-w-0" data-tui-cells aria-labelledby={id}>
+  <h2 id={id} class="tui-frame-title tui-type-heading">Layout Workbench</h2>
+  <header class="flex flex-wrap justify-between gap-2 border border-terminal-line bg-terminal-bg p-2">
+    <strong class="tui-type-label text-terminal-accent">Workspace / Design</strong>
+    <span class="tui-type-meta text-terminal-muted">READ ONLY / LOCAL FIXTURES</span>
+  </header>
+  <div class="desk-layout border border-terminal-line">
+    <aside class="desk-index min-w-0 bg-terminal-bg p-2">
+      <fieldset>
+        <legend class="tui-type-label mb-2 text-terminal-muted">File index</legend>
+        <div class="grid gap-1">
+          {files.map(({key,name,folder},index) => <label class="flex min-h-8 min-w-0 cursor-pointer items-center gap-2 border border-terminal-line px-2 py-1 has-checked:bg-terminal-raised">
+            <input type="radio" name={id+'-file'} value={key} checked={index===0} class="accent-terminal-accent" />
+            <span class="min-w-0 break-words"><span aria-hidden="true" class="text-terminal-muted">{folder}</span>{name}</span>
+          </label>)}
+        </div>
+      </fieldset>
+    </aside>
+    <section class="desk-preview min-w-0 bg-terminal-panel p-2" aria-label="File preview">
+      {files.map(({key,name,mode,lines}) => <article data-file={key} class="grid min-w-0 gap-2">
+        <header class="flex flex-wrap justify-between gap-2 border-b border-terminal-line pb-2">
+          <h3 class="tui-type-heading">{name}</h3><span class="tui-type-meta text-terminal-muted">{mode} / {lines.length} LINES</span>
+        </header>
+        <ol role="list" class="grid min-w-0 gap-1 bg-terminal-bg p-2 text-xs" aria-label={name+' source lines'}>
+          {lines.map((line,index)=><li data-source-line class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-2">
+            <span data-gutter aria-hidden="true" class="text-terminal-muted tabular-nums">{String(index+1).padStart(2,'0')}</span>
+            <code class="whitespace-pre-wrap [overflow-wrap:anywhere]">{line}</code>
+          </li>)}
+        </ol>
+      </article>)}
+    </section>
+    <aside class="desk-inspector min-w-0 bg-terminal-bg p-2" aria-label="Presentation inspector">
+      <details open>
+        <summary class="min-h-8 cursor-pointer underline">Inspector</summary>
+        <div class="grid gap-2">
+          <label class="flex min-h-8 cursor-pointer items-center gap-2"><input type="checkbox" data-show-gutter checked class="accent-terminal-accent" /> Line numbers</label>
+          <p class="tui-type-meta text-terminal-muted">Only changes this workspace.</p>
+        </div>
+      </details>
+    </aside>
+  </div>
+  <footer class="tui-status-strip flex flex-wrap justify-between gap-2 px-2 py-1 text-xs">
+    <span>Layout: CSS Grid</span><span>3 files / no JavaScript</span>
+  </footer>
+</section>
+<style>
+  .webtui-desk { container: webtui-desk / inline-size; }
+  .desk-layout { display:grid; grid-template-areas:"index" "preview" "inspector"; }
+  .desk-index { grid-area:index; border-block-end:var(--tui-geometry-border) solid var(--tui-line); }
+  .desk-preview { grid-area:preview; }
+  .desk-inspector { grid-area:inspector; border-block-start:var(--tui-geometry-border) solid var(--tui-line); }
+  [data-file]:not([data-file="layout"]) { display:none; }
+  .webtui-desk:has(input[value="theme"]:checked) [data-file="layout"],
+  .webtui-desk:has(input[value="notes"]:checked) [data-file="layout"] { display:none; }
+  .webtui-desk:has(input[value="theme"]:checked) [data-file="theme"],
+  .webtui-desk:has(input[value="notes"]:checked) [data-file="notes"] { display:grid; }
+  .webtui-desk:has([data-show-gutter]:not(:checked)) [data-gutter] { display:none; }
+  .webtui-desk:has([data-show-gutter]:not(:checked)) [data-source-line] { grid-template-columns:minmax(0,1fr); }
+  @container webtui-desk (min-width:40rem) {
+    .desk-layout { grid-template-areas:"index preview" "inspector preview"; grid-template-columns:minmax(0,16rem) minmax(0,1fr); grid-template-rows:min-content 1fr; }
+    .desk-index,.desk-inspector { border-inline-end:var(--tui-geometry-border) solid var(--tui-line); }
+    .desk-inspector { border-block-start:0; }
+  }
+  @container webtui-desk (min-width:54rem) {
+    .desk-layout { grid-template-areas:"index preview inspector"; grid-template-columns:minmax(0,14rem) minmax(0,1fr) minmax(0,13rem); }
+    .desk-index { border-block-end:0; }
+    .desk-inspector { border-inline-end:0; border-inline-start:var(--tui-geometry-border) solid var(--tui-line); }
+  }
+</style>

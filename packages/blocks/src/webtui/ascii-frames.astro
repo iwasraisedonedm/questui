@@ -1,0 +1,25 @@
+---
+const frames=[
+  {style:'single',name:'Single rule',detail:'A standard widget frame with uninterrupted edges.'},
+  {style:'double',name:'Double rail',detail:'An emphasized frame for a named workspace.'},
+  {style:'open',name:'Open sides',detail:'Top and bottom rules for a row within a larger pane.'},
+  {style:'dash',name:'Dashed boundary',detail:'A lighter boundary for an uncommitted draft.'},
+] as const;
+const group='webtui-frames-'+crypto.randomUUID();
+---
+<section class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-3" data-tui-cells>
+  <h2 class="tui-type-heading">ASCII Frame Study</h2>
+  <p class="tui-type-meta text-terminal-muted">Character-cell spacing and uninterrupted CSS linework. No glyph font needed.</p>
+  <div class="grid gap-3 sm:grid-cols-2">
+    {frames.map(({style,name,detail},index)=><details name={group} open={index===0} data-frame={style} class="min-w-0 bg-terminal-panel">
+      <summary class="min-h-8 cursor-pointer px-2 py-1 font-semibold underline">{name}</summary>
+      <p class="border-t border-terminal-line p-2">{detail}</p>
+    </details>)}
+  </div>
+</section>
+<style>
+  [data-frame] { border:var(--tui-semantic-border-normal) solid var(--tui-control-line); }
+  [data-frame="double"] { border:var(--tui-semantic-border-double) double var(--tui-control-line); }
+  [data-frame="open"] { border-inline-width:0; }
+  [data-frame="dash"] { border-style:dashed; }
+</style>
