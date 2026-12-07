@@ -1,0 +1,71 @@
+---
+interface Props { mode: 'palette' | 'adaptive' | 'terminal'; live?: boolean }
+const {mode,live=false}=Astro.props;
+const uid = 'lip-proof-' + crypto.randomUUID();
+const theme = ['accent','success','warning','danger','muted','fg'];
+---
+<lip-profile class="tui-flow block min-w-0">
+  {live && <div class="flex flex-wrap items-end gap-3">
+    <label class="grid gap-1">Surface theme<select data-proof-theme class="tui-contract-control"><option value="tokyo-night-night">Dark</option><option value="tokyo-night-light">Light</option></select></label>
+    {mode==='terminal' && <label class="grid gap-1">Simulated capabilities<select data-proof-profile class="tui-contract-control"><option value="truecolor">True color</option><option value="limited">Limited color</option><option value="plain">Monochrome</option></select></label>}
+  </div>}
+  <div class:list={['proof-grid',live && 'proof-live']}>
+    {(live?['tokyo-night-night']:['tokyo-night-night','tokyo-night-light']).map((name)=><section data-proof-surface data-tui-theme={name} data-profile="truecolor" class="tui-flow border border-terminal-line bg-terminal-bg p-2 text-terminal-fg" aria-label={name.endsWith('light')?'Light example':'Dark example'}>
+      <p class="border-b border-terminal-line pb-1 text-xs text-terminal-muted" data-proof-label>{name.endsWith('light')?'LIGHT SURFACE':'DARK SURFACE'}</p>
+      {mode==='palette' && <div class="tui-flow"><p>Use the signal palette for this workbench?</p>
+      {live ? <form data-proof-choice class="flex flex-wrap gap-2"><button type="submit" value="Signal palette" class="tui-dev-button" data-proof-chosen="true">Use signal colors</button><button type="submit" value="Neutral palette" class="tui-dev-button">Use neutral</button></form> : <p class="text-xs text-terminal-muted">[ Signal colors ] · Neutral</p>}
+      <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {theme.map((token)=><li class="grid gap-1 text-xs"><span class="profile-swatch" style={'--patch:var(--tui-'+token+')'} aria-hidden="true"></span>{token}</li>)}
+      </ul></div>}
+      {mode==='adaptive' && <div class="tui-flow"><p>Keep the <strong class="text-terminal-accent">receiver</strong> connected until the capture finishes.</p>
+        <div class="flex flex-wrap gap-2">
+          {live ? <form data-proof-choice class="flex flex-wrap gap-2"><button type="submit" value="Continue" class="tui-dev-button" data-proof-chosen="true">Continue</button><button type="submit" value="Hold" class="tui-dev-button">Hold</button></form> : <span class="border border-terminal-accent px-2 py-1 text-terminal-accent">[ Continue ]</span>}
+        </div>
+      </div>}
+      {mode==='terminal' && <dl id={uid+(name.endsWith('light')?'-light':'-dark')} class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 text-xs">
+        <dt>Color depth</dt><dd data-proof-depth>24 bit · simulated</dd><dt>Attributes</dt><dd><strong>Bold</strong> <em>Italic</em> <u>Underline</u> <s>Strike</s></dd><dt>Signal colors</dt><dd class="flex flex-wrap gap-1">{theme.slice(0,4).map(token=><span class="profile-swatch size-4" style={'--patch:var(--tui-'+token+')'} aria-label={token} role="img"></span>)}</dd>
+      </dl>}
+    </section>)}
+  </div>
+  {live && <p role="status" class="text-xs text-terminal-muted" data-proof-status>Changes only affect this specimen.</p>}
+</lip-profile>
+<style>
+  .proof-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.65rem; }
+  .profile-swatch { display:block; min-height:1rem; border:1px solid var(--tui-line); background:var(--patch); }
+  [data-proof-surface][data-palette="neutral"] .profile-swatch { filter:grayscale(1); }
+  [data-profile="plain"] .profile-swatch { background:var(--tui-fg); }
+  [data-profile="limited"] .profile-swatch { background:color-mix(in oklch,var(--patch),var(--tui-bg) 40%); }
+  [data-proof-chosen="true"] { border-color:var(--tui-accent); color:var(--tui-accent); }
+</style>
+<script>
+  const modeChoice = (value: string) => value === 'Neutral palette' || value === 'Signal palette';
+  class LipProfile extends HTMLElement {
+    connectedCallback(){this.addEventListener('change',this.render);this.addEventListener('submit',this.choice);}
+    disconnectedCallback(){this.removeEventListener('change',this.render);this.removeEventListener('submit',this.choice);}
+    render=()=>{
+      const surface=this.querySelector<HTMLElement>('[data-proof-surface]');
+      if(!surface) return;
+      const theme=this.querySelector<HTMLSelectElement>('[data-proof-theme]')?.value ?? 'tokyo-night-night';
+      const mode=this.querySelector<HTMLSelectElement>('[data-proof-profile]')?.value ?? 'truecolor';
+      surface.dataset.tuiTheme=theme;
+      surface.dataset.profile=mode;
+      surface.setAttribute('aria-label',theme.endsWith('light')?'Light example':'Dark example');
+      const title=surface.querySelector('[data-proof-label]');
+      const depth=surface.querySelector('[data-proof-depth]');
+      const status=this.querySelector('[data-proof-status]');
+      if(title) title.textContent=theme.endsWith('light')?'LIGHT SURFACE':'DARK SURFACE';
+      if(depth) depth.textContent=mode==='plain'?'Monochrome · simulated':mode==='limited'?'16 colors · simulated':'24 bit · simulated';
+      if(status) status.textContent=(theme.endsWith('light')?'Light':'Dark')+' surface preview.';
+    };
+    choice=(event:SubmitEvent)=>{
+      if(!(event.target instanceof HTMLFormElement) || !(event.submitter instanceof HTMLButtonElement)) return;
+      event.preventDefault();
+      for(const button of event.target.querySelectorAll('button')) button.dataset.proofChosen=String(button===event.submitter);
+      const surface=this.querySelector<HTMLElement>('[data-proof-surface]');
+      if(surface && modeChoice(event.submitter.value)) surface.dataset.palette=event.submitter.value==='Neutral palette'?'neutral':'signal';
+      const status=this.querySelector('[data-proof-status]');
+      if(status) status.textContent=event.submitter.value+' selected in the specimen.';
+    };
+  }
+  if(!customElements.get('lip-profile')) customElements.define('lip-profile',LipProfile);
+</script>

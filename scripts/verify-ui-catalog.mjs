@@ -1,3 +1,4 @@
+import { lipGlossRecipes } from '../packages/blocks/src/lip-gloss/catalog.mjs';
 import { rockawayRecipes } from '../packages/blocks/src/rockaway/catalog.mjs';
 import { textualWidgets } from '../packages/blocks/src/textual/catalog.mjs';
 import assert from 'node:assert/strict';
@@ -15,7 +16,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -82,6 +83,20 @@ for (const { id, reference, registryUrl, screenshot } of rockaway) {
   assert.equal(manifest.meta.docsUrl, '/rockaway/' + id + '/');
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/rockaway/' + id + '.astro' && content.trim()), id);
 }
+const lipGloss = items(byCategory.get('lip-gloss'));
+assert.equal(lipGloss.length, 32);
+assert.equal(new Set(lipGlossRecipes.map(({ source }) => source)).size, 32);
+equalIds(lipGloss.map(({ id }) => id), lipGlossRecipes.map(({ slug }) => slug));
+equalIds(registry.items.filter(({ name }) => name.startsWith('lip-gloss-')).map(({ name }) => name), lipGlossRecipes.map(({ resource }) => resource));
+for (const { id, reference, registryUrl, screenshot } of lipGloss) {
+  const recipe = lipGlossRecipes.find(({ slug }) => slug === id);
+  assert.equal(reference, recipe.source);
+  assert.equal(screenshot, '/catalog-visuals/lip-gloss/' + id + '.webp');
+  const manifest = readJson(registryUrl.slice(1));
+  assert.equal(manifest.meta.docsUrl, '/lip-gloss/' + id + '/');
+  assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/lip-gloss/' + id + '.astro' && content.trim()), id);
+}
+
 const htmlCache = new Map();
 const local = (url) => {
   assert.match(url, /^\/(?!\/)/);
