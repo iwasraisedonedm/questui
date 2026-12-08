@@ -482,4 +482,137 @@ export const textualWidgets = [
     "section": "Widget examples",
     "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/option_list_tables.py",
     "resource": "textual-option-list-tables"
+  },
+  {
+    "slug": "demo-home",
+    "title": "Textual Demo: Home",
+    "section": "Built-in demonstration",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/src/textual/demo/home.py",
+    "resource": "textual-demo-home"
+  },
+  {
+    "slug": "demo-widgets",
+    "title": "Textual Demo: Widget Gallery",
+    "section": "Built-in demonstration",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/src/textual/demo/widgets.py",
+    "resource": "textual-demo-widgets"
+  },
+  {
+    "slug": "demo-projects",
+    "title": "Textual Demo: Project Gallery",
+    "section": "Built-in demonstration",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/src/textual/demo/projects.py",
+    "resource": "textual-demo-projects"
+  },
+  {
+    "slug": "demo-game",
+    "title": "Textual Demo: Sliding Tile Game",
+    "section": "Built-in demonstration",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/src/textual/demo/game.py",
+    "resource": "textual-demo-game"
+  },
+  {
+    "slug": "progress-bar-indeterminate",
+    "title": "Indeterminate",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L22-L24",
+    "resource": "textual-progress-bar-indeterminate"
+  },
+  {
+    "slug": "progress-bar-running",
+    "title": "39% with ETA",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L27-L29",
+    "resource": "textual-progress-bar-running"
+  },
+  {
+    "slug": "progress-bar-complete",
+    "title": "Complete",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L32-L34",
+    "resource": "textual-progress-bar-complete"
+  },
+  {
+    "slug": "progress-bar-donations-empty",
+    "title": "Funding: Empty",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L47-L49",
+    "resource": "textual-progress-bar-donations-empty"
+  },
+  {
+    "slug": "progress-bar-donations-35",
+    "title": "Funding: Partial",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L52-L54",
+    "resource": "textual-progress-bar-donations-35"
+  },
+  {
+    "slug": "progress-bar-donations-complete",
+    "title": "Funding: Complete",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L57-L59",
+    "resource": "textual-progress-bar-donations-complete"
+  },
+  {
+    "slug": "progress-bar-gradient",
+    "title": "Gradient",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L87-L89",
+    "resource": "textual-progress-bar-gradient"
+  },
+  {
+    "slug": "progress-bar-styled-indeterminate",
+    "title": "Styled: Indeterminate",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L103-L105",
+    "resource": "textual-progress-bar-styled-indeterminate"
+  },
+  {
+    "slug": "progress-bar-styled-running",
+    "title": "Styled: Running",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L108-L110",
+    "resource": "textual-progress-bar-styled-running"
+  },
+  {
+    "slug": "progress-bar-styled-complete",
+    "title": "Styled: Complete",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L113-L115",
+    "resource": "textual-progress-bar-styled-complete"
+  },
+  {
+    "slug": "collapsible-expanded",
+    "title": "All Expanded",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L72-L74",
+    "resource": "textual-collapsible-expanded"
+  },
+  {
+    "slug": "collapsible-collapsed",
+    "title": "All Collapsed",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L77-L79",
+    "resource": "textual-collapsible-collapsed"
+  },
+  {
+    "slug": "collapsible-mixed",
+    "title": "Mixed Initial States",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L82-L84",
+    "resource": "textual-collapsible-mixed"
+  },
+  {
+    "slug": "collapsible-nested",
+    "title": "Nested Disclosure",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L98-L100",
+    "resource": "textual-collapsible-nested"
+  },
+  {
+    "slug": "collapsible-symbols",
+    "title": "Custom Disclosure Symbols",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L114-L116",
+    "resource": "textual-collapsible-symbols"
   }];

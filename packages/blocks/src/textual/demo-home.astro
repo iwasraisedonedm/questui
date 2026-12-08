@@ -1,0 +1,19 @@
+---
+import DemoFrame from './DemoFrame.astro';
+const sections=[
+  ['Welcome','Start with a layout, place controls, and inspect their states in the Widgets screen.'],
+  ['Terminal interfaces','Use compact rows, square seams, and focusable controls. Text remains in the document rather than a terminal canvas.'],
+  ['Application API','Independent controls expose native state and browser events. Every preview can run without a server.'],
+  ['Deployment','Static Astro renders the first frame; the browser handles interactions without any Textual runtime.'],
+];
+---
+<DemoFrame screen="home">
+  <dl class="grid grid-cols-3 gap-px border border-terminal-line bg-terminal-line text-center">
+    <div class="break-words bg-terminal-bg p-2"><dt>Version</dt><dd class="text-terminal-accent">1.0</dd></div>
+    <div class="break-words bg-terminal-bg p-2"><dt>Stars*</dt><dd class="text-terminal-accent">28,400</dd></div>
+    <div class="break-words bg-terminal-bg p-2"><dt>Forks*</dt><dd class="text-terminal-accent">1,050</dd></div>
+  </dl>
+  <p class="tui-type-meta text-terminal-muted">*Illustrative values, not live repository metrics.</p>
+  <div class="border border-terminal-line p-3"><h3 class="tui-type-label">A terminal interface brought to the web</h3><p class="text-terminal-muted">Explore composed widgets, a local project gallery, and a sliding-tile puzzle.</p></div>
+  {sections.map(([title,body],i)=><details class="border border-terminal-line p-2" open={i===0}><summary class="cursor-pointer">{title}</summary><p class="pt-2 text-terminal-muted">{body}</p></details>)}
+</DemoFrame>

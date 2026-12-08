@@ -1,0 +1,66 @@
+---
+import DemoFrame from './DemoFrame.astro';
+import Checkbox from './checkbox.astro';
+import RadioSet from './radio-set.astro';
+import DataTable from './data-table-fixed.astro';
+import MaskedInput from './masked-input.astro';
+import ListView from './list-view.astro';
+import OptionList from './option-list.astro';
+import Log from './log.astro';
+import RichLog from './rich-log.astro';
+import Markdown from './markdown.astro';
+import Select from './select.astro';
+import Sparkline from './sparkline.astro';
+import Switch from './switch.astro';
+import Tabs from './tabs.astro';
+import TextArea from './text-area-code.astro';
+import Tree from './tree.astro';
+const id='textual-demo-widgets-'+crypto.randomUUID();
+const sections=['Buttons','Choices','Data table','Inputs','Lists','Logs','Markdown','Selects','Sparklines','Switches','Tabs','Text areas','Trees','Custom widgets'];
+---
+<DemoFrame screen="widgets">
+  <tx-demo-widgets class="tui-flow block min-w-0">
+    <p class="text-terminal-muted">Open a section to try its widgets. Each sample stays within this browser.</p>
+    <nav aria-label="Widget deck index" class="tui-inline-flow flex-wrap">
+      {sections.map((name,i)=><a class="underline" href={'#'+id+'-'+i}>{name}</a>)}
+    </nav>
+    {sections.map((name,i)=><details id={id+'-'+i} class="min-w-0 border border-terminal-line" open={i<2}>
+      <summary class="cursor-pointer border-b border-terminal-line bg-terminal-bg p-2">{name}</summary>
+      <div class="tui-flow min-w-0 p-2">
+        {i===0&&<>
+          <div class="tui-inline-flow flex-wrap">{['Default','Primary','Warning','Error'].map((label,n)=><button data-demo-button type="button" class:list={['tui-dev-button',['','text-terminal-accent','text-terminal-warning','text-terminal-danger'][n]]}>{label}</button>)}</div>
+          <div class="tui-inline-flow flex-wrap">{['Default','Primary','Warning','Error'].map(label=><button type="button" class="tui-dev-button" disabled>{label}</button>)}</div>
+          <p role="status" data-demo-feedback class="text-terminal-muted">No sample button pressed.</p>
+        </>}
+        {i===1&&<div class="grid gap-2 md:grid-cols-2"><Checkbox/><RadioSet/></div>}
+        {i===2&&<DataTable/>}
+        {i===3&&<div class="tui-flow"><label class="grid gap-1">Free text<input class="tui-contract-control" /></label><label class="grid gap-1">Number<input class="tui-contract-control" type="number"/></label><MaskedInput/></div>}
+        {i===4&&<div class="grid gap-2 md:grid-cols-2"><ListView/><OptionList/></div>}
+        {i===5&&<div class="grid gap-2 md:grid-cols-2"><Log/><RichLog/></div>}
+        {i===6&&<Markdown/>}
+        {i===7&&<Select/>}
+        {i===8&&<div class="tui-flow"><Sparkline/><Sparkline/><Sparkline/></div>}
+        {i===9&&<Switch/>}
+        {i===10&&<Tabs/>}
+        {i===11&&<TextArea/>}
+        {i===12&&<Tree/>}
+        {i===13&&<p class="border border-terminal-line p-2">Compose native controls and a small script into a new Astro component. Share theme tokens with the rest of the workspace.</p>}
+      </div>
+    </details>)}
+  </tx-demo-widgets>
+</DemoFrame>
+<script>
+class TextualDemoWidgets extends HTMLElement {
+  private abort?:AbortController;
+  connectedCallback(){
+    this.abort?.abort();this.abort=new AbortController();
+    this.addEventListener('click',event=>{
+      const button=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-demo-button]');
+      const status=this.querySelector('[data-demo-feedback]');
+      if(button&&status)status.textContent=(button.textContent??'').trim()+' pressed.';
+    },{signal:this.abort.signal});
+  }
+  disconnectedCallback(){this.abort?.abort();}
+}
+if(!customElements.get('tx-demo-widgets'))customElements.define('tx-demo-widgets',TextualDemoWidgets);
+</script>

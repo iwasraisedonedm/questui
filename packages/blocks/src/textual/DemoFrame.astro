@@ -1,0 +1,16 @@
+---
+interface Props { screen: 'home' | 'widgets' | 'projects' | 'game' }
+const {screen}=Astro.props;
+const modes = [['home','Home'],['widgets','Widgets'],['projects','Projects'],['game','Game']] as const;
+const id='textual-demo-'+crypto.randomUUID();
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="flex flex-wrap items-center justify-between gap-2 border-b border-terminal-line bg-terminal-bg p-2">
+    <h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / DEMO</h2><span class="tui-type-meta text-terminal-muted">LOCAL STUDY</span>
+  </header>
+  <nav aria-label="Textual demo screens" class="tui-inline-flow flex-wrap border-b border-terminal-line p-2">
+    {modes.map(([key,label])=><a class="tui-dev-button underline" href={'/textual/demo-'+key+'/'} aria-current={screen===key?'page':undefined}>{label}</a>)}
+  </nav>
+  <div class="tui-flow min-w-0 p-2"><slot /></div>
+  <p class="border-t border-terminal-line p-2 text-terminal-muted">SCREEN / {screen.toUpperCase()}</p>
+</section>

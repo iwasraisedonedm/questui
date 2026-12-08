@@ -1,0 +1,64 @@
+---
+import DemoFrame from './DemoFrame.astro';
+const id='textual-slide-'+crypto.randomUUID();
+const tiles=[1,2,3,4,5,6,7,8,9,10,0,12,13,14,11,15];
+---
+<DemoFrame screen="game">
+  <tx-slide-study class="tui-flow block min-w-0">
+    <div class="border border-terminal-line p-2"><h3 class="tui-type-label">Sliding tile puzzle</h3><p>Move a tile adjacent to the blank. Put the numbered lines in order from 01 to 15.</p></div>
+    <label class="tui-inline-flow">Board size <select data-size class="tui-contract-control"><option value="3">3 × 3</option><option value="4" selected>4 × 4</option><option value="5">5 × 5</option></select></label>
+    <div role="group" aria-label="Puzzle board" class="mx-auto grid max-w-md grid-cols-4 gap-px border border-terminal-line bg-terminal-line p-px" data-board>
+      {tiles.map((n,i)=><button type="button" data-cell={i} disabled={!n} aria-label={n?'Tile '+n:'Empty space'} class:list={['tui-dev-button min-h-10 min-w-0 bg-terminal-bg px-0 tabular-nums',!n&&'text-terminal-muted']}>{n?String(n).padStart(2,'0'):'—'}</button>)}
+    </div>
+    <div class="tui-inline-flow flex-wrap"><button type="button" class="tui-dev-button" data-new>New game</button><p role="status" data-game-status id={id}>0 moves</p></div>
+  </tx-slide-study>
+</DemoFrame>
+<script>
+class TextualSlideStudy extends HTMLElement {
+  private abort?:AbortController;
+  connectedCallback(){
+    this.abort?.abort();this.abort=new AbortController();
+    const options={signal:this.abort.signal};
+    const board=this.querySelector<HTMLElement>('[data-board]'), status=this.querySelector<HTMLElement>('[data-game-status]'), size=this.querySelector<HTMLSelectElement>('[data-size]');
+    if(!board||!status||!size)return;
+    let dim=4, moves=0, tiles=[1,2,3,4,5,6,7,8,9,10,0,12,13,14,11,15], won=false;
+    const neighbors=(pos:number)=>{
+      const row=Math.floor(pos/dim),col=pos%dim;
+      return [row>0?pos-dim:-1,row<dim-1?pos+dim:-1,col>0?pos-1:-1,col<dim-1?pos+1:-1].filter(x=>x>=0);
+    };
+    const draw=(focus?:number)=>{
+      board.style.gridTemplateColumns='repeat('+dim+',minmax(0,1fr))';
+      board.replaceChildren(...tiles.map((n,i)=>{
+        const tile=document.createElement('button');
+        tile.type='button';tile.dataset.cell=String(i);
+        tile.className='tui-dev-button min-h-10 min-w-0 bg-terminal-bg px-0 tabular-nums';
+        tile.disabled=!n||won;tile.textContent=n?String(n).padStart(2,'0'):'—';
+        tile.setAttribute('aria-label',n?'Tile '+n:'Empty space');
+        return tile;
+      }));
+      status.textContent=moves+(moves===1?' move':' moves')+(won?' · Solved!':'');
+      if(focus!==undefined&&!won)board.querySelector<HTMLButtonElement>('[data-cell="'+focus+'"]')?.focus();
+    };
+    board.addEventListener('click',event=>{
+      const button=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-cell]');
+      if(!button||won)return;
+      const i=Number(button.dataset.cell),empty=tiles.indexOf(0);
+      if(!neighbors(empty).includes(i)){status.textContent='That tile is not beside the blank. '+moves+' moves.';return;}
+      [tiles[empty],tiles[i]]=[tiles[i],tiles[empty]];
+      moves++;won=tiles.every((n,index)=>n===(index+1)%tiles.length);draw(empty);
+      if(won)this.querySelector<HTMLButtonElement>('[data-new]')?.focus();
+    },options);
+    this.querySelector('[data-new]')?.addEventListener('click',()=>{
+      dim=Number(size.value);moves=0;won=false;tiles=Array.from({length:dim*dim},(_,i)=>(i+1)%(dim*dim));
+      let previous=-1;
+      for(let turn=0;turn<dim*dim*3;turn++){
+        const blank=tiles.indexOf(0),moves=neighbors(blank).filter(x=>x!==previous);
+        const next=moves[Math.floor(Math.random()*moves.length)];[tiles[blank],tiles[next]]=[tiles[next],tiles[blank]];previous=blank;
+      }
+      draw();
+    },options);
+  }
+  disconnectedCallback(){this.abort?.abort();}
+}
+if(!customElements.get('tx-slide-study'))customElements.define('tx-slide-study',TextualSlideStudy);
+</script>

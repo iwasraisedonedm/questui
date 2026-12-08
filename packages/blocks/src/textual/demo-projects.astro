@@ -1,0 +1,41 @@
+---
+import DemoFrame from './DemoFrame.astro';
+const id='textual-projects-'+crypto.randomUUID();
+const projects=[
+ ['Relay Viewer','Operations Tools',240,'logs','A terminal log tail with local filters and time markers.'],
+ ['Workspace Browser','North Station',180,'files','A directory navigator with keyboard-driven inspection.'],
+ ['Queue Watch','Lab Systems',120,'metrics','A local queue dashboard with progress and last-seen states.'],
+ ['Task Notes','Studio Tools',82,'editor','A small document editor with preview and navigation.'],
+];
+---
+<DemoFrame screen="projects">
+  <tx-demo-projects class="tui-flow block min-w-0">
+    <div class="border border-terminal-line p-3"><h3 class="tui-type-label">Project gallery</h3><p class="text-terminal-muted">A local fixture gallery. Project names, authors, and counts are illustrative.</p></div>
+    <label class="grid gap-1" for={id}>Filter projects<input id={id} type="search" class="tui-contract-control" /></label>
+    <ul role="list" class="grid list-none gap-2 p-0 md:grid-cols-2">
+      {projects.map(([title,author,stars,category,description])=><li data-project class="tui-flow border border-terminal-line p-3">
+        <div class="flex flex-wrap justify-between gap-2"><h3 class="tui-type-label">{title}</h3><span aria-label={stars+' fixture stars'} class="text-terminal-accent">★ {stars}</span></div>
+        <p class="text-terminal-muted">{author} / {category}</p><p>{description}</p>
+      </li>)}
+    </ul>
+    <p role="status" data-project-status>4 projects.</p>
+  </tx-demo-projects>
+</DemoFrame>
+<script>
+class TextualDemoProjects extends HTMLElement {
+  private abort?:AbortController;
+  connectedCallback(){
+    this.abort?.abort();this.abort=new AbortController();
+    const input=this.querySelector<HTMLInputElement>('input'), status=this.querySelector('[data-project-status]');
+    const cards=[...this.querySelectorAll<HTMLElement>('[data-project]')];
+    if(!input||!status)return;
+    input.addEventListener('input',()=>{
+      const q=input.value.trim().toLowerCase();let count=0;
+      for(const card of cards){card.hidden=!(card.textContent??'').toLowerCase().includes(q);if(!card.hidden)count++;}
+      status.textContent=count+(count===1?' project.':' projects.');
+    },{signal:this.abort.signal});
+  }
+  disconnectedCallback(){this.abort?.abort();}
+}
+if(!customElements.get('tx-demo-projects'))customElements.define('tx-demo-projects',TextualDemoProjects);
+</script>
