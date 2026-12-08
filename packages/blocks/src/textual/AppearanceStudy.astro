@@ -1,0 +1,93 @@
+---
+interface Props { variant:'border'|'border-all'|'border-title'|'border-subtitle'|'box-sizing'|'background'|'background-transparency'|'background-tint'|'color'|'color-auto'|'opacity'|'text-opacity'|'text-align'|'text-overflow'|'text-style'|'text-style-all'|'text-wrap'|'hatch'|'outline'|'outline-all' }
+const {variant}=Astro.props;
+const id='textual-appearance-'+crypto.randomUUID();
+const pairs=[['Accent','--tui-accent','text-terminal-accent'],['Success','--tui-success','text-terminal-success'],['Warning','--tui-warning','text-terminal-warning'],['Danger','--tui-danger','text-terminal-danger'],['Muted','--tui-muted','text-terminal-muted']];
+const strokes=[['ASCII','border border-dashed'],['Blank','border border-transparent'],['Dashed','border border-dashed'],['Double','border-4 border-double'],['Heavy','border-2'],['Hidden','border border-transparent'],['Horizontal key','border-y-2'],['Inner','ring-1 ring-inset'],['Outer','outline-1 outline-offset-2'],['Panel','border border-t-4'],['Round reference','border border-s-2'],['Solid','border'],['Tall','border-y-4'],['Thick','border-4'],['Vertical key','border-x-2'],['Wide','border-x-4']];
+const outlineStrokes=[['ASCII','outline-dashed'],['Blank','outline-transparent'],['Dashed','outline-dashed'],['Double','outline-double outline-4'],['Heavy','outline-2'],['Hidden','outline-transparent'],['Horizontal key','outline-1 outline-offset-1'],['Inner','outline-1 -outline-offset-2'],['None','outline-none'],['Outer','outline-1 outline-offset-2'],['Round reference','outline-1 outline-offset-1'],['Solid','outline-1 outline-solid'],['Tall','outline-2 outline-offset-2'],['Vertical key','outline-1 outline-offset-3'],['Wide','outline-4 outline-offset-4']];
+const styleSamples=[['None',''],['Bold','font-semibold'],['Italic','italic'],['Reverse','bg-terminal-fg text-terminal-bg'],['Strikethrough','line-through'],['Underline','underline'],['Bold and italic','font-semibold italic'],['Reverse and strike','bg-terminal-fg text-terminal-bg line-through']];
+const align=['text-start','text-center','text-end','text-justify'];
+const titleAlign=['justify-self-start','justify-self-center','justify-self-end'];
+const titleNames=['Start','Center','End'];
+const accent='var(--tui-accent)';
+const hatchPatterns=['0deg','90deg','45deg','135deg','35deg'];
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {variant.replaceAll('-',' ').toUpperCase()}</h2>
+<p class="tui-type-meta text-terminal-muted">Appearance reference in quesTUI tokens</p>
+
+{(variant==='border'||variant==='border-all')&&<ul role="list" class="grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+ {(variant==='border'? [['Solid','border'],['Dashed','border border-dashed'],['Tall','border-y-4']] : strokes).map(([name,style])=><li class:list={['grid min-h-10 place-items-center border-terminal-accent bg-terminal-bg p-2 text-center outline-terminal-accent ring-terminal-accent',style]}>{name}</li>)}
+</ul>}
+{variant==='border-all'&&<p class="text-terminal-muted">The round reference uses square corners in quesTUI.</p>}
+{(variant==='outline'||variant==='outline-all')&&<ul role="list" class="grid list-none gap-4 p-1 sm:grid-cols-2 lg:grid-cols-3">
+ {(variant==='outline'?[['Wide offset','outline-4 outline-offset-4']]:outlineStrokes).map(([name,style])=><li class:list={['min-h-10 bg-terminal-bg p-2 text-center outline-terminal-accent',style]}>{name}</li>)}
+</ul>}
+{(variant==='border-title'||variant==='border-subtitle')&&<div class="grid gap-3">
+ {titleNames.map((name,i)=><div class="grid min-h-16 border border-terminal-line bg-terminal-bg p-2">
+   {variant==='border-title'&&<span class:list={['text-terminal-accent',titleAlign[i]]}>{name} title</span>}
+   <p class="place-self-center">Panel content</p>
+   {variant==='border-subtitle'&&<span class:list={['text-terminal-accent',titleAlign[i]]}>{name} subtitle</span>}
+ </div>)}
+</div>}
+{variant==='box-sizing'&&<div class="grid min-w-0 gap-3 sm:grid-cols-2">
+ <figure class="tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-1"><figcaption>Border-box</figcaption><div class="box-border w-32 max-w-full border-4 border-terminal-accent p-2">Same width</div></figure>
+ <figure class="tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-1"><figcaption>Content-box</figcaption><div class="box-content w-32 max-w-9/12 border-4 border-terminal-success p-2">Same width</div></figure>
+</div>}
+{(variant==='background'||variant==='color'||variant==='color-auto')&&<tx-appearance-swatches class="block"><ul role="list" class="grid list-none gap-2 p-0 sm:grid-cols-3">
+ {(variant==='color-auto'?pairs:pairs.slice(0,3)).map(([name,color,klass])=><li class="border border-terminal-line p-2" data-swatch={variant!=='color'?color:undefined}>
+  <span class={variant==='color'?klass:undefined}>{name} token</span>
+ </li>)}
+</ul></tx-appearance-swatches>}
+{(variant==='background-transparency'||variant==='background-tint')&&<ul role="list" class="grid list-none gap-1 p-0 sm:grid-cols-2">
+ {(variant==='background-tint'?[0,25,50,75,100]:[10,20,30,40,50,60,70,80,90,100]).map(amount=><li class="grid grid-cols-[4rem_1fr] gap-2 border border-terminal-line p-1"><span>{amount}%</span><span aria-hidden="true" class="min-h-6" style={'background: color-mix(in srgb,'+(variant==='background-tint'?'var(--tui-fg)':accent)+' '+amount+'%, var(--tui-panel))'}></span></li>)}
+</ul>}
+{(variant==='opacity'||variant==='text-opacity')&&<ul role="list" class="grid list-none gap-1 p-0">
+ {[0,25,50,75,100].map(n=><li class="grid grid-cols-[4rem_1fr] gap-2 border border-terminal-line p-1"><span>{n}%</span>
+  <span aria-hidden="true" class="border border-terminal-accent bg-terminal-bg p-1" style={variant==='opacity'?'opacity:'+n/100:undefined}><svg class="h-5 w-36 fill-current" viewBox="0 0 150 20" aria-hidden="true"><text x="2" y="14" opacity={variant==='text-opacity'?n/100:1}>Signal preview</text></svg></span>
+ </li>)}
+</ul>}
+{variant==='text-align'&&<div class="grid gap-2">
+ {['Start','Center','End','Justify'].map((name,i)=><p class:list={['border border-terminal-line bg-terminal-bg p-2',align[i]]}><strong>{name}: </strong>Keep technical labels and controls legible even when a terminal pane is narrow.</p>)}
+</div>}
+{(variant==='text-overflow'||variant==='text-wrap')&&<div class="grid gap-2 sm:grid-cols-2">
+ {(variant==='text-overflow'?[['Clip','overflow-hidden whitespace-nowrap'],['Wrap','wrap-anywhere'],['Ellipsis','truncate']]:[['Wrap','wrap-anywhere'],['No wrap','overflow-hidden whitespace-nowrap']]).map(([title,klass])=><figure class="min-w-0 max-w-xs border border-terminal-line bg-terminal-bg p-2"><figcaption class="tui-type-label">{title}</figcaption><p class={klass}>Continuous sample text demonstrates how the line responds when it reaches the edge of the frame.</p></figure>)}
+</div>}
+{(variant==='text-style'||variant==='text-style-all')&&<ul role="list" class="grid list-none gap-1 p-0 sm:grid-cols-2">
+ {(variant==='text-style'?styleSamples.slice(1,4):styleSamples).map(([title,klass])=><li class="border border-terminal-line p-2"><span class={klass}>{title}</span></li>)}
+</ul>}
+{variant==='hatch'&&<div class="grid gap-2 sm:grid-cols-2">
+ {hatchPatterns.map((angle,i)=><figure class="grid gap-1 border border-terminal-line p-2">
+  <figcaption>{['Horizontal','Vertical','Diagonal','Reverse diagonal','Fine pattern'][i]}</figcaption>
+  <div aria-hidden="true" class="min-h-12" style={'background:repeating-linear-gradient('+angle+', color-mix(in srgb,var(--tui-success) '+(80-i*13)+'%,var(--tui-panel)) 0 1px,var(--tui-panel) 1px 7px)'}></div>
+ </figure>)}
+</div>}
+</section>
+
+<script>
+class TextualAppearanceSwatches extends HTMLElement {
+ private observer?:MutationObserver;
+ connectedCallback(){
+  this.observer?.disconnect();
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+  const context=canvas.getContext('2d',{willReadFrequently:true});
+  if(!context)return;
+  const srgb=(byte:number)=>{const x=byte/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;};
+  const paint=()=>{
+   for(const item of this.querySelectorAll<HTMLElement>('[data-swatch]')){
+    item.style.backgroundColor='color-mix(in srgb,var('+item.dataset.swatch+') 70%,var(--tui-bg))';
+    context.clearRect(0,0,1,1);
+    context.fillStyle=getComputedStyle(item).backgroundColor;context.fillRect(0,0,1,1);
+    const [r,g,b]=context.getImageData(0,0,1,1).data;
+    const luminance=.2126*srgb(r)+.7152*srgb(g)+.0722*srgb(b);
+    item.style.color=luminance>.179?'black':'white';
+   }
+  };
+  this.observer=new MutationObserver(paint);
+  for(const node of document.querySelectorAll('html,body,[data-theme],[data-tui-theme]'))this.observer.observe(node,{attributes:true,attributeFilter:['class','data-theme','data-tui-theme','data-palette']});
+  paint();
+ }
+ disconnectedCallback(){this.observer?.disconnect();}
+}
+if(!customElements.get('tx-appearance-swatches'))customElements.define('tx-appearance-swatches',TextualAppearanceSwatches);
+</script>

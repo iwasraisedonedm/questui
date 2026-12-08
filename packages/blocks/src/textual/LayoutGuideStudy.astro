@@ -1,0 +1,61 @@
+---
+interface Props { variant: 'vertical'|'vertical-scroll'|'horizontal'|'horizontal-overflow'|'utility'|'utility-with'|'grid-explicit'|'grid-auto-rows'|'grid-columns'|'grid-rows'|'grid-auto-width'|'grid-col-span'|'grid-row-span'|'grid-gutter'|'dock-single'|'dock-double'|'dock-header'|'layers'|'combined' }
+const {variant}=Astro.props;
+const id='textual-layout-'+crypto.randomUUID();
+const labels=['One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
+const label:Record<Props['variant'],string>={
+ vertical:'Equal vertical panels','vertical-scroll':'Vertical overflow','horizontal':'Equal horizontal panels','horizontal-overflow':'Horizontal overflow','utility':'Utility containers','utility-with':'Nested utility containers',
+ 'grid-explicit':'Explicit 3 × 2 grid','grid-auto-rows':'Grid with implicit rows','grid-columns':'Unequal grid columns','grid-rows':'Unequal columns and rows','grid-auto-width':'Content-sized first grid column','grid-col-span':'Column spanning grid','grid-row-span':'Row and column spanning grid','grid-gutter':'Spaced grid gutters',
+ 'dock-single':'Single docked sidebar','dock-double':'Two docked sidebars','dock-header':'Docked header and sidebar','layers':'Overlapping layers',combined:'Combined grid and stack',
+};
+const grid=variant.startsWith('grid-');
+const scroll=variant==='vertical-scroll'||variant==='horizontal-overflow'||variant.startsWith('dock-');
+const row=variant==='horizontal'||variant==='horizontal-overflow';
+const slots=variant==='grid-auto-rows'?8:variant==='grid-row-span'?7:variant==='grid-col-span'?5:variant==='grid-gutter'?6:variant==='horizontal-overflow'||variant==='vertical-scroll'?10:grid?6:3;
+const layout:Partial<Record<Props['variant'],string>>={
+ 'grid-explicit':'grid-cols-3 grid-rows-2','grid-auto-rows':'grid-cols-3','grid-columns':'grid-cols-[2fr_1fr_1fr]','grid-rows':'grid-cols-[2fr_1fr_1fr] grid-rows-[1fr_3fr]','grid-auto-width':'grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] grid-rows-[1fr_3fr]','grid-col-span':'grid-cols-3','grid-row-span':'grid-cols-3','grid-gutter':'grid-cols-3 gap-2',
+ horizontal:'grid-cols-3','horizontal-overflow':'grid-flow-col auto-cols-[12rem]','vertical-scroll':'grid-cols-1',vertical:'grid-rows-3',
+};
+const simple=grid||row||variant.startsWith('vertical');
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">{label[variant]}</h2>
+<p class="tui-type-meta text-terminal-muted">TEXTUAL / LAYOUT GUIDE</p>
+<tx-layout-guide class="block min-w-0" data-start-scroll={variant==='dock-single'||variant==='dock-double'||undefined}>
+{simple&&<div role={scroll?'region':undefined} aria-label={scroll?label[variant]:undefined} tabindex={scroll?0:undefined}
+  class:list={['grid min-w-0 border border-terminal-line bg-terminal-line',layout[variant],variant!=='grid-gutter'&&'gap-px',variant==='horizontal-overflow'?'overflow-x-auto':variant==='vertical-scroll'?'max-h-52 overflow-y-auto':'min-h-36']}>
+  {labels.slice(0,slots).map((name,i)=><div data-cell class:list={['grid min-w-0 place-items-center break-words bg-terminal-bg p-2 text-center',i%2===0&&'text-terminal-accent',variant==='vertical-scroll'&&'min-h-14',variant==='horizontal-overflow'&&'min-h-28',i===0&&['grid-col-span','grid-row-span'].includes(variant)&&'col-span-2',i===0&&variant==='grid-row-span'&&'row-span-2']}>{variant==='grid-auto-width'&&i===0?'Auto width':name}</div>)}
+ </div>}
+{variant==='utility'&&<div class="grid min-h-36 grid-cols-2 gap-px border border-terminal-line bg-terminal-line"><div class="grid place-items-center bg-terminal-bg p-2">Horizontal / Left</div><div class="grid place-items-center bg-terminal-bg p-2">Horizontal / Right</div><div class="col-span-2 grid place-items-center bg-terminal-bg p-2 text-terminal-accent">Vertical / Below</div></div>}
+{variant==='utility-with'&&<div class="grid min-h-36 grid-cols-2 gap-px border border-terminal-line bg-terminal-line"><div class="grid gap-px"><div class="grid place-items-center bg-terminal-bg p-2">Nested / Top</div><div class="grid place-items-center bg-terminal-bg p-2">Nested / Bottom</div></div><div class="grid place-items-center bg-terminal-bg p-2 text-terminal-accent">Sibling</div></div>}
+{variant.startsWith('dock-')&&<div role="region" aria-label="Scrollable dock example" tabindex="0" data-dock-frame class="h-48 min-w-0 overflow-auto border border-terminal-line bg-terminal-bg">
+ {variant==='dock-header'&&<p data-dock-header class="sticky top-0 z-10 border-b border-terminal-line bg-terminal-panel p-2 text-terminal-accent">Pinned Header</p>}
+ <div class:list={['grid min-w-0 items-start',variant==='dock-double'?'grid-cols-[5rem_4rem_minmax(0,1fr)]':'grid-cols-[5rem_minmax(0,1fr)]']}>
+  <div data-dock class:list={['sticky self-start border-e border-terminal-line bg-terminal-panel p-1',variant==='dock-header'?'top-10':'top-0']}>Left dock</div>
+  {variant==='dock-double'&&<div data-dock class="sticky top-0 self-start border-e border-terminal-line bg-terminal-panel p-1">Second dock</div>}
+  <ol class="m-0 grid gap-1 ps-5 pe-1">{Array.from({length:14},(_,i)=><li class="min-h-9 border-b border-terminal-line p-1">Scrollable content {i+1}</li>)}</ol>
+ </div>
+</div>}
+{variant==='layers'&&<div class="relative min-h-40 border border-terminal-line bg-terminal-bg">
+ <div data-below class="absolute start-16 top-16 z-0 grid h-20 w-36 place-items-center border border-terminal-line bg-terminal-panel p-2 text-terminal-muted">Below layer</div>
+ <div data-above class="absolute start-3 top-3 z-10 grid h-20 w-36 place-items-center border border-terminal-accent bg-terminal-bg p-2 text-terminal-accent">Above layer</div>
+ </div>}
+{variant==='combined'&&<div class="grid min-h-40 min-w-0 grid-cols-2 grid-rows-2 gap-px border border-terminal-line bg-terminal-line">
+ <div class="row-span-2 grid place-items-center bg-terminal-bg p-2 text-terminal-accent">Spanning column</div>
+ <div class="grid grid-cols-2 gap-px"><div class="grid place-items-center bg-terminal-bg p-2">Nested left</div><div class="grid place-items-center bg-terminal-bg p-2">Nested right</div></div>
+ <div class="grid place-items-center bg-terminal-bg p-2">Lower panel</div>
+ </div>}
+</tx-layout-guide>
+</section>
+
+<script>
+class TextualLayoutGuide extends HTMLElement {
+ connectedCallback(){
+  if(this.hasAttribute('data-start-scroll')){
+   const dock=this.querySelector<HTMLElement>('[data-dock-frame]');
+   if(dock)requestAnimationFrame(()=>{dock.scrollTop=112;});
+  }
+ }
+}
+if(!customElements.get('tx-layout-guide'))customElements.define('tx-layout-guide',TextualLayoutGuide);
+</script>

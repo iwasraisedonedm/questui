@@ -1,0 +1,65 @@
+---
+interface Props { variant:'width'|'width-comparison'|'height'|'height-comparison'|'min-height'|'max-height'|'min-width'|'max-width'|'margin'|'margin-all'|'padding'|'padding-all'|'display'|'overflow'|'visibility'|'visibility-containers'|'position'|'offset'|'keyline'|'keyline-horizontal'|'scrollbar-size'|'scrollbar-axes'|'scrollbar-gutter'|'scrollbar-visibility' }
+const {variant}=Astro.props;
+const id='textual-geometry-'+crypto.randomUUID();
+const sizing=/(width|height)/.test(variant);
+const vertical=variant.includes('height');
+const constraints=variant.startsWith('min-')||variant.startsWith('max-');
+const spacing=variant.startsWith('margin')||variant.startsWith('padding');
+const inset=variant.startsWith('padding');
+const scrollbars=variant.startsWith('scrollbar-');
+const keyline=variant.startsWith('keyline');
+const dims:[string,string][] = variant.endsWith('comparison')? [
+ ['Cell units',vertical?'2lh':'9ch'],['Percent','30%'],['Width-relative','5cqw'],['Height-relative','20cqh'],['Viewport width','15vw'],['Viewport height','25vh'],['Content size','auto'],['Fraction 1','20%'],['Fraction 2','40%']
+]:constraints? [['25%','25%'],['75%','75%'],['Local fixed size',vertical?'7rem':'18ch'],['Viewport reference',vertical?'12vh':'30vw']]:[['Half of parent','50%'],['Full parent','100%']];
+const left='Long compact sample: queued, available, complete, inspected, and waiting.';
+const scrollText=Array.from({length:12},(_,i)=>'Row '+String(i+1).padStart(2,'0')+' · Captured fixture data along the whole working row');
+const spaces=variant.endsWith('-all')?[['None','0'],['One value','0.5rem'],['Vertical / horizontal','0.5rem 1.25rem'],['Four values','0.5rem 0.25rem 0.75rem 1.25rem']]:[['Default','0'],['Four by eight','1rem 2rem']];
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {variant.replaceAll('-',' ').toUpperCase()}</h2>
+{ sizing && <div class:list={['@container min-w-0 overflow-auto border border-terminal-line bg-terminal-bg p-2',vertical&&'h-64']} role="region" aria-label="Sizing examples" tabindex="0">
+ {dims.map(([name,size])=><div class:list={['border-b border-terminal-line py-1',vertical&&constraints&&'min-h-24']}>
+    <p class="text-terminal-muted">{name} · {size}</p>
+    <div aria-hidden="true" data-measure class:list={['border border-terminal-accent bg-terminal-panel',vertical?'w-full':'h-4']}
+      style={constraints?(vertical?(variant.startsWith('min')?'height:1rem;min-height:':'height:6rem;max-height:'):(variant.startsWith('min')?'width:3rem;min-width:':'width:100%;max-width:'))+size:(vertical?'height:':'width:')+(name==='Content size'?(vertical?'1lh':'max-content'):size)}>{name==='Content size'?'Sample':null}</div>
+ </div>)}
+</div>}
+{spacing&&<div class="grid min-w-0 gap-2 md:grid-cols-2">
+ {spaces.map(([label,size])=><figure class="border border-terminal-line bg-terminal-bg p-1">
+  <figcaption class="text-terminal-muted">{label}</figcaption><div class="border border-dashed border-terminal-line">
+   <p class="border border-terminal-accent bg-terminal-panel" style={(inset?'padding:':'margin:')+size}>Fixture surface</p>
+  </div>
+ </figure>)}
+</div>}
+{(variant==='display'||variant.startsWith('visibility'))&&<div class="grid gap-2">
+ <p class="text-terminal-muted">{variant==='display'?'The omitted entry takes no layout space.':'The hidden entry still reserves space.'}</p>
+ <p class="border border-terminal-line bg-terminal-bg p-2">First panel</p>
+ {variant==='visibility-containers'?<div class="invisible border p-2"><p>Hidden parent</p><p class="visible border border-terminal-accent bg-terminal-panel p-1">Visible nested override</p></div>:<p class:list={['border border-terminal-line bg-terminal-bg p-2',variant==='display'?'hidden':'invisible']}>Hidden panel</p>}
+ <p class="border border-terminal-line bg-terminal-bg p-2">Final panel</p>
+</div>}
+{variant==='position'&&<div class="grid min-w-0 gap-2 sm:grid-cols-2">
+ <div class="relative min-h-28 border border-terminal-line p-1"><p>Absolute</p><p class="absolute start-8 top-8 border border-terminal-accent bg-terminal-bg p-1">Takes no layout space</p></div>
+ <div class="min-h-28 border border-terminal-line p-1"><p>Relative</p><p class="relative start-4 top-4 w-fit border border-terminal-accent bg-terminal-bg p-1">Layout space retained</p><p class="pb-3 text-terminal-muted">Following item</p></div>
+</div>}
+{variant==='offset'&&<div class="relative min-h-40 border border-terminal-line bg-terminal-bg">
+ <p class="absolute top-2 start-2 border border-terminal-line bg-terminal-panel p-2">Origin</p>
+ <p class="absolute start-10 top-12 border border-terminal-accent bg-terminal-bg p-2">Right / down</p>
+ <p class="absolute start-4 bottom-2 border border-terminal-success bg-terminal-bg p-2">Offset lower panel</p>
+</div>}
+{keyline&&<ul role="list" class:list={['grid list-none gap-px border border-terminal-line bg-terminal-line p-0',variant.endsWith('horizontal')&&'grid-cols-3']}>
+ {['Signal','Buffer','Trace'].map(x=><li class="min-w-0 break-words bg-terminal-bg p-2">{x}</li>)}
+</ul>}
+{(variant==='overflow'||scrollbars)&&<div class="grid min-w-0 gap-2 sm:grid-cols-2">
+ {[0,1].map(i=><section class="tui-flow min-w-0"><h3 class="tui-type-label">{i===0?'Default scroller':variant==='overflow'?'Clipped vertically':variant==='scrollbar-size'?'Wide rails':variant==='scrollbar-axes'?'Different axis sizes':variant==='scrollbar-gutter'?'Stable gutter':'Hidden scrollbar'}</h3>
+ <div role="region" aria-label={i===0?'Default sample content':'Comparison sample content'} tabindex="0" data-scroll-frame={i}
+  class:list={['h-36 min-w-0 overflow-auto border border-terminal-line bg-terminal-bg p-1',i===1&&variant==='overflow'&&'overflow-y-hidden',i===1&&variant==='scrollbar-size'&&'wide-scrollbar',i===1&&variant==='scrollbar-axes'&&'axis-scrollbar',i===1&&variant==='scrollbar-gutter'&&'[scrollbar-gutter:stable]',i===1&&variant==='scrollbar-visibility'&&'[scrollbar-width:none]']}>
+  {scrollText.map((x,n)=><p class="w-max border-b border-terminal-line py-1">{n===0?left:x}</p>)}
+ </div></section>)}
+</div>}
+</section>
+<style>
+.wide-scrollbar::-webkit-scrollbar { width: 16px; height: 12px; }
+.axis-scrollbar::-webkit-scrollbar { width: 6px; height: 16px; }
+.wide-scrollbar::-webkit-scrollbar-thumb,.axis-scrollbar::-webkit-scrollbar-thumb { background: var(--tui-muted); }
+</style>
