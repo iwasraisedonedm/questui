@@ -1,0 +1,40 @@
+---
+interface Props { mode: 'expanded'|'collapsed'|'mixed'|'nested'|'symbols' }
+const {mode}=Astro.props;
+const id='textual-disclosure-'+crypto.randomUUID();
+const panels=[
+ ['Operations','Review the local queue and its active stage.'],
+ ['Runbook','Open the notes about restarting a paused capture.'],
+ ['Archive','Inspect the timestamp of the last exported sample.'],
+];
+const layered=mode==='nested';
+const symbols=mode==='symbols';
+---
+<section aria-labelledby={id} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="border-b border-terminal-line bg-terminal-bg p-2"><h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / COLLAPSIBLE</h2></header>
+  <tx-disclosure-state class="tui-flow block min-w-0 p-2">
+    <p class="text-terminal-muted">{layered?'Open the outer section to reveal another disclosure.':symbols?'The indicators change with the disclosure state.':'Expand or collapse every section together, or open them individually.'}</p>
+    {!layered&&!symbols&&<div class="tui-inline-flow flex-wrap"><button data-all="open" class="tui-dev-button" type="button">Expand all</button><button data-all="closed" class="tui-dev-button" type="button">Collapse all</button></div>}
+    {layered?<details open class="border border-terminal-line p-2"><summary>Outer section</summary>
+      <details class="mt-2 border border-terminal-line p-2"><summary>Nested section</summary><p class="pt-2">The nested detail stays independent.</p></details>
+    </details>: (symbols?panels.slice(0,2):panels).map(([title,body],i)=><details data-panel open={mode==='expanded'||mode==='mixed'&&i<2||symbols&&i===1} class="group border border-terminal-line p-2">
+      <summary class:list={['cursor-pointer',symbols&&'list-none']}><Fragment>{symbols&&<><span aria-hidden="true" class="group-open:hidden">&gt;&gt;&gt; </span><span aria-hidden="true" class="hidden group-open:inline">v </span></>}</Fragment>{title}</summary>
+      <p class="pt-2 text-terminal-muted">{body}</p>
+    </details>)}
+  </tx-disclosure-state>
+</section>
+<script>
+class TextualDisclosureState extends HTMLElement {
+  private abort?:AbortController;
+  connectedCallback(){
+    this.abort?.abort();this.abort=new AbortController();
+    this.addEventListener('click',e=>{
+      const button=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-all]');
+      if(!button)return;
+      for(const detail of this.querySelectorAll<HTMLDetailsElement>('[data-panel]'))detail.open=button.dataset.all==='open';
+    },{signal:this.abort.signal});
+  }
+  disconnectedCallback(){this.abort?.abort();}
+}
+if(!customElements.get('tx-disclosure-state'))customElements.define('tx-disclosure-state',TextualDisclosureState);
+</script>

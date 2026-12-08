@@ -134,4 +134,28 @@ These entries have separate native preview routes and captures. The Java and Pyt
 - [Disabled and Grouped Options](/textual/option-list-options/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/option_list_options.py)
 - [Rich Record Options](/textual/option-list-tables/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/option_list_tables.py)
 
-[Documentation render census](textual-render-inventory.json) records 365 directives over 280 source paths for the pinned documentation. It does not count unique design elements or prove implementation coverage. The built-in demo remains separate.
+[Documentation render census](textual-render-inventory.json) records 365 directives over 280 source paths for the pinned documentation. It does not count unique design elements or prove implementation coverage. The built-in demo has its own crosswalk below.
+
+## Built-in demo and additional widget states
+
+The demo pages reproduce the four published screen types with local data. The project metrics are illustrative. The progress examples are local UI states and perform no payments.
+
+- [Textual Demo: Home](/textual/demo-home/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/src/textual/demo/home.py)
+- [Textual Demo: Widget Gallery](/textual/demo-widgets/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/src/textual/demo/widgets.py)
+- [Textual Demo: Project Gallery](/textual/demo-projects/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/src/textual/demo/projects.py)
+- [Textual Demo: Sliding Tile Game](/textual/demo-game/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/src/textual/demo/game.py)
+- [Indeterminate](/textual/progress-bar-indeterminate/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L22-L24)
+- [39% with ETA](/textual/progress-bar-running/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L27-L29)
+- [Complete](/textual/progress-bar-complete/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L32-L34)
+- [Funding: Empty](/textual/progress-bar-donations-empty/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L47-L49)
+- [Funding: Partial](/textual/progress-bar-donations-35/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L52-L54)
+- [Funding: Complete](/textual/progress-bar-donations-complete/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L57-L59)
+- [Gradient](/textual/progress-bar-gradient/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L87-L89)
+- [Styled: Indeterminate](/textual/progress-bar-styled-indeterminate/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L103-L105)
+- [Styled: Running](/textual/progress-bar-styled-running/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L108-L110)
+- [Styled: Complete](/textual/progress-bar-styled-complete/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/progress_bar.md#L113-L115)
+- [All Expanded](/textual/collapsible-expanded/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L72-L74)
+- [All Collapsed](/textual/collapsible-collapsed/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L77-L79)
+- [Mixed Initial States](/textual/collapsible-mixed/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L82-L84)
+- [Nested Disclosure](/textual/collapsible-nested/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L98-L100)
+- [Custom Disclosure Symbols](/textual/collapsible-symbols/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L114-L116)

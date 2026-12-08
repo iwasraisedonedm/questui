@@ -1,0 +1,71 @@
+---
+interface Props { mode: 'indeterminate'|'running'|'complete'|'styled-indeterminate'|'styled-running'|'styled-complete'|'donations-empty'|'donations-35'|'donations-complete'|'gradient' }
+const {mode}=Astro.props;
+const id='textual-progress-'+crypto.randomUUID();
+const donate=mode.startsWith('donations-');
+const styled=mode.startsWith('styled-');
+const initial=mode.endsWith('indeterminate')?null:mode.endsWith('complete')?100:mode.endsWith('running')?39:mode==='donations-35'?35:mode==='gradient'?70:0;
+const donors=mode==='donations-35'?[15,20]:mode==='donations-complete'?[15,20,65]:[];
+---
+<section aria-labelledby={id} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="border-b border-terminal-line bg-terminal-bg p-2"><h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / PROGRESS</h2></header>
+  <tx-progress-state class="tui-flow block min-w-0 p-3">
+    <p class="text-terminal-muted">{donate?'Enter a sample amount to update the local history. No money changes hands.':'Use the buttons to step through progress states without any network calls.'}</p>
+    <div class:list={['tui-flow border border-terminal-line bg-terminal-bg p-2',styled&&'border-terminal-success']}>
+      <label for={id+'-bar'} class="tui-type-label">{donate?'Funding goal':'Task progress'}</label>
+      <progress id={id+'-bar'} value={initial??undefined} max="100" data-bar class:list={['block h-4 w-full',styled?'accent-terminal-success':'accent-terminal-accent',mode==='gradient'&&'demo-gradient']}></progress>
+      <p class="tabular-nums text-terminal-muted" data-text>{initial===null?'Waiting for a total':initial+'%'}{mode.endsWith('running')?' · ETA 6 seconds':''}</p>
+    </div>
+    {donate?<><form data-donate class="flex flex-wrap items-end gap-2"><label class="grid min-w-0 flex-1 gap-1">Sample amount<input type="number" min="1" max="100" step="1" required name="amount" class="tui-contract-control min-w-0"/></label><button class="tui-dev-button" type="submit">Record sample</button></form>
+      <ul role="list" data-history class="grid max-h-28 list-none gap-1 overflow-auto ps-1">{donors.map(value=><li>Sample contribution: {value}</li>)}</ul></>:<div class="tui-inline-flow flex-wrap">
+      <button class="tui-dev-button" data-mode="waiting" type="button">Reset to waiting</button><button class="tui-dev-button" data-mode="start" type="button">Start</button><button class="tui-dev-button" data-mode="complete" type="button">Complete</button>
+    </div>}
+    <p class="min-h-[1lh] text-terminal-muted" data-status role="status">{initial===100?'Complete.':'Sample ready.'}</p>
+  </tx-progress-state>
+</section>
+
+<style>
+  .demo-gradient::-webkit-progress-value { background: linear-gradient(90deg,var(--tui-accent),var(--tui-success),var(--tui-warning)); }
+  .demo-gradient::-moz-progress-bar { background: linear-gradient(90deg,var(--tui-accent),var(--tui-success),var(--tui-warning)); }
+  @media (prefers-reduced-motion: reduce) {
+    progress:indeterminate { appearance: none; border: 1px solid var(--tui-line); }
+    progress:indeterminate::-webkit-progress-bar { background: var(--tui-bg); }
+  }
+</style>
+<script>
+class TextualProgressState extends HTMLElement {
+  private abort?:AbortController;
+  connectedCallback(){
+    this.abort?.abort();this.abort=new AbortController();
+    const options={signal:this.abort.signal};
+    const bar=this.querySelector<HTMLProgressElement>('[data-bar]'),status=this.querySelector('[data-status]'),text=this.querySelector('[data-text]');
+    if(!bar||!status||!text)return;
+    let interval=0;
+    const stop=()=>clearInterval(interval);
+    const draw=(eta=false)=>{text.textContent=bar.position<0?'Waiting for a total':bar.value+'%'+(eta?' · ETA '+Math.ceil((100-bar.value)/10)+' seconds':'');};
+    for(const b of this.querySelectorAll<HTMLButtonElement>('[data-mode]'))b.addEventListener('click',()=>{
+      stop();
+      if(b.dataset.mode==='waiting'){bar.removeAttribute('value');status.textContent='Waiting.';draw();}
+      else if(b.dataset.mode==='complete'){bar.value=100;status.textContent='Complete.';draw();}
+      else {
+        bar.value=0;status.textContent='Task started.';draw(true);
+        interval=window.setInterval(()=>{bar.value=Math.min(100,bar.value+1);draw(bar.value<100);if(bar.value===100){stop();status.textContent='Complete.';}},100);
+      }
+    },options);
+    const form=this.querySelector<HTMLFormElement>('[data-donate]'),history=this.querySelector('[data-history]');
+    form?.addEventListener('submit',event=>{
+      event.preventDefault();if(!history)return;
+      const value=Number(new FormData(form).get('amount'));
+      if(!Number.isSafeInteger(value)||value<1||value>100)return;
+      const applied=Math.min(value,100-bar.value);
+      if(!applied){status.textContent='The sample funding goal is already complete.';return;}
+      bar.value+=applied;draw();
+      const item=document.createElement('li');item.textContent='Sample contribution: '+applied;history.append(item);
+      status.textContent=bar.value===100?'Funding goal complete.':'Sample amount recorded.';form.reset();history.scrollTop=history.scrollHeight;
+    },options);
+    options.signal.addEventListener('abort',stop,{once:true});
+  }
+  disconnectedCallback(){this.abort?.abort();}
+}
+if(!customElements.get('tx-progress-state'))customElements.define('tx-progress-state',TextualProgressState);
+</script>
