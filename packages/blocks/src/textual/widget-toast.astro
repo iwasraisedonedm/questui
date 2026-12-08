@@ -1,0 +1,35 @@
+---
+const heading = 'textual-toast-' + crypto.randomUUID();
+---
+<section aria-labelledby={heading} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b border-terminal-line bg-terminal-bg px-3 py-2">
+    <h2 id={heading} class="tui-type-label text-terminal-accent">Notification Stack</h2>
+    <p class="tui-type-meta text-terminal-muted">TEXTUAL / WIDGET STUDY</p>
+  </header>
+  <tx-toast class="tui-flow block min-w-0 p-3">
+    <p class="tui-type-meta text-terminal-muted">Compare informational, warning, error, and untitled updates.</p>
+<div class="grid max-w-lg gap-2" data-stack>
+ <article class="border-s-4 border-terminal-accent bg-terminal-bg p-2"><h3 class="tui-type-label">Information</h3><p>Fixture code checked out.</p></article>
+ <article class="border-s-4 border-terminal-warning bg-terminal-bg p-2"><h3 class="tui-type-label">Warning</h3><p>A local operation needs review.</p></article>
+ <article class="border-s-4 border-terminal-danger bg-terminal-bg p-2"><h3 class="tui-type-label">Error</h3><p>The fixture returned an unknown status.</p></article>
+ <article class="border-s-4 border-terminal-accent bg-terminal-bg p-2"><p>Untitled informational update.</p></article>
+</div>
+<button type="button" class="tui-dev-button" data-dismiss>Dismiss notifications</button><p role="status" data-status class="text-terminal-muted">4 local notifications.</p>
+  </tx-toast>
+</section>
+
+<script>
+  class TextualStudy extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const events = {signal:this.controller.signal};
+      const find = <T extends HTMLElement = HTMLElement>(name: string) => this.querySelector<T>(name);
+const stack=find('[data-stack]'),status=find('[data-status]');
+find('[data-dismiss]')?.addEventListener('click',e=>{if(!stack||!status)return;stack.replaceChildren();status.textContent='Notifications dismissed.';(e.currentTarget as HTMLButtonElement).disabled=true;status.setAttribute('tabindex','-1');status.focus();},events);
+    }
+    disconnectedCallback() { this.controller?.abort(); }
+  }
+  if (!customElements.get('tx-toast')) customElements.define('tx-toast', TextualStudy);
+</script>

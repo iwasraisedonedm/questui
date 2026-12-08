@@ -1,0 +1,20 @@
+---
+interface Props { variant:'basic'|'summary'|'colors' }
+const {variant}=Astro.props;
+const id='textual-sparkline-'+crypto.randomUUID();
+const bars=[12,20,17,23,30,24,40,28,44,39,49,54,41,63,55,70,58,66,73,85,79,90,76,92];
+const compress=(list:number[],op:'Maximum'|'Mean'|'Minimum')=>Array.from({length:8},(_,i)=>{
+ const chunk=list.slice(i*3,i*3+3);
+ return op==='Maximum'?Math.max(...chunk):op==='Minimum'?Math.min(...chunk):Math.round(chunk.reduce((a,b)=>a+b,0)/3);
+});
+const palettes=['fill-terminal-accent','fill-terminal-success','fill-terminal-warning','fill-terminal-danger','fill-terminal-fg','fill-terminal-muted','fill-terminal-accent/60','fill-terminal-success/60','fill-terminal-warning/60','fill-terminal-danger/60'];
+const rows=variant==='basic'?[['Signal',bars,palettes[0]] as const]:variant==='summary'?(['Maximum','Mean','Minimum'] as const).map((x,i)=>[x,compress(bars,x),palettes[i]] as const):palettes.map((x,i)=>['Sample '+(i+1),bars,x] as const);
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / SPARKLINE</h2>
+{rows.map(([title,values,tone])=><figure class="grid min-w-0 grid-cols-[minmax(4rem,auto)_minmax(0,1fr)] items-center gap-2 border border-terminal-line bg-terminal-bg p-2">
+ <figcaption class="text-terminal-muted">{title}</figcaption>
+ <svg role="img" aria-label={title+': '+values.join(', ')} viewBox={'0 0 '+values.length*5+' 20'} class="h-8 w-full" preserveAspectRatio="none">
+ {values.map((v,i)=><rect x={i*5} y={20-v/5} width="4" height={v/5} class={tone}/>)}</svg>
+</figure>)}
+</section>

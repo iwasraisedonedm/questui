@@ -1,0 +1,18 @@
+---
+interface Props { direction:'horizontal'|'vertical' }
+const {direction}=Astro.props;
+const id='textual-rules-'+crypto.randomUUID();
+const rules=['Solid','Heavy','Thick','Dashed','Double','ASCII'];
+const horizontal=['border-t','border-t-2','border-t-4','border-t border-dashed','border-t-4 border-double',''];
+const vertical=['border-s','border-s-2','border-s-4','border-s border-dashed','border-s-4 border-double',''];
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {direction.toUpperCase()} RULES</h2>
+<ul role="list" class:list={['grid list-none gap-2 p-0',direction==='vertical'&&'grid-cols-3 sm:grid-cols-6']}>
+ {rules.map((label,i)=><li class:list={['grid gap-1 border border-terminal-line bg-terminal-bg p-2',direction==='vertical'&&'justify-items-center text-center']}>
+  <span>{label}</span>
+  {direction==='horizontal'?i===5?<span aria-hidden="true" class="block overflow-hidden whitespace-nowrap text-terminal-muted">- - - - - - - - - - - - - - - -</span>:<hr aria-hidden="true" class:list={['m-0 my-2 w-full border-terminal-accent',horizontal[i]]}/>:
+  i===5?<span aria-hidden="true" class="whitespace-pre leading-4 text-terminal-muted">{'|\n|\n|\n|'}</span>:<span aria-hidden="true" class:list={['h-16 border-terminal-accent',vertical[i]]}/>}
+ </li>)}
+</ul>
+</section>

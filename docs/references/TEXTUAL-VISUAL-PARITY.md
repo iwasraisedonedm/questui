@@ -110,7 +110,7 @@ The 37 existing widget recipes cover the base widget catalog. This table tracks 
 | toast | [toast.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/toast.py) | `Default` |
 | tree | [tree.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/tree.py) | `Default` |
 
-This pinned widget-document inventory contains 81 unique page/source/setup combinations. Treat exact visual-state matching as open unless demonstrated independently.
+This pinned widget-document inventory contains 81 unique page/source/setup combinations. The native crosswalk below resolves these render rows; it records interpreted native equivalents, not pixel or runtime identity.
 
 ## Widget-state implementations
 
@@ -159,3 +159,7 @@ The demo pages reproduce the four published screen types with local data. The pr
 - [Mixed Initial States](/textual/collapsible-mixed/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L82-L84)
 - [Nested Disclosure](/textual/collapsible-nested/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L98-L100)
 - [Custom Disclosure Symbols](/textual/collapsible-symbols/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L114-L116)
+
+## Complete pinned widget-document crosswalk
+
+[Machine-readable widget render crosswalk](textual-widget-crosswalk.json) maps 81 documented render directives to 79 individual Astro states and screenshots. Two repeats share the same native resource. References from guides, style docs, and tutorials are tracked separately and remain open.

@@ -1,0 +1,33 @@
+---
+const heading = 'textual-list-view-' + crypto.randomUUID();
+---
+<section aria-labelledby={heading} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b border-terminal-line bg-terminal-bg px-3 py-2">
+    <h2 id={heading} class="tui-type-label text-terminal-accent">List Item Navigation</h2>
+    <p class="tui-type-meta text-terminal-muted">TEXTUAL / WIDGET STUDY</p>
+  </header>
+  <tx-list-view class="tui-flow block min-w-0 p-3">
+    <p class="tui-type-meta text-terminal-muted">Use the keyboard or pointer to activate a list entry. List Item shares this upstream fixture.</p>
+<fieldset class="grid gap-1 border border-terminal-line bg-terminal-bg p-2">
+  <legend>Workspace entries</legend>
+  {['Capture','Review','Handoff'].map((label,i)=><label class="flex gap-2 border-b border-terminal-line p-2"><input type="radio" name={heading+'-entry'} data-entry={label} checked={i===0} class="accent-terminal-accent"/>{label}</label>)}
+</fieldset>
+<p class="text-terminal-muted" role="status" data-state>Capture selected.</p>
+  </tx-list-view>
+</section>
+
+<script>
+  class TextualStudy extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const events = {signal:this.controller.signal};
+      const find = <T extends HTMLElement = HTMLElement>(name: string) => this.querySelector<T>(name);
+const status=find('[data-state]');
+this.addEventListener('change',e=>{if(e.target instanceof HTMLInputElement&&e.target.dataset.entry&&status)status.textContent=e.target.dataset.entry+' selected.';},events);
+    }
+    disconnectedCallback() { this.controller?.abort(); }
+  }
+  if (!customElements.get('tx-list-view')) customElements.define('tx-list-view', TextualStudy);
+</script>

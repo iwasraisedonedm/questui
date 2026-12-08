@@ -1,0 +1,33 @@
+---
+interface Props { variant:'tuples'|'objects'|'selected' }
+const {variant}=Astro.props;
+const games=['Labyrinth','Blackjack','Rummy','Hearts','Bridge','Checkers','Chess','Poker','Flight Simulator'];
+const selected=[0,6,8];
+const id='textual-selection-'+crypto.randomUUID();
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / SELECTION LIST</h2>
+<tx-selection-reference class:list={['grid min-w-0 gap-2',variant==='selected'&&'md:grid-cols-2']}>
+ <fieldset class="grid gap-1 border border-terminal-line p-2">
+  <legend>{variant==='tuples'?'Numeric game options':variant==='objects'?'Named game options':'Shall we play some games?'}</legend>
+  {games.map((game,i)=><label class="flex items-center gap-2"><input type="checkbox" value={variant==='selected'?game.toLowerCase().replaceAll(' ','_'):String(i)} data-game checked={selected.includes(i)} class="accent-terminal-accent" /><span>{game}</span></label>)}
+ </fieldset>
+ {variant==='selected'?<section class="min-w-0 border border-terminal-line bg-terminal-bg p-2"><h3 class="tui-type-label">Selected games</h3><pre data-selected class="whitespace-pre-wrap break-words">{JSON.stringify(selected.map(i=>games[i].toLowerCase().replaceAll(' ','_')),null,2)}</pre></section>:<p class="text-terminal-muted">{variant==='tuples'?'Tuple-based labels and numeric values.':'Options initialized as named entries.'}</p>}
+ <p role="status" data-count class="text-terminal-muted">3 selected.</p>
+</tx-selection-reference>
+</section>
+<script>
+class TextualSelectionReference extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();
+  const status=this.querySelector('[data-count]'), output=this.querySelector('[data-selected]');
+  this.addEventListener('change',()=>{
+   const list=[...this.querySelectorAll<HTMLInputElement>('[data-game]:checked')].map(x=>x.value);
+   if(status)status.textContent=list.length+' selected.';if(output)output.textContent=JSON.stringify(list,null,2);
+  },{signal:this.scope.signal});
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+if(!customElements.get('tx-selection-reference'))customElements.define('tx-selection-reference',TextualSelectionReference);
+</script>

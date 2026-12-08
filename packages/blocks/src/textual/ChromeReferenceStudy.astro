@@ -1,0 +1,40 @@
+---
+interface Props { variant:'header'|'title'|'footer' }
+const {variant}=Astro.props;
+const id='textual-chrome-'+crypto.randomUUID();
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {variant==='footer'?'FOOTER':'HEADER'}</h2>
+{variant==='footer'?<tx-footer-reference class="tui-flow block min-w-0">
+ <p role="status" data-status class="border border-terminal-line bg-terminal-bg p-2">Focus a footer action to use its key command.</p>
+ <footer class="tui-inline-flow flex-wrap border-t border-terminal-line p-2" aria-label="Fixture commands">
+  <button data-key="q" type="button" class="tui-dev-button"><kbd>Q</kbd> Quit</button>
+  <button data-key="?" type="button" class="tui-dev-button"><kbd>?</kbd> Help</button>
+  <button data-key="Delete" type="button" class="tui-dev-button"><kbd>Del</kbd> Clear fixture</button>
+ </footer>
+</tx-footer-reference>:<header class="flex min-w-0 flex-wrap items-baseline gap-2 border border-terminal-line bg-terminal-bg p-2">
+ <span aria-hidden="true" class="text-terminal-accent">◆</span><strong class="tui-type-label">{variant==='title'?'Header application':'Header example'}</strong>
+ {variant==='title'&&<span class="text-terminal-muted">With title and subtitle</span>}
+</header>}
+</section>
+<script>
+class TextualFooterReference extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();
+  const options={signal:this.scope.signal};
+  const status=this.querySelector('[data-status]');
+  const actions:Record<string,string>={q:'Quit requested. This fixture stays open.', '?':'Help: Q quits the fixture; Del clears the fixture output.',Delete:'Fixture output cleared.'};
+  this.addEventListener('click',event=>{
+   const key=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-key]')?.dataset.key;
+   if(status&&key&&Object.hasOwn(actions,key))status.textContent=actions[key];
+  },options);
+  this.addEventListener('keydown',event=>{
+   if(event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
+   if(status&&Object.hasOwn(actions,event.key)){event.preventDefault();status.textContent=actions[event.key];}
+  },options);
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+if(!customElements.get('tx-footer-reference'))customElements.define('tx-footer-reference',TextualFooterReference);
+</script>

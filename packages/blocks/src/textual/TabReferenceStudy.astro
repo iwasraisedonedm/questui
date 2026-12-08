@@ -1,0 +1,107 @@
+---
+interface Props { variant:'dynamic'|'nested'|'colors' }
+const {variant}=Astro.props;
+const id='textual-tab-states-'+crypto.randomUUID();
+const initial=variant==='dynamic'?['Signal','Relay','Buffer','Trace','Archive']:variant==='nested'?['Welcome','Family','Notes']:['Red','Green'];
+const start=variant==='dynamic'?2:0;
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {variant==='dynamic'?'DYNAMIC TABS':'TABBED CONTENT'}</h2>
+<tx-tab-reference class="tui-flow block min-w-0" data-variant={variant} data-id={id}>
+ <div role="tablist" data-tabs aria-label="Example tabs" class="flex max-w-full gap-1 overflow-x-auto border-b border-terminal-line pb-1">
+  {initial.map((name,i)=><button type="button" role="tab" data-index={i} id={id+'-tab-'+i} aria-selected={i===start?'true':'false'} aria-controls={id+'-panel-'+i} tabindex={i===start?0:-1} class:list={['tui-dev-button shrink-0 aria-selected:text-terminal-accent',variant==='colors'&&(i===0?'text-terminal-danger':'text-terminal-success')]}>{name}</button>)}
+ </div>
+ <div data-panels>
+  {initial.map((name,i)=><section role="tabpanel" id={id+'-panel-'+i} aria-labelledby={id+'-tab-'+i} tabindex="0" class="tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-2" hidden={i!==start}>
+    <h3 class="tui-type-label">{name}</h3>
+    {variant==='nested'&&i===1?<tx-tab-children class="tui-flow block min-w-0">
+      <div role="tablist" aria-label="Family tabs" class="tui-inline-flow flex-wrap">
+       {['First child','Second child'].map((label,j)=><button type="button" role="tab" class="tui-dev-button" id={id+'-child-tab-'+j} aria-controls={id+'-child-panel-'+j} aria-selected={j===0?'true':'false'} tabindex={j===0?0:-1}>{label}</button>)}
+      </div>
+      {['Primary station','Secondary station'].map((label,j)=><p role="tabpanel" id={id+'-child-panel-'+j} aria-labelledby={id+'-child-tab-'+j} tabindex="0" hidden={j!==0}>{label}</p>)}
+     </tx-tab-children>:<p>{variant==='colors'?name+'!':'Active pane: '+name+'.'}</p>}
+  </section>)}
+ </div>
+ {variant==='dynamic'&&<div class="tui-inline-flow flex-wrap"><button type="button" class="tui-dev-button" data-op="add">Add tab</button><button type="button" class="tui-dev-button" data-op="remove">Remove active tab</button><button type="button" class="tui-dev-button" data-op="clear">Clear tabs</button></div>}
+ <p role="status" data-status class="text-terminal-muted">{initial[start]} active.</p>
+</tx-tab-reference>
+</section>
+<script>
+class TextualTabReference extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();
+  const options={signal:this.scope.signal};
+  const tabs=this.querySelector('[data-tabs]'), root=this.querySelector('[data-panels]'), status=this.querySelector('[data-status]');
+  if(!tabs||!root||!status)return;
+  const getTabs=()=>[...tabs.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const getPanels=()=>[...root.querySelectorAll<HTMLElement>(':scope > [role=tabpanel]')];
+  let count=getTabs().length;
+  let active=getTabs().findIndex(b=>b.getAttribute('aria-selected')==='true');
+  const choose=(i:number,focus=false)=>{
+   const buttons=getTabs(),panels=getPanels();
+   if(!buttons.length){active=-1;status.textContent='No tabs.';return;}
+   active=Math.max(0,Math.min(buttons.length-1,i));
+   buttons.forEach((b,index)=>{b.tabIndex=index===active?0:-1;b.setAttribute('aria-selected',String(index===active));});
+   panels.forEach((panel,index)=>panel.hidden=index!==active);
+   status.textContent=buttons[active].textContent?.trim()+' active.';
+   if(focus)buttons[active].focus();
+  };
+  tabs.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLButtonElement>('[role=tab]');if(b)choose(getTabs().indexOf(b));},options);
+  tabs.addEventListener('keydown',e=>{
+   if(!(e instanceof KeyboardEvent)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return;
+   const all=getTabs(), index=all.indexOf(e.target as HTMLButtonElement);
+   if(index<0)return;
+   if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+    e.preventDefault();choose(e.key==='Home'?0:e.key==='End'?all.length-1:(index+(e.key==='ArrowLeft'?-1:1)+all.length)%all.length,true);
+   }else if(this.dataset.variant==='dynamic'&&['a','r','c'].includes(e.key)){
+    e.preventDefault();this.querySelector<HTMLButtonElement>('[data-op="'+({a:'add',r:'remove',c:'clear'}[e.key])+'"]')?.click();
+   }
+  },options);
+  this.addEventListener('click',e=>{
+   const action=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-op]')?.dataset.op;
+   if(!action)return;
+   if(action==='clear'){tabs.replaceChildren();root.replaceChildren();choose(0);this.querySelector<HTMLButtonElement>('[data-op=add]')?.focus();return;}
+   if(action==='remove'){
+    if(active<0)return;getTabs()[active]?.remove();getPanels()[active]?.remove();choose(active,true);
+    if(!getTabs().length)this.querySelector<HTMLButtonElement>('[data-op=add]')?.focus();
+    return;
+   }
+   count++;const id=this.dataset.id+'-new-'+count, label='Capture '+count;
+   const button=document.createElement('button');button.type='button';button.id=id+'-tab';button.textContent=label;
+   button.className='tui-dev-button shrink-0 aria-selected:text-terminal-accent';
+   button.setAttribute('role','tab');button.setAttribute('aria-controls',id+'-panel');
+   const panel=document.createElement('section');panel.id=id+'-panel';panel.textContent=label+' is ready.';
+   panel.className='min-w-0 border border-terminal-line bg-terminal-bg p-2';panel.tabIndex=0;
+   panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',button.id);
+   tabs.append(button);root.append(panel);choose(getTabs().length-1,true);
+  },options);
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+class TextualChildTabs extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();
+  const options={signal:this.scope.signal};
+  const buttons=[...this.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const panels=[...this.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+  const select=(i:number,focus=false)=>{
+   buttons.forEach((b,n)=>{b.tabIndex=n===i?0:-1;b.setAttribute('aria-selected',String(n===i));});
+   panels.forEach((p,n)=>p.hidden=n!==i);
+   if(focus)buttons[i]?.focus();
+  };
+  buttons.forEach((b,i)=>{
+   b.addEventListener('click',()=>select(i),options);
+   b.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();select(e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length,true);
+   },options);
+  });
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+if(!customElements.get('tx-tab-children'))customElements.define('tx-tab-children',TextualChildTabs);
+if(!customElements.get('tx-tab-reference'))customElements.define('tx-tab-reference',TextualTabReference);
+</script>
