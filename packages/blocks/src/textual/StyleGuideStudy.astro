@@ -1,0 +1,54 @@
+---
+interface Props { variant:'screen'|'widget'|'colors'|'alpha'|'fixed'|'auto'|'percentage-60'|'percentage-80'|'percentage-120'|'fractions'|'padding'|'padding-axes'|'border'|'border-title'|'outline'|'box-sizing'|'margin' }
+const {variant}=Astro.props;
+const id='textual-style-guide-'+crypto.randomUUID();
+const excerpt='A relay panel is a compact reading surface. Keep the status within the frame, preserve a clear reading order, and use the surrounding work area to show how the pane changes at different widths.';
+const variantText:Record<Props['variant'],string>={
+ screen:'Screen styling',widget:'Widget styling',colors:'Color formats',alpha:'Alpha steps',fixed:'Fixed dimensions',auto:'Automatic height',
+ 'percentage-60':'Percentage sizing · 60 cells','percentage-80':'Percentage sizing · 80 cells','percentage-120':'Percentage sizing · 120 cells',
+ fractions:'Fractional height',padding:'Uniform padding','padding-axes':'Horizontal and vertical padding',border:'Heavy border','border-title':'Border title and subtitle',outline:'Outer outline','box-sizing':'Border and content box sizing',margin:'Outer margins',
+};
+const style:Partial<Record<Props['variant'],string>>={
+ screen:'min-h-28 border-4 border-terminal-line bg-terminal-bg',
+ widget:'w-fit max-w-full border-4 border-terminal-line bg-terminal-bg p-2',
+ fixed:'h-40 w-[30ch] max-w-full overflow-auto border border-terminal-line bg-terminal-bg p-2',
+ auto:'w-[30ch] max-w-full border border-terminal-line bg-terminal-bg p-2',
+ padding:'w-[30ch] max-w-full border border-terminal-line bg-terminal-bg p-3',
+ 'padding-axes':'w-[30ch] max-w-full border border-terminal-line bg-terminal-bg px-5 py-2',
+ border:'w-1/2 min-w-28 border-4 border-terminal-warning bg-terminal-bg p-2',
+ 'border-title':'w-1/2 min-w-36 border-4 border-terminal-warning bg-terminal-bg p-2',
+ outline:'w-1/2 min-w-28 bg-terminal-bg p-2 outline-4 outline-offset-2 outline-terminal-warning',
+};
+const pct=variant.startsWith('percentage-');
+const columns=pct?Number(variant.split('-').at(-1)):0;
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">{variantText[variant]}</h2>
+<p class="tui-type-meta text-terminal-muted">TEXTUAL / STYLE GUIDE</p>
+{style[variant]&&<div class="min-w-0 border border-dashed border-terminal-line p-2">
+ {variant==='border-title'?<fieldset class={style[variant]}><legend class="mx-auto px-1">Field guide</legend><p>{excerpt}</p><p class="text-end text-terminal-muted">Local example</p></fieldset>:
+   <div class={style[variant]} role={variant==='fixed'?'region':undefined} aria-label={variant==='fixed'?'Fixed-height text':undefined} tabindex={variant==='fixed'?0:undefined}>{variant==='screen'?<p class="sr-only">Empty framed screen</p>:variant==='widget'?<span class="text-terminal-accent">Textual widget</span>:<p>{excerpt}</p>}</div>}
+</div>}
+{variant==='colors'&&<div class="grid min-w-0 gap-2 sm:grid-cols-3">
+ <p class="border border-terminal-line bg-terminal-accent/10 p-2 text-terminal-accent">Hex style → Accent</p>
+ <p class="border border-terminal-line bg-terminal-success/10 p-2 text-terminal-success">HSL style → Success</p>
+ <p class="border border-terminal-line bg-terminal-warning/10 p-2 text-terminal-warning">RGB style → Warning</p>
+</div>}
+{variant==='alpha'&&<ul role="list" class="grid list-none gap-1 p-0 sm:grid-cols-2">
+ {Array.from({length:10},(_,i)=>i+1).map(i=><li class="grid grid-cols-[4rem_1fr] gap-1 border border-terminal-line p-1"><span>{i*10}%</span><span aria-hidden="true" class="h-5" style={'background:color-mix(in srgb,var(--tui-accent) '+i*10+'%,var(--tui-panel))'}></span></li>)}
+</ul>}
+{pct&&<div class="max-w-full overflow-auto" role="region" aria-label="Reference viewport size" tabindex="0">
+ <div class="h-52 min-w-0 border border-terminal-line bg-terminal-bg" style={'width:'+columns+'ch;max-width:100%'}><div role="region" aria-label="Proportional text pane" tabindex="0" class="h-4/5 w-1/2 overflow-auto border border-terminal-accent bg-terminal-panel p-1 text-sm wrap-anywhere">{excerpt}</div></div>
+</div>}
+{variant==='fractions'&&<div class="grid h-48 grid-rows-[2fr_1fr] gap-px border border-terminal-line bg-terminal-line">
+ <p class="grid min-w-0 place-items-center bg-terminal-bg p-2 text-terminal-accent">Two fractions</p><p class="grid min-w-0 place-items-center bg-terminal-panel p-2">One fraction</p>
+</div>}
+{variant==='box-sizing'&&<div class="grid min-w-0 gap-2 sm:grid-cols-2">
+ <figure class="min-w-0 border border-dashed border-terminal-line p-2"><figcaption>Border box</figcaption><div class="box-border min-h-24 w-[28ch] max-w-full border-4 border-terminal-accent bg-terminal-bg p-2">Declared width includes padding and border.</div></figure>
+ <figure class="min-w-0 border border-dashed border-terminal-line p-2"><figcaption>Content box</figcaption><div class="box-content min-h-24 w-[28ch] max-w-9/12 border-4 border-terminal-success bg-terminal-bg p-2">Padding and border sit outside declared width.</div></figure>
+</div>}
+{variant==='margin'&&<div class="grid gap-1 border border-dashed border-terminal-line">
+ <p class="m-2 border-2 border-terminal-accent bg-terminal-bg p-2">Margin on the first panel.</p>
+ <p class="m-2 border-2 border-terminal-success bg-terminal-bg p-2">Margin on the second panel.</p>
+</div>}
+</section>

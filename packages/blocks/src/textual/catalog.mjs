@@ -944,4 +944,711 @@ export const textualWidgets = [
     "section": "Widget examples",
     "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/tabbed_content.md#L112-L114",
     "resource": "textual-widget-tabs-colors"
+  },
+  {
+    "slug": "guide-layout-vertical",
+    "title": "Vertical Layout",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L19-L21",
+    "resource": "textual-guide-layout-vertical"
+  },
+  {
+    "slug": "guide-layout-vertical-scroll",
+    "title": "Vertical Scrolling",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L64-L66",
+    "resource": "textual-guide-layout-vertical-scroll"
+  },
+  {
+    "slug": "guide-layout-horizontal",
+    "title": "Horizontal Layout",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L84-L86",
+    "resource": "textual-guide-layout-horizontal"
+  },
+  {
+    "slug": "guide-layout-horizontal-overflow",
+    "title": "Horizontal Scrolling",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L117-L119",
+    "resource": "textual-guide-layout-horizontal-overflow"
+  },
+  {
+    "slug": "guide-layout-utility",
+    "title": "Utility Containers",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L146-L148",
+    "resource": "textual-guide-layout-utility"
+  },
+  {
+    "slug": "guide-layout-utility-with",
+    "title": "Nested Utility Containers",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L202-L204",
+    "resource": "textual-guide-layout-utility-with"
+  },
+  {
+    "slug": "guide-layout-grid-explicit",
+    "title": "Explicit Grid",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L227-L229",
+    "resource": "textual-guide-layout-grid-explicit"
+  },
+  {
+    "slug": "guide-layout-grid-auto-rows",
+    "title": "Implicit Grid Rows",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L248-L250",
+    "resource": "textual-guide-layout-grid-auto-rows"
+  },
+  {
+    "slug": "guide-layout-grid-columns",
+    "title": "Unequal Grid Columns",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L280-L282",
+    "resource": "textual-guide-layout-grid-columns"
+  },
+  {
+    "slug": "guide-layout-grid-rows",
+    "title": "Unequal Grid Rows",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L309-L311",
+    "resource": "textual-guide-layout-grid-rows"
+  },
+  {
+    "slug": "guide-layout-grid-auto-width",
+    "title": "Content-Sized Grid Column",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L337-L339",
+    "resource": "textual-guide-layout-grid-auto-width"
+  },
+  {
+    "slug": "guide-layout-grid-col-span",
+    "title": "Column Span",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L369-L371",
+    "resource": "textual-guide-layout-grid-col-span"
+  },
+  {
+    "slug": "guide-layout-grid-row-span",
+    "title": "Row and Column Span",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L402-L404",
+    "resource": "textual-guide-layout-grid-row-span"
+  },
+  {
+    "slug": "guide-layout-grid-gutter",
+    "title": "Grid Gutters",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L434-L436",
+    "resource": "textual-guide-layout-grid-gutter"
+  },
+  {
+    "slug": "guide-layout-dock-single",
+    "title": "Docked Sidebar",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L474-L476",
+    "resource": "textual-guide-layout-dock-single"
+  },
+  {
+    "slug": "guide-layout-dock-double",
+    "title": "Double Sidebar Dock",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L498-L500",
+    "resource": "textual-guide-layout-dock-double"
+  },
+  {
+    "slug": "guide-layout-dock-header",
+    "title": "Header and Sidebar Dock",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L522-L524",
+    "resource": "textual-guide-layout-dock-header"
+  },
+  {
+    "slug": "guide-layout-layers",
+    "title": "Overlapping Layers",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L565-L567",
+    "resource": "textual-guide-layout-layers"
+  },
+  {
+    "slug": "guide-layout-combined",
+    "title": "Combined Layout",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/layout.md#L606-L608",
+    "resource": "textual-guide-layout-combined"
+  },
+  {
+    "slug": "style-layout-grid",
+    "title": "Grid Property: Spanning Cells",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/grid/index.md#L43-L45",
+    "resource": "textual-style-layout-grid"
+  },
+  {
+    "slug": "style-layout-columns",
+    "title": "Grid Property: Fixed and Fractional Columns",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/grid/grid_columns.md#L34-L36",
+    "resource": "textual-style-layout-columns"
+  },
+  {
+    "slug": "style-layout-rows",
+    "title": "Grid Property: Repeated Row Heights",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/grid/grid_rows.md#L34-L36",
+    "resource": "textual-style-layout-rows"
+  },
+  {
+    "slug": "style-layout-gutter",
+    "title": "Grid Property: Independent Gutters",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/grid/grid_gutter.md#L29-L31",
+    "resource": "textual-style-layout-gutter"
+  },
+  {
+    "slug": "style-layout-size-both",
+    "title": "Grid Size: Both Axes",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/grid/grid_size.md#L29-L31",
+    "resource": "textual-style-layout-size-both"
+  },
+  {
+    "slug": "style-layout-size-columns",
+    "title": "Grid Size: Implicit Rows",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/grid/grid_size.md#L52-L54",
+    "resource": "textual-style-layout-size-columns"
+  },
+  {
+    "slug": "style-layout-column-span",
+    "title": "Grid Property: Column Spans",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/grid/column_span.md#L23-L25",
+    "resource": "textual-style-layout-column-span"
+  },
+  {
+    "slug": "style-layout-row-span",
+    "title": "Grid Property: Row Spans",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/grid/row_span.md#L26-L28",
+    "resource": "textual-style-layout-row-span"
+  },
+  {
+    "slug": "style-layout-align",
+    "title": "Centered Widget",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/align.md#L28-L30",
+    "resource": "textual-style-layout-align"
+  },
+  {
+    "slug": "style-layout-align-all",
+    "title": "Nine Widget Alignment Positions",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/align.md#L50-L52",
+    "resource": "textual-style-layout-align-all"
+  },
+  {
+    "slug": "style-layout-content-align",
+    "title": "Start and End Content Alignment",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/content_align.md#L31-L33",
+    "resource": "textual-style-layout-content-align"
+  },
+  {
+    "slug": "style-layout-content-align-all",
+    "title": "Nine Content Alignment Positions",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/content_align.md#L53-L55",
+    "resource": "textual-style-layout-content-align-all"
+  },
+  {
+    "slug": "style-appearance-border",
+    "title": "Semantic Border Examples",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/border.md#L45-L47",
+    "resource": "textual-style-appearance-border"
+  },
+  {
+    "slug": "style-appearance-border-all",
+    "title": "Border Styles Library",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/border.md#L66-L68",
+    "resource": "textual-style-appearance-border-all"
+  },
+  {
+    "slug": "style-appearance-border-title",
+    "title": "Border Title Alignment",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/border_title_align.md#L27-L29",
+    "resource": "textual-style-appearance-border-title"
+  },
+  {
+    "slug": "style-appearance-border-subtitle",
+    "title": "Border Subtitle Alignment",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/border_subtitle_align.md#L27-L29",
+    "resource": "textual-style-appearance-border-subtitle"
+  },
+  {
+    "slug": "style-appearance-box-sizing",
+    "title": "Box Sizing Comparison",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/box_sizing.md#L26-L28",
+    "resource": "textual-style-appearance-box-sizing"
+  },
+  {
+    "slug": "style-appearance-background",
+    "title": "Semantic Background Colors",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/background.md#L21-L23",
+    "resource": "textual-style-appearance-background"
+  },
+  {
+    "slug": "style-appearance-background-transparency",
+    "title": "Background Transparency Steps",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/background.md#L42-L44",
+    "resource": "textual-style-appearance-background-transparency"
+  },
+  {
+    "slug": "style-appearance-background-tint",
+    "title": "Background Tint",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/background_tint.md#L33-L35",
+    "resource": "textual-style-appearance-background-tint"
+  },
+  {
+    "slug": "style-appearance-color",
+    "title": "Semantic Text Colors",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/color.md#L23-L25",
+    "resource": "textual-style-appearance-color"
+  },
+  {
+    "slug": "style-appearance-color-auto",
+    "title": "Automatic Foreground Study",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/color.md#L44-L46",
+    "resource": "textual-style-appearance-color-auto"
+  },
+  {
+    "slug": "style-appearance-opacity",
+    "title": "Surface Opacity Scale",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/opacity.md#L28-L30",
+    "resource": "textual-style-appearance-opacity"
+  },
+  {
+    "slug": "style-appearance-text-opacity",
+    "title": "Text Opacity Scale",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/text_opacity.md#L30-L32",
+    "resource": "textual-style-appearance-text-opacity"
+  },
+  {
+    "slug": "style-appearance-text-align",
+    "title": "Text Alignment",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/text_align.md#L23-L25",
+    "resource": "textual-style-appearance-text-align"
+  },
+  {
+    "slug": "style-appearance-text-overflow",
+    "title": "Clipping, Wrapping and Ellipsis",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/text_overflow.md#L40-L42",
+    "resource": "textual-style-appearance-text-overflow"
+  },
+  {
+    "slug": "style-appearance-text-style",
+    "title": "Text Style Comparison",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/text_style.md#L21-L23",
+    "resource": "textual-style-appearance-text-style"
+  },
+  {
+    "slug": "style-appearance-text-style-all",
+    "title": "Text Style Matrix",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/text_style.md#L42-L44",
+    "resource": "textual-style-appearance-text-style-all"
+  },
+  {
+    "slug": "style-appearance-text-wrap",
+    "title": "Wrap and No Wrap",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/text_wrap.md#L23-L25",
+    "resource": "textual-style-appearance-text-wrap"
+  },
+  {
+    "slug": "style-appearance-hatch",
+    "title": "Hatch Patterns",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/hatch.md#L24-L26",
+    "resource": "textual-style-appearance-hatch"
+  },
+  {
+    "slug": "style-appearance-outline",
+    "title": "Offset Outline",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/outline.md#L42-L44",
+    "resource": "textual-style-appearance-outline"
+  },
+  {
+    "slug": "style-appearance-outline-all",
+    "title": "Outline Styles Matrix",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/outline.md#L63-L65",
+    "resource": "textual-style-appearance-outline-all"
+  },
+  {
+    "slug": "style-geometry-width",
+    "title": "Half and Full Width",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/width.md#L22-L24",
+    "resource": "textual-style-geometry-width"
+  },
+  {
+    "slug": "style-geometry-width-comparison",
+    "title": "Width Unit Comparison",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/width.md#L41-L43",
+    "resource": "textual-style-geometry-width-comparison"
+  },
+  {
+    "slug": "style-geometry-height",
+    "title": "Half and Full Height",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/height.md#L22-L24",
+    "resource": "textual-style-geometry-height"
+  },
+  {
+    "slug": "style-geometry-height-comparison",
+    "title": "Height Unit Comparison",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/height.md#L45-L47",
+    "resource": "textual-style-geometry-height-comparison"
+  },
+  {
+    "slug": "style-geometry-min-height",
+    "title": "Minimum Height Constraints",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/min_height.md#L21-L23",
+    "resource": "textual-style-geometry-min-height"
+  },
+  {
+    "slug": "style-geometry-max-height",
+    "title": "Maximum Height Constraints",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/max_height.md#L21-L23",
+    "resource": "textual-style-geometry-max-height"
+  },
+  {
+    "slug": "style-geometry-min-width",
+    "title": "Minimum Width Constraints",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/min_width.md#L21-L23",
+    "resource": "textual-style-geometry-min-width"
+  },
+  {
+    "slug": "style-geometry-max-width",
+    "title": "Maximum Width Constraints",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/max_width.md#L21-L23",
+    "resource": "textual-style-geometry-max-width"
+  },
+  {
+    "slug": "style-geometry-margin",
+    "title": "Outer Margin",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/margin.md#L43-L45",
+    "resource": "textual-style-geometry-margin"
+  },
+  {
+    "slug": "style-geometry-margin-all",
+    "title": "Margin Shorthand",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/margin.md#L65-L67",
+    "resource": "textual-style-geometry-margin-all"
+  },
+  {
+    "slug": "style-geometry-padding",
+    "title": "Inner Padding",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/padding.md#L42-L44",
+    "resource": "textual-style-geometry-padding"
+  },
+  {
+    "slug": "style-geometry-padding-all",
+    "title": "Padding Shorthand",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/padding.md#L65-L67",
+    "resource": "textual-style-geometry-padding-all"
+  },
+  {
+    "slug": "style-geometry-display",
+    "title": "Hidden Display and Reflow",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/display.md#L24-L26",
+    "resource": "textual-style-geometry-display"
+  },
+  {
+    "slug": "style-geometry-overflow",
+    "title": "Scrollable and Clipped Overflow",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/overflow.md#L39-L41",
+    "resource": "textual-style-geometry-overflow"
+  },
+  {
+    "slug": "style-geometry-visibility",
+    "title": "Invisible Reserved Space",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/visibility.md#L39-L41",
+    "resource": "textual-style-geometry-visibility"
+  },
+  {
+    "slug": "style-geometry-visibility-containers",
+    "title": "Visibility Inheritance",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/visibility.md#L66-L68",
+    "resource": "textual-style-geometry-visibility-containers"
+  },
+  {
+    "slug": "style-geometry-position",
+    "title": "Absolute and Relative Positioning",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/position.md#L31-L33",
+    "resource": "textual-style-geometry-position"
+  },
+  {
+    "slug": "style-geometry-offset",
+    "title": "Offset Positions",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/offset.md#L24-L26",
+    "resource": "textual-style-geometry-offset"
+  },
+  {
+    "slug": "style-geometry-keyline",
+    "title": "Vertical Keylines",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/keyline.md#L48-L50",
+    "resource": "textual-style-geometry-keyline"
+  },
+  {
+    "slug": "style-geometry-keyline-horizontal",
+    "title": "Horizontal Keylines",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/keyline.md#L25-L27",
+    "resource": "textual-style-geometry-keyline-horizontal"
+  },
+  {
+    "slug": "style-geometry-scrollbar-size",
+    "title": "Scrollbar Rail Size",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/scrollbar_size.md#L28-L30",
+    "resource": "textual-style-geometry-scrollbar-size"
+  },
+  {
+    "slug": "style-geometry-scrollbar-axes",
+    "title": "Scrollbar Axis Sizes",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/scrollbar_size.md#L54-L56",
+    "resource": "textual-style-geometry-scrollbar-axes"
+  },
+  {
+    "slug": "style-geometry-scrollbar-gutter",
+    "title": "Stable Scrollbar Gutter",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/scrollbar_gutter.md#L27-L29",
+    "resource": "textual-style-geometry-scrollbar-gutter"
+  },
+  {
+    "slug": "style-geometry-scrollbar-visibility",
+    "title": "Hidden and Visible Scrollbars",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/scrollbar_visibility.md#L30-L32",
+    "resource": "textual-style-geometry-scrollbar-visibility"
+  },
+  {
+    "slug": "style-detail-docks",
+    "title": "Four Dock Edges",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/dock.md#L44-L46",
+    "resource": "textual-style-detail-docks"
+  },
+  {
+    "slug": "style-detail-layout-property",
+    "title": "Vertical and Horizontal Layout Property",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/layout.md#L30-L32",
+    "resource": "textual-style-detail-layout-property"
+  },
+  {
+    "slug": "style-detail-links",
+    "title": "Combined Link Styling",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/links/index.md#L44-L46",
+    "resource": "textual-style-detail-links"
+  },
+  {
+    "slug": "style-detail-link-background",
+    "title": "Link Background Colors",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/links/link_background.md#L24-L26",
+    "resource": "textual-style-detail-link-background"
+  },
+  {
+    "slug": "style-detail-link-color",
+    "title": "Link Foreground Colors",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/links/link_color.md#L24-L26",
+    "resource": "textual-style-detail-link-color"
+  },
+  {
+    "slug": "style-detail-link-style",
+    "title": "Link Text Styles",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/links/link_style.md#L28-L30",
+    "resource": "textual-style-detail-link-style"
+  },
+  {
+    "slug": "style-detail-scrollbars",
+    "title": "Scrollbar Track and Thumb Colors",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/scrollbar_colors/index.md#L43-L45",
+    "resource": "textual-style-detail-scrollbars"
+  },
+  {
+    "slug": "style-detail-scroll-corner",
+    "title": "Scrollbar Corner Color",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/scrollbar_colors/scrollbar_corner_color.md#L19-L21",
+    "resource": "textual-style-detail-scroll-corner"
+  },
+  {
+    "slug": "style-detail-tint",
+    "title": "Full Surface Tint",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/tint.md#L19-L21",
+    "resource": "textual-style-detail-tint"
+  },
+  {
+    "slug": "guide-style-screen",
+    "title": "Screen Surface",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L23-L25",
+    "resource": "textual-guide-style-screen"
+  },
+  {
+    "slug": "guide-style-widget",
+    "title": "Standalone Widget Surface",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L38-L40",
+    "resource": "textual-guide-style-widget"
+  },
+  {
+    "slug": "guide-style-colors",
+    "title": "Three Color Formats",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L78-L80",
+    "resource": "textual-guide-style-colors"
+  },
+  {
+    "slug": "guide-style-alpha",
+    "title": "Alpha Color Steps",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L101-L103",
+    "resource": "textual-guide-style-alpha"
+  },
+  {
+    "slug": "guide-style-fixed",
+    "title": "Fixed Widget Dimensions",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L134-L136",
+    "resource": "textual-guide-style-fixed"
+  },
+  {
+    "slug": "guide-style-auto",
+    "title": "Automatic Widget Height",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L151-L153",
+    "resource": "textual-guide-style-auto"
+  },
+  {
+    "slug": "guide-style-percentage-60",
+    "title": "Proportional Size at 60 Columns",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L175-L177",
+    "resource": "textual-guide-style-percentage-60"
+  },
+  {
+    "slug": "guide-style-percentage-80",
+    "title": "Proportional Size at 80 Columns",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L180-L182",
+    "resource": "textual-guide-style-percentage-80"
+  },
+  {
+    "slug": "guide-style-percentage-120",
+    "title": "Proportional Size at 120 Columns",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L185-L187",
+    "resource": "textual-guide-style-percentage-120"
+  },
+  {
+    "slug": "guide-style-fractions",
+    "title": "Fractional Widget Heights",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L205-L207",
+    "resource": "textual-guide-style-fractions"
+  },
+  {
+    "slug": "guide-style-padding",
+    "title": "Uniform Widget Padding",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L228-L230",
+    "resource": "textual-guide-style-padding"
+  },
+  {
+    "slug": "guide-style-padding-axes",
+    "title": "Two-Axis Widget Padding",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L239-L241",
+    "resource": "textual-guide-style-padding-axes"
+  },
+  {
+    "slug": "guide-style-border",
+    "title": "Heavy Widget Border",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L256-L258",
+    "resource": "textual-guide-style-border"
+  },
+  {
+    "slug": "guide-style-border-title",
+    "title": "Border Title and Subtitle",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L285-L287",
+    "resource": "textual-guide-style-border-title"
+  },
+  {
+    "slug": "guide-style-outline",
+    "title": "Heavy Widget Outline",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L298-L300",
+    "resource": "textual-guide-style-outline"
+  },
+  {
+    "slug": "guide-style-box-sizing",
+    "title": "Widget Box Sizing",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L334-L336",
+    "resource": "textual-guide-style-box-sizing"
+  },
+  {
+    "slug": "guide-style-margin",
+    "title": "Widget Margins",
+    "section": "Layout and style examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L349-L351",
+    "resource": "textual-guide-style-margin"
   }];

@@ -163,3 +163,19 @@ The demo pages reproduce the four published screen types with local data. The pr
 ## Complete pinned widget-document crosswalk
 
 [Machine-readable widget render crosswalk](textual-widget-crosswalk.json) maps 81 documented render directives to 79 individual Astro states and screenshots. Two repeats share the same native resource. References from guides, style docs, and tutorials are tracked separately and remain open.
+
+## Layout and alignment
+
+[Layout render crosswalk](textual-layout-crosswalk.json) covers all 19 render directives in the Textual Layout guide and 12 additional grid and alignment properties. Remaining guide/style/tutorial renders are not marked complete.
+
+## Appearance and typography
+
+[Appearance render crosswalk](textual-appearance-crosswalk.json) covers 20 color, border, opacity and text-property renders, with semantic quesTUI colors and individually captured native previews. Rounded Textual references keep square geometry. Other property examples remain open.
+
+## Complete pinned style-document crosswalk
+
+[Style render crosswalk](textual-style-crosswalk.json) covers the 68 render directives with actual sources. Three rows reuse two existing Layout Guide fixtures; the two remaining directives are the style page template, which points to a missing placeholder file. All 65 stand-alone styles and 19 Layout Guide examples use native Astro previews and individual captures. The broader guide and tutorial remain open.
+
+## Style Guide render crosswalk
+
+[Style Guide crosswalk](textual-style-guide-crosswalk.json) covers all 17 guide renders, including the three documented viewport widths for proportional sizing. These are native CSS/Astro adaptations with individually captured previews; other guides and the tutorial remain open.

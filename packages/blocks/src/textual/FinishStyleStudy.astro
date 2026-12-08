@@ -1,0 +1,46 @@
+---
+interface Props { variant:'docks'|'layout-property'|'links'|'link-background'|'link-color'|'link-style'|'scrollbars'|'scroll-corner'|'tint' }
+const {variant}=Astro.props;
+const id='textual-finish-style-'+crypto.randomUUID();
+const links=variant.startsWith('link');
+const scroll=variant.startsWith('scroll');
+const linkRows=variant==='links'?[['Default link','underline'],['Combined style','border border-terminal-accent bg-terminal-panel font-semibold italic underline']]:variant==='link-background'?[['Danger background','bg-terminal-danger/20 underline'],['Warning background','bg-terminal-warning/20 underline'],['Accent background','bg-terminal-accent/20 underline']]:variant==='link-color'?[['Danger text','text-terminal-danger underline'],['Warning text','text-terminal-warning underline'],['Accent text','text-terminal-accent underline']]:[['Bold italic','font-semibold italic underline'],['Reverse strike','bg-terminal-fg text-terminal-bg line-through'],['Bold','font-semibold underline']];
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {variant.replaceAll('-',' ').toUpperCase()}</h2>
+{variant==='docks'&&<div class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] gap-px border border-terminal-line bg-terminal-line">
+ <div class="col-span-3 bg-terminal-bg p-2 text-center text-terminal-accent">Top dock</div>
+ <div class="grid min-h-28 place-items-center bg-terminal-bg px-1">Left</div>
+ <div class="grid min-w-0 place-items-center bg-terminal-panel p-2 text-center">Main surface</div>
+ <div class="grid min-h-28 place-items-center bg-terminal-bg px-1">Right</div>
+ <div class="col-span-3 bg-terminal-bg p-2 text-center text-terminal-accent">Bottom dock</div>
+</div>}
+{variant==='layout-property'&&<div class="grid min-w-0 gap-2 sm:grid-cols-2">
+ <section class="tui-flow border border-terminal-line bg-terminal-bg p-2"><h3>Vertical</h3><div class="grid gap-px border border-terminal-line bg-terminal-line">{['A','B','C'].map(x=><p class="bg-terminal-bg p-2">{x}</p>)}</div></section>
+ <section class="tui-flow border border-terminal-line bg-terminal-bg p-2"><h3>Horizontal</h3><div class="grid grid-cols-3 gap-px border border-terminal-line bg-terminal-line">{['A','B','C'].map(x=><p class="bg-terminal-bg p-2">{x}</p>)}</div></section>
+</div>}
+{links&&<>
+ <ul role="list" class="grid list-none gap-2 p-0">
+  {linkRows.map(([title,klass],i)=><li class="border border-terminal-line bg-terminal-bg p-2">{title}: <a href={'#'+id+'-target'} class:list={['px-1 focus-visible:outline-2 focus-visible:outline-terminal-accent',klass]} aria-label={'Example link '+(i+1)+': '+title}>Example link {i+1}</a></li>)}
+ </ul>
+ <p id={id+'-target'} class="text-terminal-muted" tabindex="-1">Local link target. No external action is performed.</p>
+</>}
+{scroll&&<>
+ <p class="text-terminal-muted">{variant==='scrollbars'?'Accent handle, muted track, and a separate corner.':'The corner square shows where both scrollbar rails meet.'}</p>
+ <div role="region" aria-label="Two-axis scrollbar example" tabindex="0" class:list={['style-rail h-40 min-w-0 overflow-scroll border border-terminal-line bg-terminal-bg p-2',variant==='scroll-corner'&&'corner-sample']}>
+  {Array.from({length:12},(_,i)=><p class="min-w-[48rem] py-1">Fixture lane {i+1} · Move horizontally and vertically to inspect the corner and rails.</p>)}
+ </div>
+</>}
+{variant==='tint'&&<ul role="list" class="grid list-none gap-1 p-0 sm:grid-cols-2">
+ {Array.from({length:11},(_,i)=>i*10).map(n=><li class="grid grid-cols-[5rem_1fr] items-center gap-2 border border-terminal-line bg-terminal-bg p-1">
+  <span>Tint {n}%</span><span aria-hidden="true" class="h-5" style={'background:color-mix(in srgb,var(--tui-success) '+n+'%,var(--tui-panel))'}></span>
+ </li>)}
+</ul>}
+</section>
+<style>
+.style-rail::-webkit-scrollbar { width:12px;height:12px; }
+.style-rail::-webkit-scrollbar-track { background:var(--tui-panel); }
+.style-rail::-webkit-scrollbar-thumb { background:var(--tui-accent); }
+.style-rail::-webkit-scrollbar-corner { background:var(--tui-success); }
+.corner-sample::-webkit-scrollbar-corner { background:var(--tui-warning); }
+</style>

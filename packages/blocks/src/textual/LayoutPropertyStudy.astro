@@ -1,0 +1,35 @@
+---
+interface Props { variant:'grid'|'columns'|'rows'|'gutter'|'size-both'|'size-columns'|'column-span'|'row-span'|'align'|'align-all'|'content-align'|'content-align-all' }
+const {variant}=Astro.props;
+const id='textual-layout-prop-'+crypto.randomUUID();
+const alignment=variant.includes('align');
+const all=variant.endsWith('-all');
+const child=variant.startsWith('content');
+const axes=['Start upper','Center upper','End upper','Start middle','Center middle','End middle','Start lower','Center lower','End lower'];
+const positioning=['place-items-start','items-start justify-items-center','items-start justify-items-end','items-center justify-items-start','place-items-center','items-center justify-items-end','items-end justify-items-start','items-end justify-items-center','place-items-end'];
+const layouts:Partial<Record<Props['variant'],string>>={
+ grid:'grid-cols-3 grid-rows-4 gap-2',
+ columns:'min-w-[36rem] grid-cols-[1fr_16ch_2fr_1fr_16ch] grid-rows-2 gap-px',
+ rows:'grid-cols-2 grid-rows-[1fr_3rem_25%_1fr_3rem] gap-px h-64',
+ gutter:'grid-cols-2 grid-rows-4 gap-x-4 gap-y-2',
+ 'size-both':'grid-cols-2 grid-rows-4 gap-px',
+ 'size-columns':'grid-cols-2 auto-rows-min gap-px',
+ 'column-span':'grid-cols-4 grid-rows-4 gap-x-4 gap-y-2',
+ 'row-span':'grid-cols-4 grid-rows-4 gap-x-4 gap-y-2',
+};
+const counts:Partial<Record<Props['variant'],number>>={grid:7,columns:10,rows:10,gutter:8,'size-both':8,'size-columns':7,'column-span':7,'row-span':7};
+const spans=variant==='column-span'?['col-span-4','col-span-3','col-span-1','col-span-2','col-span-2','col-span-1','col-span-3']:variant==='row-span'?['row-span-4','row-span-3','row-span-2','row-span-1','row-span-3','row-span-2','row-span-1']:variant==='grid'?['row-span-3 col-span-2']:[];
+const contentCases=all?axes.map((x,i)=>[x,positioning[i]]):child?[['Text at start','place-items-start'],['Text at end','place-items-end']]:[['Centered widget','place-items-center']];
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {variant.replaceAll('-',' ').toUpperCase()}</h2>
+{alignment?<div class:list={['grid gap-2',all&&'grid-cols-3',!all&&child&&'grid-cols-2']}>
+ {contentCases.map(([label,align])=><div data-align-cell class:list={['grid min-h-20 min-w-0 border border-terminal-line bg-terminal-bg p-1',align]}>
+  {child?<span class="break-words text-terminal-muted">{label}</span>:<span class="break-words border border-terminal-line bg-terminal-panel px-1 text-terminal-accent">{label}</span>}
+ </div>)}
+</div>:<div role={variant==='columns'?'region':undefined} aria-label={variant==='columns'?'Grid column widths':undefined} tabindex={variant==='columns'?0:undefined} class="min-w-0 overflow-auto">
+  <div class:list={['grid min-h-40 min-w-0 border border-terminal-line bg-terminal-line',layouts[variant]]}>
+   {Array.from({length:counts[variant]??0},(_,i)=><div data-grid-cell class:list={['grid min-h-9 min-w-0 place-items-center bg-terminal-bg p-1',spans[i],i%2===0&&'text-terminal-accent']}>{String(i+1).padStart(2,'0')}</div>)}
+  </div>
+</div>}
+</section>
