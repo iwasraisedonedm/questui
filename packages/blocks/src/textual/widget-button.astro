@@ -1,0 +1,34 @@
+---
+const heading = 'textual-button-' + crypto.randomUUID();
+---
+<section aria-labelledby={heading} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b border-terminal-line bg-terminal-bg px-3 py-2">
+    <h2 id={heading} class="tui-type-label text-terminal-accent">Button Variants</h2>
+    <p class="tui-type-meta text-terminal-muted">TEXTUAL / WIDGET STUDY</p>
+  </header>
+  <tx-button class="tui-flow block min-w-0 p-3">
+    <p class="tui-type-meta text-terminal-muted">Compare five semantic variants in standard, flat, and disabled groups.</p>
+<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+{['Standard','Disabled','Flat','Disabled flat'].map((name,g)=><fieldset class="grid min-w-0 gap-1 border border-terminal-line p-2">
+ <legend>{name}</legend>
+ {['Default','Primary','Success','Warning','Error'].map((label,i)=><button type="button" data-action class:list={['tui-dev-button w-full',g>=2&&'border-0', ['','text-terminal-accent','text-terminal-success','text-terminal-warning','text-terminal-danger'][i]]} disabled={g===1||g===3}>{label}</button>)}
+</fieldset>)}
+</div><p role="status" data-state class="text-terminal-muted">No enabled button pressed.</p>
+  </tx-button>
+</section>
+
+<script>
+  class TextualStudy extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const events = {signal:this.controller.signal};
+      const find = <T extends HTMLElement = HTMLElement>(name: string) => this.querySelector<T>(name);
+const target=find('[data-state]');
+this.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-action]');if(b&&target)target.textContent=b.textContent?.trim()+' activated.';},events);
+    }
+    disconnectedCallback() { this.controller?.abort(); }
+  }
+  if (!customElements.get('tx-button')) customElements.define('tx-button', TextualStudy);
+</script>

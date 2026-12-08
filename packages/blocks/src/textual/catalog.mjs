@@ -615,4 +615,333 @@ export const textualWidgets = [
     "section": "Widget examples",
     "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/collapsible.md#L114-L116",
     "resource": "textual-collapsible-symbols"
+  },
+  {
+    "slug": "input-names",
+    "title": "Name Fields",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/input.md#L16-L18",
+    "resource": "textual-input-names"
+  },
+  {
+    "slug": "input-types",
+    "title": "Integer and Decimal Inputs",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/input.md#L40-L42",
+    "resource": "textual-input-types"
+  },
+  {
+    "slug": "input-invalid",
+    "title": "Validation Errors",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/input.md#L102-L104",
+    "resource": "textual-input-invalid"
+  },
+  {
+    "slug": "input-valid",
+    "title": "Valid Palindrome",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/input.md#L107-L109",
+    "resource": "textual-input-valid"
+  },
+  {
+    "slug": "selection-list-tuples",
+    "title": "Tuple Selection",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/selection_list.md#L44-L46",
+    "resource": "textual-selection-list-tuples"
+  },
+  {
+    "slug": "selection-list-objects",
+    "title": "Named Selection Options",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/selection_list.md#L68-L70",
+    "resource": "textual-selection-list-objects"
+  },
+  {
+    "slug": "selection-list-selected",
+    "title": "Selected Value Inspector",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/selection_list.md#L95-L97",
+    "resource": "textual-selection-list-selected"
+  },
+  {
+    "slug": "rule-horizontal",
+    "title": "Horizontal Rules",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/rule.md#L18-L20",
+    "resource": "textual-rule-horizontal"
+  },
+  {
+    "slug": "rule-vertical",
+    "title": "Vertical Rules",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/rule.md#L39-L41",
+    "resource": "textual-rule-vertical"
+  },
+  {
+    "slug": "sparkline-basic-bars",
+    "title": "Basic Sparkline",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/sparkline.md#L23-L25",
+    "resource": "textual-sparkline-basic-bars"
+  },
+  {
+    "slug": "sparkline-summary",
+    "title": "Summary Sparklines",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/sparkline.md#L54-L56",
+    "resource": "textual-sparkline-summary"
+  },
+  {
+    "slug": "sparkline-colors",
+    "title": "Sparkline Palette",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/sparkline.md#L79-L81",
+    "resource": "textual-sparkline-colors"
+  },
+  {
+    "slug": "select-pairs",
+    "title": "Label and Value Selection",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/select.md#L42-L44",
+    "resource": "textual-select-pairs"
+  },
+  {
+    "slug": "select-pairs-open",
+    "title": "Open Label and Value Selection",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/select.md#L47-L49",
+    "resource": "textual-select-pairs-open"
+  },
+  {
+    "slug": "select-values",
+    "title": "Selection From Values",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/select.md#L68-L70",
+    "resource": "textual-select-values"
+  },
+  {
+    "slug": "select-values-open",
+    "title": "Open Selection From Values",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/select.md#L73-L75",
+    "resource": "textual-select-values-open"
+  },
+  {
+    "slug": "content-switcher-table",
+    "title": "Content Switcher: Table",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/content_switcher.md#L21-L23",
+    "resource": "textual-content-switcher-table"
+  },
+  {
+    "slug": "content-switcher-markdown",
+    "title": "Content Switcher: Markdown",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/content_switcher.md#L44-L46",
+    "resource": "textual-content-switcher-markdown"
+  },
+  {
+    "slug": "chrome-header",
+    "title": "Header with Icon",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/header.md#L18-L20",
+    "resource": "textual-chrome-header"
+  },
+  {
+    "slug": "chrome-title",
+    "title": "Header Title and Subtitle",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/header.md#L31-L33",
+    "resource": "textual-chrome-title"
+  },
+  {
+    "slug": "chrome-footer",
+    "title": "Footer and Key Bindings",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/footer.md#L19-L21",
+    "resource": "textual-chrome-footer"
+  },
+  {
+    "slug": "digits-pi",
+    "title": "Segmented Pi Display",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/digits.md#L24-L26",
+    "resource": "textual-digits-pi"
+  },
+  {
+    "slug": "digits-clock",
+    "title": "Segmented Local Clock",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/digits.md#L38-L40",
+    "resource": "textual-digits-clock"
+  },
+  {
+    "slug": "widget-button",
+    "title": "Button Variants",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/button.md#L17-L19",
+    "resource": "textual-widget-button"
+  },
+  {
+    "slug": "widget-checkbox",
+    "title": "Checkbox Initial States",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/checkbox.md#L16-L18",
+    "resource": "textual-widget-checkbox"
+  },
+  {
+    "slug": "widget-filtered-tree",
+    "title": "Filtered Directory Tree",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/directory_tree.md#L28-L30",
+    "resource": "textual-widget-filtered-tree"
+  },
+  {
+    "slug": "widget-label",
+    "title": "Static Text Label",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/label.md#L16-L18",
+    "resource": "textual-widget-label"
+  },
+  {
+    "slug": "widget-link",
+    "title": "Terminal Hyperlink",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/link.md#L18-L20",
+    "resource": "textual-widget-link"
+  },
+  {
+    "slug": "widget-list-view",
+    "title": "List Item Navigation",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/list_view.md#L17-L19",
+    "resource": "textual-widget-list-view"
+  },
+  {
+    "slug": "widget-loading",
+    "title": "Loading Indicator",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/loading_indicator.md#L25-L27",
+    "resource": "textual-widget-loading"
+  },
+  {
+    "slug": "widget-static",
+    "title": "Static Text Surface",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/static.md#L15-L17",
+    "resource": "textual-widget-static"
+  },
+  {
+    "slug": "widget-pretty",
+    "title": "Pretty Data Output",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/pretty.md#L14-L16",
+    "resource": "textual-widget-pretty"
+  },
+  {
+    "slug": "widget-placeholder",
+    "title": "Layout Placeholders",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/placeholder.md#L20-L22",
+    "resource": "textual-widget-placeholder"
+  },
+  {
+    "slug": "widget-switch",
+    "title": "Switch State Gallery",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/switch.md#L14-L16",
+    "resource": "textual-widget-switch"
+  },
+  {
+    "slug": "widget-tree",
+    "title": "Nested Character Tree",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/tree.md#L17-L19",
+    "resource": "textual-widget-tree"
+  },
+  {
+    "slug": "widget-log",
+    "title": "Plain Scroll Log",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/log.md#L22-L24",
+    "resource": "textual-widget-log"
+  },
+  {
+    "slug": "widget-rich-log",
+    "title": "Styled Scroll Log",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/rich_log.md#L20-L22",
+    "resource": "textual-widget-rich-log"
+  },
+  {
+    "slug": "widget-markdown-stream",
+    "title": "Markdown Document Flow",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/markdown.md#L21-L23",
+    "resource": "textual-widget-markdown-stream"
+  },
+  {
+    "slug": "widget-markdown-viewer",
+    "title": "Markdown Viewer with Navigation",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/markdown_viewer.md#L21-L23",
+    "resource": "textual-widget-markdown-viewer"
+  },
+  {
+    "slug": "widget-masked-input",
+    "title": "Grouped Test Number",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/masked_input.md#L16-L18",
+    "resource": "textual-widget-masked-input"
+  },
+  {
+    "slug": "widget-radio-button",
+    "title": "Radio Button Example",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/radiobutton.md#L18-L20",
+    "resource": "textual-widget-radio-button"
+  },
+  {
+    "slug": "widget-radio-set",
+    "title": "Two Radio Sets",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/radioset.md#L19-L21",
+    "resource": "textual-widget-radio-set"
+  },
+  {
+    "slug": "widget-radio-set-change",
+    "title": "Radio Selection Readout",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/radioset.md#L40-L42",
+    "resource": "textual-widget-radio-set-change"
+  },
+  {
+    "slug": "widget-toast",
+    "title": "Notification Stack",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/toast.md#L71-L73",
+    "resource": "textual-widget-toast"
+  },
+  {
+    "slug": "widget-tabs-dynamic",
+    "title": "Add, Remove and Navigate Tabs",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/tabs.md#L45-L47",
+    "resource": "textual-widget-tabs-dynamic"
+  },
+  {
+    "slug": "widget-tabs-nested",
+    "title": "Nested Tab Content",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/tabbed_content.md#L88-L90",
+    "resource": "textual-widget-tabs-nested"
+  },
+  {
+    "slug": "widget-tabs-colors",
+    "title": "Colored Tab Labels",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/tabbed_content.md#L112-L114",
+    "resource": "textual-widget-tabs-colors"
   }];

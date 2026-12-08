@@ -1,0 +1,43 @@
+---
+interface Props { variant:'pairs'|'pairs-open'|'values'|'values-open' }
+const {variant}=Astro.props;
+const id='textual-select-'+crypto.randomUUID();
+const open=variant.endsWith('-open');
+const pair=variant.startsWith('pairs');
+const values=[['I can review the signal','signal'],['Watch the local queue','queue'],['Restart the receiver','restart'],['Write a session note','notes'],['Close the fixture','close']];
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent" data-select-title>TEXTUAL / {pair?'LABEL AND VALUE':'FROM VALUES'}</h2>
+<tx-select-reference class="tui-flow block min-w-0">
+ <p class="text-terminal-muted">{pair?'The content label maps to a distinct value.':'Each supplied string is also its submitted value.'}</p>
+ <details open={open} class="border border-terminal-line bg-terminal-bg">
+  <summary class="cursor-pointer p-2" data-label>Choose an action</summary>
+  <fieldset class="grid gap-2 border-t border-terminal-line p-2"><legend class="sr-only">Available actions</legend>
+  {values.map(([label,value],i)=><label class:list={['flex items-center gap-2',open&&i===2&&'text-terminal-accent']}><input type="radio" name={id+'-choice'} value={pair?value:label} data-choice data-title={label} class="accent-terminal-accent"/><span>{label}</span></label>)}
+  </fieldset>
+  <div class="p-2"><button data-apply class="tui-dev-button" type="button">Apply selection</button></div>
+ </details>
+ <p role="status" data-status class="min-h-[1lh] text-terminal-muted">No action selected.</p>
+</tx-select-reference>
+</section>
+<script>
+class TextualSelectReference extends HTMLElement {
+ private stop?:AbortController;
+ connectedCallback(){
+  this.stop?.abort();this.stop=new AbortController();
+  const detail=this.querySelector<HTMLDetailsElement>('details'), summary=this.querySelector<HTMLElement>('summary'), status=this.querySelector('[data-status]');
+  if(!detail||!summary||!status)return;
+  this.querySelector('[data-apply]')?.addEventListener('click',()=>{
+    const radio=this.querySelector<HTMLInputElement>('[data-choice]:checked');
+    if(!radio){status.textContent='Choose an action.';return;}
+    summary.textContent=radio.dataset.title??radio.value;
+    status.textContent='Selected value: '+radio.value;
+    const header=this.closest('section')?.querySelector('[data-select-title]');
+    if(header)header.textContent=radio.dataset.title??radio.value;
+    detail.open=false;summary.focus();
+  },{signal:this.stop.signal});
+ }
+ disconnectedCallback(){this.stop?.abort();}
+}
+if(!customElements.get('tx-select-reference'))customElements.define('tx-select-reference',TextualSelectReference);
+</script>

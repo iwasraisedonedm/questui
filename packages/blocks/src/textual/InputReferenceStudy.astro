@@ -1,0 +1,39 @@
+---
+interface Props { variant:'names'|'types'|'invalid'|'valid' }
+const {variant}=Astro.props;
+const id='textual-input-'+crypto.randomUUID();
+const validate=variant==='invalid'||variant==='valid';
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / INPUT</h2>
+<tx-input-reference class="tui-flow block min-w-0">
+ {variant==='names'&&<><label class="grid gap-1">First name<input value="Darren" autocomplete="off" class="tui-contract-control" /></label><label class="grid gap-1">Last name<input autocomplete="off" class="tui-contract-control" /></label></>}
+ {variant==='types'&&<><label class="grid gap-1">An integer<input type="number" value="1234" step="1" class="tui-contract-control" /></label><label class="grid gap-1">A number<input type="number" step="any" class="tui-contract-control" /></label></>}
+ {validate&&<>
+  <label class="grid gap-1">Number to check<input data-value type="text" inputmode="numeric" autocomplete="off" value={variant==='valid'?'44':'-23'} aria-invalid={variant==='invalid'?'true':'false'} aria-describedby={id+'-rules '+id+'-result'} class="tui-contract-control aria-invalid:border-terminal-danger"/></label>
+  <p id={id+'-rules'} class="text-terminal-muted">Enter an even palindrome from 1 to 100.</p>
+  <p id={id+'-result'} data-status role="status" class:list={['border border-terminal-line p-2',variant==='valid'?'text-terminal-success':'text-terminal-danger']}>{variant==='valid'?'44 satisfies all three rules.':'Number must be from 1 to 100; number must be even; number must read the same backward.'}</p>
+ </>}
+</tx-input-reference>
+</section>
+<script>
+class TextualInputReference extends HTMLElement {
+ private stop?:AbortController;
+ connectedCallback(){
+  this.stop?.abort();this.stop=new AbortController();
+  const field=this.querySelector<HTMLInputElement>('[data-value]'), status=this.querySelector('[data-status]');
+  if(!field||!status)return;
+  field.addEventListener('input',()=>{
+   const raw=field.value.trim(),num=Number(raw),issues=[];
+   if(!/^-?\d+$/.test(raw)||num<1||num>100)issues.push('Number must be from 1 to 100');
+   if(num%2||!Number.isInteger(num))issues.push('number must be even');
+   if(!/^\d+$/.test(raw)||[...raw].reverse().join('')!==raw)issues.push('number must read the same backward');
+   field.setAttribute('aria-invalid',String(issues.length>0));
+   status.textContent=issues.length?issues.join('; ')+'.':raw+' satisfies all three rules.';
+   status.classList.toggle('text-terminal-danger',issues.length>0);status.classList.toggle('text-terminal-success',issues.length===0);
+  },{signal:this.stop.signal});
+ }
+ disconnectedCallback(){this.stop?.abort();}
+}
+if(!customElements.get('tx-input-reference'))customElements.define('tx-input-reference',TextualInputReference);
+</script>

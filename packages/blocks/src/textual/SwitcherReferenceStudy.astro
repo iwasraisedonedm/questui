@@ -1,0 +1,38 @@
+---
+interface Props { variant:'table'|'markdown' }
+const {variant}=Astro.props;
+const id='textual-switcher-'+crypto.randomUUID();
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / CONTENT SWITCHER</h2>
+<tx-switcher-reference class="tui-flow block min-w-0">
+ <fieldset class="tui-inline-flow flex-wrap"><legend class="sr-only">Content view</legend>
+  <label class="tui-inline-flow"><input type="radio" name={id+'-view'} value="table" checked={variant==='table'} data-choice />Data table</label>
+  <label class="tui-inline-flow"><input type="radio" name={id+'-view'} value="markdown" checked={variant==='markdown'} data-choice />Markdown</label>
+ </fieldset>
+ <div aria-label="Sample book table" class="overflow-auto border border-terminal-line bg-terminal-bg p-2" data-view="table" hidden={variant!=='table'}>
+  <table class="tui-dev-table"><caption class="text-start">Space flight reading list</caption><thead><tr><th scope="col">Book</th><th scope="col">Year</th></tr></thead>
+   <tbody>{[['Signals from the Ridge',1965],['Longwave City',1969],['The Relay Atlas',1976],['Orbital Commons',1981],['Night Channel',1984],['Among the Lamps',1985]].map(([title,year])=><tr><th scope="row">{title}</th><td>{year}</td></tr>)}</tbody>
+  </table>
+ </div>
+ <article data-view="markdown" hidden={variant!=='markdown'} class="tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-2">
+  <h3 class="tui-type-label">Three sample feature films</h3><p>A short catalog demonstrates a document with sections and a compact data table.</p>
+  {['The Relay','Signal Station','Night Watch'].map((name,i)=><section><h4>{name}</h4><table class="tui-dev-table"><thead><tr><th scope="col">Genre</th><th scope="col">Year</th></tr></thead><tbody><tr><td>Adventure</td><td>{2004+i*3}</td></tr></tbody></table></section>)}
+ </article>
+</tx-switcher-reference>
+</section>
+<script>
+class TextualSwitcherReference extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();
+  this.addEventListener('change',event=>{
+   if(!(event.target instanceof HTMLInputElement)||!event.target.hasAttribute('data-choice'))return;
+   const value=event.target.value;
+   for(const view of this.querySelectorAll<HTMLElement>('[data-view]'))view.hidden=view.dataset.view!==value;
+  },{signal:this.scope.signal});
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+if(!customElements.get('tx-switcher-reference'))customElements.define('tx-switcher-reference',TextualSwitcherReference);
+</script>

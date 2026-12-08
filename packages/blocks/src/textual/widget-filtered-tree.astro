@@ -1,0 +1,36 @@
+---
+const heading = 'textual-filtered-tree-' + crypto.randomUUID();
+---
+<section aria-labelledby={heading} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b border-terminal-line bg-terminal-bg px-3 py-2">
+    <h2 id={heading} class="tui-type-label text-terminal-accent">Filtered Directory Tree</h2>
+    <p class="tui-type-meta text-terminal-muted">TEXTUAL / WIDGET STUDY</p>
+  </header>
+  <tx-filtered-tree class="tui-flow block min-w-0 p-3">
+    <p class="tui-type-meta text-terminal-muted">Browse fixture folders. Hidden fixture entries are omitted by default.</p>
+<label class="tui-inline-flow"><input type="checkbox" data-filter /> Include hidden fixtures</label>
+<ul role="list" class="list-none border border-terminal-line bg-terminal-bg p-2">
+ <li><details open><summary>Workspace</summary><ul class="list-none border-s border-terminal-line ps-3">
+  <li><details open><summary>src</summary><ul class="list-none border-s border-terminal-line ps-3"><li>index.ts</li><li>relay.ts</li></ul></details></li>
+  <li><details><summary>docs</summary><ul class="list-none border-s border-terminal-line ps-3"><li>README.md</li></ul></details></li>
+  <li data-hidden hidden>.workspace</li><li data-hidden hidden>__build__</li>
+ </ul></details></li>
+</ul><p role="status" data-status class="text-terminal-muted">Hidden fixtures excluded.</p>
+  </tx-filtered-tree>
+</section>
+
+<script>
+  class TextualStudy extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const events = {signal:this.controller.signal};
+      const find = <T extends HTMLElement = HTMLElement>(name: string) => this.querySelector<T>(name);
+const check=find<HTMLInputElement>('[data-filter]'), status=find('[data-status]');
+check?.addEventListener('change',()=>{for(const item of this.querySelectorAll<HTMLElement>('[data-hidden]'))item.hidden=!check.checked;if(status)status.textContent=check.checked?'Hidden fixtures shown.':'Hidden fixtures excluded.';},events);
+    }
+    disconnectedCallback() { this.controller?.abort(); }
+  }
+  if (!customElements.get('tx-filtered-tree')) customElements.define('tx-filtered-tree', TextualStudy);
+</script>
