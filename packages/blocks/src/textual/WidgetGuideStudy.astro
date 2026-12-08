@@ -1,0 +1,123 @@
+---
+interface Props { variant:'hello'|'hello-cycle'|'hello-box'|'hello-link'|'hello-center'|'counter-static'|'counter-keys'|'fizzbuzz'|'fizzbuzz-sized'|'tooltip'|'tooltip-open'|'tooltip-styled'|'tooltip-styled-open'|'loading'|'checker-fixed'|'checker-tokens'|'checker-scroll'|'checker-pointer'|'compound'|'byte-static'|'byte-switches'|'byte-linked' }
+const {variant}=Astro.props;
+const id='textual-guide-widget-'+crypto.randomUUID();
+const hello=variant.startsWith('hello'),tips=variant.startsWith('tooltip'),counter=variant.startsWith('counter'),bytes=variant.startsWith('byte'),check=variant.startsWith('checker');
+const framed=['hello-box','hello-center'].includes(variant);
+const selected=variant==='byte-linked'?100:variant==='byte-switches'?32:0;
+const values=variant==='counter-keys'?[1,-2,0]:[0,0,0];
+const dataRows=[['Relay 07','Ready'],['Relay 08','Review'],['Relay 09','Idle']];
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {variant.replaceAll('-',' ').toUpperCase()}</h2>
+<tx-widget-guide class="tui-flow block min-w-0" data-variant={variant}>
+{hello&&<div class:list={['grid min-h-28 place-items-center bg-terminal-bg',framed&&'border-2 border-terminal-line p-2']}>
+ <p>{['hello-link','hello-center'].includes(variant)?<button type="button" data-next class="tui-dev-button text-terminal-accent">Hello</button>:<span data-greeting>Hello</span>}, <strong>World</strong>!</p>
+</div>}
+{counter&&<div class="grid gap-2 sm:grid-cols-3">
+ {values.map((n,i)=><section class="tui-flow border border-terminal-line p-2" data-counter>
+  <h3 class="tui-type-label">Counter {i+1}</h3><p data-value class="text-terminal-accent">{n}</p>
+  {variant==='counter-keys'&&<div class="tui-inline-flow flex-wrap">
+    <button type="button" data-counter-action="-1" class="tui-dev-button">Down</button>
+    <button type="button" data-counter-action="1" class="tui-dev-button">Up</button>
+  </div>}
+ </section>)}
+</div>}
+{variant.startsWith('fizzbuzz')&&<div role="region" aria-label="FizzBuzz results" tabindex="0" class:list={['max-h-52 overflow-auto border border-terminal-line bg-terminal-bg p-2',variant==='fizzbuzz-sized'&&'max-w-sm']}>
+  <ol class="grid list-decimal gap-1 ps-6 tabular-nums">{Array.from({length:50},(_,i)=><li><span class:list={[(i+1)%3===0|| (i+1)%5===0?'text-terminal-accent':'text-terminal-muted']}>{(i+1)%15===0?'FizzBuzz':(i+1)%3===0?'Fizz':(i+1)%5===0?'Buzz':i+1}</span></li>)}</ol>
+</div>}
+{tips&&<div class="grid min-h-28 content-start justify-items-start gap-2 border border-terminal-line bg-terminal-bg p-2">
+ <button type="button" data-tip class="tui-dev-button text-terminal-success" aria-describedby={id+'-tip'}>Inspect control</button>
+ <p data-tooltip id={id+'-tip'} role="tooltip" hidden={!variant.endsWith('-open')} class:list={['border border-terminal-line p-2',variant.includes('styled')?'border-terminal-accent bg-terminal-panel':'bg-terminal-bg']}>This sample tooltip describes the focused control.</p>
+</div>}
+{variant==='loading'&&<>
+ <button type="button" data-reload class="tui-dev-button">Load local tables</button>
+ <div class="grid min-w-0 gap-2 md:grid-cols-2">{[1,2,3,4].map(n=><section class="border border-terminal-line p-2" data-load={n} aria-busy="true"><h3>Table {n}</h3><p data-pending class="text-terminal-muted">Loading…</p>
+ <table hidden class="tui-dev-table" data-result><caption class="sr-only">Sample table {n}</caption><thead><tr><th scope="col">Relay</th><th scope="col">Status</th></tr></thead><tbody>{dataRows.map(([x,y])=><tr><th scope="row">{x}</th><td>{y}</td></tr>)}</tbody></table></section>)}</div>
+</>}
+{check&&<><div role="region" aria-label="Sample checkerboard" tabindex="0" class:list={['max-h-52 border border-terminal-line',variant==='checker-scroll'||variant==='checker-pointer'?'overflow-auto':'overflow-hidden']} data-checker>
+ <div class:list={['checker-texture h-48',variant==='checker-scroll'||variant==='checker-pointer'?'h-[160rem] min-w-[160rem]':'min-w-0',variant==='checker-fixed'&&'fixed-texture']} aria-hidden="true"></div>
+ </div>{variant==='checker-pointer'&&<p data-coordinate role="status" class="text-terminal-muted">Move the pointer or scroll to inspect coordinates.</p>}</>}
+{variant==='compound'&&<fieldset class="grid gap-2 border border-terminal-line p-2"><legend>Compound fields</legend>
+ <label class="grid gap-1">First name<input class="tui-contract-control" autocomplete="off" /></label>
+ <label class="grid gap-1">Last name<input class="tui-contract-control" autocomplete="off" /></label>
+ <label class="grid gap-1">Email<input class="tui-contract-control" type="email" autocomplete="off" /></label>
+</fieldset>}
+{bytes&&<fieldset class="grid gap-2 border border-terminal-line p-2"><legend>Byte editor</legend>
+ <label class="grid gap-1">Decimal value<input data-byte type="number" min="0" max="255" value={selected||undefined} class="tui-contract-control" /></label>
+ <div class="grid grid-cols-4 gap-1 sm:grid-cols-8">{[7,6,5,4,3,2,1,0].map(n=><label class="grid justify-items-center gap-1 border border-terminal-line p-1"><span>Bit {n}</span><input data-bit={n} type="checkbox" checked={Boolean(selected&(1<<n))}/></label>)}</div>
+ <output data-binary>{selected.toString(2).padStart(8,'0')}</output>
+</fieldset>}
+</tx-widget-guide>
+</section>
+<style>
+.checker-texture {background:repeating-conic-gradient(var(--tui-panel) 0% 25%,var(--tui-accent) 0% 50%) 0/4rem 4rem}
+.fixed-texture {background:repeating-conic-gradient(var(--tui-panel) 0% 25%,var(--tui-muted) 0% 50%) 0/4rem 4rem}
+</style>
+<script>
+class TextualWidgetGuide extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();
+  const options={signal:this.scope.signal};
+  const variant=this.dataset.variant;
+  const words=['Hello','Bonjour','Hola','Ciao','Hej'];let at=0;
+  const greeting=this.querySelector('[data-greeting], [data-next]');
+  const advance=()=>{if(greeting)greeting.textContent=words[++at%words.length];};
+  this.querySelector('[data-next]')?.addEventListener('click',advance,options);
+  if(variant==='hello-cycle'||variant==='hello-box'){
+   const timer=window.setInterval(advance,1200);
+   options.signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
+  }
+  this.addEventListener('click',e=>{
+   const button=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-counter-action]');
+   const value=button?.closest('[data-counter]')?.querySelector('[data-value]');
+   if(button&&value)value.textContent=String(Number(value.textContent)+Number(button.dataset.counterAction));
+  },options);
+  this.addEventListener('keydown',e=>{
+   if(!(e instanceof KeyboardEvent)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+   const tile=(e.target as HTMLElement).closest('[data-counter]');const value=tile?.querySelector('[data-value]');
+   if(value&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();value.textContent=String(Number(value.textContent)+(e.key==='ArrowUp'?1:-1));}
+  },options);
+  const tip=this.querySelector<HTMLButtonElement>('[data-tip]'),bubble=this.querySelector<HTMLElement>('[data-tooltip]');
+  if(tip&&bubble){
+   const show=()=>bubble.hidden=false;const hide=()=>bubble.hidden=true;
+   tip.addEventListener('pointerenter',show,options);tip.addEventListener('pointerleave',()=>{if(document.activeElement!==tip)hide();},options);
+   tip.addEventListener('focus',show,options);tip.addEventListener('blur',hide,options);
+   tip.addEventListener('keydown',e=>{if(e.key==='Escape')hide();},options);
+  }
+  const timers:number[]=[];
+  this.querySelector('[data-reload]')?.addEventListener('click',()=>{
+   timers.forEach(clearTimeout);timers.length=0;
+   for(const panel of this.querySelectorAll('[data-load]')){
+    const pending=panel.querySelector<HTMLElement>('[data-pending]'),result=panel.querySelector<HTMLElement>('[data-result]');
+    if(!pending||!result)continue;
+    panel.setAttribute('aria-busy','true');pending.hidden=false;result.hidden=true;
+    timers.push(window.setTimeout(()=>{panel.setAttribute('aria-busy','false');pending.hidden=true;result.hidden=false;},250*Number((panel as HTMLElement).dataset.load)));
+   }
+  },options);
+  options.signal.addEventListener('abort',()=>timers.forEach(clearTimeout),{once:true});
+  const check=this.querySelector<HTMLElement>('[data-checker]'), coordinates=this.querySelector('[data-coordinate]');
+  if(check&&coordinates){
+   check.addEventListener('pointermove',e=>{const b=check.getBoundingClientRect();coordinates.textContent='Row '+(Math.floor((e.clientY-b.top+check.scrollTop)/32)+1)+', column '+(Math.floor((e.clientX-b.left+check.scrollLeft)/32)+1)+'.';},options);
+   check.addEventListener('scroll',()=>{coordinates.textContent='Scroll position '+check.scrollLeft+', '+check.scrollTop+'.';},options);
+  }
+  const byte=this.querySelector<HTMLInputElement>('[data-byte]'),out=this.querySelector('[data-binary]'),bits=[...this.querySelectorAll<HTMLInputElement>('[data-bit]')];
+  if(byte&&out&&variant!=='byte-static'){
+   this.addEventListener('change',e=>{
+    if(e.target instanceof HTMLInputElement&&e.target.hasAttribute('data-bit')){
+     const value=bits.reduce((n,b)=>n+(b.checked?1<<Number(b.dataset.bit):0),0);
+     byte.value=String(value);out.textContent=value.toString(2).padStart(8,'0');
+    }
+   },options);
+   if(variant==='byte-linked')byte.addEventListener('input',()=>{
+    const value=Math.max(0,Math.min(255,Math.floor(Number(byte.value)||0)));
+    for(const b of bits)b.checked=!!(value&(1<<Number(b.dataset.bit)));
+    out.textContent=value.toString(2).padStart(8,'0');
+   },options);
+  }
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+if(!customElements.get('tx-widget-guide'))customElements.define('tx-widget-guide',TextualWidgetGuide);
+</script>

@@ -1,0 +1,41 @@
+---
+interface Props { variant:'open'|'filter-t'|'filter-td' }
+const {variant}=Astro.props;
+const id='textual-commands-'+crypto.randomUUID();
+const search=variant==='filter-td'?'td':variant==='filter-t'?'t':'';
+const commands=[['Toggle dark','Change the preview theme','td'],['Terminal details','Inspect the fixture workspace','t'],['Ring bell','Record a local bell event','bell'],['Open help','Show local keyboard help','help']];
+const match=(cmd:string[])=>!search||cmd.join(' ').toLowerCase().includes(search);
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / COMMAND PALETTE</h2>
+<tx-command-guide class="tui-flow block min-w-0">
+ <p class="text-terminal-muted">Use the palette within this fixture. Commands do not affect the device.</p>
+ <details open class="tui-flow border border-terminal-line bg-terminal-bg p-2">
+  <summary class="cursor-pointer">Command palette</summary>
+  <label class="grid gap-1">Search commands<input type="search" value={search} data-search class="tui-contract-control" /></label>
+  <ul role="list" class="grid list-none gap-1 p-0">{commands.map(cmd=><li data-option data-terms={cmd.join(' ').toLowerCase()} hidden={!match(cmd)}><button type="button" data-command={cmd[0]} class="tui-dev-button w-full text-start">{cmd[0]}<span class="block text-terminal-muted">{cmd[1]}</span></button></li>)}</ul>
+  <p data-empty hidden>Nothing matches.</p>
+ </details><p role="status" data-status class="text-terminal-muted">Select a command.</p>
+</tx-command-guide>
+</section>
+<script>
+class TxCommandGuide extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();const options={signal:this.scope.signal};
+  const search=this.querySelector<HTMLInputElement>('[data-search]'),empty=this.querySelector<HTMLElement>('[data-empty]'),status=this.querySelector('[data-status]');
+  search?.addEventListener('input',()=>{
+   let count=0;const q=search.value.trim().toLowerCase();
+   for(const row of this.querySelectorAll<HTMLElement>('[data-option]')){row.hidden=!(row.dataset.terms??'').includes(q);if(!row.hidden)count++;}
+   if(empty)empty.hidden=count!==0;
+  },options);
+  for(const b of this.querySelectorAll<HTMLButtonElement>('[data-command]'))b.addEventListener('click',()=>{
+   if(!status)return;
+   if(b.dataset.command==='Toggle dark'){const dim=this.classList.toggle('bg-terminal-fg');this.classList.toggle('text-terminal-bg',dim);}
+   status.textContent=b.dataset.command+' applied to this fixture.';
+  },options);
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+if(!customElements.get('tx-command-guide'))customElements.define('tx-command-guide',TxCommandGuide);
+</script>

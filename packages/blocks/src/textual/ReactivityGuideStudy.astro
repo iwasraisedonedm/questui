@@ -1,0 +1,80 @@
+---
+interface Props { variant:'name-render'|'name-refresh'|'name-compose'|'name-seeded'|'name-mount'|'validation'|'watch-color'|'counter-watch'|'clock-watch'|'clock-compose'|'clock-zones'|'clock-bind'|'rgb'|'key-log'|'key-panels'|'color-bindings' }
+const {variant}=Astro.props;
+const id='textual-reactive-'+crypto.randomUUID();
+const names=['name-render','name-refresh','name-compose','name-seeded','name-mount'];
+const who=variant==='name-render'?'Textual':variant==='name-refresh'?'name':variant==='name-compose'?'Paul':variant==='name-seeded'?'Will':'Textual';
+const multi=variant==='clock-zones'||variant==='clock-bind', clock=variant.startsWith('clock-');
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {variant.replaceAll('-',' ').toUpperCase()}</h2>
+<tx-reactivity-guide class="tui-flow block min-w-0" data-variant={variant}>
+ {names.includes(variant)&&<><label class="grid gap-1">Your name<input data-name value={who} autocomplete="off" maxlength="48" class="tui-contract-control"/></label>
+ <p role="status" data-greeting class:list={['border border-terminal-line bg-terminal-bg p-2',variant==='name-compose'&&'text-terminal-accent',variant==='name-mount'&&'font-semibold']}>Hello, {who}!</p></>}
+ {variant==='validation'&&<div class="tui-flow"><label class="grid gap-1">Counter value<input type="number" min="0" max="10" value="0" data-counter-input class="tui-contract-control" /></label><p data-validation role="status">Accepted: 0.</p></div>}
+ {variant==='watch-color'&&<><label class="grid gap-1">CSS color<input data-color-input value="darkorchid" class="tui-contract-control"/></label><div class="grid grid-cols-2 gap-2">
+ <figure class="border border-terminal-line p-2"><figcaption>Previous color</figcaption><span data-old aria-hidden="true" class="block min-h-16 bg-terminal-bg"></span></figure>
+ <figure class="border border-terminal-line p-2"><figcaption>Current color</figcaption><span data-new aria-hidden="true" class="block min-h-16" style="background:darkorchid"></span></figure>
+ </div><p role="status" data-watch-status>Current color: darkorchid.</p></>}
+ {variant==='counter-watch'&&<><button type="button" data-count class="tui-dev-button">Add 10</button><label for={id+'-counter'}>Watched counter</label><progress data-counter id={id+'-counter'} max="100" value="30" class="w-full accent-terminal-accent"></progress><p role="status" data-watch-status>Count: 30.</p></>}
+ {clock&&<div class:list={['grid min-w-0 gap-2',multi&&'sm:grid-cols-3']}>
+  {(multi?['Europe/London','Europe/Paris','Asia/Tokyo']:['UTC']).map(zone=><div class="border border-terminal-line bg-terminal-bg p-2"><p class="break-words">{zone}</p><time data-zone={zone} class="text-xl text-terminal-accent tabular-nums">00:00:00</time></div>)}
+ </div>}
+ {variant==='rgb'&&<fieldset class="grid gap-2 border border-terminal-line p-2"><legend>Computed color</legend>
+  {['Red','Green','Blue'].map((name,i)=><label class="grid gap-1">{name}<input data-channel={i} type="range" min="0" max="255" value={[80,150,210][i]} class="accent-terminal-accent"/></label>)}
+  <p data-rgb-label>RGB 80, 150, 210</p><span data-swatch aria-hidden="true" class="block min-h-14" style="background:rgb(80,150,210)"></span>
+ </fieldset>}
+ {variant==='key-log'&&<div role="region" aria-label="Key sample area" tabindex="0" data-keyzone class="min-h-20 border border-terminal-line p-2"><p>Focus this area and press a key.</p><p data-key-output role="status" class="text-terminal-accent">T · e · x · t · u · a · l · !</p></div>}
+ {variant==='key-panels'&&<div class="grid gap-2 sm:grid-cols-2">{['H · e · l · l · o','W · o · r · l · d · !','',''].map((v,i)=><div role="region" aria-label={'Key area '+(i+1)} tabindex="0" data-keyzone class="border border-terminal-line p-2"><p>Key area {i+1}</p><p data-key-output role="status" class="text-terminal-accent">{v}</p></div>)}</div>}
+ {variant==='color-bindings'&&<div data-bindings role="region" aria-label="Color key bindings" tabindex="0" class="tui-flow border border-terminal-line p-2">
+  <p data-binding-color class="border-2 border-terminal-accent p-2">Current: Blue</p>
+  <footer class="tui-inline-flow flex-wrap">{[['r','Red'],['g','Green'],['b','Blue']].map(([key,name])=><button type="button" data-binding-key={key} class="tui-dev-button"><kbd>{key.toUpperCase()}</kbd> {name}</button>)}</footer>
+ </div>}
+</tx-reactivity-guide>
+</section>
+<script>
+class TextualReactivityGuide extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();
+  const options={signal:this.scope.signal};
+  const q=<T extends HTMLElement=HTMLElement>(s:string)=>this.querySelector<T>(s);
+  const name=q<HTMLInputElement>('[data-name]'), greeting=q('[data-greeting]');
+  name?.addEventListener('input',()=>{if(greeting)greeting.textContent='Hello, '+(name.value.trim()||'world')+'!';},options);
+  const input=q<HTMLInputElement>('[data-counter-input]'), validation=q('[data-validation]');
+  input?.addEventListener('input',()=>{const v=Number(input.value),ok=input.value.trim()!==''&&Number.isInteger(v)&&v>=0&&v<=10;input.setAttribute('aria-invalid',String(!ok));if(validation)validation.textContent=ok?'Accepted: '+v+'.':'Enter an integer from 0 to 10.';},options);
+  const watch=q('[data-watch-status]'), color=q<HTMLInputElement>('[data-color-input]'), old=q('[data-old]'), next=q('[data-new]');
+  let previous='darkorchid';
+  color?.addEventListener('change',()=>{
+   const value=color.value.trim();
+   if(!value||!CSS.supports('color',value)){if(watch)watch.textContent='Enter a recognized CSS color.';return;}
+   if(old)old.style.backgroundColor=previous;
+   if(next)next.style.backgroundColor=value;
+   previous=value;if(watch)watch.textContent='Current color: '+value+'.';
+  },options);
+  const bar=q<HTMLProgressElement>('[data-counter]');
+  q('[data-count]')?.addEventListener('click',()=>{if(!bar)return;bar.value=Math.min(100,bar.value+10);if(watch)watch.textContent='Count: '+bar.value+'.';},options);
+  const clocks=[...this.querySelectorAll<HTMLTimeElement>('[data-zone]')];
+  if(clocks.length){
+   const paint=()=>{const d=new Date();for(const clock of clocks){clock.dateTime=d.toISOString();clock.textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:clock.dataset.zone}).format(d);}};
+   paint();const timer=window.setInterval(paint,1000);options.signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
+  }
+  const channels=[...this.querySelectorAll<HTMLInputElement>('[data-channel]')],swatch=q('[data-swatch]'),rgb=q('[data-rgb-label]');
+  for(const channel of channels)channel.addEventListener('input',()=>{const values=channels.map(x=>x.value).join(', ');if(rgb)rgb.textContent='RGB '+values;if(swatch)swatch.style.backgroundColor='rgb('+values+')';},options);
+  for(const zone of this.querySelectorAll<HTMLElement>('[data-keyzone]'))zone.addEventListener('keydown',e=>{
+   if(e.key.length!==1||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+   const out=zone.querySelector('[data-key-output]');if(!out)return;out.textContent=[...(out.textContent??'').split(' · ').filter(Boolean).slice(-14),e.key].join(' · ');
+  },options);
+  const bindings=q('[data-bindings]'), readout=q('[data-binding-color]');
+  const choose=(key:string)=>{
+   const lookup:Record<string,[string,string]>={r:['Red','border-terminal-danger'],g:['Green','border-terminal-success'],b:['Blue','border-terminal-accent']};
+   if(!readout||!Object.hasOwn(lookup,key))return;
+   readout.classList.remove('border-terminal-accent','border-terminal-danger','border-terminal-success');readout.classList.add(lookup[key][1]);readout.textContent='Current: '+lookup[key][0];
+  };
+  bindings?.addEventListener('click',e=>{const button=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-binding-key]');if(button?.dataset.bindingKey)choose(button.dataset.bindingKey);},options);
+  bindings?.addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.isComposing)choose(e.key);},options);
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+if(!customElements.get('tx-reactivity-guide'))customElements.define('tx-reactivity-guide',TextualReactivityGuide);
+</script>

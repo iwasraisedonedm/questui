@@ -1,0 +1,48 @@
+---
+interface Props { variant:'error-push'|'error-install'|'quit-dismiss'|'quit-confirm'|'quit-callback'|'quit-callback-open'|'question'|'dashboard'|'settings' }
+const {variant}=Astro.props;
+const id='textual-screen-guide-'+crypto.randomUUID();
+const isError=variant.startsWith('error-');
+const modes=variant==='dashboard'||variant==='settings';
+const dialogOpen=variant==='quit-confirm'||variant==='quit-callback-open'||variant==='question';
+const status=variant==='question'?'Choose an answer to continue.':'Workspace ready.';
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / SCREEN STUDY</h2>
+<tx-screen-guide class="tui-flow block min-w-0" data-modal-open={dialogOpen||undefined}>
+ {isError?<div class="grid min-h-36 gap-2 border-2 border-terminal-accent bg-terminal-accent/10 p-3" data-error>
+   <p class="tui-type-label text-terminal-accent">{variant==='error-push'?'Screen stack / pushed':'Screen stack / installed route'}</p>
+   <p>The local display fixture stopped. This is a simulated error screen.</p><button data-return type="button" class="tui-dev-button">Return to workspace</button>
+ </div>:modes?<><nav aria-label="Demo modes" class="tui-inline-flow flex-wrap">{['Dashboard','Settings','Help'].map(n=><button class="tui-dev-button" type="button" data-mode={n} aria-pressed={n.toLowerCase()===variant}>{n}</button>)}</nav>
+ <div data-mode-panel class="grid min-h-28 place-items-center border border-terminal-line bg-terminal-bg p-2">{variant==='settings'?'Settings Screen':'Dashboard Screen'}</div></>:
+ <div class="grid min-h-32 gap-2 border border-terminal-line bg-terminal-bg p-3" data-pane>
+   <p class="tui-type-label">{variant.startsWith('quit-callback')?'Callback confirmation example':'Confirmation screen example'}</p>
+   <p>Local notes remain in the fixture unless the active dialog confirms the action.</p>
+   <button class="tui-dev-button" data-open type="button">{variant==='question'?'Ask a question':'Request quit'}</button>
+ </div>}
+ <p role="status" data-status class="text-terminal-muted">{status}</p>
+ {!isError&&!modes&&<dialog aria-labelledby={id+'-dialog'} class="m-auto w-11/12 max-w-sm border border-terminal-line bg-terminal-panel p-3 text-terminal-fg backdrop:bg-terminal-bg/80">
+   <div class="tui-flow"><h3 id={id+'-dialog'} class="tui-type-label">{variant==='question'?'Keep the local fixture?':'Quit this fixture?'}</h3>
+   <p>{variant==='question'?'Choose a response.':'Unsaved sample notes are local only.'}</p><form method="dialog" class="tui-inline-flow"><button value="yes" class="tui-dev-button" type="submit">Yes</button><button value="no" class="tui-dev-button" type="submit" autofocus>No</button></form></div>
+ </dialog>}
+</tx-screen-guide>
+</section>
+<script>
+class TxScreenGuide extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();const options={signal:this.scope.signal};
+  const dialog=this.querySelector<HTMLDialogElement>('dialog'),opener=this.querySelector<HTMLButtonElement>('[data-open]'),status=this.querySelector('[data-status]'),error=this.querySelector('[data-error]'),panel=this.querySelector('[data-mode-panel]');
+  opener?.addEventListener('click',()=>{if(dialog){dialog.returnValue='';dialog.showModal();}},options);
+  dialog?.addEventListener('close',()=>{if(status)status.textContent=dialog.returnValue==='yes'?'Confirmed locally.':'Canceled. The workspace is unchanged.';opener?.focus();},options);
+  if(dialog&&this.hasAttribute('data-modal-open'))requestAnimationFrame(()=>{if(this.isConnected&&!dialog.open)dialog.showModal();});
+  this.querySelector('[data-return]')?.addEventListener('click',()=>{if(error)error.setAttribute('hidden','');if(status){status.textContent='Returned to the local workspace.';status.setAttribute('tabindex','-1');(status as HTMLElement).focus();}},options);
+  for(const b of this.querySelectorAll<HTMLButtonElement>('[data-mode]'))b.addEventListener('click',()=>{
+    for(const btn of this.querySelectorAll('[data-mode]'))btn.setAttribute('aria-pressed',String(btn===b));
+    if(panel)panel.textContent=b.dataset.mode+' Screen';
+  },options);
+ }
+ disconnectedCallback(){this.querySelector<HTMLDialogElement>('dialog')?.close();this.scope?.abort();}
+}
+if(!customElements.get('tx-screen-guide'))customElements.define('tx-screen-guide',TxScreenGuide);
+</script>

@@ -1,0 +1,24 @@
+---
+interface Props { variant:'root'|'chrome'|'container'|'children'|'nested'|'compound' }
+const {variant}=Astro.props;
+const id='textual-css-dom-'+crypto.randomUUID();
+const chrome=['chrome','container','children'].includes(variant);
+const contents=['container','children'].includes(variant);
+const options=variant==='nested'||variant==='compound';
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+ <h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / DOM AND CSS</h2>
+ <div class="grid min-h-40 grid-rows-[auto_minmax(0,1fr)_auto] border border-terminal-line bg-terminal-bg">
+  {chrome&&<p class="border-b border-terminal-line p-2 text-terminal-accent">Header node</p>}
+  <div class="min-w-0 p-2">
+   {variant==='root'&&<p class="text-terminal-muted">Application root</p>}
+   {contents&&<div class="tui-flow min-h-14 border border-terminal-line p-2"><p>Container node</p>
+    {variant==='children'&&<div class="grid grid-cols-2 gap-1"><span class="border border-terminal-line p-2">First child</span><span class="border border-terminal-line p-2">Second child</span></div>}
+   </div>}
+   {options&&<div class:list={['grid grid-cols-2 gap-2',variant==='nested'&&'border border-terminal-line p-3']}>
+     <span class="border border-terminal-success p-2 text-center text-terminal-success">Yes</span><span class="border border-terminal-danger p-2 text-center text-terminal-danger">No</span>
+   </div>}
+  </div>
+  {chrome&&<p class="border-t border-terminal-line p-2 text-terminal-muted">Footer node</p>}
+ </div>
+</section>
