@@ -1,0 +1,117 @@
+---
+type Branch={label:string;children?:Branch[]};
+interface Props { hierarchy?: Branch }
+const mode:string='radial';
+const {hierarchy}=Astro.props;
+const radial=mode==='radial';
+const vertical=mode==='vertical';
+const loading=mode==='loading';
+const sample:Branch={label:'Workspace',children:[
+ {label:'Design',children:[{label:'Tokens'},{label:'Patterns'}]},
+ {label:'Delivery',children:[{label:'Build'},{label:'Verify'},{label:'Publish'}]},
+ {label:'Support',children:[{label:'Docs'},{label:'Intake'}]},
+]};
+type Node={id:string;label:string;parent:string;depth:number;slot:number;leaf:boolean};
+const nodes:Node[]=[];
+let slots=0;
+const visit=(d:Branch,id:string,parent:string,depth:number):number=>{
+ const record:Node={id,label:d.label.slice(0,19),parent,depth,slot:0,leaf:true};
+ nodes.push(record);
+ const children=depth<4?(d.children??[]).slice(0,5).filter(v=>v&&typeof v.label==='string'):[];
+ const results=[];
+ for(const [i,child] of children.entries()){
+  if(nodes.length>=26)break;
+  results.push(visit(child,id+'-'+i,id,depth+1));
+ }
+ record.leaf=!results.length;
+ record.slot=results.length?results.reduce((sum,s)=>sum+s,0)/results.length:slots++;
+ return record.slot;
+};
+visit(hierarchy??sample,'n0','',0);
+const depth=Math.max(1,...nodes.map(x=>x.depth));
+const coord=(n:Node)=>{
+ if(radial){
+  const theta=-Math.PI/2+(n.slot+.5)*2*Math.PI/Math.max(1,slots);
+  const r=n.depth*78/depth;
+  return {x:175+r*Math.cos(theta),y:111+r*Math.sin(theta)};
+ }
+ if(vertical)return {x:40+n.slot*270/Math.max(1,slots-1),y:35+n.depth*140/depth};
+ return {x:58+n.depth*247/depth,y:31+n.slot*160/Math.max(1,slots-1)};
+};
+const byId=new Map(nodes.map(n=>[n.id,n]));
+const label=(n:Node)=>radial||vertical?n.label.slice(0,10):n.label;
+const rendered=nodes.map(n=>({...n,...coord(n)}));
+---
+<tui-chart-tree-radial class="block min-w-0">
+<section class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Radial Tree Chart</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Put the root at the center and progressively place leaf branches towards its edge.</p>
+  {loading&&<>
+   <div data-skeleton aria-hidden="true" class="tui-frame tui-cell-inset tui-flow"><span class="block h-3 w-1/3 bg-terminal-control-line"></span><span class="block h-3 w-2/3 bg-terminal-control-line"></span><span class="block h-3 w-1/2 bg-terminal-control-line"></span></div>
+   <button data-load class="tui-action min-h-8 border border-terminal-control-line px-2" type="button">Load hierarchy</button>
+  </>}
+  <p data-status role="status">{loading?'Waiting for hierarchy.':'Choose a node to read its ancestor path.'}</p>
+  <div data-result hidden={loading} class="tui-flow min-w-0">
+   <label class="tui-inline-flow items-center">Inspect node <select data-picker class="min-h-8 border border-terminal-control-line bg-terminal-raised px-1">{rendered.map(n=><option value={n.id}>{n.label}</option>)}</select></label>
+   <svg class="block w-full border border-terminal-line bg-terminal-raised font-mono" viewBox="0 0 350 222" aria-hidden="true">
+    {rendered.map(({x,y,parent,id})=>{
+     const node=byId.get(parent);
+     if(!node)return null;
+     const a=coord(node);
+     const half=vertical?(a.y+y)/2:(a.x+x)/2;
+     const path=radial?`M${a.x} ${a.y}L${x} ${y}`:vertical?`M${a.x} ${a.y}V${half}H${x}V${y}`:`M${a.x} ${a.y}H${half}V${y}H${x}`;
+     return <path data-relationship={id} d={path} stroke="var(--tui-muted)" stroke-width="1" fill="none"/>;
+    })}
+    {rendered.map(n=><g data-node={n.id} data-label={n.label} data-parent={n.parent}>
+     {n.leaf?<rect x={n.x-3} y={n.y-3} width="6" height="6" fill="var(--tui-accent)"/>:<circle cx={n.x} cy={n.y} r="4" fill="var(--tui-success)" stroke="var(--tui-bg)" />}
+     <text x={n.x} y={n.y+(n.leaf?13:-8)} text-anchor="middle" fill="var(--tui-fg)" font-size="9">{label(n)}</text>
+    </g>)}
+   </svg>
+   <details class="border-t border-terminal-line pt-1"><summary class="min-h-8 cursor-pointer py-1 underline">View exact hierarchy</summary>
+    <ul role="list" class="tui-flow">{rendered.map(n=><li><strong>{n.label}</strong> {n.parent?'under '+byId.get(n.parent)?.label:'is the root'}{n.leaf?' (leaf)':''}</li>)}</ul>
+   </details>
+  </div>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original workspace hierarchy.</footer>
+</section>
+</tui-chart-tree-radial>
+<script>
+ class TreeSpecimen extends HTMLElement {
+  connectedCallback(){
+   const pick=this.querySelector<HTMLSelectElement>('[data-picker]');
+   const status=this.querySelector('[data-status]');
+   const result=this.querySelector<HTMLElement>('[data-result]');
+   const button=this.querySelector<HTMLButtonElement>('[data-load]');
+   const skeleton=this.querySelector<HTMLElement>('[data-skeleton]');
+   if(!pick||!status||!result||pick.hasAttribute('data-ready'))return;
+   pick.setAttribute('data-ready','');
+   const nodes=[...this.querySelectorAll<SVGGElement>('[data-node]')];
+   const links=[...this.querySelectorAll<SVGPathElement>('[data-relationship]')];
+   const inspect=(id:string)=>{
+    const path=[];
+    const keys=new Set<string>();
+    let current=id;
+    while(current&&!keys.has(current)){
+     const node=nodes.find(g=>g.dataset.node===current);
+     if(!node)break;
+     path.unshift(node.dataset.label??'');
+     keys.add(current);
+     current=node.dataset.parent??'';
+    }
+    for(const node of nodes)node.setAttribute('opacity',keys.has(node.dataset.node??'')?'1':'.35');
+    for(const link of links)link.setAttribute('stroke',keys.has(link.dataset.relationship??'')?'var(--tui-accent)':'var(--tui-muted)');
+    status.textContent=path.join(' › ');
+   };
+   pick.addEventListener('change',()=>inspect(pick.value));
+   button?.addEventListener('click',()=>{
+    const ready=result.hidden;
+    result.hidden=!ready;
+    if(skeleton)skeleton.hidden=ready;
+    status.textContent=ready?'Hierarchy loaded. Choose a node to read its path.':'Waiting for hierarchy.';
+    button.textContent=ready?'Reset loading state':'Load hierarchy';
+   });
+  }
+ }
+ if(!customElements.get('tui-chart-tree-radial'))customElements.define('tui-chart-tree-radial',TreeSpecimen);
+</script>

@@ -1,0 +1,95 @@
+---
+interface Props { values?: number[] }
+const mode:string='storage-card';
+const {values}=Astro.props;
+const clock=mode==='bar-clock'||mode==='area-clock';
+const storage=mode==='storage-card';
+const activity=mode==='activity-card';
+const temp=mode==='temperature';
+const population=mode==='population';
+const season=mode==='seasonal-card';
+const line=['line','temperature','seasonal-card'].includes(mode);
+const semi=mode==='semicircle';
+const shape=mode==='area-clock'||population;
+const dotted=mode==='patterned-dots';
+const degrees=semi?Math.PI:Math.PI*2;
+const begin=semi?Math.PI:-Math.PI/2;
+const cx=155,cy=semi?107:99;
+const colors=['var(--tui-accent)','var(--tui-success)','var(--tui-warning)','var(--tui-danger)'];
+const plan=clock?{
+ names:['00:00','02:00','04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'],
+ items:[14,9,7,11,33,59,81,76,61,69,46,26],units:'requests',max:100
+}:storage?{names:['Project data','Build cache','Snapshots','Free'],items:[44,26,14,16],units:'GB',max:100}
+:activity?{names:['Move','Practice','Stand'],items:[72,51,92],units:'% of goal',max:100}
+:temp?{names:['January','March','May','July','September','November'],items:[11,14,21,32,28,17],units:'°C',max:40}
+:population?{names:['North','West','East','South','Central','Harbor'],items:[34,43,28,51,45,16],units:'thousand people',max:60}
+:season?{names:['Winter','Spring','Summer','Autumn'],items:[41,58,72,53],units:'events',max:100}
+:line?{names:['January','February','March','April','May','June'],items:[49,60,83,72,61,52],units:'points',max:100}
+:{names:['Search','Direct','Email','Referral'],items:[74,52,36,62],units:'points',max:100};
+const data=plan.names.map((label,i)=>{
+ const v=values?.[i],fallback=plan.items[i]??0;
+ return {label,value:typeof v==='number'&&Number.isFinite(v)?Math.min(plan.max,Math.max(0,v)):fallback};
+});
+const cart=(v:number,r:number)=>[cx+Math.cos(begin+v*degrees)*r,cy+Math.sin(begin+v*degrees)*r] as const;
+const draw=(a:number,b:number,r:number):string=>{
+ if(b-a>=.999999&&!semi)return draw(a,a+.5,r)+draw(a+.5,b,r);
+ const from=cart(a,r),to=cart(b,r);
+ return `M${from.join(' ')}A${r} ${r} 0 ${degrees*(b-a)>Math.PI?1:0} 1 ${to.join(' ')}`;
+};
+const loop=(radii:number[])=>'M'+radii.map((r,i)=>cart(i/Math.max(1,radii.length),r).join(' ')).join('L')+'Z';
+const radialValues=data.map(({value})=>16+61*value/plan.max);
+const storageTotal=data.reduce((sum,row)=>sum+row.value,0);
+const used=storageTotal-(data.at(-1)?.value??0);
+const label=(value:number)=>Number(value.toFixed(1));
+const keyLabel=storage?used+' GB used':activity?'Daily progress':season?'Seasonal totals':temp?'Degrees Celsius':'Measured values';
+---
+<section class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Radial Storage Card</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>A single disk ring splits storage into categories and shows the space currently used.</p>
+  {(storage||activity||season)&&<div class="tui-frame tui-cell-inset tui-inline-flow items-center"><strong class="text-terminal-accent">{keyLabel}</strong>{storage&&<span>{label(storageTotal)} GB total</span>}</div>}
+  <svg aria-hidden="true" class="block w-full border border-terminal-line bg-terminal-raised font-mono" viewBox={`0 0 310 ${semi?134:198}`}>
+   {line||shape||clock?<g>
+    {[20,42,64,78].map(r=><circle cx={cx} cy={cy} {r} fill="none" stroke="var(--tui-line)" />)}
+    {(shape&&mode==='area-clock')&&<path data-area d={loop(radialValues)} stroke="var(--tui-accent)" fill="var(--tui-accent)" fill-opacity=".33"/>}
+    {line&&<path data-line d={loop(radialValues)} stroke={temp?'var(--tui-warning)':'var(--tui-accent)'} stroke-width="2" fill={season?'var(--tui-accent)':'none'} fill-opacity=".21"/>}
+    {data.map(({label,value},i)=>{
+     const position=i/data.length;
+     const outer=cart(position,86),mid=cart(position,radialValues[i]??20),inner=cart(position,16);
+     if(population){
+      const sectorStart=(i+.04)/data.length,sectorEnd=(i+.96)/data.length;
+      const radius=77*Math.sqrt(value/plan.max);
+      return <g><path data-population={value} d={draw(sectorStart,sectorEnd,radius)+`L${cx} ${cy}Z`} fill={colors[i%colors.length]} fill-opacity=".65"/><text x={outer[0]} y={outer[1]+3} fill="var(--tui-fg)" font-size="8" text-anchor="middle">{i+1}</text></g>;
+     }
+     return <g>
+      {mode==='bar-clock'&&<path data-clock-bar d={`M${inner.join(' ')}L${mid.join(' ')}`} fill="none" stroke="var(--tui-accent)" stroke-width="5"/>}
+      {line&&<circle data-observation cx={mid[0]} cy={mid[1]} r="3" fill="var(--tui-fg)"/>}
+      <text x={outer[0]} y={outer[1]+3} fill="var(--tui-fg)" font-size="8" text-anchor="middle">{clock?(i%2===0?label:''):label.slice(0,3)}</text>
+     </g>;
+    })}
+   </g>:storage?<g>
+    {data.map(({value},i)=>{
+     if(!value||!storageTotal)return null;
+     const start=data.slice(0,i).reduce((s,row)=>s+row.value,0)/storageTotal;
+     return <path data-storage={value} d={draw(start,start+value/storageTotal,66)} stroke={i===data.length-1?'var(--tui-line)':colors[i%colors.length]} stroke-width="18" fill="none"/>;
+    })}
+    <text x={cx} y={cy} text-anchor="middle" fill="var(--tui-fg)" font-size="16">{label(used)} GB</text>
+    <text x={cx} y={cy+15} text-anchor="middle" fill="var(--tui-fg)" font-size="9">used</text>
+   </g>:data.map(({value},i)=>{
+    const r=76-i*13,proportion=value/plan.max,count=semi?14:28;
+    return <g>
+     {!dotted&&<><path d={draw(0,1,r)} stroke="var(--tui-line)" stroke-width="8" fill="none"/><path data-ring={value} d={draw(0,proportion,r)} stroke={colors[i%colors.length]} stroke-width="8" fill="none"/></>}
+     {dotted&&Array.from({length:count},(_,j)=>{
+      const xy=cart(j/count,r);
+      return <circle data-dot={i} cx={xy[0]} cy={xy[1]} r="2" fill={j<Math.round(count*proportion)?colors[i%colors.length]:'var(--tui-control-line)'}/>;
+     })}
+    </g>;
+   })}
+  </svg>
+  {(!clock&&!line||population)&&<ul role="list" aria-label="Series key" class="tui-inline-flow">{data.map(({label:name},i)=><li><span aria-hidden="true" style={'color:'+colors[i%colors.length]}>■</span> {population?String(i+1)+'. ':''}{name}</li>)}</ul>}
+  <details class="border-t border-terminal-line pt-1"><summary class="min-h-8 cursor-pointer py-1 underline">View exact values</summary>
+   <ul role="list" class="tui-flow">{data.map(({label:name,value},i)=><li><span aria-hidden="true" style={'color:'+colors[i%colors.length]}>■</span> <strong>{population?`${i+1}. `:''}{name}:</strong> {label(value)} {plan.units}</li>)}</ul>
+  </details>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original sample measurements.</footer>
+</section>

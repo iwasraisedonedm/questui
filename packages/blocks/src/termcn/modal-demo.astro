@@ -1,0 +1,12 @@
+---
+const title='dialog-title-'+crypto.randomUUID(); const modal=true;
+---
+<tui-termcn-modal-demo class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Modal Dialog</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>Open a modal confirmation with contained focus and an explicit resolution.</p><button type="button" data-open class="tui-action min-h-8 border border-terminal-control-line px-2">Review publication</button><p data-status role="status">Dialog closed.</p><dialog data-dialog data-modal={String(modal)} aria-labelledby={title} class="tui-frame tui-cell-inset max-w-sm bg-terminal-panel text-terminal-fg"><h3 id={title} class="tui-type-heading">Confirm publication</h3><p>Keep or reject this local release preview. No external action occurs.</p><form method="dialog" class="tui-inline-flow mt-2"><button autofocus value="cancel" class="tui-action min-h-8 border border-terminal-control-line px-2">Close</button><button value="confirm" class="tui-action min-h-8 border border-terminal-control-line px-2">Confirm local preview</button></form></dialog></div></tui-termcn-modal-demo>
+<script>
+class Specimen extends HTMLElement { connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const opener=this.querySelector<HTMLButtonElement>('[data-open]'),dialog=this.querySelector<HTMLDialogElement>('[data-dialog]'),status=this.querySelector('[data-status]');
+ if(!opener||!dialog||!status)return;
+ opener.addEventListener('click',()=>{if(!dialog.open){dialog.returnValue='';if(dialog.dataset.modal==='true')dialog.showModal();else dialog.show();status.textContent='Dialog open.';}});
+ dialog.addEventListener('close',()=>{status.textContent=dialog.returnValue==='confirm'?'Local preview confirmed.':'Dialog closed.';opener.focus();});
+}}
+if(!customElements.get("tui-termcn-modal-demo"))customElements.define("tui-termcn-modal-demo",Specimen);
+</script>

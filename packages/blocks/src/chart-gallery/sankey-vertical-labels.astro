@@ -1,0 +1,91 @@
+---
+type Flow={from:string;to:string;volume:number};
+interface Props{ flows?:Flow[] }
+const mode:string='vertical-labels';
+const {flows}=Astro.props;
+const columns=[['Feed','Upload','API'],['Format','Validate'],['Published','Review']];
+const demo=[{from:'Feed',to:'Format',volume:32},{from:'Feed',to:'Validate',volume:10},{from:'Upload',to:'Format',volume:23},{from:'Upload',to:'Validate',volume:16},{from:'API',to:'Validate',volume:19},{from:'Format',to:'Published',volume:44},{from:'Format',to:'Review',volume:11},{from:'Validate',to:'Published',volume:35},{from:'Validate',to:'Review',volume:10}];
+const column=new Map(columns.flatMap((names,i)=>names.map(name=>[name,i] as const)));
+const records=(flows??demo).slice(0,30).filter(f=>Number.isFinite(f.volume)&&f.volume>0&&(column.get(f.to)??0)-(column.get(f.from)??0)===1).map(f=>({...f,volume:Math.min(1e6,f.volume)}));
+const max=Math.max(1,...columns.map(names=>names.reduce((t,name)=>t+Math.max(records.filter(r=>r.from===name).reduce((s,r)=>s+r.volume,0),records.filter(r=>r.to===name).reduce((s,r)=>s+r.volume,0)),0)));
+const k=131/max;
+const tones=['var(--tui-accent)','var(--tui-success)','var(--tui-warning)'];
+const pattern=mode==='patterns';
+const id='flow-'+crypto.randomUUID();
+const nodes=columns.flatMap((names,c)=>{
+ let cursor=20;
+ return names.map((name,i)=>{
+  const incoming=records.filter(r=>r.to===name).reduce((s,r)=>s+r.volume,0);
+  const outgoing=records.filter(r=>r.from===name).reduce((s,r)=>s+r.volume,0);
+  const weight=Math.max(incoming,outgoing);
+  const size=Math.max(1,weight*k),top=cursor;
+  cursor+=size+8;
+  return {name,c,i,top,size,x:35+c*140};
+ });
+});
+const map=new Map(nodes.map(n=>[n.name,n]));
+const inSpill=new Map<string,number>(),outSpill=new Map<string,number>();
+const edges=records.map(({from,to,volume},i)=>{
+ const a=map.get(from)!;const b=map.get(to)!;
+ const size=volume*k, x0=a.x+8,x1=b.x, m=(x0+x1)/2;
+ const y0=a.top+(outSpill.get(from)??0),y1=b.top+(inSpill.get(to)??0);
+ outSpill.set(from,(outSpill.get(from)??0)+size);
+ inSpill.set(to,(inSpill.get(to)??0)+size);
+ const curve=`M${x0} ${y0}C${m} ${y0} ${m} ${y1} ${x1} ${y1}V${y1+size}C${m} ${y1+size} ${m} ${y0+size} ${x0} ${y0+size}Z`;
+ const midline=`M${x0} ${y0+size/2}C${m} ${y0+size/2} ${m} ${y1+size/2} ${x1} ${y1+size/2}`;
+ const color=['category-colors','legend','patterns'].includes(mode)?tones[a.i%tones.length]:'var(--tui-accent)';
+ return {i,from,to,volume,curve,midline,color,kind:a.i%tones.length};
+});
+---
+<tui-chart-sankey-vertical-labels class="block min-w-0">
+<section class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Sankey with Vertical Labels</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Turn stage labels vertically while retaining their real links and exact counts.</p>
+  {edges.length?<div class="tui-inline-flow items-center"><label>Inspect flow <select data-choice class="min-h-8 border border-terminal-control-line bg-terminal-raised px-1"><option value="">All flows</option>{edges.map(({i,from,to})=><option value={i}>{from} → {to}</option>)}</select></label><p data-status role="status">All flows shown.</p></div>:<p>No positive flows between neighboring stages.</p>}
+  <svg class="block w-full border border-terminal-line bg-terminal-raised font-mono" viewBox="0 0 360 181" aria-hidden="true">
+   {pattern&&<defs>{tones.map((color,i)=><pattern id={id+'-mark-'+i} width={i===1?5:7} height={i===1?5:7} patternUnits="userSpaceOnUse">
+    {i===0?<path d="M0 7L7 0M3 7L7 3" stroke={color} stroke-width="1.4"/>:i===1?<circle cx="2" cy="2" r="1.5" fill={color}/>:<path d="M0 3H7M3 0V7" stroke={color} stroke-width="1.2"/>}
+   </pattern>)}</defs>}
+   {edges.map(({i,curve,midline,color,kind,volume,from,to})=><g data-flow={i} data-volume={volume} data-label={from+' → '+to}>
+    <path data-ribbon d={curve} fill={pattern?`url(#${id}-mark-${kind})`:color} fill-opacity={mode==='solid-links'?'.92':mode==='single-color'?'.56':pattern?'1':'.37'} stroke={mode==='pattern-lines'||pattern?color:undefined} stroke-width=".5"/>
+    {mode==='pattern-lines'&&<path data-stripe d={midline} stroke="var(--tui-fg)" stroke-dasharray="4 3" stroke-width="1.1" fill="none"/>}
+   </g>)}
+   {nodes.map(({name,x,size,top,i})=><g>
+    <rect data-node x={x} y={top} width="8" height={size} fill={mode==='single-color'?'var(--tui-accent)':tones[i%tones.length]} stroke="var(--tui-bg)" />
+    {mode!=='no-labels'&&<text x={mode==='vertical-labels'?x+2:x+12} y={top+11} fill="var(--tui-fg)" font-size="9" transform={mode==='vertical-labels'?`rotate(-90 ${x+2} ${top+11})`:undefined}>{name}</text>}
+   </g>)}
+  </svg>
+  {mode==='legend'&&<ul role="list" class="tui-inline-flow"><li>First category: feed and format</li><li>Second category: upload and validate</li><li>Third category: API input</li></ul>}
+  <details class="border-t border-terminal-line pt-1"><summary class="min-h-8 cursor-pointer py-1 underline">View exact transfers</summary>
+   <div role="region" aria-label="Flow data table" tabindex="0" class="overflow-auto">
+    <table class="tui-table tui-table--compact w-full"><caption class="sr-only">Flow amounts by destination</caption>
+     <thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Volume</th></tr></thead>
+     <tbody>{edges.map(({from,to,volume})=><tr><th scope="row">{from}</th><td>{to}</td><td>{volume}</td></tr>)}</tbody>
+    </table>
+   </div>
+  </details>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original transfer counts.</footer>
+</section>
+</tui-chart-sankey-vertical-labels>
+<script>
+ class SankeySpecimen extends HTMLElement{
+  connectedCallback(){
+   const pick=this.querySelector<HTMLSelectElement>('[data-choice]');
+   const status=this.querySelector('[data-status]');
+   if(!pick||!status||pick.hasAttribute('data-ready'))return;
+   pick.setAttribute('data-ready','');
+   const edges=[...this.querySelectorAll<SVGGElement>('[data-flow]')];
+   const inspect=(key:string)=>{
+    pick.value=key;
+    for(const edge of edges)edge.setAttribute('opacity',!key||edge.dataset.flow===key?'1':'.22');
+    const item=edges.find(edge=>edge.dataset.flow===key);
+    status.textContent=item?item.dataset.label+': '+item.dataset.volume+' events.':'All flows shown.';
+   };
+   pick.addEventListener('change',()=>inspect(pick.value));
+   for(const edge of edges)edge.addEventListener('pointerenter',()=>inspect(edge.dataset.flow??''));
+  }
+ }
+ if(!customElements.get('tui-chart-sankey-vertical-labels'))customElements.define('tui-chart-sankey-vertical-labels',SankeySpecimen);
+</script>

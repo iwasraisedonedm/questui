@@ -1,0 +1,75 @@
+---
+interface Props { seconds?: number }
+const { seconds } = Astro.props;
+const mode: string = 'stopwatch';
+const countdown = mode === 'timer';
+const duration=typeof seconds==='number'&&Number.isFinite(seconds)?Math.min(86400,Math.max(1,Math.round(seconds))):45;
+const display=(value:number)=>String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
+---
+<tui-termcn-stopwatch-demo class="tui-widget min-w-0" data-seconds={countdown?duration:0} data-countdown={countdown?'true':'false'}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Stopwatch</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Start, pause, reset and record laps with a local elapsed-time counter.</p>
+  <div class="tui-frame tui-cell-inset tui-flow bg-terminal-panel">
+   <p class="tui-type-heading" role="timer" aria-label={countdown?'Remaining time':'Elapsed time'} data-display>{display(countdown?duration:0)}</p>
+   <div class="tui-inline-flow flex-wrap">
+    <button class="tui-action min-h-8 border border-terminal-control-line px-2" type="button" data-toggle>Start</button>
+    <button class="tui-action min-h-8 border border-terminal-control-line px-2" type="button" data-reset>Reset</button>
+    {!countdown&&<button class="tui-action min-h-8 border border-terminal-control-line px-2" type="button" data-lap disabled>Record lap</button>}
+   </div>
+   <p role="status" data-status>Ready.</p>
+  </div>
+  {!countdown&&<ol aria-label="Recorded laps" class="tui-flow" data-laps></ol>}
+ </div>
+</tui-termcn-stopwatch-demo>
+<script>
+ class LocalClock extends HTMLElement {
+  private timer?: ReturnType<typeof setInterval>;
+  private events?: AbortController;
+  connectedCallback(){
+   const display=this.querySelector<HTMLElement>('[data-display]'),toggle=this.querySelector<HTMLButtonElement>('[data-toggle]');
+   const reset=this.querySelector<HTMLButtonElement>('[data-reset]'),status=this.querySelector('[data-status]');
+   const lap=this.querySelector<HTMLButtonElement>('[data-lap]'),list=this.querySelector<HTMLOListElement>('[data-laps]');
+   if(!display||!toggle||!reset||!status||this.events)return;
+   this.events=new AbortController();
+   const signal=this.events.signal;
+   const configured=Number(this.dataset.seconds??'0');
+   const countdown=this.dataset.countdown==='true';
+   let accumulated=0,started=0;
+   const elapsed=()=>accumulated+(this.timer===undefined?0:performance.now()-started);
+   const string=(seconds:number)=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+   const value=()=>countdown?Math.max(0,configured-Math.floor(elapsed()/1000)):Math.floor(elapsed()/1000);
+   const halt=()=>{
+    if(this.timer!==undefined){accumulated=elapsed();clearInterval(this.timer);this.timer=undefined;}
+    if(lap)lap.disabled=true;
+   };
+   const update=()=>{
+    const shown=value();
+    display.textContent=string(shown);
+    if(countdown&&shown===0){halt();toggle.textContent='Restart';status.textContent='Time is up.';}
+   };
+   toggle.addEventListener('click',()=>{
+    if(this.timer!==undefined){halt();toggle.textContent='Resume';status.textContent='Paused.';update();return;}
+    if(countdown&&value()===0)accumulated=0;
+    started=performance.now();this.timer=setInterval(update,100);
+    toggle.textContent='Pause';status.textContent='Running.';if(lap)lap.disabled=false;update();
+   },{signal});
+   reset.addEventListener('click',()=>{
+    halt();accumulated=0;list?.replaceChildren();toggle.textContent='Start';status.textContent='Ready.';update();
+   },{signal});
+   lap?.addEventListener('click',()=>{
+    if(!list||list.childElementCount>=30)return;
+    const item=document.createElement('li');
+    item.textContent='Lap '+(list.childElementCount+1)+': '+string(value());
+    list.append(item);
+    status.textContent=item.textContent;
+   },{signal});
+  }
+  disconnectedCallback(){
+   this.events?.abort();this.events=undefined;
+   if(this.timer!==undefined)clearInterval(this.timer);
+   this.timer=undefined;
+  }
+ }
+ if(!customElements.get('tui-termcn-stopwatch-demo'))customElements.define('tui-termcn-stopwatch-demo',LocalClock);
+</script>

@@ -1,0 +1,9 @@
+---
+const formats=["Plain text","Markdown","JSON","CSV"];
+---
+<tui-termcn-checkbox-group-demo class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Native Checkbox Group</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>Choose independent output formats with a visible group label and local summary.</p><fieldset class="tui-frame tui-cell-inset tui-flow"><legend class="tui-label">Report formats</legend>{formats.map(format=><label class="tui-inline-flow items-center"><input type="checkbox" name="format" value={format} class="accent-terminal-accent" /> {format}</label>)}</fieldset><p role="status">No formats selected.</p></div></tui-termcn-checkbox-group-demo>
+<script>
+class Specimen extends HTMLElement { connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const group=this.querySelector('fieldset'),status=this.querySelector('[role=status]');group?.addEventListener('change',()=>{const items=[...group.querySelectorAll<HTMLInputElement>('input:checked')].map(x=>x.value);if(status)status.textContent=items.length?items.join(', ')+' selected.':'No formats selected.';});
+}}
+if(!customElements.get("tui-termcn-checkbox-group-demo"))customElements.define("tui-termcn-checkbox-group-demo",Specimen);
+</script>

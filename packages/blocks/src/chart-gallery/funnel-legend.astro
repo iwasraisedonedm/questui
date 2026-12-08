@@ -1,0 +1,74 @@
+---
+interface Props { stages?: { label:string; volume:number }[] }
+const mode: string = 'legend';
+const { stages }=Astro.props;
+const vertical=mode.startsWith('vertical');
+const compare=['grouped','grid'].includes(mode);
+const curved=mode==='vertical-curved'||mode==='default';
+const key=mode==='legend'||compare;
+const interact=mode==='interactive'||compare;
+const model=[{label:'Initial visit',volume:7200},{label:'Read overview',volume:4830},{label:'Try sandbox',volume:2830},{label:'Install',volume:1320}];
+const source=(stages??model).slice(0,5).filter(d=>Number.isFinite(d.volume)&&d.volume>=0).map(d=>({label:d.label.slice(0,30),volume:Math.min(100000000,d.volume)}));
+const dataset=compare?[source,source.map((d,i)=>({...d,volume:Math.round(d.volume*[.84,1.1,1.17,1.28,1.18][i]!)}))]:[source];
+const scale=Math.max(1,...dataset.flatMap(x=>x.map(d=>d.volume)));
+const fill=['var(--tui-accent)','var(--tui-success)','var(--tui-warning)','var(--tui-danger)','var(--tui-muted)'];
+const token='funnel-'+crypto.randomUUID();
+const w=350,h=vertical?190:132;
+const widths=(n:number)=>Math.max(1,n/scale*(vertical?130:54));
+const rows=dataset.map((cohort,group)=>cohort.map(({label,volume},i)=>{
+ const before=i?cohort[i-1]?.volume??0:cohort[0]?.volume??0;
+ const next=cohort[i+1]?.volume??volume*.82;
+ const a=widths(volume),b=widths(next);
+ const extent=vertical?147:294;
+ const step=extent/Math.max(1,cohort.length),offset=(vertical?18:26)+i*step;
+ const end=offset+step-(mode==='straight'?0:2);
+ const c=vertical?174:62;
+ const mid=(offset+end)/2;
+ const path=vertical?(curved?
+  `M${c-a} ${offset}H${c+a}C${c+a} ${mid} ${c+b} ${mid} ${c+b} ${end}H${c-b}C${c-b} ${mid} ${c-a} ${mid} ${c-a} ${offset}Z`:
+  `M${c-a} ${offset}H${c+a}L${c+b} ${end}H${c-b}Z`):
+ (curved?
+  `M${offset} ${c-a}C${mid} ${c-a} ${mid} ${c-b} ${end} ${c-b}V${c+b}C${mid} ${c+b} ${mid} ${c+a} ${offset} ${c+a}Z`:
+  `M${offset} ${c-a}L${end} ${c-b}V${c+b}L${offset} ${c+a}Z`);
+ const rate=before>0?Math.round(1000*volume/before)/10:null;
+ const color=mode==='colors'?fill[i%fill.length]:group>0?'var(--tui-success)':'var(--tui-accent)';
+ return {i,label,volume,rate,path,color,c,mid};
+}));
+const fmt=(n:number)=>new Intl.NumberFormat('en').format(n);
+const groupLabel=['Baseline','Candidate'];
+---
+<tui-chart-funnel-legend class="block min-w-0">
+<section class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Funnel with Legend</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>An explicit legend decodes the numbered funnel stages.</p>
+  {interact&&source.length>0&&<div class="tui-inline-flow items-center"><label>Inspect stage <select data-picker class="min-h-8 border border-terminal-control-line bg-terminal-raised px-1">{source.map(({label},i)=><option value={String(i)}>{label}</option>)}</select></label><p data-readout aria-live="polite">Choose any stage to inspect its volume and conversion.</p></div>}
+  {source.length===0?<p>No funnel stages supplied.</p>:<div class:list={['grid min-w-0 gap-2',mode==='grid'&&'sm:grid-cols-2']}>
+  {rows.map((cohort,g)=><figure data-cohort={groupLabel[g]} class="min-w-0 border border-terminal-line bg-terminal-raised">
+   {compare&&<figcaption class="p-1 font-semibold">{groupLabel[g]}</figcaption>}
+   <svg class="block w-full font-mono" aria-hidden="true" viewBox={`0 0 ${w} ${h}`}>
+    <defs>
+     {mode==='pattern'&&<pattern id={token+'-pattern-'+g} width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 5L5 0M3 6L6 3" stroke="var(--tui-bg)" stroke-opacity=".65" fill="none"/></pattern>}
+     {mode==='gradient'&&cohort.map(({color,i})=><linearGradient id={token+'-gradient-'+g+'-'+i}><stop offset="0%" stop-color={color} stop-opacity=".4"/><stop offset="100%" stop-color={color}/></linearGradient>)}
+    </defs>
+    {cohort.map(({i,path,label,color,volume,rate,c,mid})=><g data-segment={i} data-label={label} data-volume={fmt(volume)} data-rate={rate===null?'Not available':rate+'% of previous'}>
+     <path d={path} fill={mode==='gradient'?`url(#${token}-gradient-${g}-${i})`:color} fill-opacity={mode==='colors'?'.68':String(.8-i*.09)} stroke={color} stroke-width="1.2"/>
+     {mode==='pattern'&&<path d={path} fill={`url(#${token}-pattern-${g})`}/>}
+     {vertical?<text x={mode==='vertical-curved'?24+18*i:14} y={mid+3} fill="var(--tui-fg)" font-size="9">{i+1}</text>:<text x={mid} y={c+64} text-anchor="middle" fill="var(--tui-fg)" font-size="10">{i+1}</text>}
+    </g>)}
+   </svg>
+  </figure>)}
+  </div>}
+  {key&&source.length>0&&<ol aria-label="Funnel stage key" role="list" class="tui-inline-flow">{source.map(({label},i)=><li>{i+1}. {label}</li>)}</ol>}
+  <details class="border-t border-terminal-line pt-1"><summary class="min-h-8 cursor-pointer py-1 underline">View exact stage totals</summary>
+   <div class="grid gap-1">{rows.map((r,k)=><div role="region" tabindex="0" aria-label={compare?groupLabel[k]+' funnel totals':'Funnel totals'} class="overflow-auto">
+    <table class="tui-table tui-table--compact w-full break-words"><caption class="sr-only">{compare?groupLabel[k]+' stage totals':'Stage totals'}</caption>
+     <thead><tr><th scope="col">Stage</th><th scope="col">Count</th><th scope="col">Previous</th></tr></thead>
+     <tbody>{r.map(({label,volume,rate},i)=><tr><th scope="row">{i+1}. {label}</th><td>{fmt(volume)}</td><td>{i===0?'—':rate===null?'N/A':rate+'%'}</td></tr>)}</tbody>
+    </table>
+   </div>)}</div>
+  </details>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original funnel counts. Comparison plots share a scale.</footer>
+</section>
+</tui-chart-funnel-legend>
