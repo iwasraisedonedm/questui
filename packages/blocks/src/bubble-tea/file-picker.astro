@@ -1,4 +1,127 @@
 ---
-import Demo from './InputStudy.astro';
+const title = 'Fixture File Picker';
+const uid = 'bubbles-files-' + crypto.randomUUID();
+const files = [
+  { directory: '/', name: 'docs', folder: true },
+  { directory: '/', name: 'fixtures', folder: true },
+  { directory: '/', name: 'src', folder: true },
+  { directory: '/', name: 'README.md' },
+  { directory: '/', name: 'session.log' },
+  { directory: '/docs', name: 'overview.md' },
+  { directory: '/docs', name: 'runbook.md' },
+  { directory: '/docs', name: 'diagram.svg' },
+  { directory: '/fixtures', name: 'relay.json' },
+  { directory: '/fixtures', name: 'sample.txt' },
+  { directory: '/src', name: 'tools', folder: true },
+  { directory: '/src', name: 'clock.ts' },
+  { directory: '/src/tools', name: 'grid.ts' },
+  { directory: '/src/tools', name: 'parse.ts' },
+];
+const types = ['.md', '.json', '.ts'];
+const selectable = (name: string) => types.some(type => name.endsWith(type));
 ---
-<Demo mode="file-picker" title="Fixture File Picker" summary="Navigate a small set of sample paths without touching the host filesystem." />
+<section aria-labelledby={uid} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b border-terminal-line bg-terminal-bg px-3 py-2">
+    <h2 id={uid} class="tui-type-label text-terminal-accent">{title}</h2>
+    <span class="tui-type-meta text-terminal-muted">INPUT / NAVIGATION</span>
+  </header>
+  <bubble-fixture-picker class="tui-flow block min-w-0 p-3">
+    <p class="tui-type-meta text-terminal-muted">Browse sample folders and select a Markdown, JSON, or TypeScript file. No device files are accessed.</p>
+    <fieldset data-controls class="tui-flow min-w-0" disabled>
+      <legend class="sr-only">Browse example files</legend>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="break-all">Folder: <code data-directory>/</code></p>
+        <button data-parent class="tui-dev-button" type="button" disabled>Up one folder</button>
+      </div>
+      <label class="grid gap-1">Filter this folder<input data-filter type="search" class="tui-contract-control w-full" /></label>
+      <ul aria-label="Folder contents" data-entries class="grid divide-y divide-terminal-line border border-terminal-line">
+        {files.map(({directory,name,folder}) => <li data-row={directory} data-name={name} hidden={directory !== '/'}>
+          {folder || selectable(name)
+            ? <button type="button" data-entry data-folder={folder ? '' : undefined} class="tui-dev-button flex w-full justify-between gap-2 border-0 text-left"><span class="break-all">{name}</span><span class="text-terminal-muted">{folder ? 'DIR' : 'FILE'}</span></button>
+            : <span class="flex justify-between gap-2 px-2 py-1 text-terminal-muted"><span class="break-all">{name}</span><span>Unsupported type</span></span>}
+        </li>)}
+        <li data-empty class="px-2 py-1 text-terminal-muted" hidden>No matching entries.</li>
+      </ul>
+    </fieldset>
+    <p class="tui-type-meta text-terminal-muted">Selected: <span class="break-all" data-selected>None</span></p>
+    <p role="status" data-status class="min-h-[1lh] text-terminal-muted">5 entries.</p>
+  </bubble-fixture-picker>
+</section>
+
+<script>
+  class BubbleFixturePicker extends HTMLElement {
+    private abort?: AbortController;
+
+    connectedCallback() {
+      this.abort?.abort();
+      this.abort = new AbortController();
+      const options = { signal: this.abort.signal };
+      const controls = this.querySelector<HTMLFieldSetElement>('[data-controls]');
+      const parent = this.querySelector<HTMLButtonElement>('[data-parent]');
+      const filter = this.querySelector<HTMLInputElement>('[data-filter]');
+      const listing = this.querySelector('[data-entries]');
+      const path = this.querySelector('[data-directory]');
+      const selected = this.querySelector('[data-selected]');
+      const status = this.querySelector('[data-status]');
+      const empty = this.querySelector<HTMLElement>('[data-empty]');
+      const rows = [...this.querySelectorAll<HTMLLIElement>('[data-row]')];
+      if (!controls || !parent || !filter || !listing || !path || !selected || !status || !empty) return;
+      controls.disabled = false;
+      let directory = '/';
+      const visibleButtons = () => rows.flatMap(row => {
+        const button = row.querySelector<HTMLButtonElement>('[data-entry]');
+        return !row.hidden && button ? [button] : [];
+      });
+      const render = () => {
+        const query = filter.value.trim().toLowerCase();
+        let count = 0;
+        for (const row of rows) {
+          row.hidden = row.dataset.row !== directory || !row.dataset.name?.toLowerCase().includes(query);
+          if (!row.hidden) count++;
+        }
+        path.textContent = directory;
+        parent.disabled = directory === '/';
+        empty.hidden = count > 0;
+        status.textContent = count === 1 ? '1 entry.' : count + ' entries.';
+      };
+      const move = (target: string, returnName?: string) => {
+        directory = target;
+        filter.value = '';
+        render();
+        const shown = visibleButtons();
+        (shown.find(button => button.closest('li')?.dataset.name === returnName) ?? shown[0] ?? filter).focus();
+      };
+      parent.addEventListener('click', () => {
+        const cut = directory.lastIndexOf('/');
+        if (directory !== '/') move(directory.slice(0, cut) || '/', directory.slice(cut + 1));
+      }, options);
+      filter.addEventListener('input', render, options);
+      listing.addEventListener('click', event => {
+        const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-entry]') : null;
+        const name = button?.closest('li')?.dataset.name;
+        if (!button || !name) return;
+        const next = (directory === '/' ? '' : directory) + '/' + name;
+        if (button.hasAttribute('data-folder')) move(next);
+        else {
+          selected.textContent = next;
+          status.textContent = name + ' selected.';
+        }
+      }, options);
+      listing.addEventListener('keydown', event => {
+        if (!(event instanceof KeyboardEvent) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+        if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+        const buttons = visibleButtons();
+        const position = buttons.indexOf(event.target as HTMLButtonElement);
+        if (position < 0) return;
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : position + (event.key === 'ArrowUp' ? -1 : 1);
+        event.preventDefault();
+        buttons[Math.max(0, Math.min(next, buttons.length - 1))]?.focus();
+      }, options);
+    }
+    disconnectedCallback() {
+      this.abort?.abort();
+    }
+  }
+
+  if (!customElements.get('bubble-fixture-picker')) customElements.define('bubble-fixture-picker', BubbleFixturePicker);
+</script>
