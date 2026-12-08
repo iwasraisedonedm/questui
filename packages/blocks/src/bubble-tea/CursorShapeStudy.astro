@@ -1,0 +1,41 @@
+---
+interface Props { shape:'block'|'underline'|'bar' }
+const {shape}=Astro.props;
+---
+<bt-cursor-study data-shape={shape} class="tui-contract tui-flow block max-w-xl border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+ <h2 class="tui-cell-inset tui-type-label border-b border-terminal-line text-terminal-accent">EDITOR / CURSOR SHAPE</h2>
+ <div class="tui-flow p-2">
+  <label class="tui-flow">Shape <select class="border border-terminal-line bg-terminal-bg p-1" data-shape-control>{['block','underline','bar'].map(s=><option selected={s===shape}>{s}</option>)}</select></label>
+  <label class="tui-flow">Editor text <input value="signal ready" maxlength="26" class="min-w-0 border border-terminal-line bg-terminal-bg p-1" /></label>
+  <div aria-hidden="true" class="min-w-0 overflow-hidden border border-terminal-line bg-terminal-bg p-2"><span data-prefix>signal </span><span class="cursor-study-mark" data-cell>r</span><span data-suffix>eady</span></div>
+ </div>
+ <p role="status" class="tui-cell-inset border-t border-terminal-line text-terminal-muted">Preview shape: {shape}</p>
+</bt-cursor-study>
+<style>
+ .cursor-study-mark {display:inline-block;min-inline-size:1ch;white-space:pre;}
+ [data-prefix],[data-suffix] {white-space:pre;}
+ [data-shape=block] .cursor-study-mark {background:var(--tui-accent);color:var(--tui-bg);}
+ [data-shape=underline] .cursor-study-mark {box-shadow:inset 0 -2px var(--tui-accent);}
+ [data-shape=bar] .cursor-study-mark {box-shadow:inset 2px 0 var(--tui-accent);}
+</style>
+<script>
+ class BtCursorStudy extends HTMLElement {
+  private c?:AbortController;
+  disconnectedCallback(){this.c?.abort();}
+  connectedCallback(){
+   this.disconnectedCallback();const o={signal:(this.c=new AbortController()).signal};
+   const text=this.querySelector('input')!,pick=this.querySelector('select')!,status=this.querySelector('[role=status]')!;
+   const before=this.querySelector('[data-prefix]')!,cell=this.querySelector('[data-cell]')!,after=this.querySelector('[data-suffix]')!;
+   const draw=()=>{
+    const content=text.value,index=text.selectionStart??0;
+    const graphemes=[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(content)];
+    const part=graphemes.find(x=>x.index+x.segment.length>index), start=part?.index??content.length,end=start+(part?.segment.length??0);
+    before.textContent=content.slice(0,start);cell.textContent=part?.segment??' ';after.textContent=content.slice(end);
+   };
+   text.setSelectionRange(7,7);draw();
+   for(const e of ['input','click','keyup','select'])text.addEventListener(e,draw,o);
+   pick.addEventListener('change',()=>{this.dataset.shape=pick.value;status.textContent='Preview shape: '+pick.value;},o);
+  }
+ }
+ if(!customElements.get('bt-cursor-study'))customElements.define('bt-cursor-study',BtCursorStudy);
+</script>

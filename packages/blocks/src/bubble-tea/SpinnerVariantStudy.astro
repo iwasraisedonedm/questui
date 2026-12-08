@@ -1,0 +1,40 @@
+---
+const states={
+ line:['Line rotation','│','╱','─','╲'],
+ dot:['Dot orbit','⠋','⠙','⠹','⠸','⠴','⠦'],
+ 'mini-dot':['Mini dot','⠁','⠈','⠐','⠂'],
+ jump:['Jumping dot','⠒','⠂','⠄','⠒'],
+ pulse:['Pulse','█','▓','▒','░','▒','▓'],
+ points:['Three points','●··','·●·','··●','·●·'],
+ globe:['Globe rotation','🌍','🌎','🌏'],
+ moon:['Moon phases','☾','◑','●','◐','☽'],
+ monkey:['Three monkeys','🙈','🙉','🙊'],
+} as const;
+interface Props { variant:keyof typeof states }
+const {variant}=Astro.props;
+const [name,first,...rest]=states[variant];
+---
+<bt-spin-variant data-frames={JSON.stringify([first,...rest])} class="tui-contract tui-flow block max-w-xl border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+ <h2 class="tui-cell-inset tui-type-label border-b border-terminal-line text-terminal-accent">SPINNER / {name}</h2>
+ <div class="flex items-center gap-2 p-2"><span aria-hidden="true" data-glyph class="grid size-10 place-items-center border border-terminal-line bg-terminal-bg text-lg leading-none text-terminal-accent">{first}</span><span>Working on local fixture</span><progress aria-label="Working on local fixture" class="sr-only"></progress></div>
+ <div class="tui-cell-inset flex flex-wrap items-center justify-between gap-2 border-t border-terminal-line"><p role="status" class="text-terminal-muted">Frame 1 of {rest.length+1}</p><div class="flex flex-wrap gap-1"><button class="tui-dev-button" data-step type="button">Step frame</button><button class="tui-dev-button" data-motion type="button">Play animation</button></div></div>
+</bt-spin-variant>
+<script>
+ class BtSpinVariant extends HTMLElement {
+  private c?:AbortController;private clock?:number;
+  disconnectedCallback(){this.c?.abort();window.clearInterval(this.clock);}
+  connectedCallback(){
+   this.disconnectedCallback();const c=this.c=new AbortController(),o={signal:c.signal};
+   const frames:string[]=JSON.parse(this.dataset.frames??'[]');if(frames.length<2)return;
+   const glyph=this.querySelector('[data-glyph]')!,status=this.querySelector('[role=status]')!,motion=this.querySelector<HTMLButtonElement>('[data-motion]')!;
+   const preference=matchMedia('(prefers-reduced-motion: reduce)');let current=0;
+   const step=(announce=false)=>{current=(current+1)%frames.length;glyph.textContent=frames[current];if(announce)status.textContent='Frame '+(current+1)+' of '+frames.length;};
+   const stop=()=>{window.clearInterval(this.clock);this.clock=undefined;motion.textContent='Play animation';};
+   const sync=()=>{stop();motion.disabled=preference.matches;status.textContent=preference.matches?'Reduced motion · step frames manually':'Frame '+(current+1)+' of '+frames.length;};
+   this.querySelector('[data-step]')?.addEventListener('click',()=>step(true),o);
+   motion.addEventListener('click',()=>{if(preference.matches)return;if(this.clock!==undefined){stop();status.textContent='Paused at frame '+(current+1);}else{motion.textContent='Pause animation';status.textContent='Animation playing';this.clock=window.setInterval(()=>step(),360);}},o);
+   preference.addEventListener('change',sync,o);sync();
+  }
+ }
+ if(!customElements.get('bt-spin-variant'))customElements.define('bt-spin-variant',BtSpinVariant);
+</script>

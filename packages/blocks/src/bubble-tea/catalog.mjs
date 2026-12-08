@@ -467,5 +467,166 @@ export const bubbleTeaRecipes = [
     "section": "Tutorials",
     "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/tutorials/basics/main.go",
     "resource": "bubble-tea-tutorial-checklist"
+  },
+  {
+    "slug": "spinner-style-line",
+    "title": "Spinner · Line",
+    "section": "Spinner styles",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L15",
+    "resource": "bubble-tea-spinner-style-line"
+  },
+  {
+    "slug": "spinner-style-dot",
+    "title": "Spinner · Dot",
+    "section": "Spinner styles",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L16",
+    "resource": "bubble-tea-spinner-style-dot"
+  },
+  {
+    "slug": "spinner-style-mini-dot",
+    "title": "Spinner · Mini Dot",
+    "section": "Spinner styles",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L17",
+    "resource": "bubble-tea-spinner-style-mini-dot"
+  },
+  {
+    "slug": "spinner-style-jump",
+    "title": "Spinner · Jump",
+    "section": "Spinner styles",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L18",
+    "resource": "bubble-tea-spinner-style-jump"
+  },
+  {
+    "slug": "spinner-style-pulse",
+    "title": "Spinner · Pulse",
+    "section": "Spinner styles",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L19",
+    "resource": "bubble-tea-spinner-style-pulse"
+  },
+  {
+    "slug": "spinner-style-points",
+    "title": "Spinner · Points",
+    "section": "Spinner styles",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L20",
+    "resource": "bubble-tea-spinner-style-points"
+  },
+  {
+    "slug": "spinner-style-globe",
+    "title": "Spinner · Globe",
+    "section": "Spinner styles",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L21",
+    "resource": "bubble-tea-spinner-style-globe"
+  },
+  {
+    "slug": "spinner-style-moon",
+    "title": "Spinner · Moon",
+    "section": "Spinner styles",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L22",
+    "resource": "bubble-tea-spinner-style-moon"
+  },
+  {
+    "slug": "spinner-style-monkey",
+    "title": "Spinner · Monkey",
+    "section": "Spinner styles",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L23",
+    "resource": "bubble-tea-spinner-style-monkey"
+  },
+  {
+    "slug": "planning-garden",
+    "title": "Planning · Plant Carrots",
+    "section": "Planning branches",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/views/main.go#L208",
+    "resource": "bubble-tea-planning-garden"
+  },
+  {
+    "slug": "planning-market",
+    "title": "Planning · Visit the Market",
+    "section": "Planning branches",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/views/main.go#L210",
+    "resource": "bubble-tea-planning-market"
+  },
+  {
+    "slug": "planning-reading",
+    "title": "Planning · Find a Book",
+    "section": "Planning branches",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/views/main.go#L212",
+    "resource": "bubble-tea-planning-reading"
+  },
+  {
+    "slug": "planning-friends",
+    "title": "Planning · Meet Friends",
+    "section": "Planning branches",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/views/main.go#L215",
+    "resource": "bubble-tea-planning-friends"
+  },
+  {
+    "slug": "caret-block",
+    "title": "Editor Cursor · Block",
+    "section": "Cursor shapes",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/cursor-style/main.go#L62",
+    "resource": "bubble-tea-caret-block"
+  },
+  {
+    "slug": "caret-underline",
+    "title": "Editor Cursor · Underline",
+    "section": "Cursor shapes",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/cursor-style/main.go#L64",
+    "resource": "bubble-tea-caret-underline"
+  },
+  {
+    "slug": "caret-bar",
+    "title": "Editor Cursor · Bar",
+    "section": "Cursor shapes",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/cursor-style/main.go#L66",
+    "resource": "bubble-tea-caret-bar"
+  },
+  {
+    "slug": "grocery-filter",
+    "title": "Grocery List · Filtered Results",
+    "section": "List states",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L126",
+    "resource": "bubble-tea-grocery-filter"
+  },
+  {
+    "slug": "grocery-busy",
+    "title": "Grocery List · Busy Indicator",
+    "section": "List states",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L132",
+    "resource": "bubble-tea-grocery-busy"
+  },
+  {
+    "slug": "grocery-no-title",
+    "title": "Grocery List · Title Hidden",
+    "section": "List states",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L136",
+    "resource": "bubble-tea-grocery-no-title"
+  },
+  {
+    "slug": "grocery-no-status",
+    "title": "Grocery List · Status Hidden",
+    "section": "List states",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L143",
+    "resource": "bubble-tea-grocery-no-status"
+  },
+  {
+    "slug": "grocery-no-pages",
+    "title": "Grocery List · Pagination Hidden",
+    "section": "List states",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L147",
+    "resource": "bubble-tea-grocery-no-pages"
+  },
+  {
+    "slug": "grocery-collapsed-help",
+    "title": "Grocery List · Help Collapsed",
+    "section": "List states",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L151",
+    "resource": "bubble-tea-grocery-collapsed-help"
+  },
+  {
+    "slug": "grocery-added",
+    "title": "Grocery List · Item Added",
+    "section": "List states",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L155",
+    "resource": "bubble-tea-grocery-added"
   }
 ];

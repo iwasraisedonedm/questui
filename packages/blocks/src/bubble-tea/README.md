@@ -89,3 +89,42 @@ Each example has a distinct preview, captured screenshot, and exact registry sou
 - [x] [Commands](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/tutorials/commands/main.go) → [HTTP Status Fixture](https://tui-components.vercel.app/bubble-tea/http/): asynchronous fixture, success, failure and retry. Reuses an existing install rather than duplicating its browser behavior.
 
 Inventory: 66 example directories plus two tutorial programs map to 67 distinct native previews. The image example processes PNG, JPEG and GIF files locally; expanded view, editing and pause are browser adaptations, not actual shell commands or terminal modes.
+
+## Distinct interaction states (23)
+
+These linked states extend four existing upstream demos. They are not additional upstream example directories.
+
+### Spinner styles
+
+- [Spinner · Line](https://tui-components.vercel.app/bubble-tea/spinner-style-line/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L15)
+- [Spinner · Dot](https://tui-components.vercel.app/bubble-tea/spinner-style-dot/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L16)
+- [Spinner · Mini Dot](https://tui-components.vercel.app/bubble-tea/spinner-style-mini-dot/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L17)
+- [Spinner · Jump](https://tui-components.vercel.app/bubble-tea/spinner-style-jump/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L18)
+- [Spinner · Pulse](https://tui-components.vercel.app/bubble-tea/spinner-style-pulse/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L19)
+- [Spinner · Points](https://tui-components.vercel.app/bubble-tea/spinner-style-points/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L20)
+- [Spinner · Globe](https://tui-components.vercel.app/bubble-tea/spinner-style-globe/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L21)
+- [Spinner · Moon](https://tui-components.vercel.app/bubble-tea/spinner-style-moon/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L22)
+- [Spinner · Monkey](https://tui-components.vercel.app/bubble-tea/spinner-style-monkey/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/spinners/main.go#L23)
+
+### Planning branches
+
+- [Planning · Plant Carrots](https://tui-components.vercel.app/bubble-tea/planning-garden/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/views/main.go#L208)
+- [Planning · Visit the Market](https://tui-components.vercel.app/bubble-tea/planning-market/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/views/main.go#L210)
+- [Planning · Find a Book](https://tui-components.vercel.app/bubble-tea/planning-reading/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/views/main.go#L212)
+- [Planning · Meet Friends](https://tui-components.vercel.app/bubble-tea/planning-friends/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/views/main.go#L215)
+
+### Cursor shapes
+
+- [Editor Cursor · Block](https://tui-components.vercel.app/bubble-tea/caret-block/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/cursor-style/main.go#L62)
+- [Editor Cursor · Underline](https://tui-components.vercel.app/bubble-tea/caret-underline/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/cursor-style/main.go#L64)
+- [Editor Cursor · Bar](https://tui-components.vercel.app/bubble-tea/caret-bar/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/cursor-style/main.go#L66)
+
+### List states
+
+- [Grocery List · Filtered Results](https://tui-components.vercel.app/bubble-tea/grocery-filter/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L126)
+- [Grocery List · Busy Indicator](https://tui-components.vercel.app/bubble-tea/grocery-busy/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L132)
+- [Grocery List · Title Hidden](https://tui-components.vercel.app/bubble-tea/grocery-no-title/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L136)
+- [Grocery List · Status Hidden](https://tui-components.vercel.app/bubble-tea/grocery-no-status/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L143)
+- [Grocery List · Pagination Hidden](https://tui-components.vercel.app/bubble-tea/grocery-no-pages/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L147)
+- [Grocery List · Help Collapsed](https://tui-components.vercel.app/bubble-tea/grocery-collapsed-help/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L151)
+- [Grocery List · Item Added](https://tui-components.vercel.app/bubble-tea/grocery-added/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L155)
