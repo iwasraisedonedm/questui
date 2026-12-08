@@ -1,0 +1,113 @@
+# Textual visual coverage
+
+Source snapshot: [Textual examples](https://github.com/Textualize/textual/tree/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples).
+
+## Top-level application examples
+
+Each application has its own quesTUI Astro source, preview and capture. External data and model access are represented only with labeled offline fixtures.
+
+- [Breakpoint Layout](/textual/app-breakpoints/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/breakpoints.py)
+- [Terminal Calculator](/textual/app-calculator/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/calculator.py)
+- [Digital Clock](/textual/app-clock/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/clock.py)
+- [Split Code Browser](/textual/app-code-browser/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/code_browser.py)
+- [Color Command Palette](/textual/app-color-command/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/color_command.py)
+- [Dictionary Search](/textual/app-dictionary/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/dictionary.py)
+- [Five by Five Puzzle](/textual/app-five-by-five/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/five_by_five.py)
+- [JSON Explorer](/textual/app-json-tree/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/json_tree.py)
+- [Markdown Reading Workspace](/textual/app-markdown/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/markdown.py)
+- [Merlin Switch Puzzle](/textual/app-merlin/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/merlin.py)
+- [Mother Terminal Conversation](/textual/app-mother/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/mother.py)
+- [Six-Stripe Pride Flag](/textual/app-pride/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/pride.py)
+- [Docked Sidebar](/textual/app-sidebar/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/sidebar.py)
+- [Color Sweep Splash](/textual/app-splash/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/splash.py)
+- [Theme Sandbox](/textual/app-theme-sandbox/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/theme_sandbox.py)
+
+## Widget documentation render inventory
+
+The 37 existing widget recipes cover the base widget catalog. This table tracks documented render blocks individually; sharing a widget name does not prove an exact state is implemented.
+
+| Widget page | Source example | Starting action |
+| --- | --- | --- |
+| _template | [checkbox.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/checkbox.py) | `Default` |
+| button | [button.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/button.py) | `Default` |
+| checkbox | [checkbox.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/checkbox.py) | `Default` |
+| collapsible | [collapsible.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/collapsible.py) | `press="e"` |
+| collapsible | [collapsible.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/collapsible.py) | `press="c"` |
+| collapsible | [collapsible.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/collapsible.py) | `Default` |
+| collapsible | [collapsible_nested.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/collapsible_nested.py) | `Default` |
+| collapsible | [collapsible_custom_symbol.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/collapsible_custom_symbol.py) | `Default` |
+| content_switcher | [content_switcher.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/content_switcher.py) | `Default` |
+| content_switcher | [content_switcher.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/content_switcher.py) | `lines="40" press="tab,enter"` |
+| data_table | [data_table.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table.py) | `Default` |
+| data_table | [data_table_renderables.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_renderables.py) | `Default` |
+| data_table | [data_table_cursors.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_cursors.py) | `Default` |
+| data_table | [data_table_cursors.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_cursors.py) | `press="c"` |
+| data_table | [data_table_cursors.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_cursors.py) | `press="c,c"` |
+| data_table | [data_table_cursors.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_cursors.py) | `press="c,c,c"` |
+| data_table | [data_table_fixed.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_fixed.py) | `press="end"` |
+| data_table | [data_table_sort.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_sort.py) | `Default` |
+| data_table | [data_table_labels.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_labels.py) | `Default` |
+| digits | [digits.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/digits.py) | `Default` |
+| digits | [clock.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/clock.py) | `Default` |
+| directory_tree | [directory_tree_filtered.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/directory_tree_filtered.py) | `Default` |
+| footer | [footer.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/footer.py) | `Default` |
+| header | [header.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/header.py) | `Default` |
+| header | [header_app_title.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/header_app_title.py) | `Default` |
+| input | [input.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/input.py) | `press="D,a,r,r,e,n"` |
+| input | [input_types.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/input_types.py) | `press="1234"` |
+| input | [input_validation.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/input_validation.py) | `press="-,2,3"` |
+| input | [input_validation.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/input_validation.py) | `press="4,4"` |
+| label | [label.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/label.py) | `Default` |
+| link | [link.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/link.py) | `Default` |
+| list_item | [list_view.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/list_view.py) | `Default` |
+| list_view | [list_view.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/list_view.py) | `Default` |
+| loading_indicator | [loading_indicator.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/loading_indicator.py) | `Default` |
+| log | [log.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/log.py) | `Default` |
+| markdown | [markdown.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/markdown.py) | `Default` |
+| markdown_viewer | [markdown_viewer.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/markdown_viewer.py) | `columns="100" lines="42"` |
+| masked_input | [masked_input.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/masked_input.py) | `Default` |
+| option_list | [option_list_strings.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/option_list_strings.py) | `Default` |
+| option_list | [option_list_options.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/option_list_options.py) | `Default` |
+| option_list | [option_list_tables.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/option_list_tables.py) | `Default` |
+| placeholder | [placeholder.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/placeholder.py) | `Default` |
+| pretty | [pretty.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/pretty.py) | `Default` |
+| progress_bar | [progress_bar_isolated_.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/progress_bar_isolated_.py) | `press="f"` |
+| progress_bar | [progress_bar_isolated_.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/progress_bar_isolated_.py) | `press="t"` |
+| progress_bar | [progress_bar_isolated_.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/progress_bar_isolated_.py) | `press="u"` |
+| progress_bar | [progress_bar.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/progress_bar.py) | `Default` |
+| progress_bar | [progress_bar.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/progress_bar.py) | `press="1,5,enter,2,0,enter"` |
+| progress_bar | [progress_bar.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/progress_bar.py) | `press="1,5,enter,2,0,enter,6,5,enter"` |
+| progress_bar | [progress_bar_gradient.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/progress_bar_gradient.py) | `Default` |
+| progress_bar | [progress_bar_styled_.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/progress_bar_styled_.py) | `press="f"` |
+| progress_bar | [progress_bar_styled_.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/progress_bar_styled_.py) | `press="t"` |
+| progress_bar | [progress_bar_styled_.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/progress_bar_styled_.py) | `press="u"` |
+| radiobutton | [radio_button.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/radio_button.py) | `Default` |
+| radioset | [radio_set.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/radio_set.py) | `Default` |
+| radioset | [radio_set_changed.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/radio_set_changed.py) | `press="enter"` |
+| rich_log | [rich_log.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/rich_log.py) | `press="H,i"` |
+| rule | [horizontal_rules.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/horizontal_rules.py) | `Default` |
+| rule | [vertical_rules.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/vertical_rules.py) | `Default` |
+| select | [select_widget.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/select_widget.py) | `Default` |
+| select | [select_widget.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/select_widget.py) | `press="tab,enter,down,down"` |
+| select | [select_from_values_widget.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/select_from_values_widget.py) | `Default` |
+| select | [select_from_values_widget.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/select_from_values_widget.py) | `press="tab,enter,down,down"` |
+| selection_list | [selection_list_tuples.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/selection_list_tuples.py) | `Default` |
+| selection_list | [selection_list_selections.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/selection_list_selections.py) | `Default` |
+| selection_list | [selection_list_selected.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/selection_list_selected.py) | `Default` |
+| sparkline | [sparkline_basic.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/sparkline_basic.py) | `lines="5" columns="30"` |
+| sparkline | [sparkline.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/sparkline.py) | `lines="11"` |
+| sparkline | [sparkline_colors.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/sparkline_colors.py) | `lines=22` |
+| static | [static.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/static.py) | `Default` |
+| switch | [switch.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/switch.py) | `Default` |
+| tabbed_content | [tabbed_content.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/tabbed_content.py) | `Default` |
+| tabbed_content | [tabbed_content_label_color.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/tabbed_content_label_color.py) | `Default` |
+| tabs | [tabs.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/tabs.py) | `press="a,a,a,a,right,right"` |
+| text_area | [text_area_example.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_example.py) | `columns="42" lines="8"` |
+| text_area | [text_area_selection.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_selection.py) | `columns="42" lines="8"` |
+| text_area | [text_area_custom_theme.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_custom_theme.py) | `columns="42" lines="8"` |
+| text_area | [text_area_extended.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_extended.py) | `columns="36" lines="4" press="d,e,f,space,h,e,l,l,o,left_parenthesis"` |
+| text_area | [text_area_custom_language.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_custom_language.py) | `columns="52" lines="8"` |
+| toast | [toast.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/toast.py) | `Default` |
+| tree | [tree.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/tree.py) | `Default` |
+
+This pinned widget-document inventory contains 81 unique page/source/setup combinations. Treat exact visual-state matching as open unless demonstrated independently.

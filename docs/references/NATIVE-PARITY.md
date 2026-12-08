@@ -46,3 +46,5 @@ This is a baseline from the 2026-12-07 catalog and its published crosswalks, not
 
 - [WebTUI coverage](/webtui-coverage.json), [TermCN registry and examples](/termcn/coverage.json), [Elements coverage](/elements-coverage.json), [Chart Gallery coverage](/chart-gallery-coverage.json), and [ReUI/Hamur variant inventory](/reference-variants.json).
 - The [main catalog index](/ui-catalog.json) lists existing assets, not the universe of upstream IDs. Do not read a complete index row as proof that an external reference has been implemented.
+
+[Textual visual coverage](TEXTUAL-VISUAL-PARITY.md) lists the source app and widget-document render inventories separately.

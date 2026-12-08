@@ -1,0 +1,63 @@
+---
+const heading = 'textual-calculator-' + crypto.randomUUID();
+---
+<section aria-labelledby={heading} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b border-terminal-line bg-terminal-bg px-3 py-2">
+    <h2 id={heading} class="tui-type-label text-terminal-accent">Terminal Calculator</h2>
+    <p class="tui-type-meta text-terminal-muted">TEXTUAL / APP STUDY</p>
+  </header>
+  <tx-calculator class="tui-flow block min-w-0 p-3">
+    <p class="tui-type-meta text-terminal-muted">Use the keypad or focus it and type arithmetic keys.</p>
+<div class="mx-auto grid max-w-sm grid-cols-4 gap-1" data-keypad>
+  <p class="col-span-4 border border-terminal-line bg-terminal-bg p-2 text-right text-terminal-muted">ARITHMETIC / DECIMAL</p>
+  <output aria-label="Calculator result" data-result class="col-span-4 min-w-0 break-all border border-terminal-line p-3 text-right text-2xl tabular-nums">0</output>
+  {['AC','C','±','%','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+'].map(key=><button type="button" class:list={['tui-dev-button', '÷×−+=%'.includes(key)&&'text-terminal-accent']} data-key={key} aria-label={({AC:'AC reset',C:'C clear entry','±':'± change sign','%':'% percentage','÷':'÷ divide','×':'× multiply','−':'− subtract','=':'= equals','+':'+ add','.':'. decimal'} as Record<string,string>)[key]}>{key}</button>)}
+</div>
+  </tx-calculator>
+</section>
+
+<script>
+  class TextualStudy extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const events = {signal:this.controller.signal};
+      const find = <T extends HTMLElement = HTMLElement>(name: string) => this.querySelector<T>(name);
+const result=find('[data-result]');
+const keypad=find('[data-keypad]');
+if(!result||!keypad)return;
+let entry='0', operand: number | null=null, operation='', fresh=true;
+const show=()=>{result.textContent=entry;};
+const compute=()=>{
+  if(operand===null||!operation||fresh)return;
+  const next=Number(entry);
+  const value=operation==='+'?operand+next:operation==='−'?operand-next:operation==='×'?operand*next:operand/next;
+  entry=Number.isFinite(value)?String(Number(value.toPrecision(12))):'Error';
+};
+const operate=(key:string)=>{
+  if (key==='AC'){entry='0';operand=null;operation='';fresh=true;}
+  else if(key==='C'){entry='0';fresh=true;}
+  else if(key==='±'){if(entry!=='Error')entry=String(-Number(entry));}
+  else if(key==='%'){if(entry!=='Error')entry=String(Number(entry)/100);}
+  else if(key==='='){compute();operand=null;operation='';fresh=true;}
+  else if('÷×−+'.includes(key)){compute();operand=entry==='Error'?null:Number(entry);operation=key;fresh=true;}
+  else if(/^\d$/.test(key)||key==='.'){
+    if(fresh||entry==='Error')entry='0';
+    fresh=false;
+    if(key==='.'&&!entry.includes('.'))entry+='.';
+    if(key!=='.'&&entry.length<15)entry=(entry==='0'?'':entry)+key;
+  }
+  show();
+};
+keypad.addEventListener('click',e=>{const key=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-key]')?.dataset.key;if(key)operate(key);},events);
+keypad.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  const key=({'*':'×','/':'÷','-':'−',Escape:'AC',Backspace:'C'} as Record<string,string>)[e.key]??e.key;
+  if((key.length===1&&'0123456789.+×−÷=%'.includes(key))||key==='AC'||key==='C'){e.preventDefault();operate(key);}
+},events);
+    }
+    disconnectedCallback() { this.controller?.abort(); }
+  }
+  if (!customElements.get('tx-calculator')) customElements.define('tx-calculator', TextualStudy);
+</script>

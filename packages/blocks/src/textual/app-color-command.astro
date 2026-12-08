@@ -1,0 +1,61 @@
+---
+const heading = 'textual-color-command-' + crypto.randomUUID();
+---
+<section aria-labelledby={heading} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b border-terminal-line bg-terminal-bg px-3 py-2">
+    <h2 id={heading} class="tui-type-label text-terminal-accent">Color Command Palette</h2>
+    <p class="tui-type-meta text-terminal-muted">TEXTUAL / APP STUDY</p>
+  </header>
+  <tx-color-command class="tui-flow block min-w-0 p-3">
+    <p class="tui-type-meta text-terminal-muted">Open the command palette and search the local color actions.</p>
+<button type="button" data-open class="tui-dev-button">Choose color</button>
+<p aria-live="polite" data-swatch class="min-h-20 border-2 border-terminal-line p-3">Neutral preview</p>
+<dialog aria-labelledby={heading+'-palette'} class="m-auto w-11/12 max-w-md border border-terminal-line bg-terminal-panel p-3 text-terminal-fg backdrop:bg-terminal-bg/80">
+  <div class="tui-flow"><h3 id={heading+'-palette'} class="tui-type-label">COLOR COMMANDS</h3>
+    <label class="grid gap-1">Find a color<input type="search" data-search autofocus class="tui-contract-control w-full" /></label>
+    <ul class="grid list-none gap-1 p-0" aria-label="Color commands">
+      {['Accent','Success','Warning','Danger','Neutral'].map(color=><li><button type="button" data-color={color} class="tui-dev-button w-full text-left">{color}</button></li>)}
+    </ul>
+    <p data-empty hidden>No matching colors.</p>
+    <form method="dialog"><button type="submit" class="tui-dev-button">Cancel</button></form>
+  </div>
+</dialog>
+  </tx-color-command>
+</section>
+
+<script>
+  class TextualStudy extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const events = {signal:this.controller.signal};
+      const find = <T extends HTMLElement = HTMLElement>(name: string) => this.querySelector<T>(name);
+const opener=find<HTMLButtonElement>('[data-open]'), panel=find<HTMLDialogElement>('dialog'), search=find<HTMLInputElement>('[data-search]'), swatch=find('[data-swatch]'), empty=find('[data-empty]');
+if(!opener||!panel||!search||!swatch||!empty)return;
+const tones=['border-terminal-accent','border-terminal-success','border-terminal-warning','border-terminal-danger','border-terminal-line'];
+const rows=[...panel.querySelectorAll<HTMLButtonElement>('[data-color]')];
+const filter=()=>{
+  let count=0;
+  for(const button of rows){
+    const li=button.closest('li');
+    const hit=button.textContent?.toLowerCase().includes(search.value.trim().toLowerCase());
+    if(li)li.hidden=!hit;
+    if(hit)count++;
+  }
+  empty.hidden=count!==0;
+};
+opener.addEventListener('click',()=>{search.value='';filter();panel.showModal();},events);
+panel.addEventListener('close',()=>opener.focus(),events);
+search.addEventListener('input',filter,events);
+rows.forEach((button,i)=>button.addEventListener('click',()=>{
+  swatch.classList.remove(...tones);
+  swatch.classList.add(tones[i]);
+  swatch.textContent=button.dataset.color+' preview';
+  panel.close();
+},events));
+    }
+    disconnectedCallback() { this.controller?.abort(); }
+  }
+  if (!customElements.get('tx-color-command')) customElements.define('tx-color-command', TextualStudy);
+</script>

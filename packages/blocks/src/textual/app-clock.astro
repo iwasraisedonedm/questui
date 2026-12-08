@@ -1,0 +1,43 @@
+---
+const heading = 'textual-clock-' + crypto.randomUUID();
+---
+<section aria-labelledby={heading} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b border-terminal-line bg-terminal-bg px-3 py-2">
+    <h2 id={heading} class="tui-type-label text-terminal-accent">Digital Clock</h2>
+    <p class="tui-type-meta text-terminal-muted">TEXTUAL / APP STUDY</p>
+  </header>
+  <tx-clock class="tui-flow block min-w-0 p-3">
+    <p class="tui-type-meta text-terminal-muted">A compact digital clock showing local time. Change the display without interrupting the clock.</p>
+<div class="mx-auto grid max-w-xl gap-2 border border-terminal-line bg-terminal-bg p-4 text-center">
+  <p class="tui-type-meta text-terminal-muted">SYSTEM / LOCAL TIME</p>
+  <time data-clock class="break-all text-4xl tracking-widest text-terminal-accent tabular-nums">00:00:00</time>
+  <p data-date class="text-terminal-muted">Local calendar</p>
+  <label class="mx-auto flex flex-wrap items-center gap-2"><span>Clock format</span><select data-format class="tui-contract-control"><option value="24">24 hours</option><option value="12">12 hours</option></select></label>
+</div>
+  </tx-clock>
+</section>
+
+<script>
+  class TextualStudy extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const events = {signal:this.controller.signal};
+      const find = <T extends HTMLElement = HTMLElement>(name: string) => this.querySelector<T>(name);
+const clock=find<HTMLTimeElement>('[data-clock]'), date=find('[data-date]'), format=find<HTMLSelectElement>('[data-format]');
+if(!clock||!date||!format)return;
+const update=()=>{
+  const now=new Date();
+  clock.dateTime=now.toISOString();
+  clock.textContent=new Intl.DateTimeFormat('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:format.value==='12'?'h12':'h23'}).format(now);
+  date.textContent=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(now);
+};
+format.addEventListener('change',update,events);update();
+const timer=window.setInterval(update,1000);
+events.signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
+    }
+    disconnectedCallback() { this.controller?.abort(); }
+  }
+  if (!customElements.get('tx-clock')) customElements.define('tx-clock', TextualStudy);
+</script>
