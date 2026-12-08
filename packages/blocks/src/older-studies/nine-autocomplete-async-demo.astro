@@ -1,0 +1,23 @@
+---
+import Autocomplete from "../../../ui/src/components/Autocomplete.astro";
+const options=[] as const;
+const groups=[] as const;
+---
+<div class="tui-flow"><p>Suggest from cancellable local records. No network is used.</p><tui-study-async-suggest class="block tui-flow"><Autocomplete options={options} groups={groups} mode="list" asyncOptions={{"minLength": 2, "debounce": 250}} limit={8} name="nine-autocomplete-async-demo" label="Find local locations" placeholder="Type to search…"/></tui-study-async-suggest></div>
+<script>
+ class LocalAsyncSuggest extends HTMLElement{
+ connectedCallback(){
+ if(this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+ const records=[{value:'Seattle',description:'Northwest fixture'},{value:'Seoul',description:'East Asia fixture'},{value:'Paris',description:'Central Europe fixture'}];
+ this.addEventListener('tui-autocomplete-query',event=>{
+ const {query,signal,respondWith}=(event as CustomEvent<{query:string;signal:AbortSignal;respondWith:(promise:Promise<unknown>)=>void}>).detail;
+ respondWith(new Promise((resolve,reject)=>{
+  if(signal.aborted){reject(new DOMException('Aborted','AbortError'));return;}
+  const timer=window.setTimeout(()=>resolve(records.filter(row=>row.value.toLowerCase().includes(query.toLowerCase()))),120);
+  signal.addEventListener('abort',()=>{clearTimeout(timer);reject(new DOMException('Aborted','AbortError'));},{once:true});
+ }));
+ });
+ }
+ }
+ if(!customElements.get('tui-study-async-suggest'))customElements.define('tui-study-async-suggest',LocalAsyncSuggest);
+ </script>

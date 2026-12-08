@@ -1,0 +1,13 @@
+---
+import Badge from "../../../ui/src/components/Badge.astro";
+
+---
+<tui-study-dismissible-badge class="block tui-flow"><form data-removal><Badge treatment="light" signalTone="primary" dismiss={{label:"Remove queued tag",name:"remove",value:"queued"}}>Queued</Badge></form><p role="status">Queued tag attached.</p></tui-study-dismissible-badge>
+<script>
+ class DismissStudy extends HTMLElement{connectedCallback(){
+  const f=this.querySelector<HTMLFormElement>('[data-removal]'),p=this.querySelector<HTMLElement>('[role=status]');
+  if(!f||!p||f.hasAttribute('data-ready'))return;f.setAttribute('data-ready','');
+  f.addEventListener('submit',event=>{event.preventDefault();f.hidden=true;p.textContent='Queued tag removed.';p.tabIndex=-1;p.focus();});
+ }}
+ if(!customElements.get('tui-study-dismissible-badge'))customElements.define('tui-study-dismissible-badge',DismissStudy);
+ </script>

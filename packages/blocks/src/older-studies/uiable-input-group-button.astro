@@ -1,0 +1,9 @@
+---
+import InputGroup from "../../../ui/src/components/InputGroup.astro";
+
+---
+<tui-study-group-button class="block min-w-0 tui-flow"><InputGroup label="Copy snippet" ><input aria-label="Snippet" class="tui-control min-w-0 w-full tui-native-field" data-value readonly value="scope: local"/><button slot="after" data-copy type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Copy snippet</button></InputGroup><p role="status">Ready to copy the local fixture.</p></tui-study-group-button>
+<script>
+class Demo extends HTMLElement{connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const input=this.querySelector<HTMLInputElement>('[data-value]'),status=this.querySelector('[role=status]');this.querySelector('[data-copy]')?.addEventListener('click',async()=>{if(!input||!status)return;try{await navigator.clipboard.writeText(input.value);status.textContent='Copied local snippet.';}catch{input.select();status.textContent='Snippet selected for manual copying.';}});}}
+if(!customElements.get("tui-study-group-button"))customElements.define("tui-study-group-button",Demo);
+</script>

@@ -60,7 +60,7 @@ export const termcnExamples = [...Map.groupBy(examples.trim().split('\n').slice(
   if (variants.some(v=>v.preview!==preview||v.evidence!==evidence||v.family!==family))
     throw Error('Diverging TermCN example: '+id);
   const exact=upgrade(id);
-  return {id,family,preview,evidence:exact?'dedicated-live-specimen':evidence,engines:variants.map(v=>({name:v.engine,source:v.source})),...resourceFor(preview),...exact};
+  return {id,family,preview,evidence:id==='embedded-terminal-demo'&&exact?'interactive-browser-fixture-not-pty':exact?'dedicated-live-specimen':evidence,engines:variants.map(v=>({name:v.engine,source:v.source})),...resourceFor(preview),...exact};
 });
 
 export const termcnCounts = {

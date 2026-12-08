@@ -1,0 +1,14 @@
+---
+import FormField from "../../../ui/src/components/FormField.astro";
+const key="fixture-name-"+crypto.randomUUID();
+---
+<tui-study-final-field class="block tui-flow" data-mode="text"><form class="tui-flow"><FormField label="Project route label" forId={key} description="Wide views put the visible label beside the actual input." required appearance="responsive"><input id={key} aria-describedby={key+"-description"} type="text" class="tui-control" name="fixture-value" required/></FormField><button type="submit" class="tui-action tui-cell-inset min-h-8 border border-terminal-control-line">Check fixture field</button></form><p role="status" data-result>Ready for local input.</p></tui-study-final-field>
+<script>
+class LocalFieldResult extends HTMLElement{
+ connectedCallback(){const form=this.querySelector('form'),status=this.querySelector('[data-result]');
+ if(!form||!status||form.hasAttribute('data-ready'))return;form.setAttribute('data-ready','');
+ form.addEventListener('submit',event=>{event.preventDefault();const data=new FormData(form),value=String(data.get('fixture-value')??'');status.textContent=this.dataset.mode==='otp'?'Local code shape accepted ('+value.length+' digits). Nothing sent.':'Fixture accepted: '+value+'. Nothing sent.';});
+ }
+}
+if(!customElements.get('tui-study-final-field'))customElements.define('tui-study-final-field',LocalFieldResult);
+</script>

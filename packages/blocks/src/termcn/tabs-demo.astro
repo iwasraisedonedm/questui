@@ -1,0 +1,56 @@
+---
+const mode:string='tabs';
+const vertical=mode==='tabbed-content';
+const rows=vertical?[
+ ['Build output','The local build produced six artifacts.','build'],
+ ['Checks','Type checks and layout checks passed.','check'],
+ ['Notes','This is a preview of the captured release.','notes'],
+]:[
+ ['Overview','Read the summary of the local workspace.','overview'],
+ ['Details','The fixture contains six rows and three queues.','details'],
+ ['History','Recent fixture revisions: 083, 084, 085.','history'],
+];
+const id='local-tabs-'+crypto.randomUUID();
+---
+<tui-termcn-tabs-demo class="tui-widget min-w-0" data-orientation={vertical?'vertical':'horizontal'}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Terminal Tabs</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Switch horizontal views with the keyboard or pointer. The selected tab has its own labeled panel.</p>
+  <div class:list={['grid min-w-0 gap-2',vertical&&'sm:grid-cols-[auto_minmax(0,1fr)]']}>
+   <div role="tablist" aria-label="Fixture views" aria-orientation={vertical?'vertical':'horizontal'} class:list={[vertical?'grid gap-1':'tui-inline-flow']}>
+    {rows.map(([label,_,key],i)=><button id={id+'-tab-'+key} aria-controls={id+'-panel-'+key} role="tab" aria-selected={i===0?'true':'false'} tabindex={i===0?0:-1}
+      class="tui-action min-h-8 border border-terminal-control-line px-2 aria-selected:bg-terminal-accent-strong" type="button">{label}</button>)}
+   </div>
+   <div class="min-w-0">
+    {rows.map(([label,details,key],i)=><section role="tabpanel" id={id+'-panel-'+key} aria-labelledby={id+'-tab-'+key} hidden={i!==0} tabindex="0" class="tui-frame tui-cell-inset">
+      <h3 class="tui-type-heading">{label}</h3><p>{details}</p>
+    </section>)}
+   </div>
+  </div>
+ </div>
+</tui-termcn-tabs-demo>
+<script>
+ class TermTabs extends HTMLElement{
+  connectedCallback(){
+   const list=this.querySelector('[role=tablist]');
+   if(!list||list.hasAttribute('data-ready'))return;
+   list.setAttribute('data-ready','');
+   const tabs=[...list.querySelectorAll<HTMLButtonElement>('[role=tab]')],panels=[...this.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+   const vertical=this.dataset.orientation==='vertical';
+   const activate=(i:number,focus:boolean)=>{
+    for(const [j,tab] of tabs.entries()){tab.tabIndex=i===j?0:-1;tab.setAttribute('aria-selected',String(i===j));if(panels[j])panels[j].hidden=i!==j;}
+    if(focus)tabs[i]?.focus();
+   };
+   for(const [i,tab] of tabs.entries()){
+    tab.addEventListener('click',()=>activate(i,false));
+    tab.addEventListener('keydown',event=>{
+     const key=event.key,delta=key===(vertical?'ArrowDown':'ArrowRight')?1:key===(vertical?'ArrowUp':'ArrowLeft')?-1:0;
+     if(!delta&&key!=='Home'&&key!=='End')return;
+     event.preventDefault();
+     activate(key==='Home'?0:key==='End'?tabs.length-1:(i+delta+tabs.length)%tabs.length,true);
+    });
+   }
+  }
+ }
+ if(!customElements.get('tui-termcn-tabs-demo'))customElements.define('tui-termcn-tabs-demo',TermTabs);
+</script>

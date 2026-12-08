@@ -1,0 +1,17 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Replayable fixture text stream</h2><tui-termcn-simple-stream class="block tui-flow"><p data-output>Fixture preview generation completed.</p><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-replay>Replay fixture text</button><p role="status" data-status>Ready to replay.</p></tui-termcn-simple-stream></section>
+<script>
+class TermcnSimpleStream extends HTMLElement{
+ connectedCallback(){
+ const button=this.querySelector<HTMLButtonElement>('[data-replay]'),output=this.querySelector<HTMLElement>('[data-output]'),status=this.querySelector('[data-status]');
+ if(!button||!output||!status||button.hasAttribute('data-ready'))return;button.setAttribute('data-ready','');
+ const copy=output.textContent??'';let timer:number|undefined;
+ button.addEventListener('click',()=>{
+  if(timer!==undefined)clearInterval(timer);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){output.textContent=copy;status.textContent='Fixture stream complete.';return;}
+  output.textContent='';status.textContent='Playing local fixture.';let offset=0;
+  timer=window.setInterval(()=>{offset+=4;output.textContent=copy.slice(0,offset)+(offset<copy.length?' ▌':'');if(offset>=copy.length){clearInterval(timer);timer=undefined;status.textContent='Fixture stream complete.';}},75);
+ });
+ }
+}
+if(!customElements.get('tui-termcn-simple-stream'))customElements.define('tui-termcn-simple-stream',TermcnSimpleStream);
+</script>

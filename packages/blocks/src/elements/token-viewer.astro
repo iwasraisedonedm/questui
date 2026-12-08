@@ -1,0 +1,96 @@
+---
+const mode:string='token-viewer';
+const token=mode==='token-counter'||mode==='token-viewer';
+const schema=mode==='schema-viewer';
+const tree=mode==='json-viewer'||schema;
+const cache=mode==='upstash-cache-badge';
+const start=token?'Sift the local catalog, then review the screenshots.':schema?'{\n  "type": "object",\n  "properties": {\n    "asset": {"type": "string"},\n    "ready": {"type": "boolean"}\n  },\n  "required": ["asset"]\n}':'{\n  "artifact": "sample build",\n  "checks": ["preview", "source"],\n  "verified": false\n}';
+---
+<tui-elements-token-viewer class="tui-widget min-w-0" data-mode={mode}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Text Unit Viewer</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Inspect the ordered segments of the local sample instead of only reporting its estimate.</p>
+  {(token||tree)&&<label class="grid min-w-0 gap-1">{token?'Sample text':schema?'Local schema':'Local JSON'}<textarea data-input rows={token?3:6} maxlength="4200" class="w-full min-w-0 border border-terminal-control-line bg-terminal-raised p-1">{start}</textarea></label>}
+  {tree&&<button data-parse type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Parse local input</button>}
+  {mode==='token-viewer'&&<ol data-token-list aria-label="Visible text units" class="tui-inline-flow"></ol>}
+  {tree&&<ul data-tree role="list" class="tui-flow" aria-label={schema?'Schema fields':'Parsed JSON tree'}></ul>}
+  {cache&&<div class="tui-inline-flow"><button data-hit type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Record local hit</button><button data-miss type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Record local miss</button></div>}
+  {mode==='upstash-ratelimit'&&<>
+   <progress data-remaining aria-label="Remaining fixture tokens" max="5" value="5" class="w-full accent-terminal-accent"></progress>
+   <div class="tui-inline-flow"><button data-use type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Use one fixture token</button><button data-reset type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Reset fixture</button></div>
+  </>}
+  <p role="status" data-status>{cache?'Cache idle. No simulated requests.':mode==='upstash-ratelimit'?'5 of 5 fixture tokens remain.':'Ready to inspect local data.'}</p>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original browser-local examples. No providers or outbound requests.</footer>
+</tui-elements-token-viewer>
+<script>
+ class DataStudy extends HTMLElement{
+  connectedCallback(){
+   const mode=this.dataset.mode,status=this.querySelector('[data-status]');
+   if(!status||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const input=this.querySelector<HTMLTextAreaElement>('[data-input]');
+   const tokens=this.querySelector('[data-token-list]');
+   const tree=this.querySelector('[data-tree]');
+   const meter=this.querySelector<HTMLProgressElement>('[data-remaining]');
+   const formatTokens=()=>{
+    if(!input)return;
+    const values=input.value.match(/[\p{L}\p{N}]+|[^\p{L}\p{N}\s]/gu)??[];
+    status.textContent=values.length+' estimated text units. This is not a model tokenizer.';
+    if(tokens){tokens.replaceChildren();for(const [i,unit] of values.slice(0,70).entries()){
+     const li=document.createElement('li');li.className='border border-terminal-line px-1 break-words';li.textContent=(i+1)+': '+unit;tokens.append(li);
+    }}
+   };
+   if(mode==='token-counter'||mode==='token-viewer'){
+    input?.addEventListener('input',formatTokens);formatTokens();
+   }
+   const drawTree=()=>{
+    if(!tree||!input)return;
+    tree.replaceChildren();
+    let parsed:unknown;
+    try{parsed=JSON.parse(input.value);}
+    catch{status.textContent='Input is not valid JSON.';return;}
+    let count=0;
+    const emit=(parent:Element,label:string,value:unknown,depth:number)=>{
+     if(depth>4||count>=80)return;
+     count++;
+     const li=document.createElement('li');li.className='break-words';
+     const composite=value!==null&&typeof value==='object';
+     if(composite){
+      const disclosure=document.createElement('details');disclosure.open=depth<2;
+      const summary=document.createElement('summary');summary.textContent=label+(Array.isArray(value)?' [array]':' {object}');disclosure.append(summary);
+      const ul=document.createElement('ul');ul.setAttribute('role','list');ul.className='pl-3 tui-flow';
+      for(const [key,child] of Object.entries(value).slice(0,25))emit(ul,key,child,depth+1);
+      disclosure.append(ul);li.append(disclosure);
+     }else li.textContent=label+': '+String(value);
+     parent.append(li);
+    };
+    if(mode==='schema-viewer'){
+     if(!parsed||typeof parsed!=='object'||!('properties' in parsed)||!parsed.properties||typeof parsed.properties!=='object'){
+      status.textContent='Provide a schema with a properties object.';return;
+     }
+     const required='required' in parsed&&Array.isArray(parsed.required)?new Set(parsed.required.filter(x=>typeof x==='string')):new Set<string>();
+     for(const [key,value] of Object.entries(parsed.properties).slice(0,25))emit(tree,key+(required.has(key)?' (required)':''),value,0);
+     status.textContent='Schema parsed from local JSON. It is not a validation service.';
+    }else{emit(tree,'Root',parsed,0);status.textContent='Parsed '+count+' local tree rows.';}
+   };
+   this.querySelector('[data-parse]')?.addEventListener('click',drawTree);if(tree)drawTree();
+   let hit=0,miss=0,tokensLeft=5;
+   const cacheCount=()=>{
+    const sum=hit+miss;
+    status.textContent=hit+(hit===1?' hit, ':' hits, ')+miss+(miss===1?' miss. ':' misses. ')+Math.round(100*hit/Math.max(1,sum))+'% fixture hit ratio.';
+   };
+   this.querySelector('[data-hit]')?.addEventListener('click',()=>{hit++;cacheCount();});
+   this.querySelector('[data-miss]')?.addEventListener('click',()=>{miss++;cacheCount();});
+   this.querySelector('[data-use]')?.addEventListener('click',()=>{
+    if(tokensLeft>0)tokensLeft--;
+    if(meter)meter.value=tokensLeft;
+    status.textContent=tokensLeft>0?tokensLeft+' of 5 fixture tokens remain.':'Fixture limit reached. Reset to run another local example.';
+   });
+   this.querySelector('[data-reset]')?.addEventListener('click',()=>{
+    tokensLeft=5;if(meter)meter.value=5;status.textContent='5 of 5 fixture tokens remain.';
+   });
+  }
+ }
+ if(!customElements.get('tui-elements-token-viewer'))customElements.define('tui-elements-token-viewer',DataStudy);
+</script>

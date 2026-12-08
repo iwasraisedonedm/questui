@@ -1,0 +1,8 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Local login method selection</h2><tui-termcn-default-flow class="block tui-flow"><p><strong>Preview available</strong> · this specimen cannot sign in.</p><form class="tui-flow"><label class="grid gap-1">Choose an example sign-in method<select name="fixture-choice" class="tui-control"><option value="Workspace provider">Workspace provider</option><option value="Email preview">Email preview</option><option value="Offline mode">Offline mode</option></select></label><button type="submit" class="tui-action tui-cell-inset min-h-8 border border-terminal-control-line">Review method</button></form><p data-flow-result role="status">Ready for a local choice.</p></tui-termcn-default-flow></section>
+<script>
+class TermcnDefaultFlow extends HTMLElement{
+ connectedCallback(){const form=this.querySelector('form'),status=this.querySelector('[data-flow-result]');if(!form||!status||form.hasAttribute('data-ready'))return;form.setAttribute('data-ready','');
+ form.addEventListener('submit',event=>{event.preventDefault();const values=new FormData(form).getAll('fixture-choice');status.textContent=values.length?'Local selection: '+values.join(', ')+'. Nothing sent.':'Choose at least one local option.';});}
+}
+if(!customElements.get('tui-termcn-default-flow'))customElements.define('tui-termcn-default-flow',TermcnDefaultFlow);
+</script>

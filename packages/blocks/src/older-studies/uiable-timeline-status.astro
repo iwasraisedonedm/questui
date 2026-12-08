@@ -1,0 +1,19 @@
+---
+import Timeline from "../../../ui/src/components/Timeline.astro";
+import type { ComponentProps } from 'astro/types';
+const events:ComponentProps<typeof Timeline>['events']=[{"title": "Build passed", "date": "12/04", "dateTime": "2026-12-04", "detail": "No compile errors.", "state": "complete"}, {"title": "Screenshot failed", "date": "12/06", "dateTime": "2026-12-06", "detail": "This fixture supports retrying locally.", "state": "error", "action": {"label": "Retry local screenshot", "form": "timeline-fixture-retry", "name": "retry", "value": "screenshot"}}, {"title": "Packaging in progress", "date": "12/07", "dateTime": "2026-12-07", "detail": "Local packaging only.", "state": "active"}];
+---
+<tui-study-timeline-retry class="block tui-flow"><Timeline events={events} label="Verification checkpoints" showStatus={true}/><form id="timeline-fixture-retry"></form><p role="status" data-retry-status>No retries requested.</p></tui-study-timeline-retry>
+<script>
+  class LocalTimelineRetry extends HTMLElement{
+   connectedCallback(){
+    const form=this.querySelector('form'),status=this.querySelector('[data-retry-status]');
+    if(!form||!status||form.hasAttribute('data-ready'))return;form.setAttribute('data-ready','');
+    form.addEventListener('submit',event=>{
+      event.preventDefault();const submitter=(event as SubmitEvent).submitter;const action=new FormData(form,submitter).get('retry');
+      if(action==='screenshot')status.textContent='Local screenshot retry succeeded. Nothing uploaded.';
+    });
+   }
+  }
+  if(!customElements.get('tui-study-timeline-retry'))customElements.define('tui-study-timeline-retry',LocalTimelineRetry);
+  </script>

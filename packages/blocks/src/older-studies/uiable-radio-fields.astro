@@ -1,0 +1,16 @@
+---
+import Radio from '../../../ui/src/components/Radio.astro';
+const token='radio-fields-'+crypto.randomUUID();
+const base=[{value:'team',label:'Team'},{value:'private',label:'Private'}];
+const paths=[{value:'temporary',label:'Temporary local artifacts',description:'Clear after reviewing the terminal session.'},{value:'persistent',label:'Persist artifacts for members of the workspace',description:'Retain the full history for later review.'}];
+const styles: {value:string;label:string;tone:'success'|'warning';controlSize:'sm'|'lg'}[]=[{value:'available',label:'Available',tone:'success',controlSize:'sm'},{value:'waiting',label:'Waiting',tone:'warning',controlSize:'lg'}];
+
+---
+<div class="tui-flow">
+ <Radio name={token+'-scope'} legend="Publishing scope" options={base} value="team"/>
+ <Radio name={token+'-path'} legend="Record retention" options={paths} appearance="card" indicator="end"/>
+ <Radio name={token+'-invalid'} legend="Destination required" options={base} error="Select a destination." required/>
+ <Radio name={token+'-locked'} legend="Archived preference" options={base} disabled value="team"/>
+ <Radio name={token+'-tone'} legend="Service status" options={styles} appearance="swatch" orientation="horizontal"/>
+ <Radio name={token+'-motion'} legend="Switch motion sample" options={base} animated/>
+</div>

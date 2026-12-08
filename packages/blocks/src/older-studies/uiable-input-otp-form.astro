@@ -1,0 +1,10 @@
+---
+import OTPInput from '../../../ui/src/components/OTPInput.astro';
+
+---
+<tui-study-otp-form class="block tui-flow"><form class="tui-flow"><OTPInput label="Fixture confirmation code" name="confirmation" mirror="split" required/><button class="tui-action min-h-8 border border-terminal-control-line px-2" type="submit">Check code locally</button></form><p role="status">Demo code: 123456. No account is connected.</p></tui-study-otp-form>
+<script>
+class Sample extends HTMLElement {connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const form=this.querySelector<HTMLFormElement>('form'),note=this.querySelector('[role=status]');
+if(!form||!note)return;form.addEventListener('submit',event=>{event.preventDefault();const code=String(new FormData(form).get('confirmation')??'');note.textContent=code==='123456'?'Local fixture confirmed.':'That is not the demo code.';});}}
+if(!customElements.get("tui-study-otp-form")) customElements.define("tui-study-otp-form",Sample);
+</script>

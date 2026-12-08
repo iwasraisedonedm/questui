@@ -1,0 +1,19 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Enter and remove local tags</h2><tui-termcn-tags class="block tui-flow"><form class="tui-inline-flow items-end"><label class="grid gap-1">Add a fixture tag<input type="text" name="tag" maxlength="32" required class="tui-control"/></label><button type="submit" class="tui-action min-h-8 border border-terminal-control-line px-2">Add tag</button></form><ul role="list" class="tui-inline-flow"></ul><p role="status">No tags yet.</p></tui-termcn-tags></section>
+<script>
+class TermcnFixtureTags extends HTMLElement{
+ connectedCallback(){
+ const form=this.querySelector('form'),list=this.querySelector('ul'),status=this.querySelector('[role=status]');
+ if(!form||!list||!status||form.hasAttribute('data-ready'))return;form.setAttribute('data-ready','');
+ const tags=new Set<string>();
+ form.addEventListener('submit',event=>{
+ event.preventDefault();const name=String(new FormData(form).get('tag')??'').trim();
+ if(!name||tags.has(name)){status.textContent='Enter a different tag.';return;}
+ tags.add(name);const row=document.createElement('li'),remove=document.createElement('button');row.className='tui-frame tui-cell-inset tui-inline-flow';row.append(name+' ');
+ remove.type='button';remove.setAttribute('aria-label','Remove tag '+name);remove.textContent='×';remove.className='tui-action min-h-8 px-2';
+ remove.addEventListener('click',()=>{tags.delete(name);row.remove();status.textContent='Removed '+name+'.';form.querySelector('input')?.focus();});
+ row.append(remove);list.append(row);form.reset();status.textContent='Added '+name+'.';
+ });
+ }
+}
+if(!customElements.get('tui-termcn-tags'))customElements.define('tui-termcn-tags',TermcnFixtureTags);
+</script>

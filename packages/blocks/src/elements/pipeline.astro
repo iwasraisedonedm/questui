@@ -1,0 +1,100 @@
+---
+const mode:string='pipeline';
+const plan=mode==='plan';
+const tasks=mode==='task-list';
+const handoff=mode==='handoff-chain';
+const rows=handoff?[['Intake','Riley'],['Review','Avery'],['Release','Sam']]:[['Inspect draft','Source'],['Run local checks','Verification'],['Confirm release','Delivery']];
+---
+<tui-elements-pipeline class="tui-widget min-w-0" data-mode={mode}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Release Pipeline Demo</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Move through sequential stages or simulate and retry a failed stage locally.</p>
+  {plan?<>
+   <form data-plan-form class="tui-inline-flow items-end">
+    <label class="grid min-w-0 gap-1">New plan step<input name="step" maxlength="54" required class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2" /></label>
+    <button type="submit" class="tui-action min-h-8 border border-terminal-control-line px-2">Add step</button>
+   </form>
+   <ol data-plan class="tui-flow">{rows.map(([label],i)=><li data-item class="border-b border-terminal-line py-1"><span data-copy>{label}</span> <button type="button" data-up class="tui-action min-h-8 px-1" aria-label={"Move "+label+" up"} disabled={i===0}>↑</button><button type="button" data-remove class="tui-action min-h-8 px-1" aria-label={"Remove "+label}>×</button></li>)}</ol>
+  </>:tasks?<>
+   <fieldset class="tui-flow"><legend class="tui-label">Release checklist</legend>
+    {rows.map(([label,owner],i)=><label class="tui-inline-flow min-h-8 items-center"><input type="checkbox" data-task checked={i===0}/> {label} <span class="text-terminal-muted">· {owner}</span></label>)}
+   </fieldset>
+   <progress data-progress max={rows.length} value="1" aria-label="Completed tasks" class="w-full accent-terminal-accent"></progress>
+  </>:<>
+   <ol role="list" class="tui-flow" aria-label={handoff?'Handoff owners':'Pipeline stages'}>
+    {rows.map(([label,owner],i)=><li data-stage class="tui-frame tui-cell-inset">
+      <strong data-stage-name>{label}</strong> <span class="text-terminal-muted">· {owner}</span><p data-stage-state>{i===0?'Current':'Waiting'}</p>
+    </li>)}
+   </ol>
+   <div class="tui-inline-flow flex-wrap"><button data-step type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">{handoff?'Accept and hand off':'Complete current stage'}</button>
+    {!handoff&&<button data-fail type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Simulate stage failure</button>}
+    <button data-reset type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Reset example</button>
+   </div>
+  </>}
+  <p role="status" data-status>{plan?'3 ordered steps.':tasks?'1 of 3 complete.':handoff?'Intake owns the current handoff.':'Pipeline ready.'}</p>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original browser-local fixture. Nothing is published or sent.</footer>
+</tui-elements-pipeline>
+<script>
+ class WorkflowSpecimen extends HTMLElement{
+  connectedCallback(){
+   const status=this.querySelector('[data-status]');
+   if(!status||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const form=this.querySelector<HTMLFormElement>('[data-plan-form]');
+   const list=this.querySelector<HTMLOListElement>('[data-plan]');
+   const taskBoxes=[...this.querySelectorAll<HTMLInputElement>('[data-task]')];
+   const gauge=this.querySelector<HTMLProgressElement>('[data-progress]');
+   const step=this.querySelector<HTMLButtonElement>('[data-step]');
+   const fail=this.querySelector<HTMLButtonElement>('[data-fail]');
+   const nodes=[...this.querySelectorAll<HTMLElement>('[data-stage]')];
+   const mode=this.dataset.mode;
+   let index=0,failed=false;
+   const listStatus=()=>{
+    if(!list)return;
+    for(const [i,node] of [...list.children].entries()){
+     const up=node.querySelector<HTMLButtonElement>('[data-up]');
+     if(up)up.disabled=i===0;
+    }
+    status.textContent=list.children.length+' ordered steps.';
+   };
+   form?.addEventListener('submit',event=>{
+    event.preventDefault();
+    const label=String(new FormData(form).get('step')??'').trim();
+    if(!label||!list||list.children.length>=12)return;
+    const li=document.createElement('li');li.dataset.item='';li.className='border-b border-terminal-line py-1';
+    const title=document.createElement('span');title.dataset.copy='';title.textContent=label;li.append(title);
+    for(const [kind,glyph] of [['up','↑'],['remove','×']]){
+     const button=document.createElement('button');button.type='button';button.dataset[kind]='';button.textContent=glyph;button.className='tui-action min-h-8 px-1';
+     button.setAttribute('aria-label',kind==='up'?'Move '+label+' up':'Remove '+label);li.append(' ',button);
+    }
+    list.append(li);form.reset();listStatus();
+   });
+   list?.addEventListener('click',event=>{
+    if(!(event.target instanceof HTMLButtonElement))return;
+    const button=event.target,item=button.closest('[data-item]');
+    if(!item)return;
+    if(button.hasAttribute('data-up')&&item.previousElementSibling)list.insertBefore(item,item.previousElementSibling);
+    if(button.hasAttribute('data-remove')){item.remove();form?.querySelector('input')?.focus();}
+    listStatus();
+   });
+   if(gauge)for(const box of taskBoxes)box.addEventListener('change',()=>{
+    const count=taskBoxes.filter(x=>x.checked).length;gauge.value=count;status.textContent=count+' of '+taskBoxes.length+' complete.';
+   });
+   const paint=()=>{
+    for(const [i,node] of nodes.entries()){
+     const text=node.querySelector('[data-stage-state]');if(text)text.textContent=i<index?'Complete':i>index?'Waiting':failed?'Failed':'Current';
+    }
+    const name=nodes[index]?.querySelector('[data-stage-name]')?.textContent;
+    status.textContent=index>=nodes.length?(mode==='handoff-chain'?'All handoffs finished.':'All pipeline stages complete.'):
+       failed?name+' failed. Retry when ready.':name+' is current.';
+    if(step){step.disabled=index>=nodes.length;step.textContent=failed?'Retry current stage':mode==='handoff-chain'?'Accept and hand off':'Complete current stage';}
+    if(fail)fail.disabled=failed||index>=nodes.length;
+   };
+   step?.addEventListener('click',()=>{if(failed)failed=false;else index++;paint();});
+   fail?.addEventListener('click',()=>{failed=true;paint();});
+   this.querySelector('[data-reset]')?.addEventListener('click',()=>{index=0;failed=false;paint();});
+  }
+ }
+ if(!customElements.get('tui-elements-pipeline'))customElements.define('tui-elements-pipeline',WorkflowSpecimen);
+</script>

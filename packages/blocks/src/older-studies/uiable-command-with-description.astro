@@ -1,0 +1,10 @@
+---
+import CommandPalette from "../../../ui/src/components/CommandPalette.astro";
+import type { ComponentProps } from 'astro/types';
+const commands: ComponentProps<typeof CommandPalette>['commands']=[{"label": "Inspect component tree", "keywords": "hierarchy graph", "description": "Shows parents and children of this fixture.", "href": "#uiable-command-with-description-item-1"}, {"label": "Read runtime logs", "keywords": "events errors", "description": "Lists logged messages for the selected fixture.", "href": "#uiable-command-with-description-item-2"}, {"label": "Compare snapshots", "keywords": "diff expected", "description": "Highlights changes between two local renders.", "href": "#uiable-command-with-description-item-3"}];
+---
+<div class="tui-flow"><CommandPalette commands={commands} presentation="inline" label="Choose an analysis view" trigger="Open choose an analysis view"/>
+ <details class="border-t border-terminal-line pt-1"><summary class="cursor-pointer min-h-8">Local command destinations</summary><ul role="list" class="tui-flow">
+   {commands.filter(command=>!command.disabled).map(command=><li id={command.href.slice(1)} tabindex="-1">{command.label} fixture destination.</li>)}
+ </ul></details>
+</div>

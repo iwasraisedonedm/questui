@@ -1,0 +1,60 @@
+---
+const terminal=String('app-shell')==='embedded';
+const sections=[
+ ['Overview','Three captured tasks and one staged artifact.'],
+ ['Tasks','Check the catalog, inspect the latest artifact, and publish the verified fixture.'],
+ ['Artifacts','Present: build-info.txt and catalog-snapshot.json.'],
+ ['Settings','This pane contains local defaults, not an account.'],
+];
+---
+<tui-termcn-app-shell-demo class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Terminal Application Shell</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Use the local navigation to change the workspace view without navigating away from the specimen.</p>
+  {terminal?<>
+    <form data-line class="tui-inline-flow items-end">
+     <label class="grid min-w-0 gap-1">Fixture command<input name="command" maxlength="80" type="text" required class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2 font-mono"/></label>
+     <button type="submit" class="tui-action min-h-8 border border-terminal-control-line px-2">Run local fixture</button>
+    </form>
+    <p>Allowed fixture commands: <code>help</code>, <code>ls</code>, <code>pwd</code>, <code>cat build-info.txt</code>, and <code>clear</code>. No OS shell is connected.</p>
+    <pre data-output role="log" aria-label="Local terminal transcript" tabindex="0" class="max-h-48 min-w-0 overflow-auto border border-terminal-line p-2">Ready. Type help to list commands.</pre>
+  </>:<>
+   <div class="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+    <nav class="tui-frame tui-cell-inset tui-flow" aria-label="Workspace views">
+      {sections.map(([label,note],i)=><button data-view={i} data-title={label} data-note={note} aria-pressed={i===0} type="button" class="tui-action min-h-8 w-full border border-terminal-control-line px-2">{label}</button>)}
+    </nav>
+    <section class="tui-frame tui-cell-inset tui-flow" aria-label="Selected workspace view">
+      <h3 data-title class="tui-type-heading">Overview</h3><p data-note>Three captured tasks and one staged artifact.</p>
+    </section>
+   </div>
+   <p data-status role="status">Overview selected.</p>
+  </>}
+ </div>
+</tui-termcn-app-shell-demo>
+<script>
+ class TermShell extends HTMLElement{
+  connectedCallback(){
+   if(this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const form=this.querySelector<HTMLFormElement>('[data-line]');
+   const out=this.querySelector<HTMLElement>('[data-output]');
+   const fixture=new Map([['help','help, ls, pwd, cat build-info.txt, clear'],['ls','build-info.txt  catalog-snapshot.json'],['pwd','/fixture/archive'],['cat build-info.txt','status: verified\nartifacts: 2\nmode: local fixture']]);
+   form?.addEventListener('submit',event=>{
+    event.preventDefault();
+    const key=String(new FormData(form).get('command')??'').trim().replace(/\s+/g,' ');
+    if(!out||!key)return;
+    out.textContent=key==='clear'?'':((out.textContent??'').split('\n').slice(-24).join('\n')+'\n$ '+key+'\n'+(fixture.get(key)??'Unknown fixture command. Try help.'));
+    out.scrollTop=out.scrollHeight;
+    form.reset();
+   });
+   const buttons=[...this.querySelectorAll<HTMLButtonElement>('[data-view]')];
+   const title=this.querySelector('[data-title]:not([data-view])'),note=this.querySelector('[data-note]:not([data-view])'),status=this.querySelector('[data-status]');
+   for(const button of buttons)button.addEventListener('click',()=>{
+    if(!title||!note||!status)return;
+    for(const candidate of buttons)candidate.setAttribute('aria-pressed',String(button===candidate));
+    title.textContent=button.dataset.title??'';note.textContent=button.dataset.note??'';status.textContent=(button.dataset.title??'')+' selected.';
+   });
+  }
+ }
+ if(!customElements.get('tui-termcn-app-shell-demo'))customElements.define('tui-termcn-app-shell-demo',TermShell);
+</script>

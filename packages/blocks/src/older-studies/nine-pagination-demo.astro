@@ -1,0 +1,9 @@
+---
+import Pagination from "../../../ui/src/components/Pagination.astro";
+const stem='fixture-page-'+crypto.randomUUID()+'-'; const pages=Array.from({length:7},(_,i)=>i+1);
+---
+<div class="tui-flow pagination-study">{pages.map(n=><section id={stem+n} class="study-page tui-flow" data-default={n===3?'':undefined}>
+ <p role="status">Showing fixture page {n} of 7.</p>
+ <Pagination page={n} totalPages={7} hrefForPage={page=>"#"+stem+page} siblings={1} showLastPage={false} showDirectionLabels/>
+ </section>)}</div>
+<style>.study-page{display:none}.study-page:target,.pagination-study:not(:has(.study-page:target)) .study-page[data-default]{display:block}</style>

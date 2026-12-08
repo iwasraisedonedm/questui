@@ -1,0 +1,9 @@
+---
+import InputGroup from "../../../ui/src/components/InputGroup.astro";
+
+---
+<tui-study-group-chat-message class="block min-w-0 tui-flow"><form data-form class="tui-flow"><InputGroup label="Local note composer" stackAfter><textarea class="tui-control min-w-0 w-full tui-native-field" name="note" aria-label="Message text" rows="3" required></textarea><button type="submit" slot="after" class="tui-action min-h-8 border border-terminal-control-line px-2">Add local message</button></InputGroup></form><p role="status">No messages recorded.</p><ul role="list" class="tui-flow" data-log></ul></tui-study-group-chat-message>
+<script>
+class Demo extends HTMLElement{connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const form=this.querySelector<HTMLFormElement>('[data-form]'),log=this.querySelector('[data-log]'),status=this.querySelector('[role=status]');form?.addEventListener('submit',event=>{event.preventDefault();const text=String(new FormData(form).get('note')??'').trim();if(!text||!log||!status)return;const row=document.createElement('li');row.textContent=text;log.append(row);status.textContent='Local message added.';form.reset();});}}
+if(!customElements.get("tui-study-group-chat-message"))customElements.define("tui-study-group-chat-message",Demo);
+</script>

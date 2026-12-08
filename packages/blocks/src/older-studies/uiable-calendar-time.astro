@@ -1,0 +1,13 @@
+---
+import DatePicker from '../../../ui/src/components/DatePicker.astro';
+
+---
+<tui-study-calendar-time class="block tui-flow"><form data-fixture class="tui-flow"><DatePicker label="Local handoff date" name="day" value="2026-12-12" presentation="inline" showOutsideDays={false} required/><label class="grid gap-1">Fixture time <input type="time" required name="time" value="14:30" class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"/></label><button type="submit" class="tui-action min-h-8 border border-terminal-control-line px-2">Preview date and time</button></form><p data-status role="status">Ready to combine the selected local fields.</p></tui-study-calendar-time>
+<script>
+class CalendarTimeStudy extends HTMLElement{connectedCallback(){
+ const form=this.querySelector<HTMLFormElement>('[data-fixture]'),status=this.querySelector('[data-status]');
+ if(!form||!status||form.hasAttribute('data-ready'))return;form.setAttribute('data-ready','');
+ form.addEventListener('submit',event=>{event.preventDefault();const data=new FormData(form);status.textContent='Local preview: '+data.get('day')+' at '+data.get('time')+'.';});
+}}
+if(!customElements.get('tui-study-calendar-time'))customElements.define('tui-study-calendar-time',CalendarTimeStudy);
+</script>

@@ -1,0 +1,14 @@
+---
+import ActionList from "../../../ui/src/components/ActionList.astro";
+---
+<tui-study-checklist class="block tui-flow"><ActionList aria-label="Local checklist" role="list" appearance="plain" class="tui-flow "><li class="tui-flow tui-cell-inset wrap-anywhere "><label class="tui-inline-flow"><input type="checkbox" name="review-task" value="copy" aria-describedby="task-copy-detail"/>Review content</label><p id="task-copy-detail">Check that the copy matches the fixture.</p></li><li class="tui-flow tui-cell-inset wrap-anywhere "><label class="tui-inline-flow"><input type="checkbox" name="review-task" value="layout" aria-describedby="task-layout-detail"/>Review layout</label><p id="task-layout-detail">Check focus and reflow.</p></li><li class="tui-flow tui-cell-inset wrap-anywhere "><label class="tui-inline-flow"><input type="checkbox" name="review-task" value="report" aria-describedby="task-report-detail"/>Generate local report</label><p id="task-report-detail">This example does not send a report.</p></li></ActionList><p role="status" data-count>0 of 3 tasks selected.</p></tui-study-checklist>
+<script>
+class LocalChecklist extends HTMLElement{
+ connectedCallback(){
+  const report=this.querySelector('[data-count]');if(!report||this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+  const options=[...this.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+  this.addEventListener('change',()=>report.textContent=options.filter(option=>option.checked).length+' of '+options.length+' tasks selected.');
+ }
+}
+if(!customElements.get('tui-study-checklist'))customElements.define('tui-study-checklist',LocalChecklist);
+</script>

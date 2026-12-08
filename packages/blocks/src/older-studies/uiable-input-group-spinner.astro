@@ -1,0 +1,9 @@
+---
+import InputGroup from "../../../ui/src/components/InputGroup.astro";
+
+---
+<tui-study-group-spinner class="block min-w-0 tui-flow"><InputGroup label="Fixture validation" ><input aria-label="Fixture key" class="tui-control min-w-0 w-full tui-native-field" data-key value="sample-key"/><button type="button" data-verify slot="after" class="tui-action min-h-8 border border-terminal-control-line px-2">Validate</button></InputGroup><p role="status">Ready to check the local fixture.</p></tui-study-group-spinner>
+<script>
+class Demo extends HTMLElement{connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const button=this.querySelector<HTMLButtonElement>('[data-verify]'),status=this.querySelector('[role=status]'),key=this.querySelector<HTMLInputElement>('[data-key]');button?.addEventListener('click',()=>{if(!status||!key||button.disabled)return;button.disabled=true;status.textContent='Working…';status.setAttribute('aria-busy','true');const result=key.value==='sample-key';setTimeout(()=>{button.disabled=false;status.textContent=result?'Fixture validated.':'Unknown local fixture.';status.removeAttribute('aria-busy');},400);});}}
+if(!customElements.get("tui-study-group-spinner"))customElements.define("tui-study-group-spinner",Demo);
+</script>

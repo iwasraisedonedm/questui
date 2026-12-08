@@ -7,10 +7,7 @@ export const elementsRecipes = [
     "resource": "elements-agent-roster",
     "source": "https://www.tryelements.dev/r/agent-roster.json",
     "description": "Filter named agents by explicit state.",
-    "refs": [
-      "agent-roster",
-      "agent-status"
-    ]
+    "refs": ["agent-roster"]
   },
   {
     "slug": "agent-context",
@@ -19,25 +16,16 @@ export const elementsRecipes = [
     "resource": "elements-agent-context",
     "source": "https://www.tryelements.dev/r/agent-context.json",
     "description": "Filter and inspect structured workspace records.",
-    "refs": [
-      "agent-context",
-      "memory-viewer"
-    ]
+    "refs": ["agent-context"]
   },
   {
     "slug": "local-chat",
     "title": "Local Chat",
     "section": "AI",
     "resource": "elements-local-chat",
-    "source": "https://www.tryelements.dev/r/chat.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/local-chat.astro",
     "description": "Compose fixture messages with no model calls.",
-    "refs": [
-      "chat",
-      "chat-input",
-      "messages",
-      "message-bubble",
-      "suggested-actions"
-    ]
+    "refs": []
   },
   {
     "slug": "approval",
@@ -66,80 +54,54 @@ export const elementsRecipes = [
     "title": "Workflow Progress",
     "section": "AI",
     "resource": "elements-workflow",
-    "source": "https://www.tryelements.dev/r/pipeline.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/workflow.astro",
     "description": "Select completed steps and inspect handoff notes.",
-    "refs": [
-      "pipeline",
-      "plan",
-      "task-list",
-      "handoff-chain"
-    ]
+    "refs": []
   },
   {
     "slug": "model-controls",
     "title": "Model Controls",
     "section": "AI",
     "resource": "elements-model-controls",
-    "source": "https://www.tryelements.dev/r/model-info.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/model-controls.astro",
     "description": "Choose a fixture profile and adjust its temperature.",
-    "refs": [
-      "model-info",
-      "model-selector",
-      "temperature-slider"
-    ]
+    "refs": []
   },
   {
     "slug": "token-budget",
     "title": "Token Budget",
     "section": "AI",
     "resource": "elements-token-budget",
-    "source": "https://www.tryelements.dev/r/token-counter.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/token-budget.astro",
     "description": "Inspect exact usage and adjust an illustrative budget.",
-    "refs": [
-      "token-counter",
-      "token-viewer"
-    ]
+    "refs": []
   },
   {
     "slug": "trace-inspector",
     "title": "Trace Inspector",
     "section": "AI",
     "resource": "elements-trace-inspector",
-    "source": "https://www.tryelements.dev/r/latency-meter.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/trace-inspector.astro",
     "description": "Inspect a local request, route, response, and elapsed timing.",
-    "refs": [
-      "latency-meter",
-      "request-inspector",
-      "tool-call",
-      "tool-inspector",
-      "routing-indicator"
-    ]
+    "refs": []
   },
   {
     "slug": "activity-trace",
     "title": "Activity Trace",
     "section": "AI",
     "resource": "elements-activity-trace",
-    "source": "https://www.tryelements.dev/r/chain-of-thought.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/activity-trace.astro",
     "description": "Show public activity milestones and their references, not private reasoning.",
-    "refs": [
-      "chain-of-thought",
-      "reasoning",
-      "sources"
-    ]
+    "refs": []
   },
   {
     "slug": "stream-replay",
     "title": "Stream Replay",
     "section": "AI",
     "resource": "elements-stream-replay",
-    "source": "https://www.tryelements.dev/r/stream-debugger.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/stream-replay.astro",
     "description": "Step through deterministic local output without live AI.",
-    "refs": [
-      "stream-debugger",
-      "streaming-text",
-      "thinking-indicator"
-    ]
+    "refs": []
   },
   {
     "slug": "artifact",
@@ -148,10 +110,7 @@ export const elementsRecipes = [
     "resource": "elements-artifact",
     "source": "https://www.tryelements.dev/r/artifact.json",
     "description": "Inspect and copy an original release-note fixture.",
-    "refs": [
-      "artifact",
-      "response-actions"
-    ]
+    "refs": ["artifact"]
   },
   {
     "slug": "guardrail-review",
@@ -169,12 +128,9 @@ export const elementsRecipes = [
     "title": "Text Diff",
     "section": "Dev tools",
     "resource": "elements-text-diff",
-    "source": "https://www.tryelements.dev/r/code-diff-viewer.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/text-diff.astro",
     "description": "Compare before and after with explicit addition and removal marks.",
-    "refs": [
-      "code-diff-viewer",
-      "prompt-diff"
-    ]
+    "refs": []
   },
   {
     "slug": "response-viewer",
@@ -203,12 +159,9 @@ export const elementsRecipes = [
     "title": "Schema Tree",
     "section": "Dev tools",
     "resource": "elements-schema-tree",
-    "source": "https://www.tryelements.dev/r/json-viewer.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/schema-tree.astro",
     "description": "Expand required fields, nested properties, and exact fixture values.",
-    "refs": [
-      "json-viewer",
-      "schema-viewer"
-    ]
+    "refs": []
   },
   {
     "slug": "error-recovery",
@@ -226,51 +179,36 @@ export const elementsRecipes = [
     "title": "Repository Summary",
     "section": "GitHub",
     "resource": "elements-repo-summary",
-    "source": "https://www.tryelements.dev/r/github-profile-card.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/repo-summary.astro",
     "description": "Present repository facts and a text-first language breakdown.",
-    "refs": [
-      "github-profile-card",
-      "github-repo-card",
-      "github-languages"
-    ]
+    "refs": []
   },
   {
     "slug": "contributions",
     "title": "Contributions",
     "section": "GitHub",
     "resource": "elements-contributions",
-    "source": "https://www.tryelements.dev/r/github-activity-calendar.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/contributions.astro",
     "description": "Read exact daily counts in a compact workweek heatmap.",
-    "refs": [
-      "github-activity-calendar",
-      "github-contributions"
-    ]
+    "refs": []
   },
   {
     "slug": "identity-console",
     "title": "Identity Console",
     "section": "Identity",
     "resource": "elements-identity-console",
-    "source": "https://www.tryelements.dev/r/clerk-org-switcher.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/identity-console.astro",
     "description": "Switch fixture workspaces and inspect their role and profile.",
-    "refs": [
-      "clerk-org-switcher",
-      "clerk-user-button"
-    ]
+    "refs": []
   },
   {
     "slug": "file-intake",
     "title": "File Intake",
     "section": "Files",
     "resource": "elements-file-intake",
-    "source": "https://www.tryelements.dev/r/uploadthing-button.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/file-intake.astro",
     "description": "Pick, drop, or paste files to validate locally; nothing uploads.",
-    "refs": [
-      "uploadthing-button",
-      "uploadthing-dropzone",
-      "uploadthing-paste",
-      "uploadthing-progress"
-    ]
+    "refs": []
   },
   {
     "slug": "file-card",
@@ -288,12 +226,9 @@ export const elementsRecipes = [
     "title": "Quota and Cache",
     "section": "Infrastructure",
     "resource": "elements-quota-meter",
-    "source": "https://www.tryelements.dev/r/upstash-ratelimit.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/quota-meter.astro",
     "description": "Simulate consuming a bounded quota and resetting a cache.",
-    "refs": [
-      "upstash-ratelimit",
-      "upstash-cache-badge"
-    ]
+    "refs": []
   },
   {
     "slug": "local-counter",
@@ -322,12 +257,9 @@ export const elementsRecipes = [
     "title": "Pricing and Subscription",
     "section": "Billing",
     "resource": "elements-pricing",
-    "source": "https://www.tryelements.dev/r/polar-pricing-card.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/pricing.astro",
     "description": "Compare billing periods without a checkout or payment.",
-    "refs": [
-      "polar-pricing-card",
-      "polar-subscription-badge"
-    ]
+    "refs": []
   },
   {
     "slug": "license-display",
@@ -356,17 +288,9 @@ export const elementsRecipes = [
     "title": "Motion Panel",
     "section": "Motion",
     "resource": "elements-motion-panel",
-    "source": "https://www.tryelements.dev/r/loader-cli-spinner.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/motion-panel.astro",
     "description": "Inspect bounded motion frames without flashing or automatic playback.",
-    "refs": [
-      "loader-cli-spinner",
-      "loader-dot-matrix",
-      "loader-signal-bars",
-      "loader-terminal-decode",
-      "thinking-indicator",
-      "text-shimmer",
-      "typewriter"
-    ]
+    "refs": []
   },
   {
     "slug": "theme-preview",
@@ -417,26 +341,18 @@ export const elementsRecipes = [
     "title": "Sound Board",
     "section": "Audio",
     "resource": "elements-sound-board",
-    "source": "https://www.tryelements.dev/r/sfx-ui.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/sound-board.astro",
     "description": "Play three original synthesized cues on request; nothing autoplays.",
-    "refs": [
-      "sfx-ui",
-      "sfx-click",
-      "sfx-error",
-      "sfx-success"
-    ]
+    "refs": []
   },
   {
     "slug": "image-contact-sheet",
     "title": "Image Contact Sheet",
     "section": "Files",
     "resource": "elements-image-contact-sheet",
-    "source": "https://www.tryelements.dev/r/uploadthing-image-grid.json",
+    "source": "https://github.com/iwasraisedonedm/quesTUI/blob/main/packages/blocks/src/elements/image-contact-sheet.astro",
     "description": "Choose a local image to preview and clear it without uploading.",
-    "refs": [
-      "uploadthing-image-grid",
-      "uploadthing-avatar"
-    ]
+    "refs": []
   },
   {
     "slug": "revenue-ledger",
@@ -617,4 +533,186 @@ export const elementsRecipes = [
   {"slug": "sentry-logo", "title": "Sentry Terminal Symbol", "section": "Infrastructure and tooling symbols", "resource": "elements-sentry-logo", "source": "https://www.tryelements.dev/r/sentry-logo.json", "description": "Original terminal pictogram for Exceptions and error tracing. This is not official logo artwork.", "refs": ["sentry-logo"]},
   {"slug": "cloud-infrastructure", "title": "Cloud Infrastructure Symbol Index", "section": "Infrastructure and tooling symbols", "resource": "elements-cloud-infrastructure", "source": "https://www.tryelements.dev/r/cloud-infrastructure.json", "description": "An original searchable terminal symbol collection with a monochrome option.", "refs": ["cloud-infrastructure"]},
   {"slug": "developer-tools", "title": "Developer Tooling Symbol Index", "section": "Infrastructure and tooling symbols", "resource": "elements-developer-tools", "source": "https://www.tryelements.dev/r/developer-tools.json", "description": "An original searchable terminal symbol collection with a monochrome option.", "refs": ["developer-tools"]},
+  {"slug": "anthropic-logo", "title": "Anthropic Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-anthropic-logo", "source": "https://www.tryelements.dev/r/anthropic-logo.json", "description": "Original terminal pictogram for Language-model research and services. This is not official logo artwork.", "refs": ["anthropic-logo"]},
+  {"slug": "cohere-logo", "title": "Cohere Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-cohere-logo", "source": "https://www.tryelements.dev/r/cohere-logo.json", "description": "Original terminal pictogram for Search and language embedding models. This is not official logo artwork.", "refs": ["cohere-logo"]},
+  {"slug": "gemini-logo", "title": "Gemini Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-gemini-logo", "source": "https://www.tryelements.dev/r/gemini-logo.json", "description": "Original terminal pictogram for Multimodal model suite. This is not official logo artwork.", "refs": ["gemini-logo"]},
+  {"slug": "grok-logo", "title": "Grok Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-grok-logo", "source": "https://www.tryelements.dev/r/grok-logo.json", "description": "Original terminal pictogram for Conversational model service. This is not official logo artwork.", "refs": ["grok-logo"]},
+  {"slug": "deepseek-logo", "title": "DeepSeek Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-deepseek-logo", "source": "https://www.tryelements.dev/r/deepseek-logo.json", "description": "Original terminal pictogram for Reasoning and generation models. This is not official logo artwork.", "refs": ["deepseek-logo"]},
+  {"slug": "kimi-logo", "title": "Kimi Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-kimi-logo", "source": "https://www.tryelements.dev/r/kimi-logo.json", "description": "Original terminal pictogram for Long-context conversation models. This is not official logo artwork.", "refs": ["kimi-logo"]},
+  {"slug": "hugging-face-logo", "title": "Hugging Face Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-hugging-face-logo", "source": "https://www.tryelements.dev/r/hugging-face-logo.json", "description": "Original terminal pictogram for Model hub and datasets. This is not official logo artwork.", "refs": ["hugging-face-logo"]},
+  {"slug": "codex-logo", "title": "Codex Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-codex-logo", "source": "https://www.tryelements.dev/r/codex-logo.json", "description": "Original terminal pictogram for Code generation and repository workflows. This is not official logo artwork.", "refs": ["codex-logo"]},
+  {"slug": "claude-code-logo", "title": "Claude Code Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-claude-code-logo", "source": "https://www.tryelements.dev/r/claude-code-logo.json", "description": "Original terminal pictogram for Interactive coding sessions. This is not official logo artwork.", "refs": ["claude-code-logo"]},
+  {"slug": "cursor-logo", "title": "Cursor Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-cursor-logo", "source": "https://www.tryelements.dev/r/cursor-logo.json", "description": "Original terminal pictogram for Code editor with model assistance. This is not official logo artwork.", "refs": ["cursor-logo"]},
+  {"slug": "github-copilot-logo", "title": "GitHub Copilot Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-github-copilot-logo", "source": "https://www.tryelements.dev/r/github-copilot-logo.json", "description": "Original terminal pictogram for Inline code suggestions. This is not official logo artwork.", "refs": ["github-copilot-logo"]},
+  {"slug": "continue-logo", "title": "Continue Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-continue-logo", "source": "https://www.tryelements.dev/r/continue-logo.json", "description": "Original terminal pictogram for Open editor assistant workflows. This is not official logo artwork.", "refs": ["continue-logo"]},
+  {"slug": "cline-logo", "title": "Cline Terminal Symbol", "section": "Model and coding tool symbols", "resource": "elements-cline-logo", "source": "https://www.tryelements.dev/r/cline-logo.json", "description": "Original terminal pictogram for Coding task and file review. This is not official logo artwork.", "refs": ["cline-logo"]},
+  {"slug": "ai-services", "title": "Model Services Symbol Index", "section": "Model and coding tool symbols", "resource": "elements-ai-services", "source": "https://www.tryelements.dev/r/ai-services.json", "description": "An original searchable terminal symbol collection with a monochrome option.", "refs": ["ai-services"]},
+  {"slug": "agentic-coding", "title": "Coding Tools Symbol Index", "section": "Model and coding tool symbols", "resource": "elements-agentic-coding", "source": "https://www.tryelements.dev/r/agentic-coding.json", "description": "An original searchable terminal symbol collection with a monochrome option.", "refs": ["agentic-coding"]},
+  {"slug": "twitter-logo", "title": "X Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-twitter-logo", "source": "https://www.tryelements.dev/r/twitter-logo.json", "description": "Original terminal pictogram for Public short-form conversations. This is not official logo artwork.", "refs": ["twitter-logo"]},
+  {"slug": "threads-logo", "title": "Threads Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-threads-logo", "source": "https://www.tryelements.dev/r/threads-logo.json", "description": "Original terminal pictogram for Threaded text discussions. This is not official logo artwork.", "refs": ["threads-logo"]},
+  {"slug": "instagram-logo", "title": "Instagram Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-instagram-logo", "source": "https://www.tryelements.dev/r/instagram-logo.json", "description": "Original terminal pictogram for Share image posts. This is not official logo artwork.", "refs": ["instagram-logo"]},
+  {"slug": "linkedin-logo", "title": "LinkedIn Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-linkedin-logo", "source": "https://www.tryelements.dev/r/linkedin-logo.json", "description": "Original terminal pictogram for Professional profile network. This is not official logo artwork.", "refs": ["linkedin-logo"]},
+  {"slug": "discord-logo", "title": "Discord Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-discord-logo", "source": "https://www.tryelements.dev/r/discord-logo.json", "description": "Original terminal pictogram for Community chat and voice rooms. This is not official logo artwork.", "refs": ["discord-logo"]},
+  {"slug": "slack-logo", "title": "Slack Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-slack-logo", "source": "https://www.tryelements.dev/r/slack-logo.json", "description": "Original terminal pictogram for Team messaging channels. This is not official logo artwork.", "refs": ["slack-logo"]},
+  {"slug": "twitch-logo", "title": "Twitch Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-twitch-logo", "source": "https://www.tryelements.dev/r/twitch-logo.json", "description": "Original terminal pictogram for Live streaming and viewer chat. This is not official logo artwork.", "refs": ["twitch-logo"]},
+  {"slug": "spotify-logo", "title": "Spotify Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-spotify-logo", "source": "https://www.tryelements.dev/r/spotify-logo.json", "description": "Original terminal pictogram for Audio playlists and discovery. This is not official logo artwork.", "refs": ["spotify-logo"]},
+  {"slug": "apple-logo", "title": "Apple Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-apple-logo", "source": "https://www.tryelements.dev/r/apple-logo.json", "description": "Original terminal pictogram for Desktop and mobile platform. This is not official logo artwork.", "refs": ["apple-logo"]},
+  {"slug": "google-logo", "title": "Google Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-google-logo", "source": "https://www.tryelements.dev/r/google-logo.json", "description": "Original terminal pictogram for Web search and information services. This is not official logo artwork.", "refs": ["google-logo"]},
+  {"slug": "microsoft-logo", "title": "Microsoft Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-microsoft-logo", "source": "https://www.tryelements.dev/r/microsoft-logo.json", "description": "Original terminal pictogram for Desktop platform and workspace software. This is not official logo artwork.", "refs": ["microsoft-logo"]},
+  {"slug": "meta-logo", "title": "Meta Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-meta-logo", "source": "https://www.tryelements.dev/r/meta-logo.json", "description": "Original terminal pictogram for Social platforms and spatial products. This is not official logo artwork.", "refs": ["meta-logo"]},
+  {"slug": "nvidia-logo", "title": "NVIDIA Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-nvidia-logo", "source": "https://www.tryelements.dev/r/nvidia-logo.json", "description": "Original terminal pictogram for Graphics and compute accelerators. This is not official logo artwork.", "refs": ["nvidia-logo"]},
+  {"slug": "bytedance-logo", "title": "ByteDance Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-bytedance-logo", "source": "https://www.tryelements.dev/r/bytedance-logo.json", "description": "Original terminal pictogram for Media platforms and recommendation systems. This is not official logo artwork.", "refs": ["bytedance-logo"]},
+  {"slug": "payload-logo", "title": "Payload Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-payload-logo", "source": "https://www.tryelements.dev/r/payload-logo.json", "description": "Original terminal pictogram for Content publishing and editing. This is not official logo artwork.", "refs": ["payload-logo"]},
+  {"slug": "expo-logo", "title": "Expo Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-expo-logo", "source": "https://www.tryelements.dev/r/expo-logo.json", "description": "Original terminal pictogram for Build and test mobile apps. This is not official logo artwork.", "refs": ["expo-logo"]},
+  {"slug": "svelte-logo", "title": "Svelte Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-svelte-logo", "source": "https://www.tryelements.dev/r/svelte-logo.json", "description": "Original terminal pictogram for Compile interactive web interfaces. This is not official logo artwork.", "refs": ["svelte-logo"]},
+  {"slug": "vuejs-logo", "title": "Vue Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-vuejs-logo", "source": "https://www.tryelements.dev/r/vuejs-logo.json", "description": "Original terminal pictogram for Build user interfaces. This is not official logo artwork.", "refs": ["vuejs-logo"]},
+  {"slug": "react-logo", "title": "React Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-react-logo", "source": "https://www.tryelements.dev/r/react-logo.json", "description": "Original terminal pictogram for User interface component runtime. This is not official logo artwork.", "refs": ["react-logo"]},
+  {"slug": "astro-logo", "title": "Astro Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-astro-logo", "source": "https://www.tryelements.dev/r/astro-logo.json", "description": "Original terminal pictogram for Static-first website framework. This is not official logo artwork.", "refs": ["astro-logo"]},
+  {"slug": "nextjs-logo", "title": "Next.js Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-nextjs-logo", "source": "https://www.tryelements.dev/r/nextjs-logo.json", "description": "Original terminal pictogram for Route-based web framework. This is not official logo artwork.", "refs": ["nextjs-logo"]},
+  {"slug": "nodejs-logo", "title": "Node.js Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-nodejs-logo", "source": "https://www.tryelements.dev/r/nodejs-logo.json", "description": "Original terminal pictogram for Server-side JavaScript execution. This is not official logo artwork.", "refs": ["nodejs-logo"]},
+  {"slug": "tailwindcss-logo", "title": "Tailwind CSS Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-tailwindcss-logo", "source": "https://www.tryelements.dev/r/tailwindcss-logo.json", "description": "Original terminal pictogram for Utility styles for interface layout. This is not official logo artwork.", "refs": ["tailwindcss-logo"]},
+  {"slug": "spring-boot-logo", "title": "Spring Boot Terminal Symbol", "section": "Social and technology platform symbols", "resource": "elements-spring-boot-logo", "source": "https://www.tryelements.dev/r/spring-boot-logo.json", "description": "Original terminal pictogram for Server-side application framework. This is not official logo artwork.", "refs": ["spring-boot-logo"]},
+  {"slug": "social-media", "title": "Social Platform Symbol Index", "section": "Social and technology platform symbols", "resource": "elements-social-media", "source": "https://www.tryelements.dev/r/social-media.json", "description": "An original searchable terminal symbol collection with a monochrome option.", "refs": ["social-media"]},
+  {"slug": "tech-giants", "title": "Technology Platform Symbol Index", "section": "Social and technology platform symbols", "resource": "elements-tech-giants", "source": "https://www.tryelements.dev/r/tech-giants.json", "description": "An original searchable terminal symbol collection with a monochrome option.", "refs": ["tech-giants"]},
+  {"slug": "plan", "title": "Editable Release Plan", "section": "Local workflow patterns", "resource": "elements-plan", "source": "https://www.tryelements.dev/r/plan.json", "description": "Add, remove, and reorder genuinely editable local release steps.", "refs": ["plan"]},
+  {"slug": "task-list", "title": "Terminal Task List", "section": "Local workflow patterns", "resource": "elements-task-list", "source": "https://www.tryelements.dev/r/task-list.json", "description": "Check separate tasks and get their actual completion count.", "refs": ["task-list"]},
+  {"slug": "pipeline", "title": "Release Pipeline Demo", "section": "Local workflow patterns", "resource": "elements-pipeline", "source": "https://www.tryelements.dev/r/pipeline.json", "description": "Move through sequential stages or simulate and retry a failed stage locally.", "refs": ["pipeline"]},
+  {"slug": "handoff-chain", "title": "Handoff Chain", "section": "Local workflow patterns", "resource": "elements-handoff-chain", "source": "https://www.tryelements.dev/r/handoff-chain.json", "description": "Accept a role-owned handoff, then move the same fixture to its next owner.", "refs": ["handoff-chain"]},
+  {"slug": "loader-cli-spinner", "title": "CLI Spinner", "section": "Original motion and status patterns", "resource": "elements-loader-cli-spinner", "source": "https://www.tryelements.dev/r/loader-cli-spinner.json", "description": "Start a real local spinner and stop it before completion if desired.", "refs": ["loader-cli-spinner"]},
+  {"slug": "loader-dot-matrix", "title": "Dot-Matrix Loader", "section": "Original motion and status patterns", "resource": "elements-loader-dot-matrix", "source": "https://www.tryelements.dev/r/loader-dot-matrix.json", "description": "Render a genuine original pixel pattern, with a brief optional pulse.", "refs": ["loader-dot-matrix"]},
+  {"slug": "loader-signal-bars", "title": "Signal-Bars Loader", "section": "Original motion and status patterns", "resource": "elements-loader-signal-bars", "source": "https://www.tryelements.dev/r/loader-signal-bars.json", "description": "Use distinct bar lengths as a static pattern and pulse their wave in sequence.", "refs": ["loader-signal-bars"]},
+  {"slug": "loader-terminal-decode", "title": "Terminal Decode", "section": "Original motion and status patterns", "resource": "elements-loader-terminal-decode", "source": "https://www.tryelements.dev/r/loader-terminal-decode.json", "description": "Resolve a synthetic scrambled line into its final local text.", "refs": ["loader-terminal-decode"]},
+  {"slug": "text-shimmer", "title": "Text Shimmer", "section": "Original motion and status patterns", "resource": "elements-text-shimmer", "source": "https://www.tryelements.dev/r/text-shimmer.json", "description": "Give a readable status a short optional highlight without concealing its meaning.", "refs": ["text-shimmer"]},
+  {"slug": "typewriter", "title": "Terminal Typewriter", "section": "Original motion and status patterns", "resource": "elements-typewriter", "source": "https://www.tryelements.dev/r/typewriter.json", "description": "Reveal a fixed sample one character at a time; the settled message is announced once.", "refs": ["typewriter"]},
+  {"slug": "chat", "title": "Browser-local Chat", "section": "Browser-local conversation", "resource": "elements-chat", "source": "https://www.tryelements.dev/r/chat.json", "description": "A real local composer adds to a transcript and generates an explicitly simulated reply.", "refs": ["chat"]},
+  {"slug": "chat-input", "title": "Chat Draft Input", "section": "Browser-local conversation", "resource": "elements-chat-input", "source": "https://www.tryelements.dev/r/chat-input.json", "description": "Compose a draft and save it with a button or keyboard shortcut, without sending it anywhere.", "refs": ["chat-input"]},
+  {"slug": "message-bubble", "title": "Message Bubble", "section": "Browser-local conversation", "resource": "elements-message-bubble", "source": "https://www.tryelements.dev/r/message-bubble.json", "description": "Read a labeled message with time metadata and an actual copy button.", "refs": ["message-bubble"]},
+  {"slug": "messages", "title": "Filterable Message List", "section": "Browser-local conversation", "resource": "elements-messages", "source": "https://www.tryelements.dev/r/messages.json", "description": "Filter a real local conversation by speaker while preserving its original order.", "refs": ["messages"]},
+  {"slug": "suggested-actions", "title": "Suggested Draft Actions", "section": "Browser-local conversation", "resource": "elements-suggested-actions", "source": "https://www.tryelements.dev/r/suggested-actions.json", "description": "Choose a suggested prompt to populate the draft. It remains editable and nothing is sent.", "refs": ["suggested-actions"]},
+  {"slug": "token-counter", "title": "Estimated Text Unit Counter", "section": "Local data and metrics", "resource": "elements-token-counter", "source": "https://www.tryelements.dev/r/token-counter.json", "description": "Count exactly the local regex text units and distinguish them from real model tokens.", "refs": ["token-counter"]},
+  {"slug": "token-viewer", "title": "Text Unit Viewer", "section": "Local data and metrics", "resource": "elements-token-viewer", "source": "https://www.tryelements.dev/r/token-viewer.json", "description": "Inspect the ordered segments of the local sample instead of only reporting its estimate.", "refs": ["token-viewer"]},
+  {"slug": "json-viewer", "title": "Interactive JSON Viewer", "section": "Local data and metrics", "resource": "elements-json-viewer", "source": "https://www.tryelements.dev/r/json-viewer.json", "description": "Validate and expand real pasted JSON locally with bounded output.", "refs": ["json-viewer"]},
+  {"slug": "schema-viewer", "title": "JSON Schema Properties", "section": "Local data and metrics", "resource": "elements-schema-viewer", "source": "https://www.tryelements.dev/r/schema-viewer.json", "description": "Read property descriptors and required flags from a real local schema.", "refs": ["schema-viewer"]},
+  {"slug": "upstash-cache-badge", "title": "Cache Hit Badge", "section": "Local data and metrics", "resource": "elements-upstash-cache-badge", "source": "https://www.tryelements.dev/r/upstash-cache-badge.json", "description": "Record local hit and miss events and show their calculated ratio. No provider connection.", "refs": ["upstash-cache-badge"]},
+  {"slug": "upstash-ratelimit", "title": "Rate Limit Fixture", "section": "Local data and metrics", "resource": "elements-upstash-ratelimit", "source": "https://www.tryelements.dev/r/upstash-ratelimit.json", "description": "Consume or reset five model fixture tokens locally without making any requests.", "refs": ["upstash-ratelimit"]},
+  {"slug": "model-selector", "title": "Model Selector", "section": "Local agent and model UI", "resource": "elements-model-selector", "source": "https://www.tryelements.dev/r/model-selector.json", "description": "Select a fictional model and update the precise local metadata, with no requests.", "refs": ["model-selector"]},
+  {"slug": "model-info", "title": "Model Information", "section": "Local agent and model UI", "resource": "elements-model-info", "source": "https://www.tryelements.dev/r/model-info.json", "description": "Read a local model capability card and expand the notes.", "refs": ["model-info"]},
+  {"slug": "temperature-slider", "title": "Temperature Slider", "section": "Local agent and model UI", "resource": "elements-temperature-slider", "source": "https://www.tryelements.dev/r/temperature-slider.json", "description": "Set the fixture sampling value with the native slider or with three tested presets.", "refs": ["temperature-slider"]},
+  {"slug": "memory-viewer", "title": "Memory Fixture Viewer", "section": "Local agent and model UI", "resource": "elements-memory-viewer", "source": "https://www.tryelements.dev/r/memory-viewer.json", "description": "Filter original fictional memory records by scope or contents.", "refs": ["memory-viewer"]},
+  {"slug": "agent-status", "title": "Agent Status Panel", "section": "Local agent and model UI", "resource": "elements-agent-status", "source": "https://www.tryelements.dev/r/agent-status.json", "description": "Inspect locally labeled roles and filter to those actively available.", "refs": ["agent-status"]},
+  {"slug": "github-languages", "title": "Repository Language Mix", "section": "Repository and activity fixtures", "resource": "elements-github-languages", "source": "https://www.tryelements.dev/r/github-languages.json", "description": "Calculate the share of four languages from original sample totals.", "refs": ["github-languages"]},
+  {"slug": "github-profile-card", "title": "Contributor Profile Card", "section": "Repository and activity fixtures", "resource": "elements-github-profile-card", "source": "https://www.tryelements.dev/r/github-profile-card.json", "description": "Read a fictional profile and expand its corresponding local metadata.", "refs": ["github-profile-card"]},
+  {"slug": "github-repo-card", "title": "Repository Metadata Card", "section": "Repository and activity fixtures", "resource": "elements-github-repo-card", "source": "https://www.tryelements.dev/r/github-repo-card.json", "description": "Browse projected repository metrics and open documentation in the original local example.", "refs": ["github-repo-card"]},
+  {"slug": "github-activity-calendar", "title": "Activity Calendar", "section": "Repository and activity fixtures", "resource": "elements-github-activity-calendar", "source": "https://www.tryelements.dev/r/github-activity-calendar.json", "description": "Inspect an actual localized day and its original contribution count.", "refs": ["github-activity-calendar"]},
+  {"slug": "github-contributions", "title": "Contribution History", "section": "Repository and activity fixtures", "resource": "elements-github-contributions", "source": "https://www.tryelements.dev/r/github-contributions.json", "description": "Compare active and inactive days and see the calculated total for the local date range.", "refs": ["github-contributions"]},
+  {"slug": "uploadthing-button", "title": "Choose a Local File", "section": "Local file behaviors", "resource": "elements-uploadthing-button", "source": "https://www.tryelements.dev/r/uploadthing-button.json", "description": "Use an operable native file chooser and inspect the selected file locally.", "refs": ["uploadthing-button"]},
+  {"slug": "uploadthing-dropzone", "title": "Local File Dropzone", "section": "Local file behaviors", "resource": "elements-uploadthing-dropzone", "source": "https://www.tryelements.dev/r/uploadthing-dropzone.json", "description": "Drop an actual file or use the equivalent native chooser.", "refs": ["uploadthing-dropzone"]},
+  {"slug": "uploadthing-paste", "title": "Paste a Local File", "section": "Local file behaviors", "resource": "elements-uploadthing-paste", "source": "https://www.tryelements.dev/r/uploadthing-paste.json", "description": "Paste a file into the explicit focus target, without reading text or sending it anywhere.", "refs": ["uploadthing-paste"]},
+  {"slug": "uploadthing-progress", "title": "Local File Reading Progress", "section": "Local file behaviors", "resource": "elements-uploadthing-progress", "source": "https://www.tryelements.dev/r/uploadthing-progress.json", "description": "Read the actual stream locally and show measured progress, with cancel support.", "refs": ["uploadthing-progress"]},
+  {"slug": "sfx-click", "title": "Click Tone", "section": "Local sound behaviors", "resource": "elements-sfx-click", "source": "https://www.tryelements.dev/r/sfx-click.json", "description": "Play one short synthesized tone after an explicit user action.", "refs": ["sfx-click"]},
+  {"slug": "sfx-error", "title": "Error Tone", "section": "Local sound behaviors", "resource": "elements-sfx-error", "source": "https://www.tryelements.dev/r/sfx-error.json", "description": "Generate two descending notes, with local volume and mute controls.", "refs": ["sfx-error"]},
+  {"slug": "sfx-success", "title": "Success Tone", "section": "Local sound behaviors", "resource": "elements-sfx-success", "source": "https://www.tryelements.dev/r/sfx-success.json", "description": "Generate a rising three-note signal without using a downloaded sample.", "refs": ["sfx-success"]},
+  {"slug": "sfx-ui", "title": "Interface Sound Board", "section": "Local sound behaviors", "resource": "elements-sfx-ui", "source": "https://www.tryelements.dev/r/sfx-ui.json", "description": "Choose among the click, error and success tone patterns. No audio autoplays.", "refs": ["sfx-ui"]},
+  {"slug": "code-diff-viewer", "title": "Local Code Diff", "section": "Local comparisons", "resource": "elements-code-diff-viewer", "source": "https://www.tryelements.dev/r/code-diff-viewer.json", "description": "An actual bounded line comparison over original example code. Inputs are displayed as text and never executed.", "refs": ["code-diff-viewer"]},
+  {"slug": "prompt-diff", "title": "Local Draft Diff", "section": "Local comparisons", "resource": "elements-prompt-diff", "source": "https://www.tryelements.dev/r/prompt-diff.json", "description": "Compare the exact wording of two original dummy prompts without sending them anywhere.", "refs": ["prompt-diff"]},
+  {"slug": "latency-meter", "title": "Latency Meter", "section": "Local processing traces", "resource": "elements-latency-meter", "source": "https://www.tryelements.dev/r/latency-meter.json", "description": "Change the measured fixture stage and inspect its real elapsed value against the limit.", "refs": ["latency-meter"]},
+  {"slug": "request-inspector", "title": "Request Inspector", "section": "Local processing traces", "resource": "elements-request-inspector", "source": "https://www.tryelements.dev/r/request-inspector.json", "description": "Read the method, headers and response of a clearly labeled local capture.", "refs": ["request-inspector"]},
+  {"slug": "routing-indicator", "title": "Routing Indicator", "section": "Local processing traces", "resource": "elements-routing-indicator", "source": "https://www.tryelements.dev/r/routing-indicator.json", "description": "Change the local route and see the actual selected destination record.", "refs": ["routing-indicator"]},
+  {"slug": "tool-call", "title": "Local Tool Call Fixture", "section": "Local processing traces", "resource": "elements-tool-call", "source": "https://www.tryelements.dev/r/tool-call.json", "description": "Activate an explicit local simulation and see its structured completion data.", "refs": ["tool-call"]},
+  {"slug": "tool-inspector", "title": "Tool Input and Result Inspector", "section": "Local processing traces", "resource": "elements-tool-inspector", "source": "https://www.tryelements.dev/r/tool-inspector.json", "description": "Inspect the original fixture input or result fields without executing any tool.", "refs": ["tool-inspector"]},
+  {"slug": "chain-of-thought", "title": "Public Activity Steps", "section": "Local activity and streaming", "resource": "elements-chain-of-thought", "source": "https://www.tryelements.dev/r/chain-of-thought.json", "description": "Read an authored public sequence of fixture events. No model chain of thought is shown.", "refs": ["chain-of-thought"]},
+  {"slug": "reasoning", "title": "Review Rationale", "section": "Local activity and streaming", "resource": "elements-reasoning", "source": "https://www.tryelements.dev/r/reasoning.json", "description": "Expand each explicitly authored reason for a local verification choice.", "refs": ["reasoning"]},
+  {"slug": "sources", "title": "Filterable Source Notes", "section": "Local activity and streaming", "resource": "elements-sources", "source": "https://www.tryelements.dev/r/sources.json", "description": "Filter original evidence summaries by their real fixture category.", "refs": ["sources"]},
+  {"slug": "stream-debugger", "title": "Local Chunk Debugger", "section": "Local activity and streaming", "resource": "elements-stream-debugger", "source": "https://www.tryelements.dev/r/stream-debugger.json", "description": "Inspect the actual ordered stream chunks and pause or reset the browser-local replay.", "refs": ["stream-debugger"]},
+  {"slug": "streaming-text", "title": "Browser-local Streaming Text", "section": "Local activity and streaming", "resource": "elements-streaming-text", "source": "https://www.tryelements.dev/r/streaming-text.json", "description": "Render a real local sequence progressively without calling a model or external service.", "refs": ["streaming-text"]},
+  {"slug": "thinking-indicator", "title": "Pending Sample Indicator", "section": "Local activity and streaming", "resource": "elements-thinking-indicator", "source": "https://www.tryelements.dev/r/thinking-indicator.json", "description": "Show real local pending, paused and ready states without exposing any private reasoning.", "refs": ["thinking-indicator"]},
+  {"slug": "clerk-user-button", "title": "Fixture User Menu", "section": "Local host-facing controls", "resource": "elements-clerk-user-button", "source": "https://www.tryelements.dev/r/clerk-user-button.json", "description": "Open the local account menu and end its simulated session without changing any real account.", "refs": ["clerk-user-button"]},
+  {"slug": "clerk-org-switcher", "title": "Workspace Switcher", "section": "Local host-facing controls", "resource": "elements-clerk-org-switcher", "source": "https://www.tryelements.dev/r/clerk-org-switcher.json", "description": "Choose among three fictional workspaces and update the actual local role display.", "refs": ["clerk-org-switcher"]},
+  {"slug": "polar-pricing-card", "title": "Fixture Pricing Card", "section": "Local host-facing controls", "resource": "elements-polar-pricing-card", "source": "https://www.tryelements.dev/r/polar-pricing-card.json", "description": "Change the shown original example tier, cost and features without initiating a purchase.", "refs": ["polar-pricing-card"]},
+  {"slug": "polar-subscription-badge", "title": "Fixture Subscription Badge", "section": "Local host-facing controls", "resource": "elements-polar-subscription-badge", "source": "https://www.tryelements.dev/r/polar-subscription-badge.json", "description": "Use a real state picker to update a local status label without a billing integration.", "refs": ["polar-subscription-badge"]},
+  {"slug": "uploadthing-avatar", "title": "Local Avatar Preview", "section": "Local host-facing controls", "resource": "elements-uploadthing-avatar", "source": "https://www.tryelements.dev/r/uploadthing-avatar.json", "description": "Preview one actual PNG, JPEG or WebP using the browser without sending it anywhere.", "refs": ["uploadthing-avatar"]},
+  {"slug": "uploadthing-image-grid", "title": "Local Image Grid", "section": "Local host-facing controls", "resource": "elements-uploadthing-image-grid", "source": "https://www.tryelements.dev/r/uploadthing-image-grid.json", "description": "Preview up to four actual files and their names, with no provider upload.", "refs": ["uploadthing-image-grid"]},
+  {"slug": "response-actions", "title": "Response Actions", "section": "Local host-facing controls", "resource": "elements-response-actions", "source": "https://www.tryelements.dev/r/response-actions.json", "description": "Copy an actual local response or download its plain-text contents.", "refs": ["response-actions"]},
+  {"slug": "algolia-logo", "title": "Algolia Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-algolia-logo", "source": "https://www.tryelements.dev/r/algolia-logo.json", "description": "Original terminal pictogram for Search index and query search fixture. This is not official logo artwork.", "refs": ["algolia-logo"]},
+  {"slug": "auth0-logo", "title": "Auth0 Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-auth0-logo", "source": "https://www.tryelements.dev/r/auth0-logo.json", "description": "Original terminal pictogram for Authentication service identity fixture. This is not official logo artwork.", "refs": ["auth0-logo"]},
+  {"slug": "axiom-logo", "title": "Axiom Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-axiom-logo", "source": "https://www.tryelements.dev/r/axiom-logo.json", "description": "Original terminal pictogram for Event log observation fixture. This is not official logo artwork.", "refs": ["axiom-logo"]},
+  {"slug": "better-auth-logo", "title": "Better Auth Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-better-auth-logo", "source": "https://www.tryelements.dev/r/better-auth-logo.json", "description": "Original terminal pictogram for Session and sign-in fixture. This is not official logo artwork.", "refs": ["better-auth-logo"]},
+  {"slug": "clerk-logo", "title": "Clerk Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-clerk-logo", "source": "https://www.tryelements.dev/r/clerk-logo.json", "description": "Original terminal pictogram for Account and organization switcher fixture. This is not official logo artwork.", "refs": ["clerk-logo"]},
+  {"slug": "convex-logo", "title": "Convex Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-convex-logo", "source": "https://www.tryelements.dev/r/convex-logo.json", "description": "Original terminal pictogram for Application data and synchronization fixture. This is not official logo artwork.", "refs": ["convex-logo"]},
+  {"slug": "datadog-logo", "title": "Datadog Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-datadog-logo", "source": "https://www.tryelements.dev/r/datadog-logo.json", "description": "Original terminal pictogram for Operational metrics dashboard fixture. This is not official logo artwork.", "refs": ["datadog-logo"]},
+  {"slug": "drizzle-logo", "title": "Drizzle Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-drizzle-logo", "source": "https://www.tryelements.dev/r/drizzle-logo.json", "description": "Original terminal pictogram for Database schema toolkit fixture. This is not official logo artwork.", "refs": ["drizzle-logo"]},
+  {"slug": "grafana-logo", "title": "Grafana Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-grafana-logo", "source": "https://www.tryelements.dev/r/grafana-logo.json", "description": "Original terminal pictogram for Observability chart panel fixture. This is not official logo artwork.", "refs": ["grafana-logo"]},
+  {"slug": "inngest-logo", "title": "Inngest Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-inngest-logo", "source": "https://www.tryelements.dev/r/inngest-logo.json", "description": "Original terminal pictogram for Event scheduling and job workflow fixture. This is not official logo artwork.", "refs": ["inngest-logo"]},
+  {"slug": "launchdarkly-logo", "title": "LaunchDarkly Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-launchdarkly-logo", "source": "https://www.tryelements.dev/r/launchdarkly-logo.json", "description": "Original terminal pictogram for Feature switch and rollout fixture. This is not official logo artwork.", "refs": ["launchdarkly-logo"]},
+  {"slug": "meilisearch-logo", "title": "Meilisearch Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-meilisearch-logo", "source": "https://www.tryelements.dev/r/meilisearch-logo.json", "description": "Original terminal pictogram for Text search and document discovery fixture. This is not official logo artwork.", "refs": ["meilisearch-logo"]},
+  {"slug": "pagerduty-logo", "title": "PagerDuty Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-pagerduty-logo", "source": "https://www.tryelements.dev/r/pagerduty-logo.json", "description": "Original terminal pictogram for Incident alert and on-call fixture. This is not official logo artwork.", "refs": ["pagerduty-logo"]},
+  {"slug": "planetscale-logo", "title": "PlanetScale Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-planetscale-logo", "source": "https://www.tryelements.dev/r/planetscale-logo.json", "description": "Original terminal pictogram for Database branch and version fixture. This is not official logo artwork.", "refs": ["planetscale-logo"]},
+  {"slug": "posthog-logo", "title": "PostHog Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-posthog-logo", "source": "https://www.tryelements.dev/r/posthog-logo.json", "description": "Original terminal pictogram for Product activity and event funnel fixture. This is not official logo artwork.", "refs": ["posthog-logo"]},
+  {"slug": "prisma-logo", "title": "Prisma Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-prisma-logo", "source": "https://www.tryelements.dev/r/prisma-logo.json", "description": "Original terminal pictogram for Relational schema and joins fixture. This is not official logo artwork.", "refs": ["prisma-logo"]},
+  {"slug": "snowflake-logo", "title": "Snowflake Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-snowflake-logo", "source": "https://www.tryelements.dev/r/snowflake-logo.json", "description": "Original terminal pictogram for Data warehouse and dataset fixture. This is not official logo artwork.", "refs": ["snowflake-logo"]},
+  {"slug": "stytch-logo", "title": "Stytch Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-stytch-logo", "source": "https://www.tryelements.dev/r/stytch-logo.json", "description": "Original terminal pictogram for Authentication flow fixture. This is not official logo artwork.", "refs": ["stytch-logo"]},
+  {"slug": "turso-logo", "title": "Turso Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-turso-logo", "source": "https://www.tryelements.dev/r/turso-logo.json", "description": "Original terminal pictogram for Distributed relational storage fixture. This is not official logo artwork.", "refs": ["turso-logo"]},
+  {"slug": "workos-logo", "title": "WorkOS Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-workos-logo", "source": "https://www.tryelements.dev/r/workos-logo.json", "description": "Original terminal pictogram for Enterprise account connection fixture. This is not official logo artwork.", "refs": ["workos-logo"]},
+  {"slug": "xata-logo", "title": "Xata Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-xata-logo", "source": "https://www.tryelements.dev/r/xata-logo.json", "description": "Original terminal pictogram for Data indexing and database fixture. This is not official logo artwork.", "refs": ["xata-logo"]},
+  {"slug": "uploadthing-logo", "title": "UploadThing Terminal Symbol", "section": "Data and identity service symbols", "resource": "elements-uploadthing-logo", "source": "https://www.tryelements.dev/r/uploadthing-logo.json", "description": "Original terminal pictogram for File selection and intake fixture. This is not official logo artwork.", "refs": ["uploadthing-logo"]},
+  {"slug": "agentmail-logo", "title": "AgentMail Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-agentmail-logo", "source": "https://www.tryelements.dev/r/agentmail-logo.json", "description": "An original terminal pictogram for the AgentMail fixture, not official logo artwork.", "refs": ["agentmail-logo"]},
+  {"slug": "amp-logo", "title": "Amp Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-amp-logo", "source": "https://www.tryelements.dev/r/amp-logo.json", "description": "An original terminal pictogram for the Amp fixture, not official logo artwork.", "refs": ["amp-logo"]},
+  {"slug": "antigravity-logo", "title": "Antigravity Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-antigravity-logo", "source": "https://www.tryelements.dev/r/antigravity-logo.json", "description": "An original terminal pictogram for the Antigravity fixture, not official logo artwork.", "refs": ["antigravity-logo"]},
+  {"slug": "beincrypto-logo", "title": "BeInCrypto Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-beincrypto-logo", "source": "https://www.tryelements.dev/r/beincrypto-logo.json", "description": "An original terminal pictogram for the BeInCrypto fixture, not official logo artwork.", "refs": ["beincrypto-logo"]},
+  {"slug": "braintrust-logo", "title": "Braintrust Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-braintrust-logo", "source": "https://www.tryelements.dev/r/braintrust-logo.json", "description": "An original terminal pictogram for the Braintrust fixture, not official logo artwork.", "refs": ["braintrust-logo"]},
+  {"slug": "browser-use-logo", "title": "Browser Use Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-browser-use-logo", "source": "https://www.tryelements.dev/r/browser-use-logo.json", "description": "An original terminal pictogram for the Browser Use fixture, not official logo artwork.", "refs": ["browser-use-logo"]},
+  {"slug": "browserbase-logo", "title": "Browserbase Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-browserbase-logo", "source": "https://www.tryelements.dev/r/browserbase-logo.json", "description": "An original terminal pictogram for the Browserbase fixture, not official logo artwork.", "refs": ["browserbase-logo"]},
+  {"slug": "cerebras-logo", "title": "Cerebras Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-cerebras-logo", "source": "https://www.tryelements.dev/r/cerebras-logo.json", "description": "An original terminal pictogram for the Cerebras fixture, not official logo artwork.", "refs": ["cerebras-logo"]},
+  {"slug": "claude-logo", "title": "Claude Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-claude-logo", "source": "https://www.tryelements.dev/r/claude-logo.json", "description": "An original terminal pictogram for the Claude fixture, not official logo artwork.", "refs": ["claude-logo"]},
+  {"slug": "composio-logo", "title": "Composio Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-composio-logo", "source": "https://www.tryelements.dev/r/composio-logo.json", "description": "An original terminal pictogram for the Composio fixture, not official logo artwork.", "refs": ["composio-logo"]},
+  {"slug": "crafter-station-logo", "title": "Crafter Station Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-crafter-station-logo", "source": "https://www.tryelements.dev/r/crafter-station-logo.json", "description": "An original terminal pictogram for the Crafter Station fixture, not official logo artwork.", "refs": ["crafter-station-logo"]},
+  {"slug": "daytona-logo", "title": "Daytona Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-daytona-logo", "source": "https://www.tryelements.dev/r/daytona-logo.json", "description": "An original terminal pictogram for the Daytona fixture, not official logo artwork.", "refs": ["daytona-logo"]},
+  {"slug": "deepl-logo", "title": "DeepL Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-deepl-logo", "source": "https://www.tryelements.dev/r/deepl-logo.json", "description": "An original terminal pictogram for the DeepL fixture, not official logo artwork.", "refs": ["deepl-logo"]},
+  {"slug": "dify-logo", "title": "Dify Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-dify-logo", "source": "https://www.tryelements.dev/r/dify-logo.json", "description": "An original terminal pictogram for the Dify fixture, not official logo artwork.", "refs": ["dify-logo"]},
+  {"slug": "e2b-logo", "title": "E2B Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-e2b-logo", "source": "https://www.tryelements.dev/r/e2b-logo.json", "description": "An original terminal pictogram for the E2B fixture, not official logo artwork.", "refs": ["e2b-logo"]},
+  {"slug": "elevenlabs-logo", "title": "ElevenLabs Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-elevenlabs-logo", "source": "https://www.tryelements.dev/r/elevenlabs-logo.json", "description": "An original terminal pictogram for the ElevenLabs fixture, not official logo artwork.", "refs": ["elevenlabs-logo"]},
+  {"slug": "exa-logo", "title": "Exa Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-exa-logo", "source": "https://www.tryelements.dev/r/exa-logo.json", "description": "An original terminal pictogram for the Exa fixture, not official logo artwork.", "refs": ["exa-logo"]},
+  {"slug": "fal-logo", "title": "fal Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-fal-logo", "source": "https://www.tryelements.dev/r/fal-logo.json", "description": "An original terminal pictogram for the fal fixture, not official logo artwork.", "refs": ["fal-logo"]},
+  {"slug": "fireworks-logo", "title": "Fireworks AI Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-fireworks-logo", "source": "https://www.tryelements.dev/r/fireworks-logo.json", "description": "An original terminal pictogram for the Fireworks AI fixture, not official logo artwork.", "refs": ["fireworks-logo"]},
+  {"slug": "ghostty-logo", "title": "Ghostty Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-ghostty-logo", "source": "https://www.tryelements.dev/r/ghostty-logo.json", "description": "An original terminal pictogram for the Ghostty fixture, not official logo artwork.", "refs": ["ghostty-logo"]},
+  {"slug": "goose-logo", "title": "Goose Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-goose-logo", "source": "https://www.tryelements.dev/r/goose-logo.json", "description": "An original terminal pictogram for the Goose fixture, not official logo artwork.", "refs": ["goose-logo"]},
+  {"slug": "groq-logo", "title": "Groq Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-groq-logo", "source": "https://www.tryelements.dev/r/groq-logo.json", "description": "An original terminal pictogram for the Groq fixture, not official logo artwork.", "refs": ["groq-logo"]},
+  {"slug": "herdr-logo", "title": "Herdr Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-herdr-logo", "source": "https://www.tryelements.dev/r/herdr-logo.json", "description": "An original terminal pictogram for the Herdr fixture, not official logo artwork.", "refs": ["herdr-logo"]},
+  {"slug": "hyperbrowser-logo", "title": "Hyperbrowser Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-hyperbrowser-logo", "source": "https://www.tryelements.dev/r/hyperbrowser-logo.json", "description": "An original terminal pictogram for the Hyperbrowser fixture, not official logo artwork.", "refs": ["hyperbrowser-logo"]},
+  {"slug": "kapso-logo", "title": "Kapso Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-kapso-logo", "source": "https://www.tryelements.dev/r/kapso-logo.json", "description": "An original terminal pictogram for the Kapso fixture, not official logo artwork.", "refs": ["kapso-logo"]},
+  {"slug": "kebo-logo", "title": "Kebo Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-kebo-logo", "source": "https://www.tryelements.dev/r/kebo-logo.json", "description": "An original terminal pictogram for the Kebo fixture, not official logo artwork.", "refs": ["kebo-logo"]},
+  {"slug": "kilo-code-logo", "title": "Kilo Code Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-kilo-code-logo", "source": "https://www.tryelements.dev/r/kilo-code-logo.json", "description": "An original terminal pictogram for the Kilo Code fixture, not official logo artwork.", "refs": ["kilo-code-logo"]},
+  {"slug": "kite-logo", "title": "Kite Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-kite-logo", "source": "https://www.tryelements.dev/r/kite-logo.json", "description": "An original terminal pictogram for the Kite fixture, not official logo artwork.", "refs": ["kite-logo"]},
+  {"slug": "langchain-logo", "title": "LangChain Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-langchain-logo", "source": "https://www.tryelements.dev/r/langchain-logo.json", "description": "An original terminal pictogram for the LangChain fixture, not official logo artwork.", "refs": ["langchain-logo"]},
+  {"slug": "langfuse-logo", "title": "Langfuse Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-langfuse-logo", "source": "https://www.tryelements.dev/r/langfuse-logo.json", "description": "An original terminal pictogram for the Langfuse fixture, not official logo artwork.", "refs": ["langfuse-logo"]},
+  {"slug": "linear-logo", "title": "Linear Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-linear-logo", "source": "https://www.tryelements.dev/r/linear-logo.json", "description": "An original terminal pictogram for the Linear fixture, not official logo artwork.", "refs": ["linear-logo"]},
+  {"slug": "lovable-logo", "title": "Lovable Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-lovable-logo", "source": "https://www.tryelements.dev/r/lovable-logo.json", "description": "An original terminal pictogram for the Lovable fixture, not official logo artwork.", "refs": ["lovable-logo"]},
+  {"slug": "luma-logo", "title": "Luma Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-luma-logo", "source": "https://www.tryelements.dev/r/luma-logo.json", "description": "An original terminal pictogram for the Luma fixture, not official logo artwork.", "refs": ["luma-logo"]},
+  {"slug": "mem0-logo", "title": "Mem0 Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-mem0-logo", "source": "https://www.tryelements.dev/r/mem0-logo.json", "description": "An original terminal pictogram for the Mem0 fixture, not official logo artwork.", "refs": ["mem0-logo"]},
+  {"slug": "moonshot-ai-logo", "title": "Moonshot AI Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-moonshot-ai-logo", "source": "https://www.tryelements.dev/r/moonshot-ai-logo.json", "description": "An original terminal pictogram for the Moonshot AI fixture, not official logo artwork.", "refs": ["moonshot-ai-logo"]},
+  {"slug": "n8n-logo", "title": "n8n Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-n8n-logo", "source": "https://www.tryelements.dev/r/n8n-logo.json", "description": "An original terminal pictogram for the n8n fixture, not official logo artwork.", "refs": ["n8n-logo"]},
+  {"slug": "notion-logo", "title": "Notion Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-notion-logo", "source": "https://www.tryelements.dev/r/notion-logo.json", "description": "An original terminal pictogram for the Notion fixture, not official logo artwork.", "refs": ["notion-logo"]},
+  {"slug": "obsidian-logo", "title": "Obsidian Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-obsidian-logo", "source": "https://www.tryelements.dev/r/obsidian-logo.json", "description": "An original terminal pictogram for the Obsidian fixture, not official logo artwork.", "refs": ["obsidian-logo"]},
+  {"slug": "perplexity-logo", "title": "Perplexity Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-perplexity-logo", "source": "https://www.tryelements.dev/r/perplexity-logo.json", "description": "An original terminal pictogram for the Perplexity fixture, not official logo artwork.", "refs": ["perplexity-logo"]},
+  {"slug": "pika-logo", "title": "Pika Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-pika-logo", "source": "https://www.tryelements.dev/r/pika-logo.json", "description": "An original terminal pictogram for the Pika fixture, not official logo artwork.", "refs": ["pika-logo"]},
+  {"slug": "polar-logo", "title": "Polar Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-polar-logo", "source": "https://www.tryelements.dev/r/polar-logo.json", "description": "An original terminal pictogram for the Polar fixture, not official logo artwork.", "refs": ["polar-logo"]},
+  {"slug": "raycast-logo", "title": "Raycast Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-raycast-logo", "source": "https://www.tryelements.dev/r/raycast-logo.json", "description": "An original terminal pictogram for the Raycast fixture, not official logo artwork.", "refs": ["raycast-logo"]},
+  {"slug": "resend-logo", "title": "Resend Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-resend-logo", "source": "https://www.tryelements.dev/r/resend-logo.json", "description": "An original terminal pictogram for the Resend fixture, not official logo artwork.", "refs": ["resend-logo"]},
+  {"slug": "runway-logo", "title": "Runway Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-runway-logo", "source": "https://www.tryelements.dev/r/runway-logo.json", "description": "An original terminal pictogram for the Runway fixture, not official logo artwork.", "refs": ["runway-logo"]},
+  {"slug": "sambanova-logo", "title": "SambaNova Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-sambanova-logo", "source": "https://www.tryelements.dev/r/sambanova-logo.json", "description": "An original terminal pictogram for the SambaNova fixture, not official logo artwork.", "refs": ["sambanova-logo"]},
+  {"slug": "sanity-logo", "title": "Sanity Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-sanity-logo", "source": "https://www.tryelements.dev/r/sanity-logo.json", "description": "An original terminal pictogram for the Sanity fixture, not official logo artwork.", "refs": ["sanity-logo"]},
+  {"slug": "sixtyfour-logo", "title": "SixtyFour Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-sixtyfour-logo", "source": "https://www.tryelements.dev/r/sixtyfour-logo.json", "description": "An original terminal pictogram for the SixtyFour fixture, not official logo artwork.", "refs": ["sixtyfour-logo"]},
+  {"slug": "stability-logo", "title": "Stability AI Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-stability-logo", "source": "https://www.tryelements.dev/r/stability-logo.json", "description": "An original terminal pictogram for the Stability AI fixture, not official logo artwork.", "refs": ["stability-logo"]},
+  {"slug": "stripe-logo", "title": "Stripe Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-stripe-logo", "source": "https://www.tryelements.dev/r/stripe-logo.json", "description": "An original terminal pictogram for the Stripe fixture, not official logo artwork.", "refs": ["stripe-logo"]},
+  {"slug": "suno-logo", "title": "Suno Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-suno-logo", "source": "https://www.tryelements.dev/r/suno-logo.json", "description": "An original terminal pictogram for the Suno fixture, not official logo artwork.", "refs": ["suno-logo"]},
+  {"slug": "tinte-logo", "title": "Tinte Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-tinte-logo", "source": "https://www.tryelements.dev/r/tinte-logo.json", "description": "An original terminal pictogram for the Tinte fixture, not official logo artwork.", "refs": ["tinte-logo"]},
+  {"slug": "together-logo", "title": "Together AI Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-together-logo", "source": "https://www.tryelements.dev/r/together-logo.json", "description": "An original terminal pictogram for the Together AI fixture, not official logo artwork.", "refs": ["together-logo"]},
+  {"slug": "trae-logo", "title": "Trae Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-trae-logo", "source": "https://www.tryelements.dev/r/trae-logo.json", "description": "An original terminal pictogram for the Trae fixture, not official logo artwork.", "refs": ["trae-logo"]},
+  {"slug": "trigger-logo", "title": "Trigger.dev Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-trigger-logo", "source": "https://www.tryelements.dev/r/trigger-logo.json", "description": "An original terminal pictogram for the Trigger.dev fixture, not official logo artwork.", "refs": ["trigger-logo"]},
+  {"slug": "twilio-logo", "title": "Twilio Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-twilio-logo", "source": "https://www.tryelements.dev/r/twilio-logo.json", "description": "An original terminal pictogram for the Twilio fixture, not official logo artwork.", "refs": ["twilio-logo"]},
+  {"slug": "v0-logo", "title": "v0 Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-v0-logo", "source": "https://www.tryelements.dev/r/v0-logo.json", "description": "An original terminal pictogram for the v0 fixture, not official logo artwork.", "refs": ["v0-logo"]},
+  {"slug": "vapi-logo", "title": "Vapi Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-vapi-logo", "source": "https://www.tryelements.dev/r/vapi-logo.json", "description": "An original terminal pictogram for the Vapi fixture, not official logo artwork.", "refs": ["vapi-logo"]},
+  {"slug": "xai-logo", "title": "xAI Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-xai-logo", "source": "https://www.tryelements.dev/r/xai-logo.json", "description": "An original terminal pictogram for the xAI fixture, not official logo artwork.", "refs": ["xai-logo"]},
+  {"slug": "zep-logo", "title": "Zep Terminal Symbol", "section": "Local service and toolkit identity", "resource": "elements-zep-logo", "source": "https://www.tryelements.dev/r/zep-logo.json", "description": "An original terminal pictogram for the Zep fixture, not official logo artwork.", "refs": ["zep-logo"]},
+  {"slug": "logos", "title": "Terminal Symbol Index", "section": "Local service and toolkit identity", "resource": "elements-logos", "source": "https://www.tryelements.dev/r/logos.json", "description": "Search 81 original locally drawn pictograms. Official logo artwork is not redistributed.", "refs": ["logos"]},
 ];

@@ -1,0 +1,8 @@
+---
+const values=[["Compile",36],["Review",27],["Testing",23],["Capture",14]] as const;
+const colors=["fill-terminal-accent","fill-terminal-success","fill-terminal-warning","fill-terminal-danger"];
+const xy=(percent:number)=>[50+44*Math.cos(percent*Math.PI/50-Math.PI/2),50+44*Math.sin(percent*Math.PI/50-Math.PI/2)].join(" ");
+let start=0;
+const sectors=values.map(([,v],i)=>{const a=start;start+=v;return {d:'M50 50L'+xy(a)+' A44 44 0 '+(v>50?1:0)+' 1 '+xy(start)+'z',tone:colors[i]};});
+---
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Pie with share legend</h2><figure class="tui-inline-flow items-center"><svg viewBox="0 0 100 100" class="w-32" aria-hidden="true">{sectors.map(({d,tone})=><path class={tone} {d}/>)}</svg><figcaption><ul role="list" class="tui-flow">{values.map(([label,value])=><li>{label} · {value}%</li>)}</ul></figcaption></figure></section>

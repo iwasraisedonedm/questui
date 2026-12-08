@@ -1,0 +1,14 @@
+---
+import Input from "../../../ui/src/components/Input.astro";
+---
+<tui-study-named-input-form class="block tui-flow"><form class="tui-flow"><label class="grid gap-1">Short fixture title<Input name="fixture-term" maxlength="40" placeholder="Untitled" required/></label><button type="submit" class="tui-action tui-cell-inset min-h-8 border border-terminal-control-line">Preview title</button></form><p role="status" data-feedback>Waiting for a local input.</p></tui-study-named-input-form>
+<script>
+class LocalNamedInputForm extends HTMLElement{
+ connectedCallback(){
+  const form=this.querySelector('form'),status=this.querySelector<HTMLElement>('[data-feedback]');
+  if(!form||!status||form.hasAttribute('data-ready'))return;form.setAttribute('data-ready','');
+  form.addEventListener('submit',e=>{e.preventDefault();const values=new FormData(form);const value=String(values.get('fixture-term')??'').trim();status.textContent=value?'Local preview: '+value+'.':'Enter a non-empty value.';});
+ }
+}
+if(!customElements.get('tui-study-named-input-form'))customElements.define('tui-study-named-input-form',LocalNamedInputForm);
+</script>

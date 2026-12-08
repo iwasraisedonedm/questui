@@ -1,0 +1,11 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Copy a local command</h2><tui-termcn-clip class="block tui-flow"><code data-code class="break-words">questui preview --fixture controls</code><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-copy>Copy fixture command</button><p role="status">Ready to copy.</p></tui-termcn-clip></section>
+<script>
+class TermcnLocalClipboard extends HTMLElement{
+ connectedCallback(){
+ const text=this.querySelector('[data-code]'),status=this.querySelector('[role=status]'),button=this.querySelector('[data-copy]');
+ if(!text||!status||!button||button.hasAttribute('data-ready'))return;button.setAttribute('data-ready','');
+ button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text.textContent??'');status.textContent='Fixture command copied.';}catch{status.textContent='Clipboard blocked. Copy the text manually.';}});
+ }
+}
+if(!customElements.get('tui-termcn-clip'))customElements.define('tui-termcn-clip',TermcnLocalClipboard);
+</script>

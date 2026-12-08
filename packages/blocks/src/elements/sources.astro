@@ -1,0 +1,50 @@
+---
+const mode:string='sources';
+const sources=mode==='sources';
+const chain=mode==='chain-of-thought';
+const points=chain?[
+ {label:'Read the fixture',note:'The browser displayed the original release sample.'},
+ {label:'Compare outputs',note:'The sample’s preview and locally generated source agree.'},
+ {label:'Record caveat',note:'This example has no connected model or private trace.'},
+]:[
+ {label:'Check exact source',note:'An independent copy of the component ran with the shared theme.'},
+ {label:'Keep exclusions visible',note:'A reference link by itself did not count as an implementation.'},
+];
+const evidence=[
+ {kind:'Design',label:'Spacing contract',note:'Use compact layout and retain visible focus.'},
+ {kind:'Verification',label:'Keyboard capture',note:'Native inputs are operable without a pointer.'},
+ {kind:'Coverage',label:'Local inventory',note:'A fixture has an exact identifier and a rendered preview.'},
+];
+---
+<tui-elements-sources class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Filterable Source Notes</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Filter original evidence summaries by their real fixture category.</p>
+  {sources?<>
+   <label class="grid min-w-0 gap-1">Filter evidence<select data-filter class="min-h-8 border border-terminal-control-line bg-terminal-raised px-1"><option value="all">All evidence</option>{evidence.map(r=><option>{r.kind}</option>)}</select></label>
+   <ol class="tui-flow">{evidence.map(({kind,label,note})=><li class="tui-frame tui-cell-inset" data-evidence={kind}><strong>{label}</strong><p>{kind} · {note}</p></li>)}</ol>
+   <p data-status role="status">3 fictional sources.</p>
+  </>:<ol class="tui-flow" aria-label={chain?'Public activity summary':'Review rationale'}>
+   {points.map(({label,note},i)=><li class="tui-frame tui-cell-inset">
+    <details open={i===0}><summary class="min-h-8 cursor-pointer py-1 underline">{i+1}. {label}</summary><p>{note}</p></details>
+   </li>)}
+  </ol>}
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Public fixture notes only. No private model reasoning or account data.</footer>
+</tui-elements-sources>
+<script>
+ class ActivityStudy extends HTMLElement {
+  connectedCallback(){
+   const select=this.querySelector<HTMLSelectElement>('[data-filter]'),status=this.querySelector('[data-status]');
+   if(!select||!status||select.hasAttribute('data-ready'))return;
+   select.setAttribute('data-ready','');
+   select.addEventListener('change',()=>{
+    const entries=[...this.querySelectorAll<HTMLElement>('[data-evidence]')];
+    for(const row of entries)row.hidden=select.value!=='all'&&row.dataset.evidence!==select.value;
+    const count=entries.filter(e=>!e.hidden).length;
+    status.textContent=count+(count===1?' fictional source.':' fictional sources.');
+   });
+  }
+ }
+ if(!customElements.get('tui-elements-sources'))customElements.define('tui-elements-sources',ActivityStudy);
+</script>

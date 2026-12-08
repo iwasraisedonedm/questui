@@ -1,0 +1,11 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Three-step setup wizard</h2><tui-termcn-fixture-wizard class="block tui-flow"><ol role="list" class="tui-inline-flow"><li aria-current="step">Prepare</li><li>Configure</li><li>Review</li></ol><p data-stage>Choose the local fixture install mode.</p><div class="tui-inline-flow"><button type="button" data-step="-1" disabled class="tui-action min-h-8 border border-terminal-control-line px-2">Back</button><button type="button" data-step="1" class="tui-action min-h-8 border border-terminal-control-line px-2">Next</button></div><p role="status">Step 1 of 3</p></tui-termcn-fixture-wizard></section>
+<script>
+class TermcnFixtureWizard extends HTMLElement{
+ connectedCallback(){const rows=[...this.querySelectorAll('li')],buttons=[...this.querySelectorAll<HTMLButtonElement>('[data-step]')],content=this.querySelector('[data-stage]'),status=this.querySelector('[role=status]');if(!content||!status||this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+ const instructions=['Choose the local fixture install mode.','Review layout and theme preferences.','Review the chosen fixture settings.'];let position=0;
+ for(const button of buttons)button.addEventListener('click',()=>{position=Math.max(0,Math.min(2,position+Number(button.dataset.step)));
+ rows.forEach((row,i)=>{if(i===position)row.setAttribute('aria-current','step');else row.removeAttribute('aria-current');});
+ buttons[0].disabled=position===0;buttons[1].disabled=position===2;content.textContent=instructions[position];status.textContent='Step '+(position+1)+' of 3';});}
+}
+if(!customElements.get('tui-termcn-fixture-wizard'))customElements.define('tui-termcn-fixture-wizard',TermcnFixtureWizard);
+</script>

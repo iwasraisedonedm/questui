@@ -1,0 +1,10 @@
+---
+import CommandPalette from "../../../ui/src/components/CommandPalette.astro";
+import type { ComponentProps } from 'astro/types';
+const commands: ComponentProps<typeof CommandPalette>['commands']=[{"label": "Release notes", "group": "Docs", "href": "#uiable-command-groups-item-1"}, {"label": "Setup guide", "group": "Docs", "href": "#uiable-command-groups-item-2"}, {"label": "New fixture preview", "group": "Builds", "href": "#uiable-command-groups-item-3"}, {"label": "Current reports", "group": "Builds", "href": "#uiable-command-groups-item-4"}];
+---
+<div class="tui-flow"><CommandPalette commands={commands} presentation="inline" label="Project actions by area" trigger="Open project actions by area"/>
+ <details class="border-t border-terminal-line pt-1"><summary class="cursor-pointer min-h-8">Local command destinations</summary><ul role="list" class="tui-flow">
+   {commands.filter(command=>!command.disabled).map(command=><li id={command.href.slice(1)} tabindex="-1">{command.label} fixture destination.</li>)}
+ </ul></details>
+</div>

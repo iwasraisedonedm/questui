@@ -1,0 +1,15 @@
+---
+import PhoneInput from "../../../ui/src/components/PhoneInput.astro";
+const callingCode={"name": "fixture-code", "label": "Calling code", "value": "+1", "options": [{"value": "+1", "label": "United States (+1)", "rule": {"groups": [3, 3, 4]}}, {"value": "+44", "label": "United Kingdom (+44)", "rule": {"groups": [4, 6], "trunk": "0", "leading": "7"}}]};
+---
+<tui-study-phone-form class="block tui-flow"><p>The fake callback fixture stays on this page.</p><form class="tui-flow"><PhoneInput callingCode={callingCode} required={true} format="national" formatError="Enter a complete number that fits the selected region format." label="Local callback number" name="fixture-phone" placeholder="202 555 0100"/><button type="submit" class="tui-action tui-cell-inset border border-terminal-control-line min-h-8">Preview callback fields</button></form><p data-feedback role="status">Waiting for a fixture value.</p></tui-study-phone-form>
+<script>
+ class LocalPhoneForm extends HTMLElement{
+ connectedCallback(){
+  const form=this.querySelector('form'),status=this.querySelector('[data-feedback]');
+  if(!form||!status||form.hasAttribute('data-ready'))return;form.setAttribute('data-ready','');
+  form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);status.textContent='Local callback fields: '+data.get('fixture-code')+' · '+data.get('fixture-phone')+'. Nothing sent.';});
+ }
+ }
+ if(!customElements.get('tui-study-phone-form'))customElements.define('tui-study-phone-form',LocalPhoneForm);
+ </script>

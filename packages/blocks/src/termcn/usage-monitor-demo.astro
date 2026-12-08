@@ -1,0 +1,10 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Local usage monitor</h2><tui-termcn-usage-clock class="block tui-frame tui-cell-inset tui-flow"><p class="tui-inline-flow"><span>Preview tier</span><span>Local sample</span></p><label class="grid gap-1">Prepared samples · 420 / 600 <meter class="w-full" min="0" max="600" value="420"></meter></label><label class="grid gap-1">Verification jobs · 63 / 100 <meter class="w-full" min="0" max="100" value="63"></meter></label><dl class="tui-inline-flow"><div><dt>Avg. fixture latency</dt><dd>132 ms</dd></div><div><dt>Sample error rate</dt><dd>0.4%</dd></div></dl><p class="tui-type-meta">Local session elapsed: <time data-clock>00:00</time></p></tui-termcn-usage-clock></section>
+<script>
+class TermcnUsageClock extends HTMLElement{
+ #timer?:number;
+ connectedCallback(){const clock=this.querySelector('[data-clock]');if(!clock||this.#timer!==undefined)return;
+ const start=performance.now();this.#timer=window.setInterval(()=>{const s=Math.floor((performance.now()-start)/1000);clock.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');},1000);}
+ disconnectedCallback(){if(this.#timer!==undefined)clearInterval(this.#timer);this.#timer=undefined;}
+}
+if(!customElements.get('tui-termcn-usage-clock'))customElements.define('tui-termcn-usage-clock',TermcnUsageClock);
+</script>

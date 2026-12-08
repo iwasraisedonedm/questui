@@ -56,7 +56,7 @@ const covered = items.filter(({ recipe }) => recipe).length;
             {children.map(row=><li class="break-words border-b border-terminal-line pb-1">
               <a class="underline" href={'https://www.tryelements.dev/r/'+row.id+'.json'}>{row.title}</a>
               {row.recipe ? <> · <a class="underline" href={'/elements/'+row.recipe+'/'}>Related native pattern<span class="sr-only"> for {row.title}</span></a></>
-                : <span class="text-terminal-muted"> · {row.reason}</span>}
+                : <span class="text-terminal-muted"> · {'reason' in row && typeof row.reason === 'string' ? row.reason : 'Not implemented'}</span>}
             </li>)}
           </ul>
         </details>;

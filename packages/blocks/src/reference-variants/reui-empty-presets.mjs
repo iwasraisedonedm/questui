@@ -11,7 +11,7 @@ const entries=[
  ['Team Members',{title:'No team members',description:'Preview a local member entry without sending an invitation.',mode:'team',art:['[ U1 ]','[ U2 ]','[ +  ]'],primary:'Add team member',field:'Member name'}],
  ['No Notifications',{title:'No notifications',description:'You’re caught up. New alerts will appear here.',mode:'notifications',art:['[ · 0 ALERTS ]']}],
  ['Analytics',{title:'No data yet',description:'Choose a sample source or review how sources work.',mode:'analytics',art:['▁ ▂ ▁ ▃','────────'],primary:'Connect data source',secondary:'Learn more',field:'Source name'}],
- ['Bookmarks',{title:'No bookmarks',description:'Save a local bookmark draft to see it here.',mode:'bookmark',art:['╔ MARK ╗','╚═\/══╝'],primary:'Add bookmark',field:'Bookmark title'}],
+ ['Bookmarks',{title:'No bookmarks',description:'Save a local bookmark draft to see it here.',mode:'bookmark',art:['╔ MARK ╗','╚═/══╝'],primary:'Add bookmark',field:'Bookmark title'}],
  ['Tasks',{title:'All clear',description:'No tasks are queued in this example.',mode:'task',art:['[✓] DONE','[ ] NEXT'],primary:'Create task',field:'Task name'}],
  ['Automations',{title:'No automations yet',description:'Sketch a sample workflow without starting an automation.',mode:'automation',art:['TRIGGER','→ ACTION','→ STATUS'],primary:'Create new automation',field:'Workflow name'}],
  ['Comments Board',{title:'Be the first to share a thought',description:'Comments will appear in this review board.',mode:'comments',art:['U1 · ───','U2 · ───','U3 · ───']}],

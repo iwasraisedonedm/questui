@@ -1,0 +1,73 @@
+---
+const mode:string='github-activity-calendar';
+const heat=mode==='github-activity-calendar'||mode==='github-contributions';
+const chart=mode==='github-languages';
+const account=mode==='github-profile-card';
+const langs=[{label:'Astro',units:53},{label:'CSS',units:24},{label:'TypeScript',units:16},{label:'Shell',units:7}];
+const total=langs.reduce((a,b)=>a+b.units,0);
+const colors=['var(--tui-accent)','var(--tui-success)','var(--tui-warning)','var(--tui-muted)'];
+const date=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'});
+const cells=Array.from({length:56},(_,i)=>{
+ const when=new Date(Date.UTC(2026,10,2+i));
+ const count=Math.max(0,(i*13+Math.floor(i/7)*5)%13-(i%7>4?7:2));
+ return {i,label:date.format(when),date:when.toISOString().slice(0,10),count};
+});
+const first=cells[0];
+---
+<tui-elements-github-activity-calendar class="tui-widget min-w-0" data-mode={mode}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Activity Calendar</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Inspect an actual localized day and its original contribution count.</p>
+  {heat&&<>
+   <label class="grid min-w-0 gap-1">Inspect contribution day <select data-day class="min-h-8 border border-terminal-control-line bg-terminal-raised px-1">{cells.map(d=><option value={d.i} data-count={d.count} data-date={d.label}>{d.label} · {d.count}</option>)}</select></label>
+   {mode==='github-contributions'&&<label class="tui-inline-flow items-center"><input type="checkbox" data-only/> Emphasize days with contributions</label>}
+   <svg aria-hidden="true" viewBox="0 0 200 165" class="block w-full max-w-80 border border-terminal-line bg-terminal-raised font-mono">
+    {cells.map(({i,count,label})=><rect data-cell={i} data-count={count} x={37+Math.floor(i/7)*18} y={14+i%7*18} width="13" height="13" fill={count===0?'var(--tui-raised)':`color-mix(in srgb,var(--tui-success) ${25+count*6}%,var(--tui-raised))`} stroke="var(--tui-control-line)"><title>{label}: {count}</title></rect>)}
+    {['M','T','W','T','F','S','S'].map((d,i)=><text x="21" y={24+i*18} fill="var(--tui-fg)" font-size="9">{d}</text>)}
+    <text x="37" y="155" fill="var(--tui-fg)" font-size="8">Nov</text><text x="123" y="155" fill="var(--tui-fg)" font-size="8">Dec</text>
+   </svg>
+   {mode==='github-contributions'&&<p data-total>{cells.reduce((n,d)=>n+d.count,0)} contributions across {cells.filter(d=>d.count>0).length} active days.</p>}
+  </>}
+  {chart&&<>
+   <svg aria-hidden="true" class="block w-full border border-terminal-line bg-terminal-raised" viewBox="0 0 360 38">
+    {langs.map(({units},i)=><rect x={langs.slice(0,i).reduce((s,d)=>s+d.units,0)*340/total+10} y="9" width={units*340/total} height="19" fill={colors[i]} stroke="var(--tui-bg)" />)}
+   </svg>
+   <ol role="list" class="tui-inline-flow">{langs.map(({label,units},i)=><li><span aria-hidden="true" style={'color:'+colors[i]}>■</span> {label} {Math.round(100*units/total)}%</li>)}</ol>
+  </>}
+  {!heat&&!chart&&<article class="tui-frame tui-cell-inset tui-flow">
+   <header class="tui-inline-flow"><span aria-hidden="true" class="tui-frame px-2">{account?'AQ':'SC'}</span><h3 class="tui-type-heading">{account?'Avery Quinn':'Sample catalog'}</h3></header>
+   <p>{account?'Maintains fictional release fixtures.':'Original terminal interface catalog fixture.'}</p>
+   <dl class="grid grid-cols-2 gap-1">
+    <dt>{account?'Public fixtures':'Stars (fixture)'}</dt><dd>{account?14:28}</dd>
+    <dt>{account?'Contributions':'Open issues (fixture)'}</dt><dd>{account?46:3}</dd>
+   </dl>
+   <details><summary class="min-h-8 cursor-pointer py-1 underline">{account?'View profile metadata':'View repo metadata'}</summary><p>{account?'Sample role: Maintainer. Badges and profile data are static.':'Default branch: main. Latest fixture change: Improve terminal contrast.'}</p></details>
+  </article>}
+  {heat&&<p role="status" data-status>{first?.label}: {first?.count} contributions.</p>}
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original synthetic data. No GitHub account or request is connected.</footer>
+</tui-elements-github-activity-calendar>
+<script>
+ class RepoFixture extends HTMLElement{
+  connectedCallback(){
+   const pick=this.querySelector<HTMLSelectElement>('[data-day]'),only=this.querySelector<HTMLInputElement>('[data-only]');
+   const status=this.querySelector('[data-status]');
+   if(!pick||!status||pick.hasAttribute('data-ready'))return;
+   pick.setAttribute('data-ready','');
+   const cells=[...this.querySelectorAll<SVGRectElement>('[data-cell]')];
+   const show=()=>{
+    const opt=pick.selectedOptions[0];
+    if(!opt)return;
+    status.textContent=opt.dataset.date+': '+opt.dataset.count+' contributions.';
+    for(const cell of cells){
+     cell.setAttribute('stroke',cell.dataset.cell===pick.value?'var(--tui-fg)':'var(--tui-control-line)');
+     cell.setAttribute('opacity',only?.checked&&cell.dataset.count==='0'?'.2':'1');
+    }
+   };
+   pick.addEventListener('change',show);only?.addEventListener('change',show);
+   for(const cell of cells)cell.addEventListener('pointerenter',()=>{pick.value=cell.dataset.cell??'0';show();});
+   show();
+  }
+ }
+ if(!customElements.get('tui-elements-github-activity-calendar'))customElements.define('tui-elements-github-activity-calendar',RepoFixture);
+</script>

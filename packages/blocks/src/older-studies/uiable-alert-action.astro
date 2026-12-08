@@ -1,0 +1,15 @@
+---
+import Alert from '../../../ui/src/components/Alert.astro';
+
+---
+<tui-study-alert-action class="block tui-flow"><Alert treatment="light" signalTone="primary" announcement="off"><p class="font-semibold">Fixture action is available</p><p data-alert-status role="status">Waiting for a local check.</p><div slot="action" class="tui-cell-inset"><button type="button" data-alert-action class="tui-action min-h-8 border border-terminal-control-line px-2">Run local validation</button></div></Alert></tui-study-alert-action>
+<script>
+class LocalAlertAction extends HTMLElement {
+ connectedCallback(){
+  const trigger=this.querySelector('[data-alert-action]'),status=this.querySelector('[data-alert-status]');
+  if(!trigger||!status||this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+  trigger.addEventListener('click',()=>status.textContent='Local fixture check passed; no server was contacted.');
+ }
+}
+if(!customElements.get('tui-study-alert-action'))customElements.define('tui-study-alert-action',LocalAlertAction);
+</script>

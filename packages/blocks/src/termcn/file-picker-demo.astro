@@ -1,0 +1,10 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Scoped file picker</h2><tui-termcn-file-choice class="block tui-flow"><label class="grid gap-1">Fixture directory<select data-folder class="tui-control"><option value="source">source/</option><option value="notes">notes/</option></select></label><label class="grid gap-1">File in selected directory<select name="fixture-file" data-file class="tui-control"><option value="source/panel.astro">panel.astro</option><option value="source/theme.css">theme.css</option></select></label><p role="status">Source directory. Nothing has been opened.</p></tui-termcn-file-choice></section>
+<script>
+class TermcnLocalFileChoice extends HTMLElement{
+ connectedCallback(){const folder=this.querySelector<HTMLSelectElement>('[data-folder]'),file=this.querySelector<HTMLSelectElement>('[data-file]'),status=this.querySelector('[role=status]');if(!folder||!file||!status||folder.hasAttribute('data-ready'))return;folder.setAttribute('data-ready','');
+ const files:Record<string,string[]>={source:['panel.astro','theme.css'],notes:['review.md','setup.md']};
+ folder.addEventListener('change',()=>{const dir=folder.value;file.replaceChildren(...files[dir].map(name=>new Option(name,dir+'/'+name)));status.textContent='Directory '+dir+' contains '+files[dir].length+' local records.';});
+ file.addEventListener('change',()=>status.textContent='Selected '+file.value+'. Nothing opened.');}
+}
+if(!customElements.get('tui-termcn-file-choice'))customElements.define('tui-termcn-file-choice',TermcnLocalFileChoice);
+</script>

@@ -1,0 +1,9 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Local display switch</h2><tui-termcn-basic-toggle class="block tui-flow"><label class="tui-inline-flow items-center"><input type="checkbox" role="switch" name="show-contrast-guides" data-guides checked/> Show contrast guides</label><p data-view class="tui-type-meta">Guides enabled for this specimen.</p></tui-termcn-basic-toggle></section>
+<script>
+class TermcnBasicToggle extends HTMLElement{
+ connectedCallback(){const toggle=this.querySelector<HTMLInputElement>('[data-guides]'), view=this.querySelector('[data-view]');
+ if(!toggle||!view||toggle.hasAttribute('data-ready'))return;toggle.setAttribute('data-ready','');
+ toggle.addEventListener('change',()=>view.textContent=toggle.checked?'Guides enabled for this specimen.':'Guides hidden for this specimen.');}
+}
+if(!customElements.get('tui-termcn-basic-toggle'))customElements.define('tui-termcn-basic-toggle',TermcnBasicToggle);
+</script>

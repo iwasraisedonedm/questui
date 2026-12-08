@@ -1,0 +1,10 @@
+---
+import CommandPalette from "../../../ui/src/components/CommandPalette.astro";
+import type { ComponentProps } from 'astro/types';
+const commands: ComponentProps<typeof CommandPalette>['commands']=[{"label": "Check lint fixtures", "group": "Quality", "marker": "✓", "description": "Open the pinned local style report.", "href": "#uiable-command-developer-actions-item-1"}, {"label": "Review audit output", "group": "Quality", "marker": "◇", "href": "#uiable-command-developer-actions-item-2"}, {"label": "Read deployment checklist", "group": "Shipping", "marker": "↥", "href": "#uiable-command-developer-actions-item-3"}];
+---
+<div class="tui-flow"><CommandPalette commands={commands} presentation="dialog" label="Developer workflow" trigger="Open developer workflow"/>
+ <details class="border-t border-terminal-line pt-1"><summary class="cursor-pointer min-h-8">Local command destinations</summary><ul role="list" class="tui-flow">
+   {commands.filter(command=>!command.disabled).map(command=><li id={command.href.slice(1)} tabindex="-1">{command.label} fixture destination.</li>)}
+ </ul></details>
+</div>

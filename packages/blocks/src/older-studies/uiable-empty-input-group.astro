@@ -1,0 +1,14 @@
+---
+import EmptyState from "../../../ui/src/components/EmptyState.astro";
+
+---
+<tui-study-empty-search class="block tui-flow"><EmptyState label="Look up a local fixture" description="Enter a label to preview a local search." glyph="⌕"><form slot="actions" class="tui-flow min-w-0"><label class="grid gap-1">Fixture label<input required name="fixture" class="tui-control w-full min-w-0"/></label><button type="submit" class="tui-action tui-cell-inset min-h-8 border border-terminal-control-line">Search local labels</button></form></EmptyState><p data-result role="status">No query entered.</p></tui-study-empty-search>
+<script>
+ class LocalEmptySearch extends HTMLElement{
+ connectedCallback(){const form=this.querySelector('form'),result=this.querySelector('[data-result]');
+ if(!form||!result||form.hasAttribute('data-ready'))return;form.setAttribute('data-ready','');
+ form.addEventListener('submit',event=>{event.preventDefault();const term=String(new FormData(form).get('fixture')??'').trim();const match=['build','palette','interaction'].find(item=>item===term.toLowerCase());result.textContent=match?'Found local category: '+match+'.':'No fixtures matched '+term+'.';});
+ }
+ }
+ if(!customElements.get('tui-study-empty-search'))customElements.define('tui-study-empty-search',LocalEmptySearch);
+ </script>

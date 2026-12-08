@@ -1,0 +1,14 @@
+---
+import EmptyState from "../../../ui/src/components/EmptyState.astro";
+
+---
+<tui-study-empty-loading class="block tui-flow"><EmptyState appearance="outline" label="Report preparation" description="No report is available until the local reload completes." glyph=""><span slot="media" data-spin hidden class="motion-safe:animate-spin" aria-hidden="true">◌</span><span slot="media" aria-hidden="true">▧</span></EmptyState><button type="button" data-load class="tui-action tui-cell-inset min-h-8 border border-terminal-control-line">Reload fixture</button><p data-result role="status">Ready for a local reload.</p></tui-study-empty-loading>
+<script>
+ class LocalEmptyReload extends HTMLElement{
+ connectedCallback(){const trigger=this.querySelector<HTMLButtonElement>('[data-load]'),result=this.querySelector('[data-result]'),spin=this.querySelector<HTMLElement>('[data-spin]');
+ if(!trigger||!result||!spin||trigger.hasAttribute('data-ready'))return;trigger.setAttribute('data-ready','');
+ trigger.addEventListener('click',()=>{trigger.setAttribute('aria-busy','true');spin.hidden=false;result.textContent='Loading the local fixture…';setTimeout(()=>{trigger.removeAttribute('aria-busy');spin.hidden=true;result.textContent='Reload complete. This fixture has no reports.';},280);});
+ }
+ }
+ if(!customElements.get('tui-study-empty-loading'))customElements.define('tui-study-empty-loading',LocalEmptyReload);
+ </script>

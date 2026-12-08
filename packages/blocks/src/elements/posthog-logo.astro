@@ -1,0 +1,17 @@
+---
+interface Props{treatment?:'semantic'|'monochrome';presentation?:'icon'|'wordmark';label?:string}
+const {treatment='semantic',presentation='wordmark',label='PostHog'}=Astro.props;
+---
+<section class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">{label} Terminal Symbol</h2></header>
+ <div class="tui-widget-body tui-flow">
+  <p>Original quesTUI pictogram for Product activity and event funnel fixture. It is not official logo artwork.</p>
+  <figure class="tui-inline-flow min-w-0 border border-terminal-line bg-terminal-panel p-2">
+   <svg viewBox="0 0 24 24" width="32" height="32" class:list={['shrink-0',treatment==='semantic'?'text-terminal-accent':'text-terminal-fg']}
+    role={presentation==='icon'?'img':undefined} aria-label={presentation==='icon'?label:undefined} aria-hidden={presentation==='wordmark'?'true':undefined}>
+    <path d="M3 5h18v14H3zM6 8h12l-4 5v3h-4v-3z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="miter" stroke-linecap="square"/>
+   </svg>
+   {presentation==='wordmark'&&<figcaption class="min-w-0 break-words"><strong>{label}</strong><br/><span class="text-terminal-muted">Product activity and event funnel fixture</span></figcaption>}
+  </figure>
+ </div>
+</section>

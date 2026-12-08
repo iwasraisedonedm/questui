@@ -1,0 +1,45 @@
+---
+const items=[{"id":"twitter-logo","label":"X","use":"Public short-form conversations","group":"social","shape":"M4 5h16v10H10l-4 4v-4H4zm4 4h8m-8 3h6m2 5h4"},{"id":"threads-logo","label":"Threads","use":"Threaded text discussions","group":"social","shape":"M4 4h16v10H9l-3 3v-3H4zm4 4h8m-8 3h5m-3 6h10v4H10"},{"id":"instagram-logo","label":"Instagram","use":"Share image posts","group":"social","shape":"M3 5h18v14H3zm2 11 5-5 3 3 3-2 3 4M16 8h2v2h-2z"},{"id":"linkedin-logo","label":"LinkedIn","use":"Professional profile network","group":"social","shape":"M3 5h18v14H3zm4 4h4v5H7zm6 1h5m-5 3h5m-5 3h5"},{"id":"discord-logo","label":"Discord","use":"Community chat and voice rooms","group":"social","shape":"M3 5h18v11h-5l-3 3-3-3H3zm4 5h2m3 0h2m3 0h2"},{"id":"slack-logo","label":"Slack","use":"Team messaging channels","group":"social","shape":"M3 4h18v12H8l-3 4v-4H3zm6 4-2 5m5-5-2 5m-4-4h8m-8 3h8"},{"id":"twitch-logo","label":"Twitch","use":"Live streaming and viewer chat","group":"social","shape":"M3 4h18v13H11l-4 3v-3H3zm8 3 5 3-5 3z"},{"id":"spotify-logo","label":"Spotify","use":"Audio playlists and discovery","group":"social","shape":"M4 5h16v14H4zm3 4h7m-7 4h4m-4 3h4m6-7v5c0 2-4 2-4 0 0-1 2-2 4-2"}];
+---
+<tui-elements-social-media class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Social Platform Symbol Index</h2></header>
+ <div class="tui-widget-body tui-flow">
+  <p>Browse original terminal pictograms. No official logo assets are redistributed.</p>
+  <label class="grid min-w-0 gap-1">Filter symbols<input data-filter type="search" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+  <label class="tui-inline-flow"><input type="checkbox" data-mono/> Monochrome</label>
+  <p role="status" data-status>{items.length} symbols</p>
+  <ul role="list" class="grid min-w-0 gap-2 sm:grid-cols-2">
+   {items.map(({id,label,use,shape})=><li data-mark={id} data-search={label+' '+use} class="min-w-0">
+    <div class="tui-inline-flow min-w-0 border border-terminal-line bg-terminal-panel p-2">
+     <svg data-symbol viewBox="0 0 24 24" width="32" height="32" class="shrink-0 text-terminal-accent" aria-hidden="true">
+      <path d={shape} fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square"/>
+     </svg>
+     <p class="min-w-0 break-words"><strong>{label}</strong><br/><span class="text-terminal-muted">{use}</span></p>
+    </div>
+   </li>)}
+  </ul>
+ </div>
+</tui-elements-social-media>
+<script>
+ class IndexSpecimen extends HTMLElement{
+  connectedCallback(){
+   const query=this.querySelector<HTMLInputElement>('[data-filter]'),mono=this.querySelector<HTMLInputElement>('[data-mono]'),status=this.querySelector('[data-status]');
+   if(!query||!mono||!status||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const rows=[...this.querySelectorAll<HTMLElement>('[data-mark]')];
+   query.addEventListener('input',()=>{
+    const value=query.value.trim().toLowerCase();
+    for(const row of rows)row.hidden=!(row.dataset.search??'').toLowerCase().includes(value);
+    const visible=rows.filter(r=>!r.hidden).length;
+    status.textContent=visible?visible+(visible===1?' symbol':' symbols'):'No symbols match.';
+   });
+   mono.addEventListener('change',()=>{
+    for(const symbol of this.querySelectorAll('[data-symbol]')){
+     symbol.classList.toggle('text-terminal-accent',!mono.checked);
+     symbol.classList.toggle('text-terminal-fg',mono.checked);
+    }
+   });
+  }
+ }
+ if(!customElements.get('tui-elements-social-media'))customElements.define('tui-elements-social-media',IndexSpecimen);
+</script>

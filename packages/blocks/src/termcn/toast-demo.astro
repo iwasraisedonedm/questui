@@ -1,0 +1,9 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Success toast demonstration</h2><tui-termcn-basic-toast class="block tui-flow"><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-show>Show local notice</button><div data-notice hidden class="tui-frame tui-cell-inset"><p role="status">Fixture settings saved locally.</p><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-dismiss>Dismiss notice</button></div></tui-termcn-basic-toast></section>
+<script>
+class TermcnFixtureToast extends HTMLElement{
+ connectedCallback(){const show=this.querySelector<HTMLButtonElement>('[data-show]'),notice=this.querySelector<HTMLElement>('[data-notice]'),dismiss=this.querySelector('[data-dismiss]');
+ if(!show||!notice||!dismiss||show.hasAttribute('data-ready'))return;show.setAttribute('data-ready','');
+ show.addEventListener('click',()=>notice.hidden=false);dismiss.addEventListener('click',()=>{notice.hidden=true;show.focus();});}
+}
+if(!customElements.get('tui-termcn-basic-toast'))customElements.define('tui-termcn-basic-toast',TermcnFixtureToast);
+</script>

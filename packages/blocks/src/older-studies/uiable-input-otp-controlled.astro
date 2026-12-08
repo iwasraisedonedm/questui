@@ -1,0 +1,10 @@
+---
+import OTPInput from '../../../ui/src/components/OTPInput.astro';
+
+---
+<tui-study-otp-controlled class="block tui-flow"><OTPInput label="Mirror a controlled code" name="controlled" mirror="joined" value="12"/><button data-reset type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Set sample code</button><p role="status">2 of 6 typed.</p></tui-study-otp-controlled>
+<script>
+class Sample extends HTMLElement {connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const field=this.querySelector<HTMLInputElement>('input'),note=this.querySelector('[role=status]'),reset=this.querySelector('[data-reset]');
+if(!field||!note||!reset)return;const render=()=>{note.textContent=field.value.length+' of 6 typed.';};field.addEventListener('input',render);reset.addEventListener('click',()=>{field.value='314159';field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();});}}
+if(!customElements.get("tui-study-otp-controlled")) customElements.define("tui-study-otp-controlled",Sample);
+</script>

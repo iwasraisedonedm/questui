@@ -1,0 +1,9 @@
+---
+import InputGroup from "../../../ui/src/components/InputGroup.astro";
+
+---
+<tui-study-group-with-buttons class="block min-w-0 tui-flow"><form data-form><InputGroup label="Release entry" ><input aria-label="Artifact label" class="tui-control min-w-0 w-full tui-native-field" name="label" required/><span slot="after" class="tui-inline-flow"><button class="tui-action min-h-8 border border-terminal-control-line px-2" type="submit" name="intent" value="preview">Preview</button><button class="tui-action min-h-8 border border-terminal-control-line px-2" type="submit" name="intent" value="save">Save draft</button></span></InputGroup></form><p role="status">No local action yet.</p></tui-study-group-with-buttons>
+<script>
+class Demo extends HTMLElement{connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const form=this.querySelector<HTMLFormElement>('[data-form]'),status=this.querySelector('[role=status]');form?.addEventListener('submit',event=>{event.preventDefault();const key=String(new FormData(form).get('label')??'');const b=event.submitter instanceof HTMLButtonElement?event.submitter.value:'preview';if(status)status.textContent=(b==='save'?'Saved local draft: ':'Local preview: ')+key;});}}
+if(!customElements.get("tui-study-group-with-buttons"))customElements.define("tui-study-group-with-buttons",Demo);
+</script>

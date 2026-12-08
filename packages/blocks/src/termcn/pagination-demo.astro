@@ -1,0 +1,12 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Ten-page fixture pagination</h2><tui-termcn-page-counter class="block tui-flow"><div class="tui-inline-flow"><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-page-step="-1" disabled>Previous page</button><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-page-step="1">Next page</button></div><p role="status">Page 1 of 10</p></tui-termcn-page-counter></section>
+<script>
+class TermcnPagination extends HTMLElement{
+ connectedCallback(){const controls=[...this.querySelectorAll<HTMLButtonElement>('[data-page-step]')],status=this.querySelector('[role=status]');
+ if(!status||this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+ let page=1;for(const control of controls)control.addEventListener('click',()=>{
+ page=Math.max(1,Math.min(10,page+Number(control.dataset.pageStep)));
+ controls[0].disabled=page===1;controls[1].disabled=page===10;status.textContent='Page '+page+' of 10';
+ });}
+}
+if(!customElements.get('tui-termcn-page-counter'))customElements.define('tui-termcn-page-counter',TermcnPagination);
+</script>

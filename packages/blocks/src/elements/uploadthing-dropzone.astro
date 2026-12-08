@@ -1,0 +1,79 @@
+---
+const mode:string='uploadthing-dropzone';
+const drop=mode==='uploadthing-dropzone';
+const paste=mode==='uploadthing-paste';
+const progress=mode==='uploadthing-progress';
+---
+<tui-elements-uploadthing-dropzone class="tui-widget min-w-0" data-mode={mode}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Local File Dropzone</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Drop an actual file or use the equivalent native chooser.</p>
+  {drop&&<div data-drop role="region" aria-label="Drag and drop target" tabindex="0" class="tui-frame tui-cell-inset border-dashed tui-flow">
+   <p>Drop one local file here, or use the file chooser below.</p>
+  </div>}
+  {paste&&<div data-paste role="region" aria-label="Paste one local file" tabindex="0" class="tui-frame tui-cell-inset">
+   <p>Focus this area and paste a file. Plain text is not read.</p>
+  </div>}
+  <label class="grid min-w-0 gap-1">Choose local file<input type="file" data-file class="min-w-0 w-full border border-terminal-control-line bg-terminal-raised p-2" /></label>
+  {progress&&<><progress data-progress max="100" value="0" class="w-full accent-terminal-accent" aria-label="Local reading progress"></progress><button type="button" data-cancel disabled class="tui-action min-h-8 border border-terminal-control-line px-2">Cancel reading</button></>}
+  <p role="status" data-status>No local file selected. Nothing leaves this page.</p>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original browser-local fixture. A host must supply its own authorized upload integration.</footer>
+</tui-elements-uploadthing-dropzone>
+<script>
+ class LocalFileSpecimen extends HTMLElement{
+  private reader?:ReadableStreamDefaultReader<Uint8Array>;
+  private run=0;
+  private events?:AbortController;
+  connectedCallback(){
+   if(this.events)return;
+   const input=this.querySelector<HTMLInputElement>('[data-file]'),status=this.querySelector('[data-status]');
+   if(!input||!status)return;
+   this.events=new AbortController();const signal=this.events.signal;
+   const drop=this.querySelector<HTMLElement>('[data-drop]'),paste=this.querySelector<HTMLElement>('[data-paste]');
+   const meter=this.querySelector<HTMLProgressElement>('[data-progress]'),cancel=this.querySelector<HTMLButtonElement>('[data-cancel]');
+   const stop=()=>{
+    this.run++;
+    void this.reader?.cancel().catch(()=>{});
+    this.reader=undefined;if(meter)meter.removeAttribute('aria-busy');if(cancel)cancel.disabled=true;
+   };
+   const inspect=async(file:File|null|undefined)=>{
+    if(!file){status.textContent='No local file found.';return;}
+    stop();
+    if(file.size>5_242_880){status.textContent='Choose a local file no larger than 5 MiB.';return;}
+    if(!meter){status.textContent=file.name+' selected ('+file.size+' bytes). No upload was sent.';return;}
+    const generation=this.run;
+    let received=0;
+    meter.value=0;meter.setAttribute('aria-busy','true');
+    status.textContent='Reading '+file.name+' locally.';
+    if(cancel)cancel.disabled=false;
+    try{
+     const reader=file.stream().getReader();this.reader=reader;
+     while(true){
+      const batch=await reader.read();
+      if(generation!==this.run)return;
+      if(batch.done)break;
+      received+=batch.value.byteLength;
+      meter.value=Math.min(100,Math.round(100*received/Math.max(1,file.size)));
+      await new Promise<void>(resolve=>setTimeout(resolve,24));
+     }
+     if(generation!==this.run)return;
+     this.reader=undefined;meter.value=100;meter.removeAttribute('aria-busy');
+     if(cancel)cancel.disabled=true;
+     status.textContent=file.name+': '+received+' bytes read locally. No upload was sent.';
+    }catch{
+     if(generation!==this.run)return;
+     this.reader=undefined;meter.removeAttribute('aria-busy');if(cancel)cancel.disabled=true;
+     status.textContent='Could not read the local file.';
+    }
+   };
+   input.addEventListener('change',()=>{void inspect(input.files?.[0]);},{signal});
+   drop?.addEventListener('dragover',event=>event.preventDefault(),{signal});
+   drop?.addEventListener('drop',event=>{event.preventDefault();void inspect(event.dataTransfer?.files[0]);},{signal});
+   paste?.addEventListener('paste',event=>{event.preventDefault();void inspect(event.clipboardData?.files[0]);},{signal});
+   cancel?.addEventListener('click',()=>{stop();if(meter){meter.value=0;meter.removeAttribute('aria-busy');}status.textContent='Local reading canceled. No upload was sent.';},{signal});
+  }
+  disconnectedCallback(){this.run++;void this.reader?.cancel().catch(()=>{});this.reader=undefined;this.events?.abort();this.events=undefined;}
+ }
+ if(!customElements.get('tui-elements-uploadthing-dropzone'))customElements.define('tui-elements-uploadthing-dropzone',LocalFileSpecimen);
+</script>

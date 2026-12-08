@@ -1,0 +1,12 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Masked telephone fixture input</h2><tui-termcn-mask class="block tui-flow"><label class="grid gap-1">Fixture telephone number <input name="fixture-mask" type="tel" inputmode="numeric" placeholder="(202) 555-0100" class="tui-control w-full min-w-0"/></label><p>Use a fictional example number, not contact information.</p></tui-termcn-mask></section>
+<script>
+class TermcnFixtureMask extends HTMLElement{
+ connectedCallback(){const field=this.querySelector<HTMLInputElement>('input');
+ if(!field||field.hasAttribute('data-ready'))return;field.setAttribute('data-ready','');
+ field.addEventListener('input',()=>{
+ const digits=field.value.replace(/\D/g,'').slice(0,10);const text=digits.length>6?'('+digits.slice(0,3)+') '+digits.slice(3,6)+'-'+digits.slice(6):digits.length>3?'('+digits.slice(0,3)+') '+digits.slice(3):digits;
+ if(text!==field.value)field.value=text;
+ });}
+}
+if(!customElements.get('tui-termcn-mask'))customElements.define('tui-termcn-mask',TermcnFixtureMask);
+</script>

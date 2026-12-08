@@ -1,0 +1,95 @@
+---
+const mode:string='tool-call';
+const latency=mode==='latency-meter';
+const request=mode==='request-inspector';
+const routing=mode==='routing-indicator';
+const group='fixture-route-'+crypto.randomUUID();
+const tool=mode==='tool-call';
+const toolInspect=mode==='tool-inspector';
+const stages=[{name:'Intake',ms:24,limit:60},{name:'Verification',ms:81,limit:120},{name:'Serialization',ms:31,limit:75}];
+const routes=[['Catalog','Fixture catalog read'],['Preview','Fixture HTML record'],['Evidence','Fixture evidence summary']];
+const entries=[
+ {kind:'input',name:'operation',value:'catalog fixture'},
+ {kind:'input',name:'scope',value:'local browser only'},
+ {kind:'result',name:'status',value:'ready'},
+ {kind:'result',name:'rows',value:'3'},
+];
+---
+<tui-elements-tool-call class="tui-widget min-w-0" data-mode={mode}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Local Tool Call Fixture</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Activate an explicit local simulation and see its structured completion data.</p>
+  {latency&&<>
+   <label class="grid min-w-0 gap-1">Measured stage<select data-latency class="min-h-8 border border-terminal-control-line bg-terminal-raised px-1">{stages.map(({name,ms,limit})=><option data-ms={ms} data-limit={limit}>{name}</option>)}</select></label>
+   <meter data-meter min="0" max="60" value="24" aria-label="Fixture elapsed milliseconds" class="w-full">24 of 60 ms</meter>
+  </>}
+  {request&&<>
+   <dl class="grid grid-cols-2 gap-1 tui-frame tui-cell-inset"><dt>Method</dt><dd>GET</dd><dt>Fixture path</dt><dd class="break-all">/local/catalog-sample</dd><dt>Result</dt><dd>200 (fixture)</dd></dl>
+   <details><summary class="min-h-8 cursor-pointer py-1 underline">Request headers</summary><dl class="grid grid-cols-2 gap-1"><dt>Accept</dt><dd>application/json</dd><dt>Source</dt><dd>Browser fixture</dd></dl></details>
+   <details><summary class="min-h-8 cursor-pointer py-1 underline">Response preview</summary><pre class="min-w-0 overflow-auto">{`{"status":"ready","rows":3,"network":false}`}</pre></details>
+  </>}
+  {routing&&<>
+   <fieldset class="tui-flow"><legend class="tui-label">Select a fixture route</legend>
+    {routes.map(([label,note],i)=><label class="tui-inline-flow"><input type="radio" name={group} value={label} data-route={note} checked={i===0}/> {label}</label>)}
+   </fieldset>
+   <p>Route outcome: <strong data-route-result>{routes[0]?.[1]}</strong></p>
+  </>}
+  {tool&&<>
+   <div class="tui-frame tui-cell-inset"><p>Fixture operation: catalog summary. Fields: 3. Writes: none.</p></div>
+   <button data-run class="tui-action min-h-8 border border-terminal-control-line px-2" type="button">Run catalog fixture</button>
+   <pre data-value hidden class="min-w-0 overflow-auto border border-terminal-line p-2"></pre>
+  </>}
+  {toolInspect&&<>
+   <label class="grid min-w-0 gap-1">Inspect fixture phase<select data-phase class="min-h-8 border border-terminal-control-line bg-terminal-raised px-1"><option value="all">All fields</option><option value="input">Inputs</option><option value="result">Results</option></select></label>
+   <dl class="tui-flow">{entries.map(({kind,name,value})=><div data-entry={kind} class="border-b border-terminal-line p-1"><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+  </>}
+  <p role="status" data-status>{latency?'Intake: 24 ms of a 60 ms sample limit.':routing?'Catalog fixture selected.':tool?'Ready to run the local sample.':toolInspect?'4 fixture fields.':'Captured fixture response. No request was sent.'}</p>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Synthetic data and local behavior only. No real tool execution.</footer>
+</tui-elements-tool-call>
+<script>
+ class TraceStudy extends HTMLElement{
+  private clock?:ReturnType<typeof setTimeout>;
+  private events?:AbortController;
+  connectedCallback(){
+   if(this.events)return;
+   const status=this.querySelector('[data-status]');
+   if(!status)return;
+   this.events=new AbortController();const signal=this.events.signal;
+   const stages=this.querySelector<HTMLSelectElement>('[data-latency]');
+   const meter=this.querySelector<HTMLMeterElement>('[data-meter]');
+   if(stages&&meter)stages.addEventListener('change',()=>{
+    const choice=stages.selectedOptions[0];
+    if(!choice)return;
+    const ms=Number(choice.dataset.ms),max=Number(choice.dataset.limit);
+    meter.max=max;meter.value=ms;meter.textContent=ms+' of '+max+' ms';
+    status.textContent=choice.textContent+': '+ms+' ms of a '+max+' ms sample limit.';
+   },{signal});
+   const result=this.querySelector('[data-route-result]');
+   if(result)for(const item of this.querySelectorAll<HTMLInputElement>('[data-route]')){
+    item.addEventListener('change',()=>{if(item.checked){result.textContent=item.dataset.route??'';status.textContent=item.value+' fixture selected.';}},{signal});
+   }
+   const run=this.querySelector<HTMLButtonElement>('[data-run]'),value=this.querySelector<HTMLElement>('[data-value]');
+   run?.addEventListener('click',()=>{
+    if(!value||this.clock!==undefined)return;
+    status.textContent='Running the local catalog fixture.';
+    run.disabled=true;
+    this.clock=setTimeout(()=>{
+     this.clock=undefined;
+     run.disabled=false;
+     value.hidden=false;
+     value.textContent=JSON.stringify({operation:'catalog fixture',rows:['scope','status','count'],count:3,externalRequests:0},null,2);
+     status.textContent='Local fixture returned 3 rows.';
+    },300);
+   },{signal});
+   const phase=this.querySelector<HTMLSelectElement>('[data-phase]');
+   if(phase)phase.addEventListener('change',()=>{
+    const all=[...this.querySelectorAll<HTMLElement>('[data-entry]')];
+    for(const item of all)item.hidden=phase.value!=='all'&&item.dataset.entry!==phase.value;
+    status.textContent=all.filter(item=>!item.hidden).length+' fixture fields.';
+   },{signal});
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;if(this.clock!==undefined)clearTimeout(this.clock);this.clock=undefined;}
+ }
+ if(!customElements.get('tui-elements-tool-call'))customElements.define('tui-elements-tool-call',TraceStudy);
+</script>

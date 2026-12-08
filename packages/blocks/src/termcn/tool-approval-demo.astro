@@ -1,0 +1,9 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Simulated permission decision</h2><tui-termcn-tool-approval class="block tui-flow"><p><strong>High-risk fixture:</strong> edit a simulated archive record.</p><p><code>fixture: archived-sample</code></p><div class="tui-inline-flow"><button type="button" data-choice="approve" class="tui-action min-h-8 border border-terminal-control-line px-2">Approve locally</button><button type="button" data-choice="deny" class="tui-action min-h-8 border border-terminal-control-line px-2">Deny</button></div><p role="status">Waiting for a local decision.</p></tui-termcn-tool-approval></section>
+<script>
+class TermcnLocalApproval extends HTMLElement{
+ connectedCallback(){const status=this.querySelector('[role=status]');if(!status||this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+ this.addEventListener('click',event=>{const choice=event.target instanceof Element?event.target.closest<HTMLElement>('[data-choice]')?.dataset.choice:null;
+ if(choice)status.textContent=choice==='approve'?'Local fixture approved. No command ran.':'Local fixture denied. No command ran.';});}
+}
+if(!customElements.get('tui-termcn-tool-approval'))customElements.define('tui-termcn-tool-approval',TermcnLocalApproval);
+</script>
