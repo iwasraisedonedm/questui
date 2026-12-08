@@ -1,0 +1,14 @@
+---
+import Input from "../../../ui/src/components/Input.astro";
+---
+<tui-study-secret-reveal class="block tui-flow"><label class="grid gap-1">Local fixture code<span class="tui-inline-flow flex-nowrap items-center"><span aria-hidden="true">◇</span><Input type="password" name="fixture-code" value="sampleonly" data-secret/></span></label><button type="button" aria-pressed="false" data-reveal class="tui-action min-h-8 border border-terminal-control-line px-2 self-start">Show fixture code</button></tui-study-secret-reveal>
+<script>
+class LocalReveal extends HTMLElement{
+ connectedCallback(){
+  const field=this.querySelector<HTMLInputElement>('[data-secret]'),button=this.querySelector<HTMLButtonElement>('[data-reveal]');
+  if(!field||!button||button.hasAttribute('data-ready'))return;button.setAttribute('data-ready','');
+  button.addEventListener('click',()=>{const show=field.type==='password';field.type=show?'text':'password';button.setAttribute('aria-pressed',String(show));});
+ }
+}
+if(!customElements.get('tui-study-secret-reveal'))customElements.define('tui-study-secret-reveal',LocalReveal);
+</script>

@@ -1,0 +1,61 @@
+---
+const mode:string='thinking-indicator';
+const debug=mode==='stream-debugger';
+const pending=mode==='thinking-indicator';
+const frames=['Preview ready. ','Source installed. ','All sample checks recorded.'];
+---
+<tui-elements-thinking-indicator class="tui-widget min-w-0" data-frames={JSON.stringify(frames)} data-mode={mode}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Pending Sample Indicator</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Show real local pending, paused and ready states without exposing any private reasoning.</p>
+  <div class="tui-inline-flow"><button data-run type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Start local sample</button><button data-reset type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Reset</button></div>
+  {pending?<p><span aria-hidden="true">◇ </span><strong data-indicator>Idle</strong></p>:debug?
+   <ol data-records aria-label="Local chunk log" class="tui-flow max-h-48 overflow-auto"><li>Waiting for local chunks.</li></ol>:
+   <pre data-body aria-label="Local stream text" class="min-w-0 overflow-auto border border-terminal-line p-2">No streamed text yet.</pre>}
+  <p role="status" data-status>Ready for the local fixture.</p>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Simulated browser stream. No external requests or private model activity.</footer>
+</tui-elements-thinking-indicator>
+<script>
+ class StreamStudy extends HTMLElement{
+  private timer?:ReturnType<typeof setInterval>;
+  private lifecycle?:AbortController;
+  connectedCallback(){
+   const status=this.querySelector('[data-status]'),run=this.querySelector<HTMLButtonElement>('[data-run]');
+   if(!status||!run||this.lifecycle)return;
+   this.lifecycle=new AbortController();const signal=this.lifecycle.signal;
+   const body=this.querySelector('[data-body]'),log=this.querySelector<HTMLOListElement>('[data-records]'),indicator=this.querySelector('[data-indicator]');
+   const samples=JSON.parse(this.dataset.frames??'[]') as string[];
+   let cursor=0,text='';
+   const pause=()=>{if(this.timer!==undefined)clearInterval(this.timer);this.timer=undefined;};
+   const append=()=>{
+    const token=samples[cursor];
+    if(!token){pause();return;}
+    cursor++;text+=token;
+    if(body)body.textContent=text;
+    if(log){
+     if(cursor===1)log.replaceChildren();
+     const li=document.createElement('li');li.textContent='Chunk '+cursor+': '+token;log.append(li);
+    }
+    if(indicator)indicator.textContent=cursor===samples.length?'Ready':'Preparing sample ('+cursor+'/'+samples.length+')';
+    status.textContent=cursor===samples.length?'Local stream complete.':'Received '+cursor+' of '+samples.length+' local chunks.';
+    if(cursor===samples.length){pause();run.disabled=true;run.textContent='Sample complete';}
+   };
+   run.addEventListener('click',()=>{
+    if(this.timer!==undefined){pause();run.textContent='Resume local sample';status.textContent='Paused at '+cursor+' local chunks.';return;}
+    if(cursor>=samples.length)return;
+    run.textContent='Pause local sample';status.textContent='Local sample running.';
+    if(indicator)indicator.textContent='Preparing sample';
+    this.timer=setInterval(append,300);
+   },{signal});
+   this.querySelector('[data-reset]')?.addEventListener('click',()=>{
+    pause();cursor=0;text='';run.disabled=false;run.textContent='Start local sample';status.textContent='Ready for the local fixture.';
+    if(body)body.textContent='No streamed text yet.';
+    if(indicator)indicator.textContent='Idle';
+    if(log){const li=document.createElement('li');li.textContent='Waiting for local chunks.';log.replaceChildren(li);}
+   },{signal});
+  }
+  disconnectedCallback(){if(this.timer!==undefined)clearInterval(this.timer);this.timer=undefined;this.lifecycle?.abort();this.lifecycle=undefined;}
+ }
+ if(!customElements.get('tui-elements-thinking-indicator'))customElements.define('tui-elements-thinking-indicator',StreamStudy);
+</script>

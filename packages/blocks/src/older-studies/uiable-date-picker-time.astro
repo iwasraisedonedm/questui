@@ -1,0 +1,15 @@
+---
+import DatePicker from "../../../ui/src/components/DatePicker.astro";
+
+---
+<tui-study-date-choice class="block tui-flow"><form class="tui-flow"><DatePicker label="Start date" name="schedule_date" value="2026-12-19" required/><label class="grid gap-1">Start time<input type="time" class="tui-control" name="schedule_time" value="11:20" required/></label><button type="submit" class="tui-action tui-cell-inset min-h-8 border border-terminal-control-line">Preview local schedule</button></form><p role="status" data-feedback>Awaiting the requested schedule.</p></tui-study-date-choice>
+<script>
+class LocalDateChoice extends HTMLElement{
+ connectedCallback(){
+ const form=this.querySelector('form'),status=this.querySelector('[data-feedback]');
+ if(!form||!status||form.hasAttribute('data-ready'))return;form.setAttribute('data-ready','');
+ form.addEventListener('submit',e=>{e.preventDefault();const data=new FormData(form);status.textContent='Scheduled locally for '+data.get('schedule_date')+' at '+data.get('schedule_time')+'.';});
+ }
+}
+if(!customElements.get('tui-study-date-choice'))customElements.define('tui-study-date-choice',LocalDateChoice);
+</script>

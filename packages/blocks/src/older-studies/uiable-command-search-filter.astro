@@ -1,0 +1,10 @@
+---
+import CommandPalette from "../../../ui/src/components/CommandPalette.astro";
+import type { ComponentProps } from 'astro/types';
+const commands: ComponentProps<typeof CommandPalette>['commands']=[{"label": "Accessibility review", "group": "Quality", "ranks": {"updated": 170, "popular": 10}, "href": "#uiable-command-search-filter-item-1"}, {"label": "Styling regression", "group": "Quality", "ranks": {"updated": 190, "popular": 2}, "href": "#uiable-command-search-filter-item-2"}, {"label": "March rollout", "group": "Shipping", "ranks": {"updated": 180, "popular": 20}, "href": "#uiable-command-search-filter-item-3"}, {"label": "Token change log", "group": "Shipping", "ranks": {"updated": 160, "popular": 15}, "href": "#uiable-command-search-filter-item-4"}];
+---
+<div class="tui-flow"><CommandPalette commands={commands} presentation="dialog" filters={true} label="Search and sort local reports" trigger="Open search and sort local reports" sortOptions={[{"key": "updated", "label": "Recently updated"}, {"key": "popular", "label": "Most viewed"}]}/>
+ <details class="border-t border-terminal-line pt-1"><summary class="cursor-pointer min-h-8">Local command destinations</summary><ul role="list" class="tui-flow">
+   {commands.filter(command=>!command.disabled).map(command=><li id={command.href.slice(1)} tabindex="-1">{command.label} fixture destination.</li>)}
+ </ul></details>
+</div>

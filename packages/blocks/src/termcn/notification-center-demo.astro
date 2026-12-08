@@ -1,0 +1,18 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Bounded notifications center</h2><tui-termcn-notifications class="block tui-flow max-w-[40ch]"><button type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" data-add>Add local notice</button><ul role="list" class="tui-flow" data-items></ul><p data-count role="status">No notifications.</p></tui-termcn-notifications></section>
+<script>
+class TermcnFixtureNotifications extends HTMLElement{
+ connectedCallback(){
+ const trigger=this.querySelector('[data-add]'),items=this.querySelector('[data-items]'),count=this.querySelector('[data-count]');
+ if(!trigger||!items||!count||trigger.hasAttribute('data-ready'))return;trigger.setAttribute('data-ready','');
+ let index=0;const announce=()=>{count.textContent=items.childElementCount+' local notifications.';};
+ trigger.addEventListener('click',()=>{
+ const id=++index,li=document.createElement('li'),button=document.createElement('button');
+ li.className='tui-frame tui-cell-inset tui-inline-flow';li.append('Fixture notice '+id+' ');
+ button.type='button';button.textContent='Dismiss';button.setAttribute('aria-label','Dismiss fixture notice '+id);button.className='tui-action min-h-8 border border-terminal-control-line px-2';
+ button.addEventListener('click',()=>{li.remove();trigger instanceof HTMLElement&&trigger.focus();announce();});
+ li.append(button);items.prepend(li);while(items.childElementCount>5)items.lastElementChild?.remove();announce();
+ });
+ }
+}
+if(!customElements.get('tui-termcn-notifications'))customElements.define('tui-termcn-notifications',TermcnFixtureNotifications);
+</script>

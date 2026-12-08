@@ -1,0 +1,9 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Native fixture color picker</h2><tui-termcn-color class="block tui-flow"><label class="tui-inline-flow items-center">Pick a fixture color<input type="color" name="fixture-color" value="#5b66cc" class="min-h-8"/></label><p role="status">Current fixture value: #5b66cc</p></tui-termcn-color></section>
+<script>
+class TermcnFixtureColor extends HTMLElement{
+ connectedCallback(){const input=this.querySelector<HTMLInputElement>('input'),readout=this.querySelector('[role=status]');
+ if(!input||!readout||input.hasAttribute('data-ready'))return;input.setAttribute('data-ready','');
+ input.addEventListener('input',()=>readout.textContent='Current fixture value: '+input.value);}
+}
+if(!customElements.get('tui-termcn-color'))customElements.define('tui-termcn-color',TermcnFixtureColor);
+</script>

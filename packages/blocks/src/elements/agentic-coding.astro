@@ -1,0 +1,45 @@
+---
+const items=[{"id":"codex-logo","label":"Codex","use":"Code generation and repository workflows","group":"coding","shape":"M3 5h18v14H3zM6 9l3 3-3 3m6 0h5m-3-6 2 2h4"},{"id":"claude-code-logo","label":"Claude Code","use":"Interactive coding sessions","group":"coding","shape":"M3 4h18v16H3zm5 4 3 4-3 4m4-4h5m-2-3 3 3-3 3"},{"id":"cursor-logo","label":"Cursor","use":"Code editor with model assistance","group":"coding","shape":"M4 4h16v16H4zm3 4h6m-6 3h8m1 1 4 5-4 2-3-6z"},{"id":"github-copilot-logo","label":"GitHub Copilot","use":"Inline code suggestions","group":"coding","shape":"M4 5h16v14H4zM4 9h16M8 12h4m-4 3h3m3-2 2 2 3-4"},{"id":"continue-logo","label":"Continue","use":"Open editor assistant workflows","group":"coding","shape":"M4 6h13v10H4zm4 3 4 3-4 3m6 1h6m-2-2 2 2-2 2"},{"id":"cline-logo","label":"Cline","use":"Coding task and file review","group":"coding","shape":"M5 3h10l4 4v14H5zm10 0v5h4M8 11h8m-8 3h4m2 3 1 1 3-3"},{"id":"opencode-logo","label":"OpenCode","use":"Terminal-first coding assistant","group":"coding","shape":"M3 5h18v14H3zM7 9l-3 3 3 3m10-6 3 3-3 3m-3-7-4 8"},{"id":"openhands-logo","label":"OpenHands","use":"Code workspace execution","group":"coding","shape":"M3 4h18v16H3zm3 12 4-4 3 3 5-6m-5 0h5v5"},{"id":"roo-code-logo","label":"Roo Code","use":"Editor task and build automation","group":"coding","shape":"M5 4h14v16H5zm4 5h6v6H9zm-4 3h4m6 0h4m-7-8v5m0 6v5"},{"id":"windsurf-logo","label":"Windsurf","use":"Code editor and collaborative suggestions","group":"coding","shape":"M3 6h18v12H3zm4 7c2-5 5 5 8 0 1-2 3-3 5-2m-13 5h8"},{"id":"zed-logo","label":"Zed","use":"Fast collaborative editor","group":"coding","shape":"M3 5h18v14H3zm5 4h8l-8 6h8m-10 2h12"},{"id":"replit-logo","label":"Replit","use":"In-browser code and app workspace","group":"coding","shape":"M4 4h7v7H4zm9 0h7v7h-7zm-9 9h7v7H4zm9 0h7v7h-7zM11 7h2m-2 10h2"}];
+---
+<tui-elements-agentic-coding class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Coding Tools Symbol Index</h2></header>
+ <div class="tui-widget-body tui-flow">
+  <p>Browse original terminal pictograms. No official logo assets are redistributed.</p>
+  <label class="grid min-w-0 gap-1">Filter symbols<input data-filter type="search" class="min-h-8 w-full min-w-0 border border-terminal-control-line bg-terminal-raised px-2"/></label>
+  <label class="tui-inline-flow"><input type="checkbox" data-mono/> Monochrome</label>
+  <p role="status" data-status>{items.length} symbols</p>
+  <ul role="list" class="grid min-w-0 gap-2 sm:grid-cols-2">
+   {items.map(({id,label,use,shape})=><li data-mark={id} data-search={label+' '+use} class="min-w-0">
+    <div class="tui-inline-flow min-w-0 border border-terminal-line bg-terminal-panel p-2">
+     <svg data-symbol viewBox="0 0 24 24" width="32" height="32" class="shrink-0 text-terminal-accent" aria-hidden="true">
+      <path d={shape} fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square"/>
+     </svg>
+     <p class="min-w-0 break-words"><strong>{label}</strong><br/><span class="text-terminal-muted">{use}</span></p>
+    </div>
+   </li>)}
+  </ul>
+ </div>
+</tui-elements-agentic-coding>
+<script>
+ class IndexSpecimen extends HTMLElement{
+  connectedCallback(){
+   const query=this.querySelector<HTMLInputElement>('[data-filter]'),mono=this.querySelector<HTMLInputElement>('[data-mono]'),status=this.querySelector('[data-status]');
+   if(!query||!mono||!status||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const rows=[...this.querySelectorAll<HTMLElement>('[data-mark]')];
+   query.addEventListener('input',()=>{
+    const value=query.value.trim().toLowerCase();
+    for(const row of rows)row.hidden=!(row.dataset.search??'').toLowerCase().includes(value);
+    const visible=rows.filter(r=>!r.hidden).length;
+    status.textContent=visible?visible+(visible===1?' symbol':' symbols'):'No symbols match.';
+   });
+   mono.addEventListener('change',()=>{
+    for(const symbol of this.querySelectorAll('[data-symbol]')){
+     symbol.classList.toggle('text-terminal-accent',!mono.checked);
+     symbol.classList.toggle('text-terminal-fg',mono.checked);
+    }
+   });
+  }
+ }
+ if(!customElements.get('tui-elements-agentic-coding'))customElements.define('tui-elements-agentic-coding',IndexSpecimen);
+</script>

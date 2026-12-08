@@ -1,0 +1,8 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Setup steps and feature choices</h2><tui-termcn-default-flow class="block tui-flow"><p class="tui-type-meta">Fixture starter · v1.0</p><ol role="list" class="tui-flow"><li>✓ Local title selected</li><li>✓ Native fixture template chosen</li><li aria-current="step">→ Review optional features</li></ol><form class="tui-flow"><fieldset class="tui-flow"><legend>Select fixture features</legend><label class="tui-inline-flow"><input type="checkbox" name="fixture-choice" value="Contrast report"/> Contrast report</label><label class="tui-inline-flow"><input type="checkbox" name="fixture-choice" value="Keyboard checklist"/> Keyboard checklist</label><label class="tui-inline-flow"><input type="checkbox" name="fixture-choice" value="Render notes"/> Render notes</label></fieldset><button type="submit" class="tui-action tui-cell-inset min-h-8 border border-terminal-control-line">Confirm fixture features</button></form><p data-flow-result role="status">Waiting for a feature selection.</p></tui-termcn-default-flow></section>
+<script>
+class TermcnDefaultFlow extends HTMLElement{
+ connectedCallback(){const form=this.querySelector('form'),status=this.querySelector('[data-flow-result]');if(!form||!status||form.hasAttribute('data-ready'))return;form.setAttribute('data-ready','');
+ form.addEventListener('submit',event=>{event.preventDefault();const values=new FormData(form).getAll('fixture-choice');status.textContent=values.length?'Local selection: '+values.join(', ')+'. Nothing sent.':'Choose at least one local option.';});}
+}
+if(!customElements.get('tui-termcn-default-flow'))customElements.define('tui-termcn-default-flow',TermcnDefaultFlow);
+</script>

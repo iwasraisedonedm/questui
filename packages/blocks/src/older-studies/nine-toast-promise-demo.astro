@@ -1,0 +1,27 @@
+---
+import ToastStack from "../../../ui/src/components/ToastStack.astro";
+
+---
+<tui-study-toast-demo class="block tui-flow" data-kind="task" data-copy="Checking fixture state…" data-heading="Inline verification"><p>Inline verification. All actions are local and reversible.</p><div class="tui-inline-flow"><button class="tui-action tui-cell-inset border border-terminal-control-line bg-terminal-panel min-h-8" type="button" data-show>Run local verification</button><label class="tui-inline-flow"><input type="checkbox" data-fail/> Simulate failed fixture</label></div><p role="status" data-result>Ready.</p><ToastStack label="Inline verification" alignment="stretch" appearance="line"/></tui-study-toast-demo>
+<script>
+class LocalToastDemo extends HTMLElement{
+ connectedCallback(){
+  const stack=this.querySelector('tui-toast-stack'),show=this.querySelector<HTMLButtonElement>('[data-show]'),output=this.querySelector('[data-result]');
+  if(!stack||!show||!output||show.hasAttribute('data-ready'))return;show.setAttribute('data-ready','');
+  const detail=this.dataset.copy??'Local fixture updated.';
+  const send=(value:object)=>stack.dispatchEvent(new CustomEvent('tui-toast',{detail:value}));
+  const undo=()=>{output.textContent='Local fixture restored.';};
+  this.querySelector('[data-outside]')?.addEventListener('click',undo);
+  show.addEventListener('click',()=>{
+   if(this.dataset.kind==='task'){
+    const task=new Promise((resolve,reject)=>setTimeout(()=>this.querySelector<HTMLInputElement>('[data-fail]')?.checked?reject(new Error('Fixture flagged')):resolve('Fixture verified.'),500));
+    stack.dispatchEvent(new CustomEvent('tui-toast-task',{detail:{task,pending:detail,success:(value:unknown)=>String(value),error:'Local fixture did not pass.'}}));
+   }else if(this.dataset.kind==='tones'){
+    for(const [tone,message] of [['info','Local preview open.'],['success','Fixture validated.'],['warning','Review before applying.'],['danger','Sample check failed.']])send({tone,heading:this.dataset.heading,message});
+   }else if(this.dataset.kind==='action'){output.textContent='Local fixture archived.';send({heading:this.dataset.heading,message:detail,action:{label:'Undo local archive',run:undo,dismissOnResolve:true}});}
+   else send({heading:this.dataset.heading,message:detail});
+  });
+ }
+}
+if(!customElements.get('tui-study-toast-demo'))customElements.define('tui-study-toast-demo',LocalToastDemo);
+</script>

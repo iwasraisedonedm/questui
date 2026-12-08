@@ -190,7 +190,7 @@ for (const { id, reference, registryUrl, screenshot } of srcl) {
 }
 const termcn = items(byCategory.get('termcn'));
 assert.equal(termcn.length, 129);
-assert.equal(new Set(termcnRecipes.map(({ source }) => source)).size, 129);
+assert.equal(new Set(termcnRecipes.map(({ source }) => source)).size, 228);
 equalIds(termcn.map(({ id }) => id), termcnRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('termcn-')).map(({ name }) => name), termcnRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of termcn) {
@@ -327,6 +327,9 @@ for (const { slug, resource } of termcnGradients) {
 
 assert.equal(new Set(termcnCoverage.registry.map(({id})=>id)).size,179);
 assert.equal(new Set(termcnCoverage.examples.map(({id})=>id)).size,172);
+for (const field of ['preview', 'registry', 'screenshot']) {
+  assert.equal(new Set(termcnCoverage.examples.map(row => row[field])).size, 172);
+}
 assert.equal(termcnCoverage.registry.reduce((n,{engines})=>n+engines.length,0),344);
 assert.equal(termcnCoverage.examples.reduce((n,{engines})=>n+engines.length,0),342);
 for (const {preview,registry:install,screenshot} of [...termcnCoverage.registry,...termcnCoverage.examples]) {
@@ -396,7 +399,7 @@ assert.ok(cloudSymbols.every(({ slug, refs }) => slug.startsWith('aws-') && refs
 const elementsCoverage = readJson('elements-coverage.json');
 assert.equal(elementsCoverage.items.length, 360);
 assert.equal(new Set(elementsCoverage.items.map(({ id }) => id)).size, 360);
-assert.equal(elementsCoverage.items.filter(({ recipe }) => recipe).length, 226);
+assert.equal(elementsCoverage.items.filter(({ recipe }) => recipe).length, 349);
 equalIds(elementsCoverage.recipes.map(({ slug }) => slug), elementsRecipes.map(({ slug }) => slug));
 for (const { preview, registry: install, screenshot } of elementsCoverage.recipes) {
   local(preview); local(install); local(screenshot);
@@ -411,8 +414,8 @@ for (const { id, name } of extendedRecipes) {
   assert.ok(manifest.files.length >= 2 && manifest.files[0].content.trim(), id);
 }
 const olderPatterns = readJson('reference-patterns.json').patterns;
-assert.equal(olderStudyRecipes.length,121);
-assert.equal(olderPatterns.filter(({resource})=>resource).length,127);
+assert.equal(olderStudyRecipes.length,596);
+assert.equal(olderPatterns.filter(({resource})=>resource).length,596);
 for (const {id,name} of olderStudyRecipes) {
   const study = olderPatterns.find(row=>row.id === id);
   assert.equal(study?.resource?.registry,'/r/'+name+'.json',id);
@@ -420,7 +423,7 @@ for (const {id,name} of olderStudyRecipes) {
   local(study.resource.registry); local(study.resource.screenshot);
   const manifest=readJson(study.resource.registry.slice(1));
   assert.equal(manifest.meta.docsUrl,'/reference-patterns/#'+id,id);
-  assert.equal(manifest.files.length,2,id);
+  assert.ok(manifest.files.length>=2,id);
   assert.ok(manifest.files[0].content.trim(),id);
 }
 const entries = new Map();

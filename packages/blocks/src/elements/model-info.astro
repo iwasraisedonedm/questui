@@ -1,0 +1,90 @@
+---
+const mode:string='model-info';
+const model=mode.startsWith('model-');
+const multi=mode==='model-selector';
+const memory=mode==='memory-viewer';
+const control=mode==='temperature-slider';
+const agents=[
+ {name:'Archivist',stage:'Ready',note:'The source manifest has been checked.'},
+ {name:'Verifier',stage:'Working',note:'The keyboard and layout checks are underway.'},
+ {name:'Publisher',stage:'Waiting',note:'No publication is scheduled from this fixture.'},
+];
+const models=[
+ {label:'Local Fast fixture',context:8000,features:'Text preview',note:'Small context for the demonstration.'},
+ {label:'Local Detailed fixture',context:32000,features:'Text and image metadata',note:'Longer synthetic context.'},
+ {label:'Local Archive fixture',context:64000,features:'Batch summaries',note:'Explicit offline archive limits.'},
+];
+const records=[
+ {key:'Accent preference',scope:'Design fixture',value:'Use compact terminal spacing.'},
+ {key:'Last validation',scope:'Verification fixture',value:'One preview route passed.'},
+ {key:'Retention',scope:'Privacy fixture',value:'Keep sample fields in the current page only.'},
+];
+---
+<tui-elements-model-info class="tui-widget min-w-0" data-mode={mode}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Model Information</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Read a local model capability card and expand the notes.</p>
+  {model&&<>
+   {multi&&<label class="grid min-w-0 gap-1">Fixture model <select data-model class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2">{models.map(({label,context,features,note})=><option value={label} data-context={context} data-features={features} data-note={note}>{label}</option>)}</select></label>}
+   <dl class="grid grid-cols-2 gap-1 tui-frame tui-cell-inset"><dt>Name</dt><dd data-label>{models[0]?.label}</dd><dt>Context units</dt><dd data-context>{models[0]?.context}</dd><dt>Capabilities</dt><dd data-features>{models[0]?.features}</dd></dl>
+   <details><summary class="min-h-8 cursor-pointer py-1 underline">Model fixture notes</summary><p data-note>{models[0]?.note}</p></details>
+  </>}
+  {control&&<>
+    <label class="grid min-w-0 gap-1">Temperature <input data-slider type="range" min="0" max="2" step=".1" value=".7" class="min-h-8 w-full accent-terminal-accent"/></label>
+    <div class="tui-inline-flow">{[0,.7,1.4].map((v,i)=><button data-temperature={v} type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">{['Predictable','Balanced','Exploratory'][i]}</button>)}</div>
+    <p>Current setting: <output data-temperature-value aria-live="off">0.7</output></p>
+  </>}
+  {memory&&<>
+   <label class="grid min-w-0 gap-1">Filter memory fixture <input data-search type="search" class="min-h-8 w-full border border-terminal-control-line bg-terminal-raised px-2"/></label>
+   <ul role="list" class="tui-flow">{records.map(({key,scope,value})=><li class="tui-frame tui-cell-inset" data-record={key+' '+scope+' '+value}><strong>{key}</strong><p>{scope}</p><p>{value}</p></li>)}</ul>
+  </>}
+  {mode==='agent-status'&&<>
+   <fieldset class="tui-flow"><legend class="tui-label">Local status filter</legend><label><input type="checkbox" data-active/> Show active roles only</label></fieldset>
+   <ul role="list" class="tui-flow">{agents.map(({name,stage,note})=><li data-agent={stage} class="tui-frame tui-cell-inset"><strong>{name}</strong><p><span aria-hidden="true">◆ </span>{stage} · {note}</p></li>)}</ul>
+  </>}
+  <p role="status" data-status>{memory?'3 fictional memory records.':mode==='agent-status'?'3 local roles.':control?'Balanced setting.':'Original local model fixture.'}</p>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Fixture only. No requests, agents, or private memory are connected.</footer>
+</tui-elements-model-info>
+<script>
+ class AgentFixture extends HTMLElement{
+  connectedCallback(){
+   const status=this.querySelector('[data-status]');
+   if(!status||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const select=this.querySelector<HTMLSelectElement>('[data-model]');
+   const slider=this.querySelector<HTMLInputElement>('[data-slider]');
+   const search=this.querySelector<HTMLInputElement>('[data-search]');
+   const active=this.querySelector<HTMLInputElement>('[data-active]');
+   const set=(field:string,value:string)=>{const item=this.querySelector('dd[data-'+field+'],p[data-'+field+']');if(item)item.textContent=value;};
+   select?.addEventListener('change',()=>{
+    const item=select.selectedOptions[0];
+    if(!item)return;
+    set('label',item.value);set('context',item.dataset.context??'0');set('features',item.dataset.features??'');set('note',item.dataset.note??'');
+    status.textContent=item.value+' selected locally.';
+   });
+   const sync=()=>{
+    if(!slider)return;
+    const value=slider.valueAsNumber;
+    const output=this.querySelector('[data-temperature-value]');
+    if(output)output.textContent=value.toFixed(1);
+    status.textContent=value<=.4?'Predictable setting.':value>=1.2?'Exploratory setting.':'Balanced setting.';
+   };
+   slider?.addEventListener('input',sync);
+   for(const btn of this.querySelectorAll<HTMLButtonElement>('[data-temperature]'))btn.addEventListener('click',()=>{if(slider){slider.value=btn.dataset.temperature??'.7';sync();}});
+   search?.addEventListener('input',()=>{
+    const query=search.value.trim().toLowerCase();
+    const rows=[...this.querySelectorAll<HTMLElement>('[data-record]')];
+    for(const row of rows)row.hidden=!(row.dataset.record??'').toLowerCase().includes(query);
+    const count=rows.filter(row=>!row.hidden).length;
+    status.textContent=count+(count===1?' fictional memory record.':' fictional memory records.');
+   });
+   active?.addEventListener('change',()=>{
+    const roles=[...this.querySelectorAll<HTMLElement>('[data-agent]')];
+    for(const role of roles)role.hidden=active.checked&&role.dataset.agent==='Waiting';
+    status.textContent=roles.filter(role=>!role.hidden).length+' local roles.';
+   });
+  }
+ }
+ if(!customElements.get('tui-elements-model-info'))customElements.define('tui-elements-model-info',AgentFixture);
+</script>

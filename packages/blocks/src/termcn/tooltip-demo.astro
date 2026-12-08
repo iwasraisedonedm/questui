@@ -1,0 +1,14 @@
+---
+const key='termcn-tooltip-'+crypto.randomUUID();
+---
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Save-action tooltip</h2><tui-termcn-default-tooltip class="block tui-flow"><span class="termcn-hint-frame tui-inline-flow"><button type="button" aria-describedby={key} class="tui-action min-h-8 border border-terminal-control-line px-2">Save fixture</button><span id={key} role="tooltip" class="tui-frame tui-cell-inset bg-terminal-bg termcn-hint">Only the local draft is saved.</span></span></tui-termcn-default-tooltip></section>
+<style>
+.termcn-hint-frame:not(:hover):not(:focus-within) .termcn-hint, [data-dismissed] .termcn-hint {opacity:0;}
+</style>
+<script>
+class TermcnDefaultTooltip extends HTMLElement{
+ connectedCallback(){const trigger=this.querySelector('button');if(!trigger||trigger.hasAttribute('data-ready'))return;trigger.setAttribute('data-ready','');
+ trigger.addEventListener('keydown',event=>{if(event.key==='Escape')this.setAttribute('data-dismissed','');});trigger.addEventListener('blur',()=>this.removeAttribute('data-dismissed'));}
+}
+if(!customElements.get('tui-termcn-default-tooltip'))customElements.define('tui-termcn-default-tooltip',TermcnDefaultTooltip);
+</script>

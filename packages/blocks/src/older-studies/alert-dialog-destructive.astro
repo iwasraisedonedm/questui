@@ -1,0 +1,12 @@
+---
+import Dialog from "../../../ui/src/components/Dialog.astro";
+
+---
+<tui-study-alert-confirm class="block tui-flow"><Dialog title="Discard local preview?" trigger="Review discard" variant="alert" description="This only removes the in-memory example. Nothing is deleted from disk."><form slot="action" method="dialog"><button type="submit" value="discard" class="tui-action tui-cell-inset border border-terminal-danger text-terminal-danger min-h-8">Discard sample</button></form></Dialog><p role="status" data-result>Sample is still present.</p></tui-study-alert-confirm>
+<script>
+class LocalDiscardStudy extends HTMLElement{
+ connectedCallback(){const dialog=this.querySelector('dialog'),status=this.querySelector('[data-result]');if(!dialog||!status||dialog.hasAttribute('data-ready'))return;dialog.setAttribute('data-ready','');
+ dialog.addEventListener('close',()=>{if(dialog.returnValue==='discard')status.textContent='The in-memory sample was discarded.';});}
+}
+if(!customElements.get('tui-study-alert-confirm'))customElements.define('tui-study-alert-confirm',LocalDiscardStudy);
+</script>

@@ -1,0 +1,66 @@
+---
+const mode:string='code-diff-viewer';
+const code=mode==='code-diff-viewer';
+const before=code?"export function title(text) {\n  return text.trim();\n}":"Summarize the fixture release.\nInclude each important change.\nUse a neutral tone.";
+const after=code?"export function title(text) {\n  const value = text.trim();\n  return value || 'Untitled';\n}":"Summarize the fixture release.\nName each verified change and any blocker.\nUse two short paragraphs.";
+---
+<tui-elements-code-diff-viewer class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Local Code Diff</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>An actual bounded line comparison over original example code. Inputs are displayed as text and never executed.</p>
+  <div class="grid min-w-0 gap-2 sm:grid-cols-2">
+   <label class="grid min-w-0 gap-1">Original {code?'source':'text'}<textarea data-before rows="5" maxlength="4200" class="w-full border border-terminal-control-line bg-terminal-raised p-2 font-mono">{before}</textarea></label>
+   <label class="grid min-w-0 gap-1">Revised {code?'source':'text'}<textarea data-after rows="5" maxlength="4200" class="w-full border border-terminal-control-line bg-terminal-raised p-2 font-mono">{after}</textarea></label>
+  </div>
+  <div class="tui-inline-flow items-center"><button data-compare type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Compare local text</button><label class="tui-inline-flow items-center"><input data-changes type="checkbox"/> Changes only</label></div>
+  <p role="status" data-status>Ready to compare the two local drafts.</p>
+  <div tabindex="0" role="region" aria-label="Difference rows" class="max-h-64 min-w-0 overflow-auto border border-terminal-line">
+   <table class="tui-table tui-table--compact w-full break-words">
+    <caption class="sr-only">Line-by-line local comparison</caption>
+    <thead><tr><th scope="col">Change</th><th scope="col">Text</th></tr></thead>
+    <tbody data-rows></tbody>
+   </table>
+  </div>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Local comparison only. Text is never executed or sent.</footer>
+</tui-elements-code-diff-viewer>
+<script>
+ class DiffStudy extends HTMLElement{
+  connectedCallback(){
+   const a=this.querySelector<HTMLTextAreaElement>('[data-before]'),b=this.querySelector<HTMLTextAreaElement>('[data-after]');
+   const status=this.querySelector('[data-status]'),body=this.querySelector('[data-rows]');
+   const compare=this.querySelector('[data-compare]'),filter=this.querySelector<HTMLInputElement>('[data-changes]');
+   if(!a||!b||!status||!body||!compare||!filter||a.hasAttribute('data-ready'))return;
+   a.setAttribute('data-ready','');
+   const types={equal:'Unchanged',insert:'Added',remove:'Removed'};
+   const render=()=>{
+    const left=a.value.split('\n').slice(0,100),right=b.value.split('\n').slice(0,100);
+    const width=right.length+1;
+    const matrix=new Uint16Array((left.length+1)*width);
+    const position=(i:number,j:number)=>i*width+j;
+    for(let i=left.length-1;i>=0;i--)for(let j=right.length-1;j>=0;j--){
+     matrix[position(i,j)] = left[i]===right[j]?1+matrix[position(i+1,j+1)]:Math.max(matrix[position(i+1,j)],matrix[position(i,j+1)]);
+    }
+    const lines:{type:keyof typeof types;text:string}[]=[];
+    let i=0,j=0;
+    while(i<left.length||j<right.length){
+     if(i<left.length&&j<right.length&&left[i]===right[j]){lines.push({type:'equal',text:left[i]??''});i++;j++;}
+     else if(i<left.length&&(j>=right.length||matrix[position(i+1,j)]>=matrix[position(i,j+1)])){lines.push({type:'remove',text:left[i++]??''});}
+     else lines.push({type:'insert',text:right[j++]??''});
+    }
+    body.replaceChildren();
+    for(const {type,text} of lines){
+     if(filter.checked&&type==='equal')continue;
+     const row=document.createElement('tr');row.dataset.diff=type;
+     const kind=document.createElement('th');kind.scope='row';kind.textContent=types[type];
+     const data=document.createElement('td');data.className='font-mono whitespace-pre-wrap break-all';data.textContent=text||' ';
+     row.append(kind,data);body.append(row);
+    }
+    const inserts=lines.filter(x=>x.type==='insert').length,removes=lines.filter(x=>x.type==='remove').length;
+    status.textContent=inserts+' added, '+removes+' removed. Compared locally.';
+   };
+   compare.addEventListener('click',render);filter.addEventListener('change',render);render();
+  }
+ }
+ if(!customElements.get('tui-elements-code-diff-viewer'))customElements.define('tui-elements-code-diff-viewer',DiffStudy);
+</script>

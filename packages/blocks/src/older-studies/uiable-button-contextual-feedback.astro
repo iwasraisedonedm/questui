@@ -1,0 +1,19 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+
+---
+<tui-study-action-state class="block tui-flow"><Button variant="outline" feedback="status" data-action="">Check local status</Button><p role="status" data-action-status data-result="Local check complete.">Ready. No data leaves this demo.</p></tui-study-action-state>
+<script>
+class LocalActionState extends HTMLElement {
+ connectedCallback(){
+ const button=this.querySelector<HTMLButtonElement>('[data-action]'), status=this.querySelector<HTMLElement>('[data-action-status]');
+ if(!button||!status||button.dataset.wired)return;button.dataset.wired='true';
+ button.addEventListener('click',()=>{
+  if(button.getAttribute('aria-busy')==='true')return;
+  button.setAttribute('aria-busy','true');status.textContent='Working with the local fixture…';
+  setTimeout(()=>{button.removeAttribute('aria-busy');button.dataset.buttonOutcome='success';status.textContent=status.dataset.result??'Done.';},350);
+ });
+ }
+}
+if(!customElements.get('tui-study-action-state'))customElements.define('tui-study-action-state',LocalActionState);
+</script>

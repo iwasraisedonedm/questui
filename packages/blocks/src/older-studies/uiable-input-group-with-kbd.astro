@@ -1,0 +1,9 @@
+---
+import InputGroup from "../../../ui/src/components/InputGroup.astro";
+
+---
+<tui-study-group-with-kbd class="block min-w-0 tui-flow"><InputGroup label="Search actions" ><input aria-label="Search command names" class="tui-control min-w-0 w-full tui-native-field" data-control type="search"/><kbd slot="after" aria-hidden="true">K</kbd></InputGroup><p class="tui-type-meta">Press K while the specimen button is focused.</p><button data-hot type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Focus filter</button></tui-study-group-with-kbd>
+<script>
+class Demo extends HTMLElement{connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const target=this.querySelector<HTMLInputElement>('[data-control]'),button=this.querySelector<HTMLButtonElement>('[data-hot]');button?.addEventListener('click',()=>target?.focus());button?.addEventListener('keydown',event=>{if(event.key.toLowerCase()==="k"){event.preventDefault();target?.focus();}});}}
+if(!customElements.get("tui-study-group-with-kbd"))customElements.define("tui-study-group-with-kbd",Demo);
+</script>

@@ -1,0 +1,12 @@
+---
+const key='termcn-drawer-'+crypto.randomUUID();
+---
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Right-side fixture drawer</h2><tui-termcn-details-drawer class="block tui-flow"><button data-open type="button" class="tui-action tui-cell-inset min-h-8 border border-terminal-control-line">Open fixture details</button><dialog data-drawer aria-labelledby={key} class="fixed inset-y-0 end-0 start-auto m-0 h-full max-h-none w-full max-w-[40ch] border-s border-terminal-control-line p-3 bg-terminal-panel text-terminal-fg"><div class="tui-flow"><h3 id={key} class="tui-type-heading">Fixture details</h3><dl class="tui-flow"><div><dt>Name</dt><dd>Audit specimen</dd></div><div><dt>Status</dt><dd>Available locally</dd></div></dl><form method="dialog"><button type="submit" class="tui-action tui-cell-inset min-h-8 border border-terminal-control-line">Close details</button></form></div></dialog></tui-termcn-details-drawer></section>
+<script>
+class TermcnDetailsDrawer extends HTMLElement{
+ connectedCallback(){const open=this.querySelector<HTMLButtonElement>('[data-open]'),dialog=this.querySelector<HTMLDialogElement>('[data-drawer]');
+ if(!open||!dialog||open.hasAttribute('data-ready'))return;open.setAttribute('data-ready','');open.addEventListener('click',()=>dialog.showModal());
+ dialog.addEventListener('close',()=>open.focus());}
+}
+if(!customElements.get('tui-termcn-details-drawer'))customElements.define('tui-termcn-details-drawer',TermcnDetailsDrawer);
+</script>

@@ -1,0 +1,17 @@
+---
+import Textarea from '../../../ui/src/components/Textarea.astro';
+const key='uiable-textarea-feedback-'+crypto.randomUUID();
+
+---
+<tui-study-textarea-feedback class="block tui-flow"><form class="tui-flow"><label for={key} class="tui-label">Review feedback</label><Textarea id={key} name="message" rows={3} required maxlength={160}/><button type="submit" class="tui-action min-h-8 border border-terminal-control-line px-2">Record feedback</button></form><p data-note role="status">Nothing recorded yet.</p></tui-study-textarea-feedback>
+<script>
+ class TextareaStudy extends HTMLElement {
+  connectedCallback(){
+   if(this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+   const form=this.querySelector<HTMLFormElement>('form'), field=this.querySelector('textarea'), note=this.querySelector('[data-note]');
+   if(!form||!field||!note)return;
+   form.addEventListener('submit',event=>{event.preventDefault();const text=field.value.trim();if(!text){note.textContent='Enter a message before saving.';field.focus();return;}note.textContent="Feedback recorded locally: "+text;});
+  }
+ }
+ if(!customElements.get('tui-study-textarea-feedback'))customElements.define('tui-study-textarea-feedback',TextareaStudy);
+ </script>

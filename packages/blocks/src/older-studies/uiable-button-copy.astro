@@ -1,0 +1,18 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+
+---
+<tui-study-copy-action class="block tui-flow"><p class="break-words"><code data-copy-value>questui preview --fixture terminal</code></p><Button variant="outline" data-copy="">Copy fixture command</Button><p role="status" data-copy-status>Ready to copy.</p></tui-study-copy-action>
+<script>
+class LocalCopyAction extends HTMLElement{
+ connectedCallback(){
+  const trigger=this.querySelector('[data-copy]'), value=this.querySelector<HTMLElement>('[data-copy-value]'), status=this.querySelector('[data-copy-status]');
+  if(!trigger||!value||!status||this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+  trigger.addEventListener('click',async()=>{
+   try{ await navigator.clipboard.writeText(value.textContent??'');status.textContent='Fixture command copied.'; }
+   catch{status.textContent='Clipboard blocked. Select and copy the command above.';}
+  });
+ }
+}
+if(!customElements.get('tui-study-copy-action'))customElements.define('tui-study-copy-action',LocalCopyAction);
+</script>

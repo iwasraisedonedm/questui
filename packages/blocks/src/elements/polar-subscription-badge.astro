@@ -1,0 +1,96 @@
+---
+const mode:string='polar-subscription-badge';
+const account=mode==='clerk-user-button';
+const org=mode==='clerk-org-switcher';
+const pricing=mode==='polar-pricing-card';
+const subscription=mode==='polar-subscription-badge';
+const avatar=mode==='uploadthing-avatar';
+const gallery=mode==='uploadthing-image-grid';
+const actions=mode==='response-actions';
+const plans=[{label:'Sandbox',price:'0',features:'One local fixture.'},{label:'Team',price:'15',features:'Four fictional workspace seats.'},{label:'Archive',price:'32',features:'Unlimited local sample history.'}];
+---
+<tui-elements-polar-subscription-badge class="tui-widget min-w-0" data-mode={mode}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Fixture Subscription Badge</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Use a real state picker to update a local status label without a billing integration.</p>
+  {account&&<details class="tui-frame tui-cell-inset">
+   <summary class="min-h-8 cursor-pointer py-1 underline">Sample account menu</summary>
+   <p><strong>Avery Sample</strong> · Fictional reviewer</p>
+   <button type="button" data-session class="tui-action min-h-8 border border-terminal-control-line px-2">End fixture session</button>
+  </details>}
+  {org&&<label class="grid min-w-0 gap-1">Fixture workspace<select data-org class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2"><option data-role="Reviewer">Archive team</option><option data-role="Maintainer">Terminal team</option><option data-role="Observer">Preview team</option></select></label>}
+  {pricing&&<>
+   <label class="grid min-w-0 gap-1">Choose a sample tier<select data-price class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2">{plans.map(({label,price,features})=><option data-price={price} data-features={features}>{label}</option>)}</select></label>
+   <article class="tui-frame tui-cell-inset"><h3 class="tui-type-heading" data-plan>Sandbox</h3><p><strong data-rate>$0</strong> per fixture month</p><p data-feature>One local fixture.</p></article>
+  </>}
+  {subscription&&<>
+   <label class="grid min-w-0 gap-1">Subscription fixture status<select data-sub class="min-h-8 border border-terminal-control-line bg-terminal-raised px-2"><option>Trial</option><option>Active</option><option>Paused</option></select></label>
+   <p class="tui-inline-flow"><strong data-sub-status data-state="trial" class="border border-terminal-control-line px-2">Trial</strong><span>Demo badge only</span></p>
+  </>}
+  {(avatar||gallery)&&<>
+   <label class="grid min-w-0 gap-1">Choose local {avatar?'profile image':'images'}<input type="file" data-files multiple={gallery} accept="image/png,image/jpeg,image/webp" class="min-w-0 w-full border border-terminal-control-line bg-terminal-raised p-2"/></label>
+   <ul role="list" data-images class="grid min-w-0 gap-2 sm:grid-cols-2" aria-label="Local image previews"></ul>
+   {avatar&&<p data-placeholder aria-hidden="true" class="tui-frame inline-grid w-12 place-items-center p-2">AQ</p>}
+  </>}
+  {actions&&<>
+   <p data-content class="tui-frame tui-cell-inset">Fixture verified. No external data was sent.</p>
+   <div class="tui-inline-flow"><button type="button" data-copy class="tui-action min-h-8 border border-terminal-control-line px-2">Copy response</button><button type="button" data-save class="tui-action min-h-8 border border-terminal-control-line px-2">Download local text</button></div>
+  </>}
+  <p data-status role="status">{account?'Fixture session active.':org?'Archive team selected. Role: Reviewer.':pricing?'Sandbox selected. No billing or purchase.':subscription?'Trial fixture selected.':avatar||gallery?'No local images selected.':'The response fixture is ready.'}</p>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original local fixture. Nothing is sent, uploaded, billed or authenticated.</footer>
+</tui-elements-polar-subscription-badge>
+<style>[data-sub-status][data-state="active"]{border-color:var(--tui-success)}[data-sub-status][data-state="paused"]{border-color:var(--tui-warning)}</style>
+<script>
+ class AliasStudy extends HTMLElement{
+  private urls:string[]=[];
+  private events?:AbortController;
+  connectedCallback(){
+   const status=this.querySelector('[data-status]');
+   if(!status||this.events)return;
+   this.events=new AbortController();const signal=this.events.signal;
+   const session=this.querySelector<HTMLButtonElement>('[data-session]');
+   session?.addEventListener('click',()=>{session.disabled=true;status.textContent='Fixture session ended. No real account changed.';},{signal});
+   const org=this.querySelector<HTMLSelectElement>('[data-org]');
+   org?.addEventListener('change',()=>{status.textContent=org.value+' selected. Role: '+(org.selectedOptions[0]?.dataset.role??'None')+'.';},{signal});
+   const plan=this.querySelector<HTMLSelectElement>('[data-price]');
+   const write=(sel:string,text:string)=>{const node=this.querySelector(sel);if(node)node.textContent=text;};
+   plan?.addEventListener('change',()=>{
+    const item=plan.selectedOptions[0];
+    if(!item)return;
+    write('[data-plan]',plan.value);write('[data-rate]','$'+item.dataset.price);write('[data-feature]',item.dataset.features??'');
+    status.textContent=plan.value+' selected. No billing or purchase.';
+   },{signal});
+   const sub=this.querySelector<HTMLSelectElement>('[data-sub]');
+   sub?.addEventListener('change',()=>{write('[data-sub-status]',sub.value);this.querySelector('[data-sub-status]')?.setAttribute('data-state',sub.value.toLowerCase());status.textContent=sub.value+' fixture selected.';},{signal});
+   const input=this.querySelector<HTMLInputElement>('[data-files]'),images=this.querySelector('[data-images]');
+   const placeholder=this.querySelector<HTMLElement>('[data-placeholder]');
+   input?.addEventListener('change',()=>{
+    if(!images)return;
+    for(const link of this.urls)URL.revokeObjectURL(link);
+    this.urls=[];images.replaceChildren();
+    const list=[...(input.files??[])].slice(0,input.multiple?4:1).filter(file=>/^image\/(png|jpeg|webp)$/.test(file.type)&&file.size<=3*1024*1024);
+    for(const file of list){
+     const url=URL.createObjectURL(file);this.urls.push(url);
+     const li=document.createElement('li');li.className='min-w-0 tui-frame tui-cell-inset';
+     const img=document.createElement('img');img.src=url;img.alt='Preview of '+file.name;img.className='block max-h-32 max-w-full object-contain';
+     const label=document.createElement('p');label.className='break-all';label.textContent=file.name;li.append(img,label);images.append(li);
+    }
+    if(placeholder)placeholder.hidden=list.length>0;
+    status.textContent=list.length?(list.length+(list.length===1?' local image.':' local images.')+' No upload occurred.'):'Choose PNG, JPEG or WebP files up to 3 MiB each.';
+   },{signal});
+   const content=this.querySelector('[data-content]');
+   this.querySelector('[data-copy]')?.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(content?.textContent??'');status.textContent='Original local response copied.';}
+    catch{status.textContent='Clipboard unavailable. Select the response to copy manually.';}
+   },{signal});
+   this.querySelector('[data-save]')?.addEventListener('click',()=>{
+    const link=URL.createObjectURL(new Blob([content?.textContent??''],{type:'text/plain'}));
+    const a=document.createElement('a');a.href=link;a.download='fixture-response.txt';a.click();setTimeout(()=>URL.revokeObjectURL(link),200);
+    status.textContent='Local text download requested.';
+   },{signal});
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;for(const link of this.urls)URL.revokeObjectURL(link);this.urls=[];}
+ }
+ if(!customElements.get('tui-elements-polar-subscription-badge'))customElements.define('tui-elements-polar-subscription-badge',AliasStudy);
+</script>

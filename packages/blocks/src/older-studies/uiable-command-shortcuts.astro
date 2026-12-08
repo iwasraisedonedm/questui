@@ -1,0 +1,10 @@
+---
+import CommandPalette from "../../../ui/src/components/CommandPalette.astro";
+import type { ComponentProps } from 'astro/types';
+const commands: ComponentProps<typeof CommandPalette>['commands']=[{"label": "Canvas inspector", "binding": "c", "shortcut": "Alt+Shift+C", "href": "#uiable-command-shortcuts-item-1"}, {"label": "Focus tracker", "binding": "f", "shortcut": "Alt+Shift+F", "href": "#uiable-command-shortcuts-item-2"}, {"label": "Log review", "binding": "l", "shortcut": "Alt+Shift+L", "href": "#uiable-command-shortcuts-item-3"}];
+---
+<div class="tui-flow"><CommandPalette commands={commands} presentation="dialog" scopedShortcuts={true} label="Focused result shortcuts" trigger="Open focused result shortcuts"/>
+ <details class="border-t border-terminal-line pt-1"><summary class="cursor-pointer min-h-8">Local command destinations</summary><ul role="list" class="tui-flow">
+   {commands.filter(command=>!command.disabled).map(command=><li id={command.href.slice(1)} tabindex="-1">{command.label} fixture destination.</li>)}
+ </ul></details>
+</div>

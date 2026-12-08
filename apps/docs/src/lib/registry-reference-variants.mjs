@@ -100,9 +100,9 @@ import { extendedRecipes, emitExtendedVariant } from './registry-reference-exten
 
 const target = 'src/components/tui/variants/';
 const source = 'packages/blocks/src/reference-variants/';
-export const variantRecipes = [
+const olderExactIds = new Set(olderStudyRecipes.map(({ id }) => id));
+const baselineVariantRecipes = [
   ...extendedRecipes,
-  ...olderStudyRecipes,
   ...reuiSelectAdvanced.map(preset=>({...preset,reuiSelect:true,advancedSelect:true,name:'variant-'+preset.id})),
   ...reuiSelectFoundations.map(preset=>({...preset,reuiSelect:true,name:'variant-'+preset.id})),
   ...reuiStepperGroups.map(preset=>({...preset,reuiStepper:true,grouped:true,name:'variant-'+preset.id})),
@@ -193,6 +193,10 @@ export const variantRecipes = [
     title: preset.key.replaceAll('-', ' '),
     name: 'variant-' + preset.id,
   })),
+];
+export const variantRecipes = [
+  ...baselineVariantRecipes.filter(({ id }) => !olderExactIds.has(id)),
+  ...olderStudyRecipes,
 ];
 /** @type {Map<string, typeof variantRecipes[number]>} */
 const byId = new Map(variantRecipes.map((recipe) => [recipe.id, recipe]));

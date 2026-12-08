@@ -1,0 +1,97 @@
+---
+const mode:string='loader-dot-matrix';
+const text='Artifact checked. Ready for review.';
+const matrix=[
+ '11010111011011',
+ '10010101001010',
+ '11011111011011',
+ '10010101001001',
+ '11010101011011',
+];
+const output=mode==='typewriter'||mode==='loader-terminal-decode';
+const cli=mode==='loader-cli-spinner';
+---
+<tui-elements-loader-dot-matrix class="tui-widget min-w-0" data-mode={mode}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Dot-Matrix Loader</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Render a genuine original pixel pattern, with a brief optional pulse.</p>
+  <div class="tui-frame tui-cell-inset" data-preview>
+   {mode==='loader-dot-matrix'&&<svg aria-hidden="true" viewBox="0 0 164 62" class="block w-40 max-w-full">
+    {matrix.flatMap((row,j)=>[...row].map((filled,i)=><rect x={i*10+9} y={j*10+9} width="6" height="6" data-matrix-dot={filled==='1'?'on':'off'} fill={filled==='1'?'var(--tui-accent)':'var(--tui-control-line)'}/>))}
+   </svg>}
+   {mode==='loader-signal-bars'&&<svg aria-hidden="true" viewBox="0 0 130 45" class="block w-32 max-w-full">
+    {[14,25,31,20,34,27,16].map((v,i)=><rect data-meter={i} x={i*15+9} y={40-v} width="8" height={v} fill={i%2?'var(--tui-success)':'var(--tui-accent)'} style={'--phase:'+i} />)}
+   </svg>}
+   {mode==='text-shimmer'&&<p data-shimmer>Ready to inspect fixture</p>}
+   {cli&&<p><span data-cli aria-hidden="true" class="font-mono text-terminal-accent">◉</span> <span data-cli-label>Waiting for local check.</span></p>}
+   {output&&<pre data-output aria-hidden="true" class="min-w-0 overflow-auto" data-source={text}>{text}</pre>}
+  </div>
+  <button type="button" data-run class="tui-action min-h-8 max-w-full border border-terminal-control-line px-2">{output?'Replay text':mode==='text-shimmer'?'Replay shimmer':'Run sample'}</button>
+  <p data-status role="status">{output?text:'Ready. Sample is idle.'}</p>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original local demonstration with a reduced-motion fallback.</footer>
+</tui-elements-loader-dot-matrix>
+<style>
+ @media(prefers-reduced-motion:no-preference){
+  [data-preview][data-running] [data-matrix-dot="on"]{animation:matrixPulse .42s steps(2,end) 3 alternate}
+  [data-preview][data-running] [data-meter]{transform-box:fill-box;transform-origin:bottom;animation:barsPulse .48s steps(2,end) calc(var(--phase) * 45ms) 3 alternate}
+  [data-preview][data-running] [data-shimmer]{animation:hintShimmer .76s ease-in-out 2}
+ }
+ @keyframes matrixPulse{from{opacity:.3}to{opacity:1}}
+ @keyframes barsPulse{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+ @keyframes hintShimmer{from{background:var(--tui-panel);color:var(--tui-fg)}to{background:var(--tui-accent-strong);color:var(--tui-fg)}}
+</style>
+<script>
+ class MotionStudy extends HTMLElement{
+  private clock?:ReturnType<typeof setInterval>;
+  private deadline?:ReturnType<typeof setTimeout>;
+  private scope?:AbortController;
+  connectedCallback(){
+   const status=this.querySelector('[data-status]'),button=this.querySelector<HTMLButtonElement>('[data-run]');
+   const panel=this.querySelector('[data-preview]'),out=this.querySelector<HTMLElement>('[data-output]'),cli=this.querySelector('[data-cli]');
+   const label=this.querySelector('[data-cli-label]');
+   if(!status||!panel||!button||this.scope)return;
+   this.scope=new AbortController();
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+   const end=()=>{
+    if(this.clock!==undefined)clearInterval(this.clock);
+    if(this.deadline!==undefined)clearTimeout(this.deadline);
+    this.clock=undefined;this.deadline=undefined;
+    panel.removeAttribute('data-running');
+    button.textContent=out?'Replay text':this.dataset.mode==='text-shimmer'?'Replay shimmer':'Run sample';
+    if(out){out.textContent=out.dataset.source??'';status.textContent=out.textContent;}
+    else status.textContent='Local sample complete.';
+    if(label)label.textContent='Local check complete.';
+    if(cli)cli.textContent='✓';
+   };
+   button.addEventListener('click',()=>{
+    if(this.clock!==undefined||this.deadline!==undefined){end();return;}
+    status.textContent=out?'Replaying fixture text.':'Local sample running.';
+    button.textContent='Stop sample';panel.setAttribute('data-running','');
+    if(label)label.textContent='Checking local fixture.';
+    if(reduced.matches){end();return;}
+    let cursor=0;
+    const target=out?.dataset.source??'';
+    const glyphs=['|','/','-','\\'];
+    this.clock=setInterval(()=>{
+     if(cli)cli.textContent=glyphs[cursor%glyphs.length]??'|';
+     if(out){
+      const visible=target.slice(0,cursor);
+      const suffix=this.dataset.mode==='loader-terminal-decode'?Array.from({length:Math.max(0,target.length-cursor)},(_,i)=>glyphs[(i+cursor)%4]).join(''):'_';
+      out.textContent=visible+suffix;
+     }
+     cursor++;
+     if(out&&cursor>target.length)end();
+    },out?38:125);
+    this.deadline=setTimeout(end,out?1800:1550);
+   },{signal:this.scope.signal});
+  }
+  disconnectedCallback(){
+   this.scope?.abort();this.scope=undefined;
+   if(this.clock!==undefined)clearInterval(this.clock);
+   if(this.deadline!==undefined)clearTimeout(this.deadline);
+   this.clock=undefined;this.deadline=undefined;
+  }
+ }
+ if(!customElements.get('tui-elements-loader-dot-matrix'))customElements.define('tui-elements-loader-dot-matrix',MotionStudy);
+</script>

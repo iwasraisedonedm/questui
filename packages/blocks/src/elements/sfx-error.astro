@@ -1,0 +1,82 @@
+---
+const mode:string='sfx-error';
+const all=mode==='sfx-ui';
+const tone=mode==='sfx-error'?'error':mode==='sfx-success'?'success':'click';
+const chart= tone==='error'?[11,23,15,32,21,11,5]:tone==='success'?[8,16,21,34,27,16,9]:[3,14,37,20,10,6,2];
+---
+<tui-elements-sfx-error class="tui-widget min-w-0" data-tone={tone}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Error Tone</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Generate two descending notes, with local volume and mute controls.</p>
+  <svg aria-hidden="true" viewBox="0 0 128 42" class="block w-32 max-w-full border border-terminal-line bg-terminal-raised">
+   {chart.map((height,i)=><rect x={6+i*17} y={38-height} width="10" {height} fill={tone==='error'?'var(--tui-warning)':tone==='success'?'var(--tui-success)':'var(--tui-accent)'}/>)}
+  </svg>
+  <label class="grid min-w-0 gap-1">Preview volume <input data-volume type="range" min="0" max="100" value="30" class="min-h-8 w-full accent-terminal-accent"/></label>
+  <label class="tui-inline-flow items-center"><input data-mute type="checkbox"/> Mute this example</label>
+  <div class="tui-inline-flow flex-wrap">
+   {(all?['click','error','success']:[tone]).map(key=><button type="button" data-play={key} class="tui-action min-h-8 border border-terminal-control-line px-2">{key==='click'?'Play click':key==='error'?'Play error tone':'Play success tone'}</button>)}
+  </div>
+  <p role="status" data-status>Sound plays only after you select a preview.</p>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original Web Audio tones generated locally. No sample downloads.</footer>
+</tui-elements-sfx-error>
+<script>
+ class SoundSpecimen extends HTMLElement{
+  private context?:AudioContext;
+  private abort?:AbortController;
+  private playing:OscillatorNode[]=[];
+  private revision=0;
+  connectedCallback(){
+   if(this.abort)return;
+   const status=this.querySelector('[data-status]'),volume=this.querySelector<HTMLInputElement>('[data-volume]'),mute=this.querySelector<HTMLInputElement>('[data-mute]');
+   if(!status||!volume||!mute)return;
+   this.abort=new AbortController();
+   const signal=this.abort.signal;
+   const stop=()=>{
+    this.revision++;
+    for(const oscillator of this.playing){try{oscillator.stop();}catch{}}
+    this.playing=[];
+   };
+   mute.addEventListener('change',()=>{if(mute.checked){stop();status.textContent='Sound preview muted.';}else status.textContent='Sound preview enabled.';},{signal});
+   const play=async(key:string)=>{
+    if(mute.checked){status.textContent='Sound preview muted.';return;}
+    if(!globalThis.AudioContext){status.textContent='Web Audio is not available in this browser.';return;}
+    stop();
+    if(volume.valueAsNumber===0){status.textContent='Volume is zero.';return;}
+    const playRevision=this.revision;
+    try{
+     this.context??=new AudioContext();
+     if(this.context.state==='suspended')await this.context.resume();
+     if(signal.aborted||mute.checked||this.revision!==playRevision)return;
+     const ctx=this.context;
+     const tones=key==='success'?[440,554,659]:key==='error'?[340,190]:[720];
+     const delay=key==='click'?.06:.12;
+     const gain=Math.min(.09,Math.max(.001,volume.valueAsNumber/100*.09));
+     for(const [i,hz] of tones.entries()){
+      const begin=ctx.currentTime+.015+i*delay,end=begin+delay*.85;
+      const oscillator=ctx.createOscillator(),amp=ctx.createGain();
+      oscillator.type=key==='error'?'triangle':'sine';
+      oscillator.frequency.setValueAtTime(hz,begin);
+      amp.gain.setValueAtTime(.001,begin);
+      amp.gain.linearRampToValueAtTime(gain,begin+.012);
+      amp.gain.exponentialRampToValueAtTime(.001,end);
+      oscillator.connect(amp);amp.connect(ctx.destination);
+      this.playing.push(oscillator);
+      oscillator.addEventListener('ended',()=>{oscillator.disconnect();amp.disconnect();this.playing=this.playing.filter(item=>item!==oscillator);},{once:true});
+      oscillator.start(begin);oscillator.stop(end);
+     }
+     status.textContent=key==='click'?'Playing one local click.':key==='error'?'Playing the two-note local error tone.':'Playing the three-note local success tone.';
+    }catch{status.textContent='This browser could not start the local audio preview.';}
+   };
+   for(const control of this.querySelectorAll<HTMLButtonElement>('[data-play]'))control.addEventListener('click',()=>{void play(control.dataset.play??'click');},{signal});
+  }
+  disconnectedCallback(){
+   this.abort?.abort();this.abort=undefined;
+   for(const item of this.playing){try{item.stop();}catch{}}
+   this.playing=[];
+   void this.context?.close().catch(()=>{});
+   this.context=undefined;
+  }
+ }
+ if(!customElements.get('tui-elements-sfx-error'))customElements.define('tui-elements-sfx-error',SoundSpecimen);
+</script>

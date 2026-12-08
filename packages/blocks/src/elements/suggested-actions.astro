@@ -1,0 +1,90 @@
+---
+const mode:string='suggested-actions';
+const composer=mode==='chat'||mode==='chat-input'||mode==='suggested-actions';
+const transcript=mode==='chat'||mode==='messages';
+const individual=mode==='message-bubble';
+const initial=[
+ {name:'Reviewer',text:'Could you summarize the local preview?',kind:'question'},
+ {name:'Fixture',text:'The preview has four sections and two pending checks.',kind:'answer'},
+ {name:'Reviewer',text:'Keep the missing checks visible.',kind:'question'},
+];
+const suggestions=['Show remaining checks','Summarize fixture','Draft review note'];
+---
+<tui-elements-suggested-actions class="tui-widget min-w-0" data-mode={mode}>
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Suggested Draft Actions</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Choose a suggested prompt to populate the draft. It remains editable and nothing is sent.</p>
+  {mode==='messages'&&<label class="grid min-w-0 gap-1">Filter messages <select data-filter class="min-h-8 border border-terminal-control-line bg-terminal-raised px-1"><option value="all">All speakers</option><option value="question">Reviewer</option><option value="answer">Fixture</option></select></label>}
+  {transcript&&<ol data-transcript aria-label="Local transcript" class="tui-flow max-h-64 overflow-auto border border-terminal-line p-2" tabindex="0">
+   {initial.map(({name,text,kind})=><li data-kind={kind} class:list={['tui-frame tui-cell-inset tui-flow min-w-0 break-words',kind==='answer'&&'bg-terminal-raised']}><strong>{name}</strong><p>{text}</p></li>)}
+  </ol>}
+  {individual&&<article class="tui-frame tui-cell-inset max-w-prose bg-terminal-panel tui-flow" aria-label="A sample message"><div class="tui-inline-flow"><strong>Reviewer</strong><time datetime="2026-12-07T16:30:00Z">16:30 UTC</time></div><p data-message>Check the preview before sending the release.</p><button data-copy type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Copy message</button></article>}
+  {mode==='suggested-actions'&&<ul role="list" aria-label="Suggested draft prompts" class="tui-inline-flow">
+   {suggestions.map(text=><li><button type="button" data-suggest={text} class="tui-action min-h-8 border border-terminal-control-line px-2">{text}</button></li>)}
+  </ul>}
+  {composer&&<form data-compose class="tui-flow min-w-0">
+   <label class="grid min-w-0 gap-1">Local draft<textarea data-draft name="message" maxlength="240" required rows="3" class="w-full min-w-0 border border-terminal-control-line bg-terminal-raised p-1"></textarea></label>
+   <div class="tui-inline-flow"><button type="submit" class="tui-action min-h-8 border border-terminal-control-line px-2">{mode==='chat'?'Add simulated message':'Save local draft'}</button><span class="tui-type-meta">Ctrl+Enter or Command+Enter</span></div>
+  </form>}
+  <p role="status" data-status>{mode==='messages'?'3 local messages.':individual?'Message ready to copy.':'Ready for a browser-local draft.'}</p>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original fixture. No provider, web request, account or external message.</footer>
+</tui-elements-suggested-actions>
+<script>
+ class ChatStudy extends HTMLElement{
+  connectedCallback(){
+   const status=this.querySelector('[data-status]');
+   if(!status||this.hasAttribute('data-ready'))return;
+   this.setAttribute('data-ready','');
+   const draft=this.querySelector<HTMLTextAreaElement>('[data-draft]');
+   const compose=this.querySelector<HTMLFormElement>('[data-compose]');
+   const transcript=this.querySelector<HTMLOListElement>('[data-transcript]');
+   const filter=this.querySelector<HTMLSelectElement>('[data-filter]');
+   const message=this.querySelector('[data-message]');
+   const mode=this.dataset.mode;
+   const append=(kind:string,name:string,text:string)=>{
+    if(!transcript)return;
+    const li=document.createElement('li');li.dataset.kind=kind;li.className='tui-frame tui-cell-inset tui-flow min-w-0 break-words';
+    const label=document.createElement('strong');label.textContent=name;const body=document.createElement('p');body.textContent=text;
+    li.append(label,body);transcript.append(li);
+    while(transcript.children.length>24)transcript.firstElementChild?.remove();
+    transcript.scrollTop=transcript.scrollHeight;
+   };
+   compose?.addEventListener('submit',event=>{
+    event.preventDefault();
+    const text=draft?.value.trim()??'';
+    if(!text||!draft)return;
+    if(mode==='chat'){
+     append('question','You',text);
+     append('answer','Local automated fixture','Local fixture acknowledged. Nothing was sent outside this preview.');
+     status.textContent='Two local messages added: your draft and the simulated reply.';
+    }else status.textContent='Draft saved locally: '+text;
+    draft.value='';
+   });
+   draft?.addEventListener('keydown',event=>{
+    if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();compose?.requestSubmit();}
+   });
+   for(const candidate of this.querySelectorAll<HTMLButtonElement>('[data-suggest]')){
+    candidate.addEventListener('click',()=>{
+     if(!draft)return;
+     draft.value=candidate.dataset.suggest??'';draft.focus();
+     status.textContent='Suggestion inserted. Review before saving the local draft.';
+    });
+   }
+   filter?.addEventListener('change',()=>{
+    let count=0;
+    for(const li of transcript?.querySelectorAll<HTMLElement>('[data-kind]')??[]){
+     li.hidden=filter.value!=='all'&&li.dataset.kind!==filter.value;
+     if(!li.hidden)count++;
+    }
+    status.textContent=count+(count===1?' local message.':' local messages.');
+   });
+   this.querySelector('[data-copy]')?.addEventListener('click',async()=>{
+    if(!message)return;
+    try{await navigator.clipboard.writeText(message.textContent??'');status.textContent='Local message copied.';}
+    catch{status.textContent='Clipboard unavailable. Select the message text to copy it.';}
+   });
+  }
+ }
+ if(!customElements.get('tui-elements-suggested-actions'))customElements.define('tui-elements-suggested-actions',ChatStudy);
+</script>

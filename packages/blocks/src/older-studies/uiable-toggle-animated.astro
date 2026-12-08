@@ -1,0 +1,19 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+
+---
+<tui-study-press-button class="block tui-flow"><div class="tui-inline-flow"><Button variant="outline" size="sm" pressedStyle="signal" iconOnly={false} disabled={false} aria-pressed="true" aria-label="Enable grid rail">Enable grid rail</Button></div><p data-pressed-message role="status">Enable grid rail is currently enabled.</p></tui-study-press-button>
+<script>
+class LocalPressButton extends HTMLElement{
+ connectedCallback(){
+  if(this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+  this.addEventListener('click',event=>{
+   const button=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[aria-pressed]'):null, status=this.querySelector('[data-pressed-message]');
+   if(!button||!status||button.disabled)return;
+   const next=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(next));
+   status.textContent=(button.getAttribute('aria-label')||button.textContent?.trim()||'Option')+(next?' enabled.':' disabled.');
+  });
+ }
+}
+if(!customElements.get('tui-study-press-button'))customElements.define('tui-study-press-button',LocalPressButton);
+</script>

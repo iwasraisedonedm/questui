@@ -1,0 +1,14 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Mixed checkbox group</h2><tui-termcn-basic-checkbox><fieldset class="min-w-0 tui-flow"><legend class="tui-type-label">Fixture reporting</legend><label class="tui-inline-flow items-center"><input type="checkbox" data-all/> All report sections</label><label class="tui-inline-flow items-center"><input type="checkbox" name="local-check" value="artifact" checked/> Include artifact notes</label><label class="tui-inline-flow items-center"><input type="checkbox" name="local-check" value="keyboard"/> Include keyboard results</label></fieldset></tui-termcn-basic-checkbox></section>
+<script>
+class TermcnBasicCheckbox extends HTMLElement{
+ connectedCallback(){
+ const all=this.querySelector<HTMLInputElement>('[data-all]'), members=[...this.querySelectorAll<HTMLInputElement>('[name=local-check]')];
+ if(!all||all.hasAttribute('data-ready'))return;all.setAttribute('data-ready','');
+ const update=()=>{const selected=members.filter(item=>item.checked).length;all.checked=selected===members.length;all.indeterminate=selected>0&&!all.checked;};
+ all.addEventListener('change',()=>{members.forEach(item=>item.checked=all.checked);update();});
+ for(const member of members)member.addEventListener('change',update);
+ update();
+ }
+}
+if(!customElements.get('tui-termcn-basic-checkbox'))customElements.define('tui-termcn-basic-checkbox',TermcnBasicCheckbox);
+</script>

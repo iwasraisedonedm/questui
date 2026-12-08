@@ -1,0 +1,14 @@
+---
+import Input from "../../../ui/src/components/Input.astro";
+---
+<tui-study-local-file class="block tui-flow"><label class="grid gap-1">Choose a local text fixture<Input name="input-file" type="file" accept="text/plain,.txt" data-file/></label><p role="status" data-file-feedback>No file selected. Nothing uploads.</p></tui-study-local-file>
+<script>
+class LocalInputFile extends HTMLElement{
+ connectedCallback(){
+  const field=this.querySelector<HTMLInputElement>('[data-file]'),status=this.querySelector('[data-file-feedback]');
+  if(!field||!status||field.hasAttribute('data-ready'))return;field.setAttribute('data-ready','');
+  field.addEventListener('change',()=>{const file=field.files?.[0];status.textContent=file?file.name+' · '+file.size+' bytes selected locally.':'No file selected. Nothing uploads.';});
+ }
+}
+if(!customElements.get('tui-study-local-file'))customElements.define('tui-study-local-file',LocalInputFile);
+</script>

@@ -1,0 +1,16 @@
+---
+import Button from '../../../ui/src/components/Button.astro';
+
+---
+<tui-study-key-button class="block tui-flow"><Button variant="outline" size="sm" data-focus="">Focus filter <kbd aria-hidden="true">/</kbd></Button><label class="grid gap-1">Local filter<input class="tui-cell-inset border border-terminal-control-line" type="search" data-filter/></label></tui-study-key-button>
+<script>
+class LocalKeyButton extends HTMLElement{
+ connectedCallback(){
+ const trigger=this.querySelector('[data-focus]'),filter=this.querySelector<HTMLInputElement>('[data-filter]');
+ if(!trigger||!filter||this.hasAttribute('data-ready'))return;this.setAttribute('data-ready','');
+ trigger.addEventListener('click',()=>filter.focus());
+ this.addEventListener('keydown',event=>{if(event.key==='/'&&event.target===trigger){event.preventDefault();filter.focus();}});
+ }
+}
+if(!customElements.get('tui-study-key-button'))customElements.define('tui-study-key-button',LocalKeyButton);
+</script>

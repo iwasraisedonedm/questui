@@ -1,0 +1,15 @@
+---
+import Progress from '../../../ui/src/components/Progress.astro';
+
+---
+<tui-study-progress-control class="block tui-flow"><label class="grid gap-1">Set fixture completion<input type="range" data-setting min="0" max="100" value="40" /></label><Progress data-output label="Fixture completion" value={40} max={100} showValue tone="primary"/></tui-study-progress-control>
+<script>
+class ProgressStudy extends HTMLElement {
+ connectedCallback(){
+  const setting=this.querySelector<HTMLInputElement>('[data-setting]'),output=this.querySelector<HTMLProgressElement>('[data-output]');
+  if(!setting||!output||setting.hasAttribute('data-ready'))return;setting.setAttribute('data-ready','');
+  setting.addEventListener('input',()=>{output.value=setting.valueAsNumber;});
+ }
+}
+if(!customElements.get('tui-study-progress-control'))customElements.define('tui-study-progress-control',ProgressStudy);
+</script>

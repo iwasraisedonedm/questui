@@ -3,4 +3,5 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'table'> & { caption?: string; compact?: boolean };
 const { caption, compact = false, class: className, ...attributes } = Astro.props;
 ---
-<div class:list={['tui-table-wrap', className]}><table {...attributes} class:list={['tui-table', compact && 'tui-table--compact']}><slot name="caption">{caption && <caption>{caption}</caption>}</slot><slot /></table></div>
+<div class:list={['tui-table-wrap', className]} role="region" aria-label={caption ?? 'Scrollable table'} tabindex={0}><table {...attributes} class:list={['tui-table', compact && 'tui-table--compact']}><slot name="caption">{caption && <caption>{caption}</caption>}</slot><slot /></table></div>
+

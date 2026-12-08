@@ -1,0 +1,10 @@
+---
+import CommandPalette from "../../../ui/src/components/CommandPalette.astro";
+import type { ComponentProps } from 'astro/types';
+const commands: ComponentProps<typeof CommandPalette>['commands']=[{"label": "Sofia Reyes", "group": "Engineering", "description": "UI platform", "portrait": {"initials": "SR"}, "status": {"label": "Available", "tone": "success"}, "href": "#uiable-command-invite-members-item-1"}, {"label": "Taylor Park", "group": "Design", "description": "Accessible patterns", "portrait": {"initials": "TP"}, "status": {"label": "Review needed", "tone": "warning"}, "href": "#uiable-command-invite-members-item-2"}, {"label": "Malik Chen", "group": "Engineering", "description": "Testing infrastructure", "portrait": {"initials": "MC"}, "status": {"label": "Already a member", "tone": "neutral"}, "href": "#uiable-command-invite-members-item-3"}];
+---
+<div class="tui-flow"><CommandPalette commands={commands} presentation="dialog" label="Review teammate profiles" trigger="Open review teammate profiles" description="Preview local collaborator records without inviting anyone."/>
+ <details class="border-t border-terminal-line pt-1"><summary class="cursor-pointer min-h-8">Local command destinations</summary><ul role="list" class="tui-flow">
+   {commands.filter(command=>!command.disabled).map(command=><li id={command.href.slice(1)} tabindex="-1">{command.label} fixture destination.</li>)}
+ </ul></details>
+</div>

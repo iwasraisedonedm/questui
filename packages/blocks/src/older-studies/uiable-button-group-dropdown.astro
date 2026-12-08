@@ -1,0 +1,49 @@
+---
+import ButtonGroup from "../../../ui/src/components/ButtonGroup.astro";
+---
+<tui-study-group-form class="block tui-flow" data-test-form="dropdown"><form data-form class="tui-flow"> <input type="hidden" name="thread" value="preview-032"/><ButtonGroup label="Follow thread actions" popupAlign="group-start" class="w-fit"><button type="submit" class="tui-action tui-cell-inset min-h-8 border border-terminal-control-line bg-terminal-panel text-terminal-fg " name="command" value="follow">Follow</button><details class="tui-menu"><summary class="tui-cell-inset min-h-8 border border-terminal-control-line cursor-pointer" aria-label="More follow actions">▾</summary><ul class="tui-frame tui-cell-inset bg-terminal-panel tui-flow"><li><button type="submit" class="tui-action tui-cell-inset min-h-8 border border-terminal-control-line bg-terminal-panel text-terminal-fg " name="command" value="digest">Queue digest</button></li></ul></details></ButtonGroup></form><p role="status" data-feedback>No action yet.</p></tui-study-group-form>
+<script>
+class LocalGroupForm extends HTMLElement {
+ connectedCallback(){
+  const form=this.querySelector<HTMLFormElement>('[data-form]'),status=this.querySelector<HTMLElement>('[data-feedback]');
+  if(!form||!status||form.hasAttribute('data-ready'))return;form.setAttribute('data-ready','');
+  const mode=this.dataset.testForm;
+  const update=(data:FormData)=>{
+   const draft=this.querySelector<HTMLElement>('[data-doc]');
+   if(draft){draft.style.fontFamily=data.get('family')==='serif'?'serif':'monospace';draft.style.fontWeight=data.has('bold')?'700':'normal';draft.style.fontStyle=data.has('italic')?'italic':'normal';draft.style.textDecoration=data.has('underline')?'underline':'none';}
+  };
+  if(mode==='toolbar'){update(new FormData(form));form.addEventListener('change',()=>update(new FormData(form)));}
+  const modeToggle=this.querySelector<HTMLButtonElement>('[data-toggle-draft]');
+  const draft=this.querySelector<HTMLInputElement>('[name=draft]'),audio=this.querySelector<HTMLInputElement>('[name=audio]');
+  if(modeToggle&&draft&&audio){
+   modeToggle.hidden=false;
+   modeToggle.addEventListener('click',()=>{
+    draft.disabled=!draft.disabled;
+    audio.disabled=!draft.disabled;
+    draft.closest('label')?.toggleAttribute('hidden',draft.disabled);
+    audio.closest('label')?.toggleAttribute('hidden',audio.disabled);
+    modeToggle.textContent=draft.disabled?'Switch to text draft':'Switch to audio file';
+    (draft.disabled?audio:draft).focus();
+   });
+  }
+  form.addEventListener('submit',event=>{
+   event.preventDefault();
+   const submitter=(event as SubmitEvent).submitter;
+   const data=new FormData(form,submitter);
+   const command=String(data.get('command')??'');
+   if(mode==='social'&&submitter instanceof HTMLButtonElement){
+    const on=submitter.getAttribute('aria-pressed')!=='true';submitter.setAttribute('aria-pressed',String(on));submitter.textContent=on?'Reacted · 14':'React · 13';status.textContent=on?'Local reaction added.':'Local reaction removed.';return;
+   }
+   if(mode==='draft'){
+    const files=['attachment','audio'].flatMap(key=>{const file=data.get(key);return file instanceof File&&file.name?[file.name]:[];});
+    status.textContent='Local draft: '+(data.get('draft')||'no text')+(files.length?'; attached '+files.join(', '):'; no file')+'. Nothing uploaded.';
+   }else if(mode==='currency'){status.textContent='Preview amount: '+data.get('currency')+' '+data.get('amount')+'.';}
+   else if(mode==='search'){status.textContent='Local query: '+data.get('query')+'.';}
+   else if(mode==='popover'){status.textContent='Local draft task: '+data.get('task')+'.';}
+   else if(mode==='toolbar'){update(data);status.textContent='Local typography settings applied.';}
+   else {status.textContent=command==='follow'?'Local thread followed.':'Local digest queued.';}
+  });
+ }
+}
+if(!customElements.get('tui-study-group-form'))customElements.define('tui-study-group-form',LocalGroupForm);
+</script>

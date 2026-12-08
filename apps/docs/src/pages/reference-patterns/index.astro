@@ -83,28 +83,28 @@ const olderStudies = import.meta.glob('../../../../../packages/blocks/src/older-
           <div class="tui-widget-body tui-flow">
             {description && <p>{description}</p>}
             <div data-pattern-frame={id} class="tui-frame tui-cell-inset bg-terminal-bg">
-              {id === 'accordion-independent' && <div role="group" aria-label="Independent run policy">{questions.map(([title, body]) => <Accordion title={title} open><p>{body}</p></Accordion>)}</div>}
-              {id === 'accordion-exclusive' && <div role="group" aria-label="Single-open run policy">
+              {!ExactStudy && id === 'accordion-independent' && <div role="group" aria-label="Independent run policy">{questions.map(([title, body]) => <Accordion title={title} open><p>{body}</p></Accordion>)}</div>}
+              {!ExactStudy && id === 'accordion-exclusive' && <div role="group" aria-label="Single-open run policy">
                 {questions.map(([title, body], index) => <Accordion title={title} name="reference-run-policy" open={index === 0}><p>{body}</p></Accordion>)}
                 <Accordion title="Emergency override" disabled disabledLabel="Policy locked" />
               </div>}
-              {id === 'accordion-disabled' && (
+              {!ExactStudy && id === 'accordion-disabled' && (
                 <><Accordion title="Run window" open><p>The worker is ready for a dry run.</p></Accordion><Accordion title="Retry budget" disabled disabledLabel="Policy locked" /></>
               )}
-              {id === 'actions-horizontal' && (
+              {!ExactStudy && id === 'actions-horizontal' && (
                 <ButtonGroup label="Run shortcuts"><Button href="#run-now">Run now</Button><Button variant="secondary" href="#dry-run">Dry run</Button></ButtonGroup>
               )}
-              {id === 'actions-vertical' && (
+              {!ExactStudy && id === 'actions-vertical' && (
                 <ButtonGroup label="Run shortcuts in a vertical stack" orientation="vertical"><Button href="#run-now">Run now</Button><Button variant="secondary" href="#dry-run">Dry run</Button><Button variant="secondary" href="#schedule-window">Schedule window</Button></ButtonGroup>
               )}
-              {id === 'actions-icons' && (
+              {!ExactStudy && id === 'actions-icons' && (
                 <ButtonGroup label="Run shortcuts with icon labels">
                   <Button href="#run-now" aria-label="Run now"><span aria-hidden="true">▶</span></Button>
                   <Button variant="secondary" href="#dry-run" aria-label="Dry run"><span aria-hidden="true">◇</span></Button>
                   <Button variant="secondary" href="#schedule-window" aria-label="Schedule window"><span aria-hidden="true">▦</span></Button>
                 </ButtonGroup>
               )}
-              {id === 'actions-single-selection' && (
+              {!ExactStudy && id === 'actions-single-selection' && (
                 <SegmentedControl name="reference-run-mode" legend="Execution mode" value="dry" options={[{value: 'dry', label: 'Dry run'}, {value: 'scheduled', label: 'Scheduled'}, {value: 'now', label: 'Immediate'}]} />
               )}
               {ExactStudy ? <ExactStudy /> : resource ? <PatternRulesStudy {id} /> : avatarRecipe ? <AvatarPatterns variant={avatarRecipe.variant} />
@@ -135,7 +135,7 @@ const olderStudies = import.meta.glob('../../../../../packages/blocks/src/older-
                 : id.startsWith('uiable-button-') && !id.startsWith('uiable-button-group-') ? <UiableButtons id={id.slice(14)} />
                 : id.startsWith('uiable-') ? <UiableButtonGroups id={id} />
                 : <Controls id={id} />}
-              {id === 'actions-split' && (
+              {!ExactStudy && id === 'actions-split' && (
                 <ButtonGroup label="Run and other choices"><Button href="#run-now">Run now</Button><Menu label="More options" items={choices} /></ButtonGroup>
               )}
             </div>

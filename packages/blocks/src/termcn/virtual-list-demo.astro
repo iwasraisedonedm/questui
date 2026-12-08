@@ -1,0 +1,33 @@
+<section class="tui-frame tui-cell-inset tui-flow bg-terminal-panel"><h2 class="tui-type-heading">Virtual window over 1,000 rows</h2><tui-termcn-virtual-default>
+ <div data-scroll role="region" aria-label="One thousand fixture rows" tabindex="0" class="termcn-fixture-scroll tui-frame overflow-auto">
+  <div data-space class="relative">
+   <ol data-rows role="list" class="termcn-fixture-rows">
+    {Array.from({length:14},(_,i)=><li aria-posinset={i+1} aria-setsize="1000" class="termcn-fixture-row tui-cell-inset">Fixture row {i+1}</li>)}
+   </ol>
+  </div>
+ </div>
+ <p class="tui-type-meta text-terminal-muted" data-window>Showing rows 1–14 of 1,000.</p>
+</tui-termcn-virtual-default></section>
+<style>
+.termcn-fixture-scroll {block-size:calc(10 * var(--tui-control-sm));}
+.termcn-fixture-scroll :global(.termcn-fixture-row) {block-size:var(--tui-control-sm);}
+</style>
+<script>
+class TermcnVirtualDefault extends HTMLElement{
+ connectedCallback(){
+ const scroll=this.querySelector<HTMLElement>('[data-scroll]'),space=this.querySelector<HTMLElement>('[data-space]'),list=this.querySelector<HTMLOListElement>('[data-rows]'),info=this.querySelector('[data-window]');
+ const sample=list?.querySelector('li');if(!scroll||!space||!list||!sample||!info||this.hasAttribute('data-ready'))return;
+ const height=sample.getBoundingClientRect().height;if(!height)return;this.setAttribute('data-ready','');
+ const total=1000, overscan=3, displayed=16;let current=-1;
+ list.style.position='absolute';list.style.insetInline='0';space.style.height=height*total+'px';
+ const refresh=()=>{
+ const first=Math.max(0,Math.min(total-displayed,Math.floor(scroll.scrollTop/height)-overscan));if(first===current)return;current=first;
+ list.style.insetBlockStart=first*height+'px';const rows=document.createDocumentFragment();
+ for(let i=first;i<first+displayed;i++){const li=document.createElement('li');li.className='termcn-fixture-row tui-cell-inset';li.textContent='Fixture row '+(i+1);li.setAttribute('aria-posinset',String(i+1));li.setAttribute('aria-setsize',String(total));rows.append(li);}
+ list.replaceChildren(rows);info.textContent='Showing rows '+(first+1)+'–'+(first+displayed)+' of 1,000.';
+ };
+ scroll.addEventListener('scroll',refresh,{passive:true});refresh();
+ }
+}
+if(!customElements.get('tui-termcn-virtual-default'))customElements.define('tui-termcn-virtual-default',TermcnVirtualDefault);
+</script>
