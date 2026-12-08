@@ -121,8 +121,10 @@ for (const { id, reference, registryUrl, screenshot } of lipGloss) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/lip-gloss/' + id + '.astro' && content.trim()), id);
 }
 const bubbleTea = items(byCategory.get('bubble-tea'));
-assert.equal(bubbleTea.length, 65);
-assert.equal(new Set(bubbleTeaRecipes.map(({ source }) => source)).size, 65);
+assert.equal(bubbleTea.length, 67);
+assert.equal(bubbleTeaRecipes.filter(({ source }) => source.includes('/examples/')).length, 66);
+assert.equal(bubbleTeaRecipes.filter(({ source }) => source.includes('/tutorials/')).length, 1);
+assert.equal(new Set(bubbleTeaRecipes.map(({ source }) => source)).size, 67);
 equalIds(bubbleTea.map(({ id }) => id), bubbleTeaRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('bubble-tea-')).map(({ name }) => name), bubbleTeaRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of bubbleTea) {

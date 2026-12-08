@@ -1,0 +1,153 @@
+---
+const help = 'bt-image-help-' + crypto.randomUUID();
+---
+<bt-image-study class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="tui-cell-inset flex flex-wrap justify-between gap-2 border-b border-terminal-line">
+    <h2 class="tui-type-label text-terminal-accent">IMAGE / CELL VIEW</h2>
+    <span class="text-terminal-muted" data-mode>Inline · browser fixture</span>
+  </header>
+  <div class="grid min-w-0 gap-2 p-2 sm:grid-cols-[16rem_minmax(0,1fr)]">
+    <div class="tui-flow min-w-0">
+      <label class="tui-flow text-terminal-fg">
+        <span>Open a local image</span>
+        <input data-file class="w-full min-w-0 max-w-full border border-terminal-line bg-terminal-bg p-1" type="file" accept="image/png,image/jpeg,image/gif" />
+      </label>
+      <p class="text-terminal-muted">PNG, JPEG, or GIF up to 5 MB. Files stay in this browser tab.</p>
+      <fieldset class="min-w-0 border border-terminal-line p-2">
+        <legend>Move image</legend>
+        <div class="flex flex-wrap gap-1">
+          {([['←','Left',-1,0],['↑','Up',0,-1],['↓','Down',0,1],['→','Right',1,0]] as const).map(([icon,name,x,y])=>
+            <button data-move type="button" data-x={x} data-y={y} class="tui-dev-button" aria-label={'Move '+name}>{icon}</button>)}
+        </div>
+      </fieldset>
+      <div class="flex flex-wrap gap-1">
+        <button class="tui-dev-button" type="button" data-visibility aria-pressed="true">Show image</button>
+        <button class="tui-dev-button" type="button" data-expand aria-pressed="false">Expanded view</button>
+        <button class="tui-dev-button" type="button" data-reset>Reset image</button>
+      </div>
+      <details class="border border-terminal-line p-2">
+        <summary>Edit caption</summary>
+        <label class="tui-flow pt-2">Caption <input data-caption maxlength="70" class="w-full min-w-0 border border-terminal-line bg-terminal-bg px-1" value="Orbital test image" /></label>
+      </details>
+      <button class="tui-dev-button justify-self-start" type="button" data-pause aria-pressed="false">Pause controls</button>
+    </div>
+    <figure class="tui-flow min-w-0">
+      <div data-stage role="region" aria-label="Image viewport" aria-describedby={help} aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Space A" tabindex="0" class="bt-image-stage relative min-w-0 overflow-hidden border border-terminal-line bg-terminal-bg">
+        <div data-art class="bt-image-art absolute grid place-items-center">
+          <svg data-orbit viewBox="0 0 144 144" role="img" aria-label="An original striped planet with an orbit ring" class="block h-full w-full">
+            <ellipse cx="72" cy="72" rx="67" ry="19" transform="rotate(-22 72 72)" fill="none" class="stroke-terminal-muted" stroke-width="2" />
+            <circle cx="72" cy="72" r="43" class="fill-terminal-accent/20 stroke-terminal-accent" stroke-width="3" />
+            <path d="M36 50c20 7 47 5 72-5M31 65c27 7 55 4 83-7M32 83c26 6 55 2 82-8M43 103c23 3 46-3 62-10" fill="none" class="stroke-terminal-accent" stroke-width="3" />
+            <path d="M8 99c9 14 59 9 107-19 14-8 25-17 24-24" fill="none" class="stroke-terminal-fg" stroke-width="2" />
+            <path d="M24 24v12m-6-6h12m92 80v12m-6-6h12" class="stroke-terminal-muted" stroke-width="2" />
+          </svg>
+          <img data-photo class="h-full w-full object-contain" alt="Selected local image" hidden />
+        </div>
+      </div>
+      <figcaption data-caption-output class="break-words">Orbital test image</figcaption>
+      <p id={help} class="text-terminal-muted">Focus the viewport: arrows move, Space toggles the image, and A changes view size.</p>
+    </figure>
+  </div>
+  <p data-status role="status" class="tui-cell-inset break-words border-t border-terminal-line text-terminal-muted">Ready · position 0, 0</p>
+</bt-image-study>
+<style>
+  .bt-image-stage {
+    min-block-size: 12rem;
+    background-image: repeating-linear-gradient(to right, transparent 0, transparent calc(1.5rem - 1px), color-mix(in srgb, var(--tui-muted) 20%, transparent) calc(1.5rem - 1px), color-mix(in srgb, var(--tui-muted) 20%, transparent) 1.5rem);
+  }
+  [data-expanded] .bt-image-stage {min-block-size: min(58vh, 24rem);}
+  .bt-image-art {inline-size:min(50%, 12rem);block-size:min(65%, 12rem);inset-inline-start:var(--image-left, 50%);inset-block-start:var(--image-top, 50%);translate:-50% -50%;}
+  [data-art][hidden], [data-photo][hidden], [data-orbit][hidden] {display:none;}
+  :where([data-stage], input, summary):focus-visible {outline:2px solid var(--tui-accent);outline-offset:1px;}
+</style>
+<script>
+  class BtImageStudy extends HTMLElement {
+    private teardown?: AbortController;
+    private objectUrl?: string;
+    disconnectedCallback() {
+      this.teardown?.abort();
+      if (this.objectUrl) URL.revokeObjectURL(this.objectUrl);
+      this.objectUrl = undefined;
+    }
+    connectedCallback() {
+      this.teardown?.abort();
+      this.teardown = new AbortController();
+      const opts = {signal:this.teardown.signal};
+      const q = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
+      const stage=q('[data-stage]'), art=q('[data-art]'), orbit=this.querySelector('[data-orbit]')!;
+      const photo=q<HTMLImageElement>('[data-photo]'), file=q<HTMLInputElement>('[data-file]'), caption=q<HTMLInputElement>('[data-caption]');
+      const visibility=q<HTMLButtonElement>('[data-visibility]'), expand=q<HTMLButtonElement>('[data-expand]'), pause=q<HTMLButtonElement>('[data-pause]');
+      const status=q('[data-status]');
+      let x=0,y=0,shown=true,expanded=false,paused=false,upload=0;
+      const report=(label='Ready')=>{status.textContent=label+' · position '+x+', '+y;};
+      const paint=()=>{
+        art.style.setProperty('--image-left', (50+x*4)+'%');
+        art.style.setProperty('--image-top', (50+y*4)+'%');
+        art.hidden=!shown;
+        visibility.setAttribute('aria-pressed', String(shown));
+        expand.setAttribute('aria-pressed', String(expanded));
+        this.toggleAttribute('data-expanded', expanded);
+        q('[data-mode]').textContent=(expanded?'Expanded':'Inline')+' · browser fixture';
+      };
+      const move=(dx:number,dy:number)=>{
+        if(paused)return;
+        x=Math.max(-5,Math.min(5,x+dx));y=Math.max(-4,Math.min(4,y+dy));
+        paint();report();
+      };
+      const show=()=>{shown=!shown;paint();report(shown?'Image visible':'Image hidden');};
+      const resize=()=>{expanded=!expanded;paint();report(expanded?'Expanded view':'Inline view');};
+      const fallback=()=>{
+        if(this.objectUrl)URL.revokeObjectURL(this.objectUrl);this.objectUrl=undefined;
+        photo.removeAttribute('src');photo.hidden=true;orbit.removeAttribute('hidden');
+      };
+      this.querySelectorAll<HTMLButtonElement>('[data-move]').forEach(b=>b.addEventListener('click',()=>move(Number(b.dataset.x),Number(b.dataset.y)),opts));
+      visibility.addEventListener('click',show,opts);
+      expand.addEventListener('click',resize,opts);
+      q('[data-reset]').addEventListener('click',()=>{
+        upload++;fallback();file.value='';x=0;y=0;shown=true;expanded=false;caption.value='Orbital test image';
+        q('[data-caption-output]').textContent=caption.value;paint();report('Fixture restored');
+      },opts);
+      pause.addEventListener('click',()=>{
+        paused=!paused;
+        pause.setAttribute('aria-pressed',String(paused));
+        this.querySelectorAll<HTMLButtonElement>('[data-move]').forEach(b=>{b.disabled=paused;});
+        report(paused?'Movement paused':'Movement resumed');
+      },opts);
+      caption.addEventListener('input',()=>{q('[data-caption-output]').textContent=caption.value.trim()||'Image preview';},opts);
+      file.addEventListener('change',async()=>{
+        const next=++upload, item=file.files?.[0];
+        if(!item)return;
+        if(!['image/png','image/jpeg','image/gif'].includes(item.type)||item.size>5_000_000){
+          file.value='';report('Choose a PNG, JPEG, or GIF under 5 MB');return;
+        }
+        const url=URL.createObjectURL(item);
+        const image=new Image();image.src=url;
+        try{
+          await image.decode();
+          if(next!==upload||opts.signal.aborted){URL.revokeObjectURL(url);return;}
+          if(this.objectUrl)URL.revokeObjectURL(this.objectUrl);
+          this.objectUrl=url;photo.src=url;photo.hidden=false;orbit.setAttribute('hidden','');
+          shown=true;paint();report('Local image loaded');
+        }catch{
+          URL.revokeObjectURL(url);
+          if(next===upload&&!opts.signal.aborted){file.value='';report('Could not open that image');}
+        }
+      },opts);
+      stage.addEventListener('keydown',e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.target!==stage)return;
+        switch(e.key){
+          case 'ArrowLeft': move(-1,0);break;
+          case 'ArrowRight':move(1,0);break;
+          case 'ArrowUp':move(0,-1);break;
+          case 'ArrowDown':move(0,1);break;
+          case ' ':show();break;
+          case 'a':case 'A':resize();break;
+          default:return;
+        }
+        e.preventDefault();
+      },opts);
+      fallback();paint();
+    }
+  }
+  if(!customElements.get('bt-image-study'))customElements.define('bt-image-study',BtImageStudy);
+</script>

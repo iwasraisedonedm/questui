@@ -1,0 +1,45 @@
+---
+const items=['Buy carrots','Buy celery','Buy kohlrabi'];
+---
+<bt-checklist-study class="tui-contract tui-flow block max-w-xl border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <h2 class="tui-cell-inset tui-type-label border-b border-terminal-line text-terminal-accent">MARKET / SHOPPING LIST</h2>
+  <fieldset class="m-2 min-w-0 border border-terminal-line p-2">
+    <legend>What should we buy?</legend>
+    <div class="tui-flow">
+      {items.map((name,index)=><label class="flex min-h-8 items-center gap-2 border-b border-terminal-line px-2 last:border-b-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-terminal-accent">
+        <input type="checkbox" checked={index===0} class="accent-terminal-accent" /><span>{name}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  <div class="tui-cell-inset flex flex-wrap items-center justify-between gap-2 border-t border-terminal-line">
+    <p role="status" class="text-terminal-muted">1 of 3 selected</p>
+    <button data-clear type="button" class="tui-dev-button">Clear selection</button>
+  </div>
+</bt-checklist-study>
+<script>
+  class BtChecklistStudy extends HTMLElement {
+    private teardown?: AbortController;
+    disconnectedCallback(){this.teardown?.abort();}
+    connectedCallback(){
+      this.teardown?.abort();this.teardown=new AbortController();
+      const options={signal:this.teardown.signal}, fields=[...this.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+      const status=this.querySelector('[role="status"]')!;
+      const report=()=>{status.textContent=fields.filter(field=>field.checked).length+' of '+fields.length+' selected';};
+      this.addEventListener('change',report,options);
+      this.querySelector('[data-clear]')?.addEventListener('click',()=>{fields.forEach(field=>{field.checked=false;});report();},options);
+      this.addEventListener('keydown',event=>{
+        const index=fields.indexOf(event.target as HTMLInputElement);
+        if(index<0||event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
+        if(['ArrowDown','ArrowUp','j','k'].includes(event.key)){
+          const down=event.key==='ArrowDown'||event.key==='j';
+          fields[Math.min(fields.length-1,Math.max(0,index+(down?1:-1)))]?.focus();
+        }else if(event.key==='Enter'){
+          fields[index].click();
+        }else{return;}
+        event.preventDefault();
+      },options);
+      report();
+    }
+  }
+  if(!customElements.get('bt-checklist-study'))customElements.define('bt-checklist-study',BtChecklistStudy);
+</script>
