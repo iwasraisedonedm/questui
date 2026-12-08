@@ -329,7 +329,7 @@ export const uiDirectories = [
   directory(
     'bubble-tea',
     'Bubble Tea',
-    'All 65 pinned Bubble Tea examples, rebuilt in native Astro with the quesTUI theme.',
+    'All 66 pinned Bubble Tea examples and both official tutorial flows, adapted in native Astro with the quesTUI theme.',
     '/catalog/bubble-tea/',
     bubbleTeaRecipes.map(({ slug, title, section, source, resource }) => ({
       id: slug,

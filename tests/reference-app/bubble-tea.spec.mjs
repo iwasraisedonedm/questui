@@ -132,3 +132,57 @@ test('split editors retain independent drafts across pane changes and narrow ref
   await expect(root.getByRole('textbox',{name:'Review editor'})).toHaveValue('Review notes');
   await expect(root.getByRole('textbox',{name:'Draft editor'})).toHaveValue('First draft');
 });
+
+test('image viewport moves, changes view, and loads local files without uploading', async ({page}) => {
+  const root=await study(page,'image');
+  const stage=root.getByRole('region',{name:'Image viewport'});
+  const status=root.getByRole('status');
+  await stage.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(status).toHaveText('Ready · position 1, 0');
+  await page.keyboard.press('Space');
+  await expect(root.getByRole('button',{name:'Show image'})).toHaveAttribute('aria-pressed','false');
+  await page.keyboard.press('a');
+  await expect(root.getByRole('button',{name:'Expanded view'})).toHaveAttribute('aria-pressed','true');
+  const file=root.getByLabel('Open a local image');
+  const outbound=[];
+  page.on('request',request=>{if(/^https?:/.test(request.url()))outbound.push(request.url());});
+  await file.setInputFiles({name:'fixture.gif',mimeType:'image/gif',buffer:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')});
+  await expect(status).toContainText('Local image loaded');
+  await expect(root.getByRole('img',{name:'Selected local image'})).toBeVisible();
+  await file.setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
+  await expect(status).toContainText('Could not open that image');
+  await expect(root.getByRole('img',{name:'Selected local image'})).toBeVisible();
+  expect(outbound).toEqual([]);
+  await root.getByRole('button',{name:'Pause controls'}).click();
+  await stage.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(status).toHaveText('Movement paused · position 1, 0');
+  await root.getByRole('button',{name:'Pause controls'}).click();
+  await root.getByText('Edit caption',{exact:true}).click();
+  await root.getByRole('textbox',{name:'Caption'}).fill('Local fixture');
+  await expect(root.locator('figcaption')).toHaveText('Local fixture');
+  await root.getByRole('button',{name:'Reset image'}).click();
+  await expect(root.getByRole('img',{name:/original striped planet/})).toBeVisible();
+  await expect(status).toHaveText('Fixture restored · position 0, 0');
+});
+
+test('tutorial checklist keeps independent selections under keyboard navigation', async ({page}) => {
+  const root=await study(page,'tutorial-checklist');
+  const carrots=root.getByRole('checkbox',{name:'Buy carrots'});
+  const celery=root.getByRole('checkbox',{name:'Buy celery'});
+  const kohlrabi=root.getByRole('checkbox',{name:'Buy kohlrabi'});
+  await carrots.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(celery).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(carrots).toBeChecked();
+  await expect(celery).toBeChecked();
+  await page.keyboard.press('j');
+  await expect(kohlrabi).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(root.getByRole('status')).toHaveText('3 of 3 selected');
+  await root.getByRole('button',{name:'Clear selection'}).click();
+  await expect(carrots).not.toBeChecked();
+  await expect(root.getByRole('status')).toHaveText('0 of 3 selected');
+});
