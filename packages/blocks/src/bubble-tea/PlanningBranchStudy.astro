@@ -1,0 +1,37 @@
+---
+const plans={
+ garden:{label:'Plant carrots',route:'GARDEN',pre:'Prepare soil and layout',done:'Bed layout ready',items:['Plot map','Seed rows']},
+ market:{label:'Visit the market',route:'MARKET',pre:'Prepare a shopping route',done:'Market route ready',items:['Market map','Shopping list']},
+ reading:{label:'Find a book',route:'READING',pre:'Look up available books',done:'Reading list ready',items:['Library catalog','Reading list']},
+ friends:{label:'Meet friends',route:'FRIENDS',pre:'Choose a meeting place',done:'Meetup details ready',items:['Meetup location','Conversation notes']},
+};
+interface Props { plan:keyof typeof plans }
+const {plan}=Astro.props;const s=plans[plan];
+---
+<bt-plan-branch class="tui-contract tui-flow block max-w-2xl border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+ <header class="tui-cell-inset border-b border-terminal-line"><h2 class="tui-type-label text-terminal-accent">PLAN / {s.route}</h2></header>
+ <div class="tui-flow p-2">
+  <h3>{s.label}</h3><p class="text-terminal-muted">{s.pre}</p>
+  <ol class="tui-flow border border-terminal-line bg-terminal-bg p-2">{s.items.map((item,i)=><li><span class="text-terminal-accent">{i===0?'[✓]':'[·]'}</span> {item}</li>)}</ol>
+  <label class="tui-flow">Local preparation <progress class="tui-progress w-full" max="100" value="50"></progress></label>
+ </div>
+ <div class="tui-cell-inset flex flex-wrap items-center justify-between gap-2 border-t border-terminal-line"><p data-complete={s.done} role="status" class="text-terminal-muted">Preparing · 1 of 2</p><div class="flex flex-wrap gap-1"><button data-next type="button" class="tui-dev-button">Complete step</button><button data-restart type="button" class="tui-dev-button">Restart plan</button></div></div>
+</bt-plan-branch>
+<script>
+ class BtPlanBranch extends HTMLElement {
+  private c?:AbortController;
+  disconnectedCallback(){this.c?.abort();}
+  connectedCallback(){
+   this.disconnectedCallback();const o={signal:(this.c=new AbortController()).signal};
+   const status=this.querySelector<HTMLElement>('[role=status]')!, progress=this.querySelector('progress')!, next=this.querySelector<HTMLButtonElement>('[data-next]')!, back=this.querySelector<HTMLButtonElement>('[data-restart]')!, ticks=[...this.querySelectorAll('ol li span')];
+   let done=1;const set=(value:number)=>{
+    done=value;progress.value=done*50;ticks.forEach((tick,index)=>tick.textContent=index<done?'[✓]':'[·]');
+    status.textContent=done===2?status.dataset.complete??'Done':'Preparing · '+done+' of 2';
+    next.disabled=done===2;
+   };
+   next.addEventListener('click',()=>{set(Math.min(2,done+1));if(done===2)back.focus();},o);
+   back.addEventListener('click',()=>{set(0);next.focus();},o);set(1);
+  }
+ }
+ if(!customElements.get('bt-plan-branch'))customElements.define('bt-plan-branch',BtPlanBranch);
+</script>

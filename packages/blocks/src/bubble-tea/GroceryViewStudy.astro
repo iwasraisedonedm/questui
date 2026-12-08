@@ -1,0 +1,76 @@
+---
+interface Props { variant:'filter'|'busy'|'no-title'|'no-status'|'no-pages'|'collapsed-help'|'added' }
+const {variant}=Astro.props;
+const title=variant!=='no-title',hasStatus=variant!=='no-status',pages=variant!=='no-pages',expanded=variant!=='collapsed-help';
+const seed=[['Oat milk','Pantry'],['Apples','Produce'],['Rolled oats','Pantry'],['Carrots','Produce'],['Lemon','Produce'],['Rye bread','Bakery']];
+if(variant==='added')seed.unshift(['Ginger','Produce']);
+const initial=variant==='filter'?'oat':'';
+const first=seed.filter(a=>a[0].toLowerCase().includes(initial));
+---
+<bt-grocery-state data-variant={variant} class="tui-contract tui-flow block max-w-2xl border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+ <header data-title hidden={!title} class="tui-cell-inset border-b border-terminal-line"><h2 class="tui-type-label text-terminal-accent">GROCERY / LOCAL LIST</h2></header>
+ <div class="tui-flow min-w-0 p-2">
+  <label class="tui-flow">Filter groceries <input type="search" value={initial} class="w-full min-w-0 border border-terminal-line bg-terminal-bg p-1" /></label>
+  <p data-busy hidden={variant!=='busy'} class="border border-terminal-line p-1 text-terminal-accent"><span aria-hidden="true">⠋</span> Checking grocery data… <progress aria-label="Checking grocery data" class="sr-only"></progress></p>
+  <ul data-rows class="tui-flow border border-terminal-line bg-terminal-bg p-2" aria-label="Grocery results">
+   {(pages?first.slice(0,3):first).map(([name,category])=><li class="flex flex-wrap justify-between gap-1 border-b border-terminal-line p-1 last:border-b-0"><span>{name}</span><small class="text-terminal-muted">{category}</small></li>)}
+  </ul>
+  <p data-empty hidden={first.length!==0} class="text-terminal-muted">No matching groceries.</p>
+  <div data-pages hidden={!pages} class="flex flex-wrap items-center gap-1"><button data-prev disabled type="button" class="tui-dev-button">Previous</button><span data-page>Page 1 of {Math.max(1,Math.ceil(first.length/3))}</span><button data-next disabled={first.length<=3} type="button" class="tui-dev-button">Next</button></div>
+  <fieldset class="min-w-0 border border-terminal-line p-2"><legend>List controls</legend><div class="flex flex-wrap gap-2">
+   <label><input data-option="title" type="checkbox" checked={title} class="accent-terminal-accent" /> Title</label>
+   <label><input data-option="status" type="checkbox" checked={hasStatus} class="accent-terminal-accent" /> Status bar</label>
+   <label><input data-option="pages" type="checkbox" checked={pages} class="accent-terminal-accent" /> Pagination</label>
+   <button data-add type="button" class="tui-dev-button">Insert grocery</button>
+   <button data-check type="button" class="tui-dev-button">Check data</button>
+  </div></fieldset>
+  <details open={expanded} class="border border-terminal-line p-2"><summary>List help</summary><p class="pt-1 text-terminal-muted">Search by grocery name. Use Next or Previous to change pages. Toggle the title, status, or pagination above.</p></details>
+ </div>
+ <p data-footer role="status" class:list={['tui-cell-inset text-terminal-muted',hasStatus?'border-t border-terminal-line':'sr-only']}>{variant==='added'?'Added Ginger · ':''}{first.length} results</p>
+</bt-grocery-state>
+<style>bt-grocery-state [hidden]{display:none;}</style>
+<script>
+ class BtGroceryState extends HTMLElement {
+  private c?:AbortController;private timer?:number;
+  disconnectedCallback(){this.c?.abort();window.clearTimeout(this.timer);}
+  connectedCallback(){
+   this.disconnectedCallback();const o={signal:(this.c=new AbortController()).signal};
+   const q=<T extends HTMLElement>(s:string)=>this.querySelector<T>(s)!;
+   const field=q<HTMLInputElement>('input[type=search]'),rows=q('[data-rows]'),report=q('[data-footer]'),empty=q('[data-empty]');
+   const title=q<HTMLInputElement>('[data-option=title]'),status=q<HTMLInputElement>('[data-option=status]'),pages=q<HTMLInputElement>('[data-option=pages]');
+   const prev=q<HTMLButtonElement>('[data-prev]'),next=q<HTMLButtonElement>('[data-next]'), check=q<HTMLButtonElement>('[data-check]');
+   const items=[['Oat milk','Pantry'],['Apples','Produce'],['Rolled oats','Pantry'],['Carrots','Produce'],['Lemon','Produce'],['Rye bread','Bakery']];
+   if(this.dataset.variant==='added')items.unshift(['Ginger','Produce']);
+   let page=0,add=0;
+   const extras=[['Ginger','Produce'],['Pears','Produce'],['Flour','Pantry']];
+   const render=(message='')=>{
+    const filter=field.value.trim().toLowerCase();
+    const hits=items.filter(([label])=>label.toLowerCase().includes(filter));
+    const total=Math.max(1,Math.ceil(hits.length/3));page=Math.min(page,total-1);
+    const visible=pages.checked?hits.slice(page*3,page*3+3):hits;
+    rows.replaceChildren(...visible.map(([label,kind])=>{
+     const li=document.createElement('li');li.className='flex flex-wrap justify-between gap-1 border-b border-terminal-line p-1 last:border-b-0';
+     const item=document.createElement('span');item.textContent=label;
+     const category=document.createElement('small');category.className='text-terminal-muted';category.textContent=kind;li.append(item,category);return li;
+    }));
+    rows.hidden=!hits.length;empty.hidden=!!hits.length;q('[data-title]').hidden=!title.checked;q('[data-pages]').hidden=!pages.checked;
+    prev.disabled=page===0;next.disabled=page+1>=total;q('[data-page]').textContent='Page '+(page+1)+' of '+total;
+    report.classList.toggle('sr-only',!status.checked);report.classList.toggle('border-t',status.checked);report.classList.toggle('border-terminal-line',status.checked);
+    report.textContent=(message?message+' · ':'')+hits.length+' results';
+   };
+   field.addEventListener('input',()=>{page=0;render();},o);
+   [title,status,pages].forEach(v=>v.addEventListener('change',()=>{page=0;render();},o));
+   prev.addEventListener('click',()=>{page=Math.max(0,page-1);render();if(prev.disabled&&!next.disabled)next.focus();},o);
+   next.addEventListener('click',()=>{page++;render();if(next.disabled&&!prev.disabled)prev.focus();},o);
+   q('[data-add]').addEventListener('click',()=>{
+    const x=extras[add++%extras.length];if(items.some(a=>a[0]===x[0])){render(x[0]+' already listed');return;}
+    items.unshift(x);field.value='';page=0;render('Added '+x[0]);
+   },o);
+   check.addEventListener('click',()=>{
+    window.clearTimeout(this.timer);q('[data-busy]').hidden=false;report.textContent='Checking grocery data';
+    this.timer=window.setTimeout(()=>{q('[data-busy]').hidden=true;render('Check complete');},750);
+   },o);
+  }
+ }
+ if(!customElements.get('bt-grocery-state'))customElements.define('bt-grocery-state',BtGroceryState);
+</script>
