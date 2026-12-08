@@ -111,3 +111,27 @@ The 37 existing widget recipes cover the base widget catalog. This table tracks 
 | tree | [tree.py](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/tree.py) | `Default` |
 
 This pinned widget-document inventory contains 81 unique page/source/setup combinations. Treat exact visual-state matching as open unless demonstrated independently.
+
+## Widget-state implementations
+
+These entries have separate native preview routes and captures. The Java and Python demos use scoped sample highlighting, not external parsing libraries; the option studies use original local fixture data. Cursor state links identify the exact upstream documentation render.
+
+- [Data Table: Basic Rows](/textual/data-table-basic/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table.py)
+- [Data Table: Rich Rendered Cells](/textual/data-table-rendered/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_renderables.py)
+- [Data Table: Column Cursor](/textual/data-table-cursor-column/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/data_table.md#L82-L84)
+- [Data Table: Row Cursor](/textual/data-table-cursor-row/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/data_table.md#L87-L89)
+- [Data Table: Cell Cursor](/textual/data-table-cursor-cell/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/data_table.md#L92-L94)
+- [Data Table: Hidden Cursor](/textual/data-table-cursor-none/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/data_table.md#L97-L99)
+- [Data Table: Fixed Rows & Column](/textual/data-table-fixed/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/data_table.md#L148-L150)
+- [Data Table: Custom Sort Keys](/textual/data-table-sort/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_sort.py)
+- [Data Table: Numbered Row Labels](/textual/data-table-labels/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_labels.py)
+- [Code Editor](/textual/text-area-code/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_example.py)
+- [Programmatic Selection](/textual/text-area-selection/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_selection.py)
+- [Custom Syntax Theme](/textual/text-area-theme/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_custom_theme.py)
+- [Paired Parentheses](/textual/text-area-pairs/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_extended.py)
+- [Java Syntax Fixture](/textual/text-area-java/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_custom_language.py)
+- [String Options](/textual/option-list-strings/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/option_list_strings.py)
+- [Disabled and Grouped Options](/textual/option-list-options/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/option_list_options.py)
+- [Rich Record Options](/textual/option-list-tables/) · [upstream](https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/option_list_tables.py)
+
+[Documentation render census](textual-render-inventory.json) records 365 directives over 280 source paths for the pinned documentation. It does not count unique design elements or prove implementation coverage. The built-in demo remains separate.
