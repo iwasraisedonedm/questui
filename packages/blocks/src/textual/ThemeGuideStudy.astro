@@ -1,0 +1,15 @@
+---
+interface Props { variant:'base'|'second'|'third'|'fourth'|'fifth'|'sixth'|'seventh'|'colors'|'muted' }
+const {variant}=Astro.props;
+const id='textual-theme-guide-'+crypto.randomUUID();
+const themeMap:Record<string,string>={base:'dark',second:'light',third:'nord',fourth:'gruvbox',fifth:'catppuccin',sixth:'everforest',seventh:'tokyo-night-dark'};
+const entries=variant!=='colors'&&variant!=='muted';
+const colors=[['Accent','text-terminal-accent','bg-terminal-accent/15'],['Success','text-terminal-success','bg-terminal-success/15'],['Warning','text-terminal-warning','bg-terminal-warning/15'],['Danger','text-terminal-danger','bg-terminal-danger/15'],['Muted','text-terminal-muted','bg-terminal-panel']];
+---
+<section aria-labelledby={id} data-tui-theme={themeMap[variant]??undefined} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+ <h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / THEME DESIGN</h2>
+ {entries?<><p class="text-terminal-muted">Local theme specimen: {themeMap[variant]}.</p><fieldset class="grid gap-2 border border-terminal-line bg-terminal-bg p-2"><legend>Task list</legend>
+  {['Capture the form state','Check keyboard focus','Review terminal contrast','Save fixture output'].map((x,i)=><label class="tui-inline-flow"><input type="checkbox" checked={i===0} class="accent-terminal-accent"/>{x}</label>)}</fieldset>
+  <p class="border border-terminal-line p-2 text-terminal-muted">A theme changes semantic colors without changing the control structure.</p></>:
+  <ul class="grid list-none gap-2 p-0 sm:grid-cols-2" role="list">{colors.map(([label,ink,fill])=><li class:list={['border border-terminal-line p-2',variant==='muted'&&fill,variant==='colors'&&ink]}>{label} role</li>)}</ul>}
+</section>

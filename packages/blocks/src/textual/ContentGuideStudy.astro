@@ -1,0 +1,60 @@
+---
+interface Props { variant:'compare'|'italic'|'bold'|'nested'|'not-bold'|'alpha'|'background'|'warning'|'bell'|'bell-style'|'escaped'|'empty'|'renderables' }
+const {variant}=Astro.props;
+const id='textual-content-guide-'+crypto.randomUUID();
+const strings:Partial<Record<Props['variant'],string>>={
+ italic:'[i]Hello!',bold:'[bold]Hello[/bold], world!',nested:'[bold]Bold [italic]and italic[/italic][/bold]',
+ 'not-bold':'[bold]Bold [not bold]regular[/not bold] bold.',alpha:'[rgba]Faded green[/]',background:'[on danger]Tinted background[/]',
+ warning:'[warning]Review local output[/]',bell:'Play the [@click=bell]bell[/]', 'bell-style':'Play the [on success @click=bell]bell[/]',escaped:'\\[bold]This is not bold',empty:'',
+};
+const selected=strings[variant]??'';
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / CONTENT STUDY</h2>
+<tx-content-guide class="tui-flow block min-w-0" data-kind={variant}>
+ {variant==='compare'?<div class="grid min-w-0 gap-2 sm:grid-cols-2">
+  <article class="tui-flow border border-terminal-line bg-terminal-bg p-2"><h3>Rendered content</h3><p><strong>Hello, world!</strong></p><button data-preview-bell type="button" class="tui-dev-button">Click me</button></article>
+  <article class="tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-2"><h3>Plain content</h3><code class="wrap-anywhere">[bold]Hello, world![/bold]</code></article>
+ </div>:variant==='renderables'?<div class="grid min-w-0 gap-2 border border-terminal-line bg-terminal-bg p-2"><h3>Highlighted code render</h3>
+  <pre class="overflow-auto" tabindex="0" aria-label="Syntax example"><code><span class="text-terminal-accent">export</span> const relay = <span class="text-terminal-success">"ready"</span>;</code></pre>
+ </div>:<><label class="grid gap-1">Fixture markup<textarea data-input rows="3" maxlength="300" class="tui-contract-control font-mono">{selected}</textarea></label>
+  <div role="region" aria-label="Rendered output" class="min-h-16 wrap-anywhere border border-terminal-line bg-terminal-bg p-2" data-output></div>
+  <p class="text-terminal-muted">Supported fixture tags: bold, italic, not bold, rgba, warning, on danger, and the local bell.</p>
+ </>}
+ <p role="status" data-status class="text-terminal-muted">Local preview ready.</p>
+</tx-content-guide>
+</section>
+<script>
+class TxContentGuide extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();const options={signal:this.scope.signal};
+  const field=this.querySelector<HTMLTextAreaElement>('[data-input]'),out=this.querySelector('[data-output]'),status=this.querySelector('[data-status]');
+  const allowed:Record<string,string>={i:'italic',italic:'italic',bold:'font-semibold','not bold':'font-normal',rgba:'text-terminal-muted','on danger':'bg-terminal-danger/20',warning:'text-terminal-warning bg-terminal-warning/15'};
+  const draw=()=>{
+    if(!field||!out)return;
+    out.replaceChildren();const parents:Node[]=[out];let offset=0;
+    for(const token of field.value.matchAll(/\\?\[([^\]\n]+)\]/g)){
+      parents.at(-1)?.appendChild(document.createTextNode(field.value.slice(offset,token.index)));
+      const raw=token[0],spec=token[1].trim();offset=token.index+raw.length;
+      if(raw.startsWith('\\')){parents.at(-1)?.appendChild(document.createTextNode(raw.slice(1)));continue;}
+      if(spec.startsWith('/')){if(parents.length>1)parents.pop();continue;}
+      if(spec==='@click=bell'||spec==='on success @click=bell'){
+        const button=document.createElement('button');button.type='button';button.dataset.previewBell='';
+        button.className='tui-dev-button '+(spec.startsWith('on success')?'bg-terminal-success/15':'');
+        parents.at(-1)?.appendChild(button);parents.push(button);continue;
+      }
+      if(Object.hasOwn(allowed,spec)){
+        const span=document.createElement('span');span.className=allowed[spec];parents.at(-1)?.appendChild(span);parents.push(span);
+      }else parents.at(-1)?.appendChild(document.createTextNode(raw));
+    }
+    parents.at(-1)?.appendChild(document.createTextNode(field.value.slice(offset)));
+  };
+  field?.addEventListener('input',draw,options);
+  this.addEventListener('click',e=>{if((e.target as HTMLElement).closest('[data-preview-bell]')&&status)status.textContent='Local bell event recorded.';},options);
+  draw();
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+if(!customElements.get('tx-content-guide'))customElements.define('tx-content-guide',TxContentGuide);
+</script>

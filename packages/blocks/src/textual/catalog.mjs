@@ -1973,4 +1973,726 @@ export const textualWidgets = [
     "section": "Gallery examples",
     "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/index.md#L207-L209",
     "resource": "textual-homepage-calculator"
-  }];
+  },
+  {
+    "slug": "guide-widget-hello",
+    "title": "Widget Rendering: Hello",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L34-L36",
+    "resource": "textual-guide-widget-hello"
+  },
+  {
+    "slug": "guide-widget-hello-cycle",
+    "title": "Greeting Cycle",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L77-L79",
+    "resource": "textual-guide-widget-hello-cycle"
+  },
+  {
+    "slug": "guide-widget-hello-box",
+    "title": "Framed Greeting",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L106-L108",
+    "resource": "textual-guide-widget-hello-box"
+  },
+  {
+    "slug": "guide-widget-hello-link",
+    "title": "Clickable Greeting",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L150-L152",
+    "resource": "textual-guide-widget-hello-link"
+  },
+  {
+    "slug": "guide-widget-hello-center",
+    "title": "Centered Clickable Greeting",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L188-L190",
+    "resource": "textual-guide-widget-hello-center"
+  },
+  {
+    "slug": "guide-widget-counter-static",
+    "title": "Three Static Counters",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L226-L228",
+    "resource": "textual-guide-widget-counter-static"
+  },
+  {
+    "slug": "guide-widget-counter-keys",
+    "title": "Reactive Keyboard Counters",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L257-L259",
+    "resource": "textual-guide-widget-counter-keys"
+  },
+  {
+    "slug": "guide-widget-fizzbuzz",
+    "title": "FizzBuzz Line Rendering",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L282-L284",
+    "resource": "textual-guide-widget-fizzbuzz"
+  },
+  {
+    "slug": "guide-widget-fizzbuzz-sized",
+    "title": "Sized FizzBuzz Viewer",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L306-L308",
+    "resource": "textual-guide-widget-fizzbuzz-sized"
+  },
+  {
+    "slug": "guide-widget-tooltip",
+    "title": "Tooltip Control",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L335-L337",
+    "resource": "textual-guide-widget-tooltip"
+  },
+  {
+    "slug": "guide-widget-tooltip-open",
+    "title": "Visible Tooltip",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L340-L342",
+    "resource": "textual-guide-widget-tooltip-open"
+  },
+  {
+    "slug": "guide-widget-tooltip-styled",
+    "title": "Styled Tooltip Control",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L356-L358",
+    "resource": "textual-guide-widget-tooltip-styled"
+  },
+  {
+    "slug": "guide-widget-tooltip-styled-open",
+    "title": "Visible Styled Tooltip",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L361-L363",
+    "resource": "textual-guide-widget-tooltip-styled-open"
+  },
+  {
+    "slug": "guide-widget-loading",
+    "title": "Independent Async Table States",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L383-L385",
+    "resource": "textual-guide-widget-loading"
+  },
+  {
+    "slug": "guide-widget-checker-fixed",
+    "title": "Checkerboard Rendering",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L424-L426",
+    "resource": "textual-guide-widget-checker-fixed"
+  },
+  {
+    "slug": "guide-widget-checker-tokens",
+    "title": "Themed Checkerboard",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L491-L493",
+    "resource": "textual-guide-widget-checker-tokens"
+  },
+  {
+    "slug": "guide-widget-checker-scroll",
+    "title": "Scrollable Checkerboard",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L520-L522",
+    "resource": "textual-guide-widget-checker-scroll"
+  },
+  {
+    "slug": "guide-widget-checker-pointer",
+    "title": "Pointer-aware Checkerboard",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L553-L555",
+    "resource": "textual-guide-widget-checker-pointer"
+  },
+  {
+    "slug": "guide-widget-compound",
+    "title": "Compound Labeled Inputs",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L607-L609",
+    "resource": "textual-guide-widget-compound"
+  },
+  {
+    "slug": "guide-widget-byte-static",
+    "title": "Byte Editor Structure",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L662-L664",
+    "resource": "textual-guide-widget-byte-static"
+  },
+  {
+    "slug": "guide-widget-byte-switches",
+    "title": "Bit Switch to Decimal",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L732-L734",
+    "resource": "textual-guide-widget-byte-switches"
+  },
+  {
+    "slug": "guide-widget-byte-linked",
+    "title": "Decimal and Bit Synchronization",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/widgets.md#L768-L770",
+    "resource": "textual-guide-widget-byte-linked"
+  },
+  {
+    "slug": "guide-reactivity-name-render",
+    "title": "Reactive Name Render",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L90-L92",
+    "resource": "textual-guide-reactivity-name-render"
+  },
+  {
+    "slug": "guide-reactivity-name-refresh",
+    "title": "Reactive Name Refresh",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L134-L136",
+    "resource": "textual-guide-reactivity-name-refresh"
+  },
+  {
+    "slug": "guide-reactivity-validation",
+    "title": "Reactive Validator",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L161-L163",
+    "resource": "textual-guide-reactivity-validation"
+  },
+  {
+    "slug": "guide-reactivity-watch-color",
+    "title": "Watch Old and New Color",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L194-L196",
+    "resource": "textual-guide-reactivity-watch-color"
+  },
+  {
+    "slug": "guide-reactivity-counter-watch",
+    "title": "Watch a Dynamic Counter",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L226-L228",
+    "resource": "textual-guide-reactivity-counter-watch"
+  },
+  {
+    "slug": "guide-reactivity-name-compose",
+    "title": "Compose Updated Greeting",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L254-L256",
+    "resource": "textual-guide-reactivity-name-compose"
+  },
+  {
+    "slug": "guide-reactivity-clock-watch",
+    "title": "Watch a Clock",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L286-L288",
+    "resource": "textual-guide-reactivity-clock-watch"
+  },
+  {
+    "slug": "guide-reactivity-clock-compose",
+    "title": "Recompose a Clock",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L301-L303",
+    "resource": "textual-guide-reactivity-clock-compose"
+  },
+  {
+    "slug": "guide-reactivity-rgb",
+    "title": "Computed RGB Color",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L333-L335",
+    "resource": "textual-guide-reactivity-rgb"
+  },
+  {
+    "slug": "guide-reactivity-name-mount",
+    "title": "Initialize a Component Value",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L381-L383",
+    "resource": "textual-guide-reactivity-name-mount"
+  },
+  {
+    "slug": "guide-reactivity-name-seeded",
+    "title": "Submit a New Greeting",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L406-L408",
+    "resource": "textual-guide-reactivity-name-seeded"
+  },
+  {
+    "slug": "guide-reactivity-clock-zones",
+    "title": "World Clock Watchers",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L445-L447",
+    "resource": "textual-guide-reactivity-clock-zones"
+  },
+  {
+    "slug": "guide-reactivity-clock-bind",
+    "title": "World Clock Data Binding",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/reactivity.md#L472-L474",
+    "resource": "textual-guide-reactivity-clock-bind"
+  },
+  {
+    "slug": "guide-input-key-log",
+    "title": "Scoped Key Input",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/input.md#L23-L25",
+    "resource": "textual-guide-input-key-log"
+  },
+  {
+    "slug": "guide-input-key-panels",
+    "title": "Independent Key Panels",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/input.md#L105-L107",
+    "resource": "textual-guide-input-key-panels"
+  },
+  {
+    "slug": "guide-input-color-bindings",
+    "title": "Color Key Bindings",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/input.md#L154-L156",
+    "resource": "textual-guide-input-color-bindings"
+  },
+  {
+    "slug": "guide-css-root",
+    "title": "Application DOM Root",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/CSS.md#L72-L74",
+    "resource": "textual-guide-css-root"
+  },
+  {
+    "slug": "guide-css-chrome",
+    "title": "Header and Footer Nodes",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/CSS.md#L94-L96",
+    "resource": "textual-guide-css-chrome"
+  },
+  {
+    "slug": "guide-css-container",
+    "title": "Container Node",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/CSS.md#L131-L133",
+    "resource": "textual-guide-css-container"
+  },
+  {
+    "slug": "guide-css-children",
+    "title": "Nested Child Nodes",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/CSS.md#L164-L166",
+    "resource": "textual-guide-css-children"
+  },
+  {
+    "slug": "guide-css-nested",
+    "title": "Nested CSS Scoping",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/CSS.md#L524-L526",
+    "resource": "textual-guide-css-nested"
+  },
+  {
+    "slug": "guide-css-compound",
+    "title": "Compound CSS Selectors",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/CSS.md#L550-L552",
+    "resource": "textual-guide-css-compound"
+  },
+  {
+    "slug": "guide-actions-markup",
+    "title": "Markup Actions",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/actions.md#L71-L73",
+    "resource": "textual-guide-actions-markup"
+  },
+  {
+    "slug": "guide-actions-keys",
+    "title": "Scoped Color Actions",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/actions.md#L88-L90",
+    "resource": "textual-guide-actions-keys"
+  },
+  {
+    "slug": "guide-actions-pages",
+    "title": "Scrollable Page Actions",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/actions.md#L165-L167",
+    "resource": "textual-guide-actions-pages"
+  },
+  {
+    "slug": "guide-actions-bounds",
+    "title": "Bounded Page Actions",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/actions.md#L196-L198",
+    "resource": "textual-guide-actions-bounds"
+  },
+  {
+    "slug": "guide-animation-opacity-start",
+    "title": "Opacity Start",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/animation.md#L23-L25",
+    "resource": "textual-guide-animation-opacity-start"
+  },
+  {
+    "slug": "guide-animation-opacity-a",
+    "title": "Opacity Stage One",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/animation.md#L28-L30",
+    "resource": "textual-guide-animation-opacity-a"
+  },
+  {
+    "slug": "guide-animation-opacity-b",
+    "title": "Opacity Stage Two",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/animation.md#L33-L35",
+    "resource": "textual-guide-animation-opacity-b"
+  },
+  {
+    "slug": "guide-animation-opacity-c",
+    "title": "Opacity Stage Three",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/animation.md#L38-L40",
+    "resource": "textual-guide-animation-opacity-c"
+  },
+  {
+    "slug": "guide-commands-open",
+    "title": "System Command Palette",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/command_palette.md#L20-L22",
+    "resource": "textual-guide-commands-open"
+  },
+  {
+    "slug": "guide-commands-filter-t",
+    "title": "Command Palette: First Filter",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/command_palette.md#L25-L27",
+    "resource": "textual-guide-commands-filter-t"
+  },
+  {
+    "slug": "guide-commands-filter-td",
+    "title": "Command Palette: Second Filter",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/command_palette.md#L30-L32",
+    "resource": "textual-guide-commands-filter-td"
+  },
+  {
+    "slug": "guide-screens-error-push",
+    "title": "Pushed Screen",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/screens.md#L35-L37",
+    "resource": "textual-guide-screens-error-push"
+  },
+  {
+    "slug": "guide-screens-error-install",
+    "title": "Installed Screen",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/screens.md#L64-L66",
+    "resource": "textual-guide-screens-error-install"
+  },
+  {
+    "slug": "guide-screens-quit-dismiss",
+    "title": "Quit Dialog: Before Open",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/screens.md#L159-L161",
+    "resource": "textual-guide-screens-quit-dismiss"
+  },
+  {
+    "slug": "guide-screens-quit-confirm",
+    "title": "Quit Confirmation",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/screens.md#L164-L166",
+    "resource": "textual-guide-screens-quit-confirm"
+  },
+  {
+    "slug": "guide-screens-quit-callback",
+    "title": "Callback Screen: Before Open",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/screens.md#L201-L203",
+    "resource": "textual-guide-screens-quit-callback"
+  },
+  {
+    "slug": "guide-screens-quit-callback-open",
+    "title": "Callback Confirmation",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/screens.md#L206-L208",
+    "resource": "textual-guide-screens-quit-callback-open"
+  },
+  {
+    "slug": "guide-screens-question",
+    "title": "Question Dialog",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/screens.md#L292-L294",
+    "resource": "textual-guide-screens-question"
+  },
+  {
+    "slug": "guide-screens-dashboard",
+    "title": "Dashboard Mode",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/screens.md#L348-L350",
+    "resource": "textual-guide-screens-dashboard"
+  },
+  {
+    "slug": "guide-screens-settings",
+    "title": "Settings Mode",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/screens.md#L353-L355",
+    "resource": "textual-guide-screens-settings"
+  },
+  {
+    "slug": "guide-devtools-console",
+    "title": "Local Developer Console",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/devtools.md#L125-L127",
+    "resource": "textual-guide-devtools-console"
+  },
+  {
+    "slug": "guide-content-compare",
+    "title": "Markup and Plain Content",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L29-L31",
+    "resource": "textual-guide-content-compare"
+  },
+  {
+    "slug": "guide-content-italic",
+    "title": "Italic Markup",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L52-L54",
+    "resource": "textual-guide-content-italic"
+  },
+  {
+    "slug": "guide-content-bold",
+    "title": "Bold Markup",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L89-L91",
+    "resource": "textual-guide-content-bold"
+  },
+  {
+    "slug": "guide-content-nested",
+    "title": "Nested Markup",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L102-L104",
+    "resource": "textual-guide-content-nested"
+  },
+  {
+    "slug": "guide-content-not-bold",
+    "title": "Negated Markup",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L156-L158",
+    "resource": "textual-guide-content-not-bold"
+  },
+  {
+    "slug": "guide-content-alpha",
+    "title": "Alpha Foreground Markup",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L190-L192",
+    "resource": "textual-guide-content-alpha"
+  },
+  {
+    "slug": "guide-content-background",
+    "title": "Background Markup",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L240-L242",
+    "resource": "textual-guide-content-background"
+  },
+  {
+    "slug": "guide-content-warning",
+    "title": "Warning Theme Markup",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L264-L266",
+    "resource": "textual-guide-content-warning"
+  },
+  {
+    "slug": "guide-content-bell",
+    "title": "Local Click Action Markup",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L294-L296",
+    "resource": "textual-guide-content-bell"
+  },
+  {
+    "slug": "guide-content-bell-style",
+    "title": "Styled Local Click Action",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L312-L314",
+    "resource": "textual-guide-content-bell-style"
+  },
+  {
+    "slug": "guide-content-escaped",
+    "title": "Escaped Markup",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L321-L323",
+    "resource": "textual-guide-content-escaped"
+  },
+  {
+    "slug": "guide-content-empty",
+    "title": "Markup Playground",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L422-L424",
+    "resource": "textual-guide-content-empty"
+  },
+  {
+    "slug": "guide-content-renderables",
+    "title": "Styled Code Renderable",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/content.md#L436-L438",
+    "resource": "textual-guide-content-renderables"
+  },
+  {
+    "slug": "guide-design-base",
+    "title": "Design Theme: Dark",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/design.md#L9-L11",
+    "resource": "textual-guide-design-base"
+  },
+  {
+    "slug": "guide-design-second",
+    "title": "Design Theme: Light",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/design.md#L14-L16",
+    "resource": "textual-guide-design-second"
+  },
+  {
+    "slug": "guide-design-third",
+    "title": "Design Theme: Nord",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/design.md#L19-L21",
+    "resource": "textual-guide-design-third"
+  },
+  {
+    "slug": "guide-design-fourth",
+    "title": "Design Theme: Gruvbox",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/design.md#L24-L26",
+    "resource": "textual-guide-design-fourth"
+  },
+  {
+    "slug": "guide-design-fifth",
+    "title": "Design Theme: Catppuccin",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/design.md#L29-L31",
+    "resource": "textual-guide-design-fifth"
+  },
+  {
+    "slug": "guide-design-sixth",
+    "title": "Design Theme: Everforest",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/design.md#L34-L36",
+    "resource": "textual-guide-design-sixth"
+  },
+  {
+    "slug": "guide-design-seventh",
+    "title": "Design Theme: Tokyo Night",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/design.md#L39-L41",
+    "resource": "textual-guide-design-seventh"
+  },
+  {
+    "slug": "guide-design-colors",
+    "title": "Semantic Colored Text",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/design.md#L192-L194",
+    "resource": "textual-guide-design-colors"
+  },
+  {
+    "slug": "guide-design-muted",
+    "title": "Muted Background Roles",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/design.md#L213-L215",
+    "resource": "textual-guide-design-muted"
+  },
+  {
+    "slug": "guide-app-empty",
+    "title": "Empty Application",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/app.md#L30-L32",
+    "resource": "textual-guide-app-empty"
+  },
+  {
+    "slug": "guide-app-numeric-color",
+    "title": "Numeric Color Events",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/app.md#L77-L79",
+    "resource": "textual-guide-app-numeric-color"
+  },
+  {
+    "slug": "guide-app-welcome",
+    "title": "Welcome Widget",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/app.md#L116-L118",
+    "resource": "textual-guide-app-welcome"
+  },
+  {
+    "slug": "guide-app-mount",
+    "title": "Dynamically Mounted Panels",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/app.md#L133-L135",
+    "resource": "textual-guide-app-mount"
+  },
+  {
+    "slug": "guide-app-mount-label",
+    "title": "Mount and Change Label",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/app.md#L189-L191",
+    "resource": "textual-guide-app-mount-label"
+  },
+  {
+    "slug": "guide-app-question",
+    "title": "Question App",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/app.md#L204-L206",
+    "resource": "textual-guide-app-question"
+  },
+  {
+    "slug": "guide-app-suspend-editor",
+    "title": "Local Editor Simulation",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/app.md#L285-L287",
+    "resource": "textual-guide-app-suspend-editor"
+  },
+  {
+    "slug": "guide-app-suspend-mode",
+    "title": "Local Suspend Simulation",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/app.md#L303-L305",
+    "resource": "textual-guide-app-suspend-mode"
+  },
+  {
+    "slug": "guide-app-question-style",
+    "title": "Styled Question",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/app.md#L338-L340",
+    "resource": "textual-guide-app-question-style"
+  },
+  {
+    "slug": "guide-app-title",
+    "title": "App Title and Subtitle",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/app.md#L367-L369",
+    "resource": "textual-guide-app-title"
+  },
+  {
+    "slug": "guide-app-title-key",
+    "title": "Title from a Key Event",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/app.md#L378-L380",
+    "resource": "textual-guide-app-title-key"
+  },
+  {
+    "slug": "guide-events-emit-color",
+    "title": "Custom Color Events",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/events.md#L99-L101",
+    "resource": "textual-guide-events-emit-color"
+  },
+  {
+    "slug": "guide-events-prevent",
+    "title": "Prevent Input Propagation",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/events.md#L137-L139",
+    "resource": "textual-guide-events-prevent"
+  },
+  {
+    "slug": "guide-events-decorator",
+    "title": "Scoped Command Events",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/events.md#L221-L223",
+    "resource": "textual-guide-events-decorator"
+  },
+  {
+    "slug": "guide-events-dictionary",
+    "title": "Local Dictionary Events",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/events.md#L334-L336",
+    "resource": "textual-guide-events-dictionary"
+  },
+  {
+    "slug": "guide-workers-weather",
+    "title": "Asynchronous Weather Fixture",
+    "section": "Guide examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/workers.md#L40-L42",
+    "resource": "textual-guide-workers-weather"
+  }
+];

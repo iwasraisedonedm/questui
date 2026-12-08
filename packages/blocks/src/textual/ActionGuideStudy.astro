@@ -1,0 +1,53 @@
+---
+interface Props { variant:'markup'|'keys'|'pages'|'bounds'|'opacity-start'|'opacity-a'|'opacity-b'|'opacity-c' }
+const {variant}=Astro.props;
+const id='textual-action-guide-'+crypto.randomUUID();
+const pages=variant==='pages'||variant==='bounds', alpha=variant.startsWith('opacity-');
+const amount=variant==='opacity-a'?75:variant==='opacity-b'?50:variant==='opacity-c'?25:100;
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {alpha?'ANIMATION':'ACTIONS'}</h2>
+<tx-action-guide class="tui-flow block min-w-0" data-variant={variant}>
+ {pages?<><div role="region" aria-label="Swipe or select pages" tabindex="0" data-pages class="grid grid-flow-col auto-cols-full snap-x snap-mandatory gap-1 overflow-x-auto border border-terminal-line bg-terminal-bg">
+  {[0,1,2,3,4].map(i=><div class="grid min-h-28 snap-start place-items-center border border-terminal-line">Page {i}</div>)}
+ </div><div class="tui-inline-flow flex-wrap"><button type="button" class="tui-dev-button" data-step="-1" disabled={variant==='bounds'}>Previous</button><button type="button" class="tui-dev-button" data-step="1">Next</button></div></>:
+ alpha?<><div class="border border-terminal-line bg-terminal-bg p-2">
+  <div data-opacity class="grid min-h-20 place-items-center border border-terminal-accent bg-terminal-accent/40 motion-safe:transition-opacity" style={'opacity:'+amount/100} aria-hidden="true"><svg viewBox="0 0 160 24" class="h-6 w-40 fill-current"><text x="8" y="16">Hello, world!</text></svg></div>
+ </div><div class="tui-inline-flow flex-wrap">{[100,75,50,25].map(n=><button type="button" data-alpha={n} class="tui-dev-button">{n}%</button>)}</div></>:
+ <div data-surface role="region" aria-label="Color action sample" tabindex="0" class:list={['tui-flow border border-terminal-line p-2',variant==='keys'?'bg-terminal-success/15':'bg-terminal-bg']}>
+  <p>Choose a background for this fixture.</p><div class="tui-inline-flow flex-wrap">{[['r','Red'],['g','Green'],['b','Blue']].map(([key,name])=><button type="button" data-tone={key} class="tui-dev-button">{name}</button>)}</div>
+ </div>}
+ <p role="status" data-status class="text-terminal-muted">{pages?'Page 0 of 4.':alpha?amount+'% opacity.':variant==='keys'?'Green action applied.':'Choose an action.'}</p>
+</tx-action-guide>
+</section>
+<script>
+class TxActionGuide extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();const options={signal:this.scope.signal};
+  const page=this.querySelector<HTMLElement>('[data-pages]'),status=this.querySelector('[data-status]'),surface=this.querySelector<HTMLElement>('[data-surface]');
+  const opacity=this.querySelector<HTMLElement>('[data-opacity]');
+  const steps=[...this.querySelectorAll<HTMLButtonElement>('[data-step]')];let at=0;
+  const update=()=>{
+   if(!page)return;
+   const target=page.children[at] as HTMLElement;
+   page.scrollTo({left:target.offsetLeft-(page.children[0] as HTMLElement).offsetLeft,behavior:'instant'});
+   if(this.dataset.variant==='bounds'){steps[0].disabled=at===0;steps[1].disabled=at===4;}
+   if(status)status.textContent='Page '+at+' of 4.';
+  };
+  const tone=(key:string)=>{
+   const variants:Record<string,[string,string]>={r:['Red','bg-terminal-danger/15'],g:['Green','bg-terminal-success/15'],b:['Blue','bg-terminal-accent/15']};
+   if(!surface||!Object.hasOwn(variants,key))return;
+   surface.classList.remove('bg-terminal-bg','bg-terminal-danger/15','bg-terminal-success/15','bg-terminal-accent/15');
+   surface.classList.add(variants[key][1]);if(status)status.textContent=variants[key][0]+' action applied.';
+  };
+  for(const button of steps)button.addEventListener('click',()=>{at=Math.max(0,Math.min(4,at+Number(button.dataset.step)));update();},options);
+  for(const button of this.querySelectorAll<HTMLButtonElement>('[data-tone]'))button.addEventListener('click',()=>tone(button.dataset.tone??''),options);
+  for(const button of this.querySelectorAll<HTMLButtonElement>('[data-alpha]'))button.addEventListener('click',()=>{if(opacity)opacity.style.opacity=String(Number(button.dataset.alpha)/100);if(status)status.textContent=button.dataset.alpha+'% opacity.';},options);
+  surface?.addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey)tone(e.key);},options);
+  page?.addEventListener('keydown',e=>{if(e.key!=='n'&&e.key!=='p')return;e.preventDefault();at=Math.max(0,Math.min(4,at+(e.key==='n'?1:-1)));update();},options);
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+if(!customElements.get('tx-action-guide'))customElements.define('tx-action-guide',TxActionGuide);
+</script>

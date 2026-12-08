@@ -284,7 +284,7 @@ export const uiDirectories = [
   directory(
     'textual',
     'Textual',
-    '282 native Astro examples covering Textual widgets, apps, demos, layouts, styles, gallery states, the tutorial, and how-tos.',
+    '385 native Astro examples covering Textual apps, widgets, demos, the gallery, layout, styles, tutorials, How-tos, and Guide render states.',
     '/catalog/textual/',
     textualWidgets.map(({ slug, title, section, source, resource }) => ({
       id: slug,

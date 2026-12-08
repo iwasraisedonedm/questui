@@ -1,0 +1,81 @@
+---
+interface Props { variant:'empty'|'numeric-color'|'welcome'|'mount'|'mount-label'|'question'|'question-style'|'suspend-editor'|'suspend-mode'|'title'|'title-key'|'emit-color'|'prevent'|'decorator'|'dictionary'|'weather' }
+const {variant}=Astro.props;
+const id='textual-app-event-'+crypto.randomUUID();
+const question=variant.startsWith('question')||variant.startsWith('title');
+const title=variant.startsWith('title');
+const lookup=variant==='dictionary'||variant==='weather';
+const welcome=['welcome','mount','mount-label'].includes(variant);
+const hue=['Accent','Success','Warning','Danger'];
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {variant.replaceAll('-',' ').toUpperCase()}</h2>
+<tx-app-event-guide data-variant={variant} class="tui-flow block min-w-0">
+ {variant==='empty'&&<div class="min-h-28 border border-terminal-line bg-terminal-bg p-2"><p class="sr-only">Empty application surface</p></div>}
+ {variant==='numeric-color'&&<div data-color-screen tabindex="0" role="region" aria-label="Press a digit to change the sample color" class="grid min-h-24 border border-terminal-line bg-terminal-bg p-2"><p>Focus here and press 0–9 to tint the fixture.</p></div>}
+ {welcome&&<><div data-welcomes class="grid max-h-44 gap-2 overflow-auto border border-terminal-line bg-terminal-bg p-2" role="region" aria-label="Mounted welcome panels" tabindex="0">
+  {Array.from({length:variant==='mount'?3:variant==='welcome'?1:0},(_,n)=><article class="border border-terminal-line p-2"><h3 class="tui-type-label">Welcome panel {n+1}</h3><p>Local content mounted.</p></article>)}
+ </div><button type="button" data-mount class="tui-dev-button">Mount a welcome panel</button></>}
+ {question&&<div data-questions class:list={['tui-flow border border-terminal-line p-2',variant==='question-style'&&'bg-terminal-accent/10']}>
+  {title&&<header class="border-b border-terminal-line pb-2"><h3 data-title class="tui-type-label">{variant==='title-key'?'t':'A Question App'}</h3><p data-subtitle class="text-terminal-muted">{variant==='title-key'?'You just pressed t!':'The most important question'}</p></header>}
+  <p>Keep this local fixture?</p><div class="tui-inline-flow"><button data-answer="yes" type="button" class="tui-dev-button text-terminal-success">Yes</button><button data-answer="no" type="button" class="tui-dev-button text-terminal-danger">No</button></div>
+ </div>}
+ {variant==='suspend-editor'&&<><p>Preview the editor without opening an operating system process.</p><button type="button" data-editor class="tui-dev-button">Open the editor</button>
+  <label data-editor-pane hidden class="grid gap-1">Local notes<textarea rows="3" class="tui-contract-control"></textarea></label></>}
+ {variant==='suspend-mode'&&<div tabindex="0" role="region" aria-label="Local suspend preview" class="tui-flow border border-terminal-line p-2" data-suspend><p>This simulates suspend inside the preview only.</p><button type="button" data-pause class="tui-dev-button">Pause fixture</button></div>}
+ {variant==='emit-color'&&<div class="tui-flow border border-terminal-line p-2"><div class="tui-inline-flow flex-wrap">{hue.map((name,i)=><button type="button" data-color={i} class="tui-dev-button">{name}</button>)}</div><p data-color-result class="min-h-14 border border-terminal-line p-2">Current swatch</p></div>}
+ {variant==='prevent'&&<div class="tui-flow border border-terminal-line p-2"><label class="grid gap-1">Entry<input data-entry class="tui-contract-control"/></label><button data-clear type="button" class="tui-dev-button">Clear without firing input</button></div>}
+ {variant==='decorator'&&<div class="tui-inline-flow flex-wrap border border-terminal-line p-2">{['Bell','Toggle dark','Quit'].map(label=><button data-decorate={label} type="button" class="tui-dev-button">{label}</button>)}</div>}
+ {lookup&&<form data-lookup class="tui-flow border border-terminal-line p-2"><label class="grid gap-1">{variant==='weather'?'City':'Word'}<input name="query" type="search" required class="tui-contract-control" placeholder={variant==='weather'?'London':'relay'} /></label><button type="submit" class="tui-dev-button">Find local result</button></form>}
+ <p role="status" data-status class="min-h-[1lh] text-terminal-muted">{lookup?'Offline fixture data only.':variant==='empty'?'No widgets mounted.':'Fixture ready.'}</p>
+</tx-app-event-guide>
+</section>
+<script>
+class TxAppEventGuide extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();const options={signal:this.scope.signal};
+  const q=<T extends HTMLElement=HTMLElement>(s:string)=>this.querySelector<T>(s);
+  const report=(s:string)=>{const status=q('[data-status]');if(status)status.textContent=s;};
+  const swatches=['bg-terminal-accent/15','bg-terminal-success/15','bg-terminal-warning/15','bg-terminal-danger/15'];
+  q('[data-color-screen]')?.addEventListener('keydown',e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||!/^\d$/.test(e.key))return;
+   const screen=q('[data-color-screen]');screen?.classList.remove(...swatches);screen?.classList.add(swatches[Number(e.key)%swatches.length]);report('Palette key '+e.key+'.');
+  },options);
+  const welcomes=q('[data-welcomes]');
+  q('[data-mount]')?.addEventListener('click',()=>{
+   if(!welcomes||welcomes.children.length>=12)return;
+   const name=welcomes.children.length+1, item=document.createElement('article');item.className='border border-terminal-line p-2';
+   const h=document.createElement('h3');h.className='tui-type-label';h.textContent='Welcome panel '+name;
+   const go=document.createElement('button');go.type='button';go.className='tui-dev-button';go.textContent=this.dataset.variant==='mount-label'?'YES!':'Continue';
+   go.addEventListener('click',()=>report('Panel '+name+' confirmed.'),options);
+   item.append(h,go);welcomes.append(item);welcomes.scrollTop=welcomes.scrollHeight;report(name+' local panels.');
+  },options);
+  for(const b of this.querySelectorAll<HTMLButtonElement>('[data-answer]'))b.addEventListener('click',()=>report(b.dataset.answer==='yes'?'Fixture kept.':'No changes made.'),options);
+  const title=q('[data-title]'),subtitle=q('[data-subtitle]');
+  q('[data-questions]')?.addEventListener('keydown',e=>{if(!title||!subtitle||e.key.length!==1||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;title.textContent=e.key;subtitle.textContent='You just pressed '+e.key+'!';},options);
+  q('[data-editor]')?.addEventListener('click',()=>{const pane=q('[data-editor-pane]');if(pane)pane.hidden=false;pane?.querySelector('textarea')?.focus();report('Local editor opened.');},options);
+  q('[data-pause]')?.addEventListener('click',()=>report('Fixture paused locally; no system process changed.'),options);
+  for(const b of this.querySelectorAll<HTMLButtonElement>('[data-color]'))b.addEventListener('click',()=>{
+   const result=q('[data-color-result]');result?.classList.remove(...swatches);result?.classList.add(swatches[Number(b.dataset.color)]);if(result)result.textContent=b.textContent?.trim()+' swatch';report('Local color event recorded.');
+  },options);
+  const entry=q<HTMLInputElement>('[data-entry]');
+  entry?.addEventListener('input',()=>report('Typed '+entry.value.length+' characters.'),options);
+  q('[data-clear]')?.addEventListener('click',()=>{if(entry)entry.value='';report('Cleared without an input event.');},options);
+  for(const b of this.querySelectorAll<HTMLButtonElement>('[data-decorate]'))b.addEventListener('click',()=>{
+   if(b.dataset.decorate==='Toggle dark'){const light=this.classList.toggle('bg-terminal-fg');this.classList.toggle('text-terminal-bg',light);}
+   report(b.dataset.decorate+' handled locally.');
+  },options);
+  const form=q<HTMLFormElement>('[data-lookup]');
+  let task=0;
+  form?.addEventListener('submit',e=>{
+   e.preventDefault();clearTimeout(task);const query=String(new FormData(form).get('query')??'').trim().toLowerCase();
+   const data:Record<string,string>=this.dataset.variant==='weather'?{london:'London fixture: 12 °C, cloudy.',tokyo:'Tokyo fixture: 19 °C, clear.'}:{relay:'Relay: an intermediate communication station.',widget:'Widget: a reusable interface element.'};
+   report('Looking up local fixture…');task=window.setTimeout(()=>report(Object.hasOwn(data,query)?data[query]:'No matching local fixture.'),220);
+  },options);
+  options.signal.addEventListener('abort',()=>clearTimeout(task),{once:true});
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+if(!customElements.get('tx-app-event-guide'))customElements.define('tx-app-event-guide',TxAppEventGuide);
+</script>

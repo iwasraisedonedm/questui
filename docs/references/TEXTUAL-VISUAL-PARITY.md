@@ -183,3 +183,7 @@ The demo pages reproduce the four published screen types with local data. The pr
 ## Widget gallery, tutorial, how-tos, and homepage
 
 [Gallery and tutorial render crosswalk](textual-gallery-tutorial-crosswalk.json) covers 31 gallery, nine tutorial, 27 how-to, and two front-page render directives. Forty-six states have dedicated native examples; 23 reuse verified matching existing resources. All sample services and inputs are local. The remaining guide pages are indexed separately and not marked complete.
+
+## Remaining Guide renders
+
+[Guide render crosswalk](textual-guide-render-crosswalk.json) links all 109 remaining pinned Guide render directives to 103 native examples plus the already-shipped calculator state. Six repeated or existing directives reuse their resource. Across the measured docs set, 363 render directives have native links and two template entries have missing source. This does not cover separate static architecture diagrams, screenshots, unrendered source fixtures, or exact upstream behavior.
