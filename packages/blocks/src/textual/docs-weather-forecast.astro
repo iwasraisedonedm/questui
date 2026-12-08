@@ -1,0 +1,12 @@
+---
+const days=[
+ ['Monday',['Sunny',7,'← 3–4','0%'],['Sunny',11,'↑ 3–4','0%'],['Sunny',10,'↗ 10–14','0%'],['Clear',5,'↑ 8–16','0%']],
+ ['Tuesday',['Sunny',8,'↗ 16–19','0%'],['Overcast',11,'↗ 19–22','0%'],['Partly cloudy',9,'↑ 14–19','0%'],['Partly cloudy',5,'↑ 9–17','0%']],
+ ['Wednesday',['Light drizzle',8,'↑ 12–16','66%'],['Light rain',9,'↑ 14–20','85%'],['Light rain',9,'↑ 12–17','70%'],['Mist',8,'↑ 9–15','0%']]
+] as const;
+---
+<section aria-label="Edinburgh forecast" class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-2 text-terminal-fg" data-tui-cells>
+ <header class="tui-flow border-b border-terminal-line p-2"><p class="tui-type-label text-terminal-accent">Weather report · Edinburgh</p><p>Partly cloudy · 8 °C · ← 6 km/h</p><p class="text-terminal-muted">Example forecast. Not live weather.</p></header>
+ {days.map(([day,...periods])=><section aria-label={day} class="tui-flow border border-terminal-line bg-terminal-bg p-2"><h2 class="tui-type-label text-terminal-accent">{day}</h2>
+ <dl class="grid min-w-0 grid-cols-2 gap-1 sm:grid-cols-4">{periods.map(([weather,temp,wind,precip],index)=><div class="min-w-0 border border-terminal-line p-1"><dt class="font-bold">{['Morning','Noon','Evening','Night'][index]}</dt><dd>{weather} · {temp} °C</dd><dd class="text-terminal-muted">{wind} km/h</dd><dd class="text-terminal-muted">{precip} rain</dd></div>)}</dl></section>)}
+</section>
