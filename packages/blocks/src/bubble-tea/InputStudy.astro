@@ -5,13 +5,12 @@ const {mode,title,summary} = Astro.props;
 const uid='bubble-input-'+crypto.randomUUID();
 const textModes = ['autocomplete','textinput','textinputs','isbn-form','textarea','dynamic-textarea','chat','split-editors','views','prevent-quit'];
 const keyboard = ['help','focus-blur','keyboard-enhancements','print-key','mouse'];
-const listing = ['list-simple','list-fancy','list-default','file-picker','paginator'];
+const listing = ['list-simple','list-fancy','list-default','paginator'];
 const table = ['table','table-resize'].includes(mode);
 const listRows = ({
   'list-simple':['Miso noodles','Rice bowl','Soba salad','Curry toast'],
   'list-fancy':['Apples|Produce','Black tea|Pantry','Brown rice|Pantry','Chard|Produce','Limes|Produce','Sesame oil|Pantry'],
   'list-default':['Tape deck','Desk lamp','Rail map','Pocket radio','Field journal','Weather station'],
-  'file-picker':['docs/overview.md','fixtures/relay.json','notes/session.txt','src/clock.ts','src/grid.ts'],
   'paginator':Array.from({length:15},(_,i)=>'Record '+String(i+1).padStart(2,'0')),
 } as Record<string,string[]>)[mode] ?? [];
 const tableRows = [
@@ -61,12 +60,19 @@ const reading = ['Open relay; confirm the local namespace.','Check the receive b
       <ul class="grid divide-y divide-terminal-line border border-terminal-line" data-list aria-label={title}>
         {listRows.map((line,i)=>{
           const [name,detail]=line.split('|');
-          return <li data-row hidden={mode==='paginator'&&i>=5}>
+          return <li data-row hidden={(mode==='paginator'&&i>=5)||(mode==='list-fancy'&&i>=4)}>
             <button aria-current={i===0?'true':undefined} type="button" data-pick={name} class="tui-dev-button flex w-full min-w-0 flex-wrap justify-between gap-x-3 border-0 text-left"><span class="break-all">{name}</span>{detail&&<span class="text-terminal-muted">{detail}</span>}</button>
           </li>;
         })}
       </ul>
-      {mode==='paginator'&&<div class="flex flex-wrap items-center gap-2"><button type="button" class="tui-dev-button" data-page="-1" disabled>Previous page</button><span data-page-number>1 / 3</span><button type="button" class="tui-dev-button" data-page="1">Next page</button></div>}
+      {['paginator','list-fancy'].includes(mode)&&<div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="tui-dev-button" data-page="-1" disabled>Previous page</button>
+        <span data-page-number>1 / {mode==='paginator' ? '3' : '2'}</span>
+        <span data-page-markers class="tracking-widest text-terminal-accent" aria-hidden="true" hidden>● ○ ○</span>
+        <button type="button" class="tui-dev-button" data-page="1">Next page</button>
+        {mode==='paginator'&&<label class="flex flex-wrap items-center gap-2">Page indicators <select data-page-format class="tui-contract-control"><option value="count">Numbers</option><option value="dots">Dots</option></select></label>}
+      </div>}
+      {mode==='list-fancy'&&<p data-empty class="tui-type-meta text-terminal-muted" hidden>No matching items.</p>}
     </div>}
     {table && <div class="tui-flow">
       {mode==='table-resize'&&<label class="grid gap-1">Table width <input data-width type="range" min="45" max="100" value="100" class="max-w-full accent-terminal-accent" /></label>}
@@ -75,7 +81,21 @@ const reading = ['Open relay; confirm the local namespace.','Check the receive b
       </div>
     </div>}
     {keyboard.includes(mode)&&<div class="tui-flow">
-      {mode==='help' ? <details class="border border-terminal-line p-2"><summary class="cursor-pointer">Show key reference</summary><dl class="grid grid-cols-[auto_1fr] gap-x-3 py-2"><dt><kbd>Tab</kbd></dt><dd>Next control</dd><dt><kbd>Enter</kbd></dt><dd>Activate</dd><dt><kbd>?</kbd></dt><dd>Toggle this guide while focused</dd></dl></details> :
+      {mode==='help' ? <div class="tui-flow" data-help-demo>
+        <label class="flex flex-wrap items-center gap-2">Navigation keys <select data-keymap class="tui-contract-control"><option value="arrows">Arrow keys</option><option value="vim">Vim keys</option></select></label>
+        <ul aria-label="Practice list" class="grid divide-y divide-terminal-line border border-terminal-line">
+          {['Signal','Buffer','Trace'].map(label=><li><button type="button" class="tui-dev-button w-full border-0 text-left" data-help-row>{label}</button></li>)}
+        </ul>
+        <details class="border border-terminal-line p-2" open>
+          <summary class="cursor-pointer">Current key reference</summary>
+          <dl class="grid grid-cols-[auto_1fr] gap-x-3 py-2">
+            <dt><kbd data-help-up>↑</kbd></dt><dd>Previous practice item</dd>
+            <dt><kbd data-help-down>↓</kbd></dt><dd>Next practice item</dd>
+            <dt><kbd>Enter</kbd></dt><dd>Activate the focused item</dd>
+            <dt><kbd>?</kbd></dt><dd>Toggle this guide from the practice list</dd>
+          </dl>
+        </details>
+      </div> :
        <button class="tui-dev-button min-h-16 w-full" data-key-zone type="button">{mode==='mouse'?'Click or move inside the pointer surface':mode==='focus-blur'?'Focus here, then Tab away':'Focus here and press a key'}</button>}
       {mode==='keyboard-enhancements'&&<p class="tui-type-meta text-terminal-muted">Key, physical code, repeat and modifier flags are browser events. No terminal mode is changed.</p>}
       {mode==='mouse'&&<p data-pointer class="text-terminal-accent">x: — · y: —</p>}
@@ -192,7 +212,7 @@ class BubbleInput extends HTMLElement {
     const choices=[...this.querySelectorAll<HTMLButtonElement>('[data-pick]')];
     const changePick=(button:HTMLButtonElement) => {
       for(const other of choices) { if(other===button)other.setAttribute('aria-current','true'); else other.removeAttribute('aria-current'); }
-      status((mode==='file-picker'?'Selected fixture: ':'Selected: ')+(button.dataset.pick??'')+'.');
+      status('Selected: '+(button.dataset.pick??'')+'.');
     };
     for(const button of choices) {
       button.addEventListener('click',()=>changePick(button),listen);
@@ -205,20 +225,56 @@ class BubbleInput extends HTMLElement {
       },listen);
     }
     const filter=one<HTMLInputElement>('[data-filter]');
-    filter?.addEventListener('input',()=>{
-      for(const row of rows)row.hidden=!row.textContent?.toLowerCase().includes(filter.value.trim().toLowerCase());
-      status(rows.filter(row=>!row.hidden).length+' results.');
-    },listen);
     const pages=[...this.querySelectorAll<HTMLButtonElement>('[data-page]')];
     const pageNumber=one('[data-page-number]');
-    for(const button of pages)button.addEventListener('click',()=>{
-      page=Math.max(0,Math.min(2,page+Number(button.dataset.page)));
-      rows.forEach((row,i)=>row.hidden=Math.floor(i/5)!==page);
-      if(pageNumber)pageNumber.textContent=(page+1)+' / 3';
-      pages[0].disabled=page===0; pages[1].disabled=page===2;
-      if(button.disabled)pages.find(b=>!b.disabled)?.focus();
-      status('Page '+(page+1)+' of 3.');
+    const pageMarkers=one('[data-page-markers]');
+    const format=one<HTMLSelectElement>('[data-page-format]');
+    const empty=one('[data-empty]');
+    const pageSize=mode==='list-fancy'?4:5;
+    let matching=rows;
+    const pageCount=()=>Math.max(1,Math.ceil(matching.length/pageSize));
+    const renderPage=()=>{
+      const visible=new Set(matching.slice(page*pageSize,(page+1)*pageSize));
+      for(const row of rows)row.hidden=!visible.has(row);
+      if(pageNumber){
+        pageNumber.textContent=matching.length?(page+1)+' / '+pageCount():'0 / 0';
+        pageNumber.classList.toggle('sr-only',format?.value==='dots');
+      }
+      if(pageMarkers){
+        pageMarkers.hidden=format?.value!=='dots';
+        pageMarkers.textContent=Array.from({length:pageCount()},(_,i)=>i===page?'●':'○').join(' ');
+      }
+      if(empty)empty.hidden=matching.length!==0;
+      for(const btn of pages)btn.disabled=Number(btn.dataset.page)<0?page===0:page+1>=pageCount();
+    };
+    const fuzzy=(value:string,query:string)=>{
+      if(value.includes(query))return true;
+      let offset=0;
+      for(const key of query){
+        const next=value.indexOf(key,offset);
+        if(next===-1)return false;
+        offset=next+1;
+      }
+      return true;
+    };
+    filter?.addEventListener('input',()=>{
+      const query=filter.value.trim().toLowerCase();
+      matching=rows.filter(row=>{
+        const value=(row.textContent??'').toLowerCase();
+        return mode==='list-fancy'?fuzzy(value,query):value.includes(query);
+      });
+      page=0;
+      if(pages.length)renderPage();
+      else for(const row of rows)row.hidden=!matching.includes(row);
+      status(matching.length===1?'1 result.':matching.length+' results.');
     },listen);
+    for(const button of pages)button.addEventListener('click',()=>{
+      page=Math.max(0,Math.min(pageCount()-1,page+Number(button.dataset.page)));
+      renderPage();
+      if(button.disabled)pages.find(b=>!b.disabled)?.focus();
+      status('Page '+(page+1)+' of '+pageCount()+'.');
+    },listen);
+    format?.addEventListener('change',renderPage,listen);
     const width=one<HTMLInputElement>('[data-width]');
     width?.addEventListener('input',()=>{one('[data-table]')?.style.setProperty('inline-size',width.value+'%');status('Table width '+width.value+'%.');},listen);
     const key=one('[data-key-zone]');
@@ -235,8 +291,34 @@ class BubbleInput extends HTMLElement {
         status(parts.join(' + ')+(mode==='keyboard-enhancements'?' · '+e.code+(e.repeat?' · repeat':' · first press'):''));
       },listen);
     }
-    const help=one<HTMLDetailsElement>('details');
-    help?.addEventListener('keydown',e=>{if(e.key==='?'){e.preventDefault();help.open=!help.open;}},listen);
+    const help=one<HTMLDetailsElement>('[data-help-demo] details');
+    const keymap=one<HTMLSelectElement>('[data-keymap]');
+    const helpDemo=one('[data-help-demo]');
+    const helpRows=[...this.querySelectorAll<HTMLButtonElement>('[data-help-row]')];
+    const bindings=()=>keymap?.value==='vim'?{up:'k',down:'j',upLabel:'K',downLabel:'J'}:{up:'ArrowUp',down:'ArrowDown',upLabel:'↑',downLabel:'↓'};
+    keymap?.addEventListener('change',()=>{
+      const {upLabel,downLabel}=bindings();
+      const up=one('[data-help-up]'), down=one('[data-help-down]');
+      if(up)up.textContent=upLabel;
+      if(down)down.textContent=downLabel;
+      status(keymap.value==='vim'?'Vim keys active.':'Arrow keys active.');
+    },listen);
+    for(const button of helpRows)button.addEventListener('click',()=>status(button.textContent?.trim()+' activated.'),listen);
+    helpDemo?.addEventListener('keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+      const index=helpRows.indexOf(e.target as HTMLButtonElement);
+      const inGuide=help?.contains(e.target as Node);
+      if(e.key==='?'&&help&&(index>=0||inGuide)){
+        e.preventDefault();
+        help.open=!help.open;
+        return;
+      }
+      if(index<0||e.shiftKey)return;
+      const {up,down}=bindings();
+      if(e.key!==up&&e.key!==down)return;
+      e.preventDefault();
+      helpRows[Math.max(0,Math.min(helpRows.length-1,index+(e.key===up?-1:1)))]?.focus();
+    },listen);
     const pager=one('[data-pager]'), ratio=one('[data-scroll-percent]');
     for(const button of this.querySelectorAll<HTMLButtonElement>('[data-scroll]'))button.addEventListener('click',()=>pager?.scrollBy(0,Number(button.dataset.scroll)*pager.clientHeight),listen);
     pager?.addEventListener('scroll',()=>{if(ratio)ratio.textContent=Math.round(100*pager.scrollTop/Math.max(1,pager.scrollHeight-pager.clientHeight))+'%';},listen);
