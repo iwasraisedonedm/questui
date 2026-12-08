@@ -1,0 +1,30 @@
+---
+import GalleryPane from './GalleryPane.astro';
+const uid='gallery-viewer-'+crypto.randomUUID();
+---
+<GalleryPane columns={120} rows={50} label="Textual gallery / second document selected">
+  <tx-gallery-viewer class="grid min-w-0 gap-2 md:grid-cols-[minmax(10rem,1fr)_minmax(0,3fr)]">
+   <fieldset class="grid content-start gap-2 border border-terminal-line p-2"><legend>Documents</legend>
+   {['Notes','Guide','Reference'].map((name,i)=><label class="tui-inline-flow"><input type="radio" data-doc={i} name={uid+'-doc'} checked={i===1}/>{name}</label>)}
+   </fieldset>
+   <article tabindex="0" aria-label="Selected document" class="tui-flow max-h-52 min-w-0 overflow-auto border border-terminal-line p-2">
+    <section data-content="0" hidden><h3>Notes file</h3><p>Capture decisions before closing the session.</p></section>
+    <section data-content="1"><h3 class="tui-type-label text-terminal-accent">Guide file</h3><p>Open a local preview, inspect its source, and verify its state in the browser.</p><ol class="list-decimal ps-5"><li>Try the keyboard path.</li><li>Inspect the copy resource.</li></ol></section>
+    <section data-content="2" hidden><h3>Reference file</h3><p>Read the documented actions and expected states.</p></section>
+   </article>
+  </tx-gallery-viewer>
+</GalleryPane>
+<script>
+class TxGalleryViewer extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();
+  this.addEventListener('change',e=>{
+   if(!(e.target instanceof HTMLInputElement)||e.target.dataset.doc===undefined)return;
+   for(const pane of this.querySelectorAll<HTMLElement>('[data-content]'))pane.hidden=pane.dataset.content!==e.target.dataset.doc;
+  },{signal:this.scope.signal});
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+if(!customElements.get('tx-gallery-viewer'))customElements.define('tx-gallery-viewer',TxGalleryViewer);
+</script>

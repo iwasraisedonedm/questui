@@ -1651,4 +1651,326 @@ export const textualWidgets = [
     "section": "Layout and style examples",
     "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/styles.md#L349-L351",
     "resource": "textual-guide-style-margin"
+  },
+  {
+    "slug": "gallery-buttons",
+    "title": "Gallery Button Matrix",
+    "section": "Gallery examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widget_gallery.md#L24-L26",
+    "resource": "textual-gallery-buttons"
+  },
+  {
+    "slug": "gallery-tree",
+    "title": "Gallery Directory Tree",
+    "section": "Gallery examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widget_gallery.md#L81-L83",
+    "resource": "textual-gallery-tree"
+  },
+  {
+    "slug": "gallery-footer",
+    "title": "Gallery Footer",
+    "section": "Gallery examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widget_gallery.md#L90-L92",
+    "resource": "textual-gallery-footer"
+  },
+  {
+    "slug": "gallery-header",
+    "title": "Gallery Header",
+    "section": "Gallery examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widget_gallery.md#L102-L104",
+    "resource": "textual-gallery-header"
+  },
+  {
+    "slug": "gallery-markdown-viewer",
+    "title": "Gallery Second Markdown Document",
+    "section": "Gallery examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widget_gallery.md#L165-L167",
+    "resource": "textual-gallery-markdown-viewer"
+  },
+  {
+    "slug": "gallery-markdown",
+    "title": "Gallery Markdown Preview",
+    "section": "Gallery examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widget_gallery.md#L175-L177",
+    "resource": "textual-gallery-markdown"
+  },
+  {
+    "slug": "gallery-progress",
+    "title": "Gallery Funding at 50 Percent",
+    "section": "Gallery examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widget_gallery.md#L225-L227",
+    "resource": "textual-gallery-progress"
+  },
+  {
+    "slug": "gallery-selection",
+    "title": "Gallery Selection Focus",
+    "section": "Gallery examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widget_gallery.md#L282-L284",
+    "resource": "textual-gallery-selection"
+  },
+  {
+    "slug": "gallery-tabs",
+    "title": "Gallery Nested Pane Selection",
+    "section": "Gallery examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widget_gallery.md#L326-L328",
+    "resource": "textual-gallery-tabs"
+  },
+  {
+    "slug": "tutorial-stopwatch-intro-running",
+    "title": "Tutorial: Running Stopwatch",
+    "section": "Tutorial examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/tutorial.md#L31-L33",
+    "resource": "textual-tutorial-stopwatch-intro-running"
+  },
+  {
+    "slug": "tutorial-stopwatch-shell-dark",
+    "title": "Tutorial: Dark Application Shell",
+    "section": "Tutorial examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/tutorial.md#L102-L104",
+    "resource": "textual-tutorial-stopwatch-shell-dark"
+  },
+  {
+    "slug": "tutorial-stopwatch-shell-light",
+    "title": "Tutorial: Light Application Shell",
+    "section": "Tutorial examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/tutorial.md#L107-L109",
+    "resource": "textual-tutorial-stopwatch-shell-light"
+  },
+  {
+    "slug": "tutorial-stopwatch-stacked",
+    "title": "Tutorial: Unstyled Stopwatch",
+    "section": "Tutorial examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/tutorial.md#L206-L208",
+    "resource": "textual-tutorial-stopwatch-stacked"
+  },
+  {
+    "slug": "tutorial-stopwatch-styled",
+    "title": "Tutorial: Styled Stopwatches",
+    "section": "Tutorial examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/tutorial.md#L244-L246",
+    "resource": "textual-tutorial-stopwatch-styled"
+  },
+  {
+    "slug": "tutorial-stopwatch-running-style",
+    "title": "Tutorial: Active Timer Styling",
+    "section": "Tutorial examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/tutorial.md#L372-L374",
+    "resource": "textual-tutorial-stopwatch-running-style"
+  },
+  {
+    "slug": "tutorial-stopwatch-clock",
+    "title": "Tutorial: Elapsed Time Display",
+    "section": "Tutorial examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/tutorial.md#L419-L421",
+    "resource": "textual-tutorial-stopwatch-clock"
+  },
+  {
+    "slug": "tutorial-stopwatch-independent",
+    "title": "Tutorial: Independent Timers",
+    "section": "Tutorial examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/tutorial.md#L467-L469",
+    "resource": "textual-tutorial-stopwatch-independent"
+  },
+  {
+    "slug": "tutorial-stopwatch-many",
+    "title": "Tutorial: Many Timers",
+    "section": "Tutorial examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/tutorial.md#L497-L499",
+    "resource": "textual-tutorial-stopwatch-many"
+  },
+  {
+    "slug": "howto-center-1",
+    "title": "Centered Hello",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/center-things.md#L19-L21",
+    "resource": "textual-howto-center-1"
+  },
+  {
+    "slug": "howto-center-2",
+    "title": "Centered Full-Width Border",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/center-things.md#L41-L43",
+    "resource": "textual-howto-center-2"
+  },
+  {
+    "slug": "howto-center-3",
+    "title": "Content-Width Center",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/center-things.md#L60-L62",
+    "resource": "textual-howto-center-3"
+  },
+  {
+    "slug": "howto-center-4",
+    "title": "Fixed-Width Center",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/center-things.md#L75-L77",
+    "resource": "textual-howto-center-4"
+  },
+  {
+    "slug": "howto-center-5",
+    "title": "Centered Text",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/center-things.md#L88-L90",
+    "resource": "textual-howto-center-5"
+  },
+  {
+    "slug": "howto-center-6",
+    "title": "Fixed-Height Center",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/center-things.md#L108-L110",
+    "resource": "textual-howto-center-6"
+  },
+  {
+    "slug": "howto-center-7",
+    "title": "Center Within a Fixed Panel",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/center-things.md#L125-L127",
+    "resource": "textual-howto-center-7"
+  },
+  {
+    "slug": "howto-center-8",
+    "title": "Start-Aligned Stack",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/center-things.md#L142-L144",
+    "resource": "textual-howto-center-8"
+  },
+  {
+    "slug": "howto-center-9",
+    "title": "Centered Stack",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/center-things.md#L153-L155",
+    "resource": "textual-howto-center-9"
+  },
+  {
+    "slug": "howto-center-10",
+    "title": "Individually Centered Lines",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/center-things.md#L170-L172",
+    "resource": "textual-howto-center-10"
+  },
+  {
+    "slug": "howto-design-1",
+    "title": "Application Header and Footer",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/design-a-layout.md#L59-L61",
+    "resource": "textual-howto-design-1"
+  },
+  {
+    "slug": "howto-design-2",
+    "title": "Docked Header and Footer",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/design-a-layout.md#L78-L80",
+    "resource": "textual-howto-design-2"
+  },
+  {
+    "slug": "howto-design-3",
+    "title": "Columns Container",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/design-a-layout.md#L108-L110",
+    "resource": "textual-howto-design-3"
+  },
+  {
+    "slug": "howto-design-4",
+    "title": "Horizontal Scroll Region",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/design-a-layout.md#L133-L135",
+    "resource": "textual-howto-design-4"
+  },
+  {
+    "slug": "howto-design-5",
+    "title": "Scroll Four Activity Columns",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/design-a-layout.md#L152-L154",
+    "resource": "textual-howto-design-5"
+  },
+  {
+    "slug": "howto-design-6",
+    "title": "Complete Activity Layout",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/design-a-layout.md#L174-L176",
+    "resource": "textual-howto-design-6"
+  },
+  {
+    "slug": "howto-calc-1",
+    "title": "Packaged Calculator: Entered Value",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/package-with-hatch.md#L19-L21",
+    "resource": "textual-howto-calc-1"
+  },
+  {
+    "slug": "howto-compose-1",
+    "title": "Render and Compose",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/render-and-compose.md#L42-L44",
+    "resource": "textual-howto-compose-1"
+  },
+  {
+    "slug": "howto-containers-1",
+    "title": "Horizontal Group",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/work-with-containers.md#L25-L27",
+    "resource": "textual-howto-containers-1"
+  },
+  {
+    "slug": "howto-containers-2",
+    "title": "Vertical Group",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/work-with-containers.md#L70-L72",
+    "resource": "textual-howto-containers-2"
+  },
+  {
+    "slug": "howto-containers-3",
+    "title": "Bordered Row",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/work-with-containers.md#L94-L96",
+    "resource": "textual-howto-containers-3"
+  },
+  {
+    "slug": "howto-containers-4",
+    "title": "Two Expanding Containers",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/work-with-containers.md#L106-L108",
+    "resource": "textual-howto-containers-4"
+  },
+  {
+    "slug": "howto-containers-5",
+    "title": "Two Shrink-Wrapped Groups",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/work-with-containers.md#L132-L134",
+    "resource": "textual-howto-containers-5"
+  },
+  {
+    "slug": "howto-containers-6",
+    "title": "Clipped Horizontal Content",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/work-with-containers.md#L150-L152",
+    "resource": "textual-howto-containers-6"
+  },
+  {
+    "slug": "howto-containers-7",
+    "title": "Scrollable Horizontal Content",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/work-with-containers.md#L166-L168",
+    "resource": "textual-howto-containers-7"
+  },
+  {
+    "slug": "howto-containers-8",
+    "title": "Start, Center and End",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/work-with-containers.md#L194-L196",
+    "resource": "textual-howto-containers-8"
+  },
+  {
+    "slug": "howto-containers-9",
+    "title": "Vertical Center",
+    "section": "How-to examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/how-to/work-with-containers.md#L215-L217",
+    "resource": "textual-howto-containers-9"
+  },
+  {
+    "slug": "homepage-calculator",
+    "title": "Homepage Calculator Entry",
+    "section": "Gallery examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/index.md#L207-L209",
+    "resource": "textual-homepage-calculator"
   }];

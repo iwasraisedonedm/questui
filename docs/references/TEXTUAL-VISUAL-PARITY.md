@@ -179,3 +179,7 @@ The demo pages reproduce the four published screen types with local data. The pr
 ## Style Guide render crosswalk
 
 [Style Guide crosswalk](textual-style-guide-crosswalk.json) covers all 17 guide renders, including the three documented viewport widths for proportional sizing. These are native CSS/Astro adaptations with individually captured previews; other guides and the tutorial remain open.
+
+## Widget gallery, tutorial, how-tos, and homepage
+
+[Gallery and tutorial render crosswalk](textual-gallery-tutorial-crosswalk.json) covers 31 gallery, nine tutorial, 27 how-to, and two front-page render directives. Forty-six states have dedicated native examples; 23 reuse verified matching existing resources. All sample services and inputs are local. The remaining guide pages are indexed separately and not marked complete.

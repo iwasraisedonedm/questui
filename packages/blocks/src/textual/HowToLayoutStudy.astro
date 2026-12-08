@@ -1,0 +1,43 @@
+---
+interface Props { family:'center'|'containers'|'design'|'compose'; state:number }
+const {family,state}=Astro.props;
+const id='textual-howto-'+crypto.randomUUID();
+const center=family==='center';
+const c=family==='containers';
+const design=family==='design';
+const text='The relay room is quiet. Keep the panel compact, retain its frame, and let the surrounding workspace carry the rest of the context.';
+const boxClass=['grid min-w-0 place-items-center border border-terminal-line bg-terminal-bg text-terminal-accent p-2','grid min-w-0 place-items-center border border-terminal-line bg-terminal-panel p-2'];
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {family.toUpperCase()} STUDY {state}</h2>
+{center&&<div class:list={['grid min-h-40 min-w-0 grid-cols-[minmax(0,1fr)] border border-terminal-line bg-terminal-bg p-2',state<=7&&'place-items-center',state===8&&'content-start justify-items-start',state>=9&&'content-center justify-items-center']}>
+ {state<=7?<p class:list={['min-w-0 max-w-full wrap-anywhere',state>=2&&'border-4 border-terminal-line p-2',state===2&&'w-full',state===3&&'w-fit',state>=4&&'w-[40ch]',state>=5&&'text-center',state>=6&&'min-h-28',state===7&&'grid place-items-center']}>{state<=3?'Hello, world!':text}</p>:
+  <div class:list={['grid min-w-0 gap-1',state===8&&'justify-items-start',state===9&&'justify-items-start',state===10&&'justify-items-center']}>
+   <p class="w-fit max-w-full border-4 border-terminal-line p-1">How about a game</p><p class="w-fit max-w-full border-4 border-terminal-line p-1">of chess?</p>
+  </div>}
+</div>}
+{c&&<div class="grid min-w-0 gap-2 border border-terminal-line p-2">
+ {state<=7&&Array.from({length:state===4||state===5?2:1},(_,g)=><div aria-label={state===7?'Horizontal scroll strip':undefined} tabindex={state===7?0:undefined} role={state===7?'region':undefined}
+ class:list={['grid min-w-0 gap-1',state!==2&&'grid-flow-col auto-cols-[minmax(4rem,1fr)]',state>=3&&'border-2 border-terminal-success p-1',state===4&&'min-h-28',state===5&&'w-fit max-w-full auto-cols-[minmax(4rem,7rem)]',state===6&&'auto-cols-[7rem] overflow-hidden',state===7&&'auto-cols-[7rem] overflow-x-auto']}>
+  {Array.from({length:state>=6?10:3},(_,i)=><div class:list={[boxClass[i%2],'min-h-12']}>Box {i+1+g*3}</div>)}
+ </div>)}
+ {state===8&&['justify-items-start','justify-items-center','justify-items-end'].map((align,i)=><div class:list={['grid border-2 border-terminal-success p-1',align]}><div class:list={[boxClass[i%2],'w-24']}>Box {i+1}</div></div>)}
+ {state===9&&<div class="grid min-h-52 content-center gap-1 border-2 border-terminal-success p-2">{[1,2,3].map(i=><div class:list={[boxClass[i%2],'w-24']}>Box {i}</div>)}</div>}
+</div>}
+{design&&<div class="grid min-h-44 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] border border-terminal-line bg-terminal-bg">
+ <p class:list={['p-2 text-terminal-accent',state>=2&&'border-b border-terminal-line']}>Header</p>
+ <div class:list={['min-w-0 p-1',state>=5&&'grid grid-flow-col auto-cols-[10rem] gap-2 overflow-x-auto']} aria-label={state>=5?'Scroll through activity columns':undefined} tabindex={state>=5?0:undefined} role={state>=5?'region':undefined}>
+  {state===3&&<p class="grid h-full place-items-center border border-terminal-line">Columns container</p>}
+  {state===4&&<p class="grid h-full place-items-center border border-terminal-line text-terminal-muted">Horizontal scroll region</p>}
+  {state>=5&&Array.from({length:state===5?4:6},(_,i)=><section class="tui-flow min-w-0 border border-terminal-line p-1">
+   <h3 class="tui-type-label">Lane {i+1}</h3>
+   {Array.from({length:state===5?3:5},(_,j)=><p class:list={['border border-terminal-line',state===6&&'min-h-8 px-1']}>Activity {i+1}.{j+1}</p>)}
+  </section>)}
+ </div>
+ <p class:list={['p-2 text-terminal-muted',state>=2&&'border-t border-terminal-line']}>Footer</p>
+</div>}
+{family==='compose'&&<div class="grid min-w-0 gap-2 md:grid-cols-2">
+ <figure class="grid gap-2 border border-terminal-line bg-terminal-bg p-2"><figcaption class="tui-type-label">Render one surface</figcaption><pre aria-label="Rendered grid" class="overflow-auto text-terminal-accent">{'┌──────────┐\n│ Local UI │\n└──────────┘'}</pre></figure>
+ <figure class="grid gap-1 border border-terminal-line bg-terminal-bg p-2"><figcaption class="tui-type-label">Compose child controls</figcaption><label class="grid gap-1">Fixture note<input class="tui-contract-control min-w-0" /></label><details><summary>Inspect composition</summary><p>Controls keep their own DOM roles.</p></details></figure>
+</div>}
+</section>

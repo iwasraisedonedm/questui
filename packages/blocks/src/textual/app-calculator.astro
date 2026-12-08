@@ -1,4 +1,6 @@
 ---
+interface Props { initialValue?:string }
+const {initialValue="0"}=Astro.props;
 const heading = 'textual-calculator-' + crypto.randomUUID();
 ---
 <section aria-labelledby={heading} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
@@ -6,11 +8,11 @@ const heading = 'textual-calculator-' + crypto.randomUUID();
     <h2 id={heading} class="tui-type-label text-terminal-accent">Terminal Calculator</h2>
     <p class="tui-type-meta text-terminal-muted">TEXTUAL / APP STUDY</p>
   </header>
-  <tx-calculator class="tui-flow block min-w-0 p-3">
+  <tx-calculator data-initial={initialValue} class="tui-flow block min-w-0 p-3">
     <p class="tui-type-meta text-terminal-muted">Use the keypad or focus it and type arithmetic keys.</p>
 <div class="mx-auto grid max-w-sm grid-cols-4 gap-1" data-keypad>
   <p class="col-span-4 border border-terminal-line bg-terminal-bg p-2 text-right text-terminal-muted">ARITHMETIC / DECIMAL</p>
-  <output aria-label="Calculator result" data-result class="col-span-4 min-w-0 break-all border border-terminal-line p-3 text-right text-2xl tabular-nums">0</output>
+  <output aria-label="Calculator result" data-result class="col-span-4 min-w-0 break-all border border-terminal-line p-3 text-right text-2xl tabular-nums">{initialValue}</output>
   {['AC','C','±','%','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+'].map(key=><button type="button" class:list={['tui-dev-button', '÷×−+=%'.includes(key)&&'text-terminal-accent']} data-key={key} aria-label={({AC:'AC reset',C:'C clear entry','±':'± change sign','%':'% percentage','÷':'÷ divide','×':'× multiply','−':'− subtract','=':'= equals','+':'+ add','.':'. decimal'} as Record<string,string>)[key]}>{key}</button>)}
 </div>
   </tx-calculator>
@@ -27,7 +29,7 @@ const heading = 'textual-calculator-' + crypto.randomUUID();
 const result=find('[data-result]');
 const keypad=find('[data-keypad]');
 if(!result||!keypad)return;
-let entry='0', operand: number | null=null, operation='', fresh=true;
+let entry=this.dataset.initial??'0', operand: number | null=null, operation='', fresh=true;
 const show=()=>{result.textContent=entry;};
 const compute=()=>{
   if(operand===null||!operation||fresh)return;

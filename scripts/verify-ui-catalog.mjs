@@ -70,12 +70,15 @@ for (const {id, reference, registryUrl, screenshot} of terminal) {
 }
 
 const textual = items(byCategory.get('textual'));
-assert.equal(textual.length, 236);
+assert.equal(textual.length, 282);
+assert.equal(textualWidgets.filter(({ section }) => section === 'Gallery examples').length, 10);
+assert.equal(textualWidgets.filter(({ section }) => section === 'Tutorial examples').length, 9);
+assert.equal(textualWidgets.filter(({ section }) => section === 'How-to examples').length, 27);
 assert.equal(textualWidgets.filter(({ section }) => section === 'Layout and style examples').length, 101);
 assert.equal(textualWidgets.filter(({ section }) => section === 'Built-in demonstration').length, 4);
 assert.equal(textualWidgets.filter(({ section }) => section === 'Widget examples').length, 79);
 assert.equal(textualWidgets.filter(({ slug }) => slug.startsWith('app-')).length, 15);
-assert.equal(new Set(textual.map(({ reference }) => reference)).size, 236);
+assert.equal(new Set(textual.map(({ reference }) => reference)).size, 282);
 equalIds(textual.map(({ id }) => id), textualWidgets.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('textual-')).map(({ name }) => name), textualWidgets.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of textual) {
