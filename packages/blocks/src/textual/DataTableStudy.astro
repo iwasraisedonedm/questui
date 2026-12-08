@@ -1,0 +1,111 @@
+---
+interface Props {
+  kind: 'basic' | 'rendered' | 'cursor-column' | 'cursor-row' | 'cursor-cell' | 'cursor-none' | 'fixed' | 'sort' | 'labels';
+}
+const {kind}=Astro.props;
+const modes=['column','row','cell','none'];
+const active=kind.startsWith('cursor-');
+const initialMode=active?kind.slice(7):kind==='fixed'?'row':'none';
+const positions=Array.from({length:99},(_,i)=>[i+1,(i+1)*2,(i+1)*3]);
+const races=[
+  [4,'Maya Hart','Canada',50.39,51.84],[2,'Elena Sen','India',51.14,51.84],
+  [5,'Nina Vale','Brazil',51.14,51.73],[6,'Rina Moss','Ireland',51.14,51.58],
+  [3,'Lina Zhou','China',51.26,51.26],[8,'Aya Cole','France',51.58,52.15],
+  [7,'Cora Finch','United States',51.73,51.12],[1,'Mara Cruz','Mexico',51.84,50.85],
+  [10,'Inez Reed','Scotland',51.84,51.55],
+];
+const rows=kind==='fixed'?positions:kind==='sort'?races:races.map(row=>row.slice(0,4));
+const headers=kind==='fixed'?['A','B','C']:['Lane','Swimmer','Country','Time 1',...(kind==='sort'?['Time 2']:[])];
+const heading='textual-data-'+crypto.randomUUID();
+const selected=(r:number,c:number)=>initialMode==='column'&&c===0||initialMode==='row'&&r===(kind==='fixed'?98:0)||initialMode==='cell'&&r===0&&c===0;
+---
+<section aria-labelledby={heading} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="border-b border-terminal-line bg-terminal-bg p-2"><h2 id={heading} class="tui-type-label text-terminal-accent">TEXTUAL / DATA TABLE</h2></header>
+  <tx-data-study class="tui-flow block min-w-0 p-2" data-kind={kind}>
+    <p class="text-terminal-muted" id={heading+'-instructions'}>{active?'Focus the table pane to move the cursor with arrows. C changes cursor mode.':kind==='fixed'?'The header, first two data rows, and first column remain visible while you scroll.':kind==='sort'?'Sort these local race results with the footer actions. Choose the same action again to reverse it.':'Local sample rows.'}</p>
+    {active&&<label class="tui-inline-flow">Cursor mode<select class="tui-contract-control" data-mode>{modes.map(mode=><option value={mode} selected={mode===initialMode}>{mode}</option>)}</select></label>}
+    <div role="region" aria-label="Scrollable example data table" aria-describedby={heading+'-instructions'} tabindex="0" data-scroll class:list={['max-h-56 overflow-auto border border-terminal-line bg-terminal-bg focus-visible:outline-2 focus-visible:outline-terminal-accent',kind==='fixed'&&'max-h-64']}>
+      <table class:list={['w-full border-separate border-spacing-0 text-start tabular-nums',kind==='fixed'&&'min-w-[45rem] table-fixed']} data-table>
+        <caption class="sr-only">{kind==='fixed'?'Fixed rows and columns':kind==='labels'?'Race results with row labels':'Sample race results'}</caption>
+        <thead class:list={[kind==='fixed'&&'sticky top-0 z-40 bg-terminal-bg']}>
+          <tr>
+            {kind==='labels'&&<th scope="col" class="border-b border-terminal-line p-2">Row</th>}
+            {headers.map((label,i)=><th scope="col" data-head={i} class:list={['h-8 whitespace-nowrap border-b border-terminal-line px-2 text-start',kind==='fixed'&&i===0&&'sticky start-0 z-10 bg-terminal-bg']}>{label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row,i)=><tr data-row class:list={[kind==='fixed'&&i<2&&'sticky z-30 bg-terminal-bg',kind==='fixed'&&i===0&&'top-8',kind==='fixed'&&i===1&&'top-16',(active||kind==='fixed')&&i%2===1&&'bg-terminal-panel']}>
+            {kind==='labels'&&<th scope="row" class="border-b border-terminal-line px-2 text-start text-terminal-success italic">{i+1}</th>}
+            {row.map((value,c)=><td data-cell data-col={c} data-active={selected(i,c)?'true':undefined}
+              class:list={['h-8 whitespace-nowrap border-b border-terminal-line px-2 data-[active=true]:bg-terminal-accent/20 data-[active=true]:text-terminal-accent',kind==='fixed'&&c===0&&'sticky start-0 z-10 bg-terminal-panel',kind==='rendered'&&'text-end text-terminal-success italic',kind==='sort'&&c===2&&'italic']}>{typeof value==='number'&&c>=3?value.toFixed(2):value}</td>)}
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+    {kind==='sort'&&<div class="flex flex-wrap gap-1" role="group" aria-label="Sort race results">
+      <button class="tui-dev-button" data-sort="average" type="button">Average time</button><button class="tui-dev-button" data-sort="lastname" type="button">Last name</button><button class="tui-dev-button" data-sort="country" type="button">Country</button><button class="tui-dev-button" data-sort="columns" type="button">Name then lane</button>
+    </div>}
+    {(active||kind==='fixed'||kind==='sort')&&<p class="text-terminal-muted" data-status role="status">{kind==='fixed'?'Rows 1 and 2 are pinned.':active?initialMode+' cursor · row 1, column 1':'Natural row order'}</p>}
+  </tx-data-study>
+</section>
+
+<script>
+  class TextualDataStudy extends HTMLElement {
+    private scope?: AbortController;
+    connectedCallback(){
+      this.scope?.abort();this.scope=new AbortController();
+      const options={signal:this.scope.signal};
+      const pane=this.querySelector<HTMLElement>('[data-scroll]');
+      const table=this.querySelector<HTMLTableElement>('[data-table]');
+      const modeSelect=this.querySelector<HTMLSelectElement>('[data-mode]');
+      const status=this.querySelector<HTMLElement>('[data-status]');
+      if(!pane||!table||!status)return;
+      const variants=['column','row','cell','none'];
+      const fixed=this.dataset.kind==='fixed';
+      let y=fixed?98:0,x=0;
+      const tbody=table.tBodies[0];
+      const draw=()=>{
+        const mode=fixed?'row':modeSelect?.value;
+        const rows=[...tbody.rows];
+        for(const [r,row] of rows.entries())for(const [c,cell] of [...row.cells].entries()){
+          const selected=mode==='cell'?r===y&&c===x:mode==='row'?r===y:mode==='column'?c===x:false;
+          cell.toggleAttribute('data-active',selected);
+          if(selected)cell.dataset.active='true';
+        }
+        if(modeSelect)status.textContent=mode+' cursor · row '+(y+1)+', column '+(x+1);
+        return rows[y]?.cells[x];
+      };
+      if(fixed)requestAnimationFrame(()=>{pane.scrollTop=pane.scrollHeight;});
+      modeSelect?.addEventListener('change',draw,options);
+      if(modeSelect||fixed)pane.addEventListener('keydown',e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return;
+        if(e.key.toLowerCase()==='c'&&modeSelect){e.preventDefault();modeSelect.value=variants[(variants.indexOf(modeSelect.value)+1)%variants.length];draw();return;}
+        const moves:Record<string,[number,number]>={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+        const move=moves[e.key];
+        if(!move||modeSelect?.value==='none')return;
+        if(fixed&&move[1])return;
+        e.preventDefault();y=Math.max(0,Math.min(tbody.rows.length-1,y+move[0]));x=Math.max(0,Math.min(tbody.rows[y].cells.length-1,x+move[1]));
+        draw()?.scrollIntoView({block:'nearest',inline:'nearest'});
+      },options);
+      const rows=[...tbody.rows];
+      let previous='',descending=false;
+      const compare=(a:HTMLTableRowElement,b:HTMLTableRowElement,k:string)=>{
+        const values=(r:HTMLTableRowElement)=>[...r.cells].map(cell=>cell.textContent?.trim()??'');
+        const av=values(a), bv=values(b);
+        const last=(s:string)=>s.split(' ').at(-1)??s;
+        if(k==='average')return Number(av[3])+Number(av[4])-Number(bv[3])-Number(bv[4])||last(av[1]).localeCompare(last(bv[1]));
+        if(k==='lastname')return last(av[1]).localeCompare(last(bv[1]));
+        if(k==='country')return av[2].localeCompare(bv[2]);
+        return av[1].localeCompare(bv[1])||Number(av[0])-Number(bv[0]);
+      };
+      for(const button of this.querySelectorAll<HTMLButtonElement>('[data-sort]'))button.addEventListener('click',()=>{
+        const k=button.dataset.sort??'';
+        descending=previous===k?!descending:false;previous=k;
+        tbody.append(...[...rows].sort((a,b)=>compare(a,b,k)*(descending?-1:1)));
+        status.textContent='Sorted by '+button.textContent?.trim()+' · '+(descending?'descending':'ascending');
+      },options);
+    }
+    disconnectedCallback(){this.scope?.abort();}
+  }
+  if(!customElements.get('tx-data-study'))customElements.define('tx-data-study',TextualDataStudy);
+</script>

@@ -363,4 +363,123 @@ export const textualWidgets = [
     "section": "Application examples",
     "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/theme_sandbox.py",
     "resource": "textual-app-theme-sandbox"
+  },
+  {
+    "slug": "data-table-basic",
+    "title": "Data Table: Basic Rows",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table.py",
+    "resource": "textual-data-table-basic"
+  },
+  {
+    "slug": "data-table-rendered",
+    "title": "Data Table: Rich Rendered Cells",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_renderables.py",
+    "resource": "textual-data-table-rendered"
+  },
+  {
+    "slug": "data-table-cursor-column",
+    "title": "Data Table: Column Cursor",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/data_table.md#L82-L84",
+    "resource": "textual-data-table-cursor-column"
+  },
+  {
+    "slug": "data-table-cursor-row",
+    "title": "Data Table: Row Cursor",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/data_table.md#L87-L89",
+    "resource": "textual-data-table-cursor-row"
+  },
+  {
+    "slug": "data-table-cursor-cell",
+    "title": "Data Table: Cell Cursor",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/data_table.md#L92-L94",
+    "resource": "textual-data-table-cursor-cell"
+  },
+  {
+    "slug": "data-table-cursor-none",
+    "title": "Data Table: Hidden Cursor",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/data_table.md#L97-L99",
+    "resource": "textual-data-table-cursor-none"
+  },
+  {
+    "slug": "data-table-fixed",
+    "title": "Data Table: Fixed Rows & Column",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/widgets/data_table.md#L148-L150",
+    "resource": "textual-data-table-fixed"
+  },
+  {
+    "slug": "data-table-sort",
+    "title": "Data Table: Custom Sort Keys",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_sort.py",
+    "resource": "textual-data-table-sort"
+  },
+  {
+    "slug": "data-table-labels",
+    "title": "Data Table: Numbered Row Labels",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/data_table_labels.py",
+    "resource": "textual-data-table-labels"
+  },
+  {
+    "slug": "text-area-code",
+    "title": "Code Editor",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_example.py",
+    "resource": "textual-text-area-code"
+  },
+  {
+    "slug": "text-area-selection",
+    "title": "Programmatic Selection",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_selection.py",
+    "resource": "textual-text-area-selection"
+  },
+  {
+    "slug": "text-area-theme",
+    "title": "Custom Syntax Theme",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_custom_theme.py",
+    "resource": "textual-text-area-theme"
+  },
+  {
+    "slug": "text-area-pairs",
+    "title": "Paired Parentheses",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_extended.py",
+    "resource": "textual-text-area-pairs"
+  },
+  {
+    "slug": "text-area-java",
+    "title": "Java Syntax Fixture",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/text_area_custom_language.py",
+    "resource": "textual-text-area-java"
+  },
+  {
+    "slug": "option-list-strings",
+    "title": "String Options",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/option_list_strings.py",
+    "resource": "textual-option-list-strings"
+  },
+  {
+    "slug": "option-list-options",
+    "title": "Disabled and Grouped Options",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/option_list_options.py",
+    "resource": "textual-option-list-options"
+  },
+  {
+    "slug": "option-list-tables",
+    "title": "Rich Record Options",
+    "section": "Widget examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/examples/widgets/option_list_tables.py",
+    "resource": "textual-option-list-tables"
   }];

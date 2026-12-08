@@ -1,0 +1,85 @@
+---
+interface Props { kind: 'code' | 'selection' | 'theme' | 'pairs' | 'java' }
+const {kind}=Astro.props;
+const id='textual-editor-'+crypto.randomUUID();
+const snippet=kind==='java'?'class Relay {\n    public static void main(String[] args) {\n        System.out.println("Ready");\n    }\n}':kind==='pairs'?'def relay()':'def status(name):\n    # Local fixture\n    if name == "relay":\n        return "ready"\n    return "unknown"';
+const instructions=kind==='selection'?'Select the first two lines without replacing their text.':kind==='pairs'?'Type an opening parenthesis to insert the matching pair.':kind==='theme'?'A custom token palette distinguishes keywords, strings, and comments.':kind==='java'?'Java keywords use a local fixture highlighter, not an external parser.':'Edit this Python fixture in a native textarea.';
+---
+<section aria-labelledby={id} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="border-b border-terminal-line bg-terminal-bg p-2"><h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / CODE EDITOR</h2></header>
+  <tx-editor-study class="tui-flow block min-w-0 p-2" data-kind={kind}>
+    <label for={id+'-source'} class="tui-type-label">{kind==='java'?'Java source':'Python source'}</label>
+    <p class="text-terminal-muted" id={id+'-instructions'}>{instructions}</p>
+    <div class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] border border-terminal-line bg-terminal-bg">
+      <div aria-hidden="true" class="grid content-start border-e border-terminal-line px-2 py-2 text-terminal-muted" data-lines>{snippet.split('\n').map((_,i)=><span class="text-sm leading-6">{i+1}</span>)}</div>
+      <div class="relative min-w-0">
+        <pre aria-hidden="true" data-layer class="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre bg-terminal-bg p-2 text-sm leading-6" hidden></pre>
+        <textarea id={id+'-source'} aria-describedby={id+'-instructions'} spellcheck="false" wrap="off" rows="6" maxlength="4000" data-editor class="relative block w-full resize-y overflow-auto bg-transparent p-2 font-mono text-sm leading-6 caret-terminal-fg focus-visible:outline-2 focus-visible:outline-terminal-accent">{snippet}</textarea>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {kind==='selection'&&<button class="tui-dev-button" data-select type="button">Select first two lines</button>}
+      <p data-count class="text-terminal-muted">{snippet.split('\n').length} lines · {snippet.length} characters</p>
+    </div>
+  </tx-editor-study>
+</section>
+<style>
+  tx-editor-study[data-enhanced] textarea { color: transparent; }
+  tx-editor-study[data-enhanced] textarea::selection { background: color-mix(in srgb, var(--tui-accent) 40%, transparent); color: transparent; }
+  @media (forced-colors: active) {
+    tx-editor-study[data-enhanced] textarea { color: CanvasText; }
+    tx-editor-study[data-enhanced] textarea::selection { color: HighlightText; background: Highlight; }
+    pre[data-layer] { display: none; }
+  }
+</style>
+<script>
+class TextualEditorStudy extends HTMLElement {
+  private abort?: AbortController;
+  connectedCallback(){
+    this.abort?.abort();this.abort=new AbortController();
+    const options={signal:this.abort.signal};
+    const editor=this.querySelector<HTMLTextAreaElement>('[data-editor]'), layer=this.querySelector<HTMLElement>('[data-layer]'), gutter=this.querySelector<HTMLElement>('[data-lines]'), count=this.querySelector('[data-count]');
+    if(!editor||!layer||!gutter||!count)return;
+    const custom=this.dataset.kind==='theme';
+    const syntax=/(#[^\n]*|\/\/[^\n]*|"[^"\n]*"|'[^'\n]*'|\b(?:def|if|return|class|public|static|void|new|String)\b)/g;
+    const trackScroll=()=>{layer.scrollTop=editor.scrollTop;layer.scrollLeft=editor.scrollLeft;gutter.scrollTop=editor.scrollTop;};
+    const update=()=>{
+      const value=editor.value, lines=value.split('\n');
+      const fragment=document.createDocumentFragment();
+      let at=0;
+      for(const match of value.matchAll(syntax)){
+        const i=match.index;
+        fragment.append(value.slice(at,i));
+        const token=document.createElement('span');token.textContent=match[0];
+        token.className=match[0].startsWith('#')||match[0].startsWith('//')?'text-terminal-muted italic':/^["']/.test(match[0])?(custom?'text-terminal-warning':'text-terminal-success'):(custom?'text-terminal-success font-semibold':'text-terminal-accent');
+        fragment.append(token);at=i+match[0].length;
+      }
+      fragment.append(value.slice(at)+'\n');
+      layer.replaceChildren(fragment);
+      const nums=lines.map((_,i)=>{const span=document.createElement('span');span.className='text-sm leading-6';span.textContent=String(i+1);return span;});
+      gutter.replaceChildren(...nums);
+      gutter.style.maxBlockSize=editor.clientHeight+'px';gutter.style.overflow='hidden';
+      count.textContent=lines.length+(lines.length===1?' line · ':' lines · ')+value.length+' characters';
+      trackScroll();
+    };
+    layer.hidden=false;this.dataset.enhanced='';update();
+    editor.addEventListener('input',update,options);editor.addEventListener('scroll',trackScroll,options);
+    const resize=new ResizeObserver(update);resize.observe(editor);
+    options.signal.addEventListener('abort',()=>resize.disconnect(),{once:true});
+    this.querySelector('[data-select]')?.addEventListener('click',()=>{
+      const split=editor.value.split('\n');editor.focus();editor.setSelectionRange(0,split.slice(0,2).join('\n').length+(split.length>2?1:0));
+    },options);
+    if(this.dataset.kind==='pairs')editor.addEventListener('keydown',e=>{
+      if(e.key!=='('||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
+      const start=editor.selectionStart,end=editor.selectionEnd;
+      if(editor.value.length-(end-start)+2>editor.maxLength)return;
+      e.preventDefault();
+      const selected=editor.value.slice(start,end);
+      editor.setRangeText('('+selected+')',start,end,'end');
+      editor.setSelectionRange(start+1,start+1+selected.length);update();
+    },options);
+  }
+  disconnectedCallback(){this.abort?.abort();}
+}
+if(!customElements.get('tx-editor-study'))customElements.define('tx-editor-study',TextualEditorStudy);
+</script>

@@ -284,7 +284,7 @@ export const uiDirectories = [
   directory(
     'textual',
     'Textual',
-    '37 widget studies and 15 app compositions in native Astro with quesTUI styling and browser-native behavior.',
+    '37 base widgets, 15 app compositions, and 17 widget states in native Astro with quesTUI styling.',
     '/catalog/textual/',
     textualWidgets.map(({ slug, title, section, source, resource }) => ({
       id: slug,

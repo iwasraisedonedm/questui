@@ -1,0 +1,48 @@
+---
+interface Props { kind: 'strings' | 'options' | 'tables' }
+const {kind}=Astro.props;
+const id='textual-options-'+crypto.randomUUID();
+const rows=[
+ ['Arbor','North','1.2M','Lumen'],['Basin','West','75K','Harbor'],['Cinder','Central','6.7M','Beacon'],
+ ['Delta','East','4.9M','Crown'],['Estuary','South','2.8M','Tide'],['Flint','East','2.6M','Summit'],
+ ['Grove','West','2.1M','Shore'],['Haven','North','1.4M','Point'],['Isle','South','1.7M','Reef'],
+ ['Juniper','West','450K','Spring'],['Kite','East','2.5M','Peak'],['Ledge','North','4.3M','Vale'],
+];
+---
+<section aria-labelledby={id} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="border-b border-terminal-line bg-terminal-bg p-2"><h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / OPTION LIST</h2></header>
+  <tx-option-study class="tui-flow block min-w-0 p-2">
+    <p class="text-terminal-muted">{kind==='tables'?'Select an option rendered with a compact record of related values.':kind==='options'?'Groups are separated visually. Delta is unavailable.':'Strings form a straightforward single-choice list.'}</p>
+    <fieldset class="min-w-0">
+      <legend class="tui-type-label">Choose a colony</legend>
+      <ul role="list" class="mt-2 grid max-h-56 list-none overflow-auto border border-terminal-line p-0">
+        {rows.map(([name,region,population,capital],i)=><li class:list={['min-w-0 p-2',kind==='options'&&[2,4,6,8,10].includes(i)?'border-t-2 border-terminal-line':'border-t border-terminal-line']}>
+          <div class="tui-inline-flow"><input type="radio" name={id+'-colony'} id={id+'-'+i} value={name} checked={i===0} disabled={kind==='options'&&i===3}
+            aria-describedby={kind==='tables'?id+'-detail-'+i:undefined} class="accent-terminal-accent" />
+            <label for={id+'-'+i} class:list={['cursor-pointer',kind==='options'&&i===3&&'text-terminal-muted']}>{name}{kind==='options'&&i===3?' (unavailable)':''}</label>
+          </div>
+          {kind==='tables'&&<dl id={id+'-detail-'+i} class="mt-1 grid grid-cols-3 gap-1 border border-terminal-line bg-terminal-bg p-1 text-sm">
+            <div class="min-w-0"><dt class="text-terminal-muted">Region</dt><dd class="break-words">{region}</dd></div>
+            <div class="min-w-0"><dt class="text-terminal-muted">Pop.</dt><dd>{population}</dd></div>
+            <div class="min-w-0"><dt class="text-terminal-muted">Capital</dt><dd class="break-words">{capital}</dd></div>
+          </dl>}
+        </li>)}
+      </ul>
+    </fieldset>
+    <p role="status" data-selection class="text-terminal-muted">Arbor selected.</p>
+  </tx-option-study>
+</section>
+<script>
+class TextualOptionStudy extends HTMLElement {
+  private abort?: AbortController;
+  connectedCallback(){
+    this.abort?.abort();this.abort=new AbortController();
+    this.addEventListener('change',event=>{
+      const status=this.querySelector('[data-selection]');
+      if(status&&event.target instanceof HTMLInputElement&&event.target.type==='radio')status.textContent=event.target.value+' selected.';
+    },{signal:this.abort.signal});
+  }
+  disconnectedCallback(){this.abort?.abort();}
+}
+if(!customElements.get('tx-option-study'))customElements.define('tx-option-study',TextualOptionStudy);
+</script>
