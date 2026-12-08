@@ -1,0 +1,19 @@
+---
+interface Props { mode:'console'|'overview'|'before'|'after'; }
+const {mode}=Astro.props;
+const compare=mode==='before'||mode==='after';
+const title=mode==='console'?'Snapshot test CLI summary':mode==='overview'?'Snapshot report overview':mode==='before'?'Snapshot comparison before changes':'Snapshot comparison after changes';
+const panelLabels=compare?['Output from test','Historical snapshot']:['Output from test','No historical snapshot'];
+---
+<section aria-label={title} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-2 text-terminal-fg" data-tui-cells>
+ {mode==='console'?<><h2 class="tui-type-label text-terminal-accent">{title}</h2><pre class="overflow-auto border border-terminal-line bg-terminal-bg p-2 whitespace-pre-wrap"><span class="text-terminal-muted">$ pytest --snapshot-verification</span><br/>4 mismatched snapshots<br/>Report: ./artifacts/snapshot-report.html<br/><br/><span class="text-terminal-accent">4 snapshots failed</span></pre></>:
+ <><header class="flex flex-wrap justify-between gap-2 border-b border-terminal-line p-2"><h2 class="tui-type-label">{title}</h2><span class="text-terminal-accent">1 changed · 0 matched</span></header>
+ <div class="tui-flow border border-terminal-line bg-terminal-bg p-2"><h3 class="tui-type-label">test_calculator</h3><code class="break-all text-terminal-muted">tests/snapshot_tests/test_calculator.py</code>
+ <div class="grid min-w-0 gap-2 sm:grid-cols-2">{panelLabels.map((label,i)=><figure class="tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-2">
+ <figcaption>{label}</figcaption>
+ {compare||i===0?<div class="grid min-w-0 grid-cols-4 gap-1" aria-label="Calculator snapshot">
+ <div class:list={['col-span-4 border p-1 text-right',mode==='after'&&i===0?'border-terminal-accent':'border-terminal-line']}>{mode==='after'&&i===0?'56':'0'}</div>
+ {['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+'].map((key,j)=><span class:list={['grid min-h-6 place-items-center border text-center',mode==='after'&&i===0&&(j===7||j===14)?'border-terminal-accent text-terminal-accent':'border-terminal-line']}>{key}</span>)}
+ </div>:<div class="tui-flow border border-dashed border-terminal-line p-2"><p>No prior snapshot for this test.</p><p class="text-terminal-muted">Review the output before accepting a new baseline.</p></div>}
+ </figure>)}</div></div></>}
+</section>

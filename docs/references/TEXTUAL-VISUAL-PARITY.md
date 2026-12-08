@@ -187,3 +187,9 @@ The demo pages reproduce the four published screen types with local data. The pr
 ## Remaining Guide renders
 
 [Guide render crosswalk](textual-guide-render-crosswalk.json) links all 109 remaining pinned Guide render directives to 103 native examples plus the already-shipped calculator state. Six repeated or existing directives reuse their resource. Across the measured docs set, 363 render directives have native links and two template entries have missing source. This does not cover separate static architecture diagrams, screenshots, unrendered source fixtures, or exact upstream behavior.
+
+## Pinned documentation images
+
+[Static visual crosswalk](textual-static-visual-crosswalk.json) inventories all 59 paths under `docs/images/`. Forty-six diagrams, four testing/report views, and the weather fixture are re-authored with native HTML, CSS, and SVG using quesTUI tokens. The eight entries outside the component scope are a brand mark and seven third-party application screenshots. No upstream art or Python runtime is required. This inventory is separate from the documented render directives and is not a claim of pixel or runtime parity.
+
+The crosswalk also inventories 90 images outside `docs/images/` from the blog, style pages, and repository README assets. Thirteen blog diagrams, six chart views, and four interactive style states have new native adaptations. Related existing examples, excluded media, and unmatched editorial states are separately labeled; a related example alone is not counted as exact coverage.

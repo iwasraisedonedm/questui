@@ -1,0 +1,102 @@
+---
+interface Props {
+ title:string;
+ summary:string;
+ kind:'flow'|'frames'|'axis'|'chart'|'box'|'layout'|'overlay'|'viewport';
+ rows:readonly (readonly string[])[];
+ edges?:readonly (readonly [number,number,string?])[];
+ note?:string;
+}
+const {title,summary,kind,rows,edges=[],note}=Astro.props;
+const id='textual-diagram-'+crypto.randomUUID();
+const W=680;
+const rowH=88;
+const points=rows.flatMap((row,r)=>row.map((name,i)=>({name,x:W*(i+1)/(row.length+1), y:38+r*rowH, w:Math.min(154,W/(row.length+1)-14)})));
+const H=Math.max(158,rows.length*rowH-2);
+const words=(s:string,w:number)=>{
+ const out:string[]=[];let line='';
+ const limit=Math.max(10,Math.floor(w/7));
+ for(const word of s.split(' ')){
+  if(line.length&&line.length+word.length+1>limit){out.push(line);line=word;}else line+=(line?' ':'')+word;
+ }
+ if(line)out.push(line);return out;
+};
+const frameLabels=rows.flat().filter(Boolean);
+const measuredBox=title==='Border-box sizing'?'border':'content';
+const layoutSlug=title.split(' ').at(0)?.toLowerCase();
+const labelHighlight=(label:string)=>title==='Direct-child selector'?label==='Install':title==='Descendant selector'?['Yes','No'].includes(label):false;
+
+---
+<figure aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+ <figcaption class="border-b border-terminal-line p-2">
+  <h2 id={id} class="tui-type-label text-terminal-accent">{title}</h2><p class="text-terminal-muted">{summary}</p>
+ </figcaption>
+ {kind==='flow'&&<div role="region" aria-label={title+' diagram viewport'} tabindex="0" class="min-w-0 overflow-auto bg-terminal-bg p-2">
+  <svg role="img" aria-label={title+': '+rows.map(r=>r.join(', ')).join('; ')} viewBox={'0 0 '+W+' '+H} class="min-w-[32rem] w-full">
+   <defs><marker id={id+'-arrow'} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8Z" class="fill-terminal-accent"/></marker></defs>
+   {edges.map(([index,target,text])=>{
+    const a=points[index],b=points[target];if(!a||!b)return null;
+    const same=a.y===b.y, dx=Math.sign(b.x-a.x), dy=Math.sign(b.y-a.y);
+    const x1=same?a.x+dx*a.w/2:a.x,y1=same?a.y:a.y+dy*22;
+    const x2=same?b.x-dx*b.w/2:b.x,y2=same?b.y:b.y-dy*22;
+    const reverse=dy<0;
+    const path=reverse?'M'+x1+' '+y1+' C'+(x1+80)+' '+((y1+y2)/2)+' '+(x2+80)+' '+((y1+y2)/2)+' '+x2+' '+y2:same?'M'+x1+' '+y1+' L'+x2+' '+y2:'M'+x1+' '+y1+' C'+x1+' '+((y1+y2)/2)+' '+x2+' '+((y1+y2)/2)+' '+x2+' '+y2;
+    return <g><path d={path} fill="none" class="stroke-terminal-accent" stroke-width="1.5" marker-end={'url(#'+id+'-arrow)'}/>
+     {text&&<text x={(x1+x2)/2+(reverse?57:0)} y={(y1+y2)/2-4} text-anchor="middle" class="fill-terminal-fg stroke-terminal-bg stroke-4 [paint-order:stroke]" font-size="11">{text}</text>}</g>;
+   })}
+   {points.map(({name,x,y,w},i)=><g>
+    <rect x={x-w/2} y={y-22} width={w} height="44" class:list={['fill-terminal-panel',i===0||labelHighlight(name)?'stroke-terminal-accent':'stroke-terminal-line']} stroke-width="1.5"/>
+    <text x={x} y={y+4} text-anchor="middle" class:list={[labelHighlight(name)?'fill-terminal-accent':'fill-terminal-fg']} font-size="12">{words(name,w-12).map((line,j)=><tspan x={x} dy={j?13:-(words(name,w-12).length-1)*6}>{line}</tspan>)}</text>
+   </g>)}
+  </svg>
+ </div>}
+ {kind==='frames'&&<div class="grid min-w-0 gap-2 p-2">
+  {rows.map((row,i)=><div class="grid gap-1" style={{gridTemplateColumns:'repeat('+Math.min(row.length,4)+',minmax(0,1fr))'}}>
+    {row.map((label,j)=><div class:list={['grid min-h-14 min-w-0 place-items-center overflow-hidden break-words border bg-terminal-bg px-1 text-center', i===0&&j===0?'border-terminal-accent text-terminal-accent':'border-terminal-line']}>{label}</div>)}
+  </div>)}
+ </div>}
+ {kind==='layout'&&<div class="grid gap-2 p-2">
+  {title==='Horizontal alignment'?<div class="grid gap-2 sm:grid-cols-3">{['start','center','end'].map((align,i)=><div class="grid min-h-24 border border-terminal-line bg-terminal-bg p-2" style={{justifyItems:align}}><span class="self-center border border-terminal-accent bg-terminal-panel p-2">{rows[0]?.[i]}</span></div>)}</div>
+  :title==='Center alignment'?<div class="grid min-h-44 place-items-center border border-terminal-line bg-terminal-bg"><span class="border border-terminal-accent bg-terminal-panel p-3">Widget</span></div>
+  :title==='Docking'?<div class="grid min-h-40 grid-rows-[auto_1fr] border border-terminal-line bg-terminal-bg"><div class="border-b border-terminal-accent bg-terminal-panel p-2">Docked widget</div><div class="grid grid-cols-3 gap-2 p-2">{rows[1]?.map(label=><span class="grid place-items-center border border-terminal-line text-center">{label}</span>)}</div></div>
+  :title==='Offset'?<div class="grid min-h-36 grid-cols-5 grid-rows-4 border border-terminal-line bg-terminal-bg p-2"><span class="col-start-1 col-span-3 row-start-1 row-span-3 border border-dashed border-terminal-line p-2">Layout position</span><span class="col-start-3 col-span-3 row-start-3 row-span-2 border border-terminal-accent bg-terminal-panel p-2">Moved widget</span></div>
+  :<div class:list={['grid gap-1 border border-terminal-line bg-terminal-bg p-2',layoutSlug==='vertical'?'grid-cols-1':'grid-cols-3']}>{frameLabels.map(label=><span class="grid min-h-12 place-items-center border border-terminal-line bg-terminal-panel">{label}</span>)}</div>}
+ </div>}
+ {kind==='overlay'&&<div class="grid min-h-44 p-2"><div class="relative grid place-content-center overflow-hidden border border-terminal-line bg-terminal-bg">
+  <div aria-hidden="true" class="absolute inset-0 grid grid-cols-6 grid-rows-4 gap-1 p-2">{Array.from({length:24},(_,i)=><span class:list={['border border-terminal-line',i%2?'bg-terminal-panel':'bg-terminal-bg']}></span>)}</div>
+  <span class="absolute inset-4 border border-terminal-accent bg-terminal-accent/25"></span><span class="relative border border-terminal-accent bg-terminal-panel p-2">{rows[0]?.[1]}</span>
+ </div><p class="text-terminal-muted">{rows[0]?.[2]}</p></div>}
+ {kind==='viewport'&&<div class="p-2"><div class="relative min-h-48 border border-terminal-line bg-terminal-bg">
+  <div aria-hidden="true" class="absolute inset-2 grid grid-cols-10 grid-rows-6 gap-1">{Array.from({length:60},(_,i)=><span class:list={['border border-terminal-line',i%3?'bg-terminal-panel':'bg-terminal-bg']}></span>)}</div>
+  <span class="absolute left-[22%] top-[28%] grid h-[54%] w-[60%] place-items-center border-2 border-terminal-accent bg-terminal-accent/20 p-2 text-center"><span class="border border-terminal-accent bg-terminal-panel px-1">Visible viewport</span></span>
+ </div><p class="text-terminal-muted">{rows[0]?.[1]}</p></div>}
+ {kind==='box'&&<div class="mx-auto grid w-full max-w-xl gap-2 p-2 text-center">
+   <div class="border border-dashed border-terminal-line p-3">Margin
+    <div class:list={['mt-1 border-2 p-2',measuredBox==='border'?'border-terminal-accent bg-terminal-panel':'border-terminal-line']}>Border
+     <div class="mt-1 border border-terminal-line p-3">Padding
+      <div class:list={['mt-1 border bg-terminal-bg p-3',measuredBox==='content'?'border-terminal-accent':'border-terminal-line']}>Content
+       {measuredBox==='content'&&<span class="mx-auto mt-1 block max-w-xs border-y border-terminal-accent text-terminal-accent">← measured width →</span>}
+      </div>
+     </div>
+     {measuredBox==='border'&&<span class="mx-auto mt-1 block max-w-md border-y border-terminal-accent text-terminal-accent">← measured width →</span>}
+    </div>
+   </div>
+   <p class="text-terminal-muted">{frameLabels.join(' · ')}</p>
+ </div>}
+ {kind==='axis'&&<div class="grid min-w-0 gap-2 p-2 sm:grid-cols-2">
+  {rows.map((row,i)=><div class="tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-2">
+   <p class="tui-type-label">{row[0]}</p><svg role="img" aria-label={row.slice(1).join(', ')} viewBox="0 0 240 145" class="w-full max-w-sm">
+    <path d="M34 124V24h190m-1 0-7-4m7 4-7 4M34 123l-4-7m4 7 4-7" fill="none" stroke-width="2" class="stroke-terminal-accent"/>
+    <rect x={i===0?54:88} y={i===0?42:54} width={i===0?84:112} height={i===0?56:52} class="fill-terminal-panel stroke-terminal-line" stroke-width="2"/>
+    <text x="40" y="137" class="fill-terminal-fg" font-size="12">{row[1]??'Origin'}</text><text x="214" y="17" class="fill-terminal-fg" font-size="12">{row[2]??'x'}</text>
+    <text x="20" y="122" class="fill-terminal-fg" font-size="12">y</text>
+   </svg>
+  </div>)}
+ </div>}
+ {kind==='chart'&&<div class="p-2"><svg role="img" aria-label="Easing chart: output value changes along elapsed time" viewBox="0 0 420 190" class="w-full max-w-xl">
+ <path d="M48 12v138h350" fill="none" stroke-width="2" class="stroke-terminal-line"/><path d="M48 150c84 0 109-107 241-133h92" fill="none" stroke-width="3" class="stroke-terminal-accent"/>
+ <path d="M48 150L380 17" fill="none" stroke-dasharray="6 6" class="stroke-terminal-muted"/>
+ <text x="180" y="178" class="fill-terminal-fg" font-size="13">Elapsed time</text><text x="5" y="24" class="fill-terminal-fg" font-size="13">Value</text>
+ </svg></div>}
+ {note&&<p class="border-t border-terminal-line p-2 text-terminal-muted">{note}</p>}
+</figure>

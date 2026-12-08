@@ -1,0 +1,43 @@
+---
+interface Props { variant:'stem'|'bars'|'error'|'shapes'|'scatter'|'weather' }
+const {variant}=Astro.props;
+const isWeather=variant==='weather';
+const title={stem:'Stem plot',bars:'Pizza preference bar chart',error:'Error bar plot',shapes:'Plotted shapes',scatter:'Scatter plot',weather:'Weather dashboard plots'}[variant];
+const data=Array.from({length:19},(_,i)=>({x:42+i*16,y:100+53*Math.sin(i*.43),delta:8+i%4*3}));
+const bars=[['Cheese',29],['Pepperoni',34],['Mushroom',22],['Margherita',24],['Veggie',15]] as const;
+const forecasts=[
+ {name:'Temperature',unit:'°C',values:[9,11,10,15,13,14,9,10,12,9,8,11]},
+ {name:'Wind speed',unit:'km/h',values:[13,19,16,24,22,34,31,13,16,20,23,17]},
+ {name:'Precipitation',unit:'mm',values:[0,2,1,0,4,6,0,0,2,1,0,3]},
+ {name:'Surface pressure',unit:'hPa',values:[1010,1012,1014,1014,1010,1005,1006,1007,1012,1013,1012,1015]},
+];
+---
+<figure aria-label={title} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+ <figcaption class="border-b border-terminal-line p-2"><h2 class="tui-type-label text-terminal-accent">{title}</h2><p class="text-terminal-muted">Illustrative dataset · native SVG</p></figcaption>
+ {isWeather?<div class="grid min-w-0 gap-2 p-2 sm:grid-cols-2">
+  {forecasts.map(({name,unit,values},idx)=>{
+   const low=Math.min(...values),range=Math.max(...values)-low;
+   const points=values.map((n,i)=>[34+i*15,88-58*(n-low)/range]);
+   return <section aria-label={name} class="tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-2"><h3>{name} <span class="text-terminal-muted">({unit})</span></h3>
+   <svg role="img" aria-label={name+': '+values.join(', ')+' '+unit} viewBox="0 0 220 112" class="w-full">
+    <path d="M27 13V94h170M28 30h168M28 59h168M28 88h168" fill="none" class="stroke-terminal-line" />
+    {idx===2?points.map(([x,y])=><rect x={x-2} y={y} width="5" height={94-y} class="fill-terminal-accent" />):
+     <><polyline points={points.map(p=>p.join(',')).join(' ')} fill="none" class="stroke-terminal-accent" stroke-width="1.4"/>{points.map(([x,y])=><circle cx={x} cy={y} r="2.2" class="fill-terminal-accent"/>)}</>}
+    <text x="27" y="108" class="fill-terminal-fg" font-size="9">Sep 27</text><text x="160" y="108" class="fill-terminal-fg" font-size="9">Oct 12</text>
+   </svg></section>;
+  })}
+ </div>:<div class="p-2">
+  <svg role="img" aria-label={variant==='bars'?bars.map(([a,b])=>a+' '+b).join(', '):title+' using illustrative observations'} viewBox="0 0 360 205" class="w-full max-w-3xl border border-terminal-line bg-terminal-bg">
+   <path d="M37 17V171h307M37 30h307M37 65h307M37 100h307M37 135h307" class="stroke-terminal-line fill-none"/>
+   {variant==='bars'?bars.map(([label,n],i)=><g><rect x={50+i*58} y={170-n*3.8} width="37" height={n*3.8} class:list={[i===1?'fill-terminal-accent':'fill-terminal-accent/60']}/><text x={69+i*58} y={164-n*3.8} font-size="9" text-anchor="middle" class="fill-terminal-fg">{n}</text><text x={69+i*58} y="189" font-size="8" text-anchor="middle" class="fill-terminal-fg">{label}</text></g>)
+   :variant==='shapes'?<g class="stroke-terminal-accent fill-terminal-accent/20" stroke-width="2"><rect x="66" y="45" width="76" height="44"/><circle cx="194" cy="94" r="35"/><polygon points="250,145 287,50 323,145"/><polyline points="53,142 85,114 115,135 154,103" fill="none"/></g>
+   :data.map(({x,y,delta},i)=><g>
+    {variant==='stem'&&<line x1={x} x2={x} y1="100" y2={y} class="stroke-terminal-accent" />}
+    {variant==='error'&&<path d={'M'+(x-3)+' '+(y-delta)+'h6m-3 0v'+(delta*2)+'m-3 0h6'} fill="none" class="stroke-terminal-muted" />}
+    {variant==='scatter'&&<circle cx={x+4} cy={y+(i%3-1)*13} r="2.2" class="fill-terminal-muted"/>}
+    <circle cx={x} cy={y} r={variant==='scatter'?2.3:2.8} class="fill-terminal-accent"/>
+   </g>)}
+   {variant!=='bars'&&<text x="179" y="192" text-anchor="middle" font-size="10" class="fill-terminal-fg">Observation</text>}
+  </svg>
+ </div>}
+</figure>

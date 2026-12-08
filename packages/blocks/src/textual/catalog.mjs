@@ -2694,5 +2694,523 @@ export const textualWidgets = [
     "section": "Guide examples",
     "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/guide/workers.md#L40-L42",
     "resource": "textual-guide-workers-weather"
+  },
+  {
+    "slug": "diagram-actions-format",
+    "title": "Action syntax",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/actions/format.excalidraw.svg",
+    "resource": "textual-diagram-actions-format"
+  },
+  {
+    "slug": "diagram-animation-animation",
+    "title": "Animation easing",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/animation/animation.excalidraw.svg",
+    "resource": "textual-diagram-animation-animation"
+  },
+  {
+    "slug": "diagram-attributes-messages",
+    "title": "Attributes and messages",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/attributes_messages.excalidraw.svg",
+    "resource": "textual-diagram-attributes-messages"
+  },
+  {
+    "slug": "diagram-bit-switch-message",
+    "title": "BitSwitch message translation",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/bit_switch_message.excalidraw.svg",
+    "resource": "textual-diagram-bit-switch-message"
+  },
+  {
+    "slug": "diagram-byte01",
+    "title": "Byte editor leaf widgets",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/byte01.excalidraw.svg",
+    "resource": "textual-diagram-byte01"
+  },
+  {
+    "slug": "diagram-byte02",
+    "title": "Byte editor component boundaries",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/byte02.excalidraw.svg",
+    "resource": "textual-diagram-byte02"
+  },
+  {
+    "slug": "diagram-byte-input-dom",
+    "title": "Byte editor DOM",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/byte_input_dom.excalidraw.svg",
+    "resource": "textual-diagram-byte-input-dom"
+  },
+  {
+    "slug": "diagram-child-combinator",
+    "title": "Direct-child selector",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/child_combinator.excalidraw.svg",
+    "resource": "textual-diagram-child-combinator"
+  },
+  {
+    "slug": "diagram-descendant-combinator",
+    "title": "Descendant selector",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/descendant_combinator.excalidraw.svg",
+    "resource": "textual-diagram-descendant-combinator"
+  },
+  {
+    "slug": "diagram-css-stopwatch",
+    "title": "Stopwatch running styles",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/css_stopwatch.excalidraw.svg",
+    "resource": "textual-diagram-css-stopwatch"
+  },
+  {
+    "slug": "diagram-dom1",
+    "title": "DOM hierarchy · 1",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/dom1.excalidraw.svg",
+    "resource": "textual-diagram-dom1"
+  },
+  {
+    "slug": "diagram-dom2",
+    "title": "DOM hierarchy · 2",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/dom2.excalidraw.svg",
+    "resource": "textual-diagram-dom2"
+  },
+  {
+    "slug": "diagram-dom3",
+    "title": "DOM hierarchy · 3",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/dom3.excalidraw.svg",
+    "resource": "textual-diagram-dom3"
+  },
+  {
+    "slug": "diagram-events-bubble1",
+    "title": "Key event bubbling · 1",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/events/bubble1.excalidraw.svg",
+    "resource": "textual-diagram-events-bubble1"
+  },
+  {
+    "slug": "diagram-events-bubble2",
+    "title": "Key event bubbling · 2",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/events/bubble2.excalidraw.svg",
+    "resource": "textual-diagram-events-bubble2"
+  },
+  {
+    "slug": "diagram-events-bubble3",
+    "title": "Key event bubbling · 3",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/events/bubble3.excalidraw.svg",
+    "resource": "textual-diagram-events-bubble3"
+  },
+  {
+    "slug": "diagram-events-naming",
+    "title": "Message handler naming",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/events/naming.excalidraw.svg",
+    "resource": "textual-diagram-events-naming"
+  },
+  {
+    "slug": "diagram-events-queue",
+    "title": "Keyboard event queue",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/events/queue.excalidraw.svg",
+    "resource": "textual-diagram-events-queue"
+  },
+  {
+    "slug": "diagram-events-queue2",
+    "title": "Queue as typing progresses",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/events/queue2.excalidraw.svg",
+    "resource": "textual-diagram-events-queue2"
+  },
+  {
+    "slug": "diagram-how-to-layout",
+    "title": "Pinned shell with scrolling columns",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/how-to/layout.excalidraw.svg",
+    "resource": "textual-diagram-how-to-layout"
+  },
+  {
+    "slug": "diagram-input-coords",
+    "title": "Screen and widget coordinates",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/input/coords.excalidraw.svg",
+    "resource": "textual-diagram-input-coords"
+  },
+  {
+    "slug": "diagram-layout-align",
+    "title": "Horizontal alignment",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/layout/align.excalidraw.svg",
+    "resource": "textual-diagram-layout-align"
+  },
+  {
+    "slug": "diagram-layout-center",
+    "title": "Center alignment",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/layout/center.excalidraw.svg",
+    "resource": "textual-diagram-layout-center"
+  },
+  {
+    "slug": "diagram-layout-dock",
+    "title": "Docking",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/layout/dock.excalidraw.svg",
+    "resource": "textual-diagram-layout-dock"
+  },
+  {
+    "slug": "diagram-layout-grid",
+    "title": "Grid layout",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/layout/grid.excalidraw.svg",
+    "resource": "textual-diagram-layout-grid"
+  },
+  {
+    "slug": "diagram-layout-horizontal",
+    "title": "Horizontal layout",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/layout/horizontal.excalidraw.svg",
+    "resource": "textual-diagram-layout-horizontal"
+  },
+  {
+    "slug": "diagram-layout-offset",
+    "title": "Offset",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/layout/offset.excalidraw.svg",
+    "resource": "textual-diagram-layout-offset"
+  },
+  {
+    "slug": "diagram-layout-vertical",
+    "title": "Vertical layout",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/layout/vertical.excalidraw.svg",
+    "resource": "textual-diagram-layout-vertical"
+  },
+  {
+    "slug": "diagram-render-line",
+    "title": "Line-rendering pipeline",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/render_line.excalidraw.svg",
+    "resource": "textual-diagram-render-line"
+  },
+  {
+    "slug": "diagram-screens-modes1",
+    "title": "Initial active mode",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/screens/modes1.excalidraw.svg",
+    "resource": "textual-diagram-screens-modes1"
+  },
+  {
+    "slug": "diagram-screens-modes2",
+    "title": "Switch the active mode",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/screens/modes2.excalidraw.svg",
+    "resource": "textual-diagram-screens-modes2"
+  },
+  {
+    "slug": "diagram-screens-push-screen",
+    "title": "Push a screen",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/screens/push_screen.excalidraw.svg",
+    "resource": "textual-diagram-screens-push-screen"
+  },
+  {
+    "slug": "diagram-screens-pop-screen",
+    "title": "Pop a screen",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/screens/pop_screen.excalidraw.svg",
+    "resource": "textual-diagram-screens-pop-screen"
+  },
+  {
+    "slug": "diagram-screens-switch-screen",
+    "title": "Replace a screen",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/screens/switch_screen.excalidraw.svg",
+    "resource": "textual-diagram-screens-switch-screen"
+  },
+  {
+    "slug": "diagram-screens-screen-alpha",
+    "title": "Translucent screen overlay",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/screens/screen_alpha.excalidraw.svg",
+    "resource": "textual-diagram-screens-screen-alpha"
+  },
+  {
+    "slug": "diagram-scroll-view",
+    "title": "Virtual scroll viewport",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/scroll_view.excalidraw.svg",
+    "resource": "textual-diagram-scroll-view"
+  },
+  {
+    "slug": "diagram-segment",
+    "title": "A styled text segment",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/segment.excalidraw.svg",
+    "resource": "textual-diagram-segment"
+  },
+  {
+    "slug": "diagram-stopwatch",
+    "title": "Stopwatch application shell",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/stopwatch.excalidraw.svg",
+    "resource": "textual-diagram-stopwatch"
+  },
+  {
+    "slug": "diagram-stopwatch-widgets",
+    "title": "Stopwatch widget spacing",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/stopwatch_widgets.excalidraw.svg",
+    "resource": "textual-diagram-stopwatch-widgets"
+  },
+  {
+    "slug": "diagram-styles-box",
+    "title": "Terminal box model",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/styles/box.excalidraw.svg",
+    "resource": "textual-diagram-styles-box"
+  },
+  {
+    "slug": "diagram-styles-content-box",
+    "title": "Content-box sizing",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/styles/content_box.excalidraw.svg",
+    "resource": "textual-diagram-styles-content-box"
+  },
+  {
+    "slug": "diagram-styles-border-box",
+    "title": "Border-box sizing",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/styles/border_box.excalidraw.svg",
+    "resource": "textual-diagram-styles-border-box"
+  },
+  {
+    "slug": "diagram-workers-lifetime",
+    "title": "Worker lifetime",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/workers/lifetime.excalidraw.svg",
+    "resource": "textual-diagram-workers-lifetime"
+  },
+  {
+    "slug": "diagram-dom",
+    "title": "Widget DOM and ownership",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/dom.excalidraw.png",
+    "resource": "textual-diagram-dom"
+  },
+  {
+    "slug": "diagram-events",
+    "title": "Event delivery",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/events.excalidraw.png",
+    "resource": "textual-diagram-events"
+  },
+  {
+    "slug": "diagram-message-pump",
+    "title": "Message pump",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/message_pump.excalidraw.png",
+    "resource": "textual-diagram-message-pump"
+  },
+  {
+    "slug": "docs-snapshot-console",
+    "title": "Snapshot test CLI summary",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/testing/snapshot_report_console_output.png",
+    "resource": "textual-docs-snapshot-console"
+  },
+  {
+    "slug": "docs-snapshot-overview",
+    "title": "Snapshot report overview",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/testing/snapshot_report_example.png",
+    "resource": "textual-docs-snapshot-overview"
+  },
+  {
+    "slug": "docs-snapshot-before",
+    "title": "Snapshot comparison before changes",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/testing/snapshot_report_diff_before.png",
+    "resource": "textual-docs-snapshot-before"
+  },
+  {
+    "slug": "docs-snapshot-after",
+    "title": "Snapshot comparison after changes",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/testing/snapshot_report_diff_after.png",
+    "resource": "textual-docs-snapshot-after"
+  },
+  {
+    "slug": "docs-weather-forecast",
+    "title": "Edinburgh forecast",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/images/weather.svg",
+    "resource": "textual-docs-weather-forecast"
+  },
+  {
+    "slug": "diagram-compositor-cuts0",
+    "title": "Widget row before cuts",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/compositor/cuts0.excalidraw.svg",
+    "resource": "textual-diagram-compositor-cuts0"
+  },
+  {
+    "slug": "diagram-compositor-cuts1",
+    "title": "Compute the cuts",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/compositor/cuts1.excalidraw.svg",
+    "resource": "textual-diagram-compositor-cuts1"
+  },
+  {
+    "slug": "diagram-compositor-cuts2",
+    "title": "Split the row into chops",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/compositor/cuts2.excalidraw.svg",
+    "resource": "textual-diagram-compositor-cuts2"
+  },
+  {
+    "slug": "diagram-compositor-cuts3",
+    "title": "Clipping hidden spans",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/compositor/cuts3.excalidraw.svg",
+    "resource": "textual-diagram-compositor-cuts3"
+  },
+  {
+    "slug": "diagram-compositor-cuts4",
+    "title": "Join adjacent paint spans",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/compositor/cuts4.excalidraw.svg",
+    "resource": "textual-diagram-compositor-cuts4"
+  },
+  {
+    "slug": "diagram-compositor-cuts",
+    "title": "Compositor cuts overview",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/compositor/cuts.excalidraw.svg",
+    "resource": "textual-diagram-compositor-cuts"
+  },
+  {
+    "slug": "diagram-compositor-spatial-map",
+    "title": "Spatial map and visible widgets",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/compositor/spatial-map.excalidraw.svg",
+    "resource": "textual-diagram-compositor-spatial-map"
+  },
+  {
+    "slug": "diagram-compositor-spatial-grid",
+    "title": "Widgets indexed in grid cells",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/compositor/spatial-map-grid.excalidraw.svg",
+    "resource": "textual-diagram-compositor-spatial-grid"
+  },
+  {
+    "slug": "diagram-compositor-spatial-query",
+    "title": "Viewport query over the grid",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/compositor/spatial-map-view1.excalidraw.svg",
+    "resource": "textual-diagram-compositor-spatial-query"
+  },
+  {
+    "slug": "diagram-compositor-terminal-row",
+    "title": "Widgets intersecting one row",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/compositor/widgets.excalidraw.svg",
+    "resource": "textual-diagram-compositor-terminal-row"
+  },
+  {
+    "slug": "diagram-coalesced-updates",
+    "title": "Coalesced terminal updates",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/faster-updates.excalidraw.svg",
+    "resource": "textual-diagram-coalesced-updates"
+  },
+  {
+    "slug": "diagram-inline-before-after",
+    "title": "Inline terminal example before and after",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/inline1.excalidraw.svg",
+    "resource": "textual-diagram-inline-before-after"
+  },
+  {
+    "slug": "diagram-inline-running",
+    "title": "Inline terminal render area",
+    "section": "Reference diagrams",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/inline2.excalidraw.svg",
+    "resource": "textual-diagram-inline-running"
+  },
+  {
+    "slug": "docs-plot-stem",
+    "title": "Stem plot",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/textual-plotext/demo1.png",
+    "resource": "textual-docs-plot-stem"
+  },
+  {
+    "slug": "docs-plot-pizza-bars",
+    "title": "Pizza preference bar chart",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/textual-plotext/demo2.png",
+    "resource": "textual-docs-plot-pizza-bars"
+  },
+  {
+    "slug": "docs-plot-error",
+    "title": "Error bar plot",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/textual-plotext/demo3.png",
+    "resource": "textual-docs-plot-error"
+  },
+  {
+    "slug": "docs-plot-shapes",
+    "title": "Plotted shapes",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/textual-plotext/demo4.png",
+    "resource": "textual-docs-plot-shapes"
+  },
+  {
+    "slug": "docs-plot-scatter",
+    "title": "Scatter plot",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/textual-plotext/scatter.png",
+    "resource": "textual-docs-plot-scatter"
+  },
+  {
+    "slug": "docs-plot-weather",
+    "title": "Weather dashboard plots",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/blog/images/textual-plotext/weather.png",
+    "resource": "textual-docs-plot-weather"
+  },
+  {
+    "slug": "docs-style-link-hover-background",
+    "title": "Link hover background",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/links/demos/link_background_hover_demo.gif",
+    "resource": "textual-docs-style-link-hover-background"
+  },
+  {
+    "slug": "docs-style-link-hover-color",
+    "title": "Link hover color",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/links/demos/link_color_hover_demo.gif",
+    "resource": "textual-docs-style-link-hover-color"
+  },
+  {
+    "slug": "docs-style-link-hover-style",
+    "title": "Link hover style",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/links/demos/link_style_hover_demo.gif",
+    "resource": "textual-docs-style-link-hover-style"
+  },
+  {
+    "slug": "docs-style-scrollbar-colors",
+    "title": "Scrollbar color states",
+    "section": "Reference showcases",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/docs/styles/scrollbar_colors/scrollbar_colors_demo.gif",
+    "resource": "textual-docs-style-scrollbar-colors"
   }
 ];

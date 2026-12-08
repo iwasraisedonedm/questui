@@ -1,0 +1,39 @@
+---
+interface Props { title:string; summary:string; mode:'cuts'|'spatial'|'paint'|'inline'|'timing'; step?:number; }
+const {title,summary,mode,step=0}=Astro.props;
+const widgets=[['1',8,9,29,18],['2',40,12,27,17],['3',27,32,24,14],['4',55,32,32,18],['5',44,51,22,15],['6',13,62,28,13],['7',49,76,24,14],['8',76,69,17,17]] as const;
+const palette=['fill-terminal-panel stroke-terminal-line','fill-terminal-bg stroke-terminal-accent','fill-terminal-accent/15 stroke-terminal-accent'];
+const cuts=[30,51,66,84,103,126];
+---
+<figure class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" aria-label={title} data-tui-cells>
+ <figcaption class="border-b border-terminal-line p-2"><h2 class="tui-type-label text-terminal-accent">{title}</h2><p class="text-terminal-muted">{summary}</p></figcaption>
+ {(mode==='cuts'||mode==='paint')&&<div class="grid gap-2 p-2 sm:grid-cols-2">
+ <svg role="img" aria-label="Overlapping widgets on a terminal line" viewBox="0 0 180 125" class="w-full max-w-lg border border-terminal-line bg-terminal-bg">
+ <rect x="13" y="16" width="143" height="90" class={palette[0]}/>
+ <path d="M20 65H156" class="stroke-terminal-muted" stroke-dasharray="2 3"/>
+ <rect x="30" y="38" width="54" height="35" class={palette[1]}/>
+ <rect x="51" y="55" width="75" height="29" class={palette[2]}/>
+ {mode==='cuts'&&step>0&&cuts.map((x,i)=><line x1={x} x2={x} y1="27" y2="96" class="stroke-terminal-muted" opacity={i<=step?'0.65':'0.16'} />)}
+ <text x="20" y="115" class="fill-terminal-fg" font-size="10">Terminal row</text>
+ </svg>
+ <div class="tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-2"><h3 class="tui-type-label">{step<2?'Row boundaries':step===2?'Chops':step===3?'Visibility':'Composited row'}</h3>
+ <div class="grid grid-cols-6 gap-1" aria-hidden="true">{cuts.map((_,i)=><span class:list={['min-h-8 border',i%3===step%3?'border-terminal-accent bg-terminal-accent/25':'border-terminal-line bg-terminal-panel']}></span>)}</div>
+ <p class="text-terminal-muted">{['A row intersects two widgets.','Boundary coordinates partition the row.','Each span is stored as a chop.','Frontmost spans mask the hidden regions.','Adjacent visible spans can be written together.','The visible spans are the row sent to the terminal.'][step]}</p></div></div>}
+ {mode==='spatial'&&<div class="p-2">
+  <svg role="img" aria-label="Eight widgets in a terminal viewport and spatial grid" viewBox="0 0 360 235" class="w-full max-w-xl border border-terminal-line bg-terminal-bg">
+   {step>0&&[40,180,320].map(x=><line x1={x} x2={x} y1="15" y2="218" class="stroke-terminal-line"/>)}
+   {step>0&&[16,83,150,217].map(y=><line x1="40" x2="320" y1={y} y2={y} class="stroke-terminal-line"/>)}
+   {step!==1&&<rect x="19" y={step===0?19:58} width={step===0?259:272} height={step===0?141:126} class="fill-none stroke-terminal-accent" stroke-dasharray="5 3" stroke-width="2"/>}
+   {widgets.map(([id,x,y,w,h],i)=><g><rect x={x*3.2} y={y*2.25} width={w*2.7} height={h*1.65} class={palette[i%palette.length]}/><text x={x*3.2+7} y={y*2.25+13} class="fill-terminal-fg" font-size="11">{'Widget '+id}</text></g>)}
+  </svg>
+ </div>}
+ {mode==='inline'&&<div class="grid min-w-0 gap-2 p-2 sm:grid-cols-2">
+ {(step===1?['Inline render']:['Before launch','Inline render']).map((label,i)=><div class="tui-flow min-w-0 border border-terminal-line bg-terminal-bg p-2"><h3 class="text-terminal-muted">{label}</h3><code>$ python inline.py</code>
+ {(step===1||i===1)&&<div class="border border-terminal-accent p-2"><code>Import → iterate → print</code><p>0 · 1 · 2 · 3 · 4 · 5</p></div>}
+ <p class="text-terminal-muted">$ <span class="bg-terminal-accent text-terminal-bg">▌</span></p></div>)}
+ </div>}
+ {mode==='timing'&&<div class="grid gap-2 p-2">
+ {['Before · serial','After · coalesced'].map((label,i)=><section class="tui-flow border border-terminal-line bg-terminal-bg p-2"><h3>{label}</h3>
+ <ol class="grid grid-cols-4 gap-1">{(i?['Update','Update','Update','Write']:['Update','Write','Update','Write']).map(label=><li class:list={['border p-1 text-center',label==='Write'?'border-terminal-accent text-terminal-accent':'border-terminal-line']}>{label}</li>)}</ol></section>)}
+ <p class="text-terminal-muted">Time →</p></div>}
+</figure>
