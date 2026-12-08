@@ -1,9 +1,9 @@
 ---
-interface Props { variant:'dynamic'|'nested'|'colors' }
-const {variant}=Astro.props;
+interface Props { variant:'dynamic'|'nested'|'colors'; initialIndex?:number }
+const {variant,initialIndex}=Astro.props;
 const id='textual-tab-states-'+crypto.randomUUID();
 const initial=variant==='dynamic'?['Signal','Relay','Buffer','Trace','Archive']:variant==='nested'?['Welcome','Family','Notes']:['Red','Green'];
-const start=variant==='dynamic'?2:0;
+const start=initialIndex??(variant==='dynamic'?2:0);
 ---
 <section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
 <h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / {variant==='dynamic'?'DYNAMIC TABS':'TABBED CONTENT'}</h2>

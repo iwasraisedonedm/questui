@@ -1,0 +1,98 @@
+---
+interface Props { variant:'intro-running'|'shell-dark'|'shell-light'|'stacked'|'styled'|'running-style'|'clock'|'independent'|'many' }
+const {variant}=Astro.props;
+const id='textual-stopwatch-'+crypto.randomUUID();
+const shell=variant.startsWith('shell-');
+const expanded=variant==='many'||variant==='intro-running';
+const count=shell?0:variant==='many'?10:3;
+const initial=variant==='intro-running'||variant==='running-style'?0:variant==='independent'?1:variant==='many'?3:-1;
+const light=variant==='shell-light'||variant==='many';
+const desc=variant==='stacked'?'Unstyled vertical controls':variant==='styled'?'Styled timer panels':variant==='running-style'?'Running visual treatment':variant==='clock'?'Elapsed time display':variant==='independent'?'Independent stopwatch controls':'Stopwatch tutorial';
+---
+<section aria-labelledby={id} class="tui-contract tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg" data-tui-cells>
+<h2 id={id} class="tui-type-label text-terminal-accent">TEXTUAL / STOPWATCH TUTORIAL</h2>
+<tx-tutorial-stopwatch class:list={['tui-flow block min-w-0 border border-terminal-line p-2',light?'bg-terminal-fg text-terminal-bg':'bg-terminal-bg text-terminal-fg']} data-light={String(light)}>
+ <h3 class="tui-type-label">{desc}</h3>
+ <p class={light?'':'text-terminal-muted'}>This local fixture follows the tutorial stage. No server time or data is used.</p>
+ {!shell&&<div data-timers aria-label="Stopwatches" role="region" tabindex="0" class="grid max-h-60 gap-2 overflow-y-auto border border-terminal-line p-2">
+ {Array.from({length:count},(_,i)=><article data-timer data-running={String(i===initial)} class:list={['grid min-w-0 items-center gap-2 border p-2',i===initial?'border-terminal-success':'border-terminal-line',variant!=='stacked'&&'sm:grid-cols-[minmax(0,1fr)_auto]']}>
+    <div><h4 data-caption>Stopwatch {i+1}</h4><p data-value aria-label="Elapsed time" class="font-mono tabular-nums">{i===initial?'00:00:01.24':'00:00:00.00'}</p></div>
+    <div class="tui-inline-flow flex-wrap">
+     <button type="button" class="tui-dev-button" data-task="start" disabled={i===initial}>Start</button>
+     <button type="button" class="tui-dev-button" data-task="stop" disabled={i!==initial}>Stop</button>
+     <button type="button" class="tui-dev-button" data-task="reset">Reset</button>
+    </div>
+ </article>)}
+ </div>}
+ <div class="tui-inline-flow flex-wrap border-t border-terminal-line pt-2">
+  <button type="button" class="tui-dev-button" data-toolbar="theme">Toggle theme</button>
+  {expanded&&<><button type="button" class="tui-dev-button" data-toolbar="add">Add stopwatch</button><button type="button" class="tui-dev-button" data-toolbar="remove">Remove last</button></>}
+ </div>
+ <p data-state role="status" class="min-h-[1lh]">{count?count+' local stopwatches.':'Empty stopwatch application shell.'}</p>
+</tx-tutorial-stopwatch>
+</section>
+<script>
+class TextualTutorialStopwatch extends HTMLElement {
+ private scope?:AbortController;
+ connectedCallback(){
+  this.scope?.abort();this.scope=new AbortController();
+  const options={signal:this.scope.signal};
+  const list=this.querySelector<HTMLElement>('[data-timers]'),tool=this.querySelector('[data-state]');
+  if(!tool)return;
+  const states=new Map<HTMLElement,{elapsed:number;since:number|null}>();
+  const seed=[...this.querySelectorAll<HTMLElement>('[data-timer]')];
+  const template=seed[0]?.cloneNode(true) as HTMLElement|undefined;
+  let count=seed.length;
+  for(const tile of seed)states.set(tile,{elapsed:tile.dataset.running==='true'?1240:0,since:tile.dataset.running==='true'?performance.now():null});
+  const fmt=(time:number)=>{
+   const m=Math.floor(time/10), z=(n:number)=>String(n).padStart(2,'0');
+   return z(Math.floor(m/360000))+':'+z(Math.floor(m/6000)%60)+':'+z(Math.floor(m/100)%60)+'.'+z(m%100);
+  };
+  const paint=(tile:HTMLElement,wasSeed=false)=>{
+   const s=states.get(tile);if(!s)return;
+   const playing=s.since!==null||(wasSeed&&tile.dataset.running==='true');
+   const now=s.elapsed+(s.since===null?0:performance.now()-s.since);
+   const value=tile.querySelector('[data-value]');
+   if(value)value.textContent=fmt(now);
+   tile.dataset.running=String(playing);tile.classList.toggle('border-terminal-success',playing);tile.classList.toggle('border-terminal-line',!playing);
+   const start=tile.querySelector<HTMLButtonElement>('[data-task=start]'),stop=tile.querySelector<HTMLButtonElement>('[data-task=stop]');
+   if(start)start.disabled=playing;if(stop)stop.disabled=!playing;
+  };
+  for(const tile of seed)paint(tile,true);
+  const clock=window.setInterval(()=>{for(const [tile,state] of states)if(state.since!==null)paint(tile);},60);
+  options.signal.addEventListener('abort',()=>clearInterval(clock),{once:true});
+  this.addEventListener('click',event=>{
+   const button=(event.target as HTMLElement).closest<HTMLButtonElement>('button');
+   if(!button)return;
+   if(button.dataset.toolbar==='theme'){
+     const light=this.dataset.light!=='true';this.dataset.light=String(light);
+     this.classList.toggle('bg-terminal-fg',light);this.classList.toggle('text-terminal-bg',light);
+     this.classList.toggle('bg-terminal-bg',!light);this.classList.toggle('text-terminal-fg',!light);
+     tool.textContent=light?'Light sample palette.':'Dark sample palette.';return;
+   }
+   if(button.dataset.toolbar==='add'&&list&&template&&states.size<15){
+    const tile=template.cloneNode(true) as HTMLElement;
+    count++;const cap=tile.querySelector('[data-caption]');if(cap)cap.textContent='Stopwatch '+count;
+    states.set(tile,{elapsed:0,since:null});list.append(tile);paint(tile);list.scrollTop=list.scrollHeight;
+    tool.textContent=states.size+' local stopwatches.';return;
+   }
+   if(button.dataset.toolbar==='remove'&&list){
+    const tile=list.lastElementChild as HTMLElement|null;if(!tile)return;
+    states.delete(tile);tile.remove();tool.textContent=states.size+' local stopwatches.';return;
+   }
+   const tile=button.closest<HTMLElement>('[data-timer]'),s=tile?states.get(tile):undefined;
+   if(!tile||!s)return;
+   const mode=button.dataset.task;
+   if(mode==='start')s.since=performance.now();
+   if(mode==='stop'){if(s.since!==null)s.elapsed+=performance.now()-s.since;s.since=null;}
+   if(mode==='reset'){s.elapsed=0;s.since=s.since===null?null:performance.now();}
+   paint(tile);
+   if(mode==='start')tile.querySelector<HTMLButtonElement>('[data-task=stop]')?.focus();
+   if(mode==='stop')tile.querySelector<HTMLButtonElement>('[data-task=start]')?.focus();
+   tool.textContent='Local stopwatch '+(mode==='start'?'started':mode==='stop'?'stopped':'reset')+'.';
+  },options);
+ }
+ disconnectedCallback(){this.scope?.abort();}
+}
+if(!customElements.get('tx-tutorial-stopwatch'))customElements.define('tx-tutorial-stopwatch',TextualTutorialStopwatch);
+</script>
