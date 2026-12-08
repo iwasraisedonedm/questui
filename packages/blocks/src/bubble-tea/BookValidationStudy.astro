@@ -1,0 +1,114 @@
+---
+import StudyFrame from './StudyFrame.astro';
+interface Props { initial?: 'isbn-error' | 'title-error' | 'ready' }
+const {initial} = Astro.props;
+const uid = 'tui-book-' + crypto.randomUUID();
+const isbnError = 'Use a valid ISBN-10 or ISBN-13 checksum.';
+const titleError = 'Enter a book title.';
+const fields = [
+  {name:'isbn', label:'ISBN', value:initial==='isbn-error'?'978-0-306-40615-8':initial?'978-0-306-40615-7':'', placeholder:'978-0-306-40615-7', max:24, error:isbnError, valid:'Valid ISBN'},
+  {name:'title', label:'Book title', value:initial && initial!=='title-error'?'The Relay Handbook':'', placeholder:'The Relay Handbook', max:100, error:titleError, valid:'Title entered'},
+] as const;
+---
+<StudyFrame title="Book lookup validation" section="BOOK LOOKUP" summary="Check ISBN and title independently before running a local demo lookup.">
+  <tui-book-validation class="block">
+    <form novalidate class="tui-flow" autocomplete="off">
+      <div class="grid gap-3 sm:grid-cols-2">
+        {fields.map(({name,label,value,placeholder,max,error,valid}) => {
+          const id = uid+'-'+name;
+          const invalid = initial === name+'-error';
+          return <div class="grid min-w-0 gap-1">
+            <label for={id}>{label}</label>
+            <input class="tui-contract-control min-w-0 w-full" {id} {name} {value} {placeholder} maxlength={max}
+              required spellcheck={name==='isbn'?'false':undefined} aria-describedby={id+'-feedback'} aria-invalid={invalid?'true':'false'} />
+            <p id={id+'-feedback'} data-for={name} data-touched={Boolean(initial)} class:list={['tui-type-meta min-h-[2lh]',invalid?'text-terminal-danger':'text-terminal-muted']}>
+              {invalid?error:initial?valid:name==='isbn'?'ISBN-10 or ISBN-13':'Required'}
+            </p>
+          </div>;
+        })}
+      </div>
+      <button type="submit" class="tui-dev-button disabled:cursor-not-allowed disabled:text-terminal-muted" disabled>Find book</button>
+      <p class="tui-type-meta min-h-[1lh] break-words text-terminal-muted" role="status" data-book-status>Local fixture only. No data is sent.</p>
+    </form>
+  </tui-book-validation>
+</StudyFrame>
+<script>
+function bookIsbnValid(input:string) {
+  const v=input.replace(/[ -]/g,'').toUpperCase();
+  if (/^97[89]\d{10}$/.test(v)) return [...v].reduce((acc, digit, i)=>acc+Number(digit)*(i%2===0?1:3),0)%10===0;
+  if (/^\d{9}[\dX]$/.test(v)) return [...v].reduce((acc, digit, i)=>acc+(digit==='X'?10:Number(digit))*(10-i),0)%11===0;
+  return false;
+}
+class TuiBookValidation extends HTMLElement {
+  #controller?: AbortController;
+  #announcement?: number;
+  connectedCallback() {
+    this.#controller?.abort();
+    this.#controller = new AbortController();
+    const listen = {signal:this.#controller.signal};
+    const form=this.querySelector('form');
+    const isbn=this.querySelector<HTMLInputElement>('input[name="isbn"]');
+    const title=this.querySelector<HTMLInputElement>('input[name="title"]');
+    const submit=this.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const status=this.querySelector('[data-book-status]');
+    if (!form || !isbn || !title || !submit || !status) return;
+    const fields = [
+      {field:isbn, valid:()=>bookIsbnValid(isbn.value), hint:'ISBN-10 or ISBN-13', success:'Valid ISBN', error:'Use a valid ISBN-10 or ISBN-13 checksum.'},
+      {field:title, valid:()=>Boolean(title.value.trim()), hint:'Required', success:'Title entered', error:'Enter a book title.'},
+    ];
+    let hasResult = false;
+    const announced = new Set<HTMLInputElement>();
+    const resetAnnouncement = () => {
+      window.clearTimeout(this.#announcement);
+      status.textContent='Local fixture only. No data is sent.';
+    };
+    const sync = ({field, valid, hint, success, error}:typeof fields[number], announce = false) => {
+      const feedback = this.querySelector<HTMLElement>('[data-for="'+field.name+'"]');
+      if (!feedback) return;
+      const isValid = valid(), touched = feedback.dataset.touched === 'true';
+      const invalid = touched && !isValid;
+      const wasInvalid = field.getAttribute('aria-invalid') === 'true';
+      field.setAttribute('aria-invalid',String(invalid));
+      feedback.classList.toggle('text-terminal-danger',invalid);
+      feedback.classList.toggle('text-terminal-muted',!invalid);
+      feedback.textContent=invalid?error:isValid?success:hint;
+      if (announce && invalid && !announced.has(field)) {
+        announced.add(field);
+        window.clearTimeout(this.#announcement);
+        this.#announcement=window.setTimeout(()=>{status.textContent=error;},150);
+      }
+      if (!invalid) {
+        announced.delete(field);
+        if (wasInvalid) resetAnnouncement();
+      }
+    };
+    const gate=()=>{submit.disabled=!fields.every(x=>x.valid());};
+    for (const part of fields) {
+      part.field.addEventListener('input', () => {
+        if (hasResult) { hasResult=false; resetAnnouncement(); }
+        sync(part); gate();
+      },listen);
+      part.field.addEventListener('blur', () => {
+        const feedback = this.querySelector<HTMLElement>('[data-for="'+part.field.name+'"]');
+        if (feedback) feedback.dataset.touched='true';
+        sync(part,true); gate();
+      },listen);
+      sync(part);
+    }
+    gate();
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const invalid = fields.find(x=>!x.valid());
+      if (invalid) { invalid.field.focus(); return; }
+      resetAnnouncement(); hasResult=true;
+      const code=isbn.value.replace(/[ -]/g,'').toUpperCase();
+      const matchedTitle=(code==='9780306406157' || code==='0306406152') ? 'The Relay Handbook' : null;
+      status.textContent=matchedTitle && matchedTitle.toLowerCase()===title.value.trim().toLowerCase()
+        ? 'Found “'+matchedTitle+'” in the local fixture.'
+        : 'No local fixture matched that ISBN and title.';
+    },listen);
+  }
+  disconnectedCallback() { this.#controller?.abort(); window.clearTimeout(this.#announcement); }
+}
+if (!customElements.get('tui-book-validation')) customElements.define('tui-book-validation',TuiBookValidation);
+</script>

@@ -128,3 +128,34 @@ These linked states extend four existing upstream demos. They are not additional
 - [Grocery List · Pagination Hidden](https://tui-components.vercel.app/bubble-tea/grocery-no-pages/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L147)
 - [Grocery List · Help Collapsed](https://tui-components.vercel.app/bubble-tea/grocery-collapsed-help/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L151)
 - [Grocery List · Item Added](https://tui-components.vercel.app/bubble-tea/grocery-added/) · [source state](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L155)
+
+## Further behavior coverage (12)
+
+Five shared Astro studies extend the existing examples without adding new upstream demo directories.
+
+### File selection
+
+- [File Picker · Rejected Type](https://tui-components.vercel.app/bubble-tea/file-picker-rejected/) · [source behavior](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/file-picker/main.go#L56)
+
+### Book validation
+
+- [Book Lookup · ISBN Error](https://tui-components.vercel.app/bubble-tea/isbn-checksum-error/) · [source behavior](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/isbn-form/main.go#L208)
+- [Book Lookup · Title Required](https://tui-components.vercel.app/bubble-tea/isbn-title-required/) · [source behavior](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/isbn-form/main.go#L217)
+- [Book Lookup · Ready to Find](https://tui-components.vercel.app/bubble-tea/isbn-find-ready/) · [source behavior](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/isbn-form/main.go#L202)
+
+### Focus reporting
+
+- [Focus Monitor · Reporting Off](https://tui-components.vercel.app/bubble-tea/focus-reporting-off/) · [source behavior](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/focus-blur/main.go#L65)
+
+### Framed tabs
+
+- [Framed Tabs · Signal](https://tui-components.vercel.app/bubble-tea/tabs-frame-signal/) · [source behavior](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/tabs/main.go#L101)
+- [Framed Tabs · Queue](https://tui-components.vercel.app/bubble-tea/tabs-frame-queue/) · [source behavior](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/tabs/main.go#L89)
+- [Framed Tabs · Trace](https://tui-components.vercel.app/bubble-tea/tabs-frame-trace/) · [source behavior](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/tabs/main.go#L99)
+- [Framed Tabs · Events](https://tui-components.vercel.app/bubble-tea/tabs-frame-events/) · [source behavior](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/tabs/main.go#L111)
+- [Framed Tabs · Setup](https://tui-components.vercel.app/bubble-tea/tabs-frame-setup/) · [source behavior](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/tabs/main.go#L105)
+
+### Table viewport
+
+- [Table Viewport · Narrow](https://tui-components.vercel.app/bubble-tea/table-viewport-narrow/) · [source behavior](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/table-resize/main.go#L37)
+- [Table Viewport · Short](https://tui-components.vercel.app/bubble-tea/table-viewport-short/) · [source behavior](https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/table-resize/main.go#L38)

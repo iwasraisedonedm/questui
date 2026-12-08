@@ -1,0 +1,72 @@
+---
+import StudyFrame from './StudyFrame.astro';
+const panels = [
+  {name:'Signal', title:'Signal receiver', metric:'ONLINE', note:'Receiver 04 is connected to the local relay.'},
+  {name:'Queue', title:'Delivery queue', metric:'03 PENDING', note:'Frames R07 through R09 are waiting for delivery.'},
+  {name:'Trace', title:'Event trace', metric:'12:48:03', note:'Last receipt: frame R06 acknowledged.'},
+  {name:'Events', title:'Event stream', metric:'02 NEW', note:'One retry and one reconnect were logged.'},
+  {name:'Setup', title:'Relay settings', metric:'MANUAL', note:'Automatic retries are disabled for this fixture.'},
+] as const;
+type Variant = typeof panels[number]['name'];
+interface Props { initial: Variant }
+const {initial} = Astro.props;
+const uid = 'tui-frame-tabs-' + crypto.randomUUID();
+---
+<StudyFrame title="Framed tabs" section="TABS" summary="The selected tab joins its panel. Use arrow keys, Home, or End to switch views.">
+  <tui-frame-tabs class="block min-w-0">
+    <div role="tablist" aria-label="Relay views" class="grid grid-cols-5">
+      {panels.map(({name},i)=><button id={uid+'-tab-'+i} type="button" role="tab"
+        aria-selected={name===initial?'true':'false'} aria-controls={uid+'-panel-'+i} tabindex={name===initial?0:-1}
+        class="min-h-10 min-w-0 cursor-pointer break-all border border-terminal-accent bg-terminal-bg px-1 text-xs focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-terminal-accent sm:text-sm">{name}</button>)}
+    </div>
+    {panels.map(({name,title,metric,note},i)=><div id={uid+'-panel-'+i} role="tabpanel" aria-labelledby={uid+'-tab-'+i}
+      hidden={name!==initial} tabindex="0" class="border-x border-b border-terminal-accent bg-terminal-panel p-3 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-terminal-accent">
+      <p class="tui-type-meta text-terminal-muted">Relay · 0{i+1}</p>
+      <h3 class="tui-type-label">{title}</h3>
+      <p class="mt-2 font-bold text-terminal-accent">{metric}</p>
+      <p class="tui-type-meta text-terminal-muted">{note}</p>
+    </div>)}
+  </tui-frame-tabs>
+</StudyFrame>
+<style>
+[role="tab"] + [role="tab"] { border-inline-start-width: 0; }
+[role="tab"][aria-selected="true"] {
+  background: var(--color-terminal-panel);
+  border-block-end-color: transparent;
+  color: var(--color-terminal-accent);
+  font-weight: bold;
+}
+[role="tab"][aria-selected="true"]:not(:first-child) { border-inline-start-width: 1px; }
+[role="tab"][aria-selected="true"]:not(:last-child) { border-inline-end-width: 1px; }
+</style>
+<script>
+class TuiFrameTabs extends HTMLElement {
+  #controller?: AbortController;
+  connectedCallback() {
+    this.#controller?.abort();
+    this.#controller=new AbortController();
+    const listen={signal:this.#controller.signal};
+    const tabs=[...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels=[...this.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const select=(index:number, move:boolean)=>{
+      tabs.forEach((tab,i)=>{
+        tab.setAttribute('aria-selected',String(i===index)); tab.tabIndex=i===index?0:-1;
+      });
+      panels.forEach((panel,i)=>{panel.hidden=i!==index;});
+      if (move) tabs[index]?.focus();
+    };
+    tabs.forEach((tab,i)=>{
+      tab.addEventListener('click',()=>select(i,false),listen);
+      tab.addEventListener('keydown',e=>{
+        const rtl=getComputedStyle(tab).direction==='rtl';
+        const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:e.key==='ArrowRight'?i+(rtl?-1:1):e.key==='ArrowLeft'?i+(rtl?1:-1):null;
+        if(next===null) return;
+        e.preventDefault();
+        select((next+tabs.length)%tabs.length,true);
+      },listen);
+    });
+  }
+  disconnectedCallback() { this.#controller?.abort(); }
+}
+if (!customElements.get('tui-frame-tabs')) customElements.define('tui-frame-tabs',TuiFrameTabs);
+</script>

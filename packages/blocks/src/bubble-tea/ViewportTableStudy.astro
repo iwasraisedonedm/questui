@@ -1,0 +1,76 @@
+---
+import StudyFrame from './StudyFrame.astro';
+interface Props { initial: 'narrow' | 'short' }
+const {initial} = Astro.props;
+const width=initial==='narrow'?56:100;
+const height=initial==='short'?10:18;
+const rows = [
+  {id:'R01', link:'North relay', group:'Ingress', delay:18, status:'Ready'},
+  {id:'R02', link:'East receiver', group:'Readback', delay:32, status:'Ready'},
+  {id:'R03', link:'West repeater', group:'Ingress', delay:94, status:'Watch'},
+  {id:'R04', link:'South bridge', group:'Delivery', delay:42, status:'Ready'},
+  {id:'R05', link:'Central uplink', group:'Delivery', delay:62, status:'Standby'},
+  {id:'R06', link:'Harbor relay', group:'Readback', delay:24, status:'Ready'},
+  {id:'R07', link:'River switch', group:'Ingress', delay:31, status:'Ready'},
+  {id:'R08', link:'Market peer', group:'Delivery', delay:78, status:'Standby'},
+];
+---
+<StudyFrame title="Two-axis table viewport" section="DATA TABLE" summary="Resize the local table in either direction. Headers stay visible during vertical scrolling.">
+  <tui-viewport-table class="tui-flow block min-w-0">
+    <div class="grid gap-2 sm:grid-cols-2">
+      <label class="grid min-w-0 gap-1">
+        <span>Width <output data-width-value>{width}%</output></span>
+        <input type="range" min="45" max="100" value={width} data-width aria-label="Table width" aria-valuetext={width+' percent'} class="w-full accent-terminal-accent" />
+      </label>
+      <label class="grid min-w-0 gap-1">
+        <span>Height <output data-height-value>{height} rem</output></span>
+        <input type="range" min="7" max="20" value={height} data-height aria-label="Table height" aria-valuetext={height+' rem'} class="w-full accent-terminal-accent" />
+      </label>
+    </div>
+    <div role="region" tabindex="0" aria-label="Scrollable relay table" data-table-viewport
+      style={'--demo-width:'+width+'%;--demo-height:'+height+'rem'}
+      class="max-w-full overflow-auto border border-terminal-line bg-terminal-bg focus-visible:outline-2 focus-visible:outline-terminal-accent">
+      <table class="w-full min-w-max border-separate border-spacing-0 text-left tabular-nums">
+        <caption class="sr-only">Fixture relay performance and status</caption>
+        <thead class="sticky top-0 z-10 bg-terminal-bg text-terminal-muted">
+          <tr>{['ID','Route','Group','Delay','Status'].map(title=><th scope="col" class="border-b border-terminal-line p-2">{title}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map(({id,link,group,delay,status})=><tr class:list={[status==='Watch'&&'bg-terminal-panel font-bold']}>
+            <th scope="row" class:list={['sticky start-0 border-b border-terminal-line p-2',status==='Watch'?'bg-terminal-panel':'bg-terminal-bg']}>{id}</th>
+            <td class="border-b border-terminal-line p-2">{link}</td>
+            <td class:list={['border-b border-terminal-line p-2',group==='Ingress'?'text-terminal-accent':'text-terminal-muted']}>{group}</td>
+            <td class="border-b border-terminal-line p-2">{delay} ms</td>
+            <td class:list={['border-b border-terminal-line p-2',status==='Watch'?'text-terminal-warning':'text-terminal-muted']}>{status==='Watch'?'! Watch':status}</td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+  </tui-viewport-table>
+</StudyFrame>
+<style>
+[data-table-viewport] { inline-size: var(--demo-width); max-block-size: var(--demo-height); }
+</style>
+<script>
+class TuiViewportTable extends HTMLElement {
+  #controller?: AbortController;
+  connectedCallback() {
+    this.#controller?.abort();
+    this.#controller=new AbortController();
+    const viewport=this.querySelector<HTMLElement>('[data-table-viewport]');
+    if (!viewport) return;
+    for (const [axis, unit, spoken] of [['width','%',' percent'],['height',' rem',' rem']]) {
+      const input=this.querySelector<HTMLInputElement>('[data-'+axis+']');
+      const output=this.querySelector<HTMLOutputElement>('[data-'+axis+'-value]');
+      if (!input || !output) continue;
+      input.addEventListener('input',()=>{
+        viewport.style.setProperty('--demo-'+axis,input.value+(axis==='width'?'%':'rem'));
+        output.value=input.value+unit;
+        input.setAttribute('aria-valuetext',input.value+spoken);
+      },{signal:this.#controller.signal});
+    }
+  }
+  disconnectedCallback() { this.#controller?.abort(); }
+}
+if (!customElements.get('tui-viewport-table')) customElements.define('tui-viewport-table',TuiViewportTable);
+</script>
