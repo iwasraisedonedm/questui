@@ -1,0 +1,83 @@
+---
+interface Props { rows?: { label:string; primary:number; secondary:number; signal:number }[] }
+const mode: string='price-volume';
+const {rows}=Astro.props;
+const signed=mode==='profit-loss';
+const price=mode==='price-volume';
+const dual=mode==='y-domains'||price;
+const grouped=mode==='grouped';
+const stacked=mode==='stacked';
+const periods=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'];
+const a=signed?[12,-9,18,-13,7,17,-8,25]:price?[120,164,133,193,160,205,238,221]:[38,46,53,45,64,73,66,78];
+const b=[26,28,34,36,37,41,42,48];
+const c=price?[43,46,41,48,50,47,53,61]:dual?[330,460,417,510,621,580,664,722]:[41,47,44,55,52,66,58,70];
+const base=(rows??periods.map((label,i)=>({label,primary:a[i]??0,secondary:b[i]??0,signal:c[i]??0}))).slice(0,10).filter(d=>[d.primary,d.secondary,d.signal].every(Number.isFinite)).map(d=>({...d,label:d.label.slice(0,12),primary:Math.min(1e6,Math.max(signed?-1e6:0,d.primary)),secondary:Math.min(1e6,Math.max(0,d.secondary)),signal:Math.min(1e6,Math.max(signed?-1e6:0,d.signal))}));
+const rounding=(v:number)=>Number(v.toFixed(1));
+const slope=(()=>{
+ const n=base.length;
+ if(n<2)return 0;
+ const mx=(n-1)/2,my=base.reduce((s,d)=>s+d.signal,0)/n;
+ return base.reduce((s,d,i)=>s+(i-mx)*(d.signal-my),0)/base.reduce((s,_,i)=>s+(i-mx)**2,0);
+})();
+const intercept=base.length?base.reduce((s,d)=>s+d.signal,0)/base.length-slope*(base.length-1)/2:0;
+const values=base.map((d,i)=>({...d,track:signed?base.slice(0,i+1).reduce((s,x)=>s+x.primary,0):mode==='trend'?rounding(intercept+slope*i):d.signal}));
+const leftMax=Math.max(1,...values.map(x=>stacked?x.primary+x.secondary:grouped?Math.max(x.primary,x.secondary):x.primary),...(!dual?values.map(x=>x.track+(mode==='band'?12:0)):[]),...(mode==='target'?[70]:[]));
+const leftMin=Math.min(0,...values.map(x=>x.primary),...(!dual?values.map(x=>x.track):[]));
+const rightMax=Math.max(1,...values.map(x=>x.track));
+const X=(i:number)=>52+i*255/Math.max(1,values.length-1);
+const Y=(n:number)=>161-(n-leftMin)*131/(leftMax-leftMin);
+const R=(n:number)=>161-n*131/rightMax;
+const LY=dual?R:Y;
+const names=price?['Trade volume','Not used','Price in dollars']:signed?['Net movement','Not used','Cumulative movement']:['Builds','Checks','Response score'];
+const newId='composition-'+crypto.randomUUID();
+const path='M'+values.map((d,i)=>X(i)+' '+LY(d.track)).join('L');
+const band=values.length?'M'+values.map((d,i)=>X(i)+' '+Y(d.track+12)).join('L')+'L'+[...values].reverse().map((d,i)=>X(values.length-1-i)+' '+Y(Math.max(leftMin,d.track-12))).join('L')+'Z':'';
+const second=grouped||stacked;
+const ticks=[0,.25,.5,.75,1];
+const mark=[1,4,6];
+const modeDescriptions: Record<string,string>={target:'Target response score: 70.',band:'Bounds are twelve points above and below the score, clipped only at the axis minimum.',trend:'The fitted line uses least squares on the original response scores.',signal:'A diamond marks each sampled signal period.'};
+---
+<section class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Price and Volume Chart</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Compare volume bars with a true separate right-axis price line in dollars.</p>
+  {values.length===0?<p>No observations to plot.</p>:<svg aria-hidden="true" class="block w-full border border-terminal-line bg-terminal-raised font-mono" viewBox="0 0 360 194">
+   {mode==='date-highlights'&&values.map((_,i)=>[2,5].includes(i)&&<rect data-highlight x={X(i)-13} y="20" width="26" height="146" fill="var(--tui-success)" fill-opacity=".16"/>)}
+   {ticks.map(f=>{
+    const left=leftMin+f*(leftMax-leftMin);
+    return <g><line x1="38" x2="326" y1={Y(left)} y2={Y(left)} stroke="var(--tui-line)" />
+     <text x="35" y={Y(left)+3} fill="var(--tui-fg)" text-anchor="end" font-size="8">{rounding(left)}</text>
+     {dual&&<text data-right-axis x="328" y={R(f*rightMax)+3} fill="var(--tui-fg)" font-size="8">{rounding(f*rightMax)}</text>}
+    </g>;
+   })}
+   {signed&&<path data-zero d={`M38 ${Y(0)}H326`} fill="none" stroke="var(--tui-fg)" stroke-dasharray="3 2"/>}
+   {mode==='band'&&<path data-band d={band} fill="var(--tui-success)" fill-opacity=".32"/>}
+   {mode==='target'&&<path data-target d={`M38 ${Y(70)}H326`} stroke="var(--tui-warning)" stroke-width="2" stroke-dasharray="5 3"/>}
+   {values.map(({label,primary,secondary,track},i)=>{
+    const x=X(i),adj=grouped?-11:-7;
+    return <g>
+     <rect data-primary={primary} x={x+adj} y={Math.min(Y(primary),Y(0))} width={grouped?9:14} height={Math.max(1,Math.abs(Y(primary)-Y(0)))} fill={primary<0?'var(--tui-warning)':'var(--tui-accent)'} fill-opacity=".66"/>
+     {grouped&&<rect data-compare={secondary} x={x+2} y={Y(secondary)} width="9" height={Math.max(1,Y(0)-Y(secondary))} fill="var(--tui-success)" fill-opacity=".65"/>}
+     {stacked&&<rect data-stack={primary+secondary} x={x-7} y={Y(primary+secondary)} width="14" height={Math.max(1,Y(primary)-Y(primary+secondary))} fill="var(--tui-success)" fill-opacity=".65"/>}
+     <text x={x} y="183" text-anchor="middle" fill="var(--tui-fg)" font-size="9">{values.length>8?i+1:label}</text>
+     {mode==='signal'&&mark.includes(i)&&<rect data-marker x={x-3} y={LY(track)-3} width="6" height="6" fill="var(--tui-warning)" stroke="var(--tui-bg)" transform={`rotate(45 ${x} ${LY(track)})`}/>}
+    </g>;
+   })}
+   <path data-signal d={path} stroke="var(--tui-fg)" fill="none" stroke-width="1.6" stroke-dasharray={mode==='trend'?'5 3':undefined}/>
+  </svg>}
+  <ul role="list" class="tui-inline-flow"><li>Bars: {names[0]}{second?' + '+names[1]:''}</li><li>Line: {names[2]}{dual?' (right axis)':''}</li></ul>
+  {modeDescriptions[mode]&&<p>{modeDescriptions[mode]}</p>}
+  {mode==='date-highlights'&&<p>Highlighted reporting periods: {values.filter((_,i)=>[2,5].includes(i)).map(d=>d.label).join(' and ')}.</p>}
+  <details class="border-t border-terminal-line pt-1">
+   <summary class="min-h-8 cursor-pointer py-1 underline">View exact data</summary>
+   <div role="region" aria-label="Combined measures" tabindex="0" class="overflow-auto">
+    <table class="tui-table tui-table--compact w-full break-words" aria-describedby={newId}>
+     <caption id={newId} class="sr-only">Monthly observations. Values from independent axes are not directly comparable.</caption>
+     <thead><tr><th scope="col">Period</th><th scope="col">{names[0]}</th>{second&&<th scope="col">{names[1]}</th>}<th scope="col">{names[2]}</th></tr></thead>
+     <tbody>{values.map(({label,primary,secondary,track},i)=><tr><th scope="row">{label}{mode==='signal'&&mark.includes(i)?' (signal)':''}</th><td>{primary}</td>{second&&<td>{secondary}</td>}<td>{track}</td></tr>)}</tbody>
+    </table>
+   </div>
+  </details>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original local comparison data.</footer>
+</section>

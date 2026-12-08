@@ -59,7 +59,8 @@ export const termcnExamples = [...Map.groupBy(examples.trim().split('\n').slice(
   const {family,preview,evidence}=variants[0];
   if (variants.some(v=>v.preview!==preview||v.evidence!==evidence||v.family!==family))
     throw Error('Diverging TermCN example: '+id);
-  return {id,family,preview,evidence,engines:variants.map(v=>({name:v.engine,source:v.source})),...resourceFor(preview),...upgrade(id)};
+  const exact=upgrade(id);
+  return {id,family,preview,evidence:exact?'dedicated-live-specimen':evidence,engines:variants.map(v=>({name:v.engine,source:v.source})),...resourceFor(preview),...exact};
 });
 
 export const termcnCounts = {

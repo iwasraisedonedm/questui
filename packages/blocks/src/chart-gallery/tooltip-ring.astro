@@ -1,0 +1,112 @@
+---
+const mode:string='ring';
+const rows=[
+ {day:'Mon',date:'December 1',requests:41,errors:4,builds:8,note:'Baseline rollout'},
+ {day:'Tue',date:'December 2',requests:47,errors:3,builds:7,note:'Cache refresh'},
+ {day:'Wed',date:'December 3',requests:73,errors:5,builds:14,note:'New release'},
+ {day:'Thu',date:'December 4',requests:56,errors:2,builds:16,note:'Routing changes'},
+ {day:'Fri',date:'December 5',requests:68,errors:3,builds:10,note:'Confirmed recovery'},
+];
+const x=(i:number)=>56+i*62;
+const y=(n:number)=>129-n*1.24;
+const chart='M'+rows.map((s,i)=>x(i)+' '+y(s.requests)).join('L');
+const selected=rows[2]!;
+const horizontal=mode==='horizontal-crosshair'||mode==='crosshair';
+const vertical=mode==='crosshair';
+---
+<tui-chart-tooltip-ring class="block min-w-0" data-mode={mode}>
+<section class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Chart Tooltip with Point Ring</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>A separate ring follows the point so its active state is not just a color.</p>
+  <div class="tui-inline-flow items-center">
+   <label>Inspect day <select data-select class="min-h-8 border border-terminal-control-line bg-terminal-raised px-1">{rows.map(({day},i)=><option value={i} selected={i===2}>{day}</option>)}</select></label>
+   {mode==='pinned'&&<button type="button" data-pin class="tui-action min-h-8 border border-terminal-control-line px-2" aria-pressed="false">Pin tooltip</button>}
+  </div>
+  <div data-plot-shell class="tui-flow relative border border-terminal-line bg-terminal-raised">
+   <svg aria-hidden="true" viewBox="0 0 350 151" class="block w-full font-mono">
+    {[0,25,50,75].map(n=><g><path d={`M39 ${y(n)}H328`} stroke="var(--tui-line)" fill="none"/><text x="34" y={y(n)+3} fill="var(--tui-fg)" text-anchor="end" font-size="9">{n}</text></g>)}
+    <path d={chart} fill="none" stroke="var(--tui-accent)" stroke-width="2" />
+    {vertical&&<line data-vguide x1={x(2)} x2={x(2)} y1="24" y2="133" stroke="var(--tui-muted)" stroke-dasharray="3 2" />}
+    {horizontal&&<line data-hguide x1="39" x2="327" y1={y(selected.requests)} y2={y(selected.requests)} stroke="var(--tui-muted)" stroke-dasharray="3 2"/>}
+    {mode==='ring'&&<circle data-ring cx={x(2)} cy={y(selected.requests)} r="8" stroke="var(--tui-success)" stroke-width="2" fill="none"/>}
+    <circle data-active-point cx={x(2)} cy={y(selected.requests)} r={mode==='ring'?3:4} fill="var(--tui-fg)" stroke="var(--tui-bg)" stroke-width="1"/>
+    {rows.map(({day,date,requests,errors,builds,note},i)=><g>
+     <text x={x(i)} y="145" text-anchor="middle" font-size="9" fill="var(--tui-fg)">{day}</text>
+     <rect data-probe data-index={i} data-x={x(i)} data-y={y(requests)} data-day={day} data-date={date} data-requests={requests} data-errors={errors} data-builds={builds} data-note={note} width="54" x={x(i)-27} y="22" height="112" fill="transparent"/>
+    </g>)}
+   </svg>
+   <div data-hint class:list={['tui-cell-inset tui-flow border border-terminal-line min-w-0 bg-terminal-panel',mode==='motion'&&'hint-motion']} style={'--anchor-x:'+x(2)*100/350+'%'} aria-live="polite">
+    {mode==='header'&&<div class="border-b border-terminal-line pb-1"><strong>Observation</strong> <span data-date>{selected.date}</span></div>}
+    <p data-basic><span aria-hidden="true" class="text-terminal-accent">{mode==='indicator'?'◆ ':mode==='custom-indicator'?'→ ':''}</span><strong data-day>{selected.day}</strong>: <strong data-value>{selected.requests}</strong> requests</p>
+    {mode==='rows'&&<dl class="grid grid-cols-2 gap-1"><dt>Failures</dt><dd data-errors>{selected.errors}</dd><dt>Builds</dt><dd data-builds>{selected.builds}</dd></dl>}
+    {mode==='content'&&<div class="tui-frame tui-cell-inset"><p data-note>{selected.note}</p><p>Share returning errors: <strong data-rate>{(100*selected.errors/selected.requests).toFixed(1)}%</strong>.</p></div>}
+    {mode==='pinned'&&<p data-state class="tui-type-meta">Hover follows the plot. Pin to keep the current observation.</p>}
+   </div>
+  </div>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original local data.</footer>
+</section>
+</tui-chart-tooltip-ring>
+<style>
+ @media(min-width:48rem){
+  [data-plot-shell] [data-hint]{
+   position:absolute;inset-block-start:var(--tui-space-2);inline-size:min(13rem,48%);
+   inset-inline-start:clamp(var(--tui-space-2),calc(var(--anchor-x,50%) - 6rem),calc(52% - var(--tui-space-2)));
+   pointer-events:none;
+  }
+ }
+ @media(prefers-reduced-motion:no-preference){
+  .hint-motion[data-updated]{animation:tooltip-step var(--tui-motion-fast) var(--tui-motion-ease);}
+  @keyframes tooltip-step { from { opacity:.65; transform:translateY(2px); } to { opacity:1;transform:translateY(0); } }
+ }
+</style>
+<script>
+ class TooltipSpecimen extends HTMLElement{
+  connectedCallback(){
+   const pick=this.querySelector<HTMLSelectElement>('[data-select]');
+   const hint=this.querySelector<HTMLElement>('[data-hint]');
+   const pin=this.querySelector<HTMLButtonElement>('[data-pin]');
+   if(!pick||!hint||pick.hasAttribute('data-ready'))return;
+   pick.setAttribute('data-ready','');
+   const probes=[...this.querySelectorAll<SVGRectElement>('[data-probe]')];
+   let pinned=false;
+   let animation:number|undefined;
+   const render=(key:string)=>{
+    const point=probes.find(p=>p.dataset.index===key);
+    if(!point)return;
+    pick.value=key;
+    const d=point.dataset;
+    hint.style.setProperty('--anchor-x',Number(d.x)*100/350+'%');
+    const update=(selector:string,value:string)=>{const node=hint.querySelector(selector);if(node)node.textContent=value;};
+    update('[data-day]',d.day??'');
+    update('[data-date]',d.date??'');
+    update('[data-value]',d.requests??'0');
+    update('[data-errors]',d.errors??'0');
+    update('[data-builds]',d.builds??'0');
+    update('[data-note]',d.note??'');
+    update('[data-rate]',(100*Number(d.errors)/Math.max(1,Number(d.requests))).toFixed(1)+'%');
+    for(const dot of this.querySelectorAll('[data-active-point],[data-ring]')){dot.setAttribute('cx',d.x??'0');dot.setAttribute('cy',d.y??'0');}
+    const v=this.querySelector('[data-vguide]'),h=this.querySelector('[data-hguide]');
+    v?.setAttribute('x1',d.x??'0');v?.setAttribute('x2',d.x??'0');
+    h?.setAttribute('y1',d.y??'0');h?.setAttribute('y2',d.y??'0');
+    if(this.dataset.mode==='motion'){
+     hint.removeAttribute('data-updated');
+     if(animation!==undefined)cancelAnimationFrame(animation);
+     animation=requestAnimationFrame(()=>{hint.setAttribute('data-updated','');animation=undefined;});
+    }
+   };
+   const setPin=(state:boolean)=>{
+    pinned=state;
+    pin?.setAttribute('aria-pressed',String(state));
+    const label=hint.querySelector('[data-state]');
+    if(label)label.textContent=state?'Current observation pinned. Press Escape to release it.':'Hover follows the plot. Pin to keep the current observation.';
+   };
+   pick.addEventListener('change',()=>render(pick.value));
+   for(const probe of probes)probe.addEventListener('pointerenter',()=>{if(!pinned)render(probe.dataset.index??'');});
+   pin?.addEventListener('click',()=>setPin(!pinned));
+   this.addEventListener('keydown',event=>{if(event.key==='Escape'&&pinned)setPin(false);});
+  }
+ }
+ if(!customElements.get('tui-chart-tooltip-ring'))customElements.define('tui-chart-tooltip-ring',TooltipSpecimen);
+</script>

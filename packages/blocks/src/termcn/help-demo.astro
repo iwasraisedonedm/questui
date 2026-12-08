@@ -1,0 +1,9 @@
+---
+const options=["Workspace","Media","Export"];
+---
+<tui-termcn-help-demo class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Contextual Terminal Help</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>Choose a scope to show the relevant command hints and one working local help action.</p><section data-surface tabindex="0" aria-label="Local shortcut surface" class="tui-frame tui-cell-inset tui-flow"><ul role="list" class="tui-flow">{options.map((name,i)=><li><button type="button" data-action={i} class="tui-action min-h-8 border border-terminal-control-line px-2">{name}</button> </li>)}</ul><p role="status">Select a help topic.</p><input data-search aria-label="Local search" class="min-h-8 min-w-0 border border-terminal-control-line bg-terminal-raised px-2" placeholder="Search fixture" hidden/><details data-details class="mt-1"><summary>Local session details</summary><p>All commands affect this example only.</p></details></section></div></tui-termcn-help-demo>
+<script>
+class Specimen extends HTMLElement { connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const surface=this.querySelector<HTMLElement>('[data-surface]'),status=this.querySelector('[role=status]'),input=this.querySelector<HTMLInputElement>('[data-search]'),details=this.querySelector<HTMLDetailsElement>('[data-details]');if(!surface||!status||!input||!details)return;const action=(i:number)=>{status.textContent= ['Workspace: list sessions, inspect resource counts.','Media: preview a recorded capture or inspect its metadata.','Export: copy a text report or save a local snapshot.'][i]??'';};for(const b of surface.querySelectorAll<HTMLButtonElement>('[data-action]'))b.addEventListener('click',()=>action(Number(b.dataset.action))); 
+}}
+if(!customElements.get("tui-termcn-help-demo"))customElements.define("tui-termcn-help-demo",Specimen);
+</script>

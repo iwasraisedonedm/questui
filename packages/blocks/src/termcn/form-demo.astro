@@ -1,0 +1,9 @@
+---
+
+---
+<tui-termcn-form-demo class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Terminal Form</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>Fill a real description and choose a destination. Submit shows a local summary only.</p><form data-form class="tui-frame tui-cell-inset tui-flow min-w-0"><label class="grid gap-1">Artifact name<input class="min-h-8 min-w-0 border border-terminal-control-line bg-terminal-raised px-2" name="artifact" required maxlength="50"/></label><label class="grid gap-1">Destination<select name="destination" class="min-h-8 min-w-0 border border-terminal-control-line bg-terminal-raised px-2"><option>Local inventory</option><option>Review queue</option></select></label><button type="submit" class="tui-action min-h-8 border border-terminal-control-line px-2">Save local draft</button></form><p role="status">No local draft saved.</p></div></tui-termcn-form-demo>
+<script>
+class Specimen extends HTMLElement { connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const form=this.querySelector<HTMLFormElement>('[data-form]'),status=this.querySelector('[role=status]');form?.addEventListener('submit',event=>{event.preventDefault();const data=new FormData(form);const title=String(data.get('artifact')??'').trim();if(status)status.textContent=title?'Saved '+title+' to '+data.get('destination')+' (local only).':'Enter an artifact name.';});
+}}
+if(!customElements.get("tui-termcn-form-demo"))customElements.define("tui-termcn-form-demo",Specimen);
+</script>

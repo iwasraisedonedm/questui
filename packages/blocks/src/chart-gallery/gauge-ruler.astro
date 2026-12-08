@@ -1,0 +1,82 @@
+---
+interface Props { value?: number; max?: number }
+const mode: string='ruler';
+const settings=mode==='speedometer'?{limit:160,initial:74,unit:'km/h'}:mode==='throughput'?{limit:1200,initial:760,unit:'req/s'}:mode==='fan-duty'?{limit:100,initial:42,unit:'% duty'}:{limit:100,initial:63,unit:'%'};
+const {value,max}=Astro.props;
+const cap=typeof max==='number'&&Number.isFinite(max)?Math.min(1000000,Math.max(1,max)):settings.limit;
+const initial=typeof value==='number'&&Number.isFinite(value)?Math.min(cap,Math.max(0,value)):Math.round(cap*settings.initial/settings.limit);
+const ratio=initial/cap;
+const linear=mode.startsWith('linear')||mode==='ruler';
+const full=['progress-ring','dots','glow','center-disc'].includes(mode);
+const wide=mode==='default';
+const start=full?-Math.PI/2:wide?-Math.PI*1.25:-Math.PI;
+const span=full?Math.PI*2:wide?Math.PI*1.5:Math.PI;
+const cx=150,cy=full?92:103,r=69;
+const id='gauge-'+crypto.randomUUID();
+const point=(t:number,radius:number)=>[cx+radius*Math.cos(start+t*span),cy+radius*Math.sin(start+t*span)] as const;
+const arc=(low:number,high:number,radius=r):string=>{
+ const a=point(low,radius),b=point(high,radius);
+ return high-low>=.999999&&full?arc(low,.5,radius)+arc(.5,high,radius):`M${a.join(' ')}A${radius} ${radius} 0 ${(high-low)*span>Math.PI?1:0} 1 ${b.join(' ')}`;
+};
+const zones=mode==='zones'||mode==='sectors';
+const dial=['dial','fixed','speedometer','fan-duty','needle-tips','needles','throughput'].includes(mode);
+const needle=['dial','needle-tips','needles','speedometer','zones','sectors','fan-duty','throughput'].includes(mode);
+const samples=mode==='live-load'?[.63,.76,.58,.64,.87,.49]:[];
+const limit=(n:number)=>Math.round(n*cap*10)/10;
+const status=(n:number)=>n>=.82?'High':n>=.55?'Elevated':'Normal';
+const text=(x:number)=>settings.unit==='%'?x+'%':x+' '+settings.unit;
+const mainColor=mode==='fan-duty'?'var(--tui-success)':mode==='throughput'?'var(--tui-warning)':'var(--tui-accent)';
+const tickN=mode==='speedometer'?8:10;
+---
+<tui-chart-gauge-ruler class="block min-w-0" data-max={cap} data-unit={settings.unit} data-cx={cx} data-cy={cy} data-radius={r} data-start={start} data-span={span} data-steps={samples.join(',')}>
+<section class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Gauge Ruler</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>A horizontal bar has five annotated scale marks.</p>
+  {mode==='interactive'&&<label class="grid min-w-0 gap-1">Set load <input data-slider type="range" min="0" max={cap} step={cap>20?1:.1} value={initial} class="min-h-8 w-full accent-terminal-accent"/></label>}
+  {mode==='live-load'&&<button type="button" data-auto class="tui-action min-h-8 border border-terminal-control-line px-2">Start live sample</button>}
+  <section class="min-w-0 border border-terminal-line bg-terminal-raised">
+   {linear?
+    <div class="tui-cell-inset tui-flow">
+     {mode==='linear-gradient'?
+       <div class="relative h-5 border border-terminal-line" style="background:linear-gradient(90deg,var(--tui-raised),var(--tui-success),var(--tui-warning))" aria-hidden="true"><div class="absolute inset-y-0 end-0 bg-terminal-raised" style={'width:'+(1-ratio)*100+'%'}></div></div>:
+       <div class="relative h-5 border border-terminal-line" aria-hidden="true"><div class="h-full bg-terminal-accent" style={'width:'+ratio*100+'%'}></div></div>}
+     {mode==='ruler'&&<ol role="list" class="flex justify-between gap-1 border-t border-terminal-line" aria-label="Ruler marks">{[0,.25,.5,.75,1].map(n=><li class="border-l border-terminal-line pl-1">{limit(n)}</li>)}</ol>}
+    </div>:
+    <svg class="block w-full font-mono" aria-hidden="true" viewBox={`0 0 300 ${full?184:wide?162:122}`}>
+     {mode==='glow'&&<defs><filter id={id} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs>}
+     {mode==='center-disc'&&<circle cx={cx} cy={cy} r="45" fill="var(--tui-panel)" stroke="var(--tui-control-line)"/>}
+     {zones?
+       [[0,.55,'var(--tui-success)'],[.55,.82,'var(--tui-warning)'],[.82,1,'var(--tui-danger)']].map(([a,b,color])=><path data-zone d={arc(Number(a)+(mode==='sectors'?.018:0),Number(b)-(mode==='sectors'?.018:0))} stroke={String(color)} stroke-width={mode==='sectors'?17:9} fill="none"/>):
+       mode==='dots'?Array.from({length:24},(_,i)=>{const [x,y]=point(i/24,r);return <circle data-dot cx={x} cy={y} r="2.8" fill={i<Math.round(ratio*24)?mainColor:'var(--tui-control-line)'}/>;}):<>
+       <path d={arc(0,1)} stroke="var(--tui-line)" stroke-width={mode==='progress-ring'?13:mode==='semicircle'?12:9} fill="none"/>
+       {mode==='glow'&&<path d={arc(0,ratio)} stroke={mainColor} stroke-width="13" fill="none" filter={`url(#${id})`}/>}
+       {mode==='arc-styles'?<>
+        <path d={arc(0,ratio,69)} stroke={mainColor} stroke-width="6" fill="none"/>
+        <path d={arc(0,ratio,57)} stroke="var(--tui-success)" stroke-width="4" stroke-dasharray="6 4" fill="none"/>
+        <path d={arc(0,ratio,48)} stroke="var(--tui-warning)" stroke-width="3" stroke-dasharray="1 4" stroke-linecap="round" fill="none"/>
+       </>:<path data-fill d={arc(0,ratio)} stroke={mainColor} stroke-width={mode==='progress-ring'?13:mode==='semicircle'?12:9} fill="none"/>}
+     </>}
+     {dial&&Array.from({length:tickN+1},(_,i)=>{
+      const tick=i/tickN, major=i%2===0;
+      const [x1,y1]=point(tick,r+7),[x2,y2]=point(tick,r+(major?12:10)),[lx,ly]=point(tick,r+23);
+      return <g><path d={`M${x1} ${y1}L${x2} ${y2}`} stroke="var(--tui-fg)"/>{major&&<text x={lx} y={ly+3} text-anchor="middle" fill="var(--tui-fg)" font-size="8">{limit(tick)}</text>}</g>;
+     })}
+     {needle&&<>
+      {mode==='needles'&&<line data-target x1={cx} y1={cy} x2={point(.78,r-12)[0]} y2={point(.78,r-12)[1]} stroke="var(--tui-warning)" stroke-width="2" stroke-dasharray="3 2"/>}
+      <path data-needle d={`M${cx} ${cy}L${point(ratio,r-12).join(' ')}`} stroke="var(--tui-fg)" stroke-width="2"/>
+      {mode==='needle-tips'&&<rect x={point(ratio,r-12)[0]-4} y={point(ratio,r-12)[1]-4} width="8" height="8" fill="var(--tui-accent)" transform={`rotate(45 ${point(ratio,r-12).join(' ')})`}/>}
+      <circle cx={cx} cy={cy} r="4" fill="var(--tui-accent)"/>
+     </>}
+     {full&&<text data-center-value x={cx} y={cy+4} text-anchor="middle" fill="var(--tui-fg)" font-size="16" font-weight="700">{text(initial)}</text>}
+    </svg>}
+  </section>
+  <p><output data-value aria-live={mode==='interactive'?'polite':'off'}>{text(initial)}</output><span> of {text(cap)}</span></p>
+  {zones&&<ul role="list" class="tui-inline-flow"><li>Normal: under {text(limit(.55))}</li><li>Elevated: under {text(limit(.82))}</li><li>High: {text(limit(.82))} or more</li><li><strong>{status(ratio)}</strong></li></ul>}
+  {mode==='needles'&&<p>Solid needle: actual. Dashed needle: target {text(limit(.78))}.</p>}
+  {mode==='arc-styles'&&<p>Solid, dashed, and dotted strokes encode the same value.</p>}
+  {mode==='live-load'&&<p data-status role="status">Live sample stopped.</p>}
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Original local measurements and sample values.</footer>
+</section>
+</tui-chart-gauge-ruler>

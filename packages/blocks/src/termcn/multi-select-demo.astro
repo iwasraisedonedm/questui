@@ -1,0 +1,9 @@
+---
+const options=["Status feed","Issue digest","Release notes","Artifact storage"];
+---
+<tui-termcn-multi-select-demo class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Native Multi-select</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>Select multiple independent destinations with native platform controls and inspect the chosen list.</p><label class="grid gap-1">Destinations<select data-select name="destinations" multiple size="4" class="min-h-8 min-w-0 border border-terminal-control-line bg-terminal-raised px-2">{options.map(text=><option value={text}>{text}</option>)}</select></label><p class="tui-type-meta">Use your platform’s multiple-selection keys.</p><p role="status">No destinations selected.</p></div></tui-termcn-multi-select-demo>
+<script>
+class Specimen extends HTMLElement { connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const select=this.querySelector<HTMLSelectElement>('[data-select]'),status=this.querySelector('[role=status]');select?.addEventListener('change',()=>{const selected=[...select.selectedOptions].map(option=>option.value);if(status)status.textContent=selected.length?selected.join(', ')+' selected.':'No destinations selected.';});
+}}
+if(!customElements.get("tui-termcn-multi-select-demo"))customElements.define("tui-termcn-multi-select-demo",Specimen);
+</script>

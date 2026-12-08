@@ -1,0 +1,9 @@
+---
+const id="scope-field-"+crypto.randomUUID(); const hint=id+"-hint"; const error=id+"-error";
+---
+<tui-termcn-form-field-demo class="tui-widget min-w-0"><header class="tui-widget-header"><h2 class="tui-type-heading">Labeled Form Field</h2></header><div class="tui-widget-body tui-flow min-w-0"><p>A visible label, a persistent hint and field-specific error are programmatically connected.</p><form data-form class="tui-flow"><label class="grid gap-1" for={id}>Workspace name<input id={id} name="workspace" aria-describedby={hint} data-field class="min-h-8 min-w-0 border border-terminal-control-line bg-terminal-raised px-2" /></label><p id={hint}>Use at least three non-space characters.</p><p data-error id={error} class="text-terminal-danger" hidden>Workspace name must contain at least three characters.</p><button type="submit" class="tui-action min-h-8 border border-terminal-control-line px-2">Validate field</button></form><p role="status">Enter a workspace name.</p></div></tui-termcn-form-field-demo>
+<script>
+class Specimen extends HTMLElement { connectedCallback(){if(this.hasAttribute("data-ready"))return;this.setAttribute("data-ready","");const form=this.querySelector<HTMLFormElement>('[data-form]'),field=this.querySelector<HTMLInputElement>('[data-field]'),error=this.querySelector<HTMLElement>('[data-error]'),status=this.querySelector('[role=status]');if(!form||!field||!error||!status)return;const hint=field.getAttribute('aria-describedby')??'';form.addEventListener('submit',event=>{event.preventDefault();const valid=field.value.trim().length>=3;field.setAttribute('aria-invalid',String(!valid));field.setAttribute('aria-describedby',valid?hint:hint+' '+error.id);error.hidden=valid;status.textContent=valid?'Workspace name accepted.':'Review the workspace name.';if(!valid)field.focus();});
+}}
+if(!customElements.get("tui-termcn-form-field-demo"))customElements.define("tui-termcn-form-field-demo",Specimen);
+</script>

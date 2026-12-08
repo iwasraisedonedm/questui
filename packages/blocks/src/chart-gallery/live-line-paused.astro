@@ -1,0 +1,100 @@
+---
+interface Props { samples?: number[] }
+const mode:string='paused';
+const {samples}=Astro.props;
+const loading=mode==='loading';
+const background=mode==='background';
+const momentum=mode==='momentum';
+const raw=(samples??[32,41,39,46,51,54,49,63,66,61,68,71]).filter(Number.isFinite).map(n=>Math.round(Math.max(0,Math.min(100,n)))).slice(-12);
+const values=raw.length>=2?raw:[42,45];
+const band=['reference-band','pattern-band'].includes(mode);
+const pattern=mode==='pattern-band';
+const points=mode==='dots';
+const right=mode==='right-axis';
+const id='live-band-'+crypto.randomUUID();
+const X=(i:number)=>45+i*263/Math.max(1,values.length-1);
+const Y=(value:number)=>133-value*1.08;
+const line='M'+values.map((v,i)=>X(i)+' '+Y(v)).join('L');
+---
+<tui-chart-live-line-paused class="block min-w-0" data-mode={mode} data-samples={values.join(',')}>
+<section class="tui-widget min-w-0">
+ <header class="tui-widget-header"><h2 class="tui-type-heading">Paused Live Line</h2></header>
+ <div class="tui-widget-body tui-flow min-w-0">
+  <p>Show a frozen stream with explicit resume and single-step controls.</p>
+  <div class="tui-inline-flow">
+   {loading&&<button data-load type="button" class="tui-action min-h-8 border border-terminal-control-line px-2">Load sample data</button>}
+   <button data-toggle type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" hidden={loading}>{mode==='paused'?'Resume stream':'Start stream'}</button>
+   <button data-step type="button" class="tui-action min-h-8 border border-terminal-control-line px-2" hidden={loading}>Next sample</button>
+  </div>
+  <p data-status role="status">{loading?'Waiting for data.':mode==='paused'?'Stream paused.':'Stream ready.'}</p>
+  {loading&&<div data-skeleton aria-hidden="true" class="tui-frame tui-cell-inset tui-flow"><span class="block h-3 w-1/2 bg-terminal-control-line"></span><span class="block h-3 w-3/4 bg-terminal-control-line"></span><span class="block h-3 w-1/3 bg-terminal-control-line"></span></div>}
+  <div data-result hidden={loading} class="tui-flow min-w-0">
+   <svg aria-hidden="true" class:list={['block w-full border border-terminal-line font-mono',background?'bg-terminal-panel':'bg-terminal-raised']} viewBox="0 0 350 155">
+    {pattern&&<defs><pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 5 5 0M3 6 6 3" fill="none" stroke="var(--tui-success)" stroke-opacity=".62"/></pattern></defs>}
+    {background&&<rect data-background x="39" y="21" width="284" height="114" fill="var(--tui-bg)" fill-opacity=".46"/>}
+    {band&&<rect data-reference-band x="41" y={Y(76)} width="277" height={Y(55)-Y(76)} fill={pattern?`url(#${id})`:'var(--tui-success)'} fill-opacity={pattern?'.75':'.24'} stroke="var(--tui-success)" stroke-width=".8"/>}
+    {[0,25,50,75,100].map(v=><g><path d={`M41 ${Y(v)}H318`} fill="none" stroke="var(--tui-line)"/><text x={right?323:35} y={Y(v)+3} text-anchor={right?'start':'end'} fill="var(--tui-fg)" font-size="9">{v}</text></g>)}
+    <path data-line d={line} fill="none" stroke="var(--tui-accent)" stroke-width="2"/>
+    {momentum&&<path data-average d={line} fill="none" stroke="var(--tui-warning)" stroke-width="1.3" stroke-dasharray="3 3"/>}
+    {points&&values.map((v,i)=><circle data-dot cx={X(i)} cy={Y(v)} r="2.4" fill="var(--tui-fg)"/>)}
+    <circle data-last cx={X(values.length-1)} cy={Y(values.at(-1)??0)} r="3" fill="var(--tui-success)" stroke="var(--tui-bg)" />
+   </svg>
+   {band&&<p>Reference range: 55–76.</p>}
+   <p>Last observation: <output data-current aria-live="off">{values.at(-1)}</output>{momentum&&<> · three-point average: <output data-momentum aria-live="off">{((values.slice(-3).reduce((a,b)=>a+b,0))/Math.min(3,values.length)).toFixed(1)}</output></>}</p>
+   <details class="border-t border-terminal-line pt-1"><summary class="min-h-8 cursor-pointer py-1 underline">View exact observations</summary><p data-observations>{values.join(', ')}</p></details>
+  </div>
+ </div>
+ <footer class="tui-widget-footer text-terminal-muted">Simulated samples only. No external requests.</footer>
+</section>
+</tui-chart-live-line-paused>
+<script>
+ class LiveLineSpecimen extends HTMLElement {
+  private clock?: ReturnType<typeof setInterval>;
+  private events?: AbortController;
+  connectedCallback(){
+   if(this.events)return;
+   const line=this.querySelector('[data-line]');
+   const average=this.querySelector('[data-average]');
+   const answer=this.querySelector('[data-current]');
+   const momentum=this.querySelector('[data-momentum]');
+   const observations=this.querySelector('[data-observations]');
+   const tail=this.querySelector('[data-last]');
+   const status=this.querySelector('[data-status]');
+   const toggle=this.querySelector<HTMLButtonElement>('[data-toggle]');
+   const step=this.querySelector<HTMLButtonElement>('[data-step]');
+   const load=this.querySelector<HTMLButtonElement>('[data-load]');
+   const result=this.querySelector<HTMLElement>('[data-result]');
+   const skeleton=this.querySelector<HTMLElement>('[data-skeleton]');
+   if(!line||!answer||!tail||!observations||!status||!toggle||!step||!result)return;
+   this.events=new AbortController();
+   const signal=this.events.signal;
+   const values=(this.dataset.samples??'42,45').split(',').map(Number);
+   const dots=[...this.querySelectorAll('[data-dot]')];
+   const pattern=[78,72,79,65,68,70,74,63,55,60,66,69,72,68,67,71];
+   let index=0;
+   const x=(i:number)=>45+i*263/Math.max(1,values.length-1);
+   const y=(v:number)=>133-v*1.08;
+   const path=(samples:number[])=>'M'+samples.map((v,i)=>x(i)+' '+y(v)).join('L');
+   const render=()=>{
+    const n=values.at(-1)??0;
+    const averages=values.map((_v,i)=>{const window=values.slice(Math.max(0,i-2),i+1);return window.reduce((a,b)=>a+b,0)/window.length;});
+    line.setAttribute('d',path(values));
+    average?.setAttribute('d',path(averages));
+    if(momentum)momentum.textContent=(averages.at(-1)??0).toFixed(1);
+    tail.setAttribute('cy',String(y(n)));
+    for(const [i,d] of dots.entries())d.setAttribute('cy',String(y(values[i]??0)));
+    answer.textContent=String(n);observations.textContent=values.join(', ');
+   };
+   const advance=()=>{values.shift();values.push(pattern[index++%pattern.length]??0);render();};
+   toggle.addEventListener('click',()=>{
+    if(this.clock!==undefined){clearInterval(this.clock);this.clock=undefined;toggle.textContent='Resume stream';status.textContent='Stream paused.';return;}
+    this.clock=setInterval(advance,1000);toggle.textContent='Pause stream';status.textContent='Simulated stream running.';
+   },{signal});
+   step.addEventListener('click',advance,{signal});
+   load?.addEventListener('click',()=>{result.hidden=false;if(skeleton)skeleton.hidden=true;toggle.hidden=false;step.hidden=false;load.hidden=true;toggle.focus();status.textContent='Sample data loaded.';},{signal});
+   render();
+  }
+  disconnectedCallback(){this.events?.abort();this.events=undefined;if(this.clock!==undefined)clearInterval(this.clock);this.clock=undefined;}
+ }
+ if(!customElements.get('tui-chart-live-line-paused'))customElements.define('tui-chart-live-line-paused',LiveLineSpecimen);
+</script>
