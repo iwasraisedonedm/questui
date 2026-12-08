@@ -1,0 +1,43 @@
+---
+import StudyFrame from './StudyFrame.astro';
+interface Props { initial?: 'off' }
+const {initial} = Astro.props;
+const enabled=initial!=='off';
+---
+<StudyFrame title="Focus reporting" section="FOCUS MONITOR" summary="Move focus in and out of the surface, or turn reporting off without changing keyboard navigation.">
+  <tui-focus-reporting class="tui-flow block">
+    <label class="flex min-h-9 w-fit items-center gap-2">
+      <input type="checkbox" role="switch" class="accent-terminal-accent" checked={enabled} data-reporting />
+      Report focus changes
+    </label>
+    <div class="tui-flow border border-terminal-line p-2" data-focus-surface>
+      <button type="button" class="tui-dev-button w-full">Focus surface</button>
+    </div>
+    <p role="status" class="border border-terminal-line p-2 text-terminal-accent" data-report>{enabled?'Reporting on · surface blurred':'Reporting off'}</p>
+  </tui-focus-reporting>
+</StudyFrame>
+<script>
+class TuiFocusReporting extends HTMLElement {
+  #controller?: AbortController;
+  connectedCallback() {
+    this.#controller?.abort();
+    this.#controller = new AbortController();
+    const listen = {signal:this.#controller.signal};
+    const enabled=this.querySelector<HTMLInputElement>('[data-reporting]');
+    const surface=this.querySelector<HTMLElement>('[data-focus-surface]');
+    const status=this.querySelector('[data-report]');
+    if (!enabled || !surface || !status) return;
+    const render=(focused:boolean)=>{
+      status.textContent=!enabled.checked?'Reporting off':focused?'Reporting on · surface focused':'Reporting on · surface blurred';
+    };
+    enabled.addEventListener('change',()=>render(surface.matches(':focus-within')),listen);
+    surface.addEventListener('focusin',()=>{if (enabled.checked) render(true);},listen);
+    surface.addEventListener('focusout',e=>{
+      if (enabled.checked && !(e.relatedTarget instanceof Node && surface.contains(e.relatedTarget))) render(false);
+    },listen);
+    render(surface.matches(':focus-within'));
+  }
+  disconnectedCallback() { this.#controller?.abort(); }
+}
+if (!customElements.get('tui-focus-reporting')) customElements.define('tui-focus-reporting',TuiFocusReporting);
+</script>

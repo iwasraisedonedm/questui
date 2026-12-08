@@ -1,0 +1,56 @@
+---
+import StudyFrame from './StudyFrame.astro';
+interface Props { initial?: 'rejected' | 'selected' }
+const {initial} = Astro.props;
+const files = [
+  {path:'docs/overview.md', type:'.md'},
+  {path:'fixtures/relay.json', type:'.json'},
+  {path:'notes/session.txt', type:'.txt'},
+  {path:'src/clock.go', type:'.go'},
+];
+const accepted = ['.mod','.sum','.go','.txt','.md'];
+---
+<StudyFrame title="Fixture file selection" section="FILE PICKER" summary="Choose a sample file by type. The picker never accesses your filesystem.">
+  <tui-file-selection class="tui-flow block" data-initial={initial}>
+    <p class="tui-type-meta text-terminal-muted">Accepted: {accepted.join(' · ')}</p>
+    <ul class="grid divide-y divide-terminal-line border border-terminal-line" aria-label="Sample files">
+      {files.map(({path,type}) => {
+        const allowed = accepted.includes(type);
+        return <li><button type="button" class="tui-dev-button flex w-full min-w-0 flex-wrap items-center justify-between gap-x-3 border-0 text-left"
+          data-file={path} data-allowed={allowed ? 'yes' : 'no'} aria-pressed={initial==='selected' && path===files[0].path ? 'true' : 'false'}>
+          <span class="break-all">{path}</span><span class:list={['tui-type-meta',allowed?'text-terminal-muted':'text-terminal-danger']}>{allowed?'Allowed':'Not allowed'}</span>
+        </button></li>;
+      })}
+    </ul>
+    <div class="tui-flow border border-terminal-line p-2" data-result>
+      <p class="break-all">Selected: <span data-selected>{initial==='selected'?files[0].path:'None'}</span></p>
+      <p role="status" data-feedback class:list={['min-h-[1lh] break-words',initial==='rejected'?'text-terminal-danger':'text-terminal-muted']}>
+        {initial==='rejected'?'fixtures/relay.json isn’t accepted. Choose a supported type.':initial==='selected'?'Sample file selected.':'Choose an allowed file.'}
+      </p>
+    </div>
+  </tui-file-selection>
+</StudyFrame>
+<script>
+class TuiFileSelection extends HTMLElement {
+  #controller?: AbortController;
+  connectedCallback() {
+    this.#controller?.abort();
+    this.#controller = new AbortController();
+    const selected = this.querySelector('[data-selected]');
+    const feedback = this.querySelector('[data-feedback]');
+    const buttons = [...this.querySelectorAll<HTMLButtonElement>('button[data-file]')];
+    if (!selected || !feedback) return;
+    for (const button of buttons) button.addEventListener('click', () => {
+      const allowed = button.dataset.allowed === 'yes';
+      const file = button.dataset.file ?? '';
+      for (const item of buttons) item.setAttribute('aria-pressed', String(allowed && item === button));
+      selected.textContent = allowed ? file : 'None';
+      feedback.classList.toggle('text-terminal-danger',!allowed);
+      feedback.classList.toggle('text-terminal-muted',allowed);
+      feedback.textContent = allowed ? 'Selected ' + file + '.' : file + ' isn’t accepted. Choose a supported type.';
+    }, {signal:this.#controller.signal});
+  }
+  disconnectedCallback() { this.#controller?.abort(); }
+}
+if (!customElements.get('tui-file-selection')) customElements.define('tui-file-selection',TuiFileSelection);
+</script>

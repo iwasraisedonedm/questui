@@ -628,5 +628,89 @@ export const bubbleTeaRecipes = [
     "section": "List states",
     "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/list-fancy/main.go#L155",
     "resource": "bubble-tea-grocery-added"
+  },
+  {
+    "slug": "file-picker-rejected",
+    "title": "File Picker · Rejected Type",
+    "section": "File selection",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/file-picker/main.go#L56",
+    "resource": "bubble-tea-file-picker-rejected"
+  },
+  {
+    "slug": "isbn-checksum-error",
+    "title": "Book Lookup · ISBN Error",
+    "section": "Book validation",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/isbn-form/main.go#L208",
+    "resource": "bubble-tea-isbn-checksum-error"
+  },
+  {
+    "slug": "isbn-title-required",
+    "title": "Book Lookup · Title Required",
+    "section": "Book validation",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/isbn-form/main.go#L217",
+    "resource": "bubble-tea-isbn-title-required"
+  },
+  {
+    "slug": "isbn-find-ready",
+    "title": "Book Lookup · Ready to Find",
+    "section": "Book validation",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/isbn-form/main.go#L202",
+    "resource": "bubble-tea-isbn-find-ready"
+  },
+  {
+    "slug": "focus-reporting-off",
+    "title": "Focus Monitor · Reporting Off",
+    "section": "Focus reporting",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/focus-blur/main.go#L65",
+    "resource": "bubble-tea-focus-reporting-off"
+  },
+  {
+    "slug": "tabs-frame-signal",
+    "title": "Framed Tabs · Signal",
+    "section": "Framed tabs",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/tabs/main.go#L101",
+    "resource": "bubble-tea-tabs-frame-signal"
+  },
+  {
+    "slug": "tabs-frame-queue",
+    "title": "Framed Tabs · Queue",
+    "section": "Framed tabs",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/tabs/main.go#L89",
+    "resource": "bubble-tea-tabs-frame-queue"
+  },
+  {
+    "slug": "tabs-frame-trace",
+    "title": "Framed Tabs · Trace",
+    "section": "Framed tabs",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/tabs/main.go#L99",
+    "resource": "bubble-tea-tabs-frame-trace"
+  },
+  {
+    "slug": "tabs-frame-events",
+    "title": "Framed Tabs · Events",
+    "section": "Framed tabs",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/tabs/main.go#L111",
+    "resource": "bubble-tea-tabs-frame-events"
+  },
+  {
+    "slug": "tabs-frame-setup",
+    "title": "Framed Tabs · Setup",
+    "section": "Framed tabs",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/tabs/main.go#L105",
+    "resource": "bubble-tea-tabs-frame-setup"
+  },
+  {
+    "slug": "table-viewport-narrow",
+    "title": "Table Viewport · Narrow",
+    "section": "Table viewport",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/table-resize/main.go#L37",
+    "resource": "bubble-tea-table-viewport-narrow"
+  },
+  {
+    "slug": "table-viewport-short",
+    "title": "Table Viewport · Short",
+    "section": "Table viewport",
+    "source": "https://github.com/charmbracelet/bubbletea/blob/c535f4446e52b1fe3b2e5daefb913a8d10f14a4d/examples/table-resize/main.go#L38",
+    "resource": "bubble-tea-table-viewport-short"
   }
 ];
