@@ -258,5 +258,109 @@ export const textualWidgets = [
     "section": "Layout and navigation",
     "source": "https://textual.textualize.io/widgets/tree/",
     "resource": "textual-tree"
-  }
-];
+  },
+  {
+    "slug": "app-breakpoints",
+    "title": "Breakpoint Layout",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/breakpoints.py",
+    "resource": "textual-app-breakpoints"
+  },
+  {
+    "slug": "app-calculator",
+    "title": "Terminal Calculator",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/calculator.py",
+    "resource": "textual-app-calculator"
+  },
+  {
+    "slug": "app-clock",
+    "title": "Digital Clock",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/clock.py",
+    "resource": "textual-app-clock"
+  },
+  {
+    "slug": "app-code-browser",
+    "title": "Split Code Browser",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/code_browser.py",
+    "resource": "textual-app-code-browser"
+  },
+  {
+    "slug": "app-color-command",
+    "title": "Color Command Palette",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/color_command.py",
+    "resource": "textual-app-color-command"
+  },
+  {
+    "slug": "app-dictionary",
+    "title": "Dictionary Search",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/dictionary.py",
+    "resource": "textual-app-dictionary"
+  },
+  {
+    "slug": "app-json-tree",
+    "title": "JSON Explorer",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/json_tree.py",
+    "resource": "textual-app-json-tree"
+  },
+  {
+    "slug": "app-markdown",
+    "title": "Markdown Reading Workspace",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/markdown.py",
+    "resource": "textual-app-markdown"
+  },
+  {
+    "slug": "app-five-by-five",
+    "title": "Five by Five Puzzle",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/five_by_five.py",
+    "resource": "textual-app-five-by-five"
+  },
+  {
+    "slug": "app-merlin",
+    "title": "Merlin Switch Puzzle",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/merlin.py",
+    "resource": "textual-app-merlin"
+  },
+  {
+    "slug": "app-mother",
+    "title": "Mother Terminal Conversation",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/mother.py",
+    "resource": "textual-app-mother"
+  },
+  {
+    "slug": "app-pride",
+    "title": "Six-Stripe Pride Flag",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/pride.py",
+    "resource": "textual-app-pride"
+  },
+  {
+    "slug": "app-sidebar",
+    "title": "Docked Sidebar",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/sidebar.py",
+    "resource": "textual-app-sidebar"
+  },
+  {
+    "slug": "app-splash",
+    "title": "Color Sweep Splash",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/splash.py",
+    "resource": "textual-app-splash"
+  },
+  {
+    "slug": "app-theme-sandbox",
+    "title": "Theme Sandbox",
+    "section": "Application examples",
+    "source": "https://github.com/Textualize/textual/blob/5e5b7ef58b8c5572c13a3ff9027d756623661495/examples/theme_sandbox.py",
+    "resource": "textual-app-theme-sandbox"
+  }];

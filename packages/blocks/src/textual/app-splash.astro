@@ -1,0 +1,42 @@
+---
+const heading = 'textual-splash-' + crypto.randomUUID();
+---
+<section aria-labelledby={heading} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b border-terminal-line bg-terminal-bg px-3 py-2">
+    <h2 id={heading} class="tui-type-label text-terminal-accent">Color Sweep Splash</h2>
+    <p class="tui-type-meta text-terminal-muted">TEXTUAL / APP STUDY</p>
+  </header>
+  <tx-splash class="tui-flow block min-w-0 p-3">
+    <p class="tui-type-meta text-terminal-muted">Turn the preview motion on or off. The splash keeps a still frame when reduced motion is set.</p>
+<figure class="grid min-h-40 place-items-center border border-terminal-line p-3" data-splash>
+  <figcaption class="border border-terminal-line bg-terminal-bg p-3 text-center"><strong class="tui-type-label">MAKING A SPLASH</strong><p class="text-terminal-muted">Textual color sweep study</p></figcaption>
+</figure>
+<button type="button" data-play aria-pressed="false" class="tui-dev-button">Animate color sweep</button>
+  </tx-splash>
+</section>
+
+<script>
+  class TextualStudy extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const events = {signal:this.controller.signal};
+      const find = <T extends HTMLElement = HTMLElement>(name: string) => this.querySelector<T>(name);
+const splash=find('[data-splash]'), play=find<HTMLButtonElement>('[data-play]');
+if(!splash||!play)return;
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+const paint=(angle:number)=>{splash.style.backgroundImage='linear-gradient('+angle+'deg,var(--color-terminal-accent),var(--color-terminal-success),var(--color-terminal-warning),var(--color-terminal-danger))';};
+let active=false, frame=0;
+const step=(ms:number)=>{if(!active||reduced.matches)return;paint((ms/65)%360);frame=requestAnimationFrame(step);};
+const stop=()=>{active=false;cancelAnimationFrame(frame);play.setAttribute('aria-pressed','false');};
+paint(35);
+play.addEventListener('click',()=>{if(active){stop();return;}if(!reduced.matches){active=true;play.setAttribute('aria-pressed','true');frame=requestAnimationFrame(step);}},events);
+const preference=()=>{play.disabled=reduced.matches;if(reduced.matches){stop();paint(35);}};
+reduced.addEventListener('change',preference,events);preference();
+events.signal.addEventListener('abort',stop,{once:true});
+    }
+    disconnectedCallback() { this.controller?.abort(); }
+  }
+  if (!customElements.get('tx-splash')) customElements.define('tx-splash', TextualStudy);
+</script>

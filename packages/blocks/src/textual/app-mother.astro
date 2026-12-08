@@ -1,0 +1,46 @@
+---
+const heading = 'textual-mother-' + crypto.randomUUID();
+---
+<section aria-labelledby={heading} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b border-terminal-line bg-terminal-bg px-3 py-2">
+    <h2 id={heading} class="tui-type-label text-terminal-accent">Mother Terminal Conversation</h2>
+    <p class="tui-type-meta text-terminal-muted">TEXTUAL / APP STUDY</p>
+  </header>
+  <tx-mother class="tui-flow block min-w-0 p-3">
+    <p class="tui-type-meta text-terminal-muted">A local scripted simulation. It sends nothing and does not use an API key.</p>
+<section class="tui-flow border border-terminal-line bg-terminal-bg p-3">
+  <h3 class="tui-type-label text-terminal-accent">INTERFACE / MOTHER</h3>
+  <div role="log" aria-label="Local conversation"><ol role="list" data-log class="grid max-h-44 list-none gap-2 overflow-y-auto p-0">
+    <li class="border-s border-terminal-accent ps-2">MOTHER · Interface ready. Try “status”, “crew”, or “help”.</li>
+  </ol></div>
+</section>
+<form data-form class="flex flex-wrap items-end gap-2"><label class="grid min-w-0 flex-1 gap-1">Terminal message<input name="prompt" maxlength="120" required class="tui-contract-control min-w-0"/></label><button type="submit" class="tui-dev-button">Send locally</button></form>
+  </tx-mother>
+</section>
+
+<script>
+  class TextualStudy extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const events = {signal:this.controller.signal};
+      const find = <T extends HTMLElement = HTMLElement>(name: string) => this.querySelector<T>(name);
+const form=find<HTMLFormElement>('[data-form]'), log=find('[data-log]');
+if(!form||!log)return;
+const answers:Record<string,string>={status:'All local systems are nominal.',crew:'The sample roster has three stations and no personal records.',help:'Available commands: status, crew, help.'};
+const add=(text:string)=>{
+  const li=document.createElement('li');li.className='min-w-0 border-s border-terminal-line ps-2 wrap-anywhere';li.textContent=text;log.append(li);
+};
+form.addEventListener('submit',e=>{
+  e.preventDefault();const prompt=String(new FormData(form).get('prompt')??'').trim();
+  if(!prompt)return;
+  add('YOU · '+prompt);add('MOTHER · '+(Object.hasOwn(answers,prompt.toLowerCase())?answers[prompt.toLowerCase()]:'Command not recognized. Enter help.'));
+  while(log.childElementCount>13)log.firstElementChild?.remove();
+  log.scrollTop=log.scrollHeight;form.reset();
+},events);
+    }
+    disconnectedCallback() { this.controller?.abort(); }
+  }
+  if (!customElements.get('tx-mother')) customElements.define('tx-mother', TextualStudy);
+</script>

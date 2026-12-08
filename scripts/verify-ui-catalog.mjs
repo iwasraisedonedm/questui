@@ -70,8 +70,9 @@ for (const {id, reference, registryUrl, screenshot} of terminal) {
 }
 
 const textual = items(byCategory.get('textual'));
-assert.equal(textual.length, 37);
-assert.equal(new Set(textual.map(({ reference }) => reference)).size, 37);
+assert.equal(textual.length, 52);
+assert.equal(textualWidgets.filter(({ slug }) => slug.startsWith('app-')).length, 15);
+assert.equal(new Set(textual.map(({ reference }) => reference)).size, 52);
 equalIds(textual.map(({ id }) => id), textualWidgets.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('textual-')).map(({ name }) => name), textualWidgets.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of textual) {

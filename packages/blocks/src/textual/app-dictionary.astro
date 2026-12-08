@@ -1,0 +1,41 @@
+---
+const heading = 'textual-dictionary-' + crypto.randomUUID();
+---
+<section aria-labelledby={heading} class="tui-contract min-w-0 border border-terminal-line bg-terminal-panel text-terminal-fg" data-tui-cells>
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b border-terminal-line bg-terminal-bg px-3 py-2">
+    <h2 id={heading} class="tui-type-label text-terminal-accent">Dictionary Search</h2>
+    <p class="tui-type-meta text-terminal-muted">TEXTUAL / APP STUDY</p>
+  </header>
+  <tx-dictionary class="tui-flow block min-w-0 p-3">
+    <p class="tui-type-meta text-terminal-muted">Look up a word in a small offline glossary. No requests leave the browser.</p>
+<form data-query class="flex flex-wrap items-end gap-2">
+  <label class="grid min-w-0 flex-1 gap-1">Search for a word<input type="search" name="word" required class="tui-contract-control min-w-0" placeholder="Try viewport" /></label>
+  <button type="submit" class="tui-dev-button">Look up</button>
+</form>
+<article class="min-h-24 border border-terminal-line bg-terminal-bg p-3">
+  <h3 data-word class="tui-type-label text-terminal-accent">viewport</h3>
+  <p data-definition role="status">The visible region through which a larger document is viewed.</p>
+</article>
+  </tx-dictionary>
+</section>
+
+<script>
+  class TextualStudy extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const events = {signal:this.controller.signal};
+      const find = <T extends HTMLElement = HTMLElement>(name: string) => this.querySelector<T>(name);
+const form=find<HTMLFormElement>('[data-query]'), word=find('[data-word]'), result=find('[data-definition]');
+if(!form||!word||!result)return;
+const definitions=new Map([['viewport','The visible region through which a larger document is viewed.'],['cursor','An indicator of the active position in an interface.'],['widget','A reusable piece of a user interface.'],['palette','A named set of colors or commands.']]);
+form.addEventListener('submit',e=>{
+  e.preventDefault();const value=String(new FormData(form).get('word')??'').trim().toLowerCase();
+  word.textContent=value;result.textContent=definitions.get(value)??'No offline definition. Try cursor, palette, viewport, or widget.';
+},events);
+    }
+    disconnectedCallback() { this.controller?.abort(); }
+  }
+  if (!customElements.get('tx-dictionary')) customElements.define('tx-dictionary', TextualStudy);
+</script>
