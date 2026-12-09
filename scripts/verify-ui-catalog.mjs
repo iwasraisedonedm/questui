@@ -12,6 +12,7 @@ import { ratatuiRecipes } from '../packages/blocks/src/ratatui/catalog.mjs';
 import { textfoxRecipes } from '../packages/blocks/src/textfox/catalog.mjs';
 import { openTuiRecipes } from '../packages/blocks/src/opentui/catalog.mjs';
 import { bubbleTeaRecipes } from '../packages/blocks/src/bubble-tea/catalog.mjs';
+import { pixelUiRecipes } from '../packages/blocks/src/pixel-ui/catalog.mjs';
 import { lipGlossRecipes } from '../packages/blocks/src/lip-gloss/catalog.mjs';
 import { rockawayRecipes } from '../packages/blocks/src/rockaway/catalog.mjs';
 import { textualWidgets } from '../packages/blocks/src/textual/catalog.mjs';
@@ -30,7 +31,7 @@ let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
 assert.deepEqual(
   [...byCategory.keys()],
-  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl', 'termcn', 'webtui', 'promptui', 'tui-rs', 'chart-gallery', 'elements'],
+  ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'pixel-ui', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl', 'termcn', 'webtui', 'promptui', 'tui-rs', 'chart-gallery', 'elements'],
 );
 const items = ({ sections }) => sections.flatMap(({ families }) => families.flatMap((family) => family.items));
 const ids = (...categories) => categories.flatMap((category) => items(byCategory.get(category)).map(({ id }) => id));
@@ -135,6 +136,22 @@ for (const { id, reference, registryUrl, screenshot } of bubbleTea) {
   const manifest = readJson(registryUrl.slice(1));
   assert.equal(manifest.meta.docsUrl, '/bubble-tea/' + id + '/');
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/bubble-tea/' + id + '.astro' && content.trim()), id);
+}
+
+const pixelUi = items(byCategory.get('pixel-ui'));
+assert.equal(pixelUi.length, pixelUiRecipes.length);
+assert.equal(new Set(pixelUiRecipes.map(({ section }) => section)).size, 13);
+assert.equal(new Set(pixelUiRecipes.map(({ source }) => source)).size, pixelUiRecipes.length);
+equalIds(pixelUi.map(({ id }) => id), pixelUiRecipes.map(({ slug }) => slug));
+equalIds(registry.items.filter(({ name }) => name.startsWith('pixel-ui-')).map(({ name }) => name), pixelUiRecipes.map(({ resource }) => resource));
+for (const { id, reference, registryUrl, screenshot } of pixelUi) {
+  assert.equal(reference, pixelUiRecipes.find(({ slug }) => slug === id)?.source);
+  assert.equal(screenshot, '/catalog-visuals/pixel-ui/' + id + '.webp');
+  const manifest = readJson(registryUrl.slice(1));
+  assert.equal(manifest.meta.docsUrl, '/pixel-ui/' + id + '/');
+  assert.equal(manifest.files[0]?.target, 'src/components/tui/pixel-ui/' + id + '.astro');
+  assert.ok(manifest.files.some(({ target })=>target.endsWith('/PixelUiStudy.astro')), id);
+  assert.deepEqual(manifest.registryDependencies, ['@questui/theme']);
 }
 const openTui = items(byCategory.get('opentui'));
 assert.equal(openTui.length, 24);

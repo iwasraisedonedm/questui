@@ -1,0 +1,30 @@
+---
+interface Option {label: string; value: string; disabled?: boolean; selected?: boolean;}
+interface Props {
+  label: string;
+  options: Option[];
+  placeholder?: string;
+  disabled?: boolean;
+  multiple?: boolean;
+  required?: boolean;
+  custom?: boolean;
+  position?: 'above' | 'below';
+  variant?: string;
+  size?: string;
+  description?: string;
+  report?: boolean;
+}
+const {label,options,placeholder='Choose an option',disabled,multiple,required,custom,position,variant='base',size='md',description,report} = Astro.props;
+const id='pixel-select-'+crypto.randomUUID();
+---
+<div class="grid min-w-0 gap-1" data-pixel-select data-size={size} data-variant={variant} data-position={position}>
+  <label for={id}>{label}{required && <span aria-hidden="true"> *</span>}</label>
+  <select id={id} name={label.toLowerCase().replaceAll(' ','-')} data-custom-icon={custom || undefined}
+    data-report-select={report || undefined} {multiple} size={multiple ? Math.min(5,options.length) : undefined}
+    {disabled} {required} aria-describedby={description ? id+'-hint' : undefined}>
+    {!multiple && !options.some(x=>x.selected) && <option value="" selected disabled>{placeholder}</option>}
+    {options.map(({label,value,disabled,selected})=><option {value} {disabled} {selected}>{label}</option>)}
+  </select>
+  {description && <small id={id+'-hint'} class="text-terminal-muted">{description}</small>}
+  {report && <output for={id} data-selection-output class="text-terminal-muted">{options.filter(x=>x.selected).map(x=>x.label).join(', ') || 'No selection'}</output>}
+</div>

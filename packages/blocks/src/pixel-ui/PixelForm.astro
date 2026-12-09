@@ -1,0 +1,88 @@
+---
+import PixelInput from './PixelInput.astro';
+import PixelSelect from './PixelSelect.astro';
+interface Props {family:string;state:string;}
+const {family,state}=Astro.props;
+const is=(...states:string[])=>states.includes(state);
+const login=is('login-form')||(family==='form'&&is('overview','form-with-validation'));
+const registration=is('registration-form-with-custom-validation','consolidated-error-handling');
+const contact=is('contact-form');
+const structure=family==='fieldset'||is('integration-with-fieldset');
+const name=family==='input'||is('basic-form');
+const fields=login||registration||contact||name||structure||family==='select'||family==='textarea';
+const submit=login?'Sign in':contact?'Send message':family==='textarea'?'Send feedback':registration?'Create account':'Save';
+const emailExample=is('basic-field','built-in-html5-validation');
+const passwordExample=is('with-custom-validation','using-field-validity-for-custom-display');
+const blankDesc=is('error-matching')?'Use at least 3 characters.':'3–16 letters, numbers, or underscores.';
+const fullWidth=family==='form'&&is('login-form','contact-form');
+---
+<form method="dialog" data-demo-form data-aggregate={is('consolidated-error-handling')||undefined} data-match={registration||undefined} class="grid min-w-0 gap-3">
+  {login && <>
+    <PixelInput label="Email" name="email" type="email" placeholder={family==='field'?undefined:'you@example.com'} required validate="blur"/>
+    <PixelInput label="Password" name="password" type="password" placeholder={family==='field'?undefined:'••••••••'} required minLength={is('form-with-validation','login-form')?8:undefined} description={is('form-with-validation')?'Use at least 8 characters.':undefined} validate="blur"/>
+  </>}
+  {registration&&<>
+    {is('registration-form-with-custom-validation')&&<PixelInput label="Username" name="username" required pattern="[A-Za-z0-9_]{3,16}" description={blankDesc} validate="blur"/>}
+    <PixelInput label="Email" name="email" type="email" required validate="blur"/>
+    <PixelInput label="Password" name="password" type="password" required minLength={8} description="Use at least 8 characters." validate="blur"/>
+    <PixelInput label="Confirm password" name="confirm" type="password" required validate="blur"/>
+  </>}
+  {contact&&<>
+    <PixelInput label="Name" name="name" placeholder="Your name" required validate="blur"/>
+    <PixelInput label="Email" name="email" type="email" placeholder="you@example.com" required validate="blur"/>
+    <PixelInput label="Message" name="message" rows={4} placeholder="Your message…" required validate="blur"/>
+  </>}
+  {name&&<>
+    <PixelInput label={family==='input'?'Name':'Username'} name="name" placeholder="Enter your name…" required validate="blur"/>
+    <PixelInput label="Email" name="email" placeholder="you@example.com" type="email" required validate="blur"/>
+  </>}
+  {family==='select'&&<PixelSelect label="Country" options={[
+    {label:'United States',value:'us'},{label:'Canada',value:'ca'},{label:'United Kingdom',value:'uk'},
+  ]} placeholder="Select a country…" required/>}
+  {family==='textarea'&&<>
+    <PixelInput label="Name" name="name" placeholder="Your name" required validate="blur"/>
+    <PixelInput label="Feedback" name="feedback" rows={4} placeholder="Tell us what you think…" required validate="blur"/>
+  </>}
+  {structure&& (is('multi-section-form','integration-with-fieldset') ? <>
+    <fieldset class="pixel-fieldset min-w-0"><legend>{family==='form'?'Personal Information':'Account Details'}</legend>
+      {family==='form'?<><PixelInput label="First Name" name="first" placeholder="John" required/><PixelInput label="Last Name" name="last" placeholder="Doe" required/></>:
+        <><PixelInput label="Username" name="username" placeholder="johndoe" required/><PixelInput label="Email" name="email" type="email" placeholder="john@example.com" required/></>}
+    </fieldset>
+    <fieldset class="pixel-fieldset min-w-0"><legend>{family==='form'?'Contact Details':'Contact Information'}</legend>
+      <PixelInput label="Phone" name="phone" type="tel" placeholder="(555) 123-4567"/>
+      {family==='form'?<PixelInput label="Email" name="email" type="email" placeholder="john@example.com" required/>:
+        <PixelInput label="Address" name="address" placeholder="123 Main St"/>}
+    </fieldset>
+  </>: <fieldset disabled={is('disabled-fieldset')} class="pixel-fieldset min-w-0">
+    <legend>{is('disabled-fieldset')?'Disabled Section':is('basic-fieldset')?'Billing Address':is('nested-layout-with-custom-spacing')?'Shipping Information':'Personal Information'}</legend>
+    <div class="grid min-w-0 gap-3 sm:grid-cols-2">
+      {(is('disabled-fieldset')?[['Field 1','Cannot edit'],['Field 2','Cannot edit']]:is('basic-fieldset')?[['Street Address','123 Main St'],['City','Springfield']]:[['First Name','John'],['Last Name','Doe']]).map(([label,placeholder])=><PixelInput {label} {placeholder}/>)}
+    </div>
+    {is('nested-layout-with-custom-spacing')&&<>
+      <PixelInput label="Street Address" placeholder="123 Main St"/>
+      <div class="grid min-w-0 gap-3 sm:grid-cols-2"><PixelInput label="City" placeholder="Springfield"/><PixelInput label="Postal Code" placeholder="90210"/></div>
+    </>}
+  </fieldset>)}
+  {!fields && <>
+    {emailExample&&<PixelInput label="Email" name="email" type="email" required placeholder="you@example.com" description="Enter a valid email address." validate="blur"/>}
+    {is('built-in-html5-validation')&&<PixelInput label="Age" type="number" min={18} max={120} validate="blur"/>}
+    {passwordExample&&<PixelInput label="Password" type="password" name="password" required minLength={8} description="Use at least 8 characters." validate="input"/>}
+    {is('using-field-validity-for-custom-display')&&<output data-strength class="text-terminal-muted">Password strength: empty</output>}
+    {is('validation-modes')&&<>
+      <PixelInput label="On Blur (default)" required placeholder="Validates on blur" validate="blur"/>
+      <PixelInput label="On Change" required placeholder="Validates on every change" validate="input"/>
+    </>}
+    {is('overview')&&<PixelInput label="Username" name="username" required placeholder="Enter username" description="Choose a unique username." validate="blur"/>}
+    {is('custom-validation-function','error-matching')&&
+      <PixelInput label="Username" name="username" required placeholder="Enter username" description={blankDesc}
+        pattern="[A-Za-z0-9_]{3,16}" minLength={3} validate="blur"/>}
+    {is('integration-with-other-form-controls')&&<PixelInput label="Custom input" name="custom" placeholder="Native input in a Field" description="The field retains its label and guidance." required validate="blur"/>}
+    {is('disabled-state')&&<PixelInput label="Disabled Field" disabled placeholder="This field is disabled"/>}
+    {is('invalid-state')&&<PixelInput label="Invalid Field" placeholder="This field has an error" error="This field is invalid."/>}
+  </>}
+  {(fields&&!is('disabled-fieldset'))&&<>
+    {is('consolidated-error-handling')&&<div aria-live="polite" data-errors></div>}
+    <button type="submit" class:list={[!fullWidth&&'justify-self-start']} data-variant="primary">{submit}</button>
+    <output data-form-output class="text-terminal-muted"></output>
+  </>}
+</form>

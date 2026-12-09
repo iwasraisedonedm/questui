@@ -1,0 +1,43 @@
+---
+import type { HTMLAttributes } from "astro/types";
+interface Props {
+  label: string;
+  name?: string;
+  type?: HTMLAttributes<"input">["type"];
+  value?: string;
+  placeholder?: string;
+  description?: string;
+  error?: string;
+  disabled?: boolean;
+  readonly?: boolean;
+  required?: boolean;
+  minLength?: number;
+  maxLength?: number;
+  min?: number;
+  max?: number;
+  pattern?: string;
+  size?: string;
+  variant?: string;
+  rows?: number;
+  grow?: boolean;
+  counter?: boolean;
+  validate?: 'blur' | 'input';
+}
+const {
+  label, name, type='text', value, placeholder, description, error, disabled, readonly,
+  required, minLength, maxLength, min, max, pattern, size='md', variant='base',
+  rows, grow, counter, validate,
+} = Astro.props;
+const id = 'pixel-field-' + crypto.randomUUID();
+const hint = [description && id+'-hint', (error || validate) && id+'-error', counter && id+'-count'].filter(Boolean).join(' ') || undefined;
+const control = {id,name,placeholder,disabled,readonly,required,minlength:minLength,maxlength:maxLength,'aria-invalid':error ? 'true' as const : undefined,'aria-describedby':hint,'data-validate':validate};
+---
+<div class="min-w-0 grid gap-1" data-pixel-field data-size={size} data-variant={variant}>
+  <label for={id}>{label}{required && <span aria-hidden="true"> *</span>}</label>
+  {rows ?
+    <textarea {...control} rows={rows} data-grow={grow || undefined} data-counter={counter || undefined}>{value || ''}</textarea> :
+    <input {...control} type={type} value={value} min={min} max={max} pattern={pattern} />}
+  {description && <small id={id+'-hint'} class="text-terminal-muted">{description}</small>}
+  {(error || validate) && <small id={id+'-error'} class="text-terminal-danger" data-error aria-live="polite" hidden={!error}>{error}</small>}
+  {counter && <output id={id+'-count'} class="text-terminal-muted" for={id}>{value?.length || 0}/{maxLength || 200} characters</output>}
+</div>

@@ -1,0 +1,32 @@
+---
+interface Props {
+  label: string;
+  value: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  size?: string;
+  variant?: string;
+  disabled?: boolean;
+  readonly?: boolean;
+  scrub?: boolean;
+  icons?: boolean;
+  prefix?: string;
+  hint?: string;
+}
+const {label,value,min,max,step=1,size='md',variant='base',disabled,readonly,scrub,icons,prefix,hint} = Astro.props;
+const id='pixel-number-'+crypto.randomUUID();
+---
+<div class="grid min-w-0 gap-1" data-pixel-number data-size={size} data-variant={variant}>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <label for={id}>{label}</label>
+    {scrub && <span data-scrub aria-hidden="true" class="text-terminal-muted">◂ drag to adjust ▸</span>}
+  </div>
+  <div class="pixel-stepper grid min-w-0 items-stretch">
+    <button type="button" data-step="-1" aria-label={'Decrease '+label} disabled={disabled || readonly || (min !== undefined && value<=min)}>{icons ? '◀' : '−'}</button>
+    {prefix && <span class="px-2" aria-hidden="true">{prefix}</span>}
+    <input id={id} name={label.toLowerCase().replaceAll(' ','-')} type="number" {value} {min} {max} {step} {disabled} {readonly} aria-describedby={hint ? id+'-hint' : undefined}/>
+    <button type="button" data-step="1" aria-label={'Increase '+label} disabled={disabled || readonly || (max !== undefined && value>=max)}>{icons ? '▶' : '+'}</button>
+  </div>
+  {hint && <small id={id+'-hint'} class="text-terminal-muted">{hint}</small>}
+</div>

@@ -1,0 +1,401 @@
+---
+import PixelInput from './PixelInput.astro';
+import PixelChoice from './PixelChoice.astro';
+import PixelNumber from './PixelNumber.astro';
+import PixelSelect from './PixelSelect.astro';
+import PixelForm from './PixelForm.astro';
+
+interface Props {family: string; state: string;}
+const {family,state} = Astro.props;
+const labelCase=(s:string)=>s.split('-').map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' ');
+const is=(...states:string[])=>states.includes(state);
+const allSizes=[['xs','Extra small'],['sm','Small'],['md','Medium'],['lg','Large'],['xl','Extra large']];
+const semantic=['primary','secondary','accent','ghost','error','success','warning'];
+const sizes=is('sizes'), variants=is('variants'), disabled=is('disabled-state'), readonly=is('read-only-state');
+const formIntegration=is('form-integration','basic-form-integration');
+const choices = (labels:string[], selected=-1, disabledIndex=-1) => labels.map((label,index)=>({
+  label,value:label.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,''), selected:index===selected, disabled:index===disabledIndex,
+}));
+const groupAll=is('parent-checkbox-select-all','select-all-pattern');
+const groupControlled=is('controlled-checkboxgroup','controlled-checkbox','controlled-radio-group','controlled-switch','controlled-component','with-value-change-handler');
+const conditional=is('conditional-content');
+const fieldExample=is('with-field-component');
+const name='pixel-choice-'+crypto.randomUUID();
+const buttonLabels=is('overview')?['primary','secondary','success','error']:['primary','secondary','success','error','warning','accent'];
+// Reference colors are sample data, not component colors or global overrides.
+const palette = state==='base-colors' ?
+  [
+    ['Black','#000000','--tui-bg'],['Gray Dark','#585858','--tui-panel'],
+    ['Gray','#a1a1a1','--tui-muted'],['White','#ffffff','--tui-fg'],
+  ] :
+  [
+    ['Primary','#3337fe','--tui-accent'],['Secondary','#f15bfe','--tui-accent-strong'],
+    ['Accent','#51df21','--tui-accent'],['Error','#fe7269','--tui-danger'],
+    ['Success','#7fff7f','--tui-success'],['Warning','#adb600','--tui-warning'],
+  ];
+const checkboxExamples=disabled?['Unchecked (disabled)','Checked (disabled)']:readonly?['Checked (read-only)']:is('indeterminate-state')?['Partially selected']:is('with-label')?['Accept terms and conditions']:is('custom-indicator')?['Starred']:fieldExample?['Subscribe to our newsletter']:is('overview')?['Unchecked','Checked','Indeterminate']:['Enable notifications'];
+const checkboxGroupLabels=is('uncontrolled-checkboxgroup')?['React','TypeScript','JavaScript']:is('controlled-checkboxgroup')?['Email','SMS','Push']:groupAll?['Email notifications','Push notifications','SMS notifications']:formIntegration?['Sports','Music','Art']:fieldExample?['Email updates','Product news','Weekly digest']:is('dynamic-options')?['Apple','Banana','Orange']:disabled?['Option 1','Option 2']:['Option 1','Option 2','Option 3'];
+const radioOptions=is('horizontal-layout')?['Yes','No']:fieldExample?['Free','Pro','Enterprise']:is('conditional-content')?['Email','SMS','Phone']:formIntegration?['Standard','Express','Overnight']:is('custom-indicator')?['One','Two','Three']:['Option 1','Option 2','Option 3'];
+const switchOptions=disabled?['Disabled off','Disabled on']:readonly?['Read-only off','Read-only on']:is('settings-panel')?['Dark mode','Notifications','Sound effects']:is('overview')?['Dark mode','Notifications']:is('form-integration')?['Email notifications','Dark mode','Auto-save']:conditional?['Show advanced settings']:fieldExample?['I agree to the terms and conditions']:is('with-label')?['Dark mode']:['Notifications'];
+const switchDefault = (index:number)=>disabled||readonly?index===1:is('overview','settings-panel')?index===0:is('uncontrolled-switch','form-integration');
+const fruit=['Apple','Banana','Orange'];
+const inputValue=(s:string)=>s==='disabled-state'?"Can't edit this":'Read-only value';
+const textValue=disabled?'This textarea is disabled and cannot be edited.':readonly?'This textarea is read-only. Select and copy this text.':is('error-state')?'This message contains an error.':is('success-state')?'Your message has been validated successfully!':'';
+const choiceSection=family==='checkbox'||family==='checkbox-group'||family==='radio'||family==='switch';
+---
+<pixel-ui-study data-family={family} data-state={state} class="pixel-study tui-flow min-w-0 border border-terminal-line bg-terminal-panel p-3 text-terminal-fg">
+  {family==='button' && <div class:list={['flex flex-wrap gap-3',is('full-width')&&'flex-col']}>
+    {(is('sizes')?allSizes.slice(1,4).map(([size,label])=>({size,label,variant:'primary'})):
+      is('loading-state')?[{label:'Loading…',variant:'primary'},{label:'Processing',variant:'secondary'}]:
+      disabled?[{label:'Disabled',variant:'primary'},{label:"Can't click",variant:'secondary'}]:
+      is('with-icon-example')?[{label:'Attack',variant:'primary'}]:is('full-width')?[{label:'Full width button',variant:'primary'}]:
+      buttonLabels.map(variant=>({label:labelCase(variant),variant}))).map((item)=>
+      <button type="button" data-size={'size' in item ? item.size : 'md'} data-variant={item.variant} disabled={disabled||is('loading-state')}
+        aria-busy={is('loading-state') || undefined} data-demo-button>
+        {is('loading-state') && <span class="pixel-spinner" aria-hidden="true"/>}
+        {is('with-icon-example') && <span aria-hidden="true">⚔</span>}{item.label}
+      </button>)}
+    {!disabled&&!is('loading-state')&&<output data-button-output class="basis-full text-terminal-muted" aria-live="polite"></output>}
+  </div>}
+
+  {family==='input' && (formIntegration ? <PixelForm family={family} state={state}/> : <div class="grid gap-3">
+    {is('overview','variants') && ['primary','secondary','error'].map((variant,index)=><PixelInput label={labelCase(variant)} variant={variant} placeholder={is('overview')?['Enter your name…','Secondary input…','Error state…'][index]:labelCase(variant)+' input'}/>)}
+    {sizes && allSizes.map(([size,label])=><PixelInput {label} {size} placeholder={label}/>)}
+    {(disabled||readonly) && <><PixelInput label={disabled?'Disabled input':'Read-only value'} {disabled} {readonly} value={inputValue(state)}/><PixelInput label={disabled?'Empty disabled input':'Empty read-only input'} {disabled} {readonly} placeholder={disabled?'Disabled input':'This is read-only'}/></>}
+    {is('with-value-change-handler')&& <><PixelInput label="Live input" name="live" placeholder="Type a value…"/><output data-live="live" class="text-terminal-muted">Value: none</output></>}
+    {fieldExample&&<PixelInput label="Username" name="username" required validate="blur" description="Choose a unique username." placeholder="Enter username…"/>}
+    {is('different-input-types')&&[['email','Email','you@example.com'],['password','Password','Enter password'],['number','Number','0'],['search','Search','Search…']] .map(([type,label,placeholder])=><PixelInput {label} type={type as 'email'|'password'|'number'|'search'} {placeholder}/>)}
+  </div>)}
+
+  {family==='textarea' && (is('basic-feedback-form') ? <PixelForm family={family} state={state}/> : <div class="grid gap-3">
+    {is('overview')&&<PixelInput label="Message" rows={4} variant="primary" placeholder="Enter your message here…"/>}
+    {variants&&['base','primary','secondary','accent'].map(variant=><PixelInput label={labelCase(variant)} {variant} rows={3} placeholder={labelCase(variant)+' variant…'}/>)}
+    {sizes&&allSizes.map(([size,label],i)=><PixelInput {label} {size} rows={i<2?2:i===4?4:3} placeholder={label+'…'}/>)}
+    {textValue&&<PixelInput label={labelCase(state)} value={textValue} rows={3} {disabled} {readonly}
+        variant={is('error-state')?'error':is('success-state')?'success':'base'} error={is('error-state')?'Review the message before submitting.':undefined}
+        description={is('success-state')?'✓ Message validated.':undefined}/>}
+    {is('with-character-counter')&&<PixelInput label="Comment" rows={4} name="comment" maxLength={200} counter placeholder="Write a comment…"/>}
+    {fieldExample&&<PixelInput label="Biography" rows={4} name="bio" description="Share a little about yourself." required validate="blur"/>}
+    {groupControlled&& <><PixelInput label="Controlled message" rows={4} name="live" placeholder="Type a message…"/><output data-live="live" class="text-terminal-muted">Value: none</output></>}
+    {is('comment-box-with-auto-resize')&&<PixelInput label="Comment" name="comment" rows={2} grow placeholder="This box grows as you type…"/>}
+  </div>)}
+
+  {choiceSection && <form method="dialog" data-demo-form class="grid gap-3" data-choices data-report-value={groupControlled||undefined}>
+    <fieldset class:list={['pixel-fieldset min-w-0',is('horizontal-layout','variants','sizes')&&'pixel-inline']}>
+      <legend>{family==='checkbox-group'?(fieldExample?'Select your preferences':groupAll?'Notifications':'Choose multiple options'):family==='radio'?(fieldExample?'Select a plan':'Choose one option'):family==='switch'?(is('settings-panel')?'Settings':'Switch controls'):'Checkbox controls'}</legend>
+      {family==='checkbox' && (groupAll?<><PixelChoice label="Select all" checked={false} mixed action="all"/>{['Alpha','Beta','Gamma'].map((label,i)=><PixelChoice {label} {name} value={label} checked={i===0} action="child"/>)}</>:
+        checkboxExamples.map((label,i)=><PixelChoice {label} {name} value={label} {disabled} {readonly} checked={disabled?i===1:readonly||is('uncontrolled-checkbox','with-label','custom-indicator')||(is('overview')&&i===1)} mixed={is('indeterminate-state')||(is('overview')&&i===2)} mark={is('custom-indicator')?'★':undefined}/>))}
+      {family==='checkbox-group' && <>
+        {groupAll&&<PixelChoice label="Select all" mixed action="all"/>}
+        {checkboxGroupLabels.map((label,i)=><PixelChoice {label} {name} value={label} {disabled} checked={i===0||(is('overview','uncontrolled-checkboxgroup')&&i===1)} action={groupAll?'child':undefined}/>)}
+        {is('dynamic-options')&&<button type="button" data-add-choice data-name={name}>Add option</button>}
+      </>}
+      {family==='radio' && <>
+        {variants?semantic.map((variant,i)=><PixelChoice type="radio" {name} value={variant} label={labelCase(variant)} {variant} checked={i===0}/>):
+          sizes?allSizes.map(([size,label],i)=><PixelChoice type="radio" {name} value={size} {label} {size} checked={i===1}/>):
+          radioOptions.map((label,i)=><PixelChoice type="radio" {name} value={label} {label}
+            checked={is('uncontrolled-radio-group','read-only-state')?i===1:i===0}
+            disabled={disabled&&i===1} {readonly} mark={is('custom-indicator')?'◆':undefined} action={conditional?'radio-detail':undefined}/>)}
+        {disabled&&<fieldset disabled class="pixel-fieldset"><legend>Disabled group</legend><PixelChoice type="radio" name={name+'-disabled'} label="Option 1" checked/><PixelChoice type="radio" name={name+'-disabled'} label="Option 2"/></fieldset>}
+      </>}
+      {family==='switch' && (variants?semantic.map(variant=><PixelChoice type="switch" {name} value={variant} label={labelCase(variant)} {variant} checked/>):
+        sizes?allSizes.map(([size,label])=><PixelChoice type="switch" {name} value={size} {label} {size} checked/>):
+        switchOptions.map((label,i)=><PixelChoice type="switch" {label} {name} value={label} {disabled} {readonly} checked={switchDefault(i)} action={conditional?'toggle-detail':undefined}/>))}
+    </fieldset>
+    {fieldExample&&<p class="text-terminal-muted">{family==='radio'?'Select the plan that meets your needs.':'Your selection is used only in this example.'}</p>}
+    {groupControlled&&<output data-choice-output class="text-terminal-muted"></output>}
+    {conditional && (family==='radio' ?
+      <div class="pixel-details" data-radio-detail><PixelInput label="Email address" name="email" type="email"/><div hidden><PixelInput label="Mobile number" name="mobile" type="tel"/></div><div hidden><PixelInput label="Phone number" name="phone" type="tel"/></div></div> :
+      <div class="pixel-details" data-toggle-detail hidden><p>Advanced Settings</p><PixelInput label="Timeout (seconds)" type="number" value="30" min={1}/></div>)}
+    {formIntegration&&<><button class="justify-self-start" type="submit">Save selection</button><output data-form-output class="text-terminal-muted"></output></>}
+  </form>}
+
+  {family==='select' && (formIntegration?<PixelForm family={family} state={state}/>:<div class="grid gap-3">
+    {variants ? ['primary','secondary','accent','error'].map(variant=><PixelSelect label={labelCase(variant)} placeholder={labelCase(variant)+' variant'} options={choices(fruit)} {variant}/>) :
+      sizes ? allSizes.map(([size,label])=><PixelSelect {label} {size} placeholder={label} options={choices(fruit)}/>) :
+      is('positioning') ? <><PixelSelect label="Dropdown below" options={choices(fruit)} position="below"/><PixelSelect label="Dropdown above" options={choices(fruit)} position="above"/></> :
+      <PixelSelect label={fieldExample?'Favorite fruit':is('multiple-selection')?'Fruits':'Fruit'} placeholder={is('custom-icon')?'Custom icon…':'Select a fruit…'}
+        options={choices(is('multiple-selection')?[...fruit,'Grape','Mango']:is('disabled-items')?['Apple','Banana (out of stock)','Orange']:fruit,
+          is('multiple-selection','controlled-select')?0:-1,is('disabled-items')?1:-1)}
+        {disabled} multiple={is('multiple-selection')} custom={is('custom-icon')} report={is('controlled-select','multiple-selection')} required={fieldExample}
+        description={fieldExample?'Pick one fruit.':undefined}/>}
+  </div>)}
+
+  {family==='number-field' && <div class="grid gap-3">
+    {sizes ? allSizes.map(([size,label],i)=><PixelNumber {label} {size} value={i+1}/>) :
+      variants ? ['primary','secondary','accent'].map((variant,i)=><PixelNumber label={labelCase(variant)} {variant} value={(i+1)*10}/>) :
+      <PixelNumber label={is('price-input')?'Price (USD)':is('quantity-selector')?'Quantity':is('basic-counter')?'Count':fieldExample?'Age':'Number'}
+        value={is('with-min-and-max','with-scrub-area')?50:is('with-custom-step','basic-counter')?0:is('quantity-selector')?1:is('price-input')?9.99:fieldExample?18:42}
+        min={is('with-min-and-max','price-input')?0:is('quantity-selector')?1:fieldExample?18:undefined}
+        max={is('with-min-and-max')?100:is('quantity-selector')?10:fieldExample?120:undefined}
+        step={is('with-min-and-max')?10:is('with-custom-step')?5:is('price-input') ? 0.01 : 1}
+        {disabled} {readonly} scrub={is('with-scrub-area')} icons={is('custom-button-icons')} prefix={is('price-input')?'$':undefined}
+        hint={is('with-min-and-max')?'Range: 0 to 100. Step: 10.':is('with-custom-step')?'Step: 5.':is('quantity-selector')?'1 to 10 units.':fieldExample?'Must be at least 18.':undefined}/>}
+  </div>}
+
+  {['field','fieldset','form'].includes(family) && <PixelForm {family} {state}/>}
+  {family==='colors' && <ul aria-label={state==='base-colors'?'Neutral colors':'Semantic colors'} class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    {palette.map(([label,reference,token])=><li class="grid min-w-0 gap-1">
+      <div class="grid grid-cols-2" aria-hidden="true">
+        <span class="pixel-swatch border border-terminal-control-line" style={`--pixel-swatch:${reference}`}></span>
+        <span class="pixel-swatch border border-terminal-control-line" style={`--pixel-swatch:var(${token})`}></span>
+      </div>
+      <strong>{label}</strong><code class="break-all text-terminal-muted">{reference} → {token}</code>
+    </li>)}
+  </ul>}
+  {family==='foundations' && <ul class="grid grid-cols-2 gap-3" aria-label="Pixel frame samples">
+    {['Single stroke','Double stroke','Inset depth','Stepped edge'].map((label,i)=><li class="grid gap-1"><span class={'pixel-frame pixel-frame-'+i} aria-hidden="true"></span>{label}</li>)}
+  </ul>}
+</pixel-ui-study>
+
+<style is:global>
+  pixel-ui-study {display:grid; max-inline-size:40rem; font-family:var(--tui-font-mono);}
+  .pixel-study [hidden] {display:none!important}
+  .pixel-study :is(input,textarea,select,button) {min-inline-size:0;font:inherit}
+  .pixel-study :is(input:not([type=radio],[type=checkbox]),textarea,select,button) {
+    --pixel-line:var(--tui-control-line);
+    border:1px solid var(--pixel-line);background:var(--tui-bg);color:var(--tui-fg);
+    border-radius:0;padding:0.25lh 1ch;min-block-size:calc(1lh + 0.5lh + 2px);
+  }
+  .pixel-study :is(input,textarea)::placeholder {color:var(--tui-muted);opacity:1}
+  .pixel-study [data-variant] {--pixel-tone:var(--tui-fg)}
+  .pixel-study [data-variant=primary] {--pixel-tone:var(--tui-accent)}
+  .pixel-study [data-variant=secondary] {--pixel-tone:var(--tui-muted)}
+  .pixel-study [data-variant=accent] {--pixel-tone:var(--tui-accent)}
+  .pixel-study [data-variant=error] {--pixel-tone:var(--tui-danger)}
+  .pixel-study [data-variant=success] {--pixel-tone:var(--tui-success)}
+  .pixel-study [data-variant=warning] {--pixel-tone:var(--tui-warning)}
+  .pixel-study [data-variant=ghost] {--pixel-tone:var(--tui-muted)}
+  .pixel-study [data-variant]:not([data-variant=base]) :is(input:not([type=radio],[type=checkbox]),textarea,select,.pixel-stepper),
+  .pixel-study button[data-variant]:not([data-variant=base]) {--pixel-line:var(--pixel-tone)}
+  .pixel-study button[data-variant] {color:var(--pixel-tone)}
+  .pixel-study button[data-variant=secondary] {color:var(--tui-fg);background:var(--tui-accent-strong)}
+  .pixel-study button[data-variant=accent] {background:var(--tui-raised)}
+  .pixel-study button {display:inline-flex;justify-content:center;align-items:center;gap:.65ch;cursor:pointer}
+  .pixel-study button:hover:not(:disabled){background:var(--tui-raised);text-decoration:underline}
+  .pixel-study button:active:not(:disabled){box-shadow:inset 1px 1px var(--tui-control-line)}
+  .pixel-study :is(input,textarea,select,button):focus-visible {outline:2px solid var(--tui-accent);outline-offset:2px}
+  .pixel-study :is(:disabled,[aria-disabled=true]) {color:var(--tui-muted);cursor:default}
+  .pixel-study :is(input,textarea)[readonly] {background:var(--tui-panel);border-style:dashed}
+  .pixel-study :is(input,textarea)[aria-invalid=true] {border-color:var(--tui-danger)}
+  .pixel-study [data-size=xs] {--pixel-pad:0.12lh;--pixel-mark:1ch}
+  .pixel-study [data-size=sm] {--pixel-pad:0.2lh;--pixel-mark:1.25ch}
+  .pixel-study [data-size=md] {--pixel-pad:0.32lh;--pixel-mark:1.5ch}
+  .pixel-study [data-size=lg] {--pixel-pad:0.46lh;--pixel-mark:1.75ch}
+  .pixel-study [data-size=xl] {--pixel-pad:0.58lh;--pixel-mark:2ch}
+  .pixel-study :is([data-pixel-field],[data-pixel-select],[data-pixel-number]) :is(input,textarea,select,button),
+  .pixel-study button[data-size] {padding-block:var(--pixel-pad,.25lh);min-block-size:calc(1lh + 2 * var(--pixel-pad,.25lh) + 2px)}
+  .pixel-study textarea {resize:vertical}
+  .pixel-study textarea[data-grow] {field-sizing:content;min-block-size:3lh;max-block-size:12lh;resize:none}
+  .pixel-study .pixel-fieldset {display:grid;gap:.45lh;border:1px solid var(--tui-line);padding:.5lh 1ch .75lh;}
+  .pixel-study .pixel-fieldset > legend {padding-inline:.5ch;color:var(--tui-fg)}
+  .pixel-study .pixel-inline {display:flex;align-items:center;flex-wrap:wrap;gap:.5lh 1.5ch}
+  .pixel-study [data-pixel-pick] {position:relative;min-block-size:1.5lh;cursor:pointer}
+  .pixel-study [data-pixel-pick] input {position:absolute;inset-inline-start:0;inline-size:var(--pixel-mark,1.5ch);block-size:var(--pixel-mark,1.5ch);opacity:0;margin:0}
+  .pixel-study .pixel-mark {display:inline-grid;place-items:center;flex:none;inline-size:var(--pixel-mark,1.5ch);block-size:var(--pixel-mark,1.5ch);border:1px solid var(--tui-control-line);color:var(--pixel-tone,var(--tui-fg));background:var(--tui-bg);line-height:1;font-weight:700}
+  .pixel-study input:focus-visible+.pixel-mark {outline:2px solid var(--tui-accent);outline-offset:2px}
+  .pixel-study input:disabled+.pixel-mark,.pixel-study input[aria-disabled=true]+.pixel-mark {background:var(--tui-panel);color:var(--tui-muted)}
+  .pixel-study [data-variant]:not([data-variant=base]) .pixel-mark {border-color:var(--pixel-tone)}
+  .pixel-study input:checked+.pixel-mark:not([data-custom])::after {content:'✓'}
+  .pixel-study input:is(:indeterminate,[data-mixed])+.pixel-mark::after {content:'−'}
+  .pixel-study .pixel-mark[data-custom] {color:transparent}
+  .pixel-study input:checked+.pixel-mark[data-custom] {color:var(--pixel-tone)}
+  .pixel-study [data-kind=radio] input:checked+.pixel-mark:not([data-custom])::after {content:'■';font-size:.7em}
+  .pixel-study [data-kind=switch] .pixel-mark {inline-size:calc(var(--pixel-mark) * 2.2);display:flex;padding:1px}
+  .pixel-study [data-kind=switch] .pixel-mark::after {content:''!important;display:block;inline-size:50%;block-size:100%;background:var(--tui-muted)}
+  .pixel-study [data-kind=switch] input:checked+.pixel-mark {justify-content:flex-end;border-color:var(--pixel-tone)}
+  .pixel-study [data-kind=switch] input:checked+.pixel-mark::after {background:var(--pixel-tone)}
+  .pixel-study .pixel-stepper {grid-template-columns:auto minmax(0,1fr) auto;border:1px solid var(--pixel-line,var(--tui-control-line));background:var(--tui-bg)}
+  .pixel-study .pixel-stepper:has(>span){grid-template-columns:auto auto minmax(0,1fr) auto}
+  .pixel-study .pixel-stepper :is(input,button) {border:0}
+  .pixel-study .pixel-stepper button:first-child {border-inline-end:1px solid var(--tui-line)}
+  .pixel-study .pixel-stepper button:last-child {border-inline-start:1px solid var(--tui-line)}
+  .pixel-study input[type=number] {appearance:textfield}
+  .pixel-study input[type=number]::-webkit-inner-spin-button {appearance:none}
+  .pixel-study [data-scrub] {cursor:ew-resize;touch-action:none;user-select:none}
+  .pixel-study .pixel-details {border-inline-start:1px solid var(--tui-line);padding-inline-start:1ch}
+  .pixel-study .pixel-swatch,.pixel-study .pixel-frame {display:block;block-size:3lh;background:var(--pixel-swatch,var(--tui-bg))}
+  .pixel-study .pixel-frame {border:1px solid var(--tui-control-line)}
+  .pixel-study .pixel-frame-1 {border:3px double var(--tui-control-line)}
+  .pixel-study .pixel-frame-2 {box-shadow:inset 2px 2px var(--tui-control-line)}
+  .pixel-study .pixel-frame-3 {clip-path:polygon(3px 0,100% 0,100% calc(100% - 3px),calc(100% - 3px) 100%,0 100%,0 3px);box-shadow:inset -2px -2px var(--tui-control-line)}
+  .pixel-study .pixel-spinner {display:inline-block;inline-size:.8em;block-size:.8em;border:1px solid currentColor;border-inline-end-color:transparent;animation:pixel-spin .9s steps(4,end) infinite}
+  @keyframes pixel-spin {to {transform:rotate(1turn)}}
+  @media (prefers-reduced-motion:reduce){.pixel-study .pixel-spinner{animation:none}}
+  @media (forced-colors:active){.pixel-study [data-kind=switch] .pixel-mark::after{background:CanvasText}}
+  @supports (appearance:base-select) {
+    .pixel-study select:not([multiple]),.pixel-study select:not([multiple])::picker(select) {appearance:base-select}
+    .pixel-study select::picker(select) {border:1px solid var(--tui-control-line);border-radius:0;background:var(--tui-bg);color:var(--tui-fg)}
+    .pixel-study select[data-custom-icon]::picker-icon {content:'▼';color:var(--tui-accent)}
+    .pixel-study select option {padding:.25lh 1ch}
+    .pixel-study select option:checked {background:var(--tui-raised)}
+    .pixel-study [data-position=above] select::picker(select) {position-area:block-start span-inline-end}
+    .pixel-study [data-position=below] select::picker(select) {position-area:block-end span-inline-end}
+  }
+</style>
+
+<script>
+  class PixelUiStudy extends HTMLElement {
+    #events?: AbortController;
+    connectedCallback() {
+      this.#events?.abort();
+      this.#events = new AbortController();
+      const {signal}=this.#events;
+      for (const input of this.querySelectorAll<HTMLInputElement>('input[data-mixed]')) {
+        input.indeterminate=true;
+        delete input.dataset.mixed;
+      }
+      for (const form of this.querySelectorAll<HTMLFormElement>('form[data-demo-form]')) form.noValidate=true;
+      this.#choose();
+      this.addEventListener('click', (event)=>{
+        if (!(event.target instanceof Element)) return;
+        const button=event.target.closest('button');
+        step: if (button?.hasAttribute('data-step')) {
+          const input=button.closest('[data-pixel-number]')?.querySelector('input');
+          if (!(input instanceof HTMLInputElement)) break step;
+          this.#step(input,Number(button.dataset.step));
+        }
+        if (button?.hasAttribute('data-demo-button')) {
+          const output=this.querySelector('[data-button-output]');
+          if (output) output.textContent=button.textContent?.trim()+' activated.';
+        }
+        if (button?.hasAttribute('data-add-choice')) {
+          const pick=this.querySelector<HTMLLabelElement>('[data-pixel-pick]')?.cloneNode(true);
+          if (!(pick instanceof HTMLLabelElement)) return;
+          const input=pick.querySelector('input');
+          const caption=pick.lastElementChild;
+          if (!input || !caption) return;
+          const value='Option '+(this.querySelectorAll('[data-pixel-pick]').length+1);
+          input.checked=false;
+          input.defaultChecked=false;
+          input.value=value;
+          caption.textContent=value;
+          button.before(pick);
+          input.focus();
+        }
+        if (event.target instanceof HTMLInputElement && event.target.hasAttribute('data-readonly')) event.preventDefault();
+      },{signal});
+      this.addEventListener('keydown',(event)=>{
+        if (event.target instanceof HTMLInputElement && event.target.hasAttribute('data-readonly') &&
+          ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(event.key)) event.preventDefault();
+      },{signal});
+      this.addEventListener('input',(event)=>{
+        const target=event.target;
+        if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+        if (target.dataset.validate==='input'||target.getAttribute('aria-invalid')==='true') this.#validate(target);
+        if (target.matches('input[type=number]')) this.#setSteps(target as HTMLInputElement);
+        const live=this.querySelector('[data-live]');
+        if (live?.getAttribute('data-live')===target.name) live.textContent='Value: '+(target.value||'none');
+        if (target instanceof HTMLTextAreaElement && target.hasAttribute('data-counter')) {
+          const output=target.parentElement?.querySelector('output');
+          if (output) output.textContent=target.value.length+'/'+target.maxLength+' characters';
+        }
+        const strength=this.querySelector('[data-strength]');
+        if (strength && target.name==='password') strength.textContent='Password strength: '+(!target.value?'empty':target.value.length<8?'too short':target.value.length<12?'acceptable':'strong');
+      },{signal});
+      this.addEventListener('change',(event)=>{
+        const target=event.target;
+        if (target instanceof HTMLInputElement) this.#choose(target);
+        if (target instanceof HTMLSelectElement && target.hasAttribute('data-report-select')) {
+          const output=target.parentElement?.querySelector('output');
+          if (output) output.textContent=Array.from(target.selectedOptions).map(x=>x.text).join(', ')||'No selection';
+        }
+      },{signal});
+      this.addEventListener('focusout',(event)=>{
+        const target=event.target;
+        if ((target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement) && target.dataset.validate==='blur') this.#validate(target);
+      },{signal});
+      this.addEventListener('submit',(event)=>{
+        const form=event.target;
+        if (!(form instanceof HTMLFormElement)||!form.hasAttribute('data-demo-form')) return;
+        event.preventDefault();
+        if (form.hasAttribute('data-match')) {
+          const pass=form.querySelector<HTMLInputElement>('input[name=password]');
+          const confirm=form.querySelector<HTMLInputElement>('input[name=confirm]');
+          if (pass&&confirm) confirm.setCustomValidity(confirm.value&&confirm.value!==pass.value?'Passwords do not match.':'');
+        }
+        const invalid=Array.from(form.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>('input, textarea, select')).filter(control=>control.willValidate&&!this.#validate(control));
+        const output=form.querySelector('[data-form-output]');
+        const errors=form.querySelector('[data-errors]');
+        if (errors) {
+          errors.replaceChildren();
+          if (invalid.length) {
+            const title=document.createElement('strong');title.textContent='Correct these fields:';
+            const list=document.createElement('ul');
+            invalid.forEach(control=>{
+              const item=document.createElement('li'); const a=document.createElement('a');
+              a.href='#'+control.id;a.className='underline';a.textContent=(control.labels?.[0]?.textContent||control.name)+': '+control.validationMessage;
+              item.append(a);list.append(item);
+            });
+            errors.append(title,list);
+          }
+        }
+        if (invalid.length) {
+          if (output) output.textContent='Review the highlighted fields.';
+          invalid[0].focus();
+        } else if (output) {
+          output.textContent='Validated locally. Nothing was sent.';
+        }
+      },{signal});
+      for (const scrub of this.querySelectorAll<HTMLElement>('[data-scrub]')) {
+        const input=scrub.closest('[data-pixel-number]')?.querySelector('input');
+        if (!(input instanceof HTMLInputElement)) continue;
+        let last=0;let pointer:number|undefined;
+        scrub.addEventListener('pointerdown',event=>{
+          if (event.button!==0) return;
+          last=event.clientX;pointer=event.pointerId;scrub.setPointerCapture(pointer);
+        },{signal});
+        scrub.addEventListener('pointermove',event=>{
+          if (event.pointerId!==pointer) return;
+          const delta=Math.trunc((event.clientX-last)/8);
+          if (delta) {this.#step(input,delta);last+=delta*8;}
+        },{signal});
+        const release=()=>{pointer=undefined;};
+        scrub.addEventListener('lostpointercapture',release,{signal});
+      }
+    }
+    disconnectedCallback(){this.#events?.abort();}
+    #validate(control:HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement){
+      const valid=control.validity.valid;
+      const error=control.parentElement?.querySelector<HTMLElement>('[data-error]');
+      if (error){error.hidden=valid;error.textContent=valid?'':control.validationMessage;}
+      control.setAttribute('aria-invalid',String(!valid));
+      return valid;
+    }
+    #choose(changed?:HTMLInputElement){
+      const master=this.querySelector<HTMLInputElement>('[data-action=all]');
+      const children=Array.from(this.querySelectorAll<HTMLInputElement>('[data-action=child]'));
+      if (master&&children.length) {
+        if (changed===master) children.forEach(child=>child.checked=master.checked);
+        master.checked=children.every(child=>child.checked);
+        master.indeterminate=!master.checked&&children.some(child=>child.checked);
+      }
+      const output=this.querySelector('[data-choice-output]');
+      if(output) {
+        const picked=Array.from(this.querySelectorAll<HTMLInputElement>('[data-pixel-pick] input:checked')).map(x=>x.value);
+        output.textContent='Selected: '+(picked.join(', ')||'none');
+      }
+      const advanced=this.querySelector<HTMLElement>('[data-toggle-detail]');
+      if(advanced) advanced.hidden=!this.querySelector('[data-action=toggle-detail]:checked');
+      const detail=this.querySelector('[data-radio-detail]');
+      if(detail){
+        const list=Array.from(this.querySelectorAll<HTMLInputElement>('[data-action=radio-detail]'));
+        Array.from(detail.children).forEach((row,index)=>{if(row instanceof HTMLElement)row.hidden=!list[index]?.checked;});
+      }
+    }
+    #step(input:HTMLInputElement,steps:number){
+      if(input.disabled||input.readOnly)return;
+      if (steps<0) input.stepDown(-steps); else input.stepUp(steps);
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    #setSteps(input:HTMLInputElement){
+      if(input.disabled||input.readOnly)return;
+      const wrapper=input.closest('[data-pixel-number]');
+      for(const button of wrapper?.querySelectorAll<HTMLButtonElement>('button[data-step]')??[]){
+        button.disabled=button.dataset.step==='-1' ? !!input.min&&input.valueAsNumber<=Number(input.min) : !!input.max&&input.valueAsNumber>=Number(input.max);
+      }
+    }
+  }
+  if (!customElements.get('pixel-ui-study')) customElements.define('pixel-ui-study',PixelUiStudy);
+</script>
