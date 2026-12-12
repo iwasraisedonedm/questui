@@ -202,7 +202,7 @@ for (const { id, reference, registryUrl, screenshot } of srcl) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/srcl/' + id + '.astro' && content.trim()), id);
 }
 const termcn = items(byCategory.get('termcn'));
-assert.equal(termcn.length, 129);
+assert.equal(termcn.length, 228);
 assert.equal(new Set(termcnRecipes.map(({ source }) => source)).size, 228);
 equalIds(termcn.map(({ id }) => id), termcnRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('termcn-')).map(({ name }) => name), termcnRecipes.map(({ resource }) => resource));
@@ -267,8 +267,8 @@ for (const { id, reference, registryUrl, screenshot } of chartGallery) {
   assert.ok(manifest.files.some(({ target, content }) => target === 'src/components/tui/chart-gallery/' + id + '.astro' && content.trim()), id);
 }
 const elements = items(byCategory.get('elements'));
-assert.equal(elements.length, 185);
-assert.equal(new Set(elementsRecipes.map(({ source }) => source)).size, 185);
+assert.equal(elements.length, 367);
+assert.equal(new Set(elementsRecipes.map(({ source }) => source)).size, 367);
 equalIds(elements.map(({ id }) => id), elementsRecipes.map(({ slug }) => slug));
 equalIds(registry.items.filter(({ name }) => name.startsWith('elements-')).map(({ name }) => name), elementsRecipes.map(({ resource }) => resource));
 for (const { id, reference, registryUrl, screenshot } of elements) {
@@ -321,7 +321,7 @@ for (const { slug, resource } of termcnFeedback) {
   assert.equal(example?.screenshot, '/catalog-visuals/termcn/' + slug + '.webp');
 }
 const completedExamples = termcnRecipes.filter(({ section }) => ['Style examples','Dither chart examples','Control examples'].includes(section));
-assert.equal(completedExamples.length,49);
+assert.equal(completedExamples.length,148);
 assert.equal(termcnCoverage.examples.filter(({ registry, screenshot }) => registry && screenshot).length,172);
 for (const {slug,resource} of completedExamples) {
   const example = termcnCoverage.examples.find(({id}) => id === slug);
