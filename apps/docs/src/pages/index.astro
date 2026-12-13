@@ -1,88 +1,13 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { Alert, Badge, Button, Card, Checkbox, Input, Progress, Separator, Spinner, Textarea } from 'questui';
-import { registryComponents } from '../lib/registry-components';
-import tokens from '../../../../packages/ui/src/design-tokens.json';
-const componentNames = [`${registryComponents.length} Astro components`, '11 form controls', 'native semantic elements', `${tokens.themes.length} theme presets`];
+import WidgetAtlasIndex from 'questui/components/monochrome/WidgetAtlasIndex.astro';
 ---
 
-<SiteLayout title="A terminal UI kit for Astro">
-  <div class="min-h-screen bg-terminal-bg">
-    <header class="border-b border-terminal-line">
-      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-        <a href="#top" class="flex items-center gap-3 text-sm font-bold tracking-tight text-terminal-fg"><span aria-hidden="true" class="grid size-8 place-items-center border border-terminal-accent text-terminal-accent">&gt;_</span><span>ques<span class="text-terminal-accent">TUI</span></span></a>
-        <nav aria-label="Main navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-terminal-muted"><a class="hover:text-terminal-accent" href="/catalog/">UI catalog</a><a class="hover:text-terminal-accent" href="/components/browse/">Components</a><a href="/design-system/" class="hover:text-terminal-accent">Design system</a><a class="hover:text-terminal-accent" href="/blocks/">Blocks</a><a class="hover:text-terminal-accent" href="/flagships/">Examples</a><a class="hover:text-terminal-accent" href="/starters/">Starters</a><a class="hover:text-terminal-accent" href="/pages/">Pages</a><a class="hover:text-terminal-accent" href="/operations/">Operations example</a><a class="hover:text-terminal-accent" href="#install">Install</a><a class="hidden hover:text-terminal-accent sm:inline" href="/r/registry.json">Registry</a></nav>
-      </div>
-    </header>
-
-    <main id="top" class="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
-      <section class="grid gap-10 border-b border-terminal-line py-16 sm:py-24 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-        <div>
-          <p class="mb-5 flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-terminal-accent"><span aria-hidden="true" class="size-2 bg-terminal-accent"></span>Astro-native · Tailwind CSS v4</p>
-          <h1 id="main-content" tabindex="-1" class="max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight text-terminal-fg sm:text-6xl">Interfaces with a <span class="text-terminal-accent">terminal signal.</span></h1>
-          <p class="mt-6 max-w-2xl text-sm leading-7 text-terminal-muted sm:text-base">A growing component framework for crisp, accessible terminal-inspired web interfaces. Astro components stay server-rendered; browser-native controls handle the rest.</p>
-          <div class="mt-8 flex flex-wrap gap-3"><Button href="/components/browse/">Explore all {registryComponents.length} components</Button><Button variant="outline" href="/flagships/">See composed examples</Button></div>
-        </div>
-        <Card title="runtime / overview" class="self-end">
-          <div class="space-y-3 font-mono text-xs sm:text-sm"><p><span class="text-terminal-muted">$</span> pnpm tui search button</p><p><span class="text-terminal-success">✓</span> astro components ready</p><p><span class="text-terminal-success">✓</span> tailwind v4 theme loaded</p><p><span class="text-terminal-success">✓</span> client framework: none</p><div class="border-t border-terminal-line pt-3 text-terminal-muted">{registryComponents.length} components <span class="float-right text-terminal-accent">v0.2.0</span></div></div>
-        </Card>
-      </section>
-
-      <section id="components" class="scroll-mt-8 py-14 sm:py-20" aria-labelledby="components-title">
-        <div class="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p class="mb-2 text-xs uppercase tracking-[0.18em] text-terminal-muted">01 / component index</p><h2 id="components-title" class="text-2xl font-semibold tracking-tight sm:text-3xl">The core kit</h2></div><p class="text-xs text-terminal-muted">Semantic HTML, compact utilities.</p></div>
-        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <Card title="Actions / button" class="min-h-48"><div class="flex flex-wrap gap-2"><Button>Run command</Button><Button variant="outline">Cancel</Button><Button variant="quiet" size="sm">Details</Button><Button variant="danger">Delete</Button><Button disabled>Unavailable</Button></div></Card>
-          <Card title="Forms / input" class="min-h-48"><label for="handle" class="mb-2 block text-xs text-terminal-muted">Operator handle</label><Input id="handle" name="handle" placeholder="quest@local" /><p class="mt-2 text-xs text-terminal-muted">Use a name that identifies your session.</p></Card>
-          <Card title="Forms / textarea" class="min-h-48"><label for="command-notes" class="mb-2 block text-xs text-terminal-muted">Command notes</label><Textarea id="command-notes" name="notes" rows={3} placeholder="Add context for the next operator…" /></Card>
-          <Card title="Forms / checkbox" class="min-h-48"><div class="space-y-3"><Checkbox name="persist" value="yes" label="Keep session active" checked /><Checkbox name="notify" value="yes"><span>Notify on <span class="text-terminal-accent">completion</span></span></Checkbox><Checkbox disabled label="Managed by policy" /></div></Card>
-          <Card title="Status / badge" class="min-h-48"><div class="flex flex-wrap gap-2"><Badge>standby</Badge><Badge tone="accent">live</Badge><Badge tone="success">healthy</Badge><Badge tone="warning">degraded</Badge><Badge tone="danger">offline</Badge></div></Card>
-          <Card title="Feedback / alert" class="min-h-48"><div class="space-y-3"><Alert>Update available. Review the change log before applying.</Alert><Alert tone="success">Backup completed successfully.</Alert><Alert tone="warning">Connection is using a fallback region.</Alert></div></Card>
-          <Card title="Layout / separator" class="min-h-48"><p class="text-sm">Primary output from the current task.</p><Separator label="system message" class="my-5" /><p class="text-sm text-terminal-muted">Separators also divide content without a label.</p><Separator class="my-4" /></Card>
-          <Card title="Feedback / spinner" class="min-h-48"><div class="flex items-center gap-5"><Spinner size="sm" label="Loading compact view" /><Spinner label="Indexing files" /><Spinner size="lg" label="Waiting" /></div><p class="mt-5 text-xs text-terminal-muted">Motion stops when reduced motion is enabled.</p></Card>
-          <Card title="Feedback / progress" class="min-h-48"><div class="mb-3 flex justify-between text-xs"><span>Indexing workspace</span><span class="text-terminal-accent">68%</span></div><Progress value={68} label="Workspace indexing" /><div class="mb-3 mt-7 flex justify-between text-xs"><span>Waiting for response</span><span class="text-terminal-muted">indeterminate</span></div><Progress label="Waiting for response" /></Card>
-          <Card title="Themes / scoped tokens" class="min-h-48"><div class="grid gap-2 sm:grid-cols-3">{tokens.themes.map(theme => <div data-tui-theme={theme} class="border border-terminal-line bg-terminal-bg p-3 text-xs"><span class="text-terminal-accent">{theme}</span><br />{tokens.palettes[theme as keyof typeof tokens.palettes].bg}</div>)}</div></Card>
-        </div>
-        <p class="mt-6 text-xs text-terminal-muted">{componentNames.join(' · ')}</p>
-      </section>
-
-      <section id="install" class="scroll-mt-8 border-t border-terminal-line py-14 sm:py-20" aria-labelledby="install-title">
-        <div class="grid min-w-0 gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-          <div class="min-w-0"><p class="mb-2 text-xs uppercase tracking-[0.18em] text-terminal-muted">02 / quick start</p><h2 id="install-title" class="text-2xl font-semibold tracking-tight sm:text-3xl">Add the kit to Astro.</h2><p class="mt-4 max-w-md text-sm leading-6 text-terminal-muted">Build a tarball from a pinned provider checkout, then add it to your Astro project. The package is not published to npm.</p></div>
-          <div class="min-w-0 border border-terminal-line bg-terminal-panel p-4 sm:p-6"><pre class="max-w-full overflow-x-auto text-xs leading-6 text-terminal-fg sm:text-sm"><code>{`# Provider checkout, pinned to a reviewed commit
-pnpm install --frozen-lockfile
-pnpm --filter questui build
-mkdir -p /tmp/questui-artifacts
-pnpm --dir packages/ui pack --pack-destination /tmp/questui-artifacts
-
-# Astro consumer
-pnpm add /tmp/questui-artifacts/questui-0.2.0.tgz
-
-/* global.css */
-@import 'tailwindcss';
-@import 'questui/styles.css';
-
----
-import { Button, Card } from 'questui';
----
-<Card title="System status">
-  <p>All services operational.</p>
-  <Button>Open console</Button>
-</Card>`}</code></pre></div>
-        </div>
-        <div class="mt-6 border border-terminal-line bg-terminal-panel p-4 sm:p-6"><p class="mb-3 text-xs uppercase tracking-[0.16em] text-terminal-muted">Copy-paste registry</p><p class="max-w-3xl text-sm leading-6 text-terminal-muted">Add the registry to shadcn CLI configuration to install only the components you need. First install the theme, import it into your global stylesheet, then add components.</p><pre class="mt-4 overflow-x-auto text-xs leading-6 text-terminal-fg"><code>{`{
-  "registries": {
-    "@questui": "https://YOUR_SITE_DOMAIN/r/{name}.json"
-  }
-}
-
-pnpm dlx shadcn@latest add @questui/theme
-/* global.css */
-@import 'tailwindcss';
-@import './styles/tui-theme.css';
-pnpm dlx shadcn@latest add @questui/button`}</code></pre></div>
-      </section>
-    </main>
-
-    <footer class="border-t border-terminal-line"><div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 text-xs text-terminal-muted sm:flex-row sm:items-center sm:justify-between sm:px-8"><span>quesTUI <span class="text-terminal-accent">/</span> Astro + Tailwind CSS v4</span><span>Core foundations · <a href="/r/registry.json" class="underline decoration-terminal-line underline-offset-4 hover:text-terminal-accent">Registry index</a></span></div></footer>
-  </div>
+<SiteLayout
+  title="180 Diagram Atlas"
+  description="Browse 180 copyable Astro diagrams, charts, service visuals, and mini dashboards."
+  siteThemes
+  paletteControl={false}
+>
+  <WidgetAtlasIndex basePath="/widgets/monochrome-atlas" homeHref="/" />
 </SiteLayout>
