@@ -4,7 +4,7 @@ const rules = {
   'arbitrary-spacing': ['warning', 'Use shared spacing or density tokens.'],
   'empty-control': ['warning', 'Provide visible text or an accessible name and check it in a browser.'],
   'hidden-focus': ['warning', 'Keep decorative aria-hidden content out of the tab order.'],
-  'empty-state': ['warning', 'Expose an understandable status or state message.'],
+  'empty-state': ['warning', 'An exposed alert must include an understandable message. Empty status regions may be populated by an interaction.'],
   'frame-recipe': [
     'error',
     'Restore the canonical 6px double workspace, 1.5px single region and 1px single widget recipes.',
@@ -54,55 +54,7 @@ const exceptions = [
     when: /class="tui-frame tui-flow bg-terminal-bg p-\[var\(--tui-density-pad\)\]" data-playground-preview/,
     reason: 'Uses the canonical density padding token, not a literal spacing value.',
   },
-  {
-    path: 'apps/docs/src/pages/playground/[component].astro',
-    rule: 'empty-state',
-    value: '<p class="tui-type-meta" data-playground-copy-status role="status"></p>',
-    count: 1,
-    when: /<p class="tui-type-meta" data-playground-copy-status role="status"><\/p>/,
-    reason: 'The copy announcement is intentionally silent until the user triggers copying.',
-  },
-  {
-    path: 'apps/docs/src/components/operations/OperationsConsole.astro',
-    rule: 'empty-state',
-    value: '<p class="sr-only" role="status" data-selection-status></p>',
-    count: 1,
-    when: /<p class="sr-only" role="status" data-selection-status><\/p>/,
-    reason: 'Announces updated service details on selection; it starts silent by design.',
-  },
-  {
-    path: 'apps/docs/src/components/operations/OperationsConsole.astro',
-    rule: 'empty-state',
-    value: '<p role="status" data-action-status></p>',
-    count: 1,
-    when: /<p role="status" data-action-status><\/p>/,
-    reason: 'Announces the result of an explicit simulation; it starts silent before any action.',
-  },
 ];
-for (const [name, value] of [
-  ['CodeBlock.astro', '<span class="sr-only" role="status" aria-live="polite" data-tui-copy-status></span>'],
-  ['CodeSnippet.astro', '<p role="status" class="px-2 text-xs text-terminal-muted"></p>'],
-  [
-    'ComboBox.astro',
-    '<p class="tui-combobox__empty" role="status" aria-live="polite" data-tui-combobox-empty hidden></p>',
-  ],
-  ['Autocomplete.astro', '<span class="sr-only" data-suggest-status role="status"></span>'],
-  ['Carousel.astro', '<span class="tui-carousel-announcement" role="status" data-status></span>'],
-  ['CommandPalette.astro', '<p role="status" data-status class="tui-nav-muted"></p>'],
-  ['DateRangePicker.astro', '<p data-range-status role="status" class="mt-1 text-xs text-terminal-danger"></p>'],
-  ['Dropzone.astro', '<p role="status" class="mt-2 text-xs text-terminal-muted"></p>'],
-  ['NotificationCenter.astro', '<p data-status role="status" class="sr-only"></p>'],
-  ['ToastStack.astro', '<p role="status" class="sr-only" data-toast-stack-status></p>'],
-  ['TimeRangePicker.astro', '<p data-range-status role="status" class="mt-1 text-xs text-terminal-danger"></p>'],
-])
-  exceptions.push({
-    path: 'packages/ui/src/components/' + name,
-    rule: 'empty-state',
-    value,
-    count: 1,
-    when: { test: (line) => line.includes(value) },
-    reason: 'This live region is intentionally silent until its interaction or empty state is reached.',
-  });
 
 function add(source, path, rule, offset, value, fix) {
   const line = source.slice(0, offset).split('\n').length;
@@ -180,7 +132,7 @@ export function scanDesignSource(path, original, squareTokens = new Set(), allow
       note('hidden-focus', m.index, m[0]);
   }
   for (const m of source.matchAll(
-    /<([a-z][\w-]*)\b([^<>{}]*\brole\s*=\s*["'](?:alert|status)["'][^<>{}]*)>\s*<\/\1>/gi,
+    /<([a-z][\w-]*)\b([^<>{}]*\brole\s*=\s*["']alert["'][^<>{}]*)>\s*<\/\1>/gi,
   )) {
     if (!/\b(?:id|aria-label|aria-labelledby)\s*=/.test(m[2])) note('empty-state', m.index, m[0]);
   }
