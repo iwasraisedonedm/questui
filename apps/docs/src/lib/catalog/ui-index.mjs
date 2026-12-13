@@ -25,6 +25,7 @@ import { applicationStarters } from '../../../../../templates/application-catalo
 import { pageGroups } from '../../../../../templates/publication/catalog.mjs';
 import { catalogFamilies } from '../catalog-families.mjs';
 import { illustrationPlateRegistry } from '../registry-illustration-plates.mjs';
+import { catalogCollections } from './collections.mjs';
 
 const sections = new Map(catalogFamilies.map(({ id, label }) => [id, label]));
 const diagramTypes = new Map(diagramAtlas.map(({ slug, type }) => [slug, type]));
@@ -174,7 +175,7 @@ export const typeuiEntries = typeuiTerminal.map(({slug, title, category, source,
   };
 });
 
-export const uiDirectories = [
+const directorySources = [
   directory(
     'components',
     'Components',
@@ -524,6 +525,28 @@ export const uiDirectories = [
     })),
   ),
 ];
+
+const collectionFor = new Map(
+  catalogCollections.flatMap((collection) => collection.directories.map((id) => [id, collection])),
+);
+if (collectionFor.size !== directorySources.length || directorySources.some(({ id }) => !collectionFor.has(id)))
+  throw Error('Every UI catalog directory must belong to exactly one collection.');
+
+export const uiDirectories = directorySources.map((directory) => {
+  const collection = collectionFor.get(directory.id);
+  return { ...directory, collectionId: collection.id, collectionTitle: collection.title };
+});
+
+export const uiCollections = catalogCollections.map(({ directories: ids, ...collection }) => {
+  const directories = ids.map((id) => uiDirectories.find((directory) => directory.id === id));
+  if (directories.some((directory) => !directory)) throw Error('Unknown catalog directory in ' + collection.id);
+  return {
+    ...collection,
+    count: directories.reduce((total, directory) => total + directory.count, 0),
+    directoryCount: directories.length,
+    directories: directories.map(({ id, title, description, gallery, count, screenshotCount, copyCount }) => ({ id, title, description, gallery, count, screenshotCount, copyCount })),
+  };
+});
 
 // Cross-type homonyms remain independently classified, but can be compared by name.
 export const sharedNames = [

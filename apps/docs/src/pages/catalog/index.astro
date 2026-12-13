@@ -1,7 +1,7 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import CatalogSearch from '../../components/catalog/CatalogSearch.astro';
-import { sharedNames, uiDirectories } from '../../lib/catalog/ui-index.mjs';
+import { sharedNames, uiCollections } from '../../lib/catalog/ui-index.mjs';
 ---
 <SiteLayout title="UI catalog" description="Browse the TUI library by asset type, name and variation.">
   <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
@@ -17,13 +17,13 @@ import { sharedNames, uiDirectories } from '../../lib/catalog/ui-index.mjs';
       <h1 class="tui-type-page">UI catalog</h1>
       <p>Browse components, blocks, widgets, pages, charts, and diagrams. Open the preview, see the screenshot, or copy the Astro source.</p>
     </header>
-    <CatalogSearch categories={uiDirectories.map(({id,title})=>({id,title}))} />
+    <CatalogSearch categories={uiCollections.map(({id,title})=>({id,title}))} />
     <ul role="list" class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
-      {uiDirectories.map(({id, title, count, description, screenshotCount, copyCount})=>(
+      {uiCollections.map(({id, title, description, count, directoryCount})=>(
         <li class="tui-widget">
-          <div class="tui-widget-header"><h2><a class="text-terminal-accent underline" href={`/catalog/${id}/`}>{title}</a></h2></div>
+          <div class="tui-widget-header"><h2><a class="text-terminal-accent underline" href={`/catalog/collection/${id}/`}>{title}</a></h2></div>
           <div class="tui-widget-body"><p>{description}</p></div>
-          <div class="tui-widget-footer">{count} entries · {screenshotCount} screenshots · {copyCount} code resources</div>
+          <div class="tui-widget-footer">{directoryCount} categories · {count} entries</div>
         </li>
       ))}
     </ul>

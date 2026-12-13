@@ -23,8 +23,8 @@ const { categories } = Astro.props;
 
 <script>
 type Item = { id: string; title: string; preview: string; screenshot?: string; registryUrl?: string; codeUrl?: string };
-type Directory = { id: string; title: string; sections: {label:string; families:{name:string; items:Item[]}[]}[] };
-type Entry = Item & { category: string; categoryTitle: string; key: string; search: string };
+type Directory = { id: string; title: string; collectionId:string; collectionTitle:string; sections: {label:string; families:{name:string; items:Item[]}[]}[] };
+type Entry = Item & { category: string; categoryTitle: string; directoryId:string; directoryTitle:string; key: string; search: string };
 
 const terms = (value: string) => value.replace(/([a-z\d])([A-Z])/g, '$1 $2').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const validSlug = (value:string) => /^[a-z0-9][a-z0-9-]*$/i.test(value);
@@ -104,7 +104,7 @@ class TuiCatalogSearch extends HTMLElement {
       const {directories} = await response.json() as {directories: Directory[]};
       return directories.flatMap((directory) => directory.sections.flatMap((section) => section.families.flatMap((family) => family.items
         .filter((item) => validSlug(item.id) && validSlug(directory.id) && safeLink(item.preview))
-        .map((item) => ({...item,category:directory.id,categoryTitle:directory.title,key:terms(item.title),search:terms([item.title,item.id,family.name,section.label,directory.title].join(' '))})))));
+        .map((item) => ({...item,category:directory.collectionId,categoryTitle:directory.collectionTitle,directoryId:directory.id,directoryTitle:directory.title,key:terms(item.title),search:terms([item.title,item.id,family.name,section.label,directory.title,directory.collectionTitle].join(' '))})))));
     }).catch((error) => { this.index = undefined; throw error; });
     return this.index;
   }
@@ -138,8 +138,11 @@ class TuiCatalogSearch extends HTMLElement {
       links.append(screenshot);
       card.append(image);
     }
-    if (item.codeUrl || item.registryUrl) links.append(link('Code',`/catalog/${item.category}/#code-${item.id}`,'Copy code for '+item.title));
-    card.append(category,title,links);
+    if (item.codeUrl || item.registryUrl) links.append(link('Code',`/catalog/${item.directoryId}/#code-${item.id}`,'Copy code for '+item.title));
+    const source = document.createElement('span');
+    source.className = 'tui-type-meta';
+    source.textContent = item.directoryTitle;
+    card.append(category,source,title,links);
     return card;
   }
 }
