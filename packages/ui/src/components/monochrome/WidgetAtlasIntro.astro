@@ -9,23 +9,43 @@ interface Props {
 
 const { currentPlate, basePath, titleId } = Astro.props;
 const normalizedBasePath = basePath.replace(/\/+$/, "");
+type PlateGroup = { title: string; plates: typeof widgetPlates };
+const plateGroups = widgetPlates.reduce<PlateGroup[]>((groups, plate) => {
+  let group = groups.find((item) => item.title === plate.category);
+  if (!group) {
+    group = { title: plate.category, plates: [] };
+    groups.push(group);
+  }
+  group.plates.push(plate);
+  return groups;
+}, []);
 ---
 
 <section class="widget-intro" aria-labelledby={titleId}>
   <span class="eyebrow">QUESTUI / WIDGET ATLAS</span>
   <h1 id={titleId}>Composite systems, in context.</h1>
   <p>One hundred eighty larger interface studies built from status blocks, telemetry, charts, mini dashboards, and service-specific diagrams.</p>
-  <nav class="sheet-nav" aria-label="Widget plates">
-    {widgetPlates.map((plate) => {
-      const paddedNumber = String(plate.number).padStart(2, "0");
-      return (
-        <a
-          href={`${normalizedBasePath}/${paddedNumber}/`}
-          aria-current={plate.number === currentPlate ? "page" : undefined}
-        >
-          {paddedNumber} {plate.title}
-        </a>
-      );
-    })}
+  <nav class="sheet-nav" aria-label="Widget plate categories">
+    {plateGroups.map((group) => (
+      <details class="sheet-nav-group" open={group.plates.some((plate) => plate.number === currentPlate)}>
+        <summary>
+          <span>{group.title}</span>
+          <span class="sheet-nav-count">{String(group.plates.length).padStart(2, "0")} PLATES</span>
+        </summary>
+        <div class="sheet-nav-plates">
+          {group.plates.map((plate) => {
+            const paddedNumber = String(plate.number).padStart(2, "0");
+            return (
+              <a
+                href={`${normalizedBasePath}/${paddedNumber}/`}
+                aria-current={plate.number === currentPlate ? "page" : undefined}
+              >
+                {paddedNumber} {plate.title}
+              </a>
+            );
+          })}
+        </div>
+      </details>
+    ))}
   </nav>
 </section>
