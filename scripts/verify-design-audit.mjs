@@ -14,6 +14,7 @@ const valid = [
   '<button class="rounded-none bg-terminal-panel">Ready</button>',
   '<button aria-label="Close"></button>',
   '<p role="status">No readings</p>',
+  '<p role="status"></p>',
   '<i aria-hidden="true" tabindex="-1">●</i>',
   '<style>.card { border-radius: var(--tui-test-radius); }</style>',
 ].join('\n');
@@ -22,7 +23,7 @@ assert.deepEqual(scanDesignSource(file, valid, tokens), []);
 const drift = [
   '<button class="rounded-md bg-[#112233] p-[7px]"></button>',
   '<i aria-hidden="true" tabindex="0">●</i>',
-  '<p role="status"></p>',
+  '<p role="alert"></p>',
   '<div data-class="rounded" class:list={["sm:rounded-lg"]}>end</div>',
   '<style>.card { border-start-start-radius: 3px; color: #bbb; }</style>',
 ].join('\n');
