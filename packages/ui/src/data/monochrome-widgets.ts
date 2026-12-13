@@ -38,8 +38,8 @@ export const widgets: WidgetDefinition[] = [
        ┌─────────┤ ingress  ├─────────┐
        │         └────┬─────┘         │
 ┌──────▼─────┐   ┌────▼──────┐   ┌────▼─────┐
-│ edge / iad │◄─►│ core / ord│◄─►│ data / sfo│
-│  4 pods    │   │  8 pods   │   │  6 pods   │
+│ edge / iad │◄─►│ core / ord│◄─►│ data/sfo │
+│  4 pods    │   │  8 pods   │   │  6 pods  │
 └──────┬─────┘   └────┬──────┘   └────┬─────┘
        └───────────────┴────────────────┘
          <span class="accent">mTLS ENFORCED · 0 POLICY DRIFT</span>`,
@@ -50,13 +50,13 @@ export const widgets: WidgetDefinition[] = [
     kind: "ROLLOUT",
     foot: ["RELEASE rel-2026.14", "RING 02 / 04"],
     art: `┌─ RELEASE RINGS ─────────────────────┐
-│ <span class="accent">●</span> R0 / INTERNAL    12 nodes   100%      │
-│ <span class="accent">●</span> R1 / CANARY      48 nodes   100%      │
-│ <span class="warn">◉</span> R2 / REGIONAL   240 nodes    62%      │
-│ <span class="dim">○</span> R3 / GLOBAL    1,920 nodes   queued     │
+│ <span class="accent">●</span> R0 / INTERNAL  12 nodes  100%     │
+│ <span class="accent">●</span> R1 / CANARY    48 nodes  100%     │
+│ <span class="warn">◉</span> R2 / REGIONAL 240 nodes   62%     │
+│ <span class="dim">○</span> R3 / GLOBAL 1,920 nodes queued    │
 ├─────────────────────────────────────┤
-│ ERROR BUDGET <span class="accent">████████░░</span> 82% REMAIN │
-│ GATE: P99 < 250ms · 5m soak          │
+│ ERROR BUDGET <span class="accent">████████░░</span> 82% REMAIN  │
+│ GATE: P99 < 250ms · 5m soak         │
 └─────────────────────────────────────┘`,
   },
   {
@@ -65,12 +65,12 @@ export const widgets: WidgetDefinition[] = [
     kind: "INCIDENT",
     foot: ["SEV-2 / API DEGRADED", "OPEN 00:18:42"],
     art: `┌─ INC-2841 / PAYMENT LATENCY ────────┐
-│ LEAD       m.chen      <span class="accent">● ACTIVE</span>          │
-│ COMMS      s.owens     <span class="accent">● ACTIVE</span>          │
-│ OPS        r.patel     <span class="warn">◉ MITIGATING</span>       │
+│ LEAD    m.chen  <span class="accent">● ACTIVE</span>            │
+│ COMMS   s.owens <span class="accent">● ACTIVE</span>            │
+│ OPS     r.patel <span class="warn">◉ MITIGATING</span>        │
 ├─────────────────────────────────────┤
 │ 14:02 detect ── 14:06 page ── 14:11 │
-│ 14:14 pool scaled +4       [verified]│
+│ 14:14 pool scaled +4 [verified]     │
 ├─────────────────────────────────────┤
 │ IMPACT 3.2% CHECKOUTS · US-EAST     │
 └─────────────────────────────────────┘`,
@@ -85,9 +85,9 @@ export const widgets: WidgetDefinition[] = [
 │ x-region   us-west-2                 │
 │ x-trace    tr_7A91F0                 │
 ├─ ROUTE ──────────────────────────────┤
-│ gateway → auth → model-router → gpu-4 │
+│ gateway → auth → model-router → gpu-4│
 ├─ RESPONSE ───────────────────────────┤
-│ status 200     bytes 1,248            │
+│ status 200     bytes 1,248           │
 │ tokens 384     cache HIT <span class="accent">✓</span>           │
 └──────────────────────────────────────┘`,
   },
@@ -113,14 +113,14 @@ export const widgets: WidgetDefinition[] = [
     kind: "MEMORY",
     foot: ["HEAP 2.0 GIB", "FRAGMENTATION 4.8%"],
     art: `0x0000  ┌──────────────────────────┐
-        │ text / rodata      128 MB │  <span class="dim">R-X</span>
+        │ text / rodata     128 MB │  <span class="dim">R-X</span>
 0x2000  ├──────────────────────────┤
-        │ heap / active      1.2 GB │  <span class="accent">RW-</span>
-        │ heap / reserved    512 MB │  <span class="warn">░░░</span>
+        │ heap / active     1.2 GB │  <span class="accent">RW-</span>
+        │ heap / reserved   512 MB │  <span class="warn">░░░</span>
 0xA000  ├──────────────────────────┤
-        │ mmap / cache       160 MB │  <span class="dim">R--</span>
+        │ mmap / cache      160 MB │  <span class="dim">R--</span>
 0xD000  ├──────────────────────────┤
-        │ stack / worker-04   16 MB │  <span class="accent">RW-</span>
+        │ stack / worker-04  16 MB │  <span class="accent">RW-</span>
 0xFFFF  └──────────────────────────┘
         COMMIT 1.54 / 2.00 GB (77%)`,
   },
@@ -160,13 +160,13 @@ CACHE     ▃   ▃   ▄   ▂   ▃   ▄   ▃   ▂
     foot: ["TERM 1842", "QUORUM 5 / 7"],
     art: `              ┌─────────────┐
               │ node-03     │
-              │ <span class="accent">LEADER · L184</span> │
+              │ LEADER 184  │
               └──────┬──────┘
          ┌───────────┼───────────┐
          ▼           ▼           ▼
     ┌─────────┐ ┌─────────┐ ┌─────────┐
     │ node-01 │ │ node-05 │ │ node-06 │
-    │ commit  │ │ commit  │ │ <span class="warn">lag 2</span>  │
+    │ commit  │ │ commit  │ │ <span class="warn">lag 2</span>   │
     └─────────┘ └─────────┘ └─────────┘
        9128        9128        9126
   <span class="accent">COMMIT INDEX 9128 / APPENDS STABLE</span>`,
@@ -197,7 +197,7 @@ ORIGIN / PHX ── service mesh ──── <span class="accent">✓</span>
     foot: ["MODEL M-7B-Q4", "TOTAL 118 MS"],
     art: `┌────────────┐   ┌─────────────┐
 │ REQUEST    │──▶│ TOKENIZE     │  4ms
-│ 1.2 KB     │   │ 384 tokens   │
+│ 1.2 KB     │   │ 384 tokens  │
 └────────────┘   └──────┬──────┘
                         ▼
 ┌────────────┐   ┌─────────────┐
@@ -270,7 +270,7 @@ queue      <span class="accent">▣ A</span> <span class="accent">▣ B</span> <
                 │ EK / AK     │          │
                 └─────────────┘          ▼
                                ┌────────────────┐
-                               │ <span class="accent">TRUSTED IDENTITY</span> │
+                               │TRUSTED IDENTITY│
                                │ spiffe://prod  │
                                └────────────────┘
                  <span class="accent">SIG VALID · POLICY PASS</span>`,
@@ -285,7 +285,7 @@ queue      <span class="accent">▣ A</span> <span class="accent">▣ B</span> <
                         │         │
              ┌──────────▼─┐   ┌───▼────────┐
              │ worker-01  │   │ worker-02  │
-             │ q=02  <span class="accent">●</span>  │   │ q=04  <span class="accent">●</span>  │
+             │ q=02  <span class="accent">●</span>    │   │ q=04  <span class="accent">●</span>    │
              └─────┬──────┘   └─────┬──────┘
                    └──────┬─────────┘
                     <span class="warn">worker-03 / draining</span>
@@ -555,7 +555,7 @@ rate in  4.8k msg/s   rate out 4.6k msg/s
                  ▼             ▼
         ┌─────────────┐ ┌─────────────┐
         │ ord / 12ms  │ │ sfo / 840ms │
-        │ <span class="accent">replay ok</span>  │ │ <span class="warn">lagging</span>   │
+        │ <span class="accent">replay ok</span>   │ │ <span class="warn">lagging</span>     │
         └─────────────┘ └─────────────┘
             WAL retained 24h · slots 3 / 4`,
   },
@@ -638,7 +638,7 @@ drift source: console change / actor ops-17`,
     art: `             PRIMARY                 SECONDARY
          ┌────────────┐          ┌────────────┐
          │ us-east-1  │─────────▶│ us-west-2  │
-         │ <span class="accent">serving 70%</span>│  repl 80ms│ <span class="accent">warm 30%</span>│
+         │ serving 70%│repl 80ms │ warm 30%   │
          └──────┬─────┘          └──────┬─────┘
                 │ health <span class="accent">OK</span>              │ ready <span class="accent">OK</span>
                 └──────────┬────────────┘
