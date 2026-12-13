@@ -1,0 +1,16 @@
+---
+import Frame from '../../../components/flagships/FlagshipFrame.astro';
+import WidgetAtlasPage from 'questui/components/monochrome/WidgetAtlasPage.astro';
+
+export function getStaticPaths() {
+  return Array.from({ length: 36 }, (_, index) => ({
+    params: { plate: String(index + 1).padStart(2, '0') },
+  }));
+}
+
+const plateNumber = Astro.params.plate;
+---
+
+<Frame title={`Monochrome diagram atlas — Plate ${plateNumber}`} regionTitle="Atlas plate" description={`Browse the five static Astro diagrams on plate ${plateNumber}.`}>
+  <WidgetAtlasPage plate={Number(plateNumber)} basePath="/widgets/monochrome-atlas" homeHref="/" />
+</Frame>

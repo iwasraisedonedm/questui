@@ -56,6 +56,8 @@ Contributors: keep rules for these four components in the annotated ranges in `s
 
 ## Use
 
+The docs site includes a [180 diagram atlas](https://questui-git-main-questiclessss.vercel.app/widgets/monochrome-atlas/) with 36 plates and copyable Astro usage.
+
 ```astro
 ---
 import { Button, Card } from 'questui';

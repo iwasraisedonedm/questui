@@ -1,0 +1,69 @@
+---
+interface Props {
+  id: number;
+}
+
+const { id } = Astro.props;
+const code = `import WidgetDiagram from "questui/components/monochrome/WidgetDiagram.astro";\n\n<WidgetDiagram id={${id}} />\n`;
+---
+
+<span class="widget-code-copy">
+  <button
+    class="widget-copy-button"
+    type="button"
+    data-copy-text={code}
+    aria-label={`Copy Astro usage for diagram ${id}`}
+  >
+    COPY ASTRO
+  </button>
+  <span class="widget-copy-status sr-only" role="status" aria-live="polite">Ready to copy Astro usage.</span>
+</span>
+
+<script>
+  const fallbackCopy = (text: string) => {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.append(textarea);
+    textarea.select();
+    const copied = document.execCommand("copy");
+    textarea.remove();
+    return copied;
+  };
+
+  document.addEventListener("click", async (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const button = target.closest<HTMLButtonElement>(".widget-copy-button");
+    if (!button) return;
+
+    const status = button.nextElementSibling;
+    const text = button.dataset.copyText;
+    if (!text) return;
+
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) copied = fallbackCopy(text);
+    if (copied) {
+      if (status) status.textContent = "COPIED";
+      button.dataset.copyState = "copied";
+      window.setTimeout(() => {
+        if (status) status.textContent = "";
+        delete button.dataset.copyState;
+      }, 1800);
+    } else {
+      if (status) status.textContent = `COPY FAILED — ${text}`;
+    }
+  });
+</script>

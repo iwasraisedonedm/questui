@@ -1,0 +1,601 @@
+/* Optional visual tokens and styles for QuestUI's monochrome diagram set. */
+/* Astro can emit component-scoped styles before page-level imports. Keeping this
+   namespaced bundle in utilities ensures Tailwind's later base reset cannot
+   erase the atlas layout while later host utilities still take precedence. */
+@layer utilities {
+  .questui-monochrome {
+    --mono-bg: var(--tui-bg);
+    --mono-panel: var(--tui-panel);
+    --mono-panel-raised: var(--tui-raised);
+    --mono-panel-hover: var(--tui-accent-strong);
+    --mono-fg: var(--tui-fg);
+    --mono-muted: var(--tui-muted);
+    --mono-dim: var(--tui-muted);
+    --mono-line: var(--tui-line);
+    --mono-line-strong: var(--tui-control-line);
+    --mono-accent: var(--tui-accent);
+    --mono-positive: var(--tui-success);
+    --mono-warning: var(--tui-warning);
+    --mono-negative: var(--tui-danger);
+    --mono-font: var(--tui-font-mono);
+    --mono-space: 4px;
+    --mono-radius: 0px;
+    --mono-radius-lg: 0px;
+    box-sizing: border-box;
+    color: var(--mono-fg);
+    color-scheme: dark;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .questui-monochrome *,
+  .questui-monochrome *::before,
+  .questui-monochrome *::after {
+    box-sizing: border-box;
+  }
+
+  .questui-monochrome--atlas {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    background: var(--mono-bg);
+  }
+
+  .questui-monochrome--atlas::before {
+    position: fixed;
+    z-index: 5;
+    inset: 0;
+    pointer-events: none;
+    background: var(--mono-line);
+    content: "";
+    opacity: 0.12;
+    mix-blend-mode: soft-light;
+  }
+
+  .questui-monochrome a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .questui-monochrome a:focus-visible {
+    outline: 2px solid var(--mono-positive);
+    outline-offset: 3px;
+  }
+
+  .questui-monochrome .widget-topbar {
+    display: flex;
+    height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 5vw;
+    border-bottom: 1px solid var(--mono-line);
+    background: var(--mono-bg);
+  }
+
+  .questui-monochrome .brand {
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .questui-monochrome .brand b {
+    margin-inline-end: 8px;
+    color: var(--mono-positive);
+  }
+
+  .questui-monochrome .brand span,
+  .questui-monochrome .eyebrow span {
+    color: var(--mono-dim);
+  }
+
+  .questui-monochrome .top-meta {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    color: var(--mono-muted);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .questui-monochrome .signal {
+    color: var(--mono-positive);
+  }
+
+  .questui-monochrome .signal i {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-inline-end: 6px;
+    border-radius: 0;
+    background: currentColor;
+  }
+
+  .questui-monochrome .widget-page {
+    width: min(1440px, 94vw);
+    margin-inline: auto;
+    padding-block: 25px 18px;
+  }
+
+  .questui-monochrome .widget-intro {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 4px 28px;
+    padding-block-end: 16px;
+  }
+
+  .questui-monochrome .eyebrow {
+    grid-column: 1 / -1;
+    color: var(--mono-muted);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .questui-monochrome .widget-intro h1 {
+    margin: 3px 0 2px;
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .questui-monochrome .widget-intro p {
+    max-width: 630px;
+    margin: 4px 0 0;
+    color: var(--mono-muted);
+    font-size: 12px;
+  }
+
+  .questui-monochrome .sheet-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+
+  .questui-monochrome .sheet-nav a {
+    padding: 6px 8px;
+    border: 1px solid var(--mono-line);
+    color: var(--mono-muted);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .questui-monochrome .sheet-nav a:hover,
+  .questui-monochrome .sheet-nav a[aria-current="page"] {
+    border-color: var(--mono-line-strong);
+    background: var(--mono-panel);
+    color: var(--mono-fg);
+  }
+
+  .questui-monochrome .sheet-heading {
+    display: flex;
+    justify-content: space-between;
+    margin-block-end: 10px;
+    padding: 7px 2px;
+    border-block: 1px solid var(--mono-line);
+    border-block-start-color: var(--mono-line-strong);
+    color: var(--mono-muted);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .questui-monochrome .widget-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .questui-monochrome .widget-card {
+    display: flex;
+    min-width: 0;
+    min-height: 300px;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--mono-line);
+    background: var(--mono-panel);
+  }
+
+  .questui-monochrome .widget-card.visual-card {
+    min-height: 330px;
+  }
+
+  .questui-monochrome .widget-card.large-chart-card {
+    min-height: 370px;
+  }
+
+  .questui-monochrome .widget-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--mono-line);
+  }
+
+  .questui-monochrome .widget-index {
+    color: var(--mono-muted);
+    font-size: 12px;
+  }
+
+  .questui-monochrome .widget-title {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .questui-monochrome .widget-title h2 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.015em;
+    overflow-wrap: anywhere;
+  }
+
+  .questui-monochrome .widget-title p {
+    margin: 1px 0 0;
+    color: var(--mono-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .questui-monochrome .widget-kind {
+    max-width: 100%;
+    padding: 2px 5px;
+    border: 1px solid var(--mono-line);
+    color: var(--mono-muted);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+  }
+
+  .questui-monochrome .widget-body {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    align-items: center;
+    overflow-x: auto;
+    padding: 12px 14px;
+  }
+
+  .questui-monochrome .diagram {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    color: var(--mono-fg);
+    font-size: clamp(7px, 0.6vw, 9px);
+    line-height: 1.45;
+    letter-spacing: 0;
+    white-space: pre;
+    scrollbar-color: var(--mono-line-strong) transparent;
+    scrollbar-width: thin;
+  }
+
+  .questui-monochrome .diagram .accent {
+    color: var(--mono-positive);
+  }
+
+  .questui-monochrome .diagram .warn {
+    color: var(--mono-warning);
+  }
+
+  .questui-monochrome .diagram .dim {
+    color: var(--mono-muted);
+  }
+
+  .questui-monochrome .diagram .bad {
+    color: var(--mono-negative);
+  }
+
+  .questui-monochrome .widget-foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--mono-line);
+    color: var(--mono-muted);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .questui-monochrome .widget-foot > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .questui-monochrome .widget-foot b {
+    color: var(--mono-positive);
+    font-weight: 500;
+  }
+
+  .questui-monochrome .widget-registry {
+    margin-block: 24px;
+    border: 1px solid var(--mono-line);
+    background: var(--mono-panel);
+  }
+
+  .questui-monochrome .widget-registry > summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 18px;
+    padding: 12px 14px;
+    color: var(--mono-fg);
+    cursor: pointer;
+    letter-spacing: 0.04em;
+  }
+
+  .questui-monochrome .widget-registry > summary span:last-child {
+    color: var(--mono-muted);
+    font-size: 11px;
+  }
+
+  .questui-monochrome .widget-registry-list {
+    display: grid;
+    max-height: min(72vh, 760px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: auto;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--mono-line);
+    list-style: none;
+  }
+
+  .questui-monochrome .widget-registry-item {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--mono-line);
+  }
+
+  .questui-monochrome .widget-registry-item:nth-child(odd) {
+    border-right: 1px solid var(--mono-line);
+  }
+
+  .questui-monochrome .widget-registry-number {
+    color: var(--mono-muted);
+    font-size: 11px;
+  }
+
+  .questui-monochrome .widget-registry-content {
+    min-width: 0;
+  }
+
+  .questui-monochrome .widget-registry-content a {
+    color: var(--mono-fg);
+    font-weight: 500;
+  }
+
+  .questui-monochrome .widget-registry-content p {
+    margin: 3px 0;
+    color: var(--mono-muted);
+    font-size: 11px;
+  }
+
+  .questui-monochrome .widget-registry-meta {
+    color: var(--mono-dim);
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    overflow-wrap: anywhere;
+  }
+
+  .questui-monochrome .widget-code-copy {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .questui-monochrome .widget-copy-button {
+    padding: 5px 7px;
+    border: 1px solid var(--mono-line-strong);
+    background: transparent;
+    color: var(--mono-muted);
+    font: inherit;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+
+  .questui-monochrome .widget-copy-button:hover,
+  .questui-monochrome .widget-copy-button[data-copy-state="copied"] {
+    border-color: var(--mono-positive);
+    color: var(--mono-positive);
+  }
+
+  .questui-monochrome .widget-copy-status {
+    color: var(--mono-positive);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .questui-monochrome .widget-copy-button:focus-visible,
+  .questui-monochrome .widget-registry summary:focus-visible {
+    outline: 2px solid var(--mono-positive);
+    outline-offset: 3px;
+  }
+
+  .questui-monochrome .widget-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 2px 0;
+    color: var(--mono-muted);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .questui-monochrome .widget-visual,
+  .questui-monochrome .visual-diagram {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    justify-items: center;
+    gap: 10px;
+    padding-block: 5px;
+    color: var(--mono-muted);
+    font-size: 11px;
+  }
+
+  .questui-monochrome .widget-visual svg,
+  .questui-monochrome .visual-diagram svg {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    overflow: hidden;
+  }
+
+  .questui-monochrome .widget-visual figcaption,
+  .questui-monochrome .visual-diagram figcaption {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    color: var(--mono-muted);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  .questui-monochrome .widget-visual svg text,
+  .questui-monochrome .visual-diagram svg text {
+    fill: var(--mono-fg);
+    font: 10px var(--mono-font);
+  }
+
+  .questui-monochrome .widget-visual svg .svg-grid,
+  .questui-monochrome .visual-diagram svg .svg-grid {
+    fill: none;
+    stroke: var(--mono-line-strong);
+    stroke-width: 1;
+  }
+
+  .questui-monochrome .widget-visual svg .svg-axis,
+  .questui-monochrome .visual-diagram svg .svg-axis {
+    fill: none;
+    stroke: var(--mono-muted);
+    stroke-width: 1;
+  }
+
+  .questui-monochrome .widget-visual svg .svg-line,
+  .questui-monochrome .visual-diagram svg .svg-line {
+    fill: none;
+    stroke: var(--mono-muted);
+    stroke-width: 1.5;
+  }
+
+  .questui-monochrome .widget-visual svg .svg-accent,
+  .questui-monochrome .visual-diagram svg .svg-accent {
+    fill: var(--mono-positive);
+    stroke: var(--mono-positive);
+  }
+
+  .questui-monochrome .widget-visual svg .svg-warn,
+  .questui-monochrome .visual-diagram svg .svg-warn {
+    fill: var(--mono-warning);
+    stroke: var(--mono-warning);
+  }
+
+  .questui-monochrome .widget-visual svg .svg-red,
+  .questui-monochrome .visual-diagram svg .svg-red {
+    fill: var(--mono-negative);
+    stroke: var(--mono-negative);
+  }
+
+  .questui-monochrome .widget-visual svg .svg-muted,
+  .questui-monochrome .visual-diagram svg .svg-muted {
+    fill: var(--mono-dim);
+    stroke: var(--mono-dim);
+  }
+
+  .questui-monochrome .widget-visual svg .svg-fill,
+  .questui-monochrome .visual-diagram svg .svg-fill {
+    fill: var(--mono-bg);
+    stroke: var(--mono-line-strong);
+    stroke-width: 1;
+  }
+
+  @media (min-width: 1000px) {
+    .questui-monochrome .widget-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .questui-monochrome .widget-topbar {
+      padding-inline: 16px;
+    }
+
+    .questui-monochrome .top-meta {
+      gap: 12px;
+    }
+
+    .questui-monochrome .top-meta span:last-child {
+      display: none;
+    }
+
+    .questui-monochrome .widget-page {
+      width: min(94vw, 540px);
+      padding-top: 18px;
+    }
+
+    .questui-monochrome .widget-intro {
+      grid-template-columns: 1fr;
+    }
+
+    .questui-monochrome .sheet-nav {
+      justify-content: flex-start;
+      margin-top: 6px;
+    }
+
+    .questui-monochrome .widget-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .questui-monochrome .widget-card,
+    .questui-monochrome .widget-card.visual-card,
+    .questui-monochrome .widget-card.large-chart-card {
+      min-height: 0;
+    }
+
+    .questui-monochrome .widget-footer {
+      flex-wrap: wrap;
+    }
+
+    .questui-monochrome .widget-body {
+      padding: 11px 12px;
+    }
+
+    .questui-monochrome .widget-registry-list {
+      grid-template-columns: 1fr;
+    }
+
+    .questui-monochrome .widget-registry-item:nth-child(odd) {
+      border-right: 0;
+    }
+
+    .questui-monochrome .widget-registry-item {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .questui-monochrome .widget-registry-item .widget-code-copy {
+      grid-column: 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .questui-monochrome,
+    .questui-monochrome * {
+      scroll-behavior: auto;
+      animation: none;
+      transition: none;
+    }
+  }
+}

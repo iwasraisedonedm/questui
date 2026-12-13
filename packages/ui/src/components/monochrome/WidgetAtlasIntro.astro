@@ -1,0 +1,31 @@
+---
+import { widgetPlates } from "../../data/monochrome-widgets";
+
+interface Props {
+  currentPlate?: number;
+  basePath: string;
+  titleId: string;
+}
+
+const { currentPlate, basePath, titleId } = Astro.props;
+const normalizedBasePath = basePath.replace(/\/+$/, "");
+---
+
+<section class="widget-intro" aria-labelledby="widget-atlas-title">
+  <span class="eyebrow">QUESTUI / WIDGET ATLAS</span>
+  <h1 id={titleId}>Composite systems, in context.</h1>
+  <p>One hundred eighty larger interface studies built from status blocks, telemetry, charts, mini dashboards, and service-specific diagrams.</p>
+  <nav class="sheet-nav" aria-label="Widget plates">
+    {widgetPlates.map((plate) => {
+      const paddedNumber = String(plate.number).padStart(2, "0");
+      return (
+        <a
+          href={`${normalizedBasePath}/${paddedNumber}/`}
+          aria-current={plate.number === currentPlate ? "page" : undefined}
+        >
+          {paddedNumber} {plate.title}
+        </a>
+      );
+    })}
+  </nav>
+</section>

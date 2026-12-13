@@ -112,6 +112,7 @@ writeFileSync(
     '- [tui-rs classic examples](/catalog/tui-rs/)',
     '- [Native chart gallery](/catalog/chart-gallery/)',
     '- [Elements recipes and registry crosswalk](/catalog/elements/)',
+    '- [Monochrome diagram atlas](/widgets/monochrome-atlas/): 180 static Astro diagrams across 36 plates, with copyable component usage.',
     '- [Component catalog](/component-catalog.json)',
     '- [Block catalog](/block-catalog.json)',
     '- [Starter catalog](/starter-catalog.json)',

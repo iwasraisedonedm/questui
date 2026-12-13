@@ -1,0 +1,27 @@
+<div class="pipeline-board" aria-label="Three-step workflow from repository to generated README">
+  <div class="pipe-node"><span class="pipe-kind">SOURCE / 01</span><span class="pipe-port"></span><div class="pipe-title">GitHub Repo</div><div class="pipe-detail">Repository context</div></div>
+  <div class="pipe-edge" aria-hidden="true"></div>
+  <div class="pipe-node ai"><span class="pipe-kind">MODEL / 02</span><span class="pipe-port"></span><div class="pipe-title">Generate README</div><div class="pipe-detail">openai · gpt-4o</div></div>
+  <div class="pipe-edge" aria-hidden="true"></div>
+  <div class="pipe-node output"><span class="pipe-kind">OUTPUT / 03</span><span class="pipe-port"></span><div class="pipe-title">README Output</div><div class="pipe-detail">README.md</div></div>
+</div>
+
+<style>
+  .pipeline-board { display:grid; grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) 32px minmax(0,1fr); align-items:center; gap:5px; padding:32px 8px 35px; }
+  .pipe-node { position:relative; min-width:0; min-height:109px; padding:11px; border:1px solid var(--mono-line-strong); border-radius: 0; background:var(--mono-bg); }
+  .pipe-node.ai { border-color:var(--color-status-success); }
+  .pipe-node.output { border-color:var(--color-status-error); }
+  .pipe-kind { color:var(--mono-dim); font-size:8px; letter-spacing:.12em; }
+  .pipe-title { margin-top:13px; color:var(--mono-fg); font-size:11px; overflow-wrap:anywhere; }
+  .pipe-detail { margin-top:4px; color:var(--mono-muted); font-size:9px; overflow-wrap:anywhere; }
+  .pipe-port { position:absolute; top:50%; right:-4px; width:7px; height:7px; transform:translateY(-50%); border:1px solid var(--mono-muted); border-radius: 0; background:var(--mono-bg); }
+  .pipe-node:last-of-type .pipe-port { right:auto; left:-4px; }
+  .pipe-edge { position:relative; height:1px; border-top:1px dashed var(--mono-line-strong); }
+  .pipe-edge::after { position:absolute; top:-10px; right:-1px; color:var(--mono-muted); font-size:13px; content:">"; }
+  @media(max-width:760px) {
+    .pipeline-board { grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr); gap:3px; padding-right:0; padding-left:0; }
+    .pipe-node { min-height:98px; padding:8px 6px; }
+    .pipe-title { font-size:9px; }
+    .pipe-detail { font-size:8px; }
+  }
+</style>
