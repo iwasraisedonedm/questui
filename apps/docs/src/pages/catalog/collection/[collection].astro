@@ -1,0 +1,35 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { uiCollections } from '../../../lib/catalog/ui-index.mjs';
+
+export function getStaticPaths() {
+  return uiCollections.map((collection) => ({ params: { collection: collection.id }, props: { collection } }));
+}
+
+const { collection } = Astro.props;
+---
+<SiteLayout title={collection.title + ' · UI catalog'} description={collection.description}>
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
+    <nav class="tui-inline-flow" aria-label="Catalog navigation">
+      <a class="underline" href="/catalog/">UI catalog</a>
+      <a class="underline" href="/ui-catalog.json">Catalog JSON</a>
+    </nav>
+    <header class="tui-frame tui-cell-inset tui-flow">
+      <p class="tui-type-label text-terminal-accent">quesTUI / {collection.directoryCount} CATEGORIES</p>
+      <h1 class="tui-type-page">{collection.title}</h1>
+      <p>{collection.description}</p>
+    </header>
+    <ul role="list" class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
+      {collection.directories.map(({ id, title, description, gallery, count, screenshotCount, copyCount }) => (
+        <li class="tui-widget">
+          <div class="tui-widget-header"><h2><a class="text-terminal-accent underline" href={`/catalog/${id}/`}>{title}</a></h2></div>
+          <div class="tui-widget-body"><p>{description}</p></div>
+          <div class="tui-widget-footer flex-wrap">
+            <span>{count} entries · {screenshotCount} screenshots · {copyCount} code resources</span>
+            {gallery !== `/catalog/${id}/` && <a class="underline" href={gallery}>Open gallery</a>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </main>
+</SiteLayout>

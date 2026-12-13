@@ -24,11 +24,19 @@ import { fileURLToPath } from 'node:url';
 const dist = fileURLToPath(new URL('../apps/docs/dist/', import.meta.url));
 const sourcePublic = fileURLToPath(new URL('../apps/docs/public/', import.meta.url));
 const readJson = (file) => JSON.parse(readFileSync(join(dist, file), 'utf8'));
-const { directories, sharedNames } = readJson('ui-catalog.json');
+const { collections, directories, sharedNames } = readJson('ui-catalog.json');
 const requireComplete = process.argv.includes('--require-complete');
 const standaloneCategories = new Set(['components', 'primitives', 'animations']);
 let standaloneCount = 0;
 const byCategory = new Map(directories.map((directory) => [directory.id, directory]));
+assert.deepEqual(collections.map(({id})=>id), ['components', 'compositions', 'visuals', 'references']);
+const collectionDirectoryIds = collections.flatMap(({id, count, directories: members}) => {
+  assert.ok(existsSync(join(dist, 'catalog/collection', id, 'index.html')), 'Missing catalog collection page: ' + id);
+  assert.ok(members.length > 0, 'Empty catalog collection: ' + id);
+  assert.equal(members.reduce((total, directory) => total + directory.count, 0), count);
+  return members.map(({id: directoryId}) => directoryId);
+});
+assert.deepEqual(collectionDirectoryIds.toSorted(), [...byCategory.keys()].toSorted());
 assert.deepEqual(
   [...byCategory.keys()],
   ['components', 'primitives', 'blocks', 'illustrations', 'pages', 'animations', 'widgets', 'diagrams', 'starters', 'typeui-terminal', 'textual', 'rockaway', 'lip-gloss', 'bubble-tea', 'pixel-ui', 'opentui', 'textfox', 'ratatui', 'tuimorphic', 'srcl', 'termcn', 'webtui', 'promptui', 'tui-rs', 'chart-gallery', 'elements'],
