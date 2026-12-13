@@ -9,8 +9,8 @@ test('first keyboard stop skips repeated navigation without JavaScript', async (
       ['/components/browse/', 'main-content'],
       ['/components/browse/forms/', 'main-content'],
       ['/design-system/', 'main-content'],
-      ['/site-workbench/', 'main-content'],
-      ['/operations/', 'overview'],
+      ['/catalog/', 'main-content'],
+      ['/widgets/monochrome-atlas/', 'main-content'],
     ]) {
       await page.goto(route);
       const skip = page.getByRole('link', { name: 'Skip to content', exact: true });

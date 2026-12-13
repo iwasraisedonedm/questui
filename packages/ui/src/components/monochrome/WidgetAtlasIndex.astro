@@ -8,9 +8,10 @@ import WidgetCodeCopy from "./WidgetCodeCopy.astro";
 interface Props {
   basePath?: string;
   homeHref?: string;
+  mainContentId?: string;
 }
 
-const { basePath = "/widgets", homeHref = "/" } = Astro.props;
+const { basePath = "/widgets", homeHref = "/", mainContentId = "main-content" } = Astro.props;
 const normalizedBasePath = basePath.replace(/\/+$/, "");
 const latestWidget = widgets.at(-1);
 const latestEntry = widgetCatalog.at(-1);
@@ -20,7 +21,7 @@ const latestPlateCount = String(widgetPlates.length).padStart(2, "0");
 
 <div class="questui-monochrome questui-monochrome--atlas">
   <WidgetAtlasHeader homeHref={homeHref} />
-  <div class="widget-page">
+  <main id={mainContentId} tabindex="-1" class="widget-page">
     <WidgetAtlasIntro basePath={basePath} titleId="questui-widget-atlas-index-title" />
     {latestWidget && latestEntry && (
       <section class="widget-latest" aria-labelledby="questui-widget-latest-title">
@@ -61,5 +62,5 @@ const latestPlateCount = String(widgetPlates.length).padStart(2, "0");
       <a href={`${normalizedBasePath}/#widget-registry`}>OPEN FULL REGISTRY ↑</a>
       <span>180 COMPOSITES / STATIC ASTRO + SVG</span>
     </footer>
-  </div>
+  </main>
 </div>

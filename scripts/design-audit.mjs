@@ -4,7 +4,10 @@ const rules = {
   'arbitrary-spacing': ['warning', 'Use shared spacing or density tokens.'],
   'empty-control': ['warning', 'Provide visible text or an accessible name and check it in a browser.'],
   'hidden-focus': ['warning', 'Keep decorative aria-hidden content out of the tab order.'],
-  'empty-state': ['warning', 'An exposed alert must include an understandable message. Empty status regions may be populated by an interaction.'],
+  'empty-state': [
+    'warning',
+    'An exposed alert must include an understandable message. Empty status regions may be populated by an interaction.',
+  ],
   'frame-recipe': [
     'error',
     'Restore the canonical 6px double workspace, 1.5px single region and 1px single widget recipes.',
@@ -131,9 +134,7 @@ export function scanDesignSource(path, original, squareTokens = new Set(), allow
     )
       note('hidden-focus', m.index, m[0]);
   }
-  for (const m of source.matchAll(
-    /<([a-z][\w-]*)\b([^<>{}]*\brole\s*=\s*["']alert["'][^<>{}]*)>\s*<\/\1>/gi,
-  )) {
+  for (const m of source.matchAll(/<([a-z][\w-]*)\b([^<>{}]*\brole\s*=\s*["']alert["'][^<>{}]*)>\s*<\/\1>/gi)) {
     if (!/\b(?:id|aria-label|aria-labelledby)\s*=/.test(m[2])) note('empty-state', m.index, m[0]);
   }
   const seen = new Map();

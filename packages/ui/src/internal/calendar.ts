@@ -9,9 +9,13 @@ export type CalendarEvent = {
 };
 export function parseDate(value: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const [year, month, day] = value.split('-').map(Number);
+  const [, yearValue, monthValue, dayValue] = value.match(/^(\d{4})-(\d{2})-(\d{2})$/) ?? [];
+  if (!yearValue || !monthValue || !dayValue) return null;
+  const year = Number(yearValue);
+  const month = Number(monthValue);
+  const day = Number(dayValue);
   const d = new Date(0);
-  d.setUTCFullYear(year!, month! - 1, day!);
+  d.setUTCFullYear(year, month - 1, day);
   return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value ? d : null;
 }
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);

@@ -3,7 +3,8 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'span'> & { src?: string; alt?: string; initials: string; size?: 'sm' | 'md' | 'lg'; href?: string };
 const { src, alt, initials, size = 'md', href, class: className, role, 'aria-label': ariaLabel, ...attributes } = Astro.props;
 const Tag = href ? 'a' : 'span';
-const accessibleName = ariaLabel ?? (href ? (alt || initials) : (alt || undefined));
+const linkedName = src ? alt || initials : alt ? `${initials}, ${alt}` : initials;
+const accessibleName = ariaLabel ?? (href ? linkedName : alt || undefined);
 const imageRole = !href && accessibleName ? 'img' : undefined;
 const altText = accessibleName ? '' : alt ?? initials;
 ---
