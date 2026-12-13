@@ -1,0 +1,50 @@
+---
+import { sheets, widgets } from "../../data/monochrome-widgets";
+import WidgetAtlasHeader from "./WidgetAtlasHeader.astro";
+import WidgetAtlasIntro from "./WidgetAtlasIntro.astro";
+import WidgetCard from "./WidgetCard.astro";
+
+interface Props {
+  /** One-based atlas plate number (1–36). */
+  plate: number;
+  basePath?: string;
+  homeHref?: string;
+}
+
+const { plate, basePath = "/widgets", homeHref = "/" } = Astro.props;
+
+if (!Number.isInteger(plate) || plate < 1 || plate > sheets.length) {
+  throw new RangeError(
+    `QuestUI WidgetAtlasPage plate must be an integer from 1 to ${sheets.length}; received ${plate}.`,
+  );
+}
+
+const sheet = sheets[plate - 1];
+if (!sheet) {
+  throw new RangeError(`QuestUI WidgetAtlasPage could not resolve plate ${plate}.`);
+}
+
+const plateWidgets = widgets.slice(sheet.offset, sheet.offset + 5);
+const firstNumber = sheet.offset + 11;
+const normalizedBasePath = basePath.replace(/\/+$/, "");
+const paddedPlate = String(plate).padStart(2, "0");
+---
+
+<div class="questui-monochrome questui-monochrome--atlas">
+  <WidgetAtlasHeader homeHref={homeHref} />
+  <div class="widget-page">
+    <WidgetAtlasIntro currentPlate={plate} basePath={basePath} titleId="questui-widget-atlas-page-title" />
+    <div class="sheet-heading"><span>PLATE {paddedPlate} / {sheet.title}</span><span>{sheet.range}</span></div>
+    <section class="widget-grid" aria-label={`${sheet.title} diagrams`}>
+      {plateWidgets.map((widget, index) => (
+        <WidgetCard widget={widget} number={firstNumber + index} headingId={`questui-widget-${firstNumber + index}`} />
+      ))}
+    </section>
+    <footer class="widget-footer">
+      <a href={`${normalizedBasePath}/`}>← ALL PLATES</a>
+      <a href={`${normalizedBasePath}/#widget-registry`}>FULL REGISTRY</a>
+      <a href={homeHref}>COMPONENT PRIMITIVES</a>
+      <span>180 COMPOSITES / STATIC ASTRO + SVG</span>
+    </footer>
+  </div>
+</div>

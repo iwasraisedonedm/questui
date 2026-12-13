@@ -1,0 +1,50 @@
+---
+import { widgetCatalog, widgetCount } from "../../data/monochrome-widgets";
+import WidgetAtlasHeader from "./WidgetAtlasHeader.astro";
+import WidgetAtlasIntro from "./WidgetAtlasIntro.astro";
+import WidgetCodeCopy from "./WidgetCodeCopy.astro";
+
+interface Props {
+  basePath?: string;
+  homeHref?: string;
+}
+
+const { basePath = "/widgets", homeHref = "/" } = Astro.props;
+const normalizedBasePath = basePath.replace(/\/+$/, "");
+---
+
+<div class="questui-monochrome questui-monochrome--atlas">
+  <WidgetAtlasHeader homeHref={homeHref} />
+  <div class="widget-page">
+    <WidgetAtlasIntro basePath={basePath} titleId="questui-widget-atlas-index-title" />
+    <details class="widget-registry" id="widget-registry">
+      <summary>
+        <span>FULL DIAGRAM REGISTRY / {widgetCount} ENTRIES</span>
+        <span>EXPAND FOR TITLES, PLATES, AND ASTRO CODE</span>
+      </summary>
+      <ol class="widget-registry-list">
+        {widgetCatalog.map((widget) => {
+          const plate = String(widget.plate).padStart(2, "0");
+          return (
+            <li class="widget-registry-item">
+              <span class="widget-registry-number">{String(widget.number).padStart(2, "0")}</span>
+              <div class="widget-registry-content">
+                <a href={`${normalizedBasePath}/${plate}/#questui-widget-${widget.number}`}>
+                  {widget.title}
+                </a>
+                <p>{widget.desc}</p>
+                <span class="widget-registry-meta">PLATE {plate} / {widget.plateTitle} · {widget.kind}</span>
+              </div>
+              <WidgetCodeCopy id={widget.id} />
+            </li>
+          );
+        })}
+      </ol>
+    </details>
+    <footer class="widget-footer">
+      <a href={homeHref}>← COMPONENT PRIMITIVES</a>
+      <a href={`${normalizedBasePath}/#widget-registry`}>OPEN FULL REGISTRY ↑</a>
+      <span>180 COMPOSITES / STATIC ASTRO + SVG</span>
+    </footer>
+  </div>
+</div>

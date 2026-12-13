@@ -1,0 +1,44 @@
+---
+import type { WidgetDefinition } from "../../data/monochrome-widgets";
+import WidgetCodeCopy from "./WidgetCodeCopy.astro";
+
+interface Props {
+  widget: WidgetDefinition;
+  number: number;
+  headingId: string;
+}
+
+const { widget, number, headingId } = Astro.props;
+const paddedNumber = String(number).padStart(2, "0");
+// Only the package's authored, immutable catalog strings reach this raw-HTML sink.
+---
+
+<article
+  class:list={[
+    "widget-card",
+    widget.visual && "visual-card",
+    widget.largeChart && "large-chart-card",
+  ]}
+  aria-labelledby={headingId}
+>
+  <header class="widget-head">
+    <span class="widget-index">{paddedNumber}</span>
+    <div class="widget-title">
+      <h2 id={headingId}>{widget.title}</h2>
+      <p>{widget.desc}</p>
+    </div>
+    <span class="widget-kind">{widget.kind}</span>
+  </header>
+  <div class="widget-body">
+    {widget.visual ? (
+      <div class="widget-visual" set:html={widget.visual} />
+    ) : (
+      <pre class="diagram" set:html={widget.art ?? ""} />
+    )}
+  </div>
+  <footer class="widget-foot">
+    <span>{widget.foot[0]}</span>
+    <b>{widget.foot[1]}</b>
+    <WidgetCodeCopy id={number - 10} />
+  </footer>
+</article>

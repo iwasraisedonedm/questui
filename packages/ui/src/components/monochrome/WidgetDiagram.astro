@@ -1,0 +1,30 @@
+---
+import { widgets } from "../../data/monochrome-widgets";
+import WidgetCard from "./WidgetCard.astro";
+
+interface Props {
+  /** One-based catalog ID (1–180). The original atlas displays IDs 11–190. */
+  id: number;
+  /** Supply a unique value when the same diagram appears more than once on a page. */
+  uid?: string;
+}
+
+const { id, uid } = Astro.props;
+
+if (!Number.isInteger(id) || id < 1 || id > widgets.length) {
+  throw new RangeError(
+    `QuestUI WidgetDiagram id must be an integer from 1 to ${widgets.length}; received ${id}.`,
+  );
+}
+
+const widget = widgets[id - 1];
+if (!widget) {
+  throw new RangeError(`QuestUI WidgetDiagram could not resolve catalog id ${id}.`);
+}
+
+const headingId = uid ? `questui-widget-${uid}` : `questui-widget-${id}`;
+---
+
+<div class="questui-monochrome questui-monochrome--component">
+  <WidgetCard widget={widget} number={id + 10} headingId={headingId} />
+</div>
