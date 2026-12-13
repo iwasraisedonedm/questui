@@ -17,7 +17,11 @@ test('connected conversation disclosure tabs to its native commands and Escape r
 });
 
 test('connected task disclosure leaves native validation to its own form', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 780 } });
+  const context = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+    viewport: { width: 320, height: 780 },
+  });
   try {
     const page = await context.newPage();
     await page.goto('/reference-patterns/');

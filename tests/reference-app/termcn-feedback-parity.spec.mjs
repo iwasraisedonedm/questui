@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const sample = page => page.locator('[data-termcn-preview] [data-sample]');
+const sample = (page) => page.locator('[data-termcn-preview] [data-sample]');
 
 test('TermCN feedback varies actual semantics and styling', async ({ page }) => {
   await page.goto('/termcn/alert-no-border/');

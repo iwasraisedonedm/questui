@@ -15,5 +15,9 @@ export const ratatuiRecipes = [
   ['table', 'Table', 'Controls', 'table--'],
   ['tabs', 'Tabs', 'Controls', 'tabs--'],
 ].map(([slug, title, section, anchor]) => ({
-  slug, title, section, source: source + anchor, resource: 'ratatui-' + slug,
+  slug,
+  title,
+  section,
+  source: source + anchor,
+  resource: 'ratatui-' + slug,
 }));

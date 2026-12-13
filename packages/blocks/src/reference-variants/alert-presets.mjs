@@ -20,4 +20,4 @@ export const alertPresets = /** @type {const} */ ([
   { key: 'feature-discovery', tone: 'info', icon: true, framing: 'shared', content: 'both' },
   { key: 'direct-message', tone: 'info', icon: false, framing: 'shared', content: 'both' },
   { key: 'comment-mention', tone: 'inverse', icon: false, framing: 'shared', content: 'both' },
-]).map((preset,index)=>({...preset,id:'reui-alert-'+(index+1)}));
+]).map((preset, index) => ({ ...preset, id: 'reui-alert-' + (index + 1) }));

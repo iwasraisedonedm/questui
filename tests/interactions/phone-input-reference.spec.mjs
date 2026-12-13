@@ -27,7 +27,9 @@ test('international paste updates the calling region and honors the formatting m
 
 test('phone checks announce invalid format after editing without posting gallery data', async ({ page }) => {
   let posts = 0;
-  page.on('request', request => { if (request.method() === 'POST') posts++; });
+  page.on('request', (request) => {
+    if (request.method() === 'POST') posts++;
+  });
   await page.goto('/reference-patterns/');
   const number = preview(page, 'with-validation').getByRole('textbox');
   await number.fill('123');
@@ -41,7 +43,9 @@ test('phone checks announce invalid format after editing without posting gallery
 
   const form = preview(page, 'form');
   await form.getByRole('textbox').fill('2125550143');
-  await form.getByRole('button', { name:'Check callback details' }).press('Enter');
-  await expect(form.locator('[data-phone-gallery-status]')).toHaveText('Callback fields checked for +1. No number was sent or saved.');
+  await form.getByRole('button', { name: 'Check callback details' }).press('Enter');
+  await expect(form.locator('[data-phone-gallery-status]')).toHaveText(
+    'Callback fields checked for +1. No number was sent or saved.',
+  );
   expect(posts).toBe(0);
 });

@@ -7,7 +7,9 @@ test('beeswarm preserves tied values without overlapping observation marks', asy
   const widget = page.locator(selector);
   const marks = widget.locator('[data-observation]');
   await expect(marks).toHaveCount(12);
-  const coordinates = await marks.evaluateAll(nodes => nodes.map(node => [Number(node.getAttribute('cx')), Number(node.getAttribute('cy'))]));
+  const coordinates = await marks.evaluateAll((nodes) =>
+    nodes.map((node) => [Number(node.getAttribute('cx')), Number(node.getAttribute('cy'))]),
+  );
   expect(new Set(coordinates.map(([x]) => x)).size).toBeLessThan(coordinates.length);
   for (const [i, [x, y]] of coordinates.entries()) {
     for (const [xx, yy] of coordinates.slice(0, i)) expect(Math.hypot(x - xx, y - yy)).toBeGreaterThanOrEqual(9.98);
@@ -19,7 +21,9 @@ test('beeswarm preserves tied values without overlapping observation marks', asy
 test('vertical dumbbell retains pair direction and equal measurements', async ({ page }) => {
   await page.goto('/chart-gallery/dumbbell-vertical/');
   const widget = page.locator(selector);
-  const pairs = await widget.locator('[data-pair]').evaluateAll(nodes => nodes.map(n => ['x1', 'x2', 'y1', 'y2'].map(attr => Number(n.getAttribute(attr)))));
+  const pairs = await widget
+    .locator('[data-pair]')
+    .evaluateAll((nodes) => nodes.map((n) => ['x1', 'x2', 'y1', 'y2'].map((attr) => Number(n.getAttribute(attr)))));
   expect(pairs).toHaveLength(5);
   expect(pairs.every(([x1, x2]) => x1 === x2)).toBe(true);
   expect(pairs[0][2]).toBeGreaterThan(pairs[0][3]);
