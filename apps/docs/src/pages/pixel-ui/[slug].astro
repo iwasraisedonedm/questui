@@ -1,0 +1,39 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import CodeResource from '../../components/catalog/CodeResource.astro';
+import { pixelUiRecipes } from '../../lib/registry-pixel-ui.mjs';
+
+export function getStaticPaths() {
+  return pixelUiRecipes.map(recipe=>({params:{slug:recipe.slug},props:{recipe}}));
+}
+const {recipe}=Astro.props;
+const demos=import.meta.glob('../../../../../packages/blocks/src/pixel-ui/*.astro',{eager:true,import:'default'});
+const Demo=demos['../../../../../packages/blocks/src/pixel-ui/'+recipe.slug+'.astro'] as typeof import('../../../../../packages/blocks/src/pixel-ui/button-overview.astro').default;
+if(!Demo)throw new Error('Missing Pixel UI preview: '+recipe.slug);
+const registry='/r/'+recipe.resource+'.json';
+const screenshot='/catalog-visuals/pixel-ui/'+recipe.slug+'.webp';
+---
+<SiteLayout title={recipe.title+' · Pixel UI'} description={'Interactive native Astro study: '+recipe.title}>
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-6xl p-3" data-tui-cells>
+    <nav class="tui-inline-flow" aria-label="Pixel UI example">
+      <a class="underline" href="/catalog/">UI catalog</a>
+      <a class="underline" href="/catalog/pixel-ui/">Pixel UI collection</a>
+      <a class="underline" href={recipe.source}>Upstream example</a>
+    </nav>
+    <header class="tui-cell-inset tui-flow">
+      <p class="tui-type-label text-terminal-accent">PIXEL UI / {recipe.section}</p>
+      <h1 class="tui-type-page">{recipe.title}</h1>
+      <p class="tui-type-meta text-terminal-muted">Local demo. Forms do not submit data to a service.</p>
+    </header>
+    <div class="grid min-w-0 items-start gap-4 lg:grid-cols-2">
+      <div data-pixel-ui-preview class="min-w-0"><Demo /></div>
+      <figure class="tui-flow min-w-0">
+        <a href={screenshot} class="block min-w-0">
+          <img src={screenshot} alt={'Screenshot of '+recipe.title} class="max-h-96 max-w-full object-contain object-left" loading="lazy" decoding="async" />
+        </a>
+        <figcaption class="tui-type-meta text-terminal-muted">Rendered example screenshot</figcaption>
+      </figure>
+    </div>
+    <CodeResource registry={registry} label={recipe.title} />
+  </main>
+</SiteLayout>

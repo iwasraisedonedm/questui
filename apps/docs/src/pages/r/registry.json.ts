@@ -10,6 +10,7 @@ import { emitRatatuiRecipe, ratatuiRecipes } from '../../lib/registry-ratatui.mj
 import { emitTextfoxRecipe, textfoxRecipes } from '../../lib/registry-textfox.mjs';
 import { emitOpenTuiRecipe, openTuiRecipes } from '../../lib/registry-opentui.mjs';
 import { emitBubbleTeaRecipe, bubbleTeaRecipes } from '../../lib/registry-bubble-tea.mjs';
+import { emitPixelUiRecipe, pixelUiRecipes } from '../../lib/registry-pixel-ui.mjs';
 import { blocks, blockDescriptor } from '../../lib/registry-blocks.mjs';
 import { registryComponents } from '../../lib/registry-components';
 import { registryStyles } from '../../lib/registry-styles';
@@ -52,6 +53,10 @@ export async function GET() {
   }));
   const bubbleTea = await Promise.all(bubbleTeaRecipes.map(async (recipe) => {
     const item = await emitBubbleTeaRecipe(root, recipe, names);
+    return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
+  }));
+  const pixelUi = await Promise.all(pixelUiRecipes.map(async (recipe) => {
+    const item = await emitPixelUiRecipe(root, recipe, names);
     return { ...item, files: item.files.map(({ content: _content, ...file }) => file) };
   }));
   const openTui = await Promise.all(openTuiRecipes.map(async (recipe) => {
@@ -127,6 +132,7 @@ export async function GET() {
     ...rockaway,
     ...lipGloss,
     ...bubbleTea,
+    ...pixelUi,
     ...openTui,
     ...textfox,
     ...ratatui,

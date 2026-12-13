@@ -1,0 +1,24 @@
+---
+interface Props {
+  label: string;
+  name?: string;
+  value?: string;
+  type?: 'checkbox' | 'radio' | 'switch';
+  checked?: boolean;
+  disabled?: boolean;
+  readonly?: boolean;
+  mixed?: boolean;
+  mark?: string;
+  size?: string;
+  variant?: string;
+  action?: string;
+}
+const {label,name,value='on',type='checkbox',checked,disabled,readonly,mixed,mark,size='md',variant='base',action} = Astro.props;
+---
+<label data-pixel-pick data-kind={type} data-size={size} data-variant={variant} class="inline-flex min-w-0 items-center gap-2">
+  <input type={type === 'radio' ? 'radio' : 'checkbox'} name={name} value={value} role={type === 'switch' ? 'switch' : undefined}
+    checked={checked} disabled={disabled} aria-disabled={readonly || undefined} data-readonly={readonly || undefined} data-mixed={mixed || undefined}
+    data-action={action} />
+  <span class="pixel-mark" aria-hidden="true" data-custom={mark}>{mark}</span>
+  <span>{label}</span>
+</label>

@@ -10,6 +10,7 @@ import { ratatuiRecipes } from '../registry-ratatui.mjs';
 import { textfoxRecipes } from '../registry-textfox.mjs';
 import { openTuiRecipes } from '../registry-opentui.mjs';
 import { bubbleTeaRecipes } from '../registry-bubble-tea.mjs';
+import { pixelUiRecipes } from '../registry-pixel-ui.mjs';
 import components from '../../../public/component-catalog.json';
 import screenshots from './screenshots.json';
 import { lipGlossRecipes } from '../registry-lip-gloss.mjs';
@@ -113,11 +114,11 @@ function organize(entries) {
     }));
 }
 
-/** @param {string} id @param {string} title @param {string} description @param {string} gallery @param {Entry[]} entries */
-function directory(id, title, description, gallery, entries) {
+/** @param {string} id @param {string} title @param {string} description @param {string} gallery @param {Entry[]} entries @param {Record<string,string>} [screenshotsForDirectory] */
+function directory(id, title, description, gallery, entries, screenshotsForDirectory) {
   if (!entries.length || new Set(entries.map((entry) => entry.id)).size !== entries.length)
     throw Error('Empty directory or repeated item ID: ' + id);
-  const catalogScreenshots = /** @type {Record<string, Record<string, string>>} */ (screenshots)[id] ?? {};
+  const catalogScreenshots = screenshotsForDirectory ?? /** @type {Record<string, Record<string, string>>} */ (screenshots)[id] ?? {};
   if (Object.keys(catalogScreenshots).some((key) => !entries.some((entry) => entry.id === key)))
     throw Error('Unknown screenshot ID in ' + id);
   return {
@@ -340,6 +341,22 @@ export const uiDirectories = [
       registryUrl: '/r/' + resource + '.json',
       reference: source,
     })),
+  ),
+  directory(
+    'pixel-ui',
+    'Pixel UI',
+    '123 native Astro studies across twelve documented component families and their pixel foundations.',
+    '/catalog/pixel-ui/',
+    pixelUiRecipes.map(({ slug, title, section, source, resource }) => ({
+      id: slug,
+      title,
+      section,
+      group: title,
+      preview: '/pixel-ui/' + slug + '/',
+      registryUrl: '/r/' + resource + '.json',
+      reference: source,
+    })),
+    Object.fromEntries(pixelUiRecipes.map(({ slug }) => [slug, '/catalog-visuals/pixel-ui/' + slug + '.webp'])),
   ),
   directory(
     'opentui',

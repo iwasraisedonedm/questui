@@ -10,6 +10,7 @@ import { emitRatatuiRecipe, ratatuiRecipes } from '../../lib/registry-ratatui.mj
 import { emitTextfoxRecipe, textfoxRecipes } from '../../lib/registry-textfox.mjs';
 import { emitOpenTuiRecipe, openTuiRecipes } from '../../lib/registry-opentui.mjs';
 import { emitBubbleTeaRecipe, bubbleTeaRecipes } from '../../lib/registry-bubble-tea.mjs';
+import { emitPixelUiRecipe, pixelUiRecipes } from '../../lib/registry-pixel-ui.mjs';
 import { blocks, blockDescriptor, emitBlockFiles } from '../../lib/registry-blocks.mjs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -34,6 +35,7 @@ export function getStaticPaths() {
     ...widgetRecipes.map(({ name }) => ({ params: { name } })),
     ...lipGlossRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...bubbleTeaRecipes.map(({ resource: name }) => ({ params: { name } })),
+    ...pixelUiRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...openTuiRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...textfoxRecipes.map(({ resource: name }) => ({ params: { name } })),
     ...ratatuiRecipes.map(({ resource: name }) => ({ params: { name } })),
@@ -66,6 +68,12 @@ export async function GET({ params }: { params: { name?: string } }) {
   if (bubbleTea) {
     const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
     const manifest = await emitBubbleTeaRecipe(resolve(process.cwd(), '../../'), bubbleTea, names);
+    return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
+  }
+  const pixelUi = pixelUiRecipes.find(({ resource }) => resource === name);
+  if (pixelUi) {
+    const names = new Map(registryComponents.map(({ name, exportName }) => [exportName, name]));
+    const manifest = await emitPixelUiRecipe(resolve(process.cwd(), '../../'), pixelUi, names);
     return Response.json({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', ...manifest });
   }
   const openTui = openTuiRecipes.find(({ resource }) => resource === name);
