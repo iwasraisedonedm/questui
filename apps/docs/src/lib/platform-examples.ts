@@ -4,15 +4,15 @@ export const platformExamples = {
     destinations: [
       {
         label: 'Build signals',
-        href: '/blocks/platform-service-overview/',
+        href: '/widgets/',
       },
       {
         label: 'Release roadmap',
-        href: '/blocks/platform-release-roadmap/',
+        href: '/widgets/',
       },
       {
         label: 'Workspace',
-        href: '/blocks/platform-developer-shell/',
+        href: '/widgets/',
         current: true,
       },
     ],
@@ -30,7 +30,7 @@ export const platformExamples = {
     resources: [
       {
         label: 'Open build signals',
-        href: '/blocks/platform-service-overview/',
+        href: '/widgets/',
         detail: 'Continue to the named workspace destination.',
       },
     ],
@@ -39,15 +39,15 @@ export const platformExamples = {
     destinations: [
       {
         label: 'Product catalog',
-        href: '/blocks/platform-store-catalog/',
+        href: '/widgets/',
       },
       {
         label: 'Plans',
-        href: '/blocks/platform-saas-pricing/',
+        href: '/widgets/',
       },
       {
         label: 'Merchant home',
-        href: '/blocks/platform-commerce-admin/',
+        href: '/widgets/',
         current: true,
       },
     ],
@@ -65,7 +65,7 @@ export const platformExamples = {
     resources: [
       {
         label: 'Open product catalog',
-        href: '/blocks/platform-store-catalog/',
+        href: '/widgets/',
         detail: 'Continue to the named workspace destination.',
       },
     ],
@@ -74,15 +74,15 @@ export const platformExamples = {
     destinations: [
       {
         label: 'Help desk',
-        href: '/blocks/platform-help-desk/',
+        href: '/widgets/',
       },
       {
         label: 'Service overview',
-        href: '/blocks/platform-service-overview/',
+        href: '/widgets/',
       },
       {
         label: 'Support home',
-        href: '/blocks/platform-support-shell/',
+        href: '/widgets/',
         current: true,
       },
     ],
@@ -100,7 +100,7 @@ export const platformExamples = {
     resources: [
       {
         label: 'Open help desk',
-        href: '/blocks/platform-help-desk/',
+        href: '/widgets/',
         detail: 'Continue to the named workspace destination.',
       },
     ],
@@ -109,15 +109,15 @@ export const platformExamples = {
     destinations: [
       {
         label: 'Resource booking',
-        href: '/blocks/platform-resource-booking/',
+        href: '/widgets/',
       },
       {
         label: 'Launch roadmap',
-        href: '/blocks/platform-release-roadmap/',
+        href: '/widgets/',
       },
       {
         label: 'Studio home',
-        href: '/blocks/platform-studio-shell/',
+        href: '/widgets/',
         current: true,
       },
     ],
@@ -135,7 +135,7 @@ export const platformExamples = {
     resources: [
       {
         label: 'Open resource booking',
-        href: '/blocks/platform-resource-booking/',
+        href: '/widgets/',
         detail: 'Continue to the named workspace destination.',
       },
     ],
@@ -1257,7 +1257,7 @@ export const platformExamples = {
     ],
     continuation: {
       label: 'Review the source workflow',
-      href: '/blocks/platform-release-roadmap/',
+      href: '/widgets/',
     },
   },
   'platform-agent-review-thread': {
@@ -1291,7 +1291,7 @@ export const platformExamples = {
     ],
     continuation: {
       label: 'Review the source workflow',
-      href: '/blocks/platform-release-roadmap/',
+      href: '/widgets/',
     },
   },
   'platform-support-transcript': {
@@ -1325,7 +1325,7 @@ export const platformExamples = {
     ],
     continuation: {
       label: 'Review the source workflow',
-      href: '/blocks/platform-release-roadmap/',
+      href: '/widgets/',
     },
   },
   'platform-research-thread': {
@@ -1359,7 +1359,7 @@ export const platformExamples = {
     ],
     continuation: {
       label: 'Review the source workflow',
-      href: '/blocks/platform-release-roadmap/',
+      href: '/widgets/',
     },
   },
   'platform-store-catalog': {
@@ -1506,7 +1506,7 @@ export const platformExamples = {
     ],
     returnLink: {
       label: 'Back to catalog',
-      href: '/blocks/platform-store-catalog/',
+      href: '/widgets/',
     },
   },
   'platform-cart-summary': {
@@ -1534,7 +1534,7 @@ export const platformExamples = {
     ],
     returnLink: {
       label: 'Back to catalog',
-      href: '/blocks/platform-store-catalog/',
+      href: '/widgets/',
     },
   },
   'platform-order-receipt': {
@@ -1557,7 +1557,7 @@ export const platformExamples = {
     ],
     returnLink: {
       label: 'Back to catalog',
-      href: '/blocks/platform-store-catalog/',
+      href: '/widgets/',
     },
   },
   'platform-subscription-invoice': {
@@ -1585,7 +1585,7 @@ export const platformExamples = {
     ],
     returnLink: {
       label: 'Back to catalog',
-      href: '/blocks/platform-store-catalog/',
+      href: '/widgets/',
     },
   },
   'platform-saas-pricing': {
@@ -1714,7 +1714,7 @@ export const platformExamples = {
             answer: 'Begin by creating a project workspace.',
             link: {
               label: 'Open reference',
-              href: '/blocks/platform-workspace-setup/',
+              href: '/widgets/',
             },
           },
         ],
@@ -1727,7 +1727,7 @@ export const platformExamples = {
             answer: 'Open the latest caller-supplied service snapshot.',
             link: {
               label: 'Open reference',
-              href: '/blocks/platform-service-overview/',
+              href: '/widgets/',
             },
           },
         ],
@@ -1744,7 +1744,7 @@ export const platformExamples = {
             answer: 'No. An authorized checkout endpoint is required.',
             link: {
               label: 'Open reference',
-              href: '/blocks/platform-store-catalog/',
+              href: '/widgets/',
             },
           },
         ],
@@ -1757,7 +1757,7 @@ export const platformExamples = {
             answer: 'Compare scope and terms before committing.',
             link: {
               label: 'Open reference',
-              href: '/blocks/platform-saas-pricing/',
+              href: '/widgets/',
             },
           },
         ],
@@ -1774,7 +1774,7 @@ export const platformExamples = {
             answer: 'Compare current signals against the last trusted baseline.',
             link: {
               label: 'Open reference',
-              href: '/blocks/platform-service-overview/',
+              href: '/widgets/',
             },
           },
         ],
@@ -1787,7 +1787,7 @@ export const platformExamples = {
             answer: 'Use the release milestones and write down unresolved items.',
             link: {
               label: 'Open reference',
-              href: '/blocks/platform-release-roadmap/',
+              href: '/widgets/',
             },
           },
         ],
@@ -1804,7 +1804,7 @@ export const platformExamples = {
             answer: 'Only caller-supplied bookings appear here.',
             link: {
               label: 'Open reference',
-              href: '/blocks/platform-resource-booking/',
+              href: '/widgets/',
             },
           },
         ],
@@ -1817,7 +1817,7 @@ export const platformExamples = {
             answer: 'Use the booking owner’s process before updating the calendar.',
             link: {
               label: 'Open reference',
-              href: '/blocks/platform-resource-booking/',
+              href: '/widgets/',
             },
           },
         ],
@@ -2425,21 +2425,21 @@ export const platformExamples = {
     mode: 'request',
     alternate: {
       label: 'Back to sign in',
-      href: '/blocks/lined-sign-in/',
+      href: '/widgets/',
     },
   },
   'platform-new-password': {
     mode: 'reset',
     alternate: {
       label: 'Back to sign in',
-      href: '/blocks/lined-sign-in/',
+      href: '/widgets/',
     },
   },
   'platform-email-verification': {
     mode: 'verify',
     alternate: {
       label: 'Back to sign in',
-      href: '/blocks/lined-sign-in/',
+      href: '/widgets/',
     },
     length: 6,
   },
@@ -2447,7 +2447,7 @@ export const platformExamples = {
     mode: 'verify',
     alternate: {
       label: 'Back to sign in',
-      href: '/blocks/lined-sign-in/',
+      href: '/widgets/',
     },
     length: 8,
   },
@@ -2465,11 +2465,11 @@ export const platformExamples = {
     actions: [
       {
         label: 'Explore products',
-        href: '/blocks/platform-store-catalog/',
+        href: '/widgets/',
       },
       {
         label: 'Ask for help',
-        href: '/blocks/platform-help-desk/',
+        href: '/widgets/',
       },
     ],
     signal: 'PRODUCT / GUIDE',
@@ -2492,7 +2492,7 @@ export const platformExamples = {
     actions: [
       {
         label: 'Open setup',
-        href: '/blocks/platform-workspace-setup/',
+        href: '/widgets/',
       },
     ],
     signal: 'SETUP / 03 STEPS',
@@ -2511,11 +2511,11 @@ export const platformExamples = {
     actions: [
       {
         label: 'Open support',
-        href: '/blocks/platform-help-desk/',
+        href: '/widgets/',
       },
       {
         label: 'Review plans',
-        href: '/blocks/platform-saas-pricing/',
+        href: '/widgets/',
       },
     ],
     signal: 'CONTACT / ROUTING',
@@ -2534,11 +2534,11 @@ export const platformExamples = {
     actions: [
       {
         label: 'Open workbench',
-        href: '/blocks/platform-specimen/',
+        href: '/widgets/',
       },
       {
         label: 'Read a sample plan',
-        href: '/blocks/platform-release-roadmap/',
+        href: '/widgets/',
       },
     ],
     signal: 'TRIAL / SELF GUIDE',
@@ -2557,7 +2557,7 @@ export const platformExamples = {
     ],
     next: {
       label: 'Browse records',
-      href: '/blocks/platform-file-audit/',
+      href: '/widgets/',
     },
   },
   'platform-permission-blocked': {
@@ -2574,7 +2574,7 @@ export const platformExamples = {
     ],
     next: {
       label: 'Read access guidance',
-      href: '/blocks/platform-help-desk/',
+      href: '/widgets/',
     },
   },
   'platform-sync-pending': {
@@ -2591,7 +2591,7 @@ export const platformExamples = {
     ],
     next: {
       label: 'Inspect service signals',
-      href: '/blocks/platform-service-overview/',
+      href: '/widgets/',
     },
   },
   'platform-unavailable-workspace': {
@@ -2608,7 +2608,7 @@ export const platformExamples = {
     ],
     next: {
       label: 'Return to workspace directory',
-      href: '/blocks/platform-developer-shell/',
+      href: '/widgets/',
     },
   },
   'platform-hardware-detail': {
@@ -2643,7 +2643,7 @@ export const platformExamples = {
     },
     next: {
       label: 'View catalog',
-      href: '/blocks/platform-store-catalog/',
+      href: '/widgets/',
     },
   },
   'platform-digital-license-detail': {
@@ -2678,7 +2678,7 @@ export const platformExamples = {
     },
     next: {
       label: 'View catalog',
-      href: '/blocks/platform-store-catalog/',
+      href: '/widgets/',
     },
   },
   'platform-equipment-rental-detail': {
@@ -2713,7 +2713,7 @@ export const platformExamples = {
     },
     next: {
       label: 'View catalog',
-      href: '/blocks/platform-store-catalog/',
+      href: '/widgets/',
     },
   },
   'platform-service-offer-detail': {
@@ -2748,7 +2748,7 @@ export const platformExamples = {
     },
     next: {
       label: 'View catalog',
-      href: '/blocks/platform-store-catalog/',
+      href: '/widgets/',
     },
   },
   'platform-evidence-upload': {

@@ -1,8 +1,8 @@
 import { studioBlocks } from '../../../../packages/blocks/src/studio-catalog.mjs';
 
 type Spec = (typeof studioBlocks)[number];
-const href = (slug: string) => '/blocks/studio-' + slug + '/';
-const archive = '/blocks/studio-atlas/';
+const href = (slug: string) => '/widgets/' + slug + '/';
+const archive = '/widgets/';
 const links = [
   { label: 'Fieldwork atlas', href: archive },
   { label: 'Measurement desk', href: href('bento-spotlight') },
@@ -256,7 +256,7 @@ export function studioExample(block: Spec): object {
               {
                 title: 'Read the release notes',
                 items: [
-                  { label: 'Workbenches', href: '/blocks/terminal-workbenches/', detail: 'Reference catalog / HTML' },
+                  { label: 'Workbenches', href: '/widgets/', detail: 'Reference catalog / HTML' },
                   { label: 'Page layouts', href: '/pages/', detail: 'Publication catalog / HTML' },
                 ],
               },
@@ -274,7 +274,7 @@ export function studioExample(block: Spec): object {
                 title: 'Related library',
                 items: [
                   { label: 'Page layouts', href: '/pages/' },
-                  { label: 'Blocks index', href: '/blocks/' },
+                  { label: 'Blocks index', href: '/widgets/' },
                 ],
               },
             ],

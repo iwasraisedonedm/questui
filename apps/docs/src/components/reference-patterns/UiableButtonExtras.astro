@@ -5,7 +5,7 @@ interface Props { id: string }
 const { id } = Astro.props;
 const thinking=id==='ai';
 const job=thinking||id==='contextual-feedback';
-const jobLabel=thinking?'Generate summary':'Sync catalog';
+const jobLabel=thinking?'Generate summary':'Refresh examples';
 const sceneId='uiable-button-theme-scene';
 const basic = {
   default:['Inspect queue','run-now'],
@@ -79,7 +79,7 @@ const symbols={search:'M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2zm4 9 4 4',terminal:'m2 
       <span data-button-job-label>{jobLabel}</span>
     </Button>
     <p class="tui-type-meta" role="status" data-button-job-status>
-      {thinking?'Summarize the published catalog data. No AI service is contacted.':'Read the latest published reference inventory.'}
+      {thinking?'Show a local summary. No AI service is contacted.':'Refresh this local example.'}
     </p>
   </form>}
 </tui-uiable-button-extra>
@@ -108,44 +108,30 @@ const symbols={search:'M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2zm4 9 4 4',terminal:'m2 
       const status=form?.querySelector('[data-button-job-status]');
       if(!form||!button||!icon||!label||!status)return;
       const thinking=form.dataset.buttonJob==='ai';
-      const initial=thinking?'Generate summary':'Sync catalog';
+      const initial=thinking?'Generate summary':'Refresh examples';
       const initialIcon=thinking?'✦':'↻';
       let pending=false;
-      form.onsubmit=async event=>{
+      form.onsubmit=event=>{
         event.preventDefault();
         if(pending)return;
         pending=true;
-        button.setAttribute('aria-disabled','true');
+        button.disabled=true;
         button.setAttribute('aria-busy','true');
         delete button.dataset.buttonOutcome;
-        label.textContent=thinking?'Thinking…':'Syncing…';
+        label.textContent=thinking?'Preparing…':'Refreshing…';
         icon.textContent='…';
         status.textContent='';
-        try{
-          const response=await fetch('/reference-patterns.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
-          if(!response.ok)throw new Error('Catalog request failed');
-          const payload=await response.json();
-          if(!Array.isArray(payload?.patterns))throw new Error('Invalid catalog');
-          const refs=payload.patterns.filter((row:unknown):row is {sourceId:string;production?:unknown} =>
-            !!row&&typeof row==='object'&&'sourceId' in row&&typeof row.sourceId==='string'&&row.sourceId.length>0);
-          if(!refs.length)throw new Error('Catalog is empty');
-          const ready=refs.filter((row:{production?:unknown})=>!!row.production).length;
+        window.setTimeout(()=>{
           button.dataset.buttonOutcome='success';
-          label.textContent=thinking?initial:'Synced';
-          icon.textContent=thinking?initialIcon:'✓';
-          status.textContent=thinking?`Catalog summary: ${ready} of ${refs.length} matched references are installable.`:
-            `Catalog synced. ${refs.length} matched references loaded.`;
-        }catch{
-          button.dataset.buttonOutcome='error';
-          label.textContent='Retry';
-          icon.textContent='!';
-          status.textContent='Could not load the published catalog. Try again.';
-        }finally{
+          label.textContent=initial;
+          icon.textContent=initialIcon;
+          status.textContent=thinking?'Local summary ready.':'Local example refreshed.';
           pending=false;
+          button.disabled=false;
           button.removeAttribute('aria-busy');
-          button.removeAttribute('aria-disabled');
-        }
+        },350);
       };
+
     }
   }
   if(!customElements.get('tui-uiable-button-extra'))customElements.define('tui-uiable-button-extra',TuiUiableButtonExtra);

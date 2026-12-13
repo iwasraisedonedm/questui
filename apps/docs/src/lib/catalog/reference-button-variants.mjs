@@ -9,7 +9,6 @@ export function referenceButtonVariant(id) {
   const [, treatment, referenceTone] = match;
   return /** @type {const} */ ({
     exportName: 'Button',
-    registry: '/r/button.json',
     props: {
       treatment: /** @type {'icon' | 'light' | 'outline' | 'solid'} */ (treatment),
       tone: /** @type {'danger' | 'inverse' | 'info' | 'primary' | 'secondary' | 'success' | 'warning'} */ (

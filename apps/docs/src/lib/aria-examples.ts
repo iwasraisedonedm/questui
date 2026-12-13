@@ -1,14 +1,14 @@
 export const ariaCollectionNavigation = {
   label: 'Reference library navigation',
-  currentHref: '/blocks/aria-collection-desk/',
+  currentHref: '/widgets/',
   nodes: [
     {
       name: 'Workspace',
-      href: '/blocks/',
+      href: '/widgets/',
       children: [
-        { name: 'Collection desk', href: '/blocks/aria-collection-desk/' },
+        { name: 'Collection desk', href: '/widgets/' },
         { name: 'Interaction workbench', href: '/interaction-workbench/' },
-        { name: 'Scheduling window', href: '/blocks/aria-scheduling-window/' },
+        { name: 'Scheduling window', href: '/widgets/' },
       ],
     },
     { name: 'Design system', href: '/design-system/' },
@@ -43,7 +43,7 @@ export const ariaExamples: Record<string, object> = {
           title: 'Review packet',
           value: 'review',
           detail: 'Inspect the proof before forwarding the record.',
-          href: '/blocks/journey-releases-review/',
+          href: '/widgets/',
         },
         { title: 'Archived proof', value: 'archive', detail: 'Retained for inspection only.', disabled: true },
       ],

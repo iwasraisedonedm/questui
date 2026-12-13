@@ -1,14 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-const preview = (page) => page.locator('pixel-ui-study');
-const visit = async (page, slug) => {
-  await page.goto('/pixel-ui/' + slug + '/');
+const visit = async (page, section, slug) => {
+  await page.goto('/pixel-ui/' + section + '/#' + slug);
   await page.waitForFunction(() => customElements.get('pixel-ui-study'));
-  return preview(page);
+  return page.locator('#' + slug).locator('pixel-ui-study');
 };
 
 test('the Pixel UI select-all checkbox is natively mixed and keyboard-operable', async ({ page }) => {
-  const study = await visit(page, 'checkbox-select-all-pattern');
+  const study = await visit(page, 'checkbox', 'checkbox-select-all-pattern');
   const master = study.getByRole('checkbox', { name: 'Select all' });
   const child = study.getByRole('checkbox', { name: 'Gamma' });
   await expect(master).toHaveJSProperty('indeterminate', true);
@@ -20,17 +19,17 @@ test('the Pixel UI select-all checkbox is natively mixed and keyboard-operable',
 });
 
 test('conditional options and multiple selections update native form state', async ({ page }) => {
-  const radio = await visit(page, 'radio-conditional-content');
+  const radio = await visit(page, 'radio', 'radio-conditional-content');
   await radio.getByRole('radio', { name: 'Email', exact: true }).focus();
   await page.keyboard.press('ArrowDown');
   await expect(radio.getByRole('textbox', { name: 'Mobile number' })).toBeVisible();
-  const select = await visit(page, 'select-multiple-selection');
+  const select = await visit(page, 'select', 'select-multiple-selection');
   await select.getByRole('listbox').selectOption(['apple', 'orange']);
   await expect(select.getByText('Apple, Orange')).toBeVisible();
 });
 
 test('the registration form validates locally, never sending passwords', async ({ page }) => {
-  const study = await visit(page, 'field-registration-form-with-custom-validation');
+  const study = await visit(page, 'field', 'field-registration-form-with-custom-validation');
   await study.getByLabel('Username').fill('quest');
   await study.getByLabel('Email').fill('demo@example.com');
   await study.getByLabel(/^Password/).fill('fixture123');
@@ -44,7 +43,7 @@ test('the registration form validates locally, never sending passwords', async (
 });
 
 test('number step buttons enforce limits and remain a dragging alternative', async ({ page }) => {
-  const study = await visit(page, 'number-field-with-min-and-max');
+  const study = await visit(page, 'number-field', 'number-field-with-min-and-max');
   const increment = study.getByRole('button', { name: 'Increase Number' });
   for (let i = 0; i < 5; i++) await increment.click();
   await expect(study.getByRole('spinbutton')).toHaveValue('100');

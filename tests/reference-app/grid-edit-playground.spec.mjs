@@ -151,10 +151,6 @@ test('playground shares scoped settings across specimens and copies exact source
   await expect(page.getByRole('tabpanel')).toHaveText('No live connections.');
   await page.getByRole('button', { name: 'Copy Astro example' }).click();
   expect(await page.evaluate(() => window.copiedSpecimen)).toContain("import { Tabs } from 'questui'");
-  await page.getByRole('button', { name: 'Copy install command' }).click();
-  expect(await page.evaluate(() => window.copiedSpecimen)).toBe(
-    'pnpm tui add tabs --target /path/to/consumer --registry apps/docs/dist/r --apply',
-  );
   await page.getByRole('link', { name: 'Input', exact: true }).click();
   await expect(page.getByLabel('Read-only region')).toHaveAttribute('readonly', '');
   await expect(page.getByLabel('Invalid identifier')).toHaveAccessibleDescription('Use letters, digits, or hyphens.');

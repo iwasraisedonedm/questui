@@ -1,51 +1,30 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import CatalogSearch from '../../components/catalog/CatalogSearch.astro';
-import { sharedNames, uiCollections } from '../../lib/catalog/ui-index.mjs';
 ---
-<SiteLayout title="UI catalog" description="Browse the TUI library by asset type, name and variation.">
-  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
-    <nav class="tui-inline-flow" aria-label="Library navigation">
-      <a class="underline" href="/">Library home</a>
-      <a class="underline" href="/ui-catalog.json">Catalog JSON</a>
-      <a class="underline" href="/reference-patterns/">Reference patterns</a>
-      <a class="underline" href="/reference-variants/">ReUI and Hamur variants</a>
+<SiteLayout title="Catalog" description="A compact index of the current QuestUI component and study collections.">
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-5xl p-3" data-tui-cells>
+    <nav class="tui-inline-flow" aria-label="Catalog navigation">
+      <a class="underline" href="/">Home</a>
       <a class="underline" href="/design-system/">Design system</a>
     </nav>
     <header class="tui-frame tui-cell-inset tui-flow">
-      <p class="tui-type-label text-terminal-accent">quesTUI / DIRECTORY</p>
-      <h1 class="tui-type-page">UI catalog</h1>
-      <p>Browse components, blocks, widgets, pages, charts, and diagrams. Open the preview, see the screenshot, or copy the Astro source.</p>
+      <p class="tui-type-label text-terminal-accent">QUESTUI / CATALOG</p>
+      <h1 class="tui-type-page">Current collections</h1>
+      <p>Current Astro components and recent visual studies.</p>
     </header>
-    <CatalogSearch categories={uiCollections.map(({id,title})=>({id,title}))} />
-    <ul role="list" class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
-      {uiCollections.map(({id, title, description, count, directoryCount})=>(
-        <li class="tui-widget">
-          <div class="tui-widget-header"><h2><a class="text-terminal-accent underline" href={`/catalog/collection/${id}/`}>{title}</a></h2></div>
-          <div class="tui-widget-body"><p>{description}</p></div>
-          <div class="tui-widget-footer">{directoryCount} categories · {count} entries</div>
-        </li>
-      ))}
+    <ul role="list" class="tui-flow">
+      <li class="tui-widget">
+        <div class="tui-widget-header"><h2><a class="text-terminal-accent underline" href="/components/browse/">Astro components</a></h2></div>
+        <div class="tui-widget-body"><p>Semantic, server-rendered components styled with CSS and Tailwind CSS v4.</p></div>
+      </li>
+      <li class="tui-widget">
+        <div class="tui-widget-header"><h2><a class="text-terminal-accent underline" href="/widgets/monochrome-atlas/">Monochrome diagram atlas</a></h2></div>
+        <div class="tui-widget-body"><p>180 diagrams grouped into 36 compact plates.</p></div>
+      </li>
+      <li class="tui-widget">
+        <div class="tui-widget-header"><h2><a class="text-terminal-accent underline" href="/pixel-ui/">Pixel UI studies</a></h2></div>
+        <div class="tui-widget-body"><p>123 native Astro examples for forms, controls, and states.</p></div>
+      </li>
     </ul>
-    {sharedNames.length > 0 && (
-      <section class="tui-widget">
-        <header class="tui-widget-header"><h2>Shared names across categories</h2></header>
-        <ul role="list" class="tui-widget-body grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
-          {sharedNames.map(({name, items})=>(
-            <li class="min-w-0 border-t border-terminal-line pt-2 [overflow-wrap:anywhere]">
-              <details>
-                <summary>{name} <span class="tui-type-meta">[{items.length}]</span></summary>
-                <ul role="list" class="tui-flow mt-2">
-                  {items.map(({title, preview, category, id})=>(
-                    <li><a class="text-terminal-accent underline" href={preview}>{title}</a> <span class="tui-type-meta">· {category} / {id}</span></li>
-                  ))}
-                </ul>
-              </details>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-    <p class="tui-type-meta">Working examples, design tokens and the install registry keep their existing homes. Some assets have more than one install surface.</p>
   </main>
 </SiteLayout>

@@ -690,7 +690,7 @@ Use `<Marker>Index refreshed</Marker>` for a compact activity note, `appearance=
 
 ### Carousel
 
-Install [`/r/carousel.json`](/r/carousel.json) or import `Carousel` from `questui`.
+Import `Carousel` from `questui`.
 Pass `items: {src, alt, caption?, thumbnail?}[]` and a descriptive `label`.
 The default horizontal layout shows a glimpse of the next slide. Use `perView={1}`
 for full-width slides or `perView={2}` for adjacent pairs. The vertical track
@@ -735,7 +735,7 @@ by the host; ordinary non-theme switches still work and submit natively.
 
 ### ComboBox popup and rich options
 
-Install `/r/combo-box.json` or use the package export. Use
+Import `ComboBox` from `questui`. Use
 `placement="popup"` to show the committed option on a trigger and place a
 separate search field inside a native nonmodal popover. Type to filter,
 navigate with Up/Down, commit with Enter or a click, or press Escape to return

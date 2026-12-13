@@ -1,0 +1,48 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { pixelUiRecipes } from '../../../../../packages/blocks/src/pixel-ui/catalog.mjs';
+
+export function getStaticPaths() {
+  return [...new Set(pixelUiRecipes.map(({ section }) => section))].map((section) => ({
+    params: { section: section.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') },
+    props: { section, recipes: pixelUiRecipes.filter((recipe) => recipe.section === section) },
+  }));
+}
+
+const { section, recipes } = Astro.props;
+const demos = import.meta.glob('../../../../../packages/blocks/src/pixel-ui/*.astro', { eager: true, import: 'default' });
+const entries = recipes.map((recipe) => {
+  const Demo = demos['../../../../../packages/blocks/src/pixel-ui/' + recipe.slug + '.astro'] as typeof import('../../../../../packages/blocks/src/pixel-ui/button-overview.astro').default;
+  if (!Demo) throw new Error('Missing Pixel UI preview: ' + recipe.slug);
+  return { recipe, Demo };
+});
+---
+<SiteLayout title={section + ' · Pixel UI'} description={'Native Astro examples for ' + section + '.'}>
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-6xl p-3" data-tui-cells>
+    <nav class="tui-inline-flow" aria-label="Pixel UI collection">
+      <a class="underline" href="/catalog/">Catalog</a>
+      <a class="underline" href="/pixel-ui/">Pixel UI</a>
+    </nav>
+    <header class="tui-frame tui-cell-inset tui-flow">
+      <p class="tui-type-label text-terminal-accent">PIXEL UI / {section}</p>
+      <h1 class="tui-type-page">{section}</h1>
+      <p class="tui-type-meta text-terminal-muted">{recipes.length} local examples. Forms do not submit data to a service.</p>
+    </header>
+    <div class="tui-flow">
+      {entries.map(({ recipe, Demo }) => (
+        <article id={recipe.slug} class="tui-widget min-w-0 scroll-mt-3" data-pixel-ui-preview>
+          <h2 class="tui-widget-header tui-type-heading">{recipe.title}</h2>
+          <div class="tui-widget-body grid min-w-0 items-start gap-4 lg:grid-cols-2">
+            <div class="min-w-0"><Demo /></div>
+            <figure class="tui-flow min-w-0">
+              <a href={'/catalog-visuals/pixel-ui/' + recipe.slug + '.webp'} class="block min-w-0">
+                <img src={'/catalog-visuals/pixel-ui/' + recipe.slug + '.webp'} alt={'Screenshot of ' + recipe.title} class="max-h-96 max-w-full object-contain object-left" loading="lazy" decoding="async" />
+              </a>
+              <figcaption class="tui-type-meta text-terminal-muted"><a href={recipe.source} class="underline">Source example</a></figcaption>
+            </figure>
+          </div>
+        </article>
+      ))}
+    </div>
+  </main>
+</SiteLayout>

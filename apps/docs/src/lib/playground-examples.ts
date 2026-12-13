@@ -1,4 +1,4 @@
-import { registryComponents } from './registry-components';
+import { componentIndex } from './component-index';
 
 export const gridColumns = [
   { key: 'service', label: 'Service', editor: { type: 'text', required: true, maxLength: 32 } },
@@ -81,7 +81,7 @@ export const playgroundExamples = {
 export type PlaygroundSlug = keyof typeof playgroundExamples;
 export const playgroundSlugs = Object.keys(playgroundExamples) as PlaygroundSlug[];
 export function playgroundExample(slug: PlaygroundSlug) {
-  const entry = registryComponents.find((component) => component.name === slug);
-  if (!entry) throw new Error(`Playground component is missing from the registry: ${slug}`);
+  const entry = componentIndex.find((component) => component.name === slug);
+  if (!entry) throw new Error(`Playground component is missing from the example map: ${slug}`);
   return { ...playgroundExamples[slug], exportName: entry.exportName, slug };
 }

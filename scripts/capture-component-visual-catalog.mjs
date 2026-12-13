@@ -3,20 +3,29 @@ import { createHash } from 'node:crypto';
 import { resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { catalogFamilies } from '../apps/docs/src/lib/catalog-families.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(resolve(root, p));
 const hash = (b) => createHash('sha256').update(b).digest('hex');
-const registry = [
-  ...read('apps/docs/src/lib/registry-components.ts')
+const componentIndex = [
+  ...read('apps/docs/src/lib/component-index.ts')
     .toString()
     .matchAll(/\{ name: '([^']+)', exportName: '([^']+)' \}/g),
 ].map((m) => ({ slug: m[1], name: m[2] }));
-if (!registry.length || new Set(registry.map((c) => c.slug)).size !== registry.length) throw Error('Invalid registry');
+if (!componentIndex.length || new Set(componentIndex.map((c) => c.slug)).size !== componentIndex.length)
+  throw Error('Invalid component index');
+const familyBySlug = new Map();
+for (const family of catalogFamilies) {
+  const source = read('apps/docs/src/components/previews/' + family.preview + '.astro').toString();
+  for (const [, slug] of source.matchAll(/<ComponentPreview\s+name="[^"]+"\s+slug="([^"]+)"/g))
+    familyBySlug.set(slug, family.id);
+}
+if (componentIndex.some(({ slug }) => !familyBySlug.has(slug))) throw Error('Component is missing a preview family');
 const args = process.argv.slice(2);
-const url = args[0] && !args[0].startsWith('--') ? args.shift() : 'http://localhost:4321/components/';
+const url = args[0] && !args[0].startsWith('--') ? args.shift() : 'http://localhost:4321/components/browse/';
 const missing = args.includes('--missing');
 const requested = args.filter((a) => a !== '--missing');
-if (requested.some((a) => !registry.some((c) => c.slug === a))) throw Error('Unknown slug');
+if (requested.some((a) => !componentIndex.some((c) => c.slug === a))) throw Error('Unknown slug');
 const output = resolve(root, 'apps/docs/public/screenshots/components');
 const manifestPath = resolve(root, 'apps/docs/public/screenshots/provenance.json');
 mkdirSync(output, { recursive: true });
@@ -43,7 +52,7 @@ const fixtureDigest = hash(
     ),
   ),
 );
-const targets = registry
+const targets = componentIndex
   .filter((c) => !requested.length || requested.includes(c.slug))
   .filter((c) => {
     const path = resolve(output, c.slug + '.png');
@@ -71,23 +80,29 @@ try {
     timezoneId: 'UTC',
   });
   const page = await context.newPage();
-  const origin = new URL(url).origin;
   await page.route('**/*', (route) => {
     const u = new URL(route.request().url());
     return ['http:', 'https:'].includes(u.protocol) && u.origin !== origin ? route.abort() : route.continue();
   });
-  const response = await page.goto(url, { waitUntil: 'load' });
-  if (!response?.ok()) throw Error('Preview page failed: ' + url);
-  await page.evaluate(async () => {
-    document.documentElement.dataset.tuiTheme = 'dark';
-    document.body.dataset.tuiDensity = 'standard';
-    await document.fonts.ready;
-  });
-  await page.addStyleTag({
-    content:
-      '*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important} video{animation:none!important}',
-  });
+  const origin = new URL(url).origin;
+  let currentFamily;
   for (const c of targets) {
+    const family = familyBySlug.get(c.slug);
+    if (family !== currentFamily) {
+      const previewUrl = new URL(`/components/browse/${family}/`, origin).toString();
+      const response = await page.goto(previewUrl, { waitUntil: 'load' });
+      if (!response?.ok()) throw Error('Preview page failed: ' + previewUrl);
+      await page.evaluate(async () => {
+        document.documentElement.dataset.tuiTheme = 'dark';
+        document.body.dataset.tuiDensity = 'standard';
+        await document.fonts.ready;
+      });
+      await page.addStyleTag({
+        content:
+          '*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important} video{animation:none!important}',
+      });
+      currentFamily = family;
+    }
     const frame = page.locator('[data-preview-frame="' + c.slug + '"]');
     if ((await frame.count()) !== 1) throw Error('Missing or duplicate frame: ' + c.slug);
     await frame.scrollIntoViewIfNeeded();

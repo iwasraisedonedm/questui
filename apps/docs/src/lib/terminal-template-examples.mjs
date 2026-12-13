@@ -70,12 +70,12 @@ export const terminalTemplateExamples = {
     items: [
       {
         label: 'Open the existing session-access block',
-        href: '/blocks/session-access/',
+        href: '/widgets/',
         detail: 'View its caller-owned options.',
       },
       {
         label: 'Read operator notes',
-        href: '/blocks/operator-session/',
+        href: '/widgets/',
         detail: 'Open the read-only recorded session.',
       },
     ],

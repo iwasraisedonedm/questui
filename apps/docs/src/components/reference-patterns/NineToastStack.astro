@@ -20,7 +20,7 @@ const compact=recipe?.props.alignment==='end';
       <Button size="sm" variant="outline" data-tone="danger" disabled>Error</Button>
       <Button size="sm" variant="outline" data-tone="warning" disabled>Warning</Button>
       <Button size="sm" variant="outline" data-tone="info" disabled>Info</Button>
-    </>:<Button size="sm" data-notice-trigger disabled>{kind==='task'?'Check registry recipe':kind==='action'?'Queue review report':'Read current mode'}</Button>}
+    </>:<Button size="sm" data-notice-trigger disabled>{kind==='task'?'Review the task example':kind==='action'?'Queue review report':'Read current mode'}</Button>}
     {kind==='action'&&<Button size="sm" variant="outline" data-queue-remove disabled>Remove report</Button>}
   </div>
   <ToastStack {...recipe.props} label="Reference notifications" />
@@ -57,16 +57,11 @@ const compact=recipe?.props.alignment==='end';
               action:{label:'Undo queue',run:remove,dismissOnResolve:true}});
           }else if(this.dataset.noticeKind==='task'){
             trigger.setAttribute('aria-disabled','true');
-            const task=fetch('/r/toast-stack.json').then(async response=>{
-              if(!response.ok)throw new Error('The registry recipe could not be read.');
-              const recipe=await response.json();
-              if(!Array.isArray(recipe.files))throw new Error('The registry recipe is incomplete.');
-              return recipe.files.length;
-            }).finally(()=>trigger.removeAttribute('aria-disabled'));
+            const task=Promise.resolve().finally(()=>trigger.removeAttribute('aria-disabled'));
             dispatch('tui-toast-task',{task,
-              pending:{heading:'Checking recipe',message:'Reading the ToastStack registry payload.'},
-              success:(lines:number)=>({heading:'Recipe read',message:lines+' install files in this recipe.'}),
-              error:{heading:'Read failed',message:'The registry recipe could not be read.'},
+              pending:{heading:'Checking local state',message:'Reading the current viewer mode.'},
+              success:()=>({heading:'Viewer ready',message:'The reference workspace is available locally.'}),
+              error:{heading:'Read failed',message:'The local viewer state could not be read.'},
             });
           }else dispatch('tui-toast',{heading:'Inspect mode',message:'This reference workspace is read-only.'});
         };

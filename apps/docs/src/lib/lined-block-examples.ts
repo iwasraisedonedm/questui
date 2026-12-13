@@ -23,7 +23,7 @@ const posts = [
   {
     label: 'A better review queue',
     description: 'Keep review evidence in sight without hiding the controls.',
-    href: '/blocks/agent-review-queue/',
+    href: '/widgets/',
     published: '2026-11-26',
     category: '01 / WORKFLOW',
     author: 'Fieldwork notes',
@@ -31,7 +31,7 @@ const posts = [
   {
     label: 'Reading an activity grid',
     description: 'Show the difference between zero and a missing observation.',
-    href: '/blocks/editorial-activity/',
+    href: '/widgets/',
     published: '2026-11-18',
     category: '02 / DATA',
     author: 'Fieldwork notes',
@@ -39,7 +39,7 @@ const posts = [
   {
     label: 'Designing a handoff',
     description: 'Make the next owner and the open question visible.',
-    href: '/blocks/destination-handoff/',
+    href: '/widgets/',
     published: '2026-11-03',
     category: '03 / SYSTEMS',
     author: 'Fieldwork notes',
@@ -49,8 +49,8 @@ export const linedExamples = {
   'lined-hero': {
     signal: 'SYSTEM / READY',
     links: [
-      { label: 'Browse the library', href: '/blocks/' },
-      { label: 'View editorial specimen', href: '/blocks/editorial-specimen/' },
+      { label: 'Browse the library', href: '/widgets/' },
+      { label: 'View editorial specimen', href: '/widgets/' },
     ],
     diagram: {
       label: 'Workbench topology',
@@ -82,7 +82,7 @@ export const linedExamples = {
       },
       { label: 'Component index', detail: 'Explore the local catalog', mark: 'UI', href: '/components/browse/' },
       { label: 'Design language', detail: 'Read rules and examples', mark: 'DS', href: '/design-system/' },
-      { label: 'Block registry', detail: 'Browse installable compositions', mark: 'BL', href: '/blocks/' },
+      { label: 'Block registry', detail: 'Browse installable compositions', mark: 'BL', href: '/widgets/' },
     ],
   },
   'lined-metrics': {
@@ -147,7 +147,7 @@ export const linedExamples = {
     home: '/',
     destinations: [
       { label: 'Components', href: '/components/browse/', hint: 'Start here if you need one primitive or widget.' },
-      { label: 'Blocks library', href: '/blocks/', hint: 'Start here if you need a composed section.' },
+      { label: 'Blocks library', href: '/widgets/', hint: 'Start here if you need a composed section.' },
     ],
   },
   'lined-sign-in': { remember: true },

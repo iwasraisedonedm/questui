@@ -1,7 +1,6 @@
 ---
 import { EmojiPicker } from 'questui';
 import Autocomplete from '../../../../../packages/ui/src/components/Autocomplete.astro';
-import { patterns } from '../../lib/catalog/reference-patterns.mjs';
 import { referenceEmojiGrid, referenceTextAutocomplete } from '../../lib/catalog/reference-production.mjs';
 
 const {id} = Astro.props as {id:string};
@@ -30,32 +29,25 @@ const docs = [
   {value:'Calendar selection',description:'Choose a date, or show a date range in the terminal.'},
   {value:'Accessible forms',description:'Connect hints, errors and required fields.'},
 ];
-const inventory=variant==='virtualized'?patterns.filter(p=>p.sourceId).map(p=>({value:p.title,description:p.family??p.source})):undefined;
-const label = variant==='virtualized'?'Search '+inventory?.length+' published references':variant === 'async' ? 'Search published references' : variant === 'groups' ? 'Find a technology' : variant === 'fuzzy' ? 'Search developer docs'
+const inventory=variant==='async'?[{value:'Accordion',description:'Disclosure component'},{value:'Avatar',description:'Identity component'},{value:'Button',description:'Action component'},{value:'ComboBox',description:'Searchable selection'}]:variant==='virtualized'?[{value:'Astro components',description:'Server-rendered interface building blocks.'},{value:'Pixel UI',description:'Native form controls and interaction states.'},{value:'Diagram atlas',description:'Monochrome data and system diagrams.'},{value:'Bubble Tea',description:'Compact interactive examples.'}]:undefined;
+const label = variant==='virtualized'?'Search '+inventory?.length+' local examples':variant === 'async' ? 'Search local examples' : variant === 'groups' ? 'Find a technology' : variant === 'fuzzy' ? 'Search developer docs'
   : variant === 'limited' ? 'Search tags (up to 8)' : variant === 'inline' ? 'Complete a tag' : 'Search tags';
 ---
 {avatarGrid ? <EmojiPicker {...avatarGrid.props} name="avatar" label="Avatar choices" trigger="Choose an avatar" searchLabel="Search avatars" options={avatarOptions} />
-: recipe && <Autocomplete {...recipe.props} data-reference-query={variant==='async'?'':undefined} inputId={id+'-query'} name="q" {label}
+ : recipe && <Autocomplete {...recipe.props} data-reference-query={variant==='async'||variant==='virtualized'?'':undefined} data-reference-inventory={variant==='async'||variant==='virtualized'?JSON.stringify(inventory):undefined} inputId={id+'-query'} name="q" {label}
   options={variant === 'virtualized' ? inventory : variant === 'groups' ? undefined : variant === 'fuzzy' ? docs : variant==='async'?['Accordion','Avatar','Button','ComboBox','Text input']:tags}
   groups={variant === 'groups' ? groups : undefined}
-  emptyText={(variant==='async'||variant==='virtualized')?'No published references match.' : variant === 'groups' ? 'No technologies match.' : variant === 'fuzzy' ? 'No documents match.' : 'No tags match.'}
-  placeholder={variant==='virtualized'?'Type to filter the full index…':variant==='async'?'Type two or more characters…' : variant === 'groups' ? 'Astro, runtime…' : variant === 'fuzzy' ? 'Keyboard, forms…' : 'Feature, fix, bug…'} />}
+  emptyText={(variant==='async'||variant==='virtualized')?'No local examples match.' : variant === 'groups' ? 'No technologies match.' : variant === 'fuzzy' ? 'No documents match.' : 'No tags match.'}
+  placeholder={variant==='virtualized'?'Type to filter the example set…':variant==='async'?'Type to filter examples…' : variant === 'groups' ? 'Astro, runtime…' : variant === 'fuzzy' ? 'Keyboard, forms…' : 'Feature, fix, bug…'} />}
 
 <script>
-  for(const root of document.querySelectorAll('[data-reference-query]')){
+  for(const root of document.querySelectorAll<HTMLElement>('[data-reference-query]')){
     root.addEventListener('tui-autocomplete-query',event=>{
-      type SearchRow={title?:unknown;description?:unknown;sourceId?:unknown};
       const detail=(event as CustomEvent<{query:string;signal:AbortSignal;respondWith:(response:Promise<unknown>)=>void}>).detail;
       if(!detail)return;
-      detail.respondWith(fetch('/reference-patterns.json',{signal:detail.signal,cache:'no-store'}).then(async response=>{
-        if(!response.ok)throw new Error('Could not load the reference index');
-        const payload=await response.json();
-        if(!Array.isArray(payload?.patterns))throw new Error('Invalid reference index');
-        const query=detail.query.toLocaleLowerCase();
-        return (payload.patterns as SearchRow[]).filter(row=>typeof row.sourceId==='string'&&typeof row.title==='string'&&
-          (row.title.toLocaleLowerCase().includes(query)||row.sourceId.toLocaleLowerCase().includes(query)))
-          .map(row=>({value:row.title,description:row.description}));
-      }));
+      const inventory=JSON.parse(root.dataset.referenceInventory??'[]') as Array<{value:string;description:string}>;
+      const query=detail.query.toLocaleLowerCase();
+      detail.respondWith(Promise.resolve(inventory.filter(row=>row.value.toLocaleLowerCase().includes(query))));
     });
   }
 </script>

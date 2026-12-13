@@ -3,10 +3,10 @@ export const tuileMonitorExample = {
   host: 'Preview host',
   capturedAt: 'Snapshot 22:41:09',
   destinations: [
-    { label: 'Operations', href: '/blocks/tuile-operations-console/' },
-    { label: 'Monitor', href: '/blocks/tuile-monitor-desk/', current: true },
-    { label: 'AI Composer', href: '/blocks/tuile-composer-desk/' },
-    { label: 'Widget library', href: '/blocks/tuile-library/' },
+    { label: 'Operations', href: '/widgets/' },
+    { label: 'Monitor', href: '/widgets/', current: true },
+    { label: 'AI Composer', href: '/widgets/' },
+    { label: 'Widget library', href: '/widgets/' },
   ],
   cpu: [8, 12, 17, 22, 29, 34, 49, 18].map((value, index) => ({ label: 'Core ' + index, value, unit: '%' })),
   memory: [

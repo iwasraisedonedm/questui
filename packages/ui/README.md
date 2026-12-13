@@ -4,7 +4,7 @@ Astro components for terminal-inspired interfaces. Astro renders these component
 
 ## Install
 
-There is no npm release. From an authorized provider checkout pinned to the commit you reviewed:
+Install a verified package archive from an authorized provider checkout pinned to the commit you reviewed:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -50,7 +50,7 @@ If your site only uses **Box, Button, Badge and DatePicker** from this library, 
 @import 'questui/styles-essentials.css';
 ```
 
-Import just one package stylesheet, not both. Essentials ships the same theme and design contract, plus styles and utilities for those four components. Astro component imports stay the same. Let your app's Tailwind build handle your own utility classes; you do not need to scan the package. If you add any other TUI component, use the full `styles.css` import. The copied-source registry continues to use the full styles.
+Import just one package stylesheet, not both. Essentials ships the same theme and design contract, plus styles and utilities for those four components. Astro component imports stay the same. Let your app's Tailwind build handle your own utility classes; you do not need to scan the package. If you add any other TUI component, use the full `styles.css` import. The documentation site uses the full stylesheet.
 
 Contributors: keep rules for these four components in the annotated ranges in `src/components.css`, inside the component layer. Keep new supported states in the packed CSS comparison. Rules shared with other components stay in their original place and can be included without copying declarations.
 
@@ -90,7 +90,7 @@ import { Button } from 'questui';
 </Button>
 ```
 
-The same API is available in the `button` registry item.
+The same API is available from the `Button` package export.
 
 ### Notice, badge, and progress treatments
 
@@ -124,7 +124,7 @@ import { Alert, Badge, Progress } from 'questui';
 <Progress label="Files uploaded" value={34} max={50} tone="success" />
 ```
 
-The same APIs are available in the `alert`, `badge`, and `progress` registry items.
+The same APIs are available from the `Alert`, `Badge`, and `Progress` package exports.
 
 ### Compact headings and loading modes
 
@@ -142,7 +142,7 @@ Reduced motion and forced colors keep a static indicator.
 <Spinner mode="bars-scale" label="Indexing new documents" showLabel />
 ```
 
-Both APIs are available in the `heading` and `spinner` registry items.
+Both APIs are available from the `Heading` and `Spinner` package exports.
 
 ### Native form choices
 
@@ -323,7 +323,7 @@ The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `g
 
 ### Customize your own look
 
-Tokyo Night Night is the default stylesheet palette and fresh registry install. Use `data-tui-theme="dark"` to retain the former green-accent default, or use the preset ID for any other palette. Existing copied-source projects keep their saved preset after updates. The legacy `catppuccin` ID remains equivalent to Mocha.
+Tokyo Night Night is the default stylesheet palette. Use `data-tui-theme="dark"` for the former green-accent palette, or use the preset ID for another palette. Consumer apps own theme preference persistence. The legacy `catppuccin` ID remains equivalent to Mocha.
 
 | Family | Presets |
 | --- | --- |
@@ -335,7 +335,7 @@ These are web UI adaptations: background identity follows the upstream palettes,
 
 - **Whole app or section:** Change the CSS variables on your own wrapper. Tailwind's `*-terminal-*` utilities and component rules follow the same tokens. Keep related colors readable against the surfaces you change.
 - **One component:** Use each component's [documented props, classes and slots](../../docs/components/API.md). Add your own CSS when you need to override a visual rule.
-- **Markup or behavior:** Use the [copied-source registry workflow](../../docs/components/CONSUMER-WORKFLOW.md) and own the Astro source in your project. Updates won't silently overwrite local edits.
+- **Markup or behavior:** Compose exported components in your application and own application-specific Astro source locally.
 
 For example, put this in your app stylesheet after the TUI imports, and add `class="project-theme"` to the themed wrapper:
 
@@ -347,7 +347,7 @@ For example, put this in your app stylesheet after the TUI imports, and add `cla
 
 ## Contributor guidance
 
-See [Contributing](../../CONTRIBUTING.md) and the [component authoring guide](../../docs/components/AUTHORING-GUIDE.md) for setup, source, API, preview, registry, screenshot, and verification workflows. The [TUI design language](../../docs/design/TUI-DESIGN-LANGUAGE.md) describes the shared visual system.
+See [Contributing](../../CONTRIBUTING.md) and the [component authoring guide](../../docs/components/AUTHORING-GUIDE.md) for setup, source, API, preview, and verification workflows. The [TUI design language](../../docs/design/TUI-DESIGN-LANGUAGE.md) describes the shared visual system.
 
 ## Universal design contract
 

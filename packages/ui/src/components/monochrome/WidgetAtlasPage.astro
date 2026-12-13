@@ -9,9 +9,11 @@ interface Props {
   plate: number;
   basePath?: string;
   homeHref?: string;
+  /** Use an outer skip link's target as the atlas reading landmark. */
+  mainContentId?: string;
 }
 
-const { plate, basePath = "/widgets", homeHref = "/" } = Astro.props;
+const { plate, basePath = "/widgets", homeHref = "/", mainContentId } = Astro.props;
 
 if (!Number.isInteger(plate) || plate < 1 || plate > sheets.length) {
   throw new RangeError(
@@ -28,11 +30,12 @@ const plateWidgets = widgets.slice(sheet.offset, sheet.offset + 5);
 const firstNumber = sheet.offset + 11;
 const normalizedBasePath = basePath.replace(/\/+$/, "");
 const paddedPlate = String(plate).padStart(2, "0");
+const Content = mainContentId ? "main" : "div";
 ---
 
 <div class="questui-monochrome questui-monochrome--atlas">
   <WidgetAtlasHeader homeHref={homeHref} />
-  <div class="widget-page">
+  <Content class="widget-page" id={mainContentId} tabindex={mainContentId ? -1 : undefined}>
     <WidgetAtlasIntro currentPlate={plate} basePath={basePath} titleId="questui-widget-atlas-page-title" />
     <div class="sheet-heading"><span>PLATE {paddedPlate} / {sheet.title}</span><span>{sheet.range}</span></div>
     <section class="widget-grid" aria-label={`${sheet.title} diagrams`}>
@@ -46,5 +49,5 @@ const paddedPlate = String(plate).padStart(2, "0");
       <a href={homeHref}>COMPONENT PRIMITIVES</a>
       <span>180 COMPOSITES / STATIC ASTRO + SVG</span>
     </footer>
-  </div>
+  </Content>
 </div>

@@ -4,17 +4,57 @@ import { foundations } from './reference-foundations.mjs';
 
 export const patternAssetRoot = '/catalog-visuals/reference-patterns/';
 
-/** @typedef {{id: string, title: string, description?: string, source: string, sourceId?: string, reference?: string, registry: string[], family?: string}} Pattern */
+/** @typedef {{id: string, title: string, description?: string, source: string, sourceId?: string, reference?: string, family?: string}} Pattern */
 /** @type {Pattern[]} */
 const basePatterns = [
-  { id: 'accordion-independent', title: 'Independent disclosures', source: '9ui', description: 'Keep two answers open for comparison.', registry: ['accordion'] },
-  { id: 'accordion-exclusive', title: 'Exclusive disclosure group', source: '9ui', description: 'Open one answer at a time without script.', registry: ['accordion'] },
-  { id: 'accordion-disabled', title: 'Unavailable disclosure', source: '9ui', description: 'Show a locked row and its reason without offering an inactive control.', registry: ['accordion'] },
-  { id: 'actions-horizontal', title: 'Horizontal actions', source: 'UIAble', description: 'Place related destinations along one shared seam.', registry: ['button-group', 'button'] },
-  { id: 'actions-vertical', title: 'Vertical action rail', source: 'UIAble', description: 'Stack related actions without changing focus order.', registry: ['button-group', 'button'] },
-  { id: 'actions-icons', title: 'Icon-only actions', source: 'UIAble', description: 'Use compact symbols with explicit accessible names.', registry: ['button-group', 'button'] },
-  { id: 'actions-single-selection', title: 'Single selection', source: 'UIAble', description: 'Use native radio behavior with a connected visual treatment.', registry: ['segmented-control'] },
-  { id: 'actions-split', title: 'Split action and disclosure', source: 'UIAble', description: 'Run the primary action directly or disclose the alternatives.', registry: ['button-group', 'button', 'menu'] },
+  {
+    id: 'accordion-independent',
+    title: 'Independent disclosures',
+    source: '9ui',
+    description: 'Keep two answers open for comparison.',
+  },
+  {
+    id: 'accordion-exclusive',
+    title: 'Exclusive disclosure group',
+    source: '9ui',
+    description: 'Open one answer at a time without script.',
+  },
+  {
+    id: 'accordion-disabled',
+    title: 'Unavailable disclosure',
+    source: '9ui',
+    description: 'Show a locked row and its reason without offering an inactive control.',
+  },
+  {
+    id: 'actions-horizontal',
+    title: 'Horizontal actions',
+    source: 'UIAble',
+    description: 'Place related destinations along one shared seam.',
+  },
+  {
+    id: 'actions-vertical',
+    title: 'Vertical action rail',
+    source: 'UIAble',
+    description: 'Stack related actions without changing focus order.',
+  },
+  {
+    id: 'actions-icons',
+    title: 'Icon-only actions',
+    source: 'UIAble',
+    description: 'Use compact symbols with explicit accessible names.',
+  },
+  {
+    id: 'actions-single-selection',
+    title: 'Single selection',
+    source: 'UIAble',
+    description: 'Use native radio behavior with a connected visual treatment.',
+  },
+  {
+    id: 'actions-split',
+    title: 'Split action and disclosure',
+    source: 'UIAble',
+    description: 'Run the primary action directly or disclose the alternatives.',
+  },
   ...[
     ['button-default', 'Primary button', 'Emphasize the default local destination.'],
     ['button-sizes', 'Button size scale', 'Compare small, medium and large controls.'],
@@ -25,25 +65,77 @@ const basePatterns = [
     ['button-inline-link', 'Inline action link', 'Use a real link when the action navigates.'],
     ['button-danger', 'Destructive button', 'Send users to an explicit confirmation, not a destructive action.'],
     ['button-pending', 'Pending button', 'Show readable progress text and prevent repeated activation.'],
-  ].map(([id, title, description]) => ({ id, title, description, source: '9ui', registry: id === 'button-pending' ? ['button','spinner'] : ['button'] })),
+  ].map(([id, title, description]) => ({
+    id,
+    title,
+    description,
+    source: '9ui',
+  })),
   ...[
     ['alert-default', 'Default alert', 'Orient the user without requiring action.'],
     ['alert-info', 'Informational alert', 'Explain dry-run behavior in plain text.'],
     ['alert-success', 'Success alert', 'Confirm the run outcome using color and text.'],
     ['alert-warning', 'Warning alert', 'Call attention to a low retry budget without relying on color.'],
     ['alert-danger', 'Danger alert', 'Explain a failed run and the next safe step.'],
-  ].map(([id, title, description]) => ({ id, title, description, source: '9ui', registry: ['alert'] })),
-  { id: 'button-icon-only', title: 'Outline icon button', source: '9ui', sourceId: 'button-icon-demo', reference: 'https://www.9ui.dev/docs/components/button', description: 'Give the icon-only action an explicit accessible name.', registry: ['button'] },
-  { id: 'alert-with-action', title: 'Connection alert with retry', source: '9ui', sourceId: 'alert-with-action-demo', reference: 'https://www.9ui.dev/docs/components/alert#with-action', description: 'Retry a failed connection check without leaving the notice.', registry: ['alert', 'button'] },
-  { id: 'dialog-nested', title: 'Nested profile dialogs', source: '9ui', sourceId: 'dialog-nested-demo', reference: 'https://www.9ui.dev/docs/components/dialog#nested-dialogs', description: 'Open a profile, then edit it in a second modal that returns focus to the profile.', registry: ['dialog', 'avatar', 'button'] },
-  { id: 'dialog-details', title: 'Details dialog', source: '9ui', description: 'Inspect a local run in a named modal and return to the trigger.', registry: ['dialog','button'] },
-  { id: 'alert-dialog-destructive', title: 'Destructive confirmation', source: '9ui', description: 'Contrast explicit cancel and discard choices. Focus begins on Cancel.', registry: ['dialog','button'] },
+  ].map(([id, title, description]) => ({ id, title, description, source: '9ui' })),
+  {
+    id: 'button-icon-only',
+    title: 'Outline icon button',
+    source: '9ui',
+    sourceId: 'button-icon-demo',
+    reference: 'https://www.9ui.dev/docs/components/button',
+    description: 'Give the icon-only action an explicit accessible name.',
+  },
+  {
+    id: 'alert-with-action',
+    title: 'Connection alert with retry',
+    source: '9ui',
+    sourceId: 'alert-with-action-demo',
+    reference: 'https://www.9ui.dev/docs/components/alert#with-action',
+    description: 'Retry a failed connection check without leaving the notice.',
+  },
+  {
+    id: 'dialog-nested',
+    title: 'Nested profile dialogs',
+    source: '9ui',
+    sourceId: 'dialog-nested-demo',
+    reference: 'https://www.9ui.dev/docs/components/dialog#nested-dialogs',
+    description: 'Open a profile, then edit it in a second modal that returns focus to the profile.',
+  },
+  {
+    id: 'dialog-details',
+    title: 'Details dialog',
+    source: '9ui',
+    description: 'Inspect a local run in a named modal and return to the trigger.',
+  },
+  {
+    id: 'alert-dialog-destructive',
+    title: 'Destructive confirmation',
+    source: '9ui',
+    description: 'Contrast explicit cancel and discard choices. Focus begins on Cancel.',
+  },
   ...[
-    ['panes-inline', 'Range-controlled horizontal split', 'The canonical two-column layout, with a native range and stacked reading order at narrow widths.'],
-    ['panes-block', 'Vertical split', 'Adjust the summary height with the divider grip or native range. Both regions stay readable.'],
-    ['panes-nested', 'Nested two-axis split', 'Resize the service index independently of the queue summary. At narrow widths the outer split stacks while the inner height remains adjustable.'],
-    ['panes-handle', 'Sidebar split with grip', 'Drag the visible seam or click the labeled range track to adjust the sidebar.'],
-  ].map(([id, title, description]) => ({ id, title, description, source: '9ui', registry: ['resizable-pane'] })),
+    [
+      'panes-inline',
+      'Range-controlled horizontal split',
+      'The canonical two-column layout, with a native range and stacked reading order at narrow widths.',
+    ],
+    [
+      'panes-block',
+      'Vertical split',
+      'Adjust the summary height with the divider grip or native range. Both regions stay readable.',
+    ],
+    [
+      'panes-nested',
+      'Nested two-axis split',
+      'Resize the service index independently of the queue summary. At narrow widths the outer split stacks while the inner height remains adjustable.',
+    ],
+    [
+      'panes-handle',
+      'Sidebar split with grip',
+      'Drag the visible seam or click the labeled range track to adjust the sidebar.',
+    ],
+  ].map(([id, title, description]) => ({ id, title, description, source: '9ui' })),
   ...foundations,
   ...uiableBatchTwo,
   ...uiableBatchThree,
@@ -73,7 +165,7 @@ const reused9ui = {
   'panes-handle': ['resizable', 'resizable-with-handle-demo'],
 };
 
-export const patterns = basePatterns.map(pattern => {
+export const patterns = basePatterns.map((pattern) => {
   const match = reused9ui[pattern.id];
   return match
     ? { ...pattern, sourceId: match[1], reference: 'https://www.9ui.dev/docs/components/' + match[0] }

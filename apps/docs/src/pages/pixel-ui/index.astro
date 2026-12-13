@@ -1,0 +1,31 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { pixelUiRecipes } from '../../../../../packages/blocks/src/pixel-ui/catalog.mjs';
+
+const sections = [...new Set(pixelUiRecipes.map(({ section }) => section))].map((section) => ({
+  section,
+  slug: section.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+  count: pixelUiRecipes.filter((recipe) => recipe.section === section).length,
+}));
+---
+<SiteLayout title="Pixel UI studies" description="A compact index of native Astro examples grouped by component family.">
+  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-5xl p-3" data-tui-cells>
+    <nav class="tui-inline-flow" aria-label="Pixel UI navigation">
+      <a class="underline" href="/">Home</a>
+      <a class="underline" href="/catalog/">Catalog</a>
+    </nav>
+    <header class="tui-frame tui-cell-inset tui-flow">
+      <p class="tui-type-label text-terminal-accent">QUESTUI / PIXEL UI</p>
+      <h1 class="tui-type-page">Component studies</h1>
+      <p>123 source-matched examples, grouped into 13 families.</p>
+    </header>
+    <ul role="list" class="tui-flow">
+      {sections.map(({ section, slug, count }) => (
+        <li class="tui-widget">
+          <div class="tui-widget-header"><h2><a class="text-terminal-accent underline" href={'/pixel-ui/' + slug + '/'}>{section}</a></h2></div>
+          <div class="tui-widget-body"><p>{count} examples</p></div>
+        </li>
+      ))}
+    </ul>
+  </main>
+</SiteLayout>

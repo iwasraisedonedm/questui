@@ -1,11 +1,11 @@
 import type * as PackageComponents from '../../../../packages/ui/src/index';
 
-type RegistryComponent = {
+type ComponentIndexEntry = {
   name: string;
   exportName: keyof typeof PackageComponents;
 };
 
-export const registryComponents = [
+export const componentIndex = [
   { name: 'alert', exportName: 'Alert' },
   { name: 'avatar', exportName: 'Avatar' },
   { name: 'action-bar', exportName: 'ActionBar' },
@@ -406,4 +406,4 @@ export const registryComponents = [
   { name: 'scenario-fan', exportName: 'ScenarioFan' },
   { name: 'series-chart', exportName: 'SeriesChart' },
   { name: 'market-ticket', exportName: 'MarketTicket' },
-] as const satisfies readonly RegistryComponent[];
+] as const satisfies readonly ComponentIndexEntry[];

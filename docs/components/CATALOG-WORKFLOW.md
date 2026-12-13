@@ -1,9 +1,14 @@
-# Catalog development
+# Catalog maintenance
 
-Run `pnpm catalog:inventory` and `pnpm catalog:generate`. The generated JSON and llms.txt are emitted into docs public assets before build. API rows are reported as unavailable rather than invented when absent. Start the docs app, then run `pnpm catalog:capture http://localhost:4321/components/ --missing` or pass explicit slugs. Playwright captures real dark/standard 2x frames, rejects oversized frames and records SHA-256 image/source/shared-fixture provenance. External network requests are blocked during capture. Review images, rebuild docs, run preview and screenshot verifiers. Legacy captures without provenance are recaptured by --missing. Runtime execution and visual review are pending; no screenshots have been fabricated. Additional state/responsive captures remain separate tasks.
+The rendered Astro pages are the catalog. Keep this index concise and link to a maintained collection page instead of generating a second inventory. There are no public JSON catalog or registry manifests.
 
-For motion, compose existing BorderBeam, CornerFrame and ConnectorLine rather than adding animated aliases. Reveal combines fade and scan variants in one export. No GSAP/Three.js dependency is needed for these effects.
+Component preview ownership is recorded in `apps/docs/src/lib/component-index.ts`; family pages render the examples from `apps/docs/src/components/previews/`. Update the relevant preview and page together, then run:
 
-The discovery generator now includes literal preview descriptions, API notes and copy-ready usage when extractable. Dynamic expressions remain unavailable rather than evaluated. Release screenshot verification checks the recorded source and PNG SHA-256 and physical dimensions for both public and built copies. Legacy captures may remain historical; exhaustive capture and provenance coverage are optional. Inventory verification is included in existing validation commands; no additional dependency is required.
+```sh
+pnpm catalog:inventory
+pnpm build
+node scripts/verify-component-visual-catalog.mjs previews
+node scripts/verify-ui-catalog.mjs
+```
 
-Current policy supersedes earlier mandatory screenshot language: live previews are primary; `pnpm catalog:capture` and `pnpm catalog:verify-screenshots` are optional maintenance commands. Normal `pnpm validate` does not require screenshot coverage. Unavailable browser checks do not block source changes. Package artifact verification remains separate from visual coverage.
+Screenshot capture and verification are optional maintenance tasks. Do not add a catalog endpoint, generated manifest, or copy-source workflow to document examples.
