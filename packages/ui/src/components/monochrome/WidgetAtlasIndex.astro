@@ -1,7 +1,8 @@
 ---
-import { widgetCatalog, widgetCount } from "../../data/monochrome-widgets";
+import { widgetCatalog, widgetCount, widgetPlates, widgets } from "../../data/monochrome-widgets";
 import WidgetAtlasHeader from "./WidgetAtlasHeader.astro";
 import WidgetAtlasIntro from "./WidgetAtlasIntro.astro";
+import WidgetCard from "./WidgetCard.astro";
 import WidgetCodeCopy from "./WidgetCodeCopy.astro";
 
 interface Props {
@@ -11,12 +12,26 @@ interface Props {
 
 const { basePath = "/widgets", homeHref = "/" } = Astro.props;
 const normalizedBasePath = basePath.replace(/\/+$/, "");
+const latestWidget = widgets.at(-1);
+const latestEntry = widgetCatalog.at(-1);
+const latestPlate = latestEntry ? String(latestEntry.plate).padStart(2, "0") : "";
+const latestPlateCount = String(widgetPlates.length).padStart(2, "0");
 ---
 
 <div class="questui-monochrome questui-monochrome--atlas">
   <WidgetAtlasHeader homeHref={homeHref} />
   <div class="widget-page">
     <WidgetAtlasIntro basePath={basePath} titleId="questui-widget-atlas-index-title" />
+    {latestWidget && latestEntry && (
+      <section class="widget-latest" aria-labelledby="questui-widget-latest-title">
+        <header class="widget-latest-header">
+          <h2 id="questui-widget-latest-title">LATEST ATLAS ENTRY</h2>
+          <span>ENTRY {String(latestEntry.id).padStart(3, "0")} / {widgetCount} · PLATE {latestPlate} / {latestPlateCount}</span>
+          <a href={`${normalizedBasePath}/${latestPlate}/#questui-widget-${latestEntry.number}`}>OPEN IN ATLAS →</a>
+        </header>
+        <WidgetCard widget={latestWidget} number={latestEntry.number} headingId="questui-widget-latest-entry" />
+      </section>
+    )}
     <details class="widget-registry" id="widget-registry">
       <summary>
         <span>FULL DIAGRAM REGISTRY / {widgetCount} ENTRIES</span>
