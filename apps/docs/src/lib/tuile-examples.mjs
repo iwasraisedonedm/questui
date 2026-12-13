@@ -19,8 +19,8 @@ export const tuileExample = {
     ],
   },
   commands: [
-    { label: 'Open the records specimen', href: '/blocks/tuile-data-table/', keywords: 'jobs' },
-    { label: 'Open the log specimen', href: '/blocks/tuile-log-view/', keywords: 'output' },
+    { label: 'Open the records specimen', href: '/widgets/', keywords: 'jobs' },
+    { label: 'Open the log specimen', href: '/widgets/', keywords: 'output' },
   ],
   agents: [
     { name: 'Release lead', open: true, children: [{ name: 'Builder [complete]' }, { name: 'Verifier [running]' }] },

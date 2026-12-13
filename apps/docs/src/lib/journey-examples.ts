@@ -350,7 +350,7 @@ export const journeyExamples: Record<string, object> = Object.fromEntries(
     const sample = fixtures[block.id];
     if (!sample) throw Error('Missing journey fixture: ' + block.id);
     const [goal, owner, shortRoute, fullRoute, first, current, last, reference, input] = sample;
-    const base = '/blocks/journey-' + block.id + '-';
+    const base = '/widgets/' + block.id + '-';
     return [
       block.slug,
       {

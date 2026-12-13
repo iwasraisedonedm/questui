@@ -13,7 +13,7 @@ const heading=(label:string):MenuAction=>({kind:'heading',label});
 const separator:MenuAction={kind:'separator'};
 const context:MenuAction[]=[
   action('Back','context','back','⌘['),action('Forward','context','forward','⌘]',true),action('Reload catalog','context','reload','⌘R'),
-  submenu('More',[link('Save catalog as JSON','/reference-patterns.json',true),action('Print this page','context','print'),action('Cast','context','cast',undefined,true),separator,action('Inspect document','context','inspect')]),
+  submenu('More',[link('Open current catalog','/catalog/',true),action('Print this page','context','print'),action('Cast','context','cast',undefined,true),separator,action('Inspect document','context','inspect')]),
   separator,heading('Settings'),check('Always on top','pin'),check('Show full URL','url'),separator,heading('Zoom'),
   ...['50','100','150'].map(size=>radio(size+'%','context-zoom',size,size==='100')),
 ];
@@ -145,11 +145,7 @@ const audioRoot='/catalog-visuals/menu-audio/';
           if(value==='inspect')status.textContent='Current document: '+title.textContent+' · '+anchor.href;
           if(value==='print')window.print();
           if(value==='reload'){
-            status.textContent='Reading the published reference index.';
-            fetch('/reference-patterns.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
-              if(!Array.isArray(data.patterns))throw Error();
-              status.textContent=data.patterns.length+' entries in the refreshed reference index.';
-            }).catch(()=>{status.textContent='The reference index could not be loaded.';});
+            status.textContent='The local reference workspace is current.';
           }
         }
       }) as EventListener);

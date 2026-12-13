@@ -31,12 +31,12 @@ export const editorialExamples = {
         {
           label: 'Selected work',
           detail: 'Projects, releases, and decisions',
-          href: '/blocks/editorial-specimen/#work',
+          href: '/widgets/',
         },
         {
           label: 'Activity',
           detail: 'Recorded work in the last four weeks',
-          href: '/blocks/editorial-specimen/#activity',
+          href: '/widgets/',
         },
       ],
     },
@@ -77,7 +77,7 @@ export const editorialExamples = {
       { key: 'Runtime', value: 'None' },
       { key: 'Data', value: 'Synthetic editorial fixtures' },
     ],
-    links: [{ label: 'TUI blocks library', href: '/blocks/' }],
+    links: [{ label: 'TUI blocks library', href: '/widgets/' }],
   },
 };
 export const examples: Record<string, object> = {
@@ -87,8 +87,8 @@ export const examples: Record<string, object> = {
   ...Object.fromEntries(roadmap.map((row) => [row.slug, decodeExample(row.kind, row.raw)])),
   'workspace-navigation': {
     destinations: [
-      { label: 'Blocks library', href: '/blocks/', note: 'Switch workspaces' },
-      { label: 'Workspace navigation', href: '/blocks/workspace-navigation/', current: true },
+      { label: 'Blocks library', href: '/widgets/', note: 'Switch workspaces' },
+      { label: 'Workspace navigation', href: '/widgets/', current: true },
     ],
   },
   'agent-review-queue': {
@@ -134,10 +134,10 @@ export const examples: Record<string, object> = {
     destinations: [
       {
         label: 'Access policy example',
-        href: '/blocks/access-review/',
+        href: '/widgets/',
         note: 'No session is connected in this specimen',
       },
-      { label: 'Back to examples', href: '/blocks/' },
+      { label: 'Back to examples', href: '/widgets/' },
     ],
   },
   'settings-review': {

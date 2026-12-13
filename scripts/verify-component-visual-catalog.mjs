@@ -8,14 +8,16 @@ import { catalogFamilies } from '../apps/docs/src/lib/catalog-families.mjs';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const mode = process.argv[2];
 const componentExports = readFileSync(resolve(root, 'packages/ui/src/index.ts'), 'utf8');
-const registrySource = readFileSync(resolve(root, 'apps/docs/src/lib/registry-components.ts'), 'utf8');
-const htmlPath = resolve(root, 'apps/docs/dist/components/index.html');
-const html = readFileSync(htmlPath, 'utf8');
+const componentIndexSource = readFileSync(resolve(root, 'apps/docs/src/lib/component-index.ts'), 'utf8');
+const browseRoot = resolve(root, 'apps/docs/dist/components/browse');
+const html = catalogFamilies.map(({ id }) => readFileSync(resolve(browseRoot, id, 'index.html'), 'utf8')).join('\n');
 const exports = [...componentExports.matchAll(/export\s*\{\s*default\s+as\s+(\w+)/g)].map((match) => match[1]);
-const registry = [...registrySource.matchAll(/\{ name: '([^']+)', exportName: '(\w+)' \}/g)].map((match) => ({
-  slug: match[1],
-  exportName: match[2],
-}));
+const componentIndex = [...componentIndexSource.matchAll(/\{ name: '([^']+)', exportName: '(\w+)' \}/g)].map(
+  (match) => ({
+    slug: match[1],
+    exportName: match[2],
+  }),
+);
 const previews = [...html.matchAll(/data-component-preview="([^"]+)"/g)].map((match) => match[1]);
 
 function fail(message) {
@@ -24,25 +26,29 @@ function fail(message) {
 }
 
 if (!['previews', 'screenshots'].includes(mode)) fail('use mode "previews" or "screenshots".');
-if (exports.length === 0 || registry.length !== exports.length)
-  fail(`expected matching package exports and registry entries; got ${exports.length} and ${registry.length}.`);
+if (exports.length === 0 || componentIndex.length !== exports.length)
+  fail(
+    `expected matching package exports and component index entries; got ${exports.length} and ${componentIndex.length}.`,
+  );
 if (new Set(exports).size !== exports.length) fail('package exports contain duplicates.');
-if (new Set(registry.map(({ slug }) => slug)).size !== registry.length) fail('registry slugs contain duplicates.');
-if (new Set(registry.map(({ exportName }) => exportName)).size !== registry.length)
-  fail('registry export names contain duplicates.');
+if (new Set(componentIndex.map(({ slug }) => slug)).size !== componentIndex.length)
+  fail('component index slugs contain duplicates.');
+if (new Set(componentIndex.map(({ exportName }) => exportName)).size !== componentIndex.length)
+  fail('component index export names contain duplicates.');
 
 const exportsByName = new Set(exports);
-const registryNames = new Set(registry.map(({ exportName }) => exportName));
-for (const item of registry) {
-  if (!exportsByName.has(item.exportName)) fail(`registry export ${item.exportName} is not exported by the package.`);
+const indexNames = new Set(componentIndex.map(({ exportName }) => exportName));
+for (const item of componentIndex) {
+  if (!exportsByName.has(item.exportName))
+    fail(`component index export ${item.exportName} is not exported by the package.`);
 }
-if (registryNames.size !== registry.length || registryNames.size !== exportsByName.size) {
-  fail('package exports and registry entries do not have one-to-one parity.');
+if (indexNames.size !== componentIndex.length || indexNames.size !== exportsByName.size) {
+  fail('package exports and component index entries do not have one-to-one parity.');
 }
 if (previews.length !== exports.length || new Set(previews).size !== previews.length)
   fail(`expected ${exports.length} unique previews; got ${previews.length}.`);
 
-for (const { slug, exportName } of registry) {
+for (const { slug, exportName } of componentIndex) {
   const escapedSlug = slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const entry = new RegExp(
     `<article\\b(?=[^>]*\\bdata-component-entry="${escapedSlug}")[^>]*>[\\s\\S]*?<h3[^>]*>${exportName}<\\/h3>[\\s\\S]*?</article>`,
@@ -91,7 +97,6 @@ for (const file of readdirSync(docsRoot, { recursive: true }).filter((path) => p
 }
 console.log(`Skip link verification passed: ${skipPages} content pages.`);
 
-const browseRoot = resolve(root, 'apps/docs/dist/components/browse');
 const directory = readFileSync(resolve(browseRoot, 'index.html'), 'utf8');
 if (/<script\b/i.test(directory)) fail('the component directory must remain script-free.');
 const compressedDocumentAndCss = (markup) => {
@@ -106,13 +111,12 @@ const compressedDocumentAndCss = (markup) => {
     )
   );
 };
-const fullCompressedBytes = compressedDocumentAndCss(html);
-if (compressedDocumentAndCss(directory) >= fullCompressedBytes / 4)
-  fail('the directory lost its HTML and CSS size advantage.');
-const catalog = JSON.parse(readFileSync(resolve(docsRoot, 'component-catalog.json'), 'utf8'));
-const catalogBySlug = new Map(catalog.components.map((item) => [item.slug, item]));
-if (catalogBySlug.size !== previews.length || catalog.components.length !== previews.length)
-  fail('generated component catalog coverage mismatch.');
+const familyCompressedBytes = catalogFamilies.reduce(
+  (total, { id }) => total + compressedDocumentAndCss(readFileSync(resolve(browseRoot, id, 'index.html'), 'utf8')),
+  0,
+);
+if (compressedDocumentAndCss(directory) >= familyCompressedBytes / 4)
+  fail('the family directory lost its HTML and CSS size advantage.');
 const familyPreviews = [];
 for (const { id, preview } of catalogFamilies) {
   if (!directory.includes(`href="/components/browse/${id}/"`) || !html.includes(`id="${id}"`))
@@ -120,20 +124,15 @@ for (const { id, preview } of catalogFamilies) {
   const source = readFileSync(resolve(root, 'apps/docs/src/components/previews', preview + '.astro'), 'utf8');
   const expected = [...source.matchAll(/<ComponentPreview\s+name="[^"]+"\s+slug="([^"]+)"/g)].map((match) => match[1]);
   const family = readFileSync(resolve(browseRoot, id, 'index.html'), 'utf8');
-  if (compressedDocumentAndCss(family) >= fullCompressedBytes / 2) fail('the split family is too large: ' + id);
+  if (compressedDocumentAndCss(family) >= familyCompressedBytes / 2) fail('the split family is too large: ' + id);
   if (!family.includes(`href="/components/#${id}"`)) fail('missing full catalog link for ' + id);
   const mounted = [...family.matchAll(/data-component-preview="([^"]+)"/g)].map((match) => match[1]);
   if (!expected.length || JSON.stringify(mounted.sort()) !== JSON.stringify(expected.sort()))
     fail('wrong preview family: ' + id);
   for (const slug of mounted) {
-    const entry = catalogBySlug.get(slug);
     if (
       !['api', 'usage'].every(
-        (kind) =>
-          entry?.family === id &&
-          entry[kind + 'Url'] === `/components/browse/${id}/#${kind}-${slug}` &&
-          family.includes(`href="#${kind}-${slug}"`) &&
-          family.includes(`id="${kind}-${slug}"`),
+        (kind) => family.includes(`href="#${kind}-${slug}"`) && family.includes(`id="${kind}-${slug}"`),
       )
     )
       fail('missing family API or usage anchor: ' + slug);
@@ -156,7 +155,7 @@ if (mode === 'screenshots') {
   const provenance = JSON.parse(readFileSync(resolve(root, 'apps/docs/public/screenshots/provenance.json'), 'utf8'));
   const digest = (b) => createHash('sha256').update(b).digest('hex');
   let totalBytes = 0;
-  for (const { slug, exportName } of registry) {
+  for (const { slug, exportName } of componentIndex) {
     const record = provenance.entries?.[slug];
     if (record?.deviceScaleFactor !== 2 || record.theme !== 'dark' || record.density !== 'standard')
       fail(`missing valid capture provenance: ${slug}`);
@@ -183,9 +182,11 @@ if (mode === 'screenshots') {
     }
   }
   const screenshotFiles = readdirSync(screenshotDir).filter((name) => name.endsWith('.png'));
-  if (screenshotFiles.length !== registry.length)
-    fail(`expected ${registry.length} PNGs; found ${screenshotFiles.length}.`);
-  console.log(`screenshot verification passed: ${registry.length} components (${Math.round(totalBytes / 1024)} KiB)`);
+  if (screenshotFiles.length !== componentIndex.length)
+    fail(`expected ${componentIndex.length} PNGs; found ${screenshotFiles.length}.`);
+  console.log(
+    `screenshot verification passed: ${componentIndex.length} components (${Math.round(totalBytes / 1024)} KiB)`,
+  );
 } else {
   console.log(`preview verification passed: ${previews.length} components`);
 }

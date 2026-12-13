@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { catalogFamilies } from '../apps/docs/src/lib/catalog-families.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(resolve(root, p), 'utf8');
 const idx = [
@@ -8,8 +9,8 @@ const idx = [
     /export\s*\{\s*default\s+as\s+(\w+)\s*\}\s*from\s*'\.\/components\/([^']+)'/g,
   ),
 ].map((m) => ({ name: m[1], path: 'packages/ui/src/components/' + m[2] }));
-const reg = [
-  ...read('apps/docs/src/lib/registry-components.ts').matchAll(/\{ name: '([^']+)', exportName: '(\w+)' \}/g),
+const componentIndex = [
+  ...read('apps/docs/src/lib/component-index.ts').matchAll(/\{ name: '([^']+)', exportName: '(\w+)' \}/g),
 ].map((m) => ({ slug: m[1], name: m[2] }));
 const readme = [
   ...read('packages/ui/README.md')
@@ -21,11 +22,6 @@ const api = [...read('docs/components/API.md').matchAll(/^\| \x60(\w+)\x60 \|/gm
 const sources = readdirSync(resolve(root, 'packages/ui/src/components'))
   .filter((p) => p.endsWith('.astro'))
   .map((p) => 'packages/ui/src/components/' + p);
-const page = read('apps/docs/src/pages/components.astro');
-const modules = [...page.matchAll(/import (\w+) from '\.\.\/components\/previews\/([^']+)'/g)].map((m) => ({
-  name: m[1],
-  path: 'apps/docs/src/components/previews/' + m[2],
-}));
 const errors = [];
 function equal(label, actual, expected) {
   if (
@@ -36,12 +32,12 @@ function equal(label, actual, expected) {
     errors.push(label + ' parity mismatch');
 }
 const names = idx.map((c) => c.name),
-  slugs = reg.map((c) => c.slug);
+  slugs = componentIndex.map((c) => c.slug);
 if (
   !names.length ||
   new Set(names).size !== names.length ||
   new Set(slugs).size !== slugs.length ||
-  reg.length !== names.length
+  componentIndex.length !== names.length
 )
   errors.push('Invalid component inventory');
 equal(
@@ -52,27 +48,29 @@ equal(
 for (const c of idx)
   if (c.path !== 'packages/ui/src/components/' + c.name + '.astro') errors.push('Export path mismatch ' + c.name);
 equal(
-  'registry',
-  reg.map((c) => c.name),
+  'preview index',
+  componentIndex.map((c) => c.name),
   names,
 );
 equal('README', readme, names);
 equal('API', [...new Set(api)], names);
 const previewPairs = [];
-for (const mod of modules) {
-  if (!page.includes('<' + mod.name + ' />')) errors.push('Unmounted preview module ' + mod.name);
-  for (const m of read(mod.path).matchAll(/<ComponentPreview\s+name="([^"]+)"\s+slug="([^"]+)"/g))
+for (const family of catalogFamilies) {
+  const previewPath = 'apps/docs/src/components/previews/' + family.preview + '.astro';
+  for (const m of read(previewPath).matchAll(/<ComponentPreview\s+name="([^"]+)"\s+slug="([^"]+)"/g))
     previewPairs.push(m[1] + ':' + m[2]);
 }
 equal(
   'source preview',
   previewPairs,
-  reg.map((c) => c.name + ':' + c.slug),
+  componentIndex.map((c) => c.name + ':' + c.slug),
 );
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
 } else
   console.log(
-    'Catalog inventory: ' + names.length + ' exports, source files, README, API, registry and source previews match.',
+    'Catalog inventory: ' +
+      names.length +
+      ' exports, source files, README, API, preview index and source previews match.',
   );

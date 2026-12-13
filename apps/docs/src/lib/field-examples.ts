@@ -6,7 +6,7 @@ const labels = ['Reference', 'Operations', 'Theme & type'];
 const viewLinks = (active: string, isGuidePage = false) =>
   slugs.map((slug, index) => ({
     label: labels[index] ?? slug,
-    href: isGuidePage && index === 0 ? '/terminal-field-guide/' : '/blocks/' + slug + '/',
+    href: isGuidePage && index === 0 ? '/terminal-field-guide/' : '/widgets/' + slug + '/',
     current: slug === active,
   }));
 const guide = {
@@ -42,7 +42,7 @@ const nav = (active: string, isGuidePage = false): NonNullable<Example['nav']> =
     label: 'Component library',
     links: [
       { label: 'Browse components', href: '/components/browse/' },
-      { label: 'Installable blocks', href: '/blocks/' },
+      { label: 'Installable blocks', href: '/widgets/' },
       { label: 'Interaction workbench', href: '/interaction-workbench/' },
     ],
   },

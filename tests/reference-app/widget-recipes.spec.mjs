@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { widgetBatches } from '../../packages/widgets/src/catalog.mjs';
 
-test('all collections preview their recipes, with no document overflow at 320px', async ({ page }) => {
+test('current widget collections render recipes without document overflow at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 850 });
   await page.goto('/widgets/');
   await expect(page.locator('[data-flagship] h3')).toHaveCount(widgetBatches.length);
@@ -12,13 +12,12 @@ test('all collections preview their recipes, with no document overflow at 320px'
     for (const { slug, title } of entries) {
       const entry = page.locator('#' + slug);
       await expect(entry.getByRole('heading', { name: title, exact: true })).toBeVisible();
-      await expect(entry.locator('details summary').filter({ hasText: 'Install ' + title })).toHaveCount(1);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Batch ' + id).toBe(true);
   }
 });
 
-test('widget recipe inherits palettes and exposes its source and dependency map by keyboard', async ({ page }) => {
+test('widget recipe inherits palettes and exposes its dependency map by keyboard', async ({ page }) => {
   await page.goto('/widgets/01/');
   await expect(page.locator('html')).toHaveAttribute('data-tui-theme', 'tokyo-night-dark');
   await page.getByRole('combobox', { name: 'Site palette', exact: true }).selectOption('rose-pine-dawn');
@@ -27,11 +26,6 @@ test('widget recipe inherits palettes and exposes its source and dependency map 
   await entry.getByText('Dependency map', { exact: true }).press('Enter');
   await entry.getByText('Nodes and connections', { exact: true }).press('Enter');
   await expect(entry.getByText('Gateway → Queue worker', { exact: true })).toBeVisible();
-  await entry.getByText('Install Service Health', { exact: true }).press('Enter');
-  await expect(entry.getByRole('link', { name: 'View widget source and dependencies' })).toHaveAttribute(
-    'href',
-    '/r/widget-service-health-panel.json',
-  );
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
 });
 
@@ -45,8 +39,6 @@ test('recipes stay readable without JavaScript and long code scrolls inside its 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await page.goto('/widgets/05/#code-quickstart');
     const recipe = page.locator('#code-quickstart');
-    await recipe.getByText('Install Code quickstart', { exact: true }).press('Enter');
-    await expect(recipe.getByRole('link', { name: 'View widget source and dependencies' })).toBeVisible();
     const code = recipe.getByRole('region', { name: 'Example code' });
     await expect(code).toBeVisible();
     await code.focus();

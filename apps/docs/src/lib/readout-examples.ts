@@ -295,11 +295,11 @@ export const readoutExamples: Record<string, object> = Object.fromEntries(
     if (task) {
       const [record, state, owner, event, from, to] = task;
       const destinations = [
-        { label: owner, detail: 'Responsible for the current observation.', href: '/blocks/terminal-workbenches/' },
+        { label: owner, detail: 'Responsible for the current observation.', href: '/widgets/' },
         {
           label: 'Supporting records',
           detail: 'Open the library’s read-only workbench examples.',
-          href: '/blocks/platform-specimen/',
+          href: '/widgets/',
         },
         {
           label: 'Framework of record',
@@ -312,7 +312,7 @@ export const readoutExamples: Record<string, object> = Object.fromEntries(
         {
           destinations,
           records: [
-            { label: record, state, owner, reference: 'REF-019', detail: event, href: '/blocks/terminal-workbenches/' },
+            { label: record, state, owner, reference: 'REF-019', detail: event, href: '/widgets/' },
             {
               label: 'Supporting evidence',
               state: 'Recorded',
@@ -346,7 +346,7 @@ export const readoutExamples: Record<string, object> = Object.fromEntries(
     const [label, detail, second, secondDetail, third, thirdDetail] = content;
     const sections = [
       { label, detail, href: '/pages/' },
-      { label: second, detail: secondDetail, href: '/blocks/platform-specimen/' },
+      { label: second, detail: secondDetail, href: '/widgets/' },
       { label: third, detail: thirdDetail, href: '/design-system/' },
     ];
     return [

@@ -11,15 +11,14 @@ export function getStaticPaths() {
 const component = Astro.params.component as PlaygroundSlug;
 const example = playgroundExample(component);
 const usage = `---\nimport { ${example.exportName} } from 'questui';\nimport 'questui/styles.css';\n---\n${example.markup}`;
-const install = `pnpm tui add ${example.slug} --target /path/to/consumer --registry apps/docs/dist/r --apply`;
 ---
 <SiteLayout title={`${example.label} playground`} description={example.description}>
   <main class="tui-contract tui-flow mx-auto max-w-5xl p-3" data-component-playground>
     <div class="tui-frame tui-frame--workspace tui-flow mt-3">
       <h1 id="main-content" tabindex="-1" class="tui-frame-title tui-type-page"><span aria-hidden="true">[ </span>Component playground<span aria-hidden="true"> ]</span></h1>
-      <p class="tui-type-meta">Try working states before installing. Palette and density are scoped to the specimen.</p>
+      <p class="tui-type-meta">Try working states. Palette and density are scoped to the specimen.</p>
       <nav class="tui-inline-flow text-xs" aria-label="Documentation">
-        <a class="underline" href="/components/">Full component catalog</a>
+        <a class="underline" href="/components/">Browse components</a>
         <a class="underline" href="/design-system/">Design system</a>
       </nav>
     <nav class="tui-inline-flow" aria-label="Playground components">
@@ -54,15 +53,11 @@ const install = `pnpm tui add ${example.slug} --target /path/to/consumer --regis
       <footer class="tui-widget-footer"><a class="underline" href={`/components/#api-${component}`}>View API notes in the full catalog</a></footer>
     </section>
     <section class="tui-widget" aria-labelledby="source-heading">
-      <h2 class="tui-widget-header" id="source-heading">Usage and installation</h2>
+      <h2 class="tui-widget-header" id="source-heading">Package usage</h2>
       <div class="tui-widget-body tui-flow">
         <h3 class="tui-type-label">Astro example · package import</h3>
         <pre id="playground-usage" class="tui-scroll-region min-w-0 whitespace-pre-wrap break-words border border-terminal-line p-2 text-xs" tabindex="0" aria-label="Astro example"><code>{usage}</code></pre>
         <Button size="sm" variant="secondary" data-playground-copy="playground-usage" hidden>Copy Astro example</Button>
-        <h3 class="tui-type-label">Alternative · copy from the local registry</h3>
-        <p class="tui-type-meta">From a built provider checkout, replace the target with your Astro project path. Omit <code>--apply</code> to inspect the plan first. Registry installs use local imports, not the package import above.</p>
-        <pre id="playground-install" class="tui-scroll-region min-w-0 whitespace-pre-wrap break-words border border-terminal-line p-2 text-xs" tabindex="0" aria-label="Local registry install command"><code>{install}</code></pre>
-        <Button size="sm" variant="secondary" data-playground-copy="playground-install" hidden>Copy install command</Button>
         <p class="tui-type-meta" data-playground-copy-status role="status"></p>
       </div>
     </section>

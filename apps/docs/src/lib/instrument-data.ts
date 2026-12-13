@@ -388,7 +388,7 @@ export const landingExamples = {
   product: {
     overline: 'INSTRUMENT WORKSPACE',
     headline: 'The full market view, on one ruled grid.',
-    action: { label: 'Open the execution study', href: '/blocks/instrument-terminal-cex/' },
+    action: { label: 'Open the execution study', href: '/widgets/' },
     secondary: { label: 'Inspect chart recipes', href: '/instruments/charts/' },
     candles,
     metrics: [
@@ -406,7 +406,7 @@ export const landingExamples = {
   settlement: {
     overline: 'SETTLEMENT WORKBENCH',
     headline: 'See where flows balance.',
-    action: { label: 'Open the settlement ledger', href: '/blocks/instrument-payout-balance/' },
+    action: { label: 'Open the settlement ledger', href: '/widgets/' },
     flow,
     features: [
       feature('Receive', 'Group cash routes by source.'),

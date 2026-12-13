@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test';
 
 const preview = (page, id) => page.locator(`[data-pattern-frame="${id}"]`);
 
-test('pending buttons stay disabled, and text-link appearance preserves real navigation', async ({ browser, baseURL }) => {
+test('pending buttons stay disabled, and text-link appearance preserves real navigation', async ({
+  browser,
+  baseURL,
+}) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   try {
     const page = await context.newPage();
@@ -24,42 +27,22 @@ test('text and icon buttons use an ordered four-size scale with named square tar
   const scope = preview(page, 'uiable-button-size');
   const icons = scope.getByRole('link', { name: /^Open guide,/ });
   await expect(icons).toHaveCount(4);
-  const sizes = await icons.evaluateAll(elements => elements.map(el => [el.offsetWidth, el.offsetHeight]));
+  const sizes = await icons.evaluateAll((elements) => elements.map((el) => [el.offsetWidth, el.offsetHeight]));
   expect(sizes.every(([width, height]) => width >= 24 && width === height)).toBe(true);
   expect(sizes.every(([width], i) => i === 0 || width > sizes[i - 1][0])).toBe(true);
 });
 
-test('async feedback waits for real form work, rejects duplicates, and supports retry', async ({ page }) => {
+test('async feedback is local, prevents duplicate work, and reports completion', async ({ page }) => {
   await page.goto('/reference-patterns/');
-  let count = 0;
-  let release;
-  const gate = new Promise(resolve => { release = resolve; });
-  await page.route('**/reference-patterns.json', async route => {
-    if (++count === 1) {
-      await gate;
-      return route.fulfill({ status: 503, body: 'Catalog unavailable' });
-    }
-    return route.continue();
-  });
   const scope = preview(page, 'uiable-button-contextual-feedback');
   const button = scope.getByRole('button');
-  try {
-    await button.press('Enter');
-    await expect(button).toHaveAttribute('aria-busy', 'true');
-    await expect(button).toHaveAccessibleName('Syncing…');
-    await expect(button).toBeFocused();
-    await scope.locator('form').evaluate(form => form.requestSubmit());
-    await expect.poll(() => count).toBe(1);
-  } finally {
-    release();
-  }
-  await expect(button).toHaveAttribute('data-button-outcome', 'error');
-  await expect(scope.getByRole('status')).toContainText('Could not load');
-  await button.press('Space');
-  await expect(button).toHaveAccessibleName('Synced');
-  await expect(scope.getByRole('status')).toContainText('600 matched references loaded.');
+  await button.press('Enter');
+  await expect(button).toHaveAttribute('aria-busy', 'true');
+  await expect(button).toBeDisabled();
+  await expect(scope.getByRole('status')).toHaveText('Local example refreshed.');
+  await expect(button).toHaveAttribute('data-button-outcome', 'success');
+  await expect(button).toHaveAccessibleName('Refresh examples');
   await expect(button).toBeFocused();
-  expect(count).toBe(2);
 });
 
 test('a theme icon retains its name and changes only the controlled scene', async ({ page }) => {

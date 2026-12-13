@@ -35,7 +35,7 @@ export const workbenchExamples = {
   },
   'workbench-run-log': {
     runs: [
-      { label: 'Run 0482 · Candidate', href: '/blocks/workbench-run-log/', current: true },
+      { label: 'Run 0482 · Candidate', href: '/widgets/', current: true },
       { label: 'Run 0480 · Baseline' },
       { label: 'Run 0479 · Canceled' },
     ],
@@ -57,7 +57,7 @@ export const workbenchExamples = {
         {
           label: 'Deployment record',
           detail: 'Compare environment revisions',
-          href: '/blocks/workbench-release-rollback/',
+          href: '/widgets/',
         },
         { label: 'Bundle manifest', detail: 'Digest recorded; no download endpoint supplied' },
       ],
@@ -131,16 +131,16 @@ export const workbenchExamples = {
   'workbench-versioned-docs': {
     id: 'relay-guide',
     projects: [
-      { name: 'Relay', href: '/blocks/workbench-versioned-docs/', current: true },
-      { name: 'Workbench library', href: '/blocks/terminal-workbenches/' },
+      { name: 'Relay', href: '/widgets/', current: true },
+      { name: 'Workbench library', href: '/widgets/' },
     ],
     versions: [
       { name: 'v12', href: '#relay-guide-section-0', current: true },
-      { name: 'v11 release notes', href: '/blocks/workbench-release-rollback/' },
+      { name: 'v11 release notes', href: '/widgets/' },
     ],
     breadcrumbs: [
-      { label: 'Library', href: '/blocks/terminal-workbenches/' },
-      { label: 'Relay', href: '/blocks/workbench-versioned-docs/' },
+      { label: 'Library', href: '/widgets/' },
+      { label: 'Relay', href: '/widgets/' },
       { label: 'Retry strategy', current: true },
     ],
     navigation: [
@@ -152,9 +152,9 @@ export const workbenchExamples = {
           { name: 'Triage signals', href: '#relay-guide-section-1' },
         ],
       },
-      { name: 'Engineering', children: [{ name: 'Repository checks', href: '/blocks/workbench-repository-review/' }] },
+      { name: 'Engineering', children: [{ name: 'Repository checks', href: '/widgets/' }] },
     ],
-    searchHref: '/blocks/',
+    searchHref: '/widgets/',
     article: {
       title: 'Retry strategy',
       sections: [
@@ -205,13 +205,13 @@ export const workbenchExamples = {
         commands: [
           {
             label: 'Open repository review',
-            href: '/blocks/workbench-repository-review/',
+            href: '/widgets/',
             description: 'Browse the changed file patches.',
             keywords: 'git diff patch',
           },
           {
             label: 'Open run logs',
-            href: '/blocks/workbench-run-log/',
+            href: '/widgets/',
             description: 'Filter recorded lines and inspect artifacts.',
             keywords: 'output artifact',
           },
@@ -223,7 +223,7 @@ export const workbenchExamples = {
         commands: [
           {
             label: 'Inspect release',
-            href: '/blocks/workbench-release-rollback/',
+            href: '/widgets/',
             description: 'Compare environments and rollout gates.',
             keywords: 'deployment',
           },
