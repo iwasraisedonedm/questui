@@ -1704,10 +1704,21 @@ export const sheets: SheetDefinition[] = [
 ];
 
 export const widgetCount = widgets.length;
+const plateCategories = [
+  { title: "SYSTEMS", firstPlate: 1, lastPlate: 12 },
+  { title: "WORKFLOWS", firstPlate: 13, lastPlate: 18 },
+  { title: "AI + SERVICES", firstPlate: 19, lastPlate: 24 },
+  { title: "DASHBOARDS", firstPlate: 25, lastPlate: 30 },
+  { title: "VISUALS + CHARTS", firstPlate: 31, lastPlate: 36 },
+];
+
 export const widgetPlates = sheets.map((sheet, index) => ({
   number: index + 1,
   title: sheet.title,
   range: sheet.range,
+  category:
+    plateCategories.find(({ firstPlate, lastPlate }) => index + 1 >= firstPlate && index + 1 <= lastPlate)?.title ??
+    "OTHER",
 }));
 
 export const widgetCatalog = widgets.map((widget, index) => {

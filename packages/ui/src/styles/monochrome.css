@@ -147,22 +147,63 @@
   }
 
   .questui-monochrome .sheet-nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-self: end;
     gap: 5px;
   }
 
-  .questui-monochrome .sheet-nav a {
-    padding: 6px 8px;
+  .questui-monochrome .sheet-nav-group {
+    min-inline-size: 0;
     border: 1px solid var(--mono-line);
+  }
+
+  .questui-monochrome .sheet-nav-group summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-block-size: 36px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    color: var(--mono-fg);
+    cursor: pointer;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    overflow-wrap: normal;
+  }
+
+  .questui-monochrome .sheet-nav-group[open] summary {
+    border-block-end: 1px solid var(--mono-line);
+    background: var(--mono-panel);
+  }
+
+  .questui-monochrome .sheet-nav-count {
+    flex: none;
+    color: var(--mono-muted);
+    font-size: 10px;
+  }
+
+  .questui-monochrome .sheet-nav-plates {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    padding: 5px;
+  }
+
+  .questui-monochrome .sheet-nav-plates a {
+    min-inline-size: 0;
+    padding: 6px 7px;
+    border: 1px solid transparent;
     color: var(--mono-muted);
     font-size: 12px;
     letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
   }
 
-  .questui-monochrome .sheet-nav a:hover,
-  .questui-monochrome .sheet-nav a[aria-current="page"] {
+  .questui-monochrome .sheet-nav-plates a:hover,
+  .questui-monochrome .sheet-nav-plates a[aria-current="page"] {
     border-color: var(--mono-line-strong);
     background: var(--mono-panel);
     color: var(--mono-fg);
@@ -581,7 +622,7 @@
     }
 
     .questui-monochrome .sheet-nav {
-      justify-content: flex-start;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
@@ -609,8 +650,13 @@
     }
 
     .questui-monochrome .sheet-nav {
-      justify-content: flex-start;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       margin-top: 6px;
+    }
+
+    .questui-monochrome .sheet-nav-group summary {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
     }
 
     .questui-monochrome .widget-grid {
