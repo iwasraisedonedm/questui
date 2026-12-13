@@ -52,6 +52,7 @@ const badgeStyles={neutral:'border-terminal-line bg-terminal-raised text-termina
 </section>
 <style>
   [data-badge-size="xs"] { padding-inline:var(--tui-space-1); }
+  .tui-timeline { container:timeline / inline-size; }
   .tui-timeline, .timeline-events, .timeline-list > li { min-inline-size:0; overflow-wrap:anywhere; }
   .timeline-heading { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--tui-space-2); }
   .timeline-detail { display:grid; justify-items:start; gap:var(--tui-space-1); }
@@ -82,4 +83,27 @@ const badgeStyles={neutral:'border-terminal-line bg-terminal-raised text-termina
   }
   .timeline-rail > li[aria-current]::after { background:var(--tui-accent); }
   .timeline-rail .timeline-heading { display:grid; gap:var(--tui-space-1); }
+  @container timeline (max-width: 28rem) {
+    .timeline-scroll { overflow:visible; }
+    .timeline-rail {
+      grid-auto-flow:row;
+      grid-auto-columns:auto;
+      grid-template-columns:minmax(0,1fr);
+      row-gap:0;
+    }
+    .timeline-rail > li {
+      padding:var(--tui-space-2) 1ch var(--tui-space-2) 2ch;
+    }
+    .timeline-rail > li::before {
+      inset-block:0;
+      inset-inline:0 auto;
+      border-block-start:0;
+      border-inline-start:var(--tui-geometry-border) solid var(--tui-control-line);
+    }
+    .timeline-rail > li:last-child::before { inset-block-end:50%; }
+    .timeline-rail > li::after {
+      inset-block-start:calc(var(--tui-space-2) + .5lh);
+      inset-inline-start:calc(-.4ch - var(--tui-geometry-border));
+    }
+  }
 </style>
