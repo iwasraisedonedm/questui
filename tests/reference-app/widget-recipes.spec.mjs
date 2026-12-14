@@ -20,7 +20,7 @@ test('current widget collections render recipes without document overflow at 320
 test('widget recipe inherits palettes and exposes its dependency map by keyboard', async ({ page }) => {
   await page.goto('/widgets/01/');
   await expect(page.locator('html')).toHaveAttribute('data-tui-theme', 'tokyo-night-dark');
-  await page.getByRole('combobox', { name: 'Site palette', exact: true }).selectOption('rose-pine-dawn');
+  await page.getByRole('combobox', { name: 'Color scheme', exact: true }).selectOption('rose-pine-dawn');
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
   const entry = page.locator('#service-health-panel');
   await entry.getByText('Dependency map', { exact: true }).press('Enter');

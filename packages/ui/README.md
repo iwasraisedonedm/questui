@@ -319,19 +319,23 @@ Use `Toolbar navigation="roving"` for a labeled horizontal command row of button
 
 ## Themes
 
-The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `gruvbox`, `nord`, `osmium`, `vitesse`, `tokyo-night-dark`, `tokyo-night-light`, `tokyo-night-moon`, `tokyo-night-storm`, `catppuccin-latte`, `catppuccin-frappe`, `catppuccin-macchiato`, `rose-pine`, `rose-pine-moon`, `rose-pine-dawn`, and `catppuccin-mocha`. Apply one with `data-tui-theme` on a wrapper to scope the theme.
+The stylesheet supports `dark`, `light`, `amber`, `catppuccin`, `everforest`, `everforest-light`, `gruvbox`, `gruvbox-light`, `nord`, `nord-light`, `arc-dark`, `arc-light`, `osmium`, `vitesse`, `tokyo-night-dark`, `tokyo-night-light`, `tokyo-night-moon`, `tokyo-night-storm`, `catppuccin-latte`, `catppuccin-frappe`, `catppuccin-macchiato`, `rose-pine`, `rose-pine-moon`, `rose-pine-dawn`, and `catppuccin-mocha`. Apply one with `data-tui-theme` on a wrapper to scope the theme.
 
 ### Customize your own look
 
-Tokyo Night Night is the default stylesheet palette. Use `data-tui-theme="dark"` for the former green-accent palette, or use the preset ID for another palette. Consumer apps own theme preference persistence. The legacy `catppuccin` ID remains equivalent to Mocha.
+Nord Dark is the default stylesheet palette. Its canvas, panel, and raised surfaces use the Polar Night 0, Nord 1, and Nord 2 slate steps. Choose a sitewide palette in the documentation or set `data-tui-theme` on your app or a wrapper. Consumer apps own theme preference persistence. The legacy `dark` and `catppuccin` IDs remain available.
 
 | Family | Presets |
 | --- | --- |
 | [Tokyo Night](https://github.com/folke/tokyonight.nvim) | Night (`tokyo-night-dark`), Storm, Moon, Day (`tokyo-night-light`) |
 | [Catppuccin](https://catppuccin.com/palette/) | Mocha, Macchiato, Frappé, Latte |
 | [Rosé Pine](https://rosepinetheme.com/palette/) | Main (`rose-pine`), Moon, Dawn |
+| Nord | Dark (`nord`), Light (`nord-light`) |
+| Arc | Dark (`arc-dark`), Light (`arc-light`) |
+| Everforest | Dark (`everforest`), Light (`everforest-light`) |
+| Gruvbox | Dark (`gruvbox`), Light (`gruvbox-light`) |
 
-These are web UI adaptations: background identity follows the upstream palettes, with semantic text and boundary colors adjusted for contrast where needed. Existing CSS variable overrides remain supported.
+These are web UI adaptations: background identity follows the upstream palettes, with semantic text and boundary colors adjusted for contrast where needed. The site palette choice persists across routes, and copied component examples include the active theme scope. Existing CSS variable overrides remain supported.
 
 - **Whole app or section:** Change the CSS variables on your own wrapper. Tailwind's `*-terminal-*` utilities and component rules follow the same tokens. Keep related colors readable against the surfaces you change.
 - **One component:** Use each component's [documented props, classes and slots](../../docs/components/API.md). Add your own CSS when you need to override a visual rule.

@@ -35,7 +35,7 @@ Use the component props and any extra recipe fields in the linked registry JSON.
 - **Context Map and Token Meter** use a one-line stacked strip with a text legend. Context Map accepts a caller-supplied capacity and distinguishes unused space, overage and missing counts. Token Meter shows reported zero counts and expects disjoint categories; it does not infer provider totals or billing. Multi-sample layouts keep the existing chart.
 - **Monitor desk** follows the upstream [Monitor showcase](https://github.com/Osyna/tuile/blob/d64dd452e79a4b163adb42fa79dcdbaa47ce6778/docs/src/screenshots/monitor.png): component rail, full-width CPU meters, then paired memory, process, network and storage panes. At small widths the panes stack. [Preview the Monitor](/blocks/tuile-monitor-desk/) or inspect `block/tuile-monitor-desk`; fixtures are not installed and the host supplies the snapshot.
 
-Widget refinements preserve the registry slugs and existing caller data shapes; the visuals use quesTUI’s Tokyo Night roles instead of upstream assets.
+Widget refinements preserve the registry slugs and existing caller data shapes; the visuals use quesTUI’s Nord roles instead of upstream assets.
 
 ## Full widget inventory
 

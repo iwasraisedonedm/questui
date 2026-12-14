@@ -1,14 +1,13 @@
 ---
-import { defaultTheme, themeBackgrounds, themeGroups } from '../lib/theme-options';
+import { defaultTheme, themeBackgrounds } from '../lib/theme-options';
 interface Props {
   title: string;
   description?: string;
   mainContentId?: string;
   siteThemes?: boolean;
-  paletteControl?: boolean;
 }
 
-const { title, description = 'Astro-native terminal UI components styled with Tailwind CSS.', mainContentId = 'main-content', siteThemes = false, paletteControl = true } = Astro.props;
+const { title, description = 'Astro-native terminal UI components styled with Tailwind CSS.', mainContentId = 'main-content', siteThemes = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -54,28 +53,10 @@ const { title, description = 'Astro-native terminal UI components styled with Ta
   <body data-tui-contract>
     <a class="site-skip" data-site-skip href={`#${mainContentId}`}>Skip to content</a>
     <slot />
-    {siteThemes && paletteControl && (
-      <div class="site-palette" data-site-palette-picker hidden>
-        <label>Site palette
-          <select class="tui-contract-control" data-site-palette>
-            {themeGroups.map(({ name, options }) => <optgroup label={name}>{options.map(({ id, label }) => <option value={id} selected={id === defaultTheme}>{label}</option>)}</optgroup>)}
-          </select>
-        </label>
-      </div>
-    )}
   </body>
 </html>
 
 <style>
-  .site-palette {
-    max-inline-size: 80rem;
-    margin-inline: auto;
-    padding: var(--tui-space-3);
-    border-block-start: var(--tui-geometry-border) solid var(--tui-line);
-  }
-  .site-palette label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tui-space-2); }
-  .site-palette select { max-inline-size: 100%; }
-
   .site-skip {
     position: fixed;
     z-index: 100;

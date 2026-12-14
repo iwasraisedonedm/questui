@@ -9,7 +9,7 @@ Reviewed [Afterglow](https://afterglow.thebuilder.dk/), its public sitemap, gall
 | [Home](https://afterglow.thebuilder.dk/) and [Components](https://afterglow.thebuilder.dk/components) | [Terminal study](/terminal-study/) and the existing [component directory](/components/browse/). |
 | [Getting started](https://afterglow.thebuilder.dk/docs), [Installation](https://afterglow.thebuilder.dk/docs/installation) and [Troubleshooting](https://afterglow.thebuilder.dk/docs/troubleshooting) | [Consumer workflow](../components/CONSUMER-WORKFLOW.md) for pinning, theme imports, install plans and update conflicts. |
 | [Typeset](https://afterglow.thebuilder.dk/typeset) | [Typeset register](/terminal-study/#typeset). Native radios compare profiles with no script. `TypographyBlock variant="prose"` is opt in. The original default is unchanged. |
-| [Theming](https://afterglow.thebuilder.dk/docs/theming) | [Semantic surface register](/terminal-study/#theming), existing theme picker, and [canonical tokens](../../design/TOKENS.md). Tokyo Night Night and Day remain the review modes. |
+| [Theming](https://afterglow.thebuilder.dk/docs/theming) | [Semantic surface register](/terminal-study/#theming), existing theme picker, and [canonical tokens](../../design/TOKENS.md). Nord is the review baseline; other themes remain selectable. |
 | [Motion](https://afterglow.thebuilder.dk/docs/motion) | [Motion specimens](/terminal-study/#motion). Explicit one-shot signal and square ripple. Static content remains present; reduced motion and forced colors skip the effect. No global entrance, CRT shutdown, perpetual flicker, or rollover filter. |
 | [Operator dashboard](https://afterglow.thebuilder.dk/operator-dashboard) | [Recorded operator session](/blocks/operator-session/). Three connected panes and no live integrations. |
 
@@ -21,7 +21,7 @@ Each entry maps to an existing supported pattern, an opt-in enhancement, or the 
 
 | Afterglow | Canonical Astro adaptation | Boundary |
 | --- | --- | --- |
-| [Terminal Theme](https://afterglow.thebuilder.dk/docs/theming) | [/terminal-study/#theming](/terminal-study/#theming), [/design-system/](/design-system/) | Use semantic surface roles and the two Tokyo Night review modes. Keep all existing consumer palettes; do not import the phosphor ramp or global CRT effects. |
+| [Terminal Theme](https://afterglow.thebuilder.dk/docs/theming) | [/terminal-study/#theming](/terminal-study/#theming), [/design-system/](/design-system/) | Use semantic surface roles and review both Nord modes. Keep all existing consumer palettes; do not import the phosphor ramp or global CRT effects. |
 | [Accordion](https://afterglow.thebuilder.dk/c/accordion) | [Accordion](/components/browse/layouts-content/#usage-accordion) | Use current expansion, native labels and documented keyboard behavior. |
 | [Alert](https://afterglow.thebuilder.dk/c/alert) | [Alert](/components/browse/interface/#usage-alert) | Use canonical linework and status tones. |
 | [Alert Dialog](https://afterglow.thebuilder.dk/c/alert-dialog) | [Dialog](/components/browse/interface/#usage-dialog) | Use the documented native confirmation pattern with an explicit safe cancel; no blinking destructive action. |

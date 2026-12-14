@@ -34,6 +34,6 @@ Decorative figures beside equivalent text can use `decorative`; this removes the
 
 ## Visual constraints
 
-Review in Tokyo Night Night and Day. The shared Box owns the 1px illustration edge; the gallery uses the canonical 6 / 1.5 / 1 shell. Diagrams use straight orthogonal rails, square marks, quiet surfaces, compact mono and the existing accent, control-line, background and raised roles. Display media is original pixel geometry; color is not the only means of interpreting a meaningful figure. No new tokens or palettes.
+Review in Nord. The shared Box owns the 1px illustration edge; the gallery uses the canonical 6 / 1.5 / 1 shell. Diagrams use straight orthogonal rails, square marks, quiet surfaces, compact mono and the existing accent, control-line, background and raised roles. Display media is original pixel geometry; color is not the only means of interpreting a meaningful figure. No new tokens or palettes.
 
 The illustrations require no script, animation, external media or hover to reveal their content. The next motion decision is separate: start with static fallbacks, use existing Tailwind utilities for ordinary state changes where they fit, and only evaluate scoped CSS keyframes for a named sequence that helps explain a flow. Keep any opt-in motion nonessential and honor reduced motion.

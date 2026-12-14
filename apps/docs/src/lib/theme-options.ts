@@ -5,7 +5,15 @@ export const themeBackgrounds = Object.fromEntries(
   Object.entries(tokens.palettes).map(([id, palette]) => [id, palette.bg]),
 );
 const familyLabels: Record<string, string> = {
-  'tokyo-night-dark': 'Night (default)',
+  nord: 'Dark (default)',
+  'nord-light': 'Light',
+  'arc-dark': 'Dark',
+  'arc-light': 'Light',
+  everforest: 'Dark',
+  'everforest-light': 'Light',
+  gruvbox: 'Dark',
+  'gruvbox-light': 'Light',
+  'tokyo-night-dark': 'Night',
   'tokyo-night-light': 'Day',
   'tokyo-night-moon': 'Moon',
   'tokyo-night-storm': 'Storm',
@@ -18,9 +26,13 @@ const familyLabels: Record<string, string> = {
   'rose-pine-dawn': 'Dawn',
 };
 const familyGroups: [string, string[]][] = [
-  ['Tokyo Night', ['tokyo-night-dark', 'tokyo-night-storm', 'tokyo-night-moon', 'tokyo-night-light']],
+  ['Nord', ['nord', 'nord-light']],
   ['Catppuccin', ['catppuccin-mocha', 'catppuccin-macchiato', 'catppuccin-frappe', 'catppuccin-latte']],
   ['Rosé Pine', ['rose-pine', 'rose-pine-moon', 'rose-pine-dawn']],
+  ['Tokyo Night', ['tokyo-night-dark', 'tokyo-night-storm', 'tokyo-night-moon', 'tokyo-night-light']],
+  ['Arc', ['arc-dark', 'arc-light']],
+  ['Everforest', ['everforest', 'everforest-light']],
+  ['Gruvbox', ['gruvbox', 'gruvbox-light']],
 ];
 export const themeGroups = [
   ...familyGroups,

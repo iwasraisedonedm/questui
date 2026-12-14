@@ -7,7 +7,7 @@ test('component directory is keyboard-reachable without JavaScript at 320px', as
     await page.goto('/components/browse/');
     await expect(page.getByRole('heading', { name: 'Browse components' })).toBeVisible();
     await expect(page.getByRole('list', { name: 'Component categories' }).getByRole('link')).toHaveCount(7);
-    await expect(page.locator('script')).toHaveCount(0);
+    await expect(page.getByRole('combobox', { name: 'Color scheme', exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: 'Skip to content', exact: true })).toBeFocused();
@@ -53,10 +53,14 @@ test('catalog entries expose copyable Astro usage and the shipped SVG component 
   const usage = entry.locator('#usage-code-flowchart code');
   await expect(usage).toContainText("from 'questui'");
   await expect(usage).toContainText("import 'questui/styles.css'");
+  await page.getByRole('combobox', { name: 'Color scheme', exact: true }).selectOption('arc-light');
+  await expect(usage).toContainText('data-tui-theme="arc-light"');
   await entry.getByText('Complete Astro usage', { exact: true }).click();
   await entry.getByRole('button', { name: 'Copy Astro example' }).click();
   await expect(entry.locator('[data-copy-status]')).toHaveText('Code copied.');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("import 'questui/styles.css'");
+  const usageClipboard = await page.evaluate(() => navigator.clipboard.readText());
+  expect(usageClipboard).toContain("import 'questui/styles.css'");
+  expect(usageClipboard).toContain('data-tui-theme="arc-light"');
 
   const source = entry.locator('#source-code-flowchart code');
   await entry.getByText('Astro component source', { exact: true }).click();

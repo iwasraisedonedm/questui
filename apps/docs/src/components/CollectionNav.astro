@@ -1,4 +1,6 @@
 ---
+import { defaultTheme, themeGroups } from '../lib/theme-options';
+
 const pathname = Astro.url.pathname;
 const current = pathname.startsWith('/components/')
   ? 'components'
@@ -9,8 +11,16 @@ const current = pathname.startsWith('/components/')
       : undefined;
 ---
 
-<nav aria-label="Main collections" class="flex flex-wrap gap-x-4 gap-y-2 border-b border-terminal-line px-3 py-2 text-xs">
-  <a class="text-terminal-accent underline" href="/components/browse/" aria-current={current === 'components' ? 'page' : undefined}>Components</a>
-  <a class="text-terminal-accent underline" href="/widgets/monochrome-atlas/" aria-current={current === 'atlas' ? 'page' : undefined}>180 diagram atlas</a>
-  <a class="text-terminal-accent underline" href="/catalog/" aria-current={current === 'catalog' ? 'page' : undefined}>Catalog</a>
-</nav>
+<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-terminal-line px-3 py-2 text-xs">
+  <nav aria-label="Main collections" class="flex flex-wrap gap-x-4 gap-y-2">
+    <a class="text-terminal-accent underline" href="/components/browse/" aria-current={current === 'components' ? 'page' : undefined}>Components</a>
+    <a class="text-terminal-accent underline" href="/widgets/monochrome-atlas/" aria-current={current === 'atlas' ? 'page' : undefined}>180 diagram atlas</a>
+    <a class="text-terminal-accent underline" href="/catalog/" aria-current={current === 'catalog' ? 'page' : undefined}>Catalog</a>
+  </nav>
+  <div class="flex items-center gap-2" data-site-palette-picker hidden>
+    <label for="site-palette" class="text-terminal-muted">Color scheme</label>
+    <select id="site-palette" class="border border-terminal-control-line bg-terminal-panel px-2 py-1 text-terminal-fg" data-site-palette>
+      {themeGroups.map(({ name, options }) => <optgroup label={name}>{options.map(({ id, label }) => <option value={id} selected={id === defaultTheme}>{label}</option>)}</optgroup>)}
+    </select>
+  </div>
+</div>

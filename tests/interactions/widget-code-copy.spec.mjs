@@ -23,3 +23,16 @@ test('widget usage remains manually copyable when clipboard permission is unavai
     (await fallback.inputValue()).length,
   ]);
 });
+
+test('widget usage copy includes the active theme and stylesheet import', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/widgets/monochrome-atlas/');
+  await page.getByRole('combobox', { name: 'Color scheme', exact: true }).selectOption('nord-light');
+  const registry = page.locator('#widget-registry');
+  await registry.locator('summary').click();
+  await registry.getByRole('button', { name: 'Copy Astro usage for diagram 1', exact: true }).click();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('import "questui/styles.css"');
+  expect(copied).toContain('data-tui-theme="nord-light"');
+  expect(copied).toContain('<WidgetDiagram id={1} />');
+});
