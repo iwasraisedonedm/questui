@@ -1,0 +1,62 @@
+---
+interface Props {
+  variant?: 'incident' | 'customer';
+}
+const { variant = 'incident' } = Astro.props;
+const incident = variant === 'incident';
+---
+
+<section
+  class="tui-widget"
+  aria-label={incident ? 'Incident record details' : 'Customer record details'}
+>
+  <header class="tui-widget-header flex flex-wrap justify-between gap-2">
+    <strong>{incident ? 'INCIDENT / INC-2048' : 'CUSTOMER / C-1042'}</strong
+    ><span class="text-terminal-accent"
+      >{incident ? 'MONITORING' : 'ACTIVE'}</span
+    >
+  </header>
+  <div class="grid gap-3 p-3 md:grid-cols-[minmax(0,2fr)_minmax(12rem,1fr)]">
+    <div class="tui-flow">
+      <div>
+        <p class="m-0 text-xs text-terminal-muted">
+          {incident ? 'SUMMARY' : 'ORGANIZATION'}
+        </p><h2 class="m-0 text-base">
+          {incident ? 'Elevated worker queue latency' : 'Northwind Research'}
+        </h2>
+      </div><p class="m-0 text-sm text-terminal-muted">
+        {
+          incident
+            ? 'Queue depth increased after the 09:12 UTC deployment. No customer data loss has been observed.'
+            : 'Research team workspace with 24 members across three regions.'
+        }
+      </p><div class="tui-frame p-2">
+        <strong class="text-xs"
+          >{incident ? 'LATEST UPDATE' : 'ACCOUNT NOTE'}</strong
+        ><p class="m-0 mt-1 text-xs">
+          {
+            incident
+              ? 'Worker capacity restored; monitoring for 30 minutes.'
+              : 'Renewal review scheduled for 28 June.'
+          }
+        </p>
+      </div>
+    </div><dl
+      class="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 border-t border-terminal-line pt-2 text-xs md:border-s md:border-t-0 md:ps-3"
+    >
+      <dt class="text-terminal-muted">{incident ? 'Owner' : 'Manager'}</dt><dd
+        class="m-0"
+      >
+        {incident ? 'S. Rivera' : 'A. Patel'}
+      </dd><dt class="text-terminal-muted">Updated</dt><dd class="m-0">
+        12 min ago
+      </dd><dt class="text-terminal-muted">
+        {incident ? 'Severity' : 'Region'}
+      </dt><dd class="m-0">{incident ? 'SEV 2' : 'North America'}</dd><dt
+        class="text-terminal-muted"
+      >
+        Source
+      </dt><dd class="m-0">Workspace</dd>
+    </dl>
+  </div>
+</section>

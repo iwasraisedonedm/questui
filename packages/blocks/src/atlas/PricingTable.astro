@@ -1,0 +1,78 @@
+---
+interface Props {
+  variant?: 'plans' | 'usage';
+}
+const { variant = 'plans' } = Astro.props;
+const plans = [
+  {
+    name: 'Basic',
+    price: '$0',
+    detail: 'For trying the workflow',
+    items: ['3 workspaces', 'Core views', 'Community support'],
+  },
+  {
+    name: 'Team',
+    price: '$24',
+    detail: 'Per member / month',
+    items: ['Unlimited workspaces', 'Shared operations', 'Priority support'],
+  },
+];
+---
+
+<section class="tui-widget" aria-label="Pricing options">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong
+      >{
+        variant === 'plans' ? 'PLANS / MONTHLY' : 'USAGE / CURRENT PERIOD'
+      }</strong
+    ><span class="text-terminal-muted">USD</span>
+  </header>
+  {
+    variant === 'plans' ? (
+      <div class="grid md:grid-cols-2">
+        {plans.map((plan, index) => (
+          <article class="border-b border-terminal-line p-3 md:border-e md:last:border-e-0">
+            <h2 class="m-0 text-sm">{plan.name}</h2>
+            <p class="my-2">
+              <strong class="text-xl">{plan.price}</strong>
+              <span class="text-terminal-muted">
+                {index ? ' / member' : ' / month'}
+              </span>
+            </p>
+            <p class="text-xs text-terminal-muted">{plan.detail}</p>
+            <ul class="tui-flow list-none p-0">
+              {plan.items.map((item) => (
+                <li>✓ {item}</li>
+              ))}
+            </ul>
+            <a class="tui-action-button inline-block" href="#plan">
+              {index ? 'Choose Team' : 'Start free'}
+            </a>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="grid gap-3 p-3 sm:grid-cols-3">
+        {[
+          ['Seats', '18 / 25'],
+          ['Storage', '42 / 100 GB'],
+          ['Events', '81k / 120k'],
+        ].map(([label, value]) => (
+          <div class="tui-frame p-2">
+            <p class="m-0 text-xs text-terminal-muted">{label}</p>
+            <strong>{value}</strong>
+            <meter
+              aria-label={label}
+              class="block w-full"
+              min="0"
+              max="100"
+              value={label === 'Seats' ? 72 : label === 'Storage' ? 42 : 68}
+            >
+              {value}
+            </meter>
+          </div>
+        ))}
+      </div>
+    )
+  }
+</section>

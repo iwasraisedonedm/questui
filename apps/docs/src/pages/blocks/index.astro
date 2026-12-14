@@ -3,76 +3,213 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import { blockAtlas } from '../../../../../packages/blocks/src/atlas/catalog.mjs';
 import type { ComponentProps } from 'astro/types';
 import ApplicationShell from '../../../../../packages/blocks/src/atlas/ApplicationShell.astro';
-const componentModules = import.meta.glob('../../../../../packages/blocks/src/atlas/*.astro', { eager: true, import: 'default' });
-const sourceModules = import.meta.glob('../../../../../packages/blocks/src/atlas/*.astro', { eager: true, query: '?raw', import: 'default' });
+const componentModules = import.meta.glob(
+  '../../../../../packages/blocks/src/atlas/*.astro',
+  { eager: true, import: 'default' },
+);
+const sourceModules = import.meta.glob(
+  '../../../../../packages/blocks/src/atlas/*.astro',
+  { eager: true, query: '?raw', import: 'default' },
+);
 type PreviewProps = ComponentProps<typeof ApplicationShell>;
-const variants = Object.fromEntries(blockAtlas.map((entry) => {
-  const path = `../../../../../packages/blocks/src/atlas/${entry.component}.astro`;
-  const Preview = componentModules[path] as typeof ApplicationShell | undefined;
-  const source = sourceModules[path] as string | undefined;
-  if (!Preview || !source) throw new Error(`Block atlas entry is missing preview source: ${entry.component}`);
-  return [entry.slug, { Preview, source }];
-})) as Record<string, { Preview: typeof ApplicationShell; source: string }>;
+const variants = Object.fromEntries(
+  blockAtlas.map((entry) => {
+    const path = `../../../../../packages/blocks/src/atlas/${entry.component}.astro`;
+    const Preview = componentModules[path] as
+      typeof ApplicationShell | undefined;
+    const source = sourceModules[path] as string | undefined;
+    if (!Preview || !source)
+      throw new Error(
+        `Block atlas entry is missing preview source: ${entry.component}`,
+      );
+    return [entry.slug, { Preview, source }];
+  }),
+) as Record<string, { Preview: typeof ApplicationShell; source: string }>;
 ---
-<SiteLayout title="Astro block atlas" description="Fifteen copyable Astro page compositions, each with two variants." >
-  <main id="main-content" tabindex="-1" class="tui-contract tui-flow mx-auto max-w-7xl p-3" data-tui-cells>
+
+<SiteLayout
+  title="Astro block atlas"
+  description="Thirty copyable Astro page compositions, each with two variants."
+>
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="tui-contract tui-flow mx-auto max-w-7xl p-3"
+    data-tui-cells
+  >
     <header class="tui-widget tui-flow">
-      <p class="tui-type-label text-terminal-accent">QUESTUI / BLOCK ATLAS / WAVE 01</p>
+      <p class="tui-type-label text-terminal-accent">
+        QUESTUI / BLOCK ATLAS / WAVES 01–02
+      </p>
       <h1 class="tui-type-page">Composed patterns, ready to adapt.</h1>
-      <p class="max-w-prose text-terminal-muted">Fifteen practical Astro block types with two rendered variants each. Copy a usage example or the complete Astro source. Every specimen is original QuestUI code informed by the reference projects.</p>
-      <p class="m-0 text-xs text-terminal-muted">30 VARIANTS · 15 ASTRO COMPONENTS · NO CLIENT FRAMEWORK</p>
+      <p class="max-w-prose text-terminal-muted">
+        Thirty practical Astro block types with two rendered variants each. Copy
+        a usage example or complete Astro source built with Astro, CSS, and
+        Tailwind CSS v4.
+      </p>
+      <p class="m-0 text-xs text-terminal-muted">
+        60 VARIANTS · 30 ASTRO COMPONENTS · NO CLIENT FRAMEWORK
+      </p>
     </header>
-    <section class="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-2" aria-label="Astro blocks">
-      {blockAtlas.map((block, index) => {
-        const { Preview, source } = variants[block.slug];
-        return <article id={`block-${block.slug}`} class="tui-widget min-w-0" aria-labelledby={`title-${block.slug}`}>
-          <header class="tui-widget-header flex flex-wrap items-start justify-between gap-2"><div><p class="m-0 text-xs text-terminal-accent">BLOCK {String(index + 1).padStart(2, '0')} / 15</p><h2 id={`title-${block.slug}`} class="tui-type-heading mt-1">{block.title}</h2></div><code class="text-xs text-terminal-muted">{block.slug}</code></header>
-          <div class="tui-widget-body tui-flow">
-            <p class="m-0 text-sm text-terminal-muted">{block.description}</p>
-            <p class="m-0 text-xs text-terminal-muted">Reference direction: {block.references.join(' · ')}</p>
-            <div class="grid min-w-0 grid-cols-1 gap-2 md:grid-cols-2">
-              {block.variants.map((variant) => {
-                const usageId = `usage-${block.slug}-${variant.id}`;
-                return <section class="tui-frame tui-flow min-w-0 p-2" aria-label={`${block.title}: ${variant.label} variant`}>
-                  <p class="m-0 text-xs font-semibold text-terminal-accent">{variant.label}</p>
-                  <Preview variant={variant.id as PreviewProps['variant']} />
+    <section
+      class="grid min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-2"
+      aria-label="Astro blocks"
+    >
+      {
+        blockAtlas.map((block, index) => {
+          const { Preview, source } = variants[block.slug];
+          return (
+            <Fragment>
+              {index === 0 && (
+                <header class="tui-widget-header col-span-full" id="wave-01">
+                  <strong>WAVE 01 / BLOCKS 01–15</strong>
+                  <span class="ms-2 text-terminal-muted">
+                    Initial compositions
+                  </span>
+                </header>
+              )}
+              {index === 15 && (
+                <header class="tui-widget-header col-span-full" id="wave-02">
+                  <strong>WAVE 02 / BLOCKS 16–30</strong>
+                  <span class="ms-2 text-terminal-muted">
+                    15 new compositions
+                  </span>
+                </header>
+              )}
+              <article
+                id={`block-${block.slug}`}
+                class="tui-widget min-w-0"
+                aria-labelledby={`title-${block.slug}`}
+              >
+                <header class="tui-widget-header flex flex-wrap items-start justify-between gap-2">
+                  <>
+                    <div>
+                      <>
+                        <p class="m-0 text-xs text-terminal-accent">
+                          BLOCK {String(index + 1).padStart(2, '0')} / 30 · WAVE
+                          0{block.wave}
+                        </p>
+                        <h2
+                          id={`title-${block.slug}`}
+                          class="tui-type-heading mt-1"
+                        >
+                          {block.title}
+                        </h2>
+                      </>
+                    </div>
+                    <code class="text-xs text-terminal-muted">
+                      {block.slug}
+                    </code>
+                  </>
+                </header>
+                <div class="tui-widget-body tui-flow">
+                  <p class="m-0 text-sm text-terminal-muted">
+                    {block.description}
+                  </p>
+                  <div class="grid min-w-0 grid-cols-1 gap-2">
+                    {block.variants.map((variant) => {
+                      const usageId = `usage-${block.slug}-${variant.id}`;
+                      return (
+                        <section
+                          class="tui-frame tui-flow min-w-0 p-2"
+                          aria-label={`${block.title}: ${variant.label} variant`}
+                        >
+                          <p class="m-0 text-xs font-semibold text-terminal-accent">
+                            {variant.label}
+                          </p>
+                          <Preview
+                            variant={variant.id as PreviewProps['variant']}
+                          />
+                          <details class="border-t border-terminal-line pt-2 text-xs">
+                            <summary class="cursor-pointer text-terminal-muted">
+                              Astro usage
+                            </summary>
+                            <pre
+                              id={usageId}
+                              class="mt-2 max-w-full overflow-x-auto whitespace-pre-wrap text-xs"
+                            >
+                              <code>{variant.usage}</code>
+                            </pre>
+                            <button
+                              type="button"
+                              class="tui-action-button tui-action-button--secondary"
+                              data-block-copy={usageId}
+                            >
+                              Copy usage
+                            </button>
+                            <span
+                              class="sr-only"
+                              aria-live="polite"
+                              data-block-status={usageId}
+                            />
+                          </details>
+                        </section>
+                      );
+                    })}
+                  </div>
                   <details class="border-t border-terminal-line pt-2 text-xs">
-                    <summary class="cursor-pointer text-terminal-muted">Astro usage</summary>
-                    <pre id={usageId} class="mt-2 max-w-full overflow-x-auto whitespace-pre-wrap text-xs"><code>{variant.usage}</code></pre>
-                    <button type="button" class="tui-action-button tui-action-button--secondary" data-block-copy={usageId}>Copy usage</button>
-                    <span class="sr-only" aria-live="polite" data-block-status={usageId}></span>
+                    <summary class="cursor-pointer text-terminal-muted">
+                      Complete Astro component source
+                    </summary>
+                    <p class="mt-2 text-terminal-muted">
+                      Copy this Astro file into <code>src/components/</code>.
+                      The preview uses QuestUI’s published CSS and Tailwind CSS
+                      v4 utilities.
+                    </p>
+                    <a
+                      class="inline-block text-terminal-accent underline"
+                      href={`/block-source/${block.slug}.astro.txt`}
+                      download={`${block.component}.astro`}
+                    >
+                      Download {block.component}.astro
+                    </a>
+                    <pre class="mt-2 max-h-96 overflow-auto whitespace-pre text-xs">
+                      <code id={`source-${block.slug}`}>{source.trim()}</code>
+                    </pre>
+                    <button
+                      type="button"
+                      class="tui-action-button tui-action-button--secondary"
+                      data-block-copy={`source-${block.slug}`}
+                    >
+                      Copy component source
+                    </button>
+                    <span
+                      class="sr-only"
+                      aria-live="polite"
+                      data-block-status={`source-${block.slug}`}
+                    />
                   </details>
-                </section>;
-              })}
-            </div>
-            <details class="border-t border-terminal-line pt-2 text-xs">
-              <summary class="cursor-pointer text-terminal-muted">Complete Astro component source</summary>
-              <p class="mt-2 text-terminal-muted">Copy this file into your project’s <code>src/components/</code>. It includes both variants and uses QuestUI’s public theme tokens.</p>
-              <a class="inline-block text-terminal-accent underline" href={`/block-source/${block.slug}.astro.txt`} download={`${block.component}.astro`}>Download {block.component}.astro</a>
-              <pre class="mt-2 max-h-96 overflow-auto whitespace-pre text-xs"><code id={`source-${block.slug}`}>{source.trim()}</code></pre>
-              <button type="button" class="tui-action-button tui-action-button--secondary" data-block-copy={`source-${block.slug}`}>Copy component source</button>
-              <span class="sr-only" aria-live="polite" data-block-status={`source-${block.slug}`}></span>
-            </details>
-          </div>
-        </article>;
-      })}
+                </div>
+              </article>
+            </Fragment>
+          );
+        })
+      }
     </section>
   </main>
 </SiteLayout>
 
 <script>
   document.addEventListener('click', async (event) => {
-    const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-block-copy]') : null;
+    const button =
+      event.target instanceof Element
+        ? event.target.closest<HTMLButtonElement>('[data-block-copy]')
+        : null;
     if (!button) return;
     const targetId = button.dataset.blockCopy;
-    const code = targetId ? document.getElementById(targetId)?.textContent : null;
-    const status = targetId ? document.querySelector<HTMLElement>(`[data-block-status="${targetId}"]`) : null;
+    const code = targetId
+      ? document.getElementById(targetId)?.textContent
+      : null;
+    const status = targetId
+      ? document.querySelector<HTMLElement>(`[data-block-status="${targetId}"]`)
+      : null;
     if (!code || !status) return;
     try {
       await navigator.clipboard.writeText(code);
       status.textContent = 'Copied.';
     } catch {
-      status.textContent = 'Clipboard unavailable. Select the code above and copy it.';
+      status.textContent =
+        'Clipboard unavailable. Select the code above and copy it.';
     }
   });
 </script>

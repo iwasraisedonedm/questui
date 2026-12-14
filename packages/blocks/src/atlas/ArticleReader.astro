@@ -1,0 +1,68 @@
+---
+interface Props {
+  variant?: 'guide' | 'release-notes';
+}
+const { variant = 'guide' } = Astro.props;
+const sections =
+  variant === 'guide'
+    ? ['Before you begin', 'Connect a workspace', 'Verify the first sync']
+    : ['New in 2.4.0', 'Improvements', 'Known limitations'];
+---
+
+<article
+  class="tui-widget"
+  aria-label={variant === 'guide' ? 'Documentation article' : 'Release notes'}
+>
+  <header class="tui-widget-header flex flex-wrap justify-between gap-2">
+    <span>DOCS / {variant === 'guide' ? 'GUIDE' : 'RELEASES'}</span><span
+      class="text-terminal-muted"
+      >{variant === 'guide' ? '6 MIN READ' : 'VERSION 2.4.0'}</span
+    >
+  </header>
+  <div class="grid gap-4 p-3 lg:grid-cols-[minmax(0,1fr)_14rem]">
+    <div class="tui-flow">
+      <p class="m-0 text-xs text-terminal-accent">
+        {variant === 'guide' ? 'GETTING STARTED' : '14 JUN 2026'}
+      </p><h2 class="tui-type-page m-0">
+        {
+          variant === 'guide'
+            ? 'Connect your first workspace'
+            : 'A clearer view of live operations'
+        }
+      </h2><p class="m-0 text-sm text-terminal-muted">
+        {
+          variant === 'guide'
+            ? 'Follow these steps to connect a source, verify its permissions, and confirm that the first records arrive.'
+            : 'This release improves queue visibility, adds scoped access summaries, and corrects time range labels in reports.'
+        }
+      </p>{
+        sections.map((section, index) => (
+          <section>
+            <>
+              <h3 class="tui-type-heading border-b border-terminal-line pb-1">
+                {section}
+              </h3>
+              <p class="text-sm">
+                {index === 0
+                  ? 'Check that you have the required workspace role before continuing.'
+                  : `Review the ${section.toLowerCase()} details and confirm the expected result in the workspace.`}
+              </p>
+            </>
+          </section>
+        ))
+      }
+    </div><aside
+      class="border-t border-terminal-line pt-2 text-xs lg:border-s lg:border-t-0 lg:ps-3"
+    >
+      <strong>ARTICLE DETAILS</strong><p class="text-terminal-muted">
+        {
+          variant === 'guide'
+            ? 'Reviewed 12 June · Applies to workspace admins'
+            : 'Published 14 June · Current release notes'
+        }
+      </p><p class="text-terminal-muted">
+        Use the section headings to scan this article.
+      </p>
+    </aside>
+  </div>
+</article>

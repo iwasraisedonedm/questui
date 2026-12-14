@@ -1,0 +1,86 @@
+---
+interface Props {
+  variant?: 'week' | 'agenda';
+}
+const { variant = 'week' } = Astro.props;
+const events = [
+  { time: '09:00', title: 'Service review', owner: 'Platform' },
+  { time: '10:30', title: 'Release window', owner: 'Operations' },
+  { time: '13:00', title: 'Customer handoff', owner: 'Support' },
+  { time: '15:30', title: 'Incident follow-up', owner: 'Reliability' },
+];
+---
+
+<section class="tui-widget" aria-label="Team schedule">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong
+      >{variant === 'week' ? 'SCHEDULE / WEEK 24' : 'AGENDA / TODAY'}</strong
+    ><span class="text-terminal-muted">16–20 JUN</span>
+  </header>
+  {
+    variant === 'agenda' ? (
+      <ol class="m-0 list-none p-2">
+        {events.map((event) => (
+          <li class="grid grid-cols-[4rem_minmax(0,1fr)] gap-2 border-b border-terminal-line py-2 last:border-0">
+            <time class="text-terminal-accent">{event.time}</time>
+            <div>
+              <strong>{event.title}</strong>
+              <p class="m-0 text-xs text-terminal-muted">
+                {event.owner} · Room 02
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[36rem] border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Selected team events for this work week
+            </caption>
+            <thead>
+              <tr>
+                {['TIME', 'MON 16', 'TUE 17', 'WED 18', 'THU 19', 'FRI 20'].map(
+                  (day) => (
+                    <th
+                      scope="col"
+                      class="border-b border-e border-terminal-line p-2"
+                    >
+                      {day}
+                    </th>
+                  ),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {['09:00', '11:00', '14:00'].map((time, row) => (
+                <tr>
+                  <th
+                    scope="row"
+                    class="border-e border-b border-terminal-line p-2"
+                  >
+                    {time}
+                  </th>
+                  {['Review', 'Planning', 'Handoff', 'Focus', ''].map(
+                    (event, col) => (
+                      <td class="h-12 border-e border-b border-terminal-line p-1">
+                        {(row + col) % 4 === 0 && event ? (
+                          <span class="block border-s-2 border-terminal-accent px-1">
+                            {event}
+                          </span>
+                        ) : (
+                          ''
+                        )}
+                      </td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    )
+  }
+</section>

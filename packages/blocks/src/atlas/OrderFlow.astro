@@ -1,0 +1,98 @@
+---
+interface Props {
+  variant?: 'cart' | 'confirmation';
+}
+const { variant = 'cart' } = Astro.props;
+const cart = [
+  {
+    name: 'Operations workspace',
+    detail: 'Annual plan · 12 seats',
+    price: '$2,880',
+  },
+  { name: 'Audit history', detail: '12 month retention', price: '$240' },
+];
+---
+
+<section
+  class="tui-widget"
+  aria-label={variant === 'cart' ? 'Order review' : 'Order confirmation'}
+>
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong
+      >{
+        variant === 'cart' ? 'CHECKOUT / REVIEW' : 'ORDER / SAMPLE CONFIRMATION'
+      }</strong
+    ><span class="text-terminal-muted"
+      >{variant === 'cart' ? 'STEP 02 / 03' : 'REF Q-240614'}</span
+    >
+  </header>
+  {
+    variant === 'cart' ? (
+      <div class="grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_15rem]">
+        <>
+          <ul class="m-0 list-none p-0">
+            {cart.map((item) => (
+              <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b border-terminal-line py-2">
+                <div>
+                  <strong>{item.name}</strong>
+                  <p class="m-0 text-xs text-terminal-muted">{item.detail}</p>
+                </div>
+                <span>{item.price}</span>
+              </li>
+            ))}
+          </ul>
+          <div class="tui-frame tui-flow p-2">
+            <>
+              <p class="m-0 flex justify-between">
+                <>
+                  <span>Subtotal</span>
+                  <strong>$3,120</strong>
+                </>
+              </p>
+              <p class="m-0 flex justify-between text-xs text-terminal-muted">
+                <>
+                  <span>Tax</span>
+                  <span>Calculated at billing</span>
+                </>
+              </p>
+              <a
+                href="#continue-checkout"
+                class="tui-action-button text-center"
+              >
+                Continue to billing
+              </a>
+              <p class="m-0 text-xs text-terminal-muted">
+                No payment is collected in this preview.
+              </p>
+            </>
+          </div>
+        </>
+      </div>
+    ) : (
+      <div class="tui-flow p-4">
+        <>
+          <p class="m-0 text-terminal-accent">✓ ORDER RECORDED</p>
+          <h2 class="m-0 text-base">Your workspace plan is ready.</h2>
+          <p class="m-0 text-sm text-terminal-muted">
+            Example confirmation state. Replace these values with
+            server-confirmed order details; this preview creates no order or
+            payment.
+          </p>
+          <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
+            <>
+              <dt class="text-terminal-muted">Order</dt>
+              <dd class="m-0">Q-240614</dd>
+              <dt class="text-terminal-muted">Total</dt>
+              <dd class="m-0">$3,120 / year</dd>
+              <dt class="text-terminal-muted">Status</dt>
+              <dd class="m-0">Recorded</dd>
+            </>
+          </dl>
+          <a href="#workspace" class="underline">
+            Open workspace summary
+          </a>
+        </>
+      </div>
+    )
+  }
+</section>

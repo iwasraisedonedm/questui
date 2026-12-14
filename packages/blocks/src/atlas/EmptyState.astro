@@ -1,0 +1,66 @@
+---
+interface Props {
+  variant?: 'no-results' | 'first-run';
+}
+const { variant = 'no-results' } = Astro.props;
+---
+
+<section
+  class="tui-widget"
+  aria-label={variant === 'no-results'
+    ? 'No search results'
+    : 'First workspace setup'}
+>
+  <header class="tui-widget-header">
+    <strong
+      >{
+        variant === 'no-results'
+          ? 'QUERY / NO MATCHES'
+          : 'WORKSPACE / GET STARTED'
+      }</strong
+    >
+  </header>
+  <div class="tui-flow items-start p-4">
+    <span aria-hidden="true" class="text-terminal-accent"
+      >{variant === 'no-results' ? '[ 0 ]' : '[ + ]'}</span
+    ><h2 class="m-0 text-base">
+      {
+        variant === 'no-results'
+          ? 'No records match these filters.'
+          : 'Your workspace is ready to configure.'
+      }
+    </h2><p class="m-0 max-w-prose text-sm text-terminal-muted">
+      {
+        variant === 'no-results'
+          ? 'Try a broader term or clear one of the active filters to see more records.'
+          : 'Connect a source and invite a teammate when you are ready. These steps can be completed later.'
+      }
+    </p><div class="flex flex-wrap gap-3">
+      {
+        variant === 'no-results' ? (
+          <>
+            <>
+              <a class="tui-action-button" href="/components/browse/">
+                Browse components
+              </a>
+              <a class="underline" href="/design-system/">
+                Design guide
+              </a>
+            </>
+          </>
+        ) : (
+          <>
+            <>
+              <a class="tui-action-button" href="/components/browse/">
+                Connect a source
+              </a>
+              <a class="underline" href="/design-system/">
+                Do this later
+              </a>
+            </>
+          </>
+        )
+      }
+    </div>
+  </div>
+</section>

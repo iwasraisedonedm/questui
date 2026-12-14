@@ -1,0 +1,95 @@
+---
+interface Props {
+  variant?: 'grid' | 'roster';
+}
+const { variant = 'grid' } = Astro.props;
+const members = [
+  {
+    name: 'Mara Chen',
+    role: 'Platform engineer',
+    team: 'PLATFORM',
+    status: 'ON CALL',
+  },
+  {
+    name: 'Ibrahim Adeyemi',
+    role: 'Operations lead',
+    team: 'OPS',
+    status: 'AVAILABLE',
+  },
+  {
+    name: 'June Park',
+    role: 'Support specialist',
+    team: 'SUPPORT',
+    status: 'IN MEETING',
+  },
+];
+---
+
+<section class="tui-widget" aria-label="Team directory">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>TEAM / DIRECTORY</strong><span class="text-terminal-muted"
+      >24 MEMBERS</span
+    >
+  </header>
+  {
+    variant === 'grid' ? (
+      <ul class="m-0 grid list-none p-2 sm:grid-cols-2 lg:grid-cols-3">
+        {members.map((member) => (
+          <li class="border-b border-e border-terminal-line p-3">
+            <span
+              aria-hidden="true"
+              class="mb-2 grid size-9 place-items-center border border-terminal-line text-terminal-accent"
+            >
+              {member.name
+                .split(' ')
+                .map((part) => part[0])
+                .join('')}
+            </span>
+            <strong class="block">{member.name}</strong>
+            <span class="text-xs text-terminal-muted">{member.role}</span>
+            <p class="m-0 mt-2 text-xs">
+              {member.team} / {member.status}
+            </p>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Team member names, roles, teams, and availability
+            </caption>
+            <thead>
+              <tr>
+                {['NAME', 'ROLE', 'TEAM', 'STATUS'].map((label) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {members.map((member) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {member.name}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">
+                    {member.role}
+                  </td>
+                  <td class="border-b border-terminal-line p-2">
+                    {member.team}
+                  </td>
+                  <td class="border-b border-terminal-line p-2">
+                    {member.status}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    )
+  }
+</section>
