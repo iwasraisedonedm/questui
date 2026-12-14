@@ -16,23 +16,11 @@ const code = `import WidgetDiagram from "questui/components/monochrome/WidgetDia
   >
     COPY ASTRO
   </button>
-  <span class="widget-copy-status sr-only" role="status" aria-live="polite">Ready to copy Astro usage.</span>
+  <span class="widget-copy-status sr-only" role="status" aria-live="polite"></span>
+  <textarea class="widget-copy-fallback" aria-label={`Astro usage for diagram ${id}`} readonly hidden></textarea>
 </span>
 
 <script>
-  const fallbackCopy = (text: string) => {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.append(textarea);
-    textarea.select();
-    const copied = document.execCommand("copy");
-    textarea.remove();
-    return copied;
-  };
-
   document.addEventListener("click", async (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -41,6 +29,7 @@ const code = `import WidgetDiagram from "questui/components/monochrome/WidgetDia
     if (!button) return;
 
     const status = button.nextElementSibling;
+    const fallback = button.parentElement?.querySelector<HTMLTextAreaElement>(".widget-copy-fallback");
     const text = button.dataset.copyText;
     if (!text) return;
 
@@ -54,8 +43,8 @@ const code = `import WidgetDiagram from "questui/components/monochrome/WidgetDia
       copied = false;
     }
 
-    if (!copied) copied = fallbackCopy(text);
     if (copied) {
+      if (fallback) fallback.hidden = true;
       if (status) status.textContent = "COPIED";
       button.dataset.copyState = "copied";
       window.setTimeout(() => {
@@ -63,7 +52,26 @@ const code = `import WidgetDiagram from "questui/components/monochrome/WidgetDia
         delete button.dataset.copyState;
       }, 1800);
     } else {
-      if (status) status.textContent = `COPY FAILED — ${text}`;
+      if (fallback) {
+        fallback.value = text;
+        fallback.hidden = false;
+        fallback.focus();
+        fallback.select();
+        fallback.scrollTop = 0;
+        fallback.scrollLeft = 0;
+      }
+      if (status) status.textContent = "Clipboard unavailable. The code is selected; press Ctrl+C or Command+C to copy.";
     }
   });
 </script>
+
+<style>
+  .widget-copy-fallback {
+    display: block;
+    inline-size: min(100%, 32rem);
+    min-block-size: 5rem;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .widget-copy-fallback[hidden] { display: none; }
+</style>
