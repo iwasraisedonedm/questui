@@ -73,7 +73,7 @@ Keyboard, focus, state, and follow-up review notes for all exports are tracked i
 | `Navigation` | `items` (`{ href, label, current? }[]`), `label`, `orientation`: `horizontal`, `vertical` | Renders a labelled navigation landmark. |
 | `Menu` | `label` (default `Open menu`), `items` (`{ href, label, disabled? }[]`) | Native disclosure with links or `{ label, submit: { name, value, form? } }` entries. Optional `divided` adds a boundary before an item; `tone="danger"` highlights a destructive choice. Named `trigger` slot renders custom summary content. Escape closes and returns focus; disabled actions cannot submit. Default slot follows the item list. |
 | `BreadCrumbs` | `items` (`{ href?, label, current? }[]`), `label`, `separator` (default `/`) | Renders an ordered breadcrumb navigation landmark. |
-| `View` | `columns` in `ch`, `rows` in `lh`, `tabindex` (defaults to `0`) | Default slot; sets character-cell dimensions and can receive keyboard focus for native overflow scrolling. Set `tabindex={-1}` to remove it from sequential focus. |
+| `View` | Optional `label`, `columns` in `ch`, `rows` in `lh`, `tabindex` | Default slot; sets character-cell dimensions. `label` (or `aria-label`/`aria-labelledby`) names a scroll region and enables keyboard focus by default; without a name it does not add a tab stop. Override `tabindex` when needed. |
 
 ## Overlays and data display
 

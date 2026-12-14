@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'div'> & { columns?: number; rows?: number; framed?: boolean };
-const { columns, rows, framed = false, tabindex, class: className, style, ...attributes } = Astro.props;
+type Props = HTMLAttributes<'div'> & { label?: string; columns?: number; rows?: number; framed?: boolean };
+const { label, columns, rows, framed = false, tabindex, class: className, style, ...attributes } = Astro.props;
+const regionName = label ?? attributes['aria-label'] ?? attributes['aria-labelledby'] ?? attributes.title;
 ---
-<div {...attributes} tabindex={tabindex ?? 0} style={`--tui-view-columns:${columns ? `${columns}ch` : 'auto'};--tui-view-rows:${rows ? `${rows}lh` : 'auto'};${style ?? ''}`} class:list={['tui-view', framed && 'tui-view--framed', className]}><slot /></div>
+<div {...attributes} role={attributes.role ?? (regionName ? 'region' : undefined)} aria-label={label ?? attributes['aria-label']} tabindex={tabindex ?? (regionName ? 0 : undefined)} style={`--tui-view-columns:${columns ? `${columns}ch` : 'auto'};--tui-view-rows:${rows ? `${rows}lh` : 'auto'};${style ?? ''}`} class:list={['tui-view', framed && 'tui-view--framed', className]}><slot /></div>
