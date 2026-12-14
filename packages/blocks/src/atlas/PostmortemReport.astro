@@ -1,0 +1,94 @@
+---
+interface Props {
+  variant?: 'summary' | 'actions';
+}
+const { variant = 'summary' } = Astro.props;
+const actions = [
+  ['Add queue-age alert', 'S. Rivera', 'IN PROGRESS', '20 Jun'],
+  ['Load-test worker recovery', 'M. Chen', 'PLANNED', '24 Jun'],
+  ['Update escalation guide', 'J. Park', 'COMPLETE', '14 Jun'],
+];
+---
+
+<article class="tui-widget" aria-label="Incident postmortem example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>POSTMORTEM / INC-1984</strong><span class="text-terminal-muted"
+      >REVIEWED · SAMPLE</span>
+  </header>
+  {
+    variant === 'summary' ? (
+      <div class="tui-flow p-3">
+        <>
+          <p class="m-0 text-xs text-terminal-accent">
+            SERVICE INTERRUPTION / 18 MINUTES
+          </p>
+          <h2 class="m-0 text-base">
+            Worker saturation delayed account updates.
+          </h2>
+          <p class="m-0 text-sm text-terminal-muted">
+            A traffic spike increased queue depth faster than the worker pool
+            could recover. Requests remained available; asynchronous updates
+            were delayed.
+          </p>
+          <div class="grid gap-2 sm:grid-cols-3">
+            <>
+              <div class="tui-frame p-2">
+                <>
+                  <span class="text-xs text-terminal-muted">DETECTED</span>
+                  <strong class="block">09:12 UTC</strong>
+                </>
+              </div>
+              <div class="tui-frame p-2">
+                <>
+                  <span class="text-xs text-terminal-muted">MITIGATED</span>
+                  <strong class="block">09:30 UTC</strong>
+                </>
+              </div>
+              <div class="tui-frame p-2">
+                <>
+                  <span class="text-xs text-terminal-muted">CUSTOMERS</span>
+                  <strong class="block">17 workspaces</strong>
+                </>
+              </div>
+            </>
+          </div>
+          <p class="m-0 text-xs text-terminal-muted">
+            Sample report; impact and chronology should come from reviewed
+            incident evidence.
+          </p>
+        </>
+      </div>
+    ) : (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Follow-up actions from the sample incident review
+            </caption>
+            <thead>
+              <tr>
+                {['ACTION', 'OWNER', 'STATE', 'DUE'].map((heading) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {heading}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {actions.map(([action, owner, state, due]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {action}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{owner}</td>
+                  <td class="border-b border-terminal-line p-2">{state}</td>
+                  <td class="border-b border-terminal-line p-2">{due}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    )
+  }
+</article>

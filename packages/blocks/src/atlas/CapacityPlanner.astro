@@ -1,0 +1,56 @@
+---
+interface Props {
+  variant?: 'resources' | 'forecast';
+}
+const { variant = 'resources' } = Astro.props;
+const resources = [
+  ['Compute', '68%', '68'],
+  ['Storage', '74%', '74'],
+  ['Queue workers', '81%', '81'],
+];
+---
+
+<section class="tui-widget" aria-label="Capacity planning example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>CAPACITY / SHARED SERVICES</strong><span class="text-terminal-muted"
+      >FORECAST FIXTURE</span>
+  </header>
+  {
+    variant === 'resources' ? (
+      <ul class="m-0 list-none p-3">
+        {resources.map(([name, value, numeric]) => (
+          <li class="grid grid-cols-[minmax(0,1fr)_4rem] gap-2 border-b border-terminal-line py-2">
+            <span>{name}</span>
+            <strong class="text-right">{value}</strong>
+            <progress
+              class="col-span-2 w-full"
+              aria-label={`${name} allocated capacity`}
+              value={Number(numeric)}
+              max="100"
+            >
+              {value}
+            </progress>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="grid gap-2 p-3 sm:grid-cols-3">
+        {[
+          ['CURRENT', '68%', 'Within range'],
+          ['+30 DAYS', '76%', 'Watch queue workers'],
+          ['+90 DAYS', '88%', 'Review scale plan'],
+        ].map(([period, load, note]) => (
+          <article class="tui-frame p-2">
+            <p class="m-0 text-xs text-terminal-accent">{period}</p>
+            <strong class="block text-lg">{load}</strong>
+            <p class="m-0 text-xs text-terminal-muted">{note}</p>
+          </article>
+        ))}
+      </div>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Planning estimates are illustrative; observed demand and limits should be
+    caller-provided.
+  </footer>
+</section>

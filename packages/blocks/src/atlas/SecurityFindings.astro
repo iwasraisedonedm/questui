@@ -1,0 +1,76 @@
+---
+interface Props {
+  variant?: 'findings' | 'remediation';
+}
+const { variant = 'findings' } = Astro.props;
+const findings = [
+  ['Dependency advisory', 'High', 'gateway-service', 'Patch available'],
+  ['Public bucket policy', 'Medium', 'archive-store', 'Review access scope'],
+  ['Expired signing key', 'Low', 'build-runner', 'Rotation due'],
+];
+---
+
+<section class="tui-widget" aria-label="Security findings example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>SECURITY / FINDINGS REVIEW</strong><span class="text-terminal-muted"
+      >SAMPLE SCAN · 10:15 UTC</span>
+  </header>
+  {
+    variant === 'findings' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Sample security findings and recommended next steps
+            </caption>
+            <thead>
+              <tr>
+                {['FINDING', 'SEVERITY', 'ASSET', 'NEXT STEP'].map(
+                  (heading) => (
+                    <th scope="col" class="border-b border-terminal-line p-2">
+                      {heading}
+                    </th>
+                  ),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {findings.map(([finding, severity, asset, next]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {finding}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{severity}</td>
+                  <td class="border-b border-terminal-line p-2">{asset}</td>
+                  <td class="border-b border-terminal-line p-2">{next}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ol class="m-0 list-none p-2">
+        {findings.map(([finding, severity, asset, next], index) => (
+          <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2 border-b border-terminal-line py-2">
+            <span class="text-xs text-terminal-muted">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <div>
+              <strong>
+                {finding} / {severity}
+              </strong>
+              <p class="m-0 text-xs text-terminal-muted">
+                {asset} · {next}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  <p class="m-0 border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Severity and recommendations require review by your security team; examples
+    do not represent a live scan.
+  </p>
+</section>

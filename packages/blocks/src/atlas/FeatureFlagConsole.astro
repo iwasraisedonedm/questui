@@ -1,0 +1,72 @@
+---
+interface Props {
+  variant?: 'flags' | 'environments';
+}
+const { variant = 'flags' } = Astro.props;
+const flags = [
+  ['new-settings-nav', 'Enabled', '12% rollout'],
+  ['export-v2', 'Disabled', 'All users'],
+  ['compact-metrics', 'Enabled', 'Internal only'],
+];
+---
+
+<section class="tui-widget" aria-label="Feature flag console example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>FEATURE FLAGS / APP SHELL</strong><span class="text-terminal-muted"
+      >FIXTURE DATA</span>
+  </header>
+  {
+    variant === 'flags' ? (
+      <div class="overflow-x-auto">
+        <>
+          <table class="w-full border-collapse text-left text-xs">
+            <>
+              <caption class="sr-only">
+                Sample feature flags and rollout state
+              </caption>
+              <thead>
+                <tr>
+                  {['FLAG', 'STATE', 'AUDIENCE'].map((heading) => (
+                    <th scope="col" class="border-b border-terminal-line p-2">
+                      {heading}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {flags.map(([name, state, audience]) => (
+                  <tr>
+                    <th scope="row" class="border-b border-terminal-line p-2">
+                      <code>{name}</code>
+                    </th>
+                    <td class="border-b border-terminal-line p-2">{state}</td>
+                    <td class="border-b border-terminal-line p-2">
+                      {audience}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </>
+          </table>
+          <p class="m-0 p-2 text-xs text-terminal-muted">
+            This specimen reports state; it does not toggle flags.
+          </p>
+        </>
+      </div>
+    ) : (
+      <div class="grid gap-2 p-3 sm:grid-cols-3">
+        {[
+          ['DEVELOPMENT', '3 enabled', 'All team members'],
+          ['STAGING', '2 enabled', 'QA group'],
+          ['PRODUCTION', '1 enabled', '12% audience'],
+        ].map(([environment, count, scope]) => (
+          <article class="tui-frame p-2">
+            <p class="m-0 text-xs text-terminal-accent">{environment}</p>
+            <strong class="block">{count}</strong>
+            <p class="m-0 text-xs text-terminal-muted">{scope}</p>
+          </article>
+        ))}
+      </div>
+    )
+  }
+</section>

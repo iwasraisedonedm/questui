@@ -1,0 +1,75 @@
+---
+interface Props {
+  variant?: 'catalog' | 'connections';
+}
+const { variant = 'catalog' } = Astro.props;
+const integrations = [
+  ['Warehouse', 'Data', 'Connected'],
+  ['Issue tracker', 'Engineering', 'Available'],
+  ['Identity provider', 'Security', 'Connected'],
+  ['Event stream', 'Data', 'Needs setup'],
+];
+---
+
+<section class="tui-widget" aria-label="Integration catalog example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>INTEGRATIONS / WORKSPACE</strong><span class="text-terminal-muted"
+      >4 CONNECTORS</span>
+  </header>
+  {
+    variant === 'catalog' ? (
+      <ul class="m-0 grid list-none p-2 sm:grid-cols-2">
+        {integrations.map(([name, category, state]) => (
+          <li class="border-e border-b border-terminal-line p-3">
+            <p class="m-0 text-xs text-terminal-accent">{category}</p>
+            <h2 class="my-1 text-sm">{name}</h2>
+            <p class="m-0 text-xs text-terminal-muted">{state}</p>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="overflow-x-auto">
+        <>
+          <table class="w-full border-collapse text-left text-xs">
+            <>
+              <caption class="sr-only">
+                Configured workspace integrations
+              </caption>
+              <thead>
+                <tr>
+                  {['INTEGRATION', 'CATEGORY', 'STATE', 'LAST CHECK'].map(
+                    (heading) => (
+                      <th scope="col" class="border-b border-terminal-line p-2">
+                        {heading}
+                      </th>
+                    ),
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {integrations.map(([name, category, state]) => (
+                  <tr>
+                    <th scope="row" class="border-b border-terminal-line p-2">
+                      {name}
+                    </th>
+                    <td class="border-b border-terminal-line p-2">
+                      {category}
+                    </td>
+                    <td class="border-b border-terminal-line p-2">{state}</td>
+                    <td class="border-b border-terminal-line p-2">
+                      {state === 'Connected' ? '10:00 UTC' : 'Not checked'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </>
+          </table>
+          <p class="m-0 p-2 text-xs text-terminal-muted">
+            Credential setup and authorization are handled by your host
+            application.
+          </p>
+        </>
+      </div>
+    )
+  }
+</section>
