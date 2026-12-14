@@ -1,0 +1,67 @@
+---
+interface Props {
+  variant?: 'controls' | 'evidence';
+}
+const { variant = 'controls' } = Astro.props;
+const rows = [
+  ['AC-02', 'Access review', 'Reviewed', '2026-06-12'],
+  ['BC-04', 'Recovery exercise', 'Evidence due', '2026-06-28'],
+  ['LG-01', 'Audit retention', 'Current', '2026-06-03'],
+];
+---
+
+<section class="tui-widget" aria-label="Compliance evidence example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>ASSURANCE / CONTROL REGISTER</strong><span
+      class="text-terminal-muted">INTERNAL SAMPLE</span>
+  </header>
+  {
+    variant === 'controls' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">Control review and evidence dates</caption>
+            <thead>
+              <tr>
+                {['ID', 'CONTROL', 'STATUS', 'UPDATED'].map((h) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(([id, name, state, date]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {id}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{name}</td>
+                  <td class="border-b border-terminal-line p-2">{state}</td>
+                  <td class="border-b border-terminal-line p-2">{date}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ul class="m-0 list-none p-2">
+        {rows.map(([id, name, state, date]) => (
+          <li class="border-b border-terminal-line py-2">
+            <strong>
+              {id} / {name}
+            </strong>
+            <p class="m-0 text-xs text-terminal-muted">
+              {state} · evidence updated {date}
+            </p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Illustrative tracking only; evidence handling, access control, and
+    compliance determinations remain with your organization.
+  </footer>
+</section>

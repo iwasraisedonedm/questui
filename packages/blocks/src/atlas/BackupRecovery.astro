@@ -1,0 +1,76 @@
+---
+interface Props {
+  variant?: 'restore-points' | 'drill';
+}
+const { variant = 'restore-points' } = Astro.props;
+const points = [
+  ['Primary database', 'Today 09:30 UTC', '14 days', 'Verified'],
+  ['Object archive', 'Today 08:00 UTC', '90 days', 'Available'],
+  ['Identity store', 'Yesterday 23:00 UTC', '30 days', 'Review'],
+];
+---
+
+<section class="tui-widget" aria-label="Backup and recovery example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>RECOVERY / READINESS</strong><span class="text-terminal-muted"
+      >REGION US-EAST · SAMPLE</span>
+  </header>
+  {
+    variant === 'restore-points' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Example recovery points and retention objectives
+            </caption>
+            <thead>
+              <tr>
+                {['SYSTEM', 'LATEST POINT', 'RETENTION', 'STATE'].map((h) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {points.map(([system, time, retention, state]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {system}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{time}</td>
+                  <td class="border-b border-terminal-line p-2">{retention}</td>
+                  <td class="border-b border-terminal-line p-2">{state}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ol class="m-0 list-none p-2">
+        {[
+          ['01', 'Select recovery point', 'Primary database · 09:30 UTC'],
+          [
+            '02',
+            'Restore to isolated workspace',
+            'Target: recovery-validation',
+          ],
+          ['03', 'Validate and record results', 'Owner: platform reliability'],
+        ].map(([n, title, detail]) => (
+          <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-b border-terminal-line py-2">
+            <span class="text-terminal-accent">{n}</span>
+            <div>
+              <strong>{title}</strong>
+              <p class="m-0 text-xs text-terminal-muted">{detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Example inventory only. Confirm backup integrity and recovery objectives
+    with the system owner.
+  </footer>
+</section>

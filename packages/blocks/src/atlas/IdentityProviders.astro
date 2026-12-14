@@ -1,0 +1,72 @@
+---
+interface Props {
+  variant?: 'providers' | 'provisioning';
+}
+const { variant = 'providers' } = Astro.props;
+const providers = [
+  ['Northstar ID', 'SAML', 'Connected', '12 min ago'],
+  ['Field Directory', 'OIDC', 'Connected', '4 min ago'],
+  ['Contractor SCIM', 'SCIM', 'Review', 'Yesterday'],
+];
+---
+
+<section class="tui-widget" aria-label="Identity provider example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>IDENTITY / CONNECTIONS</strong><span class="text-terminal-muted"
+      >WORKSPACE NORTH</span>
+  </header>
+  {
+    variant === 'providers' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Identity provider connection status
+            </caption>
+            <thead>
+              <tr>
+                {['PROVIDER', 'PROTOCOL', 'STATE', 'LAST SYNC'].map((h) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {providers.map(([name, protocol, state, sync]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {name}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{protocol}</td>
+                  <td class="border-b border-terminal-line p-2">{state}</td>
+                  <td class="border-b border-terminal-line p-2">{sync}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ol class="m-0 list-none p-2">
+        {[
+          ['01', 'Directory sync', '412 accounts · completed'],
+          ['02', 'Group mapping', '18 groups · 2 unmapped'],
+          ['03', 'Deprovisioning review', '3 accounts · awaiting owner'],
+        ].map(([n, name, info]) => (
+          <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-b border-terminal-line py-2">
+            <span class="text-terminal-accent">{n}</span>
+            <div>
+              <strong>{name}</strong>
+              <p class="m-0 text-xs text-terminal-muted">{info}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Connection status is illustrative. Authentication, provisioning, and account
+    changes are caller-owned.
+  </footer>
+</section>

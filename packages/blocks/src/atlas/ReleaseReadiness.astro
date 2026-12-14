@@ -1,0 +1,58 @@
+---
+interface Props {
+  variant?: 'checklist' | 'summary';
+}
+const { variant = 'checklist' } = Astro.props;
+const checks = [
+  ['Build verification', 'Pass', 'CI run 8821'],
+  ['Database migration', 'Review', 'Owner sign-off pending'],
+  ['Rollback package', 'Ready', 'Artifact 2.8.0-rc3'],
+];
+---
+
+<section class="tui-widget" aria-label="Release readiness example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>RELEASE / READINESS</strong><span class="text-terminal-muted"
+      >2.8.0 · CANDIDATE</span>
+  </header>
+  {
+    variant === 'checklist' ? (
+      <ul class="m-0 list-none p-2">
+        {checks.map(([name, state, detail]) => (
+          <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b border-terminal-line py-2">
+            <div>
+              <strong>{name}</strong>
+              <p class="m-0 text-xs text-terminal-muted">{detail}</p>
+            </div>
+            <span>{state}</span>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <dl class="m-0 grid gap-0 p-2 sm:grid-cols-[10rem_minmax(0,1fr)]">
+        <>
+          <dt class="border-b border-terminal-line py-2 text-xs text-terminal-muted">
+            Release owner
+          </dt>
+          <dd class="m-0 border-b border-terminal-line py-2">Platform team</dd>
+          <dt class="border-b border-terminal-line py-2 text-xs text-terminal-muted">
+            Open gate
+          </dt>
+          <dd class="m-0 border-b border-terminal-line py-2">
+            Database migration sign-off
+          </dd>
+          <dt class="border-b border-terminal-line py-2 text-xs text-terminal-muted">
+            Rollback
+          </dt>
+          <dd class="m-0 border-b border-terminal-line py-2">
+            Artifact verified · 2.7.4
+          </dd>
+        </>
+      </dl>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Example readiness summary. A release decision requires current checks and an
+    authorized owner.
+  </footer>
+</section>

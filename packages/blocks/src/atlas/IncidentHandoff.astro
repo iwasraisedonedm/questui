@@ -1,0 +1,52 @@
+---
+interface Props {
+  variant?: 'briefing' | 'checklist';
+}
+const { variant = 'briefing' } = Astro.props;
+const notes = [
+  ['Current impact', 'Checkout latency elevated in west region'],
+  ['Last action', 'Traffic shifted to secondary pool at 10:12 UTC'],
+  ['Open question', 'Confirm database saturation has cleared'],
+];
+---
+
+<section class="tui-widget" aria-label="Incident handoff example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>OPERATIONS / SHIFT HANDOFF</strong><span class="text-terminal-muted"
+      >INC-2841 · 10:30 UTC</span>
+  </header>
+  {
+    variant === 'briefing' ? (
+      <dl class="m-0 grid gap-0 p-2 sm:grid-cols-[10rem_minmax(0,1fr)]">
+        {notes.map(([label, value]) => (
+          <>
+            <dt class="border-b border-terminal-line py-2 text-xs text-terminal-muted">
+              {label}
+            </dt>
+            <dd class="m-0 border-b border-terminal-line py-2">{value}</dd>
+          </>
+        ))}
+      </dl>
+    ) : (
+      <ol class="m-0 list-none p-2">
+        {[
+          ['Confirm database health', 'Incoming lead · due now'],
+          ['Review checkout error rate', 'Platform · next 15 min'],
+          ['Post customer update', 'Incident communications · 10:45 UTC'],
+        ].map(([task, owner]) => (
+          <li class="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-2 border-b border-terminal-line py-2">
+            <input type="checkbox" aria-label={task} />
+            <span>
+              <strong>{task}</strong>
+              <small class="block text-terminal-muted">{owner}</small>
+            </span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Example handoff only. Incident status, ownership, and communications must be
+    confirmed by the on-call team.
+  </footer>
+</section>

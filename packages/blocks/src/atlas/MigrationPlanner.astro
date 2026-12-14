@@ -1,0 +1,70 @@
+---
+interface Props {
+  variant?: 'waves' | 'dependencies';
+}
+const { variant = 'waves' } = Astro.props;
+const systems = [
+  ['Customer API', 'Wave 1', 'Ready', 'Platform'],
+  ['Reporting store', 'Wave 2', 'Blocked by API', 'Data'],
+  ['Billing jobs', 'Wave 2', 'Review needed', 'Payments'],
+];
+---
+
+<section class="tui-widget" aria-label="Migration planning example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>PLATFORM / MIGRATION PLAN</strong><span class="text-terminal-muted"
+      >3 SYSTEMS · DRAFT</span>
+  </header>
+  {
+    variant === 'waves' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Systems grouped by migration wave and readiness
+            </caption>
+            <thead>
+              <tr>
+                {['SYSTEM', 'WAVE', 'READINESS', 'OWNER'].map((h) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {systems.map(([name, wave, state, owner]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {name}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{wave}</td>
+                  <td class="border-b border-terminal-line p-2">{state}</td>
+                  <td class="border-b border-terminal-line p-2">{owner}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ul class="m-0 list-none p-2">
+        {systems.map(([name, wave, state, owner]) => (
+          <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b border-terminal-line py-2">
+            <div>
+              <strong>{name}</strong>
+              <p class="m-0 text-xs text-terminal-muted">
+                Owner: {owner} · {state}
+              </p>
+            </div>
+            <span class="text-xs text-terminal-accent">{wave}</span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Migration sequencing is a planning artifact; validate dependencies and
+    rollback options with service owners.
+  </footer>
+</section>

@@ -1,0 +1,74 @@
+---
+interface Props {
+  variant?: 'endpoints' | 'deliveries';
+}
+const { variant = 'endpoints' } = Astro.props;
+const hooks = [
+  ['orders.created', 'https://api.example/hooks/orders', 'Healthy', '128 ms'],
+  ['invoice.paid', 'https://billing.example/events', 'Retrying', '502'],
+  ['account.updated', 'https://ops.example/callback', 'Healthy', '94 ms'],
+];
+---
+
+<section class="tui-widget" aria-label="Webhook monitoring example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>INTEGRATIONS / WEBHOOKS</strong><span class="text-terminal-muted"
+      >LAST 24 HOURS</span>
+  </header>
+  {
+    variant === 'endpoints' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Webhook event endpoints with health and latency
+            </caption>
+            <thead>
+              <tr>
+                {['EVENT', 'DESTINATION', 'STATE', 'LATENCY'].map((h) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {hooks.map(([event, url, state, latency]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {event}
+                  </th>
+                  <td class="max-w-56 truncate border-b border-terminal-line p-2">
+                    {url}
+                  </td>
+                  <td class="border-b border-terminal-line p-2">{state}</td>
+                  <td class="border-b border-terminal-line p-2">{latency}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ol class="m-0 list-none p-2">
+        {[
+          ['10:42:08', 'invoice.paid', '502 response · retry 2 of 5'],
+          ['10:41:56', 'orders.created', '204 response · 128 ms'],
+          ['10:41:12', 'account.updated', '202 response · 94 ms'],
+        ].map(([time, event, result]) => (
+          <li class="grid grid-cols-[6rem_minmax(0,1fr)] gap-2 border-b border-terminal-line py-2">
+            <time class="text-xs text-terminal-muted">{time} UTC</time>
+            <div>
+              <strong>{event}</strong>
+              <p class="m-0 text-xs text-terminal-muted">{result}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Sample endpoints and delivery outcomes; secrets, payloads, and retry
+    execution are intentionally omitted.
+  </footer>
+</section>

@@ -1,0 +1,72 @@
+---
+interface Props {
+  variant?: 'cohorts' | 'gates';
+}
+const { variant = 'cohorts' } = Astro.props;
+const cohorts = [
+  ['Internal', '1%', 'Complete', 'No errors'],
+  ['Early access', '10%', 'Active', 'Observe latency'],
+  ['General', '50%', 'Waiting', 'Gate not met'],
+];
+---
+
+<section class="tui-widget" aria-label="Release rollout example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>RELEASE / COHORT ROLLOUT</strong><span class="text-terminal-muted"
+      >BUILD 2.8.0 · PLAN</span>
+  </header>
+  {
+    variant === 'cohorts' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Release rollout cohorts and current state
+            </caption>
+            <thead>
+              <tr>
+                {['COHORT', 'TRAFFIC', 'STATE', 'SIGNAL'].map((h) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {cohorts.map(([name, share, state, signal]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {name}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{share}</td>
+                  <td class="border-b border-terminal-line p-2">{state}</td>
+                  <td class="border-b border-terminal-line p-2">{signal}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ol class="m-0 list-none p-2">
+        {[
+          ['01', 'Error rate', 'Below 0.5% for 15 minutes'],
+          ['02', 'Latency p95', 'Within 10% of baseline'],
+          ['03', 'Support volume', 'No elevated incident reports'],
+        ].map(([n, name, rule]) => (
+          <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-b border-terminal-line py-2">
+            <span class="text-terminal-accent">{n}</span>
+            <div>
+              <strong>{name}</strong>
+              <p class="m-0 text-xs text-terminal-muted">{rule}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    A plan only; release activation, monitoring, and rollback decisions require
+    caller-owned controls.
+  </footer>
+</section>
