@@ -1,0 +1,73 @@
+---
+interface Props {
+  variant?: 'checks' | 'columns';
+}
+const { variant = 'checks' } = Astro.props;
+const checks = [
+  ['Unique customer_id', 'Pass', '1,204 / 1,204'],
+  ['email format', 'Review', '1,198 / 1,204'],
+  ['created_at present', 'Pass', '1,204 / 1,204'],
+];
+---
+
+<section class="tui-widget" aria-label="Data quality report example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>DATA QUALITY / CUSTOMERS</strong><span class="text-terminal-muted"
+      >RUN 0842 · SAMPLE</span>
+  </header>
+  {
+    variant === 'checks' ? (
+      <div class="grid gap-2 p-3 sm:grid-cols-3">
+        {checks.map(([name, state, coverage]) => (
+          <article class="tui-frame p-2">
+            <p class="m-0 text-xs text-terminal-muted">{name}</p>
+            <strong class="my-1 block">{state}</strong>
+            <span class="text-xs">{coverage}</span>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Data quality by customer table column
+            </caption>
+            <thead>
+              <tr>
+                {['COLUMN', 'NULL RATE', 'VALIDATION', 'SAMPLE'].map(
+                  (heading) => (
+                    <th scope="col" class="border-b border-terminal-line p-2">
+                      {heading}
+                    </th>
+                  ),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['customer_id', '0%', 'Unique', '1,204 values'],
+                ['email', '0%', 'Format review', '6 flagged'],
+                ['created_at', '0%', 'Required', '1,204 values'],
+              ].map(([column, nullRate, validation, sample]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {column}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{nullRate}</td>
+                  <td class="border-b border-terminal-line p-2">
+                    {validation}
+                  </td>
+                  <td class="border-b border-terminal-line p-2">{sample}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Fixture report only; connect it to a validated data-quality result.
+  </footer>
+</section>

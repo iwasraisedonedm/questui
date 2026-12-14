@@ -1,0 +1,70 @@
+---
+interface Props {
+  variant?: 'objectives' | 'burn-rate';
+}
+const { variant = 'objectives' } = Astro.props;
+const objectives = [
+  ['API availability', '99.95%', '99.98%', 'WITHIN TARGET'],
+  ['Request latency < 300 ms', '95%', '96.4%', 'WITHIN TARGET'],
+  ['Job completion < 5 min', '99%', '98.7%', 'AT RISK'],
+];
+---
+
+<section class="tui-widget" aria-label="Service level objectives report">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>SLO REPORT / CORE SERVICES</strong><span class="text-terminal-muted"
+      >28 DAY WINDOW · SAMPLE</span>
+  </header>
+  {
+    variant === 'objectives' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Service objectives and observed performance
+            </caption>
+            <thead>
+              <tr>
+                {['OBJECTIVE', 'TARGET', 'OBSERVED', 'STATE'].map((heading) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {heading}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {objectives.map(([name, target, observed, state]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {name}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{target}</td>
+                  <td class="border-b border-terminal-line p-2">{observed}</td>
+                  <td class="border-b border-terminal-line p-2">{state}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <div class="grid gap-2 p-3 sm:grid-cols-3">
+        {[
+          ['API availability', '0.42×', 'Below threshold'],
+          ['Request latency', '0.78×', 'Watch'],
+          ['Job completion', '1.24×', 'Elevated'],
+        ].map(([name, rate, state]) => (
+          <article class="tui-frame p-2">
+            <p class="m-0 text-xs text-terminal-muted">{name}</p>
+            <strong class="block text-lg">{rate}</strong>
+            <p class="m-0 text-xs">{state}</p>
+          </article>
+        ))}
+      </div>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Illustrative reporting surface; thresholds and calculations come from your
+    SLO service.
+  </footer>
+</section>

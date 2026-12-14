@@ -1,0 +1,85 @@
+---
+interface Props {
+  variant?: 'variants' | 'outcomes';
+}
+const { variant = 'variants' } = Astro.props;
+const variants = [
+  ['Control', '2,408', '4.8%', 'Baseline'],
+  ['Short form', '2,391', '5.3%', '+0.5 pp'],
+  ['Guided form', '2,402', '5.1%', '+0.3 pp'],
+];
+---
+
+<section class="tui-widget" aria-label="Experiment report example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>EXPERIMENT / CHECKOUT FLOW</strong><span class="text-terminal-muted"
+      >SAMPLE · 14 DAYS</span>
+  </header>
+  {
+    variant === 'variants' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Experiment variants and sample conversion rates
+            </caption>
+            <thead>
+              <tr>
+                {['VARIANT', 'VISITORS', 'CONVERSION', 'CHANGE'].map(
+                  (heading) => (
+                    <th scope="col" class="border-b border-terminal-line p-2">
+                      {heading}
+                    </th>
+                  ),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {variants.map(([name, count, rate, change]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {name}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{count}</td>
+                  <td class="border-b border-terminal-line p-2">{rate}</td>
+                  <td class="border-b border-terminal-line p-2">{change}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <div class="grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_14rem]">
+        <>
+          <div>
+            <>
+              <h2 class="m-0 text-sm">Observed conversion</h2>
+              <ul class="m-0 list-none p-0">
+                {variants.map(([name, count, rate, change]) => (
+                  <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-terminal-line py-2">
+                    <span>{name}</span>
+                    <strong>{rate}</strong>
+                    <span class="col-span-2 text-xs text-terminal-muted">
+                      {count} visitors · {change}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          </div>
+          <aside class="tui-frame p-2">
+            <>
+              <strong class="text-xs">READOUT</strong>
+              <p class="text-sm">No winner declared.</p>
+              <p class="m-0 text-xs text-terminal-muted">
+                Check sample size, duration, and guardrails before making a
+                decision.
+              </p>
+            </>
+          </aside>
+        </>
+      </div>
+    )
+  }
+</section>

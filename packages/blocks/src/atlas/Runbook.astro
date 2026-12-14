@@ -1,0 +1,72 @@
+---
+interface Props {
+  variant?: 'procedure' | 'checklist';
+}
+const { variant = 'procedure' } = Astro.props;
+const steps = [
+  ['Confirm affected service', 'Check current health and scope.'],
+  [
+    'Apply the documented mitigation',
+    'Use an approved change for this environment.',
+  ],
+  ['Verify recovery', 'Compare live measurements with the previous baseline.'],
+];
+---
+
+<article class="tui-widget" aria-label="Operational runbook example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>RUNBOOK / QUEUE LATENCY</strong><span class="text-terminal-muted"
+      >REVISION 12 · SAMPLE</span>
+  </header>
+  <div class="grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_14rem]">
+    <div class="tui-flow">
+      <p class="m-0 text-xs text-terminal-accent">
+        PURPOSE / RESTORE QUEUE PROCESSING
+      </p><h2 class="m-0 text-base">
+        Use when queue wait exceeds the service threshold.
+      </h2><p class="m-0 text-sm text-terminal-muted">
+        Check the current incident and authorization policy before applying any
+        operational change.
+      </p>{
+        variant === 'procedure' ? (
+          <ol class="m-0 list-none p-0">
+            {steps.map(([title, detail], index) => (
+              <li class="border-t border-terminal-line py-2">
+                <strong>
+                  {String(index + 1).padStart(2, '0')} / {title}
+                </strong>
+                <p class="m-0 text-sm text-terminal-muted">{detail}</p>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <ul class="m-0 list-none p-0">
+            {steps.map(([title, detail]) => (
+              <li class="border-t border-terminal-line py-2">
+                <label class="flex items-start gap-2">
+                  <input type="checkbox" />
+                  <span>
+                    <strong>{title}</strong>
+                    <span class="block text-xs text-terminal-muted">
+                      {detail}
+                    </span>
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div><aside
+      class="border-t border-terminal-line pt-2 text-xs md:border-s md:border-t-0 md:ps-3"
+    >
+      <strong>GUARDRAILS</strong><ul class="tui-flow mt-2 ps-4">
+        <li>Do not restart the database.</li><li>
+          Keep an incident owner assigned.
+        </li><li>Record any manual change.</li>
+      </ul><p class="text-terminal-muted">
+        Runbooks guide operators; the page does not execute actions.
+      </p>
+    </aside>
+  </div>
+</article>

@@ -360,6 +360,126 @@ const entries = [
     3,
     ['controls', 'retention'],
   ],
+  [
+    'database-browser',
+    'Database browser',
+    'Schema objects and records in a read-only workspace view.',
+    'DatabaseBrowser',
+    4,
+    ['objects', 'record'],
+  ],
+  [
+    'query-workbench',
+    'Query workbench',
+    'A read-only query example and a structured result set.',
+    'QueryWorkbench',
+    4,
+    ['editor', 'results'],
+  ],
+  [
+    'data-lineage',
+    'Data lineage',
+    'Upstream and downstream dependencies as a map or list.',
+    'DataLineage',
+    4,
+    ['graph', 'upstream'],
+  ],
+  [
+    'slo-report',
+    'SLO report',
+    'Service objective performance and error-budget burn context.',
+    'SloReport',
+    4,
+    ['objectives', 'burn-rate'],
+  ],
+  [
+    'on-call-roster',
+    'On-call roster',
+    'A rotation schedule and shift handoff summary.',
+    'OnCallRoster',
+    4,
+    ['rotation', 'handoff'],
+  ],
+  [
+    'runbook',
+    'Runbook',
+    'Operational guidance as a numbered procedure or checklist.',
+    'Runbook',
+    4,
+    ['procedure', 'checklist'],
+  ],
+  [
+    'postmortem-report',
+    'Postmortem report',
+    'Reviewed incident context and its follow-up actions.',
+    'PostmortemReport',
+    4,
+    ['summary', 'actions'],
+  ],
+  [
+    'feature-flag-console',
+    'Feature flag console',
+    'Read-only flag state by flag or environment.',
+    'FeatureFlagConsole',
+    4,
+    ['flags', 'environments'],
+  ],
+  [
+    'experiment-report',
+    'Experiment report',
+    'Variant metrics and a cautious outcome readout.',
+    'ExperimentReport',
+    4,
+    ['variants', 'outcomes'],
+  ],
+  [
+    'capacity-planner',
+    'Capacity planner',
+    'Current resource allocation and projected demand.',
+    'CapacityPlanner',
+    4,
+    ['resources', 'forecast'],
+  ],
+  [
+    'security-findings',
+    'Security findings',
+    'Reviewed findings in a table or remediation queue.',
+    'SecurityFindings',
+    4,
+    ['findings', 'remediation'],
+  ],
+  [
+    'automation-runs',
+    'Automation runs',
+    'Workflow definitions and their recent run history.',
+    'AutomationRuns',
+    4,
+    ['workflows', 'history'],
+  ],
+  [
+    'integration-catalog',
+    'Integration catalog',
+    'Available connectors and their workspace connection state.',
+    'IntegrationCatalog',
+    4,
+    ['catalog', 'connections'],
+  ],
+  [
+    'data-quality-report',
+    'Data quality report',
+    'Validation outcomes and column-level quality summaries.',
+    'DataQualityReport',
+    4,
+    ['checks', 'columns'],
+  ],
+  [
+    'cost-analysis',
+    'Cost analysis',
+    'Cloud service spend by month or category.',
+    'CostAnalysis',
+    4,
+    ['monthly', 'allocation'],
+  ],
 ];
 
 /** @type {Array<{slug:string,title:string,description:string,component:string,wave:number,variants:Array<{id:string,label:string,usage:string}>}>} */
@@ -377,11 +497,12 @@ export const blockAtlas = entries.map(([slug, title, description, component, wav
 }));
 
 if (
-  blockAtlas.length !== 45 ||
+  blockAtlas.length !== 60 ||
   blockAtlas.some(({ variants }) => variants.length !== 2) ||
   blockAtlas.filter(({ wave }) => wave === 1).length !== 15 ||
   blockAtlas.filter(({ wave }) => wave === 2).length !== 15 ||
-  blockAtlas.filter(({ wave }) => wave === 3).length !== 15
+  blockAtlas.filter(({ wave }) => wave === 3).length !== 15 ||
+  blockAtlas.filter(({ wave }) => wave === 4).length !== 15
 ) {
-  throw new Error('The block atlas must contain three waves of 15 types with two variants per type.');
+  throw new Error('The block atlas must contain four waves of 15 types with two variants per type.');
 }

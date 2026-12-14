@@ -1,0 +1,73 @@
+---
+interface Props {
+  variant?: 'workflows' | 'history';
+}
+const { variant = 'workflows' } = Astro.props;
+const runs = [
+  ['nightly-sync', 'Succeeded', '10:02 UTC', '4m 12s'],
+  ['access-review', 'Needs review', '09:44 UTC', '1m 08s'],
+  ['archive-check', 'Succeeded', '08:30 UTC', '2m 51s'],
+];
+---
+
+<section class="tui-widget" aria-label="Workflow automation example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>AUTOMATION / WORKSPACE</strong><span class="text-terminal-muted"
+      >3 WORKFLOWS</span>
+  </header>
+  {
+    variant === 'workflows' ? (
+      <ul class="m-0 grid list-none p-2 sm:grid-cols-3">
+        {[
+          ['nightly-sync', 'Daily at 02:00', '4 steps'],
+          ['access-review', 'Weekdays at 09:00', '3 steps'],
+          ['archive-check', 'Weekly · Monday', '5 steps'],
+        ].map(([name, schedule, steps]) => (
+          <li class="tui-frame m-1 p-2">
+            <strong class="block">{name}</strong>
+            <span class="text-xs text-terminal-muted">{schedule}</span>
+            <p class="m-0 mt-2 text-xs">{steps} · enabled</p>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="overflow-x-auto">
+        <>
+          <table class="w-full border-collapse text-left text-xs">
+            <>
+              <caption class="sr-only">Recent workflow run history</caption>
+              <thead>
+                <tr>
+                  {['WORKFLOW', 'RESULT', 'STARTED', 'DURATION'].map(
+                    (heading) => (
+                      <th scope="col" class="border-b border-terminal-line p-2">
+                        {heading}
+                      </th>
+                    ),
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {runs.map(([name, result, started, duration]) => (
+                  <tr>
+                    <th scope="row" class="border-b border-terminal-line p-2">
+                      {name}
+                    </th>
+                    <td class="border-b border-terminal-line p-2">{result}</td>
+                    <td class="border-b border-terminal-line p-2">{started}</td>
+                    <td class="border-b border-terminal-line p-2">
+                      {duration}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </>
+          </table>
+          <p class="m-0 p-2 text-xs text-terminal-muted">
+            Sample history only; no workflow is executed.
+          </p>
+        </>
+      </div>
+    )
+  }
+</section>

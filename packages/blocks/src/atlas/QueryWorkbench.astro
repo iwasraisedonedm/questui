@@ -1,0 +1,81 @@
+---
+interface Props {
+  variant?: 'editor' | 'results';
+}
+const { variant = 'editor' } = Astro.props;
+const rows = [
+  ['eu-west', '1,842', '38 ms'],
+  ['us-east', '1,216', '42 ms'],
+  ['ap-south', '904', '51 ms'],
+];
+---
+
+<section class="tui-widget" aria-label="Query workbench example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>QUERY / EXPLORER</strong><span class="text-terminal-muted"
+      >READ-ONLY FIXTURE</span>
+  </header>
+  {
+    variant === 'editor' ? (
+      <div class="tui-flow p-3">
+        <>
+          <label>
+            SQL preview
+            <textarea
+              class="mt-1 block w-full font-mono"
+              name="query"
+              rows="5"
+              readonly
+            >{`SELECT region, request_count, p95_ms\nFROM service_metrics\nWHERE window = 'last_24_hours'\nORDER BY request_count DESC;`}</textarea>
+          </label>
+          <div class="flex flex-wrap justify-between gap-2">
+            <>
+              <span class="text-xs text-terminal-muted">
+                3 rows · 0.08 seconds · sample only
+              </span>
+              <button type="button" class="tui-action-button">
+                Run example
+              </button>
+            </>
+          </div>
+          <p class="m-0 text-xs text-terminal-muted">
+            This static block does not execute SQL or connect to a database.
+          </p>
+        </>
+      </div>
+    ) : (
+      <div class="overflow-x-auto">
+        <>
+          <table class="w-full border-collapse text-left text-xs">
+            <>
+              <caption class="sr-only">Example query results by region</caption>
+              <thead>
+                <tr>
+                  {['REGION', 'REQUEST COUNT', 'P95 LATENCY'].map((heading) => (
+                    <th scope="col" class="border-b border-terminal-line p-2">
+                      {heading}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(([region, count, latency]) => (
+                  <tr>
+                    <th scope="row" class="border-b border-terminal-line p-2">
+                      {region}
+                    </th>
+                    <td class="border-b border-terminal-line p-2">{count}</td>
+                    <td class="border-b border-terminal-line p-2">{latency}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </>
+          </table>
+          <p class="m-0 p-2 text-xs text-terminal-muted">
+            Example result set · output and query execution are caller-owned.
+          </p>
+        </>
+      </div>
+    )
+  }
+</section>

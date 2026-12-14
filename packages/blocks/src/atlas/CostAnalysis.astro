@@ -1,0 +1,98 @@
+---
+interface Props {
+  variant?: 'monthly' | 'allocation';
+}
+const { variant = 'monthly' } = Astro.props;
+const costs = [
+  ['Compute', '$4,820', '42%'],
+  ['Storage', '$2,140', '19%'],
+  ['Data transfer', '$1,760', '15%'],
+  ['Other', '$2,730', '24%'],
+];
+---
+
+<section class="tui-widget" aria-label="Cost analysis example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>COST / CLOUD WORKSPACE</strong><span class="text-terminal-muted"
+      >JUNE 2026 · SAMPLE</span>
+  </header>
+  {
+    variant === 'monthly' ? (
+      <div class="grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_14rem]">
+        <>
+          <div>
+            <>
+              <p class="m-0 text-xs text-terminal-muted">MONTH TO DATE</p>
+              <p class="my-1 text-2xl font-bold">$11,450</p>
+              <p class="m-0 text-sm">
+                −4.2% <span class="text-terminal-muted">compared with May</span>
+              </p>
+              <div
+                class="mt-3 grid grid-cols-7 items-end gap-1"
+                aria-label="Seven week-to-date daily spend values"
+              >
+                {[46, 62, 54, 80, 71, 92, 65].map((value, index) => (
+                  <div class="border-b border-terminal-line text-center">
+                    <span class="sr-only">
+                      Day {index + 1}: ${value * 10}
+                    </span>
+                    <div
+                      class="mx-auto w-3 bg-terminal-accent"
+                      style={`height:${value}px`}
+                    />
+                  </div>
+                ))}
+              </div>
+            </>
+          </div>
+          <ul class="m-0 list-none border-t border-terminal-line p-0 text-xs md:border-s md:border-t-0 md:ps-3">
+            {costs.slice(0, 3).map(([name, total, share]) => (
+              <li class="border-b border-terminal-line py-2">
+                <strong>{name}</strong>
+                <span class="float-end">{total}</span>
+                <span class="block text-terminal-muted">{share} of total</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      </div>
+    ) : (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Example cloud cost by service category
+            </caption>
+            <thead>
+              <tr>
+                {['CATEGORY', 'COST', 'SHARE', 'CHANGE'].map((heading) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {heading}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {costs.map(([name, total, share], index) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {name}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{total}</td>
+                  <td class="border-b border-terminal-line p-2">{share}</td>
+                  <td class="border-b border-terminal-line p-2">
+                    {index === 0 ? '+2.1%' : '−1.4%'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Illustrative cost figures; billing data and currency conversion are
+    caller-provided.
+  </footer>
+</section>
