@@ -1,0 +1,11 @@
+---
+interface Props { variant?: 'history' | 'palette'; }
+const { variant = 'history' } = Astro.props;
+const commands = [{ name: 'Run validation', keys: 'V', note: 'Check tokens and exports' }, { name: 'Open deployments', keys: 'D', note: 'Review recent builds' }, { name: 'Search documentation', keys: '/', note: 'Find a guide or component' }];
+---
+<section class="tui-widget" aria-labelledby={`command-console-title-${variant}`}>
+  <header class="tui-widget-header"><h3 id={`command-console-title-${variant}`} class="tui-type-heading">{variant === 'history' ? 'Recent commands' : 'Command palette'}</h3></header>
+  {variant === 'history' && <p class="px-3 pt-2 text-xs text-terminal-muted">DOCUMENTED ACTIONS · NO COMMANDS RUN</p>}
+  <ul class="tui-flow p-2">{commands.map((command, index) => <li class="tui-frame tui-cell-inset flex flex-wrap items-center justify-between gap-3"><span><strong>{command.name}</strong>{variant === 'palette' && <small class="mt-1 block text-terminal-muted">{command.note}</small>}</span><kbd class="tui-code tui-code--kbd">{variant === 'history' ? `⌘ ${index + 1}` : command.keys}</kbd></li>)}</ul>
+  {variant === 'palette' && <p class="px-3 pb-2 text-xs text-terminal-muted">Use the host application to connect these actions.</p>}
+</section>

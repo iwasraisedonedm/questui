@@ -1,0 +1,11 @@
+---
+interface Props { variant?: 'operations' | 'comparison'; }
+const { variant = 'operations' } = Astro.props;
+const rows = variant === 'operations'
+  ? [{ name: 'Edge API', owner: 'Platform', state: 'Healthy', value: '42 ms' }, { name: 'Worker pool', owner: 'Runtime', state: 'Watch', value: '18 queued' }, { name: 'Search index', owner: 'Data', state: 'Healthy', value: '4m ago' }]
+  : [{ name: 'Current', owner: 'v2.8', state: 'Supported', value: '100%' }, { name: 'Candidate', owner: 'v2.9', state: 'Review', value: '94%' }, { name: 'Legacy', owner: 'v1.7', state: 'Retiring', value: '62%' }];
+---
+<section class="tui-widget min-w-0" aria-label={variant === 'operations' ? 'Operations table' : 'Version comparison table'}>
+  <header class="tui-widget-header flex flex-wrap justify-between gap-2"><strong>{variant === 'operations' ? 'SERVICE REGISTER' : 'VERSION COMPARISON'}</strong><span class="text-xs text-terminal-muted">{rows.length} ROWS</span></header>
+  <div class="max-w-full overflow-x-auto"><table class="w-full border-collapse text-start text-sm"><caption class="sr-only">{variant === 'operations' ? 'Service health and latest signal' : 'Support status and migration coverage by version'}</caption><thead><tr class="text-xs text-terminal-muted"><th scope="col" class="p-2 text-start">{variant === 'operations' ? 'Service' : 'Track'}</th><th scope="col" class="p-2 text-start">{variant === 'operations' ? 'Owner' : 'Version'}</th><th scope="col" class="p-2 text-start">Status</th><th scope="col" class="p-2 text-end">{variant === 'operations' ? 'Signal' : 'Coverage'}</th></tr></thead><tbody>{rows.map((row) => <tr class="border-t border-terminal-line"><th scope="row" class="p-2 text-start">{row.name}</th><td class="p-2">{row.owner}</td><td class="p-2">{row.state}</td><td class="p-2 text-end">{row.value}</td></tr>)}</tbody></table></div>
+</section>

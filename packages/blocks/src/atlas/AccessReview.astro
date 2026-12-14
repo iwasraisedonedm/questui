@@ -1,0 +1,12 @@
+---
+interface Props { variant?: 'roles' | 'approvals'; }
+const { variant = 'roles' } = Astro.props;
+const rows = variant === 'roles'
+  ? [{ subject: 'M. Chen', scope: 'Production deploy', status: 'Retain' }, { subject: 'R. Patel', scope: 'Billing records', status: 'Review' }, { subject: 'Service account', scope: 'Read-only logs', status: 'Retain' }]
+  : [{ subject: 'A. Rivera', scope: 'Editor → Admin', status: 'Pending' }, { subject: 'Data export', scope: 'External share', status: 'Pending' }];
+---
+<section class="tui-widget" aria-label={variant === 'roles' ? 'Access role review' : 'Pending access approvals'}>
+  <header class="tui-widget-header flex justify-between gap-2"><strong>{variant === 'roles' ? 'ACCESS REGISTER' : 'APPROVAL QUEUE'}</strong><span class="text-xs text-terminal-muted">{rows.length} ITEMS</span></header>
+  <ul class="m-0 list-none p-2">{rows.map((row) => <li class="tui-frame tui-cell-inset mb-2 last:mb-0"><div class="flex flex-wrap justify-between gap-2"><strong>{row.subject}</strong><span class="text-terminal-accent">{row.status}</span></div><p class="m-0 mt-1 text-xs text-terminal-muted">{row.scope}</p></li>)}</ul>
+  <p class="border-t border-terminal-line p-3 text-xs text-terminal-muted">Review only. This block does not change permissions.</p>
+</section>

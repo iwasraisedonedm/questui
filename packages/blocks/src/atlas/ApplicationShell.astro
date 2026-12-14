@@ -1,0 +1,18 @@
+---
+interface Props { variant?: 'split' | 'terminal'; }
+const { variant = 'split' } = Astro.props;
+---
+<section class="tui-widget min-w-0" aria-label="Application workspace">
+  <header class="tui-widget-header flex flex-wrap items-center justify-between gap-2"><strong>FIELDNOTES / OPERATIONS</strong><span class="text-terminal-muted">WORKSPACE 04 · ONLINE</span></header>
+  <div class="grid min-w-0 gap-0 md:grid-cols-[12rem_minmax(0,1fr)]">
+    <nav aria-label="Workspace navigation" class="border-b border-terminal-line p-2 md:border-b-0 md:border-e">
+      <ul class="tui-flow"><li><a href="/workspace/overview/" aria-current="page">Overview</a></li><li><a href="/workspace/activity/">Activity</a></li><li><a href="/workspace/settings/">Settings</a></li></ul>
+    </nav>
+    <main class="tui-flow min-w-0 p-3" id={`overview-${variant}`}>
+      {variant === 'terminal' && <p class="text-terminal-accent" aria-label="Current location">~/workspace/overview</p>}
+      <h3 class="tui-type-heading">Workspace overview</h3>
+      <p class="text-terminal-muted">A stable frame for navigation, page identity, and the active work area.</p>
+      <div class="tui-frame tui-cell-inset"><strong>{variant === 'split' ? 'CURRENT RUN' : 'LAST COMMAND'}</strong><p class="mt-2">{variant === 'split' ? 'Index refresh · completed · 2m ago' : '$ questui check — all 12 checks passed'}</p></div>
+    </main>
+  </div>
+</section>

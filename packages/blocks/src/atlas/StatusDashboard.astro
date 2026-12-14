@@ -1,0 +1,10 @@
+---
+interface Props { variant?: 'metrics' | 'signals'; }
+const { variant = 'metrics' } = Astro.props;
+const metrics = [{ label: 'Availability', value: '99.98%', detail: '30 day window' }, { label: 'P95 latency', value: '142 ms', detail: '−18 ms this week' }, { label: 'Open incidents', value: '02', detail: '1 under review' }];
+const signals = [{ label: 'API gateway', state: 'HEALTHY', value: '42 ms' }, { label: 'Job workers', state: 'DEGRADED', value: 'queue 18' }, { label: 'Data sync', state: 'HEALTHY', value: 'updated 4m ago' }];
+---
+<section class="tui-widget" aria-label="Service status dashboard">
+  <header class="tui-widget-header flex flex-wrap items-center justify-between gap-2"><strong>{variant === 'metrics' ? 'SERVICE SUMMARY' : 'LIVE SIGNALS'}</strong><span class="text-terminal-muted">SAMPLE / 14:32 UTC</span></header>
+  {variant === 'metrics' ? <dl class="grid grid-cols-1 sm:grid-cols-3">{metrics.map((metric) => <div class="border-b border-terminal-line p-3 sm:border-e sm:last:border-e-0"><dt class="text-xs text-terminal-muted">{metric.label}</dt><dd class="my-1 text-lg font-bold">{metric.value}</dd><dd class="text-xs text-terminal-muted">{metric.detail}</dd></div>)}</dl> : <ul class="m-0 list-none p-2">{signals.map((signal) => <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b border-terminal-line py-2 last:border-0"><strong>{signal.label}</strong><span class="text-terminal-accent">{signal.state}</span><span class="col-span-2 text-xs text-terminal-muted">{signal.value}</span></li>)}</ul>}
+</section>

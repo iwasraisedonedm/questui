@@ -1,0 +1,9 @@
+---
+interface Props { variant?: 'chronological' | 'grouped'; }
+const { variant = 'chronological' } = Astro.props;
+const events = [{ time: '14:32', actor: 'M. Chen', action: 'Reviewed access scope', group: 'Governance' }, { time: '14:18', actor: 'Automation', action: 'Completed nightly validation', group: 'Build system' }, { time: '13:54', actor: 'R. Patel', action: 'Published service note', group: 'Operations' }];
+---
+<section class="tui-widget" aria-labelledby={`activity-timeline-title-${variant}`}>
+  <header class="tui-widget-header flex justify-between gap-2"><h3 id={`activity-timeline-title-${variant}`} class="tui-type-heading">{variant === 'chronological' ? 'Recent activity' : 'Activity by area'}</h3><span class="text-xs text-terminal-muted">TODAY / UTC</span></header>
+  <ol class="m-0 list-none px-3 pb-2">{events.map((event) => <li class="grid grid-cols-[4rem_minmax(0,1fr)] gap-2 border-b border-terminal-line py-3 last:border-0"><time class="text-terminal-accent" datetime={`2026-12-14T${event.time}:00Z`}>{event.time}</time><div><p class="m-0"><strong>{variant === 'grouped' ? event.group : event.actor}</strong> · {event.action}</p>{variant === 'grouped' && <p class="m-0 mt-1 text-xs text-terminal-muted">{event.actor}</p>}</div></li>)}</ol>
+</section>

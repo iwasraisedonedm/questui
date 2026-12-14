@@ -1,0 +1,14 @@
+---
+interface Props { variant?: 'records' | 'diagnostics'; }
+const { variant = 'records' } = Astro.props;
+const records = variant === 'records'
+  ? [{ name: 'Build 2841', state: 'READY', detail: 'main · 2 minutes ago · 18 checks passed' }, { name: 'Build 2840', state: 'READY', detail: 'fix/nav · 11 minutes ago · 18 checks passed' }, { name: 'Build 2839', state: 'REVIEW', detail: 'feat/search · 26 minutes ago · approval pending' }]
+  : [{ name: 'CSS bundle', state: 'OK', detail: 'No unresolved custom properties' }, { name: 'Token graph', state: 'OK', detail: 'All semantic references resolve' }, { name: 'Consumer fixture', state: 'NOTE', detail: 'Last verified on Astro 7' }];
+---
+<section class="tui-widget min-w-0" aria-label="{variant === 'records' ? 'Build inspector' : 'Diagnostics inspector'}">
+  <header class="tui-widget-header"><strong>{variant === 'records' ? 'BUILD HISTORY' : 'DIAGNOSTIC FINDINGS'}</strong></header>
+  <div class="grid min-w-0 md:grid-cols-[minmax(9rem,.7fr)_minmax(0,1.3fr)]">
+    <ul class="m-0 list-none border-b border-terminal-line p-2 md:border-b-0 md:border-e">{records.map((item, index) => <li class="border-b border-terminal-line py-2 last:border-0"><a href={`#inspector-${variant}-${index}`} aria-current={index === 0 ? 'true' : undefined} class="underline">{item.name}</a><span class="ms-2 text-xs text-terminal-muted">{item.state}</span></li>)}</ul>
+    <article id={`inspector-${variant}-0`} class="tui-flow min-w-0 p-3"><p class="tui-type-label text-terminal-accent">SELECTED / {records[0].state}</p><h3 class="tui-type-heading">{records[0].name}</h3><p>{records[0].detail}</p><p class="text-xs text-terminal-muted">Selection is navigable; data and actions remain caller-owned.</p></article>
+  </div>
+</section>

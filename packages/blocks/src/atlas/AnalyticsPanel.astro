@@ -1,0 +1,19 @@
+---
+interface Props { variant?: 'trend' | 'distribution'; }
+const { variant = 'trend' } = Astro.props;
+const values = variant === 'trend' ? [24, 34, 30, 48, 42, 61, 56] : [8, 18, 31, 24, 13, 6];
+const labels = variant === 'trend' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['0–10', '10–20', '20–30', '30–40', '40–50', '50+'];
+---
+<section class="tui-widget" aria-labelledby={`analytics-panel-title-${variant}`}>
+  <header class="tui-widget-header flex flex-wrap justify-between gap-2"><h3 id={`analytics-panel-title-${variant}`} class="tui-type-heading">{variant === 'trend' ? 'Request volume' : 'Latency distribution'}</h3><span class="text-xs text-terminal-muted">{variant === 'trend' ? '7 DAYS' : 'P95 42 MS'}</span></header>
+  <figure class="m-0 p-3">
+    <svg viewBox="0 0 360 150" role="img" aria-label={variant === 'trend' ? 'Request volume trend over seven days' : 'Latency distribution across six ranges'} class="block h-auto w-full">
+      <title>{variant === 'trend' ? 'Request volume trend' : 'Latency distribution'}</title>
+      <path d="M36 12V118H350M36 92H350M36 66H350M36 40H350" fill="none" stroke="var(--tui-line)" stroke-width="1" />
+      {variant === 'trend' ? <polyline points="42,91 92,75 142,82 192,50 242,62 292,28 342,40" fill="none" stroke="var(--tui-accent)" stroke-width="3" /> : values.map((value, index) => <rect x={44 + index * 50} y={118 - value * 1.5} width="28" height={value * 1.5} fill="var(--tui-accent)" />)}
+      {labels.map((label, index) => <text x={variant === 'trend' ? 42 + index * 50 : 58 + index * 50} y="140" text-anchor="middle">{label}</text>)}
+    </svg>
+    <figcaption class="mt-2 flex flex-wrap justify-between gap-2 text-xs text-terminal-muted"><span>{variant === 'trend' ? 'TOTAL / 312K REQUESTS' : 'SAMPLE / 1000 REQUESTS'}</span><span>ILLUSTRATIVE DATA</span></figcaption>
+  </figure>
+  <details class="border-t border-terminal-line p-3"><summary class="cursor-pointer text-xs">Show exact values</summary><p class="mb-0 mt-2 text-xs">{labels.map((label, index) => `${label}: ${values[index]}`).join(' · ')}</p></details>
+</section>

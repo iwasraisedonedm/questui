@@ -1,0 +1,12 @@
+---
+interface Props { variant?: 'support' | 'agent'; }
+const { variant = 'support' } = Astro.props;
+const turns = variant === 'support'
+  ? [{ who: 'Customer', text: 'The export stopped after the second page.', kind: 'user' }, { who: 'Support', text: 'I can help trace it. Which export format did you choose?', kind: 'reply' }, { who: 'Customer', text: 'CSV, with the date filter enabled.', kind: 'user' }]
+  : [{ who: 'Operator', text: 'Summarize failed checks from this build.', kind: 'user' }, { who: 'Assistant', text: 'Two checks need review: contrast sampling and package size.', kind: 'reply' }, { who: 'Tool result', text: 'Build 2841 · 18 checks · 2 warnings', kind: 'system' }];
+---
+<section class="tui-widget" aria-label={variant === 'support' ? 'Support conversation' : 'Agent conversation'}>
+  <header class="tui-widget-header flex justify-between gap-2"><strong>{variant === 'support' ? 'SUPPORT THREAD' : 'AGENT SESSION'}</strong><span class="text-xs text-terminal-muted">{variant === 'support' ? 'CASE 2841' : 'RUN 17 / READ-ONLY'}</span></header>
+  <ol class="tui-flow m-0 list-none p-3">{turns.map((turn) => <li class:list={['tui-frame tui-cell-inset max-w-[42rem]', turn.kind === 'user' && 'ms-auto', turn.kind === 'system' && 'border-dashed']}><p class="m-0 mb-1 text-xs text-terminal-muted"><strong>{turn.who}</strong></p><p class="m-0">{turn.text}</p></li>)}</ol>
+  {variant === 'agent' && <p class="border-t border-terminal-line p-3 text-xs text-terminal-muted">Tool activity is labeled separately from assistant text. No tools execute in this block.</p>}
+</section>

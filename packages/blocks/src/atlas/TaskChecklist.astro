@@ -1,0 +1,10 @@
+---
+interface Props { variant?: 'grouped' | 'owners'; }
+const { variant = 'grouped' } = Astro.props;
+const tasks = [{ title: 'Confirm owner for source records', owner: 'M. Chen', done: true }, { title: 'Review retention window', owner: 'R. Patel', done: false }, { title: 'Record migration evidence', owner: 'S. Owens', done: false }];
+---
+<section class="tui-widget" aria-labelledby={`task-checklist-title-${variant}`}>
+  <header class="tui-widget-header flex justify-between gap-2"><h3 class="tui-type-heading" id={`task-checklist-title-${variant}`}>{variant === 'grouped' ? 'Migration checklist' : 'Assigned follow-ups'}</h3><span class="text-xs text-terminal-muted">1 / 3 DONE</span></header>
+  <fieldset class="tui-flow border-0 p-2"><legend class="sr-only">Migration tasks</legend>{tasks.map((task) => <label class="tui-frame tui-cell-inset grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-2"><input type="checkbox" checked={task.done} /><span>{task.title}</span>{variant === 'owners' && <span class="text-xs text-terminal-muted">{task.owner}</span>}</label>)}</fieldset>
+  {variant === 'owners' && <p class="px-3 pb-3 text-xs text-terminal-muted">Assignments are labels; the host application owns notifications and task updates.</p>}
+</section>
