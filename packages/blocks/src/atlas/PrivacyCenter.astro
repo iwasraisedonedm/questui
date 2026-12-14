@@ -1,0 +1,79 @@
+---
+interface Props {
+  variant?: 'controls' | 'retention';
+}
+const { variant = 'controls' } = Astro.props;
+const preferences = [
+  ['Service announcements', 'Operational changes and incidents', true],
+  ['Usage insights', 'Aggregated usage reports', false],
+  ['Product research', 'Optional feedback invitations', false],
+];
+---
+
+<section class="tui-widget" aria-label="Privacy and data preferences">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>PRIVACY / DATA CONTROLS</strong><span class="text-terminal-muted"
+      >WORKSPACE POLICY</span
+    >
+  </header>
+  {
+    variant === 'controls' ? (
+      <div class="p-3">
+        <>
+          <h2 class="tui-type-heading mt-0">Communication preferences</h2>
+          <p class="text-sm text-terminal-muted">
+            Manage optional messages for this example account. Essential service
+            notices remain enabled.
+          </p>
+          <form class="tui-flow">
+            {preferences.map(([title, description, enabled]) => (
+              <label class="grid grid-cols-[auto_minmax(0,1fr)] gap-2 border-t border-terminal-line py-2">
+                <input
+                  type="checkbox"
+                  checked={Boolean(enabled)}
+                  disabled={title === 'Service announcements'}
+                />
+                <span>
+                  <strong>{title}</strong>
+                  <span class="block text-xs text-terminal-muted">
+                    {description}
+                  </span>
+                </span>
+              </label>
+            ))}
+            <p class="m-0 text-xs text-terminal-muted">
+              Example controls only. Connect consent storage and provide a
+              review process before use.
+            </p>
+            <button type="button" class="tui-action-button w-fit">
+              Review preferences
+            </button>
+          </form>
+        </>
+      </div>
+    ) : (
+      <div class="grid gap-3 p-3 md:grid-cols-2">
+        <>
+          <section class="tui-frame p-3">
+            <>
+              <h2 class="m-0 text-sm">Activity records</h2>
+              <p class="text-sm text-terminal-muted">
+                Retained for 365 days under the current workspace policy.
+              </p>
+              <p class="m-0 text-xs">Policy owner / Security operations</p>
+            </>
+          </section>
+          <section class="tui-frame p-3">
+            <>
+              <h2 class="m-0 text-sm">Export expiry</h2>
+              <p class="text-sm text-terminal-muted">
+                Generated exports expire 7 days after creation.
+              </p>
+              <p class="m-0 text-xs">Last reviewed / 14 June 2026</p>
+            </>
+          </section>
+        </>
+      </div>
+    )
+  }
+</section>

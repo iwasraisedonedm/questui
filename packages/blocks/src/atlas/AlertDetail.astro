@@ -1,0 +1,62 @@
+---
+interface Props {
+  variant?: 'signal' | 'maintenance';
+}
+const { variant = 'signal' } = Astro.props;
+const signal = variant === 'signal';
+---
+
+<section
+  class="tui-widget"
+  aria-label={signal ? 'Alert detail' : 'Maintenance notice'}
+>
+  <header class="tui-widget-header flex flex-wrap justify-between gap-2">
+    <strong>{signal ? 'ALERT / ALT-0312' : 'MAINTENANCE / WINDOW 24-06'}</strong
+    ><span class="text-terminal-accent"
+      >{signal ? 'ACKNOWLEDGED' : 'SCHEDULED'}</span
+    >
+  </header>
+  <div class="grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_14rem]">
+    <div class="tui-flow">
+      <p class="m-0 text-xs text-terminal-muted">
+        {
+          signal
+            ? 'WORKER QUEUE · THRESHOLD 500'
+            : 'DATABASE CLUSTER · REGION EU-WEST'
+        }
+      </p><h2 class="m-0 text-base">
+        {
+          signal
+            ? 'Queue wait above threshold'
+            : 'Scheduled database maintenance'
+        }
+      </h2><p class="m-0 text-sm text-terminal-muted">
+        {
+          signal
+            ? 'Observed wait is 4.2 seconds against a 2 second threshold. The condition was acknowledged at 10:02 UTC.'
+            : 'The primary cluster will undergo a planned index update. Reads remain available; writes may be delayed briefly.'
+        }
+      </p><div class="tui-frame p-2">
+        <strong class="text-xs"
+          >{signal ? 'RESPONSE GUIDANCE' : 'WINDOW DETAILS'}</strong
+        ><p class="m-0 mt-1 text-xs">
+          {
+            signal
+              ? 'Check worker capacity, then compare queue age with the last stable interval.'
+              : '14 June 2026 · 23:00–23:20 UTC · Owner: Database operations'
+          }
+        </p>
+      </div>
+    </div><dl
+      class="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 border-t border-terminal-line pt-2 text-xs md:border-s md:border-t-0 md:ps-3"
+    >
+      <dt class="text-terminal-muted">Source</dt><dd class="m-0">
+        {signal ? 'monitor/worker-age' : 'change calendar'}
+      </dd><dt class="text-terminal-muted">Owner</dt><dd class="m-0">
+        {signal ? 'On-call operations' : 'Data platform'}
+      </dd><dt class="text-terminal-muted">Updated</dt><dd class="m-0">
+        10:14 UTC
+      </dd>
+    </dl>
+  </div>
+</section>

@@ -1,0 +1,86 @@
+---
+interface Props {
+  variant?: 'endpoints' | 'request-response';
+}
+const { variant = 'endpoints' } = Astro.props;
+const endpoints = [
+  ['GET', '/v1/projects', 'List projects'],
+  ['POST', '/v1/exports', 'Create an export job'],
+  ['GET', '/v1/health', 'Read service health'],
+];
+---
+
+<section class="tui-widget" aria-label="API explorer example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>API REFERENCE / V1</strong><span class="text-terminal-muted"
+      >OFFLINE EXAMPLE</span
+    >
+  </header>
+  {
+    variant === 'endpoints' ? (
+      <div class="grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_15rem]">
+        <>
+          <nav aria-label="API endpoints">
+            <ul class="m-0 list-none p-0">
+              {endpoints.map(([method, path, summary]) => (
+                <li class="border-b border-terminal-line py-2">
+                  <strong class="me-2 text-terminal-accent">{method}</strong>
+                  <code>{path}</code>
+                  <p class="m-0 mt-1 text-xs text-terminal-muted">{summary}</p>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <aside class="border-t border-terminal-line pt-2 text-xs md:border-s md:border-t-0 md:ps-3">
+            <>
+              <strong>AUTHENTICATION</strong>
+              <p class="text-terminal-muted">
+                Send credentials through your server-side integration. Never put
+                secrets in this sample.
+              </p>
+              <strong>FORMAT</strong>
+              <p class="text-terminal-muted">JSON · UTF-8</p>
+            </>
+          </aside>
+        </>
+      </div>
+    ) : (
+      <div class="grid gap-3 p-3 md:grid-cols-2">
+        <>
+          <section>
+            <>
+              <h2 class="m-0 border-b border-terminal-line pb-2 text-xs">
+                REQUEST · GET /v1/health
+              </h2>
+              <pre class="overflow-x-auto text-xs">
+                <code>
+                  {
+                    'Accept: application/json\nAuthorization: Bearer [server-side token]'
+                  }
+                </code>
+              </pre>
+            </>
+          </section>
+          <section>
+            <>
+              <h2 class="m-0 border-b border-terminal-line pb-2 text-xs">
+                EXAMPLE RESPONSE · 200
+              </h2>
+              <pre class="overflow-x-auto text-xs">
+                <code>
+                  {
+                    '{\n  "status": "available",\n  "region": "eu-west",\n  "checkedAt": "10:14 UTC"\n}'
+                  }
+                </code>
+              </pre>
+            </>
+          </section>
+          <p class="col-span-full m-0 text-xs text-terminal-muted">
+            Illustrative values only; this block does not make a network
+            request.
+          </p>
+        </>
+      </div>
+    )
+  }
+</section>

@@ -1,0 +1,65 @@
+---
+interface Props {
+  variant?: 'structured' | 'raw';
+}
+const { variant = 'structured' } = Astro.props;
+const logs = [
+  ['10:14:22', 'INFO', 'api-gateway', 'request complete · 200 · 38ms'],
+  ['10:14:19', 'WARN', 'worker-pool', 'queue wait exceeded · 4.2s'],
+  ['10:14:12', 'ERROR', 'sync-agent', 'upstream timeout · attempt 2'],
+];
+---
+
+<section class="tui-widget" aria-label="Application log explorer">
+  <header class="tui-widget-header flex flex-wrap justify-between gap-2">
+    <strong>LOGS / SERVICE GROUP</strong><span class="text-terminal-muted"
+      >10:14:00–10:15:00 UTC</span
+    >
+  </header>
+  {
+    variant === 'structured' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">Recent application log records</caption>
+            <thead>
+              <tr>
+                {['TIME', 'LEVEL', 'SOURCE', 'MESSAGE'].map((heading) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {heading}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {logs.map(([time, level, source, message]) => (
+                <tr>
+                  <td class="border-b border-terminal-line p-2">{time}</td>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {level}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{source}</td>
+                  <td class="border-b border-terminal-line p-2">{message}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <pre class="m-0 overflow-x-auto p-3 text-xs">
+        <code>
+          {logs
+            .map(
+              ([time, level, source, message]) =>
+                `${time} ${level.padEnd(5)} ${source} — ${message}`,
+            )
+            .join('\n')}
+        </code>
+      </pre>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    3 displayed · fixture data · no live connection
+  </footer>
+</section>

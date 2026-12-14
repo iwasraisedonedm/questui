@@ -1,0 +1,70 @@
+---
+interface Props {
+  variant?: 'triage' | 'resolution';
+}
+const { variant = 'triage' } = Astro.props;
+const events = [
+  ['09:42', 'Queue growth detected', 'Monitor · signal confirmed'],
+  ['09:47', 'Worker pool increased', 'S. Rivera · mitigation applied'],
+  ['10:03', 'Queue returned to baseline', 'Monitor · recovery observed'],
+];
+---
+
+<section class="tui-widget" aria-label="Incident response room">
+  <header class="tui-widget-header flex flex-wrap justify-between gap-2">
+    <strong>INCIDENT ROOM / INC-2048</strong><span class="text-terminal-accent"
+      >{variant === 'triage' ? 'INVESTIGATING' : 'RECOVERY OBSERVED'}</span
+    >
+  </header>
+  <div class="grid gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_16rem]">
+    <div class="tui-flow">
+      <div>
+        <p class="m-0 text-xs text-terminal-muted">
+          SERVICE / WORKER QUEUE · SEVERITY 2
+        </p><h2 class="m-0 text-base">Delayed background processing</h2>
+      </div><p class="m-0 text-sm text-terminal-muted">
+        Queue depth exceeded the operating threshold. The web request path
+        remains available.
+      </p>{
+        variant === 'triage' ? (
+          <div class="tui-frame p-2">
+            <>
+              <strong class="text-xs">NEXT ACTIONS</strong>
+              <ol class="mt-2 list-decimal ps-5">
+                <>
+                  <li>Confirm worker capacity</li>
+                  <li>Check the latest deployment</li>
+                  <li>Post the next update by 10:15 UTC</li>
+                </>
+              </ol>
+            </>
+          </div>
+        ) : (
+          <div class="tui-frame p-2">
+            <>
+              <strong class="text-xs">RESOLUTION SUMMARY</strong>
+              <p class="m-0 mt-1 text-sm">
+                Additional workers reduced the queue to baseline. Keep
+                monitoring for 30 minutes before closing.
+              </p>
+            </>
+          </div>
+        )
+      }
+    </div><ol
+      class="m-0 list-none border-t border-terminal-line p-0 lg:border-s lg:border-t-0 lg:ps-3"
+    >
+      {
+        events.map(([time, title, detail]) => (
+          <li class="border-b border-terminal-line py-2">
+            <>
+              <time class="text-xs text-terminal-accent">{time} UTC</time>
+              <strong class="block text-sm">{title}</strong>
+              <span class="text-xs text-terminal-muted">{detail}</span>
+            </>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

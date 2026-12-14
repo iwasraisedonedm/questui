@@ -1,0 +1,92 @@
+---
+interface Props {
+  variant?: 'sources' | 'validation';
+}
+const { variant = 'sources' } = Astro.props;
+const checks = [
+  ['Headers matched', 'Complete'],
+  ['Date values parsed', 'Complete'],
+  ['3 rows need review', 'Action required'],
+];
+---
+
+<section class="tui-widget" aria-label="Data import center">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>IMPORT / DATA WORKSPACE</strong><span class="text-terminal-muted"
+      >CSV · SAMPLE</span
+    >
+  </header>
+  {
+    variant === 'sources' ? (
+      <div class="grid gap-3 p-3 md:grid-cols-2">
+        <>
+          <section class="tui-frame tui-flow p-3">
+            <>
+              <h2 class="m-0 text-sm">Upload a file</h2>
+              <p class="m-0 text-xs text-terminal-muted">
+                Choose a CSV export to review its columns before importing.
+              </p>
+              <label class="text-xs">
+                CSV file
+                <input
+                  class="mt-1 block w-full"
+                  type="file"
+                  accept=".csv,text/csv"
+                />
+              </label>
+              <p class="m-0 text-xs text-terminal-muted">
+                Files are not uploaded in this static example.
+              </p>
+            </>
+          </section>
+          <section class="tui-frame tui-flow p-3">
+            <>
+              <h2 class="m-0 text-sm">Connected sources</h2>
+              <ul class="m-0 list-none p-0">
+                {[
+                  ['Warehouse snapshot', 'Updated 09:30'],
+                  ['Support archive', 'Updated yesterday'],
+                ].map(([name, updated]) => (
+                  <li class="border-t border-terminal-line py-2">
+                    <strong>{name}</strong>
+                    <p class="m-0 text-xs text-terminal-muted">{updated}</p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          </section>
+        </>
+      </div>
+    ) : (
+      <div class="grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_14rem]">
+        <>
+          <div>
+            <>
+              <h2 class="m-0 text-sm">Preview / customers-june.csv</h2>
+              <p class="text-xs text-terminal-muted">
+                1,204 rows · 3 columns · sample validation report
+              </p>
+              <ul class="m-0 list-none p-0">
+                {checks.map(([check, state]) => (
+                  <li class="flex justify-between gap-2 border-t border-terminal-line py-2">
+                    <span>{check}</span>
+                    <strong>{state}</strong>
+                  </li>
+                ))}
+              </ul>
+            </>
+          </div>
+          <aside class="border-t border-terminal-line pt-2 text-xs md:border-s md:border-t-0 md:ps-3">
+            <>
+              <strong>BEFORE IMPORT</strong>
+              <p class="text-terminal-muted">
+                Resolve flagged rows and confirm the destination mapping. No
+                data is committed from this preview.
+              </p>
+            </>
+          </aside>
+        </>
+      </div>
+    )
+  }
+</section>

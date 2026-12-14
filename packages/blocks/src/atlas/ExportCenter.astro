@@ -1,0 +1,92 @@
+---
+interface Props {
+  variant?: 'request' | 'jobs';
+}
+const { variant = 'request' } = Astro.props;
+const jobs = [
+  ['EXP-0812', 'Project activity', 'Ready · 10:02 UTC'],
+  ['EXP-0804', 'Access events', 'Expired · 08:44 UTC'],
+  ['EXP-0791', 'Service metrics', 'Processing · 10:11 UTC'],
+];
+---
+
+<section class="tui-widget" aria-label="Data export center">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>DATA EXPORT / CENTER</strong><span class="text-terminal-muted"
+      >EXAMPLE WORKSPACE</span
+    >
+  </header>
+  {
+    variant === 'request' ? (
+      <div class="grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_14rem]">
+        <>
+          <form class="tui-flow">
+            <>
+              <label>
+                Dataset
+                <select name="dataset" class="mt-1 block w-full">
+                  <>
+                    <option>Project activity</option>
+                    <option>Access events</option>
+                    <option>Service metrics</option>
+                  </>
+                </select>
+              </label>
+              <label>
+                Date range
+                <input
+                  name="range"
+                  type="text"
+                  value="Last 30 days"
+                  class="mt-1 block w-full"
+                />
+              </label>
+              <fieldset class="tui-flow border border-terminal-line p-2">
+                <>
+                  <legend>File format</legend>
+                  <label>
+                    <input type="radio" name="format" value="csv" checked /> CSV
+                  </label>
+                  <label>
+                    <input type="radio" name="format" value="json" /> JSON
+                  </label>
+                </>
+              </fieldset>
+              <p class="m-0 text-xs text-terminal-muted">
+                Presentation example only. Connect a server-side export handler
+                before enabling requests.
+              </p>
+              <button type="button" class="tui-action-button w-fit">
+                Review export settings
+              </button>
+            </>
+          </form>
+          <aside class="border-t border-terminal-line pt-2 text-xs md:border-s md:border-t-0 md:ps-3">
+            <>
+              <strong>EXPORT SCOPE</strong>
+              <p class="text-terminal-muted">
+                Includes records visible to your role. Sensitive fields follow
+                workspace policy.
+              </p>
+              <p class="text-terminal-muted">
+                Generated files should expire after download.
+              </p>
+            </>
+          </aside>
+        </>
+      </div>
+    ) : (
+      <ol class="m-0 list-none p-2">
+        {jobs.map(([id, name, status]) => (
+          <li class="grid grid-cols-[5rem_minmax(0,1fr)] gap-2 border-b border-terminal-line py-2">
+            <code class="text-xs">{id}</code>
+            <div>
+              <strong>{name}</strong>
+              <p class="m-0 text-xs text-terminal-muted">{status}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</section>

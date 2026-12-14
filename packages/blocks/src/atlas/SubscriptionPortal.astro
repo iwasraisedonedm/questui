@@ -1,0 +1,67 @@
+---
+interface Props {
+  variant?: 'overview' | 'seats';
+}
+const { variant = 'overview' } = Astro.props;
+const members = [
+  ['Platform', '08 of 10 seats'],
+  ['Operations', '05 of 08 seats'],
+  ['Support', '03 of 06 seats'],
+];
+---
+
+<section class="tui-widget" aria-label="Subscription management">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>SUBSCRIPTION / TEAM</strong><span class="text-terminal-muted"
+      >EXAMPLE ACCOUNT</span
+    >
+  </header>
+  {
+    variant === 'overview' ? (
+      <div class="grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_15rem]">
+        <>
+          <div>
+            <>
+              <p class="m-0 text-xs text-terminal-accent">CURRENT PLAN</p>
+              <h2 class="my-1 text-lg">Team / annual</h2>
+              <p class="text-sm text-terminal-muted">
+                Next renewal: 01 September 2026 · 16 assigned seats
+              </p>
+              <p class="m-0 text-xs text-terminal-muted">
+                Manage plan changes through your billing provider.
+              </p>
+            </>
+          </div>
+          <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 border-t border-terminal-line pt-2 text-xs md:border-s md:border-t-0 md:ps-3">
+            <>
+              <dt class="text-terminal-muted">Billing owner</dt>
+              <dd class="m-0">A. Patel</dd>
+              <dt class="text-terminal-muted">Invoice email</dt>
+              <dd class="m-0">billing@example.test</dd>
+              <dt class="text-terminal-muted">Status</dt>
+              <dd class="m-0">Active</dd>
+            </>
+          </dl>
+        </>
+      </div>
+    ) : (
+      <div class="p-3">
+        <>
+          <h2 class="tui-type-heading mt-0">Seat allocation</h2>
+          <ul class="m-0 list-none p-0">
+            {members.map(([team, seats]) => (
+              <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-t border-terminal-line py-2">
+                <strong>{team}</strong>
+                <span>{seats}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="m-0 mt-3 text-xs text-terminal-muted">
+            Seat counts are examples. Apply changes through your billing
+            provider.
+          </p>
+        </>
+      </div>
+    )
+  }
+</section>

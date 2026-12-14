@@ -1,0 +1,51 @@
+---
+interface Props {
+  variant?: 'timeline' | 'versions';
+}
+const { variant = 'timeline' } = Astro.props;
+const releases = [
+  ['2.4.1', '14 Jun 2026', 'Improved alert routing and service summaries.'],
+  ['2.4.0', '30 May 2026', 'Added saved filters and export history.'],
+  ['2.3.2', '12 May 2026', 'Fixed timezone handling in activity views.'],
+];
+---
+
+<section class="tui-widget" aria-label="Release feed">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>RELEASES / PRODUCT UPDATES</strong><span class="text-terminal-muted"
+      >LATEST 2.4.1</span
+    >
+  </header>
+  {
+    variant === 'timeline' ? (
+      <ol class="m-0 list-none p-3">
+        {releases.map(([version, date, summary], index) => (
+          <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2 border-s border-terminal-line pb-4 ps-3 last:pb-0">
+            <span
+              aria-hidden="true"
+              class="-ms-[1.05rem] mt-1 size-2 border border-terminal-accent bg-terminal-panel"
+            />
+            <div>
+              <time class="text-xs text-terminal-muted">{date}</time>
+              <h2 class="m-0 text-sm">Version {version}</h2>
+              <p class="m-0 text-sm">{summary}</p>
+              <p class="m-0 text-xs text-terminal-muted">
+                {index === 0 ? 'CURRENT RELEASE' : 'RELEASE NOTES'}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <ul class="m-0 list-none p-2">
+        {releases.map(([version, date, summary]) => (
+          <li class="grid grid-cols-[5rem_minmax(0,1fr)_6rem] gap-2 border-b border-terminal-line py-2">
+            <strong>{version}</strong>
+            <span>{summary}</span>
+            <time class="text-right text-xs text-terminal-muted">{date}</time>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</section>
