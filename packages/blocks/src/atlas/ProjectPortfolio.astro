@@ -1,0 +1,81 @@
+---
+interface Props {
+  variant?: 'cards' | 'directory';
+}
+const { variant = 'cards' } = Astro.props;
+const projects = [
+  ['Northstar rollout', 'PLATFORM · 08 MEMBERS', 'ON TRACK'],
+  ['Regional capacity', 'INFRA · 05 MEMBERS', 'REVIEW'],
+  ['Data retention', 'GOVERNANCE · 03 MEMBERS', 'PLANNING'],
+];
+---
+
+<section class="tui-widget" aria-label="Project portfolio">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>PORTFOLIO / ACTIVE PROJECTS</strong><span
+      class="text-terminal-muted">03 ACTIVE</span
+    >
+  </header>
+  {
+    variant === 'cards' ? (
+      <ul class="m-0 grid list-none p-2 md:grid-cols-3">
+        {projects.map(([name, meta, state]) => (
+          <li class="border-e border-b border-terminal-line p-3">
+            <p class="m-0 text-xs text-terminal-accent">{state}</p>
+            <h2 class="my-1 text-sm">{name}</h2>
+            <p class="m-0 text-xs text-terminal-muted">{meta}</p>
+            <progress
+              aria-label={`${name} completion`}
+              class="mt-2 w-full"
+              value={
+                name === 'Northstar rollout'
+                  ? 72
+                  : name === 'Regional capacity'
+                    ? 46
+                    : 18
+              }
+              max="100"
+            >
+              72%
+            </progress>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">Active projects and their status</caption>
+            <thead>
+              <tr>
+                {['PROJECT', 'OWNER GROUP', 'STATE', 'UPDATED'].map(
+                  (heading) => (
+                    <th class="border-b border-terminal-line p-2" scope="col">
+                      {heading}
+                    </th>
+                  ),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {projects.map(([name, meta, state]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {name}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">
+                    {meta.split(' · ')[0]}
+                  </td>
+                  <td class="border-b border-terminal-line p-2">{state}</td>
+                  <td class="border-b border-terminal-line p-2">
+                    {state === 'REVIEW' ? 'Today' : 'Yesterday'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    )
+  }
+</section>

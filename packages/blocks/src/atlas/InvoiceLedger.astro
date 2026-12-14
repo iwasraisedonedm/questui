@@ -1,0 +1,74 @@
+---
+interface Props {
+  variant?: 'invoices' | 'payments';
+}
+const { variant = 'invoices' } = Astro.props;
+const invoices = [
+  ['INV-2048', '14 Jun 2026', '$240.00', 'PAID'],
+  ['INV-2011', '14 May 2026', '$240.00', 'PAID'],
+  ['INV-1973', '14 Apr 2026', '$180.00', 'PAID'],
+];
+---
+
+<section class="tui-widget" aria-label="Billing history">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong
+      >{
+        variant === 'invoices'
+          ? 'BILLING / INVOICES'
+          : 'BILLING / PAYMENT HISTORY'
+      }</strong
+    ><span class="text-terminal-muted">WORKSPACE 04</span>
+  </header>
+  {
+    variant === 'invoices' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">Recent invoice records</caption>
+            <thead>
+              <tr>
+                {['INVOICE', 'ISSUED', 'TOTAL', 'STATUS'].map((heading) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {heading}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {invoices.map(([number, date, total, status]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {number}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{date}</td>
+                  <td class="border-b border-terminal-line p-2">{total}</td>
+                  <td class="border-b border-terminal-line p-2">{status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ol class="m-0 list-none p-2">
+        {invoices.map(([number, date, total, status]) => (
+          <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b border-terminal-line py-2">
+            <div>
+              <strong>
+                {status} · {number}
+              </strong>
+              <p class="m-0 text-xs text-terminal-muted">
+                {date} · Workspace subscription
+              </p>
+            </div>
+            <strong>{total}</strong>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Sample billing history · payment processing stays with your billing provider
+  </footer>
+</section>

@@ -1,0 +1,71 @@
+---
+interface Props {
+  variant?: 'access' | 'changes';
+}
+const { variant = 'access' } = Astro.props;
+const records = [
+  ['10:21', 'A. Patel', 'Role updated', 'Workspace / analyst → admin'],
+  ['09:58', 'svc-sync', 'Token rotated', 'Integration / nightly-import'],
+  ['09:40', 'M. Chen', 'Policy viewed', 'Access policy / version 12'],
+];
+---
+
+<section class="tui-widget" aria-label="Audit trail">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong
+      >{
+        variant === 'access'
+          ? 'AUDIT / ACCESS EVENTS'
+          : 'AUDIT / CHANGE HISTORY'
+      }</strong
+    ><span class="text-terminal-muted">SAMPLE · 24 HOURS</span>
+  </header>
+  {
+    variant === 'access' ? (
+      <ol class="m-0 list-none p-2">
+        {records.map(([time, actor, action, detail]) => (
+          <li class="grid grid-cols-[4rem_minmax(0,1fr)] gap-2 border-b border-terminal-line py-2">
+            <time class="text-xs text-terminal-muted">{time}</time>
+            <div>
+              <strong>
+                {actor} / {action}
+              </strong>
+              <p class="m-0 text-xs text-terminal-muted">{detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Audit changes in the sample period
+            </caption>
+            <thead>
+              <tr>
+                {['TIME', 'ACTOR', 'CHANGE', 'SCOPE'].map((heading) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {heading}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {records.map(([time, actor, action, detail]) => (
+                <tr>
+                  <td class="border-b border-terminal-line p-2">{time}</td>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {actor}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{action}</td>
+                  <td class="border-b border-terminal-line p-2">{detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    )
+  }
+</section>

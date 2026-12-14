@@ -240,6 +240,126 @@ const entries = [
     2,
     ['grid', 'asset-detail'],
   ],
+  [
+    'project-portfolio',
+    'Project portfolio',
+    'Active work by project card or operational directory.',
+    'ProjectPortfolio',
+    3,
+    ['cards', 'directory'],
+  ],
+  [
+    'incident-room',
+    'Incident room',
+    'A shared response view for active triage or recovery review.',
+    'IncidentRoom',
+    3,
+    ['triage', 'resolution'],
+  ],
+  [
+    'deployment-pipeline',
+    'Deployment pipeline',
+    'Release stages and run evidence with no implied deployment action.',
+    'DeploymentPipeline',
+    3,
+    ['stages', 'run-detail'],
+  ],
+  [
+    'service-topology',
+    'Service topology',
+    'Service relationships as an accessible map or dependency list.',
+    'ServiceTopology',
+    3,
+    ['map', 'dependencies'],
+  ],
+  [
+    'log-explorer',
+    'Log explorer',
+    'Recent application events as structured records or a raw stream.',
+    'LogExplorer',
+    3,
+    ['structured', 'raw'],
+  ],
+  [
+    'api-explorer',
+    'API explorer',
+    'Endpoint reference and an illustrative request-response exchange.',
+    'ApiExplorer',
+    3,
+    ['endpoints', 'request-response'],
+  ],
+  [
+    'audit-trail',
+    'Audit trail',
+    'Administrative events as a chronological feed or change ledger.',
+    'AuditTrail',
+    3,
+    ['access', 'changes'],
+  ],
+  [
+    'invoice-ledger',
+    'Invoice ledger',
+    'Billing records as an invoice table or payment history.',
+    'InvoiceLedger',
+    3,
+    ['invoices', 'payments'],
+  ],
+  [
+    'subscription-portal',
+    'Subscription portal',
+    'A plan overview and team seat allocation summary.',
+    'SubscriptionPortal',
+    3,
+    ['overview', 'seats'],
+  ],
+  [
+    'export-center',
+    'Export center',
+    'A scoped export request preview and job history.',
+    'ExportCenter',
+    3,
+    ['request', 'jobs'],
+  ],
+  [
+    'release-feed',
+    'Release feed',
+    'Product updates by chronological announcement or version index.',
+    'ReleaseFeed',
+    3,
+    ['timeline', 'versions'],
+  ],
+  [
+    'knowledge-index',
+    'Knowledge index',
+    'Help content organized by topic or curated collection.',
+    'KnowledgeIndex',
+    3,
+    ['topics', 'collections'],
+  ],
+  [
+    'import-center',
+    'Import center',
+    'Source selection and validation review before caller-owned import.',
+    'ImportCenter',
+    3,
+    ['sources', 'validation'],
+  ],
+  [
+    'alert-detail',
+    'Alert detail',
+    'Signal evidence or a scheduled maintenance notice.',
+    'AlertDetail',
+    3,
+    ['signal', 'maintenance'],
+  ],
+  [
+    'privacy-center',
+    'Privacy center',
+    'Communication controls and data-retention policy summaries.',
+    'PrivacyCenter',
+    3,
+    ['controls', 'retention'],
+  ],
 ];
 
 /** @type {Array<{slug:string,title:string,description:string,component:string,wave:number,variants:Array<{id:string,label:string,usage:string}>}>} */
@@ -257,10 +377,11 @@ export const blockAtlas = entries.map(([slug, title, description, component, wav
 }));
 
 if (
-  blockAtlas.length !== 30 ||
+  blockAtlas.length !== 45 ||
   blockAtlas.some(({ variants }) => variants.length !== 2) ||
   blockAtlas.filter(({ wave }) => wave === 1).length !== 15 ||
-  blockAtlas.filter(({ wave }) => wave === 2).length !== 15
+  blockAtlas.filter(({ wave }) => wave === 2).length !== 15 ||
+  blockAtlas.filter(({ wave }) => wave === 3).length !== 15
 ) {
-  throw new Error('The block atlas must contain two waves of 15 types with two variants per type.');
+  throw new Error('The block atlas must contain three waves of 15 types with two variants per type.');
 }
