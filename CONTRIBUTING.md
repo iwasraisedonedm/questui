@@ -17,13 +17,14 @@ pnpm dev
 | `packages/ui/src/index.ts` | Package exports |
 | `packages/ui/src/design-tokens.json` | Canonical tokens and themes |
 | `apps/docs/src/components/previews/` | Component specimens |
-| `apps/docs/src/pages/components/browse/` | Rendered component families |
-| `apps/docs/src/lib/component-index.ts` | Export to preview-family mapping |
+| `apps/docs/src/pages/components/browse/` | Main category directory and rendered component categories |
+| `apps/docs/src/lib/catalog-categories.mjs` | Main category to preview mapping |
+| `apps/docs/src/lib/component-index.ts` | Public export to preview mapping |
 | `docs/components/` | Public component guidance |
 
 ## Component changes
 
-Read the [authoring guide](docs/components/AUTHORING-GUIDE.md) and [design contract](design/DESIGN.md). Prefer Astro, semantic HTML, CSS, Tailwind CSS v4, and inline SVG. Preserve native attributes, names, and state. Add JavaScript only when native browser behavior is insufficient. Update the package export, preview, API notes, and relevant keyboard/accessibility coverage together.
+Read the [authoring guide](docs/components/AUTHORING-GUIDE.md) and [design contract](design/DESIGN.md). Prefer Astro, semantic HTML, CSS, Tailwind CSS v4, and inline SVG. Preserve native attributes, names, and state. Add JavaScript only when native browser behavior is insufficient. Update the package export, preview, category mapping, API notes, and relevant keyboard/accessibility coverage together. Keep complete usage snippets copyable; generated `.astro` source downloads must stay synchronized with `packages/ui/src/components/`.
 
 ## Verification
 

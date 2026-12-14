@@ -1,30 +1,21 @@
-# Static component browsing
+# Component directory
 
-The home page now links to `/components/browse/`, a directory that ships no script. The 30 family pages are static Astro routes; each renders just its existing preview module. The directory uses canonical tokens and its own small styles rather than the shared component stylesheet.
+The component browser at `/components/browse/` lists seven main categories. The old 30 family links and routes are gone. Each category page groups its live Astro examples without repeating the former family headings.
 
-The complete `/components/` page remains available, with the same family, component, API and usage fragment URLs and all 357 previews. Existing API/usage links in the machine catalog are unchanged; `llms.txt` now distinguishes family browsing from the full catalog.
+Every entry provides a complete Astro usage snippet with the QuestUI import and `questui/styles.css`, plus a copy button for its actual shipped `.astro` implementation. Full source is loaded only when opened; a same-origin source download remains available without JavaScript. `pnpm docs:generate` copies those downloads from `packages/ui/src/components/`, so they cannot drift from the canonical source. CSS, Tailwind CSS v4 classes, and inline SVG remain intact.
 
-## Measured results
+## Build measurements
 
-Local production build, Node 26.13.1 and Astro 7.4.13. HTML and emitted CSS were gzipped offline and added together. Browser element and script-tag counts are from equivalent local navigations. Not a network-speed or Core Web Vitals claim.
+Local production output, measured from the current build. HTML sizes use gzip; element and script counts are rendered document counts. These figures describe page payload shape, not network speed or Core Web Vitals.
 
-| Entry | Gzip HTML | Gzip CSS | Combined | DOM elements | Script tags |
-|---|---:|---:|---:|---:|---:|
-| Full catalog (compatibility route) | 108,815 B | 22,652 B | 131,467 B | 11,049 | 37 |
-| Static directory | 1,118 B | 2,627 B | 3,745 B | 77 | 0 |
-| Forms family | 11,711 B | 22,652 B | 34,363 B | 849 | 6 |
-| Overlays & data family | 4,568 B | 22,652 B | 27,220 B | 371 | 5 |
+| Route | Gzip HTML | Elements | Script tags |
+|---|---:|---:|---:|
+| Category directory | 1,376 B | 40 | 0 |
+| Smallest category: Developer tools | 12,011 B | 802 | 7 |
+| Largest category: Forms & workflows | 57,599 B | 4,558 | 38 |
 
-The directory cuts gzip HTML and CSS by **97.2%** compared with opening the entire catalog first. Families keep the full component stylesheet; the package stylesheet and its separate size budget were not changed.
+The seven component categories reduce the built site from 92 to 69 HTML pages. Component source downloads total about 1.1 MB but are fetched only when a user opens or downloads source. The directory loads the shared docs CSS and remains script-free.
 
-## CSS coverage and safeguards
+## Verification
 
-Sampled Chromium CSS coverage at 320/390/1280px across the directory, Forms (including forced colors), overlays, operations, data-grid editing and the legacy catalog. Exercised calendar navigation/dismissal, dialog dismissal and opening/canceling an edit. Chromium recorded covered ranges totaling 116,167 of 125,605 bytes in the shared docs stylesheet. These sampled byte ranges can include rule wrappers and are not a deletion list or a count of demonstrably unused selectors. Do not purge selectors on this result.
-
-Run `pnpm build`, then `node scripts/verify-component-visual-catalog.mjs previews` to validate split and legacy parity and maintain the relative gzip size advantage. The browser fixture verifies no-script 320px keyboard browsing, legacy anchor links and live keyboard behavior. No dependencies, adapters, or client router were added.
-
-## Guidance used
-
-- [web.dev: DOM size and interactivity](https://web.dev/articles/dom-size-and-interactivity) supports reducing initial DOM work instead of merely hiding an oversized page.
-- [LLM Best Practices: Astro performance](https://llmbestpractices.com/frontend/astro-performance) was consulted for auditing built chunks and keeping static entry pages script-free.
-- [Astro: static routing](https://docs.astro.build/en/guides/routing/#static-ssg-mode) and [client-side scripts](https://docs.astro.build/en/guides/client-side-scripts/) document the build-time routing and native script behavior used here.
+Run `pnpm docs:generate`, `pnpm build`, `node scripts/verify-component-visual-catalog.mjs previews`, and `pnpm exec playwright test tests/reference-app/component-directory.spec.mjs --browser=chromium`. These checks verify seven category routes, all 400 component previews, source parity, code copy, responsive no-script navigation, and a representative calendar interaction.

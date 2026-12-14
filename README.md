@@ -9,7 +9,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-The docs site runs locally with the component directory at `/components/browse/`. The concise [catalog](/catalog/) links to the active component families and current visual studies. See the [Astro package guide](packages/ui/README.md) for consumer setup.
+The docs site runs locally with the component directory at `/components/browse/`, organized into seven main categories. Each entry has a complete Astro usage example and copyable source from the shipped `.astro` component, including its styles and inline SVG where used. The concise [catalog](/catalog/) links to these categories and current visual studies. See the [Astro package guide](packages/ui/README.md) for consumer setup.
 
 ## Workspace
 

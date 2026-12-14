@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { componentFamilyRoute } from '../helpers/component-route.mjs';
+import { componentCategoryRoute } from '../helpers/component-route.mjs';
 
 const entry = (page, slug) => page.locator(`article[data-component-entry="${slug}"]`);
 
@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }, testInfo) => {
   const nextTest = after.search(/^\s*test(?:\.(?:skip|only))?\(/m);
   const body = nextTest < 0 ? after : after.slice(0, nextTest);
   const slug = body.match(/entry\(page,\s*['"]([^'"]+)['"]\)/)?.[1];
-  await page.goto(slug ? componentFamilyRoute(slug) : '/design-system/');
+  await page.goto(slug ? componentCategoryRoute(slug) : '/design-system/');
 });
 
 test('combobox skips disabled options, announces empty results, closes on Tab, and restores or submits values', async ({
@@ -360,7 +360,7 @@ test('tooltip supports touch focus and does not add a wrapper focus stop around 
 }) => {
   const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true });
   const page = await context.newPage();
-  await page.goto('/components/browse/overlays-data/');
+  await page.goto('/components/browse/interface/');
   const preview = entry(page, 'tooltip');
   const wrapper = preview.locator('[data-tui-tooltip]');
   const button = preview.getByRole('button', { name: 'Help' });
@@ -582,7 +582,7 @@ test('AI approval emits one scoped decision and data tables sort and filter', as
   await approval.getByRole('button', { name: 'Approve', exact: true }).click();
   await expect(approval.locator('tui-tool-approval')).toHaveAttribute('data-observed', 'demo-42:approve');
   await expect(approval.getByRole('button', { name: 'Reject', exact: true })).toBeDisabled();
-  await page.goto('/components/browse/advanced-data/');
+  await page.goto('/components/browse/data-charts/');
   const grid = entry(page, 'data-grid');
   await grid.getByRole('button', { name: 'Count', exact: true }).click();
   await expect(grid.locator('tbody tr').first()).toContainText('Beta');
@@ -622,14 +622,14 @@ test('advanced charts expose exact data and diagrams expose connections', async 
   const area = entry(page, 'area-chart');
   await area.getByText('Data table', { exact: true }).click();
   await expect(area.getByRole('cell', { name: '34', exact: true })).toBeVisible();
-  await page.goto('/components/browse/diagrams/');
+  await page.goto('/components/browse/graphics-terminal/');
   const flow = entry(page, 'flowchart');
   await flow.getByText('Nodes and connections', { exact: true }).click();
   await expect(flow.getByText('Input → Process', { exact: true })).toBeVisible();
-  await page.goto('/components/browse/design-primitives/');
+  await page.goto('/components/browse/interface/');
   const pixel = entry(page, 'pixel-icon');
   await expect(pixel.getByRole('img', { name: 'Plus' })).toBeVisible();
-  await page.goto('/components/browse/diagrams/');
+  await page.goto('/components/browse/graphics-terminal/');
   const gantt = entry(page, 'gantt-chart');
   await gantt.getByText('Data table', { exact: true }).click();
   await expect(gantt.getByRole('cell', { name: '2026-11-29', exact: true })).toBeVisible();
@@ -639,11 +639,11 @@ test('batch 15 native disclosures and bounded quantity controls', async ({ page 
   const faq = entry(page, 'faq');
   await faq.getByText('Does this need React?', { exact: true }).click();
   await expect(faq.getByText('No. Astro-native.', { exact: true })).toBeVisible();
-  await page.goto('/components/browse/advanced-forms/');
+  await page.goto('/components/browse/forms-workflows/');
   const q = entry(page, 'quantity-input');
   await q.getByRole('button', { name: /Increase Quantity/i }).click();
   await expect(q.getByRole('spinbutton')).toHaveValue('3');
-  await page.goto('/components/browse/media-expansion/');
+  await page.goto('/components/browse/media-commerce/');
   const lightbox = entry(page, 'lightbox');
   await lightbox.getByRole('button', { name: 'Expand image' }).click();
   await expect(lightbox.getByRole('dialog')).toBeVisible();
@@ -659,7 +659,7 @@ test('batch 16 frame scrubbing, pixel editing and permissions', async ({ page })
   const cell = pixels.getByRole('checkbox', { name: 'Pixel 1, 1', exact: true });
   await cell.check();
   await expect(cell).toBeChecked();
-  await page.goto('/components/browse/administration/');
+  await page.goto('/components/browse/forms-workflows/');
   const perms = entry(page, 'permission-matrix');
   await expect(perms.getByRole('checkbox', { name: 'Write / Viewer' })).not.toBeChecked();
   await expect(perms.getByRole('checkbox', { name: 'Read / Viewer' })).toBeChecked();
@@ -690,13 +690,13 @@ test('terminal data distinguishes empty observations and exposes exact over-limi
   const latency = entry(page, 'latency-monitor');
   await expect(latency.getByText('No valid latency samples.')).toBeVisible();
   await expect(latency.getByText('Threshold 200 ms')).toBeVisible();
-  await page.goto('/components/browse/developer-tooling/');
+  await page.goto('/components/browse/developer-tools/');
   await expect(entry(page, 'process-list').getByRole('region', { name: 'Processes table' })).toHaveAttribute(
     'tabindex',
     '0',
   );
 
-  await page.goto('/components/browse/advanced-ai/');
+  await page.goto('/components/browse/developer-tools/');
   const context = entry(page, 'context-meter');
   await expect(context.getByText('Context limit exceeded.')).toBeVisible();
   await expect(context.getByRole('meter', { name: 'Over limit' })).toHaveJSProperty('value', 32768);

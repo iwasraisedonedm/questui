@@ -1,8 +1,8 @@
 import tokens from '../../packages/ui/src/design-tokens.json' with { type: 'json' };
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { catalogFamilies } from '../../apps/docs/src/lib/catalog-families.mjs';
-import { openComponentFamily } from '../helpers/component-route.mjs';
+import { catalogCategories } from '../../apps/docs/src/lib/catalog-categories.mjs';
+import { openComponentCategory } from '../helpers/component-route.mjs';
 
 const { themes } = tokens;
 const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -30,24 +30,30 @@ async function assertNoAxeViolations(page, label) {
   expect(violations, `${label} WCAG 2.2 AA violations: ${JSON.stringify(violations)}`).toEqual([]);
 }
 
-test('every component family passes WCAG 2.2 AA automated checks in the default theme', async ({ page }) => {
+test('every main category passes WCAG 2.2 AA automated checks in the default theme', async ({ page }) => {
   test.setTimeout(600_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.mouse.move(0, 0);
 
-  for (const family of catalogFamilies) {
-    const response = await page.goto(`/components/browse/${family.id}/`);
-    expect(response?.ok(), `${family.id} family route`).toBe(true);
-    await assertNoAxeViolations(page, family.id);
+  for (const category of catalogCategories) {
+    const response = await page.goto(`/components/browse/${category.id}/`);
+    expect(response?.ok(), `${category.id} category route`).toBe(true);
+    await assertNoAxeViolations(page, category.id);
   }
 });
 
-test('all supported themes expose required roles and pass AA checks on representative families', async ({ page }) => {
+test('all supported themes expose required roles and pass AA checks on representative categories', async ({ page }) => {
   test.setTimeout(600_000);
-  const representativeFamilies = ['actions-status', 'forms', 'overlays-data', 'data-visualization', 'developer-data'];
-  for (const familyId of representativeFamilies) {
+  const representativeCategories = [
+    'interface',
+    'forms-workflows',
+    'data-charts',
+    'developer-tools',
+    'layouts-content',
+  ];
+  for (const categoryId of representativeCategories) {
     for (const theme of themes) {
-      await page.goto(`/components/browse/${familyId}/`);
+      await page.goto(`/components/browse/${categoryId}/`);
       await page.locator('html').evaluate((html, value) => {
         html.dataset.tuiTheme = value;
       }, theme);
@@ -55,8 +61,8 @@ test('all supported themes expose required roles and pass AA checks on represent
         const style = getComputedStyle(document.documentElement);
         return tokensToCheck.filter((token) => !style.getPropertyValue(token).trim());
       }, requiredTokens);
-      expect(missing, `${familyId}/${theme} theme tokens`).toEqual([]);
-      await assertNoAxeViolations(page, `${familyId}/${theme}`);
+      expect(missing, `${categoryId}/${theme} theme tokens`).toEqual([]);
+      await assertNoAxeViolations(page, `${categoryId}/${theme}`);
     }
   }
 });
@@ -64,8 +70,8 @@ test('all supported themes expose required roles and pass AA checks on represent
 test('interactive targets meet 24 CSS pixels and focus stays visible across themes', async ({ page }) => {
   test.setTimeout(180_000);
   const targets = [];
-  for (const family of catalogFamilies) {
-    await page.goto(`/components/browse/${family.id}/`);
+  for (const category of catalogCategories) {
+    await page.goto(`/components/browse/${category.id}/`);
     targets.push(
       ...(await page.evaluate(() => {
         const selector = [
@@ -98,7 +104,7 @@ test('interactive targets meet 24 CSS pixels and focus stays visible across them
   }
   expect(targets, `undersized interactive targets: ${JSON.stringify(targets)}`).toEqual([]);
 
-  const dialog = await openComponentFamily(page, 'dialog');
+  const dialog = await openComponentCategory(page, 'dialog');
   const trigger = dialog.getByRole('button', { name: 'Review action' });
   for (const theme of themes) {
     await page.locator('html').evaluate((html, value) => {
@@ -119,9 +125,9 @@ test('interactive targets meet 24 CSS pixels and focus stays visible across them
   }
 });
 
-test('reduced motion preserves usable controls and stops decorative animation across families', async ({ page }) => {
+test('reduced motion preserves usable controls and stops decorative animation across categories', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const actions = await openComponentFamily(page, 'spinner');
+  const actions = await openComponentCategory(page, 'spinner');
   const spinner = actions.locator('.tui-spinner');
   const glyphSpinner = actions.locator('.tui-spinner__glyph');
   const block = page.locator('[data-component-entry="loader"] .tui-loader--blocks i').first();
@@ -129,7 +135,7 @@ test('reduced motion preserves usable controls and stops decorative animation ac
   await expect.poll(() => glyphSpinner.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
   await expect.poll(() => block.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
 
-  const overlay = await openComponentFamily(page, 'tooltip');
+  const overlay = await openComponentCategory(page, 'tooltip');
   const tooltip = overlay.locator('.tui-tooltip__content');
   await expect
     .poll(() => tooltip.evaluate((element) => parseFloat(getComputedStyle(element).transitionDuration)))

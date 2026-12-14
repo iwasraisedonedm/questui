@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { catalogFamilies } from '../apps/docs/src/lib/catalog-families.mjs';
+import { catalogCategories } from '../apps/docs/src/lib/catalog-categories.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(resolve(root, p), 'utf8');
 const idx = [
@@ -55,10 +55,12 @@ equal(
 equal('README', readme, names);
 equal('API', [...new Set(api)], names);
 const previewPairs = [];
-for (const family of catalogFamilies) {
-  const previewPath = 'apps/docs/src/components/previews/' + family.preview + '.astro';
-  for (const m of read(previewPath).matchAll(/<ComponentPreview\s+name="([^"]+)"\s+slug="([^"]+)"/g))
-    previewPairs.push(m[1] + ':' + m[2]);
+for (const category of catalogCategories) {
+  for (const preview of category.previews) {
+    const previewPath = 'apps/docs/src/components/previews/' + preview + '.astro';
+    for (const m of read(previewPath).matchAll(/<ComponentPreview\s+name="([^"]+)"\s+slug="([^"]+)"/g))
+      previewPairs.push(m[1] + ':' + m[2]);
+  }
 }
 equal(
   'source preview',

@@ -1,7 +1,7 @@
 import tokens from '../../packages/ui/src/design-tokens.json' with { type: 'json' };
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { openComponentFamily } from '../helpers/component-route.mjs';
+import { openComponentCategory } from '../helpers/component-route.mjs';
 const { themes } = tokens;
 const densities = ['compact', 'standard', 'comfortable'];
 for (const theme of themes)
@@ -9,7 +9,7 @@ for (const theme of themes)
     test('contract ' + theme + '/' + density, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto('/components/browse/layout-navigation/');
+      await page.goto('/components/browse/layouts-content/');
       await page.evaluate(
         ({ theme, density }) => {
           document.documentElement.setAttribute('data-tui-theme', theme);
@@ -46,7 +46,7 @@ test('shared AI and layout widgets expose density-aware anatomy', async ({ page 
     'tool-approval',
   ];
   for (const slug of slugs) {
-    const entry = await openComponentFamily(page, slug);
+    const entry = await openComponentCategory(page, slug);
     const widget = entry.locator('.tui-widget').first();
     await expect(widget).toBeAttached();
     await expect(widget.locator('.tui-widget-header').first()).toBeAttached();
@@ -57,7 +57,7 @@ test('shared AI and layout widgets expose density-aware anatomy', async ({ page 
 test('dashboard and agent workbench share an inset seam that follows their available width', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const slug of ['dashboard-shell', 'agent-workspace']) {
-    const entry = await openComponentFamily(page, slug);
+    const entry = await openComponentCategory(page, slug);
     const region = entry.locator('.tui-widget-region').first();
     const group = region.locator('.tui-widget-group--inset');
     const panes = group.locator(':scope > .tui-widget');
@@ -285,7 +285,7 @@ test('nested frame titles alternate across the top edges and leave the inner bor
 });
 
 test('legacy Box and card frame choices retain their public rendering hooks', async ({ page }) => {
-  await page.goto('/components/browse/layout-navigation/');
+  await page.goto('/components/browse/layouts-content/');
   const box = page.locator('[data-component-preview="box"] .tui-box--rounded');
   const card = page.locator('[data-component-preview="card"] .tui-widget');
   const double = page.locator('[data-component-preview="card-double"] .tui-card-double');
@@ -484,7 +484,7 @@ test('reference conformance: application panes omit empty slots and keep one ava
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/components/browse/application-compositions/');
+  await page.goto('/components/browse/layouts-content/');
   const admin = page.locator('#component-admin-layout');
   const ide = page.locator('#component-idelayout');
   const adminRegion = admin.locator('.tui-widget-region');

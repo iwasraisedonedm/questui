@@ -9,10 +9,18 @@ interface Props {
 }
 
 import { playgroundSlugs, type PlaygroundSlug } from '../lib/playground-examples';
+import { componentIndex } from '../lib/component-index';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 const { name, slug, api, usage, description, wide = false } = Astro.props;
 const hasPlayground = playgroundSlugs.includes(slug as PlaygroundSlug);
+const component = componentIndex.find((entry) => entry.name === slug);
+if (!component) throw new Error(`Missing public component export for ${slug}`);
+const sourceUrl = `/component-source/${slug}.astro.txt`;
+const usageImports = [...usage.matchAll(/<([A-Z][A-Za-z0-9]*)\b/g)]
+  .map((match) => match[1])
+  .filter((exportName, index, names) => names.indexOf(exportName) === index && componentIndex.some((entry) => entry.exportName === exportName));
+const usageSource = `---\nimport { ${usageImports.length ? usageImports.join(', ') : component.exportName} } from 'questui';\nimport 'questui/styles.css';\n---\n\n${usage}`;
 const capturePath = resolve(process.cwd(), 'public/screenshots/components', `${slug}.png`);
 const capture = existsSync(capturePath) ? readFileSync(capturePath) : undefined;
 const hasDimensions = capture && capture.length >= 24 && capture.toString('ascii', 12, 16) === 'IHDR';
@@ -39,12 +47,79 @@ const height = hasDimensions ? capture.readUInt32BE(20) : undefined;
       {hasPlayground && <a class="text-terminal-accent underline" href={`/playground/${slug}/`}>Playground</a>}
     </div>
     <details class="mt-3 border-t border-terminal-line pt-3 text-xs" id={`usage-${slug}`}>
-      <summary class="cursor-pointer text-terminal-muted">Usage example</summary>
-      <pre class="mt-2 overflow-x-auto whitespace-pre-wrap text-[.7rem] leading-5"><code>{usage}</code></pre>
+      <summary class="cursor-pointer text-terminal-muted">Complete Astro usage</summary>
+      <p class="mt-2 text-terminal-muted">Import the component and QuestUI stylesheet once in your Astro site. This example includes its package import and component markup.</p>
+      <pre id={`usage-code-${slug}`} class="mt-2 overflow-x-auto whitespace-pre text-[.7rem] leading-5"><code>{usageSource}</code></pre>
+      <button class="mt-2 border border-terminal-line px-2 py-1 underline" type="button" data-copy-code={`usage-code-${slug}`} hidden>Copy Astro example</button>
     </details>
+    <details class="mt-2 border-t border-terminal-line pt-3 text-xs" id={`source-${slug}`} data-component-source data-source-url={sourceUrl}>
+      <summary class="cursor-pointer text-terminal-muted">Astro component source</summary>
+      <p class="mt-2 text-terminal-muted">The source as shipped by QuestUI, including its CSS, Tailwind CSS v4 classes, and inline SVG where used.</p>
+      <a class="mt-2 inline-block text-terminal-accent underline" href={sourceUrl} download={`${slug}.astro`}>Open or download .astro source</a>
+      <pre id={`source-code-${slug}`} class="mt-2 max-h-96 overflow-auto whitespace-pre text-[.7rem] leading-5"><code></code></pre>
+      <button class="mt-2 border border-terminal-line px-2 py-1 underline" type="button" data-copy-code={`source-code-${slug}`} data-copy-url={sourceUrl} hidden>Copy .astro source</button>
+    </details>
+    <p class="mt-2 text-xs text-terminal-muted" data-copy-status={slug} aria-live="polite"></p>
     <details class="mt-2 border-t border-terminal-line pt-3 text-xs" id={`api-${slug}`}>
       <summary class="cursor-pointer text-terminal-muted">API notes</summary>
       <p class="mt-2 leading-5 text-terminal-muted">{api}</p>
     </details>
   </div>
 </article>
+
+<script>
+  const loadSource = async (details: HTMLDetailsElement) => {
+    if (details.dataset.sourceLoaded) return details.querySelector('pre code')?.textContent ?? '';
+    const response = await fetch(details.dataset.sourceUrl!);
+    if (!response.ok) throw new Error(`Source request failed: ${response.status}`);
+    const source = await response.text();
+    const code = details.querySelector('pre code');
+    if (code) code.textContent = source;
+    details.dataset.sourceLoaded = 'true';
+    return source;
+  };
+
+  for (const details of document.querySelectorAll<HTMLDetailsElement>('[data-component-source]')) {
+    if (details.dataset.sourceReady) continue;
+    details.dataset.sourceReady = 'true';
+    details.addEventListener('toggle', () => {
+      if (!details.open) return;
+      void loadSource(details).catch(() => {
+        const status = details.closest('[data-component-entry]')?.querySelector<HTMLElement>('[data-copy-status]');
+        if (status) status.textContent = 'Could not load source. Use the source link above.';
+      });
+    });
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-code]')) {
+    if (button.dataset.copyReady) continue;
+    button.dataset.copyReady = 'true';
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      let code = document.getElementById(button.dataset.copyCode!)?.querySelector('code');
+      const status = button.closest('[data-component-entry]')?.querySelector<HTMLElement>('[data-copy-status]');
+      if (!code || !status) return;
+      if (!code.textContent && button.dataset.copyUrl) {
+        try {
+          await loadSource(button.closest('details[data-component-source]')!);
+        } catch {
+          status.textContent = 'Could not load source. Use the source link above.';
+          return;
+        }
+        code = document.getElementById(button.dataset.copyCode!)?.querySelector('code');
+      }
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        status.textContent = 'Code copied.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = 'Clipboard unavailable. The code is selected for manual copying.';
+      }
+    });
+  }
+</script>
