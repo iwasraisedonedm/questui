@@ -74,3 +74,23 @@ test('catalog entries expose copyable Astro usage and the shipped SVG component 
   await expect(button.locator('[data-copy-status]')).toHaveText('Code copied.');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('<style>');
 });
+
+test('main collection links connect components, the atlas, and the combined catalog', async ({ page }) => {
+  await page.goto('/components/browse/');
+  let collections = page.getByRole('navigation', { name: 'Main collections' });
+  await collections.getByRole('link', { name: '180 diagram atlas' }).click();
+  await expect(page).toHaveURL(/\/widgets\/monochrome-atlas\/$/);
+
+  collections = page.getByRole('navigation', { name: 'Main collections' });
+  await collections.getByRole('link', { name: 'Components' }).click();
+  await expect(page).toHaveURL(/\/components\/browse\/$/);
+
+  collections = page.getByRole('navigation', { name: 'Main collections' });
+  await collections.getByRole('link', { name: 'Catalog' }).click();
+  await expect(page).toHaveURL(/\/catalog\/$/);
+  await expect(page.getByRole('link', { name: 'Astro components' })).toHaveAttribute('href', '/components/browse/');
+  await expect(page.getByRole('link', { name: 'Monochrome diagram atlas' })).toHaveAttribute(
+    'href',
+    '/widgets/monochrome-atlas/',
+  );
+});
