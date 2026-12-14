@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('ordinary links navigate through the console and preserve the chosen palette', async ({ page }) => {
   await page.goto('/terminal-field-guide/');
-  const palette = page.getByRole('combobox', { name: 'Site palette' });
+  const palette = page.getByRole('combobox', { name: 'Color scheme' });
   await expect(page.locator('html')).toHaveAttribute('data-tui-theme', 'tokyo-night-dark');
   const transcriptValues = page.locator('.field-transcript dd');
   expect(await transcriptValues.count()).toBeGreaterThan(1);

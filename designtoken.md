@@ -140,7 +140,7 @@ Compact monospace terminal UI; 12–14px chrome, square single-line frames, an o
 
 ## Palettes
 
-Default: `tokyo-night-dark`.
+Default: `nord`.
 
 | Theme | bg | panel | raised | line | control-line | fg | muted | accent | accent-strong | danger | warning | success |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -164,6 +164,11 @@ Default: `tokyo-night-dark`.
 | rose-pine-moon | #232136 | #2a273f | #393552 | #44415a | #908caa | #e0def4 | #a29ebc | #c4a7e7 | #393552 | #f487a6 | #f6c177 | #9ccfd8 |
 | rose-pine-dawn | #faf4ed | #fffaf3 | #f2e9e1 | #cecacd | #797593 | #464261 | #625c77 | #654e83 | #f2e9e1 | #973e59 | #79510d | #286983 |
 | catppuccin-mocha | #1e1e2e | #181825 | #313244 | #45475a | #777b92 | #cdd6f4 | #a6adc8 | #cba6f7 | #313244 | #f38ba8 | #f9e2af | #a6e3a1 |
+| nord-light | #eceff4 | #e5e9f0 | #d8dee9 | #b8c2d1 | #68778c | #2e3440 | #4c566a | #3b5f84 | #d8dee9 | #963e4a | #765600 | #3e6848 |
+| arc-dark | #383c4a | #414552 | #4b5162 | #555d6e | #a7aeba | #f1f2f4 | #c7ccd5 | #a2c8f7 | #414552 | #ffb4b4 | #efc779 | #a2d9ac |
+| arc-light | #f4f5f7 | #e8ebf0 | #ffffff | #c5cbd4 | #687487 | #383c4a | #565f70 | #2b64a5 | #dce9f6 | #a63446 | #795300 | #2b6542 |
+| everforest-light | #fdf6e3 | #f4f0d9 | #e6e2cc | #d3c6aa | #647364 | #515f66 | #465b59 | #4d6500 | #e6e2cc | #a33a38 | #765400 | #506d2f |
+| gruvbox-light | #fbf1c7 | #f2e5bc | #ebdbb2 | #d5c4a1 | #766b5f | #3c3836 | #504945 | #076678 | #ebdbb2 | #9d0006 | #805000 | #536800 |
 
 ## Component grammar
 

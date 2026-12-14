@@ -6,7 +6,7 @@ Reference: [TermCN](https://www.termcn.dev/llms.txt), [MIT source pin `5a02dae`]
 - The [example crosswalk](TERMCN-EXAMPLES.tsv) indexes **342** example filenames separately. Each original lives at `apps/web/examples/<engine>/<example>.tsx` in the pin above. All 52 distinct non-default states now have dedicated live specimens: [visual style](/terminal-patterns/style/), [controls](/terminal-patterns/controls/), and [charts](/terminal-patterns/charts/). Five default demos now have dedicated equivalents too: live wall clock, native confirmation, semantic Markdown output, a guarded data read, and bounded retry. Browser failure examples do not install a React error boundary or a host retry service. Engine copies share the same Astro specimen. The remaining default examples point to existing live components or related patterns; the status column distinguishes these from standalone adaptations and flags known gaps.
 - **Nine** [template patterns](/terminal-patterns/) are independently installable. The six dither families use additive `texture="dither"` variants of existing charts and a [signal-study block](/blocks/signal-study/). Chart defaults and exact-value alternatives are unchanged. The chart variation page includes solid, ordered dots, hatching and stepped fills, dashed traces, and both stacked specimens. The [setup variant](/blocks/terminal-template-setup/) includes a connected step rail and a keyboard-operable multi-select, with optional form ownership passed by the caller.
 - The [shell variant](/blocks/terminal-template-shell/) follows the header, full-width prompt, scrollable transcript and hints anatomy. It reads a fixed caller-supplied command table with local history. A page with scripting disabled can still disclose all recorded responses. The [welcome layout](/blocks/terminal-template-welcome/) separates application identity and version from quick destinations.
-- Styles and the 40 upstream palette families are accounted for under the project's [typography, surface and motion design](/terminal-study/), not imported. Tokyo Night Night and Day remain canonical. No live PTY, Ink key handling, React contexts, terminal waveform buffers, or server-auth workflow. The existing [source registry and starters](/starters/) are the install surface. Thirteen browser-first specimens replace prior guidance-only mappings; distinct upstream color schemes are not independently ported by this change.
+- Styles and the 40 upstream palette families are accounted for under the project's [typography, surface and motion design](/terminal-study/), not imported. Nord is the review baseline. No live PTY, Ink key handling, React contexts, terminal waveform buffers, or server-auth workflow. The existing [source registry and starters](/starters/) are the install surface. Thirteen browser-first specimens replace prior guidance-only mappings; distinct upstream color schemes are not independently ported by this change.
 
 ## Registry
 
@@ -124,47 +124,47 @@ Reference: [TermCN](https://www.termcn.dev/llms.txt), [MIT source pin `5a02dae`]
 | `terminal-text` | ink | [native Astro recipe](/termcn/terminal-text/) | Standalone browser-native behavior with preview, source and screenshot. |
 | `text-area` | opentui, ink | [existing Astro component](/components/browse/forms-workflows/#usage-textarea) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `text-input` | opentui, ink | [existing Astro component](/components/browse/forms-workflows/#usage-input) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
-| `theme-amoled` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-aura` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-ayu` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-carbonfox` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-catppuccin` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-catppuccin-frappe` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-catppuccin-macchiato` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-cobalt2` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-cursor` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-default` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-dracula` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-everforest` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-flexoki` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-github` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-gruvbox` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-high-contrast` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-high-contrast-light` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-kanagawa` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-lucent-orng` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-material` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-matrix` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-mercury` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-monokai` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-nightowl` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-nord` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-oc-2` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-one-dark` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-onedarkpro` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-opencode` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-orng` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-osaka-jade` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-palenight` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
+| `theme-amoled` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-aura` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-ayu` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-carbonfox` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-catppuccin` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-catppuccin-frappe` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-catppuccin-macchiato` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-cobalt2` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-cursor` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-default` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-dracula` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-everforest` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-flexoki` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-github` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-gruvbox` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-high-contrast` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-high-contrast-light` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-kanagawa` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-lucent-orng` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-material` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-matrix` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-mercury` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-monokai` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-nightowl` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-nord` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-oc-2` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-one-dark` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-onedarkpro` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-opencode` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-orng` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-osaka-jade` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-palenight` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
 | `theme-provider` | opentui, ink | [native equivalent](/terminal-study/#theming) | Use existing semantic theme CSS; do not add a React provider. |
-| `theme-rosepine` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-shadesofpurple` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-solarized` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-synthwave84` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-tokyo-night` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-vercel` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-vesper` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
-| `theme-zenburn` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Tokyo Night Night and Day. |
+| `theme-rosepine` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-shadesofpurple` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-solarized` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-synthwave84` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-tokyo-night` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-vercel` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-vesper` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
+| `theme-zenburn` | ink, opentui | [theme roles](/terminal-study/#theming) | No new palette; review against Nord. |
 | `thinking-block` | opentui, ink | [existing Astro component](/components/browse/data-charts/#usage-thinking-block) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `time-picker` | opentui, ink | [existing Astro component](/components/browse/forms-workflows/#usage-time-picker) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |
 | `timer` | opentui, ink | [existing Astro component](/components/browse/interface/#usage-timer) | Preserve the Astro API and native behavior; this maps to the closest supported specimen. |

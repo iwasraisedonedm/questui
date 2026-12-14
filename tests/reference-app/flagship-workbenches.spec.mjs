@@ -162,7 +162,7 @@ test('the examples gallery opens a themed analytics workflow and links back to i
   await page.getByRole('link', { name: 'Analytics workspace', exact: true }).press('Enter');
   await expect(page).toHaveURL('/flagships/analytics/');
   await expect(page.locator('html')).toHaveAttribute('data-tui-theme', 'tokyo-night-dark');
-  await page.getByRole('combobox', { name: 'Site palette', exact: true }).selectOption('rose-pine-dawn');
+  await page.getByRole('combobox', { name: 'Color scheme', exact: true }).selectOption('rose-pine-dawn');
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
 
   const comparison = page.getByRole('region', { name: 'Session comparison', exact: true });

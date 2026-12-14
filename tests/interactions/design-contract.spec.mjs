@@ -143,7 +143,7 @@ test('the workbench applies nested themes and densities and demonstrates square 
       tokens.palettes[name].bg,
     );
     await expect(root).toHaveAttribute('data-tui-theme', name);
-    await expect(page.locator('html')).toHaveAttribute('data-tui-theme', 'tokyo-night-dark');
+    await expect(page.locator('html')).toHaveAttribute('data-tui-theme', tokens.defaultTheme);
     const colors = await root.evaluate((el) => {
       const style = getComputedStyle(el);
       const sample = document.createElement('span');

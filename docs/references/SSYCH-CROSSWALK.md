@@ -1,6 +1,6 @@
 # ssych reference coverage
 
-The [Instrument library](/instruments/) adapts the public ssych catalog as Astro, native HTML, Tailwind v4, and inline SVG. The canonical Tokyo Night palettes and 6 / 1.5 / 1 frame hierarchy remain authoritative. Controls work on caller-owned inputs or offline fixtures only.
+The [Instrument library](/instruments/) adapts the public ssych catalog as Astro, native HTML, Tailwind v4, and inline SVG. The canonical Nord palette and 6 / 1.5 / 1 frame hierarchy remain authoritative. Controls work on caller-owned inputs or offline fixtures only.
 
 ## Evidence and license boundary
 

@@ -28,7 +28,7 @@ pnpm build
 pnpm dev
 ```
 
-The no-write scaffold plan lists the files and local registry selectors. Review each install plan before running its matching `--apply` command. The default is Tokyo Night Night. Applying another preset affects the entire starter.
+The no-write scaffold plan lists the files and local registry selectors. Review each install plan before running its matching `--apply` command. The default is Nord. Applying another preset affects the entire starter.
 
 - `/`: service health, capacity, and local service settings.
 - `/incidents/`: recorded infrastructure incidents.

@@ -8,7 +8,7 @@ Define the shared visual tokens and terminal presentation rules used across the 
 
 ### Requirement: Shared theme tokens
 
-The theme SHALL expose semantic CSS and Tailwind v4 tokens, all variants of Tokyo Night, Catppuccin, and Rosé Pine, and all existing preset IDs. Tokyo Night Night SHALL be the default. Existing registry settings and consumer overrides SHALL be preserved.
+The theme SHALL expose semantic CSS and Tailwind v4 tokens, all variants of Nord, Arc, Tokyo Night, Catppuccin, Rosé Pine, Everforest, and Gruvbox, and all existing preset IDs. Nord Dark SHALL be the default. The default canvas, panel, and raised surfaces SHALL use distinct Nord Polar Night 0, Nord 1, and Nord 2 values. Existing registry settings and consumer overrides SHALL be preserved.
 
 #### Scenario: Consumer applies a supported theme
 
@@ -24,7 +24,7 @@ The theme SHALL expose semantic CSS and Tailwind v4 tokens, all variants of Toky
 #### Scenario: A project loads without a selected theme
 
 - **WHEN** there is no explicit preset or recorded project selection
-- **THEN** the stylesheet root, documentation and freshly scaffolded registry consumers render Tokyo Night Night
+- **THEN** the stylesheet root, documentation and freshly scaffolded registry consumers render Nord
 - **AND** explicitly selecting `dark` still uses its original palette
 
 #### Scenario: Reader sets a documentation palette

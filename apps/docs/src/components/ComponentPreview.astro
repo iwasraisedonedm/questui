@@ -10,8 +10,7 @@ interface Props {
 
 import { playgroundSlugs, type PlaygroundSlug } from '../lib/playground-examples';
 import { componentIndex } from '../lib/component-index';
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { defaultTheme } from '../lib/theme-options';
 const { name, slug, api, usage, description, wide = false } = Astro.props;
 const hasPlayground = playgroundSlugs.includes(slug as PlaygroundSlug);
 const component = componentIndex.find((entry) => entry.name === slug);
@@ -20,12 +19,7 @@ const sourceUrl = `/component-source/${slug}.astro.txt`;
 const usageImports = [...usage.matchAll(/<([A-Z][A-Za-z0-9]*)\b/g)]
   .map((match) => match[1])
   .filter((exportName, index, names) => names.indexOf(exportName) === index && componentIndex.some((entry) => entry.exportName === exportName));
-const usageSource = `---\nimport { ${usageImports.length ? usageImports.join(', ') : component.exportName} } from 'questui';\nimport 'questui/styles.css';\n---\n\n${usage}`;
-const capturePath = resolve(process.cwd(), 'public/screenshots/components', `${slug}.png`);
-const capture = existsSync(capturePath) ? readFileSync(capturePath) : undefined;
-const hasDimensions = capture && capture.length >= 24 && capture.toString('ascii', 12, 16) === 'IHDR';
-const width = hasDimensions ? capture.readUInt32BE(16) : undefined;
-const height = hasDimensions ? capture.readUInt32BE(20) : undefined;
+const usageSource = `---\nimport { ${usageImports.length ? usageImports.join(', ') : component.exportName} } from 'questui';\nimport 'questui/styles.css';\n---\n\n<div data-tui-theme="${defaultTheme}">\n${usage}\n</div>`;
 ---
 
 <article id={`component-${slug}`} class:list={['flex min-w-0 flex-col border border-terminal-line bg-terminal-bg', wide && 'col-span-full']} data-component-entry={slug}>
@@ -40,7 +34,6 @@ const height = hasDimensions ? capture.readUInt32BE(20) : undefined;
   </figure>
   <div class="mt-auto border-t border-terminal-line px-5 py-4">
     <p class="min-h-10 text-xs leading-5 text-terminal-muted">{description}</p>
-    {capture && <img class="mt-3 block max-h-48 w-full border border-terminal-line object-contain object-left-top" src={`/screenshots/components/${slug}.png`} alt={`${name} component in its documented dark-theme preview state`} loading="lazy" decoding="async" {width} {height} />}
     <div class="mt-3 flex flex-wrap gap-4 text-xs">
       <a class="text-terminal-accent underline" href={`#api-${slug}`}>API</a>
       <a class="text-terminal-accent underline" href={`#usage-${slug}`}>Usage</a>
@@ -68,6 +61,17 @@ const height = hasDimensions ? capture.readUInt32BE(20) : undefined;
 </article>
 
 <script>
+  const syncUsageTheme = () => {
+    const theme = document.documentElement.dataset.tuiTheme;
+    if (!theme) return;
+    for (const code of document.querySelectorAll<HTMLElement>('[id^="usage-code-"] code')) {
+      code.textContent = code.textContent?.replace(/data-tui-theme="[^"]+"/, `data-tui-theme="${theme}"`) ?? '';
+    }
+  };
+
+  document.addEventListener('tui-site-palette-change', syncUsageTheme);
+  syncUsageTheme();
+
   const loadSource = async (details: HTMLDetailsElement) => {
     if (details.dataset.sourceLoaded) return details.querySelector('pre code')?.textContent ?? '';
     const response = await fetch(details.dataset.sourceUrl!);
@@ -110,7 +114,12 @@ const height = hasDimensions ? capture.readUInt32BE(20) : undefined;
       }
       if (!code) return;
       try {
-        await navigator.clipboard.writeText(code.textContent ?? '');
+        const snippet = code.textContent ?? '';
+        const selectedTheme = document.documentElement.dataset.tuiTheme;
+        const output = button.dataset.copyCode?.startsWith('usage-code-') && selectedTheme
+          ? snippet.replace(/data-tui-theme="[^"]+"/, `data-tui-theme="${selectedTheme}"`)
+          : snippet;
+        await navigator.clipboard.writeText(output);
         status.textContent = 'Code copied.';
       } catch {
         const range = document.createRange();

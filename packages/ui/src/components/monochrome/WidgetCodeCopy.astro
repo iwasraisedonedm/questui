@@ -4,7 +4,7 @@ interface Props {
 }
 
 const { id } = Astro.props;
-const code = `import WidgetDiagram from "questui/components/monochrome/WidgetDiagram.astro";\n\n<WidgetDiagram id={${id}} />\n`;
+const code = `import WidgetDiagram from "questui/components/monochrome/WidgetDiagram.astro";\nimport "questui/styles.css";\n\n<div data-tui-theme="__ACTIVE_THEME__">\n  <WidgetDiagram id={${id}} />\n</div>\n`;
 ---
 
 <span class="widget-code-copy">
@@ -30,8 +30,10 @@ const code = `import WidgetDiagram from "questui/components/monochrome/WidgetDia
 
     const status = button.nextElementSibling;
     const fallback = button.parentElement?.querySelector<HTMLTextAreaElement>(".widget-copy-fallback");
-    const text = button.dataset.copyText;
-    if (!text) return;
+    const source = button.dataset.copyText;
+    if (!source) return;
+    const theme = document.documentElement.dataset.tuiTheme ?? "nord";
+    const text = source.replace("__ACTIVE_THEME__", theme);
 
     let copied = false;
     try {
