@@ -1,0 +1,87 @@
+---
+interface Props {
+  variant?: 'matrix' | 'scorecard';
+}
+const { variant = 'matrix' } = Astro.props;
+const rows = [
+  ['Role based access', 'Included', 'Included', 'Included'],
+  ['Audit history', '7 days', '30 days', 'Unlimited'],
+  ['Custom themes', '—', 'Included', 'Included'],
+  ['Support', 'Community', 'Business hours', '24 / 7'],
+];
+---
+
+<section class="tui-widget" aria-label="Plan feature comparison">
+  <header class="tui-widget-header">
+    <strong
+      >{
+        variant === 'matrix' ? 'PLAN COMPARISON' : 'CAPABILITY SCORECARD'
+      }</strong
+    >
+  </header>
+  {
+    variant === 'matrix' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">Feature availability by plan</caption>
+            <thead>
+              <tr class="border-b border-terminal-line">
+                <>
+                  <th scope="col" class="p-2">
+                    Feature
+                  </th>
+                  <th scope="col" class="p-2">
+                    Basic
+                  </th>
+                  <th scope="col" class="p-2">
+                    Team
+                  </th>
+                  <th scope="col" class="p-2">
+                    Scale
+                  </th>
+                </>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr class="border-b border-terminal-line last:border-0">
+                  {row.map((cell, index) =>
+                    index === 0 ? (
+                      <th scope="row" class="p-2">
+                        {cell}
+                      </th>
+                    ) : (
+                      <td class="p-2">{cell}</td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ul class="m-0 list-none p-3">
+        {[
+          ['Identity controls', 92],
+          ['Audit coverage', 78],
+          ['Workflow fit', 86],
+        ].map(([label, value]) => (
+          <li class="grid grid-cols-[minmax(0,1fr)_3rem] gap-2 border-b border-terminal-line py-2 last:border-0">
+            <span>{label}</span>
+            <strong class="text-right">{value}%</strong>
+            <progress
+              aria-label={String(label)}
+              class="col-span-2 w-full"
+              value={Number(value)}
+              max="100"
+            >
+              {value}%
+            </progress>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</section>

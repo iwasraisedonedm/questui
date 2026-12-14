@@ -1,0 +1,59 @@
+---
+interface Props {
+  variant?: 'delivery' | 'support';
+}
+const { variant = 'delivery' } = Astro.props;
+const lanes =
+  variant === 'delivery'
+    ? [
+        { name: 'READY', items: ['Refresh API docs', 'Add retry visibility'] },
+        { name: 'IN PROGRESS', items: ['Deploy edge worker'] },
+        { name: 'REVIEW', items: ['Update status feed'] },
+      ]
+    : [
+        { name: 'NEW', items: ['Cannot export report', 'Invite link expired'] },
+        { name: 'ASSIGNED', items: ['Role change request'] },
+        { name: 'RESOLVED', items: ['Sync delay / closed'] },
+      ];
+---
+
+<section
+  class="tui-widget"
+  aria-label={variant === 'delivery' ? 'Delivery board' : 'Support queue'}
+>
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong
+      >{
+        variant === 'delivery' ? 'DELIVERY / SPRINT 18' : 'SUPPORT / OPEN QUEUE'
+      }</strong
+    ><span class="text-terminal-muted"
+      >{lanes.reduce((count, lane) => count + lane.items.length, 0)} ITEMS</span
+    >
+  </header>
+  <div class="grid min-w-0 grid-cols-1 md:grid-cols-3">
+    {
+      lanes.map((lane) => (
+        <section
+          class="min-w-0 border-b border-terminal-line p-2 md:border-e md:last:border-e-0"
+          aria-label={lane.name}
+        >
+          <>
+            <h2 class="m-0 mb-2 text-xs text-terminal-accent">
+              {lane.name} / {lane.items.length}
+            </h2>
+            <ul class="m-0 list-none p-0">
+              {lane.items.map((item, index) => (
+                <li class="tui-frame mb-2 p-2">
+                  <strong class="block text-xs">{item}</strong>
+                  <span class="text-xs text-terminal-muted">
+                    {index ? 'OPS · P2' : 'PLATFORM · P1'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        </section>
+      ))
+    }
+  </div>
+</section>

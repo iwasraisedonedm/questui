@@ -1,12 +1,11 @@
-/** First-wave block patterns. References guide composition; all examples are original Astro. */
-/** @type {Array<[string, string, string, string, string[], [string, string]]>} */
+/** Copyable Astro page compositions shown in one compact atlas. */
 const entries = [
   [
     'application-shell',
     'Application shell',
     'A compact app frame with clear route, identity, and working area.',
     'ApplicationShell',
-    ['Tuile', 'WebTUI'],
+    1,
     ['split', 'terminal'],
   ],
   [
@@ -14,7 +13,7 @@ const entries = [
     'Navigation index',
     'Route groups that keep the active destination visible.',
     'NavigationIndex',
-    ['Textfox', 'Chánh Đại'],
+    1,
     ['sidebar', 'rail'],
   ],
   [
@@ -22,7 +21,7 @@ const entries = [
     'Command console',
     'Documented actions with explicit shortcuts and no hidden execution.',
     'CommandConsole',
-    ['TermCN', 'Charm Bubbles'],
+    1,
     ['history', 'palette'],
   ],
   [
@@ -30,7 +29,7 @@ const entries = [
     'Split inspector',
     'A selected record beside its contextual detail.',
     'SplitInspector',
-    ['Tuile', 'Textual'],
+    1,
     ['records', 'diagnostics'],
   ],
   [
@@ -38,7 +37,7 @@ const entries = [
     'Status dashboard',
     'Current service state with readable evidence and trend context.',
     'StatusDashboard',
-    ['TermCN', 'Pixel UI'],
+    1,
     ['metrics', 'signals'],
   ],
   [
@@ -46,7 +45,7 @@ const entries = [
     'Data table',
     'Dense records with stable columns and row-level state.',
     'DataTable',
-    ['Textual', 'tui-rs'],
+    1,
     ['operations', 'comparison'],
   ],
   [
@@ -54,7 +53,7 @@ const entries = [
     'File navigator',
     'Local files presented as either a hierarchy or recent work.',
     'FileNavigator',
-    ['Textual', 'Bubble Tea'],
+    1,
     ['tree', 'recent'],
   ],
   [
@@ -62,7 +61,7 @@ const entries = [
     'Setup flow',
     'Progressive setup with current step, requirements, and completion state.',
     'SetupFlow',
-    ['Bubble Tea', 'PromptUI'],
+    1,
     ['steps', 'checklist'],
   ],
   [
@@ -70,7 +69,7 @@ const entries = [
     'Task checklist',
     'A scannable set of tasks with ownership and completion state.',
     'TaskChecklist',
-    ['tui-rs', 'Charm Bubbles'],
+    1,
     ['grouped', 'owners'],
   ],
   [
@@ -78,7 +77,7 @@ const entries = [
     'Activity timeline',
     'Ordered events with time, actor, and meaningful outcome.',
     'ActivityTimeline',
-    ['Textfox', 'TermCN'],
+    1,
     ['chronological', 'grouped'],
   ],
   [
@@ -86,7 +85,7 @@ const entries = [
     'Conversation thread',
     'A readable exchange that distinguishes people, agents, and tool output.',
     'ConversationThread',
-    ['TermCN', 'Bubble Tea'],
+    1,
     ['support', 'agent'],
   ],
   [
@@ -94,7 +93,7 @@ const entries = [
     'Change review',
     'A review surface that pairs exact changes with a decision checklist.',
     'ChangeReview',
-    ['Textual', 'Pixel UI'],
+    1,
     ['diff', 'release'],
   ],
   [
@@ -102,7 +101,7 @@ const entries = [
     'Access review',
     'A review queue that exposes identity, scope, and decision status.',
     'AccessReview',
-    ['UIAble', 'TUIMorphic'],
+    1,
     ['roles', 'approvals'],
   ],
   [
@@ -110,7 +109,7 @@ const entries = [
     'Settings panel',
     'A settings form with explicit save context and grouped fields.',
     'SettingsPanel',
-    ['UIAble', 'TUIMorphic'],
+    1,
     ['profile', 'workspace'],
   ],
   [
@@ -118,18 +117,138 @@ const entries = [
     'Analytics panel',
     'A compact data story with chart, legend, and exact values.',
     'AnalyticsPanel',
-    ['TermCN', 'Pixel UI'],
+    1,
     ['trend', 'distribution'],
+  ],
+  [
+    'product-landing',
+    'Product landing',
+    'A product introduction with a focused message and useful next steps.',
+    'ProductLanding',
+    2,
+    ['split', 'terminal'],
+  ],
+  [
+    'pricing-table',
+    'Pricing table',
+    'Plan comparison or current usage in a compact billing surface.',
+    'PricingTable',
+    2,
+    ['plans', 'usage'],
+  ],
+  [
+    'feature-comparison',
+    'Feature comparison',
+    'Feature availability and capability scores with clear labels.',
+    'FeatureComparison',
+    2,
+    ['matrix', 'scorecard'],
+  ],
+  [
+    'kanban-board',
+    'Kanban board',
+    'Work grouped by stage for delivery or support operations.',
+    'KanbanBoard',
+    2,
+    ['delivery', 'support'],
+  ],
+  [
+    'schedule-board',
+    'Schedule board',
+    'Shared time commitments as a weekly grid or chronological agenda.',
+    'ScheduleBoard',
+    2,
+    ['week', 'agenda'],
+  ],
+  [
+    'search-results',
+    'Search results',
+    'A labeled search field with focused document or people results.',
+    'SearchResults',
+    2,
+    ['documents', 'people'],
+  ],
+  [
+    'notification-center',
+    'Notification center',
+    'Actionable updates as an inbox or a compact digest.',
+    'NotificationCenter',
+    2,
+    ['inbox', 'digest'],
+  ],
+  [
+    'record-detail',
+    'Record detail',
+    'A focused incident or customer summary with supporting metadata.',
+    'RecordDetail',
+    2,
+    ['incident', 'customer'],
+  ],
+  [
+    'team-directory',
+    'Team directory',
+    'People and availability as a compact roster or profile grid.',
+    'TeamDirectory',
+    2,
+    ['grid', 'roster'],
+  ],
+  [
+    'empty-state',
+    'Empty state',
+    'Helpful next steps for no results or a new workspace.',
+    'EmptyState',
+    2,
+    ['no-results', 'first-run'],
+  ],
+  [
+    'system-notice',
+    'System notice',
+    'Clear route failure or maintenance information with a safe next step.',
+    'SystemNotice',
+    2,
+    ['not-found', 'maintenance'],
+  ],
+  [
+    'article-reader',
+    'Article reader',
+    'Long-form guidance or release notes with section navigation.',
+    'ArticleReader',
+    2,
+    ['guide', 'release-notes'],
+  ],
+  [
+    'order-flow',
+    'Order flow',
+    'A transparent cart review or recorded order summary.',
+    'OrderFlow',
+    2,
+    ['cart', 'confirmation'],
+  ],
+  [
+    'support-center',
+    'Support center',
+    'Self-service topic discovery or a labeled request form.',
+    'SupportCenter',
+    2,
+    ['topics', 'contact'],
+  ],
+  [
+    'media-gallery',
+    'Media gallery',
+    'A compact asset index or a detailed asset record with inline SVG.',
+    'MediaGallery',
+    2,
+    ['grid', 'asset-detail'],
   ],
 ];
 
-/** @type {Array<{slug:string,title:string,description:string,component:string,references:string[],variants:Array<{id:string,label:string,usage:string}>}>} */
-export const blockAtlas = entries.map(([slug, title, description, component, references, variants]) => ({
+/** @type {Array<{slug:string,title:string,description:string,component:string,wave:number,variants:Array<{id:string,label:string,usage:string}>}>} */
+export const blockAtlas = entries.map(([slug, title, description, component, wave, variants]) => ({
   slug,
   title,
   description,
   component,
-  references,
+  wave,
   variants: variants.map((id) => ({
     id,
     label: id.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
@@ -137,6 +256,11 @@ export const blockAtlas = entries.map(([slug, title, description, component, ref
   })),
 }));
 
-if (blockAtlas.length !== 15 || blockAtlas.some(({ variants }) => variants.length !== 2)) {
-  throw new Error('The first block atlas wave must contain 15 types and two variants per type.');
+if (
+  blockAtlas.length !== 30 ||
+  blockAtlas.some(({ variants }) => variants.length !== 2) ||
+  blockAtlas.filter(({ wave }) => wave === 1).length !== 15 ||
+  blockAtlas.filter(({ wave }) => wave === 2).length !== 15
+) {
+  throw new Error('The block atlas must contain two waves of 15 types with two variants per type.');
 }

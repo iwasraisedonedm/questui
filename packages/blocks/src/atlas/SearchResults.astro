@@ -1,0 +1,58 @@
+---
+interface Props {
+  variant?: 'documents' | 'people';
+}
+const { variant = 'documents' } = Astro.props;
+const documents = [
+  [
+    'Runbook: queue recovery',
+    'Operations / Runbooks',
+    'Updated 14 minutes ago',
+  ],
+  ['API latency review', 'Reliability / Reports', 'Updated yesterday'],
+  ['Release checklist', 'Platform / Procedures', 'Updated 2 days ago'],
+];
+const people = [
+  ['Mara Chen', 'Platform engineering', 'On call · UTC−7'],
+  ['Ibrahim Adeyemi', 'Service operations', 'Available · UTC+1'],
+  ['June Park', 'Customer support', 'In a meeting · UTC+9'],
+];
+const results = variant === 'documents' ? documents : people;
+---
+
+<section
+  class="tui-widget"
+  aria-label={variant === 'documents'
+    ? 'Document search results'
+    : 'People search results'}
+>
+  <header class="tui-widget-header">
+    <strong>SEARCH / {variant === 'documents' ? 'DOCUMENTS' : 'PEOPLE'}</strong>
+  </header>
+  <form role="search" class="flex gap-2 border-b border-terminal-line p-2">
+    <label class="flex min-w-0 flex-1 items-center gap-2"
+      ><span class="sr-only">Search {variant}</span><input
+        name="q"
+        type="search"
+        value={variant === 'documents' ? 'queue recovery' : 'team'}
+        class="min-w-0 flex-1"
+      /></label
+    ><button class="tui-action-button" type="submit">Search</button>
+  </form>
+  <p class="px-2 text-xs text-terminal-muted">
+    3 results · sorted by relevance
+  </p><ul class="m-0 list-none p-2">
+    {
+      results.map((result) => (
+        <li class="border-t border-terminal-line py-2">
+          <>
+            <strong class="font-semibold">{result[0]}</strong>
+            <p class="m-0 text-xs text-terminal-muted">
+              {result[1]} · {result[2]}
+            </p>
+          </>
+        </li>
+      ))
+    }
+  </ul>
+</section>

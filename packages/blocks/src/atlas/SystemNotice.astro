@@ -1,0 +1,52 @@
+---
+interface Props {
+  variant?: 'not-found' | 'maintenance';
+}
+const { variant = 'not-found' } = Astro.props;
+---
+
+<section
+  class="tui-widget"
+  aria-label={variant === 'not-found'
+    ? 'Page not found'
+    : 'Scheduled maintenance notice'}
+>
+  <header class="tui-widget-header">
+    <strong
+      >{
+        variant === 'not-found' ? 'ROUTE / NOT FOUND' : 'SYSTEM / MAINTENANCE'
+      }</strong
+    >
+  </header>
+  <div class="grid gap-3 p-4 md:grid-cols-[7rem_minmax(0,1fr)]">
+    <p aria-hidden="true" class="m-0 text-2xl font-bold text-terminal-accent">
+      {variant === 'not-found' ? '404' : 'PAUSE'}
+    </p><div class="tui-flow">
+      <h2 class="m-0 text-base">
+        {
+          variant === 'not-found'
+            ? 'This route is not available.'
+            : 'A short maintenance window is in progress.'
+        }
+      </h2><p class="m-0 text-sm text-terminal-muted">
+        {
+          variant === 'not-found'
+            ? 'The address may have changed or the page may have been removed.'
+            : 'Read-only views remain available. Changes will resume after the scheduled work is complete.'
+        }
+      </p><p class="m-0 text-xs text-terminal-muted">
+        {
+          variant === 'not-found'
+            ? 'REFERENCE: ROUTE-404'
+            : 'WINDOW: 02:00–02:30 UTC · STATUS: IN PROGRESS'
+        }
+      </p><a class="underline" href="/"
+        >{
+          variant === 'not-found'
+            ? 'Return to the start page'
+            : 'View service status'
+        }</a
+      >
+    </div>
+  </div>
+</section>
