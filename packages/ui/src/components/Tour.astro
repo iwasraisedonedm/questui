@@ -6,7 +6,7 @@ const {label,steps,class:className,...attributes}=Astro.props;
 <tui-tour class="tui-catalog-control"><section {...attributes} aria-label={label} class:list={['tui-catalog-frame',className]}>
   <strong>{label}</strong>
   <p data-tour-status role="status" hidden>Step 1 of {steps.length}</p>
-  <ol class="tui-catalog-list">{steps.map(step=><li data-tour-step tabindex="-1"><strong>{step.title}</strong><p>{step.description}</p>{step.href&&<a href={step.href}>{step.linkLabel??'Open related section'}</a>}</li>)}</ol>
+  <ol class="tui-catalog-list">{steps.map(step=><li data-tour-step tabindex="-1" aria-label={`${step.title}. ${step.description}`}><strong>{step.title}</strong><p>{step.description}</p>{step.href&&<a href={step.href}>{step.linkLabel??'Open related section'}</a>}</li>)}</ol>
   <div class="tui-catalog-actions" data-tour-actions hidden><button type="button" data-tour-back data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-control-line bg-terminal-panel text-terminal-fg hover:bg-terminal-raised tui-size-sm px-2.5 text-xs">Back</button><button type="button" data-tour-next data-button-size="sm" class="inline-flex items-center justify-center gap-2 border font-semibold tracking-tight tui-action-contract disabled:pointer-events-none border-terminal-accent bg-terminal-accent text-terminal-bg hover:brightness-110 tui-size-sm px-2.5 text-xs">Next</button></div>
 </section></tui-tour>
 <script>

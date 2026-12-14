@@ -104,3 +104,20 @@ test('Escape closes a focused tooltip inside a disclosure before closing the dis
   await expect(popover).not.toHaveAttribute('open', '');
   await expect(popover.locator('summary')).toBeFocused();
 });
+
+test('focusable scroll views and guided steps have accessible names', async ({ page }) => {
+  const view = await openComponentFamily(page, 'view');
+  const viewport = view.getByRole('region', { name: 'Night shift operations log' });
+  await expect(viewport).toBeVisible();
+  await viewport.focus();
+  await expect(viewport).toBeFocused();
+
+  const tour = await openComponentFamily(page, 'tour');
+  const first = tour.getByRole('listitem', { name: 'Select a run. Start in the service queue.' });
+  const second = tour.getByRole('listitem', { name: 'Open evidence. Compare the output and recorded checks.' });
+  await expect(first).toBeVisible();
+  await tour.getByRole('button', { name: 'Next' }).click();
+  await expect(second).toBeVisible();
+  await expect(second).toBeFocused();
+  await expect(tour.getByRole('status')).toHaveText('Step 2 of 3');
+});
