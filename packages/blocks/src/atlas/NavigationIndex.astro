@@ -1,0 +1,11 @@
+---
+interface Props { variant?: 'sidebar' | 'rail'; }
+const { variant = 'sidebar' } = Astro.props;
+const links = [{ name: 'Overview', href: '/workspace/overview/', note: 'Workspace summary' }, { name: 'Projects', href: '/workspace/projects/', note: '12 active' }, { name: 'Activity', href: '/workspace/activity/', note: 'Latest changes' }, { name: 'Settings', href: '/workspace/settings/', note: 'Preferences' }];
+---
+<nav class="tui-widget" aria-label="Project sections">
+  <div class="tui-widget-header flex items-center justify-between"><strong>{variant === 'sidebar' ? 'SECTIONS' : 'PROJECT / NAVIGATION'}</strong><span class="text-terminal-muted">04</span></div>
+  <ul class:list={[variant === 'sidebar' ? 'tui-flow p-2' : 'grid gap-0 sm:grid-cols-2']}>
+    {links.map((item, index) => <li class="min-w-0 border-b border-terminal-line p-2 last:border-b-0"><a href={item.href} aria-current={index === 0 ? 'page' : undefined} class="underline">{item.name}</a>{variant === 'sidebar' && <p class="m-0 mt-1 text-xs text-terminal-muted">{item.note}</p>}</li>)}
+  </ul>
+</nav>

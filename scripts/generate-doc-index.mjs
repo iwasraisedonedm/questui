@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { blockAtlas } from '../packages/blocks/src/atlas/catalog.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const index = [
@@ -13,6 +14,7 @@ const index = [
   '- [Framework overview](/)',
   '- [Design system](/design-system/)',
   '- [Component directory](/components/browse/)',
+  '- [Astro block atlas](/blocks/)',
   '- [Pixel UI studies](/pixel-ui/)',
   '- [Monochrome diagram atlas](/widgets/monochrome-atlas/)',
   '- [Installation and usage](https://github.com/iwasraisedonedm/quesTUI#readme)',
@@ -29,4 +31,12 @@ mkdirSync(sourceDirectory, { recursive: true });
 for (const [, slug, exportName] of componentIndex.matchAll(/\{ name: '([^']+)', exportName: '(\w+)' \}/g)) {
   const source = readFileSync(resolve(root, `packages/ui/src/components/${exportName}.astro`), 'utf8');
   writeFileSync(resolve(sourceDirectory, `${slug}.astro.txt`), source);
+}
+
+const blockSourceDirectory = resolve(root, 'apps/docs/public/block-source');
+rmSync(blockSourceDirectory, { recursive: true, force: true });
+mkdirSync(blockSourceDirectory, { recursive: true });
+for (const block of blockAtlas) {
+  const source = readFileSync(resolve(root, `packages/blocks/src/atlas/${block.component}.astro`), 'utf8');
+  writeFileSync(resolve(blockSourceDirectory, `${block.slug}.astro.txt`), source);
 }

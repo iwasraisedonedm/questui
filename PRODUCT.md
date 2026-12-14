@@ -21,7 +21,7 @@ The documentation site is both the product guide and the live reference catalog.
 
 ## Scope
 
-The product includes the `questui` Astro package, its tokens and themes, documentation and examples, and the scripts that validate those public contracts. Astro and Tailwind CSS v4 are the supported integration path.
+The product includes the `questui` Astro package, its tokens and themes, documentation and examples, a copyable Astro block atlas, and the scripts that validate those public contracts. Astro and Tailwind CSS v4 are the supported integration path.
 
 The visual identity is defined by [CONCEPT.md](CONCEPT.md) and implemented by [design/DESIGN.md](design/DESIGN.md). Token ownership and generation are documented in [design/TOKENS.md](design/TOKENS.md) and the generated [token reference](designtoken.md).
 

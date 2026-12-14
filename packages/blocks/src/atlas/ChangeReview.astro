@@ -1,0 +1,9 @@
+---
+interface Props { variant?: 'diff' | 'release'; }
+const { variant = 'diff' } = Astro.props;
+const checks = ['Migrations documented', 'Consumer build verified', 'Rollback path recorded'];
+---
+<section class="tui-widget" aria-label={variant === 'diff' ? 'Change review' : 'Release review'}>
+  <header class="tui-widget-header flex flex-wrap justify-between gap-2"><strong>{variant === 'diff' ? 'CHANGESET / #2841' : 'RELEASE / 2.9.0'}</strong><span class="text-xs text-terminal-muted">{variant === 'diff' ? '3 FILES · 1 REVIEW' : 'GATE 02 OF 03'}</span></header>
+  {variant === 'diff' ? <div class="tui-flow p-3"><p class="m-0 text-xs text-terminal-muted">packages/ui/src/theme.css</p><pre class="m-0 overflow-x-auto border border-terminal-line p-2 text-xs"><code><span class="text-terminal-muted">@@ semantic palette @@</span>{'\n'}<del class="text-terminal-muted">- --tui-accent: old-value;</del>{'\n'}<ins class="text-terminal-accent">+ --tui-accent: var(--tui-nord-8);</ins></code></pre><p class="m-0 text-xs text-terminal-muted">Change excerpt is illustrative. Review source before applying.</p></div> : <div class="tui-flow p-3"><h3 class="tui-type-heading">Release readiness</h3><ul class="tui-flow">{checks.map((check, index) => <li class="flex gap-2"><span aria-hidden="true" class="text-terminal-accent">{index < 2 ? '✓' : '○'}</span>{check}</li>)}</ul><p class="m-0 text-xs text-terminal-muted">Promotion remains an explicit release owner decision.</p></div>}
+</section>

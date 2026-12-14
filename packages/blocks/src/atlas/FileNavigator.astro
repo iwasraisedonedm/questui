@@ -1,0 +1,9 @@
+---
+interface Props { variant?: 'tree' | 'recent'; }
+const { variant = 'tree' } = Astro.props;
+const recent = [{ label: 'README.md', note: 'docs · edited 4m ago' }, { label: 'tokens.css', note: 'styles · edited 18m ago' }, { label: 'Button.astro', note: 'components · edited yesterday' }];
+---
+<section class="tui-widget" aria-label="Local file navigator">
+  <header class="tui-widget-header flex justify-between"><strong>{variant === 'tree' ? 'PROJECT FILES' : 'RECENT FILES'}</strong><span class="text-xs text-terminal-muted">LOCAL</span></header>
+  {variant === 'tree' ? <nav aria-label="Project files" class="tui-flow p-2"><ul class="tui-flow"><li><details open><summary>src/</summary><ul class="ms-4 mt-2 tui-flow"><li><details open><summary>components/</summary><ul class="ms-4 mt-2 tui-flow"><li><a href="#file-button">Button.astro</a></li><li><a href="#file-dialog">Dialog.astro</a></li></ul></details></li><li><a href="#file-styles">styles.css</a></li></ul></details></li><li><a href="#file-readme">README.md</a></li></ul></nav> : <ul class="m-0 list-none p-2">{recent.map((file) => <li class="border-b border-terminal-line py-2 last:border-0"><a href={`#file-${file.label.toLowerCase().replace('.','-')}`} class="underline">{file.label}</a><p class="m-0 mt-1 text-xs text-terminal-muted">{file.note}</p></li>)}</ul>}
+</section>

@@ -1,0 +1,13 @@
+---
+interface Props { variant?: 'profile' | 'workspace'; }
+const { variant = 'profile' } = Astro.props;
+---
+<section class="tui-widget" aria-labelledby={`settings-panel-title-${variant}`}>
+  <header class="tui-widget-header flex justify-between gap-2"><h3 id={`settings-panel-title-${variant}`} class="tui-type-heading">{variant === 'profile' ? 'Profile preferences' : 'Workspace defaults'}</h3><span class="text-xs text-terminal-muted">LOCAL PREVIEW</span></header>
+  <form method="get" class="tui-flow p-3">
+    <label class="tui-flow"><span class="tui-type-label">{variant === 'profile' ? 'Display name' : 'Default region'}</span><input class="tui-control" name={variant === 'profile' ? 'display-name' : 'region'} value={variant === 'profile' ? 'Alex Morgan' : 'us-east'} /></label>
+    <label class="tui-flow"><span class="tui-type-label">{variant === 'profile' ? 'Email updates' : 'Retention window'}</span><select class="tui-control" name={variant === 'profile' ? 'updates' : 'retention'}><option>{variant === 'profile' ? 'Weekly summary' : '30 days'}</option><option>{variant === 'profile' ? 'Critical only' : '90 days'}</option></select></label>
+    <p class="m-0 text-xs text-terminal-muted">The host application owns persistence, validation, and authorization.</p>
+    <button class="tui-action-button tui-action-button--secondary w-fit" type="submit">Preview values</button>
+  </form>
+</section>
