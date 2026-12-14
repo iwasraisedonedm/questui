@@ -480,6 +480,126 @@ const entries = [
     4,
     ['monthly', 'allocation'],
   ],
+  [
+    'environment-comparison',
+    'Environment comparison',
+    'Compare configuration across development, staging, and production.',
+    'EnvironmentComparison',
+    5,
+    ['matrix', 'changes'],
+  ],
+  [
+    'secrets-manager',
+    'Secrets manager',
+    'Review secret ownership, age, and planned rotation without exposing values.',
+    'SecretsManager',
+    5,
+    ['inventory', 'rotation'],
+  ],
+  [
+    'backup-recovery',
+    'Backup and recovery',
+    'Inspect restore points and recovery objectives for critical systems.',
+    'BackupRecovery',
+    5,
+    ['restore-points', 'drill'],
+  ],
+  [
+    'migration-planner',
+    'Migration planner',
+    'Plan system moves by wave, dependency, and readiness state.',
+    'MigrationPlanner',
+    5,
+    ['waves', 'dependencies'],
+  ],
+  [
+    'compliance-evidence',
+    'Compliance evidence',
+    'Map control requirements to collected evidence and review dates.',
+    'ComplianceEvidence',
+    5,
+    ['controls', 'evidence'],
+  ],
+  [
+    'vulnerability-triage',
+    'Vulnerability triage',
+    'Prioritize affected packages, exposure, and accountable teams.',
+    'VulnerabilityTriage',
+    5,
+    ['queue', 'packages'],
+  ],
+  [
+    'identity-providers',
+    'Identity providers',
+    'Review SSO and provisioning connections with clear sync state.',
+    'IdentityProviders',
+    5,
+    ['providers', 'provisioning'],
+  ],
+  [
+    'webhook-monitor',
+    'Webhook monitor',
+    'Inspect endpoint health and recent delivery attempts.',
+    'WebhookMonitor',
+    5,
+    ['endpoints', 'deliveries'],
+  ],
+  [
+    'queue-monitor',
+    'Queue monitor',
+    'Track queue depth, worker capacity, and delayed jobs.',
+    'QueueMonitor',
+    5,
+    ['queues', 'workers'],
+  ],
+  [
+    'cache-inspector',
+    'Cache inspector',
+    'Review cache namespaces, hit rates, and recent invalidations.',
+    'CacheInspector',
+    5,
+    ['namespaces', 'activity'],
+  ],
+  [
+    'rollout-planner',
+    'Rollout planner',
+    'Stage a release by cohort with explicit gates and rollback signals.',
+    'RolloutPlanner',
+    5,
+    ['cohorts', 'gates'],
+  ],
+  [
+    'incident-handoff',
+    'Incident handoff',
+    'Pass current ownership, open questions, and next actions between shifts.',
+    'IncidentHandoff',
+    5,
+    ['briefing', 'checklist'],
+  ],
+  [
+    'release-readiness',
+    'Release readiness',
+    'Summarize launch checks, remaining decisions, and release ownership.',
+    'ReleaseReadiness',
+    5,
+    ['checklist', 'summary'],
+  ],
+  [
+    'retention-policy',
+    'Retention policy',
+    'Compare data retention rules by record type and lifecycle stage.',
+    'RetentionPolicy',
+    5,
+    ['policies', 'lifecycle'],
+  ],
+  [
+    'certificate-inventory',
+    'Certificate inventory',
+    'Find expiring TLS certificates, their owners, and affected hosts.',
+    'CertificateInventory',
+    5,
+    ['expirations', 'coverage'],
+  ],
 ];
 
 /** @type {Array<{slug:string,title:string,description:string,component:string,wave:number,variants:Array<{id:string,label:string,usage:string}>}>} */
@@ -497,12 +617,13 @@ export const blockAtlas = entries.map(([slug, title, description, component, wav
 }));
 
 if (
-  blockAtlas.length !== 60 ||
+  blockAtlas.length !== 75 ||
   blockAtlas.some(({ variants }) => variants.length !== 2) ||
   blockAtlas.filter(({ wave }) => wave === 1).length !== 15 ||
   blockAtlas.filter(({ wave }) => wave === 2).length !== 15 ||
   blockAtlas.filter(({ wave }) => wave === 3).length !== 15 ||
-  blockAtlas.filter(({ wave }) => wave === 4).length !== 15
+  blockAtlas.filter(({ wave }) => wave === 4).length !== 15 ||
+  blockAtlas.filter(({ wave }) => wave === 5).length !== 15
 ) {
-  throw new Error('The block atlas must contain four waves of 15 types with two variants per type.');
+  throw new Error('The block atlas must contain five waves of 15 types with two variants per type.');
 }

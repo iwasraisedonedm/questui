@@ -1,0 +1,74 @@
+---
+interface Props {
+  variant?: 'queues' | 'workers';
+}
+const { variant = 'queues' } = Astro.props;
+const queues = [
+  ['email-outbound', '1,284', '06 s', 'Normal'],
+  ['thumbnail-render', '86', '42 s', 'Delayed'],
+  ['billing-events', '12', '02 s', 'Normal'],
+];
+---
+
+<section class="tui-widget" aria-label="Queue monitoring example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>JOBS / QUEUE HEALTH</strong><span class="text-terminal-muted"
+      >3 QUEUES · SAMPLE</span>
+  </header>
+  {
+    variant === 'queues' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Queue depth, oldest job age, and state
+            </caption>
+            <thead>
+              <tr>
+                {['QUEUE', 'DEPTH', 'OLDEST', 'STATE'].map((h) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {queues.map(([name, depth, age, state]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {name}
+                  </th>
+                  <td class="border-b border-terminal-line p-2 tabular-nums">
+                    {depth}
+                  </td>
+                  <td class="border-b border-terminal-line p-2">{age}</td>
+                  <td class="border-b border-terminal-line p-2">{state}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ul class="m-0 list-none p-2">
+        {[
+          ['worker-01', 'email-outbound', '3 / 4 slots'],
+          ['worker-02', 'thumbnail-render', '2 / 4 slots'],
+          ['worker-03', 'billing-events', '1 / 4 slots'],
+        ].map(([worker, queue, slots]) => (
+          <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b border-terminal-line py-2">
+            <div>
+              <strong>{worker}</strong>
+              <p class="m-0 text-xs text-terminal-muted">{queue}</p>
+            </div>
+            <span class="text-xs">{slots}</span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Queue depth and worker capacity are sample values; job execution and scaling
+    remain with the host system.
+  </footer>
+</section>

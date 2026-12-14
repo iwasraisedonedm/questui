@@ -1,0 +1,72 @@
+---
+interface Props {
+  variant?: 'policies' | 'lifecycle';
+}
+const { variant = 'policies' } = Astro.props;
+const policies = [
+  ['Support conversations', '24 months', 'Archive then delete'],
+  ['Payment records', '7 years', 'Restricted archive'],
+  ['Debug traces', '30 days', 'Automatic deletion'],
+];
+---
+
+<section class="tui-widget" aria-label="Data retention policy example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>GOVERNANCE / DATA RETENTION</strong><span
+      class="text-terminal-muted">POLICY SET 04</span>
+  </header>
+  {
+    variant === 'policies' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Record classes, retention periods, and disposition
+            </caption>
+            <thead>
+              <tr>
+                {['RECORD CLASS', 'RETENTION', 'DISPOSITION'].map((h) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {policies.map(([kind, period, action]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {kind}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{period}</td>
+                  <td class="border-b border-terminal-line p-2">{action}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ol class="m-0 list-none p-2">
+        {[
+          ['01', 'Collected', 'Purpose and owner assigned'],
+          ['02', 'Active use', 'Access limited by role'],
+          ['03', 'Retention window', 'Period follows record class'],
+          ['04', 'Disposition', 'Delete or archive with evidence'],
+        ].map(([n, title, desc]) => (
+          <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-b border-terminal-line py-2">
+            <span class="text-terminal-accent">{n}</span>
+            <div>
+              <strong>{title}</strong>
+              <p class="m-0 text-xs text-terminal-muted">{desc}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Illustrative policy values; legal, regulatory, and contractual requirements
+    must be reviewed by your organization.
+  </footer>
+</section>

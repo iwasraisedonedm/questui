@@ -1,0 +1,67 @@
+---
+interface Props {
+  variant?: 'matrix' | 'changes';
+}
+const { variant = 'matrix' } = Astro.props;
+const settings = [
+  ['API_ORIGIN', 'api.dev.example', 'api.staging.example', 'api.example'],
+  ['LOG_LEVEL', 'debug', 'info', 'warn'],
+  ['PAYMENTS_MODE', 'sandbox', 'sandbox', 'live'],
+];
+---
+
+<section class="tui-widget" aria-label="Environment comparison example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>CONFIG / ENVIRONMENTS</strong><span class="text-terminal-muted"
+      >3 TARGETS · SAMPLE</span>
+  </header>
+  {
+    variant === 'matrix' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              Example configuration values across three environments
+            </caption>
+            <thead>
+              <tr>
+                {['KEY', 'DEVELOPMENT', 'STAGING', 'PRODUCTION'].map((h) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {settings.map(([key, dev, stage, prod]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {key}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{dev}</td>
+                  <td class="border-b border-terminal-line p-2">{stage}</td>
+                  <td class="border-b border-terminal-line p-2">{prod}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ol class="m-0 list-none p-2">
+        {settings.map(([key, dev, stage, prod]) => (
+          <li class="grid gap-1 border-b border-terminal-line py-2">
+            <strong>{key}</strong>
+            <span class="text-xs text-terminal-muted">
+              DEV {dev} → STAGE {stage} → PROD {prod}
+            </span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Values are illustrative; redact credentials before rendering real
+    configuration.
+  </footer>
+</section>

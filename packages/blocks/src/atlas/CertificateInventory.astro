@@ -1,0 +1,69 @@
+---
+interface Props {
+  variant?: 'expirations' | 'coverage';
+}
+const { variant = 'expirations' } = Astro.props;
+const certs = [
+  ['api.example.com', '2026-06-19', '6 days', 'Edge team'],
+  ['auth.example.com', '2026-07-03', '20 days', 'Identity'],
+  ['*.internal.example', '2026-08-14', '62 days', 'Platform'],
+];
+---
+
+<section class="tui-widget" aria-label="Certificate inventory example">
+  <header class="tui-widget-header flex justify-between gap-2">
+    <strong>EDGE / CERTIFICATE INVENTORY</strong><span
+      class="text-terminal-muted">3 HOSTS NEED REVIEW</span>
+  </header>
+  {
+    variant === 'expirations' ? (
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-xs">
+          <>
+            <caption class="sr-only">
+              TLS certificates by expiry date and owner
+            </caption>
+            <thead>
+              <tr>
+                {['HOST', 'EXPIRES', 'IN', 'OWNER'].map((h) => (
+                  <th scope="col" class="border-b border-terminal-line p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {certs.map(([host, date, remaining, owner]) => (
+                <tr>
+                  <th scope="row" class="border-b border-terminal-line p-2">
+                    {host}
+                  </th>
+                  <td class="border-b border-terminal-line p-2">{date}</td>
+                  <td class="border-b border-terminal-line p-2">{remaining}</td>
+                  <td class="border-b border-terminal-line p-2">{owner}</td>
+                </tr>
+              ))}
+            </tbody>
+          </>
+        </table>
+      </div>
+    ) : (
+      <ul class="m-0 list-none p-2">
+        {[
+          ['Public API', 'TLS 1.3 · 2 certificates'],
+          ['Identity', 'TLS 1.3 · 1 certificate'],
+          ['Internal services', 'TLS 1.2+ · 14 certificates'],
+        ].map(([service, coverage]) => (
+          <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b border-terminal-line py-2">
+            <strong>{service}</strong>
+            <span class="text-xs text-terminal-muted">{coverage}</span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <footer class="border-t border-terminal-line p-2 text-xs text-terminal-muted">
+    Example metadata only. Certificate issuance, private keys, and renewal
+    workflows stay outside this view.
+  </footer>
+</section>
