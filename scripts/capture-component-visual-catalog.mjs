@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
-import { catalogFamilies } from '../apps/docs/src/lib/catalog-families.mjs';
+import { catalogCategories } from '../apps/docs/src/lib/catalog-categories.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(resolve(root, p));
 const hash = (b) => createHash('sha256').update(b).digest('hex');
@@ -14,13 +14,16 @@ const componentIndex = [
 ].map((m) => ({ slug: m[1], name: m[2] }));
 if (!componentIndex.length || new Set(componentIndex.map((c) => c.slug)).size !== componentIndex.length)
   throw Error('Invalid component index');
-const familyBySlug = new Map();
-for (const family of catalogFamilies) {
-  const source = read('apps/docs/src/components/previews/' + family.preview + '.astro').toString();
-  for (const [, slug] of source.matchAll(/<ComponentPreview\s+name="[^"]+"\s+slug="([^"]+)"/g))
-    familyBySlug.set(slug, family.id);
+const categoryBySlug = new Map();
+for (const category of catalogCategories) {
+  for (const preview of category.previews) {
+    const source = read('apps/docs/src/components/previews/' + preview + '.astro').toString();
+    for (const [, slug] of source.matchAll(/<ComponentPreview\s+name="[^"]+"\s+slug="([^"]+)"/g))
+      categoryBySlug.set(slug, category.id);
+  }
 }
-if (componentIndex.some(({ slug }) => !familyBySlug.has(slug))) throw Error('Component is missing a preview family');
+if (componentIndex.some(({ slug }) => !categoryBySlug.has(slug)))
+  throw Error('Component is missing a preview category');
 const args = process.argv.slice(2);
 const url = args[0] && !args[0].startsWith('--') ? args.shift() : 'http://localhost:4321/components/browse/';
 const missing = args.includes('--missing');
@@ -85,11 +88,11 @@ try {
     return ['http:', 'https:'].includes(u.protocol) && u.origin !== origin ? route.abort() : route.continue();
   });
   const origin = new URL(url).origin;
-  let currentFamily;
+  let currentCategory;
   for (const c of targets) {
-    const family = familyBySlug.get(c.slug);
-    if (family !== currentFamily) {
-      const previewUrl = new URL(`/components/browse/${family}/`, origin).toString();
+    const category = categoryBySlug.get(c.slug);
+    if (category !== currentCategory) {
+      const previewUrl = new URL(`/components/browse/${category}/`, origin).toString();
       const response = await page.goto(previewUrl, { waitUntil: 'load' });
       if (!response?.ok()) throw Error('Preview page failed: ' + previewUrl);
       await page.evaluate(async () => {
@@ -101,7 +104,7 @@ try {
         content:
           '*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important} video{animation:none!important}',
       });
-      currentFamily = family;
+      currentCategory = category;
     }
     const frame = page.locator('[data-preview-frame="' + c.slug + '"]');
     if ((await frame.count()) !== 1) throw Error('Missing or duplicate frame: ' + c.slug);

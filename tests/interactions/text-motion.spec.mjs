@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 test('text motion preserves final SSR text and supports replay', async ({ page }) => {
-  await page.goto('/components/browse/motion/');
+  await page.goto('/components/browse/interface/');
   const frame = page.locator('[data-component-preview="typewriter"]');
   await expect(frame.locator('.tui-motion-readable')).toHaveText('SYSTEM READY');
   await expect(frame.locator('[data-motion-display]')).toBeHidden();
@@ -11,13 +11,13 @@ test('text motion preserves final SSR text and supports replay', async ({ page }
 });
 test('reduced motion prevents animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/components/browse/motion/');
+  await page.goto('/components/browse/interface/');
   const frame = page.locator('[data-component-preview="typewriter"]');
   await frame.getByRole('button', { name: 'Replay' }).click();
   await expect(frame.locator('[data-motion-display]')).toBeHidden();
 });
 test('reveal defaults to visible and does not require JavaScript', async ({ page }) => {
-  await page.goto('/components/browse/motion/');
+  await page.goto('/components/browse/interface/');
   const reveal = page.locator('[data-component-preview="reveal"] .tui-reveal');
   await expect(reveal).toHaveCSS('--tui-reveal-duration', '320ms');
   await expect(reveal).toHaveCSS('margin-block-start', '0px');
@@ -27,7 +27,7 @@ test('reveal defaults to visible and does not require JavaScript', async ({ page
 });
 
 test('typewriter text remains available during keyboard replay', async ({ page }) => {
-  await page.goto('/components/browse/motion/');
+  await page.goto('/components/browse/interface/');
   const frame = page.locator('[data-component-preview="typewriter"]');
   const readable = frame.locator('.tui-motion-readable');
   const replay = frame.getByRole('button', { name: 'Replay' });
@@ -42,7 +42,7 @@ test('typewriter text remains available during keyboard replay', async ({ page }
 
 test('paired badge labels stay readable without decorative color cells', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
-  await page.goto('/components/browse/actions-status/');
+  await page.goto('/components/browse/interface/');
   const frame = page.locator('[data-component-preview="badge"]');
   const badges = frame.locator('[data-badge-treatment="paired"]');
   await expect(badges).toHaveCount(4);

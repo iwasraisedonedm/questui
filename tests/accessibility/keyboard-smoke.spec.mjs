@@ -7,7 +7,7 @@ test('first keyboard stop skips repeated navigation without JavaScript', async (
     for (const [route, id] of [
       ['/', 'main-content'],
       ['/components/browse/', 'main-content'],
-      ['/components/browse/forms/', 'main-content'],
+      ['/components/browse/forms-workflows/', 'main-content'],
       ['/design-system/', 'main-content'],
       ['/catalog/', 'main-content'],
       ['/widgets/monochrome-atlas/', 'main-content'],
@@ -30,7 +30,7 @@ test('first keyboard stop skips repeated navigation without JavaScript', async (
 
 test('native keyboard entry, selection and dismissal work for form and dialog', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 });
-  await page.goto('/components/browse/forms/');
+  await page.goto('/components/browse/forms-workflows/');
   const datePicker = page.locator('#component-date-picker');
   const trigger = datePicker.getByRole('button', { name: 'Choose release date' });
   const selected = datePicker.getByRole('gridcell', { selected: true }).getByRole('button');
@@ -42,7 +42,7 @@ test('native keyboard entry, selection and dismissal work for form and dialog', 
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 
-  await page.goto('/components/browse/overlays-data/');
+  await page.goto('/components/browse/interface/');
   const dialogTrigger = page.getByRole('button', { name: 'Review action' });
   await dialogTrigger.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Confirm action' });

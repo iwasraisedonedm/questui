@@ -1,0 +1,28 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { catalogCategories } from '../../../lib/catalog-categories.mjs';
+
+export function getStaticPaths() {
+  return catalogCategories.map(category => ({ params: { category: category.id }, props: { category } }));
+}
+
+const { category } = Astro.props;
+const previews = import.meta.glob('../../../components/previews/*.astro', { eager: true, import: 'default' });
+const PreviewComponents = category.previews.map((name: string) => {
+  const Preview = previews[`../../../components/previews/${name}.astro`] as typeof import('../../../components/previews/Forms.astro').default;
+  if (!Preview) throw new Error(`Missing component preview ${name} in category ${category.id}`);
+  return Preview;
+});
+---
+
+<SiteLayout title={category.label} description={`${category.description} Copy complete Astro examples and the source files.`}>
+  <main class="mx-auto max-w-7xl px-4 py-8 sm:px-8">
+    <nav aria-label="Component navigation" class="mb-6 flex flex-wrap gap-4 text-sm">
+      <a class="text-terminal-accent underline" href="/components/browse/">Browse components</a>
+      <a class="text-terminal-accent underline" href={`/components/#${category.id}`}>Component directory</a>
+    </nav>
+    <h1 id="main-content" tabindex="-1" class="mb-2 text-2xl font-bold">{category.label}</h1>
+    <p class="mb-6 max-w-3xl text-sm text-terminal-muted">{category.description} Every component includes a complete Astro example and its actual source, including component styles and inline SVG where used.</p>
+    {PreviewComponents.map((Preview) => <Preview />)}
+  </main>
+</SiteLayout>

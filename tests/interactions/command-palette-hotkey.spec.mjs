@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('command palette claims only its opt-in chord and never hijacks editing', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto('/components/browse/layout-navigation/');
+  await page.goto('/components/browse/layouts-content/');
   await page.keyboard.press('Control+k');
   await expect(page.getByRole('dialog', { name: 'Command palette' })).toHaveCount(0);
 

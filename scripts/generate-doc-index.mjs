@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,3 +21,12 @@ const index = [
 ].join('\n');
 
 writeFileSync(resolve(root, 'apps/docs/public/llms.txt'), index + '\n');
+
+const componentIndex = readFileSync(resolve(root, 'apps/docs/src/lib/component-index.ts'), 'utf8');
+const sourceDirectory = resolve(root, 'apps/docs/public/component-source');
+rmSync(sourceDirectory, { recursive: true, force: true });
+mkdirSync(sourceDirectory, { recursive: true });
+for (const [, slug, exportName] of componentIndex.matchAll(/\{ name: '([^']+)', exportName: '(\w+)' \}/g)) {
+  const source = readFileSync(resolve(root, `packages/ui/src/components/${exportName}.astro`), 'utf8');
+  writeFileSync(resolve(sourceDirectory, `${slug}.astro.txt`), source);
+}

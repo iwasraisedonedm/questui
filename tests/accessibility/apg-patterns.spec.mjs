@@ -1,9 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openComponentFamily } from '../helpers/component-route.mjs';
+import { openComponentCategory } from '../helpers/component-route.mjs';
 
 test('tree ownership, typeahead, and collapse preserve a single visible tab stop', async ({ page }) => {
-  const tree = (await openComponentFamily(page, 'tree-view')).getByRole('tree', { name: 'Project files' });
+  const tree = (await openComponentCategory(page, 'tree-view')).getByRole('tree', { name: 'Project files' });
   const src = tree.getByRole('treeitem', { name: 'src', exact: true });
   await src.press('ArrowRight');
   await expect(src.getByRole('group')).toBeVisible();
@@ -19,7 +19,7 @@ test('tree ownership, typeahead, and collapse preserve a single visible tab stop
 });
 
 test('combobox preserves text editing, reopens without a mouse, and names the popup', async ({ page }) => {
-  const sample = await openComponentFamily(page, 'combo-box');
+  const sample = await openComponentCategory(page, 'combo-box');
   const input = sample.getByRole('combobox', { name: 'Framework' });
   await input.fill('Tailwind');
   await input.press('End');
@@ -40,15 +40,15 @@ test('native controls and content remain usable before scripts initialize', asyn
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   try {
     const page = await context.newPage();
-    const combo = await openComponentFamily(page, 'combo-box');
+    const combo = await openComponentCategory(page, 'combo-box');
     const select = combo.getByRole('combobox', { name: 'Framework' });
     await expect(select).toHaveValue('astro');
     await select.selectOption('tailwind');
     expect(await combo.locator('form').evaluate((f) => new FormData(f).get('framework'))).toBe('tailwind');
-    const tabs = await openComponentFamily(page, 'tabs');
+    const tabs = await openComponentCategory(page, 'tabs');
     await expect(tabs.getByRole('tablist')).toHaveCount(0);
     await expect(tabs.getByRole('heading', { name: 'Events', exact: true })).toBeVisible();
-    const tree = await openComponentFamily(page, 'tree-view');
+    const tree = await openComponentCategory(page, 'tree-view');
     await expect(tree.getByRole('tree')).toHaveCount(0);
     await tree.getByText('src', { exact: true }).press('Enter');
     await expect(tree.getByText('index.astro', { exact: true })).toBeVisible();
@@ -58,7 +58,7 @@ test('native controls and content remain usable before scripts initialize', asyn
 });
 
 test('tooltip is hoverable, Escape dismisses it without moving focus, and reentry restores it', async ({ page }) => {
-  const sample = await openComponentFamily(page, 'tooltip');
+  const sample = await openComponentCategory(page, 'tooltip');
   const tip = sample.locator('[role="tooltip"]');
   const trigger = sample.getByRole('button').first();
   await trigger.focus();
@@ -75,7 +75,7 @@ test('tooltip is hoverable, Escape dismisses it without moving focus, and reentr
 
 test('semantic structure and names pass scoped axe checks in open states', async ({ page }) => {
   for (const slug of ['tree-view', 'combo-box', 'tabs']) {
-    const sample = await openComponentFamily(page, slug);
+    const sample = await openComponentCategory(page, slug);
     if (slug === 'tree-view') await sample.getByRole('treeitem', { name: 'src' }).press('ArrowRight');
     if (slug === 'combo-box') await sample.getByRole('combobox', { name: 'Framework' }).click();
     const result = await new AxeBuilder({ page })
@@ -87,7 +87,7 @@ test('semantic structure and names pass scoped axe checks in open states', async
 });
 
 test('Escape closes a focused tooltip inside a disclosure before closing the disclosure', async ({ page }) => {
-  const sample = await openComponentFamily(page, 'popover');
+  const sample = await openComponentCategory(page, 'popover');
   const tooltip = page.locator('article[data-component-entry="tooltip"] [data-tui-tooltip]');
   const popover = sample.locator('details').first();
   await popover.locator('summary').press('Enter');
@@ -106,13 +106,13 @@ test('Escape closes a focused tooltip inside a disclosure before closing the dis
 });
 
 test('focusable scroll views and guided steps have accessible names', async ({ page }) => {
-  const view = await openComponentFamily(page, 'view');
+  const view = await openComponentCategory(page, 'view');
   const viewport = view.getByRole('region', { name: 'Night shift operations log' });
   await expect(viewport).toBeVisible();
   await viewport.focus();
   await expect(viewport).toBeFocused();
 
-  const tour = await openComponentFamily(page, 'tour');
+  const tour = await openComponentCategory(page, 'tour');
   const first = tour.getByRole('listitem', { name: 'Select a run. Start in the service queue.' });
   const second = tour.getByRole('listitem', { name: 'Open evidence. Compare the output and recorded checks.' });
   await expect(first).toBeVisible();

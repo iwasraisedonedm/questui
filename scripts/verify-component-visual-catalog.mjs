@@ -3,14 +3,14 @@ import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { catalogFamilies } from '../apps/docs/src/lib/catalog-families.mjs';
+import { catalogCategories } from '../apps/docs/src/lib/catalog-categories.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const mode = process.argv[2];
 const componentExports = readFileSync(resolve(root, 'packages/ui/src/index.ts'), 'utf8');
 const componentIndexSource = readFileSync(resolve(root, 'apps/docs/src/lib/component-index.ts'), 'utf8');
 const browseRoot = resolve(root, 'apps/docs/dist/components/browse');
-const html = catalogFamilies.map(({ id }) => readFileSync(resolve(browseRoot, id, 'index.html'), 'utf8')).join('\n');
+const html = catalogCategories.map(({ id }) => readFileSync(resolve(browseRoot, id, 'index.html'), 'utf8')).join('\n');
 const exports = [...componentExports.matchAll(/export\s*\{\s*default\s+as\s+(\w+)/g)].map((match) => match[1]);
 const componentIndex = [...componentIndexSource.matchAll(/\{ name: '([^']+)', exportName: '(\w+)' \}/g)].map(
   (match) => ({
@@ -111,42 +111,55 @@ const compressedDocumentAndCss = (markup) => {
     )
   );
 };
-const familyCompressedBytes = catalogFamilies.reduce(
+const categoryCompressedBytes = catalogCategories.reduce(
   (total, { id }) => total + compressedDocumentAndCss(readFileSync(resolve(browseRoot, id, 'index.html'), 'utf8')),
   0,
 );
-if (compressedDocumentAndCss(directory) >= familyCompressedBytes / 4)
-  fail('the family directory lost its HTML and CSS size advantage.');
-const familyPreviews = [];
-for (const { id, preview } of catalogFamilies) {
-  if (!directory.includes(`href="/components/browse/${id}/"`) || !html.includes(`id="${id}"`))
-    fail('missing directory or legacy family anchor: ' + id);
-  const source = readFileSync(resolve(root, 'apps/docs/src/components/previews', preview + '.astro'), 'utf8');
-  const expected = [...source.matchAll(/<ComponentPreview\s+name="[^"]+"\s+slug="([^"]+)"/g)].map((match) => match[1]);
-  const family = readFileSync(resolve(browseRoot, id, 'index.html'), 'utf8');
-  if (compressedDocumentAndCss(family) >= familyCompressedBytes / 2) fail('the split family is too large: ' + id);
-  if (!family.includes(`href="/components/#${id}"`)) fail('missing full catalog link for ' + id);
-  const mounted = [...family.matchAll(/data-component-preview="([^"]+)"/g)].map((match) => match[1]);
+if (compressedDocumentAndCss(directory) >= categoryCompressedBytes / 4)
+  fail('the main category directory lost its HTML and CSS size advantage.');
+const categoryPreviews = [];
+for (const { id, previews } of catalogCategories) {
+  if (!directory.includes(`href="/components/browse/${id}/"`)) fail('missing main category link: ' + id);
+  const expected = previews.flatMap((preview) => {
+    const source = readFileSync(resolve(root, 'apps/docs/src/components/previews', preview + '.astro'), 'utf8');
+    return [...source.matchAll(/<ComponentPreview\s+name="[^"]+"\s+slug="([^"]+)"/g)].map((match) => match[1]);
+  });
+  const category = readFileSync(resolve(browseRoot, id, 'index.html'), 'utf8');
+  if (!category.includes(`href="/components/#${id}"`)) fail('missing full catalog link for ' + id);
+  const mounted = [...category.matchAll(/data-component-preview="([^"]+)"/g)].map((match) => match[1]);
   if (!expected.length || JSON.stringify(mounted.sort()) !== JSON.stringify(expected.sort()))
-    fail('wrong preview family: ' + id);
+    fail('wrong component content in category: ' + id);
   for (const slug of mounted) {
     if (
       !['api', 'usage'].every(
-        (kind) => family.includes(`href="#${kind}-${slug}"`) && family.includes(`id="${kind}-${slug}"`),
+        (kind) => category.includes(`href="#${kind}-${slug}"`) && category.includes(`id="${kind}-${slug}"`),
       )
     )
-      fail('missing family API or usage anchor: ' + slug);
+      fail('missing API or usage anchor: ' + slug);
+    if (!category.includes(`id="source-code-${slug}"`) || !category.includes(`data-copy-code="source-code-${slug}"`))
+      fail('missing copyable Astro source: ' + slug);
+    if (!category.includes(`id="usage-code-${slug}"`) || !category.includes(`data-copy-code="usage-code-${slug}"`))
+      fail('missing copyable Astro usage: ' + slug);
+    const component = componentIndex.find((entry) => entry.slug === slug);
+    const sourcePath = resolve(root, `apps/docs/public/component-source/${slug}.astro.txt`);
+    if (!category.includes(`data-source-url="/component-source/${slug}.astro.txt"`))
+      fail('missing source download for ' + slug);
+    if (
+      readFileSync(sourcePath, 'utf8') !==
+      readFileSync(resolve(root, `packages/ui/src/components/${component.exportName}.astro`), 'utf8')
+    )
+      fail('source download is stale for ' + slug);
   }
-  familyPreviews.push(...mounted);
+  categoryPreviews.push(...mounted);
 }
 if (
-  new Set(familyPreviews).size !== previews.length ||
-  familyPreviews.length !== previews.length ||
-  familyPreviews.some((slug) => !previews.includes(slug))
+  new Set(categoryPreviews).size !== previews.length ||
+  categoryPreviews.length !== previews.length ||
+  categoryPreviews.some((slug) => !previews.includes(slug))
 )
-  fail('family catalog coverage mismatch.');
+  fail('main category coverage mismatch.');
 console.log(
-  `Directory verification passed: ${catalogFamilies.length} static families, ${familyPreviews.length} previews, legacy anchors preserved.`,
+  `Directory verification passed: ${catalogCategories.length} main categories, ${categoryPreviews.length} previews, copyable Astro source and usage.`,
 );
 
 if (mode === 'screenshots') {

@@ -1,18 +1,19 @@
 ---
 import SiteDocument from '../../../layouts/SiteDocument.astro';
-import { catalogFamilies } from '../../../lib/catalog-families.mjs';
+import '../../../styles/global.css';
+import { catalogCategories } from '../../../lib/catalog-categories.mjs';
 import { componentIndex } from '../../../lib/component-index';
 ---
 
-<SiteDocument title="Browse components" description="Find quesTUI by family, with live examples, usage, and API notes.">
-  <main>
-    <nav aria-label="Component navigation"><a href="/">quesTUI</a> <a href="/components/">Full catalog</a></nav>
+<SiteDocument title="Browse components" description="Find quesTUI by category, with live examples, usage, and API notes.">
+  <main class="tui-contract tui-flow mx-auto max-w-5xl p-3">
+    <nav class="tui-inline-flow" aria-label="Component navigation"><a href="/">quesTUI</a> <a href="/components/">Full catalog</a></nav>
     <header>
       <h1 id="main-content" tabindex="-1">Browse components</h1>
-      <p>{componentIndex.length} Astro components. Choose a family for live previews, or open the full catalog for a compact collection index.</p>
+      <p>{componentIndex.length} copyable Astro components, styled with CSS and Tailwind CSS v4. Open a category for live previews, usage examples, and source.</p>
     </header>
-    <ul aria-label="Component families">
-      {catalogFamilies.map(({ id, label }) => <li><a data-component-family={id} href={`/components/browse/${id}/`}>{label}</a></li>)}
+    <ul aria-label="Component categories">
+      {catalogCategories.map(({ id, label, description }) => <li><a data-component-category={id} href={`/components/browse/${id}/`}>{label}<span>{description}</span></a></li>)}
     </ul>
   </main>
 </SiteDocument>
@@ -36,10 +37,11 @@ import { componentIndex } from '../../../lib/component-index';
   }
   a { color: var(--tui-accent); }
   li a {
-    display: block; padding: var(--tui-space-2) var(--tui-space-3);
+    display: grid; gap: var(--tui-space-1); padding: var(--tui-space-3);
     border: var(--tui-geometry-border) solid var(--tui-control-line);
     overflow-wrap: anywhere;
   }
+  li span { color: var(--tui-muted); font-size: var(--tui-type-xs); }
   a:focus-visible {
     outline: var(--tui-geometry-emphasis) solid var(--tui-accent); outline-offset: var(--tui-space-1);
   }
