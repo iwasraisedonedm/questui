@@ -20,6 +20,7 @@ test('command palette claims only its opt-in chord and never hijacks editing', a
   await link.focus();
   await link.evaluate((node) => {
     node.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, isComposing: true }));
+    node.dispatchEvent(new KeyboardEvent('keydown', { key: 'Process', ctrlKey: true, bubbles: true }));
     node.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, repeat: true }));
   });
   await expect(dialog).toHaveCount(0);
@@ -65,6 +66,7 @@ test('hotkey respects another modal and IME Enter does not activate an available
   await search.evaluate((node) =>
     node.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true })),
   );
+  await search.evaluate((node) => node.dispatchEvent(new KeyboardEvent('keydown', { key: 'Process', bubbles: true })));
   await expect(root.locator('dialog')).toBeVisible();
   await search.press('Enter');
   await expect(page.locator('#command-input')).toBeFocused();

@@ -158,7 +158,7 @@ const badgeStyles={neutral:'border-terminal-line bg-terminal-raised text-termina
       trigger?.addEventListener('click', () => open(trigger), { signal });
       if (trigger?.hasAttribute('aria-keyshortcuts')) {
         document.addEventListener('keydown', event => {
-          if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat ||
+          if (event.defaultPrevented || event.isComposing || event.key === 'Process' || event.repeat ||
             event.altKey || event.shiftKey || event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 'k' ||
             document.querySelector('dialog[open]')) return;
           const active = document.activeElement;
@@ -180,7 +180,7 @@ const badgeStyles={neutral:'border-terminal-line bg-terminal-raised text-termina
         if (!event.defaultPrevented && event.target instanceof Element && event.target.closest('[data-command] a')) dialog.close();
       }, { signal });
       surface.addEventListener('keydown', event => {
-        if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+        if (event.defaultPrevented || event.isComposing || event.key === 'Process') return;
         const active = document.activeElement;
         const options = links();
         if (help && event.altKey && event.shiftKey && !event.getModifierState('AltGraph') && !event.ctrlKey && !event.metaKey && !event.repeat && options.includes(active as HTMLAnchorElement)) {
@@ -197,7 +197,7 @@ const badgeStyles={neutral:'border-terminal-line bg-terminal-raised text-termina
         options[next]?.focus();
       }, { signal });
       query.addEventListener('keydown', event => {
-        if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+        if (event.defaultPrevented || event.isComposing || event.key === 'Process') return;
         if (event.key === 'Escape' && dialog) {
           // Native search may consume Escape to clear text without closing the modal.
           event.preventDefault();
