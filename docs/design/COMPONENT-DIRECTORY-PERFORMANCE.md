@@ -2,7 +2,7 @@
 
 The component browser at `/components/browse/` lists seven main categories. The old 30 family links and routes are gone. Each category page groups its live Astro examples without repeating the former family headings.
 
-Every entry provides a complete Astro usage snippet with the QuestUI import and `questui/styles.css`, plus a copy button for its actual shipped `.astro` implementation. Full source is loaded only when opened; a same-origin source download remains available without JavaScript. `pnpm docs:generate` copies those downloads from `packages/ui/src/components/`, so they cannot drift from the canonical source. CSS, Tailwind CSS v4 classes, and inline SVG remain intact.
+Every entry provides a complete Astro usage snippet with the QuestUI import and `@questicles/questui/styles.css`, plus a copy button for its actual shipped `.astro` implementation. Full source is loaded only when opened; a same-origin source download remains available without JavaScript. `pnpm docs:generate` copies those downloads from `packages/ui/src/components/`, so they cannot drift from the canonical source. CSS, Tailwind CSS v4 classes, and inline SVG remain intact.
 
 ## Build measurements
 

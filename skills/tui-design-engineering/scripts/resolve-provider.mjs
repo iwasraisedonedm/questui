@@ -16,7 +16,7 @@ try {
   if (pin !== ref.toLowerCase()) throw Error('The requested SHA must identify the commit directly.');
   const show = (path) => git('show', pin + ':' + path);
   const manifest = JSON.parse(show('packages/ui/package.json'));
-  if (manifest.name !== 'questui') throw Error('Checkout does not match the required provider package.');
+  if (manifest.name !== '@questicles/questui') throw Error('Checkout does not match the required provider package.');
   const exports = new Map(
     [
       ...show('packages/ui/src/index.ts').matchAll(

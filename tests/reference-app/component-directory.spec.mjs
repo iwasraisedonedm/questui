@@ -51,15 +51,15 @@ test('catalog entries expose copyable Astro usage and the shipped SVG component 
 
   const entry = page.locator('[data-component-entry="flowchart"]');
   const usage = entry.locator('#usage-code-flowchart code');
-  await expect(usage).toContainText("from 'questui'");
-  await expect(usage).toContainText("import 'questui/styles.css'");
+  await expect(usage).toContainText("from '@questicles/questui'");
+  await expect(usage).toContainText("import '@questicles/questui/styles.css'");
   await page.getByRole('combobox', { name: 'Color scheme', exact: true }).selectOption('arc-light');
   await expect(usage).toContainText('data-tui-theme="arc-light"');
   await entry.getByText('Complete Astro usage', { exact: true }).click();
   await entry.getByRole('button', { name: 'Copy Astro example' }).click();
   await expect(entry.locator('[data-copy-status]')).toHaveText('Code copied.');
   const usageClipboard = await page.evaluate(() => navigator.clipboard.readText());
-  expect(usageClipboard).toContain("import 'questui/styles.css'");
+  expect(usageClipboard).toContain("import '@questicles/questui/styles.css'");
   expect(usageClipboard).toContain('data-tui-theme="arc-light"');
 
   const source = entry.locator('#source-code-flowchart code');

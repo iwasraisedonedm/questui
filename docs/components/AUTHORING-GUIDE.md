@@ -1,6 +1,6 @@
 # Component Authoring Guide
 
-This guide describes the repository's repeatable path for adding or extending an Astro component in `questui`. It is written for contributors who need to understand the full change: public API, implementation, composition, documentation, reference evidence, and visual catalog.
+This guide describes the repository's repeatable path for adding or extending an Astro component in `@questicles/questui`. It is written for contributors who need to understand the full change: public API, implementation, composition, documentation, reference evidence, and visual catalog.
 
 ## Before You Start
 

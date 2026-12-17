@@ -612,7 +612,7 @@ export const blockAtlas = entries.map(([slug, title, description, component, wav
   variants: variants.map((id) => ({
     id,
     label: id.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
-    usage: `---\nimport ${component} from '../components/${component}.astro';\nimport 'questui/styles.css';\n---\n\n<${component} variant="${id}" />`,
+    usage: `---\nimport ${component} from '../components/${component}.astro';\nimport '@questicles/questui/styles.css';\n---\n\n<${component} variant="${id}" />`,
   })),
 }));
 

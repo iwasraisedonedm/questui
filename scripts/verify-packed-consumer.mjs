@@ -103,7 +103,7 @@ if (process.argv.includes('--compare-css')) {
     const styles = join(consumerDir, 'src', 'styles.css');
     if (mode === 'source') cpSync(join(consumerDir, 'css-probe-source.css'), styles);
     if (mode === 'essentials') {
-      writeFileSync(styles, "@import 'tailwindcss';\n@import 'questui/styles-essentials.css';\n");
+      writeFileSync(styles, "@import 'tailwindcss';\n@import '@questicles/questui/styles-essentials.css';\n");
     }
     run('pnpm', ['exec', 'astro', 'build'], consumerDir);
     renameSync(distDir, join(consumerDir, 'dist-' + mode));

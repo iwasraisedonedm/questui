@@ -1,6 +1,6 @@
 # CSS delivery: small consumer comparison
 
-Use `questui/styles.css` for the full catalog or the [Essentials profile](#supported-essentials-profile) for its four supported components. Do not import the private benchmark stylesheet in an application.
+Use `@questicles/questui/styles.css` for the full catalog or the [Essentials profile](#supported-essentials-profile) for its four supported components. Do not import the private benchmark stylesheet in an application.
 
 ## Reproduce
 
@@ -28,7 +28,7 @@ A [four-component authored-family probe](KEYBOARD-AND-CSS-FAMILY-PROBE.md#four-c
 
 ## Supported Essentials profile
 
-`questui/styles-essentials.css` is a prebuilt replacement for `styles.css` on sites that only use **Box, Button, Badge and DatePicker**. The full compiled stylesheet is byte-for-byte unchanged from before this addition. Registry installs still use the same default entry and dependencies. Both profiles keep the canonical theme and contract; the optional build takes only explicitly assigned authored rules, in source order, with a fixed list of Tailwind source files. [Tailwind source discovery](https://tailwindcss.com/docs/detecting-classes-in-source-files)
+`@questicles/questui/styles-essentials.css` is a prebuilt replacement for `styles.css` on sites that only use **Box, Button, Badge and DatePicker**. The full compiled stylesheet is byte-for-byte unchanged from before this addition. Registry installs still use the same default entry and dependencies. Both profiles keep the canonical theme and contract; the optional build takes only explicitly assigned authored rules, in source order, with a fixed list of Tailwind source files. [Tailwind source discovery](https://tailwindcss.com/docs/detecting-classes-in-source-files)
 
 Measured with `pnpm test:consumer --compare-css` on the same expanded static Astro fixture from one packed archive:
 

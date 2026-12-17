@@ -7,7 +7,7 @@ Astro components for terminal-inspired interfaces. Astro renders these component
 Install the published package in an Astro project:
 
 ```sh
-pnpm add questui
+pnpm add @questicles/questui
 ```
 
 The package currently declares Astro `>=7.4.13 <8`; the packed-consumer build is verified with Astro 7.4.13, Tailwind CSS 4.3.5, and `@tailwindcss/vite` 4.3.5. See the dated [supported environments matrix](../../docs/design/SUPPORTED-ENVIRONMENTS.md) for Node, browser, and rendering-mode limits.
@@ -27,7 +27,7 @@ Import the prebuilt component styles once from your global stylesheet:
 
 ```css
 @import 'tailwindcss';
-@import 'questui/styles.css';
+@import '@questicles/questui/styles.css';
 ```
 
 The package stylesheet includes the Tailwind utilities used by the components and the terminal theme tokens. Import it after Tailwind in the consuming app.
@@ -38,7 +38,7 @@ If your site only uses **Box, Button, Badge and DatePicker** from this library, 
 
 ```css
 @import 'tailwindcss';
-@import 'questui/styles-essentials.css';
+@import '@questicles/questui/styles-essentials.css';
 ```
 
 Import just one package stylesheet, not both. Essentials ships the same theme and design contract, plus styles and utilities for those four components. Astro component imports stay the same. Let your app's Tailwind build handle your own utility classes; you do not need to scan the package. If you add any other TUI component, use the full `styles.css` import. The documentation site uses the full stylesheet.
@@ -51,8 +51,8 @@ The docs site includes a [180 diagram atlas](https://questui-git-main-questicles
 
 ```astro
 ---
-import { Button, Card } from 'questui';
-import 'questui/styles.css';
+import { Button, Card } from '@questicles/questui';
+import '@questicles/questui/styles.css';
 ---
 
 <main data-tui-theme="dark">
@@ -73,7 +73,7 @@ or, for an icon-only control, `aria-label` and a decorative glyph:
 
 ```astro
 ---
-import { Button } from 'questui';
+import { Button } from '@questicles/questui';
 ---
 <Button treatment="outline" tone="warning">Review risk</Button>
 <Button href="/reports/" treatment="icon" tone="info" aria-label="Reports">
@@ -104,7 +104,7 @@ omit the value when completion is unknown.
 
 ```astro
 ---
-import { Alert, Badge, Progress } from 'questui';
+import { Alert, Badge, Progress } from '@questicles/questui';
 ---
 <Alert treatment="rail" signalTone="warning" announcement="off">
   <span slot="icon">!</span>
@@ -346,7 +346,7 @@ See [Contributing](../../CONTRIBUTING.md) and the [component authoring guide](..
 
 ## Universal design contract
 
-Import the package styles once. Scope the interface with data-tui-contract, data-tui-theme and data-tui-density (compact, standard or comfortable). Shared tokens are exported at questui/design-tokens.json. See the repository CONCEPT.md and design/DESIGN.md. Existing API is preserved; legacy visual migration is tracked separately.
+Import the package styles once. Scope the interface with data-tui-contract, data-tui-theme and data-tui-density (compact, standard or comfortable). Shared tokens are exported at @questicles/questui/design-tokens.json. See the repository CONCEPT.md and design/DESIGN.md. Existing API is preserved; legacy visual migration is tracked separately.
 
 ### App-controlled pressed buttons
 

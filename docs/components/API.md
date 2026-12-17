@@ -1,10 +1,10 @@
 # Component API
 
-The package exports Astro components from `questui`. Components render semantic HTML on the server; import the shared stylesheet once from the application's global CSS:
+The package exports Astro components from `@questicles/questui`. Components render semantic HTML on the server; import the shared stylesheet once from the application's global CSS:
 
 ```css
 @import 'tailwindcss';
-@import 'questui/styles.css';
+@import '@questicles/questui/styles.css';
 ```
 
 Most components accept the attributes for their rendered HTML element. Unless listed below, use `class` and native attributes such as `id`, `name`, `value`, `required`, `disabled`, `aria-*`, and `data-*` as appropriate.
@@ -690,7 +690,7 @@ Use `<Marker>Index refreshed</Marker>` for a compact activity note, `appearance=
 
 ### Carousel
 
-Import `Carousel` from `questui`.
+Import `Carousel` from `@questicles/questui`.
 Pass `items: {src, alt, caption?, thumbnail?}[]` and a descriptive `label`.
 The default horizontal layout shows a glimpse of the next slide. Use `perView={1}`
 for full-width slides or `perView={2}` for adjacent pairs. The vertical track
@@ -735,7 +735,7 @@ by the host; ordinary non-theme switches still work and submit natively.
 
 ### ComboBox popup and rich options
 
-Import `ComboBox` from `questui`. Use
+Import `ComboBox` from `@questicles/questui`. Use
 `placement="popup"` to show the committed option on a trigger and place a
 separate search field inside a native nonmodal popover. Type to filter,
 navigate with Up/Down, commit with Enter or a click, or press Escape to return

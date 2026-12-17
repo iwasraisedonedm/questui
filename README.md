@@ -22,7 +22,7 @@ Import QuestUI's stylesheet after Tailwind in the consumer's global CSS:
 
 ```css
 @import 'tailwindcss';
-@import 'questui/styles.css';
+@import '@questicles/questui/styles.css';
 ```
 
 Components use native HTML semantics and forward supported native attributes. Astro and Tailwind CSS v4 are the supported integration path; browser and accessibility verification limits are recorded in [Supported Environments](docs/design/SUPPORTED-ENVIRONMENTS.md).

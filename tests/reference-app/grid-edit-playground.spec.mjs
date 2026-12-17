@@ -150,7 +150,7 @@ test('playground shares scoped settings across specimens and copies exact source
   await page.getByRole('tab', { name: 'Summary' }).press('ArrowRight');
   await expect(page.getByRole('tabpanel')).toHaveText('No live connections.');
   await page.getByRole('button', { name: 'Copy Astro example' }).click();
-  expect(await page.evaluate(() => window.copiedSpecimen)).toContain("import { Tabs } from 'questui'");
+  expect(await page.evaluate(() => window.copiedSpecimen)).toContain("import { Tabs } from '@questicles/questui'");
   await page.getByRole('link', { name: 'Input', exact: true }).click();
   await expect(page.getByLabel('Read-only region')).toHaveAttribute('readonly', '');
   await expect(page.getByLabel('Invalid identifier')).toHaveAccessibleDescription('Use letters, digits, or hyphens.');

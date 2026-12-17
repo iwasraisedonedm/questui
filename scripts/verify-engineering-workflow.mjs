@@ -79,7 +79,7 @@ try {
   const baselineHashes = ['src/lib/services.mjs', 'src/pages/help.astro'].map((path) => hash(read(path)));
   assert.ok(audit().findings.some((f) => f.rule === 'radius' && f.path === 'src/styles.css'));
   const manifest = JSON.parse(read('package.json'));
-  delete manifest.dependencies['questui'];
+  delete manifest.dependencies['@questicles/questui'];
   write('package.json', JSON.stringify(manifest, null, 2) + '\n');
   run('pnpm', ['install', '--offline', '--no-frozen-lockfile'], { cwd: target });
   run('pnpm', ['build'], { cwd: target });
@@ -93,14 +93,14 @@ try {
   run('pnpm', ['pack', '--pack-destination', artifact], { cwd: join(repo, 'packages/ui') });
   const packed = readdirSync(artifact).find((f) => f.endsWith('.tgz'));
   assert.ok(packed);
-  manifest.dependencies['questui'] = 'file:' + join(artifact, packed);
+  manifest.dependencies['@questicles/questui'] = 'file:' + join(artifact, packed);
   write('package.json', JSON.stringify(manifest, null, 2) + '\n');
   run('pnpm', ['install', '--offline', '--no-frozen-lockfile'], { cwd: target });
   const originalPage = read('src/pages/index.astro');
   write(
     'src/pages/index.astro',
     originalPage
-      .replace('import ServiceLayout', "import { Box } from 'questui';\nimport ServiceLayout")
+      .replace('import ServiceLayout', "import { Box } from '@questicles/questui';\nimport ServiceLayout")
       .replace('<section aria-labelledby="services-title">', '<Box variant="square" aria-labelledby="services-title">')
       .replace('</section>', '</Box>'),
   );
@@ -113,7 +113,7 @@ try {
   );
   const oldStyle = read('src/styles.css');
   const repairedStyle =
-    "@import 'questui/styles.css';\nbody { max-width:54rem; margin-inline:auto; padding:var(--tui-density-pad); font-family:var(--tui-font-mono); background:var(--tui-bg); color:var(--tui-fg); }\nmain .tui-box { padding:var(--tui-density-pad); }\n:focus-visible { outline: var(--tui-geometry-emphasis) solid var(--tui-accent); }\n";
+    "@import '@questicles/questui/styles.css';\nbody { max-width:54rem; margin-inline:auto; padding:var(--tui-density-pad); font-family:var(--tui-font-mono); background:var(--tui-bg); color:var(--tui-fg); }\nmain .tui-box { padding:var(--tui-density-pad); }\n:focus-visible { outline: var(--tui-geometry-emphasis) solid var(--tui-accent); }\n";
   assert.equal(read('src/styles.css'), oldStyle, 'audit must not mutate the target');
   write('src/styles.css', repairedStyle);
 
@@ -179,7 +179,7 @@ try {
   );
   mkdirSync(join(offline, 'src/pages'), { recursive: true });
   const offlineManifest = structuredClone(manifest);
-  delete offlineManifest.dependencies['questui'];
+  delete offlineManifest.dependencies['@questicles/questui'];
   writeFileSync(join(offline, 'package.json'), JSON.stringify(offlineManifest));
   cpSync(join(skill, 'assets/OfflineFrame.astro'), join(offline, 'src/OfflineFrame.astro'));
   for (const css of ['tokens.css', 'contract.css'])

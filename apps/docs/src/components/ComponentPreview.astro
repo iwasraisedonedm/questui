@@ -19,7 +19,7 @@ const sourceUrl = `/component-source/${slug}.astro.txt`;
 const usageImports = [...usage.matchAll(/<([A-Z][A-Za-z0-9]*)\b/g)]
   .map((match) => match[1])
   .filter((exportName, index, names) => names.indexOf(exportName) === index && componentIndex.some((entry) => entry.exportName === exportName));
-const usageSource = `---\nimport { ${usageImports.length ? usageImports.join(', ') : component.exportName} } from 'questui';\nimport 'questui/styles.css';\n---\n\n<div data-tui-theme="${defaultTheme}">\n${usage}\n</div>`;
+const usageSource = `---\nimport { ${usageImports.length ? usageImports.join(', ') : component.exportName} } from '@questicles/questui';\nimport '@questicles/questui/styles.css';\n---\n\n<div data-tui-theme="${defaultTheme}">\n${usage}\n</div>`;
 ---
 
 <article id={`component-${slug}`} class:list={['flex min-w-0 flex-col border border-terminal-line bg-terminal-bg', wide && 'col-span-full']} data-component-entry={slug}>

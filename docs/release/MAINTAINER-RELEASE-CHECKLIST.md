@@ -6,8 +6,8 @@ Use this checklist for each package version. The production-readiness roadmap do
 
 | Field | Release value |
 |---|---|
-| Package | `questui` |
-| Proposed version | `0.2.0` |
+| Package | `@questicles/questui` |
+| Proposed version | `0.3.1` |
 | Release owner | Named maintainer assigned by the project owner |
 | Target publication date | To be assigned |
 | Source commit and tag | Record immutable commit and matching version tag |

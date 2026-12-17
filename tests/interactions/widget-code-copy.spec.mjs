@@ -32,7 +32,7 @@ test('widget usage copy includes the active theme and stylesheet import', async 
   await registry.locator('summary').click();
   await registry.getByRole('button', { name: 'Copy Astro usage for diagram 1', exact: true }).click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toContain('import "questui/styles.css"');
+  expect(copied).toContain('import "@questicles/questui/styles.css"');
   expect(copied).toContain('data-tui-theme="nord-light"');
   expect(copied).toContain('<WidgetDiagram id={1} />');
 });
