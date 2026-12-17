@@ -39,7 +39,6 @@ if (archiveFlagIndex >= 0) {
   archivePath = resolve(providedArchive);
   assert.ok(existsSync(archivePath), `provided package archive does not exist: ${archivePath}`);
 } else {
-  run('pnpm', ['build'], packageRoot);
   run('pnpm', ['pack', '--pack-destination', artifactDir], packageRoot);
   const archives = readdirSync(artifactDir).filter((name) => name.endsWith('.tgz'));
   assert.equal(archives.length, 1, 'package pack should produce exactly one tarball');

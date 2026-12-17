@@ -4,19 +4,10 @@ Astro components for terminal-inspired interfaces. Astro renders these component
 
 ## Install
 
-Install a verified package archive from an authorized provider checkout pinned to the commit you reviewed:
+Install the published package in an Astro project:
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm --filter questui build
-mkdir -p /tmp/questui-artifacts
-pnpm --dir packages/ui pack --pack-destination /tmp/questui-artifacts
-```
-
-Then, in the Astro consumer:
-
-```sh
-pnpm add /tmp/questui-artifacts/questui-0.2.0.tgz
+pnpm add questui
 ```
 
 The package currently declares Astro `>=7.4.13 <8`; the packed-consumer build is verified with Astro 7.4.13, Tailwind CSS 4.3.5, and `@tailwindcss/vite` 4.3.5. See the dated [supported environments matrix](../../docs/design/SUPPORTED-ENVIRONMENTS.md) for Node, browser, and rendering-mode limits.

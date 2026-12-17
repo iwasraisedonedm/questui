@@ -1,10 +1,13 @@
 ---
-import SiteLayout from '../../../layouts/SiteLayout.astro';
+import SiteDocument from '../../../layouts/SiteDocument.astro';
+import CollectionNav from '../../../components/CollectionNav.astro';
+import '../../../styles/global.css';
 import { catalogCategories } from '../../../lib/catalog-categories.mjs';
 import { componentIndex } from '../../../lib/component-index';
 ---
 
-<SiteLayout title="Browse components" description="Find quesTUI by category, with live examples, usage, and API notes.">
+<SiteDocument title="Browse components" description="Find quesTUI by category, with live examples, usage, and API notes.">
+  <CollectionNav />
   <main class="tui-contract tui-flow mx-auto max-w-5xl p-3">
     <nav class="tui-inline-flow" aria-label="Component navigation"><a href="/">quesTUI</a> <a href="/components/">Full catalog</a></nav>
     <header>
@@ -15,7 +18,7 @@ import { componentIndex } from '../../../lib/component-index';
       {catalogCategories.map(({ id, label, description }) => <li><a data-component-category={id} href={`/components/browse/${id}/`}>{label}<span>{description}</span></a></li>)}
     </ul>
   </main>
-</SiteLayout>
+</SiteDocument>
 
 <style>
   :global(html) {
