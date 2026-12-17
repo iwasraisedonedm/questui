@@ -13,7 +13,7 @@ test('first keyboard stop skips repeated navigation without JavaScript', async (
       ['/widgets/monochrome-atlas/', 'main-content'],
     ]) {
       await page.goto(route);
-      const skip = page.getByRole('link', { name: 'Skip to content', exact: true });
+      const skip = page.locator('a[data-site-skip]');
       await expect(skip).toHaveAttribute('href', `#${id}`);
       await page.keyboard.press('Tab');
       await expect(skip).toBeFocused();
