@@ -1,3 +1,17 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://ascii.rest/banner/questui.dark.svg?color=22d3ee,4493f8&amp;tagline=Components%20%7C%20Design%20%7C%20Build%20%7C%20Compose">
+  <img alt="questui — Components | Design | Build | Compose" src="https://ascii.rest/banner/questui.svg?color=22d3ee,4493f8&amp;tagline=Components%20%7C%20Design%20%7C%20Build%20%7C%20Compose">
+</picture>
+
+----------
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://ascii.rest/banner/questui.dark.svg?color=22d3ee,4493f8&amp;tagline=Components%20%7C%20Design%20%7C%20Build%20%7C%20Compose">
+  <img alt="questui — Components | Design | Build | Compose" src="https://ascii.rest/banner/questui.svg?color=22d3ee,4493f8&amp;tagline=Components%20%7C%20Design%20%7C%20Build%20%7C%20Compose">
+</picture>
+
+----------
+
 # QuestUI
 
 QuestUI is an Astro component framework for terminal inspired interfaces. Components render semantic HTML, use CSS and Tailwind CSS v4, and need no client framework for static presentation. Small browser native enhancements are used only for interactions that HTML and CSS cannot provide.
