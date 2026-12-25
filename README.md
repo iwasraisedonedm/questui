@@ -35,8 +35,8 @@ The docs site runs locally with the component directory at `/components/browse/`
 Import QuestUI's stylesheet after Tailwind in the consumer's global CSS:
 
 ```css
-@import 'tailwindcss';
-@import '@questicles/questui/styles.css';
+@import "tailwindcss";
+@import "@questicles/questui/styles.css";
 ```
 
 Components use native HTML semantics and forward supported native attributes. Astro and Tailwind CSS v4 are the supported integration path; browser and accessibility verification limits are recorded in [Supported Environments](docs/design/SUPPORTED-ENVIRONMENTS.md).
@@ -54,3 +54,7 @@ pnpm test:consumer
 ```
 
 These checks cover formatting, linting, Astro and TypeScript diagnostics, generated design tokens, docs output, and a packed Astro consumer. Additional browser checks are documented in the contribution guide.
+
+## Repository governance
+
+[Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
