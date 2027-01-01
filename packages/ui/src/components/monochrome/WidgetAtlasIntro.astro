@@ -22,9 +22,35 @@ const plateGroups = widgetPlates.reduce<PlateGroup[]>((groups, plate) => {
 ---
 
 <section class="widget-intro" aria-labelledby={titleId}>
-  <span class="eyebrow">QUESTUI / WIDGET ATLAS</span>
-  <h1 id={titleId}>Composite systems, in context.</h1>
-  <p>One hundred eighty larger interface studies built from status blocks, telemetry, charts, mini dashboards, and service-specific diagrams.</p>
+  <div class="widget-intro-layout">
+    <div class="widget-intro-copy">
+      <span class="eyebrow">QUESTUI / WIDGET ATLAS</span>
+      <h1 id={titleId}>Composite systems, in context.</h1>
+      <p>One hundred eighty larger interface studies built from status blocks, telemetry, charts, mini dashboards, and service-specific diagrams.</p>
+    </div>
+    <figure class="widget-intro-figure">
+      <pre class="widget-intro-diagram widget-intro-diagram--wide" aria-hidden="true">{`┌─ INPUT ───────┐   ┌─ COMPOSE ─────┐   ┌─ OUTPUT ──────┐
+│ real content  │──▶│ Astro + CSS   │──▶│ useful HTML   │
+│ named state   │   │ shared tokens │   │ visible state │
+└───────────────┘   └───────────────┘   └───────────────┘
+        semantics first · terminal by design`}</pre>
+      <pre class="widget-intro-diagram widget-intro-diagram--compact" aria-hidden="true">{`┌─ INPUT ───────┐
+│ real content  │
+│ named state   │
+└───────┬───────┘
+        ▼
+┌─ COMPOSE ─────┐
+│ Astro + CSS   │
+│ shared tokens │
+└───────┬───────┘
+        ▼
+┌─ OUTPUT ──────┐
+│ useful HTML   │
+│ visible state │
+└───────────────┘`}</pre>
+      <figcaption>Real content and named state are the inputs. Astro and CSS compose them using shared tokens, producing useful HTML with visible state.</figcaption>
+    </figure>
+  </div>
   <nav class="sheet-nav" aria-label="Widget plate categories">
     {plateGroups.map((group) => (
       <details class="sheet-nav-group" open={group.plates.some((plate) => plate.number === currentPlate)}>
@@ -49,3 +75,76 @@ const plateGroups = widgetPlates.reduce<PlateGroup[]>((groups, plate) => {
     ))}
   </nav>
 </section>
+
+<style>
+  .widget-intro-layout {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: end;
+  }
+
+  .widget-intro-copy,
+  .widget-intro-figure {
+    min-inline-size: 0;
+  }
+
+  .widget-intro-figure {
+    container-type: inline-size;
+    margin: 0;
+    border: 1px solid var(--tui-line);
+    padding: 0.75rem;
+  }
+
+  .widget-intro-diagram {
+    margin: 0;
+    color: var(--tui-accent);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    white-space: pre;
+  }
+
+  .widget-intro-diagram--wide {
+    display: none;
+  }
+
+  .widget-intro-diagram--compact {
+    white-space: pre-wrap;
+  }
+
+  @container (min-width: 28rem) {
+    .widget-intro-diagram--wide {
+      display: block;
+    }
+
+    .widget-intro-diagram--compact {
+      display: none;
+    }
+  }
+
+  .widget-intro-figure figcaption {
+    margin-block-start: 0.5rem;
+    color: var(--tui-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 48rem) {
+    .widget-intro-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .widget-intro-figure {
+      border-color: CanvasText;
+    }
+
+    .widget-intro-diagram,
+    .widget-intro-figure figcaption {
+      color: CanvasText;
+    }
+  }
+</style>
