@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { currentPlate, basePath, titleId } = Astro.props;
-const normalizedBasePath = basePath.replace(/\\/+$/, "");
+const normalizedBasePath = basePath.replace(/\/+$/, "");
 type PlateGroup = { title: string; plates: typeof widgetPlates };
 const plateGroups = widgetPlates.reduce<PlateGroup[]>((groups, plate) => {
   let group = groups.find((item) => item.title === plate.category);
@@ -29,12 +29,26 @@ const plateGroups = widgetPlates.reduce<PlateGroup[]>((groups, plate) => {
       <p>One hundred eighty larger interface studies built from status blocks, telemetry, charts, mini dashboards, and service-specific diagrams.</p>
     </div>
     <figure class="widget-intro-figure">
-      <pre class="widget-intro-diagram" aria-hidden="true">{`┌─ INPUT ───────┐   ┌─ COMPOSE ─────┐   ┌─ OUTPUT ──────┐
+      <pre class="widget-intro-diagram widget-intro-diagram--wide" aria-hidden="true">{`┌─ INPUT ───────┐   ┌─ COMPOSE ─────┐   ┌─ OUTPUT ──────┐
 │ real content  │──▶│ Astro + CSS   │──▶│ useful HTML   │
 │ named state   │   │ shared tokens │   │ visible state │
 └───────────────┘   └───────────────┘   └───────────────┘
         semantics first · terminal by design`}</pre>
-      <figcaption>Original terminal diagrams explain real structure and state; browser-native markup stays available to assistive technology.</figcaption>
+      <pre class="widget-intro-diagram widget-intro-diagram--compact" aria-hidden="true">{`┌─ INPUT ───────┐
+│ real content  │
+│ named state   │
+└───────┬───────┘
+        ▼
+┌─ COMPOSE ─────┐
+│ Astro + CSS   │
+│ shared tokens │
+└───────┬───────┘
+        ▼
+┌─ OUTPUT ──────┐
+│ useful HTML   │
+│ visible state │
+└───────────────┘`}</pre>
+      <figcaption>Real content and named state are the inputs. Astro and CSS compose them using shared tokens, producing useful HTML with visible state.</figcaption>
     </figure>
   </div>
   <nav class="sheet-nav" aria-label="Widget plate categories">
@@ -65,6 +79,7 @@ const plateGroups = widgetPlates.reduce<PlateGroup[]>((groups, plate) => {
 <style>
   .widget-intro-layout {
     display: grid;
+    grid-column: 1 / -1;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 1rem;
     align-items: end;
@@ -76,19 +91,37 @@ const plateGroups = widgetPlates.reduce<PlateGroup[]>((groups, plate) => {
   }
 
   .widget-intro-figure {
+    container-type: inline-size;
     margin: 0;
     border: 1px solid var(--tui-line);
     padding: 0.75rem;
   }
 
   .widget-intro-diagram {
-    overflow-x: auto;
     margin: 0;
     color: var(--tui-accent);
     font: inherit;
     font-size: 0.75rem;
     line-height: 1.5;
     white-space: pre;
+  }
+
+  .widget-intro-diagram--wide {
+    display: none;
+  }
+
+  .widget-intro-diagram--compact {
+    white-space: pre-wrap;
+  }
+
+  @container (min-width: 28rem) {
+    .widget-intro-diagram--wide {
+      display: block;
+    }
+
+    .widget-intro-diagram--compact {
+      display: none;
+    }
   }
 
   .widget-intro-figure figcaption {
